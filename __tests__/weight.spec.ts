@@ -1,0 +1,60 @@
+// Task 0.6, unknown 5: CSS bytes per page, by the method of card.spec.ts (compilePage css length on a
+// blank site; the CSS is ASCII, so length = bytes). The numbers are diagnostics; the assertion is the
+// default per-page ceiling of 16,000 B.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import type { Look, Node } from '@culmjs/core'
+import ui from '../src/index.ts'
+
+const LOOK: Look = {
+  id: 'plain', name: 'Plain', family: 'Minimal', brand: '#2255aa', ink: '#111111', bg: '#ffffff',
+  headingFont: 'sys:serif', bodyFont: 'sys:sans', corners: 4, dark: 'auto',
+}
+const CEILING = 16_000
+
+const registry = createRegistry()
+registry.use(ui)
+
+const block = (id: string, look: string, root: string, settings: Record<string, string> = {}): Node => {
+  const r = insertBlock(registry, id, look, root)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  let node = r.root
+  for (const [k, v] of Object.entries(settings)) {
+    const s = applySetting(registry, node, k, v)
+    assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+    node = s.root
+  }
+  return node
+}
+
+const cssBytes = (...nodes: Node[]): number => {
+  const site = emptySite('Ada', LOOK)
+  site.pages[0].root.children = nodes
+  const page = compilePage(site, 'home', { registry })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  return page.css.length
+}
+
+test('css bytes per page: each block alone, all three together, and every button variant', (t) => {
+  const empty = cssBytes()
+  const pages: [string, Node[]][] = [
+    ['ui.button (default, md)', [block('ui.button', 'default', 'b1')]],
+    ['ui.card plain', [block('ui.card', 'plain', 'c1')]],
+    ['ui.card with-footer', [block('ui.card', 'with-footer', 'c1')]],
+    ['ui.dialog', [block('ui.dialog', 'default', 'd1')]],
+    ['button + card with-footer + dialog', [block('ui.button', 'default', 'b1'), block('ui.card', 'with-footer', 'c1'), block('ui.dialog', 'default', 'd1')]],
+    ['5 identical buttons (default, md)', [0, 1, 2, 3, 4].map((i) => block('ui.button', 'default', `b${i}`))],
+    ['5 buttons, one per variant (md)', ['default', 'secondary', 'outline', 'ghost', 'destructive'].map((v, i) => block('ui.button', 'default', `b${i}`, { variant: v }))],
+    ['15 buttons, 5 variants x 3 sizes', ['default', 'secondary', 'outline', 'ghost', 'destructive'].flatMap((v, i) =>
+      ['sm', 'md', 'lg'].map((s, j) => block('ui.button', 'default', `b${i}${j}`, { variant: v, size: s })))],
+    ['all three + the 15 buttons', [block('ui.card', 'with-footer', 'c1'), block('ui.dialog', 'default', 'd1'), ...['default', 'secondary', 'outline', 'ghost', 'destructive'].flatMap((v, i) =>
+      ['sm', 'md', 'lg'].map((s, j) => block('ui.button', 'default', `b${i}${j}`, { variant: v, size: s })))]],
+  ]
+  t.diagnostic(`empty page ${empty} B`)
+  for (const [label, nodes] of pages) {
+    const bytes = cssBytes(...nodes)
+    t.diagnostic(`${label}: ${bytes} B (+${bytes - empty} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
+    assert.ok(bytes < CEILING, `${label} is ${bytes} B`)
+  }
+})
