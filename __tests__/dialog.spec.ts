@@ -107,6 +107,8 @@ test('it follows the dark scheme through look tokens and costs this much css', (
   }
   const withDialog = css(siteWith(inserted()))
   t.diagnostic(`dialog page css ${withDialog.length} bytes, empty page ${css(siteWith()).length}`)
+  assert.ok(withDialog.includes('background-color:var(--s-bg)'))
+  assert.ok(!/s-scheme-dark\) \.c\d/.test(withDialog), 'no dark rule of its own is needed')
   assert.ok(!/#[0-9a-fA-F]{3,8}"/.test(JSON.stringify(inserted())), 'no literal colour')
   assert.ok(!JSON.stringify(inserted()).includes('"style":"'), 'no site style')
 })
