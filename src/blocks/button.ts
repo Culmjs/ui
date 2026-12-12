@@ -1,7 +1,7 @@
 import type { BlockDef } from '@culmjs/core'
 import { DANGER } from '../tokens.ts'
 
-// Choosing a variant first clears every path any variant writes (bg, color, border, hover bg), then writes the chosen one.
+// Choosing a variant first clears every path any variant writes (bg, color, border, hover bg, hover opacity), then writes the chosen one.
 // Destructive reads DANGER: core has no danger colour token.
 const variants = {
   default: {

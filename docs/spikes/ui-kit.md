@@ -51,6 +51,8 @@ The outline `&` line refusing dotted ids can be fixed inside the kit by renaming
 
 ### CSS bytes per page [measured, `__tests__/weight.spec.ts`]
 
+Superseded by Phase 1: the default hover is now ink at 0.9 opacity (no `deep`); re-run `__tests__/weight.spec.ts` for current sizes.
+
 Method: the same as `card.spec.ts`. Use `compilePage(site, 'home', { registry })` on `emptySite('Ada', plain look)` with the blocks as children of the page root, and take `css.length`. The CSS is ASCII, so length equals bytes. Re-measured after the 0.5 button padding change. The test asserts each page is under 16,000 B.
 
 | Page | CSS bytes | Over empty | Share of 16,000 |

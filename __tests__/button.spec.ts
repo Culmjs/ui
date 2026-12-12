@@ -54,6 +54,8 @@ test('variant outline changes bg, border and the hover layer in one step', () =>
   assert.equal(before.style?.base?.border, undefined)
   assert.ok(after.style?.base?.border)
   assert.notDeepEqual(after.style?.hover?.bg, before.style?.hover?.bg)
+  assert.equal(before.style?.hover?.opacity, 0.9)
+  assert.equal(after.style?.hover?.opacity, undefined)
   assert.equal(readSettings(registry, after).variant, 'outline')
 })
 
