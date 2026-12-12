@@ -9,6 +9,7 @@ const variants = {
       '$root.style.base.bg': 'brand',
       '$root.style.base.color': 'on-accent',
       '$root.style.hover.bg': 'deep',
+      '$root.style.hover.color': 'on-deep',
     },
   },
   secondary: {
@@ -77,7 +78,7 @@ export const button: BlockDef = {
             size: 14,
             padding: [10, 16, 10, 16],
           },
-          hover: { bg: 'deep' },
+          hover: { bg: 'deep', color: 'on-deep' },
         },
       },
     },

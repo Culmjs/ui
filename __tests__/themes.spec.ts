@@ -15,6 +15,10 @@ test('five themes with the ids in order', () => {
   )
 })
 
+test('each theme uses system fonts and 10 px corners', () => {
+  for (const t of themes) assert.deepEqual([t.headingFont, t.bodyFont, t.corners], ['sys:sans', 'sys:sans', 10], t.id)
+})
+
 test('each theme passes checkLook', () => {
   for (const t of themes) assert.deepEqual(checkLook(t), [], t.id)
 })
