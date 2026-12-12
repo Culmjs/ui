@@ -1,6 +1,6 @@
 import type { BlockDef } from '@culmjs/core'
 
-// Each variant writes the same four paths (bg, color, border, hover bg) so that choosing one clears the last.
+// Choosing a variant first clears every path any variant writes (bg, color, border, hover bg), then writes the chosen one.
 // "#dc2626" is a literal: core has no danger colour token.
 const variants = {
   default: {

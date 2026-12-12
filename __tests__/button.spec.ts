@@ -75,12 +75,11 @@ test('every variant and size, default included, reads back', () => {
   assert.equal(fresh.size, 'md')
 })
 
-test('a hand edit of one written value stops the variant reading back as that variant', () => {
+test('a hand edit of one written value makes the variant read back as the default', () => {
   const root = set(inserted(), 'variant', 'outline')
   root.style!.base!.bg = '#123456'
-  const read = readSettings(registry, root).variant
-  assert.notEqual(read, 'outline')
-  assert.notEqual(read, 'ghost')
+  // No option matches, so choose falls back to its default: a hand edit reads as 'default', not as none.
+  assert.equal(readSettings(registry, root).variant, 'default')
 })
 
 test('size changes do not disturb the variant, and the reverse', () => {
