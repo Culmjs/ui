@@ -94,7 +94,7 @@ const topNames = (m: Map<string, number>) =>
 console.log(`examples: ${examples.length} folders; ${sites.length} with site.json; ${examples.length - sites.length} without (no JSON tree): ${examples.filter((d) => !sites.includes(d)).join(', ')}`)
 console.log(`could not load: ${failed.length ? failed.join(', ') : 'none'}; nodes walked: ${nodes}; with no name or only the kind's default label: ${defaultNamed}`)
 const sorted = pageCss.map((p) => p.bytes).sort((a, b) => a - b)
-console.log(`\n## page CSS of the example pages (compilePage css in UTF-8 bytes; the build may count more): ${sorted.length} pages; min ${sorted[0]}, median ${sorted[sorted.length >> 1]}, max ${sorted.at(-1)}; over 12,000: ${sorted.filter((b) => b > 12000).length}; over 14,000: ${sorted.filter((b) => b > 14000).length}; over 16,000: ${sorted.filter((b) => b > 16000).length}; pages whose culm.json raises limits.css: ${pageCss.filter((p) => p.limit).length}`)
+console.log(`\n## page CSS of the example pages (compilePage css in UTF-8 bytes; the build may count more): ${sorted.length} pages; min ${sorted[0]}, median ${sorted[sorted.length >> 1]}, max ${sorted.at(-1)}; over 12,000: ${sorted.filter((b) => b > 12000).length}; over 14,000: ${sorted.filter((b) => b > 14000).length}; over 16,000: ${sorted.filter((b) => b > 16000).length}; pages whose culm.json raises limits.css: ${pageCss.filter((p) => p.limit).length}; sites that raise it: ${new Set(pageCss.filter((p) => p.limit).map((p) => p.at.split('/')[0])).size} of ${sites.length}`)
 console.log('\n## kinds (examples using, count)')
 for (const [k, e] of top(kinds, 30)) console.log(`${k}\t${e.in.size}\t${e.count}`)
 console.log('\n## signals (examples using, count)')

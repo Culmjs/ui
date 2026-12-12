@@ -13,26 +13,37 @@ Each fact is tagged **[measured]** (a test or script produced it, named in the r
 
 Three findings stand against the plan's goal. The owner must rule on each before Phase 1:
 
-1. **The default `culm mcp` profile cannot reach a plug-in block** [measured, 0.5]. It has no `catalogue` and no `apply`. `write` refuses `insertBlock` ("Use insert, update, move, remove, theme, addPage, removePage or setPage."). An agent reaches the kit only with `--full`. Fixing this is a change in `@culmjs/tools`. The plan's rule allows no core change, so this needs a ruling. Without the change, "an agent over `culm mcp` uses one `insertBlock`" is false for the default setup.
-2. **In a surface, the kit costs more output, not less** [measured, 0.5]. A card with a title, a description and a button takes 5 to 6 kit lines against 1 plain `add` line. The kit needs fewer characters only against a plain card styled to match (428 against 568). Against a bare card it needs more (284). In a surface the kit buys the look, not fewer tokens. The plan's premise for D6 assumed the opposite.
+1. **The default `culm mcp` profile cannot reach a plug-in block** [measured, 0.5]. It has no `catalogue` and no `apply`. `write` refuses `insertBlock` ("Use insert, update, move, remove, theme, addPage, removePage or setPage."). An agent reaches the kit only with `--full`. Fixing this is a change in `@culmjs/tools`. The plan's rule allows no core change, so this needs a ruling.
+   - **If the owner refuses the tools change,** the kit is for folder sites, `culm mcp --full` and surfaces only. The plan's goal line ("an agent over `culm mcp` ... used with one `insertBlock`") must then be rewritten to say `--full`, and the docs must tell users to start `culm mcp --full` to use the kit.
+   - Without the change, "an agent over `culm mcp` uses one `insertBlock`" is false for the default setup.
+2. **In a surface, the kit costs more output, not less** [measured, 0.5]. A card with a title, a description and a button:
+   - **Kit:** 5 to 6 JSON lines (397 to 428 chars), or 5 lines and 252 chars in outline spelling (JSON insert lines plus `%` settings).
+   - **Plain:** 1 JSON `add` line (284 chars bare, 568 styled like the kit), or 4 outline lines (47 chars bare, 187 styled; measured in exploration in 0.5, not pinned in a test).
+   - The kit is cheaper in only one comparison: against the styled plain card in JSON spelling (397–428 against 568 chars), and even there it takes more lines.
+   - Against every other plain spelling the kit costs more lines and more characters. The cheapest plain spelling that matches the kit's look, outline styled at 187 chars, beats the cheapest kit spelling, outline at 252.
+   - Marking the card's texts `sample: true` is already measured. It still takes 5 lines and 397 chars, which is more than a plain `add`.
+   - In a surface the kit buys the look, not fewer tokens. The plan's premise for D6 assumed the opposite.
 3. **The example pages already sit at the CSS ceiling.**
    - [measured, 0.6] The 136 example pages, compiled with `compilePage` on beta.6, have a median of 15,380 B of CSS, and 58 are over 16,000.
-   - [measured] 32 of the 33 folder sites raise `limits.css` (18,000 to 48,000).
+   - [measured, survey script] 32 of the 33 folder sites raise `limits.css`. The values, 18,000 to 48,000, come from a grep of their `culm.json`.
    - [measured, cross-check] For `boreal-carbon` home, the beta.5 build's `culm-manifest.json` counts 15,950 B where `compilePage` gives 13,841. So these figures are, if anything, lower than what the build counts against the limit.
    - These pages are feature stress-tests (see the survey), not typical sites.
    - The kit's blocks are small, but they land on pages with little or no room left under the default. That holds unless a block replaces CSS the page would otherwise write, which is not measured.
 
-The outline `&` line refusing dotted ids can be fixed inside the kit by renaming `ui.card` to `ui-card` [measured, 0.6]. A test-local copy of the card under the id `ui-card` is accepted by the declaration check. `&ui-card.c1 plain` places it through the outline spelling, and `%c1 title=Plan` sets it (`callers.spec.ts`, last test). So that finding is not a blocker.
+The outline `&` line refusing dotted ids can be fixed inside the kit by renaming `ui.card` to `ui-card` [measured, 0.6]. A test-local copy of the card under the id `ui-card` is accepted by the declaration check. `&ui-card.c1 plain` places it through the outline spelling, and `%c1 title=Plan` sets it (`callers.spec.ts`, last test). So that finding is **a non-blocker only if the owner accepts the rename under D2**.
+- The plan's D2 says "block ids prefixed `ui.`".
+- The alternative is to let core's `&` pattern (`[a-z][a-z0-9-]*`) accept a dot, which is a core change and needs its own ruling.
+- Until D2 is ruled on, the v1 list below keeps the `ui.` ids.
 
 ## The five unknowns
 
 | # | Question | Answer | Source |
 |---|---|---|---|
-| 0 | How a dialog and a popover are authored; whether a block id may hold a dot; whether a `declarative` plug-in may carry `islands` | **Dialog:** a container (`box`, `column`, `row`, `free`) with `props.layer: 'dialog'` compiles to `<dialog>`. A `button` with `props: { command: 'show-modal', opens: '<id>' }` opens it, and `command: 'close'` closes it. A click trigger `{ open: '<id>' }` compiles to the same native command. There is no `dialog` kind. `insertBlock` retargets `opens` to the inserted ids. No script is ours. **Popover:** `layer: 'popover-auto'` exists, but no popover block was built or tested. **Dotted id:** accepted by `checkDeclaration`, `registry.use`, `insertBlock`, `catalogue` and `describeSurface`. The outline `&` line refuses it: `INVALID_OPERATION`, path `line`, "This is not an outline line: a block line is &block.id look ^place." **Islands on a declarative plug-in:** not answered; the plan defers it to Phase 6. | measured: 0.2 (dotted id), 0.4 (dialog), 0.5 (`&`) |
+| 0 | How a dialog and a popover are authored; whether a block id may hold a dot; whether a `declarative` plug-in may carry `islands` | **Dialog:** a container (`box`, `column`, `row`, `free`) with `props.layer: 'dialog'` compiles to `<dialog>`. A `button` with `props: { command: 'show-modal', opens: '<id>' }` opens it, and `command: 'close'` closes it. A click trigger `{ open: '<id>' }` compiles to the same native command (read from source in 0.4, `compile/elementsBase.ts` `nativeCommand`; not measured). There is no `dialog` kind. `insertBlock` retargets `opens` to the inserted ids. No script is ours. **Popover:** `layer: 'popover-auto'` exists, but no popover block was built or tested. **Dotted id:** accepted by `checkDeclaration`, `registry.use`, `insertBlock`, `catalogue` and `describeSurface`. The outline `&` line refuses it: `INVALID_OPERATION`, path `line`, "This is not an outline line: a block line is &block.id look ^place." **Islands on a declarative plug-in:** not answered; the plan defers it to Phase 6. | measured: 0.2 (dotted id), 0.4 (dialog), 0.5 (`&`) |
 | 1 | What validation does when a tree names a site style the site lacks | One problem per missing style per node: `{"code":"INVALID_NODE","message":"Its style.base uses a colour style \"card\" the site does not have.","nodeId":"x","path":"style.base"}`. `insertBlock` does not check; `validateSite` and `compilePage` do (`compilePage` returns `ok:false`). | measured: 0.3, `card.spec.ts` |
 | 2 | Do the kit's tokens reach a surface | **Look tokens: yes.** The surface patch CSS carries `--s-brand/ink/bg` light and dark, and the radius. In Chrome the card follows light and dark: bg `rgb(255,255,255)` → `rgb(22,21,27)`. No site style is needed. The scheme follows the host page's OS setting (`dark: 'auto'`). **Named styles in a surface:** not tested, and whether `createSurface` takes them was not read. With route (a) chosen, it is not needed. | measured: 0.5, `__browser__/kit.spec.ts` |
 | 3 | Catalogue cost per block; does `describeSurface` list every block | `catalogue blocks` reply: 81 chars with no kit, 331 with the three blocks (+250). Per row: `ui.button` 78, `ui.card` 89, `ui.dialog` 81. The rows carry no `guide` because the blocks have none, and Task 4.1 adds up to 500 chars each: unmeasured. The `id=<block>` detail reply was not measured. `describeSurface` lists only `profile.blocks`: 3,005 chars with none, +79 (button), +81 (card), +166 (both). It never prints a block's inner ids (`c1.content`, `c1.body`), so a model cannot target them from that text. | measured: 0.5, `callers.spec.ts` |
-| 4 | Variant mechanics | `choose` writes and clears any path: state layers (`$root.style.hover.bg`), objects (`border`), arrays (`padding`). Read-back works for every option, default included. **Defects:** a hand edit of a written value reads back as the setting's `default`, not "none" (`choose` falls back to `action.default`), so a caller cannot tell default from hand-edited. A variant that writes a subset of another's paths needs `remove` for the extras, or a hand-edited `outline` reads as `ghost`. `show` has no read-back, and a `switch` (boolean `false`) cannot drive it. | measured: 0.2, 0.3 |
+| 4 | Variant mechanics | `choose` writes and clears any path: state layers (`$root.style.hover.bg`), objects (`border`), arrays (`padding`). Read-back works for every option, default included. **Defects:** a hand edit of a written value reads back as the setting's `default`, not "none" (`choose` falls back to `action.default`), so a caller cannot tell default from hand-edited. A variant that writes a subset of another's paths needs `remove` for the extras, or a hand-edited `outline` reads as `ghost`. `show` has no read-back (measured). A `switch` (boolean `false`) cannot drive it: read from source in 0.3 (`actions.ts`), not tested. | measured: 0.2, 0.3, except where marked read from source |
 | 5 | CSS weight | See next section. | measured: 0.6, `weight.spec.ts` |
 
 ## Cost per block
@@ -58,7 +69,7 @@ What the numbers say:
 - Cost grows with **distinct style combinations**, not with instances. Five identical buttons cost the same as one. Each further variant adds about 347 B ((1,986 − 597) / 4). The full 15-combination button set is +5,449 B, nine times one button.
 - The three blocks together cost 85% of the sum of their parts (2,179 of 2,561), so shared rules are paid once.
 - **[inferred] The page holding every v1 component.** It cannot be built yet. The v1 list below has 25 blocks. At the spike's average of 854 B per block, with 85% sharing: 25 × 854 × 0.85 ≈ 18,150 + 2,430 ≈ **20,600 B, over 16,000**. At a card-like 400 B each: about 10,900 B, under. Showing each block's variants adds more (the button's alone is +5,449). Expect the kitchen-sink page of Task 5.2 to need per-group pages or a raised `limits.css`.
-- **[measured, survey script] Where the example pages stand.** The 136 example pages, by `compilePage` in UTF-8 bytes: min 9,354, median 15,380, max 30,056. 123 are over 12,000, 98 over 14,000 and 58 over 16,000. 32 of 33 sites raise `limits.css`.
+- **[measured, survey script] Where the example pages stand.** The 136 example pages, by `compilePage` in UTF-8 bytes: min 9,354, median 15,380, max 30,056. 123 are over 12,000, 98 over 14,000 and 58 over 16,000. The script also counts 32 of 33 sites that raise `limits.css` (132 of the 136 pages).
   - The build may count more: for `boreal-carbon` home, the beta.5 manifest says 15,950 against 13,841 here.
   - A 600 to 1,600 B block is small, but most of these pages have little or no room for it under the default.
 
@@ -73,6 +84,7 @@ What the numbers say:
 |---|---|---|---|
 | Kit, card as written in 0.3 | 5 | 397 | Plan, Pick one, **Card content** (sample text left) |
 | Kit + `remove c1.body` | 6 | 428 | Plan, Pick one, Choose |
+| Kit, outline spelling (JSON insert lines + `%` settings) | 5 | 252 | Plan, Pick one, Card content, Choose |
 | Kit, card with `sample: true` texts | 5 | 397 | Plan, Pick one, Choose |
 | Plain `add`, one nested line, bare | 1 | 284 | same |
 | Plain `add`, one nested line, styled like the kit | 1 | 568 | same |
@@ -244,7 +256,11 @@ The root `package.json` of each says `"license": "MIT"`. The only other licence 
 - **D3. Tokens: route (a), look tokens, not the plan's route (b).** It validates on a blank site, follows dark mode, reaches a surface, needs no core change and no setup batch. It is also the smallest. For danger and focus ring, use literals with a `dark` layer inside the blocks that need them (route c), which also needs no core change. Do **not** ship `tokens` as a batch to apply, because it replaces a site's colours. If kept, ship it as data with a merge step and a warning. No plug-in API field is needed for v1.
 - **D4. When.** The owner overrode the plan to start the spike on beta.6. Cost: every number here is against `0.0.1-beta.6`. The safety patch and the API freeze may move them (catalogue text, surface rules, the MCP profile). **Recommendation:** keep the plan's gate for Phase 1, start after the plug-in API is frozen, and rerun this branch's specs (`npm test`, `npm run test:browser`) on the frozen version first.
 - **D5. Reference look: yes, a neutral default modelled on shadcn/ui's, plus four colour themes, both MIT.** The evidence shifts the weight: with route (a) the blocks take whatever `Look` the site has. Every example site has its own look, so "follows your look" matters more than the reference theme. The themes are `Look` values, not kit code.
-- **D6. Paid run: yes, once, after Phase 2, and make it gate the release.** The surface brief must be in it: the kit cost 5 to 6 lines against 1 there, so Render is not a sure win. Before paying, fix the card's `sample: true` and rerun the free line count in `callers.spec.ts`. If the kit still needs more output than plain `add` in a surface, say so in the docs rather than claim a saving.
+- **D6. Paid run: yes, once, after Phase 2, and make it gate the release.** The surface brief must be in it.
+- The kit cost 5 to 6 lines against 1 there, and the `sample: true` case is already measured: 5 lines and 397 chars, more than a plain `add` (1 line, 284 to 568 chars).
+- In outline spelling, the kit's 252 chars lose to the styled plain outline's 187.
+- So the kit does not save output in a surface, and the docs must not claim it does. Render is not a sure win.
+- The paid run measures whether the look and fewer defects make up for that.
 
 ## What Phase 0 did not settle
 - Whether a `declarative` plug-in may carry `islands` (Phase 6).
