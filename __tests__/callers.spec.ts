@@ -264,3 +264,15 @@ test('surface sample text: lines and characters to show a card with a title, a d
   const taught = d.text.split('\n').filter((l) => /^(Other lines|- ui\.)/.test(l))
   console.log(`SPIKE describeSurface outline (${d.text.length} chars) block lines: ${JSON.stringify(taught)}`)
 })
+
+// Task 0.6: the same card under a hyphenated id passes the outline `&` line that refuses the dotted one
+test('a block id spelled ui-card is accepted by the declaration and placed by the outline & line', () => {
+  const hyphen = createRegistry()
+  hyphen.use({ ...ui, blocks: [{ ...cardBlock, id: 'ui-card' }] })
+  const made = createSurface({ registry: hyphen, profile: { ...profile, blocks: ['ui-card'] }, look: LOOK })
+  assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
+  const stream = made.surface.stream({ spelling: 'outline' })
+  const lines = [...stream.write('&ui-card.c1 plain\n%c1 title=Plan\n').lines, ...stream.close().lines]
+  assert.deepEqual(lines.filter((l) => !l.ok), [])
+  assert.equal(lines.length, 2)
+})

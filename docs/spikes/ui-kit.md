@@ -9,13 +9,20 @@ Each fact is tagged **[measured]** (a test or script produced it, named in the r
 
 **Conditional go, for the site tier only.** The kit works end to end on a folder site and over `culm mcp --full`. Tokens need no core change. CSS per block is small.
 
+"Site tier only" means the go does not extend to the surface claim. In a surface, `insertBlock` and `setBlockSetting` work and the look tokens arrive (measured). Use there should still be planned for the look, not for fewer output tokens (item 2), and the surface tier of six of the v1 blocks is unchecked.
+
 Three findings stand against the plan's goal. The owner must rule on each before Phase 1:
 
 1. **The default `culm mcp` profile cannot reach a plug-in block** [measured, 0.5]. It has no `catalogue` and no `apply`. `write` refuses `insertBlock` ("Use insert, update, move, remove, theme, addPage, removePage or setPage."). An agent reaches the kit only with `--full`. Fixing this is a change in `@culmjs/tools`. The plan's rule allows no core change, so this needs a ruling. Without the change, "an agent over `culm mcp` uses one `insertBlock`" is false for the default setup.
 2. **In a surface, the kit costs more output, not less** [measured, 0.5]. A card with a title, a description and a button takes 5 to 6 kit lines against 1 plain `add` line. The kit needs fewer characters only against a plain card styled to match (428 against 568). Against a bare card it needs more (284). In a surface the kit buys the look, not fewer tokens. The plan's premise for D6 assumed the opposite.
-3. **Pages are already at the CSS ceiling** [measured, 0.6]. The 136 example pages have a median of 15,380 B of CSS, and 58 are over 16,000. 32 of the 33 folder sites raise `limits.css` (18,000 to 48,000). The kit's blocks are small, but they land on pages that have no room left under the default. That holds unless a block replaces CSS the page would otherwise write, which is not measured.
+3. **The example pages already sit at the CSS ceiling.**
+   - [measured, 0.6] The 136 example pages, compiled with `compilePage` on beta.6, have a median of 15,380 B of CSS, and 58 are over 16,000.
+   - [measured] 32 of the 33 folder sites raise `limits.css` (18,000 to 48,000).
+   - [measured, cross-check] For `boreal-carbon` home, the beta.5 build's `culm-manifest.json` counts 15,950 B where `compilePage` gives 13,841. So these figures are, if anything, lower than what the build counts against the limit.
+   - These pages are feature stress-tests (see the survey), not typical sites.
+   - The kit's blocks are small, but they land on pages with little or no room left under the default. That holds unless a block replaces CSS the page would otherwise write, which is not measured.
 
-The outline `&` line refusing dotted ids can be fixed inside the kit: rename `ui.button` to `ui-button`. The block-name pattern of the `&` line is `[a-z][a-z0-9-]*` [measured, 0.5; inferred that the rename passes, not run]. So that finding is not a blocker.
+The outline `&` line refusing dotted ids can be fixed inside the kit by renaming `ui.card` to `ui-card` [measured, 0.6]. A test-local copy of the card under the id `ui-card` is accepted by the declaration check. `&ui-card.c1 plain` places it through the outline spelling, and `%c1 title=Plan` sets it (`callers.spec.ts`, last test). So that finding is not a blocker.
 
 ## The five unknowns
 
@@ -51,7 +58,9 @@ What the numbers say:
 - Cost grows with **distinct style combinations**, not with instances. Five identical buttons cost the same as one. Each further variant adds about 347 B ((1,986 − 597) / 4). The full 15-combination button set is +5,449 B, nine times one button.
 - The three blocks together cost 85% of the sum of their parts (2,179 of 2,561), so shared rules are paid once.
 - **[inferred] The page holding every v1 component.** It cannot be built yet. The v1 list below has 25 blocks. At the spike's average of 854 B per block, with 85% sharing: 25 × 854 × 0.85 ≈ 18,150 + 2,430 ≈ **20,600 B, over 16,000**. At a card-like 400 B each: about 10,900 B, under. Showing each block's variants adds more (the button's alone is +5,449). Expect the kitchen-sink page of Task 5.2 to need per-group pages or a raised `limits.css`.
-- **[measured, survey script] Where real pages stand.** The 136 example pages measured the same way: min 9,354, median 15,380, max 30,056. 123 are over 12,000, 98 over 14,000 and 58 over 16,000. 32 of 33 sites raise `limits.css`. A 600 to 1,600 B block is small, but most real pages have no room for it under the default.
+- **[measured, survey script] Where the example pages stand.** The 136 example pages, by `compilePage` in UTF-8 bytes: min 9,354, median 15,380, max 30,056. 123 are over 12,000, 98 over 14,000 and 58 over 16,000. 32 of 33 sites raise `limits.css`.
+  - The build may count more: for `boreal-carbon` home, the beta.5 manifest says 15,950 against 13,841 here.
+  - A 600 to 1,600 B block is small, but most of these pages have little or no room for it under the default.
 
 ### Catalogue characters [measured, 0.5]
 78 (button), 89 (card) and 81 (dialog) chars per `catalogue blocks` row, with no `guide`.
@@ -95,7 +104,7 @@ The controller ruled them out of scope for Phase 0, because fixing them would in
 | `ui.button` | A hand edit of a variant's value reads back as `"default"`, not as custom or none. | measured, 0.2 |
 | `ui.button` | `destructive` uses literal colours with no dark layer. | measured, 0.2 |
 | `ui.button` | `sm` (13 px text, 6 px padding) very likely fails `tap-target` on a phone. md passed only after padding 8 → 10. | inferred, 0.5 |
-| `ui.dialog` | Its trigger and close buttons are still 40 px tall (the md fix was not carried over), which is a `tap-target` failure on a phone. | measured, 0.5 |
+| `ui.dialog` | Its trigger and close buttons keep padding `[8,16,8,16]` at 14 px (`dialog.ts:21`). Those are the values that measured 40 px on `ui.button` in 0.5, which is a `tap-target` failure on a phone. The md fix was not carried over. | inferred from source and the 0.5 button measurement; the dialog itself was not measured by `culm check` |
 | `ui.card` | Its texts are not marked `props.sample: true`, so a surface draws "Card title", "Card description" and "Card content" untouched, and no setting reaches the body. | measured, 0.5 |
 | `ui.card` | `showFooter` is offered on the `plain` look, where it does nothing, and it never reads back. | measured, 0.3 |
 
@@ -112,17 +121,20 @@ The controller ruled them out of scope for Phase 0, because fixing them would in
 ## Survey of the examples [measured, `scripts/ui-survey.ts`]
 
 Run with `node --import tsx scripts/ui-survey.ts` (reads `../examples`, read on 2026-12-12; that folder is not a git repo, so there is no commit to pin).
-- **42 example folders, not 43.** 33 are folder sites with `site.json` and `pages/*.json`: 24 core sites and 9 `@culmjs/webmcp` apps. 9 are `@culmjs/surface` apps with no JSON tree: alder-wealth-surface, atelier-concierge, atelier-mcp-checkout, culm-surface-workbench, forma-studio, polyglot-tutor-surface, query-lens-surface, sprint-board-surface and triage-canvas. Their trees are built in JavaScript.
+- **42 example folders, as the brief says.** 33 are folder sites with `site.json` and `pages/*.json`: 24 core sites and 9 `@culmjs/webmcp` apps. 9 are `@culmjs/surface` apps with no JSON tree: alder-wealth-surface, atelier-concierge, atelier-mcp-checkout, culm-surface-workbench, forma-studio, polyglot-tutor-surface, query-lens-surface, sprint-board-surface and triage-canvas. Their trees are built in JavaScript.
 - Each site was read through `openProject` from `@culmjs/tools`, which parses the JSONC files and assembles the header, footer and pages. All 33 loaded. 9,028 nodes walked.
 - **Default names excluded.** The loader gives an unnamed node its kind's label ("Text", "Stack", "Side by side"...). 3,223 nodes have no name or only that label, and they are left out of the name counts. (In the raw files "Text" appears 151 times; the loaded tree has 1,842.)
-- **Bias.** The examples are a feature stress-test for beta.5 (the README calls them a "Stress-Test Showcase" and lists the "features exercised" per site), not organic sites. Several features appear in all 33: field `select` and `date`, `filter`, `more`. That uniformity reflects the brief they were built to, not demand. Read the counts as "what a Culm site of this kind holds", not as market share.
+- **Bias.** The examples are a feature stress-test for beta.5 (the README calls them a "Stress-Test Showcase" and lists the "features exercised" per site), not organic sites. Several features appear in all 33: field `select` and `date`, `filter`, `more` (exactly one per site).
+  - [inferred] No shared build brief was found in the README or the beta.5 audit. Still, that uniformity more likely reflects what the examples were asked to exercise than demand.
+  - Read the counts as "what these Culm sites hold", not as market share.
+  - The three additions below (`filter-bar`, `load-more`, `code`) rest most on these uniform features, so they are the entries most exposed to this bias.
 - **Coverage.** The surface-safe tier rests on folder sites. For the 9 surface apps, a crude count of `kind:` literals in their `.mjs`/`.js` files: text 9 apps/180, button 9/62, **field 9/49, form 8/32**, column 7/66, row 7/56, list 7/14, box 5/52, grid 5/12, details 3/3, divider 1/1. Forms and buttons dominate there too. This is a crude, labelled grep, not a tree walk.
 
 ### Kinds and signals (33 sites; examples using / count)
 - Kinds: text 33/3,736; column 33/1,885; **button 33/790**; row 33/704; grid 33/305; **field 33/273**; list 33/75; menu 33/71; **form 33/57**; shape 30/208; box 28/156; **details 24/61**; **table 14/15** (rows 93, cells 499); island 14/19; divider 10/12; image 6/24; icon 3/10; embed 3/7; instance 2/26.
 - Field inputs: select 33/46, date 33/36, email 31/49, text 30/56, radio 28/29, checkbox 28/29, number 19/26.
 - Triggers: click→filter 33/186, click→more 33/33, click→scheme 32/49, click→copy 28/66, click→turn (pager) 23/58, scroll→progress 13/14, click→open/close 9.
-- Layers: dialog 10/13, popover-auto 4/5. Declared state: on-off 8/16. Multi-value states (tab-like) appear in 8 sites, 1 each.
+- Layers: dialog 10/13, popover-auto 4/5. Declared state: on-off 9/25; with a value list (tab-like) 10/23.
 - Style signals: bordered rounded column or box (card-like) 29/535; text with bg and radius (badge-like) 19/79; node with shadow 16/126.
 
 ### Component words in authored names (whole word, plural allowed; examples using / nodes)
@@ -200,7 +212,7 @@ The survey replaces the plan's list where they differ. Evidence is examples usin
 | `ui.header` (Phase 3) | `ui.header` (brand lockup, nav, scheme toggle) | **move into the first wave** | "header" 33/229; patterns 11, 18, 25; click→scheme 32/49 |
 | `ui.footer` (Phase 3) | `ui.footer` | **move into the first wave** | "footer" 33/177; patterns 6, 13 |
 | `ui.dialog` | `ui.dialog` | keep, site-only (spiked) | layer dialog 10/13; "modal" 10 |
-| `ui.tabs` | `ui.tabs` | keep, site-only | multi-value state 8 sites; "tab" 3 |
+| `ui.tabs` | `ui.tabs` | keep, site-only | state with a value list 10/23; "tab" 3 |
 | `ui.popover` | `ui.popover` | keep, site-only, low | popover 4/5 |
 | `ui.dropdown-menu` | `ui.dropdown-menu` | keep, site-only, low | "dropdown" 2; `menu as:"dropdown"` named in the README |
 | `ui.sheet` | `ui.sheet` | keep, site-only, low | "sheet" 3 |
@@ -228,7 +240,7 @@ The root `package.json` of each says `"license": "MIT"`. The only other licence 
 ## Recommendations on D1 to D6, in the light of the evidence
 
 - **D1. Carrier: code plug-in with `blocks`. Confirmed.** `choose` carries variants into state layers. Insert and settings work over a folder site, `culm mcp --full` and a surface. A piece cannot express a variant. Two caveats go in the design: a hand edit reads back as `default`, and `show` has no read-back (use `choose`/`set` for anything a UI must display).
-- **D2. Name and home.** The owner overrode the plan to a standalone repo. Measured cost so far: a stale `dist/` gave `catalogue blocks` `rows: []` until a `prepack` was added to the fixture. There is no `check:layers`. No core test runs against the kit, so a core change that breaks a block is caught only here, and only against a published version. The `no-starter` sibling spec cannot live in core. **Recommendation:** keep the `@culmjs/ui` name, but switch the `ui.` prefix to `ui-` so the outline `&` line accepts it (inferred to pass; test first). For Phase 1, either move to `packages/ui` as the plan first said, or add CI that runs these specs against core's `main` tarballs. The owner's call; the standalone choice is not free.
+- **D2. Name and home.** The owner overrode the plan to a standalone repo. Measured cost so far: a stale `dist/` gave `catalogue blocks` `rows: []` until a `prepack` was added to the fixture. There is no `check:layers`. No core test runs against the kit, so a core change that breaks a block is caught only here, and only against a published version. The `no-starter` sibling spec cannot live in core. **Recommendation:** keep the `@culmjs/ui` name, but switch the `ui.` prefix to `ui-` so the outline `&` line accepts it (measured with a test-local `ui-card`). For Phase 1, either move to `packages/ui` as the plan first said, or add CI that runs these specs against core's `main` tarballs. The owner's call; the standalone choice is not free.
 - **D3. Tokens: route (a), look tokens, not the plan's route (b).** It validates on a blank site, follows dark mode, reaches a surface, needs no core change and no setup batch. It is also the smallest. For danger and focus ring, use literals with a `dark` layer inside the blocks that need them (route c), which also needs no core change. Do **not** ship `tokens` as a batch to apply, because it replaces a site's colours. If kept, ship it as data with a merge step and a warning. No plug-in API field is needed for v1.
 - **D4. When.** The owner overrode the plan to start the spike on beta.6. Cost: every number here is against `0.0.1-beta.6`. The safety patch and the API freeze may move them (catalogue text, surface rules, the MCP profile). **Recommendation:** keep the plan's gate for Phase 1, start after the plug-in API is frozen, and rerun this branch's specs (`npm test`, `npm run test:browser`) on the frozen version first.
 - **D5. Reference look: yes, a neutral default modelled on shadcn/ui's, plus four colour themes, both MIT.** The evidence shifts the weight: with route (a) the blocks take whatever `Look` the site has. Every example site has its own look, so "follows your look" matters more than the reference theme. The themes are `Look` values, not kit code.
