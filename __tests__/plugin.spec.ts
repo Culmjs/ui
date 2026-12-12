@@ -1,0 +1,11 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { checkDeclaration, createRegistry } from '@culmjs/core'
+import ui from '../src/index.ts'
+
+test('the declaration is accepted and the registry takes it', () => {
+  assert.deepEqual(checkDeclaration(ui), [])
+  const registry = createRegistry()
+  registry.use(ui)
+  assert.deepEqual(registry.blocks(), [])
+})
