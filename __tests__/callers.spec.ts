@@ -136,7 +136,7 @@ test('surface: insertBlock and setBlockSetting apply, and the text is drawn', ()
     assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
   }
   assert.ok(texts(s).includes('Plan') && texts(s).includes('Choose'))
-  // the card block's own sample text is not marked `sample`, so a surface draws it untouched
+  // pins defect: the card's sample text is drawn in a surface (not marked `sample`); flip when Phase 2 fixes it
   assert.ok(texts(s).includes('Card description'))
 })
 
@@ -204,7 +204,7 @@ test('surface sample text: lines and characters to show a card with a title, a d
     children: [
       { id: 't1', kind: 'text', props: { level: 'h3', runs: [{ text: 'Plan' }] }, ...(styled && { style: { base: { size: 24, weight: 600 } } }) },
       { id: 'd1', kind: 'text', props: { runs: [{ text: 'Pick one' }] }, ...(styled && { style: { base: { size: 14, color: 'muted' } } }) },
-      { id: 'b1', kind: 'button', props: { label: 'Choose' }, ...(styled && { style: { base: { surface: 'button', weight: 500, bg: 'brand', color: 'on-accent', size: 14, padding: [8, 16, 8, 16] } } }) },
+      { id: 'b1', kind: 'button', props: { label: 'Choose' }, ...(styled && { style: { base: { surface: 'button', weight: 500, bg: 'brand', color: 'on-accent', size: 14, padding: [10, 16, 10, 16] } } }) },
     ],
   })
   const add = (node: object) => JSON.stringify({ op: 'add', parent: 'homeroot', index: 0, node })

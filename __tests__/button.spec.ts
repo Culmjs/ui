@@ -75,6 +75,7 @@ test('every variant and size, default included, reads back', () => {
   assert.equal(fresh.size, 'md')
 })
 
+// pins defect: a hand edit reads back as 'default' instead of none; flip when Phase 2 fixes it
 test('a hand edit of one written value makes the variant read back as the default', () => {
   const root = set(inserted(), 'variant', 'outline')
   root.style!.base!.bg = '#123456'

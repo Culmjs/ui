@@ -185,11 +185,13 @@ test('showFooter hides and shows the footer of the with-footer look', () => {
   assert.deepEqual(validateSite(siteWith(hidden), registry), [])
 })
 
+// pins defect: showFooter does nothing on plain and never reads back; flip when Phase 2 fixes it
 test('showFooter on the plain look does nothing: there is no footer to hide', () => {
   const before = inserted()
   assert.deepEqual(set(before, 'showFooter', ''), before)
 })
 
+// pins defect: showFooter does nothing on plain and never reads back; flip when Phase 2 fixes it
 test('a show action does not read back, so showFooter is not in readSettings', () => {
   assert.equal('showFooter' in readSettings(registry, inserted('with-footer')), false)
   assert.equal('showFooter' in readSettings(registry, set(inserted('with-footer'), 'showFooter', '')), false)

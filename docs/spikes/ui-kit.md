@@ -18,9 +18,9 @@ Three findings stand against the plan's goal, and a fourth ruling follows from t
    - Without the change, "an agent over `culm mcp` uses one `insertBlock`" is false for the default setup.
 2. **In a surface, the kit always costs more lines, and more characters than the plain outline spelling** [measured, 0.5]. A card with a title, a description and a button:
    - **Kit:** 5 to 6 JSON lines (397 to 428 chars), or 5 lines and 252 chars in outline spelling (JSON insert lines plus `%` settings).
-   - **Plain:** 1 JSON `add` line (284 chars bare, 568 styled like the kit), or 4 outline lines (47 chars bare, 187 styled; measured in exploration in 0.5, not pinned in a test).
+   - **Plain:** 1 JSON `add` line (284 chars bare, 570 styled like the kit), or 4 outline lines (47 chars bare, 187 styled; measured in exploration in 0.5, not pinned in a test).
    - **Lines:** the kit is never cheaper: 5 to 6 against 1 in JSON, or 4 in outline.
-   - **Characters, against plain JSON `add`:** the kit wins in some spellings. Against the bare card it wins only in outline (252 against 284). Against the styled card it wins in every spelling (252 to 428 against 568).
+   - **Characters, against plain JSON `add`:** the kit wins in some spellings. Against the bare card it wins only in outline (252 against 284). Against the styled card it wins in every spelling (252 to 428 against 570).
    - **Characters, against the plain outline spelling:** the kit always loses (47 bare, 187 styled, against the kit's 252 at best).
    - Marking the card's texts `sample: true` is already measured. It still takes 5 lines and 397 chars: more lines than any plain spelling, and more characters than the bare JSON `add` and both plain outlines.
    - In a surface the kit buys the look, not fewer tokens. The plan's premise for D6 assumed the opposite.
@@ -88,7 +88,7 @@ What the numbers say:
 | Kit, outline spelling (JSON insert lines + `%` settings) | 5 | 252 | Plan, Pick one, Card content, Choose |
 | Kit, card with `sample: true` texts | 5 | 397 | Plan, Pick one, Choose |
 | Plain `add`, one nested line, bare | 1 | 284 | same |
-| Plain `add`, one nested line, styled like the kit | 1 | 568 | same |
+| Plain `add`, one nested line, styled like the kit | 1 | 570 | same |
 | Plain, outline spelling, styled (exploration) | 4 | 187 | same |
 
 ## Chosen token route
@@ -98,7 +98,7 @@ What the numbers say:
 | Route | Validates on a blank site | Dark mode | Spike card CSS | Over empty |
 |---|---|---|---|---|
 | a, look tokens | yes | yes, with no rule of its own | 2,683 | +253 |
-| b, `ui.tokens` named styles | no (`INVALID_NODE`); yes after the batch | yes (every token has `darkValue`) | 2,979 | +549 |
+| b, `tokens` named styles | no (`INVALID_NODE`); yes after the batch | yes (every token has `darkValue`) | 2,979 | +549 |
 | c, literal `#rrggbb` | yes | no; yes with a `dark` layer on every coloured node | 2,667 / 2,946 | +237 / +516 |
 
 Route (a) needs no setup, works in a surface and is the smallest of the dark-correct routes. Its gaps:
@@ -254,11 +254,12 @@ The root `package.json` of each says `"license": "MIT"`. The only other licence 
 
 - **D1. Carrier: code plug-in with `blocks`. Confirmed.** `choose` carries variants into state layers. Insert and settings work over a folder site, `culm mcp --full` and a surface. A piece cannot express a variant. Two caveats go in the design: a hand edit reads back as `default`, and `show` has no read-back (use `choose`/`set` for anything a UI must display).
 - **D2. Name and home.** The owner overrode the plan to a standalone repo. Measured cost so far: a stale `dist/` gave `catalogue blocks` `rows: []` until a `prepack` was added to the fixture. There is no `check:layers`. No core test runs against the kit, so a core change that breaks a block is caught only here, and only against a published version. The `no-starter` sibling spec cannot live in core. **Recommendation:** keep the `@culmjs/ui` name, but switch the `ui.` prefix to `ui-` so the outline `&` line accepts it (measured with a test-local `ui-card`). For Phase 1, either move to `packages/ui` as the plan first said, or add CI that runs these specs against core's `main` tarballs. The owner's call; the standalone choice is not free.
+- **D2, dependencies.** The plan's Tech Stack says "No new dependency". The branch adds `@culmjs/tools`, `@culmjs/surface` and `@modelcontextprotocol/sdk` (1.32.2, the version `@culmjs/tools` already pins, so it is deduped) as devDependencies only, for the callers and browser tests. They are not runtime dependencies.
 - **D3. Tokens: route (a), look tokens, not the plan's route (b).** It validates on a blank site, follows dark mode, reaches a surface, needs no core change and no setup batch. It is also the smallest. For danger and focus ring, use literals with a `dark` layer inside the blocks that need them (route c), which also needs no core change. Do **not** ship `tokens` as a batch to apply, because it replaces a site's colours. If kept, ship it as data with a merge step and a warning. No plug-in API field is needed for v1.
 - **D4. When.** The owner overrode the plan to start the spike on beta.6. Cost: every number here is against `0.0.1-beta.6`. The safety patch and the API freeze may move them (catalogue text, surface rules, the MCP profile). **Recommendation:** keep the plan's gate for Phase 1, start after the plug-in API is frozen, and rerun this branch's specs (`npm test`, `npm run test:browser`) on the frozen version first.
 - **D5. Reference look: yes, a neutral default modelled on shadcn/ui's, plus four colour themes, both MIT.** The evidence shifts the weight: with route (a) the blocks take whatever `Look` the site has. Every example site has its own look, so "follows your look" matters more than the reference theme. The themes are `Look` values, not kit code.
 - **D6. Paid run: yes, once, after Phase 2, and make it gate the release.** The surface brief must be in it.
-- The kit cost 5 to 6 lines against 1 there. The `sample: true` case is already measured: 5 lines and 397 chars, against a plain `add` of 1 line and 284 (bare) to 568 (styled) chars.
+- The kit cost 5 to 6 lines against 1 there. The `sample: true` case is already measured: 5 lines and 397 chars, against a plain `add` of 1 line and 284 (bare) to 570 (styled) chars.
 - In outline spelling, the kit's 252 chars lose to the styled plain outline's 187.
 - So the kit always costs more lines in a surface, and saves characters only against plain JSON. The docs must not claim a general saving. Render is not a sure win.
 - The paid run measures whether the look and fewer defects make up for that.
