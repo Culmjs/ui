@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { checkLook, createRegistry, emptySite, insertBlock, validateSite } from '@culmjs/core'
-import type { Node } from '@culmjs/core'
+import { apply, checkLook, createRegistry, emptySite, insertBlock, memoryStore, restore, validateSite } from '@culmjs/core'
+import type { Look, Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { themes } from '../src/themes.ts'
 
@@ -36,4 +36,47 @@ test('each theme carries every block', () => {
     site.pages[0].root.children = children
     assert.deepEqual(validateSite(site, registry), [], t.id)
   }
+})
+
+const LOOK: Look = {
+  id: 'plain',
+  name: 'Plain',
+  family: 'Minimal',
+  brand: '#2255aa',
+  ink: '#111111',
+  bg: '#ffffff',
+  headingFont: 'sys:serif',
+  bodyFont: 'sys:sans',
+  corners: 4,
+  dark: 'auto',
+}
+
+const mine = { colors: [{ id: 'mine', name: 'Mine', value: '#112233' as const }] }
+
+// A site with its own look and one colour style of its own, then a theme in one batch.
+async function themed() {
+  const store = memoryStore({ s: emptySite('s', LOOK) })
+  const styled = await apply(store, registry, { site: 's', baseRevision: 0, key: 'styles', ops: [{ op: 'setSiteStyles', styles: mine }] })
+  assert.ok(styled.ok, styled.ok ? '' : JSON.stringify(styled.problems))
+  const done = await apply(store, registry, { site: 's', baseRevision: styled.revision, key: 'theme', ops: [{ op: 'setLook', look: themes[1] }] })
+  return { store, before: styled.revision, done }
+}
+
+test('a theme is one setLook batch', async () => {
+  const { store, done } = await themed()
+  assert.ok(done.ok, done.ok ? '' : JSON.stringify(done.problems))
+  const head = await store.head('s')
+  assert.ok('doc' in head)
+  assert.deepEqual(head.doc.look, themes[1])
+  assert.deepEqual(head.doc.styles?.colors, mine.colors)
+})
+
+test('restore undoes it', async () => {
+  const { store, before, done } = await themed()
+  assert.ok(done.ok)
+  const back = await restore(store, registry, { site: 's', to: before, baseRevision: done.revision, key: 'undo' })
+  assert.ok(back.ok, back.ok ? '' : JSON.stringify(back.problems))
+  const head = await store.head('s')
+  assert.ok('doc' in head)
+  assert.deepEqual(head.doc.look, LOOK)
 })
