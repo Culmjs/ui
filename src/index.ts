@@ -16,3 +16,4 @@ const plugin: Plugin = {
 export default plugin
 
 export { COLOURS, DANGER } from './tokens.ts'
+export { themes } from './themes.ts'
