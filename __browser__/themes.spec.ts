@@ -31,6 +31,7 @@ const buttons: Node[] = VARIANTS.map((v, i) => {
 })
 const dialog = insertBlock(registry, 'ui.dialog', 'default', 'dlg')
 assert.ok(dialog.ok)
+const FILLED = ['button default', 'button secondary', 'button destructive', 'dialog trigger'] // secondary is a soft tint (accentSoft, then line): the nearest readable-text fills still sit near the page, so its floor is lower
 const targets = [...VARIANTS.map((v) => `button ${v}`), 'dialog trigger']
 
 let dir: string
@@ -63,7 +64,15 @@ const READ = (el: string) => `(() => {
   const color = rgb(getComputedStyle(el).color).slice(0, 3)
   let n = el, bg = [0, 0, 0, 0]
   while (n && (bg = rgb(getComputedStyle(n).backgroundColor))[3] === 0) n = n.parentElement
-  return { color, bg: bg.slice(0, 3), css: getComputedStyle(el).color + ' on ' + getComputedStyle(n || el).backgroundColor }
+  const probe = document.createElement('i')
+  probe.style.color = 'var(--s-bg)'
+  document.querySelector('.s-site').appendChild(probe)
+  const page = rgb(getComputedStyle(probe).color).slice(0, 3)
+  probe.remove()
+  // opacity fades the text and the fill together, so both are blended over the page before they are compared
+  const o = Number(getComputedStyle(el).opacity)
+  const mix = (c) => c.map((v, i) => o * v + (1 - o) * page[i])
+  return { color: mix(color), bg: mix(bg.slice(0, 3)), page, opacity: o, css: getComputedStyle(el).color + ' on ' + getComputedStyle(n || el).backgroundColor + ', opacity ' + o }
 })()`
 
 for (const t of themes) {
@@ -75,6 +84,7 @@ for (const t of themes) {
       b.dataset.t = t.startsWith('btn-') ? 'button ' + t.slice(4) : t === 'Open dialog' ? 'dialog trigger' : ''
     })`)
     const failures: string[] = []
+    const rest: Record<string, number[]> = {}
     for (const scheme of ['light', 'dark']) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
       for (const target of targets) {
@@ -85,10 +95,18 @@ for (const t of themes) {
           assert.ok(nodeId, `no element for ${target} (${sel})`)
           await page.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: state === 'hover' ? ['hover'] : [] })
           await new Promise((r) => setTimeout(r, 400)) // let any transition settle
-          const got = await page.eval<{ color: number[]; bg: number[]; css: string }>(READ(`document.querySelector(${JSON.stringify(sel)})`))
+          const got = await page.eval<{ color: number[]; bg: number[]; page: number[]; opacity: number; css: string }>(READ(`document.querySelector(${JSON.stringify(sel)})`))
           const c = contrast(got.color, got.bg)
           console.log(`${t.id} ${scheme} ${target} ${state}: ${c.toFixed(2)} (${got.css})`)
           if (c < 4.5) failures.push(`${scheme} ${target} ${state}: ${c.toFixed(2)} (${got.css})`)
+          // A filled button must still show its shape against the page, at rest and on hover.
+          if (FILLED.includes(target)) {
+            const edge = contrast(got.bg, got.page)
+            console.log(`${t.id} ${scheme} ${target} ${state} fill vs page: ${edge.toFixed(2)}`)
+            if (state === 'rest') rest[`${scheme} ${target}`] = got.bg
+            else if (got.bg.every((v, i) => Math.abs(v - rest[`${scheme} ${target}`][i]) < 0.5)) failures.push(`${scheme} ${target}: the hover fill is the same as at rest`)
+            if (edge < (target === 'button secondary' ? (state === 'hover' ? 1.3 : 1.1) : 1.5)) failures.push(`${scheme} ${target} ${state}: fill vs page ${edge.toFixed(2)}`)
+          }
         }
       }
     }

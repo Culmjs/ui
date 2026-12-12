@@ -27,7 +27,7 @@ const tree: Node = {
   name: 'Dialog',
   slot: {},
   children: [
-    button('trigger', 'Trigger', 'Open dialog', 'show-modal', { bg: 'brand', color: 'on-accent' }, { bg: 'deep', color: 'on-deep' }),
+    button('trigger', 'Trigger', 'Open dialog', 'show-modal', { bg: 'brand', color: 'on-accent' }, { bg: 'ink', opacity: 0.9 }),
     {
       id: 'panel',
       kind: 'column',

@@ -8,8 +8,8 @@ const variants = {
     write: {
       '$root.style.base.bg': 'brand',
       '$root.style.base.color': 'on-accent',
-      '$root.style.hover.bg': 'deep',
-      '$root.style.hover.color': 'on-deep',
+      '$root.style.hover.bg': 'ink',
+      '$root.style.hover.opacity': 0.9,
     },
   },
   secondary: {
@@ -78,7 +78,7 @@ export const button: BlockDef = {
             size: 14,
             padding: [10, 16, 10, 16],
           },
-          hover: { bg: 'deep', color: 'on-deep' },
+          hover: { bg: 'ink', opacity: 0.9 },
         },
       },
     },
