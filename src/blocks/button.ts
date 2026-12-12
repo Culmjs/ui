@@ -1,7 +1,8 @@
 import type { BlockDef } from '@culmjs/core'
+import { DANGER } from '../tokens.ts'
 
 // Choosing a variant first clears every path any variant writes (bg, color, border, hover bg), then writes the chosen one.
-// "#dc2626" is a literal: core has no danger colour token.
+// Destructive reads DANGER: core has no danger colour token.
 const variants = {
   default: {
     write: {
@@ -35,9 +36,9 @@ const variants = {
   },
   destructive: {
     write: {
-      '$root.style.base.bg': '#dc2626',
-      '$root.style.base.color': '#ffffff',
-      '$root.style.hover.bg': '#b91c1c',
+      '$root.style.base.bg': DANGER.bg,
+      '$root.style.base.color': DANGER.ink,
+      '$root.style.hover.bg': DANGER.hover,
     },
   },
 }

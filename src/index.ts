@@ -15,4 +15,4 @@ const plugin: Plugin = {
 
 export default plugin
 
-export { tokens } from './tokens.ts'
+export { COLOURS, DANGER } from './tokens.ts'

@@ -11,9 +11,8 @@ import {
   readSettings,
   validateSite,
 } from '@culmjs/core'
-import type { Look, Node, SiteDocument } from '@culmjs/core'
+import type { Look, Node, Op, SiteDocument } from '@culmjs/core'
 import ui from '../src/index.ts'
-import { tokens } from '../src/tokens.ts'
 
 const LOOK: Look = {
   id: 'plain',
@@ -54,6 +53,26 @@ const cssOf = (site: SiteDocument): string => {
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
   return page.css
 }
+
+// Route (b): the site-styles batch the package used to export; kept here as the measurement's data.
+const colour = (id: string, name: string, value: `#${string}`, darkValue: `#${string}`) => ({ id, name, value, darkValue })
+const tokens: Op[] = [
+  {
+    op: 'setSiteStyles',
+    styles: {
+      colors: [
+        colour('muted', 'Muted', '#f4f4f5', '#27272a'),
+        colour('muted-ink', 'Muted ink', '#71717a', '#a1a1aa'),
+        colour('line', 'Line', '#e4e4e7', '#27272a'),
+        colour('card', 'Card', '#ffffff', '#18181b'),
+        colour('card-ink', 'Card ink', '#18181b', '#fafafa'),
+        colour('danger', 'Danger', '#dc2626', '#ef4444'),
+        colour('danger-ink', 'Danger ink', '#ffffff', '#fafafa'),
+        colour('ring', 'Ring', '#a1a1aa', '#71717a'),
+      ],
+    },
+  },
+]
 
 const withTokens = (): SiteDocument => {
   const r = plan(emptySite('Ada', LOOK), registry, { site: 's', baseRevision: 0, key: 'tokens', ops: tokens })
