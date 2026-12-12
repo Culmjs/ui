@@ -11,17 +11,18 @@ Each fact is tagged **[measured]** (a test or script produced it, named in the r
 
 "Site tier only" means the go does not extend to the surface claim. In a surface, `insertBlock` and `setBlockSetting` work and the look tokens arrive (measured). Use there should still be planned for the look, not for fewer output tokens (item 2), and the surface tier of six of the v1 blocks is unchecked.
 
-Three findings stand against the plan's goal. The owner must rule on each before Phase 1:
+Three findings stand against the plan's goal, and a fourth ruling follows from the `&` refusal (below the list). The owner must rule on all four before Phase 1:
 
 1. **The default `culm mcp` profile cannot reach a plug-in block** [measured, 0.5]. It has no `catalogue` and no `apply`. `write` refuses `insertBlock` ("Use insert, update, move, remove, theme, addPage, removePage or setPage."). An agent reaches the kit only with `--full`. Fixing this is a change in `@culmjs/tools`. The plan's rule allows no core change, so this needs a ruling.
    - **If the owner refuses the tools change,** the kit is for folder sites, `culm mcp --full` and surfaces only. The plan's goal line ("an agent over `culm mcp` ... used with one `insertBlock`") must then be rewritten to say `--full`, and the docs must tell users to start `culm mcp --full` to use the kit.
    - Without the change, "an agent over `culm mcp` uses one `insertBlock`" is false for the default setup.
-2. **In a surface, the kit costs more output, not less** [measured, 0.5]. A card with a title, a description and a button:
+2. **In a surface, the kit always costs more lines, and more characters than the plain outline spelling** [measured, 0.5]. A card with a title, a description and a button:
    - **Kit:** 5 to 6 JSON lines (397 to 428 chars), or 5 lines and 252 chars in outline spelling (JSON insert lines plus `%` settings).
    - **Plain:** 1 JSON `add` line (284 chars bare, 568 styled like the kit), or 4 outline lines (47 chars bare, 187 styled; measured in exploration in 0.5, not pinned in a test).
-   - The kit is cheaper in only one comparison: against the styled plain card in JSON spelling (397–428 against 568 chars), and even there it takes more lines.
-   - Against every other plain spelling the kit costs more lines and more characters. The cheapest plain spelling that matches the kit's look, outline styled at 187 chars, beats the cheapest kit spelling, outline at 252.
-   - Marking the card's texts `sample: true` is already measured. It still takes 5 lines and 397 chars, which is more than a plain `add`.
+   - **Lines:** the kit is never cheaper: 5 to 6 against 1 in JSON, or 4 in outline.
+   - **Characters, against plain JSON `add`:** the kit wins in some spellings. Against the bare card it wins only in outline (252 against 284). Against the styled card it wins in every spelling (252 to 428 against 568).
+   - **Characters, against the plain outline spelling:** the kit always loses (47 bare, 187 styled, against the kit's 252 at best).
+   - Marking the card's texts `sample: true` is already measured. It still takes 5 lines and 397 chars: more lines than any plain spelling, and more characters than the bare JSON `add` and both plain outlines.
    - In a surface the kit buys the look, not fewer tokens. The plan's premise for D6 assumed the opposite.
 3. **The example pages already sit at the CSS ceiling.**
    - [measured, 0.6] The 136 example pages, compiled with `compilePage` on beta.6, have a median of 15,380 B of CSS, and 58 are over 16,000.
@@ -30,7 +31,7 @@ Three findings stand against the plan's goal. The owner must rule on each before
    - These pages are feature stress-tests (see the survey), not typical sites.
    - The kit's blocks are small, but they land on pages with little or no room left under the default. That holds unless a block replaces CSS the page would otherwise write, which is not measured.
 
-The outline `&` line refusing dotted ids can be fixed inside the kit by renaming `ui.card` to `ui-card` [measured, 0.6]. A test-local copy of the card under the id `ui-card` is accepted by the declaration check. `&ui-card.c1 plain` places it through the outline spelling, and `%c1 title=Plan` sets it (`callers.spec.ts`, last test). So that finding is **a non-blocker only if the owner accepts the rename under D2**.
+The outline `&` line refusing dotted ids can be fixed inside the kit by renaming `ui.card` to `ui-card` [measured, 0.6]. A test-local copy of the card under the id `ui-card` is accepted by the declaration check. `&ui-card.c1 plain` places it through the outline spelling, and `%c1 title=Plan` sets it (`callers.spec.ts`, last test). So that finding is **a non-blocker only if the owner accepts the rename under D2**. This is the fourth ruling.
 - The plan's D2 says "block ids prefixed `ui.`".
 - The alternative is to let core's `&` pattern (`[a-z][a-z0-9-]*`) accept a dot, which is a core change and needs its own ruling.
 - Until D2 is ruled on, the v1 list below keeps the `ui.` ids.
@@ -257,9 +258,9 @@ The root `package.json` of each says `"license": "MIT"`. The only other licence 
 - **D4. When.** The owner overrode the plan to start the spike on beta.6. Cost: every number here is against `0.0.1-beta.6`. The safety patch and the API freeze may move them (catalogue text, surface rules, the MCP profile). **Recommendation:** keep the plan's gate for Phase 1, start after the plug-in API is frozen, and rerun this branch's specs (`npm test`, `npm run test:browser`) on the frozen version first.
 - **D5. Reference look: yes, a neutral default modelled on shadcn/ui's, plus four colour themes, both MIT.** The evidence shifts the weight: with route (a) the blocks take whatever `Look` the site has. Every example site has its own look, so "follows your look" matters more than the reference theme. The themes are `Look` values, not kit code.
 - **D6. Paid run: yes, once, after Phase 2, and make it gate the release.** The surface brief must be in it.
-- The kit cost 5 to 6 lines against 1 there, and the `sample: true` case is already measured: 5 lines and 397 chars, more than a plain `add` (1 line, 284 to 568 chars).
+- The kit cost 5 to 6 lines against 1 there. The `sample: true` case is already measured: 5 lines and 397 chars, against a plain `add` of 1 line and 284 (bare) to 568 (styled) chars.
 - In outline spelling, the kit's 252 chars lose to the styled plain outline's 187.
-- So the kit does not save output in a surface, and the docs must not claim it does. Render is not a sure win.
+- So the kit always costs more lines in a surface, and saves characters only against plain JSON. The docs must not claim a general saving. Render is not a sure win.
 - The paid run measures whether the look and fewer defects make up for that.
 
 ## What Phase 0 did not settle
