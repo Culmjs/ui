@@ -1,0 +1,86 @@
+import test, { after, before } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { createRegistry } from '@culmjs/core'
+import { createSurface } from '@culmjs/surface'
+import ui from '../src/index.ts'
+import { CULM, kitSite, LOOK, removeSite } from '../__tests__/fixture.ts'
+import { openPage, type Page } from './chrome.ts'
+
+test('folder site: culm check measures the page with the button and the card and finds nothing', async () => {
+  const site = await kitSite()
+  try {
+    // the tools' own path: the CLI binary, which opens Chrome (CULM_CHROME, or the system Chrome) over its DevTools pipe
+    const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
+    console.log(`SPIKE culm check: exit ${r.status}; stdout ${JSON.stringify(r.stdout)}; stderr ${JSON.stringify(r.stderr)}`)
+    assert.equal(r.status, 0, r.stdout + r.stderr)
+    assert.match(r.stdout, /: 0 findings, 0 not measured\./)
+  } finally {
+    await removeSite(site)
+  }
+})
+
+let dir: string
+let page: Page
+before(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'culm-ui-mount-'))
+  await writeFile(join(dir, 'index.html'), '<!doctype html><meta charset="utf-8"><body style="margin:0"><div id="host"></div>')
+  page = await openPage(pathToFileURL(join(dir, 'index.html')).href, 800, 600)
+})
+after(async () => {
+  await page?.close()
+  await rm(dir, { recursive: true, force: true })
+})
+
+test('surface mount: the card and the button are drawn in Chrome, with the look tokens in light and dark', async () => {
+  const registry = createRegistry()
+  registry.use(ui)
+  const made = createSurface({ registry, profile: { kinds: ['column', 'row', 'text', 'button'], blocks: ['ui.button', 'ui.card'], layout: 'desktop', elements: 40, depth: 8 }, look: LOOK })
+  assert.ok(made.ok)
+  const home = { page: 'home' }
+  const r = made.surface.apply([
+    { op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.card', look: 'plain', id: 'c1' },
+    { op: 'setBlockSetting', tree: home, id: 'c1', key: 'title', value: 'Plan' },
+    { op: 'insertBlock', tree: home, parent: 'c1.content', index: 1, block: 'ui.button', look: 'default', id: 'b1' },
+    { op: 'setBlockSetting', tree: home, id: 'b1', key: 'label', value: 'Choose' },
+  ] as never[])
+  assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
+
+  const mount = await readFile(join(import.meta.dirname, '../node_modules/@culmjs/surface/dist/mount.js'), 'utf8')
+  const drawn = await page.eval<boolean>(`(async () => {
+    const { mountSurface } = await import(URL.createObjectURL(new Blob([${JSON.stringify(mount)}], { type: 'text/javascript' })))
+    window.view = mountSurface(document.getElementById('host'), { onAction() {} })
+    return window.view.patch(${JSON.stringify(made.surface.snapshot())})
+  })()`)
+  assert.equal(drawn, true)
+
+  const read = () =>
+    page.eval<Record<string, string>>(`(() => {
+      const root = document.getElementById('host').shadowRoot
+      const q = (id) => root.querySelector('[data-id="' + id + '"]')
+      const s = (id, p) => getComputedStyle(q(id))[p]
+      return { title: q('c1.title').textContent, button: q('b1').textContent,
+        cardBg: s('c1', 'backgroundColor'), cardInk: s('c1', 'color'), cardRadius: s('c1', 'borderTopLeftRadius'), cardBorder: s('c1', 'borderTopWidth'),
+        titleSize: s('c1.title', 'fontSize'), mutedInk: s('c1.description', 'color'), buttonBg: s('b1', 'backgroundColor'), buttonInk: s('b1', 'color') }
+    })()`)
+  // the look is dark: 'auto', so the page follows the machine; fix the scheme before each read
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
+  const light = await read()
+  console.log(`SPIKE mount light: ${JSON.stringify(light)}`)
+  assert.equal(light.title, 'Plan')
+  assert.equal(light.button, 'Choose')
+  assert.equal(light.cardBg, 'rgb(255, 255, 255)') // look bg
+  assert.equal(light.cardInk, 'rgb(17, 17, 17)') // look ink
+  assert.equal(light.cardRadius, '4px') // look corners
+  assert.equal(light.buttonBg, 'rgb(34, 85, 170)') // look brand
+
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] })
+  const dark = await read()
+  console.log(`SPIKE mount dark: ${JSON.stringify(dark)}`)
+  assert.equal(dark.cardBg, 'rgb(22, 21, 27)') // the look's derived dark bg, #16151b
+  assert.equal(dark.cardInk, 'rgb(236, 235, 240)')
+})

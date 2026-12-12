@@ -1,0 +1,87 @@
+import { execFileSync } from 'node:child_process'
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import type { Look } from '@culmjs/core'
+
+export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+export const CULM = join(REPO, 'node_modules/@culmjs/tools/bin/culm.js')
+
+export const LOOK: Look = {
+  id: 'plain',
+  name: 'Plain',
+  family: 'Minimal',
+  brand: '#2255aa',
+  ink: '#111111',
+  bg: '#ffffff',
+  headingFont: 'sys:serif',
+  bodyFont: 'sys:sans',
+  corners: 4,
+  dark: 'auto',
+}
+
+// A plug-in is imported from <project>/node_modules/<name>, so the fixture symlinks the repo there; the repo's exports point at dist/.
+// dist/ is gitignored and goes stale, so build it once per process.
+let built = false
+function buildKit() {
+  if (built) return
+  execFileSync('npm', ['run', 'prepack'], { cwd: REPO, stdio: 'pipe' })
+  built = true
+}
+
+/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. Remove it with `rm(dir, { recursive: true, force: true })`. */
+export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<string> {
+  buildKit()
+  const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
+  try {
+    execFileSync('node', [CULM, 'init', join(dir, 'site')], { stdio: 'pipe' })
+    const site = join(dir, 'site')
+    await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins, out: 'dist' }))
+    await mkdir(join(site, 'node_modules/@culmjs'), { recursive: true })
+    await symlink(REPO, join(site, 'node_modules/@culmjs/ui'))
+    if (plugins.length)
+      await writeFile(
+        join(site, 'pages/home.json'),
+        JSON.stringify({
+          id: 'home',
+          title: 'Home',
+          slug: '/',
+          on: true,
+          inMenu: true,
+          inFooter: false,
+          icon: '',
+          root: {
+            id: 'homeroot',
+            kind: 'column',
+            name: 'Page',
+            style: { base: { padding: [40, 16, 40, 16], align: 'center', gap: 16 } },
+            children: [
+              // the shapes `culm init` writes: sections in a centred inner column, so the blocks sit in a row below a hero
+              {
+                kind: 'column',
+                id: 'hero',
+                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
+                children: [{ kind: 'text', id: 'heading', props: { level: 'h1', textStyle: 'h1', runs: [{ text: 'Kit' }] } }],
+              },
+              {
+                kind: 'row',
+                id: 'blocks',
+                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16, wrap: true, align: 'start' } },
+                children: [
+                  { block: 'ui.button', id: 'btn1', label: 'Get started' },
+                  { block: 'ui.card', id: 'card1', title: 'Hello', description: 'A card on look tokens' },
+                ],
+              },
+            ],
+          },
+        }),
+      )
+    return site
+  } catch (e) {
+    await rm(dir, { recursive: true, force: true })
+    throw e
+  }
+}
+
+export const removeSite = (site: string) => rm(dirname(site), { recursive: true, force: true })

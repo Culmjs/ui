@@ -27,6 +27,8 @@
   },
   "devDependencies": {
     "@culmjs/core": "0.0.1-beta.6",
+    "@culmjs/surface": "0.0.1-beta.6",
+    "@culmjs/tools": "0.0.1-beta.6",
     "@types/node": "^22",
     "tsx": "4.23.15",
     "typescript": ">=5.7"

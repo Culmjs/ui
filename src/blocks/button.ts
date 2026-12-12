@@ -42,9 +42,10 @@ const variants = {
   },
 }
 
+// md is 44 px tall (14 px text, 10 px padding): the tap target the measure asks for on a phone. sm is shorter and fails it.
 const sizes = {
   sm: { write: { '$root.style.base.size': 13, '$root.style.base.padding': [6, 12, 6, 12] } },
-  md: { write: { '$root.style.base.size': 14, '$root.style.base.padding': [8, 16, 8, 16] } },
+  md: { write: { '$root.style.base.size': 14, '$root.style.base.padding': [10, 16, 10, 16] } },
   lg: { write: { '$root.style.base.size': 16, '$root.style.base.padding': [12, 24, 12, 24] } },
 }
 
@@ -73,7 +74,7 @@ export const button: BlockDef = {
             bg: 'brand',
             color: 'on-accent',
             size: 14,
-            padding: [8, 16, 8, 16],
+            padding: [10, 16, 10, 16],
           },
           hover: { bg: 'deep' },
         },
