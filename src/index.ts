@@ -1,4 +1,5 @@
 import type { Plugin } from '@culmjs/core'
+import { button } from './blocks/button.ts'
 
 /** The Culm UI kit: components as blocks. Data only, no functions. */
 const plugin: Plugin = {
@@ -7,7 +8,7 @@ const plugin: Plugin = {
   api: [2],
   runs: ['load', 'edit', 'build'],
   trust: 'declarative',
-  blocks: [],
+  blocks: [button],
 }
 
 export default plugin

@@ -1,0 +1,106 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  applySetting,
+  createRegistry,
+  emptySite,
+  insertBlock,
+  isAsInserted,
+  readSettings,
+  validateSite,
+} from '@culmjs/core'
+import type { Look, Node } from '@culmjs/core'
+import ui from '../src/index.ts'
+
+const LOOK: Look = {
+  id: 'plain',
+  name: 'Plain',
+  family: 'Minimal',
+  brand: '#2255aa',
+  ink: '#111111',
+  bg: '#ffffff',
+  headingFont: 'sys:serif',
+  bodyFont: 'sys:sans',
+  corners: 4,
+  dark: 'auto',
+}
+
+const registry = createRegistry()
+registry.use(ui)
+
+const inserted = (): Node => {
+  const r = insertBlock(registry, 'ui.button', 'default', 'b1')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+
+const set = (root: Node, key: string, value: Parameters<typeof applySetting>[3]) => {
+  const r = applySetting(registry, root, key, value)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+
+test('the registry takes the dotted block id and insertBlock returns a button', () => {
+  assert.equal(registry.block('ui.button')?.id, 'ui.button')
+  const root = inserted()
+  assert.equal(root.kind, 'button')
+  assert.equal(root.id, 'b1')
+})
+
+test('variant outline changes bg, border and the hover layer in one step', () => {
+  const before = inserted()
+  const after = set(before, 'variant', 'outline')
+  assert.notDeepEqual(after.style?.base?.bg, before.style?.base?.bg)
+  assert.equal(before.style?.base?.border, undefined)
+  assert.ok(after.style?.base?.border)
+  assert.notDeepEqual(after.style?.hover?.bg, before.style?.hover?.bg)
+  assert.equal(readSettings(registry, after).variant, 'outline')
+})
+
+test('variant default after outline leaves nothing outline wrote', () => {
+  const before = inserted()
+  const back = set(set(before, 'variant', 'outline'), 'variant', 'default')
+  assert.equal(back.style?.base?.border, undefined)
+  assert.deepEqual(back, before)
+  assert.ok(isAsInserted(registry, back))
+})
+
+test('every variant and size, default included, reads back', () => {
+  for (const v of ['default', 'secondary', 'outline', 'ghost', 'destructive'])
+    assert.equal(readSettings(registry, set(inserted(), 'variant', v)).variant, v)
+  for (const s of ['sm', 'md', 'lg'])
+    assert.equal(readSettings(registry, set(inserted(), 'size', s)).size, s)
+  const fresh = readSettings(registry, inserted())
+  assert.equal(fresh.variant, 'default')
+  assert.equal(fresh.size, 'md')
+})
+
+test('a hand edit of one written value stops the variant reading back as that variant', () => {
+  const root = set(inserted(), 'variant', 'outline')
+  root.style!.base!.bg = '#123456'
+  const read = readSettings(registry, root).variant
+  assert.notEqual(read, 'outline')
+  assert.notEqual(read, 'ghost')
+})
+
+test('size changes do not disturb the variant, and the reverse', () => {
+  const root = set(set(inserted(), 'variant', 'destructive'), 'size', 'lg')
+  assert.deepEqual(
+    [readSettings(registry, root).variant, readSettings(registry, root).size],
+    ['destructive', 'lg'],
+  )
+})
+
+test('label and link are written and read back', () => {
+  const root = set(set(inserted(), 'label', 'Get started'), 'link', { url: '/start' })
+  assert.deepEqual(root.props?.link, { url: '/start' })
+  const s = readSettings(registry, root)
+  assert.equal(s.label, 'Get started')
+  assert.deepEqual(s.link, { url: '/start' })
+})
+
+test('a blank site holding the block validates clean', () => {
+  const site = emptySite('Ada', LOOK)
+  site.pages[0].root.children = [set(inserted(), 'variant', 'outline')]
+  assert.deepEqual(validateSite(site, registry), [])
+})
