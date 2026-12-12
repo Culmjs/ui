@@ -5,9 +5,10 @@ import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { buildSite, createMcpServer, folderMcpOptions, openProject } from '@culmjs/tools'
-import { createRegistry } from '@culmjs/core'
+import { createRegistry, type Node } from '@culmjs/core'
 import { createSurface, describeSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
+import { cardBlock } from '../src/blocks/card.ts'
 import { kitSite, LOOK, removeSite } from './fixture.ts'
 
 test('folder site: a project with the kit as its plug-in loads and builds', async () => {
@@ -27,8 +28,10 @@ test('folder site: a project with the kit as its plug-in loads and builds', asyn
 })
 
 // An in-memory MCP client over the folder, the way `culm mcp` serves it.
-async function serve(site: string) {
-  const server = createMcpServer(await folderMcpOptions(site, await openProject(site), undefined, undefined, { local: true }))
+async function serve(site: string, jsonOps = false) {
+  const options = await folderMcpOptions(site, await openProject(site), undefined, undefined, { local: true })
+  // `culm mcp` serves jsonOps unless --full is given
+  const server = createMcpServer(jsonOps ? { ...options, jsonOps } : options)
   const [a, b] = InMemoryTransport.createLinkedPair()
   const client = new Client({ name: 'test', version: '0' })
   await Promise.all([server.connect(b), client.connect(a)])
@@ -37,10 +40,10 @@ async function serve(site: string) {
     const text = (r.content as { text: string }[])[0].text
     return { error: r.isError === true, text, json: JSON.parse(text) }
   }
-  return { call, close: () => client.close() }
+  return { call, tools: async () => (await client.listTools()).tools.map((t) => t.name), close: () => client.close() }
 }
 
-test('MCP: catalogue blocks lists the three ids; an insert and a setting change apply', async () => {
+test('MCP --full: catalogue blocks lists the three ids; an insert and a setting change apply', async () => {
   const [kit, bare] = [await kitSite(), await kitSite([])]
   const withKit = await serve(kit)
   const without = await serve(bare)
@@ -77,6 +80,26 @@ test('MCP: catalogue blocks lists the three ids; an insert and a setting change 
   } finally {
     await Promise.all([withKit.close(), without.close()])
     await Promise.all([removeSite(kit), removeSite(bare)])
+  }
+})
+
+test('MCP default profile (what `culm mcp` serves without --full): no catalogue and no block operation, so the kit is not reachable', async () => {
+  const site = await kitSite()
+  const mcp = await serve(site, true)
+  try {
+    const tools = await mcp.tools()
+    console.log(`SPIKE default MCP profile tools: ${tools.join(', ')}`)
+    assert.ok(!tools.includes('catalogue') && !tools.includes('apply'))
+    const cat = await mcp.call('catalogue', { what: 'blocks' })
+    assert.equal(cat.error, true)
+    const rev = (await mcp.call('describe')).json.revision as number
+    const w = await mcp.call('write', { baseRevision: rev, page: 'home', ops: [{ op: 'insertBlock', parent: 'homeroot', index: 0, block: 'ui.card', look: 'plain', id: 'card9' }] })
+    console.log(`SPIKE default MCP write insertBlock: ${w.text}`)
+    assert.equal(w.error, true)
+    assert.equal(w.json.problems[0].code, 'INVALID_OPERATION')
+  } finally {
+    await mcp.close()
+    await removeSite(site)
   }
 })
 
@@ -128,7 +151,10 @@ test('surface: ui.dialog is refused with surface.overlay, and a block outside pr
     assert.equal(p.rule, 'surface.overlay')
     assert.equal(p.message, 'A surface cannot have a layer or a command that opens one.')
   }
-  // the profile does not list it: the same insert on a profile with ui.dialog in blocks reaches the overlay rule, without it the block rule comes first
+  // ui.dialog is not in profile.blocks, and the refusal still names only the overlay rule: no surface.block problem comes with it
+  assert.ok(!profile.blocks.includes('ui.dialog'))
+  assert.ok(r.problems.every((p) => p.rule !== 'surface.block'))
+  // a block that is neither listed nor refused for its content gets surface.block
   const narrow = createSurface({ registry, profile: { ...profile, blocks: ['ui.button'] }, look: LOOK })
   assert.ok(narrow.ok)
   const b = narrow.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.card', look: 'plain', id: 'c1' } as never])
@@ -199,7 +225,25 @@ test('surface sample text: lines and characters to show a card with a title, a d
   assert.ok(shown['kit, card keeps "Card content"'].includes('Card content'))
   console.log(`SPIKE kit lines:\n${[...kit, removeBody].join('\n')}\nSPIKE plain line:\n${add(card(true))}`)
 
-  // the outline spelling cannot place a dotted block id at all
+  // the same card with `sample: true` on its texts: untouched sample text is not drawn, so no line removes the body
+  const mark = (n: Node): Node => ({
+    ...n,
+    ...(n.kind === 'text' && { props: { ...n.props, sample: true } }),
+    ...(n.children && { children: n.children.map(mark) }),
+  })
+  const sampled = createRegistry()
+  sampled.use({ ...ui, blocks: [ui.blocks![0], { ...cardBlock, looks: cardBlock.looks.map((l) => ({ ...l, tree: mark(l.tree) })) }] })
+  const m = createSurface({ registry: sampled, profile, look: LOOK })
+  assert.ok(m.ok)
+  write(m.surface, kit)
+  console.log(`SPIKE sample text: kit with sample:true on the card texts: ${kit.length} lines, ${kit.join('\n').length} chars, shows ${JSON.stringify(texts(m.surface))}`)
+  assert.deepEqual(texts(m.surface), ['Plan', 'Pick one', 'Choose'])
+  const first = createSurface({ registry: sampled, profile, look: LOOK })
+  assert.ok(first.ok)
+  write(first.surface, kit.slice(0, 1))
+  assert.deepEqual(texts(first.surface), [], 'an inserted card shows none of its sample text')
+
+  // the outline spelling cannot place a dotted block id with `&`; a JSON line passes through it, and `%` sets a setting
   const s = newSurface()
   const stream = s.stream({ spelling: 'outline' })
   const step = stream.write('&ui.card.c1 plain\n')
@@ -207,4 +251,16 @@ test('surface sample text: lines and characters to show a card with a title, a d
   const bad = [...step.lines, ...last.lines].find((l) => !l.ok)
   assert.ok(bad && !bad.ok)
   console.log(`SPIKE outline &ui.card.c1: ${JSON.stringify(bad.problems)}`)
+
+  const mixed = newSurface()
+  const outline = [kit[0], '%c1 title=Plan', '%c1 description="Pick one"', kit[3], '%b1 label=Choose']
+  const out = mixed.stream({ spelling: 'outline' })
+  const steps = [out.write(outline.join('\n') + '\n'), out.close()]
+  assert.deepEqual(steps.flatMap((x) => x.lines).filter((l) => !l.ok), [])
+  assert.deepEqual(texts(mixed), ['Plan', 'Pick one', 'Card content', 'Choose'])
+  console.log(`SPIKE outline with JSON insert lines and % settings: ${outline.length} lines, ${outline.join('\n').length} chars`)
+  const d = describeSurface(registry, profile, { spelling: 'outline' })
+  assert.ok(d.ok)
+  const taught = d.text.split('\n').filter((l) => /^(Other lines|- ui\.)/.test(l))
+  console.log(`SPIKE describeSurface outline (${d.text.length} chars) block lines: ${JSON.stringify(taught)}`)
 })

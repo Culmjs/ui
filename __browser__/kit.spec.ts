@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createRegistry } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
@@ -50,7 +50,7 @@ test('surface mount: the card and the button are drawn in Chrome, with the look 
   ] as never[])
   assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
 
-  const mount = await readFile(join(import.meta.dirname, '../node_modules/@culmjs/surface/dist/mount.js'), 'utf8')
+  const mount = await readFile(fileURLToPath(import.meta.resolve('@culmjs/surface/mount')), 'utf8')
   const drawn = await page.eval<boolean>(`(async () => {
     const { mountSurface } = await import(URL.createObjectURL(new Blob([${JSON.stringify(mount)}], { type: 'text/javascript' })))
     window.view = mountSurface(document.getElementById('host'), { onAction() {} })
