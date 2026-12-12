@@ -14,21 +14,44 @@ const contrast = (a: string, b: string) => {
   return (hi + 0.05) / (lo + 0.05)
 }
 
+type Block = NonNullable<typeof ui.blocks>[number]
+
 // Everything a block can put on a page: its look trees and the values its `choose` options write.
-const parts = (b: NonNullable<typeof ui.blocks>[number]): unknown[] => [
+const parts = (b: Block): unknown[] => [
   ...b.looks.map(l => l.tree),
   ...(b.settings ?? []).flatMap(s => (s.actions ?? []).flatMap(a => (a.do === 'choose' ? Object.values(a.options).map(o => o.write) : []))),
 ]
 
-test('every block colour is a core token or a DANGER value', () => {
+// Every colour problem in the blocks, each naming the block and the value.
+const problems = (blocks: Block[]): string[] => {
   const allowed = new Set<string>(Object.values(DANGER))
-  for (const b of ui.blocks!) {
-    for (const p of parts(b)) {
+  return blocks.flatMap(b =>
+    parts(b).flatMap(p => {
       const json = JSON.stringify(p)
-      assert.ok(!/\{"style":"/.test(json), `${b.id}: a {"style": id} colour reference`)
-      for (const hex of json.match(/#[0-9a-fA-F]{6}\b/g) ?? []) assert.ok(allowed.has(hex), `${b.id}: ${hex} is no DANGER value`)
-    }
-  }
+      const hex = json.match(/#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?(?![0-9a-fA-F])/g) ?? []
+      return [
+        ...(/\{"style":"/.test(json) ? [`${b.id}: a {"style": id} colour reference`] : []),
+        ...hex.filter(h => !allowed.has(h)).map(h => `${b.id}: ${h} is no DANGER value`),
+      ]
+    }),
+  )
+}
+
+test('every block colour is a core token or a DANGER value', () => {
+  assert.deepEqual(problems(ui.blocks!), [])
+})
+
+test('the scan reports a stray literal in a choose write and a {style} reference', () => {
+  const fake = (id: string, write: Record<string, unknown>): Block => ({
+    id,
+    version: 1,
+    name: id,
+    category: 'actions',
+    looks: [{ id: 'default', name: 'Default', tree: { id: 'root', kind: 'button', name: 'B', slot: {}, props: {}, style: { base: {} } } }],
+    settings: [{ key: 'v', label: 'V', type: 'select', options: [], actions: [{ do: 'choose', options: { x: { write } }, default: 'x' }] }],
+  }) as Block
+  assert.deepEqual(problems([fake('ui.a', { '$root.style.hover.bg': '#12345680' })]), ['ui.a: #12345680 is no DANGER value'])
+  assert.deepEqual(problems([fake('ui.b', { '$root.style.base.bg': { style: 'x' } })]), ['ui.b: a {"style": id} colour reference'])
 })
 
 test('the danger pair reads', () => {
