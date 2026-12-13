@@ -144,11 +144,10 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                 kind: 'column',
                 id: 'bars',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
-                children: [
-                  { block: 'ui.progress', id: 'prog1' },
-                  { block: 'ui.progress', id: 'prog2', look: 'reading' },
-                ],
+                children: [{ block: 'ui.progress', id: 'prog1' }],
               },
+              // sticky holds only inside its parent, so the reading bar sits directly in the page column
+              { block: 'ui.progress', id: 'prog2', look: 'reading' },
               {
                 kind: 'column',
                 id: 'forms',

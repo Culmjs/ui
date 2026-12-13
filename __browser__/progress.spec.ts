@@ -22,9 +22,9 @@ test('on the built fixture the reading bar starts at 0 and its fill grows as the
     execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe', timeout: 120_000 })
     const page = await openPage(`http://127.0.0.1:${(server.address() as { port: number }).port}/`, 1280, 800)
     try {
-      const widths = () => page.eval<{ reading: number; room: number }>(`(() => {
+      const widths = () => page.eval<{ reading: number; top: number; room: number }>(`(() => {
         const f = document.querySelector('[data-s-on="scroll:progress:page"]')
-        return { reading: f.getBoundingClientRect().width / f.parentElement.getBoundingClientRect().width * 100, room: document.documentElement.scrollHeight - innerHeight }
+        return { reading: f.getBoundingClientRect().width / f.parentElement.getBoundingClientRect().width * 100, top: f.parentElement.parentElement.getBoundingClientRect().top, room: document.documentElement.scrollHeight - innerHeight }
       })()`)
       const before = await widths()
       assert.ok(before.room > 400, `the fixture page must scroll: ${JSON.stringify(before)}`)
@@ -33,7 +33,8 @@ test('on the built fixture the reading bar starts at 0 and its fill grows as the
       await new Promise((r) => setTimeout(r, 400))
       const after = await widths()
       console.log(`SPIKE reading fill: ${before.reading.toFixed(1)}% -> ${after.reading.toFixed(1)}%`)
-      assert.ok(after.reading > 0, JSON.stringify(after))
+      assert.ok(after.reading > 90, JSON.stringify(after))
+      assert.ok(after.top >= 0 && after.top <= 8, `the sticky bar stays in view: ${JSON.stringify(after)}`)
     } finally {
       await page.close()
     }

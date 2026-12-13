@@ -26,7 +26,7 @@ export const progress: BlockDef = {
   name: 'Progress',
   category: 'content',
   guide:
-    'A bar. Looks: static (set value 0-100, and valueText "N%" to match) is safe in a surface; reading (follows page scroll, no text) is site only: a surface refuses it with surface.trigger. A profile needs the column, row, text and box kinds and ui.progress in blocks. No role or aria value, so the static look prints the percent. label is ignored on reading.',
+    'A bar. Looks: static (value 0-100, valueText "N%" to match, label) is safe in a surface; reading (sticky, follows page scroll) is site only: a surface refuses it with surface.trigger. value, label and valueText are ignored on reading: the script sets the width. Place reading directly in the page column or header: sticky holds only inside its parent. A profile needs the column, row, text and box kinds and ui.progress in blocks. No aria value, so static prints the percent.',
   looks: [
     {
       id: 'static',
@@ -58,6 +58,7 @@ export const progress: BlockDef = {
         kind: 'column',
         name: 'Reading progress',
         slot: {},
+        style: { base: { width: 'fill', sticky: 'top', z: 5 } },
         children: [track(0, { on: [{ on: 'scroll', do: { progress: 'page' } }] })],
       },
     },
