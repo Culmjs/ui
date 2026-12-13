@@ -23,8 +23,19 @@ Agents use `culm mcp --full` for now.
 | `ui.button` | site and surface |
 | `ui.card` | site and surface |
 | `ui.dialog` | site only (a surface refuses it with rule `surface.overlay`) |
+| `ui.form` | site and surface, when the profile lists the `form` kind |
+| `ui.field` | site and surface, when the profile lists the `field` kind |
+| `ui.select` | site only (a surface refuses it with rule `surface.control`) |
+| `ui.checkbox` | site only (a surface refuses it with rule `surface.control`) |
+| `ui.radio-group` | site only (a surface refuses it with rule `surface.control`) |
 
-The default button's hover is the ink colour at 90% opacity.
+The default button's hover is the ink colour at 90% opacity. A button is as wide as its content by default; set its width to `fill` for a full-width button.
+
+Forms:
+
+- Every field, select, checkbox and radio group goes inside a `ui.form` (core refuses one elsewhere). A form posts to its own page, and the deploy host takes the POST.
+- Posted names: a checkbox or radio group needs a posted name no other field in the form uses. Text fields and a select may share one, and each posts its own value.
+- An inserted `ui.form` can't be removed from a site until its node-level `required` is set to false (rule `required`).
 
 ## Themes
 

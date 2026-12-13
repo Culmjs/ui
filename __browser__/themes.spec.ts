@@ -32,6 +32,12 @@ const buttons: Node[] = VARIANTS.map((v, i) => {
 const dialog = insertBlock(registry, 'ui.dialog', 'default', 'dlg')
 assert.ok(dialog.ok)
 const FILLED = ['button default', 'button secondary', 'button destructive', 'dialog trigger'] // secondary is a soft tint (accentSoft, then line): the nearest readable-text fills still sit near the page, so its floor is lower
+// the form blocks: a contact form with a required tick box (posts as subject, free in `contact`)
+const form = insertBlock(registry, 'ui.form', 'contact', 'frm')
+assert.ok(form.ok)
+const tick = applySetting(registry, (() => { const c = insertBlock(registry, 'ui.checkbox', 'default', 'tick'); assert.ok(c.ok); return c.root })(), 'required', true)
+assert.ok(tick.ok)
+form.root.children!.splice(3, 0, tick.root)
 const targets = [...VARIANTS.map((v) => `button ${v}`), 'dialog trigger']
 
 let dir: string
@@ -45,6 +51,11 @@ before(async () => {
     const c = compilePage(site, 'home', { registry })
     assert.ok(c.ok)
     await writeFile(join(dir, `${t.id}.html`), c.html)
+    const f = emptySite('t', t)
+    f.pages[0].root.children = [form.root]
+    const fc = compilePage(f, 'home', { registry })
+    assert.ok(fc.ok, fc.ok ? '' : JSON.stringify(fc.problems))
+    await writeFile(join(dir, `form-${t.id}.html`), fc.html)
   }
   page = await openPage('about:blank', 800, 600)
   await page.send('DOM.enable')
@@ -108,6 +119,76 @@ for (const t of themes) {
             if (edge < (target === 'button secondary' ? (state === 'hover' ? 1.3 : 1.1) : 1.5)) failures.push(`${scheme} ${target} ${state}: fill vs page ${edge.toFixed(2)}`)
           }
         }
+      }
+    }
+    assert.deepEqual(failures, [])
+  })
+}
+
+// A control's border (colour and width) and the page colour, as plain sRGB through a canvas.
+const BORDER = (el: string) => `(() => {
+  const cx = document.createElement('canvas').getContext('2d')
+  const rgb = (v) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = v; cx.fillRect(0, 0, 1, 1); return Array.from(cx.getImageData(0, 0, 1, 1).data).slice(0, 3) }
+  const el = ${el}
+  const probe = document.createElement('i')
+  probe.style.color = 'var(--s-bg)'
+  document.querySelector('.s-site').appendChild(probe)
+  const page = rgb(getComputedStyle(probe).color)
+  probe.remove()
+  const cs = getComputedStyle(el)
+  return { border: rgb(cs.borderTopColor), width: parseFloat(cs.borderTopWidth), page, css: cs.borderTopWidth + ' ' + cs.borderTopColor }
+})()`
+
+const EMAIL = `document.querySelector('input[name=email]')`
+const TICK = `document.querySelector('input[name=subject]').closest('label')`
+type Border = { border: number[]; width: number; page: number[]; css: string }
+
+const LABELS = [
+  ['label Name', `document.querySelector('input[name=name]').closest('label')`],
+  ['label Email', `${EMAIL}.closest('label')`],
+  ['label Message', `document.querySelector('textarea').closest('label')`],
+  ['label tick box', TICK],
+] as const
+
+for (const t of themes) {
+  test(`${t.id}: form labels read (>= 4.5), and the focus and invalid borders show against the page (>= 3), light and dark`, async () => {
+    await page.send('Page.navigate', { url: pathToFileURL(join(dir, `form-${t.id}.html`)).href })
+    await new Promise((r) => setTimeout(r, 300))
+    const failures: string[] = []
+    const scheme = (s: string) => page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: s }] })
+    const row = (s: string, label: string, c: number, min: number) => {
+      console.log(`${t.id} ${s} ${label}: ${c.toFixed(2)}`)
+      if (c < min) failures.push(`${s} ${label}: ${c.toFixed(2)} < ${min}`)
+    }
+    // focus is read before the submit: an invalid control's red border comes later in the cascade and would hide the focus one
+    for (const s of ['light', 'dark']) {
+      await scheme(s)
+      for (const [name, el] of LABELS) {
+        const got = await page.eval<{ color: number[]; page: number[] }>(READ(el))
+        row(s, name, contrast(got.color, got.page), 4.5)
+      }
+      // the kit's focus layer is a 2px border: on the text control, and on the row of a tick box (focus-within)
+      for (const [name, el, forced] of [['focus email', EMAIL, 'focus-visible'], ['focus tick box', TICK, 'focus-within']] as const) {
+        await page.eval(`(${el}).dataset.f = '1'`)
+        const { root } = await page.send('DOM.getDocument')
+        const { nodeId } = await page.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-f]' })
+        await page.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [forced] })
+        const got = await page.eval<Border>(BORDER(el))
+        await page.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] })
+        await page.eval(`delete (${el}).dataset.f`)
+        if (got.width !== 2) failures.push(`${s} ${name}: border is ${got.css}, not the 2px focus layer`)
+        row(s, name, contrast(got.border, got.page), 3)
+      }
+    }
+    // empty required fields: submitting sets :user-invalid on the email and the tick box
+    await page.eval(`document.querySelector('form').requestSubmit()`)
+    for (const s of ['light', 'dark']) {
+      await scheme(s)
+      for (const [name, el, sel] of [['invalid email', EMAIL, 'input[name=email]'], ['invalid tick box', TICK, 'input[name=subject]']] as const) {
+        assert.equal(await page.eval(`document.querySelector('${sel}').matches(':user-invalid')`), true, `${name} is not :user-invalid`)
+        const got = await page.eval<Border>(BORDER(el))
+        if (got.width !== 2) failures.push(`${s} ${name}: border is ${got.css}, not the 2px invalid layer`)
+        row(s, name, contrast(got.border, got.page), 3)
       }
     }
     assert.deepEqual(failures, [])

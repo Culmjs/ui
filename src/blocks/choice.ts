@@ -34,7 +34,7 @@ const block = (id: string, name: string, guide: string, props: Record<string, un
 export const selectBlock = block(
   'ui.select',
   'Select',
-  `A drop-down list. ${TIER} ${OPTIONS} A select may share a posted name with text fields; a tick box may not share one with it.`,
+  `A drop-down list. ${TIER} ${OPTIONS} A select may share a posted name with text fields; a tick box may not share one with it. It posts as subject by default; contact uses name, email and message.`,
   { input: 'select', label: 'Topic', placeholder: 'Choose one', options },
   true,
 )

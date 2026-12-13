@@ -136,6 +136,11 @@ test('every guide is at most 500 characters and states the tier, the form and th
     assert.ok(/one tick box or radio group per free posted name/.test(registry.blocks().find((b) => b.id === id)!.guide!), id)
 })
 
+test('the select guide says it posts as subject by default, and that contact uses name, email and message', () => {
+  const g = registry.blocks().find((b) => b.id === 'ui.select')!.guide!
+  assert.ok(/posts as subject by default/.test(g) && /contact uses name, email and message/.test(g))
+})
+
 test('the select and radio guides tell an agent to edit props.options on the node', () => {
   for (const id of ['ui.select', 'ui.radio-group'])
     assert.ok(registry.blocks().find((b) => b.id === id)!.guide!.includes('props.options'), id)
