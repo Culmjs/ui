@@ -12,7 +12,9 @@ import {
   validateSite,
 } from '@culmjs/core'
 import type { Look, Node, Op, SiteDocument } from '@culmjs/core'
+import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
+import { buttonStyle } from '../src/blocks/button.ts'
 
 const LOOK: Look = {
   id: 'plain',
@@ -166,14 +168,14 @@ test('route c (literals): valid on a blank site, but a literal has no darkValue;
 
 // ---- the card ----
 
-test('the registry has ui.card with the looks plain and with-footer', () => {
+test('the registry has ui.card with the looks plain, with-footer and with-action', () => {
   const card = registry.block('ui.card')
-  assert.deepEqual(card?.looks.map((l) => l.id), ['plain', 'with-footer'])
+  assert.deepEqual(card?.looks.map((l) => l.id), ['plain', 'with-footer', 'with-action'])
   assert.equal(inserted().kind, 'column')
 })
 
-test('both looks validate on a blank site, need no site style, and carry no literal colour', () => {
-  for (const look of ['plain', 'with-footer']) {
+test('every look validates on a blank site, need no site style, and carry no literal colour', () => {
+  for (const look of ['plain', 'with-footer', 'with-action']) {
     const root = inserted(look)
     assert.deepEqual(validateSite(siteWith(root), registry), [], look)
     assert.ok(!/#[0-9a-fA-F]{3,8}"/.test(JSON.stringify(root)), `${look} has a literal colour`)
@@ -220,4 +222,87 @@ test('an inserted card is as inserted, and still after a title change', () => {
   const root = inserted('with-footer')
   assert.ok(isAsInserted(registry, root))
   assert.ok(isAsInserted(registry, set(root, 'title', 'Other')))
+})
+
+// ---- the with-action look ----
+
+const find = (n: Node, id: string): Node | undefined => (n.id === id ? n : n.children?.map((c) => find(c, id)).find(Boolean))
+
+test('with-action adds a footer section holding a kit button that links to the home page', () => {
+  const root = inserted('with-action')
+  assert.equal(root.name, 'Card')
+  assert.deepEqual(root.slot, {})
+  const footer = find(root, 'c1.footer')!
+  assert.equal(footer.kind, 'column')
+  const action = footer.children!.find((n) => n.kind === 'button')!
+  assert.equal(action.id, 'c1.action')
+  assert.deepEqual(action.props?.link, { page: '/' })
+  assert.deepEqual(action.style, buttonStyle)
+})
+
+test('actionLabel and actionLink apply on with-action and read back, the link default included', () => {
+  const root = inserted('with-action')
+  assert.deepEqual(readSettings(registry, root).actionLink, { page: '/' })
+  const done = set(set(root, 'actionLabel', 'Upgrade'), 'actionLink', { url: 'https://example.com' })
+  const s = readSettings(registry, done)
+  assert.equal(s.actionLabel, 'Upgrade')
+  assert.deepEqual(s.actionLink, { url: 'https://example.com' })
+  assert.deepEqual(validateSite(siteWith(done), registry), [])
+})
+
+// A setting that names a node the inserted look lacks is skipped, not refused (as ui.stat found).
+test('actionLabel and actionLink do nothing on plain and are left out of its readSettings', () => {
+  const plain = inserted('plain')
+  assert.deepEqual(set(plain, 'actionLabel', 'Ignored'), plain)
+  assert.deepEqual(set(plain, 'actionLink', { page: '/' }), plain)
+  assert.ok(!('actionLabel' in readSettings(registry, plain)) && !('actionLink' in readSettings(registry, plain)))
+})
+
+test('every <a> the with-action look compiles has an href', () => {
+  const page = compilePage(siteWith(inserted('with-action')), 'home', { registry })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  const anchors = page.html.match(/<a\b[^>]*>/g) ?? []
+  assert.equal(anchors.length, 1)
+  assert.match(anchors[0], /href=/)
+})
+
+// A link setting takes an object: a bare string passes applySetting, then validateSite refuses it.
+test('an object link validates and a bare string link is refused by validateSite', () => {
+  assert.deepEqual(validateSite(siteWith(set(inserted('with-action'), 'actionLink', { url: 'https://example.com' })), registry), [])
+  const bare = applySetting(registry, inserted('with-action'), 'actionLink', 'https://example.com')
+  assert.ok(bare.ok)
+  assert.ok(validateSite(siteWith(bare.root), registry).length > 0)
+})
+
+const profile = { kinds: ['column', 'text'], blocks: ['ui.card'], layout: 'desktop' as const, elements: 40, depth: 8 }
+const op = (look: string, id = 'c1') => ({ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'ui.card', look, id }) as never
+
+test('a surface with column, text, button and ui.card inserts with-action; without button it is refused with surface.kind', () => {
+  const full = createSurface({ registry, profile: { ...profile, kinds: [...profile.kinds, 'button'] }, look: LOOK })
+  assert.ok(full.ok)
+  const a = full.surface.apply([op('with-action')])
+  assert.ok(a.ok, JSON.stringify(!a.ok && a.problems))
+  const noButton = createSurface({ registry, profile, look: LOOK })
+  assert.ok(noButton.ok)
+  assert.ok(noButton.surface.apply([op('with-footer')]).ok)
+  const r = noButton.surface.apply([op('with-action', 'c2')])
+  assert.ok(!r.ok)
+  assert.equal(r.problems[0].rule, 'surface.kind')
+})
+
+test('a surface without ui.card in blocks refuses it with surface.block', () => {
+  const s = createSurface({ registry, profile: { ...profile, kinds: [...profile.kinds, 'button'], blocks: ['ui.button'] }, look: LOOK })
+  assert.ok(s.ok)
+  const r = s.surface.apply([op('with-action')])
+  assert.ok(!r.ok)
+  assert.equal(r.problems[0].rule, 'surface.block')
+})
+
+test('the ui.card guide names the tier, the kinds, the action settings and the link forms, and fits 500 characters', () => {
+  const g = registry.blocks().find((b) => b.id === 'ui.card')!.guide!
+  assert.ok(g.length <= 500, String(g.length))
+  assert.ok(/safe in a surface/i.test(g), 'tier')
+  assert.ok(/column and text kinds/.test(g) && /button kind/.test(g), 'kinds')
+  assert.ok(/actionLabel/.test(g) && /actionLink/.test(g) && /ignored on plain/.test(g), 'settings')
+  assert.ok(/\{url\}, \{page\} or \{email\}/.test(g) && /bare string/.test(g), 'link forms')
 })

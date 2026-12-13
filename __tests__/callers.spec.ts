@@ -43,7 +43,7 @@ async function serve(site: string, jsonOps = false) {
   return { call, tools: async () => (await client.listTools()).tools.map((t) => t.name), close: () => client.close() }
 }
 
-test('MCP --full: catalogue blocks lists all eleven ids in order; an insert and a setting change apply', async () => {
+test('MCP --full: catalogue blocks lists all twelve ids in order; an insert and a setting change apply', async () => {
   const [kit, bare] = [await kitSite(), await kitSite([])]
   const withKit = await serve(kit)
   const without = await serve(bare)
@@ -51,7 +51,7 @@ test('MCP --full: catalogue blocks lists all eleven ids in order; an insert and 
     const cat = await withKit.call('catalogue', { what: 'blocks' })
     assert.equal(cat.error, false)
     const rows = cat.json.rows as { block: string }[]
-    assert.deepEqual(rows.map((r) => r.block), ['ui.alert', 'ui.badge', 'ui.button', 'ui.card', 'ui.checkbox', 'ui.dialog', 'ui.field', 'ui.form', 'ui.radio-group', 'ui.select', 'ui.stat'])
+    assert.deepEqual(rows.map((r) => r.block), ['ui.alert', 'ui.badge', 'ui.button', 'ui.button-group', 'ui.card', 'ui.checkbox', 'ui.dialog', 'ui.field', 'ui.form', 'ui.radio-group', 'ui.select', 'ui.stat'])
 
     // unknown 3: what the kit adds to the one reply an agent reads to learn the blocks
     const bareText = (await without.call('catalogue', { what: 'blocks' })).text
@@ -175,11 +175,14 @@ test('surface: describeSurface lists only profile.blocks, and each block costs t
   const d = describeSurface(registry, profile)
   assert.ok(d.ok)
   console.log(`SPIKE describeSurface (${d.text.length} chars):\n${d.text}`)
-  assert.ok(d.text.includes('- ui.button (looks: default)') && d.text.includes('- ui.card (looks: plain, with-footer)'))
-  assert.ok(!d.text.includes('ui.dialog') && !d.text.includes('ui.form') && !d.text.includes('ui.select') && !d.text.includes('ui.alert') && !d.text.includes('ui.badge') && !d.text.includes('ui.stat'), 'a block outside profile.blocks is not listed')
+  assert.ok(d.text.includes('- ui.button (looks: default)') && d.text.includes('- ui.card (looks: plain, with-footer, with-action)'))
+  assert.ok(!d.text.includes('ui.dialog') && !d.text.includes('ui.form') && !d.text.includes('ui.select') && !d.text.includes('ui.alert') && !d.text.includes('ui.badge') && !d.text.includes('ui.stat') && !d.text.includes('ui.button-group'), 'a block outside profile.blocks is not listed')
   const st = describeSurface(registry, { ...profile, blocks: ['ui.stat'] })
   assert.ok(st.ok)
   assert.ok(st.text.includes('- ui.stat (looks: single, grid)'), st.text)
+  const bg = describeSurface(registry, { ...profile, blocks: ['ui.button-group'] })
+  assert.ok(bg.ok)
+  assert.ok(bg.text.includes('- ui.button-group (looks: default)'), bg.text)
   const lens = Object.fromEntries(
     [[], ['ui.button'], ['ui.card'], ['ui.button', 'ui.card']].map((blocks) => {
       const r = describeSurface(registry, { ...profile, blocks })

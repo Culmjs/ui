@@ -1,4 +1,5 @@
 import type { BlockDef, Node } from '@culmjs/core'
+import { buttonStyle } from './button.ts'
 
 // Colours are look tokens only (bg, ink, muted), which the look's dark scheme already swaps: no site style and no literal.
 // surface 'card' gives the look's edge, radius and shadow.
@@ -30,6 +31,11 @@ const parts: Node[] = [
 
 const footer = section('footer', [0, 24, 24, 24], [text('note', 'p', 'Card footer', { size: 14, color: 'muted' })])
 
+// The link defaults to the home page: a button with no link compiles to an <a> with no href on a site.
+const action = section('footer', [0, 24, 24, 24], [
+  { id: 'action', kind: 'button', name: 'Action', slot: {}, props: { label: 'Continue', link: { page: '/' } }, style: structuredClone(buttonStyle) },
+])
+
 const card = (children: Node[]): Node => ({
   id: 'root',
   kind: 'column',
@@ -44,9 +50,12 @@ export const cardBlock: BlockDef = {
   version: 1,
   name: 'Card',
   category: 'containers',
+  guide:
+    'A titled box. Looks: plain, with-footer, with-action (a button). Safe in a surface: the profile needs the column and text kinds, plus the button kind for with-action, and ui.card in blocks. Settings title, description, showFooter; actionLabel and actionLink belong to with-action and are ignored on plain. A link is {url}, {page} or {email}, never a bare string.',
   looks: [
     { id: 'plain', name: 'Plain', tree: card(parts) },
     { id: 'with-footer', name: 'With footer', tree: card([...parts, footer]) },
+    { id: 'with-action', name: 'With action', tree: card([...parts, action]) },
   ],
   settings: [
     { key: 'title', label: 'Title', type: 'text', actions: [{ do: 'set', path: 'title.props.runs' }] },
@@ -62,5 +71,8 @@ export const cardBlock: BlockDef = {
       ],
       actions: [{ do: 'show', nodes: ['footer'] }],
     },
+    // Like showFooter, these skip a look that lacks the node: they act on with-action only.
+    { key: 'actionLabel', label: 'Action label', type: 'text', actions: [{ do: 'set', path: 'action.props.label' }] },
+    { key: 'actionLink', label: 'Action link', type: 'link', actions: [{ do: 'set', path: 'action.props.link' }] },
   ],
 }

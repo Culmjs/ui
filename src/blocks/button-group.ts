@@ -1,0 +1,42 @@
+import type { BlockDef, Node, Setting } from '@culmjs/core'
+import { buttonStyle, secondary } from './button.ts'
+
+// buttonStyle takes its radius from the look (--s-btn-radius, else --s-radius), which a node cannot read, and an explicit radius overrides it.
+// So the joined ends carry a concrete 10 px, the corners of every kit theme. A theme with another radius or a pill button shape rounds the ends at 10 px.
+const R = 10
+const radii = [[R, 0, 0, R], 0, [0, R, R, 0]] as const
+
+// A link defaults to the home page: a button with no link compiles to an <a> with no href on a site.
+const button = (i: number): Node => ({
+  id: `b${i}`,
+  kind: 'button',
+  name: `Button ${i}`,
+  slot: {},
+  props: { label: `Button ${i}`, link: { page: '/' } },
+  style: {
+    base: { ...structuredClone(buttonStyle!.base), bg: secondary.bg, color: secondary.color, radius: radii[i - 1] as never },
+    hover: { bg: secondary.hoverBg },
+  },
+})
+
+const settings = (i: number): Setting[] => [
+  { key: `label${i}`, label: `Label ${i}`, type: 'text', actions: [{ do: 'set', path: `b${i}.props.label` }] },
+  { key: `link${i}`, label: `Link ${i}`, type: 'link', actions: [{ do: 'set', path: `b${i}.props.link` }] },
+]
+
+export const buttonGroup: BlockDef = {
+  id: 'ui.button-group',
+  version: 1,
+  name: 'Button group',
+  category: 'actions',
+  guide:
+    'Three joined buttons in a row. Safe in a surface: the profile needs the row and button kinds, and ui.button-group in blocks. Settings label1..3 and link1..3. A link is {url}, {page} or {email}, never a bare string. Each link defaults to the home page: a button with no link is a dead anchor on a site.',
+  looks: [
+    {
+      id: 'default',
+      name: 'Default',
+      tree: { id: 'root', kind: 'row', name: 'Button group', slot: {}, style: { base: { gap: 0 } }, children: [1, 2, 3].map(button) },
+    },
+  ],
+  settings: [1, 2, 3].flatMap(settings),
+}

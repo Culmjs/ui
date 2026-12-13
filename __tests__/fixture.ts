@@ -71,6 +71,8 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                 children: [
                   { block: 'ui.button', id: 'btn1', label: 'Get started' },
                   { block: 'ui.card', id: 'card1', title: 'Hello', description: 'A card on look tokens' },
+                  { block: 'ui.card', id: 'cardact', look: 'with-action', title: 'Upgrade', actionLabel: 'See plans' },
+                  { block: 'ui.button-group', id: 'btng1', label1: 'Day', label2: 'Week', label3: 'Month' },
                 ],
               },
               // a badge of each variant, then an alert of each: the contrast of a fill and its text is read by culm check

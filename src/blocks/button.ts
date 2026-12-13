@@ -1,6 +1,9 @@
 import type { BlockDef, Node } from '@culmjs/core'
 import { DANGER } from '../tokens.ts'
 
+// The secondary variant's colours, shared with ui.button-group.
+export const secondary = { bg: 'accentSoft', color: 'ink', hoverBg: 'line' } as const
+
 // Choosing a variant first clears every path any variant writes (bg, color, border, hover bg, hover opacity), then writes the chosen one.
 // Destructive reads DANGER: core has no danger colour token.
 const variants = {
@@ -14,9 +17,9 @@ const variants = {
   },
   secondary: {
     write: {
-      '$root.style.base.bg': 'accentSoft',
-      '$root.style.base.color': 'ink',
-      '$root.style.hover.bg': 'line',
+      '$root.style.base.bg': secondary.bg,
+      '$root.style.base.color': secondary.color,
+      '$root.style.hover.bg': secondary.hoverBg,
     },
   },
   outline: {
