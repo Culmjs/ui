@@ -3,7 +3,8 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Look } from '@culmjs/core'
+import type { Look, Node } from '@culmjs/core'
+import { table } from '../src/blocks/table.ts'
 
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const CULM = join(REPO, 'node_modules/@culmjs/tools/bin/culm.js')
@@ -19,6 +20,25 @@ export const LOOK: Look = {
   bodyFont: 'sys:sans',
   corners: 4,
   dark: 'auto',
+}
+
+/** The table look widened to 8 cells a row of long words, as a plain tree: a shortform `{block}` entry cannot take extra children. Its ids start with `w`. */
+export function wideTable(): Node {
+  const root = structuredClone(table.looks[0].tree)
+  const tbl = root.children![0]
+  tbl.children!.forEach((row, r) => {
+    const first = row.children![0]
+    for (let c = 3; c < 8; c++) row.children!.push(structuredClone(first))
+    row.children!.forEach((cell, c) => {
+      cell.id = `wr${r}c${c}`
+      cell.children![0].id = `wr${r}c${c}t`
+      cell.children![0].props = { ...cell.children![0].props, runs: [{ text: r === 0 ? `Internationalisation${c}` : `Extraordinarily${c}` }] }
+    })
+    row.id = `wr${r}`
+  })
+  tbl.id = 'wtbl'
+  root.id = 'wide'
+  return root
 }
 
 // A plug-in is imported from <project>/node_modules/<name>, so the fixture symlinks the repo there; the repo's exports point at dist/.
@@ -111,6 +131,13 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                 id: 'faqs',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
                 children: [{ block: 'ui.accordion', id: 'acc1', look: 'faq' }],
+              },
+              // a table, then the same look 8 cells wide with long words: it must scroll inside its column and not push the page sideways
+              {
+                kind: 'column',
+                id: 'tables',
+                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
+                children: [{ block: 'ui.table', id: 'tbl1' }, wideTable()],
               },
               {
                 kind: 'column',

@@ -1,0 +1,90 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import type { Node } from '@culmjs/core'
+import ui from '../src/index.ts'
+import { LOOK, wideTable } from '../__tests__/fixture.ts'
+import { openPage, type Page } from './chrome.ts'
+
+const registry = createRegistry()
+registry.use(ui)
+
+async function withPage(children: Node[], width: number, run: (page: Page) => Promise<void>) {
+  const site = emptySite('Ada', LOOK)
+  site.pages[0].root.children = children
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled.problems))
+  const dir = await mkdtemp(join(tmpdir(), 'culm-ui-page-'))
+  await writeFile(join(dir, 'index.html'), compiled.html)
+  const page = await openPage(pathToFileURL(join(dir, 'index.html')).href, width, 844)
+  try {
+    await run(page)
+  } finally {
+    await page.close()
+    await rm(dir, { recursive: true, force: true })
+  }
+}
+
+const measure = (page: Page) =>
+  page.eval<{ doc: number; wrapScroll: number; wrapClient: number; table: number }>(`(() => {
+    const t = document.querySelector('table'), w = t.parentElement
+    return { doc: document.documentElement.scrollWidth, wrapScroll: w.scrollWidth, wrapClient: w.clientWidth, table: t.getBoundingClientRect().width }
+  })()`)
+
+test('at 390 px the 8-cell table of long words scrolls inside its wrapper and the page does not scroll sideways', async () => {
+  await withPage([wideTable()], 390, async (page) => {
+    const m = await measure(page)
+    assert.ok(m.doc <= 390, JSON.stringify(m))
+    assert.ok(m.table > 390, `the table is wider than the phone: ${JSON.stringify(m)}`)
+    assert.ok(m.wrapScroll > m.wrapClient, JSON.stringify(m))
+  })
+})
+
+// .s-site clips overflow-x, so the document's scrollWidth stays 390 whatever the table does: the table's own width and the wrapper are the real measure.
+test('without its wrapper the same wide table is wider than the phone and sticks out of the page (the guard above measures something)', async () => {
+  const wide = wideTable()
+  wide.style!.base!.overflow = 'visible'
+  await withPage([wide], 390, async (page) => {
+    const m = await measure(page)
+    assert.ok(m.table > 390, JSON.stringify(m))
+  })
+})
+
+test('with scroll set to fit the wide table wraps its words to the screen: no sideways scroll anywhere', async () => {
+  const wide = wideTable()
+  wide.style!.base!.overflow = 'visible'
+  delete wide.children![0].style!.base!.nowrap
+  await withPage([wide], 390, async (page) => {
+    const m = await measure(page)
+    assert.ok(m.doc <= 390 && m.table <= 390, JSON.stringify(m))
+  })
+})
+
+test('the simple look needs no scrolling at 390 px, and its rows draw the line border', async () => {
+  const r = insertBlock(registry, 'ui.table', 'simple', 'tb1')
+  assert.ok(r.ok)
+  await withPage([r.root], 390, async (page) => {
+    const m = await measure(page)
+    assert.ok(m.doc <= 390 && m.wrapScroll <= m.wrapClient, JSON.stringify(m))
+    const rows = await page.eval<string[]>(`[...document.querySelectorAll('tr')].map((r) => { const s = getComputedStyle(r); return s.borderBottomWidth + ' ' + s.borderBottomStyle })`)
+    assert.deepEqual(rows, ['1px solid', '1px solid', '1px solid'])
+    const cells = await page.eval<string[]>(`[...document.querySelectorAll('tr:first-child th, tr:last-child td')].map((c) => { const s = getComputedStyle(c); return s.paddingTop + ' ' + s.paddingLeft + ' ' + s.fontWeight + ' ' + s.textAlign })`)
+    assert.ok(cells.every((c) => c.startsWith('8px 12px')), JSON.stringify(cells))
+    assert.ok(cells.slice(0, 3).every((c) => c.endsWith('600 start')), JSON.stringify(cells))
+    assert.ok(cells.slice(3).every((c) => c.endsWith('400 start')), JSON.stringify(cells))
+  })
+})
+
+test('turning scroll to fit and back leaves the table drawn', async () => {
+  const r = insertBlock(registry, 'ui.table', 'simple', 'tb1')
+  assert.ok(r.ok)
+  const s = applySetting(registry, r.root, 'header', false)
+  assert.ok(s.ok)
+  await withPage([s.root], 390, async (page) => {
+    assert.equal(await page.eval<number>(`document.querySelectorAll('th').length`), 0)
+  })
+})

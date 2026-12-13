@@ -82,6 +82,16 @@ for (const [k, v] of [['question1', 'acc-question'], ['answer1', 'acc-answer']])
   accRoot = x.root
 }
 notices.push(accRoot)
+// a table: the header cell's words on accentSoft, a body cell's words on the page
+const tbl = insertBlock(registry, 'ui.table', 'simple', 'tbl')
+assert.ok(tbl.ok)
+const wordsAt = (n: Node, id: string, words: string): void => {
+  if (n.id === id) n.props = { ...n.props, runs: [{ text: words }] }
+  n.children?.forEach((c) => wordsAt(c, id, words))
+}
+wordsAt(tbl.root, 'tbl.r0c0t', 'tbl-head')
+wordsAt(tbl.root, 'tbl.r1c0t', 'tbl-body')
+notices.push(tbl.root)
 const targets = [...VARIANTS.map((v) => `button ${v}`), 'dialog trigger']
 
 let dir: string
@@ -175,14 +185,14 @@ for (const t of themes) {
 }
 
 for (const t of themes) {
-  test(`${t.id}: every badge, alert, stat and accordion text reads (contrast >= 4.5) on its fill, light and dark`, async () => {
+  test(`${t.id}: every badge, alert, stat, accordion and table text reads (contrast >= 4.5) on its fill, light and dark`, async () => {
     await page.send('Page.navigate', { url: pathToFileURL(join(dir, `notice-${t.id}.html`)).href })
     await new Promise((r) => setTimeout(r, 300))
     const failures: string[] = []
     for (const scheme of ['light', 'dark']) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
       await new Promise((r) => setTimeout(r, 400))
-      for (const words of ['bdg-soft', 'bdg-outline', 'bdg-danger', 'alt-info title', 'alt-info body', 'alt-danger title', 'alt-danger body', 'stat-label', 'stat-value', 'stat-delta', 'acc-question', 'acc-answer']) {
+      for (const words of ['bdg-soft', 'bdg-outline', 'bdg-danger', 'alt-info title', 'alt-info body', 'alt-danger title', 'alt-danger body', 'stat-label', 'stat-value', 'stat-delta', 'acc-question', 'acc-answer', 'tbl-head', 'tbl-body']) {
         const got = await page.eval<{ color: number[]; bg: number[]; css: string }>(READ(`[...document.querySelectorAll('span, p, summary')].find((e) => e.textContent.trim() === ${JSON.stringify(words)})`))
         const c = contrast(got.color, got.bg)
         console.log(`${t.id} ${scheme} ${words}: ${c.toFixed(2)} (${got.css})`)
