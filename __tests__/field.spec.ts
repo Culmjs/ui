@@ -1,0 +1,127 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { applySetting, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
+import type { Node } from '@culmjs/core'
+import { createSurface } from '@culmjs/surface'
+import ui from '../src/index.ts'
+import { LOOK } from './fixture.ts'
+
+const registry = createRegistry()
+registry.use(ui)
+
+const field = (look: string, id = 'f2'): Node => {
+  const r = insertBlock(registry, 'ui.field', look, id)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const form = (look: string, id = 'f1'): Node => {
+  const r = insertBlock(registry, 'ui.form', look, id)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const siteWith = (n: Node) => {
+  const site = emptySite('Ada', LOOK)
+  site.pages[0].root.children = [n]
+  return site
+}
+const set = (root: Node, key: string, value: string | boolean) => {
+  const r = applySetting(registry, root, key, value)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+// A field only validates inside a form: put it in a fresh form that holds nothing else.
+const inForm = (n: Node): Node => {
+  const f = form('signup')
+  f.children = [n]
+  return f
+}
+
+test('each look inserts into a contact form that has no clashing posted name, and validates', () => {
+  // contact already posts name, email and message, so the field takes a free name (subject) first
+  for (const look of ['text', 'email', 'message']) {
+    const contact = form('contact')
+    contact.children!.splice(0, 0, set(field(look), 'posts', 'subject'))
+    assert.deepEqual(validateSite(siteWith(contact), registry), [], look)
+  }
+})
+
+test('each look validates alone in a form, and message compiles to a textarea', () => {
+  const posted = { text: 'name', email: 'email', message: 'message' }
+  for (const look of ['text', 'email', 'message']) {
+    const n = field(look)
+    assert.equal(n.props?.name, posted[look as keyof typeof posted], look)
+    assert.deepEqual(validateSite(siteWith(inForm(n)), registry), [], look)
+  }
+  assert.equal(field('email').props?.input, 'email')
+  assert.equal(field('message').props?.input, undefined)
+})
+
+test('label, placeholder, required and posts apply and read back on every look', () => {
+  for (const look of ['text', 'email', 'message']) {
+    let n = field(look)
+    n = set(n, 'label', 'Your thing')
+    n = set(n, 'placeholder', 'Type here')
+    n = set(n, 'required', true)
+    assert.deepEqual(
+      [n.props?.label, n.props?.placeholder, n.props?.required],
+      ['Your thing', 'Type here', true],
+      look,
+    )
+    const s = readSettings(registry, n)
+    assert.deepEqual([s.label, s.placeholder, s.required], ['Your thing', 'Type here', true], look)
+    assert.deepEqual(validateSite(siteWith(inForm(n)), registry), [], look)
+  }
+})
+
+test('every posts option applies, reads back (the look default included) and validates', () => {
+  for (const look of ['text', 'email', 'message']) {
+    const dflt = readSettings(registry, field(look)).posts
+    assert.equal(dflt, field(look).props?.name, `${look} default reads back`)
+    for (const name of ['name', 'email', 'subject', 'message']) {
+      const n = set(field(look), 'posts', name)
+      assert.equal(n.props?.name, name)
+      assert.equal(readSettings(registry, n).posts, name, `${look} ${name}`)
+      assert.deepEqual(validateSite(siteWith(inForm(n)), registry), [], `${look} ${name}`)
+    }
+  }
+})
+
+test('the field keeps the kit control style and a round trip stays as inserted', () => {
+  const n = field('text')
+  assert.deepEqual(n.style?.focus?.border, { width: 2, color: 'brand' })
+  assert.deepEqual(n.slot, {})
+  assert.ok(isAsInserted(registry, set(n, 'label', 'Other')))
+})
+
+test('core accepts two text fields on one posted name, so the guide only advises a free name', () => {
+  const contact = form('contact')
+  contact.children!.splice(0, 0, field('text'))
+  assert.deepEqual(validateSite(siteWith(contact), registry), [])
+})
+
+test('Review Focus 4: a field under a page root is refused, with core\'s exact message', () => {
+  const r = insertBlock(registry, 'ui.field', 'text', 'f2')
+  assert.ok(r.ok)
+  const site = siteWith(r.root)
+  const problems = validateSite(site, registry)
+  assert.ok(problems.length > 0)
+  assert.ok(problems.every((p) => p.code === 'INVALID_NODE' && p.message.includes('A field has to be inside a form.')), JSON.stringify(problems))
+})
+
+test('the guide is at most 500 characters and names the form, the tier and the posted-name rule', () => {
+  const g = registry.blocks().find((b) => b.id === 'ui.field')!.guide!
+  assert.ok(g.length <= 500, String(g.length))
+  assert.ok(/ui\.form/.test(g) && /surface-safe/.test(g) && /posted name/.test(g))
+})
+
+const profile = { kinds: ['column', 'row', 'text', 'button', 'form', 'field'], blocks: ['ui.form', 'ui.field'], layout: 'desktop' as const, elements: 40, depth: 8 }
+
+test('in a surface with form and field kinds, ui.form signup then ui.field text into its form both succeed', () => {
+  const made = createSurface({ registry, profile, look: LOOK })
+  assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
+  const home = { page: 'home' }
+  const a = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.form', look: 'signup', id: 'f1' } as never])
+  assert.ok(a.ok, JSON.stringify(!a.ok && a.problems))
+  const b = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: 0, block: 'ui.field', look: 'text', id: 'f2' } as never])
+  assert.ok(b.ok, JSON.stringify(!b.ok && b.problems))
+})

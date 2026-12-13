@@ -79,6 +79,20 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
                 children: [{ block: 'ui.form', id: 'contact1', look: 'contact' }],
               },
+              {
+                kind: 'column',
+                id: 'fields',
+                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
+                children: [
+                  {
+                    kind: 'form',
+                    id: 'form2',
+                    props: { formId: 'extra' },
+                    style: { base: { gap: 12 } },
+                    children: [{ block: 'ui.field', id: 'fld1', look: 'text', label: 'Your name' }, { block: 'ui.button', id: 'send2', label: 'Send' }],
+                  },
+                ],
+              },
               // alone in a column: a button that stretches or is short on a phone is found here
               {
                 kind: 'column',

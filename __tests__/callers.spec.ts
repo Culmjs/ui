@@ -51,7 +51,7 @@ test('MCP --full: catalogue blocks lists the four ids; an insert and a setting c
     const cat = await withKit.call('catalogue', { what: 'blocks' })
     assert.equal(cat.error, false)
     const rows = cat.json.rows as { block: string }[]
-    assert.deepEqual(rows.map((r) => r.block), ['ui.button', 'ui.card', 'ui.dialog', 'ui.form'])
+    assert.deepEqual(rows.map((r) => r.block), ['ui.button', 'ui.card', 'ui.dialog', 'ui.field', 'ui.form'])
 
     // unknown 3: what the kit adds to the one reply an agent reads to learn the blocks
     const bareText = (await without.call('catalogue', { what: 'blocks' })).text

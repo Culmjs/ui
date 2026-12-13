@@ -33,7 +33,13 @@ test('each theme carries every block', () => {
       assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
       return r.root
     })
-    site.pages[0].root.children = children
+    // a field only stands inside a form
+    const f = insertBlock(registry, 'ui.field', 'email', 'fld')
+    assert.ok(f.ok, f.ok ? '' : JSON.stringify(f.problems))
+    const holder = insertBlock(registry, 'ui.form', 'signup', 'hold')
+    assert.ok(holder.ok)
+    holder.root.children = [f.root]
+    site.pages[0].root.children = [...children, holder.root]
     assert.deepEqual(validateSite(site, registry), [], t.id)
   }
 })
