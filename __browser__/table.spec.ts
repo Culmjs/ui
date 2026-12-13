@@ -29,6 +29,14 @@ async function withPage(children: Node[], width: number, run: (page: Page) => Pr
   }
 }
 
+// The body-row cell text r1c0t of a block inserted with id tb1, found by id.
+const bodyCell = (root: Node): Node => {
+  const find = (n: Node): Node | undefined => (n.id === 'tb1.r1c0t' ? n : n.children?.map(find).find(Boolean))
+  const cell = find(root)
+  assert.equal(cell?.kind, 'text')
+  return cell!
+}
+
 const measure = (page: Page) =>
   page.eval<{ doc: number; wrapScroll: number; wrapClient: number; table: number }>(`(() => {
     const t = document.querySelector('table'), w = t.parentElement
@@ -83,7 +91,7 @@ test('toggling scroll through the setting: fit wraps the wide table to the phone
   const r = insertBlock(registry, 'ui.table', 'simple', 'tb1')
   assert.ok(r.ok)
   // the simple look at 390 needs no scroll either way; give a cell a long sentence so the setting has something to do
-  const cell = r.root.children![0].children![1].children![0].children![0]
+  const cell = bodyCell(r.root)
   cell.props = { ...cell.props, runs: [{ text: SENTENCE }] }
   const fit = applySetting(registry, r.root, 'scroll', 'fit')
   assert.ok(fit.ok)
@@ -105,8 +113,7 @@ const SENTENCE = 'This plan covers every seat in the team, including contractors
 test('a long sentence in a body cell wraps between words at 1280 px (the wrapper does not scroll) and scrolls the wrapper at 390 px', async () => {
   const r = insertBlock(registry, 'ui.table', 'simple', 'tb1')
   assert.ok(r.ok)
-  const cell = r.root.children![0].children![1].children![0].children![0]
-  assert.equal(cell.kind, 'text')
+  const cell = bodyCell(r.root)
   cell.props = { ...cell.props, runs: [{ text: SENTENCE }] }
   assert.ok(SENTENCE.length >= 180)
   await withPage([r.root], 1280, async (page) => {
