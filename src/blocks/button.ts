@@ -67,11 +67,12 @@ export const button: BlockDef = {
         id: 'root',
         kind: 'button',
         name: 'Button',
-        slot: { align: 'start' },
+        slot: {},
         props: { label: 'Button' },
         style: {
           base: {
             surface: 'button',
+            // as wide as its label, so a column does not stretch it (stretched-button); set width 'fill' for a full-width button
             width: 'fit',
             weight: 500,
             bg: 'brand',

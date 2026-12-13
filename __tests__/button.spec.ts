@@ -1,11 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  apply,
   applySetting,
   createRegistry,
   emptySite,
   insertBlock,
   isAsInserted,
+  memoryStore,
   readSettings,
   validateSite,
 } from '@culmjs/core'
@@ -85,10 +87,24 @@ test('a hand edit of one written value makes the variant read back as the defaul
   assert.equal(readSettings(registry, root).variant, 'default')
 })
 
-// A folder site's shortform block resets the root slot to the default (tools load.js), so width fit is what keeps it off the full width there.
-test('the root sits at the start of its parent and is as wide as its label, so a column does not stretch it', () => {
-  assert.equal((inserted().slot as { align?: string }).align, 'start')
+// A slot written here would be kept as is by insertBlock and refused under a grid or a free parent; width fit keeps the button off the full width.
+test('the root is as wide as its label and has an empty slot, so a column does not stretch it', () => {
+  assert.deepEqual(inserted().slot, {})
   assert.equal(inserted().style?.base?.width, 'fit')
+})
+
+test('insertBlock places it under a column, a row, a grid and a free parent', async () => {
+  const site = emptySite('Ada', LOOK)
+  const kids = ['column', 'row', 'grid', 'free'].map((kind) => ({ id: `p${kind}`, kind, name: kind, slot: { grow: 0, align: 'stretch' }, children: [] }) as unknown as Node)
+  site.pages[0].root.children = kids
+  const store = memoryStore({ ada: site })
+  const r = await apply(store, registry, {
+    site: 'ada',
+    baseRevision: 0,
+    key: 'k1',
+    ops: kids.map((k) => ({ op: 'insertBlock', tree: { page: site.pages[0].id }, parent: k.id, index: 0, block: 'ui.button', look: 'default', id: `b${k.kind}` }) as never),
+  })
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r))
 })
 
 test('sm carries a 44 px phone min height and the other sizes clear it', () => {

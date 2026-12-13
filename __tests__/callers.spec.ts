@@ -204,7 +204,7 @@ test('surface sample text: lines and characters to show a card with a title, a d
     children: [
       { id: 't1', kind: 'text', props: { level: 'h3', runs: [{ text: 'Plan' }] }, ...(styled && { style: { base: { size: 24, weight: 600 } } }) },
       { id: 'd1', kind: 'text', props: { runs: [{ text: 'Pick one' }] }, ...(styled && { style: { base: { size: 14, color: 'muted' } } }) },
-      { id: 'b1', kind: 'button', props: { label: 'Choose' }, ...(styled && { style: { base: { surface: 'button', weight: 500, bg: 'brand', color: 'on-accent', size: 14, padding: [10, 16, 10, 16] } } }) },
+      { id: 'b1', kind: 'button', props: { label: 'Choose' }, ...(styled && { style: { base: { surface: 'button', width: 'fit', weight: 500, bg: 'brand', color: 'on-accent', size: 14, padding: [10, 16, 10, 16] } } }) },
     ],
   })
   const add = (node: object) => JSON.stringify({ op: 'add', parent: 'homeroot', index: 0, node })
