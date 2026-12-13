@@ -2,7 +2,8 @@ import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { buttonStyle, secondary } from './button.ts'
 
 // buttonStyle takes its radius from the look (--s-btn-radius, else --s-radius), which a node cannot read, and an explicit radius overrides it.
-// So the joined ends carry a concrete 10 px, the corners of every kit theme. A theme with another radius or a pill button shape rounds the ends at 10 px.
+// So the joined ends carry a concrete 10 px, the corners of every kit theme, whatever the look's corners.
+// Measured alternative, refused: a card-surface root with overflow clip rounds with the look, but clips the buttons' keyboard focus ring (about 5 px of ~500 changed pixels left at an end button).
 const R = 10
 const radii = [[R, 0, 0, R], 0, [0, R, R, 0]] as const
 
@@ -30,12 +31,12 @@ export const buttonGroup: BlockDef = {
   name: 'Button group',
   category: 'actions',
   guide:
-    'Three joined buttons in a row. Safe in a surface: the profile needs the row and button kinds, and ui.button-group in blocks. Settings label1..3 and link1..3. A link is {url}, {page} or {email}, never a bare string. Each link defaults to the home page: a button with no link is a dead anchor on a site.',
+    'Three joined buttons in a row. Safe in a surface: the profile needs the row and button kinds, and ui.button-group in blocks. Settings label1..3 and link1..3. A link is {url}, {page} or {email}, never a bare string. Ends are 10 px round whatever the corners of the look. Links default to the home page: no link is a dead anchor on a site.',
   looks: [
     {
       id: 'default',
       name: 'Default',
-      tree: { id: 'root', kind: 'row', name: 'Button group', slot: {}, style: { base: { gap: 0 } }, children: [1, 2, 3].map(button) },
+      tree: { id: 'root', kind: 'row', name: 'Button group', slot: {}, style: { base: { gap: 0 }, phone: { direction: 'row' } }, children: [1, 2, 3].map(button) },
     },
   ],
   settings: [1, 2, 3].flatMap(settings),

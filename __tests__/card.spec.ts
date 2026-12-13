@@ -251,6 +251,11 @@ test('actionLabel and actionLink apply on with-action and read back, the link de
 })
 
 // A setting that names a node the inserted look lacks is skipped, not refused (as ui.stat found).
+test('showFooter also hides the action section of with-action, and the guide says so', () => {
+  assert.equal(set(inserted('with-action'), 'showFooter', '').children!.find((n) => n.id.endsWith('.footer'))!.style?.base?.hidden, true)
+  assert.match(registry.blocks().find((b) => b.id === 'ui.card')!.guide!, /hides the action too/)
+})
+
 test('actionLabel and actionLink do nothing on plain and are left out of its readSettings', () => {
   const plain = inserted('plain')
   assert.deepEqual(set(plain, 'actionLabel', 'Ignored'), plain)

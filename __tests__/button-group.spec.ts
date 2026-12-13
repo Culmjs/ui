@@ -49,6 +49,29 @@ test('each button is the kit button in its secondary colours; the ends are round
   }
 })
 
+// Core folds a row to a column at 600 px unless a phone layer sets a direction: the rounded ends would land on the wrong buttons.
+test('the group stays one row on a phone', () => {
+  assert.equal(inserted().style?.phone?.direction, 'row')
+  const page = compilePage(siteWith(inserted()), 'home', { registry })
+  assert.ok(page.ok)
+  const phone = page.css.slice(page.css.indexOf('@media (max-width: 600px)'))
+  assert.match(phone, /flex-direction:row/)
+  assert.ok(!phone.includes('flex-direction:column'), phone)
+})
+
+// The ends do not follow the look: they are 10 px at corners 4 and 24 too, and the root has no radius of its own.
+test('the end radius is 10 px whatever the look corners', () => {
+  for (const corners of [4, 24]) {
+    const site = emptySite('Ada', { ...LOOK, corners })
+    site.pages[0].root.children = [inserted()]
+    const page = compilePage(site, 'home', { registry })
+    assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+    assert.match(page.css, /border-radius:10px 0px 0px 10px/, String(corners))
+    assert.match(page.css, /border-radius:0px 10px 10px 0px/, String(corners))
+  }
+  assert.equal(inserted().style?.base?.radius, undefined)
+})
+
 test('every colour is a core colour', () => {
   for (const c of inserted().children!) for (const v of [c.style!.base!.bg, c.style!.base!.color, c.style!.hover!.bg]) assert.ok(COLOURS.includes(v as string), String(v))
 })

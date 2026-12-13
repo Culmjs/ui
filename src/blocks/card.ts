@@ -51,7 +51,7 @@ export const cardBlock: BlockDef = {
   name: 'Card',
   category: 'containers',
   guide:
-    'A titled box. Looks: plain, with-footer, with-action (a button). Safe in a surface: the profile needs the column and text kinds, plus the button kind for with-action, and ui.card in blocks. Settings title, description, showFooter; actionLabel and actionLink belong to with-action and are ignored on plain. A link is {url}, {page} or {email}, never a bare string.',
+    'A titled box. Looks: plain, with-footer, with-action (a button). Safe in a surface: the profile needs the column and text kinds, plus the button kind for with-action, and ui.card in blocks. Settings title, description, showFooter (on with-action it hides the action too); actionLabel and actionLink belong to with-action and are ignored on plain. A link is {url}, {page} or {email}, never a bare string.',
   looks: [
     { id: 'plain', name: 'Plain', tree: card(parts) },
     { id: 'with-footer', name: 'With footer', tree: card([...parts, footer]) },
