@@ -102,6 +102,10 @@ for (const [k, v] of [['label', 'prog-label'], ['valueText', 'prog-value']]) {
   progRoot = x.root
 }
 notices.push(progRoot)
+// the reading look draws the same track and fill, so its pair is measured too
+const reading = insertBlock(registry, 'ui.progress', 'reading', 'rdg')
+assert.ok(reading.ok)
+notices.push(reading.root)
 const targets = [...VARIANTS.map((v) => `button ${v}`), 'dialog trigger']
 
 let dir: string
@@ -198,12 +202,14 @@ for (const t of themes) {
   test(`${t.id}: every badge, alert, stat, accordion, table and progress text reads (contrast >= 4.5) on its fill, light and dark`, async () => {
     await page.send('Page.navigate', { url: pathToFileURL(join(dir, `notice-${t.id}.html`)).href })
     await new Promise((r) => setTimeout(r, 300))
+    // one data-w per leaf element, named by its words, so a lookup does not depend on the tag
+    await page.eval(`document.querySelectorAll('.s-site *').forEach((e) => { if (!e.children.length && e.textContent.trim()) e.dataset.w = e.textContent.trim() })`)
     const failures: string[] = []
     for (const scheme of ['light', 'dark']) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
       await new Promise((r) => setTimeout(r, 400))
       for (const words of ['bdg-soft', 'bdg-outline', 'bdg-danger', 'alt-info title', 'alt-info body', 'alt-danger title', 'alt-danger body', 'stat-label', 'stat-value', 'stat-delta', 'acc-question', 'acc-answer', 'tbl-head', 'tbl-body', 'prog-label', 'prog-value']) {
-        const got = await page.eval<{ color: number[]; bg: number[]; css: string }>(READ(`[...document.querySelectorAll('span, p, summary')].find((e) => e.textContent.trim() === ${JSON.stringify(words)})`))
+        const got = await page.eval<{ color: number[]; bg: number[]; css: string }>(READ(`document.querySelector('[data-w=${JSON.stringify(words)}]')`))
         const c = contrast(got.color, got.bg)
         console.log(`${t.id} ${scheme} ${words}: ${c.toFixed(2)} (${got.css})`)
         if (c < 4.5) failures.push(`${scheme} ${words}: ${c.toFixed(2)} (${got.css})`)
@@ -213,21 +219,26 @@ for (const t of themes) {
   })
 }
 
-// The progress fill is a graphic, not text: it must show against its track at 3:1 (WCAG 1.4.11).
-const FILL = `[...document.querySelectorAll('div')].find((d) => d.children.length === 0 && d.parentElement.children.length === 1 && d.offsetHeight === 8)`
+// The progress fill is a graphic, not text: it must show against its track at 3:1 (WCAG 1.4.11). Both looks: the static bar, then the reading bar.
+const FILLS = ['static', 'reading']
 for (const t of themes) {
-  test(`${t.id}: the progress fill shows against its track (contrast >= 3), light and dark`, async () => {
+  test(`${t.id}: each progress fill shows against its track (contrast >= 3), light and dark`, async () => {
     await page.send('Page.navigate', { url: pathToFileURL(join(dir, `notice-${t.id}.html`)).href })
     await new Promise((r) => setTimeout(r, 300))
+    // a fill is a childless 8px box that is the only child of its track
+    assert.equal(await page.eval(`(() => { let i = 0; document.querySelectorAll('div').forEach((d) => { if (!d.children.length && d.parentElement.children.length === 1 && d.offsetHeight === 8) d.dataset.fill = ${JSON.stringify(FILLS)}[i++] }); return i })()`), FILLS.length)
     const failures: string[] = []
     for (const scheme of ['light', 'dark']) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
       await new Promise((r) => setTimeout(r, 400))
-      const fill = await page.eval<{ bg: number[]; css: string }>(READ(FILL))
-      const track = await page.eval<{ bg: number[]; css: string }>(READ(`${FILL}.parentElement`))
-      const c = contrast(fill.bg, track.bg)
-      console.log(`${t.id} ${scheme} progress fill vs track: ${c.toFixed(2)} (${fill.css} / ${track.css})`)
-      if (c < 3) failures.push(`${scheme} fill vs track: ${c.toFixed(2)} (${fill.css} / ${track.css})`)
+      for (const look of FILLS) {
+        const FILL = `document.querySelector('[data-fill=${look}]')`
+        const fill = await page.eval<{ bg: number[]; css: string }>(READ(FILL))
+        const track = await page.eval<{ bg: number[]; css: string }>(READ(`${FILL}.parentElement`))
+        const c = contrast(fill.bg, track.bg)
+        console.log(`${t.id} ${scheme} ${look} progress fill vs track: ${c.toFixed(2)} (${fill.css} / ${track.css})`)
+        if (c < 3) failures.push(`${scheme} ${look} fill vs track: ${c.toFixed(2)} (${fill.css} / ${track.css})`)
+      }
     }
     assert.deepEqual(failures, [])
   })

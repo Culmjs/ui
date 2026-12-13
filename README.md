@@ -18,18 +18,34 @@ Agents use `culm mcp --full` for now.
 
 ## Blocks
 
-| Block | Where it goes |
-| --- | --- |
-| `ui.button` | site and surface |
-| `ui.card` | site and surface |
-| `ui.dialog` | site only (a surface refuses it with rule `surface.overlay`) |
-| `ui.form` | site and surface, when the profile lists the `form` and `field` kinds and the block in `profile.blocks` |
-| `ui.field` | site and surface, when the profile lists the `form` and `field` kinds and the block in `profile.blocks` |
-| `ui.select` | site only (a surface refuses it with rule `surface.control`) |
-| `ui.checkbox` | site only (a surface refuses it with rule `surface.control`) |
-| `ui.radio-group` | site only (a surface refuses it with rule `surface.control`) |
+A surface takes a block when its profile lists the kinds the block needs and the block itself in `profile.blocks`. "Site only" means a surface refuses it.
+
+| Block | Looks | Where it goes, and the kinds a surface profile needs |
+| --- | --- | --- |
+| `ui.button` | | site and surface |
+| `ui.card` | `plain`, `with-footer`, `with-action` | site and surface: `column`, `text`, plus `button` for `with-action` |
+| `ui.dialog` | | site only (rule `surface.overlay`) |
+| `ui.form` | `contact`, `signup` | site and surface: `form` and `field` |
+| `ui.field` | `text`, `email`, `message`, `number`, `date` | site and surface: `form` and `field`. A `min`, `max` or `step` on it makes it site only (rule `surface.control`) |
+| `ui.select` | | site only (rule `surface.control`) |
+| `ui.checkbox` | | site only (rule `surface.control`) |
+| `ui.radio-group` | | site only (rule `surface.control`) |
+| `ui.badge` | variants `soft`, `outline`, `danger` | site and surface: `text` |
+| `ui.alert` | variants `info`, `danger` | site and surface: `column`, `text` |
+| `ui.stat` | `single`, `grid` | site and surface: `column`, `text`, plus `grid` for the `grid` look |
+| `ui.button-group` | | site and surface: `row`, `button` |
+| `ui.accordion` | `faq` | site and surface: `column`, `details`, `text` |
+| `ui.table` | `simple` | site and surface: `column`, `table`, `table-row`, `table-cell`, `text`. Rows x columns: 2 + rows x (1 + 2 x cols) is at most 156 |
+| `ui.progress` | `static`, `reading` | `static`: site and surface (`column`, `row`, `text`, `box`). `reading` is site only (rule `surface.trigger`) |
 
 The default button's hover is the ink colour at 90% opacity. A button is as wide as its content by default; edit its `style.base.width` to `fill` for a full-width button.
+
+Limits and tips:
+
+- **No roles.** Core has no `role` or `aria-*` prop. `ui.alert` is an `<aside>` with no alert role, so a screen reader does not announce it. `ui.progress` has no accessible value, so `static` prints the percent as text next to the bar and `reading` has none.
+- **Table cells** are edited with `setText` on `<id>.rNcNt` (block id `<id>`, row N, column N), and a row is added with `add` on `<id>.tbl`.
+- **Button group:** the end buttons are 10 px round whatever the look's corners. Each button has its own link setting (`{ url }`, `{ page }` or `{ email }`, never a bare string), defaulting to the home page.
+- **Accordion:** give each accordion on a page its own `group`. An empty group lets several open at once.
 
 Forms:
 
