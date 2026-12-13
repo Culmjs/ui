@@ -85,6 +85,23 @@ test('a hand edit of one written value makes the variant read back as the defaul
   assert.equal(readSettings(registry, root).variant, 'default')
 })
 
+// A folder site's shortform block resets the root slot to the default (tools load.js), so width fit is what keeps it off the full width there.
+test('the root sits at the start of its parent and is as wide as its label, so a column does not stretch it', () => {
+  assert.equal((inserted().slot as { align?: string }).align, 'start')
+  assert.equal(inserted().style?.base?.width, 'fit')
+})
+
+test('sm carries a 44 px phone min height and the other sizes clear it', () => {
+  const sm = set(inserted(), 'size', 'sm')
+  assert.deepEqual(sm.style?.phone?.minHeight, { n: 44, unit: 'px' })
+  assert.equal(readSettings(registry, sm).size, 'sm')
+  for (const s of ['md', 'lg']) assert.equal(set(sm, 'size', s).style?.phone?.minHeight, undefined)
+  assert.ok(isAsInserted(registry, set(sm, 'size', 'md')))
+  const site = emptySite('Ada', LOOK)
+  site.pages[0].root.children = [sm]
+  assert.deepEqual(validateSite(site, registry), [])
+})
+
 test('size changes do not disturb the variant, and the reverse', () => {
   const root = set(set(inserted(), 'variant', 'destructive'), 'size', 'lg')
   assert.deepEqual(

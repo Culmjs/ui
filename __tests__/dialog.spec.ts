@@ -112,3 +112,8 @@ test('it follows the dark scheme through look tokens and costs this much css', (
   assert.ok(!/#[0-9a-fA-F]{3,8}"/.test(JSON.stringify(inserted())), 'no literal colour')
   assert.ok(!JSON.stringify(inserted()).includes('"style":"'), 'no site style')
 })
+
+test('the trigger and the close button pad to a 44 px tap target', () => {
+  const root = inserted()
+  for (const id of ['d1.trigger', 'd1.close']) assert.deepEqual(find(root, id)!.style?.base?.padding, [10, 16, 10, 16], id)
+})

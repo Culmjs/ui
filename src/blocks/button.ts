@@ -44,9 +44,9 @@ const variants = {
   },
 }
 
-// md is 44 px tall (14 px text, 10 px padding): the tap target the measure asks for on a phone. sm is shorter and fails it.
+// md is 44 px tall (14 px text, 10 px padding): the tap target the measure asks for on a phone. sm is shorter, so it takes a phone min height.
 const sizes = {
-  sm: { write: { '$root.style.base.size': 13, '$root.style.base.padding': [6, 12, 6, 12] } },
+  sm: { write: { '$root.style.base.size': 13, '$root.style.base.padding': [6, 12, 6, 12], '$root.style.phone.minHeight': { n: 44, unit: 'px' } } },
   md: { write: { '$root.style.base.size': 14, '$root.style.base.padding': [10, 16, 10, 16] } },
   lg: { write: { '$root.style.base.size': 16, '$root.style.base.padding': [12, 24, 12, 24] } },
 }
@@ -67,11 +67,12 @@ export const button: BlockDef = {
         id: 'root',
         kind: 'button',
         name: 'Button',
-        slot: {},
+        slot: { align: 'start' },
         props: { label: 'Button' },
         style: {
           base: {
             surface: 'button',
+            width: 'fit',
             weight: 500,
             bg: 'brand',
             color: 'on-accent',
