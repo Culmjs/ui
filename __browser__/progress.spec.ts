@@ -22,9 +22,11 @@ test('on the built fixture the reading bar starts at 0 and its fill grows as the
     execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe', timeout: 120_000 })
     const page = await openPage(`http://127.0.0.1:${(server.address() as { port: number }).port}/`, 1280, 800)
     try {
-      const widths = () => page.eval<{ reading: number; top: number; room: number }>(`(() => {
-        const f = document.querySelector('[data-s-on="scroll:progress:page"]')
-        return { reading: f.getBoundingClientRect().width / f.parentElement.getBoundingClientRect().width * 100, top: f.parentElement.parentElement.getBoundingClientRect().top, room: document.documentElement.scrollHeight - innerHeight }
+      const widths = () => page.eval<{ reading: number; top: number; docTop: number; scrollY: number; viewport: number; room: number; drawn: boolean }>(`(() => {
+        const f = document.querySelector('[data-s-on="scroll:progress:page"]'), root = f.parentElement.parentElement, r = root.getBoundingClientRect()
+        // what is drawn at the bar's centre: a sticky site header (z-index 40) must not cover it
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        return { reading: f.getBoundingClientRect().width / f.parentElement.getBoundingClientRect().width * 100, top: r.top, docTop: r.top + scrollY, scrollY, viewport: innerHeight, room: document.documentElement.scrollHeight - innerHeight, drawn: !!hit && root.contains(hit) }
       })()`)
       const before = await widths()
       assert.ok(before.room > 400, `the fixture page must scroll: ${JSON.stringify(before)}`)
@@ -32,9 +34,12 @@ test('on the built fixture the reading bar starts at 0 and its fill grows as the
       await page.eval(`window.scrollTo(0, document.documentElement.scrollHeight)`)
       await new Promise((r) => setTimeout(r, 400))
       const after = await widths()
-      console.log(`SPIKE reading fill: ${before.reading.toFixed(1)}% -> ${after.reading.toFixed(1)}%`)
+      console.log(`SPIKE reading fill: ${before.reading.toFixed(1)}% -> ${after.reading.toFixed(1)}%; scrolled ${after.scrollY} px, bar top ${after.top}`)
+      // far enough that a bar that was not sticky would be well off-screen
+      assert.ok(after.scrollY - before.docTop >= 2 * after.viewport, `scrolled less than 2 viewports past the bar: ${JSON.stringify(after)}`)
       assert.ok(after.reading > 90, JSON.stringify(after))
       assert.ok(after.top >= 0 && after.top <= 8, `the sticky bar stays in view: ${JSON.stringify(after)}`)
+      assert.ok(after.drawn, `the bar is drawn on top, not under the header: ${JSON.stringify(after)}`)
     } finally {
       await page.close()
     }

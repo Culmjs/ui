@@ -53,7 +53,7 @@ test('reading is a named column holding a track and a fill at 0% that follows pa
   assert.equal(root.name, 'Reading progress')
   assert.deepEqual(root.slot, {})
   assert.deepEqual(nodes(root).map((n) => n.id), ['pg1', 'pg1.track', 'pg1.fill'])
-  assert.deepEqual(root.style?.base, { width: 'fill', sticky: 'top', z: 5 })
+  assert.deepEqual(root.style?.base, { width: 'fill', sticky: 'top', z: 50 })
   const track = find(root, 'pg1.track').style!.base!
   assert.deepEqual([track.width, track.height, track.bg, track.radius, track.overflow], ['fill', { n: 8, unit: 'px' }, 'accentSoft', 999, 'clip'])
   const fill = find(root, 'pg1.fill')
@@ -134,7 +134,7 @@ test('the compiled page loads /_culm/tools.js for reading and not for static', (
   const src = /<script[^>]*src="\/_culm\/tools\.js"/
   const reading = compilePage(siteWith(inserted('reading')), 'home', { registry })
   assert.ok(reading.ok)
-  assert.match(reading.css, /position:sticky;top:0;z-index:5/)
+  assert.match(reading.css, /position:sticky;top:0;z-index:50/)
   assert.match(reading.html, src)
   assert.match(reading.html, /data-s-on="scroll:progress:page"/)
   const bar = compilePage(siteWith(inserted('static')), 'home', { registry })
@@ -185,5 +185,5 @@ test('the ui.progress guide names the tier of each look, the kinds, the settings
   assert.ok(/column, row, text and box kinds/.test(g), 'kinds')
   assert.ok(/value/.test(g) && /valueText/.test(g), 'settings')
   assert.ok(/value, label and valueText are ignored on reading/.test(g), 'ignored on reading')
-  assert.ok(/directly in the page column or header/.test(g) && /sticky/.test(g), 'placement')
+  assert.ok(/first in the page column or in the header/.test(g) && /draws over a sticky header/.test(g), 'placement')
 })

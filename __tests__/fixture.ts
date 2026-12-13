@@ -77,6 +77,8 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
             name: 'Page',
             style: { base: { padding: [40, 16, 40, 16], align: 'center', gap: 16 } },
             children: [
+              // sticky holds only inside its parent, so the reading bar sits first in the page column, over the site header
+              { block: 'ui.progress', id: 'prog2', look: 'reading' },
               // the shapes `culm init` writes: sections in a centred inner column, so the blocks sit in a row below a hero
               {
                 kind: 'column',
@@ -146,8 +148,6 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
                 children: [{ block: 'ui.progress', id: 'prog1' }],
               },
-              // sticky holds only inside its parent, so the reading bar sits directly in the page column
-              { block: 'ui.progress', id: 'prog2', look: 'reading' },
               {
                 kind: 'column',
                 id: 'forms',
@@ -184,6 +184,8 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                   { block: 'ui.dialog', id: 'dlg2' },
                 ],
               },
+              // a tall empty tail, so the page scrolls well past the reading bar
+              { kind: 'column', id: 'tail', style: { base: { width: 'fill', height: { n: 1200, unit: 'px' } } } },
             ],
           },
         }),
