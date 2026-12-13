@@ -50,7 +50,7 @@ const cssBytes = (...nodes: Node[]): number => {
   return page.css.length
 }
 
-test('css bytes per page: each block alone, all three together, and every button variant', (t) => {
+test('css bytes per page: each block alone, a few mixed pages, and every button variant', (t) => {
   const empty = cssBytes()
   const pages: [string, Node[]][] = [
     ['ui.button (default, md)', [block('ui.button', 'default', 'b1')]],

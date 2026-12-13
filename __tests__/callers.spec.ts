@@ -43,7 +43,7 @@ async function serve(site: string, jsonOps = false) {
   return { call, tools: async () => (await client.listTools()).tools.map((t) => t.name), close: () => client.close() }
 }
 
-test('MCP --full: catalogue blocks lists the four ids; an insert and a setting change apply', async () => {
+test('MCP --full: catalogue blocks lists all eight ids in order; an insert and a setting change apply', async () => {
   const [kit, bare] = [await kitSite(), await kitSite([])]
   const withKit = await serve(kit)
   const without = await serve(bare)
