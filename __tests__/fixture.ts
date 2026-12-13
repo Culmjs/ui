@@ -167,6 +167,9 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                     children: [
                       { block: 'ui.field', id: 'fld1', look: 'text', label: 'Your name' },
                       // a block cannot take children, so the tick box goes in this plain form; it posts as subject, which fld1 (name) leaves free
+                      // a number and a date post as name and email: the tick box below posts as subject, so no other field may
+                      { block: 'ui.field', id: 'num1', look: 'number', label: 'Guests', posts: 'name' },
+                      { block: 'ui.field', id: 'date1', look: 'date', label: 'Arrival', posts: 'email' },
                       { block: 'ui.checkbox', id: 'agree1', label: 'I agree to be contacted' },
                       { block: 'ui.button', id: 'send2', label: 'Send' },
                     ],

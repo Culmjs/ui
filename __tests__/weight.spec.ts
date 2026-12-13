@@ -31,7 +31,7 @@ const block = (id: string, look: string, root: string, settings: Record<string, 
 // a form holding one field of each look
 const fieldsForm = (): Node => {
   const f = block('ui.form', 'signup', 'f1')
-  f.children = ['text', 'email', 'message'].map((l, i) => block('ui.field', l, `fl${i}`))
+  f.children = ['text', 'email', 'message', 'number', 'date'].map((l, i) => block('ui.field', l, `fl${i}`))
   return f
 }
 
@@ -68,7 +68,7 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
     ['ui.stat grid', [block('ui.stat', 'grid', 'st1')]],
     ['ui.form contact', [block('ui.form', 'contact', 'f1')]],
     ['ui.form signup', [block('ui.form', 'signup', 'f1')]],
-    ['ui.field (in a form) x3', [fieldsForm()]],
+    ['ui.field (in a form) x5', [fieldsForm()]],
     ['ui.select, ui.checkbox, ui.radio-group (in a form)', [choicesForm()]],
     ['button + card with-footer + dialog + form', [block('ui.button', 'default', 'b1'), block('ui.card', 'with-footer', 'c1'), block('ui.dialog', 'default', 'd1'), block('ui.form', 'contact', 'f1')]],
     ['5 identical buttons (default, md)', [0, 1, 2, 3, 4].map((i) => block('ui.button', 'default', `b${i}`))],
