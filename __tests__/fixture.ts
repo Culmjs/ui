@@ -73,6 +73,26 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                   { block: 'ui.card', id: 'card1', title: 'Hello', description: 'A card on look tokens' },
                 ],
               },
+              // a badge of each variant, then an alert of each: the contrast of a fill and its text is read by culm check
+              {
+                kind: 'row',
+                id: 'badges',
+                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 8, wrap: true, align: 'start' } },
+                children: [
+                  { block: 'ui.badge', id: 'bdg1', label: 'Soft' },
+                  { block: 'ui.badge', id: 'bdg2', label: 'Outline', variant: 'outline' },
+                  { block: 'ui.badge', id: 'bdg3', label: 'Danger', variant: 'danger' },
+                ],
+              },
+              {
+                kind: 'column',
+                id: 'alerts',
+                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
+                children: [
+                  { block: 'ui.alert', id: 'alt1', title: 'Heads up', body: 'This is an info notice.' },
+                  { block: 'ui.alert', id: 'alt2', variant: 'danger', title: 'Careful', body: 'This is a danger notice.' },
+                ],
+              },
               {
                 kind: 'column',
                 id: 'forms',

@@ -49,6 +49,19 @@ assert.ok(form2.ok)
 const radio = applySetting(registry, (() => { const c = insertBlock(registry, 'ui.radio-group', 'default', 'rad'); assert.ok(c.ok); return c.root })(), 'required', true)
 assert.ok(radio.ok)
 form2.root.children!.splice(1, 0, radio.root)
+// a badge of each variant and an alert of each, found by their words
+const notices: Node[] = [
+  ['ui.badge', 'soft', 'bdg-soft'], ['ui.badge', 'outline', 'bdg-outline'], ['ui.badge', 'danger', 'bdg-danger'], ['ui.alert', 'info', 'alt-info'], ['ui.alert', 'danger', 'alt-danger'],
+].map(([b, v, words], i) => {
+  const r = insertBlock(registry, b, 'default', `n${i}`)
+  assert.ok(r.ok)
+  let root = applySetting(registry, r.root, 'variant', v)
+  assert.ok(root.ok)
+  const set = (k: string, val: string) => { const x = applySetting(registry, (root as { root: Node }).root, k, val); assert.ok(x.ok, x.ok ? '' : JSON.stringify(x.problems)); root = x }
+  if (b === 'ui.badge') set('label', words)
+  else { set('title', `${words} title`); set('body', `${words} body`) }
+  return (root as { root: Node }).root
+})
 const targets = [...VARIANTS.map((v) => `button ${v}`), 'dialog trigger']
 
 let dir: string
@@ -67,6 +80,11 @@ before(async () => {
     const fc = compilePage(f, 'home', { registry })
     assert.ok(fc.ok, fc.ok ? '' : JSON.stringify(fc.problems))
     await writeFile(join(dir, `form-${t.id}.html`), fc.html)
+    const n = emptySite('t', t)
+    n.pages[0].root.children = notices
+    const nc = compilePage(n, 'home', { registry })
+    assert.ok(nc.ok, nc.ok ? '' : JSON.stringify(nc.problems))
+    await writeFile(join(dir, `notice-${t.id}.html`), nc.html)
   }
   page = await openPage('about:blank', 800, 600)
   await page.send('DOM.enable')
@@ -130,6 +148,25 @@ for (const t of themes) {
             if (edge < (target === 'button secondary' ? (state === 'hover' ? 1.3 : 1.1) : 1.5)) failures.push(`${scheme} ${target} ${state}: fill vs page ${edge.toFixed(2)}`)
           }
         }
+      }
+    }
+    assert.deepEqual(failures, [])
+  })
+}
+
+for (const t of themes) {
+  test(`${t.id}: every badge and alert text reads (contrast >= 4.5) on its fill, light and dark`, async () => {
+    await page.send('Page.navigate', { url: pathToFileURL(join(dir, `notice-${t.id}.html`)).href })
+    await new Promise((r) => setTimeout(r, 300))
+    const failures: string[] = []
+    for (const scheme of ['light', 'dark']) {
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
+      await new Promise((r) => setTimeout(r, 400))
+      for (const words of ['bdg-soft', 'bdg-outline', 'bdg-danger', 'alt-info title', 'alt-info body', 'alt-danger title', 'alt-danger body']) {
+        const got = await page.eval<{ color: number[]; bg: number[]; css: string }>(READ(`[...document.querySelectorAll('span, p')].find((e) => e.textContent.trim() === ${JSON.stringify(words)})`))
+        const c = contrast(got.color, got.bg)
+        console.log(`${t.id} ${scheme} ${words}: ${c.toFixed(2)} (${got.css})`)
+        if (c < 4.5) failures.push(`${scheme} ${words}: ${c.toFixed(2)} (${got.css})`)
       }
     }
     assert.deepEqual(failures, [])

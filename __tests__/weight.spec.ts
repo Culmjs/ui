@@ -57,6 +57,8 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
     ['ui.card plain', [block('ui.card', 'plain', 'c1')]],
     ['ui.card with-footer', [block('ui.card', 'with-footer', 'c1')]],
     ['ui.dialog', [block('ui.dialog', 'default', 'd1')]],
+    ['ui.badge, one per variant', ['soft', 'outline', 'danger'].map((v, i) => block('ui.badge', 'default', `bg${i}`, { variant: v }))],
+    ['ui.alert, one per variant', ['info', 'danger'].map((v, i) => block('ui.alert', 'default', `al${i}`, { variant: v }))],
     ['ui.form contact', [block('ui.form', 'contact', 'f1')]],
     ['ui.form signup', [block('ui.form', 'signup', 'f1')]],
     ['ui.field (in a form) x3', [fieldsForm()]],
@@ -88,8 +90,10 @@ const PLAIN: Record<string, () => Node> = {
   'ui.button': () => block('ui.button', 'default', 'b1'),
   'ui.card': () => block('ui.card', 'with-footer', 'c1'),
   'ui.dialog': () => block('ui.dialog', 'default', 'd1'),
+  'ui.badge': () => block('ui.badge', 'default', 'bg1'),
+  'ui.alert': () => block('ui.alert', 'default', 'al1'),
 }
-const IDS = ['ui.button', 'ui.card', 'ui.dialog', 'ui.form', ...Object.keys(CONTROLS)]
+const IDS = ['ui.button', 'ui.card', 'ui.dialog', 'ui.badge', 'ui.alert', 'ui.form', ...Object.keys(CONTROLS)]
 
 // The page for a set of blocks: a control sits in a form (core refuses it elsewhere), so the form's own children give way to the controls.
 const pageOf = (ids: string[]): Node[] => {
@@ -101,7 +105,7 @@ const pageOf = (ids: string[]): Node[] => {
   return [...nodes, f]
 }
 
-test('css bytes per page: every pair of the eight blocks stays under the ceiling', (t) => {
+test('css bytes per page: every pair of the ten blocks stays under the ceiling', (t) => {
   const empty = cssBytes()
   let worst: [string, number] = ['', 0]
   for (let i = 0; i < IDS.length; i++)
@@ -111,16 +115,16 @@ test('css bytes per page: every pair of the eight blocks stays under the ceiling
       if (bytes > worst[1]) worst = [label, bytes]
       assert.ok(bytes < CEILING, `${label} is ${bytes} B`)
     }
-  t.diagnostic(`28 pairs; the heaviest is ${worst[0]} at ${worst[1]} B (+${worst[1] - empty} over empty; ${(100 * worst[1] / CEILING).toFixed(1)}% of ${CEILING})`)
+  t.diagnostic(`45 pairs; the heaviest is ${worst[0]} at ${worst[1]} B (+${worst[1] - empty} over empty; ${(100 * worst[1] / CEILING).toFixed(1)}% of ${CEILING})`)
 })
 
-test('css bytes per page: one page holding all eight blocks stays under the ceiling', (t) => {
+test('css bytes per page: one page holding all ten blocks stays under the ceiling', (t) => {
   // two forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('ui.form', 'contact', 'f1')
   f1.children!.splice(3, 0, block('ui.checkbox', 'default', 'cb'))
   const f2 = block('ui.form', 'signup', 'f2')
   f2.children!.splice(0, 0, block('ui.field', 'message', 'fl'), block('ui.select', 'default', 'sl'), block('ui.radio-group', 'default', 'rg', { posts: 'name' }))
-  const bytes = cssBytes(block('ui.button', 'default', 'b1'), block('ui.card', 'with-footer', 'c1'), block('ui.dialog', 'default', 'd1'), f1, f2)
-  t.diagnostic(`all eight blocks on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
-  assert.ok(bytes < CEILING, `all eight blocks are ${bytes} B`)
+  const bytes = cssBytes(block('ui.button', 'default', 'b1'), block('ui.card', 'with-footer', 'c1'), block('ui.dialog', 'default', 'd1'), block('ui.badge', 'default', 'bg1'), block('ui.alert', 'default', 'al1'), f1, f2)
+  t.diagnostic(`all ten blocks on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
+  assert.ok(bytes < CEILING, `all ten blocks are ${bytes} B`)
 })

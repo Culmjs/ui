@@ -21,7 +21,7 @@ test('folder site: a project with the kit as its plug-in loads and builds', asyn
     const built = await buildSite(project)
     assert.ok(built.ok, JSON.stringify(!built.ok && built.problems))
     const html = await readFile(join(site, 'dist/index.html'), 'utf8')
-    for (const s of ['Get started', 'Hello', 'A card on look tokens']) assert.ok(html.includes(s), s)
+    for (const s of ['Get started', 'Hello', 'A card on look tokens', 'Outline', '<aside', 'This is a danger notice.']) assert.ok(html.includes(s), s)
   } finally {
     await removeSite(site)
   }
@@ -43,7 +43,7 @@ async function serve(site: string, jsonOps = false) {
   return { call, tools: async () => (await client.listTools()).tools.map((t) => t.name), close: () => client.close() }
 }
 
-test('MCP --full: catalogue blocks lists all eight ids in order; an insert and a setting change apply', async () => {
+test('MCP --full: catalogue blocks lists all ten ids in order; an insert and a setting change apply', async () => {
   const [kit, bare] = [await kitSite(), await kitSite([])]
   const withKit = await serve(kit)
   const without = await serve(bare)
@@ -51,7 +51,7 @@ test('MCP --full: catalogue blocks lists all eight ids in order; an insert and a
     const cat = await withKit.call('catalogue', { what: 'blocks' })
     assert.equal(cat.error, false)
     const rows = cat.json.rows as { block: string }[]
-    assert.deepEqual(rows.map((r) => r.block), ['ui.button', 'ui.card', 'ui.checkbox', 'ui.dialog', 'ui.field', 'ui.form', 'ui.radio-group', 'ui.select'])
+    assert.deepEqual(rows.map((r) => r.block), ['ui.alert', 'ui.badge', 'ui.button', 'ui.card', 'ui.checkbox', 'ui.dialog', 'ui.field', 'ui.form', 'ui.radio-group', 'ui.select'])
 
     // unknown 3: what the kit adds to the one reply an agent reads to learn the blocks
     const bareText = (await without.call('catalogue', { what: 'blocks' })).text
@@ -176,7 +176,7 @@ test('surface: describeSurface lists only profile.blocks, and each block costs t
   assert.ok(d.ok)
   console.log(`SPIKE describeSurface (${d.text.length} chars):\n${d.text}`)
   assert.ok(d.text.includes('- ui.button (looks: default)') && d.text.includes('- ui.card (looks: plain, with-footer)'))
-  assert.ok(!d.text.includes('ui.dialog') && !d.text.includes('ui.form') && !d.text.includes('ui.select'), 'a block outside profile.blocks is not listed')
+  assert.ok(!d.text.includes('ui.dialog') && !d.text.includes('ui.form') && !d.text.includes('ui.select') && !d.text.includes('ui.alert') && !d.text.includes('ui.badge'), 'a block outside profile.blocks is not listed')
   const lens = Object.fromEntries(
     [[], ['ui.button'], ['ui.card'], ['ui.button', 'ui.card']].map((blocks) => {
       const r = describeSurface(registry, { ...profile, blocks })
@@ -232,7 +232,7 @@ test('surface sample text: lines and characters to show a card with a title, a d
     ...(n.children && { children: n.children.map(mark) }),
   })
   const sampled = createRegistry()
-  sampled.use({ ...ui, blocks: [ui.blocks![0], { ...cardBlock, looks: cardBlock.looks.map((l) => ({ ...l, tree: mark(l.tree) })) }] })
+  sampled.use({ ...ui, blocks: [ui.blocks!.find((b) => b.id === 'ui.button')!, { ...cardBlock, looks: cardBlock.looks.map((l) => ({ ...l, tree: mark(l.tree) })) }] })
   const m = createSurface({ registry: sampled, profile, look: LOOK })
   assert.ok(m.ok)
   write(m.surface, kit)

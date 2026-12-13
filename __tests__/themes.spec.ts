@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { apply, checkLook, createRegistry, emptySite, insertBlock, memoryStore, restore, validateSite } from '@culmjs/core'
+import { apply, applySetting, checkLook, createRegistry, emptySite, insertBlock, memoryStore, restore, validateSite } from '@culmjs/core'
 import type { Look, Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { themes } from '../src/themes.ts'
@@ -27,7 +27,7 @@ test('each theme carries every block', () => {
   for (const t of themes) {
     const site = emptySite('t', t)
     const children: Node[] = (
-      [['ui.button', 'default'], ['ui.card', 'plain'], ['ui.dialog', 'default'], ['ui.form', 'contact'], ['ui.form', 'signup']] as const
+      [['ui.button', 'default'], ['ui.card', 'plain'], ['ui.dialog', 'default'], ['ui.form', 'contact'], ['ui.form', 'signup'], ['ui.badge', 'default'], ['ui.alert', 'default']] as const
     ).map(([b, look], i) => {
       const r = insertBlock(registry, b, look, `b${i}`)
       assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
@@ -44,6 +44,14 @@ test('each theme carries every block', () => {
       assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
       return r.root
     })
+    // the other variants of a badge and an alert
+    for (const [b, v, id] of [['ui.badge', 'outline', 'bo'], ['ui.badge', 'danger', 'bd'], ['ui.alert', 'danger', 'ad']] as const) {
+      const r = insertBlock(registry, b, 'default', id)
+      assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+      const s = applySetting(registry, r.root, 'variant', v)
+      assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+      children.push(s.root)
+    }
     const contact = children[3]
     contact.children!.splice(0, 0, choices[1])
     holder.root.children = [f.root, choices[0]]
