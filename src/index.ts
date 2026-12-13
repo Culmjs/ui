@@ -7,6 +7,7 @@ import { dialog } from './blocks/dialog.ts'
 import { checkboxBlock, radioGroupBlock, selectBlock } from './blocks/choice.ts'
 import { fieldBlock } from './blocks/field.ts'
 import { formBlock } from './blocks/form.ts'
+import { statBlock } from './blocks/stat.ts'
 
 /** The Culm UI kit: components as blocks. Data only, no functions. */
 const plugin: Plugin = {
@@ -15,7 +16,7 @@ const plugin: Plugin = {
   api: [2],
   runs: ['load', 'edit', 'build'],
   trust: 'declarative',
-  blocks: [alert, badge, button, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, radioGroupBlock, selectBlock],
+  blocks: [alert, badge, button, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, radioGroupBlock, selectBlock, statBlock],
 }
 
 export default plugin

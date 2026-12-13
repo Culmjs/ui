@@ -93,6 +93,16 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                   { block: 'ui.alert', id: 'alt2', variant: 'danger', title: 'Careful', body: 'This is a danger notice.' },
                 ],
               },
+              // a single stat, then a grid of three: the label and delta are muted text on the page
+              {
+                kind: 'column',
+                id: 'stats',
+                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
+                children: [
+                  { block: 'ui.stat', id: 'stat1', label: 'Single label', value: '1,024', delta: '\u2191 4% this week' },
+                  { block: 'ui.stat', id: 'stat2', look: 'grid' },
+                ],
+              },
               {
                 kind: 'column',
                 id: 'forms',

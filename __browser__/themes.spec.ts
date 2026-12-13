@@ -62,6 +62,16 @@ const notices: Node[] = [
   else { set('title', `${words} title`); set('body', `${words} body`) }
   return (root as { root: Node }).root
 })
+// a stat: its muted label and delta, and its ink value, sit on the page
+const stat = insertBlock(registry, 'ui.stat', 'single', 'stat')
+assert.ok(stat.ok)
+let statRoot = stat.root
+for (const [k, v] of [['label', 'stat-label'], ['value', 'stat-value'], ['delta', 'stat-delta']]) {
+  const x = applySetting(registry, statRoot, k, v)
+  assert.ok(x.ok)
+  statRoot = x.root
+}
+notices.push(statRoot)
 const targets = [...VARIANTS.map((v) => `button ${v}`), 'dialog trigger']
 
 let dir: string
@@ -155,14 +165,14 @@ for (const t of themes) {
 }
 
 for (const t of themes) {
-  test(`${t.id}: every badge and alert text reads (contrast >= 4.5) on its fill, light and dark`, async () => {
+  test(`${t.id}: every badge, alert and stat text reads (contrast >= 4.5) on its fill, light and dark`, async () => {
     await page.send('Page.navigate', { url: pathToFileURL(join(dir, `notice-${t.id}.html`)).href })
     await new Promise((r) => setTimeout(r, 300))
     const failures: string[] = []
     for (const scheme of ['light', 'dark']) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
       await new Promise((r) => setTimeout(r, 400))
-      for (const words of ['bdg-soft', 'bdg-outline', 'bdg-danger', 'alt-info title', 'alt-info body', 'alt-danger title', 'alt-danger body']) {
+      for (const words of ['bdg-soft', 'bdg-outline', 'bdg-danger', 'alt-info title', 'alt-info body', 'alt-danger title', 'alt-danger body', 'stat-label', 'stat-value', 'stat-delta']) {
         const got = await page.eval<{ color: number[]; bg: number[]; css: string }>(READ(`[...document.querySelectorAll('span, p')].find((e) => e.textContent.trim() === ${JSON.stringify(words)})`))
         const c = contrast(got.color, got.bg)
         console.log(`${t.id} ${scheme} ${words}: ${c.toFixed(2)} (${got.css})`)

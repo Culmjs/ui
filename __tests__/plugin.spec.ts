@@ -7,5 +7,5 @@ test('the declaration is accepted and the registry takes it', () => {
   assert.deepEqual(checkDeclaration(ui), [])
   const registry = createRegistry()
   registry.use(ui)
-  assert.deepEqual(registry.blocks().map(b => b.id), ['ui.alert', 'ui.badge', 'ui.button', 'ui.card', 'ui.checkbox', 'ui.dialog', 'ui.field', 'ui.form', 'ui.radio-group', 'ui.select'])
+  assert.deepEqual(registry.blocks().map(b => b.id), ['ui.alert', 'ui.badge', 'ui.button', 'ui.card', 'ui.checkbox', 'ui.dialog', 'ui.field', 'ui.form', 'ui.radio-group', 'ui.select', 'ui.stat'])
 })
