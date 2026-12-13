@@ -63,6 +63,7 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
     ['ui.alert, one per variant', ['info', 'danger'].map((v, i) => block('ui.alert', 'default', `al${i}`, { variant: v }))],
     ['ui.accordion faq', [block('ui.accordion', 'faq', 'ac1')]],
     ['ui.table simple', [block('ui.table', 'simple', 'tb1')]],
+    ['ui.progress, both looks', [block('ui.progress', 'static', 'pg1'), block('ui.progress', 'reading', 'pg2')]],
     ['ui.stat single', [block('ui.stat', 'single', 'st1')]],
     ['ui.stat grid', [block('ui.stat', 'grid', 'st1')]],
     ['ui.form contact', [block('ui.form', 'contact', 'f1')]],
@@ -102,8 +103,9 @@ const PLAIN: Record<string, () => Node> = {
   'ui.button-group': () => block('ui.button-group', 'default', 'bgr1'),
   'ui.accordion': () => block('ui.accordion', 'faq', 'ac1'),
   'ui.table': () => block('ui.table', 'simple', 'tb1'),
+  'ui.progress': () => block('ui.progress', 'static', 'pg1'),
 }
-const IDS = ['ui.button', 'ui.card', 'ui.dialog', 'ui.badge', 'ui.alert', 'ui.stat', 'ui.button-group', 'ui.accordion', 'ui.table', 'ui.form', ...Object.keys(CONTROLS)]
+const IDS = ['ui.button', 'ui.card', 'ui.dialog', 'ui.badge', 'ui.alert', 'ui.stat', 'ui.button-group', 'ui.accordion', 'ui.table', 'ui.progress', 'ui.form', ...Object.keys(CONTROLS)]
 
 // The page for a set of blocks: a control sits in a form (core refuses it elsewhere), so the form's own children give way to the controls.
 const pageOf = (ids: string[]): Node[] => {
@@ -115,7 +117,7 @@ const pageOf = (ids: string[]): Node[] => {
   return [...nodes, f]
 }
 
-test('css bytes per page: every pair of the fourteen blocks stays under the ceiling', (t) => {
+test('css bytes per page: every pair of the fifteen blocks stays under the ceiling', (t) => {
   const empty = cssBytes()
   let worst: [string, number] = ['', 0]
   for (let i = 0; i < IDS.length; i++)
@@ -125,16 +127,16 @@ test('css bytes per page: every pair of the fourteen blocks stays under the ceil
       if (bytes > worst[1]) worst = [label, bytes]
       assert.ok(bytes < CEILING, `${label} is ${bytes} B`)
     }
-  t.diagnostic(`91 pairs; the heaviest is ${worst[0]} at ${worst[1]} B (+${worst[1] - empty} over empty; ${(100 * worst[1] / CEILING).toFixed(1)}% of ${CEILING})`)
+  t.diagnostic(`105 pairs; the heaviest is ${worst[0]} at ${worst[1]} B (+${worst[1] - empty} over empty; ${(100 * worst[1] / CEILING).toFixed(1)}% of ${CEILING})`)
 })
 
-test('css bytes per page: one page holding all fourteen blocks stays under the ceiling', (t) => {
+test('css bytes per page: one page holding all fifteen blocks stays under the ceiling', (t) => {
   // two forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('ui.form', 'contact', 'f1')
   f1.children!.splice(3, 0, block('ui.checkbox', 'default', 'cb'))
   const f2 = block('ui.form', 'signup', 'f2')
   f2.children!.splice(0, 0, block('ui.field', 'message', 'fl'), block('ui.select', 'default', 'sl'), block('ui.radio-group', 'default', 'rg', { posts: 'name' }))
-  const bytes = cssBytes(block('ui.button', 'default', 'b1'), block('ui.card', 'with-action', 'c1'), block('ui.dialog', 'default', 'd1'), block('ui.badge', 'default', 'bg1'), block('ui.alert', 'default', 'al1'), block('ui.stat', 'grid', 'st1'), block('ui.button-group', 'default', 'bgr1'), block('ui.accordion', 'faq', 'ac1'), block('ui.table', 'simple', 'tb1'), f1, f2)
-  t.diagnostic(`all fourteen blocks on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
-  assert.ok(bytes < CEILING, `all fourteen blocks are ${bytes} B`)
+  const bytes = cssBytes(block('ui.button', 'default', 'b1'), block('ui.card', 'with-action', 'c1'), block('ui.dialog', 'default', 'd1'), block('ui.badge', 'default', 'bg1'), block('ui.alert', 'default', 'al1'), block('ui.stat', 'grid', 'st1'), block('ui.button-group', 'default', 'bgr1'), block('ui.accordion', 'faq', 'ac1'), block('ui.table', 'simple', 'tb1'), block('ui.progress', 'static', 'pg1'), f1, f2)
+  t.diagnostic(`all fifteen blocks on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
+  assert.ok(bytes < CEILING, `all fifteen blocks are ${bytes} B`)
 })

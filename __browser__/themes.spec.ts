@@ -92,6 +92,16 @@ const wordsAt = (n: Node, id: string, words: string): void => {
 wordsAt(tbl.root, 'tbl.r0c0t', 'tbl-head')
 wordsAt(tbl.root, 'tbl.r1c0t', 'tbl-body')
 notices.push(tbl.root)
+// a progress bar: its label and "70%" on the page, and the fill (value 70) inside the track
+const prog = insertBlock(registry, 'ui.progress', 'static', 'prog')
+assert.ok(prog.ok)
+let progRoot = prog.root
+for (const [k, v] of [['label', 'prog-label'], ['valueText', 'prog-value']]) {
+  const x = applySetting(registry, progRoot, k, v)
+  assert.ok(x.ok)
+  progRoot = x.root
+}
+notices.push(progRoot)
 const targets = [...VARIANTS.map((v) => `button ${v}`), 'dialog trigger']
 
 let dir: string
@@ -185,19 +195,39 @@ for (const t of themes) {
 }
 
 for (const t of themes) {
-  test(`${t.id}: every badge, alert, stat, accordion and table text reads (contrast >= 4.5) on its fill, light and dark`, async () => {
+  test(`${t.id}: every badge, alert, stat, accordion, table and progress text reads (contrast >= 4.5) on its fill, light and dark`, async () => {
     await page.send('Page.navigate', { url: pathToFileURL(join(dir, `notice-${t.id}.html`)).href })
     await new Promise((r) => setTimeout(r, 300))
     const failures: string[] = []
     for (const scheme of ['light', 'dark']) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
       await new Promise((r) => setTimeout(r, 400))
-      for (const words of ['bdg-soft', 'bdg-outline', 'bdg-danger', 'alt-info title', 'alt-info body', 'alt-danger title', 'alt-danger body', 'stat-label', 'stat-value', 'stat-delta', 'acc-question', 'acc-answer', 'tbl-head', 'tbl-body']) {
+      for (const words of ['bdg-soft', 'bdg-outline', 'bdg-danger', 'alt-info title', 'alt-info body', 'alt-danger title', 'alt-danger body', 'stat-label', 'stat-value', 'stat-delta', 'acc-question', 'acc-answer', 'tbl-head', 'tbl-body', 'prog-label', 'prog-value']) {
         const got = await page.eval<{ color: number[]; bg: number[]; css: string }>(READ(`[...document.querySelectorAll('span, p, summary')].find((e) => e.textContent.trim() === ${JSON.stringify(words)})`))
         const c = contrast(got.color, got.bg)
         console.log(`${t.id} ${scheme} ${words}: ${c.toFixed(2)} (${got.css})`)
         if (c < 4.5) failures.push(`${scheme} ${words}: ${c.toFixed(2)} (${got.css})`)
       }
+    }
+    assert.deepEqual(failures, [])
+  })
+}
+
+// The progress fill is a graphic, not text: it must show against its track at 3:1 (WCAG 1.4.11).
+const FILL = `[...document.querySelectorAll('div')].find((d) => d.children.length === 0 && d.parentElement.children.length === 1 && d.offsetHeight === 8)`
+for (const t of themes) {
+  test(`${t.id}: the progress fill shows against its track (contrast >= 3), light and dark`, async () => {
+    await page.send('Page.navigate', { url: pathToFileURL(join(dir, `notice-${t.id}.html`)).href })
+    await new Promise((r) => setTimeout(r, 300))
+    const failures: string[] = []
+    for (const scheme of ['light', 'dark']) {
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
+      await new Promise((r) => setTimeout(r, 400))
+      const fill = await page.eval<{ bg: number[]; css: string }>(READ(FILL))
+      const track = await page.eval<{ bg: number[]; css: string }>(READ(`${FILL}.parentElement`))
+      const c = contrast(fill.bg, track.bg)
+      console.log(`${t.id} ${scheme} progress fill vs track: ${c.toFixed(2)} (${fill.css} / ${track.css})`)
+      if (c < 3) failures.push(`${scheme} fill vs track: ${c.toFixed(2)} (${fill.css} / ${track.css})`)
     }
     assert.deepEqual(failures, [])
   })

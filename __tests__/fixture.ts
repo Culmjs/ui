@@ -139,6 +139,16 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
                 children: [{ block: 'ui.table', id: 'tbl1' }, wideTable()],
               },
+              // a static bar with its label and "70%", then the reading bar that follows page scroll (the page loads the tools script for it)
+              {
+                kind: 'column',
+                id: 'bars',
+                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
+                children: [
+                  { block: 'ui.progress', id: 'prog1' },
+                  { block: 'ui.progress', id: 'prog2', look: 'reading' },
+                ],
+              },
               {
                 kind: 'column',
                 id: 'forms',
