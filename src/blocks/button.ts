@@ -58,7 +58,7 @@ const options = (o: Record<string, unknown>) =>
   Object.keys(o).map(value => ({ label: value[0].toUpperCase() + value.slice(1), value }))
 
 // The default look's style, shared with the submit button of ui.form.
-export const buttonStyle: Node['style'] = {
+export const buttonStyle: NonNullable<Node['style']> = {
   base: {
     surface: 'button',
     // as wide as its label, so a column does not stretch it (stretched-button); set width 'fill' for a full-width button

@@ -131,21 +131,35 @@ test('removing an inserted form is refused with rule required, and setRequired f
 
 const surfaceProfile = (kinds: string[]) => ({ kinds, blocks: ['ui.form'], layout: 'desktop' as const, elements: 40, depth: 8 })
 
+const insertOp = (look: string, id = 'f1') =>
+  ({ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'ui.form', look, id }) as never
+const surfaceOf = (kinds: string[]) => {
+  const made = createSurface({ registry, profile: surfaceProfile(['column', ...kinds]), look: LOOK }) // every profile lists column: the page root is one
+  assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
+  return made.surface
+}
+
 test('a surface whose kinds lack form and field refuses ui.form with surface.kind', () => {
-  const made = createSurface({ registry, profile: surfaceProfile(['column', 'row', 'text', 'button']), look: LOOK })
-  assert.ok(made.ok)
-  const r = made.surface.apply([{ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'ui.form', look: 'contact', id: 'f1' } as never])
+  const r = surfaceOf(['column', 'row', 'text', 'button']).apply([insertOp('contact')])
   assert.ok(!r.ok)
   assert.ok(r.problems.length > 0 && r.problems.every((p) => p.rule === 'surface.kind'), JSON.stringify(r.problems))
 })
 
-test('in a surface whose kinds add form and field, insertBlock of ui.form contact succeeds', () => {
-  const made = createSurface({ registry, profile: surfaceProfile(['column', 'row', 'text', 'button', 'form', 'field']), look: LOOK })
-  assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
-  for (const look of ['contact', 'signup']) {
-    const r = made.surface.apply([{ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'ui.form', look, id: `f${look.length}` } as never])
-    assert.ok(r.ok, `${look}: ${JSON.stringify(!r.ok && r.problems)}`)
-  }
+test('contact inserts into a surface with exactly the form, field and button kinds, and is refused without button', () => {
+  const ok = surfaceOf(['form', 'field', 'button']).apply([insertOp('contact')])
+  assert.ok(ok.ok, JSON.stringify(!ok.ok && ok.problems))
+  const no = surfaceOf(['form', 'field']).apply([insertOp('contact')])
+  assert.ok(!no.ok)
+  assert.ok(no.problems.every((p) => p.rule === 'surface.kind'), JSON.stringify(no.problems))
+})
+
+test('signup needs row too: refused with surface.kind on form, field and button alone, inserted once row is listed', () => {
+  const no = surfaceOf(['form', 'field', 'button']).apply([insertOp('signup')])
+  assert.ok(!no.ok)
+  assert.ok(no.problems.length > 0 && no.problems.every((p) => p.rule === 'surface.kind'), JSON.stringify(no.problems))
+  assert.deepEqual(no.problems.map((p) => p.nodeId), ['f1.line']) // the row is the only kind missing
+  const ok = surfaceOf(['form', 'field', 'button', 'row']).apply([insertOp('signup')])
+  assert.ok(ok.ok, JSON.stringify(!ok.ok && ok.problems))
 })
 
 test('the submit button reuses the ui.button default style', () => {
@@ -161,5 +175,5 @@ test('the ui.form guide covers removal, the free subject name, formId and the su
   assert.ok(/refused until required is set false/.test(g), 'removal')
   assert.ok(/contact uses name, email and message, so subject is free/.test(g), 'free name')
   assert.ok(/formId tells forms apart/.test(g), 'formId')
-  assert.ok(/surface needs the form and field kinds/.test(g), 'surface kinds')
+  assert.ok(/surface needs the form, field and button kinds, plus row for signup/.test(g), 'surface kinds')
 })

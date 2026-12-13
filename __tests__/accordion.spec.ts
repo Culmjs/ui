@@ -151,5 +151,6 @@ test('the ui.accordion guide names the tier, the kinds, the settings, and fits 5
   assert.ok(/safe in a surface/i.test(g), 'tier')
   assert.ok(/column, details and text kinds/.test(g), 'kinds')
   assert.ok(/question1\.\.3/.test(g) && /answer1\.\.3/.test(g) && /group/.test(g) && /its own group/.test(g) && /empty group/.test(g), 'settings')
+  assert.ok(/1-32 lowercase letters, digits or dashes/.test(g), 'group name rule')
   assert.ok(/no script/i.test(g), 'no script')
 })

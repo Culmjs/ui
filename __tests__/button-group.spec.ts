@@ -141,6 +141,19 @@ test('a surface refuses an action on a group button, which has a link: surface.b
   assert.equal(r.problems[0].rule, 'surface.buttonAction')
 })
 
+test('setAction on a group button is refused while its link is set, and succeeds after setProps {link: null}', () => {
+  const s = surfaceWith(profile)
+  assert.ok(s.apply([op()]).ok)
+  const setAction = { op: 'setAction', tree: { page: 'home' }, id: 'bg1.b2', action: { name: 'week', description: 'Show the week' } } as never
+  const refused = s.apply([setAction])
+  assert.ok(!refused.ok)
+  assert.equal(refused.problems[0].rule, 'surface.buttonAction')
+  const clear = s.apply([{ op: 'setProps', tree: { page: 'home' }, id: 'bg1.b2', props: { link: null } } as never])
+  assert.ok(clear.ok, JSON.stringify(!clear.ok && clear.problems))
+  const done = s.apply([setAction])
+  assert.ok(done.ok, JSON.stringify(!done.ok && done.problems))
+})
+
 test('the guide names the tier, the kinds, the settings and the link forms, and fits 500 characters', () => {
   const g = registry.blocks().find((b) => b.id === 'ui.button-group')!.guide!
   assert.ok(g.length <= 500, String(g.length))
@@ -148,4 +161,5 @@ test('the guide names the tier, the kinds, the settings and the link forms, and 
   assert.ok(/row and button kinds/.test(g), 'kinds')
   assert.ok(/label1\.\.3/.test(g) && /link1\.\.3/.test(g), 'settings')
   assert.ok(/\{url\}, \{page\} or \{email\}/.test(g) && /bare string/.test(g), 'link forms')
+  assert.ok(/clear its link with setProps \{link: null\}/.test(g) && /surface\.buttonAction/.test(g), 'a surface action needs the link cleared')
 })

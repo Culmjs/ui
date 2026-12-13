@@ -256,6 +256,12 @@ test('showFooter also hides the action section of with-action, and the guide say
   assert.match(registry.blocks().find((b) => b.id === 'ui.card')!.guide!, /hides the action too/)
 })
 
+test('actionLabel and actionLink do nothing on with-footer either (the guide says so)', () => {
+  const footer = inserted('with-footer')
+  assert.deepEqual(set(footer, 'actionLabel', 'Ignored'), footer)
+  assert.deepEqual(set(footer, 'actionLink', { page: '/' }), footer)
+})
+
 test('actionLabel and actionLink do nothing on plain and are left out of its readSettings', () => {
   const plain = inserted('plain')
   assert.deepEqual(set(plain, 'actionLabel', 'Ignored'), plain)
@@ -295,6 +301,20 @@ test('a surface with column, text, button and ui.card inserts with-action; witho
   assert.equal(r.problems[0].rule, 'surface.kind')
 })
 
+test('with-action: setAction on its button is refused while the link is set, and succeeds after setProps {link: null}', () => {
+  const made = createSurface({ registry, profile: { ...profile, kinds: [...profile.kinds, 'button'] }, look: LOOK })
+  assert.ok(made.ok)
+  assert.ok(made.surface.apply([op('with-action')]).ok)
+  const setAction = { op: 'setAction', tree: { page: 'home' }, id: 'c1.action', action: { name: 'upgrade', description: 'Open the plans' } } as never
+  const refused = made.surface.apply([setAction])
+  assert.ok(!refused.ok)
+  assert.equal(refused.problems[0].rule, 'surface.buttonAction')
+  const clear = made.surface.apply([{ op: 'setProps', tree: { page: 'home' }, id: 'c1.action', props: { link: null } } as never])
+  assert.ok(clear.ok, JSON.stringify(!clear.ok && clear.problems))
+  const done = made.surface.apply([setAction])
+  assert.ok(done.ok, JSON.stringify(!done.ok && done.problems))
+})
+
 test('a surface without ui.card in blocks refuses it with surface.block', () => {
   const s = createSurface({ registry, profile: { ...profile, kinds: [...profile.kinds, 'button'], blocks: ['ui.button'] }, look: LOOK })
   assert.ok(s.ok)
@@ -308,6 +328,7 @@ test('the ui.card guide names the tier, the kinds, the action settings and the l
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/safe in a surface/i.test(g), 'tier')
   assert.ok(/column and text kinds/.test(g) && /button kind/.test(g), 'kinds')
-  assert.ok(/actionLabel/.test(g) && /actionLink/.test(g) && /ignored on plain/.test(g), 'settings')
+  assert.ok(/actionLabel/.test(g) && /actionLink/.test(g) && /ignored on plain and with-footer/.test(g), 'settings')
+  assert.ok(/clear its link with setProps \{link: null\}/.test(g) && /surface\.buttonAction/.test(g), 'a surface action needs the link cleared')
   assert.ok(/\{url\}, \{page\} or \{email\}/.test(g) && /bare string/.test(g), 'link forms')
 })

@@ -35,7 +35,7 @@ export const accordion: BlockDef = {
   name: 'Accordion',
   category: 'content',
   guide:
-    'Three questions that open to an answer, native details: no script. Safe in a surface: the profile needs the column, details and text kinds, and ui.accordion in blocks. Settings question1..3, answer1..3, group (the shared name, default faq). Give each accordion on a page its own group; an empty group lets several open.',
+    'Three questions that open to an answer, native details: no script. Safe in a surface: the profile needs the column, details and text kinds, and ui.accordion in blocks. Settings question1..3, answer1..3, group (the shared name, default faq; 1-32 lowercase letters, digits or dashes). Give each accordion on a page its own group; an empty group lets several open.',
   looks: [
     {
       id: 'faq',

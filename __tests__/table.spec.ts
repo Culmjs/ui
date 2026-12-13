@@ -216,7 +216,19 @@ test('the ui.table guide names the tier, the kinds, setText on rNcNt, add a row,
   assert.ok(/add a row/.test(g) && /<id>\.tbl/.test(g), 'add a row on <id>.tbl')
   assert.ok(/off keeps the first row shaded/.test(g), 'header off keeps the shading')
   assert.ok(/rows x cols/.test(g) && /2 \+ rows x \(1 \+ 2 x cols\) is at most 156/.test(g), 'limit')
+  assert.ok(/in a surface \(160 elements, shared with other nodes\)/.test(g), 'the 156 is the surface ceiling')
+  assert.ok(/N counts from 0; r0 is the header row/.test(g), 'zero-based ids')
   assert.ok(/header/.test(g) && /scroll/.test(g), 'settings')
+})
+
+test('cell ids count from 0: r0c0t is the header cell, r2c2t the last one, and there is no r3 or c3', () => {
+  const root = inserted()
+  const words = (id: string) => (find(root, `tb1.${id}`)?.props?.runs as { text: string }[] | undefined)?.[0].text
+  assert.equal(words('r0c0t'), 'Plan')
+  assert.equal(words('r2c2t'), '$20')
+  assert.equal(find(root, 'tb1.r3c0t'), undefined)
+  assert.equal(find(root, 'tb1.r0c3t'), undefined)
+  assert.equal(find(root, 'tb1.r1')!.children![0].kind, 'table-cell')
 })
 
 test('header off changes only the tags: the first row keeps its accentSoft and weight 600 (the guide says so)', () => {

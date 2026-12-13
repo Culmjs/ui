@@ -51,7 +51,7 @@ export const cardBlock: BlockDef = {
   name: 'Card',
   category: 'containers',
   guide:
-    'A titled box. Looks: plain, with-footer, with-action (a button). Safe in a surface: the profile needs the column and text kinds, plus the button kind for with-action, and ui.card in blocks. Settings title, description, showFooter (on with-action it hides the action too); actionLabel and actionLink belong to with-action and are ignored on plain. A link is {url}, {page} or {email}, never a bare string.',
+    'A titled box. Looks: plain, with-footer, with-action. Safe in a surface: the profile needs column and text kinds, plus the button kind for with-action, and ui.card in blocks. Settings title, description, showFooter (on with-action it hides the action too); actionLabel and actionLink are ignored on plain and with-footer. A link is {url}, {page} or {email}, never a bare string. For a surface action on the button, first clear its link with setProps {link: null} (else surface.buttonAction).',
   looks: [
     { id: 'plain', name: 'Plain', tree: card(parts) },
     { id: 'with-footer', name: 'With footer', tree: card([...parts, footer]) },
@@ -60,7 +60,7 @@ export const cardBlock: BlockDef = {
   settings: [
     { key: 'title', label: 'Title', type: 'text', actions: [{ do: 'set', path: 'title.props.runs' }] },
     { key: 'description', label: 'Description', type: 'text', actions: [{ do: 'set', path: 'description.props.runs' }] },
-    // `show` hides the footer when the value is empty. It only acts on with-footer, and a `show` has no read-back.
+    // `show` hides the footer when the value is empty. It acts on with-footer and with-action (its action section is also `footer`), and a `show` has no read-back.
     {
       key: 'showFooter',
       label: 'Footer',

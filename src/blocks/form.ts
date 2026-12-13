@@ -31,7 +31,7 @@ export const formBlock: BlockDef = {
   name: 'Form',
   category: 'forms',
   guide:
-    'A form that posts to its own page. Removing it from a site is refused until required is set false. contact uses name, email and message, so subject is free for a tick box or select. formId tells forms apart. A surface needs the form and field kinds in its profile.',
+    'A form that posts to its own page. Removing it from a site is refused until required is set false. contact uses name, email and message, so subject is free for a tick box or select. formId tells forms apart. A surface needs the form, field and button kinds, plus row for signup.',
   looks: [
     {
       id: 'contact',
