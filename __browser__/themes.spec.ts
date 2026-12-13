@@ -72,6 +72,16 @@ for (const [k, v] of [['label', 'stat-label'], ['value', 'stat-value'], ['delta'
   statRoot = x.root
 }
 notices.push(statRoot)
+// an accordion: the first summary and its answer, on the page (the answer is in the DOM even while the item is closed)
+const acc = insertBlock(registry, 'ui.accordion', 'faq', 'acc')
+assert.ok(acc.ok)
+let accRoot = acc.root
+for (const [k, v] of [['question1', 'acc-question'], ['answer1', 'acc-answer']]) {
+  const x = applySetting(registry, accRoot, k, v)
+  assert.ok(x.ok)
+  accRoot = x.root
+}
+notices.push(accRoot)
 const targets = [...VARIANTS.map((v) => `button ${v}`), 'dialog trigger']
 
 let dir: string
@@ -165,15 +175,15 @@ for (const t of themes) {
 }
 
 for (const t of themes) {
-  test(`${t.id}: every badge, alert and stat text reads (contrast >= 4.5) on its fill, light and dark`, async () => {
+  test(`${t.id}: every badge, alert, stat and accordion text reads (contrast >= 4.5) on its fill, light and dark`, async () => {
     await page.send('Page.navigate', { url: pathToFileURL(join(dir, `notice-${t.id}.html`)).href })
     await new Promise((r) => setTimeout(r, 300))
     const failures: string[] = []
     for (const scheme of ['light', 'dark']) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
       await new Promise((r) => setTimeout(r, 400))
-      for (const words of ['bdg-soft', 'bdg-outline', 'bdg-danger', 'alt-info title', 'alt-info body', 'alt-danger title', 'alt-danger body', 'stat-label', 'stat-value', 'stat-delta']) {
-        const got = await page.eval<{ color: number[]; bg: number[]; css: string }>(READ(`[...document.querySelectorAll('span, p')].find((e) => e.textContent.trim() === ${JSON.stringify(words)})`))
+      for (const words of ['bdg-soft', 'bdg-outline', 'bdg-danger', 'alt-info title', 'alt-info body', 'alt-danger title', 'alt-danger body', 'stat-label', 'stat-value', 'stat-delta', 'acc-question', 'acc-answer']) {
+        const got = await page.eval<{ color: number[]; bg: number[]; css: string }>(READ(`[...document.querySelectorAll('span, p, summary')].find((e) => e.textContent.trim() === ${JSON.stringify(words)})`))
         const c = contrast(got.color, got.bg)
         console.log(`${t.id} ${scheme} ${words}: ${c.toFixed(2)} (${got.css})`)
         if (c < 4.5) failures.push(`${scheme} ${words}: ${c.toFixed(2)} (${got.css})`)

@@ -105,6 +105,13 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                   { block: 'ui.stat', id: 'stat2', look: 'grid' },
                 ],
               },
+              // an accordion: its summaries and answers are text on the page, its rows have a line border
+              {
+                kind: 'column',
+                id: 'faqs',
+                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
+                children: [{ block: 'ui.accordion', id: 'acc1', look: 'faq' }],
+              },
               {
                 kind: 'column',
                 id: 'forms',

@@ -27,7 +27,7 @@ test('each theme carries every block', () => {
   for (const t of themes) {
     const site = emptySite('t', t)
     const children: Node[] = (
-      [['ui.button', 'default'], ['ui.card', 'plain'], ['ui.dialog', 'default'], ['ui.form', 'contact'], ['ui.form', 'signup'], ['ui.badge', 'default'], ['ui.alert', 'default'], ['ui.stat', 'single'], ['ui.stat', 'grid'], ['ui.button-group', 'default'], ['ui.card', 'with-action']] as const
+      [['ui.button', 'default'], ['ui.card', 'plain'], ['ui.dialog', 'default'], ['ui.form', 'contact'], ['ui.form', 'signup'], ['ui.badge', 'default'], ['ui.alert', 'default'], ['ui.stat', 'single'], ['ui.stat', 'grid'], ['ui.button-group', 'default'], ['ui.card', 'with-action'], ['ui.accordion', 'faq']] as const
     ).map(([b, look], i) => {
       const r = insertBlock(registry, b, look, `b${i}`)
       assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))

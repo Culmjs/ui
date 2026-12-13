@@ -27,7 +27,7 @@ const problems = (blocks: Block[]): string[] => {
   const allowed = new Set<string>(Object.values(DANGER))
   return blocks.flatMap(b =>
     parts(b).flatMap(p => {
-      const json = JSON.stringify(p)
+      const json = JSON.stringify(p) ?? '' // a remove-only option writes nothing
       const hex = json.match(/#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?(?![0-9a-fA-F])/g) ?? []
       return [
         ...(/\{"style":"/.test(json) ? [`${b.id}: a {"style": id} colour reference`] : []),

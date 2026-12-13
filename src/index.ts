@@ -1,4 +1,5 @@
 import type { Plugin } from '@culmjs/core'
+import { accordion } from './blocks/accordion.ts'
 import { alert } from './blocks/alert.ts'
 import { badge } from './blocks/badge.ts'
 import { button } from './blocks/button.ts'
@@ -17,7 +18,7 @@ const plugin: Plugin = {
   api: [2],
   runs: ['load', 'edit', 'build'],
   trust: 'declarative',
-  blocks: [alert, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, radioGroupBlock, selectBlock, statBlock],
+  blocks: [accordion, alert, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, radioGroupBlock, selectBlock, statBlock],
 }
 
 export default plugin
