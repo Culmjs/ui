@@ -1,4 +1,4 @@
-import type { BlockDef } from '@culmjs/core'
+import type { BlockDef, Node } from '@culmjs/core'
 import { DANGER } from '../tokens.ts'
 
 // Choosing a variant first clears every path any variant writes (bg, color, border, hover bg, hover opacity), then writes the chosen one.
@@ -54,6 +54,21 @@ const sizes = {
 const options = (o: Record<string, unknown>) =>
   Object.keys(o).map(value => ({ label: value[0].toUpperCase() + value.slice(1), value }))
 
+// The default look's style, shared with the submit button of ui.form.
+export const buttonStyle: Node['style'] = {
+  base: {
+    surface: 'button',
+    // as wide as its label, so a column does not stretch it (stretched-button); set width 'fill' for a full-width button
+    width: 'fit',
+    weight: 500,
+    bg: 'brand',
+    color: 'on-accent',
+    size: 14,
+    padding: [10, 16, 10, 16],
+  },
+  hover: { bg: 'ink', opacity: 0.9 },
+}
+
 export const button: BlockDef = {
   id: 'ui.button',
   version: 1,
@@ -69,19 +84,7 @@ export const button: BlockDef = {
         name: 'Button',
         slot: {},
         props: { label: 'Button' },
-        style: {
-          base: {
-            surface: 'button',
-            // as wide as its label, so a column does not stretch it (stretched-button); set width 'fill' for a full-width button
-            width: 'fit',
-            weight: 500,
-            bg: 'brand',
-            color: 'on-accent',
-            size: 14,
-            padding: [10, 16, 10, 16],
-          },
-          hover: { bg: 'ink', opacity: 0.9 },
-        },
+        style: buttonStyle,
       },
     },
   ],

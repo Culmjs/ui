@@ -43,12 +43,14 @@ test('css bytes per page: each block alone, all three together, and every button
     ['ui.card plain', [block('ui.card', 'plain', 'c1')]],
     ['ui.card with-footer', [block('ui.card', 'with-footer', 'c1')]],
     ['ui.dialog', [block('ui.dialog', 'default', 'd1')]],
-    ['button + card with-footer + dialog', [block('ui.button', 'default', 'b1'), block('ui.card', 'with-footer', 'c1'), block('ui.dialog', 'default', 'd1')]],
+    ['ui.form contact', [block('ui.form', 'contact', 'f1')]],
+    ['ui.form signup', [block('ui.form', 'signup', 'f1')]],
+    ['button + card with-footer + dialog + form', [block('ui.button', 'default', 'b1'), block('ui.card', 'with-footer', 'c1'), block('ui.dialog', 'default', 'd1'), block('ui.form', 'contact', 'f1')]],
     ['5 identical buttons (default, md)', [0, 1, 2, 3, 4].map((i) => block('ui.button', 'default', `b${i}`))],
     ['5 buttons, one per variant (md)', ['default', 'secondary', 'outline', 'ghost', 'destructive'].map((v, i) => block('ui.button', 'default', `b${i}`, { variant: v }))],
     ['15 buttons, 5 variants x 3 sizes', ['default', 'secondary', 'outline', 'ghost', 'destructive'].flatMap((v, i) =>
       ['sm', 'md', 'lg'].map((s, j) => block('ui.button', 'default', `b${i}${j}`, { variant: v, size: s })))],
-    ['all three + the 15 buttons', [block('ui.card', 'with-footer', 'c1'), block('ui.dialog', 'default', 'd1'), ...['default', 'secondary', 'outline', 'ghost', 'destructive'].flatMap((v, i) =>
+    ['all four + the 15 buttons', [block('ui.card', 'with-footer', 'c1'), block('ui.dialog', 'default', 'd1'), block('ui.form', 'contact', 'f1'), ...['default', 'secondary', 'outline', 'ghost', 'destructive'].flatMap((v, i) =>
       ['sm', 'md', 'lg'].map((s, j) => block('ui.button', 'default', `b${i}${j}`, { variant: v, size: s })))]],
   ]
   t.diagnostic(`empty page ${empty} B`)

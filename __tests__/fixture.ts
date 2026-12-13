@@ -73,6 +73,12 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                   { block: 'ui.card', id: 'card1', title: 'Hello', description: 'A card on look tokens' },
                 ],
               },
+              {
+                kind: 'column',
+                id: 'forms',
+                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
+                children: [{ block: 'ui.form', id: 'contact1', look: 'contact' }],
+              },
               // alone in a column: a button that stretches or is short on a phone is found here
               {
                 kind: 'column',
