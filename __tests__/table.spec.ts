@@ -39,7 +39,9 @@ test('the simple look is a named column that scrolls sideways, holding a header 
   assert.equal(root.children!.length, 1)
   const tbl = root.children![0]
   assert.equal(tbl.kind, 'table')
-  assert.equal(tbl.style?.base?.nowrap, true, 'words stay whole, so a wide table is wide and its wrapper scrolls')
+  assert.equal(tbl.name, 'Grid')
+  assert.equal(tbl.style?.base?.nowrap, undefined, 'a tablet and a desktop wrap a long cell between words')
+  assert.equal(tbl.style?.phone?.nowrap, true, 'on a phone words stay whole, so a wide table is wide and its wrapper scrolls')
   assert.equal(tbl.props?.header, true)
   assert.deepEqual(tbl.children!.map((r) => [r.kind, short(r)]), [0, 1, 2].map((i) => ['table-row', `r${i}`]))
   tbl.children!.forEach((row, r) => {
@@ -98,13 +100,13 @@ test('header is a switch on the table: the default reads on, off compiles all td
 })
 
 // A switch cannot drive this: a choose on a switch reads a string option key back, and !!'fit' is true.
-test('scroll is a select: the default reads scroll, fit takes the scroll and the nowrap off so words wrap, scroll puts both back', () => {
+test('scroll is a select: the default reads scroll, fit takes the scroll and the phone nowrap off so words wrap, scroll puts both back', () => {
   let root = inserted()
   assert.equal(readSettings(registry, root).scroll, 'scroll')
   root = set(root, 'scroll', 'fit')
   assert.equal(readSettings(registry, root).scroll, 'fit')
   assert.notEqual(root.style?.base?.overflow, 'scroll-x')
-  assert.equal(find(root, 'tb1.tbl')!.style?.base?.nowrap, undefined)
+  assert.equal(find(root, 'tb1.tbl')!.style?.phone?.nowrap, undefined)
   assert.deepEqual(validateSite(siteWith(root), registry), [])
   const fit = compilePage(siteWith(root), 'home', { registry })
   assert.ok(fit.ok)
@@ -112,17 +114,26 @@ test('scroll is a select: the default reads scroll, fit takes the scroll and the
   root = set(root, 'scroll', 'scroll')
   assert.equal(readSettings(registry, root).scroll, 'scroll')
   assert.equal(root.style?.base?.overflow, 'scroll-x')
-  assert.equal(find(root, 'tb1.tbl')!.style?.base?.nowrap, true)
+  assert.equal(find(root, 'tb1.tbl')!.style?.phone?.nowrap, true)
   assert.equal(applySetting(registry, root, 'scroll', 'nope').ok, false)
 })
 
-test('a fresh insert is as inserted, and so are both settings and a cell edit', () => {
+test('a fresh insert is as inserted, and so are both settings', () => {
   let root = inserted()
   assert.equal(isAsInserted(registry, root), true)
   for (const [k, v] of [['header', false], ['scroll', 'fit']] as const) {
     root = set(root, k, v)
     assert.equal(isAsInserted(registry, root), true, k)
   }
+})
+
+// No setting writes a cell, so an edit to a cell's words (what setText does) is a change the owner made: core says the block is no longer as inserted.
+test('editing a cell\'s words is no longer as inserted', () => {
+  const root = inserted()
+  const cell = find(root, 'tb1.r1c0t')!
+  assert.deepEqual(cell.props?.runs, [{ text: 'Starter' }])
+  cell.props = { ...cell.props, runs: [{ text: 'Edited' }] }
+  assert.equal(isAsInserted(registry, root), false)
 })
 
 test('the look names no colour but a core one or line, and no hex', () => {
@@ -175,6 +186,9 @@ test('the surface limit the guide states holds: 22 rows of 3 cells insert (2 + 2
   }
   const over = made.surface.apply([row(22)] as never[])
   assert.ok(!over.ok, 'the 23rd row is over the ceiling')
+  assert.equal(over.problems[0].code, 'RESOURCE_LIMIT_EXCEEDED')
+  assert.equal(over.problems[0].path, 'elements')
+  assert.match(over.problems[0].message, /elements is 167, the profile's ceiling is 160/)
 })
 
 test('a surface with only the table kind refuses with surface.kind', () => {
@@ -198,8 +212,16 @@ test('the ui.table guide names the tier, the kinds, setText on rNcNt, add a row,
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/safe in a surface/i.test(g), 'tier')
   assert.ok(/column, table, table-row, table-cell and text kinds/.test(g), 'kinds')
-  assert.ok(/setText/.test(g) && /rNcNt/.test(g), 'setText on rNcNt')
-  assert.ok(/add/.test(g) && /row/.test(g), 'add a row')
+  assert.ok(/setText/.test(g) && /<id>\.rNcNt/.test(g), 'setText on <id>.rNcNt, the id prefixed by the block id')
+  assert.ok(/add a row/.test(g) && /<id>\.tbl/.test(g), 'add a row on <id>.tbl')
+  assert.ok(/off keeps the first row shaded/.test(g), 'header off keeps the shading')
   assert.ok(/rows x cols/.test(g) && /2 \+ rows x \(1 \+ 2 x cols\) is at most 156/.test(g), 'limit')
   assert.ok(/header/.test(g) && /scroll/.test(g), 'settings')
+})
+
+test('header off changes only the tags: the first row keeps its accentSoft and weight 600 (the guide says so)', () => {
+  const root = set(inserted(), 'header', false)
+  const head = find(root, 'tb1.r0')!
+  assert.equal(head.style?.base?.bg, 'accentSoft')
+  assert.equal(head.children![0].style?.base?.weight, 600)
 })

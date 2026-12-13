@@ -2,7 +2,7 @@ import type { BlockDef, Node } from '@culmjs/core'
 
 // Core draws a header row as th (centred by the browser, so textAlign start) and gives rows paint only, so padding and weight sit on the cells and the line border on the row.
 // A wide table would push the page sideways on a phone (culm check: off-screen), so the root column scrolls it instead.
-// Core lets any word break anywhere in a cell (overflow-wrap: anywhere), which squeezes a wide table to the screen: nowrap on the table keeps each word whole, so the table is as wide as its words and the wrapper scrolls.
+// Core lets any word break anywhere in a cell (overflow-wrap: anywhere), which squeezes a wide table to the phone mid-word. So nowrap sits on the table's phone layer only: a phone keeps each word whole and the wrapper scrolls, while a tablet and a desktop still wrap a long cell between words.
 const cell = (r: number, c: number, words: string): Node => ({
   id: `r${r}c${c}`,
   kind: 'table-cell',
@@ -24,7 +24,7 @@ export const table: BlockDef = {
   name: 'Table',
   category: 'content',
   guide:
-    'A header row and two rows of three cells, scrolling sideways on a phone. Safe in a surface: the profile needs the column, table, table-row, table-cell and text kinds, and ui.table in blocks. Settings header, scroll (scroll or fit). Edit a cell with setText on rNcNt; add a row with add on the table. The surface limit is rows x cols: 2 + rows x (1 + 2 x cols) is at most 156.',
+    'A header row and two rows of three cells, scrolling sideways on a phone. Safe in a surface: the profile needs the column, table, table-row, table-cell and text kinds, and ui.table in blocks. Settings header (off keeps the first row shaded), scroll (scroll or fit). With <id> the block id: cell text is <id>.rNcNt (setText), the table is <id>.tbl (add a row). Limit rows x cols: 2 + rows x (1 + 2 x cols) is at most 156.',
   looks: [
     {
       id: 'simple',
@@ -39,10 +39,10 @@ export const table: BlockDef = {
           {
             id: 'tbl',
             kind: 'table',
-            name: 'Table',
+            name: 'Grid',
             slot: {},
             props: { header: true },
-            style: { base: { nowrap: true } },
+            style: { phone: { nowrap: true } },
             children: rows.map((words, r) => ({
               id: `r${r}`,
               kind: 'table-row',
@@ -70,7 +70,7 @@ export const table: BlockDef = {
       actions: [
         {
           do: 'choose',
-          options: { scroll: { write: { '$root.style.base.overflow': 'scroll-x', 'tbl.style.base.nowrap': true } }, fit: { write: { '$root.style.base.overflow': 'visible' } } },
+          options: { scroll: { write: { '$root.style.base.overflow': 'scroll-x', 'tbl.style.phone.nowrap': true } }, fit: { write: { '$root.style.base.overflow': 'visible' } } },
           default: 'scroll',
         },
       ],

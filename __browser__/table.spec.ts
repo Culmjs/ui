@@ -57,7 +57,7 @@ test('without its wrapper the same wide table is wider than the phone and sticks
 test('with scroll set to fit the wide table wraps its words to the screen: no sideways scroll anywhere', async () => {
   const wide = wideTable()
   wide.style!.base!.overflow = 'visible'
-  delete wide.children![0].style!.base!.nowrap
+  delete wide.children![0].style!.phone!.nowrap
   await withPage([wide], 390, async (page) => {
     const m = await measure(page)
     assert.ok(m.doc <= 390 && m.table <= 390, JSON.stringify(m))
@@ -79,12 +79,44 @@ test('the simple look needs no scrolling at 390 px, and its rows draw the line b
   })
 })
 
-test('turning scroll to fit and back leaves the table drawn', async () => {
+test('toggling scroll through the setting: fit wraps the wide table to the phone, scroll makes the wrapper scroll again', async () => {
   const r = insertBlock(registry, 'ui.table', 'simple', 'tb1')
   assert.ok(r.ok)
-  const s = applySetting(registry, r.root, 'header', false)
-  assert.ok(s.ok)
-  await withPage([s.root], 390, async (page) => {
-    assert.equal(await page.eval<number>(`document.querySelectorAll('th').length`), 0)
+  // the simple look at 390 needs no scroll either way; give a cell a long sentence so the setting has something to do
+  const cell = r.root.children![0].children![1].children![0].children![0]
+  cell.props = { ...cell.props, runs: [{ text: SENTENCE }] }
+  const fit = applySetting(registry, r.root, 'scroll', 'fit')
+  assert.ok(fit.ok)
+  await withPage([fit.root], 390, async (page) => {
+    const m = await measure(page)
+    assert.ok(m.wrapScroll <= m.wrapClient && m.table <= 390, JSON.stringify(m))
+  })
+  const back = applySetting(registry, fit.root, 'scroll', 'scroll')
+  assert.ok(back.ok)
+  await withPage([back.root], 390, async (page) => {
+    const m = await measure(page)
+    assert.ok(m.wrapScroll > m.wrapClient, JSON.stringify(m))
+  })
+})
+
+// About 190 characters of ordinary words in one body cell
+const SENTENCE = 'This plan covers every seat in the team, including contractors and guests, with shared billing, one invoice a month, priority support by email and chat, and a review of usage every quarter.'
+
+test('a long sentence in a body cell wraps between words at 1280 px (the wrapper does not scroll) and scrolls the wrapper at 390 px', async () => {
+  const r = insertBlock(registry, 'ui.table', 'simple', 'tb1')
+  assert.ok(r.ok)
+  const cell = r.root.children![0].children![1].children![0].children![0]
+  assert.equal(cell.kind, 'text')
+  cell.props = { ...cell.props, runs: [{ text: SENTENCE }] }
+  assert.ok(SENTENCE.length >= 180)
+  await withPage([r.root], 1280, async (page) => {
+    const m = await measure(page)
+    assert.ok(m.wrapScroll <= m.wrapClient, JSON.stringify(m))
+    const h = await page.eval<number>(`document.querySelectorAll('tr')[1].querySelector('td').getBoundingClientRect().height`)
+    assert.ok(h > 8 + 8 + 15 * 1.6 * 1.5, `the cell wraps onto several lines: ${h}`)
+  })
+  await withPage([r.root], 390, async (page) => {
+    const m = await measure(page)
+    assert.ok(m.wrapScroll > m.wrapClient, JSON.stringify(m))
   })
 })
