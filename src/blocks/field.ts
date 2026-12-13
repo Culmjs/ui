@@ -9,7 +9,7 @@ export const fieldBlock: BlockDef = {
   name: 'Field',
   category: 'forms',
   guide:
-    'A text, email or message field. It goes inside a ui.form (core refuses a field outside a form). Tier: surface-safe when the profile lists form and field. It posts as name, email, subject or message: the posted name. The contact form already posts name, email and message, so set Posts as to subject for an extra field.',
+    'A text, email or message field. It goes inside a ui.form; core refuses a field outside one. Tier: surface-safe when the profile lists form and field. It posts as name, email, subject or message (Posts as). Text fields may share a posted name, but each then posts its own value under that key. A tick box needs a posted name no other field in the form uses; contact uses name, email and message.',
   looks: [
     look('text', 'Text', { name: 'name', label: 'Name' }),
     look('email', 'Email', { name: 'email', input: 'email', label: 'Email', placeholder: 'you@example.com' }),

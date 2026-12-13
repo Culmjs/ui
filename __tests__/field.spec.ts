@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySetting, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
@@ -111,7 +111,9 @@ test('Review Focus 4: a field under a page root is refused, with core\'s exact m
 test('the guide is at most 500 characters and names the form, the tier and the posted-name rule', () => {
   const g = registry.blocks().find((b) => b.id === 'ui.field')!.guide!
   assert.ok(g.length <= 500, String(g.length))
-  assert.ok(/ui\.form/.test(g) && /surface-safe/.test(g) && /posted name/.test(g))
+  assert.ok(/ui\.form/.test(g) && /surface-safe/.test(g))
+  assert.ok(/may share a posted name, but each then posts its own value/.test(g), 'text fields may share a name')
+  assert.ok(/tick box needs a posted name no other field in the form uses/.test(g), 'a tick box needs its own name')
 })
 
 const profile = { kinds: ['column', 'row', 'text', 'button', 'form', 'field'], blocks: ['ui.form', 'ui.field'], layout: 'desktop' as const, elements: 40, depth: 8 }
@@ -124,4 +126,20 @@ test('in a surface with form and field kinds, ui.form signup then ui.field text 
   assert.ok(a.ok, JSON.stringify(!a.ok && a.problems))
   const b = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: 0, block: 'ui.field', look: 'text', id: 'f2' } as never])
   assert.ok(b.ok, JSON.stringify(!b.ok && b.problems))
+})
+
+const html = (n: Node) => {
+  const page = compilePage(siteWith(inForm(n)), 'home', { registry })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  return page.html
+}
+
+test('compiled: message is a textarea named message; posts name turns it into an input; posts leaves the email input type', () => {
+  assert.match(html(field('message')), /<textarea[^>]*name="message"/)
+  const asName = set(field('message'), 'posts', 'name')
+  assert.match(html(asName), /<input[^>]*name="name"/)
+  assert.doesNotMatch(html(asName), /<textarea/)
+  const email = set(field('email'), 'posts', 'subject')
+  assert.equal(email.props?.input, 'email')
+  assert.match(html(email), /<input[^>]*name="subject"/)
 })
