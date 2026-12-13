@@ -117,3 +117,8 @@ test('the trigger and the close button pad to a 44 px tap target', () => {
   const root = inserted()
   for (const id of ['d1.trigger', 'd1.close']) assert.deepEqual(find(root, id)!.style?.base?.padding, [10, 16, 10, 16], id)
 })
+
+test('the trigger and the close button are as wide as their label (width fit), so a lone dialog in a column does not stretch', () => {
+  const root = inserted()
+  for (const id of ['d1.trigger', 'd1.close']) assert.equal(find(root, id)!.style?.base?.width, 'fit', id)
+})

@@ -1,24 +1,18 @@
 import type { BlockDef } from '@culmjs/core'
-import { fieldNode } from './control.ts'
+import { fieldNode, postsSetting } from './control.ts'
 
 const options = ['one', 'two', 'three'].map((value) => ({ value, label: `Option ${value}` }))
 
 // Option lists are not a setting (a text setting cannot carry a list), so the look ships three and the guide sends an agent to props.options.
 const OPTIONS = 'Its choices are not a setting: edit props.options on the node ({ value, label }, 1 to 50).'
 const TIER = 'It goes inside a ui.form (core refuses it elsewhere). Tier: site-only, a surface refuses it (surface.control).'
-const TICK = 'A static form holds one tick box or radio group per free posted name, and posts as subject by default; contact uses name, email and message.'
+const TICK = 'A static form holds one tick box or radio group per free posted name. It posts as subject by default; contact uses name, email and message.'
 
 const settings = (placeholder: boolean): NonNullable<BlockDef['settings']> => [
   { key: 'label', label: 'Label', type: 'text', actions: [{ do: 'set', path: '$root.props.label' }] },
   ...(placeholder ? [{ key: 'placeholder', label: 'Placeholder', type: 'text' as const, actions: [{ do: 'set' as const, path: '$root.props.placeholder' }] }] : []),
   { key: 'required', label: 'Required', type: 'switch', actions: [{ do: 'set', path: '$root.props.required' }] },
-  {
-    key: 'posts',
-    label: 'Posts as',
-    type: 'select',
-    options: ['name', 'email', 'subject', 'message'].map((value) => ({ label: value[0].toUpperCase() + value.slice(1), value })),
-    actions: [{ do: 'set', path: '$root.props.name' }],
-  },
+  postsSetting,
 ]
 
 const block = (id: string, name: string, guide: string, props: Record<string, unknown>, placeholder = false): BlockDef => ({
@@ -27,7 +21,7 @@ const block = (id: string, name: string, guide: string, props: Record<string, un
   name,
   category: 'forms',
   guide,
-  looks: [{ id: 'default', name: 'Default', tree: fieldNode('root', { name: 'subject', ...props }) }],
+  looks: [{ id: 'default', name: 'Default', tree: fieldNode('root', { name: 'subject', ...props }, name) }],
   settings: settings(placeholder),
 })
 

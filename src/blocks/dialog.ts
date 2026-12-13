@@ -18,7 +18,7 @@ const button = (id: string, name: string, label: string, command: string, base: 
   name,
   slot: {},
   props: { label, command, opens: 'panel' },
-  style: { base: { surface: 'button', weight: 500, size: 14, padding: [10, 16, 10, 16], ...base }, hover },
+  style: { base: { surface: 'button', width: 'fit', weight: 500, size: 14, padding: [10, 16, 10, 16], ...base }, hover },
 })
 
 const tree: Node = {

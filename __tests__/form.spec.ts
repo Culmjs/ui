@@ -41,7 +41,7 @@ test('contact holds name, email (required) and message fields, then a submit but
   assert.deepEqual(fields.map((f) => f.props?.name), ['name', 'email', 'message'])
   assert.equal(kids(root)[`${root.id}.email`]?.props?.required, true)
   assert.equal(root.children!.at(-1)!.kind, 'button')
-  for (const f of fields) assert.deepEqual(f.style?.focus?.border, { width: 2, color: 'brand' })
+  for (const f of fields) assert.deepEqual(f.style?.focus?.shadow, { x: 0, y: 0, blur: 0, spread: 2, color: 'brand' })
 })
 
 test('signup holds an email field and a submit button in a row', () => {
@@ -49,6 +49,22 @@ test('signup holds an email field and a submit button in a row', () => {
   const row = root.children!.find((c) => c.kind === 'row')!
   assert.deepEqual(row.children!.map((c) => c.kind), ['field', 'button'])
   assert.equal(row.children![0].props?.name, 'email')
+})
+
+test('the default formId differs per look, and the compiled signup posts form=signup', () => {
+  assert.equal(readSettings(registry, inserted('contact')).formId, 'contact')
+  assert.equal(readSettings(registry, inserted('signup')).formId, 'signup')
+  const page = compilePage(siteWith(inserted('signup')), 'home', { registry })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  assert.match(page.html, /name="form" value="signup"/)
+})
+
+test('the signup email grows in its row, and the look root keeps an empty slot', () => {
+  const root = inserted('signup')
+  assert.deepEqual(root.slot, {})
+  const email = root.children![0].children![0]
+  assert.equal(email.kind, 'field')
+  assert.deepEqual(email.slot, { grow: 1 })
 })
 
 test('each look inserts and validates on emptySite', () => {
@@ -73,7 +89,7 @@ test('submit, emailLabel and formId apply and read back on both looks', () => {
   }
 })
 
-// The kit's own rule for the email control: the :focus-visible rule that carries the brand border, on the class the <input> wears.
+// The kit's own rule for the email control: the :focus-visible rule that carries the brand ring, on the class the <input> wears.
 const focusRule = (centre: boolean) => {
   const site = emptySite('Ada', LOOK)
   if (centre) site.centreMaxWidth = true
@@ -82,7 +98,7 @@ const focusRule = (centre: boolean) => {
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
   const cls = /<input name="email" class="(\w+)"/.exec(page.html)?.[1]
   assert.ok(cls, 'the email control has a class')
-  const rules = [...page.css.matchAll(/\.(\w+):where\(:focus-visible\)\{([^}]*)\}/g)].filter((m) => m[2].includes('border:2px solid var(--s-brand)'))
+  const rules = [...page.css.matchAll(/\.(\w+):where\(:focus-visible\)\{([^}]*)\}/g)].filter((m) => m[2].includes('box-shadow:0px 0px 0px 2px var(--s-brand)'))
   const mine = rules.filter((m) => m[1] === cls)
   assert.equal(mine.length, 1, `one kit focus rule on ${cls}`)
   return mine[0][0].replace(cls, 'CTRL')
@@ -137,4 +153,13 @@ test('the submit button reuses the ui.button default style', () => {
   const b = insertBlock(registry, 'ui.button', 'default', 'b1')
   assert.ok(b.ok)
   assert.deepEqual(button.style, b.root.style)
+})
+
+test('the ui.form guide covers removal, the free subject name, formId and the surface kinds, within 500 characters', () => {
+  const g = registry.blocks().find((b) => b.id === 'ui.form')!.guide!
+  assert.ok(g.length <= 500, String(g.length))
+  assert.ok(/refused until required is set false/.test(g), 'removal')
+  assert.ok(/contact uses name, email and message, so subject is free/.test(g), 'free name')
+  assert.ok(/formId tells forms apart/.test(g), 'formId')
+  assert.ok(/surface needs the form and field kinds/.test(g), 'surface kinds')
 })

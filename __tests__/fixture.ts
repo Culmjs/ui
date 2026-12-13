@@ -106,6 +106,7 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                 children: [
                   { block: 'ui.button', id: 'btn2', label: 'Column button' },
                   { block: 'ui.button', id: 'btn3', label: 'Small button', size: 'sm' },
+                  { block: 'ui.dialog', id: 'dlg2' },
                 ],
               },
             ],

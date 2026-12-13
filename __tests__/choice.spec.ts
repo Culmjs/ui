@@ -59,7 +59,7 @@ test('each block inserts into the contact form and validates; it keeps the kit c
   for (const id of BLOCKS) {
     const n = make(id)
     assert.deepEqual(validateSite(siteWith(inContact(n)), registry), [], id)
-    assert.deepEqual(n.style?.focus?.border, { width: 2, color: 'brand' }, id)
+    assert.deepEqual(n.style?.focus?.shadow, { x: 0, y: 0, blur: 0, spread: 2, color: 'brand' }, id)
     assert.deepEqual(n.slot, {})
     assert.ok(isAsInserted(registry, set(n, 'label', 'Other')), id)
   }
@@ -134,6 +134,11 @@ test('every guide is at most 500 characters and states the tier, the form and th
   }
   for (const id of ['ui.checkbox', 'ui.radio-group'])
     assert.ok(/one tick box or radio group per free posted name/.test(registry.blocks().find((b) => b.id === id)!.guide!), id)
+})
+
+test('the checkbox and radio guides make the block the subject of the posts-as-subject sentence', () => {
+  for (const id of ['ui.checkbox', 'ui.radio-group'])
+    assert.ok(/It posts as subject by default; contact uses name, email and message\./.test(registry.blocks().find((b) => b.id === id)!.guide!), id)
 })
 
 test('the select guide says it posts as subject by default, and that contact uses name, email and message', () => {

@@ -38,6 +38,17 @@ assert.ok(form.ok)
 const tick = applySetting(registry, (() => { const c = insertBlock(registry, 'ui.checkbox', 'default', 'tick'); assert.ok(c.ok); return c.root })(), 'required', true)
 assert.ok(tick.ok)
 form.root.children!.splice(3, 0, tick.root)
+// a required select (shares the posted name `name` with the text field, which a select may) and, in a second form, a required radio group
+const sel = applySetting(registry, (() => { const c = insertBlock(registry, 'ui.select', 'default', 'sel'); assert.ok(c.ok); return c.root })(), 'required', true)
+assert.ok(sel.ok)
+const selName = applySetting(registry, sel.root, 'posts', 'name')
+assert.ok(selName.ok)
+form.root.children!.splice(3, 0, selName.root)
+const form2 = insertBlock(registry, 'ui.form', 'signup', 'frm2')
+assert.ok(form2.ok)
+const radio = applySetting(registry, (() => { const c = insertBlock(registry, 'ui.radio-group', 'default', 'rad'); assert.ok(c.ok); return c.root })(), 'required', true)
+assert.ok(radio.ok)
+form2.root.children!.splice(1, 0, radio.root)
 const targets = [...VARIANTS.map((v) => `button ${v}`), 'dialog trigger']
 
 let dir: string
@@ -52,7 +63,7 @@ before(async () => {
     assert.ok(c.ok)
     await writeFile(join(dir, `${t.id}.html`), c.html)
     const f = emptySite('t', t)
-    f.pages[0].root.children = [form.root]
+    f.pages[0].root.children = [form.root, form2.root]
     const fc = compilePage(f, 'home', { registry })
     assert.ok(fc.ok, fc.ok ? '' : JSON.stringify(fc.problems))
     await writeFile(join(dir, `form-${t.id}.html`), fc.html)
@@ -125,8 +136,8 @@ for (const t of themes) {
   })
 }
 
-// A control's border (colour and width) and the page colour, as plain sRGB through a canvas.
-const BORDER = (el: string) => `(() => {
+// A control's focus or invalid ring (a spread-only box-shadow: colour and spread), its border width, and the page colour, as plain sRGB through a canvas.
+const RING = (el: string) => `(() => {
   const cx = document.createElement('canvas').getContext('2d')
   const rgb = (v) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = v; cx.fillRect(0, 0, 1, 1); return Array.from(cx.getImageData(0, 0, 1, 1).data).slice(0, 3) }
   const el = ${el}
@@ -136,12 +147,15 @@ const BORDER = (el: string) => `(() => {
   const page = rgb(getComputedStyle(probe).color)
   probe.remove()
   const cs = getComputedStyle(el)
-  return { border: rgb(cs.borderTopColor), width: parseFloat(cs.borderTopWidth), page, css: cs.borderTopWidth + ' ' + cs.borderTopColor }
+  const m = /^(rgba?\\([^)]*\\))\\s+(-?[\\d.]+)px\\s+(-?[\\d.]+)px\\s+(-?[\\d.]+)px\\s+(-?[\\d.]+)px$/.exec(cs.boxShadow)
+  return { ring: m ? rgb(m[1]) : page, spread: m ? parseFloat(m[5]) : 0, blur: m ? parseFloat(m[4]) : 0, width: parseFloat(cs.borderTopWidth), page, css: cs.boxShadow + ', border ' + cs.borderTopWidth }
 })()`
 
 const EMAIL = `document.querySelector('input[name=email]')`
 const TICK = `document.querySelector('input[name=subject]').closest('label')`
-type Border = { border: number[]; width: number; page: number[]; css: string }
+const SELECT = `document.querySelector('select')`
+const RADIO = `document.querySelector('input[type=radio]').closest('fieldset')`
+type Ring = { ring: number[]; spread: number; blur: number; width: number; page: number[]; css: string }
 
 const LABELS = [
   ['label Name', `document.querySelector('input[name=name]').closest('label')`],
@@ -151,7 +165,7 @@ const LABELS = [
 ] as const
 
 for (const t of themes) {
-  test(`${t.id}: form labels read (>= 4.5), and the focus and invalid borders show against the page (>= 3), light and dark`, async () => {
+  test(`${t.id}: form labels read (>= 4.5), and the focus and invalid rings show against the page (>= 3), light and dark`, async () => {
     await page.send('Page.navigate', { url: pathToFileURL(join(dir, `form-${t.id}.html`)).href })
     await new Promise((r) => setTimeout(r, 300))
     const failures: string[] = []
@@ -167,28 +181,31 @@ for (const t of themes) {
         const got = await page.eval<{ color: number[]; page: number[] }>(READ(el))
         row(s, name, contrast(got.color, got.page), 4.5)
       }
-      // the kit's focus layer is a 2px border: on the text control, and on the row of a tick box (focus-within)
-      for (const [name, el, forced] of [['focus email', EMAIL, 'focus-visible'], ['focus tick box', TICK, 'focus-within']] as const) {
+      // the kit's focus layer is a 2px ring (box-shadow), not a border: the border keeps its width, so nothing shifts
+      for (const [name, el, forced] of [['focus email', EMAIL, 'focus-visible'], ['focus select', SELECT, 'focus-visible'], ['focus tick box', TICK, 'focus-within'], ['focus radio group', RADIO, 'focus-within']] as const) {
         await page.eval(`(${el}).dataset.f = '1'`)
         const { root } = await page.send('DOM.getDocument')
         const { nodeId } = await page.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-f]' })
+        const rest = await page.eval<Ring>(RING(el))
         await page.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [forced] })
-        const got = await page.eval<Border>(BORDER(el))
+        const got = await page.eval<Ring>(RING(el))
         await page.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] })
         await page.eval(`delete (${el}).dataset.f`)
-        if (got.width !== 2) failures.push(`${s} ${name}: border is ${got.css}, not the 2px focus layer`)
-        row(s, name, contrast(got.border, got.page), 3)
+        if (got.spread !== 2 || got.blur !== 0) failures.push(`${s} ${name}: shadow is ${got.css}, not the 2px focus ring`)
+        if (got.width !== rest.width) failures.push(`${s} ${name}: border width moves from ${rest.width} to ${got.width}`)
+        row(s, name, contrast(got.ring, got.page), 3)
       }
     }
-    // empty required fields: submitting sets :user-invalid on the email and the tick box
-    await page.eval(`document.querySelector('form').requestSubmit()`)
+    // empty required fields: submitting sets :user-invalid on the email, select, tick box and radio group
+    await page.eval(`document.querySelectorAll('form').forEach((f) => f.requestSubmit())`)
     for (const s of ['light', 'dark']) {
       await scheme(s)
-      for (const [name, el, sel] of [['invalid email', EMAIL, 'input[name=email]'], ['invalid tick box', TICK, 'input[name=subject]']] as const) {
+      for (const [name, el, sel] of [['invalid email', EMAIL, 'input[name=email]'], ['invalid select', SELECT, 'select'], ['invalid tick box', TICK, 'input[name=subject]'], ['invalid radio group', RADIO, 'input[type=radio]']] as const) {
         assert.equal(await page.eval(`document.querySelector('${sel}').matches(':user-invalid')`), true, `${name} is not :user-invalid`)
-        const got = await page.eval<Border>(BORDER(el))
-        if (got.width !== 2) failures.push(`${s} ${name}: border is ${got.css}, not the 2px invalid layer`)
-        row(s, name, contrast(got.border, got.page), 3)
+        const got = await page.eval<Ring>(RING(el))
+        if (got.spread !== 2 || got.blur !== 0) failures.push(`${s} ${name}: shadow is ${got.css}, not the 2px invalid ring`)
+        if (got.width > 1) failures.push(`${s} ${name}: border grew to ${got.width}`)
+        row(s, name, contrast(got.ring, got.page), 3)
       }
     }
     assert.deepEqual(failures, [])

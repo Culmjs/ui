@@ -13,12 +13,12 @@ const submit = (): Node => ({
   style: structuredClone(buttonStyle),
 })
 
-const form = (name: string, children: Node[]): Node => ({
+const form = (formId: string, name: string, children: Node[]): Node => ({
   id: 'root',
   kind: 'form',
   name,
   slot: {},
-  props: { formId: 'contact' },
+  props: { formId },
   style: { base: { gap: 12 } },
   children,
 })
@@ -30,11 +30,13 @@ export const formBlock: BlockDef = {
   version: 1,
   name: 'Form',
   category: 'forms',
+  guide:
+    'A form that posts to its own page. Removing it from a site is refused until required is set false. contact uses name, email and message, so subject is free for a tick box or select. formId tells forms apart. A surface needs the form and field kinds in its profile.',
   looks: [
     {
       id: 'contact',
       name: 'Contact',
-      tree: form('Contact form', [
+      tree: form('contact', 'Contact form', [
         fieldNode('name', { name: 'name', label: 'Name' }),
         email(),
         fieldNode('message', { name: 'message', label: 'Message' }),
@@ -44,14 +46,14 @@ export const formBlock: BlockDef = {
     {
       id: 'signup',
       name: 'Signup',
-      tree: form('Signup form', [
+      tree: form('signup', 'Signup form', [
         {
           id: 'line',
           kind: 'row',
           name: 'Line',
           slot: {},
           style: { base: { gap: 12, align: 'end', wrap: true } },
-          children: [email(), submit()],
+          children: [{ ...email(), slot: { grow: 1 } }, submit()],
         },
       ]),
     },

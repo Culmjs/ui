@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
+import { apply, applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, memoryStore, readSettings, validateSite } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
@@ -88,7 +88,9 @@ test('every posts option applies, reads back (the look default included) and val
 
 test('the field keeps the kit control style and a round trip stays as inserted', () => {
   const n = field('text')
-  assert.deepEqual(n.style?.focus?.border, { width: 2, color: 'brand' })
+  assert.deepEqual(n.style?.focus?.shadow, { x: 0, y: 0, blur: 0, spread: 2, color: 'brand' })
+  assert.equal(n.style?.focus?.border, undefined)
+  assert.equal(n.style?.invalid?.border, undefined)
   assert.deepEqual(n.slot, {})
   assert.ok(isAsInserted(registry, set(n, 'label', 'Other')))
 })
@@ -142,4 +144,42 @@ test('compiled: message is a textarea named message; posts name turns it into an
   const email = set(field('email'), 'posts', 'subject')
   assert.equal(email.props?.input, 'email')
   assert.match(html(email), /<input[^>]*name="subject"/)
+})
+
+test('an inserted field block is named after what it is, not Root; the fields inside ui.form keep theirs', () => {
+  assert.deepEqual(
+    [field('text').name, insertBlock(registry, 'ui.select', 'default', 'c1'), insertBlock(registry, 'ui.checkbox', 'default', 'c2'), insertBlock(registry, 'ui.radio-group', 'default', 'c3')].map((x) => (typeof x === 'string' ? x : x.ok ? x.root.name : 'failed')),
+    ['Field', 'Select', 'Checkbox', 'Radio group'],
+  )
+  assert.deepEqual(form('contact').children!.slice(0, 3).map((c) => c.name), ['Name', 'Email', 'Message'])
+})
+
+test('the ui.field guide names each look\'s default posted name', () => {
+  const g = registry.blocks().find((b) => b.id === 'ui.field')!.guide!
+  assert.ok(/text posts as name/.test(g) && /email as email/.test(g) && /message as message/.test(g), g)
+  assert.ok(g.length <= 500, String(g.length))
+})
+
+test('removing an inserted ui.field through apply is refused with rule required, and setRequired false lets it go', async () => {
+  const site = emptySite('Ada', LOOK)
+  const store = memoryStore({ ada: site })
+  const page = { page: site.pages[0].id }
+  const ins = await apply(store, registry, {
+    site: 'ada', baseRevision: 0, key: 'k1',
+    ops: [
+      { op: 'insertBlock', tree: page, parent: 'homeroot', index: 0, block: 'ui.form', look: 'contact', id: 'f1' } as never,
+      { op: 'insertBlock', tree: page, parent: 'f1', index: 0, block: 'ui.field', look: 'text', id: 'f2' } as never,
+    ],
+  })
+  assert.ok(ins.ok, ins.ok ? '' : JSON.stringify(ins))
+  const remove = { op: 'remove', tree: page, id: 'f2' } as never
+  const no = await apply(store, registry, { site: 'ada', baseRevision: ins.revision, key: 'k2', ops: [remove] })
+  assert.ok(!no.ok)
+  assert.equal(no.problems[0].code, 'POLICY_VIOLATION')
+  assert.equal(no.problems[0].rule, 'required')
+  const opt = await apply(store, registry, {
+    site: 'ada', baseRevision: ins.revision, key: 'k3',
+    ops: [{ op: 'setRequired', tree: page, id: 'f2', required: false } as never, remove],
+  })
+  assert.ok(opt.ok, opt.ok ? '' : JSON.stringify(opt))
 })
