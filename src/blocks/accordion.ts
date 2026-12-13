@@ -29,20 +29,13 @@ const samples = [
 
 const text = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
 
-// A switch cannot drive this (a choose reads its option key back as a string, so off reads as on), so one/many is a select.
-// Many has nothing to read back, so it is the choose default: it is what reads when no item holds the name.
-const single = {
-  one: { write: Object.fromEntries([1, 2, 3].map((i) => [`i${i}.props.name`, 'faq'])) },
-  many: { remove: [1, 2, 3].map((i) => `i${i}.props.name`) },
-}
-
 export const accordion: BlockDef = {
   id: 'ui.accordion',
   version: 1,
   name: 'Accordion',
   category: 'content',
   guide:
-    'Three questions that open to an answer, native details: no script. Safe in a surface: the profile needs the column, details and text kinds, and ui.accordion in blocks. Settings question1..3, answer1..3, single (one: opening an item closes the others; many: items open independently).',
+    'Three questions that open to an answer, native details: no script. Safe in a surface: the profile needs the column, details and text kinds, and ui.accordion in blocks. Settings question1..3, answer1..3, group (the shared name, default faq). Give each accordion on a page its own group; an empty group lets several open.',
   looks: [
     {
       id: 'faq',
@@ -52,15 +45,8 @@ export const accordion: BlockDef = {
   ],
   settings: [
     ...[1, 2, 3].flatMap((i) => [text(`question${i}`, `Question ${i}`, `i${i}.props.summary`), text(`answer${i}`, `Answer ${i}`, `i${i}b.props.runs`)]),
-    {
-      key: 'single',
-      label: 'Open one at a time',
-      type: 'select',
-      options: [
-        { label: 'One at a time', value: 'one' },
-        { label: 'Each on its own', value: 'many' },
-      ],
-      actions: [{ do: 'choose', options: single, default: 'many' }],
-    },
+    // One text setting writes the three items; empty clears the name, so they open independently.
+    // A switch cannot do this: a choose reads its option key back as a string, so off would read as on.
+    { key: 'group', label: 'Group', type: 'text', actions: [{ do: 'set', path: [1, 2, 3].map((i) => `i${i}.props.name`), unsetWhenEmpty: true }] },
   ],
 }

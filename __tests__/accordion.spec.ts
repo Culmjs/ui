@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySetting, compilePage, createRegistry, emptySite, insertBlock, readSettings, validateSite } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
@@ -72,20 +72,43 @@ test('question1..3 write the summaries and answer1..3 write the body words, each
   }
 })
 
-// A switch cannot drive this: a choose on a switch reads a string option key back, and !!'false' is true, so "off" reads as on. A select of one/many does.
-test('single is a one/many select: the default reads one, many clears name on all three, one writes faq back', () => {
+// A switch cannot drive this: a choose on a switch reads a string option key back, and !!'false' is true, so "off" reads as on.
+test('group is a text setting: the default reads faq, a custom name writes all three items, empty clears them', () => {
   let root = inserted()
-  assert.equal(readSettings(registry, root).single, 'one')
-  root = set(root, 'single', 'many')
-  assert.equal(readSettings(registry, root).single, 'many')
-  for (const d of root.children!) assert.ok(!('name' in (d.props ?? {})), d.id)
+  assert.equal(readSettings(registry, root).group, 'faq')
+  root = set(root, 'group', 'pricing')
+  assert.equal(readSettings(registry, root).group, 'pricing')
+  for (const d of root.children!) assert.equal(d.props?.name, 'pricing', d.id)
   const page = compilePage(siteWith(root), 'home', { registry })
   assert.ok(page.ok)
-  assert.ok(!/ name="faq"/.test(page.html))
-  root = set(root, 'single', 'one')
-  assert.equal(readSettings(registry, root).single, 'one')
-  for (const d of root.children!) assert.equal(d.props?.name, 'faq')
-  assert.equal(applySetting(registry, root, 'single', 'both').ok, false, 'an option outside one/many is refused')
+  assert.equal(page.html.match(/<details[^>]* name="pricing"/g)?.length, 3)
+  root = set(root, 'group', '')
+  assert.equal(readSettings(registry, root).group, undefined)
+  for (const d of root.children!) assert.ok(!('name' in (d.props ?? {})), d.id)
+  const open = compilePage(siteWith(root), 'home', { registry })
+  assert.ok(open.ok)
+  assert.equal(open.html.match(/<details/g)?.length, 3)
+  assert.ok(!/<details[^>]* name=/.test(open.html), 'items open independently')
+  root = set(root, 'group', 'faq')
+  assert.equal(readSettings(registry, root).group, 'faq')
+})
+
+test('a group that breaks the name rule (1-32 lowercase letters, digits, dashes) fails validation', () => {
+  for (const bad of ['Bad Name', 'UPPER', 'a'.repeat(33)]) {
+    const r = applySetting(registry, inserted(), 'group', bad)
+    assert.ok(r.ok, 'the setting writes it')
+    assert.ok(validateSite(siteWith(r.root), registry).length > 0, bad)
+  }
+  assert.deepEqual(validateSite(siteWith(set(inserted(), 'group', 'a-1')), registry), [])
+})
+
+test('a fresh insert is as inserted, and so is a text change (question, answer, group)', () => {
+  let root = inserted()
+  assert.equal(isAsInserted(registry, root), true)
+  for (const [k, v] of [['question1', 'Why?'], ['answer2', 'Because.'], ['group', 'pricing']] as const) {
+    root = set(root, k, v)
+    assert.equal(isAsInserted(registry, root), true, k)
+  }
 })
 
 test('the look names no colour but line and a core one, and no hex', () => {
@@ -127,6 +150,6 @@ test('the ui.accordion guide names the tier, the kinds, the settings, and fits 5
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/safe in a surface/i.test(g), 'tier')
   assert.ok(/column, details and text kinds/.test(g), 'kinds')
-  assert.ok(/question1\.\.3/.test(g) && /answer1\.\.3/.test(g) && /single/.test(g), 'settings')
+  assert.ok(/question1\.\.3/.test(g) && /answer1\.\.3/.test(g) && /group/.test(g) && /its own group/.test(g) && /empty group/.test(g), 'settings')
   assert.ok(/no script/i.test(g), 'no script')
 })
