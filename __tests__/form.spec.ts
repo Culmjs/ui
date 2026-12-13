@@ -41,7 +41,7 @@ test('contact holds name, email (required) and message fields, then a submit but
   assert.deepEqual(fields.map((f) => f.props?.name), ['name', 'email', 'message'])
   assert.equal(kids(root)[`${root.id}.email`]?.props?.required, true)
   assert.equal(root.children!.at(-1)!.kind, 'button')
-  for (const f of fields) assert.deepEqual(f.style?.base?.input?.border, 'line')
+  for (const f of fields) assert.deepEqual(f.style?.focus?.border, { width: 2, color: 'brand' })
 })
 
 test('signup holds an email field and a submit button in a row', () => {
@@ -73,8 +73,8 @@ test('submit, emailLabel and formId apply and read back on both looks', () => {
   }
 })
 
-// The control rule of the field whose input posts as `name`: the class on the <input>, then its rule in the page css.
-const controlRule = (centre: boolean) => {
+// The kit's own rule for the email control: the :focus-visible rule that carries the brand border, on the class the <input> wears.
+const focusRule = (centre: boolean) => {
   const site = emptySite('Ada', LOOK)
   if (centre) site.centreMaxWidth = true
   site.pages[0].root.children = [inserted('contact')]
@@ -82,16 +82,14 @@ const controlRule = (centre: boolean) => {
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
   const cls = /<input name="email" class="(\w+)"/.exec(page.html)?.[1]
   assert.ok(cls, 'the email control has a class')
-  const rule = new RegExp(`\\.${cls}\\{([^}]*)\\}`).exec(page.css)?.[1]
-  assert.ok(rule, 'the control has a rule')
-  return rule
+  const rules = [...page.css.matchAll(/\.(\w+):where\(:focus-visible\)\{([^}]*)\}/g)].filter((m) => m[2].includes('border:2px solid var(--s-brand)'))
+  const mine = rules.filter((m) => m[1] === cls)
+  assert.equal(mine.length, 1, `one kit focus rule on ${cls}`)
+  return mine[0][0].replace(cls, 'CTRL')
 }
 
-test('the control rule carries the same border, radius and background on emptySite and under centreMaxWidth', () => {
-  const pick = (rule: string) => rule.split(';').filter((d) => /^(border|border-radius|background-color|background)\b/.test(d)).sort()
-  const plain = pick(controlRule(false))
-  assert.ok(plain.some((d) => d.startsWith('border')) && plain.some((d) => d.startsWith('background')), plain.join(';'))
-  assert.deepEqual(pick(controlRule(true)), plain)
+test('the kit focus rule lands on the control class, the same on emptySite and under centreMaxWidth', () => {
+  assert.equal(focusRule(true), focusRule(false))
 })
 
 test('removing an inserted form is refused with rule required, and setRequired false lets it go', async () => {
@@ -115,12 +113,18 @@ test('removing an inserted form is refused with rule required, and setRequired f
   assert.ok(opt.ok, opt.ok ? '' : JSON.stringify(opt))
 })
 
+const surfaceProfile = (kinds: string[]) => ({ kinds, blocks: ['ui.form'], layout: 'desktop' as const, elements: 40, depth: 8 })
+
+test('a surface whose kinds lack form and field refuses ui.form with surface.kind', () => {
+  const made = createSurface({ registry, profile: surfaceProfile(['column', 'row', 'text', 'button']), look: LOOK })
+  assert.ok(made.ok)
+  const r = made.surface.apply([{ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'ui.form', look: 'contact', id: 'f1' } as never])
+  assert.ok(!r.ok)
+  assert.ok(r.problems.length > 0 && r.problems.every((p) => p.rule === 'surface.kind'), JSON.stringify(r.problems))
+})
+
 test('in a surface whose kinds add form and field, insertBlock of ui.form contact succeeds', () => {
-  const made = createSurface({
-    registry,
-    profile: { kinds: ['column', 'row', 'text', 'button', 'form', 'field'], blocks: ['ui.form'], layout: 'desktop', elements: 40, depth: 8 },
-    look: LOOK,
-  })
+  const made = createSurface({ registry, profile: surfaceProfile(['column', 'row', 'text', 'button', 'form', 'field']), look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
   for (const look of ['contact', 'signup']) {
     const r = made.surface.apply([{ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'ui.form', look, id: `f${look.length}` } as never])
