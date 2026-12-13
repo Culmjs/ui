@@ -51,7 +51,7 @@ test('MCP --full: catalogue blocks lists the four ids; an insert and a setting c
     const cat = await withKit.call('catalogue', { what: 'blocks' })
     assert.equal(cat.error, false)
     const rows = cat.json.rows as { block: string }[]
-    assert.deepEqual(rows.map((r) => r.block), ['ui.button', 'ui.card', 'ui.dialog', 'ui.field', 'ui.form'])
+    assert.deepEqual(rows.map((r) => r.block), ['ui.button', 'ui.card', 'ui.checkbox', 'ui.dialog', 'ui.field', 'ui.form', 'ui.radio-group', 'ui.select'])
 
     // unknown 3: what the kit adds to the one reply an agent reads to learn the blocks
     const bareText = (await without.call('catalogue', { what: 'blocks' })).text
@@ -176,7 +176,7 @@ test('surface: describeSurface lists only profile.blocks, and each block costs t
   assert.ok(d.ok)
   console.log(`SPIKE describeSurface (${d.text.length} chars):\n${d.text}`)
   assert.ok(d.text.includes('- ui.button (looks: default)') && d.text.includes('- ui.card (looks: plain, with-footer)'))
-  assert.ok(!d.text.includes('ui.dialog') && !d.text.includes('ui.form'), 'a block outside profile.blocks is not listed')
+  assert.ok(!d.text.includes('ui.dialog') && !d.text.includes('ui.form') && !d.text.includes('ui.select'), 'a block outside profile.blocks is not listed')
   const lens = Object.fromEntries(
     [[], ['ui.button'], ['ui.card'], ['ui.button', 'ui.card']].map((blocks) => {
       const r = describeSurface(registry, { ...profile, blocks })

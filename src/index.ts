@@ -2,6 +2,7 @@ import type { Plugin } from '@culmjs/core'
 import { button } from './blocks/button.ts'
 import { cardBlock } from './blocks/card.ts'
 import { dialog } from './blocks/dialog.ts'
+import { checkboxBlock, radioGroupBlock, selectBlock } from './blocks/choice.ts'
 import { fieldBlock } from './blocks/field.ts'
 import { formBlock } from './blocks/form.ts'
 
@@ -12,7 +13,7 @@ const plugin: Plugin = {
   api: [2],
   runs: ['load', 'edit', 'build'],
   trust: 'declarative',
-  blocks: [button, cardBlock, dialog, fieldBlock, formBlock],
+  blocks: [button, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, radioGroupBlock, selectBlock],
 }
 
 export default plugin

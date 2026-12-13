@@ -38,8 +38,19 @@ test('each theme carries every block', () => {
     assert.ok(f.ok, f.ok ? '' : JSON.stringify(f.problems))
     const holder = insertBlock(registry, 'ui.form', 'signup', 'hold')
     assert.ok(holder.ok)
-    holder.root.children = [f.root]
-    site.pages[0].root.children = [...children, holder.root]
+    // a tick box needs its own posted name: contact leaves subject free
+    const choices = ['ui.select', 'ui.checkbox', 'ui.radio-group'].map((b, i) => {
+      const r = insertBlock(registry, b, 'default', `ch${i}`)
+      assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+      return r.root
+    })
+    const contact = children[3]
+    contact.children!.splice(0, 0, choices[1])
+    holder.root.children = [f.root, choices[0]]
+    const radios = insertBlock(registry, 'ui.form', 'signup', 'hold2')
+    assert.ok(radios.ok)
+    radios.root.children = [choices[2]]
+    site.pages[0].root.children = [...children, holder.root, radios.root]
     assert.deepEqual(validateSite(site, registry), [], t.id)
   }
 })

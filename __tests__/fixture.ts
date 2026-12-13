@@ -89,7 +89,12 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
                     id: 'form2',
                     props: { formId: 'extra' },
                     style: { base: { gap: 12 } },
-                    children: [{ block: 'ui.field', id: 'fld1', look: 'text', label: 'Your name' }, { block: 'ui.button', id: 'send2', label: 'Send' }],
+                    children: [
+                      { block: 'ui.field', id: 'fld1', look: 'text', label: 'Your name' },
+                      // a block cannot take children, so the tick box goes in this plain form; it posts as subject, which fld1 (name) leaves free
+                      { block: 'ui.checkbox', id: 'agree1', label: 'I agree to be contacted' },
+                      { block: 'ui.button', id: 'send2', label: 'Send' },
+                    ],
                   },
                 ],
               },

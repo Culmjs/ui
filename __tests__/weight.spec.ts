@@ -35,6 +35,13 @@ const fieldsForm = (): Node => {
   return f
 }
 
+// a select, a checkbox and a radio group, each under its own posted name
+const choicesForm = (): Node => {
+  const f = block('ui.form', 'signup', 'f1')
+  f.children = [block('ui.select', 'default', 'ch0'), block('ui.checkbox', 'default', 'ch1', { posts: 'name' }), block('ui.radio-group', 'default', 'ch2', { posts: 'email' })]
+  return f
+}
+
 const cssBytes = (...nodes: Node[]): number => {
   const site = emptySite('Ada', LOOK)
   site.pages[0].root.children = nodes
@@ -53,6 +60,7 @@ test('css bytes per page: each block alone, all three together, and every button
     ['ui.form contact', [block('ui.form', 'contact', 'f1')]],
     ['ui.form signup', [block('ui.form', 'signup', 'f1')]],
     ['ui.field (in a form) x3', [fieldsForm()]],
+    ['ui.select, ui.checkbox, ui.radio-group (in a form)', [choicesForm()]],
     ['button + card with-footer + dialog + form', [block('ui.button', 'default', 'b1'), block('ui.card', 'with-footer', 'c1'), block('ui.dialog', 'default', 'd1'), block('ui.form', 'contact', 'f1')]],
     ['5 identical buttons (default, md)', [0, 1, 2, 3, 4].map((i) => block('ui.button', 'default', `b${i}`))],
     ['5 buttons, one per variant (md)', ['default', 'secondary', 'outline', 'ghost', 'destructive'].map((v, i) => block('ui.button', 'default', `b${i}`, { variant: v }))],
