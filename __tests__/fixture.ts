@@ -43,9 +43,10 @@ export function wideTable(): Node {
 
 // A plug-in is imported from <project>/node_modules/<name>, so the fixture symlinks the repo there; the repo's exports point at dist/.
 // dist/ is gitignored and goes stale, so build it once per process.
+// `npm run test:browser` builds once itself and sets UI_KIT_BUILT: its spec files are separate processes, and two prepacks at once delete dist/ under each other.
 let built = false
 function buildKit() {
-  if (built) return
+  if (built || process.env.UI_KIT_BUILT) return
   execFileSync('npm', ['run', 'prepack'], { cwd: REPO, stdio: 'pipe' })
   built = true
 }
