@@ -107,7 +107,7 @@ test('Review Focus 1: a checkbox in contact validates, a second one posting subj
   for (const p of problems)
     assert.equal(
       p.message,
-      'Another field of its form also posts as "subject"; a field posts under the name email, message or subject when it has it, and as "name" otherwise.',
+      'Another field of its form also posts as "subject"; a field posts under its post name, else under email, message or subject when it has that name, and as "name" otherwise, so give this field a post name of its own.',
     )
 })
 

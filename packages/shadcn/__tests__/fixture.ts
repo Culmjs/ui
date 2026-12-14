@@ -7,7 +7,7 @@ import type { Look, Node } from '@culmjs/core'
 import { table } from '../src/blocks/table.ts'
 
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-export const CULM = join(REPO, 'node_modules/@culmjs/tools/bin/culm.js')
+export const CULM = join(REPO, '../../node_modules/@culmjs/tools/bin/culm.js')
 
 export const LOOK: Look = {
   id: 'plain',
@@ -52,7 +52,7 @@ function buildKit() {
 }
 
 /** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. Remove it with `rm(dir, { recursive: true, force: true })`. */
-export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<string> {
+export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promise<string> {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
   try {
@@ -60,7 +60,7 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui']): Promise<strin
     const site = join(dir, 'site')
     await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins, out: 'dist' }))
     await mkdir(join(site, 'node_modules/@culmjs'), { recursive: true })
-    await symlink(REPO, join(site, 'node_modules/@culmjs/ui'))
+    await symlink(REPO, join(site, 'node_modules/@culmjs/ui-shadcn'))
     if (plugins.length)
       await writeFile(
         join(site, 'pages/home.json'),

@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { LOOK } from '../__tests__/fixture.ts'
-import { openPage } from './chrome.ts'
+import { openPage } from '@culmjs/ui-base'
 
 const registry = createRegistry()
 registry.use(ui)

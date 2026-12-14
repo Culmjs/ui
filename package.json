@@ -1,38 +1,10 @@
 {
-  "name": "@culmjs/ui",
-  "version": "0.0.1-beta.1",
-  "description": "Culm UI kit: ready UI components as Culm blocks.",
-  "keywords": ["culm", "ui", "components", "blocks"],
-  "type": "module",
-  "license": "MIT",
-  "author": "Mehdi Yazdani",
-  "homepage": "https://culm.dev",
-  "engines": { "node": ">=22.18" },
-  "sideEffects": false,
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
-  },
-  "files": ["dist"],
+  "name": "culm-ui-workspace",
+  "private": true,
+  "workspaces": ["packages/*"],
   "scripts": {
-    "test": "node --import tsx --test \"__tests__/**/*.spec.ts\"",
-    "typecheck": "tsc --noEmit",
-    "test:browser": "npm run prepack && UI_KIT_BUILT=1 node --import tsx --test \"__browser__/*.spec.ts\"",
-    "prepack": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json"
-  },
-  "peerDependencies": {
-    "@culmjs/core": "0.0.1-beta.6"
-  },
-  "devDependencies": {
-    "@culmjs/core": "0.0.1-beta.6",
-    "@culmjs/surface": "0.0.1-beta.6",
-    "@culmjs/tools": "0.0.1-beta.6",
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "@types/node": "^22",
-    "tsx": "4.23.15",
-    "typescript": ">=5.7"
-  },
-  "publishConfig": { "access": "public", "tag": "beta" }
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
+    "test:browser": "npm run test:browser --workspaces --if-present"
+  }
 }

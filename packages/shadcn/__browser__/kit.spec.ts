@@ -9,7 +9,7 @@ import { createRegistry } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
 import { CULM, kitSite, LOOK, removeSite } from '../__tests__/fixture.ts'
-import { openPage, type Page } from './chrome.ts'
+import { openPage, type Page } from '@culmjs/ui-base'
 
 test('folder site: culm check measures the page with the button and the card and finds nothing', async () => {
   const site = await kitSite()

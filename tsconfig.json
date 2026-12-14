@@ -1,7 +1,10 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["dom", "esnext"],
+    "lib": [
+      "dom",
+      "esnext"
+    ],
     "strict": true,
     "noUnusedLocals": true,
     "noEmit": true,
@@ -10,7 +13,11 @@
     "moduleResolution": "bundler",
     "isolatedModules": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src", "__tests__", "__browser__", "scripts"]
+  "include": [
+    "scripts"
+  ]
 }

@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import type { Look } from '@culmjs/core'
 import ui from '../src/index.ts'
-import { openPage, type Page } from './chrome.ts'
+import { openPage, type Page } from '@culmjs/ui-base'
 
 const LOOK: Look = {
   id: 'plain',

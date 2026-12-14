@@ -8,7 +8,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock } fro
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { themes } from '../src/themes.ts'
-import { openPage, type Page } from './chrome.ts'
+import { openPage, type Page } from '@culmjs/ui-base'
 
 // WCAG contrast over [r, g, b] 0-255, local: core does not export `contrast`.
 const lum = (rgb: number[]) => rgb.map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0)

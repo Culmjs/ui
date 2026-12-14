@@ -16,7 +16,7 @@ test('folder site: a project with the kit as its plug-in loads and builds', asyn
   try {
     const project = await openProject(site)
     assert.deepEqual(project.plugins.refused, [])
-    assert.deepEqual(project.plugins.loaded.map((p) => p.name), ['@culmjs/ui'])
+    assert.deepEqual(project.plugins.loaded.map((p) => p.name), ['@culmjs/ui-shadcn'])  // core names a plug-in by its package; Task 2 renames the plug-in object too
     assert.deepEqual(project.loaded.problems, [])
     const built = await buildSite(project)
     assert.ok(built.ok, JSON.stringify(!built.ok && built.problems))
@@ -258,14 +258,12 @@ test('surface sample text: lines and characters to show a card with a title, a d
   write(first.surface, kit.slice(0, 1))
   assert.deepEqual(texts(first.surface), [], 'an inserted card shows none of its sample text')
 
-  // the outline spelling cannot place a dotted block id with `&`; a JSON line passes through it, and `%` sets a setting
+  // since beta.9 the outline `&` line places a dotted block id; a JSON line passes through it, and `%` sets a setting
   const s = newSurface()
   const stream = s.stream({ spelling: 'outline' })
-  const step = stream.write('&ui.card.c1 plain\n')
-  const last = stream.close()
-  const bad = [...step.lines, ...last.lines].find((l) => !l.ok)
-  assert.ok(bad && !bad.ok)
-  console.log(`SPIKE outline &ui.card.c1: ${JSON.stringify(bad.problems)}`)
+  const lines = [...stream.write('&ui.card.c1 plain\n%c1 title=Plan\n').lines, ...stream.close().lines]
+  assert.ok(lines.length > 0 && lines.every((l) => l.ok), JSON.stringify(lines))
+  assert.ok(texts(s).includes('Plan'), 'the dotted-id card is placed')
 
   const mixed = newSurface()
   const outline = [kit[0], '%c1 title=Plan', '%c1 description="Pick one"', kit[3], '%b1 label=Choose']

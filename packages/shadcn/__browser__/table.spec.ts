@@ -8,7 +8,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock } fro
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { LOOK, wideTable } from '../__tests__/fixture.ts'
-import { openPage, type Page } from './chrome.ts'
+import { openPage, type Page } from '@culmjs/ui-base'
 
 const registry = createRegistry()
 registry.use(ui)

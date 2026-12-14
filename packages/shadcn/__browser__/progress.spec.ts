@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { CULM, kitSite, removeSite } from '../__tests__/fixture.ts'
-import { openPage } from './chrome.ts'
+import { openPage } from '@culmjs/ui-base'
 
 // The page loads /_culm/tools.js by an absolute path, so it is served over http from the built folder.
 test('on the built fixture the reading bar starts at 0 and its fill grows as the page scrolls', async () => {
