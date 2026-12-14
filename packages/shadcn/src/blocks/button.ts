@@ -23,12 +23,13 @@ const variants: Record<string, Layers> = {
     hover: { bg: c('secondary-80') },
     focus: { shadow: [ring(c('ring-50'))] },
   },
-  // dark:border-input is `input` in both schemes (light --border and --input are one value), so the border needs no dark layer.
+  // dark:border-input is `input` in both schemes (light --border and --input are one value), so the border colour needs no dark layer at rest.
   outline: {
     base: { bg: c('background'), color: c('foreground'), border: { width: 1, color: c('input') }, shadow: xs },
     hover: { bg: c('accent'), color: c('accent-foreground') },
     focus: { borderColor: c('ring'), shadow: [ring(c('ring-50')), xs] },
-    dark: { bg: c('input-30') },
+    // in dark, dark:border-input comes after focus-visible:border-ring at the same weight, so the border stays `input` on focus; a dark layer is written after the focus layer, the same
+    dark: { bg: c('input-30'), borderColor: c('input') },
   },
   ghost: {
     base: { color: c('foreground') },

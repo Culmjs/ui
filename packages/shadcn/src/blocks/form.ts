@@ -10,7 +10,8 @@ const submit = (): Node => ({
   name: 'Submit',
   slot: {},
   props: { label: 'Send' },
-  style: structuredClone(buttonStyle),
+  // core's rule for a form's submit sets min-height 44px and a currentColor border, which the class does not unset by itself
+  style: { ...structuredClone(buttonStyle), base: { ...structuredClone(buttonStyle.base), minHeight: { n: 0, unit: 'px' }, borderWidth: 0 } },
 })
 
 const form = (formId: string, name: string, children: Node[]): Node => ({

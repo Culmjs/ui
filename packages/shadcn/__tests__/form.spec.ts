@@ -166,7 +166,11 @@ test('the submit button reuses the shadcn.button default style', () => {
   const button = flat(inserted('contact')).find((n) => n.kind === 'button')!
   const b = insertBlock(registry, 'shadcn.button', 'default', 'b1')
   assert.ok(b.ok)
-  assert.deepEqual(button.style, b.root.style)
+  // plus the two properties that give way to core's form-submit rule (min-height 44px, a currentColor border)
+  const { minHeight, borderWidth, ...base } = button.style!.base!
+  assert.deepEqual(minHeight, { n: 0, unit: 'px' })
+  assert.equal(borderWidth, 0)
+  assert.deepEqual({ ...button.style, base }, b.root.style)
 })
 
 test('the shadcn.form guide covers removal, the free subject name, formId and the surface kinds, within 500 characters', () => {

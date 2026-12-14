@@ -125,7 +125,7 @@ test('the eight sizes have shadcn heights and no phone layer, and every size rea
 test('the variants use palette colours, an opacity entry for a hover, and the tint constants for destructive', () => {
   const v = (name: string) => set(inserted(), 'variant', name).style!
   assert.deepEqual(v('secondary').hover, { bg: { style: 'shadcn-secondary-80' } })
-  assert.deepEqual(v('outline').dark, { bg: { style: 'shadcn-input-30' } })
+  assert.deepEqual(v('outline').dark, { bg: { style: 'shadcn-input-30' }, borderColor: { style: 'shadcn-input' } })
   // Tailwind lists the ring before the shadow (ring-[3px] shadow-xs), and the first layer is on top: the other order differs by 75 px in the gate.
   assert.deepEqual(v('outline').focus?.shadow, [{ x: 0, y: 0, blur: 0, spread: 3, color: { style: 'shadcn-ring-50' } }, { style: 'shadcn-shadow-xs' }])
   assert.deepEqual(v('outline').focus?.borderColor, { style: 'shadcn-ring' })

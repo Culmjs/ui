@@ -58,19 +58,26 @@ const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visi
 const fails = (cells: Cell[]) => cells.filter((c) => c.over > MAX_OVER).map((c) => `${c.width}px ${c.scheme} ${c.state}: ${c.over} px over`)
 
 // Cells core cannot express (SOURCE.md, Gaps), each with its todo below. A `dark` layer is written after the state layers at the same weight, so a variant whose dark layer sets
-// the property its hover (or focus) layer sets shows no change in dark: dark:hover:bg-input/50, dark:hover:bg-accent/50, hover:bg-destructive/90 over dark:bg-destructive/60, dark:focus-visible:ring-destructive/40.
+// the property its hover (or focus) layer sets shows no change in dark: dark:hover:bg-input/50 and dark:hover:bg-accent/50 over dark:bg-input/30 and nothing, dark:focus-visible:ring-destructive/40.
+// (shadcn's destructive shows no hover change in dark either: dark:bg-destructive/60 comes after hover:bg-destructive/90 at the same weight, so that cell is exact.)
 const GAP = (variant: string, c: Cell) =>
-  c.scheme === 'dark' && ((c.state === 'hover' && ['outline', 'ghost', 'destructive'].includes(variant)) || (c.state === 'focus-visible' && variant === 'destructive'))
+  c.scheme === 'dark' && ((c.state === 'hover' && ['outline', 'ghost'].includes(variant)) || (c.state === 'focus-visible' && variant === 'destructive'))
 
 for (const [i, variant] of VARIANTS.entries()) {
   test(`shadcn.button ${variant} at size default matches shadcn in every cell`, { timeout: 180_000 }, async () => {
-    const cells = await gate({ reference, culm: noOutline(culmPage()), selector: nth(i + 1), states: ['rest', 'hover', 'focus-visible'] })
-    assert.equal(cells.length, 18)
+    const cells = await gate({ reference, culm: culmPage(), selector: nth(i + 1), states: ['rest', 'hover'] })
+    assert.equal(cells.length, 12)
+    assert.deepEqual(fails(cells.filter((c) => !GAP(variant, c))), [])
+  })
+  // the focus cells on a page where a test stylesheet removes the browser's own outline (gap outline-none)
+  test(`shadcn.button ${variant} focus ring and border match shadcn with the browser outline removed`, { timeout: 180_000 }, async () => {
+    const cells = await gate({ reference, culm: noOutline(culmPage()), selector: nth(i + 1), states: ['focus-visible'] })
+    assert.equal(cells.length, 6)
     assert.deepEqual(fails(cells.filter((c) => !GAP(variant, c))), [])
   })
 }
 
-test.todo('gap dark-after-state: outline, ghost and destructive show no hover change in dark (dark:hover:bg-input/50, dark:hover:bg-accent/50, hover:bg-destructive/90 over dark:bg-destructive/60)')
+test.todo('gap dark-after-state: outline and ghost show no hover change in dark (dark:hover:bg-input/50, dark:hover:bg-accent/50)')
 test.todo('gap dark-after-state: destructive in dark keeps the light focus ring (dark:focus-visible:ring-destructive/40)')
 test.todo('gap outline-none: the browser draws its focus outline over the ring on every variant (a node has no outline decl)')
 test.todo('gap has-[>svg]: a button holding an icon and a label keeps px-4, not px-3, and the icon adds its own 0.5em margin to the 8px gap')
@@ -93,6 +100,19 @@ async function withPage(html: string, width: number, run: (page: Awaited<ReturnT
     await rm(dir, { recursive: true, force: true })
   }
 }
+
+test("a form's submit button is 36px tall at 390: core's form button rule (min-height 44px, a currentColor border) gives way", async () => {
+  const r = insertBlock(registry, 'shadcn.form', 'contact', 'f1')
+  assert.ok(r.ok)
+  const site = emptySite('Ada', look)
+  site.pages[0].root.children = [r.root]
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok)
+  await withPage(compiled.html, 390, async (page) => {
+    const box = await page.eval<{ h: number; border: string }>(`(() => { const b = document.querySelector('button[type=submit]'); return { h: b.getBoundingClientRect().height, border: getComputedStyle(b).borderTopWidth } })()`)
+    assert.deepEqual(box, { h: 36, border: '0px' })
+  })
+})
 
 test('a default button is 36px tall at 390', async () => {
   await withPage(culmPage(), 390, async (page) => {
