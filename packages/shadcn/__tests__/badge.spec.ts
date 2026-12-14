@@ -11,7 +11,7 @@ const registry = createRegistry()
 registry.use(ui)
 
 const inserted = (id = 'bd1'): Node => {
-  const r = insertBlock(registry, 'ui.badge', 'default', id)
+  const r = insertBlock(registry, 'shadcn.badge', 'default', id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -83,23 +83,23 @@ test('every variant validates on emptySite', () => {
   for (const v of ['soft', 'outline', 'danger']) assert.deepEqual(validateSite(siteWith(set(inserted(), 'variant', v)), registry), [], v)
 })
 
-const surfaceProfile = { kinds: ['column', 'text'], blocks: ['ui.badge'], layout: 'desktop' as const, elements: 40, depth: 8 }
+const surfaceProfile = { kinds: ['column', 'text'], blocks: ['shadcn.badge'], layout: 'desktop' as const, elements: 40, depth: 8 }
 
-test('a surface listing the text kind and ui.badge inserts it, and one without the block refuses it', () => {
+test('a surface listing the text kind and shadcn.badge inserts it, and one without the block refuses it', () => {
   const made = createSurface({ registry, profile: surfaceProfile, look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
-  const op = { op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'ui.badge', look: 'default', id: 'bd1' } as never
+  const op = { op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.badge', look: 'default', id: 'bd1' } as never
   const r = made.surface.apply([op])
   assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
-  const narrow = createSurface({ registry, profile: { ...surfaceProfile, blocks: ['ui.button'] }, look: LOOK })
+  const narrow = createSurface({ registry, profile: { ...surfaceProfile, blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(narrow.ok)
   const n = narrow.surface.apply([op])
   assert.ok(!n.ok)
   assert.equal(n.problems[0].rule, 'surface.block')
 })
 
-test('the ui.badge guide names the tier and the kind, within 500 characters', () => {
-  const g = registry.blocks().find((b) => b.id === 'ui.badge')!.guide!
+test('the shadcn.badge guide names the tier and the kind, within 500 characters', () => {
+  const g = registry.blocks().find((b) => b.id === 'shadcn.badge')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/safe in a surface/i.test(g), 'tier')
   assert.ok(/text kind/.test(g), 'kinds')

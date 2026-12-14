@@ -73,7 +73,7 @@ test('with scroll set to fit the wide table wraps its words to the screen: no si
 })
 
 test('the simple look needs no scrolling at 390 px, and its rows draw the line border', async () => {
-  const r = insertBlock(registry, 'ui.table', 'simple', 'tb1')
+  const r = insertBlock(registry, 'shadcn.table', 'simple', 'tb1')
   assert.ok(r.ok)
   await withPage([r.root], 390, async (page) => {
     const m = await measure(page)
@@ -88,7 +88,7 @@ test('the simple look needs no scrolling at 390 px, and its rows draw the line b
 })
 
 test('toggling scroll through the setting: fit wraps the wide table to the phone, scroll makes the wrapper scroll again', async () => {
-  const r = insertBlock(registry, 'ui.table', 'simple', 'tb1')
+  const r = insertBlock(registry, 'shadcn.table', 'simple', 'tb1')
   assert.ok(r.ok)
   // the simple look at 390 needs no scroll either way; give a cell a long sentence so the setting has something to do
   const cell = bodyCell(r.root)
@@ -111,7 +111,7 @@ test('toggling scroll through the setting: fit wraps the wide table to the phone
 const SENTENCE = 'This plan covers every seat in the team, including contractors and guests, with shared billing, one invoice a month, priority support by email and chat, and a review of usage every quarter.'
 
 test('a long sentence in a body cell wraps between words at 1280 px (the wrapper does not scroll) and scrolls the wrapper at 390 px', async () => {
-  const r = insertBlock(registry, 'ui.table', 'simple', 'tb1')
+  const r = insertBlock(registry, 'shadcn.table', 'simple', 'tb1')
   assert.ok(r.ok)
   const cell = bodyCell(r.root)
   cell.props = { ...cell.props, runs: [{ text: SENTENCE }] }

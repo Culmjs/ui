@@ -11,7 +11,7 @@ const registry = createRegistry()
 registry.use(ui)
 
 const inserted = (id = 'ac1'): Node => {
-  const r = insertBlock(registry, 'ui.accordion', 'faq', id)
+  const r = insertBlock(registry, 'shadcn.accordion', 'faq', id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -119,10 +119,10 @@ test('the look names no colour but line and a core one, and no hex', () => {
   assert.ok(!JSON.stringify(inserted()).includes('#'))
 })
 
-const profile = { kinds: ['column', 'details', 'text'], blocks: ['ui.accordion'], layout: 'desktop' as const, elements: 40, depth: 8 }
-const op = { op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'ui.accordion', look: 'faq', id: 'ac1' } as never
+const profile = { kinds: ['column', 'details', 'text'], blocks: ['shadcn.accordion'], layout: 'desktop' as const, elements: 40, depth: 8 }
+const op = { op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.accordion', look: 'faq', id: 'ac1' } as never
 
-test('a surface with column, details, text and ui.accordion inserts it', () => {
+test('a surface with column, details, text and shadcn.accordion inserts it', () => {
   const made = createSurface({ registry, profile, look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
   const r = made.surface.apply([op])
@@ -137,16 +137,16 @@ test('a surface without the details kind refuses with surface.kind', () => {
   assert.equal(r.problems[0].rule, 'surface.kind')
 })
 
-test('a surface without ui.accordion in blocks refuses it with surface.block', () => {
-  const made = createSurface({ registry, profile: { ...profile, blocks: ['ui.button'] }, look: LOOK })
+test('a surface without shadcn.accordion in blocks refuses it with surface.block', () => {
+  const made = createSurface({ registry, profile: { ...profile, blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(made.ok)
   const r = made.surface.apply([op])
   assert.ok(!r.ok)
   assert.equal(r.problems[0].rule, 'surface.block')
 })
 
-test('the ui.accordion guide names the tier, the kinds, the settings, and fits 500 characters', () => {
-  const g = registry.blocks().find((b) => b.id === 'ui.accordion')!.guide!
+test('the shadcn.accordion guide names the tier, the kinds, the settings, and fits 500 characters', () => {
+  const g = registry.blocks().find((b) => b.id === 'shadcn.accordion')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/safe in a surface/i.test(g), 'tier')
   assert.ok(/column, details and text kinds/.test(g), 'kinds')

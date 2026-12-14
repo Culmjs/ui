@@ -20,7 +20,7 @@ const registry = createRegistry()
 registry.use(ui)
 
 const inserted = (look: string, id = 'f1'): Node => {
-  const r = insertBlock(registry, 'ui.form', look, id)
+  const r = insertBlock(registry, 'shadcn.form', look, id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -114,7 +114,7 @@ test('removing an inserted form is refused with rule required, and setRequired f
   const page = { page: site.pages[0].id }
   const ins = await apply(store, registry, {
     site: 'ada', baseRevision: 0, key: 'k1',
-    ops: [{ op: 'insertBlock', tree: page, parent: 'homeroot', index: 0, block: 'ui.form', look: 'contact', id: 'f1' } as never],
+    ops: [{ op: 'insertBlock', tree: page, parent: 'homeroot', index: 0, block: 'shadcn.form', look: 'contact', id: 'f1' } as never],
   })
   assert.ok(ins.ok, ins.ok ? '' : JSON.stringify(ins))
   const remove = { op: 'remove', tree: page, id: 'f1' } as never
@@ -129,17 +129,17 @@ test('removing an inserted form is refused with rule required, and setRequired f
   assert.ok(opt.ok, opt.ok ? '' : JSON.stringify(opt))
 })
 
-const surfaceProfile = (kinds: string[]) => ({ kinds, blocks: ['ui.form'], layout: 'desktop' as const, elements: 40, depth: 8 })
+const surfaceProfile = (kinds: string[]) => ({ kinds, blocks: ['shadcn.form'], layout: 'desktop' as const, elements: 40, depth: 8 })
 
 const insertOp = (look: string, id = 'f1') =>
-  ({ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'ui.form', look, id }) as never
+  ({ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.form', look, id }) as never
 const surfaceOf = (kinds: string[]) => {
   const made = createSurface({ registry, profile: surfaceProfile(['column', ...kinds]), look: LOOK }) // every profile lists column: the page root is one
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
   return made.surface
 }
 
-test('a surface whose kinds lack form and field refuses ui.form with surface.kind', () => {
+test('a surface whose kinds lack form and field refuses shadcn.form with surface.kind', () => {
   const r = surfaceOf(['column', 'row', 'text', 'button']).apply([insertOp('contact')])
   assert.ok(!r.ok)
   assert.ok(r.problems.length > 0 && r.problems.every((p) => p.rule === 'surface.kind'), JSON.stringify(r.problems))
@@ -162,15 +162,15 @@ test('signup needs row too: refused with surface.kind on form, field and button 
   assert.ok(ok.ok, JSON.stringify(!ok.ok && ok.problems))
 })
 
-test('the submit button reuses the ui.button default style', () => {
+test('the submit button reuses the shadcn.button default style', () => {
   const button = flat(inserted('contact')).find((n) => n.kind === 'button')!
-  const b = insertBlock(registry, 'ui.button', 'default', 'b1')
+  const b = insertBlock(registry, 'shadcn.button', 'default', 'b1')
   assert.ok(b.ok)
   assert.deepEqual(button.style, b.root.style)
 })
 
-test('the ui.form guide covers removal, the free subject name, formId and the surface kinds, within 500 characters', () => {
-  const g = registry.blocks().find((b) => b.id === 'ui.form')!.guide!
+test('the shadcn.form guide covers removal, the free subject name, formId and the surface kinds, within 500 characters', () => {
+  const g = registry.blocks().find((b) => b.id === 'shadcn.form')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/refused until required is set false/.test(g), 'removal')
   assert.ok(/contact uses name, email and message, so subject is free/.test(g), 'free name')

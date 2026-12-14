@@ -26,12 +26,12 @@ const settings = (i: number): Setting[] => [
 ]
 
 export const buttonGroup: BlockDef = {
-  id: 'ui.button-group',
+  id: 'shadcn.button-group',
   version: 1,
   name: 'Button group',
   category: 'actions',
   guide:
-    'Three joined buttons in a row. Safe in a surface: the profile needs the row and button kinds, and ui.button-group in blocks. Settings label1..3 and link1..3. A link is {url}, {page} or {email}, never a bare string. Ends are 10 px round whatever the corners of the look. Links default to the home page: no link is a dead anchor on a site. To give a button an action in a surface, first clear its link with setProps {link: null} (else surface.buttonAction).',
+    'Three joined buttons in a row. Safe in a surface: the profile needs the row and button kinds, and shadcn.button-group in blocks. Settings label1..3 and link1..3. A link is {url}, {page} or {email}, never a bare string. Ends are 10 px round whatever the corners of the look. Links default to the home page: no link is a dead anchor on a site. To give a button an action in a surface, first clear its link with setProps {link: null} (else surface.buttonAction).',
   looks: [
     {
       id: 'default',

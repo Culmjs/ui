@@ -39,13 +39,13 @@ after(async () => {
 test('surface mount: the card and the button are drawn in Chrome, with the look tokens in light and dark', async () => {
   const registry = createRegistry()
   registry.use(ui)
-  const made = createSurface({ registry, profile: { kinds: ['column', 'row', 'text', 'button'], blocks: ['ui.button', 'ui.card'], layout: 'desktop', elements: 40, depth: 8 }, look: LOOK })
+  const made = createSurface({ registry, profile: { kinds: ['column', 'row', 'text', 'button'], blocks: ['shadcn.button', 'shadcn.card'], layout: 'desktop', elements: 40, depth: 8 }, look: LOOK })
   assert.ok(made.ok)
   const home = { page: 'home' }
   const r = made.surface.apply([
-    { op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.card', look: 'plain', id: 'c1' },
+    { op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.card', look: 'plain', id: 'c1' },
     { op: 'setBlockSetting', tree: home, id: 'c1', key: 'title', value: 'Plan' },
-    { op: 'insertBlock', tree: home, parent: 'c1.content', index: 1, block: 'ui.button', look: 'default', id: 'b1' },
+    { op: 'insertBlock', tree: home, parent: 'c1.content', index: 1, block: 'shadcn.button', look: 'default', id: 'b1' },
     { op: 'setBlockSetting', tree: home, id: 'b1', key: 'label', value: 'Choose' },
   ] as never[])
   assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))

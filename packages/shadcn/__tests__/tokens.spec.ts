@@ -50,8 +50,8 @@ test('the scan reports a stray literal in a choose write and a {style} reference
     looks: [{ id: 'default', name: 'Default', tree: { id: 'root', kind: 'button', name: 'B', slot: {}, props: {}, style: { base: {} } } }],
     settings: [{ key: 'v', label: 'V', type: 'select', options: [], actions: [{ do: 'choose', options: { x: { write } }, default: 'x' }] }],
   }) as Block
-  assert.deepEqual(problems([fake('ui.a', { '$root.style.hover.bg': '#12345680' })]), ['ui.a: #12345680 is no DANGER value'])
-  assert.deepEqual(problems([fake('ui.b', { '$root.style.base.bg': { style: 'x' } })]), ['ui.b: a {"style": id} colour reference'])
+  assert.deepEqual(problems([fake('shadcn.a', { '$root.style.hover.bg': '#12345680' })]), ['shadcn.a: #12345680 is no DANGER value'])
+  assert.deepEqual(problems([fake('shadcn.b', { '$root.style.base.bg': { style: 'x' } })]), ['shadcn.b: a {"style": id} colour reference'])
 })
 
 test('the danger pair reads', () => {

@@ -33,7 +33,7 @@ const registry = createRegistry()
 registry.use(ui)
 
 const inserted = (look = 'plain'): Node => {
-  const r = insertBlock(registry, 'ui.card', look, 'c1')
+  const r = insertBlock(registry, 'shadcn.card', look, 'c1')
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -168,8 +168,8 @@ test('route c (literals): valid on a blank site, but a literal has no darkValue;
 
 // ---- the card ----
 
-test('the registry has ui.card with the looks plain, with-footer and with-action', () => {
-  const card = registry.block('ui.card')
+test('the registry has shadcn.card with the looks plain, with-footer and with-action', () => {
+  const card = registry.block('shadcn.card')
   assert.deepEqual(card?.looks.map((l) => l.id), ['plain', 'with-footer', 'with-action'])
   assert.equal(inserted().kind, 'column')
 })
@@ -250,10 +250,10 @@ test('actionLabel and actionLink apply on with-action and read back, the link de
   assert.deepEqual(validateSite(siteWith(done), registry), [])
 })
 
-// A setting that names a node the inserted look lacks is skipped, not refused (as ui.stat found).
+// A setting that names a node the inserted look lacks is skipped, not refused.
 test('showFooter also hides the action section of with-action, and the guide says so', () => {
   assert.equal(set(inserted('with-action'), 'showFooter', '').children!.find((n) => n.id.endsWith('.footer'))!.style?.base?.hidden, true)
-  assert.match(registry.blocks().find((b) => b.id === 'ui.card')!.guide!, /hides the action too/)
+  assert.match(registry.blocks().find((b) => b.id === 'shadcn.card')!.guide!, /hides the action too/)
 })
 
 test('actionLabel and actionLink do nothing on with-footer either (the guide says so)', () => {
@@ -285,10 +285,10 @@ test('an object link validates and a bare string link is refused by validateSite
   assert.ok(validateSite(siteWith(bare.root), registry).length > 0)
 })
 
-const profile = { kinds: ['column', 'text'], blocks: ['ui.card'], layout: 'desktop' as const, elements: 40, depth: 8 }
-const op = (look: string, id = 'c1') => ({ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'ui.card', look, id }) as never
+const profile = { kinds: ['column', 'text'], blocks: ['shadcn.card'], layout: 'desktop' as const, elements: 40, depth: 8 }
+const op = (look: string, id = 'c1') => ({ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.card', look, id }) as never
 
-test('a surface with column, text, button and ui.card inserts with-action; without button it is refused with surface.kind', () => {
+test('a surface with column, text, button and shadcn.card inserts with-action; without button it is refused with surface.kind', () => {
   const full = createSurface({ registry, profile: { ...profile, kinds: [...profile.kinds, 'button'] }, look: LOOK })
   assert.ok(full.ok)
   const a = full.surface.apply([op('with-action')])
@@ -315,16 +315,16 @@ test('with-action: setAction on its button is refused while the link is set, and
   assert.ok(done.ok, JSON.stringify(!done.ok && done.problems))
 })
 
-test('a surface without ui.card in blocks refuses it with surface.block', () => {
-  const s = createSurface({ registry, profile: { ...profile, kinds: [...profile.kinds, 'button'], blocks: ['ui.button'] }, look: LOOK })
+test('a surface without shadcn.card in blocks refuses it with surface.block', () => {
+  const s = createSurface({ registry, profile: { ...profile, kinds: [...profile.kinds, 'button'], blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(s.ok)
   const r = s.surface.apply([op('with-action')])
   assert.ok(!r.ok)
   assert.equal(r.problems[0].rule, 'surface.block')
 })
 
-test('the ui.card guide names the tier, the kinds, the action settings and the link forms, and fits 500 characters', () => {
-  const g = registry.blocks().find((b) => b.id === 'ui.card')!.guide!
+test('the shadcn.card guide names the tier, the kinds, the action settings and the link forms, and fits 500 characters', () => {
+  const g = registry.blocks().find((b) => b.id === 'shadcn.card')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/safe in a surface/i.test(g), 'tier')
   assert.ok(/column and text kinds/.test(g) && /button kind/.test(g), 'kinds')

@@ -11,7 +11,7 @@ const registry = createRegistry()
 registry.use(ui)
 
 const inserted = (id = 'al1'): Node => {
-  const r = insertBlock(registry, 'ui.alert', 'default', id)
+  const r = insertBlock(registry, 'shadcn.alert', 'default', id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -81,10 +81,10 @@ test('both variants validate', () => {
   for (const v of ['info', 'danger']) assert.deepEqual(validateSite(siteWith(set(inserted(), 'variant', v)), registry), [], v)
 })
 
-const surfaceProfile = { kinds: ['column', 'text'], blocks: ['ui.alert'], layout: 'desktop' as const, elements: 40, depth: 8 }
-const op = { op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'ui.alert', look: 'default', id: 'al1' } as never
+const surfaceProfile = { kinds: ['column', 'text'], blocks: ['shadcn.alert'], layout: 'desktop' as const, elements: 40, depth: 8 }
+const op = { op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.alert', look: 'default', id: 'al1' } as never
 
-test('a surface listing column, text and ui.alert inserts it; without text it is refused with surface.kind', () => {
+test('a surface listing column, text and shadcn.alert inserts it; without text it is refused with surface.kind', () => {
   const made = createSurface({ registry, profile: surfaceProfile, look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
   const r = made.surface.apply([op])
@@ -96,8 +96,8 @@ test('a surface listing column, text and ui.alert inserts it; without text it is
   assert.ok(n.problems.every((p) => p.rule === 'surface.kind'))
 })
 
-test('the ui.alert guide names the tier, the kinds and the aside limit, within 500 characters', () => {
-  const g = registry.blocks().find((b) => b.id === 'ui.alert')!.guide!
+test('the shadcn.alert guide names the tier, the kinds and the aside limit, within 500 characters', () => {
+  const g = registry.blocks().find((b) => b.id === 'shadcn.alert')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/safe in a surface/i.test(g), 'tier')
   assert.ok(/column and text kinds/.test(g), 'kinds')

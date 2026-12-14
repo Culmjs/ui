@@ -11,12 +11,12 @@ const registry = createRegistry()
 registry.use(ui)
 
 const field = (look: string, id = 'f2'): Node => {
-  const r = insertBlock(registry, 'ui.field', look, id)
+  const r = insertBlock(registry, 'shadcn.field', look, id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
 const form = (look: string, id = 'f1'): Node => {
-  const r = insertBlock(registry, 'ui.form', look, id)
+  const r = insertBlock(registry, 'shadcn.form', look, id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -105,7 +105,7 @@ test('core accepts two text fields on one posted name, so the guide only advises
 })
 
 test('Review Focus 4: a field under a page root is refused, with core\'s exact message', () => {
-  const r = insertBlock(registry, 'ui.field', 'text', 'f2')
+  const r = insertBlock(registry, 'shadcn.field', 'text', 'f2')
   assert.ok(r.ok)
   const site = siteWith(r.root)
   const problems = validateSite(site, registry)
@@ -114,23 +114,23 @@ test('Review Focus 4: a field under a page root is refused, with core\'s exact m
 })
 
 test('the guide is at most 500 characters and names the form, the tier and the posted-name rule', () => {
-  const g = registry.blocks().find((b) => b.id === 'ui.field')!.guide!
+  const g = registry.blocks().find((b) => b.id === 'shadcn.field')!.guide!
   assert.ok(g.length <= 500, String(g.length))
-  assert.ok(/ui\.form/.test(g) && /surface-safe/.test(g))
+  assert.ok(/shadcn\.form/.test(g) && /surface-safe/.test(g))
   assert.ok(/min, max or step on it makes it site-only/.test(g) && /surface\.control/.test(g), 'bounds make a field site-only')
   assert.ok(/may share a posted name, but each then posts its own value/.test(g), 'text fields may share a name')
   assert.ok(/tick box needs a posted name no other field in the form uses/.test(g), 'a tick box needs its own name')
 })
 
-const profile = { kinds: ['column', 'row', 'text', 'button', 'form', 'field'], blocks: ['ui.form', 'ui.field'], layout: 'desktop' as const, elements: 40, depth: 8 }
+const profile = { kinds: ['column', 'row', 'text', 'button', 'form', 'field'], blocks: ['shadcn.form', 'shadcn.field'], layout: 'desktop' as const, elements: 40, depth: 8 }
 
-test('in a surface with form and field kinds, ui.form signup then ui.field text into its form both succeed', () => {
+test('in a surface with form and field kinds, shadcn.form signup then shadcn.field text into its form both succeed', () => {
   const made = createSurface({ registry, profile, look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
   const home = { page: 'home' }
-  const a = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.form', look: 'signup', id: 'f1' } as never])
+  const a = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.form', look: 'signup', id: 'f1' } as never])
   assert.ok(a.ok, JSON.stringify(!a.ok && a.problems))
-  const b = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: 0, block: 'ui.field', look: 'text', id: 'f2' } as never])
+  const b = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: 0, block: 'shadcn.field', look: 'text', id: 'f2' } as never])
   assert.ok(b.ok, JSON.stringify(!b.ok && b.problems))
 })
 
@@ -150,30 +150,30 @@ test('compiled: message is a textarea named message; posts name turns it into an
   assert.match(html(email), /<input[^>]*name="subject"/)
 })
 
-test('an inserted field block is named after what it is, not Root; the fields inside ui.form keep theirs', () => {
+test('an inserted field block is named after what it is, not Root; the fields inside shadcn.form keep theirs', () => {
   assert.deepEqual(
-    [field('text').name, insertBlock(registry, 'ui.select', 'default', 'c1'), insertBlock(registry, 'ui.checkbox', 'default', 'c2'), insertBlock(registry, 'ui.radio-group', 'default', 'c3')].map((x) => (typeof x === 'string' ? x : x.ok ? x.root.name : 'failed')),
+    [field('text').name, insertBlock(registry, 'shadcn.native-select', 'default', 'c1'), insertBlock(registry, 'shadcn.checkbox', 'default', 'c2'), insertBlock(registry, 'shadcn.radio-group', 'default', 'c3')].map((x) => (typeof x === 'string' ? x : x.ok ? x.root.name : 'failed')),
     ['Field', 'Select', 'Checkbox', 'Radio group'],
   )
   assert.deepEqual(form('contact').children!.slice(0, 3).map((c) => c.name), ['Name', 'Email', 'Message'])
 })
 
-test('the ui.field guide names each look\'s default posted name', () => {
-  const g = registry.blocks().find((b) => b.id === 'ui.field')!.guide!
+test('the shadcn.field guide names each look\'s default posted name', () => {
+  const g = registry.blocks().find((b) => b.id === 'shadcn.field')!.guide!
   assert.ok(/text posts as name/.test(g) && /email as email/.test(g) && /message as message/.test(g), g)
   assert.ok(/number and date as subject/.test(g), g)
   assert.ok(g.length <= 500, String(g.length))
 })
 
-test('removing an inserted ui.field through apply is refused with rule required, and setRequired false lets it go', async () => {
+test('removing an inserted shadcn.field through apply is refused with rule required, and setRequired false lets it go', async () => {
   const site = emptySite('Ada', LOOK)
   const store = memoryStore({ ada: site })
   const page = { page: site.pages[0].id }
   const ins = await apply(store, registry, {
     site: 'ada', baseRevision: 0, key: 'k1',
     ops: [
-      { op: 'insertBlock', tree: page, parent: 'homeroot', index: 0, block: 'ui.form', look: 'contact', id: 'f1' } as never,
-      { op: 'insertBlock', tree: page, parent: 'f1', index: 0, block: 'ui.field', look: 'text', id: 'f2' } as never,
+      { op: 'insertBlock', tree: page, parent: 'homeroot', index: 0, block: 'shadcn.form', look: 'contact', id: 'f1' } as never,
+      { op: 'insertBlock', tree: page, parent: 'f1', index: 0, block: 'shadcn.field', look: 'text', id: 'f2' } as never,
     ],
   })
   assert.ok(ins.ok, ins.ok ? '' : JSON.stringify(ins))
@@ -201,7 +201,7 @@ test('number and date compile to type="number" and type="date" and keep their in
 test('a number and a date field in one form validate, and a tick box on their free posted name does too', () => {
   const f = form('signup')
   f.children = [set(field('number', 'n1'), 'posts', 'name'), set(field('date', 'd1'), 'posts', 'email')]
-  const box = insertBlock(registry, 'ui.checkbox', 'default', 'c1')
+  const box = insertBlock(registry, 'shadcn.checkbox', 'default', 'c1')
   assert.ok(box.ok)
   f.children.push(box.root)
   assert.deepEqual(validateSite(siteWith(f), registry), [])
@@ -212,9 +212,9 @@ test('Tier: number and date insert in a surface with form and field kinds; a bou
     const made = createSurface({ registry, profile, look: LOOK })
     assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
     const home = { page: 'home' }
-    const a = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.form', look: 'signup', id: 'f1' } as never])
+    const a = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.form', look: 'signup', id: 'f1' } as never])
     assert.ok(a.ok, JSON.stringify(!a.ok && a.problems))
-    const b = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: 0, block: 'ui.field', look, id: 'f2' } as never])
+    const b = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: 0, block: 'shadcn.field', look, id: 'f2' } as never])
     assert.ok(b.ok, `${look}: ${JSON.stringify(!b.ok && b.problems)}`)
     // the same field with a min, added as a plain node
     const { origin, ...bounded } = field(look, 'f3') // an added node cannot carry the origin tag

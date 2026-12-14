@@ -27,25 +27,25 @@ test('each theme carries every block', () => {
   for (const t of themes) {
     const site = emptySite('t', t)
     const children: Node[] = (
-      [['ui.button', 'default'], ['ui.card', 'plain'], ['ui.dialog', 'default'], ['ui.form', 'contact'], ['ui.form', 'signup'], ['ui.badge', 'default'], ['ui.alert', 'default'], ['ui.stat', 'single'], ['ui.stat', 'grid'], ['ui.button-group', 'default'], ['ui.card', 'with-action'], ['ui.accordion', 'faq'], ['ui.table', 'simple'], ['ui.progress', 'static'], ['ui.progress', 'reading']] as const
+      [['shadcn.button', 'default'], ['shadcn.card', 'plain'], ['shadcn.dialog', 'default'], ['shadcn.form', 'contact'], ['shadcn.form', 'signup'], ['shadcn.badge', 'default'], ['shadcn.alert', 'default'], ['shadcn.button-group', 'default'], ['shadcn.card', 'with-action'], ['shadcn.accordion', 'faq'], ['shadcn.table', 'simple'], ['shadcn.progress', 'static'], ['shadcn.progress', 'reading']] as const
     ).map(([b, look], i) => {
       const r = insertBlock(registry, b, look, `b${i}`)
       assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
       return r.root
     })
     // a field only stands inside a form
-    const f = insertBlock(registry, 'ui.field', 'email', 'fld')
+    const f = insertBlock(registry, 'shadcn.field', 'email', 'fld')
     assert.ok(f.ok, f.ok ? '' : JSON.stringify(f.problems))
-    const holder = insertBlock(registry, 'ui.form', 'signup', 'hold')
+    const holder = insertBlock(registry, 'shadcn.form', 'signup', 'hold')
     assert.ok(holder.ok)
     // a tick box needs its own posted name: contact leaves subject free
-    const choices = ['ui.select', 'ui.checkbox', 'ui.radio-group'].map((b, i) => {
+    const choices = ['shadcn.native-select', 'shadcn.checkbox', 'shadcn.radio-group'].map((b, i) => {
       const r = insertBlock(registry, b, 'default', `ch${i}`)
       assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
       return r.root
     })
     // the other variants of a badge and an alert
-    for (const [b, v, id] of [['ui.badge', 'outline', 'bo'], ['ui.badge', 'danger', 'bd'], ['ui.alert', 'danger', 'ad']] as const) {
+    for (const [b, v, id] of [['shadcn.badge', 'outline', 'bo'], ['shadcn.badge', 'danger', 'bd'], ['shadcn.alert', 'danger', 'ad']] as const) {
       const r = insertBlock(registry, b, 'default', id)
       assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
       const s = applySetting(registry, r.root, 'variant', v)
@@ -55,7 +55,7 @@ test('each theme carries every block', () => {
     const contact = children[3]
     contact.children!.splice(0, 0, choices[1])
     holder.root.children = [f.root, choices[0]]
-    const radios = insertBlock(registry, 'ui.form', 'signup', 'hold2')
+    const radios = insertBlock(registry, 'shadcn.form', 'signup', 'hold2')
     assert.ok(radios.ok)
     radios.root.children = [choices[2]]
     site.pages[0].root.children = [...children, holder.root, radios.root]

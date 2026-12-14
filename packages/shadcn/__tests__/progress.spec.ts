@@ -11,7 +11,7 @@ const registry = createRegistry()
 registry.use(ui)
 
 const inserted = (look: 'static' | 'reading', id = 'pg1'): Node => {
-  const r = insertBlock(registry, 'ui.progress', look, id)
+  const r = insertBlock(registry, 'shadcn.progress', look, id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -143,11 +143,11 @@ test('the compiled page loads /_culm/tools.js for reading and not for static', (
   assert.ok(!bar.html.includes('data-s-on'))
 })
 
-const profile = { kinds: ['column', 'row', 'text', 'box'], blocks: ['ui.progress'], layout: 'desktop' as const, elements: 40, depth: 8 }
+const profile = { kinds: ['column', 'row', 'text', 'box'], blocks: ['shadcn.progress'], layout: 'desktop' as const, elements: 40, depth: 8 }
 const home = { page: 'home' }
-const op = (look: string, id = 'pg1') => ({ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.progress', look, id }) as never
+const op = (look: string, id = 'pg1') => ({ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.progress', look, id }) as never
 
-test('a surface with column, row, text, box and ui.progress inserts static, and sets its value', () => {
+test('a surface with column, row, text, box and shadcn.progress inserts static, and sets its value', () => {
   const made = createSurface({ registry, profile, look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
   const r = made.surface.apply([op('static'), { op: 'setBlockSetting', tree: home, id: 'pg1', key: 'value', value: 30 }] as never[])
@@ -164,21 +164,21 @@ test('a surface refuses reading with surface.trigger, on the fill', () => {
   assert.equal(r.problems[0].nodeId, 'pg1.fill')
 })
 
-test('a surface without the box kind refuses static with surface.kind, and without ui.progress in blocks with surface.block', () => {
+test('a surface without the box kind refuses static with surface.kind, and without shadcn.progress in blocks with surface.block', () => {
   const noBox = createSurface({ registry, profile: { ...profile, kinds: ['column', 'row', 'text'] }, look: LOOK })
   assert.ok(noBox.ok)
   const a = noBox.surface.apply([op('static')])
   assert.ok(!a.ok)
   assert.equal(a.problems[0].rule, 'surface.kind')
-  const narrow = createSurface({ registry, profile: { ...profile, blocks: ['ui.button'] }, look: LOOK })
+  const narrow = createSurface({ registry, profile: { ...profile, blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(narrow.ok)
   const b = narrow.surface.apply([op('static')])
   assert.ok(!b.ok)
   assert.equal(b.problems[0].rule, 'surface.block')
 })
 
-test('the ui.progress guide names the tier of each look, the kinds, the settings, and fits 500 characters', () => {
-  const g = registry.blocks().find((b) => b.id === 'ui.progress')!.guide!
+test('the shadcn.progress guide names the tier of each look, the kinds, the settings, and fits 500 characters', () => {
+  const g = registry.blocks().find((b) => b.id === 'shadcn.progress')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/static[^.]*safe in a surface/i.test(g), 'static tier')
   assert.ok(/reading[^.]*site only[^.]*surface\.trigger/i.test(g), 'reading tier')

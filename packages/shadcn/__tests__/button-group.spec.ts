@@ -12,7 +12,7 @@ const registry = createRegistry()
 registry.use(ui)
 
 const inserted = (id = 'bg1'): Node => {
-  const r = insertBlock(registry, 'ui.button-group', 'default', id)
+  const r = insertBlock(registry, 'shadcn.button-group', 'default', id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -111,24 +111,24 @@ test('an object link validates, and a bare string link is refused by validateSit
   assert.ok(validateSite(siteWith(bare.root), registry).length > 0)
 })
 
-const profile = { kinds: ['column', 'row', 'button'], blocks: ['ui.button-group'], layout: 'desktop' as const, elements: 40, depth: 8 }
-const op = (id = 'bg1') => ({ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'ui.button-group', look: 'default', id }) as never
+const profile = { kinds: ['column', 'row', 'button'], blocks: ['shadcn.button-group'], layout: 'desktop' as const, elements: 40, depth: 8 }
+const op = (id = 'bg1') => ({ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.button-group', look: 'default', id }) as never
 const surfaceWith = (p: typeof profile) => {
   const r = createSurface({ registry, profile: p, look: LOOK })
   assert.ok(r.ok)
   return r.surface
 }
 
-test('a surface with row, button and ui.button-group in blocks inserts it', () => {
+test('a surface with row, button and shadcn.button-group in blocks inserts it', () => {
   const a = surfaceWith(profile).apply([op()])
   assert.ok(a.ok, JSON.stringify(!a.ok && a.problems))
 })
 
-test('a surface without the button kind refuses it with surface.kind; without ui.button-group in blocks, surface.block', () => {
+test('a surface without the button kind refuses it with surface.kind; without shadcn.button-group in blocks, surface.block', () => {
   const noButton = surfaceWith({ ...profile, kinds: ['column', 'row'] }).apply([op()])
   assert.ok(!noButton.ok)
   assert.equal(noButton.problems[0].rule, 'surface.kind')
-  const noBlock = surfaceWith({ ...profile, blocks: ['ui.button'] }).apply([op()])
+  const noBlock = surfaceWith({ ...profile, blocks: ['shadcn.button'] }).apply([op()])
   assert.ok(!noBlock.ok)
   assert.equal(noBlock.problems[0].rule, 'surface.block')
 })
@@ -155,7 +155,7 @@ test('setAction on a group button is refused while its link is set, and succeeds
 })
 
 test('the guide names the tier, the kinds, the settings and the link forms, and fits 500 characters', () => {
-  const g = registry.blocks().find((b) => b.id === 'ui.button-group')!.guide!
+  const g = registry.blocks().find((b) => b.id === 'shadcn.button-group')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/safe in a surface/i.test(g), 'tier')
   assert.ok(/row and button kinds/.test(g), 'kinds')

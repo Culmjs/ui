@@ -31,7 +31,7 @@ const registry = createRegistry()
 registry.use(ui)
 
 const inserted = (): Node => {
-  const r = insertBlock(registry, 'ui.button', 'default', 'b1')
+  const r = insertBlock(registry, 'shadcn.button', 'default', 'b1')
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -43,7 +43,7 @@ const set = (root: Node, key: string, value: Parameters<typeof applySetting>[3])
 }
 
 test('the registry takes the dotted block id and insertBlock returns a button', () => {
-  assert.equal(registry.block('ui.button')?.id, 'ui.button')
+  assert.equal(registry.block('shadcn.button')?.id, 'shadcn.button')
   const root = inserted()
   assert.equal(root.kind, 'button')
   assert.equal(root.id, 'b1')
@@ -102,7 +102,7 @@ test('insertBlock places it under a column, a row, a grid and a free parent', as
     site: 'ada',
     baseRevision: 0,
     key: 'k1',
-    ops: kids.map((k) => ({ op: 'insertBlock', tree: { page: site.pages[0].id }, parent: k.id, index: 0, block: 'ui.button', look: 'default', id: `b${k.kind}` }) as never),
+    ops: kids.map((k) => ({ op: 'insertBlock', tree: { page: site.pages[0].id }, parent: k.id, index: 0, block: 'shadcn.button', look: 'default', id: `b${k.kind}` }) as never),
   })
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r))
 })

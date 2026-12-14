@@ -16,7 +16,7 @@ test('folder site: a project with the kit as its plug-in loads and builds', asyn
   try {
     const project = await openProject(site)
     assert.deepEqual(project.plugins.refused, [])
-    assert.deepEqual(project.plugins.loaded.map((p) => p.name), ['@culmjs/ui-shadcn'])  // core names a plug-in by its package; Task 2 renames the plug-in object too
+    assert.deepEqual(project.plugins.loaded.map((p) => p.name), ['@culmjs/ui-shadcn'])
     assert.deepEqual(project.loaded.problems, [])
     const built = await buildSite(project)
     assert.ok(built.ok, JSON.stringify(!built.ok && built.problems))
@@ -43,7 +43,7 @@ async function serve(site: string, jsonOps = false) {
   return { call, tools: async () => (await client.listTools()).tools.map((t) => t.name), close: () => client.close() }
 }
 
-test('MCP --full: catalogue blocks lists all fifteen ids in order; an insert and a setting change apply', async () => {
+test('MCP --full: catalogue blocks lists all fourteen ids in order; an insert and a setting change apply', async () => {
   const [kit, bare] = [await kitSite(), await kitSite([])]
   const withKit = await serve(kit)
   const without = await serve(bare)
@@ -51,7 +51,7 @@ test('MCP --full: catalogue blocks lists all fifteen ids in order; an insert and
     const cat = await withKit.call('catalogue', { what: 'blocks' })
     assert.equal(cat.error, false)
     const rows = cat.json.rows as { block: string }[]
-    assert.deepEqual(rows.map((r) => r.block), ['ui.accordion', 'ui.alert', 'ui.badge', 'ui.button', 'ui.button-group', 'ui.card', 'ui.checkbox', 'ui.dialog', 'ui.field', 'ui.form', 'ui.progress', 'ui.radio-group', 'ui.select', 'ui.stat', 'ui.table'])
+    assert.deepEqual(rows.map((r) => r.block), ['shadcn.accordion', 'shadcn.alert', 'shadcn.badge', 'shadcn.button', 'shadcn.button-group', 'shadcn.card', 'shadcn.checkbox', 'shadcn.dialog', 'shadcn.field', 'shadcn.form', 'shadcn.progress', 'shadcn.radio-group', 'shadcn.native-select', 'shadcn.table'])
 
     // unknown 3: what the kit adds to the one reply an agent reads to learn the blocks
     const bareText = (await without.call('catalogue', { what: 'blocks' })).text
@@ -64,7 +64,7 @@ test('MCP --full: catalogue blocks lists all fifteen ids in order; an insert and
     const insert = await withKit.call('apply', {
       baseRevision: rev,
       key: 'k1',
-      ops: [{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 2, block: 'ui.card', look: 'with-footer', id: 'card2', settings: { title: 'Second' } }],
+      ops: [{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 2, block: 'shadcn.card', look: 'with-footer', id: 'card2', settings: { title: 'Second' } }],
     })
     assert.equal(insert.error, false, insert.text)
     const change = await withKit.call('apply', {
@@ -93,7 +93,7 @@ test('MCP default profile (what `culm mcp` serves without --full): no catalogue 
     const cat = await mcp.call('catalogue', { what: 'blocks' })
     assert.equal(cat.error, true)
     const rev = (await mcp.call('describe')).json.revision as number
-    const w = await mcp.call('write', { baseRevision: rev, page: 'home', ops: [{ op: 'insertBlock', parent: 'homeroot', index: 0, block: 'ui.card', look: 'plain', id: 'card9' }] })
+    const w = await mcp.call('write', { baseRevision: rev, page: 'home', ops: [{ op: 'insertBlock', parent: 'homeroot', index: 0, block: 'shadcn.card', look: 'plain', id: 'card9' }] })
     console.log(`SPIKE default MCP write insertBlock: ${w.text}`)
     assert.equal(w.error, true)
     assert.equal(w.json.problems[0].code, 'INVALID_OPERATION')
@@ -106,7 +106,7 @@ test('MCP default profile (what `culm mcp` serves without --full): no catalogue 
 // The surface: a profile that lists two of the three blocks.
 const registry = createRegistry()
 registry.use(ui)
-const profile = { kinds: ['column', 'row', 'text', 'button'], blocks: ['ui.button', 'ui.card'], layout: 'desktop' as const, elements: 40, depth: 8 }
+const profile = { kinds: ['column', 'row', 'text', 'button'], blocks: ['shadcn.button', 'shadcn.card'], layout: 'desktop' as const, elements: 40, depth: 8 }
 const home = { page: 'home' } as const
 const newSurface = () => {
   const made = createSurface({ registry, profile, look: LOOK })
@@ -126,9 +126,9 @@ const write = (s: ReturnType<typeof newSurface>, lines: string[]) => {
 test('surface: insertBlock and setBlockSetting apply, and the text is drawn', () => {
   const s = newSurface()
   const ops = [
-    { op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.card', look: 'plain', id: 'c1' },
+    { op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.card', look: 'plain', id: 'c1' },
     { op: 'setBlockSetting', tree: home, id: 'c1', key: 'title', value: 'Plan' },
-    { op: 'insertBlock', tree: home, parent: 'homeroot', index: 1, block: 'ui.button', look: 'default', id: 'b1' },
+    { op: 'insertBlock', tree: home, parent: 'homeroot', index: 1, block: 'shadcn.button', look: 'default', id: 'b1' },
     { op: 'setBlockSetting', tree: home, id: 'b1', key: 'label', value: 'Choose' },
   ] as const
   for (const op of ops) {
@@ -140,9 +140,9 @@ test('surface: insertBlock and setBlockSetting apply, and the text is drawn', ()
   assert.ok(texts(s).includes('Card description'))
 })
 
-test('surface: ui.dialog is refused with surface.overlay, and a block outside profile.blocks with surface.block', () => {
+test('surface: shadcn.dialog is refused with surface.overlay, and a block outside profile.blocks with surface.block', () => {
   const s = newSurface()
-  const r = s.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.dialog', look: 'default', id: 'd1' } as never])
+  const r = s.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.dialog', look: 'default', id: 'd1' } as never])
   assert.ok(!r.ok)
   console.log(`SPIKE dialog refusal: ${JSON.stringify(r.problems)}`)
   assert.ok(r.problems.length > 0)
@@ -151,19 +151,19 @@ test('surface: ui.dialog is refused with surface.overlay, and a block outside pr
     assert.equal(p.rule, 'surface.overlay')
     assert.equal(p.message, 'A surface cannot have a layer or a command that opens one.')
   }
-  // ui.dialog is not in profile.blocks, and the refusal still names only the overlay rule: no surface.block problem comes with it
-  assert.ok(!profile.blocks.includes('ui.dialog'))
+  // shadcn.dialog is not in profile.blocks, and the refusal still names only the overlay rule: no surface.block problem comes with it
+  assert.ok(!profile.blocks.includes('shadcn.dialog'))
   assert.ok(r.problems.every((p) => p.rule !== 'surface.block'))
   // a block that is neither listed nor refused for its content gets surface.block
-  const narrow = createSurface({ registry, profile: { ...profile, blocks: ['ui.button'] }, look: LOOK })
+  const narrow = createSurface({ registry, profile: { ...profile, blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(narrow.ok)
-  const b = narrow.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.card', look: 'plain', id: 'c1' } as never])
+  const b = narrow.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.card', look: 'plain', id: 'c1' } as never])
   assert.ok(!b.ok)
   assert.equal(b.problems[0].rule, 'surface.block')
 })
 
 test('surface: the patch carries the look tokens the card uses, light and dark', () => {
-  const r = newSurface().apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.card', look: 'plain', id: 'c1' } as never])
+  const r = newSurface().apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.card', look: 'plain', id: 'c1' } as never])
   assert.ok(r.ok)
   const css = r.patch.css ?? ''
   for (const t of ['--s-bg-l:#ffffff', '--s-ink-l:#111111', '--s-bg-d:#16151b', '--s-ink-d:#ecebf0']) assert.ok(css.includes(t), t)
@@ -175,25 +175,22 @@ test('surface: describeSurface lists only profile.blocks, and each block costs t
   const d = describeSurface(registry, profile)
   assert.ok(d.ok)
   console.log(`SPIKE describeSurface (${d.text.length} chars):\n${d.text}`)
-  assert.ok(d.text.includes('- ui.button (looks: default)') && d.text.includes('- ui.card (looks: plain, with-footer, with-action)'))
-  assert.ok(!d.text.includes('ui.dialog') && !d.text.includes('ui.form') && !d.text.includes('ui.select') && !d.text.includes('ui.alert') && !d.text.includes('ui.badge') && !d.text.includes('ui.stat') && !d.text.includes('ui.button-group') && !d.text.includes('ui.accordion') && !d.text.includes('ui.table') && !d.text.includes('ui.progress'), 'a block outside profile.blocks is not listed')
-  const st = describeSurface(registry, { ...profile, blocks: ['ui.stat'] })
-  assert.ok(st.ok)
-  assert.ok(st.text.includes('- ui.stat (looks: single, grid)'), st.text)
-  const bg = describeSurface(registry, { ...profile, blocks: ['ui.button-group'] })
+  assert.ok(d.text.includes('- shadcn.button (looks: default)') && d.text.includes('- shadcn.card (looks: plain, with-footer, with-action)'))
+  assert.ok(!d.text.includes('shadcn.dialog') && !d.text.includes('shadcn.form') && !d.text.includes('shadcn.native-select') && !d.text.includes('shadcn.alert') && !d.text.includes('shadcn.badge') && !d.text.includes('shadcn.button-group') && !d.text.includes('shadcn.accordion') && !d.text.includes('shadcn.table') && !d.text.includes('shadcn.progress'), 'a block outside profile.blocks is not listed')
+  const bg = describeSurface(registry, { ...profile, blocks: ['shadcn.button-group'] })
   assert.ok(bg.ok)
-  assert.ok(bg.text.includes('- ui.button-group (looks: default)'), bg.text)
-  const ac = describeSurface(registry, { ...profile, blocks: ['ui.accordion'] })
+  assert.ok(bg.text.includes('- shadcn.button-group (looks: default)'), bg.text)
+  const ac = describeSurface(registry, { ...profile, blocks: ['shadcn.accordion'] })
   assert.ok(ac.ok)
-  assert.ok(ac.text.includes('- ui.accordion (looks: faq)'), ac.text)
-  const tb = describeSurface(registry, { ...profile, blocks: ['ui.table'] })
+  assert.ok(ac.text.includes('- shadcn.accordion (looks: faq)'), ac.text)
+  const tb = describeSurface(registry, { ...profile, blocks: ['shadcn.table'] })
   assert.ok(tb.ok)
-  assert.ok(tb.text.includes('- ui.table (looks: simple)'), tb.text)
-  const pr = describeSurface(registry, { ...profile, blocks: ['ui.progress'] })
+  assert.ok(tb.text.includes('- shadcn.table (looks: simple)'), tb.text)
+  const pr = describeSurface(registry, { ...profile, blocks: ['shadcn.progress'] })
   assert.ok(pr.ok)
-  assert.ok(pr.text.includes('- ui.progress (looks: static, reading)'), pr.text)
+  assert.ok(pr.text.includes('- shadcn.progress (looks: static, reading)'), pr.text)
   const lens = Object.fromEntries(
-    [[], ['ui.button'], ['ui.card'], ['ui.button', 'ui.card']].map((blocks) => {
+    [[], ['shadcn.button'], ['shadcn.card'], ['shadcn.button', 'shadcn.card']].map((blocks) => {
       const r = describeSurface(registry, { ...profile, blocks })
       assert.ok(r.ok)
       return [blocks.join('+') || 'none', r.text.length]
@@ -204,10 +201,10 @@ test('surface: describeSurface lists only profile.blocks, and each block costs t
 
 test('surface sample text: lines and characters to show a card with a title, a description and a button', () => {
   const kit = [
-    { op: 'insertBlock', parent: 'homeroot', index: 0, block: 'ui.card', look: 'plain', id: 'c1' },
+    { op: 'insertBlock', parent: 'homeroot', index: 0, block: 'shadcn.card', look: 'plain', id: 'c1' },
     { op: 'setBlockSetting', id: 'c1', key: 'title', value: 'Plan' },
     { op: 'setBlockSetting', id: 'c1', key: 'description', value: 'Pick one' },
-    { op: 'insertBlock', parent: 'c1.content', index: 1, block: 'ui.button', look: 'default', id: 'b1' },
+    { op: 'insertBlock', parent: 'c1.content', index: 1, block: 'shadcn.button', look: 'default', id: 'b1' },
     { op: 'setBlockSetting', id: 'b1', key: 'label', value: 'Choose' },
   ].map((o) => JSON.stringify(o))
   // no setting reaches the card's body text, so without this line "Card content" stays in the card
@@ -247,7 +244,7 @@ test('surface sample text: lines and characters to show a card with a title, a d
     ...(n.children && { children: n.children.map(mark) }),
   })
   const sampled = createRegistry()
-  sampled.use({ ...ui, blocks: [ui.blocks!.find((b) => b.id === 'ui.button')!, { ...cardBlock, looks: cardBlock.looks.map((l) => ({ ...l, tree: mark(l.tree) })) }] })
+  sampled.use({ ...ui, blocks: [ui.blocks!.find((b) => b.id === 'shadcn.button')!, { ...cardBlock, looks: cardBlock.looks.map((l) => ({ ...l, tree: mark(l.tree) })) }] })
   const m = createSurface({ registry: sampled, profile, look: LOOK })
   assert.ok(m.ok)
   write(m.surface, kit)
@@ -261,7 +258,7 @@ test('surface sample text: lines and characters to show a card with a title, a d
   // since beta.9 the outline `&` line places a dotted block id; a JSON line passes through it, and `%` sets a setting
   const s = newSurface()
   const stream = s.stream({ spelling: 'outline' })
-  const lines = [...stream.write('&ui.card.c1 plain\n%c1 title=Plan\n').lines, ...stream.close().lines]
+  const lines = [...stream.write('&shadcn.card.c1 plain\n%c1 title=Plan\n').lines, ...stream.close().lines]
   assert.ok(lines.length > 0 && lines.every((l) => l.ok), JSON.stringify(lines))
   assert.ok(texts(s).includes('Plan'), 'the dotted-id card is placed')
 
@@ -274,7 +271,7 @@ test('surface sample text: lines and characters to show a card with a title, a d
   console.log(`SPIKE outline with JSON insert lines and % settings: ${outline.length} lines, ${outline.join('\n').length} chars`)
   const d = describeSurface(registry, profile, { spelling: 'outline' })
   assert.ok(d.ok)
-  const taught = d.text.split('\n').filter((l) => /^(Other lines|- ui\.)/.test(l))
+  const taught = d.text.split('\n').filter((l) => /^(Other lines|- shadcn\.)/.test(l))
   console.log(`SPIKE describeSurface outline (${d.text.length} chars) block lines: ${JSON.stringify(taught)}`)
 })
 

@@ -19,12 +19,12 @@ const rows = [
 ]
 
 export const table: BlockDef = {
-  id: 'ui.table',
+  id: 'shadcn.table',
   version: 1,
   name: 'Table',
   category: 'content',
   guide:
-    'Header row plus two rows of three cells; scrolls sideways on a phone. Safe in a surface: the profile needs column, table, table-row, table-cell and text kinds, and ui.table in blocks. Settings header (off keeps the first row shaded), scroll. With <id> the block id: cell text is <id>.rNcNt (setText), the table is <id>.tbl (add a row). N counts from 0; r0 is the header row. Limit in a surface (160 elements, shared with other nodes): rows x cols, 2 + rows x (1 + 2 x cols) is at most 156.',
+    'Header row plus two rows of three cells; scrolls sideways on a phone. Safe in a surface: the profile needs column, table, table-row, table-cell and text kinds, and shadcn.table in blocks. Settings header (off keeps the first row shaded), scroll. With <id> the block id: cell text is <id>.rNcNt (setText), the table is <id>.tbl (add a row). N counts from 0; r0 is the header row. Limit in a surface (160 elements, shared with other nodes): rows x cols, 2 + rows x (1 + 2 x cols) is at most 156.',
   looks: [
     {
       id: 'simple',

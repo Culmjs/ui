@@ -16,7 +16,7 @@ registry.use(ui)
 async function withAccordion(run: (page: Page) => Promise<void>, groups: string[] = ['faq']) {
   const site = emptySite('Ada', LOOK)
   site.pages[0].root.children = groups.map((g, i) => {
-    const r = insertBlock(registry, 'ui.accordion', 'faq', `ac${i + 1}`)
+    const r = insertBlock(registry, 'shadcn.accordion', 'faq', `ac${i + 1}`)
     assert.ok(r.ok)
     const s = applySetting(registry, r.root, 'group', g)
     assert.ok(s.ok)

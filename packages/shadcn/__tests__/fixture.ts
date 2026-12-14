@@ -79,7 +79,7 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promis
             style: { base: { padding: [40, 16, 40, 16], align: 'center', gap: 16 } },
             children: [
               // sticky holds only inside its parent, so the reading bar sits first in the page column, over the site header
-              { block: 'ui.progress', id: 'prog2', look: 'reading' },
+              { block: 'shadcn.progress', id: 'prog2', look: 'reading' },
               // the shapes `culm init` writes: sections in a centred inner column, so the blocks sit in a row below a hero
               {
                 kind: 'column',
@@ -92,10 +92,10 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promis
                 id: 'blocks',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16, wrap: true, align: 'start' } },
                 children: [
-                  { block: 'ui.button', id: 'btn1', label: 'Get started' },
-                  { block: 'ui.card', id: 'card1', title: 'Hello', description: 'A card on look tokens' },
-                  { block: 'ui.card', id: 'cardact', look: 'with-action', title: 'Upgrade', actionLabel: 'See plans' },
-                  { block: 'ui.button-group', id: 'btng1', label1: 'Day', label2: 'Week', label3: 'Month' },
+                  { block: 'shadcn.button', id: 'btn1', label: 'Get started' },
+                  { block: 'shadcn.card', id: 'card1', title: 'Hello', description: 'A card on look tokens' },
+                  { block: 'shadcn.card', id: 'cardact', look: 'with-action', title: 'Upgrade', actionLabel: 'See plans' },
+                  { block: 'shadcn.button-group', id: 'btng1', label1: 'Day', label2: 'Week', label3: 'Month' },
                 ],
               },
               // a badge of each variant, then an alert of each: the contrast of a fill and its text is read by culm check
@@ -104,9 +104,9 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promis
                 id: 'badges',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 8, wrap: true, align: 'start' } },
                 children: [
-                  { block: 'ui.badge', id: 'bdg1', label: 'Soft' },
-                  { block: 'ui.badge', id: 'bdg2', label: 'Outline', variant: 'outline' },
-                  { block: 'ui.badge', id: 'bdg3', label: 'Danger', variant: 'danger' },
+                  { block: 'shadcn.badge', id: 'bdg1', label: 'Soft' },
+                  { block: 'shadcn.badge', id: 'bdg2', label: 'Outline', variant: 'outline' },
+                  { block: 'shadcn.badge', id: 'bdg3', label: 'Danger', variant: 'danger' },
                 ],
               },
               {
@@ -114,18 +114,8 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promis
                 id: 'alerts',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
                 children: [
-                  { block: 'ui.alert', id: 'alt1', title: 'Heads up', body: 'This is an info notice.' },
-                  { block: 'ui.alert', id: 'alt2', variant: 'danger', title: 'Careful', body: 'This is a danger notice.' },
-                ],
-              },
-              // a single stat, then a grid of three: the label and delta are muted text on the page
-              {
-                kind: 'column',
-                id: 'stats',
-                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
-                children: [
-                  { block: 'ui.stat', id: 'stat1', label: 'Single label', value: '1,024', delta: '\u2191 4% this week' },
-                  { block: 'ui.stat', id: 'stat2', look: 'grid' },
+                  { block: 'shadcn.alert', id: 'alt1', title: 'Heads up', body: 'This is an info notice.' },
+                  { block: 'shadcn.alert', id: 'alt2', variant: 'danger', title: 'Careful', body: 'This is a danger notice.' },
                 ],
               },
               // an accordion: its summaries and answers are text on the page, its rows have a line border
@@ -133,27 +123,27 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promis
                 kind: 'column',
                 id: 'faqs',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
-                children: [{ block: 'ui.accordion', id: 'acc1', look: 'faq' }],
+                children: [{ block: 'shadcn.accordion', id: 'acc1', look: 'faq' }],
               },
               // a table, then the same look 8 cells wide with long words: it must scroll inside its column and not push the page sideways
               {
                 kind: 'column',
                 id: 'tables',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
-                children: [{ block: 'ui.table', id: 'tbl1' }, wideTable()],
+                children: [{ block: 'shadcn.table', id: 'tbl1' }, wideTable()],
               },
               // a static bar with its label and "70%", then the reading bar that follows page scroll (the page loads the tools script for it)
               {
                 kind: 'column',
                 id: 'bars',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
-                children: [{ block: 'ui.progress', id: 'prog1' }],
+                children: [{ block: 'shadcn.progress', id: 'prog1' }],
               },
               {
                 kind: 'column',
                 id: 'forms',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
-                children: [{ block: 'ui.form', id: 'contact1', look: 'contact' }],
+                children: [{ block: 'shadcn.form', id: 'contact1', look: 'contact' }],
               },
               {
                 kind: 'column',
@@ -166,13 +156,13 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promis
                     props: { formId: 'extra' },
                     style: { base: { gap: 12 } },
                     children: [
-                      { block: 'ui.field', id: 'fld1', look: 'text', label: 'Your name' },
+                      { block: 'shadcn.field', id: 'fld1', look: 'text', label: 'Your name' },
                       // a block cannot take children, so the tick box goes in this plain form; it posts as subject, which fld1 (name) leaves free
                       // a number and a date post as name and email: the tick box below posts as subject, so no other field may
-                      { block: 'ui.field', id: 'num1', look: 'number', label: 'Guests', posts: 'name' },
-                      { block: 'ui.field', id: 'date1', look: 'date', label: 'Arrival', posts: 'email' },
-                      { block: 'ui.checkbox', id: 'agree1', label: 'I agree to be contacted' },
-                      { block: 'ui.button', id: 'send2', label: 'Send' },
+                      { block: 'shadcn.field', id: 'num1', look: 'number', label: 'Guests', posts: 'name' },
+                      { block: 'shadcn.field', id: 'date1', look: 'date', label: 'Arrival', posts: 'email' },
+                      { block: 'shadcn.checkbox', id: 'agree1', label: 'I agree to be contacted' },
+                      { block: 'shadcn.button', id: 'send2', label: 'Send' },
                     ],
                   },
                 ],
@@ -183,9 +173,9 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promis
                 id: 'stack',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
                 children: [
-                  { block: 'ui.button', id: 'btn2', label: 'Column button' },
-                  { block: 'ui.button', id: 'btn3', label: 'Small button', size: 'sm' },
-                  { block: 'ui.dialog', id: 'dlg2' },
+                  { block: 'shadcn.button', id: 'btn2', label: 'Column button' },
+                  { block: 'shadcn.button', id: 'btn3', label: 'Small button', size: 'sm' },
+                  { block: 'shadcn.dialog', id: 'dlg2' },
                 ],
               },
               // a tall empty tail, so the page scrolls well past the reading bar

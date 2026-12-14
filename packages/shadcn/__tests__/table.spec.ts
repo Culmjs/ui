@@ -11,7 +11,7 @@ const registry = createRegistry()
 registry.use(ui)
 
 const inserted = (id = 'tb1'): Node => {
-  const r = insertBlock(registry, 'ui.table', 'simple', id)
+  const r = insertBlock(registry, 'shadcn.table', 'simple', id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -145,11 +145,11 @@ test('the look names no colour but a core one or line, and no hex', () => {
 })
 
 const kinds = ['column', 'table', 'table-row', 'table-cell', 'text']
-const profile = { kinds, blocks: ['ui.table'], layout: 'desktop' as const, elements: 160, depth: 8 }
+const profile = { kinds, blocks: ['shadcn.table'], layout: 'desktop' as const, elements: 160, depth: 8 }
 const home = { page: 'home' }
-const op = { op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.table', look: 'simple', id: 'tb1' } as never
+const op = { op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.table', look: 'simple', id: 'tb1' } as never
 
-test('a surface with column, table, table-row, table-cell, text and ui.table inserts it', () => {
+test('a surface with column, table, table-row, table-cell, text and shadcn.table inserts it', () => {
   const made = createSurface({ registry, profile, look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
   const r = made.surface.apply([op])
@@ -199,16 +199,16 @@ test('a surface with only the table kind refuses with surface.kind', () => {
   assert.equal(r.problems[0].rule, 'surface.kind')
 })
 
-test('a surface without ui.table in blocks refuses it with surface.block', () => {
-  const made = createSurface({ registry, profile: { ...profile, blocks: ['ui.button'] }, look: LOOK })
+test('a surface without shadcn.table in blocks refuses it with surface.block', () => {
+  const made = createSurface({ registry, profile: { ...profile, blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(made.ok)
   const r = made.surface.apply([op])
   assert.ok(!r.ok)
   assert.equal(r.problems[0].rule, 'surface.block')
 })
 
-test('the ui.table guide names the tier, the kinds, setText on rNcNt, add a row, the rows x cols limit, and fits 500 characters', () => {
-  const g = registry.blocks().find((b) => b.id === 'ui.table')!.guide!
+test('the shadcn.table guide names the tier, the kinds, setText on rNcNt, add a row, the rows x cols limit, and fits 500 characters', () => {
+  const g = registry.blocks().find((b) => b.id === 'shadcn.table')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/safe in a surface/i.test(g), 'tier')
   assert.ok(/column, table, table-row, table-cell and text kinds/.test(g), 'kinds')

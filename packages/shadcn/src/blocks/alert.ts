@@ -32,12 +32,12 @@ const variants = {
 }
 
 export const alert: BlockDef = {
-  id: 'ui.alert',
+  id: 'shadcn.alert',
   version: 1,
   name: 'Alert',
   category: 'content',
   guide:
-    'A notice box with a title and a body. Variants: info, danger (red box, white text). Safe in a surface: the profile needs the column and text kinds and ui.alert in blocks. It is an aside with no alert role, so screen readers do not announce it.',
+    'A notice box with a title and a body. Variants: info, danger (red box, white text). Safe in a surface: the profile needs the column and text kinds and shadcn.alert in blocks. It is an aside with no alert role, so screen readers do not announce it.',
   looks: [
     {
       id: 'default',

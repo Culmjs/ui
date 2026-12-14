@@ -46,7 +46,7 @@ const tree: Node = {
 }
 
 export const dialog: BlockDef = {
-  id: 'ui.dialog',
+  id: 'shadcn.dialog',
   version: 1,
   name: 'Dialog',
   category: 'containers',

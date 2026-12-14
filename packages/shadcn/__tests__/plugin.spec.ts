@@ -5,7 +5,14 @@ import ui from '../src/index.ts'
 
 test('the declaration is accepted and the registry takes it', () => {
   assert.deepEqual(checkDeclaration(ui), [])
+  createRegistry().use(ui)
+})
+
+test('the plug-in is @culmjs/ui-shadcn with exactly these 14 block ids', () => {
+  assert.equal(ui.name, '@culmjs/ui-shadcn')
   const registry = createRegistry()
   registry.use(ui)
-  assert.deepEqual(registry.blocks().map(b => b.id), ['ui.accordion', 'ui.alert', 'ui.badge', 'ui.button', 'ui.button-group', 'ui.card', 'ui.checkbox', 'ui.dialog', 'ui.field', 'ui.form', 'ui.progress', 'ui.radio-group', 'ui.select', 'ui.stat', 'ui.table'])
+  const ids = registry.blocks().map(b => b.id)
+  assert.deepEqual([...ids].sort(), ['shadcn.accordion', 'shadcn.alert', 'shadcn.badge', 'shadcn.button', 'shadcn.button-group', 'shadcn.card', 'shadcn.checkbox', 'shadcn.dialog', 'shadcn.field', 'shadcn.form', 'shadcn.native-select', 'shadcn.progress', 'shadcn.radio-group', 'shadcn.table'])
+  assert.ok(ids.every(id => !/^ui\./.test(id)))
 })

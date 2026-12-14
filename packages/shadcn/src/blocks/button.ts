@@ -1,7 +1,7 @@
 import type { BlockDef, Node } from '@culmjs/core'
 import { DANGER } from '../tokens.ts'
 
-// The secondary variant's colours, shared with ui.button-group.
+// The secondary variant's colours, shared with shadcn.button-group.
 export const secondary = { bg: 'accentSoft', color: 'ink', hoverBg: 'line' } as const
 
 // Choosing a variant first clears every path any variant writes (bg, color, border, hover bg, hover opacity), then writes the chosen one.
@@ -57,7 +57,7 @@ const sizes = {
 const options = (o: Record<string, unknown>) =>
   Object.keys(o).map(value => ({ label: value[0].toUpperCase() + value.slice(1), value }))
 
-// The default look's style, shared with the submit button of ui.form.
+// The default look's style, shared with the submit button of shadcn.form.
 export const buttonStyle: NonNullable<Node['style']> = {
   base: {
     surface: 'button',
@@ -73,7 +73,7 @@ export const buttonStyle: NonNullable<Node['style']> = {
 }
 
 export const button: BlockDef = {
-  id: 'ui.button',
+  id: 'shadcn.button',
   version: 1,
   name: 'Button',
   category: 'actions',

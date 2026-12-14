@@ -26,7 +26,7 @@ const form = (formId: string, name: string, children: Node[]): Node => ({
 const email = () => fieldNode('email', { name: 'email', input: 'email', label: 'Email', placeholder: 'you@example.com', required: true })
 
 export const formBlock: BlockDef = {
-  id: 'ui.form',
+  id: 'shadcn.form',
   version: 1,
   name: 'Form',
   category: 'forms',

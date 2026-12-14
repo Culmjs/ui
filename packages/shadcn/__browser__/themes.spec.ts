@@ -21,7 +21,7 @@ const registry = createRegistry()
 registry.use(ui)
 const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive']
 const buttons: Node[] = VARIANTS.map((v, i) => {
-  const r = insertBlock(registry, 'ui.button', 'default', `b${i}`)
+  const r = insertBlock(registry, 'shadcn.button', 'default', `b${i}`)
   assert.ok(r.ok)
   const s = applySetting(registry, r.root, 'variant', v)
   assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
@@ -29,51 +29,41 @@ const buttons: Node[] = VARIANTS.map((v, i) => {
   assert.ok(l.ok)
   return l.root
 })
-const dialog = insertBlock(registry, 'ui.dialog', 'default', 'dlg')
+const dialog = insertBlock(registry, 'shadcn.dialog', 'default', 'dlg')
 assert.ok(dialog.ok)
 const FILLED = ['button default', 'button secondary', 'button destructive', 'dialog trigger'] // secondary is a soft tint (accentSoft, then line): the nearest readable-text fills still sit near the page, so its floor is lower
 // the form blocks: a contact form with a required tick box (posts as subject, free in `contact`)
-const form = insertBlock(registry, 'ui.form', 'contact', 'frm')
+const form = insertBlock(registry, 'shadcn.form', 'contact', 'frm')
 assert.ok(form.ok)
-const tick = applySetting(registry, (() => { const c = insertBlock(registry, 'ui.checkbox', 'default', 'tick'); assert.ok(c.ok); return c.root })(), 'required', true)
+const tick = applySetting(registry, (() => { const c = insertBlock(registry, 'shadcn.checkbox', 'default', 'tick'); assert.ok(c.ok); return c.root })(), 'required', true)
 assert.ok(tick.ok)
 form.root.children!.splice(3, 0, tick.root)
 // a required select (shares the posted name `name` with the text field, which a select may) and, in a second form, a required radio group
-const sel = applySetting(registry, (() => { const c = insertBlock(registry, 'ui.select', 'default', 'sel'); assert.ok(c.ok); return c.root })(), 'required', true)
+const sel = applySetting(registry, (() => { const c = insertBlock(registry, 'shadcn.native-select', 'default', 'sel'); assert.ok(c.ok); return c.root })(), 'required', true)
 assert.ok(sel.ok)
 const selName = applySetting(registry, sel.root, 'posts', 'name')
 assert.ok(selName.ok)
 form.root.children!.splice(3, 0, selName.root)
-const form2 = insertBlock(registry, 'ui.form', 'signup', 'frm2')
+const form2 = insertBlock(registry, 'shadcn.form', 'signup', 'frm2')
 assert.ok(form2.ok)
-const radio = applySetting(registry, (() => { const c = insertBlock(registry, 'ui.radio-group', 'default', 'rad'); assert.ok(c.ok); return c.root })(), 'required', true)
+const radio = applySetting(registry, (() => { const c = insertBlock(registry, 'shadcn.radio-group', 'default', 'rad'); assert.ok(c.ok); return c.root })(), 'required', true)
 assert.ok(radio.ok)
 form2.root.children!.splice(1, 0, radio.root)
 // a badge of each variant and an alert of each, found by their words
 const notices: Node[] = [
-  ['ui.badge', 'soft', 'bdg-soft'], ['ui.badge', 'outline', 'bdg-outline'], ['ui.badge', 'danger', 'bdg-danger'], ['ui.alert', 'info', 'alt-info'], ['ui.alert', 'danger', 'alt-danger'],
+  ['shadcn.badge', 'soft', 'bdg-soft'], ['shadcn.badge', 'outline', 'bdg-outline'], ['shadcn.badge', 'danger', 'bdg-danger'], ['shadcn.alert', 'info', 'alt-info'], ['shadcn.alert', 'danger', 'alt-danger'],
 ].map(([b, v, words], i) => {
   const r = insertBlock(registry, b, 'default', `n${i}`)
   assert.ok(r.ok)
   let root = applySetting(registry, r.root, 'variant', v)
   assert.ok(root.ok)
   const set = (k: string, val: string) => { const x = applySetting(registry, (root as { root: Node }).root, k, val); assert.ok(x.ok, x.ok ? '' : JSON.stringify(x.problems)); root = x }
-  if (b === 'ui.badge') set('label', words)
+  if (b === 'shadcn.badge') set('label', words)
   else { set('title', `${words} title`); set('body', `${words} body`) }
   return (root as { root: Node }).root
 })
-// a stat: its muted label and delta, and its ink value, sit on the page
-const stat = insertBlock(registry, 'ui.stat', 'single', 'stat')
-assert.ok(stat.ok)
-let statRoot = stat.root
-for (const [k, v] of [['label', 'stat-label'], ['value', 'stat-value'], ['delta', 'stat-delta']]) {
-  const x = applySetting(registry, statRoot, k, v)
-  assert.ok(x.ok)
-  statRoot = x.root
-}
-notices.push(statRoot)
 // an accordion: the first summary and its answer, on the page (the answer is in the DOM even while the item is closed)
-const acc = insertBlock(registry, 'ui.accordion', 'faq', 'acc')
+const acc = insertBlock(registry, 'shadcn.accordion', 'faq', 'acc')
 assert.ok(acc.ok)
 let accRoot = acc.root
 for (const [k, v] of [['question1', 'acc-question'], ['answer1', 'acc-answer']]) {
@@ -83,7 +73,7 @@ for (const [k, v] of [['question1', 'acc-question'], ['answer1', 'acc-answer']])
 }
 notices.push(accRoot)
 // a table: the header cell's words on accentSoft, a body cell's words on the page
-const tbl = insertBlock(registry, 'ui.table', 'simple', 'tbl')
+const tbl = insertBlock(registry, 'shadcn.table', 'simple', 'tbl')
 assert.ok(tbl.ok)
 const wordsAt = (n: Node, id: string, words: string): void => {
   if (n.id === id) n.props = { ...n.props, runs: [{ text: words }] }
@@ -93,7 +83,7 @@ wordsAt(tbl.root, 'tbl.r0c0t', 'tbl-head')
 wordsAt(tbl.root, 'tbl.r1c0t', 'tbl-body')
 notices.push(tbl.root)
 // a progress bar: its label and "70%" on the page, and the fill (value 70) inside the track
-const prog = insertBlock(registry, 'ui.progress', 'static', 'prog')
+const prog = insertBlock(registry, 'shadcn.progress', 'static', 'prog')
 assert.ok(prog.ok)
 let progRoot = prog.root
 for (const [k, v] of [['label', 'prog-label'], ['valueText', 'prog-value']]) {
@@ -103,7 +93,7 @@ for (const [k, v] of [['label', 'prog-label'], ['valueText', 'prog-value']]) {
 }
 notices.push(progRoot)
 // the reading look draws the same track and fill, so its pair is measured too
-const reading = insertBlock(registry, 'ui.progress', 'reading', 'rdg')
+const reading = insertBlock(registry, 'shadcn.progress', 'reading', 'rdg')
 assert.ok(reading.ok)
 notices.push(reading.root)
 const targets = [...VARIANTS.map((v) => `button ${v}`), 'dialog trigger']
@@ -199,7 +189,7 @@ for (const t of themes) {
 }
 
 for (const t of themes) {
-  test(`${t.id}: every badge, alert, stat, accordion, table and progress text reads (contrast >= 4.5) on its fill, light and dark`, async () => {
+  test(`${t.id}: every badge, alert, accordion, table and progress text reads (contrast >= 4.5) on its fill, light and dark`, async () => {
     await page.send('Page.navigate', { url: pathToFileURL(join(dir, `notice-${t.id}.html`)).href })
     await new Promise((r) => setTimeout(r, 300))
     // one data-w per leaf element, named by its words, so a lookup does not depend on the tag
@@ -208,7 +198,7 @@ for (const t of themes) {
     for (const scheme of ['light', 'dark']) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
       await new Promise((r) => setTimeout(r, 400))
-      for (const words of ['bdg-soft', 'bdg-outline', 'bdg-danger', 'alt-info title', 'alt-info body', 'alt-danger title', 'alt-danger body', 'stat-label', 'stat-value', 'stat-delta', 'acc-question', 'acc-answer', 'tbl-head', 'tbl-body', 'prog-label', 'prog-value']) {
+      for (const words of ['bdg-soft', 'bdg-outline', 'bdg-danger', 'alt-info title', 'alt-info body', 'alt-danger title', 'alt-danger body', 'acc-question', 'acc-answer', 'tbl-head', 'tbl-body', 'prog-label', 'prog-value']) {
         const got = await page.eval<{ color: number[]; bg: number[]; css: string }>(READ(`document.querySelector('[data-w=${JSON.stringify(words)}]')`))
         const c = contrast(got.color, got.bg)
         console.log(`${t.id} ${scheme} ${words}: ${c.toFixed(2)} (${got.css})`)

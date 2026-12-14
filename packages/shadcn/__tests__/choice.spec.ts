@@ -9,7 +9,7 @@ import { LOOK } from './fixture.ts'
 const registry = createRegistry()
 registry.use(ui)
 
-const BLOCKS = ['ui.select', 'ui.checkbox', 'ui.radio-group']
+const BLOCKS = ['shadcn.native-select', 'shadcn.checkbox', 'shadcn.radio-group']
 
 const make = (block: string, id = 'c1'): Node => {
   const r = insertBlock(registry, block, 'default', id)
@@ -17,7 +17,7 @@ const make = (block: string, id = 'c1'): Node => {
   return r.root
 }
 const form = (look: string, id = 'f1'): Node => {
-  const r = insertBlock(registry, 'ui.form', look, id)
+  const r = insertBlock(registry, 'shadcn.form', look, id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -44,15 +44,15 @@ test('each block has one look, default, and posts as subject; select and radio c
     assert.deepEqual(b.looks.map((l) => l.id), ['default'], id)
     const n = make(id)
     assert.equal(n.props?.name, 'subject', id)
-    assert.equal(n.props?.input, { 'ui.select': 'select', 'ui.checkbox': 'checkbox', 'ui.radio-group': 'radio' }[id], id)
+    assert.equal(n.props?.input, { 'shadcn.native-select': 'select', 'shadcn.checkbox': 'checkbox', 'shadcn.radio-group': 'radio' }[id], id)
   }
-  for (const id of ['ui.select', 'ui.radio-group'])
+  for (const id of ['shadcn.native-select', 'shadcn.radio-group'])
     assert.deepEqual(make(id).props?.options, [
       { value: 'one', label: 'Option one' },
       { value: 'two', label: 'Option two' },
       { value: 'three', label: 'Option three' },
     ])
-  assert.equal(make('ui.checkbox').props?.options, undefined)
+  assert.equal(make('shadcn.checkbox').props?.options, undefined)
 })
 
 test('each block inserts into the contact form and validates; it keeps the kit control style', () => {
@@ -80,10 +80,10 @@ test('label, required and posts apply and read back on all three; placeholder on
     }
     assert.deepEqual(validateSite(siteWith(inContact(n)), registry), [], id)
   }
-  const sel = set(make('ui.select'), 'placeholder', 'Pick one')
+  const sel = set(make('shadcn.native-select'), 'placeholder', 'Pick one')
   assert.equal(sel.props?.placeholder, 'Pick one')
   assert.equal(readSettings(registry, sel).placeholder, 'Pick one')
-  for (const id of ['ui.checkbox', 'ui.radio-group'])
+  for (const id of ['shadcn.checkbox', 'shadcn.radio-group'])
     assert.ok(!registry.blocks().find((b) => b.id === id)!.settings!.some((s) => s.key === 'placeholder'), `${id} ignores a placeholder`)
 })
 
@@ -93,16 +93,16 @@ test('compiled: select holds its options and placeholder, checkbox is required, 
     assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
     return page.html
   }
-  const sel = html(set(set(make('ui.select'), 'placeholder', 'Pick one'), 'label', 'Topic'))
+  const sel = html(set(set(make('shadcn.native-select'), 'placeholder', 'Pick one'), 'label', 'Topic'))
   assert.match(sel, /<select[^>]*name="subject"/)
   assert.match(sel, /<option value="">Pick one<\/option><option value="one">Option one/)
-  assert.match(html(set(make('ui.checkbox'), 'required', true)), /<input[^>]*name="subject"[^>]*required=""[^>]*type="checkbox"|<input[^>]*type="checkbox"[^>]*required=""/)
-  assert.equal(html(make('ui.radio-group')).match(/type="radio"/g)?.length, 3)
+  assert.match(html(set(make('shadcn.checkbox'), 'required', true)), /<input[^>]*name="subject"[^>]*required=""[^>]*type="checkbox"|<input[^>]*type="checkbox"[^>]*required=""/)
+  assert.equal(html(make('shadcn.radio-group')).match(/type="radio"/g)?.length, 3)
 })
 
 test('Review Focus 1: a checkbox in contact validates, a second one posting subject is refused with core\'s message', () => {
-  assert.deepEqual(validateSite(siteWith(inContact(make('ui.checkbox'))), registry), [])
-  const problems = validateSite(siteWith(inContact(make('ui.checkbox', 'c1'), make('ui.checkbox', 'c2'))), registry)
+  assert.deepEqual(validateSite(siteWith(inContact(make('shadcn.checkbox'))), registry), [])
+  const problems = validateSite(siteWith(inContact(make('shadcn.checkbox', 'c1'), make('shadcn.checkbox', 'c2'))), registry)
   assert.ok(problems.length > 0)
   for (const p of problems)
     assert.equal(
@@ -112,11 +112,11 @@ test('Review Focus 1: a checkbox in contact validates, a second one posting subj
 })
 
 test('a select may share its posted name with a text field, but a tick box may not share with a select', () => {
-  const text = insertBlock(registry, 'ui.field', 'text', 't1')
+  const text = insertBlock(registry, 'shadcn.field', 'text', 't1')
   assert.ok(text.ok)
   const shared = set(text.root, 'posts', 'subject')
-  assert.deepEqual(validateSite(siteWith(inContact(make('ui.select'), shared)), registry), [])
-  assert.ok(validateSite(siteWith(inContact(make('ui.select'), make('ui.checkbox'))), registry).length > 0)
+  assert.deepEqual(validateSite(siteWith(inContact(make('shadcn.native-select'), shared)), registry), [])
+  assert.ok(validateSite(siteWith(inContact(make('shadcn.native-select'), make('shadcn.checkbox'))), registry).length > 0)
 })
 
 test('Review Focus 4: a choice field under a page root is refused', () => {
@@ -130,34 +130,34 @@ test('every guide is at most 500 characters and states the tier, the form and th
   for (const id of BLOCKS) {
     const g = registry.blocks().find((b) => b.id === id)!.guide!
     assert.ok(g.length <= 500, `${id} ${g.length}`)
-    assert.ok(/ui\.form/.test(g) && /site-only/.test(g) && /surface\.control/.test(g), id)
+    assert.ok(/shadcn\.form/.test(g) && /site-only/.test(g) && /surface\.control/.test(g), id)
   }
-  for (const id of ['ui.checkbox', 'ui.radio-group'])
+  for (const id of ['shadcn.checkbox', 'shadcn.radio-group'])
     assert.ok(/one tick box or radio group per free posted name/.test(registry.blocks().find((b) => b.id === id)!.guide!), id)
 })
 
 test('the checkbox and radio guides make the block the subject of the posts-as-subject sentence', () => {
-  for (const id of ['ui.checkbox', 'ui.radio-group'])
+  for (const id of ['shadcn.checkbox', 'shadcn.radio-group'])
     assert.ok(/It posts as subject by default; contact uses name, email and message\./.test(registry.blocks().find((b) => b.id === id)!.guide!), id)
 })
 
 test('the select guide says it posts as subject by default, and that contact uses name, email and message', () => {
-  const g = registry.blocks().find((b) => b.id === 'ui.select')!.guide!
+  const g = registry.blocks().find((b) => b.id === 'shadcn.native-select')!.guide!
   assert.ok(/posts as subject by default/.test(g) && /contact uses name, email and message/.test(g))
 })
 
 test('the select and radio guides tell an agent to edit props.options on the node', () => {
-  for (const id of ['ui.select', 'ui.radio-group'])
+  for (const id of ['shadcn.native-select', 'shadcn.radio-group'])
     assert.ok(registry.blocks().find((b) => b.id === id)!.guide!.includes('props.options'), id)
 })
 
 test('Tier: a surface with form and field kinds refuses each with surface.control', () => {
-  const profile = { kinds: ['column', 'row', 'text', 'button', 'form', 'field'], blocks: ['ui.form', ...BLOCKS], layout: 'desktop' as const, elements: 40, depth: 8 }
+  const profile = { kinds: ['column', 'row', 'text', 'button', 'form', 'field'], blocks: ['shadcn.form', ...BLOCKS], layout: 'desktop' as const, elements: 40, depth: 8 }
   for (const [i, id] of BLOCKS.entries()) {
     const made = createSurface({ registry, profile, look: LOOK })
     assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
     const home = { page: 'home' }
-    const a = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'ui.form', look: 'signup', id: 'f1' } as never])
+    const a = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.form', look: 'signup', id: 'f1' } as never])
     assert.ok(a.ok, JSON.stringify(!a.ok && a.problems))
     const r = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: 0, block: id, look: 'default', id: `c${i}` } as never])
     assert.ok(!r.ok, id)

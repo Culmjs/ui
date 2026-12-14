@@ -17,12 +17,12 @@ const variants = {
 }
 
 export const badge: BlockDef = {
-  id: 'ui.badge',
+  id: 'shadcn.badge',
   version: 1,
   name: 'Badge',
   category: 'content',
   guide:
-    'A short word in a pill. Variants: soft, outline, danger. Safe in a surface: the profile needs the text kind and ui.badge in blocks. Keep the label to a word or two.',
+    'A short word in a pill. Variants: soft, outline, danger. Safe in a surface: the profile needs the text kind and shadcn.badge in blocks. Keep the label to a word or two.',
   looks: [
     {
       id: 'default',

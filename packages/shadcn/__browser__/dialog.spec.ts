@@ -28,7 +28,7 @@ let page: Page
 before(async () => {
   const registry = createRegistry()
   registry.use(ui)
-  const r = insertBlock(registry, 'ui.dialog', 'default', 'd1')
+  const r = insertBlock(registry, 'shadcn.dialog', 'default', 'd1')
   assert.ok(r.ok)
   const site = emptySite('Ada', LOOK)
   site.pages[0].root.children = [r.root]

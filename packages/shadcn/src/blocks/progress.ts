@@ -21,12 +21,12 @@ const track = (width: number, fillExtra: Partial<Node> = {}): Node => ({
 })
 
 export const progress: BlockDef = {
-  id: 'ui.progress',
+  id: 'shadcn.progress',
   version: 1,
   name: 'Progress',
   category: 'content',
   guide:
-    'A bar. Looks: static (value 0-100, valueText "N%" to match, label) is safe in a surface; reading (sticky, follows page scroll) is site only: a surface refuses it with surface.trigger. value, label and valueText are ignored on reading. Put reading first in the page column or in the header (sticky holds only inside its parent); it draws over a sticky header. A profile needs the column, row, text and box kinds and ui.progress in blocks. static prints the percent.',
+    'A bar. Looks: static (value 0-100, valueText "N%" to match, label) is safe in a surface; reading (sticky, follows page scroll) is site only: a surface refuses it with surface.trigger. value, label and valueText are ignored on reading. Put reading first in the page column or in the header (sticky holds only inside its parent); it draws over a sticky header. A profile needs the column, row, text and box kinds and shadcn.progress in blocks. static prints the percent.',
   looks: [
     {
       id: 'static',

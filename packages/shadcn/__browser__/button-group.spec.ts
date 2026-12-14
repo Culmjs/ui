@@ -15,7 +15,7 @@ registry.use(ui)
 // Core folds a row to a column at 600 px and below unless a phone layer sets a direction.
 for (const width of [390, 600]) {
   test(`at ${width} px the three group buttons share one row and stay inside the viewport`, async () => {
-    const r = insertBlock(registry, 'ui.button-group', 'default', 'bg1')
+    const r = insertBlock(registry, 'shadcn.button-group', 'default', 'bg1')
     assert.ok(r.ok)
     const site = emptySite('Ada', LOOK)
     site.pages[0].root.children = [r.root]

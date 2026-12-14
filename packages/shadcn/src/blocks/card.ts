@@ -46,12 +46,12 @@ const card = (children: Node[]): Node => ({
 })
 
 export const cardBlock: BlockDef = {
-  id: 'ui.card',
+  id: 'shadcn.card',
   version: 1,
   name: 'Card',
   category: 'containers',
   guide:
-    'A titled box. Looks: plain, with-footer, with-action. Safe in a surface: the profile needs column and text kinds, plus the button kind for with-action, and ui.card in blocks. Settings title, description, showFooter (on with-action it hides the action too); actionLabel and actionLink are ignored on plain and with-footer. A link is {url}, {page} or {email}, never a bare string. For a surface action on the button, first clear its link with setProps {link: null} (else surface.buttonAction).',
+    'A titled box. Looks: plain, with-footer, with-action. Safe in a surface: the profile needs column and text kinds, plus the button kind for with-action, and shadcn.card in blocks. Settings title, description, showFooter (on with-action it hides the action too); actionLabel and actionLink are ignored on plain and with-footer. A link is {url}, {page} or {email}, never a bare string. For a surface action on the button, first clear its link with setProps {link: null} (else surface.buttonAction).',
   looks: [
     { id: 'plain', name: 'Plain', tree: card(parts) },
     { id: 'with-footer', name: 'With footer', tree: card([...parts, footer]) },

@@ -20,7 +20,7 @@ const LOOK: Look = {
 // The smallest profile that allows every kind the dialog uses, so what refuses it is the dialog's layer and not a kind.
 const PROFILE: SurfaceProfile = {
   kinds: ['column', 'row', 'box', 'text', 'button'],
-  blocks: ['ui.dialog'],
+  blocks: ['shadcn.dialog'],
   layout: 'desktop',
   elements: 160,
   depth: 8,
@@ -30,7 +30,7 @@ const registry = createRegistry()
 registry.use(ui)
 
 const inserted = (rootId = 'd1'): Node => {
-  const r = insertBlock(registry, 'ui.dialog', 'default', rootId)
+  const r = insertBlock(registry, 'shadcn.dialog', 'default', rootId)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -50,9 +50,9 @@ const siteWith = (node?: Node): SiteDocument => {
 const find = (n: Node, id: string): Node | undefined =>
   n.id === id ? n : n.children?.map((c) => find(c, id)).find(Boolean)
 
-test('the registry has ui.dialog: a trigger button and a dialog layer, with no island', () => {
+test('the registry has shadcn.dialog: a trigger button and a dialog layer, with no island', () => {
   const root = inserted()
-  assert.equal(registry.block('ui.dialog')?.id, 'ui.dialog')
+  assert.equal(registry.block('shadcn.dialog')?.id, 'shadcn.dialog')
   const trigger = find(root, 'd1.trigger')!
   const panel = find(root, 'd1.panel')!
   assert.equal(trigger.kind, 'button')
