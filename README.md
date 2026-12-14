@@ -37,7 +37,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.table` | `simple` | site and surface: `column`, `table`, `table-row`, `table-cell`, `text`. Rows x columns: in a surface (160 elements, shared with other nodes) 2 + rows x (1 + 2 x cols) is at most 156; a site's cap is 2,000 nodes |
 | `shadcn.progress` | `static`, `reading` | `static`: site and surface (`column`, `row`, `text`, `box`). `reading` is site only (rule `surface.trigger`) |
 
-The default button's hover is the ink colour at 90% opacity. A button is as wide as its content by default; edit its `style.base.width` to `fill` for a full-width button.
+`shadcn.button` is **not exact yet**: it matches shadcn v4 in every measured cell except three gaps in beta.9: dark-after-state (outline and ghost show no hover change in dark; destructive's dark focus ring is the light one), outline-none (the browser's focus outline is drawn over the ring) and has-[>svg] (a button holding an icon and a label keeps `px-4`). Measurements and the core change each needs: `packages/base/gate/reference/SOURCE.md`, Gaps. A button is as wide as its content by default; edit its `style.base.width` to `fill` for a full-width button.
 
 Limits and tips:
 
