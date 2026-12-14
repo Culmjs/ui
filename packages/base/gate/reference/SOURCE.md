@@ -442,3 +442,26 @@ Out-of-gamut values among the 18 base variables:
 
 These are clamped per channel; Chrome's own rendering of each lands within Delta 1 of the clamped hex (the browser test).
 Out-of-gamut values in other keys (chart, sidebar; not used): 16.
+
+## Button reference page (the gate)
+
+Files in `gate/reference/shadcn/`:
+
+- `button.html`: the `cva` base, variant and size strings of `apps/v4/registry/new-york-v4/ui/button.tsx` at the commit, one `<button>` per variant at size `default` (children 1-6) and per size at variant `default` (children 7-14). `cn()` is `tailwind-merge`: where a later class replaces an earlier one of the same group and variant, the earlier one is dropped (`gap-2` under `gap-1`, `text-sm` under `text-xs`, the `size-4` svg rule under `size-3`, `focus-visible:ring-ring/50` under `focus-visible:ring-destructive/20`); every other class is verbatim. The icon sizes each hold one inline svg, the one Culm draws for the icon `star`, with no size of its own: `[&_svg:not([class*='size-'])]:size-4` makes it 16 px (12 px for `icon-xs`).
+- `theme.css`: the neutral `cssVarsV4` above, verbatim, plus the `@theme inline` mappings and the base rules of `apps/v4/app/globals.css` at the commit that the button needs (`--radius-sm` to `--radius-xl`, the colour mappings, `* { @apply border-border outline-ring/50 }`) and a body font stack. Dark: shadcn writes the values under `.dark` and `@custom-variant dark (&:is(.dark *))`; the reference writes them under `@media (prefers-color-scheme: dark)` and leaves Tailwind's own media `dark:` variant as it is, so dark follows `prefers-color-scheme` emulation, the same as Culm's `dark: 'auto'`.
+- Font: the stack Culm writes for `sys:sans` (`--s-body`): `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`. Every text node states its size and line height (`text-sm` 14/20, `text-xs` 12/16).
+- `rounded-md` is `calc(var(--radius) * 0.8)` at this commit: 8 px at `--radius: 0.625rem`.
+- Not copied: `transition-all` is in the class strings, so the gate waits 300 ms before each shot; `a:active, button:active { opacity-60 md:opacity-100 }` (press, not a gate state); `text-rendering`, `::selection`.
+
+## Gaps
+
+Beta.9 cannot express the cells below. Each keeps the block at its closest form, has a `test.todo` named `gap <name>` in `packages/shadcn/__browser__/exact-button.spec.ts`, and a line under "Core next steps carried from the UI kit" in the stable plan. Counts are pixels over the noise floor (Δ > 2) at 1280, 834 and 390 px alike, `shadcn.button` at size default.
+
+- **dark-after-state.** A node's `dark` layer is written after its `hover` and `focus` layers at the same weight (`compile/styles.js`), so a property set in `dark` cannot also change on hover or focus in dark. shadcn writes `dark:bg-input/30` with `dark:hover:bg-input/50`, `hover:bg-accent` with `dark:hover:bg-accent/50`, `dark:bg-destructive/60` with `hover:bg-destructive/90`, and `dark:focus-visible:ring-destructive/40`. Closest form: the dark rest is exact (the `dark` layer holds the dark background) and the hover layer holds the light hover.
+  - outline, dark, hover: 2562 px over (dark hover shows no change).
+  - ghost, dark, hover: 2534 px over.
+  - destructive, dark, hover: 2604 px over.
+  - destructive, dark, focus-visible (ring only, outline removed): 721 px over (the ring is the light one, `destructive/20`).
+  - The border of outline needs no dark layer: light `--border` and `--input` are one value, so `shadcn-input` is `border` in light and `dark:border-input` in dark. Its focus border (`shadcn-ring`) is exact in both.
+- **outline-none.** A node has no `outline` decl. On `:focus-visible` the browser draws its focus outline over shadcn's ring: an `<a>` gets the UA `auto` outline, a `<button>` gets core's `outline: 2px solid var(--s-brand); outline-offset: 2px`. Measured as pixels over on the real page (light and dark, 1280): default 704 and 701, secondary 704 and 702, outline 714 and 714, ghost 704 and 702, destructive 708 and 726, link 704 and 702; a linkless default button 536 and 536. The gate measures every focus-visible cell on a page where a test stylesheet sets `*:focus-visible { outline: none !important }`: there every focus cell passes except the destructive dark ring above. The ring, the xs shadow under it (the ring is listed first, as Tailwind orders `ring-[3px] shadow-xs`; the other order is 75 px over on outline in light) and the border colour are therefore exact.
+- **has-[>svg].** shadcn's `has-[>svg]:px-3`, `[&_svg]:size-4` and `gap-2` mean a button holding an icon and a label has `px-3`, a 16 px icon and 8 px between. A beta.9 button draws its icon at `1em`, with its own `0.5em` margin besides the node's `gap`, and its padding does not follow a child. A default button with an icon and a label differs from shadcn's by the whole clip (5328 px: the widths differ). The icon sizes (`icon`, `icon-xs`, `icon-sm`, `icon-lg`) are exact because they hold only the svg: the block sets the font size to the icon's size (16, or 12 for `icon-xs`).

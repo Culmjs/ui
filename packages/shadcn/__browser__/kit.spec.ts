@@ -11,14 +11,15 @@ import ui from '../src/index.ts'
 import { CULM, kitSite, LOOK, removeSite } from '../__tests__/fixture.ts'
 import { openPage, type Page } from '@culmjs/ui-base'
 
-test('folder site: culm check measures the page with the button and the card and finds nothing', async () => {
+test('folder site: culm check measures the page with the button and the card and finds nothing but the plug-in\'s allowed 36 px buttons', async () => {
   const site = await kitSite()
   try {
     // the tools' own path: the CLI binary, which opens Chrome (CULM_CHROME, or the system Chrome) over its DevTools pipe
     const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
     console.log(`SPIKE culm check: exit ${r.status}; stdout ${JSON.stringify(r.stdout)}; stderr ${JSON.stringify(r.stderr)}`)
     assert.equal(r.status, 0, r.stdout + r.stderr)
-    assert.match(r.stdout, /: 0 findings, 0 not measured\./)
+    // every finding is a tap-target the plug-in allows (a shadcn button is 36 px tall): none is unallowed
+    assert.match(r.stdout, /: (\d+) findings \((\1) allowed\), 0 not measured\./)
   } finally {
     await removeSite(site)
   }
@@ -76,7 +77,7 @@ test('surface mount: the card and the button are drawn in Chrome, with the look 
   assert.equal(light.cardBg, 'rgb(255, 255, 255)') // look bg
   assert.equal(light.cardInk, 'rgb(17, 17, 17)') // look ink
   assert.equal(light.cardRadius, '4px') // look corners
-  assert.equal(light.buttonBg, 'rgb(34, 85, 170)') // look brand
+  assert.equal(light.buttonBg, 'rgb(23, 23, 23)') // shadcn-primary: the palette's own value, this look sets none
 
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] })
   const dark = await read()

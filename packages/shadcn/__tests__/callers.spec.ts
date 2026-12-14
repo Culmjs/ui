@@ -244,7 +244,7 @@ test('surface sample text: lines and characters to show a card with a title, a d
     ...(n.children && { children: n.children.map(mark) }),
   })
   const sampled = createRegistry()
-  sampled.use({ ...ui, blocks: [ui.blocks!.find((b) => b.id === 'shadcn.button')!, { ...cardBlock, looks: cardBlock.looks.map((l) => ({ ...l, tree: mark(l.tree) })) }] })
+  sampled.use({ ...ui, allow: [], blocks: [ui.blocks!.find((b) => b.id === 'shadcn.button')!, { ...cardBlock, looks: cardBlock.looks.map((l) => ({ ...l, tree: mark(l.tree) })) }] })
   const m = createSurface({ registry: sampled, profile, look: LOOK })
   assert.ok(m.ok)
   write(m.surface, kit)
@@ -278,7 +278,7 @@ test('surface sample text: lines and characters to show a card with a title, a d
 // Task 0.6: the same card under a hyphenated id passes the outline `&` line that refuses the dotted one
 test('a block id spelled ui-card is accepted by the declaration and placed by the outline & line', () => {
   const hyphen = createRegistry()
-  hyphen.use({ ...ui, blocks: [{ ...cardBlock, id: 'ui-card' }] })
+  hyphen.use({ ...ui, allow: [], blocks: [{ ...cardBlock, id: 'ui-card' }] })
   const made = createSurface({ registry: hyphen, profile: { ...profile, blocks: ['ui-card'] }, look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
   const stream = made.surface.stream({ spelling: 'outline' })

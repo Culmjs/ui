@@ -179,7 +179,8 @@ test('every look validates on a blank site, need no site style, and carry no lit
     const root = inserted(look)
     assert.deepEqual(validateSite(siteWith(root), registry), [], look)
     assert.ok(!/#[0-9a-fA-F]{3,8}"/.test(JSON.stringify(root)), `${look} has a literal colour`)
-    assert.ok(!JSON.stringify(root).includes('"style":"'), `${look} names a site style`)
+    // the action button is shadcn.button's (R6), which names shadcn palette colours; the card itself names none (Task 5 redoes the card)
+    assert.ok(!JSON.stringify(root).replace(/"style":"shadcn-[a-z0-9-]+"/g, '').includes('"style":"'), `${look} names a site style`)
   }
 })
 

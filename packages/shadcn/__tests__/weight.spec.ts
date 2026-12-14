@@ -53,7 +53,7 @@ const cssBytes = (...nodes: Node[]): number => {
 test('css bytes per page: each block alone, a few mixed pages, and every button variant', (t) => {
   const empty = cssBytes()
   const pages: [string, Node[]][] = [
-    ['shadcn.button (default, md)', [block('shadcn.button', 'default', 'b1')]],
+    ['shadcn.button (default, default)', [block('shadcn.button', 'default', 'b1')]],
     ['shadcn.card plain', [block('shadcn.card', 'plain', 'c1')]],
     ['shadcn.card with-footer', [block('shadcn.card', 'with-footer', 'c1')]],
     ['shadcn.card with-action', [block('shadcn.card', 'with-action', 'c1')]],
@@ -69,12 +69,12 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
     ['shadcn.field (in a form) x5', [fieldsForm()]],
     ['shadcn.native-select, shadcn.checkbox, shadcn.radio-group (in a form)', [choicesForm()]],
     ['button + card with-footer + dialog + form', [block('shadcn.button', 'default', 'b1'), block('shadcn.card', 'with-footer', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.form', 'contact', 'f1')]],
-    ['5 identical buttons (default, md)', [0, 1, 2, 3, 4].map((i) => block('shadcn.button', 'default', `b${i}`))],
-    ['5 buttons, one per variant (md)', ['default', 'secondary', 'outline', 'ghost', 'destructive'].map((v, i) => block('shadcn.button', 'default', `b${i}`, { variant: v }))],
+    ['5 identical buttons (default, default)', [0, 1, 2, 3, 4].map((i) => block('shadcn.button', 'default', `b${i}`))],
+    ['5 buttons, one per variant (default size)', ['default', 'secondary', 'outline', 'ghost', 'destructive'].map((v, i) => block('shadcn.button', 'default', `b${i}`, { variant: v }))],
     ['15 buttons, 5 variants x 3 sizes', ['default', 'secondary', 'outline', 'ghost', 'destructive'].flatMap((v, i) =>
-      ['sm', 'md', 'lg'].map((s, j) => block('shadcn.button', 'default', `b${i}${j}`, { variant: v, size: s })))],
+      ['sm', 'default', 'lg'].map((s, j) => block('shadcn.button', 'default', `b${i}${j}`, { variant: v, size: s })))],
     ['all four + the 15 buttons', [block('shadcn.card', 'with-footer', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.form', 'contact', 'f1'), ...['default', 'secondary', 'outline', 'ghost', 'destructive'].flatMap((v, i) =>
-      ['sm', 'md', 'lg'].map((s, j) => block('shadcn.button', 'default', `b${i}${j}`, { variant: v, size: s })))]],
+      ['sm', 'default', 'lg'].map((s, j) => block('shadcn.button', 'default', `b${i}${j}`, { variant: v, size: s })))]],
   ]
   t.diagnostic(`empty page ${empty} B`)
   for (const [label, nodes] of pages) {

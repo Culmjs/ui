@@ -17,6 +17,14 @@ export type Page = {
   eval<T>(expression: string): Promise<T>
   click(x: number, y: number): Promise<void>
   key(key: string, code: string, keyCode: number): Promise<void>
+  /** Emulate prefers-color-scheme. */
+  setScheme(scheme: 'light' | 'dark'): Promise<void>
+  /** A PNG of the clip (CSS px, scale 1), base64. */
+  shot(clip: { x: number; y: number; width: number; height: number }): Promise<string>
+  /** Move the pointer to (x, y), so :hover applies there. */
+  hover(x: number, y: number): Promise<void>
+  /** Press Tab until the element matching `selector` has focus (so :focus-visible applies). */
+  focusVisible(selector: string): Promise<void>
   close(): Promise<void>
 }
 
@@ -76,6 +84,20 @@ export async function openPage(url: string, width: number, height: number): Prom
       key: async (key, code, keyCode) => {
         for (const type of ['rawKeyDown', 'keyUp'])
           await send('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: keyCode })
+      },
+      setScheme: async (scheme) => {
+        await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
+      },
+      shot: async ({ x, y, width, height }) => (await send('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })).data as string,
+      hover: async (x, y) => {
+        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
+      },
+      focusVisible: async (selector) => {
+        for (let i = 0; i < 40; i++) {
+          if (await evaluate<boolean>(`!!document.activeElement && document.activeElement.matches(${JSON.stringify(selector)})`)) return
+          for (const type of ['rawKeyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+        }
+        throw new Error(`Tab did not reach ${selector} in 40 presses`)
       },
       close: async () => {
         ws.close()

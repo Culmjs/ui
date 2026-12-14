@@ -1,82 +1,103 @@
-import type { BlockDef, Node } from '@culmjs/core'
-import { DANGER } from '../tokens.ts'
+import type { BlockDef, Color, Node } from '@culmjs/core'
+import { c, DESTRUCTIVE_TINT } from '../palette.ts'
 
-// The secondary variant's colours, shared with shadcn.button-group.
-export const secondary = { bg: 'accentSoft', color: 'ink', hoverBg: 'line' } as const
+// shadcn.button: shadcn v4 (new-york) button.tsx at c666d3cf, variant x size. Every number is one of its Tailwind classes (h-9 is 36, gap-1.5 is 6, text-sm is 14 over 20).
+type Decl = NonNullable<NonNullable<Node['style']>['base']>
+type Layers = Partial<Record<'base' | 'hover' | 'focus' | 'dark', Decl>>
 
-// Choosing a variant first clears every path any variant writes (bg, color, border, hover bg, hover opacity), then writes the chosen one.
-// Destructive reads DANGER: core has no danger colour token.
-const variants = {
+// ring-[3px] ring-ring/50: a 3 px shadow layer, after the xs shadow where there is one.
+const ring = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 3, color })
+const xs = { style: 'shadcn-shadow-xs' }
+const tint = DESTRUCTIVE_TINT
+
+// Each variant writes every path it owns; a path another variant writes and this one does not is cleared when the variant is chosen.
+// Core's `dark` layer is written after the state layers at the same weight, so a property set there cannot also change on hover or focus: the dark cells of outline, ghost and destructive that need it are gaps (SOURCE.md, Gaps).
+const variants: Record<string, Layers> = {
   default: {
-    write: {
-      '$root.style.base.bg': 'brand',
-      '$root.style.base.color': 'on-accent',
-      '$root.style.hover.bg': 'ink',
-      '$root.style.hover.opacity': 0.9,
-    },
+    base: { bg: c('primary'), color: c('primary-foreground') },
+    hover: { bg: c('primary-90') },
+    focus: { shadow: [ring(c('ring-50'))] },
   },
   secondary: {
-    write: {
-      '$root.style.base.bg': secondary.bg,
-      '$root.style.base.color': secondary.color,
-      '$root.style.hover.bg': secondary.hoverBg,
-    },
+    base: { bg: c('secondary'), color: c('secondary-foreground') },
+    hover: { bg: c('secondary-80') },
+    focus: { shadow: [ring(c('ring-50'))] },
   },
+  // dark:border-input is `input` in both schemes (light --border and --input are one value), so the border needs no dark layer.
   outline: {
-    write: {
-      '$root.style.base.bg': 'bg',
-      '$root.style.base.color': 'ink',
-      '$root.style.base.border': { width: 1, color: 'line' },
-      '$root.style.hover.bg': 'accentSoft',
-    },
+    base: { bg: c('background'), color: c('foreground'), border: { width: 1, color: c('input') }, shadow: xs },
+    hover: { bg: c('accent'), color: c('accent-foreground') },
+    focus: { borderColor: c('ring'), shadow: [ring(c('ring-50')), xs] },
+    dark: { bg: c('input-30') },
   },
-  // Ghost writes a subset of outline's paths, so it must also require bg and border to be absent or an edited outline would read as ghost.
   ghost: {
-    remove: ['$root.style.base.bg', '$root.style.base.border'],
-    write: {
-      '$root.style.base.color': 'ink',
-      '$root.style.hover.bg': 'accentSoft',
-    },
+    base: { color: c('foreground') },
+    hover: { bg: c('accent'), color: c('accent-foreground') },
+    focus: { shadow: [ring(c('ring-50'))] },
   },
   destructive: {
-    write: {
-      '$root.style.base.bg': DANGER.bg,
-      '$root.style.base.color': DANGER.ink,
-      '$root.style.hover.bg': DANGER.hover,
-    },
+    base: { bg: c('destructive'), color: '#ffffff' },
+    hover: { bg: tint[90].light },
+    focus: { shadow: [ring(tint[20].light)] },
+    dark: { bg: tint[60].dark },
+  },
+  link: {
+    base: { color: c('primary'), underlineOffset: 4 },
+    hover: { underline: true },
+    focus: { shadow: [ring(c('ring-50'))] },
   },
 }
 
-// md is 44 px tall (14 px text, 10 px padding): the tap target the measure asks for on a phone. sm is shorter, so it takes a phone min height.
-const sizes = {
-  sm: { write: { '$root.style.base.size': 13, '$root.style.base.padding': [6, 12, 6, 12], '$root.style.phone.minHeight': { n: 44, unit: 'px' } } },
-  md: { write: { '$root.style.base.size': 14, '$root.style.base.padding': [10, 16, 10, 16] } },
-  lg: { write: { '$root.style.base.size': 16, '$root.style.base.padding': [12, 24, 12, 24] } },
+const tall = (h: number, px: number, gap: number, size: number, line: number): Layers => ({
+  base: { width: 'fit', height: { n: h, unit: 'px' }, padding: [0, px, 0, px], gap, size, lineHeight: line / size },
+})
+const square = (n: number, size: number, line: number): Layers => ({
+  base: { width: { n, unit: 'px' }, height: { n, unit: 'px' }, padding: 0, gap: 8, size, lineHeight: line / size },
+})
+// An icon size draws its svg at 1em, so its font size is the svg's: size-4 is 16, size-3 is 12.
+const sizes: Record<string, Layers> = {
+  default: { base: { ...tall(36, 16, 8, 14, 20).base, padding: [8, 16, 8, 16] } },
+  xs: tall(24, 8, 4, 12, 16),
+  sm: tall(32, 12, 6, 14, 20),
+  lg: tall(40, 24, 8, 14, 20),
+  icon: square(36, 16, 20),
+  'icon-xs': square(24, 12, 16),
+  'icon-sm': square(32, 16, 20),
+  'icon-lg': square(40, 16, 20),
 }
 
-const options = (o: Record<string, unknown>) =>
-  Object.keys(o).map(value => ({ label: value[0].toUpperCase() + value.slice(1), value }))
+const paths = (l: Layers) => Object.fromEntries(Object.entries(l).flatMap(([layer, decl]) => Object.entries(decl).map(([k, v]) => [`$root.style.${layer}.${k}`, v])))
 
-// The default look's style, shared with the submit button of shadcn.form.
-export const buttonStyle: NonNullable<Node['style']> = {
-  base: {
-    surface: 'button',
-    // as wide as its label, so a column does not stretch it (stretched-button); set width 'fill' for a full-width button
-    width: 'fit',
-    weight: 500,
-    bg: 'brand',
-    color: 'on-accent',
-    size: 14,
-    padding: [10, 16, 10, 16],
-  },
-  hover: { bg: 'ink', opacity: 0.9 },
+const merged = (...ls: Layers[]): NonNullable<Node['style']> => {
+  const out: Record<string, Decl> = {}
+  for (const l of ls) for (const [layer, decl] of Object.entries(l)) out[layer] = { ...out[layer], ...decl }
+  return out
 }
+
+/** The style of a button: rounded-md corners (8 px, not the look's), a centred row, the variant, then the size. Shared with the buttons of other blocks. */
+// `dark` is always present, empty where the variant sets nothing there: choosing a variant clears paths but leaves the layer, so the tree must start with it.
+export const styleOf = (variant = 'default', size = 'default'): NonNullable<Node['style']> =>
+  structuredClone(merged({ base: { weight: 500, radius: 8, justify: 'center', align: 'center', nowrap: true }, dark: {} }, variants[variant], sizes[size]))
+
+/** The default variant at the default size, shared with the submit button of shadcn.form and the action of shadcn.card. */
+export const buttonStyle = styleOf()
+
+// Choosing clears every path any option writes, then writes the chosen one: the others' paths are what the chosen one must read back without.
+const options = (o: Record<string, Layers>) => {
+  const all = Object.fromEntries(Object.entries(o).map(([k, l]) => [k, paths(l)]))
+  return Object.fromEntries(
+    Object.entries(all).map(([k, write]) => [k, { write, remove: [...new Set(Object.values(all).flatMap(Object.keys))].filter((p) => !(p in write)) }]),
+  )
+}
+const labels = (o: Record<string, unknown>) => Object.keys(o).map((value) => ({ label: value, value }))
 
 export const button: BlockDef = {
   id: 'shadcn.button',
   version: 1,
   name: 'Button',
   category: 'actions',
+  guide:
+    'A button as shadcn draws it. Settings: label, link, variant (default, secondary, outline, ghost, destructive, link) and size (default, xs, sm, lg, icon, icon-xs, icon-sm, icon-lg). A default button is 36 px tall. The icon sizes are squares for one icon: set props icon (a name) and iconOnly, and the label becomes its name for screen readers. With no link it is a <button>.',
   looks: [
     {
       id: 'default',
@@ -108,15 +129,15 @@ export const button: BlockDef = {
       key: 'variant',
       label: 'Variant',
       type: 'select',
-      options: options(variants),
-      actions: [{ do: 'choose', options: variants, default: 'default' }],
+      options: labels(variants),
+      actions: [{ do: 'choose', options: options(variants), default: 'default' }],
     },
     {
       key: 'size',
       label: 'Size',
       type: 'select',
-      options: options(sizes),
-      actions: [{ do: 'choose', options: sizes, default: 'md' }],
+      options: labels(sizes),
+      actions: [{ do: 'choose', options: options(sizes), default: 'default' }],
     },
   ],
 }

@@ -56,8 +56,8 @@ test('variant outline changes bg, border and the hover layer in one step', () =>
   assert.equal(before.style?.base?.border, undefined)
   assert.ok(after.style?.base?.border)
   assert.notDeepEqual(after.style?.hover?.bg, before.style?.hover?.bg)
-  assert.equal(before.style?.hover?.opacity, 0.9)
-  assert.equal(after.style?.hover?.opacity, undefined)
+  assert.deepEqual(before.style?.hover, { bg: { style: 'shadcn-primary-90' } })
+  assert.deepEqual(after.style?.hover, { bg: { style: 'shadcn-accent' }, color: { style: 'shadcn-accent-foreground' } })
   assert.equal(readSettings(registry, after).variant, 'outline')
 })
 
@@ -70,13 +70,13 @@ test('variant default after outline leaves nothing outline wrote', () => {
 })
 
 test('every variant and size, default included, reads back', () => {
-  for (const v of ['default', 'secondary', 'outline', 'ghost', 'destructive'])
+  for (const v of ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'])
     assert.equal(readSettings(registry, set(inserted(), 'variant', v)).variant, v)
-  for (const s of ['sm', 'md', 'lg'])
+  for (const s of ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'])
     assert.equal(readSettings(registry, set(inserted(), 'size', s)).size, s)
   const fresh = readSettings(registry, inserted())
   assert.equal(fresh.variant, 'default')
-  assert.equal(fresh.size, 'md')
+  assert.equal(fresh.size, 'default')
 })
 
 // pins defect: a hand edit reads back as 'default' instead of none; flip when Phase 2 fixes it
@@ -107,15 +107,31 @@ test('insertBlock places it under a column, a row, a grid and a free parent', as
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r))
 })
 
-test('sm carries a 44 px phone min height and the other sizes clear it', () => {
-  const sm = set(inserted(), 'size', 'sm')
-  assert.deepEqual(sm.style?.phone?.minHeight, { n: 44, unit: 'px' })
-  assert.equal(readSettings(registry, sm).size, 'sm')
-  for (const s of ['md', 'lg']) assert.equal(set(sm, 'size', s).style?.phone?.minHeight, undefined)
-  assert.ok(isAsInserted(registry, set(sm, 'size', 'md')))
+// shadcn's heights: h-9, h-6, h-8, h-10, size-9, size-6, size-8, size-10. No size writes a phone layer: a default button is 36 px at 390.
+test('the eight sizes have shadcn heights and no phone layer, and every size reads back after the others', () => {
+  const heights = { default: 36, xs: 24, sm: 32, lg: 40, icon: 36, 'icon-xs': 24, 'icon-sm': 32, 'icon-lg': 40 }
+  for (const [size, h] of Object.entries(heights)) {
+    const root = set(set(inserted(), 'size', 'lg'), 'size', size)
+    assert.deepEqual(root.style?.base?.height, { n: h, unit: 'px' }, size)
+    assert.equal(root.style?.phone, undefined, size)
+    assert.deepEqual(root.style?.base?.width, size.startsWith('icon') ? { n: h, unit: 'px' } : 'fit', size)
+  }
+  assert.ok(isAsInserted(registry, set(set(inserted(), 'size', 'icon-xs'), 'size', 'default')))
   const site = emptySite('Ada', LOOK)
-  site.pages[0].root.children = [sm]
+  site.pages[0].root.children = [set(inserted(), 'size', 'xs')]
   assert.deepEqual(validateSite(site, registry), [])
+})
+
+test('the variants use palette colours, an opacity entry for a hover, and the tint constants for destructive', () => {
+  const v = (name: string) => set(inserted(), 'variant', name).style!
+  assert.deepEqual(v('secondary').hover, { bg: { style: 'shadcn-secondary-80' } })
+  assert.deepEqual(v('outline').dark, { bg: { style: 'shadcn-input-30' } })
+  // Tailwind lists the ring before the shadow (ring-[3px] shadow-xs), and the first layer is on top: the other order differs by 75 px in the gate.
+  assert.deepEqual(v('outline').focus?.shadow, [{ x: 0, y: 0, blur: 0, spread: 3, color: { style: 'shadcn-ring-50' } }, { style: 'shadcn-shadow-xs' }])
+  assert.deepEqual(v('outline').focus?.borderColor, { style: 'shadcn-ring' })
+  assert.equal(v('destructive').hover?.bg, '#e7000be6')
+  assert.equal(v('destructive').dark?.bg, '#ff646799')
+  assert.deepEqual(v('link').hover, { underline: true })
 })
 
 test('size changes do not disturb the variant, and the reverse', () => {

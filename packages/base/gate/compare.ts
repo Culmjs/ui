@@ -1,0 +1,101 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { openPage, type Page } from '../src/chrome.ts'
+
+/** The spec's pass rule: at most 10 pixels per clip with any channel |Δ| > 2, anti-aliased pixels included. */
+export const MAX_OVER = 10
+const NOISE = 2
+const WIDTHS = [1280, 834, 390]
+const SCHEMES = ['light', 'dark'] as const
+const PAD = 6 // the focus ring is 3 px and a shadow reaches 3 px; both sides get the same clip
+const SETTLE_MS = 400 // shadcn's transition-all lasts 150 ms
+
+export type State = 'rest' | 'hover' | 'focus-visible'
+export type Cell = { width: number; scheme: (typeof SCHEMES)[number]; state: State; over: number }
+
+/** Two base64 PNGs drawn on a canvas and compared with getImageData (R2: no PNG decoder, no pixelmatch). A size mismatch counts every pixel. */
+export async function compare(page: Page, a: string, b: string): Promise<{ over: number; total: number }> {
+  return page.eval(`(async () => {
+    const decode = (b64) => new Promise((res, rej) => {
+      const img = new Image()
+      img.onload = () => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); res(g.getImageData(0, 0, img.width, img.height)) }
+      img.onerror = () => rej(new Error('screenshot did not decode'))
+      img.src = 'data:image/png;base64,' + b64
+    })
+    const [x, y] = await Promise.all([decode(${JSON.stringify(a)}), decode(${JSON.stringify(b)})])
+    if (x.width !== y.width || x.height !== y.height) { const n = Math.max(x.width * x.height, y.width * y.height); return { over: n, total: n } }
+    let over = 0
+    for (let i = 0; i < x.data.length; i += 4)
+      if (Math.max(Math.abs(x.data[i] - y.data[i]), Math.abs(x.data[i + 1] - y.data[i + 1]), Math.abs(x.data[i + 2] - y.data[i + 2]), Math.abs(x.data[i + 3] - y.data[i + 3])) > ${NOISE}) over++
+    return { over, total: x.width * x.height }
+  })()`)
+}
+
+async function load(page: Page, url: string, width: number) {
+  await page.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false })
+  await page.send('Page.navigate', { url })
+  for (let i = 0; i < 200; i++) {
+    if (await page.eval<boolean>(`location.href === ${JSON.stringify(url)} && document.readyState === 'complete'`)) break
+    await new Promise((r) => setTimeout(r, 25))
+  }
+  await page.eval('document.fonts.ready.then(() => true)')
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** One page's shots of `selector`, every scheme and state, at the width in force. */
+async function shoot(page: Page, selector: string, states: State[]) {
+  const out = new Map<string, string>()
+  for (const scheme of SCHEMES) {
+    await page.setScheme(scheme)
+    for (const state of states) {
+      await page.eval('document.activeElement && document.activeElement.blur()')
+      await page.hover(1, 1)
+      if (state === 'focus-visible') await page.focusVisible(selector)
+      const r = await page.eval<{ x: number; y: number; w: number; h: number }>(
+        `(() => { const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height } })()`,
+      )
+      if (state === 'hover') await page.hover(r.x + r.w / 2, r.y + r.h / 2)
+      await wait(SETTLE_MS)
+      const x = Math.max(0, Math.floor(r.x) - PAD)
+      const y = Math.max(0, Math.floor(r.y) - PAD)
+      out.set(`${scheme}|${state}`, await page.shot({ x, y, width: Math.ceil(r.x + r.w) + PAD - x, height: Math.ceil(r.y + r.h) + PAD - y }))
+    }
+  }
+  return out
+}
+
+/**
+ * Two self-contained HTML pages, the element `selector` on each, every width x scheme x state: the pixels over the noise floor per cell.
+ * Light and dark are prefers-color-scheme emulation at deviceScaleFactor 1.
+ */
+export async function gate(opts: { reference: string; culm: string; selector: string; states: State[] }): Promise<Cell[]> {
+  const dir = await mkdtemp(join(tmpdir(), 'culm-gate-'))
+  await writeFile(join(dir, 'reference.html'), opts.reference)
+  await writeFile(join(dir, 'culm.html'), opts.culm)
+  const url = (f: string) => pathToFileURL(join(dir, f)).href
+  const page = await openPage('about:blank', WIDTHS[0], 900)
+  try {
+    const shots: { width: number; ref: Map<string, string>; culm: Map<string, string> }[] = []
+    for (const width of WIDTHS) {
+      await load(page, url('reference.html'), width)
+      const ref = await shoot(page, opts.selector, opts.states)
+      await load(page, url('culm.html'), width)
+      shots.push({ width, ref, culm: await shoot(page, opts.selector, opts.states) })
+    }
+    await load(page, 'about:blank', WIDTHS[0])
+    const cells: Cell[] = []
+    for (const { width, ref, culm } of shots)
+      for (const scheme of SCHEMES)
+        for (const state of opts.states) {
+          const k = `${scheme}|${state}`
+          cells.push({ width, scheme, state, over: (await compare(page, ref.get(k)!, culm.get(k)!)).over })
+        }
+    return cells
+  } finally {
+    await page.close()
+    await rm(dir, { recursive: true, force: true })
+  }
+}

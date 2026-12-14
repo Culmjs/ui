@@ -1,8 +1,7 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
-import { buttonStyle, secondary } from './button.ts'
+import { styleOf } from './button.ts'
 
-// buttonStyle takes its radius from the look (--s-btn-radius, else --s-radius), which a node cannot read, and an explicit radius overrides it.
-// So the joined ends carry a concrete 10 px, the corners of every kit theme, whatever the look's corners.
+// The buttons are shadcn.button's secondary variant at the default size (R6); the joined ends carry a concrete 10 px, whatever the look's corners.
 // Measured alternative, refused: a card-surface root with overflow clip rounds with the look, but clips the buttons' keyboard focus ring (about 5 px of ~500 changed pixels left at an end button).
 const R = 10
 const radii: NonNullable<NonNullable<Node['style']>['base']>['radius'][] = [[R, 0, 0, R], 0, [0, R, R, 0]]
@@ -14,10 +13,7 @@ const button = (i: number): Node => ({
   name: `Button ${i}`,
   slot: {},
   props: { label: `Button ${i}`, link: { page: '/' } },
-  style: {
-    base: { ...structuredClone(buttonStyle.base), bg: secondary.bg, color: secondary.color, radius: radii[i - 1] },
-    hover: { bg: secondary.hoverBg },
-  },
+  style: ((s) => ({ ...s, base: { ...s.base, radius: radii[i - 1] } }))(styleOf('secondary')),
 })
 
 const settings = (i: number): Setting[] => [

@@ -26,7 +26,7 @@ const parts = (b: Block): unknown[] => [
 // Every colour problem in the blocks, each naming the block and the value.
 const problems = (blocks: Block[]): string[] => {
   const allowed = new Set<string>([...Object.values(DANGER), ...Object.values(DESTRUCTIVE_TINT).flatMap(t => [t.light, t.dark])])
-  const styles = new Set(palette.colors!.map(x => x.id))
+  const styles = new Set([...palette.colors!, ...palette.shadows!].map(x => x.id))
   return blocks.flatMap(b =>
     parts(b).flatMap(p => {
       const json = JSON.stringify(p) ?? '' // a remove-only option writes nothing

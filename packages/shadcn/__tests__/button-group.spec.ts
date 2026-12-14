@@ -5,7 +5,7 @@ import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
 import { COLOURS } from '../src/tokens.ts'
-import { buttonStyle } from '../src/blocks/button.ts'
+import { styleOf } from '../src/blocks/button.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -37,15 +37,16 @@ test('the root is a named row with no gap and an empty slot, holding three butto
   assert.deepEqual(root.children!.map((c) => [c.kind, c.id]), [['button', 'bg1.b1'], ['button', 'bg1.b2'], ['button', 'bg1.b3']])
 })
 
-// buttonStyle's radius comes from the look (--s-btn-radius or --s-radius), which a node cannot read, so the ends carry the kit themes' 10 px.
+// The buttons are shadcn.button's secondary variant (R6); a node cannot read the look's corners, so the ends carry the kit themes' 10 px.
 test('each button is the kit button in its secondary colours; the ends are rounded on the outside only', () => {
   const kids = inserted().children!
   const radii = kids.map((c) => c.style!.base!.radius)
   assert.deepEqual(radii, [[10, 0, 0, 10], 0, [0, 10, 10, 0]])
   for (const c of kids) {
     const { radius, ...base } = c.style!.base!
-    assert.deepEqual(base, { ...buttonStyle!.base, bg: 'accentSoft', color: 'ink' })
-    assert.deepEqual(c.style!.hover, { bg: 'line' })
+    const { radius: _, ...secondary } = styleOf('secondary').base!
+    assert.deepEqual(base, secondary)
+    assert.deepEqual(c.style, { ...styleOf('secondary'), base: c.style!.base })
   }
 })
 
@@ -72,8 +73,10 @@ test('the end radius is 10 px whatever the look corners', () => {
   assert.equal(inserted().style?.base?.radius, undefined)
 })
 
-test('every colour is a core colour', () => {
-  for (const c of inserted().children!) for (const v of [c.style!.base!.bg, c.style!.base!.color, c.style!.hover!.bg]) assert.ok(COLOURS.includes(v as string), String(v))
+test('every colour is a core colour or a shadcn palette colour', () => {
+  for (const c of inserted().children!)
+    for (const v of [c.style!.base!.bg, c.style!.base!.color, c.style!.hover!.bg])
+      assert.ok(COLOURS.includes(v as string) || /^shadcn-[a-z0-9-]+$/.test((v as { style: string }).style), JSON.stringify(v))
 })
 
 test('labels and links apply to their own button and read back; the links default to the home page', () => {

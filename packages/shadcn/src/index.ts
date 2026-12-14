@@ -23,6 +23,15 @@ const plugin: Plugin = {
   trust: 'declarative',
   styles: palette,
   looks,
+  // shadcn's button is 36 px (h-9): under the 44 px a phone asks for, over the 24 px floor of an exception. Each block that draws one names its part (R6); Task 11 measures the rest.
+  allow: [
+    { rule: 'tap-target', block: 'shadcn.button', part: '$root' },
+    { rule: 'tap-target', block: 'shadcn.button-group', part: 'b1' },
+    { rule: 'tap-target', block: 'shadcn.button-group', part: 'b2' },
+    { rule: 'tap-target', block: 'shadcn.button-group', part: 'b3' },
+    { rule: 'tap-target', block: 'shadcn.card', part: 'action' },
+    { rule: 'tap-target', block: 'shadcn.form', part: 'submit' },
+  ],
   blocks: [accordion, alert, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, progress, radioGroupBlock, nativeSelectBlock, table],
 }
 
