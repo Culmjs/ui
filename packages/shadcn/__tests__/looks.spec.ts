@@ -1,0 +1,167 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { apply, checkLook, compilePage, createRegistry, emptySite, memoryStore, restore } from '@culmjs/core'
+import type { Node, SiteStyles } from '@culmjs/core'
+import { oklchToHex } from '@culmjs/ui-base'
+import ui from '../src/index.ts'
+import { looks } from '../src/looks.ts'
+import { DESTRUCTIVE_TINT, palette, VALUES } from '../src/palette.ts'
+
+const registry = createRegistry()
+registry.use(ui)
+
+const SOURCE = readFileSync(new URL('../../base/gate/reference/SOURCE.md', import.meta.url), 'utf8')
+const BASES = ['neutral', 'stone', 'zinc', 'gray', 'slate'] as const
+const BASE_VARS = ['background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground', 'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground', 'accent', 'accent-foreground', 'destructive', 'border', 'input', 'ring']
+
+// SOURCE.md's copied CSS: base -> mode -> variable -> value.
+const source: Record<string, { light: Record<string, string>; dark: Record<string, string> }> = {}
+for (const [, name, body] of SOURCE.matchAll(/^### (\w+)\n\n```css\n([\s\S]*?)```/gm)) {
+  const mode = { light: {} as Record<string, string>, dark: {} as Record<string, string> }
+  let at = mode.light
+  for (const line of body.split('\n')) {
+    if (line.startsWith('.dark')) at = mode.dark
+    const m = /^\s+--([a-z0-9-]+): (.*);$/.exec(line)
+    if (m) at[m[1]] = m[2]
+  }
+  source[name] = mode
+}
+// SOURCE.md's opacity table: [variable, n, where].
+const opacity = [...SOURCE.matchAll(/^\| ([a-z-]+-\d+) \| ([a-z-]+) \| (\d+) \| ([^|]+) \|/gm)].map(([, id, v, n, where]) => ({ id, v, n: Number(n), where: where.trim() }))
+const inPalette = opacity.filter((o) => o.where === 'palette')
+
+test('the 18 base colours, the 13 opacity entries and 2 shadows, all shadcn-*, each with a dark value; 31 colours, within core\'s cap of 32', () => {
+  assert.equal(palette.namespace, 'shadcn')
+  const colors = palette.colors!
+  assert.equal(colors.length, 31)
+  assert.ok(colors.length <= 32)
+  assert.deepEqual(colors.map((x) => x.id), [...BASE_VARS, ...inPalette.map((o) => o.id)].map((n) => `shadcn-${n}`))
+  assert.equal(inPalette.length, 13)
+  for (const x of colors) {
+    assert.match(x.id, /^shadcn-/)
+    assert.match(x.value, /^#[0-9a-f]{6}([0-9a-f]{2})?$/)
+    assert.match(x.darkValue ?? '', /^#[0-9a-f]{6}([0-9a-f]{2})?$/, x.id)
+  }
+  assert.deepEqual(palette.shadows!.map((s) => s.id), ['shadcn-shadow-xs', 'shadcn-shadow-sm'])
+  assert.deepEqual(registry.styles().colors, colors)
+})
+
+test('shadow-sm has 2 layers', () => {
+  const [xs, sm] = palette.shadows!
+  assert.equal((xs.value as unknown[]).length, 1)
+  assert.equal((sm.value as unknown[]).length, 2)
+})
+
+test('the shadows are Tailwind v4\'s shadow-xs and shadow-sm from SOURCE.md', () => {
+  const layers = (name: string) => {
+    const css = new RegExp(`--shadow-${name}: ([^;]+);`).exec(SOURCE)![1]
+    return css.split(/,\s*(?=\d)/).map((l) => {
+      const [x, y, blur, spread, a] = /^(-?\d+)(?:px)? (-?\d+)(?:px)?(?: (\d+)(?:px)?)?(?: (-?\d+)(?:px)?)? rgb\(0 0 0 \/ ([\d.]+)\)$/.exec(l)!.slice(1)
+      return { x: +x, y: +y, blur: +(blur ?? 0), spread: +(spread ?? 0), color: `#000000${Math.round(+a * 255).toString(16).padStart(2, '0')}` }
+    })
+  }
+  assert.deepEqual(palette.shadows!.map((s) => s.value), [layers('xs'), layers('sm')])
+})
+
+test('each of the 5 looks sets every palette colour', () => {
+  assert.deepEqual(looks.map((l) => l.id), BASES.map((b) => `shadcn-${b}`))
+  for (const l of looks) {
+    assert.deepEqual(l.styles!.colors!.map((x) => x.id), palette.colors!.map((x) => x.id), l.id)
+    assert.deepEqual([l.corners, l.headingFont, l.bodyFont, l.dark], [10, 'sys:sans', 'sys:sans', 'auto'], l.id)
+    assert.deepEqual(checkLook(l), [], l.id)
+  }
+  assert.deepEqual(registry.looks().map((l) => l.id), looks.map((l) => l.id))
+})
+
+test('every value equals the oklch→hex of SOURCE.md\'s value', () => {
+  assert.deepEqual(Object.keys(source), [...BASES])
+  assert.equal(inPalette.length + opacity.filter((o) => o.where === 'DESTRUCTIVE_TINT').length + opacity.filter((o) => o.where.startsWith('deferred')).length, opacity.length)
+  for (const b of BASES) {
+    const { light, dark } = source[b]
+    const l = looks.find((x) => x.id === `shadcn-${b}`)!
+    const want = (id: string, lv: string, dv: string, n = 100) => [oklchToHex(lv, n), oklchToHex(dv, n)]
+    const got = new Map(l.styles!.colors!.map((x) => [x.id, [x.value, x.darkValue]]))
+    for (const v of BASE_VARS) assert.deepEqual(got.get(`shadcn-${v}`), want(v, light[v], dark[v]), `${b} ${v}`)
+    for (const o of inPalette) assert.deepEqual(got.get(`shadcn-${o.id}`), want(o.id, light[o.v], dark[o.v], o.n), `${b} ${o.id}`)
+    // the table in palette.ts is the same data
+    for (const [id, [lv, dv]] of got) assert.deepEqual((VALUES[b] as Record<string, readonly string[]>)[id.slice(7)], [lv, dv])
+    assert.deepEqual([l.bg, l.ink, l.brand, l.darkBg, l.darkInk, l.darkBrand], [oklchToHex(light.background), oklchToHex(light.foreground), oklchToHex(light.primary), oklchToHex(dark.background), oklchToHex(dark.foreground), oklchToHex(dark.primary)], `${b} bg ink brand`)
+  }
+  // the plug-in's own colours are the neutral base
+  const n = looks[0].styles!.colors!
+  assert.deepEqual(palette.colors!.map((x) => [x.id, x.value, x.darkValue]), n.map((x) => [x.id, x.value, x.darkValue]))
+})
+
+test('DESTRUCTIVE_TINT equals the oklch→hex of --destructive at each opacity, and --destructive is the same in all five bases', () => {
+  for (const b of BASES) assert.deepEqual([source[b].light.destructive, source[b].dark.destructive], [source.neutral.light.destructive, source.neutral.dark.destructive], b)
+  const rows = opacity.filter((o) => o.where === 'DESTRUCTIVE_TINT')
+  assert.deepEqual(rows.map((o) => o.n), Object.keys(DESTRUCTIVE_TINT).map(Number))
+  for (const o of rows) assert.deepEqual(DESTRUCTIVE_TINT[o.n as keyof typeof DESTRUCTIVE_TINT], { light: oklchToHex(source.neutral.light.destructive, o.n), dark: oklchToHex(source.neutral.dark.destructive, o.n) }, o.id)
+})
+
+test('a translucent variable keeps its alpha under an opacity modifier (dark input 15% x 30% = 4.5%)', () => {
+  assert.equal(VALUES.neutral['input-30'][1], '#ffffff0b') // round(0.045 x 255) = 11 = 0x0b
+  assert.equal(VALUES.neutral['input-30'][0], '#e5e5e54d') // opaque light input, 30% = 0x4d
+  assert.equal(VALUES.neutral.border[1], '#ffffff1a')
+})
+
+// A page whose one box is filled with shadcn-primary, compiled under a site's Look; its stylesheet.
+const swatch = (look: (typeof looks)[number], styles?: Partial<SiteStyles>) => {
+  const site = emptySite('t', look)
+  const box = { id: 'n', kind: 'box', name: 'N', slot: {}, props: {}, style: { base: { bg: { style: 'shadcn-primary' } } } } as unknown as Node
+  site.pages[0].root.children = [box]
+  if (styles) site.styles = { text: [], shadows: [], space: { xs: 4, s: 8, m: 12, l: 20, xl: 32, '2xl': 48 }, colors: [], ...styles }
+  const c = compilePage(site, 'home', { registry })
+  assert.ok(c.ok, c.ok ? '' : JSON.stringify(c.problems))
+  const css = c.html
+  return {
+    light: /\.s-site\{[^}]*--s-c-shadcn-primary:(#[0-9a-f]+)/.exec(css)?.[1],
+    dark: /\.s-site\.s-scheme-dark\{[^}]*--s-c-shadcn-primary:(#[0-9a-f]+)/.exec(css)?.[1],
+    auto: /\.s-site\.s-scheme-auto\{[^}]*--s-c-shadcn-primary:(#[0-9a-f]+)/.exec(css)?.[1],
+  }
+}
+
+test('a page compiled under shadcn-slate writes slate\'s --primary where shadcn-neutral wrote neutral\'s', () => {
+  const [neutral, slate] = [looks[0], looks[4]].map((l) => swatch(l))
+  assert.deepEqual(neutral, { light: VALUES.neutral.primary[0], dark: VALUES.neutral.primary[1], auto: VALUES.neutral.primary[1] })
+  assert.deepEqual(slate, { light: VALUES.slate.primary[0], dark: VALUES.slate.primary[1], auto: VALUES.slate.primary[1] })
+  assert.notEqual(neutral.light, slate.light)
+})
+
+test('a site colour with id shadcn-primary wins over the Look and the plug-in, in light and dark', () => {
+  const mine = { colors: [{ id: 'shadcn-primary', name: 'Mine', value: '#123456' as const, darkValue: '#654321' as const }] }
+  for (const l of looks) assert.deepEqual(swatch(l, mine), { light: '#123456', dark: '#654321', auto: '#654321' }, l.id)
+})
+
+// Ported from the old themes spec: a Look is one setLook batch, and restore undoes it.
+const PLAIN = { id: 'plain', name: 'Plain', family: 'Minimal', brand: '#2255aa', ink: '#111111', bg: '#ffffff', headingFont: 'sys:serif', bodyFont: 'sys:sans', corners: 4, dark: 'auto' } as const
+const mine = { colors: [{ id: 'mine', name: 'Mine', value: '#112233' as const }] }
+
+// A site with its own look and one colour style of its own, then a shadcn Look in one batch.
+async function looked() {
+  const store = memoryStore({ s: emptySite('s', PLAIN) })
+  const styled = await apply(store, registry, { site: 's', baseRevision: 0, key: 'styles', ops: [{ op: 'setSiteStyles', styles: mine }] })
+  assert.ok(styled.ok, styled.ok ? '' : JSON.stringify(styled.problems))
+  const done = await apply(store, registry, { site: 's', baseRevision: styled.revision, key: 'look', ops: [{ op: 'setLook', look: looks[1] }] })
+  return { store, before: styled.revision, done }
+}
+
+test('a Look is one setLook batch', async () => {
+  const { store, done } = await looked()
+  assert.ok(done.ok, done.ok ? '' : JSON.stringify(done.problems))
+  const head = await store.head('s')
+  assert.ok('doc' in head)
+  assert.deepEqual(head.doc.look, looks[1])
+  assert.deepEqual(head.doc.styles?.colors, mine.colors)
+})
+
+test('restore undoes it', async () => {
+  const { store, before, done } = await looked()
+  assert.ok(done.ok)
+  const back = await restore(store, registry, { site: 's', to: before, baseRevision: done.revision, key: 'undo' })
+  assert.ok(back.ok, back.ok ? '' : JSON.stringify(back.problems))
+  const head = await store.head('s')
+  assert.ok('doc' in head)
+  assert.deepEqual(head.doc.look, PLAIN)
+})

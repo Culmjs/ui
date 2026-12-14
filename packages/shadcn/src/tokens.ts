@@ -1,4 +1,4 @@
-// The one colour rule: a block names a core colour (COLOURS) or takes a DANGER value. No {"style": id} reference, no other literal.
+// The one colour rule: a block names a core colour (COLOURS), a `shadcn-*` palette style, a DANGER value or a DESTRUCTIVE_TINT value. No other style reference, no other literal.
 export const COLOURS: readonly string[] = [
   'brand',
   'ink',

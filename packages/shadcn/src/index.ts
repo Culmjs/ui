@@ -11,6 +11,8 @@ import { fieldBlock } from './blocks/field.ts'
 import { formBlock } from './blocks/form.ts'
 import { progress } from './blocks/progress.ts'
 import { table } from './blocks/table.ts'
+import { looks } from './looks.ts'
+import { palette } from './palette.ts'
 
 /** The Culm UI kit: components as blocks. Data only, no functions. */
 const plugin: Plugin = {
@@ -19,10 +21,12 @@ const plugin: Plugin = {
   api: [2],
   runs: ['load', 'edit', 'build'],
   trust: 'declarative',
+  styles: palette,
+  looks,
   blocks: [accordion, alert, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, progress, radioGroupBlock, nativeSelectBlock, table],
 }
 
 export default plugin
 
 export { COLOURS, DANGER } from './tokens.ts'
-export { themes } from './themes.ts'
+export { DESTRUCTIVE_TINT } from './palette.ts'

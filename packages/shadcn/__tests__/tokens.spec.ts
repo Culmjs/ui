@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import ui from '../src/index.ts'
 import { DANGER } from '../src/tokens.ts'
+import { DESTRUCTIVE_TINT, palette } from '../src/palette.ts'
 
 // WCAG contrast, local: @culmjs/core@0.0.1-beta.6 does not export `contrast` from any entry point. shortcut: swap for core's once exported.
 const lum = (hex: string) =>
@@ -24,24 +25,25 @@ const parts = (b: Block): unknown[] => [
 
 // Every colour problem in the blocks, each naming the block and the value.
 const problems = (blocks: Block[]): string[] => {
-  const allowed = new Set<string>(Object.values(DANGER))
+  const allowed = new Set<string>([...Object.values(DANGER), ...Object.values(DESTRUCTIVE_TINT).flatMap(t => [t.light, t.dark])])
+  const styles = new Set(palette.colors!.map(x => x.id))
   return blocks.flatMap(b =>
     parts(b).flatMap(p => {
       const json = JSON.stringify(p) ?? '' // a remove-only option writes nothing
       const hex = json.match(/#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?(?![0-9a-fA-F])/g) ?? []
       return [
-        ...(/\{"style":"/.test(json) ? [`${b.id}: a {"style": id} colour reference`] : []),
-        ...hex.filter(h => !allowed.has(h)).map(h => `${b.id}: ${h} is no DANGER value`),
+        ...[...json.matchAll(/\{"style":"([^"]*)"\}/g)].filter(m => !styles.has(m[1])).map(m => `${b.id}: {"style":"${m[1]}"} is no shadcn-* palette colour`),
+        ...hex.filter(h => !allowed.has(h)).map(h => `${b.id}: ${h} is no DANGER or DESTRUCTIVE_TINT value`),
       ]
     }),
   )
 }
 
-test('every block colour is a core token or a DANGER value', () => {
+test('every block colour is a core colour, DANGER, a shadcn-* style, or a DESTRUCTIVE_TINT value', () => {
   assert.deepEqual(problems(ui.blocks!), [])
 })
 
-test('the scan reports a stray literal in a choose write and a {style} reference', () => {
+test('the scan reports a stray literal and an unknown style reference, and lets the allowed ones through', () => {
   const fake = (id: string, write: Record<string, unknown>): Block => ({
     id,
     version: 1,
@@ -50,8 +52,10 @@ test('the scan reports a stray literal in a choose write and a {style} reference
     looks: [{ id: 'default', name: 'Default', tree: { id: 'root', kind: 'button', name: 'B', slot: {}, props: {}, style: { base: {} } } }],
     settings: [{ key: 'v', label: 'V', type: 'select', options: [], actions: [{ do: 'choose', options: { x: { write } }, default: 'x' }] }],
   }) as Block
-  assert.deepEqual(problems([fake('shadcn.a', { '$root.style.hover.bg': '#12345680' })]), ['shadcn.a: #12345680 is no DANGER value'])
-  assert.deepEqual(problems([fake('shadcn.b', { '$root.style.base.bg': { style: 'x' } })]), ['shadcn.b: a {"style": id} colour reference'])
+  assert.deepEqual(problems([fake('shadcn.a', { '$root.style.hover.bg': '#12345680' })]), ['shadcn.a: #12345680 is no DANGER or DESTRUCTIVE_TINT value'])
+  assert.deepEqual(problems([fake('shadcn.b', { '$root.style.base.bg': { style: 'x' } })]), ['shadcn.b: {"style":"x"} is no shadcn-* palette colour'])
+  assert.deepEqual(problems([fake('shadcn.c', { '$root.style.base.bg': { style: 'shadcn-nope' } })]), ['shadcn.c: {"style":"shadcn-nope"} is no shadcn-* palette colour'])
+  assert.deepEqual(problems([fake('shadcn.d', { '$root.style.base.bg': { style: 'shadcn-primary' }, '$root.style.hover.bg': DESTRUCTIVE_TINT[20].light, '$root.style.dark.bg': DESTRUCTIVE_TINT[20].dark })]), [])
 })
 
 test('the danger pair reads', () => {
