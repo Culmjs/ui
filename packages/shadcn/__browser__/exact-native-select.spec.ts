@@ -32,8 +32,8 @@ function select(id: string, settings: [string, string | boolean][]): Node {
   return root
 }
 
-// The five selects of native-select.html in a form. `centreMaxWidth` is on, as on every `culm init` site: only then do the height and padding of a field reach its control. The compositions with no text carry a blank placeholder, so the control draws only its box.
-const BLANK: [string, string][] = [['placeholder', ' ']]
+// The five selects of native-select.html in a form. `centreMaxWidth` is on, as on every `culm init` site: only then do the height and padding of a field reach its control (without it the field only grows to fit: no-centre.spec.ts). The compositions with no text carry a blank placeholder, so the control draws only its box.
+const BLANK: [string, string][] = [['placeholder', ' '], ['label', '']] // no label text: the select look has one, and its glyphs would fall in the gate's 6 px clip above the control
 function culmPage(): string {
   const site = emptySite('Ada', look)
   site.centreMaxWidth = true
@@ -47,7 +47,7 @@ function culmPage(): string {
     select('s2', [...BLANK, ['size', 'sm']]),
     select('s3', [...BLANK, ['disabled', true]]),
     select('s4', [...BLANK, ['invalid', true]]),
-    select('s5', [['placeholder', 'Choose one']]),
+    select('s5', [['placeholder', 'Choose one'], ['label', '']]),
   ]
   root.children = [f.root]
   const compiled = compilePage(site, 'home', { registry })
@@ -55,14 +55,13 @@ function culmPage(): string {
   return compiled.html
 }
 
-// The same test setup as exact-input.spec.ts: the browser outline removed from both pages (outline-none) and Culm's fill made transparent in light (transparent-fill; dark's fill is the translucent `input/30` itself). Plus two for the select: the reference's chevron icon is hidden and the Culm select's browser arrow is removed (`appearance: none`; a node has no appearance decl and core draws no icon: gap select-chevron).
+// The same test setup as exact-input.spec.ts: the browser outline removed from both pages (outline-none). Plus two for the select: the reference's chevron icon is hidden and the Culm select's browser arrow is removed (`appearance: none`; a node has no appearance decl and core draws no icon: gap select-chevron).
 const BASE = '*:focus-visible{outline:none!important}'
 const NO_CHEVRON_REF = '[data-slot=native-select-icon]{display:none!important}'
 const NO_ARROW_CULM = 'select{appearance:none!important}'
-const LIGHT_CLEAR = '@media (prefers-color-scheme: light){form select{background-color:transparent!important}}'
-const pages = (asRendered = false) => ({
-  reference: reference.replace('</head>', `<style>${BASE}${asRendered ? '' : NO_CHEVRON_REF}</style></head>`),
-  culm: culmPage().replace('</head>', `<style>${BASE}${asRendered ? '' : NO_ARROW_CULM + LIGHT_CLEAR}</style></head>`),
+const pages = () => ({
+  reference: reference.replace('</head>', `<style>${BASE}${NO_CHEVRON_REF}</style></head>`),
+  culm: culmPage().replace('</head>', `<style>${BASE}${NO_ARROW_CULM}</style></head>`),
 })
 const desc = (c: Cell) => `${c.width}px ${c.scheme} ${c.state}: ${c.over} px over`
 const fails = (cells: Cell[]) => cells.filter((c) => c.over > MAX_OVER).map(desc)
@@ -107,19 +106,15 @@ test('shadcn.native-select with a selected "Choose one" is over the gate in ever
   pinned(cells, () => true)
 })
 
-// As rendered: the browser arrow where shadcn draws its chevron (select-chevron), the opaque fill (transparent-fill) and the browser outline on focus (outline-none).
-test('shadcn.native-select as rendered (browser arrow, opaque fill, browser outline): every rest cell is over the gate', { timeout: 180_000 }, async (t) => {
+// As rendered: the browser arrow where shadcn draws its chevron (select-chevron) and the browser outline on focus (outline-none).
+test('shadcn.native-select as rendered (browser arrow, browser outline): every rest cell is over the gate', { timeout: 180_000 }, async (t) => {
   const kept = await gate({ reference, culm: culmPage(), selector: nth(1), states: ['rest', 'focus-visible'] })
   t.diagnostic(`as rendered: ${kept.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', ')}`)
   assert.ok(kept.every((c) => c.over > MAX_OVER))
-  const p = pages(true)
-  const fill = await gate({ reference: p.reference.replace('</style>', `${NO_CHEVRON_REF}</style>`), culm: p.culm.replace('</style>', `${NO_ARROW_CULM}</style>`), selector: nth(1), states: ALL })
-  t.diagnostic(`chevron and arrow removed, fill kept: ${fill.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', ')}`)
-  assert.ok(fill.filter((c) => c.scheme === 'light' && c.state === 'focus-visible').every((c) => c.over > MAX_OVER), 'the light focus ring differs by the opaque fill alone')
 })
 
 test.todo('gap select-chevron: a node has no appearance decl and a field draws no icon, so the control keeps the browser arrow where shadcn draws a 16 px lucide chevron-down at 50% (right-3.5, muted-foreground); as rendered every rest cell is over the gate (see SOURCE.md)')
-test.todo('gap transparent-fill: a node has no transparent colour, so the control is filled where shadcn leaves it clear (bg-transparent); light focus-visible is over the gate at every width (as rendered, see SOURCE.md)')
+test.todo('gap select-optgroup: shadcn\'s NativeSelectOptGroup is an <optgroup label>; core\'s select options are a flat props.options list ({ value, label }) and its compiler writes no <optgroup>, so a grouped list cannot be drawn: the options of every group are one list')
 test.todo('gap dark-after-state: dark:hover:bg-input/50 and dark:aria-invalid:ring-destructive/40 sit on a state; core writes the dark layer after the hover and focus layers, so the dark hover fill stays input/30 and the dark invalid focus ring is the light one')
 test.todo('gap field-font-floor: the control is at least 16 px; shadcn is text-sm, 14 px at every width: the selected text differs in every cell')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable')

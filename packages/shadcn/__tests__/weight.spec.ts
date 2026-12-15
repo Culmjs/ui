@@ -93,15 +93,15 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
   }
 })
 
-// A card, the dialog, the contact form and 15 buttons on one compiled page: 16,006 B once the input-style fields were in the form, 16,549 B with the fields of the contact form on the full control style (Task 7a). Over the ceiling, so core refuses to build it; pinned so growth shows.
-const FOUR_AND_BUTTONS = 16_549
+// A card, the dialog, the contact form and 15 buttons on one compiled page: 16,006 B once the input-style fields were in the form, 16,549 B with the fields of the contact form on the full control style (Task 7a), 16,538 B once the controls take a minimum height and a clear fill (Fix round 1). Over the ceiling, so core refuses to build it; pinned so growth shows.
+const FOUR_AND_BUTTONS = 16_538
 test('css bytes per page: a card, the dialog, the contact form and 15 buttons is over the ceiling, pinned at its measured size', () => {
   const bytes = cssBytes(block('shadcn.card', 'with-footer', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.form', 'contact', 'f1'), ...['default', 'secondary', 'outline', 'ghost', 'destructive'].flatMap((v, i) =>
     ['sm', 'default', 'lg'].map((sz, j) => block('shadcn.button', 'default', `b${i}${j}`, { variant: v, size: sz }))))
   assert.equal(bytes, FOUR_AND_BUTTONS)
   assert.ok(bytes > CEILING)
 })
-test.todo('gap page-css-ceiling: a card, the dialog, the contact form and 15 buttons on one page is 16549 B, 549 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: a card, the dialog, the contact form and 15 buttons on one page is 16538 B, 538 over core\'s 16,000 B per-page css ceiling')
 
 // Posted names that no other control in the table shares (a tick box may not share one), so any pair of controls validates.
 const CONTROLS: Record<string, () => Node> = {
@@ -155,8 +155,8 @@ test('css bytes per page: every pair of the twenty-three blocks stays under the 
   t.diagnostic(`${IDS.length * (IDS.length - 1) / 2} pairs; the heaviest is ${worst[0]} at ${worst[1]} B (+${worst[1] - empty} over empty; ${(100 * worst[1] / CEILING).toFixed(1)}% of ${CEILING})`)
 })
 
-// One page holding every block is over the ceiling once the input group is in (16,310 B; 14,898 B without its button group in the second form, which is 1,412 B): core refuses to build it. Pinned so growth shows.
-const ALL_BLOCKS_PAGE = 16_310
+// One page holding every block is over the ceiling once the input group is in (16,057 B after Fix round 1, 16,310 B before it; the input group's rows and its button took 1,412 B): core refuses to build it. Pinned so growth shows.
+const ALL_BLOCKS_PAGE = 16_057
 test('css bytes per page: one page holding all twenty-three blocks is over the ceiling, pinned at its measured size', (t) => {
   // two forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -168,12 +168,12 @@ test('css bytes per page: one page holding all twenty-three blocks is over the c
   assert.equal(bytes, ALL_BLOCKS_PAGE)
   assert.ok(bytes > CEILING)
 })
-test.todo('gap page-css-ceiling: one page holding all twenty-three blocks is 16310 B, 310 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: one page holding all twenty-three blocks is 16057 B, 57 over core\'s 16,000 B per-page css ceiling')
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).
-// 16,990 until Task 7a moved the field form (fld1, num1, date1, the tick box) to the controls page, which lowers it to 16,688, and the contact form with its three input-style fields brings it back up to 18,143. 16,933 in Task 5. Task 6 moved the kit page's extra badges and its default alert to the display page (fixture.ts), which lowers it; the palette alert (16,801) and the palette badge add back what it saved.
-const TWO_CARD_PAGE = 18_143
+// 16,990 until Task 7a moved the field form (fld1, num1, date1, the tick box) to the controls page, which lowers it to 16,688, and the contact form with its three input-style fields brings it back up to 18,143 (17,991 after Fix round 1, when the controls took a minimum height and a clear fill). 16,933 in Task 5. Task 6 moved the kit page's extra badges and its default alert to the display page (fixture.ts), which lowers it; the palette alert (16,801) and the palette badge add back what it saved.
+const TWO_CARD_PAGE = 17_991
 test('css bytes per page: the kit page with two cards is over the ceiling, pinned at its measured size', async () => {
   const site = await kitSite(undefined, true)
   try {
@@ -188,4 +188,4 @@ test('css bytes per page: the kit page with two cards is over the ceiling, pinne
     await removeSite(site)
   }
 })
-test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 18143 B, 2143 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 17991 B, 1991 over core\'s 16,000 B per-page css ceiling')

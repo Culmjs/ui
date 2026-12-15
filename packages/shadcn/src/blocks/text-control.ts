@@ -1,5 +1,5 @@
 import type { BlockDef, Color, Node } from '@culmjs/core'
-import { c, DESTRUCTIVE_TINT } from '../palette.ts'
+import { c, DESTRUCTIVE_TINT, TRANSPARENT } from '../palette.ts'
 import { chooseOf, paths, type Layers } from './style.ts'
 
 // The style the text controls of shadcn v4 (new-york) share: input.tsx, textarea.tsx and native-select.tsx at c666d3cf.
@@ -8,14 +8,17 @@ const ring = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 3, color })
 const xs = { style: 'shadcn-shadow-xs' }
 
 /** What a control sets on the node that holds its `field`: the paint reaches the <input>, and under `centreMaxWidth` (every `culm init` site) so do the size keys. */
-export const controlLayers = (size: { height?: number; padding: [number, number, number, number] }): Layers => ({
+// `height` lands on the <label> without centreMaxWidth and leaves the control (core's 44 px minimum) spilling out of it, so a control is sized with `minHeight`, which cannot spill. No block uses `height`.
+export const controlLayers = (size: { height?: number; minHeight?: number; lineHeight?: number; padding: [number, number, number, number] }): Layers => ({
   base: {
     ...(size.height ? { height: { n: size.height, unit: 'px' } } : {}),
+    ...(size.minHeight ? { minHeight: { n: size.minHeight, unit: 'px' } } : {}),
+    // The control inherits the wrapper's line. 1 is 16 px at the control's 16 px floor: the 26 px content box of h-9 has room to centre the text, as a fixed height does, and the number spin buttons are the size shadcn's are (they take the line's height; the page's 1.6 makes them 24 px). A whole number keeps a 15 px label above it on whole pixels (the gate clips at the control's position).
+    lineHeight: size.lineHeight ?? 1,
     padding: size.padding,
     border: { width: 1, color: c('input') },
     radius: 8,
-    // bg-transparent: a node has no transparent colour, so the page's own background stands in (the same pixels on a page, an opaque fill on a card in light)
-    bg: c('background'),
+    bg: TRANSPARENT,
     shadow: xs,
   },
   focus: { borderColor: c('ring'), shadow: [ring(c('ring-50')), xs] },

@@ -101,8 +101,8 @@ test('every posts option applies, reads back (the look default included) and val
 test('the field has the input\'s control style (message: the textarea\'s) and the label\'s 14 px medium type; a round trip stays as inserted', () => {
   const n = field('text')
   assert.deepEqual([n.style?.base?.size, n.style?.base?.lineHeight, n.style?.base?.weight], [14, 1.375, 500])
-  assert.deepEqual([n.style?.base?.height, n.style?.base?.padding], [{ n: 36, unit: 'px' }, [4, 12, 4, 12]])
-  assert.deepEqual([field('message').style?.base?.height, field('message').style?.base?.padding], [{ n: 64, unit: 'px' }, [8, 12, 8, 12]])
+  assert.deepEqual([n.style?.base?.minHeight, n.style?.base?.padding], [{ n: 36, unit: 'px' }, [4, 12, 4, 12]])
+  assert.deepEqual([field('message').style?.base?.minHeight, field('message').style?.base?.padding], [{ n: 64, unit: 'px' }, [8, 12, 8, 12]])
   assert.deepEqual(n.style?.focus?.shadow, [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }])
   assert.deepEqual(n.style?.invalid, { borderColor: c('destructive') })
   const d = set(n, 'disabled', true)

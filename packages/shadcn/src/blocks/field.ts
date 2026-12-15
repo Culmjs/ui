@@ -7,8 +7,13 @@ import { controlLayers, disabledLayers, invalidLayers, restOf, toggle, userInval
 // shadcn.field: Field (vertical) with its FieldLabel and a control, shadcn v4 (new-york) field.tsx at c666d3cf. The label is the core field's own <label> (so a screen reader ties it to the control): FieldLabel is text-sm font-medium leading-snug, 14 px, weight 500, 1.375.
 // The control is the input's (36 px) or the textarea's (64 px). Core puts a fixed 4 px between the label and the control where Field has gap-3, 12 px (SOURCE.md, Gaps: field-label-gap).
 const label: Layers = { base: { size: 14, lineHeight: 1.375, weight: 500 } }
-const input: Layers = controlLayers({ height: 36, padding: [4, 12, 4, 12] })
-export const textarea: Layers = controlLayers({ height: 64, padding: [8, 12, 8, 12] })
+// the label's leading-snug stays: the control inherits it, so the control's own line is not set here
+const noLine = (l: Layers): Layers => {
+  const { lineHeight: _, ...base } = l.base!
+  return { ...l, base }
+}
+const input: Layers = noLine(controlLayers({ minHeight: 36, padding: [4, 12, 4, 12] }))
+export const textarea: Layers = noLine(controlLayers({ minHeight: 64, padding: [8, 12, 8, 12] }))
 // data-[invalid=true]:text-destructive: the label text goes destructive with the border
 const invalid: Layers = { ...invalidLayers, base: { ...invalidLayers.base, color: c('destructive') } }
 
@@ -23,7 +28,7 @@ export const fieldBlock: BlockDef = {
   name: 'Field',
   category: 'forms',
   guide:
-    'A label and a text, email or message control, as shadcn\'s Field draws them (a number or date: shadcn.input). It goes inside a shadcn.form. Tier: surface-safe when the profile lists form and field; a min, max or step on it makes it site-only (surface.control). Posts as: text posts as name, email as email, message as message. Text fields may share a posted name, but each then posts its own value. A tick box needs a posted name no other field in the form uses. Needs centreMaxWidth.',
+    'A label and a text, email or message control, as shadcn\'s Field draws them (a number or date: shadcn.input). It goes inside a shadcn.form. Tier: surface-safe when the profile lists form and field; a min, max or step on it makes it site-only (surface.control). Posts as: text posts as name, email as email, message as message. Text fields may share a posted name, but each then posts its own value. A tick box needs a posted name no other field in the form uses. Sized on a site with centreMaxWidth.',
   looks: [
     look('text', 'Text', { name: 'name', label: 'Name' }),
     look('email', 'Email', { name: 'email', input: 'email', label: 'Email', placeholder: 'you@example.com' }),

@@ -43,7 +43,7 @@ test('contact holds name, email (required) and message fields, then a submit but
   assert.equal(kids(root)[`${root.id}.email`]?.props?.required, true)
   assert.equal(root.children!.at(-1)!.kind, 'button')
   for (const f of fields) assert.deepEqual(f.style?.focus?.shadow, [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }])
-  assert.deepEqual(fields.map((f) => f.style?.base?.height), [{ n: 36, unit: 'px' }, { n: 36, unit: 'px' }, { n: 64, unit: 'px' }])
+  assert.deepEqual(fields.map((f) => f.style?.base?.minHeight), [{ n: 36, unit: 'px' }, { n: 36, unit: 'px' }, { n: 64, unit: 'px' }])
 })
 
 test('signup holds an email field and a submit button in a row', () => {

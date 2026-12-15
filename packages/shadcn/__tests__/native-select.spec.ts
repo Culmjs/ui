@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
-import { c, DESTRUCTIVE_TINT } from '../src/palette.ts'
+import { c, DESTRUCTIVE_TINT, TRANSPARENT } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -33,10 +33,10 @@ const siteWith = (n: Node, centre = false) => {
 }
 const px = (n: number) => ({ n, unit: 'px' })
 
-test('the default is a named select field: 36 px tall, py-2 pl-3 pr-9, rounded-md, border-input, shadow-xs, three options', () => {
+test('the default is a named select field: at least 36 px tall, py-2 pl-3 pr-9, rounded-md, border-input, shadow-xs, three options', () => {
   const n = inserted()
   assert.deepEqual([n.kind, n.name, n.props?.input, n.props?.name], ['field', 'Select', 'select', 'subject'])
-  assert.deepEqual(n.style!.base, { height: px(36), padding: [8, 36, 8, 12], border: { width: 1, color: c('input') }, radius: 8, bg: c('background'), shadow: { style: 'shadcn-shadow-xs' } })
+  assert.deepEqual(n.style!.base, { minHeight: px(36), lineHeight: 1, padding: [8, 36, 8, 12], border: { width: 1, color: c('input') }, radius: 8, bg: TRANSPARENT, shadow: { style: 'shadcn-shadow-xs' } })
   assert.deepEqual(n.style!.dark, { bg: c('input-30') })
   assert.deepEqual(n.style!.focus, { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }] })
   assert.equal((n.props?.options as unknown[]).length, 3)
@@ -44,7 +44,7 @@ test('the default is a named select field: 36 px tall, py-2 pl-3 pr-9, rounded-m
 
 test('size sm is h-8 py-1 (32 px, 4 px) and default restores the node as inserted', () => {
   const sm = set(inserted(), 'size', 'sm')
-  assert.deepEqual([sm.style!.base!.height, sm.style!.base!.padding], [px(32), [4, 36, 4, 12]])
+  assert.deepEqual([sm.style!.base!.minHeight, sm.style!.base!.padding], [px(32), [4, 36, 4, 12]])
   assert.equal(readSettings(registry, sm).size, 'sm')
   assert.deepEqual(set(sm, 'size', 'default'), inserted())
 })
@@ -65,6 +65,6 @@ test('it compiles to a <select> with its options, 36 px under centreMaxWidth', (
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
   assert.match(page.html, /<select[^>]*name="subject"/)
   assert.match(page.html, /Pick one/)
-  assert.match(page.css, /min-height:0;height:36px;padding:8px 36px 8px 12px/)
+  assert.match(page.css, /min-height:36px;padding:8px 36px 8px 12px/)
   assert.deepEqual(validateSite(siteWith(inForm(inserted())), registry), [])
 })

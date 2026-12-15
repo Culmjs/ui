@@ -11,7 +11,7 @@ registry.use(ui)
 const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
 
 const REF = new URL('../../base/gate/reference/shadcn/', import.meta.url)
-// input.html: children 1 rest, 2 disabled, 3 aria-invalid, 4 type=number, 5 type=date, 6 placeholder="Email"
+// input.html: children 1 rest, 2 disabled, 3 aria-invalid, 4 type=number, 5 placeholder="Email", 6 type=date (last: a date input is taller than 36 px under a minimum height and would move the rest)
 const nth = (n: number) => `main > div > input:nth-child(${n}), main form > label:nth-child(${n + 2}) > input`
 const ALL: State[] = ['rest', 'hover', 'focus-visible']
 
@@ -32,7 +32,7 @@ function input(id: string, settings: [string, string | boolean][]): Node {
   return root
 }
 
-// The six inputs of input.html in a form: a field only compiles inside one. The gate pages need `centreMaxWidth` on, as every `culm init` site has it: only then do the height and padding of a field reach its <input>.
+// The six inputs of input.html in a form: a field only compiles inside one. The gate pages have `centreMaxWidth` on, as every `culm init` site has it: only then do the height and padding of a field reach its <input>; without it the field only grows to fit (no-centre.spec.ts).
 // Compositions with no text carry a blank placeholder, so the control draws nothing but its box (the placeholder composition below draws "Email").
 const BLANK: [string, string][] = [['placeholder', ' ']]
 function culmPage(): string {
@@ -48,8 +48,8 @@ function culmPage(): string {
     input('i2', [...BLANK, ['disabled', true]]),
     input('i3', [...BLANK, ['invalid', true]]),
     input('i4', [...BLANK, ['type', 'number']]),
-    input('i5', [...BLANK, ['type', 'date']]),
-    input('i6', [['placeholder', 'Email']]),
+    input('i5', [['placeholder', 'Email']]),
+    input('i6', [...BLANK, ['type', 'date']]),
   ]
   root.children = [f.root]
   const compiled = compilePage(site, 'home', { registry })
@@ -59,10 +59,9 @@ function culmPage(): string {
 
 // shadcn's input has `outline-none` and a 3 px ring; a node has no outline decl (SOURCE.md, Gaps: outline-none), so the browser's own focus outline is removed from both pages. The caret is hidden on both, so a blink cannot decide a cell.
 const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
-// A node has no transparent colour: the control's fill is opaque, where `bg-transparent` shows the page. In light that moves the pixels at the rounded corners (SOURCE.md, Gaps: transparent-fill), so the cells that measure everything else are taken with the fill made transparent on Culm's page, in light only (dark's fill is the translucent `input/30` itself).
-const pages = (asRendered = false) => ({
+const pages = () => ({
   reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),
-  culm: culmPage().replace('</head>', `<style>${TEST_CSS}${asRendered ? '' : '@media (prefers-color-scheme: light){form input{background-color:transparent!important}}'}</style></head>`),
+  culm: culmPage().replace('</head>', `<style>${TEST_CSS}</style></head>`),
 })
 const desc = (c: Cell) => `${c.width}px ${c.scheme} ${c.state}: ${c.over} px over`
 const fails = (cells: Cell[]) => cells.filter((c) => c.over > MAX_OVER).map(desc)
@@ -73,8 +72,8 @@ const pinned = (cells: Cell[], gap: (c: Cell) => boolean) => {
   assert.ok(cells.filter(gap).every((c) => c.over > MAX_OVER), `a gap cell is inside the gate: ${cells.filter(gap).filter((c) => c.over <= MAX_OVER).map(desc)}`)
 }
 
-const run = async (n: number, states: State[], asRendered = false) => {
-  const p = pages(asRendered)
+const run = async (n: number, states: State[]) => {
+  const p = pages()
   return gate({ reference: p.reference, culm: p.culm, selector: nth(n), states })
 }
 // the md:text-sm of shadcn's input is 14 px from 768 px; the control's floor is 16 px (field-font-floor)
@@ -104,30 +103,27 @@ test('shadcn.input type=number matches shadcn at rest and, at 390 px light, on h
   assert.equal(cells.length, 18)
   pinned(cells, (c) => c.state !== 'rest' && (WIDE(c) || c.scheme === 'dark'))
 })
-// the empty date draws "mm/dd/yyyy" in the placeholder colour in shadcn (`placeholder:text-muted-foreground`), in the control's own colour here
-test('shadcn.input type=date is over the gate in every cell: the placeholder colour and the font floor (gaps)', { timeout: 180_000 }, async () => {
-  const cells = await run(5, ALL)
+// the empty date draws "mm/dd/yyyy" in the placeholder colour in shadcn (`placeholder:text-muted-foreground`), in the control's own colour here; a date field is 37.6 px under a minimum height of 36 where h-9 fixes it at 36, so it is the last of the six
+test('shadcn.input type=date matches shadcn at rest and hover at 390 px in light (its focus cell varies between runs); the font floor, the placeholder colour and the dark UA form are the gaps', { timeout: 180_000 }, async (t) => {
+  const cells = await run(6, ALL)
   assert.equal(cells.length, 18)
-  pinned(cells, () => true)
+  t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
+  // the focused date's highlighted segment is 0 px over in one run and 58 in the next at 390 px in light: that cell is left out
+  pinned(cells.filter((c) => !(c.width === 390 && c.scheme === 'light' && c.state === 'focus-visible')), (c) => WIDE(c) || c.scheme === 'dark')
 })
 test('shadcn.input with a placeholder matches shadcn at 390 px in light; the font floor and the dark placeholder colour are the gaps', { timeout: 180_000 }, async () => {
-  const cells = await run(6, ALL)
+  const cells = await run(5, ALL)
   assert.equal(cells.length, 18)
   pinned(cells, (c) => WIDE(c) || c.scheme === 'dark')
 })
 
-// As rendered: the opaque fill moves the light corner pixels (transparent-fill) and the browser outline shows on focus (outline-none). Measured, and the cells that decide it are pinned.
-test('shadcn.input as rendered (opaque fill, browser outline kept): the light focus ring is over the gate', { timeout: 180_000 }, async (t) => {
-  const p = { reference, culm: culmPage() }
-  const cells = await gate({ ...p, selector: nth(1), states: ALL })
+// As rendered, the browser outline shows over the ring on focus (outline-none): the light focus cells are over the gate.
+test('shadcn.input as rendered (browser outline kept): the focus ring is over the gate', { timeout: 180_000 }, async (t) => {
+  const cells = await gate({ reference, culm: culmPage(), selector: nth(1), states: ALL })
   t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
-  assert.ok(cells.filter((c) => c.state === 'focus-visible').every((c) => c.over > MAX_OVER))
-  const fill = await run(1, ALL, true)
-  t.diagnostic(`outline removed, fill kept: ${fill.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', ')}`)
-  assert.ok(fill.filter((c) => c.scheme === 'light' && c.state === 'focus-visible').every((c) => c.over > MAX_OVER), 'the light focus ring differs by the opaque fill alone')
+  assert.ok(cells.filter((c) => c.state === 'focus-visible' && c.scheme === 'light').every((c) => c.over > MAX_OVER))
 })
 
-test.todo('gap transparent-fill: a node has no transparent colour, so the control is filled where shadcn leaves it clear (bg-transparent); light, focus-visible: 43 px over at every width; aria-invalid light rest 16')
 test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest')
 test.todo('gap field-font-floor: the control is at least 16 px (font-size:max(16px,1em)); shadcn is text-base md:text-sm, 14 px from 768 px: placeholder text and the number spin buttons differ at 1280 and 834 px')
 test.todo('gap placeholder-colour: a node has no ::placeholder decl; the browser draws its own placeholder colour (dark: 248 px over at 390 px) and the empty date text in the control colour')

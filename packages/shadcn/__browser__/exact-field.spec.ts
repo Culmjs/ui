@@ -54,13 +54,12 @@ function culmPage(centre = true): string {
   return compiled.html
 }
 
-// The same test setup as exact-input.spec.ts: the browser outline and the caret removed from both pages (outline-none), and Culm's fill made transparent in light (transparent-fill). For the box (label and control) the reference's gap-3 is set to 4 px, which is core's fixed gap between a field's label and its control (gap field-label-gap); the control cells need no such change, the clip is the control alone.
+// The same test setup as exact-input.spec.ts: the browser outline and the caret removed from both pages (outline-none), . For the box (label and control) the reference's gap-3 is set to 4 px, which is core's fixed gap between a field's label and its control (gap field-label-gap); the control cells need no such change, the clip is the control alone.
 const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
 const GAP_4 = '[data-slot=field]{gap:4px!important}'
-const LIGHT_CLEAR = '@media (prefers-color-scheme: light){form input{background-color:transparent!important}}'
-const pages = (opts: { gap4?: boolean; clear?: boolean } = {}) => ({
+const pages = (opts: { gap4?: boolean } = {}) => ({
   reference: reference.replace('</head>', `<style>${TEST_CSS}${opts.gap4 ? GAP_4 : ''}</style></head>`),
-  culm: culmPage().replace('</head>', `<style>${TEST_CSS}${opts.clear === false ? '' : LIGHT_CLEAR}</style></head>`),
+  culm: culmPage().replace('</head>', `<style>${TEST_CSS}</style></head>`),
 })
 const desc = (c: Cell) => `${c.width}px ${c.scheme} ${c.state}: ${c.over} px over`
 const fails = (cells: Cell[]) => cells.filter((c) => c.over > MAX_OVER).map(desc)
@@ -111,7 +110,7 @@ test('shadcn.field as rendered (reference gap-3): the whole field is over the ga
   assert.ok(cells.every((c) => c.over > MAX_OVER))
 })
 
-// Without centreMaxWidth the height and padding go to the label and the control keeps core's 44 px minimum (9.6 px and 12.8 px padding): a 36 px label holding a 44 px control (centre-sizing).
+// Without centreMaxWidth the height and padding go to the label and the control keeps core's 44 px minimum (9.6 px and 12.8 px padding): the field grows to hold it, as no-centre.spec.ts asserts, and the control is not shadcn's 36 px (centre-sizing).
 test('shadcn.field on a site without centreMaxWidth: the control is 44 px, not 36, and is over the gate in every cell', { timeout: 180_000 }, async (t) => {
   const p = pages()
   const cells = await gate({ reference: p.reference, culm: culmPage(false).replace('</head>', `<style>${TEST_CSS}</style></head>`), selector: nth(1), states: ['rest'] })
@@ -120,10 +119,9 @@ test('shadcn.field on a site without centreMaxWidth: the control is 44 px, not 3
   assert.ok(cells.every((c) => c.over > MAX_OVER))
 })
 
-test.todo('gap centre-sizing: core moves a field\'s height and padding from the label to the control only under centreMaxWidth (emptySite and any site without it do not have it); without it the label is 36 px holding a 44 px control: the control is over the gate in every cell (69540 px at 1280, see SOURCE.md)')
+test.todo('gap centre-sizing: core moves a field\'s height and padding from the label to the control only under centreMaxWidth (emptySite and any site without it do not have it); without it the control keeps core\'s 44 px minimum and .6em .8em padding inside a label that grows to hold it (nothing overlaps): the control is over the gate in every cell (see SOURCE.md)')
 test.todo('gap field-label-gap: core puts a fixed 4 px between a field\'s label and its control (no gap decl); shadcn\'s Field is flex-col gap-3, 12 px; the whole field is over the gate in every cell as rendered (see SOURCE.md)')
 test.todo('unbuilt field-parts (scope, not a core gap): FieldSet, FieldLegend, FieldGroup, FieldDescription, FieldError, FieldSeparator, FieldContent, FieldTitle and the horizontal and responsive orientations are not blocks of their own: a core field draws one label and one control; compose them from column, text and divider nodes')
-test.todo('gap transparent-fill: a node has no transparent colour, so the control is filled where shadcn leaves it clear (bg-transparent); light focus-visible is over the gate at every width (as rendered, see SOURCE.md)')
 test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable')
 test.todo('gap outline-none: the browser draws its focus outline over the ring (a node has no outline decl)')

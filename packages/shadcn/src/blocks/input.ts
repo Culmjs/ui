@@ -4,7 +4,7 @@ import { controlLayers, disabledLayers, invalidLayers, restOf, toggle, userInval
 import { postsSetting } from './control.ts'
 
 // shadcn.input: shadcn v4 (new-york) input.tsx at c666d3cf. h-9 is 36, px-3 py-1 is 12 and 4, rounded-md is 8.
-const layers = controlLayers({ height: 36, padding: [4, 12, 4, 12] })
+const layers = controlLayers({ minHeight: 36, padding: [4, 12, 4, 12] })
 const style = (): NonNullable<Node['style']> => ({ ...structuredClone(merged(layers)), invalid: structuredClone(userInvalid) })
 
 const TYPES = ['text', 'email', 'password', 'search', 'number', 'date']
@@ -15,7 +15,7 @@ export const inputBlock: BlockDef = {
   name: 'Input',
   category: 'forms',
   guide:
-    'A one-line text control as shadcn draws it: 36 px tall. It goes inside a shadcn.form (core refuses a field outside one). Settings: type (text, email, password, search, number, date), placeholder (also its name for a screen reader when it has no label), label, required, posts, disabled and invalid (they draw the look only: the control stays editable). A site needs centreMaxWidth (every culm init site has it) or core keeps its 44 px control.',
+    'A one-line text control as shadcn draws it: at least 36 px tall. It goes inside a shadcn.form (core refuses a field outside one). Settings: type (text, email, password, search, number, date), placeholder (also its name for a screen reader when it has no label), label, required, posts, disabled and invalid (they draw the look only: the control stays editable). Exact on a site with centreMaxWidth (every culm init site has it); without it core keeps its 44 px control and the field grows to hold it.',
   looks: [
     {
       id: 'default',

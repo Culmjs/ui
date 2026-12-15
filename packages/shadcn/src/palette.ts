@@ -194,6 +194,9 @@ export const DESTRUCTIVE_TINT: Record<10 | 20 | 30 | 40 | 60 | 80 | 90, { light:
   90: { light: '#e7000be6', dark: '#ff6467e6' },
 }
 
+/** shadcn's `bg-transparent`: a literal like DESTRUCTIVE_TINT, not a palette slot (core accepts `#rrggbbaa` on a node). */
+export const TRANSPARENT: Hex = '#00000000'
+
 const NAME = (k: string) => {
   const m = /^(.*?)(?:-(\d+))?$/.exec(k)!
   const s = m[1].replace(/-/g, ' ')

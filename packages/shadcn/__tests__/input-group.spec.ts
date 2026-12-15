@@ -4,7 +4,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAs
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
-import { c } from '../src/palette.ts'
+import { c, TRANSPARENT } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -34,22 +34,22 @@ const siteWith = (n: Node, centre = false) => {
 }
 const kid = (n: Node, part: string): Node => n.children!.find((k) => k.id.endsWith(part))!
 
-test('the group is a 36 px row: border-input, rounded-md, shadow-xs, clipped; the fill is on the children in dark', () => {
+test('the group is a 36 px row: border-input, rounded-md, shadow-xs, with the dark fill on the group and none on the children', () => {
   const n = inserted('start')
   assert.equal(n.kind, 'row')
-  assert.deepEqual(n.style!.base, { width: 'fill', height: { n: 36, unit: 'px' }, gap: 0, align: 'center', overflow: 'clip', border: { width: 1, color: c('input') }, radius: 8, shadow: { style: 'shadcn-shadow-xs' } })
-  assert.equal(n.style!.dark, undefined)
-  assert.deepEqual(kid(n, 'addon').style!.dark, { bg: c('input-30') })
-  assert.deepEqual(kid(n, 'input').style!.dark, { bg: c('input-30') })
+  assert.deepEqual(n.style!.base, { width: 'fill', height: { n: 36, unit: 'px' }, gap: 0, align: 'center', border: { width: 1, color: c('input') }, radius: 8, shadow: { style: 'shadcn-shadow-xs' } })
+  assert.deepEqual(n.style!.dark, { bg: c('input-30') })
+  assert.equal(kid(n, 'addon').style!.dark, undefined)
+  assert.equal(kid(n, 'input').style!.dark, undefined)
 })
 
-test('start: a muted 14 px medium addon, then an input with pl-2 and no border, radius or ring', () => {
+test('start: a muted 14 px medium addon, then an input with pl-2, a clear fill and no border, radius or ring', () => {
   const n = inserted('start')
   assert.deepEqual(n.children!.map((k) => [k.id.replace(/^g1\./, ''), k.kind]), [['addon', 'text'], ['input', 'field']])
   const a = kid(n, 'addon').style!.base!
   assert.deepEqual([a.size, a.weight, a.color, a.padding], [14, 500, c('muted-foreground'), [6, 0, 6, 12]])
   const i = kid(n, 'input')
-  assert.deepEqual([i.style!.base!.padding, i.style!.base!.border, i.style!.base!.radius, i.style!.base!.height], [[4, 12, 4, 8], { width: 0, color: c('input') }, 0, { n: 34, unit: 'px' }])
+  assert.deepEqual([i.style!.base!.padding, i.style!.base!.border, i.style!.base!.radius, i.style!.base!.minHeight, i.style!.base!.bg], [[4, 12, 4, 8], { width: 0, color: c('input') }, 0, { n: 36, unit: 'px' }, TRANSPARENT])
   assert.equal(i.style!.focus, undefined)
   assert.deepEqual(i.slot, { grow: 1 })
 })
@@ -85,30 +85,63 @@ test('disabled fades the addon, the input and the button, not the group; invalid
   assert.ok(isAsInserted(registry, set(inserted('start'), 'placeholder', 'Other')))
 })
 
-test('both looks validate in a form and compile to a 36 px row with a 34 px control under centreMaxWidth', () => {
-  for (const look of ['start', 'end']) {
+const LOOKS = ['start', 'end', 'icon', 'block-start', 'block-end', 'textarea']
+
+test('block-start and block-end are columns: the addon over or under an input that leaves 12 px on its side; icon holds an icon; textarea holds a textarea', () => {
+  const bs = inserted('block-start')
+  assert.deepEqual([bs.kind, bs.style!.base!.height, bs.style!.base!.align], ['column', undefined, 'stretch'])
+  assert.deepEqual(bs.children!.map((k) => k.kind), ['text', 'field'])
+  assert.deepEqual([kid(bs, 'addon').style!.base!.padding, kid(bs, 'input').style!.base!.padding], [[10, 12, 6, 12], [4, 12, 12, 12]])
+  const be = inserted('block-end')
+  assert.deepEqual(be.children!.map((k) => k.kind), ['field', 'text'])
+  assert.deepEqual([kid(be, 'addon').style!.base!.padding, kid(be, 'input').style!.base!.padding], [[6, 12, 10, 12], [12, 12, 4, 12]])
+  const ic = inserted('icon')
+  assert.deepEqual([ic.children![0].kind, ic.children![0].children![0].kind, ic.children![0].children![0].props?.name], ['row', 'icon', 'search'])
+  assert.deepEqual(kid(ic, 'input').style!.base!.padding, [4, 12, 4, 8])
+  const ta = inserted('textarea')
+  assert.deepEqual([ta.kind, ta.style!.base!.height, ta.children!.map((k) => [k.kind, k.props?.name])], ['row', undefined, [['field', 'message']]])
+  assert.deepEqual([kid(ta, 'input').style!.base!.minHeight, kid(ta, 'input').style!.base!.padding, kid(ta, 'input').style!.base!.bg], [{ n: 64, unit: 'px' }, [12, 12, 12, 12], TRANSPARENT])
+})
+
+test('disabled and invalid on every look restore the node as inserted; disabled fades the addon, the icon addon, the input and the button', () => {
+  for (const look of LOOKS) {
+    const d = set(inserted(look), 'disabled', true)
+    assert.equal(d.style!.base!.opacity, undefined, look)
+    assert.ok(d.children!.every((k) => k.style!.base!.opacity === 0.5), look)
+    assert.deepEqual(set(d, 'disabled', false), inserted(look), look)
+    assert.deepEqual(set(set(inserted(look), 'invalid', true), 'invalid', false), inserted(look), look)
+  }
+})
+
+test('every look validates in a form and compiles; under centreMaxWidth the control has its minimum height, a clear fill and no border', () => {
+  for (const look of LOOKS) {
     assert.deepEqual(validateSite(siteWith(inForm(inserted(look))), registry), [], look)
     const page = compilePage(siteWith(inForm(inserted(look)), true), 'home', { registry })
     assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
-    assert.match(page.css, /min-height:0;height:34px;padding:4px/, look)
-    assert.match(page.css, /overflow:clip/)
+    assert.match(page.css, look === 'textarea' ? /min-height:64px;padding:12px;background-color:#00000000;border:0/ : /min-height:(36|34)px;padding:[^;]*;background-color:#00000000;border:0/, look)
+    assert.doesNotMatch(page.css, /overflow:clip/, look)
   }
 })
 
-test('tier: surface-safe with the form, field, row, text and button kinds', () => {
-  const profile = { kinds: ['column', 'row', 'text', 'button', 'form', 'field'], blocks: ['shadcn.form', 'shadcn.input-group'], layout: 'desktop' as const, elements: 40, depth: 8 }
-  const made = createSurface({ registry, profile, look: LOOK })
-  assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
-  const home = { page: 'home' }
-  assert.ok(made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.form', look: 'signup', id: 'f1' } as never]).ok)
-  for (const [i, look] of ['start', 'end'].entries()) {
-    const r = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: i, block: 'shadcn.input-group', look, id: `g${i}` } as never])
-    assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
+test('tier: surface-safe with the form, field, row, text and button kinds (the icon look needs icon, the block looks column)', () => {
+  const base = ['column', 'row', 'text', 'button', 'form', 'field']
+  const profile = (kinds: string[]) => ({ kinds, blocks: ['shadcn.form', 'shadcn.input-group'], layout: 'desktop' as const, elements: 40, depth: 8 })
+  for (const [look, kinds] of [['start', base], ['end', base], ['icon', [...base, 'icon']], ['block-start', base], ['block-end', base], ['textarea', base]] as const) {
+    const made = createSurface({ registry, profile: profile([...kinds]), look: LOOK })
+    assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
+    const home = { page: 'home' }
+    assert.ok(made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.form', look: 'signup', id: 'f1' } as never]).ok)
+    const r = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: 0, block: 'shadcn.input-group', look, id: 'g0' } as never])
+    assert.ok(r.ok, `${look}: ${JSON.stringify(!r.ok && r.problems)}`)
   }
+  const noIcon = createSurface({ registry, profile: profile(base), look: LOOK })
+  assert.ok(noIcon.ok)
+  assert.ok(noIcon.surface.apply([{ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.form', look: 'signup', id: 'f1' } as never]).ok)
+  assert.ok(!noIcon.surface.apply([{ op: 'insertBlock', tree: { page: 'home' }, parent: 'f1', index: 0, block: 'shadcn.input-group', look: 'icon', id: 'g0' } as never]).ok)
 })
 
-test('the guide is at most 500 characters and says the group has no focus ring', () => {
+test('the guide is at most 500 characters and says the group has no focus ring and the addon does not focus the input', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.input-group')!.guide!
   assert.ok(g.length <= 500, String(g.length))
-  assert.ok(/does not ring on focus/.test(g) && /centreMaxWidth/.test(g))
+  assert.ok(/No focus ring/.test(g) && /does not focus the input/.test(g) && /centreMaxWidth/.test(g))
 })

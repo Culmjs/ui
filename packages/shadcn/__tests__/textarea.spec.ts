@@ -4,7 +4,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAs
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
-import { c, DESTRUCTIVE_TINT } from '../src/palette.ts'
+import { c, DESTRUCTIVE_TINT, TRANSPARENT } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -33,10 +33,10 @@ const siteWith = (n: Node, centre = false) => {
   return site
 }
 
-test('the default is a named field that posts as message: 64 px tall, px-3 py-2, rounded-md, border-input, shadow-xs', () => {
+test('the default is a named field that posts as message: at least 64 px tall, px-3 py-2, rounded-md, border-input, shadow-xs', () => {
   const n = inserted()
   assert.deepEqual([n.kind, n.name, n.slot, n.props?.name], ['field', 'Textarea', {}, 'message'])
-  assert.deepEqual(n.style!.base, { height: { n: 64, unit: 'px' }, padding: [8, 12, 8, 12], border: { width: 1, color: c('input') }, radius: 8, bg: c('background'), shadow: { style: 'shadcn-shadow-xs' } })
+  assert.deepEqual(n.style!.base, { minHeight: { n: 64, unit: 'px' }, lineHeight: 1.5, padding: [8, 12, 8, 12], border: { width: 1, color: c('input') }, radius: 8, bg: TRANSPARENT, shadow: { style: 'shadcn-shadow-xs' } })
   assert.deepEqual(n.style!.dark, { bg: c('input-30') })
   assert.deepEqual(n.style!.focus, { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }] })
 })
@@ -50,7 +50,7 @@ test('it compiles to a <textarea> in a form, and its settings apply and read bac
   const page = compilePage(siteWith(inForm(n), true), 'home', { registry })
   assert.ok(page.ok)
   assert.match(page.html, /<textarea[^>]*name="message"/)
-  assert.match(page.css, /min-height:0;height:64px;padding:8px 12px/)
+  assert.match(page.css, /min-height:64px;padding:8px 12px/)
 })
 
 test('disabled draws opacity 0.5; invalid writes the destructive border and ring (destructive/20); false restores the node as inserted', () => {
@@ -80,8 +80,8 @@ test('tier: surface-safe with the form and field kinds', () => {
   assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
 })
 
-test('the guide is at most 500 characters and names the fixed height and the posted name', () => {
+test('the guide is at most 500 characters and names the minimum height, the three rows and the posted name', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.textarea')!.guide!
   assert.ok(g.length <= 500, String(g.length))
-  assert.ok(/does not grow/.test(g) && /posts as message/.test(g))
+  assert.ok(/three rows/.test(g) && /posts as message/.test(g))
 })

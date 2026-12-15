@@ -4,7 +4,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAs
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
-import { c, DESTRUCTIVE_TINT } from '../src/palette.ts'
+import { c, DESTRUCTIVE_TINT, TRANSPARENT } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -34,10 +34,10 @@ const siteWith = (n: Node, centre = false) => {
 }
 const px = (n: number) => ({ n, unit: 'px' })
 
-test('the default is a named field: 36 px tall, px-3 py-1, rounded-md, border-input, shadow-xs, the page fill (dark: input/30)', () => {
+test('the default is a named field: at least 36 px tall, px-3 py-1, rounded-md, border-input, shadow-xs, a clear fill (dark: input/30)', () => {
   const n = inserted()
   assert.deepEqual([n.kind, n.name, n.slot, n.props?.input], ['field', 'Input', {}, 'text'])
-  assert.deepEqual(n.style!.base, { height: px(36), padding: [4, 12, 4, 12], border: { width: 1, color: c('input') }, radius: 8, bg: c('background'), shadow: { style: 'shadcn-shadow-xs' } })
+  assert.deepEqual(n.style!.base, { minHeight: px(36), lineHeight: 1, padding: [4, 12, 4, 12], border: { width: 1, color: c('input') }, radius: 8, bg: TRANSPARENT, shadow: { style: 'shadcn-shadow-xs' } })
   assert.deepEqual(n.style!.dark, { bg: c('input-30') })
 })
 
@@ -79,15 +79,15 @@ test('disabled draws opacity 0.5 and false clears it; invalid writes the destruc
   assert.ok(isAsInserted(registry, set(inserted(), 'placeholder', 'Other')))
 })
 
-test('under centreMaxWidth the height and padding reach the <input> (36 px, 4 px 12 px, min-height 0); without it core keeps its 44 px control', () => {
+test('under centreMaxWidth the minimum height and padding reach the <input> (36 px, 4 px 12 px); without it they stay on the label and core keeps its 44 px control', () => {
   const css = (centre: boolean) => {
     const page = compilePage(siteWith(inForm(inserted()), centre), 'home', { registry })
     assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
     const cls = /<input name="name" class="(\w+)"/.exec(page.html)![1]
     return page.css.split('}').filter((r) => r.startsWith(`.${cls}{`) || r.startsWith(`.${cls}:`)).join('}')
   }
-  assert.match(css(true), /min-height:0;height:36px;padding:4px 12px/)
-  assert.doesNotMatch(css(false), /height:36px/)
+  assert.match(css(true), /min-height:36px;padding:4px 12px;background-color:#00000000/)
+  assert.doesNotMatch(css(false), /height:36px|padding:4px 12px/)
 })
 
 test('tier: surface-safe with the form and field kinds; a bound makes it site-only (surface.control, covered by field.spec)', () => {
