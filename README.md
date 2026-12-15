@@ -26,7 +26,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.card` | `plain`, `with-footer`, `with-action` | site and surface: `column`, `text`, plus `button` for `with-action` |
 | `shadcn.dialog` | | site only (rule `surface.overlay`) |
 | `shadcn.form` | `contact`, `signup` | site and surface: `form`, `field`, `button`, plus `row` for `signup` |
-| `shadcn.field` | `text`, `email`, `message` | site and surface: `form` and `field`. A `min`, `max` or `step` on it makes it site only (rule `surface.control`) |
+| `shadcn.field` | `text`, `email`, `message`; settings `label`, `placeholder`, `required`, `posts`, `disabled`, `invalid`. **Not exact yet**, see below | site and surface: `form` and `field`. A `min`, `max` or `step` on it makes it site only (rule `surface.control`). Needs `centreMaxWidth` |
 | `shadcn.native-select` | `default`; settings `label`, `placeholder`, `required`, `posts`, `size` (`default`, `sm`), `disabled`, `invalid`. **Not exact yet**, see below | site only (rule `surface.control`). Needs `centreMaxWidth` |
 | `shadcn.checkbox` | | site only (rule `surface.control`) |
 | `shadcn.radio-group` | | site only (rule `surface.control`) |
@@ -50,6 +50,8 @@ A surface takes a block when its profile lists the kinds the block needs and the
 `shadcn.textarea` is **not exact yet**, for the same reasons as `shadcn.input` (transparent-fill, dark-after-state, field-font-floor, placeholder-colour, disabled-attribute, outline-none) and one more: shadcn's textarea grows with its text (`field-sizing-content`) and core has no such decl, so it stays 64 px (field-sizing). Measurements: `packages/base/gate/reference/SOURCE.md`, Gaps.
 
 `shadcn.native-select` is **not exact yet**: the box matches shadcn v4 at rest, on hover and on focus-visible (default and `sm`), but it keeps the browser arrow where shadcn draws its lucide chevron (select-chevron: a node has no `appearance` decl and a field draws no icon), and the transparent-fill, dark-after-state (dark hover fill `input/50`, the dark invalid ring), field-font-floor (the selected text is 16 px, shadcn's is 14), disabled-attribute and outline-none gaps of `shadcn.input` apply. Measurements: `packages/base/gate/reference/SOURCE.md`, Gaps.
+
+`shadcn.field` is **not exact yet**: its control and label match shadcn v4's Field and FieldLabel (rest, disabled, invalid) with the label gap at 4 px, but core fixes the gap between a field's label and its control at 4 px where Field is `gap-3` (12 px): field-label-gap, so the whole field is 8 px shorter. The parts FieldSet, FieldLegend, FieldGroup, FieldDescription, FieldError, FieldSeparator, FieldContent, FieldTitle and the horizontal and responsive orientations are not blocks (field-parts): compose them from `column`, `text` and `divider` nodes. The control has the gaps of `shadcn.input` (transparent-fill, dark-after-state, disabled-attribute, outline-none). Measurements: `packages/base/gate/reference/SOURCE.md`, Gaps.
 
 `shadcn.spinner` is **not exact yet**: its glyph, size and colour match shadcn v4 on the first frame in every cell (5 to 6 pixels over from butt caps, inside the gate), but it does not turn (`animate-spin`): core has no keyframes, so it is drawn still and the quarter-turn frame is over the gate (gap animate-spin).
 

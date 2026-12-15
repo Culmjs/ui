@@ -4,6 +4,7 @@ import { apply, applySetting, compilePage, createRegistry, emptySite, insertBloc
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
+import { c } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const LOOKS = ['text', 'email', 'message']
@@ -97,11 +98,19 @@ test('every posts option applies, reads back (the look default included) and val
   }
 })
 
-test('the field keeps the kit control style and a round trip stays as inserted', () => {
+test('the field has the input\'s control style (message: the textarea\'s) and the label\'s 14 px medium type; a round trip stays as inserted', () => {
   const n = field('text')
-  assert.deepEqual(n.style?.focus?.shadow, { x: 0, y: 0, blur: 0, spread: 2, color: 'brand' })
-  assert.equal(n.style?.focus?.border, undefined)
-  assert.equal(n.style?.invalid?.border, undefined)
+  assert.deepEqual([n.style?.base?.size, n.style?.base?.lineHeight, n.style?.base?.weight], [14, 1.375, 500])
+  assert.deepEqual([n.style?.base?.height, n.style?.base?.padding], [{ n: 36, unit: 'px' }, [4, 12, 4, 12]])
+  assert.deepEqual([field('message').style?.base?.height, field('message').style?.base?.padding], [{ n: 64, unit: 'px' }, [8, 12, 8, 12]])
+  assert.deepEqual(n.style?.focus?.shadow, [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }])
+  assert.deepEqual(n.style?.invalid, { borderColor: c('destructive') })
+  const d = set(n, 'disabled', true)
+  assert.equal(d.style?.base?.opacity, 0.5)
+  assert.deepEqual(set(d, 'disabled', false), n)
+  const i = set(n, 'invalid', true)
+  assert.deepEqual([i.style?.base?.color, i.style?.base?.border], [c('destructive'), { width: 1, color: c('destructive') }])
+  assert.deepEqual(set(i, 'invalid', false), n)
   assert.deepEqual(n.slot, {})
   assert.ok(isAsInserted(registry, set(n, 'label', 'Other')))
 })
