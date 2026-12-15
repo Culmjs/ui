@@ -18,7 +18,7 @@ const CEILING = 16_000
 const registry = createRegistry()
 registry.use(ui)
 
-const block = (id: string, look: string, root: string, settings: Record<string, string> = {}): Node => {
+const block = (id: string, look: string, root: string, settings: Record<string, string | boolean> = {}): Node => {
   const r = insertBlock(registry, id, look, root)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   let node = r.root
@@ -67,6 +67,7 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
     ['shadcn.alert, one per variant', ['default', 'destructive'].map((v, i) => block('shadcn.alert', 'default', `al${i}`, { variant: v }))],
     ['shadcn.alert with-icon, destructive', [block('shadcn.alert', 'with-icon', 'al1', { variant: 'destructive' })]],
     ['shadcn.kbd, both looks', [block('shadcn.kbd', 'key', 'kb1'), block('shadcn.kbd', 'group', 'kb2')]],
+    ['shadcn.label, enabled and disabled', [block('shadcn.label', 'default', 'lb1'), block('shadcn.label', 'default', 'lb2', { disabled: true })]],
     ['shadcn.marker, every look', ['default', 'with-icon', 'separator', 'border', 'link'].map((l, i) => block('shadcn.marker', l, `mk${i}`))],
     ['shadcn.separator, both orientations', [block('shadcn.separator', 'default', 'sp1'), block('shadcn.separator', 'default', 'sp2', { orientation: 'vertical' })]],
     ['shadcn.skeleton, three looks', ['line', 'circle', 'card'].map((l, i) => block('shadcn.skeleton', l, `sk${i}`))],
@@ -112,12 +113,13 @@ const PLAIN: Record<string, () => Node> = {
   'shadcn.table': () => block('shadcn.table', 'simple', 'tb1'),
   'shadcn.progress': () => block('shadcn.progress', 'static', 'pg1'),
   'shadcn.kbd': () => block('shadcn.kbd', 'group', 'kb1'),
+  'shadcn.label': () => block('shadcn.label', 'default', 'lb1'),
   'shadcn.marker': () => block('shadcn.marker', 'separator', 'mk1'),
   'shadcn.separator': () => block('shadcn.separator', 'default', 'sp1'),
   'shadcn.skeleton': () => block('shadcn.skeleton', 'card', 'sk1'),
   'shadcn.spinner': () => block('shadcn.spinner', 'default', 'sn1'),
 }
-const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.accordion', 'shadcn.table', 'shadcn.progress', 'shadcn.kbd', 'shadcn.marker', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.form', ...Object.keys(CONTROLS)]
+const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.accordion', 'shadcn.table', 'shadcn.progress', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.form', ...Object.keys(CONTROLS)]
 
 // The page for a set of blocks: a control sits in a form (core refuses it elsewhere), so the form's own children give way to the controls.
 const pageOf = (ids: string[]): Node[] => {
@@ -129,7 +131,7 @@ const pageOf = (ids: string[]): Node[] => {
   return [...nodes, f]
 }
 
-test('css bytes per page: every pair of the nineteen blocks stays under the ceiling', (t) => {
+test('css bytes per page: every pair of the twenty blocks stays under the ceiling', (t) => {
   const empty = cssBytes()
   let worst: [string, number] = ['', 0]
   for (let i = 0; i < IDS.length; i++)
@@ -139,18 +141,18 @@ test('css bytes per page: every pair of the nineteen blocks stays under the ceil
       if (bytes > worst[1]) worst = [label, bytes]
       assert.ok(bytes < CEILING, `${label} is ${bytes} B`)
     }
-  t.diagnostic(`171 pairs; the heaviest is ${worst[0]} at ${worst[1]} B (+${worst[1] - empty} over empty; ${(100 * worst[1] / CEILING).toFixed(1)}% of ${CEILING})`)
+  t.diagnostic(`190 pairs; the heaviest is ${worst[0]} at ${worst[1]} B (+${worst[1] - empty} over empty; ${(100 * worst[1] / CEILING).toFixed(1)}% of ${CEILING})`)
 })
 
-test('css bytes per page: one page holding all nineteen blocks stays under the ceiling', (t) => {
+test('css bytes per page: one page holding all twenty blocks stays under the ceiling', (t) => {
   // two forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
   f1.children!.splice(3, 0, block('shadcn.checkbox', 'default', 'cb'))
   const f2 = block('shadcn.form', 'signup', 'f2')
   f2.children!.splice(0, 0, block('shadcn.field', 'message', 'fl'), block('shadcn.native-select', 'default', 'sl'), block('shadcn.radio-group', 'default', 'rg', { posts: 'name' }))
-  const bytes = cssBytes(block('shadcn.button', 'default', 'b1'), block('shadcn.card', 'with-action', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.badge', 'default', 'bg1'), block('shadcn.alert', 'default', 'al1'), block('shadcn.button-group', 'default', 'bgr1'), block('shadcn.accordion', 'faq', 'ac1'), block('shadcn.table', 'simple', 'tb1'), block('shadcn.progress', 'static', 'pg1'), block('shadcn.kbd', 'group', 'kb1'), block('shadcn.marker', 'separator', 'mk1'), block('shadcn.separator', 'default', 'sp1'), block('shadcn.skeleton', 'card', 'sk1'), block('shadcn.spinner', 'default', 'sn1'), f1, f2)
-  t.diagnostic(`all nineteen blocks on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
-  assert.ok(bytes < CEILING, `all nineteen blocks are ${bytes} B`)
+  const bytes = cssBytes(block('shadcn.button', 'default', 'b1'), block('shadcn.card', 'with-action', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.badge', 'default', 'bg1'), block('shadcn.alert', 'default', 'al1'), block('shadcn.button-group', 'default', 'bgr1'), block('shadcn.accordion', 'faq', 'ac1'), block('shadcn.table', 'simple', 'tb1'), block('shadcn.progress', 'static', 'pg1'), block('shadcn.kbd', 'group', 'kb1'), block('shadcn.label', 'default', 'lb1'), block('shadcn.marker', 'separator', 'mk1'), block('shadcn.separator', 'default', 'sp1'), block('shadcn.skeleton', 'card', 'sk1'), block('shadcn.spinner', 'default', 'sn1'), f1, f2)
+  t.diagnostic(`all twenty blocks on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
+  assert.ok(bytes < CEILING, `all twenty blocks are ${bytes} B`)
 })
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
