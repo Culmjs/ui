@@ -8,11 +8,11 @@ test('the declaration is accepted and the registry takes it', () => {
   createRegistry().use(ui)
 })
 
-test('the plug-in is @culmjs/ui-shadcn with exactly these 15 block ids', () => {
+test('the plug-in is @culmjs/ui-shadcn with exactly these 16 block ids', () => {
   assert.equal(ui.name, '@culmjs/ui-shadcn')
   const registry = createRegistry()
   registry.use(ui)
   const ids = registry.blocks().map(b => b.id)
-  assert.deepEqual([...ids].sort(), ['shadcn.accordion', 'shadcn.alert', 'shadcn.badge', 'shadcn.button', 'shadcn.button-group', 'shadcn.card', 'shadcn.checkbox', 'shadcn.dialog', 'shadcn.field', 'shadcn.form', 'shadcn.kbd', 'shadcn.native-select', 'shadcn.progress', 'shadcn.radio-group', 'shadcn.table'])
+  assert.deepEqual([...ids].sort(), ['shadcn.accordion', 'shadcn.alert', 'shadcn.badge', 'shadcn.button', 'shadcn.button-group', 'shadcn.card', 'shadcn.checkbox', 'shadcn.dialog', 'shadcn.field', 'shadcn.form', 'shadcn.kbd', 'shadcn.marker', 'shadcn.native-select', 'shadcn.progress', 'shadcn.radio-group', 'shadcn.table'])
   assert.ok(ids.every(id => !/^ui\./.test(id)))
 })

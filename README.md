@@ -32,11 +32,14 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.radio-group` | | site only (rule `surface.control`) |
 | `shadcn.badge` | `default`, `link`; variants `default`, `secondary`, `destructive`, `outline`, `ghost`, `link` | site and surface: `column`, `row`, `text`, plus `button` for `link`. **Not exact yet**, see below |
 | `shadcn.kbd` | `key`, `group` (a `KbdGroup` of three keys) | site and surface: `row`, `text` |
+| `shadcn.marker` | `default`, `with-icon`, `separator`, `border`, `link` | site and surface: `row`, `text`, plus `icon` for `with-icon`, `grid` for `separator`, `button` for `link`. `link` is **not exact yet** (tap-floor), see below |
 | `shadcn.alert` | `default`, `with-icon`; variants `default`, `destructive` | site and surface: `column`, `text`, plus `row` and `icon` for `with-icon` |
 | `shadcn.button-group` | | site and surface: `row`, `button` |
 | `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` |
 | `shadcn.table` | `simple` | site and surface: `column`, `table`, `table-row`, `table-cell`, `text`. Rows x columns: in a surface (160 elements, shared with other nodes) 2 + rows x (1 + 2 x cols) is at most 156; a site's cap is 2,000 nodes |
 | `shadcn.progress` | `static`, `reading` | `static`: site and surface (`column`, `row`, `text`, `box`). `reading` is site only (rule `surface.trigger`) |
+
+`shadcn.marker`'s `link` look is **not exact yet**: every cell matches shadcn v4 (rest and hover), but the marker as an `<a>` is 20 px tall, under the 24 px core lets a plug-in allow (gap tap-floor), so `culm check` reports it on a page that holds one. The other four looks are exact.
 
 `shadcn.badge` is **not exact yet**: it matches shadcn v4 in every measured cell (span and link, six variants) except two gaps in beta.9: dark-after-state (the destructive link badge shows no hover change in dark and keeps the light focus ring) and tap-floor (the link badge is 22 px tall, under the 24 px core lets a plug-in allow, so `culm check` reports it). Its label is `label` on the `default` look and `linkLabel` and `link` on the `link` look. Measurements: `packages/base/gate/reference/SOURCE.md`, Gaps.
 

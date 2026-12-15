@@ -10,6 +10,7 @@ import { checkboxBlock, radioGroupBlock, nativeSelectBlock } from './blocks/choi
 import { fieldBlock } from './blocks/field.ts'
 import { formBlock } from './blocks/form.ts'
 import { kbd } from './blocks/kbd.ts'
+import { markerBlock } from './blocks/marker.ts'
 import { progress } from './blocks/progress.ts'
 import { table } from './blocks/table.ts'
 import { looks } from './looks.ts'
@@ -29,6 +30,7 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.button', part: '$root' },
     // the badge as an <a> is 22 px tall (text-xs over 16, padding 3): shadcn's own size; the span look is no target
     { rule: 'tap-target', block: 'shadcn.badge', part: 'link' },
+    { rule: 'tap-target', block: 'shadcn.marker', part: 'link' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b1' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b2' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b3' },
@@ -36,7 +38,7 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.card', part: 'cardaction' },
     { rule: 'tap-target', block: 'shadcn.form', part: 'submit' },
   ],
-  blocks: [accordion, alertBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, kbd, progress, radioGroupBlock, nativeSelectBlock, table],
+  blocks: [accordion, alertBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, kbd, markerBlock, progress, radioGroupBlock, nativeSelectBlock, table],
 }
 
 export default plugin
