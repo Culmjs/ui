@@ -110,26 +110,12 @@ test('Field responsive in a FieldGroup 400 px wide is a column in shadcn at ever
   assert.ok(cells.filter((c) => c.width === 390).every((c) => c.over <= 10), cells.filter((c) => c.width === 390).map(desc).join())
 })
 
-// The gate shoots a 900 px viewport and a clip below it reads as blank: a light cell then reads 0 whatever is drawn (seen while splitting the pages: the responsive child at 390 light read 0 on a page of twelve children and 10,252 once it fit). So every gated element, with the gate's 6 px of padding, must end inside 900 px on both pages at every width.
-const FOLD = 900
-test('every gated element ends inside the gate\'s 900 px viewport, with its 6 px of padding, at 1280, 834 and 390 px', { timeout: 60_000 }, async () => {
-  for (const [name, html] of [['field-parts.html', parts], ['Culm field parts', partsPage], ['field-orientations.html', orientations], ['Culm field orientations', orientationsPage]] as const)
-    for (const w of [1280, 834, 390] as const) {
-      const page = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, FOLD)
-      try {
-        const bottoms = await page.eval<number[]>(`[...document.querySelectorAll('main > div > *')].map((e) => e.getBoundingClientRect().bottom)`)
-        assert.ok(bottoms.length >= 4, `${name} ${w}: ${bottoms.length} children`)
-        assert.ok(Math.max(...bottoms) + 6 <= FOLD, `${name} at ${w} px ends at ${Math.max(...bottoms) + 6}`)
-      } finally {
-        await page.close()
-      }
-    }
-})
+// A clip below the gate's 900 px viewport shoots blank (two blank clips read 0): the gate itself now throws on one (packages/base `gate.spec.ts`), so a page that grows past the fold fails here.
 
 test('the responsive Field is a row at 1280 and 834 and a column at 390 on both pages; at 520 px shadcn\'s group (472 px, over 448) is a row and the Culm phone layer a column', { timeout: 60_000 }, async () => {
   // the responsive Field's flex direction, read from the browser
   const direction = async (html: string, w: number) => {
-    const page = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, FOLD)
+    const page = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, 900)
     try {
       return await page.eval<string>(`getComputedStyle(document.querySelector('main > div > :nth-child(3)').firstElementChild).flexDirection`)
     } finally {

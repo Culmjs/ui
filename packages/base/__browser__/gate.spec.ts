@@ -27,3 +27,15 @@ test('#171717 vs #1a1a1a (Δ3): over > 10', async () => {
 test('#171717 vs #191919 (Δ2): over = 0', async () => {
   for (const c of await run(box(8, '#171717'), box(8, '#191919'))) assert.equal(c.over, 0, JSON.stringify(c))
 })
+
+// A clip below the 900 px viewport shoots blank on both pages, so two different elements would read 0: the gate refuses it (and a hover there would miss).
+const below = (top: number, bg: string) =>
+  `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff"><div style="height:2000px"><div id="box" style="position:absolute;left:24px;top:${top}px;width:120px;height:36px;background:${bg}"></div></div>`
+
+test('an element below the fold: the gate throws and names the selector, for rest and hover', async () => {
+  for (const states of [['rest'], ['hover']] as const)
+    await assert.rejects(gate({ reference: below(1000, '#171717'), culm: below(1000, '#ff0000'), selector: '#box', states: [...states] }), /gate: #box .*outside the 1280 x 900 viewport/)
+  // the last row that fits, 900 - 6 px of padding - 36 px, still shoots and still tells the two apart
+  const cells = await gate({ reference: below(858, '#171717'), culm: below(858, '#ff0000'), selector: '#box', states: ['rest'] })
+  for (const c of cells) assert.ok(c.over > MAX_OVER, JSON.stringify(c))
+})

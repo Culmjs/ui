@@ -33,8 +33,10 @@ export async function compare(page: Page, a: string, b: string): Promise<{ over:
   })()`)
 }
 
+const VIEWPORT_H = 900
+
 async function load(page: Page, url: string, width: number, pause?: number) {
-  await page.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false })
+  await page.send('Emulation.setDeviceMetricsOverride', { width, height: VIEWPORT_H, deviceScaleFactor: 1, mobile: false })
   await page.send('Page.navigate', { url })
   for (let i = 0; i < 200; i++) {
     if (await page.eval<boolean>(`location.href === ${JSON.stringify(url)} && document.readyState === 'complete'`)) break
@@ -47,7 +49,7 @@ async function load(page: Page, url: string, width: number, pause?: number) {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** One page's shots of `selector`, every scheme and state, at the width in force. */
-async function shoot(page: Page, selector: string, states: State[]) {
+async function shoot(page: Page, selector: string, states: State[], width: number) {
   const out = new Map<string, string>()
   for (const scheme of SCHEMES) {
     await page.setScheme(scheme)
@@ -58,6 +60,9 @@ async function shoot(page: Page, selector: string, states: State[]) {
       const r = await page.eval<{ x: number; y: number; w: number; h: number }>(
         `(() => { const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height } })()`,
       )
+      // A clip outside the viewport shoots blank on both pages and two blank clips read 0 (and a hover there misses): refuse it.
+      if (Math.ceil(r.y + r.h) + PAD > VIEWPORT_H || Math.ceil(r.x + r.w) + PAD > width)
+        throw new Error(`gate: ${selector} (${scheme}, ${state}, ${width} px) ends at ${Math.ceil(r.x + r.w) + PAD} x ${Math.ceil(r.y + r.h) + PAD} with its ${PAD} px of padding, outside the ${width} x ${VIEWPORT_H} viewport: the shot would be blank`)
       if (state === 'hover') await page.hover(r.x + r.w / 2, r.y + r.h / 2)
       await wait(SETTLE_MS)
       const x = Math.max(0, Math.floor(r.x) - PAD)
@@ -84,14 +89,14 @@ export async function gate(opts: {
   await writeFile(join(dir, 'reference.html'), opts.reference)
   await writeFile(join(dir, 'culm.html'), opts.culm)
   const url = (f: string) => pathToFileURL(join(dir, f)).href
-  const page = await openPage('about:blank', WIDTHS[0], 900)
+  const page = await openPage('about:blank', WIDTHS[0], VIEWPORT_H)
   try {
     const shots: { width: number; ref: Map<string, string>; culm: Map<string, string> }[] = []
     for (const width of WIDTHS) {
       await load(page, url('reference.html'), width, opts.pause)
-      const ref = await shoot(page, opts.selector, opts.states)
+      const ref = await shoot(page, opts.selector, opts.states, width)
       await load(page, url('culm.html'), width, opts.pause)
-      shots.push({ width, ref, culm: await shoot(page, opts.selector, opts.states) })
+      shots.push({ width, ref, culm: await shoot(page, opts.selector, opts.states, width) })
     }
     await load(page, 'about:blank', WIDTHS[0])
     const cells: Cell[] = []

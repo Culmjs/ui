@@ -73,7 +73,7 @@ test('each look inserts and validates on emptySite', () => {
   for (const look of ['contact', 'signup', 'with-error']) assert.deepEqual(validateSite(siteWith(inserted(look)), registry), [], look)
 })
 
-test('submit, emailLabel and formId apply and read back on both looks', () => {
+test('submit, emailLabel and formId apply and read back on all three looks', () => {
   for (const look of ['contact', 'signup', 'with-error']) {
     let root = inserted(look)
     for (const [k, v] of [['submit', 'Join'], ['emailLabel', 'Your email'], ['formId', 'news']] as const) {
@@ -108,6 +108,18 @@ test('with-error is the contact form with its email as the field block\'s invali
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
   assert.match(page.html, /Please enter a valid email address\./)
   assert.equal(readSettings(registry, root).formId, 'with-error')
+})
+
+test('emailLabel reaches the failed email on with-error, nested under emailfield, and the error stays', () => {
+  const r = applySetting(registry, inserted('with-error'), 'emailLabel', 'Work email')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  const [email, error] = r.root.children![1].children!
+  assert.equal(email.props?.label, 'Work email')
+  assert.deepEqual(error.props?.runs, [{ text: 'Please enter a valid email address.' }])
+  assert.equal(readSettings(registry, r.root).emailLabel, 'Work email')
+  const page = compilePage(siteWith(r.root), 'home', { registry })
+  assert.ok(page.ok)
+  assert.match(page.html, />Work email<input name="email"/)
 })
 
 // The kit's own rule for the email control: the :focus-visible rule that carries the 3 px ring, on the class the <input> wears.
