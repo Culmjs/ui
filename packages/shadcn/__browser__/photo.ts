@@ -1,0 +1,5 @@
+// A 400 x 200 SVG (four stripes and a white disc) as a data URI: the picture both gate pages draw, so object-fit and the clip show in the pixels. The Culm side writes PLACEHOLDER as the image's address (core takes no data: address) and the spec swaps it for PHOTO in the compiled page.
+export const PHOTO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgNDAwIDIwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNlMTFkNDgiLz48cmVjdCB4PSIxMDAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMTZhMzRhIi8+PHJlY3QgeD0iMjAwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzI1NjNlYiIvPjxyZWN0IHg9IjMwMCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNlYWIzMDgiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxMDAiIHI9IjYwIiBmaWxsPSIjZmZmZmZmIi8+PC9zdmc+'
+export const PLACEHOLDER = 'https://photo.test/p.png'
+/** The compiled page with the placeholder address replaced by the photo. */
+export const withPhoto = (html: string) => html.replaceAll(PLACEHOLDER, PHOTO)

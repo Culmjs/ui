@@ -75,3 +75,35 @@ test('on a site without centreMaxWidth every text control sits inside its field 
     await page.close()
   }
 })
+
+// The kit's display blocks (no field in them) on the same site: nothing inside a block leaves its box, and no block overlaps the next. Task 8a adds one block at a time.
+const DISPLAY = [
+  ['shadcn.aspect-ratio', '16-9', [['src', 'https://example.com/a.jpg']]],
+  ['shadcn.aspect-ratio', '1-1', [['src', 'https://example.com/a.jpg']]],
+] as const
+
+test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {
+  const site = emptySite('Ada', look)
+  assert.ok(!site.centreMaxWidth)
+  const root = site.pages[0].root
+  root.style = { base: { padding: 24, gap: 16 } }
+  root.children = DISPLAY.map(([b, l, s], i) => block(`d${i}`, b, l, [...s] as [string, string][]))
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+  const page = await openPage(`data:text/html;base64,${Buffer.from(compiled.html).toString('base64')}`, 390, 900)
+  try {
+    const boxes = await page.eval<{ top: number; bottom: number; inside: boolean; what: string }[]>(`[...document.querySelectorAll('main > div > *')].map((w) => {
+      const r = w.getBoundingClientRect()
+      const inner = [...w.querySelectorAll('img,button,a,svg,p,span')].map((c) => c.getBoundingClientRect())
+      return { top: r.top, bottom: r.bottom, what: w.tagName + ' ' + (w.textContent || '').slice(0, 20), inside: inner.every((c) => c.top >= r.top - 0.5 && c.bottom <= r.bottom + 0.5 && c.left >= r.left - 0.5 && c.right <= r.right + 0.5) }
+    })`)
+    assert.equal(boxes.length, DISPLAY.length)
+    const bad = boxes.flatMap((b, i) => [
+      ...(b.inside ? [] : [`${i} ${b.what}: a part is outside its block`]),
+      ...(i > 0 && boxes[i - 1].bottom > b.top + 0.5 ? [`${i - 1} and ${i} overlap by ${(boxes[i - 1].bottom - b.top).toFixed(1)} px`] : []),
+    ])
+    assert.deepEqual(bad, [])
+  } finally {
+    await page.close()
+  }
+})
