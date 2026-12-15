@@ -35,11 +35,14 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.marker` | `default`, `with-icon`, `separator`, `border`, `link` | site and surface: `row`, `text`, plus `icon` for `with-icon`, `grid` for `separator`, `button` for `link`. `link` is **not exact yet** (tap-floor), see below |
 | `shadcn.separator` | `default`; setting `orientation` (`horizontal`, `vertical`) | site and surface: `box`. A vertical one needs a parent with a height |
 | `shadcn.skeleton` | `line`, `circle`, `card`; settings `width`, `height` (px). **Not exact yet**, see below | site and surface: `box` |
+| `shadcn.spinner` | `default`, `muted`. **Not exact yet**, see below | site and surface: `shape` |
 | `shadcn.alert` | `default`, `with-icon`; variants `default`, `destructive` | site and surface: `column`, `text`, plus `row` and `icon` for `with-icon` |
 | `shadcn.button-group` | | site and surface: `row`, `button` |
 | `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` |
 | `shadcn.table` | `simple` | site and surface: `column`, `table`, `table-row`, `table-cell`, `text`. Rows x columns: in a surface (160 elements, shared with other nodes) 2 + rows x (1 + 2 x cols) is at most 156; a site's cap is 2,000 nodes |
 | `shadcn.progress` | `static`, `reading` | `static`: site and surface (`column`, `row`, `text`, `box`). `reading` is site only (rule `surface.trigger`) |
+
+`shadcn.spinner` is **not exact yet**: its glyph, size and colour match shadcn v4 on the first frame in every cell (5 to 6 pixels over from butt caps, inside the gate), but it does not turn (`animate-spin`): core has no keyframes, so it is drawn still and the quarter-turn frame is over the gate (gap animate-spin).
 
 `shadcn.skeleton` is **not exact yet**: its shape, size and colour match shadcn v4 on the first frame in every cell, but it does not pulse (`animate-pulse`): core has no keyframes, so it is drawn still at opacity 1 and the mid-cycle frame is over the gate (gap animate-pulse).
 

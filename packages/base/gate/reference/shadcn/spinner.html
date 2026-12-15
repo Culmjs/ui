@@ -1,0 +1,10 @@
+<!-- shadcn-ui/ui apps/v4/registry/new-york-v4/ui/spinner.tsx at c666d3cf934de461faf5ebfb24717cf06ab3bbd5: the class string of Spinner, "size-4 animate-spin", on lucide-react's Loader2Icon (an alias of loader-circle), role="status" aria-label="Loading".
+     The svg is lucide's own attributes: 24 x 24 viewBox, no fill, stroke currentColor, width 2, round caps and joins; the path is `M21 12a9 9 0 1 1-6.219-8.56`.
+     animate-spin is `animation: spin 1s linear infinite` with `@keyframes spin { to { transform: rotate(360deg) } }`, which core cannot express. The gate shoots it twice: paused at the first frame (0 degrees) and paused 250 ms in (90 degrees).
+     Children of the column: 1 the spinner (in the page's text colour), 2 the same spinner in muted-foreground (text-muted-foreground, the way shadcn's docs colour one). -->
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="status" aria-label="Loading" class="size-4 animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="status" aria-label="Loading" class="size-4 animate-spin text-muted-foreground"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+  </div>
+</main>
