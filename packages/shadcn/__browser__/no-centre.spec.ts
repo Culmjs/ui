@@ -98,6 +98,10 @@ const DISPLAY = [
   ['shadcn.item-group', 'default', []],
   ['shadcn.item-group', 'separated', [['variant', 'outline']]],
   ...['h1', 'h2', 'h3', 'h4', 'p', 'blockquote', 'list', 'code', 'p-with-code', 'lead', 'large', 'small', 'muted', 'table'].map((l) => ['shadcn.typography', l, []] as const),
+  // the reactions overhang their bubble by design (`translate-y-3/4`), so they are left out of the check below; the bubble itself, its link and its group stay inside
+  ...['default', 'link', 'group', 'confirm'].map((l) => ['shadcn.bubble', l, []] as const),
+  ...['default', 'secondary', 'muted', 'tinted', 'outline', 'ghost', 'destructive'].map((v) => ['shadcn.bubble', 'default', [['variant', v], ['align', 'end'], ['reactions', 'show'], ['side', 'top']]] as const),
+  ['shadcn.bubble', 'link', [['variant', 'outline'], ['align', 'end']]],
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {
@@ -112,7 +116,7 @@ test('on a site without centreMaxWidth the display blocks hold their parts insid
   try {
     const boxes = await page.eval<{ top: number; bottom: number; inside: boolean; what: string }[]>(`[...document.querySelectorAll('main > div > *')].map((w) => {
       const r = w.getBoundingClientRect()
-      const inner = [...w.querySelectorAll('img,button,a,svg,p,span')].map((c) => c.getBoundingClientRect()).filter((c) => c.width || c.height)
+      const inner = [...w.querySelectorAll('img,button,a,svg,p,span')].filter((e) => { for (let n = e; n && n !== w; n = n.parentElement) { const st = getComputedStyle(n); if (st.position === 'absolute' && st.transform !== 'none') return false } return true }).map((c) => c.getBoundingClientRect()).filter((c) => c.width || c.height)
       return { top: r.top, bottom: r.bottom, what: w.tagName + ' ' + (w.textContent || '').slice(0, 20), inside: inner.every((c) => c.top >= r.top - 0.5 && c.bottom <= r.bottom + 0.5 && c.left >= r.left - 0.5 && c.right <= r.right + 0.5) }
     })`)
     assert.equal(boxes.length, DISPLAY.length)

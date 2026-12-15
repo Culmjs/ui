@@ -43,6 +43,7 @@ export const VALUES = {
     'ring-50': ['#a1a1a180', '#73737380'],
     'secondary-80': ['#f5f5f5cc', '#262626cc'],
     'secondary-90': ['#f5f5f5e6', '#262626e6'],
+    tinted: ['#e8e8e8', '#2e2e2e'],
   },
   stone: {
     background: ['#ffffff', '#0c0a09'],
@@ -76,6 +77,7 @@ export const VALUES = {
     'ring-50': ['#a6a09b80', '#79716b80'],
     'secondary-80': ['#f5f5f4cc', '#292524cc'],
     'secondary-90': ['#f5f5f4e6', '#292524e6'],
+    tinted: ['#e9e7e6', '#2e2e2d'],
   },
   zinc: {
     background: ['#ffffff', '#09090b'],
@@ -109,6 +111,7 @@ export const VALUES = {
     'ring-50': ['#9f9fa980', '#71717b80'],
     'secondary-80': ['#f4f4f5cc', '#27272acc'],
     'secondary-90': ['#f4f4f5e6', '#27272ae6'],
+    tinted: ['#e7e8e9', '#2e2e2f'],
   },
   gray: {
     background: ['#ffffff', '#030712'],
@@ -142,6 +145,7 @@ export const VALUES = {
     'ring-50': ['#99a1af80', '#6a728280'],
     'secondary-80': ['#f3f4f6cc', '#1e2939cc'],
     'secondary-90': ['#f3f4f6e6', '#1e2939e6'],
+    tinted: ['#e3e8f1', '#2d2e2f'],
   },
   slate: {
     background: ['#ffffff', '#020618'],
@@ -175,13 +179,14 @@ export const VALUES = {
     'ring-50': ['#90a1b980', '#6a728280'],
     'secondary-80': ['#f1f5f9cc', '#1d293dcc'],
     'secondary-90': ['#f1f5f9e6', '#1d293de6'],
+    tinted: ['#e2e8f4', '#2c2e30'],
   },
 } as const satisfies Record<string, Record<string, Pair>>
 
 export type LookName = keyof typeof VALUES
 
 /** The palette's colour names, in order: `shadcn-<name>`. */
-export const NAMES = ['background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground', 'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground', 'accent', 'accent-foreground', 'destructive', 'border', 'input', 'ring', 'accent-50', 'input-30', 'input-50', 'input-80', 'muted-50', 'primary-5', 'primary-10', 'primary-20', 'primary-80', 'primary-90', 'ring-50', 'secondary-80', 'secondary-90'] as const
+export const NAMES = ['background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground', 'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground', 'accent', 'accent-foreground', 'destructive', 'border', 'input', 'ring', 'accent-50', 'input-30', 'input-50', 'input-80', 'muted-50', 'primary-5', 'primary-10', 'primary-20', 'primary-80', 'primary-90', 'ring-50', 'secondary-80', 'secondary-90', 'tinted'] as const
 
 /** `--destructive` is the same in all five bases, so its opacity modifiers are shared constants, not palette colours (core caps a plug-in at 32 colours). `light` goes in the layer that applies; `dark` in the node's `dark` style layer. */
 export const DESTRUCTIVE_TINT: Record<10 | 20 | 30 | 40 | 60 | 80 | 90, { light: Hex; dark: Hex }> = {

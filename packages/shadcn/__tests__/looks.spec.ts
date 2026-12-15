@@ -31,12 +31,12 @@ for (const [, name, body] of SOURCE.matchAll(/^### (\w+)\n\n```css\n([\s\S]*?)``
 const opacity = [...SOURCE.matchAll(/^\| ([a-z-]+-\d+) \| ([a-z-]+) \| (\d+) \| ([^|]+) \|/gm)].map(([, id, v, n, where]) => ({ id, v, n: Number(n), where: where.trim() }))
 const inPalette = opacity.filter((o) => o.where === 'palette')
 
-test('the 18 base colours, the 13 opacity entries and 2 shadows, all shadcn-*, each with a dark value; 31 colours, within core\'s cap of 32', () => {
+test('the 18 base colours, the 13 opacity entries, tinted and 2 shadows, all shadcn-*, each with a dark value; 32 colours, core\'s cap', () => {
   assert.equal(palette.namespace, 'shadcn')
   const colors = palette.colors!
-  assert.equal(colors.length, 31)
+  assert.equal(colors.length, 32)
   assert.ok(colors.length <= 32)
-  assert.deepEqual(colors.map((x) => x.id), [...BASE_VARS, ...inPalette.map((o) => o.id)].map((n) => `shadcn-${n}`))
+  assert.deepEqual(colors.map((x) => x.id), [...BASE_VARS, ...inPalette.map((o) => o.id), 'tinted'].map((n) => `shadcn-${n}`))
   assert.equal(inPalette.length, 13)
   for (const x of colors) {
     assert.match(x.id, /^shadcn-/)
@@ -84,6 +84,9 @@ test('every value equals the oklch→hex of SOURCE.md\'s value', () => {
     const got = new Map(l.styles!.colors!.map((x) => [x.id, [x.value, x.darkValue]]))
     for (const v of BASE_VARS) assert.deepEqual(got.get(`shadcn-${v}`), want(v, light[v], dark[v]), `${b} ${v}`)
     for (const o of inPalette) assert.deepEqual(got.get(`shadcn-${o.id}`), want(o.id, light[o.v], dark[o.v], o.n), `${b} ${o.id}`)
+    // shadcn-tinted is `oklch(from var(--primary) 0.93 calc(c*0.4) h)` (0.3 in dark): the primary's chroma and hue at a fixed lightness
+    const tinted = (primary: string, lightness: number) => { const [, , C, H] = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(primary)!; return oklchToHex(`oklch(${lightness} ${Number(C) * 0.4} ${H})`) }
+    assert.deepEqual(got.get('shadcn-tinted'), [tinted(light.primary, 0.93), tinted(dark.primary, 0.3)], `${b} tinted`)
     // the table in palette.ts is the same data
     for (const [id, [lv, dv]] of got) assert.deepEqual((VALUES[b] as Record<string, readonly string[]>)[id.slice(7)], [lv, dv])
     assert.deepEqual([l.bg, l.ink, l.brand, l.darkBg, l.darkInk, l.darkBrand], [oklchToHex(light.background), oklchToHex(light.foreground), oklchToHex(light.primary), oklchToHex(dark.background), oklchToHex(dark.foreground), oklchToHex(dark.primary)], `${b} bg ink brand`)

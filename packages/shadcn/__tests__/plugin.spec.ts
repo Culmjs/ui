@@ -8,11 +8,11 @@ test('the declaration is accepted and the registry takes it', () => {
   createRegistry().use(ui)
 })
 
-test('the plug-in is @culmjs/ui-shadcn with exactly these 34 block ids', () => {
+test('the plug-in is @culmjs/ui-shadcn with exactly these 35 block ids', () => {
   assert.equal(ui.name, '@culmjs/ui-shadcn')
   const registry = createRegistry()
   registry.use(ui)
   const ids = registry.blocks().map(b => b.id)
-  assert.deepEqual([...ids].sort(), ['shadcn.accordion', 'shadcn.alert', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.badge', 'shadcn.button', 'shadcn.button-group', 'shadcn.card', 'shadcn.checkbox', 'shadcn.dialog', 'shadcn.empty', 'shadcn.field', 'shadcn.field-layout', 'shadcn.field-separator', 'shadcn.field-text', 'shadcn.form', 'shadcn.input', 'shadcn.input-group', 'shadcn.item', 'shadcn.item-group', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.native-select', 'shadcn.progress', 'shadcn.radio-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.switch', 'shadcn.table', 'shadcn.textarea', 'shadcn.typography'])
+  assert.deepEqual([...ids].sort(), ['shadcn.accordion', 'shadcn.alert', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.badge', 'shadcn.bubble', 'shadcn.button', 'shadcn.button-group', 'shadcn.card', 'shadcn.checkbox', 'shadcn.dialog', 'shadcn.empty', 'shadcn.field', 'shadcn.field-layout', 'shadcn.field-separator', 'shadcn.field-text', 'shadcn.form', 'shadcn.input', 'shadcn.input-group', 'shadcn.item', 'shadcn.item-group', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.native-select', 'shadcn.progress', 'shadcn.radio-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.switch', 'shadcn.table', 'shadcn.textarea', 'shadcn.typography'])
   assert.ok(ids.every(id => !/^ui\./.test(id)))
 })
