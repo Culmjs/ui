@@ -1,0 +1,10 @@
+<!-- shadcn-ui/ui apps/v4/registry/new-york-v4/ui/skeleton.tsx at c666d3cf934de461faf5ebfb24717cf06ab3bbd5: the class string of Skeleton, "animate-pulse rounded-md bg-accent", with the size classes the shadcn docs demo gives it (cn() = tailwind-merge: rounded-full and rounded-xl replace rounded-md).
+     Children of the column, in order: 1 line (h-4 w-[250px]); 2 circle (size-12 rounded-full); 3 card (h-[125px] w-[250px] rounded-xl).
+     animate-pulse is `animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite` with `@keyframes pulse { 50% { opacity: 0.5 } }`, which core cannot express. The gate shoots it twice: paused at the first frame (opacity 1) and paused 1000 ms in (opacity 0.5). -->
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <div data-slot="skeleton" class="animate-pulse rounded-md bg-accent h-4 w-[250px]"></div>
+    <div data-slot="skeleton" class="animate-pulse bg-accent size-12 rounded-full"></div>
+    <div data-slot="skeleton" class="animate-pulse bg-accent h-[125px] w-[250px] rounded-xl"></div>
+  </div>
+</main>

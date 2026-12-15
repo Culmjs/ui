@@ -43,7 +43,7 @@ async function serve(site: string, jsonOps = false) {
   return { call, tools: async () => (await client.listTools()).tools.map((t) => t.name), close: () => client.close() }
 }
 
-test('MCP --full: catalogue blocks lists all seventeen ids in order; an insert and a setting change apply', async () => {
+test('MCP --full: catalogue blocks lists all eighteen ids in order; an insert and a setting change apply', async () => {
   const [kit, bare] = [await kitSite(), await kitSite([])]
   const withKit = await serve(kit)
   const without = await serve(bare)
@@ -51,7 +51,7 @@ test('MCP --full: catalogue blocks lists all seventeen ids in order; an insert a
     const cat = await withKit.call('catalogue', { what: 'blocks' })
     assert.equal(cat.error, false)
     const rows = cat.json.rows as { block: string }[]
-    assert.deepEqual(rows.map((r) => r.block), ['shadcn.accordion', 'shadcn.alert', 'shadcn.badge', 'shadcn.button', 'shadcn.button-group', 'shadcn.card', 'shadcn.checkbox', 'shadcn.dialog', 'shadcn.field', 'shadcn.form', 'shadcn.kbd', 'shadcn.marker', 'shadcn.separator', 'shadcn.progress', 'shadcn.radio-group', 'shadcn.native-select', 'shadcn.table'])
+    assert.deepEqual(rows.map((r) => r.block), ['shadcn.accordion', 'shadcn.alert', 'shadcn.badge', 'shadcn.button', 'shadcn.button-group', 'shadcn.card', 'shadcn.checkbox', 'shadcn.dialog', 'shadcn.field', 'shadcn.form', 'shadcn.kbd', 'shadcn.marker', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.progress', 'shadcn.radio-group', 'shadcn.native-select', 'shadcn.table'])
 
     // unknown 3: what the kit adds to the one reply an agent reads to learn the blocks
     const bareText = (await without.call('catalogue', { what: 'blocks' })).text
@@ -177,7 +177,7 @@ test('surface: describeSurface lists only profile.blocks, and each block costs t
   assert.ok(d.ok)
   console.log(`SPIKE describeSurface (${d.text.length} chars):\n${d.text}`)
   assert.ok(d.text.includes('- shadcn.button (looks: default)') && d.text.includes('- shadcn.card (looks: plain, with-footer, with-action, with-card-action)'))
-  assert.ok(!d.text.includes('shadcn.dialog') && !d.text.includes('shadcn.form') && !d.text.includes('shadcn.native-select') && !d.text.includes('shadcn.alert') && !d.text.includes('shadcn.badge') && !d.text.includes('shadcn.button-group') && !d.text.includes('shadcn.accordion') && !d.text.includes('shadcn.table') && !d.text.includes('shadcn.progress') && !d.text.includes('shadcn.kbd') && !d.text.includes('shadcn.marker') && !d.text.includes('shadcn.separator'), 'a block outside profile.blocks is not listed')
+  assert.ok(!d.text.includes('shadcn.dialog') && !d.text.includes('shadcn.form') && !d.text.includes('shadcn.native-select') && !d.text.includes('shadcn.alert') && !d.text.includes('shadcn.badge') && !d.text.includes('shadcn.button-group') && !d.text.includes('shadcn.accordion') && !d.text.includes('shadcn.table') && !d.text.includes('shadcn.progress') && !d.text.includes('shadcn.kbd') && !d.text.includes('shadcn.marker') && !d.text.includes('shadcn.separator') && !d.text.includes('shadcn.skeleton'), 'a block outside profile.blocks is not listed')
   const bg = describeSurface(registry, { ...profile, blocks: ['shadcn.button-group'] })
   assert.ok(bg.ok)
   assert.ok(bg.text.includes('- shadcn.button-group (looks: default)'), bg.text)

@@ -34,11 +34,14 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.kbd` | `key`, `group` (a `KbdGroup` of three keys) | site and surface: `row`, `text` |
 | `shadcn.marker` | `default`, `with-icon`, `separator`, `border`, `link` | site and surface: `row`, `text`, plus `icon` for `with-icon`, `grid` for `separator`, `button` for `link`. `link` is **not exact yet** (tap-floor), see below |
 | `shadcn.separator` | `default`; setting `orientation` (`horizontal`, `vertical`) | site and surface: `box`. A vertical one needs a parent with a height |
+| `shadcn.skeleton` | `line`, `circle`, `card`; settings `width`, `height` (px). **Not exact yet**, see below | site and surface: `box` |
 | `shadcn.alert` | `default`, `with-icon`; variants `default`, `destructive` | site and surface: `column`, `text`, plus `row` and `icon` for `with-icon` |
 | `shadcn.button-group` | | site and surface: `row`, `button` |
 | `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` |
 | `shadcn.table` | `simple` | site and surface: `column`, `table`, `table-row`, `table-cell`, `text`. Rows x columns: in a surface (160 elements, shared with other nodes) 2 + rows x (1 + 2 x cols) is at most 156; a site's cap is 2,000 nodes |
 | `shadcn.progress` | `static`, `reading` | `static`: site and surface (`column`, `row`, `text`, `box`). `reading` is site only (rule `surface.trigger`) |
+
+`shadcn.skeleton` is **not exact yet**: its shape, size and colour match shadcn v4 on the first frame in every cell, but it does not pulse (`animate-pulse`): core has no keyframes, so it is drawn still at opacity 1 and the mid-cycle frame is over the gate (gap animate-pulse).
 
 `shadcn.marker`'s `link` look is **not exact yet**: every cell matches shadcn v4 (rest and hover), but the marker as an `<a>` is 20 px tall, under the 24 px core lets a plug-in allow (gap tap-floor), so `culm check` reports it on a page that holds one. The other four looks are exact.
 

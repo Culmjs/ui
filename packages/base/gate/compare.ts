@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { openPage, type Page } from '../src/chrome.ts'
+import { openPage, pauseAnimations, type Page } from '../src/chrome.ts'
 
 /** The spec's pass rule: at most 10 pixels per clip with any channel |Δ| > 2, anti-aliased pixels included. */
 export const MAX_OVER = 10
@@ -33,7 +33,7 @@ export async function compare(page: Page, a: string, b: string): Promise<{ over:
   })()`)
 }
 
-async function load(page: Page, url: string, width: number) {
+async function load(page: Page, url: string, width: number, pause?: number) {
   await page.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false })
   await page.send('Page.navigate', { url })
   for (let i = 0; i < 200; i++) {
@@ -41,6 +41,7 @@ async function load(page: Page, url: string, width: number) {
     await new Promise((r) => setTimeout(r, 25))
   }
   await page.eval('document.fonts.ready.then(() => true)')
+  if (pause !== undefined) await pauseAnimations(page, pause)
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -71,7 +72,14 @@ async function shoot(page: Page, selector: string, states: State[]) {
  * Two self-contained HTML pages, the element `selector` on each, every width x scheme x state: the pixels over the noise floor per cell.
  * Light and dark are prefers-color-scheme emulation at deviceScaleFactor 1.
  */
-export async function gate(opts: { reference: string; culm: string; selector: string; states: State[] }): Promise<Cell[]> {
+export async function gate(opts: {
+  reference: string
+  culm: string
+  selector: string
+  states: State[]
+  /** Opt in: freeze every animation `pause` ms into its cycle on both pages before each shot (0 is the first frame). Without it nothing is frozen. */
+  pause?: number
+}): Promise<Cell[]> {
   const dir = await mkdtemp(join(tmpdir(), 'culm-gate-'))
   await writeFile(join(dir, 'reference.html'), opts.reference)
   await writeFile(join(dir, 'culm.html'), opts.culm)
@@ -80,9 +88,9 @@ export async function gate(opts: { reference: string; culm: string; selector: st
   try {
     const shots: { width: number; ref: Map<string, string>; culm: Map<string, string> }[] = []
     for (const width of WIDTHS) {
-      await load(page, url('reference.html'), width)
+      await load(page, url('reference.html'), width, opts.pause)
       const ref = await shoot(page, opts.selector, opts.states)
-      await load(page, url('culm.html'), width)
+      await load(page, url('culm.html'), width, opts.pause)
       shots.push({ width, ref, culm: await shoot(page, opts.selector, opts.states) })
     }
     await load(page, 'about:blank', WIDTHS[0])
