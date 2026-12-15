@@ -125,7 +125,7 @@ const stateWrites = (s: (typeof STATES)[number]) => {
   const w: Record<string, unknown> = {
     '$root.style.base.border': s === 'idle' ? { ...rest, style: 'dashed' } : err ? { width: 1, color: tint[30].light } : rest,
     ...(err ? { '$root.style.dark.borderColor': tint[30].dark } : {}),
-    // the trigger's focus ring redraws the border: the error border's colour (its light value only: a focus layer has no dark twin, gap attachment-focus-ring)
+    // the trigger's focus ring redraws the border: the error border's colour (its light value only: a focus layer has no dark twin, and a per-scheme destructive-30 palette colour is blocked by the 32-colour cap and core's missing opacity modifier; gap attachment-focus-ring)
     'trigger.style.focus.shadow': [ring(err ? tint[30].light : c('border'), 1), ring(c('card'), 1), ring(c('ring-50'), 2)],
     'description.style.base.color': err ? tint[80].light : c('muted-foreground'),
     ...(err ? { 'description.style.dark.color': tint[80].dark } : {}),

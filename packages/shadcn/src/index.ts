@@ -65,6 +65,8 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.attachment', part: 'a1' },
     { rule: 'tap-target', block: 'shadcn.attachment', part: 'a2' },
     { rule: 'tap-target', block: 'shadcn.attachment', part: 'trigger' },
+    // the group's cards carry the same buttons with their ids numbered (a11 to a25, trigger1 to trigger5: hidden, as the single card's), the first three cards on the group look and all five on the gallery's
+    ...[1, 2, 3, 4, 5].flatMap((k) => ['a1', 'a2', 'trigger'].map((p) => ({ rule: 'tap-target' as const, block: 'shadcn.attachment-group', part: `${p}${k}` }))),
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b1' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b2' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b3' },

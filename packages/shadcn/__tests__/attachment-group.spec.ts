@@ -112,3 +112,9 @@ test('the guide names the looks, the setting and the surface tier, within 500 ch
   assert.ok(g.length <= 500 && /safe in a surface/i.test(g), g)
   for (const w of [...LOOKS, 'src', 'shadcn.attachment']) assert.ok(g.includes(w), w)
 })
+
+test('the ui plug-in allows a tap target below 44 px on every button of both looks (numbered parts of the group and gallery)', () => {
+  const buttons = new Set(LOOKS.flatMap((look) => nodes(inserted(look)).filter((n) => n.kind === 'button').map((n) => n.id.replace('at1.', ''))))
+  assert.ok(buttons.size >= 10, [...buttons].join())
+  for (const part of buttons) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === ID && a.part === part), part)
+})
