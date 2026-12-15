@@ -106,6 +106,7 @@ const controlsChildren = () => [
           // a number and a date post as name and email: the tick box below posts as subject, so no other field may
           { block: 'shadcn.input', id: 'num1', type: 'number', label: 'Guests', posts: 'name' },
           { block: 'shadcn.input', id: 'date1', type: 'date', label: 'Arrival', posts: 'email' },
+          { block: 'shadcn.native-select', id: 'sel1', label: 'Topic', posts: 'email' },
           { block: 'shadcn.textarea', id: 'msg1', label: 'Message' },
           // a block cannot take children, so the tick box goes in this plain form; it posts as subject, which fld1 (name) leaves free
           { block: 'shadcn.checkbox', id: 'agree1', label: 'I agree to be contacted' },
