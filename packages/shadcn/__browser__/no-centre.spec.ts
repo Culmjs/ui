@@ -109,6 +109,8 @@ const DISPLAY = [
   ...['idle', 'uploading', 'processing', 'error', 'done'].map((st) => ['shadcn.attachment', 'default', [['state', st], ['width', 'fill'], ['trigger', 'show'], ['copy', 'show']]] as const),
   ...['sm', 'xs'].map((sz) => ['shadcn.attachment', 'image', [['size', sz], ['width', 'fill']]] as const),
   ['shadcn.attachment', 'image', [['orientation', 'vertical'], ['state', 'uploading'], ['trigger', 'show']]],
+  ...['default', 'vertical', 'separated', 'vertical-separated', 'text', 'vertical-text'].map((l) => ['shadcn.button-group', l, []] as const),
+  ['shadcn.button-group', 'default', [['variant', 'ghost']]],
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {

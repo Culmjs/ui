@@ -180,7 +180,7 @@ test('surface: describeSurface lists only profile.blocks, and each block costs t
   assert.ok(!d.text.includes('shadcn.dialog') && !d.text.includes('shadcn.form') && !d.text.includes('shadcn.native-select') && !d.text.includes('shadcn.alert') && !d.text.includes('shadcn.badge') && !d.text.includes('shadcn.button-group') && !d.text.includes('shadcn.accordion') && !d.text.includes('shadcn.table') && !d.text.includes('shadcn.progress') && !d.text.includes('shadcn.textarea') && !d.text.includes('shadcn.input') && !d.text.includes('shadcn.label') && !d.text.includes('shadcn.kbd') && !d.text.includes('shadcn.marker') && !d.text.includes('shadcn.separator') && !d.text.includes('shadcn.skeleton') && !d.text.includes('shadcn.spinner'), 'a block outside profile.blocks is not listed')
   const bg = describeSurface(registry, { ...profile, blocks: ['shadcn.button-group'] })
   assert.ok(bg.ok)
-  assert.ok(bg.text.includes('- shadcn.button-group (looks: default)'), bg.text)
+  assert.ok(bg.text.includes('- shadcn.button-group (looks: default, vertical, separated, vertical-separated, text, vertical-text)'), bg.text)
   const ac = describeSurface(registry, { ...profile, blocks: ['shadcn.accordion'] })
   assert.ok(ac.ok)
   assert.ok(ac.text.includes('- shadcn.accordion (looks: faq)'), ac.text)

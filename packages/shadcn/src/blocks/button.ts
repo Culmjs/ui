@@ -47,6 +47,10 @@ const variants: Record<string, Layers> = {
   },
 }
 
+/** A variant's layers (shared with the blocks that write a button's variant). */
+export const variantLayers = (v: string): Layers => variants[v]
+export const VARIANTS = Object.keys(variants)
+
 const tall = (h: number, px: number, gap: number, size: number, line: number): Layers => ({
   base: { width: 'fit', height: { n: h, unit: 'px' }, padding: [0, px, 0, px], gap, size, lineHeight: line / size },
 })

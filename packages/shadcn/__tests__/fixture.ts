@@ -79,6 +79,12 @@ const displayChildren = () => [
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
+// the navigation blocks on a page of their own: the button group moved here from the kit page (its outline buttons weigh 1,347 bytes more than the secondary ones it was, which took the kit page over core's 16,000 byte css ceiling), and the display page had no room for it
+const navChildren = () => [
+  { kind: 'row', id: 'groups', style: { base: { ...wide, gap: 16, wrap: true, align: 'start' } }, children: [{ block: 'shadcn.button-group', id: 'btng1', label1: 'Day', label2: 'Week', label3: 'Month' }, { block: 'shadcn.button-group', id: 'btng2', look: 'vertical', label1: 'Day', label2: 'Week', label3: 'Month' }] },
+  { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
+]
+
 // the form controls on a page of their own: the kit page has no room for them under core's 16,000 byte css ceiling. culm check reads their contrast and tap targets there.
 // the contact form: three fields and a submit, each with the input's full control style, which is 1,400 bytes more than the kit's own fields were; the default kit page cannot hold it under the ceiling
 const contactColumn = () => ({ kind: 'column', id: 'forms', style: { base: { ...wide, gap: 16 } }, children: [{ block: 'shadcn.form', id: 'contact1', look: 'contact' }] })
@@ -147,8 +153,8 @@ const controlsChildren = () => [
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
-/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `controls` the page holds the form controls instead (`controlsChildren`). With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action), the small button and the contact form too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
-export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false, display = false, controls = false): Promise<string> {
+/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `controls` the page holds the form controls instead (`controlsChildren`). With `navigation` the page holds the navigation blocks instead (`navChildren`: the button group, the breadcrumb, the pagination). With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action), the small button and the contact form too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
+export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false, display = false, controls = false, navigation = false): Promise<string> {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
   try {
@@ -173,7 +179,7 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = 
             kind: 'column',
             name: 'Page',
             style: { base: { padding: [40, 16, 40, 16], align: 'center', gap: 16 } },
-            children: display ? displayChildren() : controls ? controlsChildren() : [
+            children: display ? displayChildren() : controls ? controlsChildren() : navigation ? navChildren() : [
               // sticky holds only inside its parent, so the reading bar sits first in the page column, over the site header
               { block: 'shadcn.progress', id: 'prog2', look: 'reading' },
               // the shapes `culm init` writes: sections in a centred inner column, so the blocks sit in a row below a hero
@@ -192,7 +198,6 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = 
                   // one card and no small button by default: the page holds core's 16,000 bytes of css, and the card's palette colours and shadow weigh more than a look token did
                   ...(full ? [{ block: 'shadcn.card', id: 'cardhead', look: 'with-card-action', title: 'Plan', description: 'A card with a CardAction' }] : []),
                   { block: 'shadcn.card', id: 'cardact', look: 'with-action', title: 'Hello', description: 'A card on look tokens', actionLabel: 'See plans' },
-                  { block: 'shadcn.button-group', id: 'btng1', label1: 'Day', label2: 'Week', label3: 'Month' },
                 ],
               },
               // a badge and an alert: their fill and text are read by culm check. Every variant is on the display page (`display`)

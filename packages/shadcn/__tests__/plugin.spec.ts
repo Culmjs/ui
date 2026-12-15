@@ -8,7 +8,7 @@ test('the declaration is accepted and the registry takes it', () => {
   createRegistry().use(ui)
 })
 
-test('the plug-in is @culmjs/ui-shadcn with exactly these 35 block ids', () => {
+test('the plug-in is @culmjs/ui-shadcn with exactly these block ids', () => {
   assert.equal(ui.name, '@culmjs/ui-shadcn')
   const registry = createRegistry()
   registry.use(ui)
