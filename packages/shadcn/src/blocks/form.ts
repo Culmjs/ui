@@ -1,6 +1,6 @@
 import type { BlockDef, Node } from '@culmjs/core'
 import { buttonStyle } from './button.ts'
-import { fieldNode } from './control.ts'
+import { fieldTree, textarea } from './field.ts'
 
 // A static form: it posts to its own page and the deploy host takes the POST. Core's `form` has only `formId`, so there is no success text or action.
 // The look keeps core's default (no `required: false`), so a site refuses to remove it with rule `required`; setRequired false opts out.
@@ -24,7 +24,7 @@ const form = (formId: string, name: string, children: Node[]): Node => ({
   children,
 })
 
-const email = () => fieldNode('email', { name: 'email', input: 'email', label: 'Email', placeholder: 'you@example.com', required: true })
+const email = () => fieldTree('email', 'Email', { name: 'email', input: 'email', label: 'Email', placeholder: 'you@example.com', required: true })
 
 export const formBlock: BlockDef = {
   id: 'shadcn.form',
@@ -38,9 +38,9 @@ export const formBlock: BlockDef = {
       id: 'contact',
       name: 'Contact',
       tree: form('contact', 'Contact form', [
-        fieldNode('name', { name: 'name', label: 'Name' }),
+        fieldTree('name', 'Name', { name: 'name', label: 'Name' }),
         email(),
-        fieldNode('message', { name: 'message', label: 'Message' }),
+        fieldTree('message', 'Message', { name: 'message', label: 'Message' }, textarea),
         submit(),
       ]),
     },

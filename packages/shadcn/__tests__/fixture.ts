@@ -80,7 +80,10 @@ const displayChildren = () => [
 ]
 
 // the form controls on a page of their own: the kit page has no room for them under core's 16,000 byte css ceiling. culm check reads their contrast and tap targets there.
+// the contact form: three fields and a submit, each with the input's full control style, which is 1,400 bytes more than the kit's own fields were; the default kit page cannot hold it under the ceiling
+const contactColumn = () => ({ kind: 'column', id: 'forms', style: { base: { ...wide, gap: 16 } }, children: [{ block: 'shadcn.form', id: 'contact1', look: 'contact' }] })
 const controlsChildren = () => [
+  contactColumn(),
   // two labels side by side: the rule all-stacked wants one row, and a label's contrast is measured
   {
     kind: 'row',
@@ -118,7 +121,7 @@ const controlsChildren = () => [
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
-/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `controls` the page holds the form controls instead (`controlsChildren`). With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action) and the small button too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
+/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `controls` the page holds the form controls instead (`controlsChildren`). With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action), the small button and the contact form too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
 export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false, display = false, controls = false): Promise<string> {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
@@ -200,12 +203,7 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = 
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
                 children: [{ block: 'shadcn.progress', id: 'prog1' }],
               },
-              {
-                kind: 'column',
-                id: 'forms',
-                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
-                children: [{ block: 'shadcn.form', id: 'contact1', look: 'contact' }],
-              },
+              ...(full ? [contactColumn()] : []),
               // alone in a column: a button that stretches or is short on a phone is found here
               {
                 kind: 'column',
@@ -218,7 +216,7 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = 
                 ],
               },
               // a tall empty tail, so the page scrolls well past the reading bar
-              { kind: 'column', id: 'tail', style: { base: { width: 'fill', height: { n: 1200, unit: 'px' } } } },
+              { kind: 'column', id: 'tail', style: { base: { width: 'fill', height: { n: 2000, unit: 'px' } } } },
             ],
           },
         }),

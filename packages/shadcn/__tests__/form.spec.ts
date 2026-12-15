@@ -14,6 +14,7 @@ import {
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
+import { c } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -41,7 +42,8 @@ test('contact holds name, email (required) and message fields, then a submit but
   assert.deepEqual(fields.map((f) => f.props?.name), ['name', 'email', 'message'])
   assert.equal(kids(root)[`${root.id}.email`]?.props?.required, true)
   assert.equal(root.children!.at(-1)!.kind, 'button')
-  for (const f of fields) assert.deepEqual(f.style?.focus?.shadow, { x: 0, y: 0, blur: 0, spread: 2, color: 'brand' })
+  for (const f of fields) assert.deepEqual(f.style?.focus?.shadow, [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }])
+  assert.deepEqual(fields.map((f) => f.style?.base?.height), [{ n: 36, unit: 'px' }, { n: 36, unit: 'px' }, { n: 64, unit: 'px' }])
 })
 
 test('signup holds an email field and a submit button in a row', () => {
@@ -89,7 +91,7 @@ test('submit, emailLabel and formId apply and read back on both looks', () => {
   }
 })
 
-// The kit's own rule for the email control: the :focus-visible rule that carries the brand ring, on the class the <input> wears.
+// The kit's own rule for the email control: the :focus-visible rule that carries the 3 px ring, on the class the <input> wears.
 const focusRule = (centre: boolean) => {
   const site = emptySite('Ada', LOOK)
   if (centre) site.centreMaxWidth = true
@@ -98,7 +100,7 @@ const focusRule = (centre: boolean) => {
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
   const cls = /<input name="email" class="(\w+)"/.exec(page.html)?.[1]
   assert.ok(cls, 'the email control has a class')
-  const rules = [...page.css.matchAll(/\.(\w+):where\(:focus-visible\)\{([^}]*)\}/g)].filter((m) => m[2].includes('box-shadow:0px 0px 0px 2px var(--s-brand)'))
+  const rules = [...page.css.matchAll(/\.(\w+):where\(:focus-visible\)\{([^}]*)\}/g)].filter((m) => m[2].includes('0px 0px 0px 3px'))
   const mine = rules.filter((m) => m[1] === cls)
   assert.equal(mine.length, 1, `one kit focus rule on ${cls}`)
   return mine[0][0].replace(cls, 'CTRL')
