@@ -54,16 +54,14 @@ function buildKit() {
 const wide = { width: 'fill', maxWidth: { n: 1100, unit: 'px' } }
 // every variant of the display blocks, in a centred column like the kit page
 const displayChildren = () => [
-  // the rule `no-accent` wants one use of the brand colour below the hero, which no shadcn block uses
-  { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
   {
     kind: 'row',
     id: 'badges',
     style: { base: { ...wide, gap: 8, wrap: true, align: 'start' } },
     children: [
-      { block: 'shadcn.badge', id: 'bdg1', label: 'Soft' },
-      { block: 'shadcn.badge', id: 'bdg2', label: 'Outline', variant: 'outline' },
-      { block: 'shadcn.badge', id: 'bdg3', label: 'Danger', variant: 'danger' },
+      ...['default', 'secondary', 'destructive', 'outline', 'ghost', 'link'].map((v, i) => ({ block: 'shadcn.badge', id: `bdg${i + 1}`, label: v, variant: v })),
+      // the same as an <a>: its tap target is read by culm check
+      ...['default', 'secondary', 'destructive', 'outline', 'ghost', 'link'].map((v, i) => ({ block: 'shadcn.badge', id: `lnk${i + 1}`, look: 'link', linkLabel: v, variant: v })),
     ],
   },
   {
@@ -77,6 +75,8 @@ const displayChildren = () => [
       { block: 'shadcn.alert', id: 'alt4', look: 'with-icon', variant: 'destructive', title: 'Careful', description: 'This is a destructive notice with an icon.' },
     ],
   },
+  // the rule `no-accent` wants one use of the brand colour below the hero, which no shadcn block uses
+  { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
 /** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action) and the small button too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
@@ -132,7 +132,7 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = 
                 kind: 'row',
                 id: 'badges',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 8, wrap: true, align: 'start' } },
-                children: [{ block: 'shadcn.badge', id: 'bdg1', label: 'Soft' }],
+                children: [{ block: 'shadcn.badge', id: 'bdg1', label: 'Default' }],
               },
               {
                 kind: 'column',

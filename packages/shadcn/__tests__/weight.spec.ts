@@ -62,7 +62,8 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
     ['shadcn.card with-card-action', [block('shadcn.card', 'with-card-action', 'c1')]],
     ['shadcn.button-group', [block('shadcn.button-group', 'default', 'bg1')]],
     ['shadcn.dialog', [block('shadcn.dialog', 'default', 'd1')]],
-    ['shadcn.badge, one per variant', ['soft', 'outline', 'danger'].map((v, i) => block('shadcn.badge', 'default', `bg${i}`, { variant: v }))],
+    ['shadcn.badge, one per variant', ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link'].map((v, i) => block('shadcn.badge', 'default', `bg${i}`, { variant: v }))],
+    ['shadcn.badge link look, one per variant', ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link'].map((v, i) => block('shadcn.badge', 'link', `bl${i}`, { variant: v }))],
     ['shadcn.alert, one per variant', ['default', 'destructive'].map((v, i) => block('shadcn.alert', 'default', `al${i}`, { variant: v }))],
     ['shadcn.alert with-icon, destructive', [block('shadcn.alert', 'with-icon', 'al1', { variant: 'destructive' })]],
     ['shadcn.accordion faq', [block('shadcn.accordion', 'faq', 'ac1')]],
@@ -144,8 +145,8 @@ test('css bytes per page: one page holding all fourteen blocks stays under the c
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).
-// 16,933 in Task 5. Task 6 moved the kit page's extra badges and its default alert to the display page (fixture.ts), which lowers it; the palette alert adds back what it saved.
-const TWO_CARD_PAGE = 16_801
+// 16,933 in Task 5. Task 6 moved the kit page's extra badges and its default alert to the display page (fixture.ts), which lowers it; the palette alert (16,801) and the palette badge add back what it saved.
+const TWO_CARD_PAGE = 16_990
 test('css bytes per page: the kit page with two cards is over the ceiling, pinned at its measured size', async () => {
   const site = await kitSite(undefined, true)
   try {
@@ -160,4 +161,4 @@ test('css bytes per page: the kit page with two cards is over the ceiling, pinne
     await removeSite(site)
   }
 })
-test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 16801 B, 801 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 16990 B, 990 over core\'s 16,000 B per-page css ceiling')

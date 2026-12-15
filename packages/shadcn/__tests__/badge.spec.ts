@@ -4,14 +4,15 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock, read
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
-import { DANGER } from '../src/tokens.ts'
+import { c, DESTRUCTIVE_TINT } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
 registry.use(ui)
 
-const inserted = (id = 'bd1'): Node => {
-  const r = insertBlock(registry, 'shadcn.badge', 'default', id)
+const VARIANTS = ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link']
+const inserted = (look = 'default', id = 'bd1'): Node => {
+  const r = insertBlock(registry, 'shadcn.badge', look, id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
@@ -20,87 +21,130 @@ const set = (root: Node, key: string, value: Parameters<typeof applySetting>[3])
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
+const part = (root: Node, id: string): Node => {
+  const find = (n: Node): Node | undefined => (n.id.endsWith(`.${id}`) ? n : (n.children ?? []).map(find).find(Boolean))
+  return find(root)!
+}
 const siteWith = (n: Node) => {
   const site = emptySite('Ada', LOOK)
   site.pages[0].root.children = [n]
   return site
 }
 
-test('the root is a named span text, as wide as its word, with a pill radius, and an empty slot', () => {
+test('the root is a named row as wide as its badge with an empty slot; the default look holds a pill row with a span text, the link look a button', () => {
   const root = inserted()
-  assert.equal(root.kind, 'text')
+  assert.equal(root.kind, 'row')
   assert.equal(root.name, 'Badge')
   assert.deepEqual(root.slot, {})
-  assert.equal(root.props?.level, 'span')
   assert.equal(root.style?.base?.width, 'fit')
-  assert.equal(root.style?.base?.radius, 999)
+  const badge = part(root, 'badge')
+  assert.equal(badge.style?.base?.radius, 999)
+  assert.equal(part(root, 'label').props?.level, 'span')
+  const link = part(inserted('link'), 'link')
+  assert.equal(link.kind, 'button')
+  assert.deepEqual(link.props?.link, { page: '/' })
 })
 
-test('the badge validates on emptySite and compiles to a span', () => {
-  const site = siteWith(inserted())
-  assert.deepEqual(validateSite(site, registry), [])
-  const page = compilePage(site, 'home', { registry })
-  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
-  assert.match(page.html, /<span class="c\d+">New<\/span>/)
+test('the badge is 12 px text over 16 at weight 500 with padding 2 8 (3 9 where the border is the transparent one: the fill paints under it)', () => {
+  const root = inserted()
+  const label = part(root, 'label').style!.base!
+  assert.deepEqual([label.size, label.weight, label.lineHeight], [12, 500, 16 / 12])
+  const b = part(root, 'badge').style!.base!
+  assert.deepEqual([b.gap, b.padding, b.border], [4, [3, 9, 3, 9], undefined])
+  assert.deepEqual(part(set(root, 'variant', 'outline'), 'badge').style?.base?.padding, [2, 8, 2, 8])
 })
 
-test('label applies and reads back', () => {
+test('label applies to the span look and reads back; linkLabel and link reach the link look only', () => {
   const root = set(inserted(), 'label', 'Beta')
-  assert.deepEqual(root.props?.runs, [{ text: 'Beta' }])
+  assert.deepEqual(part(root, 'label').props?.runs, [{ text: 'Beta' }])
   assert.equal(readSettings(registry, root).label, 'Beta')
+  assert.equal(readSettings(registry, root).linkLabel, undefined)
+  assert.deepEqual(set(inserted(), 'linkLabel', 'x'), inserted())
+  const l = set(set(inserted('link'), 'linkLabel', 'Docs'), 'link', { url: 'https://culm.dev' })
+  assert.equal(part(l, 'link').props?.label, 'Docs')
+  assert.deepEqual(part(l, 'link').props?.link, { url: 'https://culm.dev' })
+  assert.deepEqual(set(inserted('link'), 'label', 'x'), inserted('link'))
 })
 
-test('each variant applies and reads back, soft by default', () => {
-  assert.equal(readSettings(registry, inserted()).variant, 'soft')
-  for (const v of ['soft', 'outline', 'danger']) assert.equal(readSettings(registry, set(inserted(), 'variant', v)).variant, v, v)
+test('each of shadcn\'s six variants applies and reads back, default by default, in both looks', () => {
+  for (const look of ['default', 'link']) {
+    assert.equal(readSettings(registry, inserted(look)).variant, 'default')
+    for (const v of VARIANTS) assert.equal(readSettings(registry, set(inserted(look), 'variant', v)).variant, v, `${look} ${v}`)
+  }
 })
 
-test('soft is an accentSoft fill with ink text', () => {
-  const b = set(inserted(), 'variant', 'soft').style!.base!
-  assert.equal(b.bg, 'accentSoft')
-  assert.equal(b.color, 'ink')
-  assert.equal(b.border, undefined)
+test('default and secondary are the primary and secondary fills; destructive is destructive with white text and its dark fill in the dark layer', () => {
+  const d = part(set(inserted(), 'variant', 'default'), 'badge').style!
+  assert.deepEqual([d.base?.bg, d.base?.color], [c('primary'), c('primary-foreground')])
+  assert.deepEqual([part(set(inserted(), 'variant', 'secondary'), 'badge').style?.base?.bg, part(set(inserted(), 'variant', 'secondary'), 'badge').style?.base?.color], [c('secondary'), c('secondary-foreground')])
+  const x = part(set(inserted(), 'variant', 'destructive'), 'badge').style!
+  assert.deepEqual([x.base?.bg, x.base?.color, x.dark?.bg], [c('destructive'), '#ffffff', DESTRUCTIVE_TINT[60].dark])
 })
 
-test('outline is a 1 px line border, ink text, no fill', () => {
-  const b = set(inserted(), 'variant', 'outline').style!.base!
-  assert.deepEqual(b.border, { width: 1, color: 'line' })
-  assert.equal(b.bg, undefined)
-  assert.equal(b.color, 'ink')
+test('outline is a 1 px border colour, foreground text and no fill; ghost has no fill or colour of its own; link is primary text', () => {
+  const o = part(set(inserted(), 'variant', 'outline'), 'badge').style!.base!
+  assert.deepEqual([o.border, o.bg, o.color], [{ width: 1, color: c('border') }, undefined, c('foreground')])
+  const g = part(set(inserted(), 'variant', 'ghost'), 'badge').style!.base!
+  assert.deepEqual([g.bg, g.color, g.border], [undefined, undefined, undefined])
+  assert.deepEqual([part(set(inserted(), 'variant', 'link'), 'badge').style?.base?.color, part(set(inserted(), 'variant', 'link'), 'badge').style?.base?.underlineOffset], [c('primary'), 4])
 })
 
-test('danger is a DANGER fill with DANGER ink text, and going back to soft clears the border and restores the fill', () => {
-  const d = set(inserted(), 'variant', 'danger')
-  assert.equal(d.style?.base?.bg, DANGER.bg)
-  assert.equal(d.style?.base?.color, DANGER.ink)
-  const back = set(set(d, 'variant', 'outline'), 'variant', 'soft')
-  assert.equal(back.style?.base?.bg, 'accentSoft')
-  assert.equal(back.style?.base?.border, undefined)
-  assert.equal(readSettings(registry, back).variant, 'soft')
+test('only the link look hovers and shows a focus ring: the span look never gets a hover or focus layer, whatever the variant', () => {
+  for (const v of VARIANTS) {
+    const span = part(set(inserted(), 'variant', v), 'badge').style!
+    assert.equal(span.hover, undefined, v)
+    assert.equal(span.focus, undefined, v)
+  }
+  const l = (v: string) => part(set(inserted('link'), 'variant', v), 'link').style!
+  assert.deepEqual(l('default').hover?.bg, c('primary-90'))
+  assert.deepEqual(l('secondary').hover?.bg, c('secondary-90'))
+  assert.deepEqual(l('destructive').hover?.bg, DESTRUCTIVE_TINT[90].light)
+  assert.deepEqual([l('outline').hover?.bg, l('outline').hover?.color], [c('accent'), c('accent-foreground')])
+  assert.equal(l('link').hover?.underline, true)
+  assert.deepEqual(l('default').focus?.shadow, [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }])
+  assert.deepEqual(l('destructive').focus?.shadow, [{ x: 0, y: 0, blur: 0, spread: 3, color: DESTRUCTIVE_TINT[20].light }])
+  assert.deepEqual(l('outline').focus?.borderColor, c('ring'))
 })
 
-test('every variant validates on emptySite', () => {
-  for (const v of ['soft', 'outline', 'danger']) assert.deepEqual(validateSite(siteWith(set(inserted(), 'variant', v)), registry), [], v)
+test('going back to default restores the tree as inserted, in both looks', () => {
+  for (const look of ['default', 'link'])
+    for (const v of VARIANTS.slice(1)) assert.deepEqual(set(set(inserted(look), 'variant', v), 'variant', 'default'), inserted(look), `${look} ${v}`)
 })
 
-const surfaceProfile = { kinds: ['column', 'text'], blocks: ['shadcn.badge'], layout: 'desktop' as const, elements: 40, depth: 8 }
+test('both looks validate and compile with every variant: a span, or an <a>', () => {
+  for (const look of ['default', 'link'])
+    for (const v of VARIANTS) {
+      const site = siteWith(set(inserted(look), 'variant', v))
+      assert.deepEqual(validateSite(site, registry), [], `${look} ${v}`)
+      const page = compilePage(site, 'home', { registry })
+      assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+      assert.match(page.html, look === 'link' ? /<a [^>]*href=/ : /<span class="c\d+">Badge<\/span>/)
+    }
+})
 
-test('a surface listing the text kind and shadcn.badge inserts it, and one without the block refuses it', () => {
+const surfaceProfile = { kinds: ['column', 'row', 'text'], blocks: ['shadcn.badge'], layout: 'desktop' as const, elements: 40, depth: 8 }
+const op = { op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.badge', look: 'default', id: 'bd1' }
+
+test('a surface listing the row and text kinds and shadcn.badge inserts it; the link look needs button too, and a profile without the block refuses it', () => {
   const made = createSurface({ registry, profile: surfaceProfile, look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
-  const op = { op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.badge', look: 'default', id: 'bd1' } as never
-  const r = made.surface.apply([op])
+  const r = made.surface.apply([op as never])
   assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
+  const linkOp = { ...op, look: 'link', id: 'bd2' } as never
+  const noButton = made.surface.apply([linkOp])
+  assert.ok(!noButton.ok)
+  assert.ok(noButton.problems.some((p) => p.rule === 'surface.kind'), JSON.stringify(noButton.problems))
   const narrow = createSurface({ registry, profile: { ...surfaceProfile, blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(narrow.ok)
-  const n = narrow.surface.apply([op])
+  const n = narrow.surface.apply([op as never])
   assert.ok(!n.ok)
   assert.equal(n.problems[0].rule, 'surface.block')
 })
 
-test('the shadcn.badge guide names the tier and the kind, within 500 characters', () => {
+test('the shadcn.badge guide names the tier, the kinds and the six variants, within 500 characters', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.badge')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/safe in a surface/i.test(g), 'tier')
-  assert.ok(/text kind/.test(g), 'kinds')
+  assert.ok(/row and text kinds/.test(g), 'kinds')
+  for (const v of VARIANTS) assert.ok(g.includes(v), v)
 })

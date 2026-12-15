@@ -1,0 +1,76 @@
+import test, { before } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import type { Node } from '@culmjs/core'
+import ui from '../src/index.ts'
+import { buildReference, gate, MAX_OVER, type Cell } from '@culmjs/ui-base'
+
+const registry = createRegistry()
+registry.use(ui)
+const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
+
+const REF = new URL('../../base/gate/reference/shadcn/', import.meta.url)
+const VARIANTS = ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link']
+// badge.html: children 1-6 are the six variants as a <span> (rest only: no hover), 7-12 the same as an <a href> (rest, hover, focus-visible)
+const nth = (n: number) => `main > div > :nth-child(${n})`
+// the <a> itself: in the reference it is the child, in Culm it sits in the block's wrapper
+const anchor = (n: number) => `main > div > a:nth-child(${n}), main > div > :nth-child(${n}) > a`
+
+let reference: string
+before(async () => {
+  reference = await buildReference(readFileSync(new URL('badge.html', REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
+})
+
+function badge(id: string, lookId: string, variant: string): Node {
+  const r = insertBlock(registry, 'shadcn.badge', lookId, id)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  const s = applySetting(registry, r.root, 'variant', variant)
+  assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+  return s.root
+}
+
+/** The 12 badges of badge.html in the same column: padding 24, gap 16, aligned to the start. */
+function culmPage(): string {
+  const site = emptySite('Ada', look)
+  const root = site.pages[0].root
+  root.style = { base: { padding: 24, gap: 16, align: 'start' } }
+  root.children = [...VARIANTS.map((v) => ['default', v]), ...VARIANTS.map((v) => ['link', v])].map(([l, v], i) => badge(`b${i + 1}`, l, v))
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+  return compiled.html
+}
+
+// The browser draws its own focus outline on :focus-visible, and a node has no outline decl to turn it off (SOURCE.md, Gaps: outline-none).
+// So the focus cells are measured on pages where a test stylesheet removes it: the ring, border and shadow, which the block does set, are what is compared.
+const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}</style></head>')
+
+const fails = (cells: Cell[]) => cells.filter((c) => c.over > MAX_OVER).map((c) => `${c.width}px ${c.scheme} ${c.state}: ${c.over} px over`)
+
+// Cells core cannot express (SOURCE.md, Gaps: dark-after-state): a node's dark layer is written after its hover and focus layers, so a property set in dark cannot also change on hover or focus.
+// shadcn's <a> destructive badge has dark:bg-destructive/60 at rest and [a&]:hover:bg-destructive/90 on hover, and the element selector of the second weighs more; and dark:focus-visible:ring-destructive/40.
+const GAP = (variant: string, c: Cell) => c.scheme === 'dark' && variant === 'destructive' && (c.state === 'hover' || c.state === 'focus-visible')
+
+for (const [i, variant] of VARIANTS.entries()) {
+  test(`shadcn.badge ${variant} as a span matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
+    const cells = await gate({ reference, culm: culmPage(), selector: nth(i + 1), states: ['rest'] })
+    assert.equal(cells.length, 6) // 3 widths x 2 schemes
+    t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
+    assert.deepEqual(fails(cells), [])
+  })
+  test(`shadcn.badge ${variant} as a link matches shadcn at rest and on hover`, { timeout: 180_000 }, async (t) => {
+    const cells = await gate({ reference, culm: culmPage(), selector: anchor(VARIANTS.length + i + 1), states: ['rest', 'hover'] })
+    assert.equal(cells.length, 12)
+    t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
+    assert.deepEqual(fails(cells.filter((c) => !GAP(variant, c))), [])
+  })
+  test(`shadcn.badge ${variant} as a link: focus ring and border match shadcn with the browser outline removed`, { timeout: 180_000 }, async (t) => {
+    const cells = await gate({ reference: noOutline(reference), culm: noOutline(culmPage()), selector: anchor(VARIANTS.length + i + 1), states: ['focus-visible'] })
+    assert.equal(cells.length, 6)
+    t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
+    assert.deepEqual(fails(cells.filter((c) => !GAP(variant, c))), [])
+  })
+}
+
+test.todo('gap dark-after-state: the destructive badge as an <a> shows no hover change in dark ([a&]:hover:bg-destructive/90 outweighs dark:bg-destructive/60 in shadcn)')
+test.todo('gap dark-after-state: the destructive badge as an <a> in dark keeps the light focus ring (dark:focus-visible:ring-destructive/40)')

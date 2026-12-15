@@ -26,18 +26,23 @@ test('folder site: culm check measures the page with the button and the card and
 })
 
 // The display blocks (every badge and alert variant) are on a page of their own: the kit page has no room for them under core's 16,000 byte css ceiling.
-// culm check reads each fill and its text there: the contrast of destructive text on the card, and of the description at destructive/90.
-test('folder site: culm check measures the display page and finds nothing', async () => {
+// culm check reads each fill and its text there: the contrast of destructive text on the card, and of the description at destructive/90, finds nothing.
+// The six badges as an <a> are 22 px tall (shadcn's own size). A tap-target allow cannot cover a target under 24 px (core's floor), so check reports them: the one finding, six times.
+test('folder site: culm check on the display page finds only the 22 px badge links (gap tap-floor)', async () => {
   const site = await kitSite(undefined, false, true)
   try {
     const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
     console.log(`SPIKE culm check (display): exit ${r.status}; stdout ${JSON.stringify(r.stdout)}`)
-    assert.equal(r.status, 0, r.stdout + r.stderr)
-    assert.match(r.stdout, /: 0 findings(?: \(0 allowed\))?, 0 not measured\./)
+    // the findings are on stderr, the count on stdout
+    const findings = r.stderr.split('\n').filter((l) => l.startsWith('pages/'))
+    assert.equal(findings.length, 6, r.stdout + r.stderr)
+    for (const f of findings) assert.match(f, /tap-target Button "Badge link" is \d+ x 22 px on phone/)
+    assert.match(r.stdout, /: 6 findings, 0 not measured\./)
   } finally {
     await removeSite(site)
   }
 })
+test.todo('gap tap-floor: the badge as an <a> is 22 px tall, under the 24 px floor of a tap-target allow, so culm check reports it')
 
 let dir: string
 let page: Page

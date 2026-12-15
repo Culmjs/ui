@@ -21,7 +21,7 @@ test('folder site: a project with the kit as its plug-in loads and builds', asyn
     const built = await buildSite(project)
     assert.ok(built.ok, JSON.stringify(!built.ok && built.problems))
     const html = await readFile(join(site, 'dist/index.html'), 'utf8')
-    for (const s of ['Get started', 'Hello', 'A card on look tokens', 'Soft', '<aside', 'This is a destructive notice.']) assert.ok(html.includes(s), s)
+    for (const s of ['Get started', 'Hello', 'A card on look tokens', 'Default', '<aside', 'This is a destructive notice.']) assert.ok(html.includes(s), s)
   } finally {
     await removeSite(site)
   }

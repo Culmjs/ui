@@ -26,6 +26,8 @@ const plugin: Plugin = {
   // shadcn's button is 36 px (h-9): under the 44 px a phone asks for, over the 24 px floor of an exception. Each block that draws one names its part (R6); Task 11 measures the rest.
   allow: [
     { rule: 'tap-target', block: 'shadcn.button', part: '$root' },
+    // the badge as an <a> is 22 px tall (text-xs over 16, padding 3): shadcn's own size; the span look is no target
+    { rule: 'tap-target', block: 'shadcn.badge', part: 'link' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b1' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b2' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b3' },

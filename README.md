@@ -30,12 +30,14 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.native-select` | | site only (rule `surface.control`) |
 | `shadcn.checkbox` | | site only (rule `surface.control`) |
 | `shadcn.radio-group` | | site only (rule `surface.control`) |
-| `shadcn.badge` | variants `soft`, `outline`, `danger` | site and surface: `text` |
+| `shadcn.badge` | `default`, `link`; variants `default`, `secondary`, `destructive`, `outline`, `ghost`, `link` | site and surface: `column`, `row`, `text`, plus `button` for `link`. **Not exact yet**, see below |
 | `shadcn.alert` | `default`, `with-icon`; variants `default`, `destructive` | site and surface: `column`, `text`, plus `row` and `icon` for `with-icon` |
 | `shadcn.button-group` | | site and surface: `row`, `button` |
 | `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` |
 | `shadcn.table` | `simple` | site and surface: `column`, `table`, `table-row`, `table-cell`, `text`. Rows x columns: in a surface (160 elements, shared with other nodes) 2 + rows x (1 + 2 x cols) is at most 156; a site's cap is 2,000 nodes |
 | `shadcn.progress` | `static`, `reading` | `static`: site and surface (`column`, `row`, `text`, `box`). `reading` is site only (rule `surface.trigger`) |
+
+`shadcn.badge` is **not exact yet**: it matches shadcn v4 in every measured cell (span and link, six variants) except two gaps in beta.9: dark-after-state (the destructive link badge shows no hover change in dark and keeps the light focus ring) and tap-floor (the link badge is 22 px tall, under the 24 px core lets a plug-in allow, so `culm check` reports it). Its label is `label` on the `default` look and `linkLabel` and `link` on the `link` look. Measurements: `packages/base/gate/reference/SOURCE.md`, Gaps.
 
 `shadcn.button` is **not exact yet**: it matches shadcn v4 in every measured cell except three gaps in beta.9: dark-after-state (outline and ghost show no hover change in dark; destructive's dark focus ring is the light one), outline-none (the browser's focus outline is drawn over the ring) and has-[>svg] (a button holding an icon and a label keeps `px-4`). Measurements and the core change each needs: `packages/base/gate/reference/SOURCE.md`, Gaps. A button is as wide as its content by default; edit its `style.base.width` to `fill` for a full-width button.
 

@@ -1,20 +1,77 @@
-import type { BlockDef } from '@culmjs/core'
-import { DANGER } from '../tokens.ts'
+import type { BlockDef, Color, Node } from '@culmjs/core'
+import { c, DESTRUCTIVE_TINT } from '../palette.ts'
+import { chooseOf, labels, merged, paths, type Layers } from './button.ts'
 
-// A choice clears every path any variant writes, then writes the chosen one. Outline lists bg as removed so an edited soft badge does not read as outline.
-// Text on its fill: ink on accentSoft passes; accent behind ink would be 3.4:1, so it is never used.
-const variants = {
-  soft: {
-    write: { '$root.style.base.bg': 'accentSoft', '$root.style.base.color': 'ink' },
+// shadcn.badge: shadcn v4 (new-york) badge.tsx at c666d3cf. Every number is one of its Tailwind classes (px-2 is 8, py-0.5 is 2, gap-1 is 4, text-xs is 12 over 16).
+// A badge is a <span> that never hovers, or an <a> (asChild with a link) that does: `[a&]:hover:` is shadcn's own selector. Two looks, since the two have different kinds:
+// `default` (a row holding a text) and `link` (a button, which compiles to an <a> and takes the hover and focus layers).
+const tint = DESTRUCTIVE_TINT
+const ring = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 3, color })
+// border border-transparent: a transparent border is the same pixels as 1 px more padding (the fill paints under it). On the <a>, focus-visible:border-ring turns the border on and takes the 1 px back from the padding, so the badge does not move.
+const pad: [number, number, number, number] = [3, 9, 3, 9]
+const padBorder: [number, number, number, number] = [2, 8, 2, 8]
+const focusFilled = (shadow: Color): Layers['focus'] => ({ border: { width: 1, color: c('ring') }, padding: padBorder, shadow: [ring(shadow)] })
+
+// Each variant writes every path it owns on both nodes; the hover and focus layers exist on the <a> only. `text-white` is the white of DANGER.ink (the button's too).
+const WHITE = '#ffffff'
+type Variant = { badge: Layers; link: Layers }
+const variants: Record<string, Variant> = {
+  default: {
+    badge: { base: { bg: c('primary'), color: c('primary-foreground'), padding: pad } },
+    link: { base: { bg: c('primary'), color: c('primary-foreground'), padding: pad }, hover: { bg: c('primary-90') }, focus: focusFilled(c('ring-50')) },
+  },
+  secondary: {
+    badge: { base: { bg: c('secondary'), color: c('secondary-foreground'), padding: pad } },
+    link: { base: { bg: c('secondary'), color: c('secondary-foreground'), padding: pad }, hover: { bg: c('secondary-90') }, focus: focusFilled(c('ring-50')) },
+  },
+  // dark:bg-destructive/60 is the dark layer. On the <a>, [a&]:hover:bg-destructive/90 weighs more than dark:bg-destructive/60 in shadcn (an element selector), so shadcn's dark hover shows; a dark layer is written after hover here, so it does not (gap dark-after-state).
+  destructive: {
+    badge: { base: { bg: c('destructive'), color: WHITE, padding: pad }, dark: { bg: tint[60].dark } },
+    link: { base: { bg: c('destructive'), color: WHITE, padding: pad }, hover: { bg: tint[90].light }, focus: focusFilled(tint[20].light), dark: { bg: tint[60].dark } },
   },
   outline: {
-    remove: ['$root.style.base.bg'],
-    write: { '$root.style.base.border': { width: 1, color: 'line' }, '$root.style.base.color': 'ink' },
+    badge: { base: { color: c('foreground'), border: { width: 1, color: c('border') }, padding: padBorder } },
+    link: {
+      base: { color: c('foreground'), border: { width: 1, color: c('border') }, padding: padBorder },
+      hover: { bg: c('accent'), color: c('accent-foreground') },
+      focus: { borderColor: c('ring'), shadow: [ring(c('ring-50'))] },
+    },
   },
-  danger: {
-    write: { '$root.style.base.bg': DANGER.bg, '$root.style.base.color': DANGER.ink },
+  // ghost has no colour of its own: it takes the surrounding text colour. An <a> takes the page's brand colour unless told otherwise, hence `ink` on the link.
+  ghost: {
+    badge: { base: { padding: pad } },
+    link: { base: { color: 'ink', padding: pad }, hover: { bg: c('accent'), color: c('accent-foreground') }, focus: focusFilled(c('ring-50')) },
+  },
+  link: {
+    badge: { base: { color: c('primary'), underlineOffset: 4, padding: pad } },
+    link: { base: { color: c('primary'), underlineOffset: 4, padding: pad }, hover: { underline: true }, focus: focusFilled(c('ring-50')) },
   },
 }
+
+// inline-flex items-center justify-center gap-1 rounded-full text-xs font-medium whitespace-nowrap: the 12 px label is 16 px tall.
+const common: Layers = { base: { radius: 999, justify: 'center', align: 'center', gap: 4, nowrap: true, size: 12, weight: 500, lineHeight: 16 / 12 }, dark: {} }
+
+const badgeNode: Node = {
+  id: 'badge',
+  kind: 'row',
+  name: 'Badge',
+  slot: {},
+  style: structuredClone(merged(common, variants.default.badge)),
+  children: [{ id: 'label', kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text: 'Badge' }] }, style: { base: { size: 12, weight: 500, lineHeight: 16 / 12 } } }],
+}
+// The link look's <a>. Its link defaults to the home page: a button with no link compiles to an <a> with no href on a site.
+const linkNode: Node = {
+  id: 'link',
+  kind: 'button',
+  name: 'Badge link',
+  slot: {},
+  props: { label: 'Badge', link: { page: '/' } },
+  style: structuredClone(merged(common, variants.default.link)),
+}
+// An invisible wrapper: the variant's paths name the `badge` or the `link` node, and a setting skips a node its look lacks.
+const wrap = (child: Node): Node => ({ id: 'root', kind: 'row', name: 'Badge', slot: {}, style: { base: { width: 'fit' } }, children: [child] })
+
+const writes = (v: Variant) => ({ ...paths(v.badge, 'badge'), ...paths(v.link, 'link') })
 
 export const badge: BlockDef = {
   id: 'shadcn.badge',
@@ -22,35 +79,22 @@ export const badge: BlockDef = {
   name: 'Badge',
   category: 'content',
   guide:
-    'A short word in a pill. Variants: soft, outline, danger. Safe in a surface: the profile needs the text kind and shadcn.badge in blocks. Keep the label to a word or two.',
+    'A short word in a pill. Variants: default, secondary, destructive, outline, ghost, link. Looks: default (a span, text in a row) and link (an <a>: hover and focus show, set its link and linkLabel; label does not reach it). Safe in a surface: the profile needs the row and text kinds (button for link) and shadcn.badge in blocks. Keep the label to a word or two.',
   looks: [
-    {
-      id: 'default',
-      name: 'Default',
-      tree: {
-        id: 'root',
-        kind: 'text',
-        name: 'Badge',
-        slot: {},
-        props: { level: 'span', runs: [{ text: 'New' }] },
-        style: {
-          base: { width: 'fit', radius: 999, padding: [2, 8, 2, 8], size: 12, weight: 500, bg: 'accentSoft', color: 'ink' },
-        },
-      },
-    },
+    { id: 'default', name: 'Default', tree: wrap(badgeNode) },
+    { id: 'link', name: 'Link', tree: wrap(linkNode) },
   ],
   settings: [
-    { key: 'label', label: 'Label', type: 'text', actions: [{ do: 'set', path: '$root.props.runs' }] },
+    { key: 'label', label: 'Label', type: 'text', actions: [{ do: 'set', path: 'label.props.runs' }] },
+    // the <a> label is a prop, not runs, and one setting cannot write both
+    { key: 'linkLabel', label: 'Link label', type: 'text', actions: [{ do: 'set', path: 'link.props.label' }] },
+    { key: 'link', label: 'Link', type: 'link', actions: [{ do: 'set', path: 'link.props.link' }] },
     {
       key: 'variant',
       label: 'Variant',
       type: 'select',
-      options: [
-        { label: 'Soft', value: 'soft' },
-        { label: 'Outline', value: 'outline' },
-        { label: 'Danger', value: 'danger' },
-      ],
-      actions: [{ do: 'choose', options: variants, default: 'soft' }],
+      options: labels(variants),
+      actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(Object.entries(variants).map(([k, v]) => [k, writes(v)]))), default: 'default' }],
     },
   ],
 }
