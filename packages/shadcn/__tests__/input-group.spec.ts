@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
+import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
 import { c } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
@@ -91,6 +92,18 @@ test('both looks validate in a form and compile to a 36 px row with a 34 px cont
     assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
     assert.match(page.css, /min-height:0;height:34px;padding:4px/, look)
     assert.match(page.css, /overflow:clip/)
+  }
+})
+
+test('tier: surface-safe with the form, field, row, text and button kinds', () => {
+  const profile = { kinds: ['column', 'row', 'text', 'button', 'form', 'field'], blocks: ['shadcn.form', 'shadcn.input-group'], layout: 'desktop' as const, elements: 40, depth: 8 }
+  const made = createSurface({ registry, profile, look: LOOK })
+  assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
+  const home = { page: 'home' }
+  assert.ok(made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.form', look: 'signup', id: 'f1' } as never]).ok)
+  for (const [i, look] of ['start', 'end'].entries()) {
+    const r = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: i, block: 'shadcn.input-group', look, id: `g${i}` } as never])
+    assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
   }
 })
 

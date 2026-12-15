@@ -60,7 +60,7 @@ export const inputGroupBlock: BlockDef = {
   name: 'Input group',
   category: 'forms',
   guide:
-    'An input with an addon, as shadcn draws them: a 36 px row holding text and an input (look start), or an input and a button (look end). It goes inside a shadcn.form. Settings: placeholder, required, posts, addon text (start), button label (end), disabled and invalid (they draw the look only). The group does not ring on focus: core cannot style a parent by its child\'s focus. Needs centreMaxWidth.',
+    'An input with an addon, as shadcn draws them: a 36 px row holding text and an input (look start), or an input and a button (look end). It goes inside a shadcn.form. Settings: placeholder, required, posts, addon text (start), button label (end), disabled and invalid (they draw the look only). The group does not ring on focus: core cannot style a parent by its child\'s focus. The button submits the form. Needs centreMaxWidth.',
   looks: [
     { id: 'start', name: 'Text at the start', tree: row([addon(), input([4, 12, 4, 8], 'example.com')]) },
     { id: 'end', name: 'Button at the end', tree: row([input([4, 8, 4, 12], 'Search...'), action()]) },

@@ -35,9 +35,9 @@ function field(id: string, settings: [string, string | boolean][]): Node {
 
 // The three fields of field.html in a form. `centreMaxWidth` is on, as on every `culm init` site: only then do the height and padding of a field reach its control. The compositions with no text carry a blank placeholder, so the control draws only its box.
 const BLANK: [string, string][] = [['placeholder', ' ']]
-function culmPage(): string {
+function culmPage(centre = true): string {
   const site = emptySite('Ada', look)
-  site.centreMaxWidth = true
+  site.centreMaxWidth = centre
   const root = site.pages[0].root
   root.style = { base: { padding: 24 } }
   const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
@@ -111,8 +111,18 @@ test('shadcn.field as rendered (reference gap-3): the whole field is over the ga
   assert.ok(cells.every((c) => c.over > MAX_OVER))
 })
 
+// Without centreMaxWidth the height and padding go to the label and the control keeps core's 44 px minimum (9.6 px and 12.8 px padding): a 36 px label holding a 44 px control (centre-sizing).
+test('shadcn.field on a site without centreMaxWidth: the control is 44 px, not 36, and is over the gate in every cell', { timeout: 180_000 }, async (t) => {
+  const p = pages()
+  const cells = await gate({ reference: p.reference, culm: culmPage(false).replace('</head>', `<style>${TEST_CSS}</style></head>`), selector: nth(1), states: ['rest'] })
+  t.diagnostic(`no centre: ${cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', ')}`)
+  assert.equal(cells.length, 6)
+  assert.ok(cells.every((c) => c.over > MAX_OVER))
+})
+
+test.todo('gap centre-sizing: core moves a field\'s height and padding from the label to the control only under centreMaxWidth (emptySite and any site without it do not have it); without it the label is 36 px holding a 44 px control: the control is over the gate in every cell (69540 px at 1280, see SOURCE.md)')
 test.todo('gap field-label-gap: core puts a fixed 4 px between a field\'s label and its control (no gap decl); shadcn\'s Field is flex-col gap-3, 12 px; the whole field is over the gate in every cell as rendered (see SOURCE.md)')
-test.todo('gap field-parts: FieldSet, FieldLegend, FieldGroup, FieldDescription, FieldError, FieldSeparator, FieldContent, FieldTitle and the horizontal and responsive orientations are not blocks of their own: a core field draws one label and one control; compose them from column, text and divider nodes')
+test.todo('unbuilt field-parts (scope, not a core gap): FieldSet, FieldLegend, FieldGroup, FieldDescription, FieldError, FieldSeparator, FieldContent, FieldTitle and the horizontal and responsive orientations are not blocks of their own: a core field draws one label and one control; compose them from column, text and divider nodes')
 test.todo('gap transparent-fill: a node has no transparent colour, so the control is filled where shadcn leaves it clear (bg-transparent); light focus-visible is over the gate at every width (as rendered, see SOURCE.md)')
 test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable')
