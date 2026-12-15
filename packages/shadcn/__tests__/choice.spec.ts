@@ -59,8 +59,7 @@ test('each block inserts into the contact form and validates; it keeps the kit c
   for (const id of BLOCKS) {
     const n = make(id)
     assert.deepEqual(validateSite(siteWith(inContact(n)), registry), [], id)
-    // the select and the checkbox have their own control style (native-select.spec.ts, checkbox.spec.ts)
-    if (id === 'shadcn.radio-group') assert.deepEqual(n.style?.focus?.shadow, { x: 0, y: 0, blur: 0, spread: 2, color: 'brand' }, id)
+    // the select, the checkbox and the radio group have their own control style (native-select.spec.ts, checkbox.spec.ts, radio-group.spec.ts)
     assert.deepEqual(n.slot, {})
     assert.ok(isAsInserted(registry, set(n, 'label', 'Other')), id)
   }

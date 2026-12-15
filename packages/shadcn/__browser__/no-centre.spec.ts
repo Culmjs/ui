@@ -41,6 +41,7 @@ const CONTROLS = [
   ['shadcn.input-group', 'block-end', []],
   ['shadcn.input-group', 'textarea', []],
   ['shadcn.checkbox', 'default', []],
+  ['shadcn.radio-group', 'default', []],
 ] as const
 
 test('on a site without centreMaxWidth every text control sits inside its field or group and no field overlaps the next', { timeout: 60_000 }, async () => {
