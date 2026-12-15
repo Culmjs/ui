@@ -30,12 +30,12 @@ export const invalidLayers: Layers = {
 // disabled:opacity-50: the whole control (a node has no disabled attribute, so the control stays editable: SOURCE.md, Gaps: disabled-attribute)
 export const disabledLayers: Layers = { base: { opacity: 0.5 } }
 
-/** A `switch` setting whose true writes `layers` and whose false clears them. */
-export const toggle = (key: string, label: string, layers: Layers, node = '$root'): NonNullable<BlockDef['settings']>[number] => ({
+/** A `switch` setting whose true writes `on` and whose false writes `off` (nothing, or the control's own values where `on` replaces them). */
+export const toggle = (key: string, label: string, on: Layers, off: Layers = {}, node = '$root'): NonNullable<BlockDef['settings']>[number] => ({
   key,
   label,
   type: 'switch',
-  actions: [{ do: 'choose', options: chooseOf({ true: paths(layers, node), false: {} }), default: 'false' }],
+  actions: [{ do: 'choose', options: chooseOf({ true: paths(on, node), false: paths(off, node) }), default: 'false' }],
 })
 
 /** The style of a control's `invalid` layer: core's `:user-invalid`, after the user has typed something the browser refuses. */

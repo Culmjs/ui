@@ -6,7 +6,7 @@ import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
 import { LOOK } from './fixture.ts'
 
-const LOOKS = ['text', 'email', 'message', 'number', 'date']
+const LOOKS = ['text', 'email', 'message']
 const registry = createRegistry()
 registry.use(ui)
 
@@ -14,6 +14,14 @@ const field = (look: string, id = 'f2'): Node => {
   const r = insertBlock(registry, 'shadcn.field', look, id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
+}
+// a number or a date is shadcn.input with its type setting
+const typed = (type: string, id = 'f2'): Node => {
+  const r = insertBlock(registry, 'shadcn.input', 'default', id)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  const s = applySetting(registry, r.root, 'type', type)
+  assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+  return s.root
 }
 const form = (look: string, id = 'f1'): Node => {
   const r = insertBlock(registry, 'shadcn.form', look, id)
@@ -47,7 +55,7 @@ test('each look inserts into a contact form that has no clashing posted name, an
 })
 
 test('each look validates alone in a form, and message compiles to a textarea', () => {
-  const posted = { text: 'name', email: 'email', message: 'message', number: 'subject', date: 'subject' }
+  const posted = { text: 'name', email: 'email', message: 'message' }
   for (const look of LOOKS) {
     const n = field(look)
     assert.equal(n.props?.name, posted[look as keyof typeof posted], look)
@@ -55,8 +63,8 @@ test('each look validates alone in a form, and message compiles to a textarea', 
   }
   assert.equal(field('email').props?.input, 'email')
   assert.equal(field('message').props?.input, undefined)
-  assert.equal(field('number').props?.input, 'number')
-  assert.equal(field('date').props?.input, 'date')
+  assert.equal(typed('number').props?.input, 'number')
+  assert.equal(typed('date').props?.input, 'date')
 })
 
 test('label, placeholder, required and posts apply and read back on every look', () => {
@@ -161,7 +169,7 @@ test('an inserted field block is named after what it is, not Root; the fields in
 test('the shadcn.field guide names each look\'s default posted name', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.field')!.guide!
   assert.ok(/text posts as name/.test(g) && /email as email/.test(g) && /message as message/.test(g), g)
-  assert.ok(/number and date as subject/.test(g), g)
+  assert.ok(/a number or date: shadcn\.input/.test(g), g)
   assert.ok(g.length <= 500, String(g.length))
 })
 
@@ -190,9 +198,9 @@ test('removing an inserted shadcn.field through apply is refused with rule requi
 })
 
 test('number and date compile to type="number" and type="date" and keep their input type under any posted name', () => {
-  assert.match(html(field('number')), /<input[^>]*name="subject"[^>]*type="number"|<input[^>]*type="number"[^>]*name="subject"/)
-  assert.match(html(field('date')), /<input[^>]*type="date"/)
-  const asName = set(field('date'), 'posts', 'message')
+  assert.match(html(set(typed('number'), 'posts', 'subject')), /<input[^>]*name="subject"[^>]*type="number"|<input[^>]*type="number"[^>]*name="subject"/)
+  assert.match(html(typed('date')), /<input[^>]*type="date"/)
+  const asName = set(typed('date'), 'posts', 'message')
   assert.equal(asName.props?.input, 'date')
   assert.match(html(asName), /<input[^>]*type="date"/)
   assert.doesNotMatch(html(asName), /<textarea/)
@@ -200,24 +208,24 @@ test('number and date compile to type="number" and type="date" and keep their in
 
 test('a number and a date field in one form validate, and a tick box on their free posted name does too', () => {
   const f = form('signup')
-  f.children = [set(field('number', 'n1'), 'posts', 'name'), set(field('date', 'd1'), 'posts', 'email')]
+  f.children = [set(typed('number', 'n1'), 'posts', 'name'), set(typed('date', 'd1'), 'posts', 'email')]
   const box = insertBlock(registry, 'shadcn.checkbox', 'default', 'c1')
   assert.ok(box.ok)
   f.children.push(box.root)
   assert.deepEqual(validateSite(siteWith(f), registry), [])
 })
 
-test('Tier: number and date insert in a surface with form and field kinds; a bound set by node edit is refused with surface.control', () => {
+test('Tier: a number and a date input insert in a surface with form and field kinds; a bound set by node edit is refused with surface.control', () => {
   for (const look of ['number', 'date']) {
-    const made = createSurface({ registry, profile, look: LOOK })
+    const made = createSurface({ registry, profile: { ...profile, blocks: [...profile.blocks, 'shadcn.input'] }, look: LOOK })
     assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
     const home = { page: 'home' }
     const a = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.form', look: 'signup', id: 'f1' } as never])
     assert.ok(a.ok, JSON.stringify(!a.ok && a.problems))
-    const b = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: 0, block: 'shadcn.field', look, id: 'f2' } as never])
+    const b = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: 0, block: 'shadcn.input', look: 'default', id: 'f2', settings: { type: look } } as never])
     assert.ok(b.ok, `${look}: ${JSON.stringify(!b.ok && b.problems)}`)
     // the same field with a min, added as a plain node
-    const { origin, ...bounded } = field(look, 'f3') // an added node cannot carry the origin tag
+    const { origin, ...bounded } = typed(look, 'f3') // an added node cannot carry the origin tag
     void origin
     bounded.props = { ...bounded.props, min: look === 'number' ? 0 : '2026-01-01' }
     const c = made.surface.apply([{ op: 'add', tree: home, parent: 'f1', index: 0, node: bounded } as never])
@@ -228,10 +236,10 @@ test('Tier: number and date insert in a surface with form and field kinds; a bou
 })
 
 test('on a site a number with a min and a date with a min and max validate and compile their bounds', () => {
-  const n = field('number', 'n1')
+  const n = typed('number', 'n1')
   n.props = { ...n.props, min: 0, max: 10, step: 1 }
   assert.match(html(n), /type="number"[^>]*min="0"[^>]*max="10"[^>]*step="1"/)
-  const d = field('date', 'd1')
+  const d = typed('date', 'd1')
   d.props = { ...d.props, min: '2026-01-01', max: '2026-12-31' }
   assert.match(html(d), /type="date"[^>]*min="2026-01-01"[^>]*max="2026-12-31"/)
 })

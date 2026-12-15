@@ -9,6 +9,7 @@ import { dialog } from './blocks/dialog.ts'
 import { checkboxBlock, radioGroupBlock, nativeSelectBlock } from './blocks/choice.ts'
 import { fieldBlock } from './blocks/field.ts'
 import { formBlock } from './blocks/form.ts'
+import { inputBlock } from './blocks/input.ts'
 import { kbd } from './blocks/kbd.ts'
 import { labelBlock } from './blocks/label.ts'
 import { markerBlock } from './blocks/marker.ts'
@@ -42,10 +43,10 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.card', part: 'cardaction' },
     { rule: 'tap-target', block: 'shadcn.form', part: 'submit' },
   ],
-  blocks: [accordion, alertBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, labelBlock, kbd, markerBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, table],
+  blocks: [accordion, alertBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, inputBlock, labelBlock, kbd, markerBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, table],
 }
 
 export default plugin
 
-export { COLOURS, DANGER } from './tokens.ts'
+export { COLOURS } from './tokens.ts'
 export { DESTRUCTIVE_TINT } from './palette.ts'

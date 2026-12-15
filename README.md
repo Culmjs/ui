@@ -26,11 +26,12 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.card` | `plain`, `with-footer`, `with-action` | site and surface: `column`, `text`, plus `button` for `with-action` |
 | `shadcn.dialog` | | site only (rule `surface.overlay`) |
 | `shadcn.form` | `contact`, `signup` | site and surface: `form`, `field`, `button`, plus `row` for `signup` |
-| `shadcn.field` | `text`, `email`, `message`, `number`, `date` | site and surface: `form` and `field`. A `min`, `max` or `step` on it makes it site only (rule `surface.control`) |
+| `shadcn.field` | `text`, `email`, `message` | site and surface: `form` and `field`. A `min`, `max` or `step` on it makes it site only (rule `surface.control`) |
 | `shadcn.native-select` | | site only (rule `surface.control`) |
 | `shadcn.checkbox` | | site only (rule `surface.control`) |
 | `shadcn.radio-group` | | site only (rule `surface.control`) |
 | `shadcn.badge` | `default`, `link`; variants `default`, `secondary`, `destructive`, `outline`, `ghost`, `link` | site and surface: `column`, `row`, `text`, plus `button` for `link`. **Not exact yet**, see below |
+| `shadcn.input` | `default`; settings `type` (`text`, `email`, `password`, `search`, `number`, `date`), `label`, `placeholder`, `required`, `posts`, `disabled`, `invalid`. **Not exact yet**, see below | site and surface: `form` and `field`. A `min`, `max` or `step` on it makes it site only (rule `surface.control`). Needs `centreMaxWidth` (every `culm init` site has it) |
 | `shadcn.label` | `default`; settings `text`, `disabled` | site and surface: `text` |
 | `shadcn.kbd` | `key`, `group` (a `KbdGroup` of three keys) | site and surface: `row`, `text` |
 | `shadcn.marker` | `default`, `with-icon`, `separator`, `border`, `link` | site and surface: `row`, `text`, plus `icon` for `with-icon`, `grid` for `separator`, `button` for `link`. `link` is **not exact yet** (tap-floor), see below |
@@ -42,6 +43,8 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` |
 | `shadcn.table` | `simple` | site and surface: `column`, `table`, `table-row`, `table-cell`, `text`. Rows x columns: in a surface (160 elements, shared with other nodes) 2 + rows x (1 + 2 x cols) is at most 156; a site's cap is 2,000 nodes |
 | `shadcn.progress` | `static`, `reading` | `static`: site and surface (`column`, `row`, `text`, `box`). `reading` is site only (rule `surface.trigger`) |
+
+`shadcn.input` is **not exact yet**: its box matches shadcn v4 at rest, on hover and on focus-visible in every cell, but five things in beta.9 differ. transparent-fill (a node has no transparent colour, so the fill is opaque and the light focus ring and the invalid cells are over by their corner pixels), dark-after-state (the invalid control's dark focus ring is the light one), field-font-floor and placeholder-colour (the control is at least 16 px with the browser's placeholder colour, where shadcn is 14 px from 768 px in `muted-foreground`: placeholder text, the number spin buttons and the empty date differ) and disabled-attribute (`disabled` and `invalid` draw the look only: the control stays editable). It also shows the browser's focus outline (outline-none). Measurements: `packages/base/gate/reference/SOURCE.md`, Gaps. Without `centreMaxWidth` core keeps its own 44 px control and puts the size on the label.
 
 `shadcn.spinner` is **not exact yet**: its glyph, size and colour match shadcn v4 on the first frame in every cell (5 to 6 pixels over from butt caps, inside the gate), but it does not turn (`animate-spin`): core has no keyframes, so it is drawn still and the quarter-turn frame is over the gate (gap animate-spin).
 

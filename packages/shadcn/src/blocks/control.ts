@@ -1,5 +1,5 @@
 import type { BlockDef, Color, Node } from '@culmjs/core'
-import { DANGER } from '../tokens.ts'
+import { DESTRUCTIVE_TINT } from '../palette.ts'
 
 // A 2px ring drawn as a spread-only shadow: unlike a border it takes no room, so a focused or invalid control does not shift the layout.
 const ring = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 2, color })
@@ -8,7 +8,7 @@ const ring = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 2, color })
 // Only paint keys, no padding or height: under centreMaxWidth those move from the label to the control, so a field would be sized differently on emptySite and on a folder site.
 export const controlStyle: Node['style'] = {
   focus: { shadow: ring('brand') },
-  invalid: { shadow: ring(DANGER.bg) },
+  invalid: { shadow: ring(DESTRUCTIVE_TINT[40].light) },
 }
 
 /** The "Posts as" setting every inserted field block shares. */

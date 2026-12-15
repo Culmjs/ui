@@ -12,7 +12,7 @@ const pad: [number, number, number, number] = [3, 9, 3, 9]
 const padBorder: [number, number, number, number] = [2, 8, 2, 8]
 const focusFilled = (shadow: Color): Layers['focus'] => ({ border: { width: 1, color: c('ring') }, padding: padBorder, shadow: [ring(shadow)] })
 
-// Each variant writes every path it owns on both nodes; the hover and focus layers exist on the <a> only. `text-white` is the white of DANGER.ink (the button's too).
+// Each variant writes every path it owns on both nodes; the hover and focus layers exist on the <a> only. `text-white` is `#ffffff` (the button's too).
 const WHITE = '#ffffff'
 type Variant = { badge: Layers; link: Layers }
 const variants: Record<string, Variant> = {

@@ -30,10 +30,10 @@ const block = (id: string, look: string, root: string, settings: Record<string, 
   return node
 }
 
-// a form holding one field of each look
+// a form holding one field of each look, and a number and a date input
 const fieldsForm = (): Node => {
   const f = block('shadcn.form', 'signup', 'f1')
-  f.children = ['text', 'email', 'message', 'number', 'date'].map((l, i) => block('shadcn.field', l, `fl${i}`))
+  f.children = [...['text', 'email', 'message'].map((l, i) => block('shadcn.field', l, `fl${i}`)), block('shadcn.input', 'default', 'in3', { type: 'number', posts: 'subject' }), block('shadcn.input', 'default', 'in4', { type: 'date', posts: 'subject' })]
   return f
 }
 
@@ -77,7 +77,7 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
     ['shadcn.progress, both looks', [block('shadcn.progress', 'static', 'pg1'), block('shadcn.progress', 'reading', 'pg2')]],
     ['shadcn.form contact', [block('shadcn.form', 'contact', 'f1')]],
     ['shadcn.form signup', [block('shadcn.form', 'signup', 'f1')]],
-    ['shadcn.field (in a form) x5', [fieldsForm()]],
+    ['shadcn.field x3 and shadcn.input x2 (in a form)', [fieldsForm()]],
     ['shadcn.native-select, shadcn.checkbox, shadcn.radio-group (in a form)', [choicesForm()]],
     ['button + card with-footer + dialog + form', [block('shadcn.button', 'default', 'b1'), block('shadcn.card', 'with-footer', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.form', 'contact', 'f1')]],
     ['5 identical buttons (default, default)', [0, 1, 2, 3, 4].map((i) => block('shadcn.button', 'default', `b${i}`))],
@@ -98,6 +98,7 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
 // Posted names that no other control in the table shares (a tick box may not share one), so any pair of controls validates.
 const CONTROLS: Record<string, () => Node> = {
   'shadcn.field': () => block('shadcn.field', 'message', 'fl'),
+  'shadcn.input': () => block('shadcn.input', 'default', 'in1', { posts: 'subject' }),
   'shadcn.native-select': () => block('shadcn.native-select', 'default', 'sl'),
   'shadcn.checkbox': () => block('shadcn.checkbox', 'default', 'cb', { posts: 'name' }),
   'shadcn.radio-group': () => block('shadcn.radio-group', 'default', 'rg', { posts: 'email' }),
@@ -131,7 +132,7 @@ const pageOf = (ids: string[]): Node[] => {
   return [...nodes, f]
 }
 
-test('css bytes per page: every pair of the twenty blocks stays under the ceiling', (t) => {
+test('css bytes per page: every pair of the twenty-one blocks stays under the ceiling', (t) => {
   const empty = cssBytes()
   let worst: [string, number] = ['', 0]
   for (let i = 0; i < IDS.length; i++)
@@ -141,24 +142,24 @@ test('css bytes per page: every pair of the twenty blocks stays under the ceilin
       if (bytes > worst[1]) worst = [label, bytes]
       assert.ok(bytes < CEILING, `${label} is ${bytes} B`)
     }
-  t.diagnostic(`190 pairs; the heaviest is ${worst[0]} at ${worst[1]} B (+${worst[1] - empty} over empty; ${(100 * worst[1] / CEILING).toFixed(1)}% of ${CEILING})`)
+  t.diagnostic(`210 pairs; the heaviest is ${worst[0]} at ${worst[1]} B (+${worst[1] - empty} over empty; ${(100 * worst[1] / CEILING).toFixed(1)}% of ${CEILING})`)
 })
 
-test('css bytes per page: one page holding all twenty blocks stays under the ceiling', (t) => {
+test('css bytes per page: one page holding all twenty-one blocks stays under the ceiling', (t) => {
   // two forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
   f1.children!.splice(3, 0, block('shadcn.checkbox', 'default', 'cb'))
   const f2 = block('shadcn.form', 'signup', 'f2')
-  f2.children!.splice(0, 0, block('shadcn.field', 'message', 'fl'), block('shadcn.native-select', 'default', 'sl'), block('shadcn.radio-group', 'default', 'rg', { posts: 'name' }))
+  f2.children!.splice(0, 0, block('shadcn.field', 'message', 'fl'), block('shadcn.input', 'default', 'in1', { posts: 'subject' }), block('shadcn.native-select', 'default', 'sl'), block('shadcn.radio-group', 'default', 'rg', { posts: 'name' }))
   const bytes = cssBytes(block('shadcn.button', 'default', 'b1'), block('shadcn.card', 'with-action', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.badge', 'default', 'bg1'), block('shadcn.alert', 'default', 'al1'), block('shadcn.button-group', 'default', 'bgr1'), block('shadcn.accordion', 'faq', 'ac1'), block('shadcn.table', 'simple', 'tb1'), block('shadcn.progress', 'static', 'pg1'), block('shadcn.kbd', 'group', 'kb1'), block('shadcn.label', 'default', 'lb1'), block('shadcn.marker', 'separator', 'mk1'), block('shadcn.separator', 'default', 'sp1'), block('shadcn.skeleton', 'card', 'sk1'), block('shadcn.spinner', 'default', 'sn1'), f1, f2)
-  t.diagnostic(`all twenty blocks on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
-  assert.ok(bytes < CEILING, `all twenty blocks are ${bytes} B`)
+  t.diagnostic(`all twenty-one blocks on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
+  assert.ok(bytes < CEILING, `all twenty-one blocks are ${bytes} B`)
 })
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).
-// 16,933 in Task 5. Task 6 moved the kit page's extra badges and its default alert to the display page (fixture.ts), which lowers it; the palette alert (16,801) and the palette badge add back what it saved.
-const TWO_CARD_PAGE = 16_990
+// 16,990 until Task 7a moved the field form (fld1, num1, date1, the tick box) to the controls page, which lowers it to 16,688. 16,933 in Task 5. Task 6 moved the kit page's extra badges and its default alert to the display page (fixture.ts), which lowers it; the palette alert (16,801) and the palette badge add back what it saved.
+const TWO_CARD_PAGE = 16_688
 test('css bytes per page: the kit page with two cards is over the ceiling, pinned at its measured size', async () => {
   const site = await kitSite(undefined, true)
   try {
@@ -173,4 +174,4 @@ test('css bytes per page: the kit page with two cards is over the ceiling, pinne
     await removeSite(site)
   }
 })
-test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 16990 B, 990 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 16688 B, 688 over core\'s 16,000 B per-page css ceiling')

@@ -42,6 +42,17 @@ test('folder site: culm check on the display page finds only the 22 px badge lin
     await removeSite(site)
   }
 })
+// The form controls are on a page of their own too: the label and the inputs (rest, number, date), the tick box and a button. culm check reads their contrast and tap targets and finds nothing.
+test('folder site: culm check on the controls page finds nothing', async () => {
+  const site = await kitSite(undefined, false, false, true)
+  try {
+    const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
+    assert.equal(r.status, 0, r.stdout + r.stderr)
+    assert.match(r.stdout, /: (\d+) findings \((\1) allowed\), 0 not measured\.|: 0 findings, 0 not measured\./)
+  } finally {
+    await removeSite(site)
+  }
+})
 test.todo('gap tap-floor: the badge as an <a> is 22 px tall, under the 24 px floor of a tap-target allow, so culm check reports it')
 
 let dir: string

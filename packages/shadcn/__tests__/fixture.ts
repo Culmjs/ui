@@ -79,8 +79,45 @@ const displayChildren = () => [
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
-/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action) and the small button too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
-export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false, display = false): Promise<string> {
+// the form controls on a page of their own: the kit page has no room for them under core's 16,000 byte css ceiling. culm check reads their contrast and tap targets there.
+const controlsChildren = () => [
+  // two labels side by side: the rule all-stacked wants one row, and a label's contrast is measured
+  {
+    kind: 'row',
+    id: 'labels',
+    style: { base: { ...wide, gap: 16, wrap: true, align: 'start' } },
+    children: [
+      { block: 'shadcn.label', id: 'lab1', text: 'Your details' },
+      { block: 'shadcn.label', id: 'lab2', text: 'Optional' },
+    ],
+  },
+  {
+    kind: 'column',
+    id: 'fields',
+    style: { base: { ...wide, gap: 16 } },
+    children: [
+      {
+        kind: 'form',
+        id: 'form2',
+        props: { formId: 'extra' },
+        style: { base: { gap: 12 } },
+        children: [
+          { block: 'shadcn.input', id: 'fld1', label: 'Your name' },
+          // a number and a date post as name and email: the tick box below posts as subject, so no other field may
+          { block: 'shadcn.input', id: 'num1', type: 'number', label: 'Guests', posts: 'name' },
+          { block: 'shadcn.input', id: 'date1', type: 'date', label: 'Arrival', posts: 'email' },
+          // a block cannot take children, so the tick box goes in this plain form; it posts as subject, which fld1 (name) leaves free
+          { block: 'shadcn.checkbox', id: 'agree1', label: 'I agree to be contacted' },
+          { block: 'shadcn.button', id: 'send2', label: 'Send' },
+        ],
+      },
+    ],
+  },
+  { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
+]
+
+/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `controls` the page holds the form controls instead (`controlsChildren`). With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action) and the small button too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
+export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false, display = false, controls = false): Promise<string> {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
   try {
@@ -105,7 +142,7 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = 
             kind: 'column',
             name: 'Page',
             style: { base: { padding: [40, 16, 40, 16], align: 'center', gap: 16 } },
-            children: display ? displayChildren() : [
+            children: display ? displayChildren() : controls ? controlsChildren() : [
               // sticky holds only inside its parent, so the reading bar sits first in the page column, over the site header
               { block: 'shadcn.progress', id: 'prog2', look: 'reading' },
               // the shapes `culm init` writes: sections in a centred inner column, so the blocks sit in a row below a hero
@@ -166,28 +203,6 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = 
                 id: 'forms',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
                 children: [{ block: 'shadcn.form', id: 'contact1', look: 'contact' }],
-              },
-              {
-                kind: 'column',
-                id: 'fields',
-                style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
-                children: [
-                  {
-                    kind: 'form',
-                    id: 'form2',
-                    props: { formId: 'extra' },
-                    style: { base: { gap: 12 } },
-                    children: [
-                      { block: 'shadcn.field', id: 'fld1', look: 'text', label: 'Your name' },
-                      // a block cannot take children, so the tick box goes in this plain form; it posts as subject, which fld1 (name) leaves free
-                      // a number and a date post as name and email: the tick box below posts as subject, so no other field may
-                      { block: 'shadcn.field', id: 'num1', look: 'number', label: 'Guests', posts: 'name' },
-                      { block: 'shadcn.field', id: 'date1', look: 'date', label: 'Arrival', posts: 'email' },
-                      { block: 'shadcn.checkbox', id: 'agree1', label: 'I agree to be contacted' },
-                      { block: 'shadcn.button', id: 'send2', label: 'Send' },
-                    ],
-                  },
-                ],
               },
               // alone in a column: a button that stretches or is short on a phone is found here
               {
