@@ -18,10 +18,12 @@ function block(id: string, blockId: string, blockLook: string, settings: [string
     assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
     root = s.root
   }
+  // a tick box or radio group needs a posted name no other field in the form has
+  if (root.props?.input === 'checkbox' || root.props?.input === 'radio') root.props = { ...root.props, post: id }
   return root
 }
 
-// Every text control of the kit in one form, on a site with no `centreMaxWidth` (what emptySite and every surface without a document give). There core puts a field's height and padding on its <label>, not its control, which keeps core's own 44 px minimum: no size key may leave the control outside its label, or one field on top of the next.
+// Every text control (and tick box) of the kit in one form, on a site with no `centreMaxWidth` (what emptySite and every surface without a document give). There core puts a field's height and padding on its <label>, not its control, which keeps core's own 44 px minimum: no size key may leave the control outside its label, or one field on top of the next.
 const CONTROLS = [
   ['shadcn.input', 'default', []],
   ['shadcn.input', 'default', [['type', 'number']]],
@@ -38,6 +40,7 @@ const CONTROLS = [
   ['shadcn.input-group', 'block-start', []],
   ['shadcn.input-group', 'block-end', []],
   ['shadcn.input-group', 'textarea', []],
+  ['shadcn.checkbox', 'default', []],
 ] as const
 
 test('on a site without centreMaxWidth every text control sits inside its field or group and no field overlaps the next', { timeout: 60_000 }, async () => {

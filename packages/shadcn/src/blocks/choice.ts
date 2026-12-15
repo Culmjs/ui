@@ -25,13 +25,6 @@ const block = (id: string, name: string, guide: string, props: Record<string, un
   settings: settings(placeholder),
 })
 
-export const checkboxBlock = block(
-  'shadcn.checkbox',
-  'Checkbox',
-  `A single tick box, e.g. "I agree". ${TIER} ${TICK}`,
-  { input: 'checkbox', label: 'I agree' },
-)
-
 export const radioGroupBlock = block(
   'shadcn.radio-group',
   'Radio group',
