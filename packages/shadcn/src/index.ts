@@ -11,6 +11,7 @@ import { nativeSelectBlock } from './blocks/native-select.ts'
 import { fieldBlock } from './blocks/field.ts'
 import { formBlock } from './blocks/form.ts'
 import { inputBlock } from './blocks/input.ts'
+import { inputGroupBlock } from './blocks/input-group.ts'
 import { kbd } from './blocks/kbd.ts'
 import { labelBlock } from './blocks/label.ts'
 import { markerBlock } from './blocks/marker.ts'
@@ -44,8 +45,10 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.card', part: 'action' },
     { rule: 'tap-target', block: 'shadcn.card', part: 'cardaction' },
     { rule: 'tap-target', block: 'shadcn.form', part: 'submit' },
+    // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
+    { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
   ],
-  blocks: [accordion, alertBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, inputBlock, labelBlock, kbd, markerBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, table, textareaBlock],
+  blocks: [accordion, alertBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, inputBlock, inputGroupBlock, labelBlock, kbd, markerBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, table, textareaBlock],
 }
 
 export default plugin

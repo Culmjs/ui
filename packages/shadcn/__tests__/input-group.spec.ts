@@ -1,0 +1,101 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
+import type { Node } from '@culmjs/core'
+import ui from '../src/index.ts'
+import { c } from '../src/palette.ts'
+import { LOOK } from './fixture.ts'
+
+const registry = createRegistry()
+registry.use(ui)
+
+const inserted = (look: string, id = 'g1'): Node => {
+  const r = insertBlock(registry, 'shadcn.input-group', look, id)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const set = (root: Node, key: string, value: Parameters<typeof applySetting>[3]) => {
+  const r = applySetting(registry, root, key, value)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const inForm = (n: Node): Node => {
+  const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
+  assert.ok(f.ok)
+  f.root.children = [n]
+  return f.root
+}
+const siteWith = (n: Node, centre = false) => {
+  const site = emptySite('Ada', LOOK)
+  if (centre) site.centreMaxWidth = true
+  site.pages[0].root.children = [n]
+  return site
+}
+const kid = (n: Node, part: string): Node => n.children!.find((k) => k.id.endsWith(part))!
+
+test('the group is a 36 px row: border-input, rounded-md, shadow-xs, clipped; the fill is on the children in dark', () => {
+  const n = inserted('start')
+  assert.equal(n.kind, 'row')
+  assert.deepEqual(n.style!.base, { width: 'fill', height: { n: 36, unit: 'px' }, gap: 0, align: 'center', overflow: 'clip', border: { width: 1, color: c('input') }, radius: 8, shadow: { style: 'shadcn-shadow-xs' } })
+  assert.equal(n.style!.dark, undefined)
+  assert.deepEqual(kid(n, 'addon').style!.dark, { bg: c('input-30') })
+  assert.deepEqual(kid(n, 'input').style!.dark, { bg: c('input-30') })
+})
+
+test('start: a muted 14 px medium addon, then an input with pl-2 and no border, radius or ring', () => {
+  const n = inserted('start')
+  assert.deepEqual(n.children!.map((k) => [k.id.replace(/^g1\./, ''), k.kind]), [['addon', 'text'], ['input', 'field']])
+  const a = kid(n, 'addon').style!.base!
+  assert.deepEqual([a.size, a.weight, a.color, a.padding], [14, 500, c('muted-foreground'), [6, 0, 6, 12]])
+  const i = kid(n, 'input')
+  assert.deepEqual([i.style!.base!.padding, i.style!.base!.border, i.style!.base!.radius, i.style!.base!.height], [[4, 12, 4, 8], { width: 0, color: c('input') }, 0, { n: 34, unit: 'px' }])
+  assert.equal(i.style!.focus, undefined)
+  assert.deepEqual(i.slot, { grow: 1 })
+})
+
+test('end: an input with pr-2 and a 24 px ghost button of the kit\'s own style, 5 px radius, muted text; core\'s form rule is cancelled', () => {
+  const n = inserted('end')
+  assert.deepEqual(n.children!.map((k) => k.kind), ['field', 'button'])
+  const b = kid(n, 'action').style!.base!
+  assert.deepEqual([b.height, b.padding, b.radius, b.size, b.color, b.margin, b.minHeight, b.borderWidth], [{ n: 24, unit: 'px' }, [8, 8, 8, 8], 5, 14, c('muted-foreground'), [0, 4.8, 0, 0], { n: 0, unit: 'px' }, 0])
+  assert.deepEqual(kid(n, 'action').style!.hover, { bg: c('accent'), color: c('accent-foreground') })
+  assert.deepEqual(kid(n, 'input').style!.base!.padding, [4, 8, 4, 12])
+})
+
+test('placeholder, required, posts, addon text and button label apply and read back', () => {
+  let s = inserted('start')
+  for (const [k, v] of [['placeholder', 'host'], ['required', true], ['posts', 'subject'], ['addon', 'http://']] as const) s = set(s, k, v)
+  assert.deepEqual([kid(s, 'input').props?.placeholder, kid(s, 'input').props?.required, kid(s, 'input').props?.name], ['host', true, 'subject'])
+  assert.equal(readSettings(registry, s).posts, 'subject')
+  const e = set(inserted('end'), 'action', 'Go')
+  assert.equal(kid(e, 'action').props?.label, 'Go')
+})
+
+test('disabled fades the addon, the input and the button, not the group; invalid is the group\'s destructive border; false restores the node as inserted', () => {
+  for (const look of ['start', 'end']) {
+    const d = set(inserted(look), 'disabled', true)
+    assert.equal(d.style!.base!.opacity, undefined)
+    for (const k of d.children!) assert.equal(k.style!.base!.opacity, 0.5, `${look} ${k.id}`)
+    assert.deepEqual(set(d, 'disabled', false), inserted(look), look)
+    const i = set(inserted(look), 'invalid', true)
+    assert.deepEqual(i.style!.base!.border, { width: 1, color: c('destructive') })
+    assert.deepEqual(set(i, 'invalid', false), inserted(look), look)
+  }
+  assert.ok(isAsInserted(registry, set(inserted('start'), 'placeholder', 'Other')))
+})
+
+test('both looks validate in a form and compile to a 36 px row with a 34 px control under centreMaxWidth', () => {
+  for (const look of ['start', 'end']) {
+    assert.deepEqual(validateSite(siteWith(inForm(inserted(look))), registry), [], look)
+    const page = compilePage(siteWith(inForm(inserted(look)), true), 'home', { registry })
+    assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+    assert.match(page.css, /min-height:0;height:34px;padding:4px/, look)
+    assert.match(page.css, /overflow:clip/)
+  }
+})
+
+test('the guide is at most 500 characters and says the group has no focus ring', () => {
+  const g = registry.blocks().find((b) => b.id === 'shadcn.input-group')!.guide!
+  assert.ok(g.length <= 500, String(g.length))
+  assert.ok(/does not ring on focus/.test(g) && /centreMaxWidth/.test(g))
+})

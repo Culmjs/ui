@@ -42,8 +42,8 @@ test('folder site: culm check on the display page finds only the 22 px badge lin
     await removeSite(site)
   }
 })
-// The form controls are on a page of their own too: the label and the inputs (rest, number, date), the tick box and a button. culm check reads their contrast and tap targets and finds nothing.
-test('folder site: culm check on the controls page finds nothing', async () => {
+// The form controls are on a page of their own too: the labels, the inputs (rest, number, date), the textarea, the select, the input group, the tick box and the contact form. culm check reads their contrast and tap targets and finds only the two buttons the kit allows by name (the form's submit and the input group's action).
+test('folder site: culm check on the controls page finds nothing but the allowed submit (36 px) and input-group action (24 px)', async () => {
   const site = await kitSite(undefined, false, false, true)
   try {
     const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
