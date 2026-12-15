@@ -1,0 +1,139 @@
+import type { BlockDef, Node } from '@culmjs/core'
+import { TRANSPARENT, c } from '../palette.ts'
+import { buttonStyle } from './button.ts'
+import { chooseOf, labels, paths } from './style.ts'
+import type { Decl, Layers } from './style.ts'
+
+// shadcn's Item (item.tsx): `group/item flex flex-wrap items-center rounded-md border border-transparent text-sm`; variants default (`bg-transparent`), outline (`border-border`), muted (`bg-muted/50`);
+// sizes default (`gap-4 p-4`) and sm (`gap-2.5 px-4 py-3`). ItemMedia: `flex shrink-0 items-center justify-center gap-2`, 2 px down and self-start when the item has a description (always here);
+// variants default, icon (`size-8 rounded-sm border bg-muted`, its icon 16 px) and image (`size-10 overflow-hidden rounded-sm`, `object-cover`). ItemContent `flex flex-1 flex-col gap-1`;
+// ItemTitle `text-sm leading-snug font-medium`; ItemDescription `line-clamp-2 text-sm leading-normal text-balance text-muted-foreground`; ItemActions `flex items-center gap-2`.
+// The link form (`asChild` on an `a`: hover `bg-accent/50`, focus-visible border and ring): core's containers take no link, so `linked` shows a transparent link over the whole item (inset -1 px: the item's border box)
+// and gives the item the hover fill. Hover is exact; the ring is drawn by the link over the item's own border, whose corners are antialiased twice: a few pixels over (gap item-link-focus).
+const px = (n: number) => ({ n, unit: 'px' as const })
+const phoneRow = { phone: { direction: 'row' as const } }
+const down = { x: px(0), y: px(2) }
+
+const text = (id: string, name: string, words: string, base: Decl): Node => ({ id, kind: 'text', name, slot: {}, props: { level: 'p', runs: [{ text: words }] }, style: { base } })
+
+const icon = (size: number): Node => ({ id: 'icon', kind: 'icon', name: 'Icon', slot: {}, props: { name: 'mail' }, style: { base: { size } } })
+
+const mediaOf = (base: Decl, kind: 'row' | 'box', children: Node[]): Node => ({
+  id: 'media',
+  kind,
+  name: 'Media',
+  slot: { align: 'start' },
+  style: { base: { move: down, ...base }, ...(kind === 'row' ? phoneRow : {}) },
+  children,
+})
+
+const media = {
+  default: () => mediaOf({ gap: 8, justify: 'center', align: 'center' }, 'row', [icon(20)]),
+  icon: () => mediaOf({ width: px(32), minWidth: px(32), height: px(32), radius: 6, border: { width: 1, color: c('border') }, bg: c('muted'), justify: 'center', align: 'center' }, 'row', [icon(16)]),
+  image: () =>
+    mediaOf({ width: px(40), minWidth: px(40), height: px(40), radius: 6, overflow: 'clip' }, 'box', [
+      { id: 'image', kind: 'image', name: 'Image', slot: {}, props: { alt: '' }, style: { base: { width: 'fill', height: 'fill', fit: 'cover' } } },
+    ]),
+}
+
+const content = (): Node => ({
+  id: 'content',
+  kind: 'column',
+  name: 'Content',
+  slot: { grow: 1 },
+  style: { base: { gap: 4 } },
+  children: [
+    text('title', 'Title', 'Project update', { size: 14, lineHeight: 1.375, weight: 500 }),
+    text('description', 'Description', 'A short note about the project, long enough to take a second line on a narrow screen.', { size: 14, lineHeight: 1.5, color: c('muted-foreground'), clampLines: 2, balance: true }),
+  ],
+})
+
+// ItemActions: the button is shadcn.button's default (R6). The link defaults to the home page: a button with no link compiles to an <a> with no href on a site.
+const actions = (): Node => ({
+  id: 'actions',
+  kind: 'row',
+  name: 'Actions',
+  slot: {},
+  style: { base: { gap: 8, align: 'center' }, ...phoneRow },
+  children: [{ id: 'action', kind: 'button', name: 'Action', slot: {}, props: { label: 'Open', link: { page: '/' } }, style: structuredClone(buttonStyle) }],
+})
+
+// The link of the link form, hidden until `linked` is on. Its label is its accessible name and is drawn transparent.
+const cover = (): Node => ({
+  id: 'cover',
+  kind: 'button',
+  name: 'Link',
+  slot: {},
+  props: { label: 'Open', link: { page: '/' } },
+  style: {
+    base: { hidden: true, position: 'absolute', inset: { top: px(-1), right: px(-1), bottom: px(-1), left: px(-1) }, radius: 8, border: { width: 1, color: TRANSPARENT }, color: TRANSPARENT },
+    focus: { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] },
+  },
+})
+
+const item = (m: Node): Node => ({
+  id: 'root',
+  kind: 'row',
+  name: 'Item',
+  slot: {},
+  style: { base: { position: 'relative', wrap: true, align: 'center', gap: 16, padding: 16, radius: 8, border: { width: 1, color: TRANSPARENT }, size: 14, lineHeight: 20 / 14 }, ...phoneRow },
+  children: [m, content(), actions(), cover()],
+})
+
+const variants: Record<string, Layers> = {
+  default: { base: { border: { width: 1, color: TRANSPARENT } } },
+  outline: { base: { border: { width: 1, color: c('border') } } },
+  muted: { base: { border: { width: 1, color: TRANSPARENT }, bg: c('muted-50') } },
+}
+const sizes: Record<string, Layers> = {
+  default: { base: { gap: 16, padding: 16 } },
+  sm: { base: { gap: 10, padding: [12, 16, 12, 16] } },
+}
+
+export const itemBlock: BlockDef = {
+  id: 'shadcn.item',
+  version: 1,
+  name: 'Item',
+  category: 'content',
+  guide:
+    'A row with a media, a title, a description and an action. Looks: default (bare icon), icon (icon in a square), image (src, alt). Settings: variant (default, outline, muted), size (default, sm), title, description, icon, actionLabel, actionLink, showAction, linked (link: the whole item links to linkTo, named linkLabel; hide the action). Safe in a surface: the profile needs the row, column, icon, text and button kinds (box, image for image) and shadcn.item in blocks.',
+  looks: [
+    { id: 'default', name: 'Default media', tree: item(media.default()) },
+    { id: 'icon', name: 'Icon media', tree: item(media.icon()) },
+    { id: 'image', name: 'Image media', tree: item(media.image()) },
+  ],
+  settings: [
+    { key: 'variant', label: 'Variant', type: 'select', options: labels(variants), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(Object.entries(variants).map(([k, l]) => [k, paths(l)]))), default: 'default' }] },
+    { key: 'size', label: 'Size', type: 'select', options: labels(sizes), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(Object.entries(sizes).map(([k, l]) => [k, paths(l)]))), default: 'default' }] },
+    { key: 'title', label: 'Title', type: 'text', actions: [{ do: 'set', path: 'title.props.runs' }] },
+    { key: 'description', label: 'Description', type: 'text', actions: [{ do: 'set', path: 'description.props.runs' }] },
+    { key: 'icon', label: 'Icon', type: 'text', actions: [{ do: 'set', path: 'icon.props.name' }] },
+    { key: 'src', label: 'Image address', type: 'text', actions: [{ do: 'set', path: 'image.props.src', unsetWhenEmpty: true }] },
+    { key: 'alt', label: 'Image description', type: 'text', actions: [{ do: 'set', path: 'image.props.alt' }] },
+    { key: 'actionLabel', label: 'Action label', type: 'text', actions: [{ do: 'set', path: 'action.props.label' }] },
+    { key: 'actionLink', label: 'Action link', type: 'link', actions: [{ do: 'set', path: 'action.props.link' }] },
+    {
+      key: 'showAction',
+      label: 'Action',
+      type: 'select',
+      options: [
+        { label: 'Show', value: 'show' },
+        { label: 'Hide', value: '' },
+      ],
+      actions: [{ do: 'show', nodes: ['actions'] }],
+    },
+    // The link form: the cover is shown and the item takes the hover fill (`[a]:hover:bg-accent/50`). A choose clears what every option writes first, so none hides the cover and takes the fill off.
+    {
+      key: 'linked',
+      label: 'Link form',
+      type: 'select',
+      options: [
+        { label: 'None', value: 'none' },
+        { label: 'Link', value: 'link' },
+      ],
+      actions: [{ do: 'choose', options: chooseOf({ none: { 'cover.style.base.hidden': true }, link: { '$root.style.hover.bg': c('accent-50') } }), default: 'none' }],
+    },
+    { key: 'linkTo', label: 'Link', type: 'link', actions: [{ do: 'set', path: 'cover.props.link' }] },
+    { key: 'linkLabel', label: 'Link name', type: 'text', actions: [{ do: 'set', path: 'cover.props.label' }] },
+  ],
+}

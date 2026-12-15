@@ -76,7 +76,7 @@ test('on a site without centreMaxWidth every text control sits inside its field 
   }
 })
 
-// The kit's display blocks (no field in them) on the same site: nothing inside a block leaves its box, and no block overlaps the next. Task 8a adds one block at a time.
+// The kit's display blocks (no field in them) on the same site: nothing inside a block leaves its box (a hidden part, display:none, has no box and is left out), and no block overlaps the next. Task 8a adds one block at a time.
 const DISPLAY = [
   ['shadcn.aspect-ratio', '16-9', [['src', 'https://example.com/a.jpg']]],
   ['shadcn.aspect-ratio', '1-1', [['src', 'https://example.com/a.jpg']]],
@@ -87,6 +87,9 @@ const DISPLAY = [
   ['shadcn.table', 'full', []],
   ['shadcn.empty', 'default', []],
   ['shadcn.empty', 'icon', []],
+  ['shadcn.item', 'default', []],
+  ['shadcn.item', 'icon', [['variant', 'outline'], ['size', 'sm']]],
+  ['shadcn.item', 'image', [['src', 'https://example.com/a.jpg'], ['variant', 'muted']]],
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {
@@ -101,7 +104,7 @@ test('on a site without centreMaxWidth the display blocks hold their parts insid
   try {
     const boxes = await page.eval<{ top: number; bottom: number; inside: boolean; what: string }[]>(`[...document.querySelectorAll('main > div > *')].map((w) => {
       const r = w.getBoundingClientRect()
-      const inner = [...w.querySelectorAll('img,button,a,svg,p,span')].map((c) => c.getBoundingClientRect())
+      const inner = [...w.querySelectorAll('img,button,a,svg,p,span')].map((c) => c.getBoundingClientRect()).filter((c) => c.width || c.height)
       return { top: r.top, bottom: r.bottom, what: w.tagName + ' ' + (w.textContent || '').slice(0, 20), inside: inner.every((c) => c.top >= r.top - 0.5 && c.bottom <= r.bottom + 0.5 && c.left >= r.left - 0.5 && c.right <= r.right + 0.5) }
     })`)
     assert.equal(boxes.length, DISPLAY.length)
