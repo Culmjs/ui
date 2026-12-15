@@ -17,6 +17,7 @@ import { kbd } from './blocks/kbd.ts'
 import { labelBlock } from './blocks/label.ts'
 import { markerBlock } from './blocks/marker.ts'
 import { separator } from './blocks/separator.ts'
+import { switchBlock } from './blocks/switch.ts'
 import { skeletonBlock } from './blocks/skeleton.ts'
 import { spinnerBlock } from './blocks/spinner.ts'
 import { progress } from './blocks/progress.ts'
@@ -49,7 +50,7 @@ const plugin: Plugin = {
     // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
     { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
   ],
-  blocks: [accordion, alertBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, inputBlock, inputGroupBlock, labelBlock, kbd, markerBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, table, textareaBlock],
+  blocks: [accordion, alertBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, inputBlock, inputGroupBlock, labelBlock, kbd, markerBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, switchBlock, table, textareaBlock],
 }
 
 export default plugin

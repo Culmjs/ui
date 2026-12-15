@@ -112,6 +112,7 @@ const CONTROLS: Record<string, () => Node> = {
   'shadcn.native-select': () => block('shadcn.native-select', 'default', 'sl'),
   'shadcn.checkbox': () => block('shadcn.checkbox', 'default', 'cb', { posts: 'name' }),
   'shadcn.radio-group': () => block('shadcn.radio-group', 'default', 'rg', { posts: 'email' }),
+  'shadcn.switch': () => block('shadcn.switch', 'default', 'sw'), // its name is chosen in pageOf: the four names are each some other control's
 }
 const PLAIN: Record<string, () => Node> = {
   'shadcn.button': () => block('shadcn.button', 'default', 'b1'),
@@ -135,6 +136,8 @@ const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.badge', 's
 // The page for a set of blocks: a control sits in a form (core refuses it elsewhere), so the form's own children give way to the controls.
 const pageOf = (ids: string[]): Node[] => {
   const controls = ids.filter((i) => i in CONTROLS).map((i) => CONTROLS[i]())
+  const sw = controls.find((n) => n.id === 'sw')
+  if (sw) sw.props = { ...sw.props, name: ['name', 'email', 'subject', 'message'].find((m) => !controls.some((n) => n !== sw && n.props?.name === m)) ?? 'name' }
   const nodes = ids.filter((i) => i in PLAIN).map((i) => PLAIN[i]())
   if (!controls.length && !ids.includes('shadcn.form')) return nodes
   const f = block('shadcn.form', 'signup', 'f1')
@@ -142,7 +145,7 @@ const pageOf = (ids: string[]): Node[] => {
   return [...nodes, f]
 }
 
-test('css bytes per page: every pair of the twenty-three blocks stays under the ceiling', (t) => {
+test('css bytes per page: every pair of the twenty-four blocks stays under the ceiling', (t) => {
   const empty = cssBytes()
   let worst: [string, number] = ['', 0]
   for (let i = 0; i < IDS.length; i++)
@@ -157,14 +160,16 @@ test('css bytes per page: every pair of the twenty-three blocks stays under the 
 
 // One page holding every block was over the ceiling once the input group was in; the checkbox and radio group on the tick style (Task 7b) take it to 15,955 B, under (16,051 B after the checkbox, 16,061 B after Fix round 2, 16,057 after round 1, 16,310 B before it; the input group's rows and its button took 1,412 B): core refuses to build it. Pinned so growth shows.
 const ALL_BLOCKS_PAGE = 15_955
-test('css bytes per page: one page holding all twenty-three blocks is under the ceiling, pinned at its measured size', (t) => {
-  // two forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
+test('css bytes per page: one page holding all twenty-four blocks is under the ceiling, pinned at its measured size', (t) => {
+  // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
   f1.children!.splice(3, 0, block('shadcn.checkbox', 'default', 'cb'))
+  const f3 = block('shadcn.form', 'signup', 'f3')
+  f3.children = [block('shadcn.switch', 'default', 'sw')]
   const f2 = block('shadcn.form', 'signup', 'f2')
   f2.children!.splice(0, 0, block('shadcn.field', 'message', 'fl'), block('shadcn.input', 'default', 'in1', { posts: 'subject' }), block('shadcn.textarea', 'default', 'ta1'), block('shadcn.input-group', 'end', 'ig2', { posts: 'message' }), block('shadcn.native-select', 'default', 'sl'), block('shadcn.radio-group', 'default', 'rg', { posts: 'name' }))
-  const bytes = cssBytes(block('shadcn.button', 'default', 'b1'), block('shadcn.card', 'with-action', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.badge', 'default', 'bg1'), block('shadcn.alert', 'default', 'al1'), block('shadcn.button-group', 'default', 'bgr1'), block('shadcn.accordion', 'faq', 'ac1'), block('shadcn.table', 'simple', 'tb1'), block('shadcn.progress', 'static', 'pg1'), block('shadcn.kbd', 'group', 'kb1'), block('shadcn.label', 'default', 'lb1'), block('shadcn.marker', 'separator', 'mk1'), block('shadcn.separator', 'default', 'sp1'), block('shadcn.skeleton', 'card', 'sk1'), block('shadcn.spinner', 'default', 'sn1'), f1, f2)
-  t.diagnostic(`all twenty-three blocks on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
+  const bytes = cssBytes(block('shadcn.button', 'default', 'b1'), block('shadcn.card', 'with-action', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.badge', 'default', 'bg1'), block('shadcn.alert', 'default', 'al1'), block('shadcn.button-group', 'default', 'bgr1'), block('shadcn.accordion', 'faq', 'ac1'), block('shadcn.table', 'simple', 'tb1'), block('shadcn.progress', 'static', 'pg1'), block('shadcn.kbd', 'group', 'kb1'), block('shadcn.label', 'default', 'lb1'), block('shadcn.marker', 'separator', 'mk1'), block('shadcn.separator', 'default', 'sp1'), block('shadcn.skeleton', 'card', 'sk1'), block('shadcn.spinner', 'default', 'sn1'), f1, f2, f3)
+  t.diagnostic(`all twenty-four blocks on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
   assert.equal(bytes, ALL_BLOCKS_PAGE)
   assert.ok(bytes < CEILING)
 })

@@ -43,7 +43,7 @@ async function serve(site: string, jsonOps = false) {
   return { call, tools: async () => (await client.listTools()).tools.map((t) => t.name), close: () => client.close() }
 }
 
-test('MCP --full: catalogue blocks lists all twenty-three ids in order; an insert and a setting change apply', async () => {
+test('MCP --full: catalogue blocks lists all twenty-four ids in order; an insert and a setting change apply', async () => {
   const [kit, bare] = [await kitSite(), await kitSite([])]
   const withKit = await serve(kit)
   const without = await serve(bare)
@@ -51,7 +51,7 @@ test('MCP --full: catalogue blocks lists all twenty-three ids in order; an inser
     const cat = await withKit.call('catalogue', { what: 'blocks' })
     assert.equal(cat.error, false)
     const rows = cat.json.rows as { block: string }[]
-    assert.deepEqual(rows.map((r) => r.block), ['shadcn.accordion', 'shadcn.alert', 'shadcn.badge', 'shadcn.button', 'shadcn.button-group', 'shadcn.card', 'shadcn.checkbox', 'shadcn.dialog', 'shadcn.field', 'shadcn.form', 'shadcn.input', 'shadcn.input-group', 'shadcn.label', 'shadcn.kbd', 'shadcn.marker', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.progress', 'shadcn.radio-group', 'shadcn.native-select', 'shadcn.table', 'shadcn.textarea'])
+    assert.deepEqual(rows.map((r) => r.block), ['shadcn.accordion', 'shadcn.alert', 'shadcn.badge', 'shadcn.button', 'shadcn.button-group', 'shadcn.card', 'shadcn.checkbox', 'shadcn.dialog', 'shadcn.field', 'shadcn.form', 'shadcn.input', 'shadcn.input-group', 'shadcn.label', 'shadcn.kbd', 'shadcn.marker', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.progress', 'shadcn.radio-group', 'shadcn.native-select', 'shadcn.switch', 'shadcn.table', 'shadcn.textarea'])
 
     // unknown 3: what the kit adds to the one reply an agent reads to learn the blocks
     const bareText = (await without.call('catalogue', { what: 'blocks' })).text

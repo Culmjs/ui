@@ -117,6 +117,17 @@ const controlsChildren = () => [
           { block: 'shadcn.button', id: 'send2', label: 'Send' },
         ],
       },
+      {
+        // a tick box, a radio group and a switch each need a posted name no other control in their form uses, and a form has four: this form holds the radio group and the switch
+        kind: 'form',
+        id: 'form3',
+        props: { formId: 'choices' },
+        style: { base: { gap: 12 } },
+        children: [
+          { block: 'shadcn.radio-group', id: 'rad1', label: 'Plan', posts: 'name' },
+          { block: 'shadcn.switch', id: 'sw1', label: 'Airplane mode' },
+        ],
+      },
     ],
   },
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
