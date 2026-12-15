@@ -31,6 +31,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.checkbox` | | site only (rule `surface.control`) |
 | `shadcn.radio-group` | | site only (rule `surface.control`) |
 | `shadcn.badge` | `default`, `link`; variants `default`, `secondary`, `destructive`, `outline`, `ghost`, `link` | site and surface: `column`, `row`, `text`, plus `button` for `link`. **Not exact yet**, see below |
+| `shadcn.kbd` | `key`, `group` (a `KbdGroup` of three keys) | site and surface: `row`, `text` |
 | `shadcn.alert` | `default`, `with-icon`; variants `default`, `destructive` | site and surface: `column`, `text`, plus `row` and `icon` for `with-icon` |
 | `shadcn.button-group` | | site and surface: `row`, `button` |
 | `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` |
