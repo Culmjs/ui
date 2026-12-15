@@ -5,7 +5,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import type { Look, Node } from '@culmjs/core'
+import { buildSite, openProject } from '@culmjs/tools'
 import ui from '../src/index.ts'
+import { kitSite, removeSite } from './fixture.ts'
 
 const LOOK: Look = {
   id: 'plain', name: 'Plain', family: 'Minimal', brand: '#2255aa', ink: '#111111', bg: '#ffffff',
@@ -138,3 +140,22 @@ test('css bytes per page: one page holding all fourteen blocks stays under the c
   t.diagnostic(`all fourteen blocks on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
   assert.ok(bytes < CEILING, `all fourteen blocks are ${bytes} B`)
 })
+
+// The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
+// It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).
+const TWO_CARD_PAGE = 16_933
+test('css bytes per page: the kit page with two cards is over the ceiling, pinned at its measured size', async () => {
+  const site = await kitSite(undefined, true)
+  try {
+    const built = await buildSite(await openProject(site))
+    assert.ok(!built.ok)
+    const problems = built.problems as { code: string; measured?: number; limit?: number }[]
+    assert.equal(problems.length, 1, JSON.stringify(problems))
+    assert.equal(problems[0].code, 'RESOURCE_LIMIT_EXCEEDED')
+    assert.equal(problems[0].limit, CEILING)
+    assert.equal(problems[0].measured, TWO_CARD_PAGE)
+  } finally {
+    await removeSite(site)
+  }
+})
+test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 16933 B, 933 over core\'s 16,000 B per-page css ceiling')

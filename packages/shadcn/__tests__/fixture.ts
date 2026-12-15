@@ -51,8 +51,8 @@ function buildKit() {
   built = true
 }
 
-/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. Remove it with `rm(dir, { recursive: true, force: true })`. */
-export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promise<string> {
+/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `full` the page holds the heaviest two cards (with-card-action and with-action) and the small button too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
+export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false): Promise<string> {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
   try {
@@ -93,7 +93,8 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promis
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16, wrap: true, align: 'start' } },
                 children: [
                   { block: 'shadcn.button', id: 'btn1', label: 'Get started' },
-                  // one card and no small button: the page holds core's 16,000 bytes of css, and the card's palette colours and shadow weigh more than a look token did
+                  // one card and no small button by default: the page holds core's 16,000 bytes of css, and the card's palette colours and shadow weigh more than a look token did
+                  ...(full ? [{ block: 'shadcn.card', id: 'cardhead', look: 'with-card-action', title: 'Plan', description: 'A card with a CardAction' }] : []),
                   { block: 'shadcn.card', id: 'cardact', look: 'with-action', title: 'Hello', description: 'A card on look tokens', actionLabel: 'See plans' },
                   { block: 'shadcn.button-group', id: 'btng1', label1: 'Day', label2: 'Week', label3: 'Month' },
                 ],
@@ -174,6 +175,7 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promis
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
                 children: [
                   { block: 'shadcn.button', id: 'btn2', label: 'Column button' },
+                  ...(full ? [{ block: 'shadcn.button', id: 'btn3', label: 'Small button', size: 'sm' }] : []),
                   { block: 'shadcn.dialog', id: 'dlg2' },
                 ],
               },
