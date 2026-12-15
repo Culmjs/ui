@@ -70,11 +70,11 @@ test('the signup email grows in its row, and the look root keeps an empty slot',
 })
 
 test('each look inserts and validates on emptySite', () => {
-  for (const look of ['contact', 'signup']) assert.deepEqual(validateSite(siteWith(inserted(look)), registry), [], look)
+  for (const look of ['contact', 'signup', 'with-error']) assert.deepEqual(validateSite(siteWith(inserted(look)), registry), [], look)
 })
 
 test('submit, emailLabel and formId apply and read back on both looks', () => {
-  for (const look of ['contact', 'signup']) {
+  for (const look of ['contact', 'signup', 'with-error']) {
     let root = inserted(look)
     for (const [k, v] of [['submit', 'Join'], ['emailLabel', 'Your email'], ['formId', 'news']] as const) {
       const r = applySetting(registry, root, k, v)
@@ -89,6 +89,25 @@ test('submit, emailLabel and formId apply and read back on both looks', () => {
     assert.equal(root.props?.formId, 'news')
     assert.deepEqual(validateSite(siteWith(root), registry), [], look)
   }
+})
+
+test('with-error is the contact form with its email as the field block\'s invalid setting leaves it, and a FieldError 12 px under it', () => {
+  const root = inserted('with-error')
+  assert.deepEqual(root.children!.map((n) => n.id.split('.').at(-1)), ['name', 'emailfield', 'message', 'submit'])
+  const [email, error] = root.children![1].children!
+  assert.equal(root.children![1].style!.base!.gap, 12)
+  assert.deepEqual([email.id.split('.').at(-1), error.id.split('.').at(-1), error.kind], ['email', 'emailerror', 'text'])
+  // the same style as shadcn.field with invalid: true
+  const field = insertBlock(registry, 'shadcn.field', 'email', 'x')
+  assert.ok(field.ok)
+  const inv = applySetting(registry, field.root, 'invalid', true)
+  assert.ok(inv.ok)
+  assert.deepEqual(email.style, inv.root.style)
+  assert.deepEqual(error.style!.base, { size: 14, lineHeight: 20 / 14, color: c('destructive') })
+  const page = compilePage(siteWith(root), 'home', { registry })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  assert.match(page.html, /Please enter a valid email address\./)
+  assert.equal(readSettings(registry, root).formId, 'with-error')
 })
 
 // The kit's own rule for the email control: the :focus-visible rule that carries the 3 px ring, on the class the <input> wears.

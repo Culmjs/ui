@@ -76,6 +76,7 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
     ['shadcn.table simple', [block('shadcn.table', 'simple', 'tb1')]],
     ['shadcn.progress, both looks', [block('shadcn.progress', 'static', 'pg1'), block('shadcn.progress', 'reading', 'pg2')]],
     ['shadcn.form contact', [block('shadcn.form', 'contact', 'f1')]],
+    ['shadcn.form with-error', [block('shadcn.form', 'with-error', 'f1')]],
     ['shadcn.form signup', [block('shadcn.form', 'signup', 'f1')]],
     ['shadcn.field x3, shadcn.input x2 and shadcn.textarea (in a form)', [fieldsForm()]],
     ['shadcn.native-select, shadcn.checkbox, shadcn.radio-group (in a form)', [choicesForm()]],

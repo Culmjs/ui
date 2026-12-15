@@ -105,6 +105,7 @@ const controlsChildren = () => [
       { block: 'shadcn.field-layout', id: 'ferr1', look: 'errors' },
       { block: 'shadcn.field-layout', id: 'fhor1', look: 'horizontal' },
       { block: 'shadcn.field-layout', id: 'fres1', look: 'responsive' },
+      { block: 'shadcn.form', id: 'err1', look: 'with-error' },
     ],
   },
   {
