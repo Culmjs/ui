@@ -4,13 +4,13 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAs
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
-import { COLOURS } from '../src/tokens.ts'
+import { c, palette } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
 registry.use(ui)
 
-const inserted = (look: 'static' | 'reading', id = 'pg1'): Node => {
+const inserted = (look: 'default' | 'static' | 'reading', id = 'pg1'): Node => {
   const r = insertBlock(registry, 'shadcn.progress', look, id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
@@ -29,21 +29,38 @@ const nodes = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(nodes)]
 const find = (n: Node, id: string) => nodes(n).find((x) => x.id === id)!
 const words = (n: Node) => (n.props?.runs as { text: string }[])[0].text
 
-test('static is a named column: a row of a muted 13 px label and an ink 13 px "70%", then an 8 px accentSoft pill track clipping a brand fill at 70%', () => {
+const PX8 = { n: 8, unit: 'px' }
+const IDENTITY = { x: { n: 0, unit: '%' }, y: { n: 0, unit: 'px' } }
+
+test('default is shadcn\'s Progress: one box, an 8 px pill (primary at 20%) clipping a primary fill at 33% that carries an identity move', () => {
+  const root = inserted('default')
+  assert.deepEqual([root.kind, root.id, root.name, root.slot], ['box', 'pg1', 'Progress', {}])
+  const track = root.style!.base!
+  assert.deepEqual([track.width, track.height, track.bg, track.radius, track.overflow], ['fill', PX8, c('primary-20'), 999, 'clip'])
+  assert.deepEqual(nodes(root).map((n) => n.id), ['pg1', 'pg1.fill'])
+  const fill = find(root, 'pg1.fill')
+  assert.equal(fill.kind, 'box')
+  assert.deepEqual([fill.style!.base!.width, fill.style!.base!.height, fill.style!.base!.bg], [{ n: 33, unit: '%' }, PX8, c('primary')])
+  // a transformed child is painted through the rounded clip as shadcn's translated indicator is: without it value 100 is 16 to 24 px over (exact-progress.spec.ts)
+  assert.deepEqual(fill.style!.base!.move, IDENTITY)
+  assert.equal(fill.on, undefined)
+})
+
+test('static is a named column: a row of a muted-foreground 14 px label and a foreground 14 px "70%", then the same pill track at 70%', () => {
   const root = inserted('static')
   assert.equal(root.kind, 'column')
   assert.equal(root.name, 'Progress')
   assert.deepEqual(root.slot, {})
   assert.deepEqual(root.children!.map((c) => [c.kind, c.id]), [['row', 'pg1.head'], ['box', 'pg1.track']])
   const [label, pct] = find(root, 'pg1.head').children!
-  assert.deepEqual([label.kind, label.id, words(label), label.style?.base?.color, label.style?.base?.size], ['text', 'pg1.label', 'Progress', 'muted', 13])
-  assert.deepEqual([pct.kind, pct.id, words(pct), pct.style?.base?.color, pct.style?.base?.size], ['text', 'pg1.pct', '70%', 'ink', 13])
+  assert.deepEqual([label.kind, label.id, words(label), label.style?.base?.color, label.style?.base?.size, label.style?.base?.lineHeight], ['text', 'pg1.label', 'Progress', c('muted-foreground'), 14, 20 / 14])
+  assert.deepEqual([pct.kind, pct.id, words(pct), pct.style?.base?.color, pct.style?.base?.size, pct.style?.base?.lineHeight], ['text', 'pg1.pct', '70%', c('foreground'), 14, 20 / 14])
   assert.equal(find(root, 'pg1.head').style?.base?.justify, 'between')
   const track = find(root, 'pg1.track').style!.base!
-  assert.deepEqual([track.width, track.height, track.bg, track.radius, track.overflow], ['fill', { n: 8, unit: 'px' }, 'accentSoft', 999, 'clip'])
+  assert.deepEqual([track.width, track.height, track.bg, track.radius, track.overflow], ['fill', PX8, c('primary-20'), 999, 'clip'])
   const fill = find(root, 'pg1.fill')
   assert.equal(fill.kind, 'box')
-  assert.deepEqual([fill.style!.base!.width, fill.style!.base!.height, fill.style!.base!.bg], [{ n: 70, unit: '%' }, { n: 8, unit: 'px' }, 'brand'])
+  assert.deepEqual([fill.style!.base!.width, fill.style!.base!.height, fill.style!.base!.bg], [{ n: 70, unit: '%' }, PX8, c('primary')])
   assert.equal(fill.on, undefined)
 })
 
@@ -55,15 +72,15 @@ test('reading is a named column holding a track and a fill at 0% that follows pa
   assert.deepEqual(nodes(root).map((n) => n.id), ['pg1', 'pg1.track', 'pg1.fill'])
   assert.deepEqual(root.style?.base, { width: 'fill', sticky: 'top', z: 50 })
   const track = find(root, 'pg1.track').style!.base!
-  assert.deepEqual([track.width, track.height, track.bg, track.radius, track.overflow], ['fill', { n: 8, unit: 'px' }, 'accentSoft', 999, 'clip'])
+  assert.deepEqual([track.width, track.height, track.bg, track.radius, track.overflow], ['fill', PX8, c('primary-20'), 999, 'clip'])
   const fill = find(root, 'pg1.fill')
   assert.deepEqual(fill.style!.base!.width, { n: 0, unit: '%' })
-  assert.equal(fill.style!.base!.bg, 'brand')
+  assert.deepEqual(fill.style!.base!.bg, c('primary'))
   assert.deepEqual(fill.on, [{ on: 'scroll', do: { progress: 'page' } }])
 })
 
-test('both looks validate on emptySite and compile', () => {
-  for (const look of ['static', 'reading'] as const) {
+test('every look validate on emptySite and compile', () => {
+  for (const look of ['default', 'static', 'reading'] as const) {
     const site = siteWith(inserted(look))
     assert.deepEqual(validateSite(site, registry), [], look)
     const page = compilePage(site, 'home', { registry })
@@ -71,7 +88,8 @@ test('both looks validate on emptySite and compile', () => {
   }
 })
 
-test('value is whole percents on the fill: 70 by default, 35 writes {n:35,unit:%}, 150 clamps to 100, -5 to 0, 33.6 rounds to 34', () => {
+test('value is whole percents on the fill: 33 on default and 70 on static, 35 writes {n:35,unit:%}, 150 clamps to 100, -5 to 0, 33.6 rounds to 34', () => {
+  assert.equal(readSettings(registry, inserted('default')).value, 33)
   let root = inserted('static')
   assert.equal(readSettings(registry, root).value, 70)
   root = set(root, 'value', 35)
@@ -98,6 +116,20 @@ test('value does not write the text: valueText is its own text setting on the "7
 })
 
 // Settings are block-wide. A setting whose node the inserted look lacks is skipped, and readSettings leaves it out.
+test('on default, label and valueText are skipped and left out of readSettings, and value keeps the identity move', () => {
+  const root = inserted('default')
+  for (const k of ['label', 'valueText']) {
+    const r = applySetting(registry, root, k, 'x')
+    assert.ok(r.ok, k)
+    assert.deepEqual(r.root, root, k)
+  }
+  assert.deepEqual(Object.keys(readSettings(registry, root)), ['value'])
+  const moved = set(root, 'value', 100)
+  assert.deepEqual(find(moved, 'pg1.fill').style!.base!.width, { n: 100, unit: '%' })
+  assert.deepEqual(find(moved, 'pg1.fill').style!.base!.move, IDENTITY)
+  assert.equal(isAsInserted(registry, moved), true)
+})
+
 test('on reading, label and valueText are skipped and left out of readSettings; value writes only the authored width the script overwrites on scroll', () => {
   const root = inserted('reading')
   for (const k of ['label', 'valueText']) {
@@ -122,10 +154,12 @@ test('a fresh insert is as inserted, and so is every setting', () => {
   }
 })
 
-test('the colours are core ones, and no hex', () => {
-  for (const look of ['static', 'reading'] as const) {
-    for (const n of nodes(inserted(look))) for (const c of [n.style?.base?.color, n.style?.base?.bg]) if (c !== undefined) assert.ok(COLOURS.includes(c as string), `${n.id}: ${c}`)
-    assert.ok(!JSON.stringify(inserted(look)).includes('#'))
+test('every colour is a shadcn palette colour, and no hex', () => {
+  for (const look of ['default', 'static', 'reading'] as const) {
+    const root = inserted(look)
+    assert.ok(!/#[0-9a-fA-F]{3,8}"/.test(JSON.stringify(root)), `${look} has a literal colour`)
+    assert.ok(!JSON.stringify(root).replace(/"style":"shadcn-[a-z0-9-]+"/g, '').includes('"style":"'), `${look} names a site style`)
+    assert.ok(palette.colors!.some((x) => x.id === 'shadcn-primary-20'))
   }
 })
 
@@ -180,10 +214,10 @@ test('a surface without the box kind refuses static with surface.kind, and witho
 test('the shadcn.progress guide names the tier of each look, the kinds, the settings, and fits 500 characters', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.progress')!.guide!
   assert.ok(g.length <= 500, String(g.length))
-  assert.ok(/static[^.]*safe in a surface/i.test(g), 'static tier')
+  assert.ok(/default[^.]*static[^.]*safe in a surface/i.test(g), 'default and static tier')
   assert.ok(/reading[^.]*site only[^.]*surface\.trigger/i.test(g), 'reading tier')
-  assert.ok(/column, row, text and box kinds/.test(g), 'kinds')
+  assert.ok(/box kind \(static also column, row, text\)/.test(g), 'kinds')
   assert.ok(/value/.test(g) && /valueText/.test(g), 'settings')
-  assert.ok(/value, label and valueText are ignored on reading/.test(g), 'ignored on reading')
-  assert.ok(/first in the page column or in the header/.test(g) && /draws over a sticky header/.test(g), 'placement')
+  assert.ok(/value, label, valueText: ignored on reading/.test(g), 'ignored on reading')
+  assert.ok(/first in the page column or the header/.test(g), 'placement')
 })

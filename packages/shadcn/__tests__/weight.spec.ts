@@ -74,7 +74,8 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
     ['shadcn.spinner, both looks', ['default', 'muted'].map((l, i) => block('shadcn.spinner', l, `sn${i}`))],
     ['shadcn.accordion faq', [block('shadcn.accordion', 'faq', 'ac1')]],
     ['shadcn.table simple', [block('shadcn.table', 'simple', 'tb1')]],
-    ['shadcn.progress, both looks', [block('shadcn.progress', 'static', 'pg1'), block('shadcn.progress', 'reading', 'pg2')]],
+    ['shadcn.progress default', [block('shadcn.progress', 'default', 'pg0')]],
+    ['shadcn.progress, static and reading', [block('shadcn.progress', 'static', 'pg1'), block('shadcn.progress', 'reading', 'pg2')]],
     ['shadcn.form contact', [block('shadcn.form', 'contact', 'f1')]],
     ['shadcn.form with-error', [block('shadcn.form', 'with-error', 'f1')]],
     ['shadcn.form signup', [block('shadcn.form', 'signup', 'f1')]],
@@ -162,8 +163,8 @@ test('css bytes per page: every pair of the twenty-seven blocks stays under the 
   t.diagnostic(`${IDS.length * (IDS.length - 1) / 2} pairs; the heaviest is ${worst[0]} at ${worst[1]} B (+${worst[1] - empty} over empty; ${(100 * worst[1] / CEILING).toFixed(1)}% of ${CEILING})`)
 })
 
-// One page holding every block is over the ceiling again once the three Field blocks are in (17,289 B after the Field parts; 15,955 B with the checkbox, radio group and switch alone; 16,051 B after the checkbox, 16,061 B after Fix round 2, 16,057 after round 1, 16,310 B before it). The horizontal and responsive Field carry a shadcn.button (about 1,100 B of it): core refuses to build it. Pinned so growth shows.
-const ALL_BLOCKS_PAGE = 17_289
+// One page holding every block is over the ceiling again once the three Field blocks are in (17,483 B after the progress rebuild (task 8a: the identity move, the palette colours); 17,289 B after the Field parts; 15,955 B with the checkbox, radio group and switch alone; 16,051 B after the checkbox, 16,061 B after Fix round 2, 16,057 after round 1, 16,310 B before it). The horizontal and responsive Field carry a shadcn.button (about 1,100 B of it): core refuses to build it. Pinned so growth shows.
+const ALL_BLOCKS_PAGE = 17_483
 test('css bytes per page: one page holding all twenty-seven blocks is over the ceiling, pinned at its measured size', (t) => {
   // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -177,12 +178,12 @@ test('css bytes per page: one page holding all twenty-seven blocks is over the c
   assert.equal(bytes, ALL_BLOCKS_PAGE)
   assert.ok(bytes > CEILING)
 })
-test.todo('gap page-css-ceiling: one page holding all twenty-seven blocks is 17289 B, 1289 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: one page holding all twenty-seven blocks is 17483 B, 1483 over core\'s 16,000 B per-page css ceiling')
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).
-// 16,990 until Task 7a moved the field form (fld1, num1, date1, the tick box) to the controls page, which lowers it to 16,688, and the contact form with its three input-style fields brings it back up to 18,143 (17,991 after Fix round 1, when the controls took a minimum height and a clear fill). 16,933 in Task 5. Task 6 moved the kit page's extra badges and its default alert to the display page (fixture.ts), which lowers it; the palette alert (16,801) and the palette badge add back what it saved.
-const TWO_CARD_PAGE = 17_991
+// 17,939 after the progress rebuild (its default look is a bare bar: no label row); 16,990 until Task 7a moved the field form (fld1, num1, date1, the tick box) to the controls page, which lowers it to 16,688, and the contact form with its three input-style fields brings it back up to 18,143 (17,991 after Fix round 1, when the controls took a minimum height and a clear fill). 16,933 in Task 5. Task 6 moved the kit page's extra badges and its default alert to the display page (fixture.ts), which lowers it; the palette alert (16,801) and the palette badge add back what it saved.
+const TWO_CARD_PAGE = 17_939
 test('css bytes per page: the kit page with two cards is over the ceiling, pinned at its measured size', async () => {
   const site = await kitSite(undefined, true)
   try {
@@ -197,4 +198,4 @@ test('css bytes per page: the kit page with two cards is over the ceiling, pinne
     await removeSite(site)
   }
 })
-test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 17991 B, 1991 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 17939 B, 1939 over core\'s 16,000 B per-page css ceiling')

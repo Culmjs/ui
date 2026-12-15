@@ -48,7 +48,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` |
 | `shadcn.switch` | `default`; settings `label`, `required`, `posts`, `disabled`, `invalid`. **Not exact yet**, see below | site only (rule `surface.control`) |
 | `shadcn.table` | `simple` | site and surface: `column`, `table`, `table-row`, `table-cell`, `text`. Rows x columns: in a surface (160 elements, shared with other nodes) 2 + rows x (1 + 2 x cols) is at most 156; a site's cap is 2,000 nodes |
-| `shadcn.progress` | `static`, `reading` | `static`: site and surface (`column`, `row`, `text`, `box`). `reading` is site only (rule `surface.trigger`) |
+| `shadcn.progress` | `default` (shadcn's Progress: an 8 px pill, value 0 to 100), `static` (a label and "N%" over the bar), `reading` (a sticky bar that follows page scroll) | `default`: site and surface (`box`). `static`: site and surface (`column`, `row`, `text`, `box`). `reading` is site only (rule `surface.trigger`). `default` matches shadcn v4 in every cell (0, 33 and 100: at 33 one partial pixel column, 8 px over, inside the gate). `static` and `reading` are Culm's own, with no shadcn counterpart |
 
 `shadcn.checkbox` is **not exact yet**: it is core's native tick box, so the browser paints the box, its edge, its corners and its check mark, not shadcn's `rounded-[4px]` box with a lucide check (native-appearance: no `appearance` decl, the control takes only `accent-color`, and a field has no child to draw the indicator in); every cell of all six compositions (unchecked, checked, disabled, `aria-invalid`, checked and `aria-invalid`, checked and disabled) is 76 to 460 px over. The box is `1.25em` of its row, so a 16 px box makes the words 12.8 px, and the gap between them is core's `.6em`. A block cannot start checked (checked-attribute), disabled draws the opacity only (disabled-attribute), and the browser's outline shows over the ring (outline-none).
 
@@ -86,7 +86,7 @@ Every control here is sized exactly only under `site.centreMaxWidth` (every `cul
 
 Limits and tips:
 
-- **No roles.** Core has no `role` or `aria-*` prop. `shadcn.alert` is an `<aside>` with no alert role, so a screen reader does not announce it. `shadcn.progress` has no accessible value, so `static` prints the percent as text next to the bar and `reading` has none.
+- **No roles.** Core has no `role` or `aria-*` prop. `shadcn.alert` is an `<aside>` with no alert role, so a screen reader does not announce it. `shadcn.progress` has no accessible value (shadcn's `role="progressbar"` is not drawn), so `static` prints the percent as text next to the bar and `reading` has none.
 - **Table cells** are edited with `setText` on `<id>.rNcNt` (block id `<id>`, row N, column N; N counts from 0, and r0 is the header row), and a row is added with `add` on `<id>.tbl`.
 - **Button group:** the end buttons are 10 px round whatever the look's corners. Each button has its own link setting (`{ url }`, `{ page }` or `{ email }`, never a bare string), defaulting to the home page. To give a button an action in a surface, first clear its link with `setProps {link: null}`, or the surface refuses `setAction` (rule `surface.buttonAction`). The same goes for the button of `shadcn.card`'s `with-action` look.
 - **Accordion:** give each accordion on a page its own `group`. An empty group lets several open at once.
