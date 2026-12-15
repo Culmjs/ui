@@ -104,6 +104,11 @@ const DISPLAY = [
   ['shadcn.bubble', 'link', [['variant', 'outline'], ['align', 'end']]],
   ...['default', 'bubbles', 'header-footer', 'actions', 'group'].map((l) => ['shadcn.message', l, []] as const),
   ...['default', 'muted', 'ghost', 'destructive'].map((v) => ['shadcn.message', 'default', [['variant', v], ['align', 'end'], ['footer', 'show'], ['header', 'show']]] as const),
+  // the group and gallery looks scroll sideways by design (`overflow-x: auto`: their cards past the box are reached by scrolling), so they are left out of the inside check, as the bubble's reactions are
+  ...['default', 'image'].map((l) => ['shadcn.attachment', l, []] as const),
+  ...['idle', 'uploading', 'processing', 'error', 'done'].map((st) => ['shadcn.attachment', 'default', [['state', st], ['width', 'fill'], ['trigger', 'show'], ['copy', 'show']]] as const),
+  ...['sm', 'xs'].map((sz) => ['shadcn.attachment', 'image', [['size', sz], ['width', 'fill']]] as const),
+  ['shadcn.attachment', 'image', [['orientation', 'vertical'], ['state', 'uploading'], ['trigger', 'show']]],
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {

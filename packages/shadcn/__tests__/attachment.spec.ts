@@ -1,0 +1,217 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, validateSite } from '@culmjs/core'
+import type { Node } from '@culmjs/core'
+import { createSurface } from '@culmjs/surface'
+import ui from '../src/index.ts'
+import { c, DESTRUCTIVE_TINT, TRANSPARENT } from '../src/palette.ts'
+import { LOOK } from './fixture.ts'
+
+const registry = createRegistry()
+registry.use(ui)
+
+const LOOKS = ['default', 'image', 'group', 'gallery']
+const STATES = ['idle', 'uploading', 'processing', 'error', 'done']
+const inserted = (look = 'default', id = 'at1', block = 'shadcn.attachment'): Node => {
+  const r = insertBlock(registry, block, look, id)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const set = (root: Node, key: string, value: Parameters<typeof applySetting>[3]) => {
+  const r = applySetting(registry, root, key, value)
+  assert.ok(r.ok, r.ok ? '' : `${key}=${String(value)} ${JSON.stringify(r.problems)}`)
+  return r.root
+}
+const nodes = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(nodes)]
+const find = (n: Node, id: string) => nodes(n).find((x) => x.id === `at1.${id}`)!
+const px = (n: number) => ({ n, unit: 'px' })
+const siteWith = (n: Node) => {
+  const site = emptySite('Ada', LOOK)
+  site.pages[0].root.children = [n]
+  return site
+}
+
+test('the block has the looks default, image, group and gallery', () => {
+  assert.deepEqual(registry.block('shadcn.attachment')!.looks.map((l) => l.id), LOOKS)
+})
+
+test('an attachment is a rounded-xl bordered card row of 8 px gap and padding, 14 px text over 20, at least 160 px wide and fit to its content; the media is a 40 px muted square, the content grows', () => {
+  const root = inserted()
+  assert.deepEqual(root.style!.base, {
+    position: 'relative', wrap: true, width: 'fit', maxWidth: { n: 100, unit: '%' }, minWidth: px(160), gap: 8, align: 'center', size: 14, lineHeight: 20 / 14,
+    color: c('card-foreground'), bg: c('card'), radius: 14, border: { width: 1, color: c('border') }, padding: [8, 8, 8, 8],
+  })
+  assert.deepEqual(root.children!.map((k) => k.id.split('.')[1]), ['hbox', 'vbox', 'content', 'actions', 'trigger'])
+  assert.deepEqual(find(root, 'media').style!.base, { width: px(40), minWidth: px(40), height: px(40), radius: 10, bg: c('muted'), color: c('foreground'), overflow: 'clip', align: 'center', justify: 'center' })
+  assert.deepEqual([find(root, 'content').slot, find(root, 'title').style!.base!.clampLines, find(root, 'description').style!.base!.clampLines], [{ grow: 1 }, 1, 1])
+  assert.equal(find(root, 'vbox').style!.base!.hidden, true)
+})
+
+test('the image look holds a picture that covers the media square; the src setting reaches it, the vertical one and every picture of the group and gallery looks, and an empty src takes it off', () => {
+  const root = set(inserted('image'), 'src', 'https://x.test/a.png')
+  assert.equal(find(root, 'image').props!.src, 'https://x.test/a.png')
+  assert.equal(find(root, 'vimage').props!.src, 'https://x.test/a.png')
+  assert.equal(find(root, 'image').style!.base!.fit, 'cover')
+  assert.equal(find(set(root, 'src', ''), 'image').props!.src, undefined)
+  const gallery = set(inserted('gallery'), 'src', 'https://x.test/a.png')
+  assert.deepEqual([1, 2, 3, 4, 5].map((k) => find(gallery, `vimage${k}`).props!.src), Array(5).fill('https://x.test/a.png'))
+  const group = set(inserted('group'), 'src', 'https://x.test/a.png')
+  assert.equal(find(group, 'image2').props!.src, 'https://x.test/a.png')
+})
+
+test('each state writes its border, media colours, icon and description; done is the default and a state set back to done restores it', () => {
+  const done = inserted()
+  assert.equal(find(done, 'icon').props!.name, 'check')
+  const idle = set(done, 'state', 'idle')
+  assert.deepEqual(idle.style!.base!.border, { width: 1, color: c('border'), style: 'dashed' })
+  assert.equal(find(idle, 'icon').props!.name, 'clock')
+  const error = set(done, 'state', 'error')
+  assert.deepEqual(error.style!.base!.border, { width: 1, color: DESTRUCTIVE_TINT[30].light })
+  assert.deepEqual(error.style!.dark!.borderColor, DESTRUCTIVE_TINT[30].dark)
+  assert.equal(find(error, 'description').style!.base!.color, DESTRUCTIVE_TINT[80].light)
+  assert.deepEqual([find(error, 'media').style!.base!.bg, find(error, 'media').style!.base!.color, find(error, 'icon').props!.name], [DESTRUCTIVE_TINT[10].light, c('destructive'), 'alert-circle'])
+  const processing = set(done, 'state', 'processing')
+  assert.equal(find(processing, 'icon').props!.name, 'file')
+  assert.deepEqual(find(processing, 'title').style!.base!.textFill, { from: c('card-foreground'), to: c('card-foreground'), angle: 0 })
+  for (const s of STATES) assert.deepEqual(set(set(done, 'state', s), 'state', 'done'), done, s)
+})
+
+test('uploading hides the icon and shows the spinner; the spinner is the shadcn.spinner tree; the image media takes opacity 0.6 until it is done or idle', () => {
+  const up = set(inserted(), 'state', 'uploading')
+  assert.equal(find(up, 'icon').style!.base!.hidden, true)
+  assert.equal(find(up, 'spinner').style!.base!.hidden, undefined)
+  assert.equal(find(inserted(), 'spinner').style!.base!.hidden, true)
+  const own = registry.block('shadcn.spinner')!.looks[0].tree
+  assert.deepEqual([find(up, 'spinner').kind, find(up, 'spinner').children], [own.kind, own.children])
+  const photo = (s: string) => find(set(inserted('image'), 'state', s), 'photo').style!.base!.opacity
+  assert.deepEqual(STATES.map(photo), [1, 0.6, 0.6, 0.6, 1])
+  assert.deepEqual(find(up, 'title').style!.base!.textFill, { from: c('card-foreground'), to: c('card-foreground'), angle: 0 })
+})
+
+test('sizes write gap, padding, radius, text, the media and the icon: sm 10/6/14, xs 6/4/10 with a 28 px media of rounded-md and a 14 px icon; default restores', () => {
+  const root = inserted()
+  const sm = set(root, 'size', 'sm')
+  assert.deepEqual([sm.style!.base!.gap, sm.style!.base!.padding, sm.style!.base!.radius, sm.style!.base!.size, sm.style!.base!.lineHeight, find(sm, 'media').style!.base!.width], [10, [6, 6, 6, 6], 14, 12, 16 / 12, px(32)])
+  const xs = set(root, 'size', 'xs')
+  assert.deepEqual([xs.style!.base!.gap, xs.style!.base!.padding, xs.style!.base!.radius, find(xs, 'media').style!.base!.width, find(xs, 'media').style!.base!.radius, find(xs, 'icon').style!.base!.size], [6, [4, 4, 4, 4], 10, px(28), 8, 14])
+  assert.deepEqual([find(xs, 'vicon').style!.base!.size, find(set(root, 'size', 'sm'), 'vicon').style!.base!.size, find(xs, 'vspinner').style!.base!.width], [14, 24, px(24)])
+  assert.deepEqual(set(xs, 'size', 'default'), root)
+})
+
+test('vertical hides the horizontal media, shows the 102 px square (sm 32, xs 28: shadcn\'s later width classes win), makes a 120 px column and the actions float at the top right; horizontal restores', () => {
+  const root = inserted('image')
+  const v = set(root, 'orientation', 'vertical')
+  assert.deepEqual([v.style!.base!.direction, v.style!.base!.width, v.style!.base!.minWidth, find(v, 'hbox').style!.base!.hidden, find(v, 'vbox').style!.base!.hidden], ['column', px(120), px(0), true, undefined])
+  assert.deepEqual([find(v, 'vphoto').style!.base!.width, find(v, 'vphoto').style!.base!.height], [px(102), px(102)])
+  assert.deepEqual([find(v, 'actions').style!.base!.position, find(v, 'actions').style!.base!.inset, find(v, 'content').style!.base!.padding], ['absolute', { top: px(12), right: px(12) }, [0, 4, 0, 4]])
+  assert.deepEqual(find(set(set(root, 'size', 'sm'), 'orientation', 'vertical'), 'vphoto').style!.base!.width, px(32))
+  assert.deepEqual(find(set(set(root, 'size', 'xs'), 'orientation', 'vertical'), 'vphoto').style!.base!.width, px(28))
+  assert.deepEqual(set(v, 'orientation', 'horizontal'), root)
+})
+
+test('size, then orientation, then width: the three write overlapping paths, so a later one wins; width fill takes the whole row and fit goes back to the content', () => {
+  const root = inserted()
+  assert.equal(set(root, 'width', 'fill').style!.base!.width, 'fill')
+  assert.equal(set(set(root, 'width', 'fill'), 'width', 'fit').style!.base!.width, 'fit')
+  // orientation after width: the vertical orientation's own 120 px
+  assert.deepEqual(set(set(root, 'width', 'fill'), 'orientation', 'vertical').style!.base!.width, px(120))
+  assert.equal(set(set(root, 'orientation', 'vertical'), 'width', 'fill').style!.base!.width, 'fill')
+  // size after orientation: the vertical media keeps the size's own square
+  assert.deepEqual(find(set(set(inserted('image'), 'orientation', 'vertical'), 'size', 'sm'), 'vphoto').style!.base!.width, px(32))
+})
+
+test('the title, description and the shown parts are settings: description hides, actions hide, copy and remove show', () => {
+  const root = set(set(inserted(), 'title', 'a.pdf'), 'description', 'PDF')
+  assert.deepEqual([find(root, 'title').props!.runs, find(root, 'description').props!.runs], [[{ text: 'a.pdf' }], [{ text: 'PDF' }]])
+  assert.equal(find(set(root, 'descriptionShown', ''), 'description').style!.base!.hidden, true)
+  assert.equal(find(inserted(), 'actions').style!.base!.hidden, undefined)
+  assert.equal(find(set(inserted(), 'actions', ''), 'actions').style!.base!.hidden, true)
+  assert.equal(find(inserted(), 'a1').style!.base!.hidden, true)
+  assert.equal(find(set(inserted(), 'copy', 'show'), 'a1').style!.base!.hidden, undefined)
+  assert.equal(find(set(inserted(), 'remove', ''), 'a2').style!.base!.hidden, true)
+  assert.equal(find(set(set(inserted(), 'remove', ''), 'remove', 'show'), 'a2').style!.base!.hidden, undefined)
+})
+
+test('the actions are shadcn.button as a ghost icon-xs button (a 24 px square), with a label and a link each as settings', () => {
+  let btn = inserted('default', 'bt1', 'shadcn.button')
+  for (const [k, v] of [['variant', 'ghost'], ['size', 'icon-xs']]) btn = set(btn, k, v)
+  for (const id of ['a1', 'a2']) {
+    const b = find(inserted(), id)
+    assert.equal(b.kind, 'button')
+    assert.deepEqual(b.style, { ...btn.style, base: { ...btn.style!.base, ...(id === 'a1' ? { hidden: true } : {}) } }, id)
+    assert.equal(b.props!.iconOnly, true)
+  }
+  assert.deepEqual(find(inserted(), 'a2').props, { label: 'Remove', link: { page: '/' }, icon: 'close', iconOnly: true })
+  const edited = set(set(inserted(), 'a2Label', 'Cancel upload'), 'a2Link', { page: '/cancel' })
+  assert.deepEqual(find(edited, 'a2').props, { label: 'Cancel upload', link: { page: '/cancel' }, icon: 'close', iconOnly: true })
+  assert.deepEqual(find(set(inserted(), 'a1Label', 'Copy'), 'a1').props!.label, 'Copy')
+})
+
+test('the trigger is a transparent link over the whole card that draws the 1 px ring outside the card on focus; showing it gives the card the muted hover fill', () => {
+  const root = inserted()
+  const t = find(root, 'trigger')
+  assert.deepEqual([t.kind, t.style!.base!.hidden, t.style!.base!.position, t.style!.base!.color, t.style!.base!.inset], ['button', true, 'absolute', TRANSPARENT, { top: px(0), right: px(0), bottom: px(0), left: px(0) }])
+  assert.deepEqual((t.style!.focus!.shadow as { spread: number; color: unknown }[]).map((l) => [l.spread, l.color]), [[1, c('border')], [1, c('card')], [2, c('ring-50')]])
+  const shown = set(set(root, 'trigger', 'show'), 'triggerLabel', 'Open report')
+  assert.equal(find(shown, 'trigger').style!.base!.hidden, undefined)
+  assert.equal(find(shown, 'trigger').props!.label, 'Open report')
+  assert.deepEqual(shown.style!.hover!.bg, c('muted-50'))
+  const hidden = set(shown, 'trigger', '')
+  assert.equal(find(hidden, 'trigger').style!.base!.hidden, true)
+  assert.equal(hidden.style!.hover!.bg, undefined)
+  assert.deepEqual(find(set(root, 'triggerLink', { page: '/doc' }), 'trigger').props!.link, { page: '/doc' })
+})
+
+test('the group look is three 256 px cards in a scrolling snap row of 12 px gap; the gallery five 120 px vertical pictures without actions', () => {
+  const g = inserted('group')
+  assert.deepEqual([g.kind, g.style!.base!.overflow, g.style!.base!.snap, g.style!.base!.gap, g.style!.base!.padding], ['row', 'scroll-x', true, 12, [4, 0, 4, 0]])
+  assert.deepEqual(g.children!.map((k) => [k.style!.base!.width, k.style!.base!.minWidth]), Array(3).fill([px(256), px(256)]))
+  const gal = inserted('gallery')
+  assert.equal(gal.children!.length, 5)
+  for (const [k, card] of gal.children!.entries()) {
+    assert.deepEqual([card.style!.base!.direction, card.style!.base!.width, find(gal, `hbox${k + 1}`).style!.base!.hidden, find(gal, `vbox${k + 1}`).style!.base!.hidden, find(gal, `actions${k + 1}`).style!.base!.hidden], ['column', px(120), true, undefined, true])
+  }
+})
+
+test('the ui plug-in allows a tap target below 44 px on the two actions and the trigger', () => {
+  for (const part of ['a1', 'a2', 'trigger']) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === 'shadcn.attachment' && a.part === part), part)
+})
+
+test('every look, in every state and both orientations, validates and compiles', () => {
+  for (const [i, look] of LOOKS.entries()) {
+    for (const s of STATES) {
+      for (const o of ['horizontal', 'vertical']) {
+        const root = set(set(inserted(look, `at${i}`), 'state', s), 'orientation', o)
+        assert.deepEqual(validateSite(siteWith(root), registry), [], `${look} ${s} ${o}`)
+        const page = compilePage(siteWith(root), 'home', { registry })
+        assert.ok(page.ok, page.ok ? '' : `${look} ${s} ${o} ${JSON.stringify(page.problems)}`)
+      }
+    }
+  }
+})
+
+const profile = { kinds: ['column', 'text', 'row', 'box', 'icon', 'image', 'shape', 'button'], blocks: ['shadcn.attachment'], layout: 'desktop' as const, elements: 120, depth: 8 }
+const op = (look: string, id: string) => ({ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.attachment', look, id }) as never
+test('a surface inserts every look; without the button kind it is refused with surface.kind, without the block with surface.block', () => {
+  for (const [i, look] of LOOKS.entries()) {
+    const r = createSurface({ registry, profile, look: LOOK })
+    assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
+    const a = r.surface.apply([op(look, `x${i}`)])
+    assert.ok(a.ok, `${look}: ${JSON.stringify(!a.ok && a.problems)}`)
+  }
+  const narrow = createSurface({ registry, profile: { ...profile, kinds: profile.kinds.filter((k) => k !== 'button') }, look: LOOK })
+  assert.ok(narrow.ok)
+  const n = narrow.surface.apply([op('default', 'x1')])
+  assert.ok(!n.ok && n.problems.every((p) => p.rule === 'surface.kind'))
+  const none = createSurface({ registry, profile: { ...profile, blocks: ['shadcn.button'] }, look: LOOK })
+  assert.ok(none.ok)
+  const m = none.surface.apply([op('default', 'x1')])
+  assert.ok(!m.ok)
+  assert.equal(m.problems[0].rule, 'surface.block')
+})
+
+test('the guide names the looks, the settings and the surface tier, within 500 characters', () => {
+  const g = registry.blocks().find((b) => b.id === 'shadcn.attachment')!.guide!
+  assert.ok(g.length <= 500 && /safe in a surface/i.test(g), g)
+  for (const w of [...LOOKS, ...STATES, 'size', 'orientation', 'width', 'title', 'description', 'src', 'trigger', 'actions']) assert.ok(g.includes(w), w)
+})

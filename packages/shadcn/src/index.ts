@@ -6,6 +6,7 @@ import { emptyBlock } from './blocks/empty.ts'
 import { avatarBlock, avatarGroupBlock } from './blocks/avatar.ts'
 import { badge } from './blocks/badge.ts'
 import { bubbleBlock } from './blocks/bubble.ts'
+import { attachmentBlock } from './blocks/attachment.ts'
 import { messageBlock } from './blocks/message.ts'
 import { button } from './blocks/button.ts'
 import { buttonGroup } from './blocks/button-group.ts'
@@ -59,6 +60,10 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.message', part: 'a1' },
     { rule: 'tap-target', block: 'shadcn.message', part: 'a2' },
     { rule: 'tap-target', block: 'shadcn.message', part: 'a3' },
+    // the attachment's actions are shadcn's ghost icon-xs button, 24 px, and its trigger is a transparent link over the card
+    { rule: 'tap-target', block: 'shadcn.attachment', part: 'a1' },
+    { rule: 'tap-target', block: 'shadcn.attachment', part: 'a2' },
+    { rule: 'tap-target', block: 'shadcn.attachment', part: 'trigger' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b1' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b2' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b3' },
@@ -75,7 +80,7 @@ const plugin: Plugin = {
     // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
     { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
   ],
-  blocks: [accordion, alertBlock, aspectRatioBlock, avatarBlock, avatarGroupBlock, badge, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, switchBlock, table, textareaBlock, typography],
+  blocks: [accordion, alertBlock, aspectRatioBlock, attachmentBlock, avatarBlock, avatarGroupBlock, badge, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, switchBlock, table, textareaBlock, typography],
 }
 
 export default plugin
