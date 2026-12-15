@@ -102,6 +102,8 @@ const DISPLAY = [
   ...['default', 'link', 'group', 'confirm'].map((l) => ['shadcn.bubble', l, []] as const),
   ...['default', 'secondary', 'muted', 'tinted', 'outline', 'ghost', 'destructive'].map((v) => ['shadcn.bubble', 'default', [['variant', v], ['align', 'end'], ['reactions', 'show'], ['side', 'top']]] as const),
   ['shadcn.bubble', 'link', [['variant', 'outline'], ['align', 'end']]],
+  ...['default', 'bubbles', 'header-footer', 'actions', 'group'].map((l) => ['shadcn.message', l, []] as const),
+  ...['default', 'muted', 'ghost', 'destructive'].map((v) => ['shadcn.message', 'default', [['variant', v], ['align', 'end'], ['footer', 'show'], ['header', 'show']]] as const),
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {

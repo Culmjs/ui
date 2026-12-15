@@ -28,7 +28,7 @@ const FOCUS: Layers['focus'] = { borderColor: c('ring'), shadow: [ring(c('ring-5
 // Each variant writes every path it owns; the hover and focus layers exist on the link only (`:is(button,a):hover`, `[button,a]:focus-visible`).
 // `text` colour names: a variant without a text colour takes the page's (a link takes the brand colour unless told: `ink`).
 type Variant = { bubble: Decl; content: Layers; hover?: Layers['hover'] }
-const VARIANTS: Record<string, Variant> = {
+export const VARIANTS: Record<string, Variant> = {
   default: { bubble: { maxWidth: pct(80) }, content: { base: { ...frame, bg: c('primary'), color: c('primary-foreground') } }, hover: { bg: c('primary-80') } },
   secondary: { bubble: { maxWidth: pct(80) }, content: { base: { ...frame, bg: c('secondary'), color: c('secondary-foreground') } }, hover: { bg: c('secondary-80'), gradient: veil(c('primary'), 0.0745) } },
   muted: { bubble: { maxWidth: pct(80) }, content: { base: { ...frame, bg: c('muted') } }, hover: { bg: c('secondary-80'), gradient: veil(c('primary'), 0.0745) } },
@@ -42,15 +42,17 @@ const VARIANTS: Record<string, Variant> = {
 /** The ids of the bubbles of a look and of each bubble's content and link. */
 const N = [1, 2, 3]
 const suffix = (n: number) => (n === 1 ? '' : String(n))
-const bubbleId = (n: number) => `bubble${suffix(n)}`
-const contentId = (n: number) => `content${suffix(n)}`
+export const bubbleId = (n: number) => `bubble${suffix(n)}`
+export const contentId = (n: number) => `content${suffix(n)}`
 
-const writesOf = (v: Variant) => {
+/** The paths a variant writes: for the bubbles `ns` and, with `link`, the link look's content. shadcn.message reuses it for its bubbles (no link). */
+export const writesOf = (v: Variant, ns: number[] = N, link = true) => {
   const out: Record<string, unknown> = {}
-  for (const n of N) {
+  for (const n of ns) {
     for (const [k, x] of Object.entries(v.bubble)) out[`${bubbleId(n)}.style.base.${k}`] = x
     for (const [layer, decl] of Object.entries(v.content)) for (const [k, x] of Object.entries(decl)) out[`${contentId(n)}.style.${layer}.${k}`] = x
   }
+  if (!link) return out
   // the link: the same base, a link colour for a fill-less variant, the hover and the focus
   const base = { ...v.content.base, ...(v.content.base?.color === undefined ? { color: 'ink' as const } : {}) }
   for (const [k, x] of Object.entries(base)) out[`link.style.base.${k}`] = x
@@ -63,7 +65,7 @@ const writesOf = (v: Variant) => {
 const textNode = (id: string, name: string, words: string, base: Decl, level: 'p' | 'span' = 'p'): Node => ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base } })
 
 const WORDS = 'Hello! How can I help you today?'
-const content = (id: string, words: string): Node => ({
+export const content = (id: string, words: string): Node => ({
   ...textNode(id, 'Content', words, {}),
   style: { base: { ...body, width: 'fit', maxWidth: pct(100), minWidth: px(0), overflow: 'clip', ...VARIANTS.default.content.base }, dark: {} },
 })
@@ -91,7 +93,7 @@ const reactions = (children: Node[], extra: Decl = {}): Node => ({
 })
 const emoji = (id: string, words: string, extra: Decl = {}): Node => textNode(id, 'Reaction', words, { size: 14, lineHeight: 20 / 14, ...extra }, 'span')
 
-const bubbleOf = (n: number, middle: Node, tail: Node[] = []): Node => ({
+export const bubbleOf = (n: number, middle: Node, tail: Node[] = []): Node => ({
   id: bubbleId(n),
   kind: 'column',
   name: 'Bubble',
