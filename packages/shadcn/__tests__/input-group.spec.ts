@@ -34,10 +34,10 @@ const siteWith = (n: Node, centre = false) => {
 }
 const kid = (n: Node, part: string): Node => n.children!.find((k) => k.id.endsWith(part))!
 
-test('the group is a 36 px row: border-input, rounded-md, shadow-xs, with the dark fill on the group and none on the children', () => {
+test('the group is a row of at least 36 px: border-input, rounded-md, shadow-xs, with the dark fill on the group and none on the children', () => {
   const n = inserted('start')
   assert.equal(n.kind, 'row')
-  assert.deepEqual(n.style!.base, { width: 'fill', height: { n: 36, unit: 'px' }, gap: 0, align: 'center', border: { width: 1, color: c('input') }, radius: 8, shadow: { style: 'shadcn-shadow-xs' } })
+  assert.deepEqual(n.style!.base, { width: 'fill', minHeight: { n: 36, unit: 'px' }, gap: 0, align: 'center', border: { width: 1, color: c('input') }, radius: 8, shadow: { style: 'shadcn-shadow-xs' } })
   assert.deepEqual(n.style!.dark, { bg: c('input-30') })
   assert.equal(kid(n, 'addon').style!.dark, undefined)
   assert.equal(kid(n, 'input').style!.dark, undefined)
@@ -49,7 +49,7 @@ test('start: a muted 14 px medium addon, then an input with pl-2, a clear fill a
   const a = kid(n, 'addon').style!.base!
   assert.deepEqual([a.size, a.weight, a.color, a.padding], [14, 500, c('muted-foreground'), [6, 0, 6, 12]])
   const i = kid(n, 'input')
-  assert.deepEqual([i.style!.base!.padding, i.style!.base!.border, i.style!.base!.radius, i.style!.base!.minHeight, i.style!.base!.bg], [[4, 12, 4, 8], { width: 0, color: c('input') }, 0, { n: 36, unit: 'px' }, TRANSPARENT])
+  assert.deepEqual([i.style!.base!.padding, i.style!.base!.border, i.style!.base!.radius, i.style!.base!.minHeight, i.style!.base!.bg], [[4, 12, 4, 8], { width: 0, color: c('input') }, 0, { n: 34, unit: 'px' }, TRANSPARENT])
   assert.equal(i.style!.focus, undefined)
   assert.deepEqual(i.slot, { grow: 1 })
 })
@@ -118,7 +118,7 @@ test('every look validates in a form and compiles; under centreMaxWidth the cont
     assert.deepEqual(validateSite(siteWith(inForm(inserted(look))), registry), [], look)
     const page = compilePage(siteWith(inForm(inserted(look)), true), 'home', { registry })
     assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
-    assert.match(page.css, look === 'textarea' ? /min-height:64px;padding:12px;background-color:#00000000;border:0/ : /min-height:(36|34)px;padding:[^;]*;background-color:#00000000;border:0/, look)
+    assert.match(page.css, look === 'textarea' ? /min-height:64px;padding:12px;background-color:#00000000;border:0/ : /min-height:34px;padding:[^;]*;background-color:#00000000;border:0/, look)
     assert.doesNotMatch(page.css, /overflow:clip/, look)
   }
 })

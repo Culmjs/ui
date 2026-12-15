@@ -4,14 +4,14 @@ import { readFileSync } from 'node:fs'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
-import { buildReference, gate, MAX_OVER, type Cell, type State } from '@culmjs/ui-base'
+import { buildReference, gate, MAX_OVER, openPage, type Cell, type State } from '@culmjs/ui-base'
 
 const registry = createRegistry()
 registry.use(ui)
 const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
 
 const REF = new URL('../../base/gate/reference/shadcn/', import.meta.url)
-// input.html: children 1 rest, 2 disabled, 3 aria-invalid, 4 type=number, 5 placeholder="Email", 6 type=date (last: a date input is taller than 36 px under a minimum height and would move the rest)
+// input.html: children 1 rest, 2 disabled, 3 aria-invalid, 4 type=number, 5 placeholder="Email", 6 type=date
 const nth = (n: number) => `main > div > input:nth-child(${n}), main form > label:nth-child(${n + 2}) > input`
 const ALL: State[] = ['rest', 'hover', 'focus-visible']
 
@@ -76,6 +76,16 @@ const run = async (n: number, states: State[]) => {
   const p = pages()
   return gate({ reference: p.reference, culm: p.culm, selector: nth(n), states })
 }
+// every type is 36 px tall under a minimum height of 36: the control's 16 px line leaves the date's parts room (at the page's 1.6 line a date was 37.6 px)
+test('shadcn.input is 36 px tall for text, number and date alike', { timeout: 60_000 }, async () => {
+  const page = await openPage(`data:text/html;base64,${Buffer.from(culmPage()).toString('base64')}`, 1280, 900)
+  try {
+    const heights = await page.eval<number[]>("[...document.querySelectorAll('form input:not([type=hidden]):not([name=website])')].map((i) => i.getBoundingClientRect().height)")
+    assert.deepEqual(heights, [36, 36, 36, 36, 36, 36])
+  } finally {
+    await page.close()
+  }
+})
 // the md:text-sm of shadcn's input is 14 px from 768 px; the control's floor is 16 px (field-font-floor)
 const WIDE = (c: Cell) => c.width >= 768
 const NONE = () => false
@@ -103,7 +113,7 @@ test('shadcn.input type=number matches shadcn at rest and, at 390 px light, on h
   assert.equal(cells.length, 18)
   pinned(cells, (c) => c.state !== 'rest' && (WIDE(c) || c.scheme === 'dark'))
 })
-// the empty date draws "mm/dd/yyyy" in the placeholder colour in shadcn (`placeholder:text-muted-foreground`), in the control's own colour here; a date field is 37.6 px under a minimum height of 36 where h-9 fixes it at 36, so it is the last of the six
+// the empty date draws "mm/dd/yyyy" in the placeholder colour in shadcn (`placeholder:text-muted-foreground`), in the control's own colour here
 test('shadcn.input type=date matches shadcn at rest and hover at 390 px in light (its focus cell varies between runs); the font floor, the placeholder colour and the dark UA form are the gaps', { timeout: 180_000 }, async (t) => {
   const cells = await run(6, ALL)
   assert.equal(cells.length, 18)

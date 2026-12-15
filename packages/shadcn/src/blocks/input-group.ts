@@ -10,11 +10,11 @@ import { toggle } from './text-control.ts'
 const px = (n: number) => ({ n, unit: 'px' as const })
 const LINE_20 = 20 / 14
 
-// a group is h-9 with one line of controls; has-[>[data-align=block-*]]:h-auto:flex-col and has-[>textarea]:h-auto make it as tall as its content
+// a group is h-9 with one line of controls: a minimum of 36 (a fixed height would let core's 44 px control spill out of the row without centreMaxWidth), with a 34 px control inside it under centreMaxWidth; has-[>[data-align=block-*]]:h-auto:flex-col and has-[>textarea]:h-auto make it as tall as its content
 const group = (fit?: 'column' | 'textarea'): Node['style'] => ({
   base: {
     width: 'fill',
-    ...(fit ? {} : { height: px(36) }),
+    ...(fit ? {} : { minHeight: px(36) }),
     ...(fit === 'column' ? { align: 'stretch' as const } : { align: 'center' as const }),
     gap: 0,
     border: { width: 1, color: c('input') },
@@ -47,13 +47,13 @@ const iconAddon = (): Node => ({
 
 // h-9 w-full min-w-0 px-3 py-1 text-base, border-0 rounded-none bg-transparent shadow-none; has-[>[data-align=inline-start]]:[&>input]:pl-2 and inline-end pr-2
 // in a column group the input is a flex item of the group's auto height and is as tall as its content and padding, not h-9's 36: 34 px at its 16 px text (shadcn's is 33 from 768 px, where md:text-sm makes the text 14 px: SOURCE.md, Gaps: field-font-floor)
-const input = (padding: [number, number, number, number], placeholder: string, minHeight = 36): Node => ({
+const input = (padding: [number, number, number, number], placeholder: string, column = false): Node => ({
   id: 'input',
   kind: 'field',
   name: 'Input',
   slot: { grow: 1 },
   props: { name: 'name', placeholder },
-  style: { base: { minHeight: px(minHeight), ...(minHeight === 36 ? {} : { lineHeight: 1 }), padding, border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT } },
+  style: { base: { minHeight: px(34), ...(column ? { lineHeight: 1 } : {}), padding, border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT } },
 })
 
 // InputGroupTextarea: the textarea's string with flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none: min-h-16, px-3 py-3, no border or radius; core's textarea has three rows (SOURCE.md, Gaps: textarea-rows)
@@ -96,8 +96,8 @@ export const inputGroupBlock: BlockDef = {
     { id: 'end', name: 'Button at the end', tree: row([input([4, 8, 4, 12], 'Search...'), action()]) },
     { id: 'icon', name: 'Icon at the start', tree: row([iconAddon(), input([4, 12, 4, 8], 'Search...')]) },
     // has-[>[data-align=block-start]]:[&>input]:pb-3, and block-end pt-3: the input leaves 12 px on the side the addon is on
-    { id: 'block-start', name: 'Text above', tree: row([addon('Full name', [10, 12, 6, 12]), input([4, 12, 12, 12], 'John Doe', 34)], 'column') },
-    { id: 'block-end', name: 'Text below', tree: row([input([12, 12, 4, 12], 'Enter your message', 34), addon('120 characters left', [6, 12, 10, 12])], 'column') },
+    { id: 'block-start', name: 'Text above', tree: row([addon('Full name', [10, 12, 6, 12]), input([4, 12, 12, 12], 'John Doe', true)], 'column') },
+    { id: 'block-end', name: 'Text below', tree: row([input([12, 12, 4, 12], 'Enter your message', true), addon('120 characters left', [6, 12, 10, 12])], 'column') },
     { id: 'textarea', name: 'Textarea', tree: row([textarea()], 'textarea') },
   ],
   settings: [

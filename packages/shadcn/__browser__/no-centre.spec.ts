@@ -40,7 +40,7 @@ const CONTROLS = [
   ['shadcn.input-group', 'textarea', []],
 ] as const
 
-test('on a site without centreMaxWidth every text control sits inside its field and no field overlaps the next', { timeout: 60_000 }, async () => {
+test('on a site without centreMaxWidth every text control sits inside its field or group and no field overlaps the next', { timeout: 60_000 }, async () => {
   const site = emptySite('Ada', look)
   assert.ok(!site.centreMaxWidth)
   const root = site.pages[0].root
@@ -56,13 +56,13 @@ test('on a site without centreMaxWidth every text control sits inside its field 
   try {
     const boxes = await page.eval<{ top: number; bottom: number; inside: boolean; what: string }[]>(`[...document.querySelectorAll('form > :not(.s-trap):not([type=hidden])')].map((w) => {
       const r = w.getBoundingClientRect()
-      // the controls of a field wrapper (a <label>) or of a group (a <div> of fields)
-      const inner = [...w.querySelectorAll('input:not([type=hidden]),textarea,select')].map((c) => c.getBoundingClientRect())
-      return { top: r.top, bottom: r.bottom, what: w.tagName + ' ' + (w.textContent || '').slice(0, 20), inside: w.tagName !== 'LABEL' || inner.every((c) => c.top >= r.top - 0.5 && c.bottom <= r.bottom + 0.5) }
+      // the controls and buttons of a field wrapper (a <label>) or of a group (a <div> of fields): none may leave its box
+      const inner = [...w.querySelectorAll('input:not([type=hidden]),textarea,select,button')].map((c) => c.getBoundingClientRect())
+      return { top: r.top, bottom: r.bottom, what: w.tagName + ' ' + (w.textContent || '').slice(0, 20), inside: inner.every((c) => c.top >= r.top - 0.5 && c.bottom <= r.bottom + 0.5) }
     })`)
     assert.equal(boxes.length, CONTROLS.length)
     const bad = boxes.flatMap((b, i) => [
-      ...(b.inside ? [] : [`${i} ${b.what}: the control is outside its label`]),
+      ...(b.inside ? [] : [`${i} ${b.what}: the control is outside its field or group`]),
       ...(i > 0 && boxes[i - 1].bottom > b.top + 0.5 ? [`${i - 1} and ${i} overlap by ${(boxes[i - 1].bottom - b.top).toFixed(1)} px`] : []),
     ])
     assert.deepEqual(bad, [])

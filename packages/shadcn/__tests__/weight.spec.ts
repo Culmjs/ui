@@ -155,8 +155,8 @@ test('css bytes per page: every pair of the twenty-three blocks stays under the 
   t.diagnostic(`${IDS.length * (IDS.length - 1) / 2} pairs; the heaviest is ${worst[0]} at ${worst[1]} B (+${worst[1] - empty} over empty; ${(100 * worst[1] / CEILING).toFixed(1)}% of ${CEILING})`)
 })
 
-// One page holding every block is over the ceiling once the input group is in (16,057 B after Fix round 1, 16,310 B before it; the input group's rows and its button took 1,412 B): core refuses to build it. Pinned so growth shows.
-const ALL_BLOCKS_PAGE = 16_057
+// One page holding every block is over the ceiling once the input group is in (16,061 B after Fix round 2, 16,057 after round 1, 16,310 B before it; the input group's rows and its button took 1,412 B): core refuses to build it. Pinned so growth shows.
+const ALL_BLOCKS_PAGE = 16_061
 test('css bytes per page: one page holding all twenty-three blocks is over the ceiling, pinned at its measured size', (t) => {
   // two forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -168,7 +168,7 @@ test('css bytes per page: one page holding all twenty-three blocks is over the c
   assert.equal(bytes, ALL_BLOCKS_PAGE)
   assert.ok(bytes > CEILING)
 })
-test.todo('gap page-css-ceiling: one page holding all twenty-three blocks is 16057 B, 57 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: one page holding all twenty-three blocks is 16061 B, 61 over core\'s 16,000 B per-page css ceiling')
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).
