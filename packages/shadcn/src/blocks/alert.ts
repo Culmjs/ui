@@ -1,6 +1,6 @@
 import type { BlockDef, Node } from '@culmjs/core'
 import { c, DESTRUCTIVE_TINT } from '../palette.ts'
-import { chooseOf, labels, paths, type Layers } from './button.ts'
+import { chooseOf, labels, paths, type Layers } from './style.ts'
 
 // shadcn.alert: shadcn v4 (new-york) alert.tsx at c666d3cf. Every number is one of its Tailwind classes (px-4 is 16, py-3 is 12, gap-y-0.5 is 2, gap-x-3 is 12, rounded-lg is 10, text-sm is 14 over 20).
 // A row folds to a column on a phone unless its phone layer says row; shadcn's grid never folds.

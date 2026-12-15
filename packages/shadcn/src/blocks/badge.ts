@@ -1,6 +1,6 @@
 import type { BlockDef, Color, Node } from '@culmjs/core'
 import { c, DESTRUCTIVE_TINT } from '../palette.ts'
-import { chooseOf, labels, merged, paths, type Layers } from './button.ts'
+import { chooseOf, labels, merged, paths, type Layers } from './style.ts'
 
 // shadcn.badge: shadcn v4 (new-york) badge.tsx at c666d3cf. Every number is one of its Tailwind classes (px-2 is 8, py-0.5 is 2, gap-1 is 4, text-xs is 12 over 16).
 // A badge is a <span> that never hovers, or an <a> (asChild with a link) that does: `[a&]:hover:` is shadcn's own selector. Two looks, since the two have different kinds:

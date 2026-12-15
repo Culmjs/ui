@@ -1,6 +1,6 @@
 import type { BlockDef, Node } from '@culmjs/core'
 import { c } from '../palette.ts'
-import { chooseOf, labels, paths, type Layers } from './button.ts'
+import { chooseOf, labels, paths, type Layers } from './style.ts'
 
 // shadcn.separator: shadcn v4 (new-york) separator.tsx at c666d3cf: shrink-0 bg-border, h-px w-full when horizontal, h-full w-px when vertical (1 px is `px`, `fill` is 100%).
 // A vertical one takes the height of its parent, so the parent needs a height of its own (a row with `height`); in a bare column it is 0 px tall, as in shadcn.
