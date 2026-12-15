@@ -53,13 +53,16 @@ test('folder site: culm check on the controls page finds nothing but the allowed
     await removeSite(site)
   }
 })
-// The navigation blocks are on a page of their own too: the button group and, as they are built, the breadcrumb and the pagination. culm check reads their contrast and tap targets and finds only the buttons the kit allows by name.
-test('folder site: culm check on the navigation page finds only the allowed 36 px group buttons', async () => {
+// The navigation blocks are on a page of their own too: the button group, the breadcrumb and (as they are built) the pagination. culm check reads their contrast and tap targets: the group's 36 px buttons are allowed by name,
+// and the breadcrumb's two links are 20 px tall (text-sm over 20, shadcn's own size), under the 24 px floor of an allow, so check reports them (gap tap-floor).
+test('folder site: culm check on the navigation page finds only the allowed 36 px group buttons and the 20 px breadcrumb links (gap tap-floor)', async () => {
   const site = await kitSite(undefined, false, false, false, true)
   try {
     const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
-    assert.equal(r.status, 0, r.stdout + r.stderr)
-    assert.match(r.stdout, /: (\d+) findings \((\1) allowed\), 0 not measured\.|: 0 findings, 0 not measured\./)
+    const findings = r.stderr.split('\n').filter((l) => l.startsWith('pages/') && !l.includes('(allowed by'))
+    assert.equal(findings.length, 2, r.stdout + r.stderr)
+    for (const f of findings) assert.match(f, /tap-target Button "Link" is \d+ x 20 px on phone/)
+    assert.match(r.stdout, /: (\d+) findings \((\d+) allowed\), 0 not measured\./)
   } finally {
     await removeSite(site)
   }

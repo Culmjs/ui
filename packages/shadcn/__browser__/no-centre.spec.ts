@@ -111,6 +111,8 @@ const DISPLAY = [
   ['shadcn.attachment', 'image', [['orientation', 'vertical'], ['state', 'uploading'], ['trigger', 'show']]],
   ...['default', 'vertical', 'separated', 'vertical-separated', 'text', 'vertical-text'].map((l) => ['shadcn.button-group', l, []] as const),
   ['shadcn.button-group', 'default', [['variant', 'ghost']]],
+  ...['default', 'ellipsis'].map((l) => ['shadcn.breadcrumb', l, []] as const),
+  ['shadcn.breadcrumb', 'default', [['label2', 'A section with a rather long name'], ['page', 'A page whose name is long enough to wrap onto a second line']]],
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {

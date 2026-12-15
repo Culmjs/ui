@@ -82,6 +82,7 @@ const displayChildren = () => [
 // the navigation blocks on a page of their own: the button group moved here from the kit page (its outline buttons weigh 1,347 bytes more than the secondary ones it was, which took the kit page over core's 16,000 byte css ceiling), and the display page had no room for it
 const navChildren = () => [
   { kind: 'row', id: 'groups', style: { base: { ...wide, gap: 16, wrap: true, align: 'start' } }, children: [{ block: 'shadcn.button-group', id: 'btng1', label1: 'Day', label2: 'Week', label3: 'Month' }, { block: 'shadcn.button-group', id: 'btng2', look: 'vertical', label1: 'Day', label2: 'Week', label3: 'Month' }] },
+  { kind: 'column', id: 'trails', style: { base: { ...wide, gap: 16 } }, children: [{ block: 'shadcn.breadcrumb', id: 'bc1', look: 'ellipsis' }] },
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
