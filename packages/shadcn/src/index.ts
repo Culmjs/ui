@@ -2,6 +2,7 @@ import type { Plugin } from '@culmjs/core'
 import { accordion } from './blocks/accordion.ts'
 import { alertBlock } from './blocks/alert.ts'
 import { aspectRatioBlock } from './blocks/aspect-ratio.ts'
+import { emptyBlock } from './blocks/empty.ts'
 import { avatarBlock, avatarGroupBlock } from './blocks/avatar.ts'
 import { badge } from './blocks/badge.ts'
 import { button } from './blocks/button.ts'
@@ -51,13 +52,14 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b3' },
     { rule: 'tap-target', block: 'shadcn.card', part: 'action' },
     { rule: 'tap-target', block: 'shadcn.card', part: 'cardaction' },
+    { rule: 'tap-target', block: 'shadcn.empty', part: 'action' },
     { rule: 'tap-target', block: 'shadcn.form', part: 'submit' },
     // the horizontal and responsive Field's button is shadcn's default (36 px)
     { rule: 'tap-target', block: 'shadcn.field-layout', part: 'action' },
     // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
     { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
   ],
-  blocks: [accordion, alertBlock, aspectRatioBlock, avatarBlock, avatarGroupBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, labelBlock, kbd, markerBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, switchBlock, table, textareaBlock],
+  blocks: [accordion, alertBlock, aspectRatioBlock, avatarBlock, avatarGroupBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, labelBlock, kbd, markerBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, switchBlock, table, textareaBlock],
 }
 
 export default plugin

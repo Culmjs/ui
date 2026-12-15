@@ -85,6 +85,8 @@ const DISPLAY = [
   ['shadcn.avatar-group', 'default', []],
   ['shadcn.table', 'simple', [['selected', '2']]],
   ['shadcn.table', 'full', []],
+  ['shadcn.empty', 'default', []],
+  ['shadcn.empty', 'icon', []],
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {
