@@ -27,7 +27,7 @@ export const fieldSeparator: BlockDef = {
   name: 'Field separator',
   category: 'forms',
   guide:
-    'The rule between the parts of a form, as FieldSeparator draws it: a 1 px line in a box that takes 4 px of the flow (it pulls 8 px off each neighbour\'s gap). Looks: line, and with-content (text centred on the line; setting text). Put it in a shadcn.field-layout group, whose 28 px gap it is made for. Safe in a surface: the profile needs the column and box kinds (grid and text for with-content) and shadcn.field-separator in blocks.',
+    'The rule between the parts of a form, as FieldSeparator draws it: a 1 px line in a box that takes 4 px of the flow (it pulls 8 px off each neighbour\'s gap). Looks: line, and with-content (text centred on the line; setting text, which a line has none of). Put it in a shadcn.field-layout group, whose 28 px gap it is made for. Safe in a surface: the profile needs the column and box kinds (grid and text for with-content) and shadcn.field-separator in blocks.',
   looks: [
     { id: 'line', name: 'Line', tree: plain },
     { id: 'with-content', name: 'With content', tree: withContent },

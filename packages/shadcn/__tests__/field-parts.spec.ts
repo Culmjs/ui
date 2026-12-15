@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, readSettings, validateSite } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
@@ -29,26 +29,30 @@ const compiles = (n: Node) => {
   return page
 }
 
-test('shadcn.field-text: five looks, each text node with the type of its class string (text-sm brings a 20 px line, leading-snug 1.375)', () => {
+test('shadcn.field-text: seven looks, each text node with the type of its class string (text-sm brings a 20 px line, leading-snug 1.375)', () => {
   const look = (l: string) => inserted('shadcn.field-text', l).style!.base
   assert.deepEqual(look('legend'), { size: 16, weight: 500, lineHeight: 1.5, margin: [0, 0, 12, 0] })
   assert.deepEqual(look('legend-label'), { size: 14, weight: 500, lineHeight: 20 / 14, margin: [0, 0, 12, 0] })
   assert.deepEqual(look('title'), { size: 14, weight: 500, lineHeight: 1.375 })
   assert.deepEqual(look('description'), { size: 14, lineHeight: 1.5, color: c('muted-foreground') })
   assert.deepEqual(look('error'), { size: 14, lineHeight: 20 / 14, color: c('destructive') })
-  for (const l of ['legend', 'legend-label', 'title', 'description', 'error']) assert.equal(inserted('shadcn.field-text', l).kind, 'text')
+  for (const l of ['legend', 'legend-label', 'title', 'description', 'description-above-control', 'description-after-legend', 'error']) assert.equal(inserted('shadcn.field-text', l).kind, 'text')
 })
 
-test('shadcn.field-text: text sets the words, placement is the description\'s margin and reads back', () => {
-  let n = set(inserted('shadcn.field-text', 'description'), 'text', 'We never share it.')
-  assert.deepEqual(n.props?.runs, [{ text: 'We never share it.' }])
-  n = set(n, 'placement', 'after-legend')
-  assert.deepEqual(n.style!.base!.margin, [-6, 0, 0, 0])
-  assert.equal(readSettings(registry, n).placement, 'after-legend')
-  n = set(n, 'placement', 'above-control')
-  assert.deepEqual(n.style!.base!.margin, [-4, 0, 0, 0])
-  n = set(set(n, 'placement', 'last'), 'text', 'Choose how we reach you.')
-  assert.ok(isAsInserted(registry, n))
+test('shadcn.field-text: text sets the words on every look and leaves the style alone; the description looks carry its margin by placement', () => {
+  const looks = ['legend', 'legend-label', 'title', 'description', 'description-above-control', 'description-after-legend', 'error']
+  for (const l of looks) {
+    const n = inserted('shadcn.field-text', l)
+    const t = set(n, 'text', 'We never share it.')
+    assert.deepEqual(t.props?.runs, [{ text: 'We never share it.' }], l)
+    assert.deepEqual(t.style, n.style, l)
+    assert.equal(readSettings(registry, t).text, 'We never share it.', l)
+  }
+  assert.equal(inserted('shadcn.field-text', 'description').style!.base!.margin, undefined)
+  assert.deepEqual(inserted('shadcn.field-text', 'description-above-control').style!.base!.margin, [-4, 0, 0, 0])
+  assert.deepEqual(inserted('shadcn.field-text', 'description-after-legend').style!.base!.margin, [-6, 0, 0, 0])
+  // no setting can strip the legend's 12 px
+  assert.ok(!registry.blocks().find((b) => b.id === 'shadcn.field-text')!.settings!.some((s) => s.key === 'placement'))
 })
 
 test('shadcn.field-separator: a 20 px box that pulls 8 px off each neighbour, a 1 px border line, with content a grid of 1fr, the words and 1fr', () => {
@@ -59,6 +63,8 @@ test('shadcn.field-separator: a 20 px box that pulls 8 px off each neighbour, a 
   assert.equal(withContent.kind, 'grid')
   assert.deepEqual(withContent.children![1].props?.runs, [{ text: 'Or sign in with' }])
   assert.deepEqual(withContent.children![1].style!.base!.padding, [0, 8, 0, 8])
+  // a line has no words: the text setting leaves it as it is
+  assert.deepEqual(set(line, 'text', 'Or'), line)
 })
 
 test('shadcn.field-layout: the gaps and widths of FieldSet (24), FieldGroup (28), FieldContent (6) and Field (12)', () => {

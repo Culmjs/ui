@@ -50,6 +50,14 @@ test('shadcn.form with-error: the field and its FieldError (12 px under the cont
   assert.deepEqual(fails(cells), [])
 })
 
+// As rendered (the reference's gap-3 kept) the column is 8 px shorter than shadcn's, so every cell is over (field-label-gap): this pins the transform above.
+test('shadcn.form with-error as rendered (reference gap-3): the field and its error are over the gate in every cell', { timeout: 180_000 }, async (t) => {
+  const cells = await gate({ reference: withCss(reference), culm: withCss(culmPage()), selector: WHOLE, states: ['rest'] })
+  assert.equal(cells.length, 6)
+  t.diagnostic(line(cells))
+  pinned(cells, () => true)
+})
+
 test('shadcn.form with-error: the error alone is FieldError in every cell', { timeout: 180_000 }, async (t) => {
   const cells = await run(ERROR, ['rest'])
   assert.equal(cells.length, 6)

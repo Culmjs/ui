@@ -57,7 +57,7 @@ export const fieldLayout: BlockDef = {
   name: 'Field layout',
   category: 'forms',
   guide:
-    'The containers of a Field with sample parts to edit: set (FieldSet), group (FieldGroup, 28 px between fields), content (title over description), errors (a FieldError list) and the Field orientations vertical, horizontal and responsive. Responsive is a row from 601 px and a column on a phone; shadcn\'s turns at a group 448 px wide, which core cannot ask. Put field-text, field-separator and input nodes inside. Safe in a surface: needs column, text, row, list, button and field-layout in blocks.',
+    'The containers of a Field with sample parts to edit: set (FieldSet), group (FieldGroup, 28 px between fields), content (title over description), errors (a FieldError list) and the Field orientations vertical, horizontal and responsive. Responsive is a row from 601 px and a column on a phone; shadcn\'s turns at a group 448 px wide, which core cannot ask. Put field-text, field-separator and input nodes inside. Safe in a surface: needs column, text, row, list, box, button and field-layout in blocks.',
   looks: [
     { id: 'set', name: 'Set', tree: column('root', 'Field set', 24, [text('legend', 'Address', { ...legendBase(16), margin: [0, 0, -12, 0] }), text('description', 'Where we send it.', { ...descriptionBase, margin: [-6, 0, 0, 0] }), column('group', 'Field group', 28, [title('first', 'Street'), title('second', 'City')])]) },
     { id: 'group', name: 'Group', tree: column('root', 'Field group', 28, [title('first', 'First'), title('second', 'Second')]) },
