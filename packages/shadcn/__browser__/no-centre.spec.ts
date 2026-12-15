@@ -90,6 +90,9 @@ const DISPLAY = [
   ['shadcn.item', 'default', []],
   ['shadcn.item', 'icon', [['variant', 'outline'], ['size', 'sm']]],
   ['shadcn.item', 'image', [['src', 'https://example.com/a.jpg'], ['variant', 'muted']]],
+  ['shadcn.item', 'icon', [['showHeader', 'show'], ['showFooter', 'show'], ['descriptionShown', 'hide']]],
+  ['shadcn.item-group', 'default', []],
+  ['shadcn.item-group', 'separated', [['variant', 'outline']]],
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {

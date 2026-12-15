@@ -35,7 +35,7 @@ test('the item is a wrapping row: 16 px gap and padding, an 8 px radius, a trans
   assert.deepEqual([root.kind, root.name, root.slot], ['row', 'Item', {}])
   assert.deepEqual(root.style!.base, { position: 'relative', wrap: true, align: 'center', gap: 16, padding: 16, radius: 8, border: { width: 1, color: TRANSPARENT }, size: 14, lineHeight: 20 / 14 })
   assert.deepEqual(root.style!.phone, { direction: 'row' })
-  assert.deepEqual(root.children!.map((n) => n.id), ['it1.media', 'it1.content', 'it1.actions', 'it1.cover'])
+  assert.deepEqual(root.children!.map((n) => n.id), ['it1.header', 'it1.media', 'it1.content', 'it1.actions', 'it1.footer', 'it1.cover'])
 })
 
 test('the media is 2 px down and self-start (it has a description); default is a bare 20 px icon, icon a 32 px bordered muted square with a 16 px icon, image a 40 px clipped square', () => {
@@ -171,4 +171,20 @@ test('the guide names the tier, the kinds, the looks, the settings and the link 
   const g = registry.blocks().find((b) => b.id === 'shadcn.item')!.guide!
   assert.ok(g.length <= 500 && /safe in a surface/i.test(g), g)
   for (const w of ['default', 'icon', 'image', 'variant', 'size', 'title', 'description', 'actionLabel', 'actionLink', 'showAction', 'linked', 'linkTo']) assert.ok(g.includes(w), w)
+})
+
+test('the header and footer are hidden full-width rows; showHeader, showFooter and their texts write them; descriptionShown hide drops the media move, its start alignment and the description', () => {
+  const root = inserted('icon')
+  const h = find(root, 'it1.header')
+  assert.deepEqual([h.kind, h.slot, h.style!.base], ['row', { basis: { n: 100, unit: '%' } }, { hidden: true, gap: 8, align: 'center', justify: 'between' }])
+  const shown = set(set(set(root, 'showHeader', 'show'), 'showFooter', 'show'), 'headerEnd', 'Done')
+  assert.equal((find(shown, 'it1.header').style!.base as Record<string, unknown>).hidden, undefined)
+  assert.equal((find(shown, 'it1.footer').style!.base as Record<string, unknown>).hidden, undefined)
+  assert.equal(words(find(shown, 'it1.headerend')), 'Done')
+  const bare = set(root, 'descriptionShown', 'hide')
+  const m = find(bare, 'it1.media')
+  assert.deepEqual([m.slot, (m.style!.base as Record<string, unknown>).move], [{}, undefined])
+  assert.equal(readSettings(registry, bare).descriptionShown, 'hide')
+  assert.equal((find(bare, 'it1.description').style!.base as Record<string, unknown>).hidden, true)
+  assert.equal(readSettings(registry, set(bare, 'descriptionShown', 'show')).descriptionShown, 'show')
 })

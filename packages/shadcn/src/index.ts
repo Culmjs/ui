@@ -20,6 +20,7 @@ import { formBlock } from './blocks/form.ts'
 import { inputBlock } from './blocks/input.ts'
 import { inputGroupBlock } from './blocks/input-group.ts'
 import { itemBlock } from './blocks/item.ts'
+import { itemGroupBlock } from './blocks/item-group.ts'
 import { kbd } from './blocks/kbd.ts'
 import { labelBlock } from './blocks/label.ts'
 import { markerBlock } from './blocks/marker.ts'
@@ -55,13 +56,16 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.card', part: 'cardaction' },
     { rule: 'tap-target', block: 'shadcn.empty', part: 'action' },
     { rule: 'tap-target', block: 'shadcn.item', part: 'action' },
+    { rule: 'tap-target', block: 'shadcn.item-group', part: 'i1action' },
+    { rule: 'tap-target', block: 'shadcn.item-group', part: 'i2action' },
+    { rule: 'tap-target', block: 'shadcn.item-group', part: 'i3action' },
     { rule: 'tap-target', block: 'shadcn.form', part: 'submit' },
     // the horizontal and responsive Field's button is shadcn's default (36 px)
     { rule: 'tap-target', block: 'shadcn.field-layout', part: 'action' },
     // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
     { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
   ],
-  blocks: [accordion, alertBlock, aspectRatioBlock, avatarBlock, avatarGroupBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, labelBlock, kbd, markerBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, switchBlock, table, textareaBlock],
+  blocks: [accordion, alertBlock, aspectRatioBlock, avatarBlock, avatarGroupBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, switchBlock, table, textareaBlock],
 }
 
 export default plugin

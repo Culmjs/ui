@@ -39,7 +39,7 @@ export function culmPage(): string {
     const r = insertBlock(registry, 'shadcn.item', c.look, `it${i + 1}`)
     assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
     let n: Node = r.root
-    for (const [k, v] of [['variant', c.variant], ['size', c.size], ...(c.look === 'image' ? [['src', PLACEHOLDER]] : []), ...(i === 6 ? [['showAction', ''], ['linked', 'link']] : [])] as [string, string][]) {
+    for (const [k, v] of [['variant', c.variant], ['size', c.size], ...(c.look === 'image' ? [['src', PLACEHOLDER]] : []), ...(i === 6 ? [['showAction', ''], ['linked', 'link']] : []),] as [string, string][]) {
       const s = applySetting(registry, n, k, v)
       assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
       n = s.root
@@ -88,3 +88,51 @@ test('the link form focused has a few pixels over the gate at the border corners
 const ITEM_LINK_FOCUS = [58, 52, 58, 52, 58, 52]
 
 test.todo('gap item-link-focus: the link form\'s focus-visible ring is `focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50` on the item itself; core\'s containers take no link, so the Culm ring is on a link laid over the item and its 1 px border is painted over the item\'s own, whose antialiased corners show through: 52 to 58 pixels over at every width (hover and rest are exact)')
+
+// item-parts.html: 1 an ItemHeader and an ItemFooter (a full line each, justify-between), 2 no description (the media is then neither 2 px down nor self-start)
+let partsRef: string
+before(async () => {
+  partsRef = await buildReference(readFileSync(new URL('item-parts.html', REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
+})
+
+function partsPage(keepMediaRules = false): string {
+  const site = emptySite('Ada', look)
+  site.pages[0].root.style = { base: { padding: 24, gap: 16 } }
+  site.pages[0].root.children = [
+    ['it1', [['variant', 'outline'], ['showHeader', 'show'], ['showFooter', 'show']]],
+    ['it2', [['variant', 'outline'], ['descriptionShown', 'hide'], ['showAction', '']]],
+  ].map(([id, settings]) => {
+    const r = insertBlock(registry, 'shadcn.item', 'icon', id as string)
+    assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+    let n: Node = r.root
+    for (const [k, v] of settings as [string, string][]) {
+      const x = applySetting(registry, n, k, v)
+      assert.ok(x.ok, x.ok ? '' : JSON.stringify(x.problems))
+      n = x.root
+    }
+    if (keepMediaRules && id === 'it2') {
+      const media = n.children!.find((k) => k.id.endsWith('media'))!
+      media.slot = { align: 'start' }
+      ;(media.style!.base as Record<string, unknown>).move = { x: { n: 0, unit: 'px' }, y: { n: 2, unit: 'px' } }
+    }
+    return n
+  })
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+  return compiled.html
+}
+
+for (const [n, name] of [[1, 'with a header and a footer'], [2, 'without a description']] as const) {
+  test(`shadcn.item shadcn-neutral ${name} matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
+    const cells = await gate({ reference: partsRef, culm: partsPage(), selector: nth(n), states: ['rest'] })
+    assert.equal(cells.length, 6)
+    t.diagnostic(line(cells))
+    assert.deepEqual(fails(cells), [])
+  })
+}
+
+// the media rules are what the second composition measures: left as for an item with a description, it is over the gate
+test('without a description the media must not keep its 2 px and start alignment (sensitivity)', { timeout: 180_000 }, async () => {
+  const cells = await gate({ reference: partsRef, culm: partsPage(true), selector: nth(2), states: ['rest'] })
+  assert.ok(cells.every((c) => c.over > 10), line(cells))
+})

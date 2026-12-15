@@ -27,7 +27,7 @@ const mediaOf = (base: Decl, kind: 'row' | 'box', children: Node[]): Node => ({
   children,
 })
 
-const media = {
+export const media = {
   default: () => mediaOf({ gap: 8, justify: 'center', align: 'center' }, 'row', [icon(20)]),
   icon: () => mediaOf({ width: px(32), minWidth: px(32), height: px(32), radius: 6, border: { width: 1, color: c('border') }, bg: c('muted'), justify: 'center', align: 'center' }, 'row', [icon(16)]),
   image: () =>
@@ -71,21 +71,31 @@ const cover = (): Node => ({
   },
 })
 
-const item = (m: Node): Node => ({
+// ItemHeader and ItemFooter: `flex basis-full items-center justify-between gap-2`, a full line of the wrapping item; hidden until shown.
+const band = (id: 'header' | 'footer', name: string, left: string, right: string): Node => ({
+  id,
+  kind: 'row',
+  name,
+  slot: { basis: { n: 100, unit: '%' } },
+  style: { base: { hidden: true, gap: 8, align: 'center', justify: 'between' }, ...phoneRow },
+  children: [text(`${id}start`, `${name} start`, left, {}), text(`${id}end`, `${name} end`, right, {})],
+})
+
+export const item = (m: Node): Node => ({
   id: 'root',
   kind: 'row',
   name: 'Item',
   slot: {},
   style: { base: { position: 'relative', wrap: true, align: 'center', gap: 16, padding: 16, radius: 8, border: { width: 1, color: TRANSPARENT }, size: 14, lineHeight: 20 / 14 }, ...phoneRow },
-  children: [m, content(), actions(), cover()],
+  children: [band('header', 'Header', 'Header', 'Status'), m, content(), actions(), band('footer', 'Footer', 'Footer', 'Updated today'), cover()],
 })
 
-const variants: Record<string, Layers> = {
+export const variants: Record<string, Layers> = {
   default: { base: { border: { width: 1, color: TRANSPARENT } } },
   outline: { base: { border: { width: 1, color: c('border') } } },
   muted: { base: { border: { width: 1, color: TRANSPARENT }, bg: c('muted-50') } },
 }
-const sizes: Record<string, Layers> = {
+export const sizes: Record<string, Layers> = {
   default: { base: { gap: 16, padding: 16 } },
   sm: { base: { gap: 10, padding: [12, 16, 12, 16] } },
 }
@@ -96,7 +106,7 @@ export const itemBlock: BlockDef = {
   name: 'Item',
   category: 'content',
   guide:
-    'A row with a media, a title, a description and an action. Looks: default (bare icon), icon (icon in a square), image (src, alt). Settings: variant (default, outline, muted), size (default, sm), title, description, icon, actionLabel, actionLink, showAction, linked (link: the whole item links to linkTo, named linkLabel; hide the action). Safe in a surface: the profile needs the row, column, icon, text and button kinds (box, image for image) and shadcn.item in blocks.',
+    'A row with a media, title, description and action. Looks: default (bare icon), icon (icon in a square), image (src, alt). Settings: variant, size (default, sm), title, description, icon, actionLabel, actionLink, showAction, linked (whole item links to linkTo, named linkLabel), showHeader and showFooter (headerStart, headerEnd, footerStart, footerEnd), descriptionShown (hide). Safe in a surface: needs the row, column, icon, text, button kinds (box, image for image) and shadcn.item.',
   looks: [
     { id: 'default', name: 'Default media', tree: item(media.default()) },
     { id: 'icon', name: 'Icon media', tree: item(media.icon()) },
@@ -121,6 +131,21 @@ export const itemBlock: BlockDef = {
         { label: 'Hide', value: '' },
       ],
       actions: [{ do: 'show', nodes: ['actions'] }],
+    },
+    // ItemHeader and ItemFooter: a full line above and below (hidden until shown).
+    { key: 'showHeader', label: 'Header', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['header'] }] },
+    { key: 'showFooter', label: 'Footer', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['footer'] }] },
+    { key: 'headerStart', label: 'Header start', type: 'text', actions: [{ do: 'set', path: 'headerstart.props.runs' }] },
+    { key: 'headerEnd', label: 'Header end', type: 'text', actions: [{ do: 'set', path: 'headerend.props.runs' }] },
+    { key: 'footerStart', label: 'Footer start', type: 'text', actions: [{ do: 'set', path: 'footerstart.props.runs' }] },
+    { key: 'footerEnd', label: 'Footer end', type: 'text', actions: [{ do: 'set', path: 'footerend.props.runs' }] },
+    // shadcn moves the media 2 px down and to the start only when the item has a description (`group-has-[[data-slot=item-description]]/item`): without one, both go.
+    {
+      key: 'descriptionShown',
+      label: 'Description',
+      type: 'select',
+      options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: 'hide' }],
+      actions: [{ do: 'choose', options: chooseOf({ show: { 'media.style.base.move': down, 'media.slot.align': 'start' }, hide: { 'description.style.base.hidden': true } }), default: 'show' }],
     },
     // The link form: the cover is shown and the item takes the hover fill (`[a]:hover:bg-accent/50`). A choose clears what every option writes first, so none hides the cover and takes the fill off.
     {
