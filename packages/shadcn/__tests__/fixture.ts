@@ -94,6 +94,19 @@ const controlsChildren = () => [
       { block: 'shadcn.label', id: 'lab2', text: 'Optional' },
     ],
   },
+  // the Field parts (shadcn.field-layout, field-text, field-separator): a set, an errors list, the horizontal and responsive Field with their button
+  {
+    kind: 'column',
+    id: 'parts',
+    style: { base: { ...wide, gap: 28 } },
+    children: [
+      { block: 'shadcn.field-layout', id: 'fset1', look: 'set' },
+      { block: 'shadcn.field-separator', id: 'fsep1', look: 'with-content' },
+      { block: 'shadcn.field-layout', id: 'ferr1', look: 'errors' },
+      { block: 'shadcn.field-layout', id: 'fhor1', look: 'horizontal' },
+      { block: 'shadcn.field-layout', id: 'fres1', look: 'responsive' },
+    ],
+  },
   {
     kind: 'column',
     id: 'fields',

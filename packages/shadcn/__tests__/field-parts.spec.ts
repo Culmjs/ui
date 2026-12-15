@@ -1,0 +1,113 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
+import type { Node } from '@culmjs/core'
+import { createSurface } from '@culmjs/surface'
+import ui from '../src/index.ts'
+import { c } from '../src/palette.ts'
+import { LOOK } from './fixture.ts'
+
+const registry = createRegistry()
+registry.use(ui)
+
+const inserted = (block: string, look: string, id = 'p1'): Node => {
+  const r = insertBlock(registry, block, look, id)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const set = (root: Node, key: string, value: Parameters<typeof applySetting>[3]) => {
+  const r = applySetting(registry, root, key, value)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const compiles = (n: Node) => {
+  const site = emptySite('Ada', LOOK)
+  site.pages[0].root.children = [n]
+  assert.deepEqual(validateSite(site, registry), [])
+  const page = compilePage(site, 'home', { registry })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  return page
+}
+
+test('shadcn.field-text: five looks, each text node with the type of its class string (text-sm brings a 20 px line, leading-snug 1.375)', () => {
+  const look = (l: string) => inserted('shadcn.field-text', l).style!.base
+  assert.deepEqual(look('legend'), { size: 16, weight: 500, lineHeight: 1.5, margin: [0, 0, 12, 0] })
+  assert.deepEqual(look('legend-label'), { size: 14, weight: 500, lineHeight: 20 / 14, margin: [0, 0, 12, 0] })
+  assert.deepEqual(look('title'), { size: 14, weight: 500, lineHeight: 1.375 })
+  assert.deepEqual(look('description'), { size: 14, lineHeight: 1.5, color: c('muted-foreground') })
+  assert.deepEqual(look('error'), { size: 14, lineHeight: 20 / 14, color: c('destructive') })
+  for (const l of ['legend', 'legend-label', 'title', 'description', 'error']) assert.equal(inserted('shadcn.field-text', l).kind, 'text')
+})
+
+test('shadcn.field-text: text sets the words, placement is the description\'s margin and reads back', () => {
+  let n = set(inserted('shadcn.field-text', 'description'), 'text', 'We never share it.')
+  assert.deepEqual(n.props?.runs, [{ text: 'We never share it.' }])
+  n = set(n, 'placement', 'after-legend')
+  assert.deepEqual(n.style!.base!.margin, [-6, 0, 0, 0])
+  assert.equal(readSettings(registry, n).placement, 'after-legend')
+  n = set(n, 'placement', 'above-control')
+  assert.deepEqual(n.style!.base!.margin, [-4, 0, 0, 0])
+  n = set(set(n, 'placement', 'last'), 'text', 'Choose how we reach you.')
+  assert.ok(isAsInserted(registry, n))
+})
+
+test('shadcn.field-separator: a 20 px box that pulls 8 px off each neighbour, a 1 px border line, with content a grid of 1fr, the words and 1fr', () => {
+  const line = inserted('shadcn.field-separator', 'line')
+  assert.deepEqual([line.style!.base!.height, line.style!.base!.margin], [{ n: 20, unit: 'px' }, [-8, 0, -8, 0]])
+  assert.deepEqual(line.children![0].style!.base, { width: 'fill', height: { n: 1, unit: 'px' }, margin: [10, 0, 0, 0], bg: c('border') })
+  const withContent = set(inserted('shadcn.field-separator', 'with-content'), 'text', 'Or sign in with')
+  assert.equal(withContent.kind, 'grid')
+  assert.deepEqual(withContent.children![1].props?.runs, [{ text: 'Or sign in with' }])
+  assert.deepEqual(withContent.children![1].style!.base!.padding, [0, 8, 0, 8])
+})
+
+test('shadcn.field-layout: the gaps and widths of FieldSet (24), FieldGroup (28), FieldContent (6) and Field (12)', () => {
+  const gap = (l: string) => inserted('shadcn.field-layout', l).style!.base!.gap
+  assert.deepEqual(['set', 'group', 'content', 'vertical', 'horizontal', 'responsive'].map(gap), [24, 28, 6, 12, 12, 12])
+  // the legend of a set carries 12 - 24 below it: the fieldset's legend is no flex item, so the gap does not follow it
+  const set_ = inserted('shadcn.field-layout', 'set')
+  assert.deepEqual(set_.children![0].style!.base!.margin, [0, 0, -12, 0])
+  assert.deepEqual(set_.children![1].style!.base!.margin, [-6, 0, 0, 0])
+})
+
+test('shadcn.field-layout: horizontal stays a row on a phone, responsive turns to a column with a full-width button (the viewport, not shadcn\'s container)', () => {
+  const h = inserted('shadcn.field-layout', 'horizontal')
+  const r = inserted('shadcn.field-layout', 'responsive')
+  assert.deepEqual([h.style!.base!.align, h.style!.phone], ['start', { direction: 'row' }])
+  assert.deepEqual([r.style!.base!.align, r.style!.phone], ['start', { direction: 'column', align: 'stretch' }])
+  assert.equal(h.children![1].style!.phone?.width, undefined)
+  assert.equal(r.children![1].style!.phone?.width, 'fill')
+  // the button is the exact shadcn.button style
+  assert.deepEqual(h.children![1].style!.base, inserted('shadcn.button', 'default').style!.base)
+})
+
+test('every shadcn.field-layout look validates and compiles on a site (the errors list is a list of rows)', () => {
+  for (const l of ['set', 'group', 'content', 'errors', 'vertical', 'horizontal', 'responsive']) compiles(inserted('shadcn.field-layout', l))
+  const page = compiles(inserted('shadcn.field-layout', 'errors'))
+  assert.match(page.html, /<ul[^>]*>.*<li[^>]*>.*Name is required\..*<li[^>]*>.*Name is too short\./s)
+})
+
+test('tier: surface-safe with the kinds each draws, and refused without them', () => {
+  const op = (block: string, look: string) => ({ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block, look, id: 'p1' }) as never
+  const profile = (kinds: string[], blocks: string[]) => ({ kinds, blocks, layout: 'desktop' as const, elements: 80, depth: 8 })
+  const cases: [string, string, string[]][] = [
+    ['shadcn.field-text', 'title', ['column', 'text']],
+    ['shadcn.field-separator', 'with-content', ['column', 'box', 'grid', 'text']],
+    ['shadcn.field-layout', 'responsive', ['column', 'row', 'text', 'button']],
+    ['shadcn.field-layout', 'errors', ['column', 'row', 'list', 'box', 'text']],
+  ]
+  for (const [block, look, kinds] of cases) {
+    const ok = createSurface({ registry, profile: profile(kinds, [block]), look: LOOK })
+    assert.ok(ok.ok, `${block} ${look}`)
+    const r = ok.surface.apply([op(block, look)])
+    assert.ok(r.ok, `${block} ${look}: ${r.ok ? '' : JSON.stringify(r.problems)}`)
+    const no = createSurface({ registry, profile: profile(kinds.slice(0, 1), [block]), look: LOOK })
+    assert.ok(no.ok)
+    const bad = no.surface.apply([op(block, look)])
+    assert.ok(!bad.ok && bad.problems.every((p) => p.rule === 'surface.kind'), `${block} ${look}`)
+  }
+})
+
+test('the guides are at most 500 characters', () => {
+  for (const id of ['shadcn.field-text', 'shadcn.field-separator', 'shadcn.field-layout']) assert.ok(registry.blocks().find((b) => b.id === id)!.guide!.length <= 500, id)
+})

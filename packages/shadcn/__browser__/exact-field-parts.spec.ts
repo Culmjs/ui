@@ -1,0 +1,128 @@
+import test, { before } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import type { Node } from '@culmjs/core'
+import ui from '../src/index.ts'
+import { buildReference, gate, type Cell } from '@culmjs/ui-base'
+import { desc, fails, line, pinned } from './pins.ts'
+
+const registry = createRegistry()
+registry.use(ui)
+const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
+
+const REF = new URL('../../base/gate/reference/shadcn/', import.meta.url)
+const refOf = (name: string) => buildReference(readFileSync(new URL(`${name}.html`, REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
+let parts: string
+let orientations: string
+before(async () => {
+  ;[parts, orientations] = await Promise.all([refOf('field-parts'), refOf('field-orientations')])
+})
+
+const ins = (block: string, lk: string): Node => {
+  const r = insertBlock(registry, block, lk, 'root')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const layout = (lk: string) => ins('shadcn.field-layout', lk)
+const text = (lk: string, words?: string) => {
+  const n = ins('shadcn.field-text', lk)
+  return words ? { ...n, props: { ...n.props, runs: [{ text: words }] } } : n
+}
+const sep = (lk: string) => ins('shadcn.field-separator', lk)
+const group = (...kids: Node[]): Node => ({ ...layout('group'), children: kids })
+// the fieldset of field-parts.html child 2: the label variant (text-sm, a 20 px line) with no description
+const labelSet = (): Node => {
+  const n = layout('set')
+  return { ...n, children: [{ ...n.children![0], style: { base: { ...n.children![0].style!.base, size: 14, lineHeight: 20 / 14 } } }, n.children![2]] }
+}
+
+// Every node of the page has its own id (core wants them unique); a page of one look is a column with padding 24 and gap 24 (field-parts.html's gap-6) or 32 (field-orientations.html's gap-8).
+function culmPage(children: Node[], gap: number): string {
+  const site = emptySite('Ada', look)
+  const root = site.pages[0].root
+  root.style = { base: { padding: 24, gap } }
+  let n = 0
+  const uniq = (x: Node): Node => ({ ...x, id: `n${n++}`, children: x.children?.map(uniq) })
+  root.children = children.map(uniq)
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+  return compiled.html
+}
+
+// field-parts.html: 1 a FieldSet with a legend and description, 2 a FieldSet with the label legend, 3 a FieldGroup of three titles, 4 a FieldContent, 5 a group with a separator, 6 with content, 7 a FieldError, 8 a FieldError list
+const PARTS: [string, () => Node][] = [
+  ['FieldSet, legend variant, with a description and a group', () => layout('set')],
+  ['FieldSet, label variant', labelSet],
+  ['FieldGroup of three titles (gap-7)', () => group(text('title', 'First'), text('title', 'Second'), text('title', 'Third'))],
+  ['FieldContent: a title and a description (gap-1.5)', () => layout('content')],
+  ['FieldSeparator', () => group(text('title', 'First'), sep('line'), text('title', 'Second'))],
+  ['FieldSeparator with content', () => group(text('title', 'First'), sep('with-content'), text('title', 'Second'))],
+  ['FieldError', () => text('error')],
+  ['FieldError with an errors list', () => layout('errors')],
+]
+let partsPage: string
+before(() => {
+  partsPage = culmPage(PARTS.map(([, make]) => make()), 24)
+})
+
+PARTS.forEach(([name, ], i) =>
+  test(`${name} matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
+    const cells = await gate({ reference: parts, culm: partsPage, selector: `main > div > :nth-child(${i + 1})`, states: ['rest'] })
+    assert.equal(cells.length, 6) // 3 widths x 2 schemes
+    t.diagnostic(line(cells))
+    assert.deepEqual(fails(cells), [])
+  }),
+)
+
+// field-orientations.html: 1 Field vertical, 2 Field horizontal, 3 Field responsive in a FieldGroup, 4 the same in a group of 400 px
+const narrow = (): Node => {
+  const g = group(layout('responsive'))
+  g.style = { base: { ...g.style!.base, maxWidth: { n: 400, unit: 'px' } } } as Node['style']
+  return g
+}
+const ORIENTATIONS: [string, () => Node][] = [
+  ['Field vertical', () => layout('vertical')],
+  ['Field horizontal', () => layout('horizontal')],
+  ['Field responsive in a FieldGroup', () => group(layout('responsive'))],
+  ['Field responsive in a FieldGroup 400 px wide', narrow],
+]
+let orientationsPage: string
+before(() => {
+  orientationsPage = culmPage(ORIENTATIONS.map(([, make]) => make()), 32)
+})
+
+ORIENTATIONS.slice(0, 3).forEach(([name], i) =>
+  test(`${name} matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
+    const cells = await gate({ reference: orientations, culm: orientationsPage, selector: `main > div > :nth-child(${i + 1})`, states: ['rest'] })
+    assert.equal(cells.length, 6)
+    t.diagnostic(line(cells))
+    assert.deepEqual(fails(cells), [])
+  }),
+)
+
+// shadcn's responsive Field turns on its FieldGroup's width (`@md/field-group`, 448 px), core's only conditional layer is the viewport (`phone`, 600 px): a group under 448 px wide on a wide page is a column in shadcn and a row here.
+test('Field responsive in a FieldGroup 400 px wide is a column in shadcn at every width and a row here above a phone (gap container-query)', { timeout: 180_000 }, async (t) => {
+  const cells = await gate({ reference: orientations, culm: orientationsPage, selector: 'main > div > :nth-child(4)', states: ['rest'] })
+  assert.equal(cells.length, 6)
+  t.diagnostic(line(cells))
+  pinned(cells, (c: Cell) => c.width !== 390)
+  assert.ok(cells.filter((c) => c.width === 390).every((c) => c.over <= 10), cells.filter((c) => c.width === 390).map(desc).join())
+})
+
+test('field-orientations.html: the group of 3 is a row at 1280 and 834 and a column at 390, as the Culm look is', { timeout: 60_000 }, async () => {
+  // the responsive Field's flex direction on each page, read from the browser
+  const { openPage } = await import('@culmjs/ui-base')
+  for (const [html, expect] of [[orientations, { 1280: 'row', 834: 'row', 390: 'column' }], [orientationsPage, { 1280: 'row', 834: 'row', 390: 'column' }]] as const)
+    for (const w of [1280, 834, 390] as const) {
+      const page = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, 900)
+      try {
+        const dir = await page.eval<string>(`getComputedStyle(document.querySelector('main > div > :nth-child(3)').firstElementChild).flexDirection`)
+        assert.equal(dir, expect[w], `${w}`)
+      } finally {
+        await page.close()
+      }
+    }
+})
+
+test.todo('gap container-query: shadcn\'s responsive Field turns from a column to a row when its FieldGroup is 448 px wide (an @container query); core has no container query, only the viewport (`phone`, 600 px), so the Field is a row from 601 px and a column below, which matches at a full-width group at 1280, 834 and 390 px but not in a group narrower than 448 px on a wide page, nor between 496 and 600 px of viewport (see SOURCE.md)')

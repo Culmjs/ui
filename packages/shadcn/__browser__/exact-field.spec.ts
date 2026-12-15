@@ -121,7 +121,7 @@ test('shadcn.field on a site without centreMaxWidth: the control is 44 px, not 3
 
 test.todo('gap centre-sizing: core moves a field\'s height and padding from the label to the control only under centreMaxWidth (emptySite and any site without it do not have it); without it the control keeps core\'s 44 px minimum and .6em .8em padding inside a label that grows to hold it (nothing overlaps): the control is over the gate in every cell (see SOURCE.md)')
 test.todo('gap field-label-gap: core puts a fixed 4 px between a field\'s label and its control (no gap decl); shadcn\'s Field is flex-col gap-3, 12 px; the whole field is over the gate in every cell as rendered (see SOURCE.md)')
-test.todo('unbuilt field-parts (scope, not a core gap): FieldSet, FieldLegend, FieldGroup, FieldDescription, FieldError, FieldSeparator, FieldContent, FieldTitle and the horizontal and responsive orientations are not blocks of their own: a core field draws one label and one control; compose them from column, text and divider nodes')
+test.todo('note field-parts (not a gap): the Field parts are built as shadcn.field-text, shadcn.field-separator and shadcn.field-layout and gated in exact-field-parts.spec.ts; only the container query is a gap (container-query, there)')
 test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable')
 test.todo('gap outline-none: the browser draws its focus outline over the ring (a node has no outline decl)')
