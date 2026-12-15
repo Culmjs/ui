@@ -37,7 +37,7 @@ after(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 
-test('surface mount: the card and the button are drawn in Chrome, with the look tokens in light and dark', async () => {
+test('surface mount: the card and the button are drawn in Chrome, with the palette colours in light and dark', async () => {
   const registry = createRegistry()
   registry.use(ui)
   const made = createSurface({ registry, profile: { kinds: ['column', 'row', 'text', 'button'], blocks: ['shadcn.button', 'shadcn.card'], layout: 'desktop', elements: 40, depth: 8 }, look: LOOK })
@@ -74,14 +74,14 @@ test('surface mount: the card and the button are drawn in Chrome, with the look 
   console.log(`SPIKE mount light: ${JSON.stringify(light)}`)
   assert.equal(light.title, 'Plan')
   assert.equal(light.button, 'Choose')
-  assert.equal(light.cardBg, 'rgb(255, 255, 255)') // look bg
-  assert.equal(light.cardInk, 'rgb(17, 17, 17)') // look ink
-  assert.equal(light.cardRadius, '4px') // look corners
+  assert.equal(light.cardBg, 'rgb(255, 255, 255)') // shadcn-card: the palette's own value, this look sets none
+  assert.equal(light.cardInk, 'rgb(10, 10, 10)') // shadcn-card-foreground
+  assert.equal(light.cardRadius, '14px') // rounded-xl
   assert.equal(light.buttonBg, 'rgb(23, 23, 23)') // shadcn-primary: the palette's own value, this look sets none
 
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] })
   const dark = await read()
   console.log(`SPIKE mount dark: ${JSON.stringify(dark)}`)
-  assert.equal(dark.cardBg, 'rgb(22, 21, 27)') // the look's derived dark bg, #16151b
-  assert.equal(dark.cardInk, 'rgb(236, 235, 240)')
+  assert.equal(dark.cardBg, 'rgb(23, 23, 23)') // shadcn-card dark, #171717
+  assert.equal(dark.cardInk, 'rgb(250, 250, 250)')
 })

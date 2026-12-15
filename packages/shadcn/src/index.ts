@@ -30,6 +30,7 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b2' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b3' },
     { rule: 'tap-target', block: 'shadcn.card', part: 'action' },
+    { rule: 'tap-target', block: 'shadcn.card', part: 'cardaction' },
     { rule: 'tap-target', block: 'shadcn.form', part: 'submit' },
   ],
   blocks: [accordion, alert, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, progress, radioGroupBlock, nativeSelectBlock, table],

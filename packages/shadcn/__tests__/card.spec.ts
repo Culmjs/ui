@@ -14,7 +14,8 @@ import {
 import type { Look, Node, Op, SiteDocument } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
-import { buttonStyle } from '../src/blocks/button.ts'
+import { palette } from '../src/palette.ts'
+import { buttonStyle, styleOf } from '../src/blocks/button.ts'
 
 const LOOK: Look = {
   id: 'plain',
@@ -168,27 +169,47 @@ test('route c (literals): valid on a blank site, but a literal has no darkValue;
 
 // ---- the card ----
 
-test('the registry has shadcn.card with the looks plain, with-footer and with-action', () => {
+test('the registry has shadcn.card with the looks plain, with-footer, with-action and with-card-action', () => {
   const card = registry.block('shadcn.card')
-  assert.deepEqual(card?.looks.map((l) => l.id), ['plain', 'with-footer', 'with-action'])
+  assert.deepEqual(card?.looks.map((l) => l.id), ['plain', 'with-footer', 'with-action', 'with-card-action'])
   assert.equal(inserted().kind, 'column')
 })
 
 test('every look validates on a blank site, need no site style, and carry no literal colour', () => {
-  for (const look of ['plain', 'with-footer', 'with-action']) {
+  for (const look of ['plain', 'with-footer', 'with-action', 'with-card-action']) {
     const root = inserted(look)
     assert.deepEqual(validateSite(siteWith(root), registry), [], look)
     assert.ok(!/#[0-9a-fA-F]{3,8}"/.test(JSON.stringify(root)), `${look} has a literal colour`)
-    // the action button is shadcn.button's (R6), which names shadcn palette colours; the card itself names none (Task 5 redoes the card)
+    // the card and its buttons name shadcn palette colours (R6 for the buttons), which the site's look supplies; the check strips those and finds no other site style
     assert.ok(!JSON.stringify(root).replace(/"style":"shadcn-[a-z0-9-]+"/g, '').includes('"style":"'), `${look} names a site style`)
   }
 })
 
-test('the card follows the dark scheme through look tokens alone', (t) => {
+test('the card follows the dark scheme through palette colours alone', (t) => {
   const css = cssOf(siteWith(inserted('with-footer')))
   t.diagnostic(`with-footer card css ${css.length} bytes, plain ${cssOf(siteWith(inserted())).length}, empty page ${cssOf(siteWith()).length}`)
-  assert.ok(css.includes('background-color:var(--s-bg)'))
+  assert.ok(css.includes('background-color:var(--s-c-shadcn-card)'))
+  assert.ok(css.includes('.s-site.s-scheme-dark{--s-c-shadcn-card:#171717'), 'the palette swaps in dark')
   assert.ok(!/s-scheme-dark\) \.c\d/.test(css), 'no dark rule of its own is needed')
+})
+
+test('the card shadow is shadcn-shadow-sm, 2 layers', () => {
+  const root = inserted()
+  assert.deepEqual(root.style?.base?.shadow, { style: 'shadcn-shadow-sm' })
+  assert.equal((palette.shadows!.find((x) => x.id === 'shadcn-shadow-sm')!.value as unknown[]).length, 2)
+  assert.ok(cssOf(siteWith(root)).includes('box-shadow:var(--s-sh-shadcn-shadow-sm)'))
+})
+
+test('the card is rounded-xl, border-bordered, bg-card, py-6 gap-6 (shadcn card.tsx numbers)', () => {
+  assert.deepEqual(inserted().style?.base, {
+    padding: 24,
+    gap: 24,
+    radius: 14,
+    border: { width: 1, color: { style: 'shadcn-border' } },
+    bg: { style: 'shadcn-card' },
+    color: { style: 'shadcn-card-foreground' },
+    shadow: { style: 'shadcn-shadow-sm' },
+  })
 })
 
 test('title and description are written and read back', () => {
@@ -257,6 +278,23 @@ test('showFooter also hides the action section of with-action, and the guide say
   assert.match(registry.blocks().find((b) => b.id === 'shadcn.card')!.guide!, /hides the action too/)
 })
 
+test('with-card-action holds a link-variant button in the head (shadcn CardAction) beside the footer button, and cardActionLabel and cardActionLink set it', () => {
+  const root = inserted('with-card-action')
+  const head = find(root, 'c1.head')!
+  assert.equal(head.kind, 'row')
+  assert.deepEqual(head.style?.phone, { direction: 'row' })
+  const act = find(head, 'c1.cardaction')!
+  assert.deepEqual(act.style, styleOf('link'))
+  assert.deepEqual(find(root, 'c1.action')!.style, buttonStyle)
+  const done = set(set(root, 'cardActionLabel', 'Log in'), 'cardActionLink', { url: 'https://example.com' })
+  assert.equal(find(done, 'c1.cardaction')!.props?.label, 'Log in')
+  assert.deepEqual(readSettings(registry, done).cardActionLink, { url: 'https://example.com' })
+  assert.deepEqual(validateSite(siteWith(done), registry), [])
+  // the other looks lack the node and skip both settings
+  const plain = inserted('with-action')
+  assert.deepEqual(set(plain, 'cardActionLabel', 'Ignored'), plain)
+})
+
 test('actionLabel and actionLink do nothing on with-footer either (the guide says so)', () => {
   const footer = inserted('with-footer')
   assert.deepEqual(set(footer, 'actionLabel', 'Ignored'), footer)
@@ -314,6 +352,19 @@ test('with-action: setAction on its button is refused while the link is set, and
   assert.ok(clear.ok, JSON.stringify(!clear.ok && clear.problems))
   const done = made.surface.apply([setAction])
   assert.ok(done.ok, JSON.stringify(!done.ok && done.problems))
+})
+
+test('with-card-action needs the row kind in a surface: refused with surface.kind without it, inserted with it', () => {
+  const kinds = [...profile.kinds, 'button']
+  const without = createSurface({ registry, profile: { ...profile, kinds }, look: LOOK })
+  assert.ok(without.ok)
+  const r = without.surface.apply([op('with-card-action')])
+  assert.ok(!r.ok)
+  assert.equal(r.problems[0].rule, 'surface.kind')
+  const full = createSurface({ registry, profile: { ...profile, kinds: [...kinds, 'row'] }, look: LOOK })
+  assert.ok(full.ok)
+  const a = full.surface.apply([op('with-card-action')])
+  assert.ok(a.ok, JSON.stringify(!a.ok && a.problems))
 })
 
 test('a surface without shadcn.card in blocks refuses it with surface.block', () => {

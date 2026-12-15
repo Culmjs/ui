@@ -57,6 +57,7 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
     ['shadcn.card plain', [block('shadcn.card', 'plain', 'c1')]],
     ['shadcn.card with-footer', [block('shadcn.card', 'with-footer', 'c1')]],
     ['shadcn.card with-action', [block('shadcn.card', 'with-action', 'c1')]],
+    ['shadcn.card with-card-action', [block('shadcn.card', 'with-card-action', 'c1')]],
     ['shadcn.button-group', [block('shadcn.button-group', 'default', 'bg1')]],
     ['shadcn.dialog', [block('shadcn.dialog', 'default', 'd1')]],
     ['shadcn.badge, one per variant', ['soft', 'outline', 'danger'].map((v, i) => block('shadcn.badge', 'default', `bg${i}`, { variant: v }))],

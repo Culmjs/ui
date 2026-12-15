@@ -162,12 +162,13 @@ test('surface: shadcn.dialog is refused with surface.overlay, and a block outsid
   assert.equal(b.problems[0].rule, 'surface.block')
 })
 
-test('surface: the patch carries the look tokens the card uses, light and dark', () => {
+test('surface: the patch carries the palette colours the card uses, light and dark', () => {
   const r = newSurface().apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.card', look: 'plain', id: 'c1' } as never])
   assert.ok(r.ok)
   const css = r.patch.css ?? ''
-  for (const t of ['--s-bg-l:#ffffff', '--s-ink-l:#111111', '--s-bg-d:#16151b', '--s-ink-d:#ecebf0']) assert.ok(css.includes(t), t)
-  assert.ok(/\.c1\{[^}]*background-color:var\(--s-bg\);color:var\(--s-ink\)/.test(css))
+  // the card reads shadcn palette colours, which carry a light and a dark value of their own
+  for (const t of ['--s-c-shadcn-card:#ffffff', '--s-c-shadcn-card:#171717', '--s-c-shadcn-card-foreground:#0a0a0a']) assert.ok(css.includes(t), t)
+  assert.ok(/\.c1\{[^}]*background-color:var\(--s-c-shadcn-card\);color:var\(--s-c-shadcn-card-foreground\)/.test(css))
   assert.ok(css.includes('.s-scheme-dark'))
 })
 
@@ -175,7 +176,7 @@ test('surface: describeSurface lists only profile.blocks, and each block costs t
   const d = describeSurface(registry, profile)
   assert.ok(d.ok)
   console.log(`SPIKE describeSurface (${d.text.length} chars):\n${d.text}`)
-  assert.ok(d.text.includes('- shadcn.button (looks: default)') && d.text.includes('- shadcn.card (looks: plain, with-footer, with-action)'))
+  assert.ok(d.text.includes('- shadcn.button (looks: default)') && d.text.includes('- shadcn.card (looks: plain, with-footer, with-action, with-card-action)'))
   assert.ok(!d.text.includes('shadcn.dialog') && !d.text.includes('shadcn.form') && !d.text.includes('shadcn.native-select') && !d.text.includes('shadcn.alert') && !d.text.includes('shadcn.badge') && !d.text.includes('shadcn.button-group') && !d.text.includes('shadcn.accordion') && !d.text.includes('shadcn.table') && !d.text.includes('shadcn.progress'), 'a block outside profile.blocks is not listed')
   const bg = describeSurface(registry, { ...profile, blocks: ['shadcn.button-group'] })
   assert.ok(bg.ok)

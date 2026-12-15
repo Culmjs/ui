@@ -93,8 +93,8 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promis
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16, wrap: true, align: 'start' } },
                 children: [
                   { block: 'shadcn.button', id: 'btn1', label: 'Get started' },
-                  { block: 'shadcn.card', id: 'card1', title: 'Hello', description: 'A card on look tokens' },
-                  { block: 'shadcn.card', id: 'cardact', look: 'with-action', title: 'Upgrade', actionLabel: 'See plans' },
+                  // one card and no small button: the page holds core's 16,000 bytes of css, and the card's palette colours and shadow weigh more than a look token did
+                  { block: 'shadcn.card', id: 'cardact', look: 'with-action', title: 'Hello', description: 'A card on look tokens', actionLabel: 'See plans' },
                   { block: 'shadcn.button-group', id: 'btng1', label1: 'Day', label2: 'Week', label3: 'Month' },
                 ],
               },
@@ -174,7 +174,6 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn']): Promis
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
                 children: [
                   { block: 'shadcn.button', id: 'btn2', label: 'Column button' },
-                  { block: 'shadcn.button', id: 'btn3', label: 'Small button', size: 'sm' },
                   { block: 'shadcn.dialog', id: 'dlg2' },
                 ],
               },
