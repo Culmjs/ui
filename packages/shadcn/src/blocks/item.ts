@@ -147,7 +147,7 @@ export const itemBlock: BlockDef = {
       options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: 'hide' }],
       actions: [{ do: 'choose', options: chooseOf({ show: { 'media.style.base.move': down, 'media.slot.align': 'start' }, hide: { 'description.style.base.hidden': true } }), default: 'show' }],
     },
-    // The link form: the cover is shown and the item takes the hover fill (`[a]:hover:bg-accent/50`). A choose clears what every option writes first, so none hides the cover and takes the fill off.
+    // The link form: the cover is shown, the action is hidden (it would sit under the cover, still reachable by Tab) and the item takes the hover fill (`[a]:hover:bg-accent/50`). A choose clears what every option writes first, so none hides the cover and takes the fill off.
     {
       key: 'linked',
       label: 'Link form',
@@ -156,7 +156,7 @@ export const itemBlock: BlockDef = {
         { label: 'None', value: 'none' },
         { label: 'Link', value: 'link' },
       ],
-      actions: [{ do: 'choose', options: chooseOf({ none: { 'cover.style.base.hidden': true }, link: { '$root.style.hover.bg': c('accent-50') } }), default: 'none' }],
+      actions: [{ do: 'choose', options: chooseOf({ none: { 'cover.style.base.hidden': true }, link: { '$root.style.hover.bg': c('accent-50'), 'actions.style.base.hidden': true } }), default: 'none' }],
     },
     { key: 'linkTo', label: 'Link', type: 'link', actions: [{ do: 'set', path: 'cover.props.link' }] },
     { key: 'linkLabel', label: 'Link name', type: 'text', actions: [{ do: 'set', path: 'cover.props.label' }] },

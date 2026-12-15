@@ -121,8 +121,12 @@ test('the cover is a hidden transparent link over the item\'s border box with th
   assert.equal(find(on, 'it1.cover').style!.base!.hidden, undefined)
   assert.deepEqual(on.style!.hover, { bg: c('accent-50') })
   assert.equal(readSettings(registry, on).linked, 'link')
+  // the action sits under the cover and Tab would still reach it: linked hides it for real, none brings it back
+  assert.equal(find(root, 'it1.actions').style!.base!.hidden, undefined)
+  assert.equal(find(on, 'it1.actions').style!.base!.hidden, true)
   const off = set(on, 'linked', 'none')
   assert.equal(find(off, 'it1.cover').style!.base!.hidden, true)
+  assert.equal(find(off, 'it1.actions').style!.base!.hidden, undefined)
   assert.equal(isAsInserted(registry, off), true)
   const done = set(set(on, 'linkTo', { url: 'https://example.com' }), 'linkLabel', 'Billing')
   assert.deepEqual(find(done, 'it1.cover').props, { label: 'Billing', link: { url: 'https://example.com' } })

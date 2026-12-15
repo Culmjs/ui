@@ -39,7 +39,7 @@ export function culmPage(): string {
     const r = insertBlock(registry, 'shadcn.item', c.look, `it${i + 1}`)
     assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
     let n: Node = r.root
-    for (const [k, v] of [['variant', c.variant], ['size', c.size], ...(c.look === 'image' ? [['src', PLACEHOLDER]] : []), ...(i === 6 ? [['showAction', ''], ['linked', 'link']] : []),] as [string, string][]) {
+    for (const [k, v] of [['variant', c.variant], ['size', c.size], ...(c.look === 'image' ? [['src', PLACEHOLDER]] : []), ...(i === 6 ? [['linked', 'link']] : [])] as [string, string][]) {
       const s = applySetting(registry, n, k, v)
       assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
       n = s.root

@@ -91,6 +91,10 @@ const DISPLAY = [
   ['shadcn.item', 'icon', [['variant', 'outline'], ['size', 'sm']]],
   ['shadcn.item', 'image', [['src', 'https://example.com/a.jpg'], ['variant', 'muted']]],
   ['shadcn.item', 'icon', [['showHeader', 'show'], ['showFooter', 'show'], ['descriptionShown', 'hide']]],
+  ['shadcn.item', 'icon', [['linked', 'link']]],
+  ['shadcn.progress', 'default', []],
+  ['shadcn.progress', 'static', []],
+  ['shadcn.progress', 'reading', []],
   ['shadcn.item-group', 'default', []],
   ['shadcn.item-group', 'separated', [['variant', 'outline']]],
 ] as const
