@@ -1,0 +1,116 @@
+import test, { before } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import type { Node } from '@culmjs/core'
+import ui from '../src/index.ts'
+import { buildReference, gate, MAX_OVER, type Cell, type State } from '@culmjs/ui-base'
+
+const registry = createRegistry()
+registry.use(ui)
+const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
+
+const REF = new URL('../../base/gate/reference/shadcn/', import.meta.url)
+// textarea.html: children 1 rest, 2 disabled, 3 aria-invalid, 4 placeholder="Message"
+const nth = (n: number) => `main > div > textarea:nth-child(${n}), main form > label:nth-child(${n + 2}) > textarea`
+const ALL: State[] = ['rest', 'hover', 'focus-visible']
+
+let reference: string
+before(async () => {
+  reference = await buildReference(readFileSync(new URL('textarea.html', REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
+})
+
+function textarea(id: string, settings: [string, string | boolean][]): Node {
+  const r = insertBlock(registry, 'shadcn.textarea', 'default', id)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  let root = r.root
+  for (const [k, v] of settings) {
+    const s = applySetting(registry, root, k, v)
+    assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+    root = s.root
+  }
+  return root
+}
+
+// The four textareas of textarea.html in a form. `centreMaxWidth` is on, as on every `culm init` site: only then do the height and padding of a field reach its control. The compositions with no text carry a blank placeholder, so the control draws only its box.
+const BLANK: [string, string][] = [['placeholder', ' ']]
+function culmPage(): string {
+  const site = emptySite('Ada', look)
+  site.centreMaxWidth = true
+  const root = site.pages[0].root
+  root.style = { base: { padding: 24 } }
+  const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
+  assert.ok(f.ok)
+  f.root.style = { base: { gap: 16 } }
+  f.root.children = [
+    textarea('t1', BLANK),
+    textarea('t2', [...BLANK, ['disabled', true]]),
+    textarea('t3', [...BLANK, ['invalid', true]]),
+    textarea('t4', [['placeholder', 'Message']]),
+  ]
+  root.children = [f.root]
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+  return compiled.html
+}
+
+// The same test setup as exact-input.spec.ts: the browser outline and the caret removed from both pages (outline-none), and Culm's fill made transparent in light (transparent-fill; dark's fill is the translucent `input/30` itself).
+const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
+const pages = (asRendered = false) => ({
+  reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),
+  culm: culmPage().replace('</head>', `<style>${TEST_CSS}${asRendered ? '' : '@media (prefers-color-scheme: light){form textarea{background-color:transparent!important}}'}</style></head>`),
+})
+const desc = (c: Cell) => `${c.width}px ${c.scheme} ${c.state}: ${c.over} px over`
+const fails = (cells: Cell[]) => cells.filter((c) => c.over > MAX_OVER).map(desc)
+/** The cells over the gate are exactly the gap's cells, and every gap cell is over: a gap that closed fails here, so its todo cannot go stale. */
+const pinned = (cells: Cell[], gap: (c: Cell) => boolean) => {
+  assert.deepEqual(fails(cells), cells.filter((c) => c.over > MAX_OVER && gap(c)).map(desc), 'a cell is over the gate outside the gap')
+  assert.ok(cells.filter(gap).every((c) => c.over > MAX_OVER), `a gap cell is inside the gate: ${cells.filter(gap).filter((c) => c.over <= MAX_OVER).map(desc)}`)
+}
+const run = async (n: number, states: State[]) => {
+  const p = pages()
+  return gate({ reference: p.reference, culm: p.culm, selector: nth(n), states })
+}
+
+test('shadcn.textarea rest matches shadcn in every cell', { timeout: 180_000 }, async (t) => {
+  const cells = await run(1, ALL)
+  assert.equal(cells.length, 18) // 3 widths x 2 schemes x 3 states
+  t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
+  pinned(cells, () => false)
+})
+test('shadcn.textarea disabled matches shadcn at rest', { timeout: 180_000 }, async () => {
+  const cells = await run(2, ['rest'])
+  assert.equal(cells.length, 6)
+  pinned(cells, () => false)
+})
+// dark:aria-invalid:ring-destructive/40 is a focus-only ring (SOURCE.md, Gaps: dark-after-state): the dark focus ring here is the light one, destructive/20
+test('shadcn.textarea aria-invalid matches shadcn in every cell but the dark focus ring', { timeout: 180_000 }, async () => {
+  const cells = await run(3, ALL)
+  assert.equal(cells.length, 18)
+  pinned(cells, (c) => c.scheme === 'dark' && c.state === 'focus-visible')
+})
+// md:text-sm is 14 px from 768 px, the control's floor is 16 px (field-font-floor); the dark placeholder colour is the browser's (placeholder-colour)
+test('shadcn.textarea with a placeholder matches shadcn at 390 px in light; the font floor and the dark placeholder colour are the gaps', { timeout: 180_000 }, async () => {
+  const cells = await run(4, ALL)
+  assert.equal(cells.length, 18)
+  pinned(cells, (c) => c.width >= 768 || c.scheme === 'dark')
+})
+
+// As rendered: the opaque fill moves the light corner pixels (transparent-fill) and the browser outline shows on focus (outline-none).
+test('shadcn.textarea as rendered (opaque fill, browser outline kept): the focus cells are over the gate', { timeout: 180_000 }, async (t) => {
+  const kept = await gate({ reference, culm: culmPage(), selector: nth(1), states: ['focus-visible'] })
+  t.diagnostic(`outline kept: ${kept.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', ')}`)
+  assert.ok(kept.every((c) => c.over > MAX_OVER))
+  const p = pages(true)
+  const fill = await gate({ reference: p.reference, culm: p.culm, selector: nth(1), states: ALL })
+  t.diagnostic(`outline removed, fill kept: ${fill.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', ')}`)
+  assert.ok(fill.filter((c) => c.scheme === 'light' && c.state === 'focus-visible').every((c) => c.over > MAX_OVER), 'the light focus ring differs by the opaque fill alone')
+})
+
+test.todo('gap transparent-fill: a node has no transparent colour, so the control is filled where shadcn leaves it clear (bg-transparent); light focus-visible is over the gate at every width (as rendered, see SOURCE.md)')
+test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest')
+test.todo('gap field-font-floor: the control is at least 16 px; shadcn is text-base md:text-sm, 14 px from 768 px: the placeholder text differs at 1280 and 834 px')
+test.todo('gap placeholder-colour: a node has no ::placeholder decl; the browser draws its own placeholder colour (dark: 471 px over at 390 px)')
+test.todo('gap field-sizing: shadcn grows the textarea with its text (field-sizing-content); core has no field-sizing decl, so the control stays 64 px and scrolls')
+test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable')
+test.todo('gap outline-none: the browser draws its focus outline over the ring (a node has no outline decl)')

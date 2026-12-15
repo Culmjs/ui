@@ -1,0 +1,39 @@
+<!-- shadcn-ui/ui apps/v4/registry/new-york-v4/ui/native-select.tsx at c666d3cf934de461faf5ebfb24717cf06ab3bbd5: the wrapper, select and icon class strings, verbatim (cn() drops nothing: no className is passed). The icon is lucide's chevron-down.
+     One addition: the wrapper has an inline width of 200px (it is `w-fit`, so its width follows the longest option at 14 px; Culm's control follows the page's 16 px floor, see SOURCE.md, Gaps: field-font-floor).
+     Children of the column: 1 rest, 2 data-size=sm, 3 disabled, 4 aria-invalid. The first option is blank, as the first option of a Culm select is its placeholder. -->
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    <div class="group/native-select relative w-fit has-[select:disabled]:opacity-50" data-slot="native-select-wrapper" style="width:200px">
+      <select data-slot="native-select" data-size="default" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pr-9 text-sm shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+        <option data-slot="native-select-option" value="" class="bg-[Canvas] text-[CanvasText]">&nbsp;</option>
+        <option data-slot="native-select-option" value="one" class="bg-[Canvas] text-[CanvasText]">Option one</option>
+        <option data-slot="native-select-option" value="two" class="bg-[Canvas] text-[CanvasText]">Option two</option>
+      </select>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon"><path d="m6 9 6 6 6-6"></path></svg>
+    </div>
+    <div class="group/native-select relative w-fit has-[select:disabled]:opacity-50" data-slot="native-select-wrapper" style="width:200px">
+      <select data-slot="native-select" data-size="sm" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pr-9 text-sm shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+        <option data-slot="native-select-option" value="" class="bg-[Canvas] text-[CanvasText]">&nbsp;</option>
+        <option data-slot="native-select-option" value="one" class="bg-[Canvas] text-[CanvasText]">Option one</option>
+        <option data-slot="native-select-option" value="two" class="bg-[Canvas] text-[CanvasText]">Option two</option>
+      </select>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon"><path d="m6 9 6 6 6-6"></path></svg>
+    </div>
+    <div class="group/native-select relative w-fit has-[select:disabled]:opacity-50" data-slot="native-select-wrapper" style="width:200px">
+      <select data-slot="native-select" data-size="default" disabled class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pr-9 text-sm shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+        <option data-slot="native-select-option" value="" class="bg-[Canvas] text-[CanvasText]">&nbsp;</option>
+        <option data-slot="native-select-option" value="one" class="bg-[Canvas] text-[CanvasText]">Option one</option>
+        <option data-slot="native-select-option" value="two" class="bg-[Canvas] text-[CanvasText]">Option two</option>
+      </select>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon"><path d="m6 9 6 6 6-6"></path></svg>
+    </div>
+    <div class="group/native-select relative w-fit has-[select:disabled]:opacity-50" data-slot="native-select-wrapper" style="width:200px">
+      <select data-slot="native-select" data-size="default" aria-invalid="true" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pr-9 text-sm shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+        <option data-slot="native-select-option" value="" class="bg-[Canvas] text-[CanvasText]">&nbsp;</option>
+        <option data-slot="native-select-option" value="one" class="bg-[Canvas] text-[CanvasText]">Option one</option>
+        <option data-slot="native-select-option" value="two" class="bg-[Canvas] text-[CanvasText]">Option two</option>
+      </select>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon"><path d="m6 9 6 6 6-6"></path></svg>
+    </div>
+  </div>
+</main>

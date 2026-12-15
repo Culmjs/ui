@@ -27,6 +27,8 @@ export const invalidLayers: Layers = {
   base: { border: { width: 1, color: c('destructive') } },
   focus: { borderColor: c('destructive'), shadow: [ring(DESTRUCTIVE_TINT[20].light), xs] },
 }
+/** What `invalid: false` writes back: the border and the ring that `invalid: true` replaced. */
+export const restOf = (l: Layers): Layers => ({ base: { border: l.base!.border }, focus: l.focus })
 // disabled:opacity-50: the whole control (a node has no disabled attribute, so the control stays editable: SOURCE.md, Gaps: disabled-attribute)
 export const disabledLayers: Layers = { base: { opacity: 0.5 } }
 

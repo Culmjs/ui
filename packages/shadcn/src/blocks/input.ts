@@ -1,13 +1,11 @@
 import type { BlockDef, Node } from '@culmjs/core'
-import { merged, type Layers } from './style.ts'
-import { controlLayers, disabledLayers, invalidLayers, toggle, userInvalid } from './text-control.ts'
+import { merged } from './style.ts'
+import { controlLayers, disabledLayers, invalidLayers, restOf, toggle, userInvalid } from './text-control.ts'
 import { postsSetting } from './control.ts'
 
 // shadcn.input: shadcn v4 (new-york) input.tsx at c666d3cf. h-9 is 36, px-3 py-1 is 12 and 4, rounded-md is 8.
 const layers = controlLayers({ height: 36, padding: [4, 12, 4, 12] })
 const style = (): NonNullable<Node['style']> => ({ ...structuredClone(merged(layers)), invalid: structuredClone(userInvalid) })
-// what `invalid: false` writes back: the border and the ring `invalid: true` replaced
-const restLayers: Layers = { base: { border: layers.base!.border }, focus: layers.focus }
 
 const TYPES = ['text', 'email', 'password', 'search', 'number', 'date']
 
@@ -32,6 +30,6 @@ export const inputBlock: BlockDef = {
     { key: 'required', label: 'Required', type: 'switch', actions: [{ do: 'set', path: '$root.props.required' }] },
     postsSetting,
     toggle('disabled', 'Disabled', disabledLayers),
-    toggle('invalid', 'Invalid', invalidLayers, restLayers),
+    toggle('invalid', 'Invalid', invalidLayers, restOf(layers)),
   ],
 }

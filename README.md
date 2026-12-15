@@ -32,6 +32,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.radio-group` | | site only (rule `surface.control`) |
 | `shadcn.badge` | `default`, `link`; variants `default`, `secondary`, `destructive`, `outline`, `ghost`, `link` | site and surface: `column`, `row`, `text`, plus `button` for `link`. **Not exact yet**, see below |
 | `shadcn.input` | `default`; settings `type` (`text`, `email`, `password`, `search`, `number`, `date`), `label`, `placeholder`, `required`, `posts`, `disabled`, `invalid`. **Not exact yet**, see below | site and surface: `form` and `field`. A `min`, `max` or `step` on it makes it site only (rule `surface.control`). Needs `centreMaxWidth` (every `culm init` site has it) |
+| `shadcn.textarea` | `default`; settings `label`, `placeholder`, `required`, `disabled`, `invalid`. **Not exact yet**, see below | site and surface: `form` and `field`. Fixed 64 px tall. Needs `centreMaxWidth` |
 | `shadcn.label` | `default`; settings `text`, `disabled` | site and surface: `text` |
 | `shadcn.kbd` | `key`, `group` (a `KbdGroup` of three keys) | site and surface: `row`, `text` |
 | `shadcn.marker` | `default`, `with-icon`, `separator`, `border`, `link` | site and surface: `row`, `text`, plus `icon` for `with-icon`, `grid` for `separator`, `button` for `link`. `link` is **not exact yet** (tap-floor), see below |
@@ -45,6 +46,8 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.progress` | `static`, `reading` | `static`: site and surface (`column`, `row`, `text`, `box`). `reading` is site only (rule `surface.trigger`) |
 
 `shadcn.input` is **not exact yet**: its box matches shadcn v4 at rest, on hover and on focus-visible in every cell, but five things in beta.9 differ. transparent-fill (a node has no transparent colour, so the fill is opaque and the light focus ring and the invalid cells are over by their corner pixels), dark-after-state (the invalid control's dark focus ring is the light one), field-font-floor and placeholder-colour (the control is at least 16 px with the browser's placeholder colour, where shadcn is 14 px from 768 px in `muted-foreground`: placeholder text, the number spin buttons and the empty date differ) and disabled-attribute (`disabled` and `invalid` draw the look only: the control stays editable). It also shows the browser's focus outline (outline-none). Measurements: `packages/base/gate/reference/SOURCE.md`, Gaps. Without `centreMaxWidth` core keeps its own 44 px control and puts the size on the label.
+
+`shadcn.textarea` is **not exact yet**, for the same reasons as `shadcn.input` (transparent-fill, dark-after-state, field-font-floor, placeholder-colour, disabled-attribute, outline-none) and one more: shadcn's textarea grows with its text (`field-sizing-content`) and core has no such decl, so it stays 64 px (field-sizing). Measurements: `packages/base/gate/reference/SOURCE.md`, Gaps.
 
 `shadcn.spinner` is **not exact yet**: its glyph, size and colour match shadcn v4 on the first frame in every cell (5 to 6 pixels over from butt caps, inside the gate), but it does not turn (`animate-spin`): core has no keyframes, so it is drawn still and the quarter-turn frame is over the gate (gap animate-spin).
 
