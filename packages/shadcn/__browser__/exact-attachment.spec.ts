@@ -19,9 +19,9 @@ before(async () => {
   for (const n of ['attachment', 'attachment-sizes', 'attachment-vertical', 'attachment-group', 'attachment-trigger']) refs[n] = await buildReference(readFileSync(new URL(`${n}.html`, REF), 'utf8'), theme)
 })
 
-type Part = { look?: string; set: Record<string, string> }
+type Part = { block?: string; look?: string; set: Record<string, string> }
 function block(id: string, p: Part): Node {
-  const r = insertBlock(registry, 'shadcn.attachment', p.look ?? 'default', id)
+  const r = insertBlock(registry, p.block ?? 'shadcn.attachment', p.look ?? 'default', id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   let root = r.root
   for (const [k, v] of Object.entries(p.set)) {
@@ -80,6 +80,8 @@ suite('attachment-sizes', [
   ['default w-fit with an action', { set: { title: 'sales-dashboard.pdf', description: 'PDF \u00b7 2.4 MB', a2Label: 'Download' } }],
   ['image media, done', { look: 'image', set: { src: PLACEHOLDER, ...fill, ...none, title: 'Workspace', description: 'JPEG \u00b7 1.2 MB' } }],
   ['image media, uploading (opacity 0.6)', { look: 'image', set: { src: PLACEHOLDER, state: 'uploading', ...fill, ...none, title: 'Workspace', description: 'Uploading \u00b7 64%' } }, { cells: LIGHT, over: [12, 12, 12] }],
+  ['sm uploading', { set: { state: 'uploading', size: 'sm', ...fill, ...none, title: 'Small upload', description: 'Uploading \u00b7 64%' } }, { cells: ALL, over: [24, 12, 24, 12, 24, 12] }],
+  ['xs uploading', { set: { state: 'uploading', size: 'xs', ...fill, ...none, title: 'Extra small upload', description: 'Uploading \u00b7 64%' } }, { cells: ALL, over: [29, 12, 29, 12, 29, 12] }],
 ])
 
 suite('attachment-vertical', [
@@ -90,19 +92,24 @@ suite('attachment-vertical', [
   ['vertical uploading', { set: { state: 'uploading', orientation: 'vertical', actions: '', title: 'archive.zip', description: '64%' } }, { cells: ALL, over: [24, 15, 24, 15, 24, 15] }],
   ['vertical sm image', { look: 'image', set: { src: PLACEHOLDER, size: 'sm', orientation: 'vertical', actions: '', title: 'workspace.jpg', description: 'JPEG \u00b7 1.2 MB' } }],
   ['vertical xs icon', { set: { size: 'xs', orientation: 'vertical', actions: '', title: 'report.pdf', description: 'PDF' } }],
+  ['vertical processing', { set: { state: 'processing', orientation: 'vertical', actions: '', title: 'archive.zip', description: 'Processing' } }],
 ], true, ['rest'], '', true)
 
 suite('attachment-trigger', [
   ['with a trigger: rest, hover and focus-visible', { set: { ...fill, trigger: 'show', copy: 'show', title: 'research-summary.pdf', description: 'Open preview dialog', a1Label: 'Copy link', a2Label: 'Remove research-summary.pdf' } }, { cells: FOCUS, over: [136, 71, 136, 71, 136, 71] }],
   ['vertical image with a trigger: rest, hover and focus-visible', { look: 'image', set: { src: PLACEHOLDER, orientation: 'vertical', trigger: 'show', title: 'workspace.jpg', description: 'JPEG \u00b7 1.2 MB', a2Label: 'Remove workspace.jpg' } }, { cells: FOCUS, over: [138, 75, 138, 75, 138, 75] }],
+  ['sm with a trigger', { set: { size: 'sm', ...fill, trigger: 'show', title: 'research-summary.pdf', description: 'Open preview dialog', a2Label: 'Remove research-summary.pdf' } }, { cells: FOCUS, over: [136, 71, 136, 71, 136, 71] }],
+  ['xs with a trigger', { set: { size: 'xs', ...fill, trigger: 'show', title: 'research-summary.pdf', description: 'Open preview dialog', a2Label: 'Remove research-summary.pdf' } }, { cells: FOCUS, over: [100, 51, 100, 51, 100, 51] }],
+  ['idle with a trigger', { set: { state: 'idle', ...fill, trigger: 'show', title: 'selected-file.pdf', description: 'Ready to upload', a2Label: 'Remove selected-file.pdf' } }, { cells: FOCUS, over: [1381, 1356, 1029, 979, 491, 466] }],
+  ['error with a trigger', { set: { state: 'error', ...fill, trigger: 'show', title: 'financial-model.xlsx', description: 'Upload failed. Try again.', a2Label: 'Remove financial-model.xlsx' } }, { cells: FOCUS, over: [145, 2630, 145, 1738, 145, 850] }],
 ], true, ['rest', 'hover', 'focus-visible'], ' > :last-child')
 
 suite('attachment-group', [
-  ['group of three w-64 cards', { look: 'group', set: { src: PLACEHOLDER } }, { cells: (c) => c.width < 1280, over: [74214, 74214, 32922, 32922] }],
-  ['gallery of five vertical pictures', { look: 'gallery', set: { src: PLACEHOLDER } }, { cells: (c) => c.width === 390, over: [70446, 70446] }],
+  ['group of three w-64 cards', { block: 'shadcn.attachment-group', look: 'group', set: { src: PLACEHOLDER } }, { cells: (c) => c.width < 1280, over: [74214, 74214, 32922, 32922] }],
+  ['gallery of five vertical pictures', { block: 'shadcn.attachment-group', look: 'gallery', set: { src: PLACEHOLDER } }, { cells: (c) => c.width === 390, over: [70446, 70446] }],
 ], false, ['rest'], '', false, false) // no pause: pausing sets currentTime on shadcn's scroll-timeline mask animation, which throws
 
 // Gaps (R1: each also has a SOURCE.md Gaps bullet, a README mark and a stable-plan bullet). The figures are pixels over the gate, measured on this page; a clip of a different size counts every pixel.
-test.todo('gap animate-shimmer: the title of an uploading or processing attachment shimmers in shadcn (`animate-shimmer`, a 2 s gradient sweep clipped to the text) and Culm draws it still. Even at t=0 the gradient is not the same: the reference letters at the left edge of the title are the highlight colour, Culm\'s are the plain text colour. Over at t=0: uploading 26 (light) and 12 (dark), processing 14 and 0, image uploading 12 and 0, vertical uploading 24 and 15, at 1280, 834 and 390 px')
+test.todo('gap animate-shimmer: the title of an uploading or processing attachment shimmers in shadcn (`animate-shimmer`, a 2 s sweep of a five-stop gradient clipped to the text) and Culm draws it still: core animates no `background-position` on a text fill and a `textFill` has two stops. Even at t=0 the gradient is not the same: the reference letters at the left edge of the title are the highlight colour, Culm\'s are the plain text colour. Over at t=0, light and dark: uploading 26 and 12, sm uploading 24 and 12, xs uploading 29 and 12, processing 14 and 0, image uploading 12 and 0, vertical uploading 24 and 15; vertical processing is inside the gate (10, 8 and 8 light, 0 dark), at 1280, 834 and 390 px')
 test.todo('gap attachment-group-scroll: shadcn\'s AttachmentGroup has `scroll-fade-x` (a mask that fades the overflowing end, scroll-driven), `scrollbar-none`, `scroll-px-1` and `overscroll-x-contain`; core has none of the four. Culm\'s group scrolls with `overflow: scroll-x` and `snap`, so a group wider than its box shows the browser\'s 15 px scrollbar and no fade (a clip of another height: every pixel over). Over: the group of three at 834 px 74,214 and at 390 px 32,922 (light and dark); the gallery at 390 px 70,446; at 1280 px, where nothing overflows, 2 and 9')
-test.todo('gap attachment-focus-ring: shadcn draws `focus-within:ring-1 ring-ring/50` on the card when anything inside it is focused. Culm draws the trigger\'s ring from the trigger (a child: three shadow layers) so its focus-visible corner arcs differ by up to 18 levels: 136 (light) and 71 (dark) px over on a horizontal card, 138 and 75 vertical, at every width. A focused action (the copy or remove button) draws no card ring at all in Culm (a focus layer is `:focus-visible` on the node itself, core has no `:focus-within` on a card): probed on the five-state page, 2,642 (light) and 2,635 (dark) px over at 1280, 1,750 and 1,742 at 834, 862 and 854 at 390; the gate cannot shoot it because it clips the element it focuses, the action')
+test.todo('gap attachment-focus-ring: shadcn draws `focus-within:ring-1 ring-ring/50` on the card when anything inside it is focused. Culm draws the trigger\'s ring from the trigger (a child: three shadow layers whose first redraws the border), so its focus-visible corner arcs differ by up to 18 levels. Over at the focus-visible cell, light and dark, at every width: default 136 and 71, vertical 138 and 75, sm 136 and 71, xs 100 and 51 (the trigger\'s radius follows the card: 13, 13, 9). Idle: the solid redrawn border over the dashed one, 1,381 and 1,356 at 1280, 1,029 and 979 at 834, 491 and 466 at 390 px. Error: light 145; dark 2,630, 1,738 and 850 (the border colour is the light destructive/30 in dark too: a focus layer has no dark twin, and a dark layer would draw the ring unfocused). A focused action (the copy or remove button) draws no card ring at all in Culm (a focus layer is `:focus-visible` on the node itself, core has no `:focus-within` on a card): probed on the five-state page, 2,642 (light) and 2,635 (dark) px over at 1280, 1,750 and 1,742 at 834, 862 and 854 at 390; the gate cannot shoot it because it clips the element it focuses, the action')

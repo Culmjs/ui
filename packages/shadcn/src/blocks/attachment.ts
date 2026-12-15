@@ -12,15 +12,15 @@ import { chooseOf, labels, type Decl } from './style.ts'
 // actions `relative z-20 flex shrink-0 items-center` (vertical `absolute top-3 right-3 gap-1`); action shadcn's ghost icon-xs button; trigger `absolute inset-0 z-10 outline-none`; group `flex min-w-0 snap-x ... gap-3 overflow-x-auto py-1`.
 // Settings do not write one path from two settings: the media is drawn twice, once for each orientation (the horizontal one in `hbox`, the vertical one in `vbox`, the orientation hides one), so `size` writes only the horizontal media's width.
 // The state and the media variant (a look: `default` holds an icon, `image` a picture) are orthogonal too. The shimmer on the title (uploading, processing) and the spinner's spin are animations core has not: the gate freezes shadcn's at t=0 (gap animate-spin in SOURCE.md).
-const px = (n: number) => ({ n, unit: 'px' as const })
+export const px = (n: number) => ({ n, unit: 'px' as const })
 const pct = (n: number) => ({ n, unit: '%' as const })
 // a fresh object each time: the gallery look writes the vertical orientation into its items' styles
-const phoneRow = () => ({ phone: { direction: 'row' as const } })
+export const phoneRow = () => ({ phone: { direction: 'row' as const } })
 const tint = DESTRUCTIVE_TINT
 const ring = (color: ReturnType<typeof c>, spread: number) => ({ x: 0, y: 0, blur: 0, spread, color })
 const rest = { width: 1, color: c('border') }
 
-const SIZES = {
+export const SIZES = {
   default: { gap: 8, size: 14, line: 20, pad: [8, 8, 8, 8], radius: 14, media: 40, mediaRadius: 10, icon: 16 },
   sm: { gap: 10, size: 12, line: 16, pad: [6, 6, 6, 6], radius: 14, media: 32, mediaRadius: 10, icon: 16 },
   xs: { gap: 6, size: 12, line: 16, pad: [4, 4, 4, 4], radius: 10, media: 28, mediaRadius: 8, icon: 14 },
@@ -106,7 +106,7 @@ const trigger = (): Node => ({
   },
 })
 
-const root = (kind: 'icon' | 'image', title: string, description: string): Node => ({
+export const root = (kind: 'icon' | 'image', title: string, description: string): Node => ({
   id: 'root',
   kind: 'row',
   name: 'Attachment',
@@ -125,6 +125,8 @@ const stateWrites = (s: (typeof STATES)[number]) => {
   const w: Record<string, unknown> = {
     '$root.style.base.border': s === 'idle' ? { ...rest, style: 'dashed' } : err ? { width: 1, color: tint[30].light } : rest,
     ...(err ? { '$root.style.dark.borderColor': tint[30].dark } : {}),
+    // the trigger's focus ring redraws the border: the error border's colour (its light value only: a focus layer has no dark twin, gap attachment-focus-ring)
+    'trigger.style.focus.shadow': [ring(err ? tint[30].light : c('border'), 1), ring(c('card'), 1), ring(c('ring-50'), 2)],
     'description.style.base.color': err ? tint[80].light : c('muted-foreground'),
     ...(err ? { 'description.style.dark.color': tint[80].dark } : {}),
   }
@@ -145,7 +147,7 @@ const stateWrites = (s: (typeof STATES)[number]) => {
 }
 
 // in shadcn the vertical media is `w-full` at the default size, but `group-data-[size=sm]:w-8` and `xs:w-7` come after it in the css, so at sm and xs it keeps its horizontal width
-const sizeWrites = (k: keyof typeof SIZES) => {
+export const sizeWrites = (k: keyof typeof SIZES) => {
   const s = SIZES[k]
   const vertical = k === 'default' ? 120 - 2 - 2 * s.pad[0] : s.media
   return {
@@ -154,6 +156,8 @@ const sizeWrites = (k: keyof typeof SIZES) => {
     '$root.style.base.lineHeight': s.line / s.size,
     '$root.style.base.padding': s.pad,
     '$root.style.base.radius': s.radius,
+    // the trigger is the card's padding box: its radius is the card's less the 1 px border
+    'trigger.style.base.radius': s.radius - 1,
     'title.style.base.size': s.size,
     'media.style.base.width': px(s.media),
     'media.style.base.minWidth': px(s.media),
@@ -176,13 +180,14 @@ const sizeWrites = (k: keyof typeof SIZES) => {
     'icon.style.base.size': s.icon,
     'icon.style.base.width': px(s.icon),
     'icon.style.base.minWidth': px(s.icon),
-    'spinner.style.base.width': px(s.icon),
-    'spinner.style.base.height': px(s.icon),
+    // the spinner carries `size-4` itself, so the xs `size-3.5` icon rule does not reach it
+    'spinner.style.base.width': px(16),
+    'spinner.style.base.height': px(16),
   }
 }
 
 // A choose clears every path any option writes, so each option writes back what the other one clears.
-const orientationWrites = (o: 'horizontal' | 'vertical') =>
+export const orientationWrites = (o: 'horizontal' | 'vertical') =>
   o === 'horizontal'
     ? { '$root.style.phone.direction': 'row', '$root.style.base.width': 'fit', '$root.style.base.minWidth': px(160), '$root.style.base.align': 'center', 'vbox.style.base.hidden': true, 'actions.style.base.position': 'relative' }
     : {
@@ -197,30 +202,6 @@ const orientationWrites = (o: 'horizontal' | 'vertical') =>
         'actions.style.base.gap': 4,
       }
 
-// The looks that hold several attachments: each is the single look's tree with its ids numbered, and the gallery's the vertical orientation written the way the setting writes it.
-const numbered = (n: Node, k: number): Node => ({ ...n, id: n.id === 'root' ? `att${k}` : `${n.id}${k}`, children: n.children?.map((x) => numbered(x, k)) })
-const write = (n: Node, k: number, path: string, value: unknown): void => {
-  const [id, ...keys] = path.split('.')
-  const target = (x: Node): Node | undefined => (x.id === (id === '$root' ? `att${k}` : `${id}${k}`) ? x : x.children?.map(target).find(Boolean))
-  let o = target(n) as unknown as Record<string, Record<string, unknown>> | undefined
-  if (!o) return
-  for (const key of keys.slice(0, -1)) o = (o[key] ??= {}) as Record<string, Record<string, unknown>>
-  if (value === undefined) delete (o as Record<string, unknown>)[keys[keys.length - 1]]
-  else (o as Record<string, unknown>)[keys[keys.length - 1]] = value
-}
-const item = (k: number, kind: 'icon' | 'image', title: string, description: string, vertical: boolean): Node => {
-  const n = numbered(root(kind, title, description), k)
-  if (vertical) {
-    // the size's media writes and the orientation's: the settings' own, as a choose leaves them
-    for (const [path, v] of Object.entries({ ...sizeWrites('default'), ...orientationWrites('vertical') })) if (!/^(\$root\.style\.base\.(size|lineHeight|gap|padding|radius)|title|media|photo|icon|spinner)\./.test(path)) write(n, k, path, v)
-    for (const path of Object.keys(orientationWrites('horizontal'))) if (!(path in orientationWrites('vertical'))) write(n, k, path, undefined)
-    write(n, k, 'actions.style.base.hidden', true)
-  } else Object.assign(n.style!.base!, { width: px(256), minWidth: px(256) })
-  return n
-}
-// AttachmentGroup: `flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto py-1`, its attachments `flex-none snap-start` (a fixed width: w-64).
-const group = (items: Node[]): Node => ({ id: 'root', kind: 'row', name: 'Attachment group', slot: {}, style: { base: { minWidth: px(0), gap: 12, padding: [4, 0, 4, 0], overflow: 'scroll-x', snap: true }, ...phoneRow() }, children: items })
-
 const showHide = [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }]
 const set = (key: string, label: string, path: string) => ({ key, label, type: 'text' as const, actions: [{ do: 'set' as const, path }] })
 
@@ -230,12 +211,10 @@ export const attachmentBlock: BlockDef = {
   name: 'Attachment',
   category: 'content',
   guide:
-    'A file attachment card. Looks: default (icon), image, group (three cards) and gallery (five pictures). Settings: state (idle, uploading, processing, error, done), size (default, sm, xs), orientation (horizontal, vertical; after size), width (fit, fill; last), title, description, src, trigger, actions. The title does not shimmer and the spinner does not turn. Safe in a surface: row, column, box, text, icon, image, shape, button and shadcn.attachment.',
+    'A file attachment card. Looks: default (icon) and image. Settings: state (idle, uploading, processing, error, done), size (default, sm, xs), orientation (horizontal, vertical), width (fit, fill; set after orientation), title, description, src, trigger, actions. The title does not shimmer and the spinner does not turn. For a scrolling row of cards use shadcn.attachment-group. Safe in a surface: row, column, box, text, icon, image, shape, button and shadcn.attachment.',
   looks: [
     { id: 'default', name: 'Default', tree: root('icon', 'sales-dashboard.pdf', 'PDF \u00b7 2.4 MB') },
     { id: 'image', name: 'Image', tree: root('image', 'workspace.jpg', 'JPEG \u00b7 1.2 MB') },
-    { id: 'group', name: 'Group', tree: group([item(1, 'icon', 'research-summary.pdf', 'PDF \u00b7 1.1 MB', false), item(2, 'image', 'workspace.jpg', 'JPEG \u00b7 1.2 MB', false), item(3, 'icon', 'notes.md', 'Markdown \u00b7 4 KB', false)]) },
-    { id: 'gallery', name: 'Gallery', tree: group(['one', 'two', 'three', 'four', 'five'].map((t, i) => item(i + 1, 'image', `${t}.jpg`, 'JPEG \u00b7 1.2 MB', true))) },
   ],
   settings: [
     { key: 'state', label: 'State', type: 'select', options: STATES.map((v) => ({ label: v, value: v })), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(STATES.map((st) => [st, stateWrites(st)]))), default: 'done' }] },
@@ -244,7 +223,7 @@ export const attachmentBlock: BlockDef = {
     { key: 'width', label: 'Width', type: 'select', options: [{ label: 'Fit', value: 'fit' }, { label: 'Fill', value: 'fill' }], actions: [{ do: 'choose', options: chooseOf({ fit: { '$root.style.base.width': 'fit' }, fill: { '$root.style.base.width': 'fill' } }), default: 'fit' }] },
     set('title', 'Title', 'title.props.runs'),
     set('description', 'Description', 'description.props.runs'),
-    { key: 'src', label: 'Image address', type: 'text', actions: [{ do: 'set', path: ['image.props.src', 'vimage.props.src', ...[1, 2, 3, 4, 5].flatMap((k) => [`image${k}.props.src`, `vimage${k}.props.src`])], unsetWhenEmpty: true }] },
+    { key: 'src', label: 'Image address', type: 'text', actions: [{ do: 'set', path: ['image.props.src', 'vimage.props.src'], unsetWhenEmpty: true }] },
     {
       key: 'trigger',
       label: 'Trigger',

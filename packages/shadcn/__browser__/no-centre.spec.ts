@@ -104,8 +104,8 @@ const DISPLAY = [
   ['shadcn.bubble', 'link', [['variant', 'outline'], ['align', 'end']]],
   ...['default', 'bubbles', 'header-footer', 'actions', 'group'].map((l) => ['shadcn.message', l, []] as const),
   ...['default', 'muted', 'ghost', 'destructive'].map((v) => ['shadcn.message', 'default', [['variant', v], ['align', 'end'], ['footer', 'show'], ['header', 'show']]] as const),
-  // the group and gallery looks scroll sideways by design (`overflow-x: auto`: their cards past the box are reached by scrolling), so they are left out of the inside check, as the bubble's reactions are
   ...['default', 'image'].map((l) => ['shadcn.attachment', l, []] as const),
+  ...['group', 'gallery'].map((l) => ['shadcn.attachment-group', l, []] as const),
   ...['idle', 'uploading', 'processing', 'error', 'done'].map((st) => ['shadcn.attachment', 'default', [['state', st], ['width', 'fill'], ['trigger', 'show'], ['copy', 'show']]] as const),
   ...['sm', 'xs'].map((sz) => ['shadcn.attachment', 'image', [['size', sz], ['width', 'fill']]] as const),
   ['shadcn.attachment', 'image', [['orientation', 'vertical'], ['state', 'uploading'], ['trigger', 'show']]],
@@ -121,14 +121,15 @@ test('on a site without centreMaxWidth the display blocks hold their parts insid
   assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
   const page = await openPage(`data:text/html;base64,${Buffer.from(compiled.html).toString('base64')}`, 390, 900)
   try {
-    const boxes = await page.eval<{ top: number; bottom: number; inside: boolean; what: string }[]>(`[...document.querySelectorAll('main > div > *')].map((w) => {
+    const boxes = await page.eval<{ top: number; bottom: number; inside: boolean; insideY: boolean; what: string }[]>(`[...document.querySelectorAll('main > div > *')].map((w) => {
       const r = w.getBoundingClientRect()
       const inner = [...w.querySelectorAll('img,button,a,svg,p,span')].filter((e) => { for (let n = e; n && n !== w; n = n.parentElement) { const st = getComputedStyle(n); if (st.position === 'absolute' && st.transform !== 'none') return false } return true }).map((c) => c.getBoundingClientRect()).filter((c) => c.width || c.height)
-      return { top: r.top, bottom: r.bottom, what: w.tagName + ' ' + (w.textContent || '').slice(0, 20), inside: inner.every((c) => c.top >= r.top - 0.5 && c.bottom <= r.bottom + 0.5 && c.left >= r.left - 0.5 && c.right <= r.right + 0.5) }
+      return { top: r.top, bottom: r.bottom, what: w.tagName + ' ' + (w.textContent || '').slice(0, 20), insideY: inner.every((c) => c.top >= r.top - 0.5 && c.bottom <= r.bottom + 0.5), inside: inner.every((c) => c.top >= r.top - 0.5 && c.bottom <= r.bottom + 0.5 && c.left >= r.left - 0.5 && c.right <= r.right + 0.5) }
     })`)
     assert.equal(boxes.length, DISPLAY.length)
     const bad = boxes.flatMap((b, i) => [
-      ...(b.inside ? [] : [`${i} ${b.what}: a part is outside its block`]),
+      // a scrolling row (the attachment group) reaches its cards past the box by scrolling sideways: only top and bottom are held for it
+      ...((DISPLAY[i][0] === 'shadcn.attachment-group' ? b.insideY : b.inside) ? [] : [`${i} ${b.what}: a part is outside its block`]),
       ...(i > 0 && boxes[i - 1].bottom > b.top + 0.5 ? [`${i - 1} and ${i} overlap by ${(boxes[i - 1].bottom - b.top).toFixed(1)} px`] : []),
     ])
     assert.deepEqual(bad, [])

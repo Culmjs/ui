@@ -237,4 +237,4 @@ test('on the other four bases the hover fits are off by the recorded levels (neu
     assert.ok(Math.abs(worst - recorded) <= 1, `${base}: ${worst} levels, recorded ${recorded}`)
   }
 })
-test.todo('gap bubble-hover-bases: the hover fills of secondary, muted, tinted and ghost are fits measured in the gate on the neutral base; modelled on the other four bases they are off by (largest channel difference, levels of 255) stone 3, zinc 4, gray 15 and slate 18, the tinted hover in dark most (core has no colour computed from a variable and no per-scheme hover)')
+test.todo('gap bubble-hover-bases: the hover fills of secondary, muted, tinted, outline and ghost are fits measured in the gate on the neutral base; modelled on the other four bases they are off by (largest channel difference, levels of 255) stone 3, zinc 4, gray 15 and slate 18, the tinted hover in dark most (core has no colour computed from a variable and no per-scheme hover)')

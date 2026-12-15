@@ -10,7 +10,7 @@ import { LOOK } from './fixture.ts'
 const registry = createRegistry()
 registry.use(ui)
 
-const LOOKS = ['default', 'image', 'group', 'gallery']
+const LOOKS = ['default', 'image']
 const STATES = ['idle', 'uploading', 'processing', 'error', 'done']
 const inserted = (look = 'default', id = 'at1', block = 'shadcn.attachment'): Node => {
   const r = insertBlock(registry, block, look, id)
@@ -31,7 +31,7 @@ const siteWith = (n: Node) => {
   return site
 }
 
-test('the block has the looks default, image, group and gallery', () => {
+test('the block has the looks default and image', () => {
   assert.deepEqual(registry.block('shadcn.attachment')!.looks.map((l) => l.id), LOOKS)
 })
 
@@ -47,16 +47,12 @@ test('an attachment is a rounded-xl bordered card row of 8 px gap and padding, 1
   assert.equal(find(root, 'vbox').style!.base!.hidden, true)
 })
 
-test('the image look holds a picture that covers the media square; the src setting reaches it, the vertical one and every picture of the group and gallery looks, and an empty src takes it off', () => {
+test('the image look holds a picture that covers the media square; the src setting reaches it, the vertical one, and an empty src takes it off', () => {
   const root = set(inserted('image'), 'src', 'https://x.test/a.png')
   assert.equal(find(root, 'image').props!.src, 'https://x.test/a.png')
   assert.equal(find(root, 'vimage').props!.src, 'https://x.test/a.png')
   assert.equal(find(root, 'image').style!.base!.fit, 'cover')
   assert.equal(find(set(root, 'src', ''), 'image').props!.src, undefined)
-  const gallery = set(inserted('gallery'), 'src', 'https://x.test/a.png')
-  assert.deepEqual([1, 2, 3, 4, 5].map((k) => find(gallery, `vimage${k}`).props!.src), Array(5).fill('https://x.test/a.png'))
-  const group = set(inserted('group'), 'src', 'https://x.test/a.png')
-  assert.equal(find(group, 'image2').props!.src, 'https://x.test/a.png')
 })
 
 test('each state writes its border, media colours, icon and description; done is the default and a state set back to done restores it', () => {
@@ -94,6 +90,7 @@ test('sizes write gap, padding, radius, text, the media and the icon: sm 10/6/14
   assert.deepEqual([sm.style!.base!.gap, sm.style!.base!.padding, sm.style!.base!.radius, sm.style!.base!.size, sm.style!.base!.lineHeight, find(sm, 'media').style!.base!.width], [10, [6, 6, 6, 6], 14, 12, 16 / 12, px(32)])
   const xs = set(root, 'size', 'xs')
   assert.deepEqual([xs.style!.base!.gap, xs.style!.base!.padding, xs.style!.base!.radius, find(xs, 'media').style!.base!.width, find(xs, 'media').style!.base!.radius, find(xs, 'icon').style!.base!.size], [6, [4, 4, 4, 4], 10, px(28), 8, 14])
+  assert.deepEqual([find(xs, 'spinner').style!.base!.width, find(xs, 'icon').style!.base!.size], [px(16), 14])
   assert.deepEqual([find(xs, 'vicon').style!.base!.size, find(set(root, 'size', 'sm'), 'vicon').style!.base!.size, find(xs, 'vspinner').style!.base!.width], [14, 24, px(24)])
   assert.deepEqual(set(xs, 'size', 'default'), root)
 })
@@ -162,15 +159,14 @@ test('the trigger is a transparent link over the whole card that draws the 1 px 
   assert.deepEqual(find(set(root, 'triggerLink', { page: '/doc' }), 'trigger').props!.link, { page: '/doc' })
 })
 
-test('the group look is three 256 px cards in a scrolling snap row of 12 px gap; the gallery five 120 px vertical pictures without actions', () => {
-  const g = inserted('group')
-  assert.deepEqual([g.kind, g.style!.base!.overflow, g.style!.base!.snap, g.style!.base!.gap, g.style!.base!.padding], ['row', 'scroll-x', true, 12, [4, 0, 4, 0]])
-  assert.deepEqual(g.children!.map((k) => [k.style!.base!.width, k.style!.base!.minWidth]), Array(3).fill([px(256), px(256)]))
-  const gal = inserted('gallery')
-  assert.equal(gal.children!.length, 5)
-  for (const [k, card] of gal.children!.entries()) {
-    assert.deepEqual([card.style!.base!.direction, card.style!.base!.width, find(gal, `hbox${k + 1}`).style!.base!.hidden, find(gal, `vbox${k + 1}`).style!.base!.hidden, find(gal, `actions${k + 1}`).style!.base!.hidden], ['column', px(120), true, undefined, true])
-  }
+test('the trigger\'s radius follows the card (13, 13 and 9 px: the card\'s radius less its border) and its focus ring redraws the border in the state\'s colour (error: destructive/30)', () => {
+  const root = inserted()
+  assert.deepEqual(['default', 'sm', 'xs'].map((z) => find(set(root, 'size', z), 'trigger').style!.base!.radius), [13, 13, 9])
+  const first = (r: Node) => (find(r, 'trigger').style!.focus!.shadow as { spread: number; color: unknown }[]).map((l) => [l.spread, l.color])
+  assert.deepEqual(first(root), [[1, c('border')], [1, c('card')], [2, c('ring-50')]])
+  for (const st of ['idle', 'uploading', 'processing', 'done']) assert.deepEqual(first(set(root, 'state', st))[0], [1, c('border')], st)
+  assert.deepEqual(first(set(root, 'state', 'error')), [[1, DESTRUCTIVE_TINT[30].light], [1, c('card')], [2, c('ring-50')]])
+  assert.deepEqual(first(set(set(root, 'state', 'error'), 'state', 'done')), first(root))
 })
 
 test('the ui plug-in allows a tap target below 44 px on the two actions and the trigger', () => {
