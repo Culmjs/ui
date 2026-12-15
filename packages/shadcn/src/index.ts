@@ -11,6 +11,7 @@ import { fieldBlock } from './blocks/field.ts'
 import { formBlock } from './blocks/form.ts'
 import { kbd } from './blocks/kbd.ts'
 import { markerBlock } from './blocks/marker.ts'
+import { separator } from './blocks/separator.ts'
 import { progress } from './blocks/progress.ts'
 import { table } from './blocks/table.ts'
 import { looks } from './looks.ts'
@@ -38,7 +39,7 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.card', part: 'cardaction' },
     { rule: 'tap-target', block: 'shadcn.form', part: 'submit' },
   ],
-  blocks: [accordion, alertBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, kbd, markerBlock, progress, radioGroupBlock, nativeSelectBlock, table],
+  blocks: [accordion, alertBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, kbd, markerBlock, separator, progress, radioGroupBlock, nativeSelectBlock, table],
 }
 
 export default plugin
