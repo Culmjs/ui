@@ -1,6 +1,6 @@
 import type { Plugin } from '@culmjs/core'
 import { accordion } from './blocks/accordion.ts'
-import { alert } from './blocks/alert.ts'
+import { alertBlock } from './blocks/alert.ts'
 import { badge } from './blocks/badge.ts'
 import { button } from './blocks/button.ts'
 import { buttonGroup } from './blocks/button-group.ts'
@@ -33,7 +33,7 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.card', part: 'cardaction' },
     { rule: 'tap-target', block: 'shadcn.form', part: 'submit' },
   ],
-  blocks: [accordion, alert, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, progress, radioGroupBlock, nativeSelectBlock, table],
+  blocks: [accordion, alertBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, fieldBlock, formBlock, progress, radioGroupBlock, nativeSelectBlock, table],
 }
 
 export default plugin

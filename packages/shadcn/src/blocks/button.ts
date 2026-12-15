@@ -2,8 +2,8 @@ import type { BlockDef, Color, Node } from '@culmjs/core'
 import { c, DESTRUCTIVE_TINT } from '../palette.ts'
 
 // shadcn.button: shadcn v4 (new-york) button.tsx at c666d3cf, variant x size. Every number is one of its Tailwind classes (h-9 is 36, gap-1.5 is 6, text-sm is 14 over 20).
-type Decl = NonNullable<NonNullable<Node['style']>['base']>
-type Layers = Partial<Record<'base' | 'hover' | 'focus' | 'dark', Decl>>
+export type Decl = NonNullable<NonNullable<Node['style']>['base']>
+export type Layers = Partial<Record<'base' | 'hover' | 'focus' | 'dark', Decl>>
 
 // ring-[3px] ring-ring/50: a 3 px shadow layer, after the xs shadow where there is one.
 const ring = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 3, color })
@@ -67,9 +67,10 @@ const sizes: Record<string, Layers> = {
   'icon-lg': square(40, 16, 20),
 }
 
-const paths = (l: Layers) => Object.fromEntries(Object.entries(l).flatMap(([layer, decl]) => Object.entries(decl).map(([k, v]) => [`$root.style.${layer}.${k}`, v])))
+/** The `choose` write paths of a node's layers: `$root.style.base.bg`, `title.style.dark.color`… */
+export const paths = (l: Layers, node = '$root'): Record<string, unknown> => Object.fromEntries(Object.entries(l).flatMap(([layer, decl]) => Object.entries(decl).map(([k, v]) => [`${node}.style.${layer}.${k}`, v])))
 
-const merged = (...ls: Layers[]): NonNullable<Node['style']> => {
+export const merged = (...ls: Layers[]): NonNullable<Node['style']> => {
   const out: Record<string, Decl> = {}
   for (const l of ls) for (const [layer, decl] of Object.entries(l)) out[layer] = { ...out[layer], ...decl }
   return out
@@ -84,13 +85,13 @@ export const styleOf = (variant = 'default', size = 'default'): NonNullable<Node
 export const buttonStyle = styleOf()
 
 // Choosing clears every path any option writes, then writes the chosen one: the others' paths are what the chosen one must read back without.
-const options = (o: Record<string, Layers>) => {
-  const all = Object.fromEntries(Object.entries(o).map(([k, l]) => [k, paths(l)]))
-  return Object.fromEntries(
+/** A `choose` action's options from each option's write paths. */
+export const chooseOf = (all: Record<string, Record<string, unknown>>) =>
+  Object.fromEntries(
     Object.entries(all).map(([k, write]) => [k, { write, remove: [...new Set(Object.values(all).flatMap(Object.keys))].filter((p) => !(p in write)) }]),
   )
-}
-const labels = (o: Record<string, unknown>) => Object.keys(o).map((value) => ({ label: value, value }))
+const options = (o: Record<string, Layers>) => chooseOf(Object.fromEntries(Object.entries(o).map(([k, l]) => [k, paths(l)])))
+export const labels = (o: Record<string, unknown>) => Object.keys(o).map((value) => ({ label: value, value }))
 
 export const button: BlockDef = {
   id: 'shadcn.button',

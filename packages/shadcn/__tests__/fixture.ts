@@ -51,8 +51,36 @@ function buildKit() {
   built = true
 }
 
-/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `full` the page holds the heaviest two cards (with-card-action and with-action) and the small button too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
-export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false): Promise<string> {
+const wide = { width: 'fill', maxWidth: { n: 1100, unit: 'px' } }
+// every variant of the display blocks, in a centred column like the kit page
+const displayChildren = () => [
+  // the rule `no-accent` wants one use of the brand colour below the hero, which no shadcn block uses
+  { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
+  {
+    kind: 'row',
+    id: 'badges',
+    style: { base: { ...wide, gap: 8, wrap: true, align: 'start' } },
+    children: [
+      { block: 'shadcn.badge', id: 'bdg1', label: 'Soft' },
+      { block: 'shadcn.badge', id: 'bdg2', label: 'Outline', variant: 'outline' },
+      { block: 'shadcn.badge', id: 'bdg3', label: 'Danger', variant: 'danger' },
+    ],
+  },
+  {
+    kind: 'column',
+    id: 'alerts',
+    style: { base: { ...wide, gap: 16 } },
+    children: [
+      { block: 'shadcn.alert', id: 'alt1', title: 'Heads up', description: 'This is a default notice.' },
+      { block: 'shadcn.alert', id: 'alt2', variant: 'destructive', title: 'Careful', description: 'This is a destructive notice.' },
+      { block: 'shadcn.alert', id: 'alt3', look: 'with-icon', title: 'Heads up', description: 'This is a notice with an icon.' },
+      { block: 'shadcn.alert', id: 'alt4', look: 'with-icon', variant: 'destructive', title: 'Careful', description: 'This is a destructive notice with an icon.' },
+    ],
+  },
+]
+
+/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action) and the small button too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
+export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false, display = false): Promise<string> {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
   try {
@@ -77,7 +105,7 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = 
             kind: 'column',
             name: 'Page',
             style: { base: { padding: [40, 16, 40, 16], align: 'center', gap: 16 } },
-            children: [
+            children: display ? displayChildren() : [
               // sticky holds only inside its parent, so the reading bar sits first in the page column, over the site header
               { block: 'shadcn.progress', id: 'prog2', look: 'reading' },
               // the shapes `culm init` writes: sections in a centred inner column, so the blocks sit in a row below a hero
@@ -99,25 +127,18 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = 
                   { block: 'shadcn.button-group', id: 'btng1', label1: 'Day', label2: 'Week', label3: 'Month' },
                 ],
               },
-              // a badge of each variant, then an alert of each: the contrast of a fill and its text is read by culm check
+              // a badge and an alert: their fill and text are read by culm check. Every variant is on the display page (`display`)
               {
                 kind: 'row',
                 id: 'badges',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 8, wrap: true, align: 'start' } },
-                children: [
-                  { block: 'shadcn.badge', id: 'bdg1', label: 'Soft' },
-                  { block: 'shadcn.badge', id: 'bdg2', label: 'Outline', variant: 'outline' },
-                  { block: 'shadcn.badge', id: 'bdg3', label: 'Danger', variant: 'danger' },
-                ],
+                children: [{ block: 'shadcn.badge', id: 'bdg1', label: 'Soft' }],
               },
               {
                 kind: 'column',
                 id: 'alerts',
                 style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16 } },
-                children: [
-                  { block: 'shadcn.alert', id: 'alt1', title: 'Heads up', body: 'This is an info notice.' },
-                  { block: 'shadcn.alert', id: 'alt2', variant: 'danger', title: 'Careful', body: 'This is a danger notice.' },
-                ],
+                children: [{ block: 'shadcn.alert', id: 'alt2', variant: 'destructive', title: 'Careful', description: 'This is a destructive notice.' }],
               },
               // an accordion: its summaries and answers are text on the page, its rows have a line border
               {

@@ -25,6 +25,20 @@ test('folder site: culm check measures the page with the button and the card and
   }
 })
 
+// The display blocks (every badge and alert variant) are on a page of their own: the kit page has no room for them under core's 16,000 byte css ceiling.
+// culm check reads each fill and its text there: the contrast of destructive text on the card, and of the description at destructive/90.
+test('folder site: culm check measures the display page and finds nothing', async () => {
+  const site = await kitSite(undefined, false, true)
+  try {
+    const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
+    console.log(`SPIKE culm check (display): exit ${r.status}; stdout ${JSON.stringify(r.stdout)}`)
+    assert.equal(r.status, 0, r.stdout + r.stderr)
+    assert.match(r.stdout, /: 0 findings(?: \(0 allowed\))?, 0 not measured\./)
+  } finally {
+    await removeSite(site)
+  }
+})
+
 let dir: string
 let page: Page
 before(async () => {

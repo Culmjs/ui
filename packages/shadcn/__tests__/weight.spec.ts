@@ -63,7 +63,8 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
     ['shadcn.button-group', [block('shadcn.button-group', 'default', 'bg1')]],
     ['shadcn.dialog', [block('shadcn.dialog', 'default', 'd1')]],
     ['shadcn.badge, one per variant', ['soft', 'outline', 'danger'].map((v, i) => block('shadcn.badge', 'default', `bg${i}`, { variant: v }))],
-    ['shadcn.alert, one per variant', ['info', 'danger'].map((v, i) => block('shadcn.alert', 'default', `al${i}`, { variant: v }))],
+    ['shadcn.alert, one per variant', ['default', 'destructive'].map((v, i) => block('shadcn.alert', 'default', `al${i}`, { variant: v }))],
+    ['shadcn.alert with-icon, destructive', [block('shadcn.alert', 'with-icon', 'al1', { variant: 'destructive' })]],
     ['shadcn.accordion faq', [block('shadcn.accordion', 'faq', 'ac1')]],
     ['shadcn.table simple', [block('shadcn.table', 'simple', 'tb1')]],
     ['shadcn.progress, both looks', [block('shadcn.progress', 'static', 'pg1'), block('shadcn.progress', 'reading', 'pg2')]],
@@ -143,7 +144,8 @@ test('css bytes per page: one page holding all fourteen blocks stays under the c
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).
-const TWO_CARD_PAGE = 16_933
+// 16,933 in Task 5. Task 6 moved the kit page's extra badges and its default alert to the display page (fixture.ts), which lowers it; the palette alert adds back what it saved.
+const TWO_CARD_PAGE = 16_801
 test('css bytes per page: the kit page with two cards is over the ceiling, pinned at its measured size', async () => {
   const site = await kitSite(undefined, true)
   try {
@@ -158,4 +160,4 @@ test('css bytes per page: the kit page with two cards is over the ceiling, pinne
     await removeSite(site)
   }
 })
-test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 16933 B, 933 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 16801 B, 801 over core\'s 16,000 B per-page css ceiling')

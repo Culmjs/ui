@@ -31,7 +31,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.checkbox` | | site only (rule `surface.control`) |
 | `shadcn.radio-group` | | site only (rule `surface.control`) |
 | `shadcn.badge` | variants `soft`, `outline`, `danger` | site and surface: `text` |
-| `shadcn.alert` | variants `info`, `danger` | site and surface: `column`, `text` |
+| `shadcn.alert` | `default`, `with-icon`; variants `default`, `destructive` | site and surface: `column`, `text`, plus `row` and `icon` for `with-icon` |
 | `shadcn.button-group` | | site and surface: `row`, `button` |
 | `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` |
 | `shadcn.table` | `simple` | site and surface: `column`, `table`, `table-row`, `table-cell`, `text`. Rows x columns: in a surface (160 elements, shared with other nodes) 2 + rows x (1 + 2 x cols) is at most 156; a site's cap is 2,000 nodes |
