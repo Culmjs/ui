@@ -80,6 +80,9 @@ test('on a site without centreMaxWidth every text control sits inside its field 
 const DISPLAY = [
   ['shadcn.aspect-ratio', '16-9', [['src', 'https://example.com/a.jpg']]],
   ['shadcn.aspect-ratio', '1-1', [['src', 'https://example.com/a.jpg']]],
+  ['shadcn.avatar', 'image', [['src', 'https://example.com/a.jpg'], ['badge', 'show'], ['size', 'lg']]],
+  ['shadcn.avatar', 'fallback', [['badge', 'show']]],
+  ['shadcn.avatar-group', 'default', []],
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {
