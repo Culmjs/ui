@@ -22,13 +22,13 @@ export const LOOK: Look = {
   dark: 'auto',
 }
 
-/** The table look widened to 8 cells a row of long words, as a plain tree: a shortform `{block}` entry cannot take extra children. Its ids start with `w`; the clone keeps the table's phone-only nowrap, so it scrolls on a phone and wraps between words above it. */
+/** The table look widened to 8 cells a row of long words, as a plain tree: a shortform `{block}` entry cannot take extra children. Its ids start with `w`; the clone keeps the table's nowrap (as shadcn's), so it scrolls at every width. */
 export function wideTable(): Node {
   const root = structuredClone(table.looks[0].tree)
   const tbl = root.children![0]
   tbl.children!.forEach((row, r) => {
-    const first = row.children![0]
-    for (let c = 3; c < 8; c++) row.children!.push(structuredClone(first))
+    const first = row.children![1]
+    for (let c = 4; c < 8; c++) row.children!.push(structuredClone(first))
     row.children!.forEach((cell, c) => {
       cell.id = `wr${r}c${c}`
       cell.children![0].id = `wr${r}c${c}t`

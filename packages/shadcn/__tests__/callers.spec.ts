@@ -186,7 +186,7 @@ test('surface: describeSurface lists only profile.blocks, and each block costs t
   assert.ok(ac.text.includes('- shadcn.accordion (looks: faq)'), ac.text)
   const tb = describeSurface(registry, { ...profile, blocks: ['shadcn.table'] })
   assert.ok(tb.ok)
-  assert.ok(tb.text.includes('- shadcn.table (looks: simple)'), tb.text)
+  assert.ok(tb.text.includes('- shadcn.table (looks: simple, full)'), tb.text)
   const pr = describeSurface(registry, { ...profile, blocks: ['shadcn.progress'] })
   assert.ok(pr.ok)
   assert.ok(pr.text.includes('- shadcn.progress (looks: default, static, reading)'), pr.text)
