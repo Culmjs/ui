@@ -80,6 +80,8 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
     ['shadcn.item, default, icon and image', [block('shadcn.item', 'default', 'im1'), block('shadcn.item', 'icon', 'im2'), block('shadcn.item', 'image', 'im3', { src: 'https://example.com/a.jpg' })]],
     ['shadcn.table simple', [block('shadcn.table', 'simple', 'tb1')]],
     ['shadcn.table full', [block('shadcn.table', 'full', 'tb1')]],
+    ...['h1', 'h2', 'h3', 'h4', 'p', 'blockquote', 'list', 'code', 'p-with-code', 'lead', 'large', 'small', 'muted', 'table'].map((l, i): [string, Node[]] => [`shadcn.typography ${l}`, [block('shadcn.typography', l, `ty${i}`)]]),
+    ['shadcn.typography, every look', ['h1', 'h2', 'h3', 'h4', 'p', 'blockquote', 'list', 'code', 'p-with-code', 'lead', 'large', 'small', 'muted', 'table'].map((l, i) => block('shadcn.typography', l, `ty${i}`))],
     ['shadcn.progress default', [block('shadcn.progress', 'default', 'pg0')]],
     ['shadcn.progress, static and reading', [block('shadcn.progress', 'static', 'pg1'), block('shadcn.progress', 'reading', 'pg2')]],
     ['shadcn.form contact', [block('shadcn.form', 'contact', 'f1')]],
@@ -138,6 +140,7 @@ const PLAIN: Record<string, () => Node> = {
   'shadcn.avatar-group': () => block('shadcn.avatar-group', 'default', 'av2'),
   'shadcn.aspect-ratio': () => block('shadcn.aspect-ratio', '16-9', 'ar1', { src: 'https://example.com/a.jpg' }),
   'shadcn.progress': () => block('shadcn.progress', 'static', 'pg1'),
+  'shadcn.typography': () => block('shadcn.typography', 'table', 'ty1'),
   'shadcn.kbd': () => block('shadcn.kbd', 'group', 'kb1'),
   'shadcn.label': () => block('shadcn.label', 'default', 'lb1'),
   'shadcn.marker': () => block('shadcn.marker', 'separator', 'mk1'),
@@ -148,7 +151,7 @@ const PLAIN: Record<string, () => Node> = {
   'shadcn.field-text': () => block('shadcn.field-text', 'error', 'ft1'),
   'shadcn.field-separator': () => block('shadcn.field-separator', 'with-content', 'fs1'),
 }
-const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.accordion', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', ...Object.keys(CONTROLS)]
+const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.accordion', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', ...Object.keys(CONTROLS)]
 
 // The page for a set of blocks: a control sits in a form (core refuses it elsewhere), so the form's own children give way to the controls.
 const pageOf = (ids: string[]): Node[] => {
@@ -175,8 +178,8 @@ test('css bytes per page: every pair of blocks stays under the ceiling', (t) => 
   t.diagnostic(`${IDS.length * (IDS.length - 1) / 2} pairs; the heaviest is ${worst[0]} at ${worst[1]} B (+${worst[1] - empty} over empty; ${(100 * worst[1] / CEILING).toFixed(1)}% of ${CEILING})`)
 })
 
-// One page holding every block is over the ceiling again once the three Field blocks are in (22,170 B after Round 0 (+195: the item's hidden header and footer, +191 per item, and the item group, +2,467 for its separated look); 21,975 B after the item (+1,233: its icon look, the action button and the hidden link); 20,742 B after the empty state (+1,039: its icon look and the action button); 19,703 B after the table rebuild (+493: a four-column table with the line, the hover and the 40 px head); 19,210 B after the avatar (+1,315: its fallback with a badge and the group); 17,895 B after the aspect ratio (+412: its 16-9 look with a picture); 17,483 B after the progress rebuild (task 8a: the identity move, the palette colours); 17,289 B after the Field parts; 15,955 B with the checkbox, radio group and switch alone; 16,051 B after the checkbox, 16,061 B after Fix round 2, 16,057 after round 1, 16,310 B before it). The horizontal and responsive Field carry a shadcn.button (about 1,100 B of it): core refuses to build it. Pinned so growth shows.
-const ALL_BLOCKS_PAGE = 22_170
+// One page holding every block is over the ceiling again once the three Field blocks are in (22,703 B after the typography (+533: its table look); 22,170 B after Round 0 (+195: the item's hidden header and footer, +191 per item, and the item group, +2,467 for its separated look); 21,975 B after the item (+1,233: its icon look, the action button and the hidden link); 20,742 B after the empty state (+1,039: its icon look and the action button); 19,703 B after the table rebuild (+493: a four-column table with the line, the hover and the 40 px head); 19,210 B after the avatar (+1,315: its fallback with a badge and the group); 17,895 B after the aspect ratio (+412: its 16-9 look with a picture); 17,483 B after the progress rebuild (task 8a: the identity move, the palette colours); 17,289 B after the Field parts; 15,955 B with the checkbox, radio group and switch alone; 16,051 B after the checkbox, 16,061 B after Fix round 2, 16,057 after round 1, 16,310 B before it). The horizontal and responsive Field carry a shadcn.button (about 1,100 B of it): core refuses to build it. Pinned so growth shows.
+const ALL_BLOCKS_PAGE = 22_703
 test('css bytes per page: one page holding every block is over the ceiling, pinned at its measured size', (t) => {
   // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -185,12 +188,12 @@ test('css bytes per page: one page holding every block is over the ceiling, pinn
   f3.children = [block('shadcn.switch', 'default', 'sw')]
   const f2 = block('shadcn.form', 'signup', 'f2')
   f2.children!.splice(0, 0, block('shadcn.field', 'message', 'fl'), block('shadcn.input', 'default', 'in1', { posts: 'subject' }), block('shadcn.textarea', 'default', 'ta1'), block('shadcn.input-group', 'end', 'itg2', { posts: 'message' }), block('shadcn.native-select', 'default', 'sl'), block('shadcn.radio-group', 'default', 'rg', { posts: 'name' }))
-  const bytes = cssBytes(block('shadcn.button', 'default', 'b1'), block('shadcn.card', 'with-action', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.badge', 'default', 'bg1'), block('shadcn.alert', 'default', 'al1'), block('shadcn.button-group', 'default', 'bgr1'), block('shadcn.accordion', 'faq', 'ac1'), block('shadcn.table', 'simple', 'tb1'), block('shadcn.aspect-ratio', '16-9', 'ar1', { src: 'https://example.com/a.jpg' }), block('shadcn.avatar', 'fallback', 'av1', { badge: 'show' }), block('shadcn.avatar-group', 'default', 'av2'), block('shadcn.empty', 'icon', 'em1'), block('shadcn.item', 'icon', 'im1'), block('shadcn.item-group', 'separated', 'itg1'), block('shadcn.progress', 'static', 'pg1'), block('shadcn.kbd', 'group', 'kb1'), block('shadcn.label', 'default', 'lb1'), block('shadcn.marker', 'separator', 'mk1'), block('shadcn.separator', 'default', 'sp1'), block('shadcn.skeleton', 'card', 'sk1'), block('shadcn.spinner', 'default', 'sn1'), block('shadcn.field-layout', 'responsive', 'fl1'), block('shadcn.field-text', 'error', 'ft1'), block('shadcn.field-separator', 'with-content', 'fs1'), f1, f2, f3)
+  const bytes = cssBytes(block('shadcn.button', 'default', 'b1'), block('shadcn.card', 'with-action', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.badge', 'default', 'bg1'), block('shadcn.alert', 'default', 'al1'), block('shadcn.button-group', 'default', 'bgr1'), block('shadcn.accordion', 'faq', 'ac1'), block('shadcn.table', 'simple', 'tb1'), block('shadcn.aspect-ratio', '16-9', 'ar1', { src: 'https://example.com/a.jpg' }), block('shadcn.avatar', 'fallback', 'av1', { badge: 'show' }), block('shadcn.avatar-group', 'default', 'av2'), block('shadcn.empty', 'icon', 'em1'), block('shadcn.item', 'icon', 'im1'), block('shadcn.item-group', 'separated', 'itg1'), block('shadcn.progress', 'static', 'pg1'), block('shadcn.typography', 'table', 'ty1'), block('shadcn.kbd', 'group', 'kb1'), block('shadcn.label', 'default', 'lb1'), block('shadcn.marker', 'separator', 'mk1'), block('shadcn.separator', 'default', 'sp1'), block('shadcn.skeleton', 'card', 'sk1'), block('shadcn.spinner', 'default', 'sn1'), block('shadcn.field-layout', 'responsive', 'fl1'), block('shadcn.field-text', 'error', 'ft1'), block('shadcn.field-separator', 'with-content', 'fs1'), f1, f2, f3)
   t.diagnostic(`every block on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
   assert.equal(bytes, ALL_BLOCKS_PAGE)
   assert.ok(bytes > CEILING)
 })
-test.todo('gap page-css-ceiling: one page holding every block is 22170 B, 6170 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: one page holding every block is 22703 B, 6703 over core\'s 16,000 B per-page css ceiling')
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).

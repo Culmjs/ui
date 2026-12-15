@@ -31,6 +31,7 @@ import { spinnerBlock } from './blocks/spinner.ts'
 import { progress } from './blocks/progress.ts'
 import { table } from './blocks/table.ts'
 import { textareaBlock } from './blocks/textarea.ts'
+import { typography } from './blocks/typography.ts'
 import { looks } from './looks.ts'
 import { palette } from './palette.ts'
 
@@ -65,7 +66,7 @@ const plugin: Plugin = {
     // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
     { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
   ],
-  blocks: [accordion, alertBlock, aspectRatioBlock, avatarBlock, avatarGroupBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, switchBlock, table, textareaBlock],
+  blocks: [accordion, alertBlock, aspectRatioBlock, avatarBlock, avatarGroupBlock, badge, button, buttonGroup, cardBlock, checkboxBlock, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, switchBlock, table, textareaBlock, typography],
 }
 
 export default plugin

@@ -15,3 +15,9 @@ export const ALL = () => true
 export const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
 export const withCss = (html: string, css = TEST_CSS) => html.replace('</head>', `<style>${css}</style></head>`)
 export const line = (cells: Cell[]) => cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', ')
+/** Each cell's over-count is the recorded figure, within 2% or 2 pixels (the figure is a measurement, not a constant of the page). Cells in gate order: width, then light and dark, then state. */
+export const figures = (cells: Cell[], expected: number[], pick: (c: Cell) => boolean = ALL) => {
+  const got = cells.filter(pick).map((c) => c.over)
+  assert.equal(got.length, expected.length, `${got.length} cells, ${expected.length} figures`)
+  got.forEach((n, i) => assert.ok(Math.abs(n - expected[i]) <= Math.max(2, expected[i] * 0.02), `cell ${i}: ${n} px over, recorded ${expected[i]}`))
+}

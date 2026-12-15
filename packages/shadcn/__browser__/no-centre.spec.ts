@@ -97,6 +97,7 @@ const DISPLAY = [
   ['shadcn.progress', 'reading', []],
   ['shadcn.item-group', 'default', []],
   ['shadcn.item-group', 'separated', [['variant', 'outline']]],
+  ...['h1', 'h2', 'h3', 'h4', 'p', 'blockquote', 'list', 'code', 'p-with-code', 'lead', 'large', 'small', 'muted', 'table'].map((l) => ['shadcn.typography', l, []] as const),
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {
