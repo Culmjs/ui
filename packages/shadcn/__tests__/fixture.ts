@@ -3,8 +3,9 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Look, Node } from '@culmjs/core'
+import { compilePage, createRegistry, emptySite, insertBlock, walk, type Look, type Node } from '@culmjs/core'
 import { table } from '../src/blocks/table.ts'
+import ui from '../src/index.ts'
 
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const CULM = join(REPO, '../../node_modules/@culmjs/tools/bin/culm.js')
@@ -279,3 +280,102 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = 
 }
 
 export const removeSite = (site: string) => rm(dirname(site), { recursive: true, force: true })
+
+/**
+ * Every composition of every shadcn.* block, as the short form `{block}` inserts it (so each root carries its `origin`).
+ * A composition is a look with its settings: every look at its defaults; each option of each select, and each switch on, alone; the link settings set together; then every shown part (`show`) and link (`link`) on together,
+ * and in that arrangement each other option of each select again (so a card with its trigger shown is also drawn at every size). Number and text settings keep their defaults.
+ * Ids are `x1`, `x2`, ...; a block's parts are `x1.<part>`.
+ */
+export function everyComposition(): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = []
+  let n = 0
+  const add = (block: string, look: string, extra: Record<string, unknown> = {}) => out.push({ block, id: `x${++n}`, look, ...extra })
+  for (const b of ui.blocks ?? []) {
+    const settings = (b as { settings?: { key: string; type: string; options?: { value: string }[] }[] }).settings ?? []
+    const selects = settings.filter((s) => s.type === 'select')
+    const links = settings.filter((s) => s.type === 'link')
+    const shown = Object.fromEntries(selects.flatMap((s) => (s.options ?? []).filter((o) => o.value === 'show' || o.value === 'link').map((o) => [s.key, o.value])))
+    const linked = Object.fromEntries(links.map((s) => [s.key, { page: '/' }]))
+    for (const l of b.looks) {
+      add(b.id, l.id)
+      for (const s of selects) for (const o of s.options ?? []) if (o.value !== '') add(b.id, l.id, { [s.key]: o.value })
+      for (const s of settings) if (s.type === 'switch') add(b.id, l.id, { [s.key]: true })
+      if (links.length) add(b.id, l.id, linked)
+      if (Object.keys(shown).length) {
+        add(b.id, l.id, { ...shown, ...linked })
+        for (const s of selects) if (!(s.key in shown)) for (const o of s.options ?? []) if (o.value !== '') add(b.id, l.id, { ...shown, ...linked, [s.key]: o.value })
+      }
+    }
+  }
+  return out
+}
+
+/** `everyComposition()` cut into pages of at most 1,900 elements (core's ceiling is 2,000, and the page's own row and divider take some), each composition counted by compiling it alone. A block that draws a field without its own form goes in a form of its own. */
+export function compositionPages(): Record<string, unknown>[][] {
+  const registry = createRegistry()
+  registry.use(ui)
+  const elements = (children: Node[]) => {
+    const site = emptySite('Ada', LOOK)
+    site.pages[0].root.children = children
+    const page = compilePage(site, 'home', { registry })
+    if (!page.ok) throw new Error(JSON.stringify(page.problems))
+    return page.stats.elements
+  }
+  const base = elements([])
+  const pages: Record<string, unknown>[][] = [[]]
+  let used = 0
+  for (const c of everyComposition()) {
+    const r = insertBlock(registry, c.block as string, c.look as string, c.id as string)
+    if (!r.ok) throw new Error(JSON.stringify(r.problems))
+    const kinds = new Set<string>()
+    walk(r.root, (n) => kinds.add(n.kind))
+    const needsForm = kinds.has('field') && !kinds.has('form')
+    const form = (child: unknown) => ({ kind: 'form', id: `fm${c.id}`, name: 'Form', slot: {}, props: { formId: `f${c.id}` }, children: [child] })
+    const entry = needsForm ? form(c) : c
+    const size = elements([(needsForm ? form(r.root) : r.root) as Node]) - base
+    if (used + size > 1900) (pages.push([]), (used = 0))
+    pages[pages.length - 1].push(entry)
+    used += size
+  }
+  return pages
+}
+
+/** A folder site with the kit whose one page holds the given blocks (short forms) in a wrapping row, under a brand divider; `limits.css: false` lifts core's 16,000 byte css ceiling (a site's own to move), which no page of every composition fits. */
+export async function blocksSite(blocks: Record<string, unknown>[]): Promise<string> {
+  buildKit()
+  const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
+  try {
+    execFileSync('node', [CULM, 'init', join(dir, 'site')], { stdio: 'pipe' })
+    const site = join(dir, 'site')
+    await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits: { css: false } }))
+    await mkdir(join(site, 'node_modules/@culmjs'), { recursive: true })
+    await symlink(REPO, join(site, 'node_modules/@culmjs/ui-shadcn'))
+    await writeFile(
+      join(site, 'pages/home.json'),
+      JSON.stringify({
+        id: 'home',
+        title: 'Home',
+        slug: '/',
+        on: true,
+        inMenu: true,
+        inFooter: false,
+        icon: '',
+        root: {
+          id: 'homeroot',
+          kind: 'column',
+          name: 'Page',
+          style: { base: { padding: [40, 16, 40, 16], align: 'center', gap: 16 } },
+          children: [
+            { kind: 'row', id: 'blocks', style: { base: { ...wide, gap: 16, wrap: true, align: 'start' } }, children: blocks },
+            { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
+          ],
+        },
+      }, null, 1),
+    )
+    return site
+  } catch (e) {
+    await rm(dir, { recursive: true, force: true })
+    throw e
+  }
+}

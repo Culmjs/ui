@@ -43,6 +43,9 @@ import { typography } from './blocks/typography.ts'
 import { looks } from './looks.ts'
 import { palette } from './palette.ts'
 
+type Allow = NonNullable<Plugin['allow']>[number]
+const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
+
 /** The Culm UI kit: components as blocks. Data only, no functions. */
 const plugin: Plugin = {
   name: '@culmjs/ui-shadcn',
@@ -55,9 +58,7 @@ const plugin: Plugin = {
   // shadcn's button is 36 px (h-9): under the 44 px a phone asks for, over the 24 px floor of an exception. Each block that draws one names its part (R6); Task 11 measures the rest.
   allow: [
     { rule: 'tap-target', block: 'shadcn.button', part: '$root' },
-    // the badge as an <a> is 22 px tall (text-xs over 16, padding 3): shadcn's own size; the span look is no target
-    { rule: 'tap-target', block: 'shadcn.badge', part: 'link' },
-    { rule: 'tap-target', block: 'shadcn.marker', part: 'link' },
+    // no entry for the badge's link (22 px), the marker's link (20 px) and the breadcrumb's links (20 px): shadcn's own sizes, under the 24 px floor (FLOOR.tapSide) an allow cannot lower, so culm check reports them (gap tap-floor)
     // the bubble's link content is 40.75 px tall (text-sm over 22.75, py-2, border 1); the confirm look's button is shadcn's ghost xs, 24 px
     { rule: 'tap-target', block: 'shadcn.bubble', part: 'link' },
     { rule: 'tap-target', block: 'shadcn.bubble', part: 'action' },
@@ -69,13 +70,10 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.attachment', part: 'a1' },
     { rule: 'tap-target', block: 'shadcn.attachment', part: 'a2' },
     { rule: 'tap-target', block: 'shadcn.attachment', part: 'trigger' },
-    // the group's cards carry the same buttons with their ids numbered (a11 to a25, trigger1 to trigger5: hidden, as the single card's), the first three cards on the group look and all five on the gallery's
-    ...[1, 2, 3, 4, 5].flatMap((k) => ['a1', 'a2', 'trigger'].map((p) => ({ rule: 'tap-target' as const, block: 'shadcn.attachment-group', part: `${p}${k}` }))),
-    // the breadcrumb's links are text, 20 px tall (text-sm over 20), shadcn's own size. These two entries do nothing: core's tap floor is 24 px (FLOOR.tapSide), so an allow cannot cover a 20 px side and the findings stay (gap tap-floor, pinned in __browser__/kit.spec.ts)
-    { rule: 'tap-target', block: 'shadcn.breadcrumb', part: 'l1a' },
-    { rule: 'tap-target', block: 'shadcn.breadcrumb', part: 'l2a' },
-    // pagination: the number buttons are 36 px squares (shadcn's size-9); Previous and Next are the 36 px ghost button (the word's, wide, and the phone's, 40 px)
-    ...['n1', 'n2', 'n3', 'pvd', 'pvm', 'nxd', 'nxm'].map((part) => ({ rule: 'tap-target' as const, block: 'shadcn.pagination', part })),
+    // the group's cards carry the same buttons with their ids numbered: the group look draws the three cards' ghost icon-xs buttons (a21 to a23, 24 px); every other button of the block (a11 to a15, a24, a25, trigger1 to trigger5) is hidden in both looks, so none is ever read
+    ...allowParts('tap-target', 'shadcn.attachment-group', 'a21', 'a22', 'a23'),
+    // pagination: the number buttons are 36 px squares (shadcn's size-9); Previous and Next on a phone are the 40 px ghost button. The word buttons (pvd, nxd) are hidden on a phone, the only layout tap-target reads (measure/checks.ts:667), so they have no entry
+    ...allowParts('tap-target', 'shadcn.pagination', 'n1', 'n2', 'n3', 'pvm', 'nxm'),
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b1' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b2' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b3' },
@@ -91,17 +89,44 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.field-layout', part: 'action' },
     // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
     { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
-    // the dialog's trigger, Cancel and Save changes are shadcn's outline, outline and default buttons, 36 px; the close X is a 16 px square (gap tap-floor: the allow does nothing under the 24 px floor)
+    // the dialog's trigger, Cancel and Save changes are shadcn's outline, outline and default buttons, 36 px; the close X is a 16 px square, under the 24 px floor, so it has no entry (gap tap-floor)
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' },
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'cancel' },
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'save' },
     // the footer's Close button (showCloseButton) is the outline button, 36 px
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'dismiss' },
-    { rule: 'tap-target', block: 'shadcn.dialog', part: 'close' },
     // the alert dialog's trigger and Cancel are the outline button and Continue the default button, 36 px
     { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'trigger' },
     { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'cancel' },
     { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'action' },
+    // Task 11: the other rules culm check measured on every composition of every block (packages/base/gate/reference/SOURCE.md, "Check exceptions"). A part under the contrast floor (3:1) has no entry: the attachment's title and trigger, the item's cover and the disabled input group's addon and button (gaps contrast-shimmer, contrast-hidden-label, contrast-disabled-addon)
+    // text: contrast of 3:1 to 4.5:1, shadcn's own colours (muted-foreground on its fills, destructive/80 and /90, the 50% opacity of a disabled control)
+    ...allowParts('contrast', 'shadcn.attachment', 'description'),
+    ...allowParts('contrast', 'shadcn.avatar', 'initials'),
+    ...allowParts('contrast', 'shadcn.avatar-group', 'a1t', 'a2t', 'a3t', 'countt'),
+    ...allowParts('contrast', 'shadcn.bubble', 'content', 'content2', 'content3', 'link'),
+    ...['checkbox', 'field', 'label', 'native-select', 'radio-group', 'switch'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),
+    ...allowParts('contrast', 'shadcn.item', 'description'),
+    ...allowParts('contrast', 'shadcn.item-group', 'i1description', 'i2description', 'i3description'),
+    ...allowParts('contrast', 'shadcn.kbd', 'label', 'label2', 'label3'),
+    ...allowParts('contrast', 'shadcn.message', 'content', 'content2', 'initials', 'initials2'),
+    // the bubble's reactions are the emoji shadcn's reaction buttons hold
+    ...allowParts('emoji-icon', 'shadcn.bubble', 'r1', 'r2'),
+    // the attachment's title while uploading or processing is shadcn's shimmer: a gradient clipped to the letters
+    ...allowParts('gradient-text', 'shadcn.attachment', 'title'),
+    // a list's bullet is a 5 px dot placed 17 px left of its item, in the list's padding (shadcn's `ul` is `ml-6 list-disc`)
+    ...allowParts('overflow', 'shadcn.typography', 'i1d', 'i2d', 'i3d'),
+    // overlaps shadcn draws on purpose: a trigger or cover link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph. A finding names both nodes, so each part has its own entry
+    ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),
+    ...allowParts('overlap', 'shadcn.avatar', 'badge', 'fb'),
+    ...allowParts('overlap', 'shadcn.avatar-group', 'a1', 'a2', 'a3', 'count'),
+    ...allowParts('overlap', 'shadcn.bubble', 'content', 'content3', 'link', 'reactions'),
+    ...allowParts('overlap', 'shadcn.item', 'content', 'cover', 'footer', 'header', 'media'),
+    ...allowParts('overlap', 'shadcn.typography', 'after', 'before', 'code'),
+    // a link that fills its parent's width: the item's cover link, the attachment's trigger and the marker's link (shadcn's `a` is a block)
+    ...allowParts('stretched-button', 'shadcn.attachment', 'trigger'),
+    ...allowParts('stretched-button', 'shadcn.item', 'cover'),
+    ...allowParts('stretched-button', 'shadcn.marker', 'link'),
   ],
   blocks: [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography],
 }

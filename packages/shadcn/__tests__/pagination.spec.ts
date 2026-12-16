@@ -202,11 +202,13 @@ test('both looks validate on emptySite and compile to a nav, a list, items and l
   }
 })
 
-// R6: every button part has an allow entry (a 36 px button is under core's 44 px target; the allow says it is shadcn's size)
-test('the ui plug-in allows a tap target below 44 px on every button part of both looks', () => {
+// R6: every button part has an allow entry (a 36 px button is under core's 44 px target; the allow says it is shadcn's size), except the two word buttons: they are hidden on a phone, the only layout tap-target is read at (core measure/checks.ts:667), so no check can reach them
+const HIDDEN_ON_PHONE = ['nxd', 'pvd']
+test('the ui plug-in allows a tap target below 44 px on every button part of both looks that a phone shows', () => {
   const parts = new Set(LOOKS.flatMap((look) => nodes(inserted(look)).filter((n) => n.kind === 'button').map((n) => n.id.replace('pg1.', ''))))
   assert.deepEqual([...parts].sort(), ['n1', 'n2', 'n3', 'nxd', 'nxm', 'pvd', 'pvm'])
-  for (const part of parts) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === ID && a.part === part), part)
+  for (const part of parts) assert.equal(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === ID && a.part === part), !HIDDEN_ON_PHONE.includes(part), part)
+  for (const part of HIDDEN_ON_PHONE) assert.equal(inserted('default').children!.flatMap((c) => nodes(c)).find((n) => n.id === `pg1.${part}`)!.style!.phone!.hidden, true, `${part} is shown on a phone`)
 })
 
 // the cover link is gone: no part of the block needs any allow but the tap target

@@ -113,8 +113,17 @@ test('the guide names the looks, the setting and the surface tier, within 500 ch
   for (const w of [...LOOKS, 'src', 'shadcn.attachment']) assert.ok(g.includes(w), w)
 })
 
-test('the ui plug-in allows a tap target below 44 px on every button of both looks (numbered parts of the group and gallery)', () => {
-  const buttons = new Set(LOOKS.flatMap((look) => nodes(inserted(look)).filter((n) => n.kind === 'button').map((n) => n.id.replace('at1.', ''))))
-  assert.ok(buttons.size >= 10, [...buttons].join())
-  for (const part of buttons) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === ID && a.part === part), part)
+// A button hidden in both looks (the block has no setting that shows it) can never be read by check, so it has no entry; one that is drawn has.
+test('the ui plug-in allows a tap target below 44 px on every button of both looks that is drawn (numbered parts of the group and gallery)', () => {
+  const drawn = new Set<string>(), hidden = new Set<string>()
+  const visit = (n: Node, off: boolean) => {
+    const off2 = off || n.style?.base?.hidden === true
+    if (n.kind === 'button') (off2 ? hidden : drawn).add(n.id.replace('at1.', ''))
+    for (const c of n.children ?? []) visit(c, off2)
+  }
+  for (const look of LOOKS) visit(inserted(look), false)
+  assert.deepEqual([...drawn].sort(), ['a21', 'a22', 'a23'])
+  assert.ok(hidden.size >= 10, [...hidden].join())
+  for (const part of drawn) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === ID && a.part === part), part)
+  for (const a of ui.allow!.filter((a) => a.block === ID)) assert.ok(drawn.has(a.part!), `${a.part} is not drawn`)
 })

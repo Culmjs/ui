@@ -167,13 +167,16 @@ test('it is the shadcn.dialog guide: 500 characters or fewer, says it is site on
   assert.ok(/site only/i.test(g) && /cancelLabel, saveLabel/.test(g))
 })
 
-// Every button of the block has its tap-target allow by part name.
-test('every button node of the inserted tree has a tap-target allow for its part', () => {
+// Every button of the block has its tap-target allow by part name, except the close X: it is 16 px, under the 24 px floor of an allow (gap tap-floor), so it has no entry.
+const TAP_FLOOR_GAP = ['close']
+test('every button node of the inserted tree has a tap-target allow for its part, but the close X (gap tap-floor)', () => {
   const walk = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(walk)]
   const buttons = walk(inserted()).filter((n) => n.kind === 'button').map((n) => n.id.replace(/^d1\./, ''))
   assert.deepEqual(buttons.sort(), ['cancel', 'close', 'dismiss', 'save', 'trigger'])
-  for (const part of buttons) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === 'shadcn.dialog' && a.part === part), part)
-  for (const a of ui.allow!.filter((a) => a.block === 'shadcn.dialog')) assert.ok(buttons.includes(a.part!), `${a.part} is no button of the block`)
+  const allowed = buttons.filter((part) => !TAP_FLOOR_GAP.includes(part))
+  for (const part of allowed) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === 'shadcn.dialog' && a.part === part), part)
+  for (const part of TAP_FLOOR_GAP) assert.ok(!ui.allow!.some((a) => a.block === 'shadcn.dialog' && a.part === part), `${part} is under the floor: an entry would do nothing`)
+  for (const a of ui.allow!.filter((a) => a.block === 'shadcn.dialog')) assert.ok(allowed.includes(a.part!), `${a.part} is no button of the block`)
 })
 
 // DialogContent's showCloseButton (the X, shown at first) and DialogFooter's (the outline Close button, hidden at first).

@@ -133,11 +133,12 @@ test('both looks validate on emptySite and compile to a nav, a list, items and l
   }
 })
 
-// The links are 20 px tall: shadcn's own size, under the 24 px floor core lets an allow cover (gap tap-floor, SOURCE.md), so the allow names them and `culm check` still reports them.
-test('the ui plug-in allows a tap target below 44 px on every link of both looks', () => {
+// The links are 20 px tall: shadcn's own size, under the 24 px floor core lets an allow cover (gap tap-floor, SOURCE.md), so the plug-in has no entry for them and `culm check` reports them.
+const TAP_FLOOR_GAP = ['l1a', 'l2a']
+test('the links of both looks are 20 px tall buttons and have no allow (gap tap-floor)', () => {
   const parts = new Set(LOOKS.flatMap((look) => nodes(inserted(look)).filter((n) => n.kind === 'button').map((n) => n.id.replace('bc1.', ''))))
-  assert.deepEqual([...parts].sort(), ['l1a', 'l2a'])
-  for (const part of parts) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === ID && a.part === part), part)
+  assert.deepEqual([...parts].sort(), TAP_FLOOR_GAP)
+  assert.deepEqual(ui.allow!.filter((a) => a.block === ID), [])
 })
 
 const profile = { kinds: ['column', 'row', 'list', 'button', 'icon', 'text', 'shape'], blocks: [ID], layout: 'desktop' as const, elements: 40, depth: 8 }
