@@ -23,7 +23,10 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "THIRD_PARTY_NOTICES",
+    "LICENSE"
   ],
   "scripts": {
     "test": "npm run prepack && UI_KIT_BUILT=1 node --import tsx --test \"__tests__/**/*.spec.ts\"",

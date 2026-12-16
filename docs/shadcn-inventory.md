@@ -66,7 +66,7 @@ Source: `shadcn-ui/ui` at `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`, directory 
 | skeleton.tsx | `shadcn.skeleton` | script-free | box | rest (animation at t = 0) | Task 6 | No Radix. The pulse animates, so Task 6 adds `pauseAnimations()`. |
 | slider.tsx | `shadcn.slider` | script-free | field | rest, hover, focus-visible; values, disabled | Task 7 | Radix Slider, here a native range input. Whether beta.9 can style the range thumb is open; Task 7 Step 1 measures it. |
 | sonner.tsx | `shadcn.sonner` | island | island, box | plan 4 | plan 4 | `sonner` and `next-themes`: toast queue, timers, portal. |
-| spinner.tsx | `shadcn.spinner` | script-free | icon | rest (animation at t = 0); sizes | Task 6 | An SVG with `animate-spin`. Task 6 adds `pauseAnimations()`. |
+| spinner.tsx | `shadcn.spinner` | script-free | shape | rest (animation at t = 0); no sizes | Task 6 | Not a sized block: `spinner.tsx` at the pinned commit has `size-4` plus the caller's `className`, so there is one size (16 px). An SVG with `animate-spin`. Task 6 adds `pauseAnimations()`. |
 | switch.tsx | `shadcn.switch` | script-free | field, row | rest, hover, focus-visible; unchecked, checked, disabled, `aria-invalid`; sizes default, sm | Task 7 | Radix Switch, here a native checkbox. Same native-look question as `checkbox`. |
 | table.tsx | `shadcn.table` | script-free | table, table-row, table-cell | rest, hover (row); header, body, footer, caption; selected row | Task 8 | `"use client"` but no Radix. Kept by Task 2. |
 | tabs.tsx | `shadcn.tabs` | island | island, row, column, button | plan 4 | plan 4 | Radix Tabs: roving focus, arrow-key selection. |

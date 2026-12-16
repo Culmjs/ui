@@ -1,0 +1,171 @@
+# @culmjs/ui-shadcn
+
+Not affiliated with or endorsed by shadcn.
+
+The Culm UI kit: shadcn/ui's components as Culm blocks. Every block is plain data (no React, no functions), so a site, a surface or an agent can insert it and Culm validates it. Class strings, sizes and theme values come from one commit of shadcn-ui/ui (new-york, v4): `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`. Each block is compared with shadcn's own render, pixel by pixel, at 1280, 834 and 390 px, in light and dark, at rest, on hover and on focus-visible.
+
+This is `0.0.1-beta.1`, pinned to `@culmjs/core` `0.0.1-beta.9`.
+
+## Install
+
+```
+npm i @culmjs/ui-shadcn
+```
+
+List it in `culm.json`:
+
+```json
+{ "plugins": ["@culmjs/ui-shadcn"] }
+```
+
+Agents use `culm mcp --full` for now.
+
+## Looks
+
+The plug-in ships the five shadcn base colours as Looks: `shadcn-neutral`, `shadcn-stone`, `shadcn-zinc`, `shadcn-gray` and `shadcn-slate`. Each sets all 32 palette colours in light and dark, the 10 px corner radius and `sys:sans` for both fonts. A Look is one `setLook` batch, and `restore` undoes it.
+
+To pick one, read the whole Look with `describe {look: "shadcn-zinc"}` (or `catalogue looks id=shadcn-zinc` in `--full`), and pass that object to `setLook`. On the default profile pass it as the value of a `theme` op: a theme whose `id` is a look a plug-in ships replaces the site's look.
+
+```json
+{ "op": "setLook", "look": "<the look object that describe returned>" }
+```
+
+A site colour with the same id as a palette colour (`shadcn-primary`) wins over the Look, so a site can change one colour and keep the rest.
+
+## Blocks
+
+Every block is tier `script-free`: it is built from Culm's own kinds, and the plug-in is `trust: 'declarative'` and data only. The components that need script (popovers, tabs, menus and the like) are not in this package.
+
+A surface takes a block when its profile lists the kinds the block needs and the block itself in `profile.blocks`. "Site only" means a surface refuses it. The last column is the status against shadcn at the pinned commit: "exact" (every measured cell is inside the gate: at most 10 pixels with any channel off by more than 2), or "not exact yet" with the name of each gap. Each gap is explained under Gaps.
+
+| Block | Looks | Where it goes, and the kinds a surface profile needs | Status |
+| --- | --- | --- | --- |
+| `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` | not exact yet: `accordion-chevron`, `accordion-focus-ring`, `accordion-hover-region` |
+| `shadcn.alert` | `default`, `with-icon` | site and surface: `column`, `text`, plus `row` and `icon` for `with-icon` | exact |
+| `shadcn.alert-dialog` | `default` | site only (rules `surface.overlay` and `surface.height`) | not exact yet: `outline-none`, `dark-after-state`, `alert-dialog-sm-breakpoint`, `alert-dialog-cancel-link` |
+| `shadcn.aspect-ratio` | `16-9`, `1-1` | site and surface: `box`, `image` | exact |
+| `shadcn.attachment` | `default`, `image` | site and surface: `row`, `column`, `box`, `text`, `icon`, `image`, `shape`, `button` | not exact yet: `animate-shimmer`, `attachment-focus-ring`, `contrast-shimmer` |
+| `shadcn.attachment-group` | `group`, `gallery` | site and surface: `row`, `column`, `box`, `text`, `icon`, `image`, `shape`, `button` | not exact yet: `attachment-group-scroll` |
+| `shadcn.avatar` | `image`, `fallback` | site and surface: `box`, `image` for `image`; `row`, `text` for `fallback` | exact |
+| `shadcn.avatar-group` | `default` | site and surface: `row`, `text` | exact |
+| `shadcn.badge` | `default`, `link` | site and surface: `column`, `row`, `text`, plus `button` for `link`. **Not exact yet** | not exact yet: `badge-focus-outline`, `dark-after-state`, `tap-floor` (the focus and tap gaps are the `link` look's) |
+| `shadcn.breadcrumb` | `default`, `ellipsis` | site and surface: `row`, `list`, `button`, `icon`, `text`; `shape` for the ellipsis | not exact yet: `breadcrumb-focus-outline`, `breadcrumb-sm-breakpoint`, `tap-floor` |
+| `shadcn.bubble` | `default`, `link`, `group`, `confirm` | site and surface: `column`, `text`, `row`, plus `button` for `link` and `confirm` | not exact yet: `dark-after-state`, `bubble-hover-bases`, `outline-none` (dark-after-state is the `link` look's destructive variant; outline-none is the `link` look's) |
+| `shadcn.button` | `default` | site and surface: `button` | not exact yet: `dark-after-state`, `outline-none`, `has-[>svg]` |
+| `shadcn.button-group` | `default`, `vertical`, `separated`, `vertical-separated`, `text`, `vertical-text` | site and surface: `row`, `button`; `column`, `box`, `text` for the other looks | not exact yet: `dark-after-state`, `outline-none` |
+| `shadcn.card` | `plain`, `with-footer`, `with-action`, `with-card-action` | site and surface: `column`, `text`, plus `button` for `with-action` and `with-card-action`, and `row` for `with-card-action` | exact |
+| `shadcn.checkbox` | `default` | site only (rule `surface.control`) | not exact yet: `native-appearance`, `checked-attribute`, `disabled-attribute`, `outline-none` |
+| `shadcn.collapsible` | `default` | site and surface: `details`, `column`, `text` | not exact yet: `collapsible-focus-outline`, `collapsible-trigger-button` |
+| `shadcn.dialog` | `default` | site only (rules `surface.overlay` and `surface.height`) | not exact yet: `outline-none`, `dark-after-state`, `dialog-sm-breakpoint`, `dialog-close-link`, `tap-floor` |
+| `shadcn.empty` | `default`, `icon` | site and surface: `column`, `row`, `icon`, `text`, `button` | not exact yet: `empty-md-breakpoint` |
+| `shadcn.field` | `text`, `email`, `message` | site and surface: `form` and `field`. A `min`, `max` or `step` on it makes it site only (rule `surface.control`). Exact under `centreMaxWidth` | not exact yet: `centre-sizing`, `field-label-gap`, `dark-after-state`, `disabled-attribute`, `outline-none` |
+| `shadcn.field-layout` | `set`, `group`, `content`, `errors`, `vertical`, `horizontal`, `responsive` | site and surface: `column`, `text`, `row`, `list`, `box`, `button` | not exact yet: `container-query` (`responsive` look only) |
+| `shadcn.field-separator` | `line`, `with-content` | site and surface: `column`, `box` (`grid`, `text` for `with-content`) | exact |
+| `shadcn.field-text` | `legend`, `legend-label`, `title`, `description`, `description-above-control`, `description-after-legend`, `error` | site and surface: `column`, `text` | exact |
+| `shadcn.form` | `contact`, `signup`, `with-error` | site and surface: `form`, `field`, `button`, plus `row` for `signup` and `column`, `text` for `with-error`. Exact under `centreMaxWidth` | not exact yet: `outline-none`, `dark-after-state`, `field-label-gap` (dark-after-state and field-label-gap are the `with-error` look's) |
+| `shadcn.input` | `default` | site and surface: `form` and `field`. A `min`, `max` or `step` on it makes it site only (rule `surface.control`). Exact under `centreMaxWidth` (every `culm init` site has it) | not exact yet: `centre-sizing`, `dark-after-state`, `field-font-floor`, `placeholder-colour`, `color-scheme`, `disabled-attribute`, `outline-none` |
+| `shadcn.input-group` | `start`, `end`, `icon`, `block-start`, `block-end`, `textarea` | site and surface: `form`, `field`, `row`, `text`, `button`, plus `column` for the block looks and `icon` for `icon`. Exact under `centreMaxWidth` | not exact yet: `centre-sizing`, `group-focus`, `addon-focus`, `input-group-submit`, `dark-after-state`, `has-child-layout`, `disabled-attribute`, `outline-none`, `textarea-resize`, `textarea-rows`, `field-font-floor`, `contrast-disabled-addon` |
+| `shadcn.item` | `default`, `icon`, `image` | site and surface: `row`, `column`, `icon`, `text`, `button` (plus `box` and `image` for `image`) | not exact yet: `item-link-focus` (link form (`linked`) only) |
+| `shadcn.item-group` | `default`, `separated` | site and surface: `column`, `row`, `box`, `icon`, `text`, `button` | exact |
+| `shadcn.label` | `default` | site and surface: `text` | exact |
+| `shadcn.kbd` | `key`, `group` | site and surface: `row`, `text` | exact |
+| `shadcn.marker` | `default`, `with-icon`, `separator`, `border`, `link` | site and surface: `row`, `text`, plus `icon` for `with-icon`, `grid` and `box` for `separator`, `button` for `link` | not exact yet: `tap-floor`, `marker-focus-outline` (`link` look only) |
+| `shadcn.message` | `default`, `bubbles`, `header-footer`, `actions`, `group` | site and surface: `row`, `column`, `text`, plus `button` for `actions` | not exact yet: `dark-after-state` (its footer buttons (`actions` look)) |
+| `shadcn.separator` | `default` | site and surface: `box`. A vertical one needs a parent with a height | exact |
+| `shadcn.skeleton` | `line`, `circle`, `card` | site and surface: `box` | not exact yet: `animate-pulse` |
+| `shadcn.spinner` | `default`, `muted` | site and surface: `shape` | not exact yet: `animate-spin` |
+| `shadcn.progress` | `default`, `static`, `reading` | `default`: site and surface (`box`). `static`: site and surface (`column`, `row`, `text`, `box`). `reading` is site only (rule `surface.trigger`) | exact (`static` and `reading` are Culm's own looks, with no shadcn counterpart) |
+| `shadcn.radio-group` | `default` | site only (rule `surface.control`) | not exact yet: `native-appearance`, `checked-attribute`, `disabled-attribute`, `outline-none` |
+| `shadcn.native-select` | `default` | site only (rule `surface.control`). Exact under `centreMaxWidth` | not exact yet: `centre-sizing`, `select-chevron`, `select-optgroup`, `dark-after-state`, `native-select dark hover`, `native-select text`, `field-font-floor`, `disabled-attribute`, `outline-none` |
+| `shadcn.pagination` | `default`, `numbers` | site and surface: `row`, `list`, `button`; `shape` for the ellipsis and the chevrons | not exact yet: `dark-after-state`, `outline-none`, `pagination-sm-breakpoint`, `pagination-aria-current`, `pagination-chevron-hover`, `pagination-next-anchor` |
+| `shadcn.switch` | `default` | site only (rule `surface.control`) | not exact yet: `native-appearance`, `checked-attribute`, `disabled-attribute`, `outline-none` |
+| `shadcn.table` | `simple`, `full` | site and surface: `column`, `table`, `table-row`, `table-cell`, `text`. A surface holds 160 elements in all: 2 + rows x (1 + 2 x cols) is at most 156 (a site allows 2,000 nodes) | exact |
+| `shadcn.textarea` | `default` | site and surface: `form` and `field`. At least 64 px tall (core's three rows make it 90). Exact under `centreMaxWidth` | not exact yet: `centre-sizing`, `dark-after-state`, `field-font-floor`, `placeholder-colour`, `textarea-rows`, `disabled-attribute`, `outline-none` |
+| `shadcn.typography` | `h1`, `h2`, `h3`, `h4`, `p`, `blockquote`, `list`, `code`, `p-with-code`, `lead`, `large`, `small`, `muted`, `table` | site and surface: `box`, `text`, plus `list`, `table`, `table-row`, `table-cell` for those looks | exact |
+| `shadcn.slider` | not built | | not exact yet: `range-input` (core has no `range` input type) |
+
+The list is every script-free component of shadcn at the pinned commit except the slider. A status names the gaps that `SOURCE.md` or the block's own gate test records for it. Where a block draws a `shadcn.button` (card, empty, item, field-layout, attachment, message, the bubble's `confirm` look), that button has the button's own gaps, `outline-none` and, for outline and ghost buttons, `dark-after-state`, even where the row says "exact". The gate runs in the repository (`packages/base`); its reference pages and measurements are in `packages/base/gate/reference/SOURCE.md`.
+
+## Notes
+
+- **Exact sizes need `centreMaxWidth`.** Every text control is sized exactly only under `site.centreMaxWidth`, which every `culm init` site has (gap `centre-sizing`).
+- **`shadcn.alert-dialog`, size `sm`.** The exception to the rule that a block that draws a button uses the exact `shadcn.button` style: Continue has 17 px side padding instead of 16, so that the two footer columns match shadcn's `grid-cols-2` (the outline Cancel has a 1 px border that the default button has not). The rendered button is pixel-exact.
+- **The dialog overlay is `#00000071`, not shadcn's 50% black.** Core writes no `::backdrop` rule, so the browser's own 10% backdrop stacks under the overlay, and the sum is 50%. This is a note, not a gap: the overlay shows the same colour as shadcn's.
+- **Migration: `shadcn.field` at version 1 dropped the `number` and `date` looks.** Use `shadcn.input` with its `type` setting (`number`, `date`, `email`, `password`, `search`, `text`) for those.
+- **No roles.** Core has no `role` or `aria-*` prop. `shadcn.alert` is an `<aside>` with no alert role, a field error is a paragraph, and `shadcn.progress` has no accessible value (`static` prints the percent as text).
+- **Table cells** are edited with `setText` on `<id>.rNcNt` (block id `<id>`, row N, column N, counted from 0; r0 is the header row). A row is added with `add` on `<id>.tbl`.
+- **Links on buttons.** A button's link is `{ url }`, `{ page }` or `{ email }`, never a bare string, and defaults to the home page. To give a button an action in a surface, clear its link first with `setProps {link: null}`, or the surface refuses `setAction` (rule `surface.buttonAction`).
+- **Accordion:** give each accordion on a page its own `group`. An empty group lets several items open at once.
+- **Forms.** Every field, select, checkbox, switch and radio group goes inside a `shadcn.form` (core refuses one elsewhere). A form posts to its own page, and the deploy host takes the POST. A checkbox, switch or radio group needs a posted name no other field in the form uses; text fields and a select may share one. An inserted `shadcn.form` cannot be removed from a site until its node-level `required` is set to false.
+- **`culm check`.** The plug-in declares an `allow` entry for each measured finding that is shadcn's own design (a 36 px button on a phone, muted text over 3:1, an avatar stack's overlap). The findings no entry can cover are the gaps `tap-floor`, `contrast-shimmer` and `contrast-disabled-addon`.
+
+## Weight
+
+A page's css is capped by core at 16,000 B (`RESOURCE_LIMIT_EXCEEDED`). An empty page is 2,430 B. Each block alone, as the weight test builds it (one page of that block), is 2,491 B (`shadcn.label`) to 8,680 B (`shadcn.dialog`). The heaviest pair of blocks is `shadcn.dialog` with `shadcn.attachment-group`, 12,905 B (80.7% of the ceiling); no pair is over it.
+
+Three pages are over the ceiling, and core refuses to build them: a card, the dialog, the contact form and 15 buttons on one page (19,112 B), one page holding every block (43,327 B), and the folder-site kit page with two cards (21,115 B). Put heavy blocks on separate pages (gap `page-css-ceiling`). The figures are pinned in `__tests__/weight.spec.ts`.
+
+## Gaps
+
+Beta.9 cannot express the cells below. Each block keeps its closest form, and each gap has a `test.todo` named `gap <name>` in the package's browser tests. Pixel counts and the core change each one needs are in `packages/base/gate/reference/SOURCE.md`, Gaps.
+
+- **dark-after-state.** a node writes its `dark` layer after its `hover` and `focus` layers, so a property set in `dark` cannot also change on hover or focus in dark. The dark hover of outline and ghost buttons shows no change, and a destructive control keeps the light focus ring in dark.
+- **input aria-invalid, dark, focus-visible.** dark-after-state on an invalid input: the dark focus ring stays the light `destructive/20`.
+- **bubble-hover-bases.** the bubble hover colours are fits to the neutral base; on the other four bases a hover is off by a few levels.
+- **outline-none.** a node has no `outline` decl, so the browser draws its focus outline over shadcn's ring. The gate compares the ring with the outline removed on both pages.
+- **has-[>svg].** a button that holds an icon and a label keeps `px-4`, not shadcn's `px-3`, and its icon is `1em` with its own margin.
+- **tap-floor.** the badge link (22 px), the breadcrumb links (20 px), the marker link (20 px) and the dialog close X (16 px) are under the 24 px floor of a `tap-target` allow, so the plug-in declares no entry and `culm check` reports them.
+- **badge-focus-outline.** shadcn's link badge keeps a `ring/50` browser outline that a node cannot colour. `marker-focus-outline` is the same gap on the marker link.
+- **marker-focus-outline.** the marker link keeps the browser focus outline in its own colour (see badge-focus-outline).
+- **breadcrumb-focus-outline.** the breadcrumb links keep the browser outline, as the badge does.
+- **breadcrumb-sm-breakpoint.** shadcn changes the crumb gap at 640 px (`sm`); core's width layers are 600 px and 1024 px, so 601 to 639 px has 4 px too much.
+- **field-font-floor.** a core field's control is at least 16 px; shadcn's input is 14 px from 768 px.
+- **placeholder-colour.** a node has no `::placeholder` decl, so the placeholder draws in the browser's colour.
+- **color-scheme.** `.s-scheme-dark` sets `color-scheme: dark`, so the browser's own parts (number spin buttons) draw dark.
+- **disabled-attribute.** core has no `disabled` prop on a field: the `disabled` setting draws shadcn's 50% opacity and the control stays editable.
+- **textarea-rows.** core writes `rows="3"` and has no `field-sizing`, so an empty textarea is 90 px tall, not shadcn's 64 px.
+- **textarea gaps shared with input.** the textarea has the input's dark-after-state, field-font-floor, placeholder-colour and outline-none gaps.
+- **select-chevron.** a select keeps the browser's arrow where shadcn draws a 16 px lucide chevron (no `appearance` decl).
+- **native-select dark hover.** dark-after-state on the select's fill: `dark:hover:bg-input/50` over `dark:bg-input/30` shows no change.
+- **native-select text.** the selected text is 16 px at least; shadcn's select is 14 px at every width.
+- **select-optgroup.** core's select options are a flat list: no `<optgroup>`.
+- **centre-sizing.** core moves a field's height and padding from the label to the control only under `site.centreMaxWidth` (every `culm init` site has it). Without it the control keeps core's 44 px height; nothing overlaps.
+- **field-label-gap.** core fixes the gap between a field's label and its control at 4 px; shadcn's Field is `gap-3` (12 px), so the whole field is 8 px shorter.
+- **group-focus.** shadcn rings the input group when its input has focus; a node cannot style a parent by its child's focus.
+- **has-child-layout.** shadcn's input group pads by its siblings; core has no style that follows a child, so each look sets the padding itself.
+- **textarea-resize.** a node has no `resize` decl, so the textarea of an input group shows the browser's resize grip.
+- **addon-focus.** a click on an input group's addon does not focus its input (shadcn runs an `onClick`).
+- **input-group-submit.** the `end` look's button is a submit button, as every link-less button in a form is; clicking it posts the form.
+- **contrast-disabled-addon.** a disabled input group draws 50% opacity on its addon and button: 1.9:1 in light and 2.6:1 in dark, under the 3:1 floor an allow can cover.
+- **animate-pulse.** core has no keyframes: a skeleton is drawn still, at opacity 1.
+- **animate-spin.** core has no keyframes: a spinner is drawn still, at 0 degrees.
+- **animate-shimmer.** core cannot build shadcn's shimmer, a gradient sweep on a text fill: the attachment title is still while uploading or processing.
+- **contrast-shimmer.** the attachment title while uploading or processing is a gradient clipped to the letters, which `culm check` reads at 1:1.
+- **attachment-group-scroll.** core has no `scrollbar-width`, `scroll-padding`, x overscroll or scroll-driven fade, so an overflowing group shows the browser's scrollbar.
+- **attachment-focus-ring.** shadcn rings the card on `focus-within`; a node only has `:focus-visible` on itself, so the ring differs at the corners and a focused action draws no ring around the card.
+- **accordion-chevron.** a native `<details>` summary holds a string, so shadcn's lucide chevron is not drawn.
+- **accordion-focus-ring.** the focused summary cannot be styled, so the 3 px trigger ring is not drawn.
+- **accordion-hover-region.** the hover underline is the item's: the pointer on the answer or the padding underlines the summary.
+- **collapsible-focus-outline.** the summary draws the browser's outline colour where shadcn's is `ring/50`.
+- **collapsible-trigger-button.** a native `<details>` cannot hold shadcn's ghost icon button or an always-visible item, so the heading is the trigger.
+- **dialog-sm-breakpoint.** shadcn's `sm` is 640 px and core's phone layer ends at 600 px, so from 545 to 639 px the content is 512 px wide, and from 601 to 639 px the header is left aligned and the footer a row.
+- **dialog-close-link.** core refuses a button that has both a command and a link, so Cancel and Save changes have a label and no link, and a click outside does not close the dialog.
+- **alert-dialog-sm-breakpoint.** the dialog's breakpoint gap for the alert dialog.
+- **alert-dialog-cancel-link.** Cancel has a label and no link; Continue is a link and does not close the dialog itself.
+- **page-css-ceiling.** core refuses a page whose css is over 16,000 B (`RESOURCE_LIMIT_EXCEEDED`). Not a pixel gap; see Weight.
+- **native-appearance.** core's checkbox, radio and switch are the browser's native boxes (no `appearance` decl), so the browser paints the box, its edge and its mark; a switch is a tick box, not a track with a thumb.
+- **checked-attribute.** core's field has no `checked` prop, so a block cannot start checked.
+- **range-input.** core has no `range` input type, so there is no `shadcn.slider`.
+- **container-query.** shadcn's responsive Field turns to a row when its group is 448 px wide (a container query); core has only the viewport, so it is a row from 601 px.
+- **empty-md-breakpoint.** shadcn's `md:p-12` starts at 768 px and core's layers are 600 px and 1024 px, so `shadcn.empty` is 24 px to 600 px and 48 px above, so from 601 to 767 px its padding is 24 px more on each side than shadcn's.
+- **item-link-focus.** core's containers take no link, so the link form lays a transparent link over the item and its focus ring differs at the corners.
+- **pagination-sm-breakpoint.** the words of Previous and Next hide below 640 px in shadcn and at 600 px and below here, so 601 to 639 px shows them.
+- **pagination-aria-current.** a core button has no `current` prop, so the active link has no `aria-current="page"`.
+- **pagination-chevron-hover.** the chevron is a `shape` behind the word and has no hover layer, so on a light hover it keeps its colour.
+- **pagination-next-anchor.** a shape is placed from the start edge, so Next's chevron is placed for the word "Next" and is off with a longer word.
+
+## License
+
+MIT. shadcn/ui's own MIT notice and the pinned commit are in `THIRD_PARTY_NOTICES`.
+
+Not affiliated with or endorsed by shadcn.
