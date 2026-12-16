@@ -198,7 +198,7 @@ test('a text button with an icon reads back its size; a size change clears the i
     assert.equal(readSettings(registry, text).size, 'sm', icon)
     assert.equal(text.props?.iconOnly, undefined)
     assert.equal(set(text, 'size', 'lg').props?.icon, undefined)
-    for (const s of ['icon', 'icon-xs', 'icon-sm', 'icon-lg']) assert.equal(readSettings(registry, set(text, 'size', 'icon-lg')).size, 'icon-lg', s)
+    for (const s of ['icon', 'icon-xs', 'icon-sm', 'icon-lg']) assert.equal(readSettings(registry, set(text, 'size', s)).size, s, s)
   }
   assert.equal(set(set(set(inserted(), 'size', 'icon'), 'icon', 'mail'), 'icon', '').props?.icon, undefined)
 })
