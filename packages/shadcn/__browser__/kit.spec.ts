@@ -128,8 +128,11 @@ test('surface mount: the card and the button are drawn in Chrome, with the palet
   })()`)
   assert.equal(drawn, true)
 
-  const read = () =>
-    page.eval<Record<string, string>>(`(() => {
+  // the button's transition-all (150 ms) fades its fill after a scheme change: wait for every animation under the document and the host's shadow root to finish before a read
+  const settled = () => page.eval(`(async () => { const roots = [document, document.getElementById('host').shadowRoot]; await Promise.all(roots.flatMap((r) => r.getAnimations({ subtree: true })).map((a) => a.finished.catch(() => 0))); return true })()`)
+  const read = async () => {
+    await settled()
+    return page.eval<Record<string, string>>(`(() => {
       const root = document.getElementById('host').shadowRoot
       const q = (id) => root.querySelector('[data-id="' + id + '"]')
       const s = (id, p) => getComputedStyle(q(id))[p]
@@ -137,6 +140,7 @@ test('surface mount: the card and the button are drawn in Chrome, with the palet
         cardBg: s('c1', 'backgroundColor'), cardInk: s('c1', 'color'), cardRadius: s('c1', 'borderTopLeftRadius'), cardBorder: s('c1', 'borderTopWidth'),
         titleSize: s('c1.title', 'fontSize'), mutedInk: s('c1.description', 'color'), buttonBg: s('b1', 'backgroundColor'), buttonInk: s('b1', 'color') }
     })()`)
+  }
   // the look is dark: 'auto', so the page follows the machine; fix the scheme before each read
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
   const light = await read()

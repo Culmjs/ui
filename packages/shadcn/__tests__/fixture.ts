@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { compilePage, createRegistry, emptySite, insertBlock, walk, type Look, type Node } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, walk, type Look, type Node } from '@culmjs/core'
 import { table } from '../src/blocks/table.ts'
 import ui from '../src/index.ts'
 
@@ -328,6 +328,13 @@ export function compositionPages(): Record<string, unknown>[][] {
   for (const c of everyComposition()) {
     const r = insertBlock(registry, c.block as string, c.look as string, c.id as string)
     if (!r.ok) throw new Error(JSON.stringify(r.problems))
+    // the composition's settings count too: an Icon setting adds an svg, a shown part adds its nodes (counting the plain look undercounted by up to 600 elements)
+    for (const [key, value] of Object.entries(c)) {
+      if (key === 'block' || key === 'id' || key === 'look') continue
+      const s = applySetting(registry, r.root, key, value as never)
+      if (!s.ok) throw new Error(`${c.block} ${key}: ${JSON.stringify(s.problems)}`)
+      r.root = s.root
+    }
     const kinds = new Set<string>()
     walk(r.root, (n) => kinds.add(n.kind))
     const needsForm = kinds.has('field') && !kinds.has('form')

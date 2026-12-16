@@ -28,6 +28,8 @@ test('each of the 5 looks renders shadcn.button default with that look\'s --prim
     try {
       for (const [i, scheme] of (['light', 'dark'] as const).entries()) {
         await page.setScheme(scheme)
+        // the button's transition-all (150 ms) fades the fill after a scheme change: read it settled
+        await page.eval(`Promise.all(document.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => 0))).then(() => true)`)
         const bg = await page.eval<string>(`getComputedStyle(document.querySelector('main button')).backgroundColor`)
         assert.equal(bg, rgb(VALUES[name].primary[i]), `${look.id} ${scheme}`)
         seen.add(`${bg}`)
