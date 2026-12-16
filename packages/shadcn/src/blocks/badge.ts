@@ -63,8 +63,8 @@ const badgeNode: Node = {
   // a row stacks its children on a phone unless told: the icon and the label stay side by side
   style: { ...structuredClone(merged(common, variants.default.badge)), phone: { direction: 'row' } },
   children: [
-    // [&>svg]:size-3: a 12 px icon before the label, hidden until the icon setting names one (gap-1 is the row's 4 px; a hidden node takes no gap)
-    { id: 'icon', kind: 'icon', name: 'Icon', slot: {}, props: { name: 'star' }, style: { base: { hidden: true, size: 12 } } },
+    // [&>svg]:size-3: a 12 px icon before the label, hidden and unnamed until the icon setting names one (an unnamed node keeps the setting reading empty; gap-1 is the row's 4 px; a hidden node takes no gap)
+    { id: 'icon', kind: 'icon', name: 'Icon', slot: {}, props: {}, style: { base: { hidden: true, size: 12 } } },
     { id: 'label', kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text: 'Badge' }] }, style: { base: { size: 12, weight: 500, lineHeight: 16 / 12 } } },
   ],
 }

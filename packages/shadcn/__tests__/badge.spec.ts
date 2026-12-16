@@ -200,3 +200,16 @@ test('badge takes an icon setting drawn at size-3 with gap-1, on the span look a
   // an empty icon: the hidden node still compiles and validates
   assert.deepEqual(validateSite(siteWith(cleared), registry), [])
 })
+
+test('a fresh badge reads Icon back as empty on both looks and draws no icon', () => {
+  for (const look of ['default', 'link']) {
+    const root = inserted(look)
+    assert.equal(readSettings(registry, root).icon, '', look)
+    const site = siteWith(root)
+    assert.deepEqual(validateSite(site, registry), [], look)
+    const page = compilePage(site, 'home', { registry })
+    assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+    assert.doesNotMatch(page.html, /<svg/, look)
+  }
+  assert.equal(part(inserted('default'), 'icon').props?.name, undefined)
+})
