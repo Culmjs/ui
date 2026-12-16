@@ -11,6 +11,7 @@ import { attachmentGroupBlock } from './blocks/attachment-group.ts'
 import { messageBlock } from './blocks/message.ts'
 import { breadcrumbBlock } from './blocks/breadcrumb.ts'
 import { button } from './blocks/button.ts'
+import { paginationBlock } from './blocks/pagination.ts'
 import { buttonGroup } from './blocks/button-group.ts'
 import { cardBlock } from './blocks/card.ts'
 import { dialog } from './blocks/dialog.ts'
@@ -71,6 +72,19 @@ const plugin: Plugin = {
     // the breadcrumb's links are text, 20 px tall (text-sm over 20): shadcn's own size, under the 24 px floor of an exception (gap tap-floor)
     { rule: 'tap-target', block: 'shadcn.breadcrumb', part: 'l1a' },
     { rule: 'tap-target', block: 'shadcn.breadcrumb', part: 'l2a' },
+    // pagination: the number buttons are 36 px squares (shadcn's size-9) and each cover link is as large as its 36 px row
+    { rule: 'tap-target', block: 'shadcn.pagination', part: 'n1' },
+    { rule: 'tap-target', block: 'shadcn.pagination', part: 'n2' },
+    { rule: 'tap-target', block: 'shadcn.pagination', part: 'n3' },
+    { rule: 'tap-target', block: 'shadcn.pagination', part: 'pvc' },
+    { rule: 'tap-target', block: 'shadcn.pagination', part: 'nxc' },
+    // the cover link of Previous and Next lies over the row's chevron and word on purpose (the item's cover link does too)
+    { rule: 'overlap', block: 'shadcn.pagination', part: 'pvi' },
+    { rule: 'overlap', block: 'shadcn.pagination', part: 'pvw' },
+    { rule: 'overlap', block: 'shadcn.pagination', part: 'pvc' },
+    { rule: 'overlap', block: 'shadcn.pagination', part: 'nxi' },
+    { rule: 'overlap', block: 'shadcn.pagination', part: 'nxw' },
+    { rule: 'overlap', block: 'shadcn.pagination', part: 'nxc' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b1' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b2' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b3' },
@@ -87,7 +101,7 @@ const plugin: Plugin = {
     // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
     { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
   ],
-  blocks: [accordion, alertBlock, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, switchBlock, table, textareaBlock, typography],
+  blocks: [accordion, alertBlock, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography],
 }
 
 export default plugin

@@ -113,6 +113,8 @@ const DISPLAY = [
   ['shadcn.button-group', 'default', [['variant', 'ghost']]],
   ...['default', 'ellipsis'].map((l) => ['shadcn.breadcrumb', l, []] as const),
   ['shadcn.breadcrumb', 'default', [['label2', 'A section with a rather long name'], ['page', 'A page whose name is long enough to wrap onto a second line']]],
+  ...['default', 'numbers'].map((l) => ['shadcn.pagination', l, []] as const),
+  ['shadcn.pagination', 'default', [['active', '3']]],
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {
