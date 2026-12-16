@@ -51,7 +51,7 @@ test('MCP --full: catalogue blocks lists every id in order; an insert and a sett
     const cat = await withKit.call('catalogue', { what: 'blocks' })
     assert.equal(cat.error, false)
     const rows = cat.json.rows as { block: string }[]
-    assert.deepEqual(rows.map((r) => r.block), ['shadcn.accordion', 'shadcn.alert', 'shadcn.aspect-ratio', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.badge', 'shadcn.breadcrumb', 'shadcn.bubble', 'shadcn.button', 'shadcn.button-group', 'shadcn.card', 'shadcn.checkbox', 'shadcn.collapsible', 'shadcn.dialog', 'shadcn.empty', 'shadcn.field', 'shadcn.field-layout', 'shadcn.field-separator', 'shadcn.field-text', 'shadcn.form', 'shadcn.input', 'shadcn.input-group', 'shadcn.item', 'shadcn.item-group', 'shadcn.label', 'shadcn.kbd', 'shadcn.marker', 'shadcn.message', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.progress', 'shadcn.radio-group', 'shadcn.native-select', 'shadcn.pagination', 'shadcn.switch', 'shadcn.table', 'shadcn.textarea', 'shadcn.typography'])
+    assert.deepEqual(rows.map((r) => r.block), ['shadcn.accordion', 'shadcn.alert', 'shadcn.alert-dialog', 'shadcn.aspect-ratio', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.badge', 'shadcn.breadcrumb', 'shadcn.bubble', 'shadcn.button', 'shadcn.button-group', 'shadcn.card', 'shadcn.checkbox', 'shadcn.collapsible', 'shadcn.dialog', 'shadcn.empty', 'shadcn.field', 'shadcn.field-layout', 'shadcn.field-separator', 'shadcn.field-text', 'shadcn.form', 'shadcn.input', 'shadcn.input-group', 'shadcn.item', 'shadcn.item-group', 'shadcn.label', 'shadcn.kbd', 'shadcn.marker', 'shadcn.message', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.progress', 'shadcn.radio-group', 'shadcn.native-select', 'shadcn.pagination', 'shadcn.switch', 'shadcn.table', 'shadcn.textarea', 'shadcn.typography'])
 
     // unknown 3: what the kit adds to the one reply an agent reads to learn the blocks
     const bareText = (await without.call('catalogue', { what: 'blocks' })).text
@@ -149,7 +149,7 @@ test('surface: shadcn.dialog is refused with surface.overlay and surface.height,
   for (const p of r.problems) assert.equal(p.code, 'POLICY_VIOLATION')
   // the layer, its commands and the fixed overlay are overlay problems, and the layer's 100vh a height problem
   assert.deepEqual([...new Set(r.problems.map((p) => p.rule))].sort(), ['surface.height', 'surface.overlay'])
-  assert.ok(r.problems.filter((p) => p.rule === 'surface.overlay').length >= 5)
+  assert.ok(r.problems.filter((p) => p.rule === 'surface.overlay').length >= 6)
   // shadcn.dialog is not in profile.blocks, and the refusal names the overlay and height rules only: no surface.block problem comes with it
   assert.ok(!profile.blocks.includes('shadcn.dialog'))
   assert.ok(r.problems.every((p) => p.rule !== 'surface.block'))

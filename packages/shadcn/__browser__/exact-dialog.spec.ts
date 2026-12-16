@@ -62,10 +62,9 @@ const nodeOf = (n: Node, id: string): Node => {
   return found
 }
 
-// An open dialog: the content and each part of it, in every cell. 2 px over at 1280 and 834 px is the X (a half pixel of the centred content); 390 px is exact.
-const X = [2, 2, 2, 2, 0, 0]
+// An open dialog: the content and each part of it, in every cell.
 const ZERO = [0, 0, 0, 0, 0, 0]
-for (const [name, figs] of [['content', X], ['header', X], ['title', X], ['description', ZERO], ['footer', ZERO], ['cancel', ZERO], ['save', ZERO]] as const)
+for (const [name, figs] of [['content', ZERO], ['header', ZERO], ['title', ZERO], ['description', ZERO], ['footer', ZERO], ['cancel', ZERO], ['save', ZERO]] as const)
   test(`open dialog: ${name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
     const cells = await run(open, page, SEL[name], REST, { click: OPEN })
     assert.equal(cells.length, 6)
@@ -81,7 +80,7 @@ test('open dialog: the close X at rest, hover and focus-visible, as rendered (th
   t.diagnostic(line(cells))
   pinned(cells, OUTLINE)
   figures(cells, Array(6).fill(184), OUTLINE)
-  figures(cells, [2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0], (c) => !OUTLINE(c))
+  figures(cells, Array(12).fill(0), (c) => !OUTLINE(c))
 })
 test('open dialog: the close X is exact in every cell with the outline removed on both pages', { timeout: 180_000 }, async (t) => {
   const cells = await run(withCss(open), withCss(page), SEL.close, STATES, { click: OPEN })

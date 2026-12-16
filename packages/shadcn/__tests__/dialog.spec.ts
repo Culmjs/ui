@@ -77,12 +77,12 @@ test('it validates on a site, as a second dialog beside the first', () => {
   assert.deepEqual(validateSite(site, registry), [])
 })
 
-test('a surface refuses it: the layer, the commands that open or close it and the fixed overlay (surface.overlay), and the 100vh of the layer (surface.height)', (t) => {
+test('a surface refuses it: the layer, the commands that open or close it and the fixed overlay and content (surface.overlay), and the 100vh of the layer (surface.height)', (t) => {
   const problems = validateSite(siteWith(inserted()), registry, PROFILE)
   t.diagnostic(JSON.stringify(problems))
   assert.deepEqual(
     problems.map((p) => [p.code, p.rule, p.nodeId]),
-    [['trigger', 'surface.overlay'], ['panel', 'surface.height'], ['panel', 'surface.overlay'], ['overlay', 'surface.overlay'], ['cancel', 'surface.overlay'], ['save', 'surface.overlay'], ['close', 'surface.overlay']].map(([id, rule]) => ['POLICY_VIOLATION', rule, `d1.${id}`]),
+    [['trigger', 'surface.overlay'], ['panel', 'surface.height'], ['panel', 'surface.overlay'], ['overlay', 'surface.overlay'], ['content', 'surface.overlay'], ['cancel', 'surface.overlay'], ['save', 'surface.overlay'], ['close', 'surface.overlay']].map(([id, rule]) => ['POLICY_VIOLATION', rule, `d1.${id}`]),
   )
 })
 
@@ -129,10 +129,13 @@ test('the footer is a row, right aligned, 8 px apart, and a column on a phone; t
   assert.deepEqual([header.style?.base?.gap, header.style?.phone?.textAlign], [8, 'center'])
 })
 
-test('the content is shadcn\'s numbers: 24 padding, 16 gap, 10 px corners, a border, the shadow lg, 512 px at most; the overlay is a fixed node over the viewport', () => {
+test('the content is shadcn\'s numbers: 24 padding, 16 gap, 10 px corners, a border, the shadow lg, 512 px at most, fixed and centred as shadcn\'s is; the overlay is a fixed node over the viewport', () => {
   const root = inserted()
   const b = find(root, 'd1.content')!.style!.base!
   assert.deepEqual([b.padding, b.gap, b.radius, b.maxWidth, b.border, b.shadow, b.bg], [24, 16, 10, { n: 512, unit: 'px' }, { width: 1, color: { style: 'shadcn-border' } }, { style: 'shadcn-shadow-lg' }, { style: 'shadcn-background' }])
+  // `fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] max-w-[calc(100%-2rem)]`: 50% from the top and a half-height lift, 16 px from each side, centred between them
+  assert.deepEqual([b.position, b.place, b.move], ['fixed', 'center', { x: { n: 0, unit: 'px' }, y: { n: -50, unit: '%' } }])
+  assert.deepEqual(b.inset, { top: { n: 50, unit: '%' }, right: { n: 16, unit: 'px' }, left: { n: 16, unit: 'px' } })
   const o = find(root, 'd1.overlay')!.style!.base!
   assert.deepEqual([o.position, o.bg], ['fixed', OVERLAY])
   assert.deepEqual(o.inset, { top: { n: 0, unit: 'px' }, right: { n: 0, unit: 'px' }, bottom: { n: 0, unit: 'px' }, left: { n: 0, unit: 'px' } })
@@ -160,4 +163,13 @@ test('it is the shadcn.dialog guide: 500 characters or fewer, says it is site on
   const g = registry.blocks().find((b) => b.id === 'shadcn.dialog')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/site only/i.test(g) && /cancelLabel, saveLabel/.test(g))
+})
+
+// Every button of the block has its tap-target allow by part name.
+test('every button node of the inserted tree has a tap-target allow for its part', () => {
+  const walk = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(walk)]
+  const buttons = walk(inserted()).filter((n) => n.kind === 'button').map((n) => n.id.replace(/^d1\./, ''))
+  assert.deepEqual(buttons.sort(), ['cancel', 'close', 'save', 'trigger'])
+  for (const part of buttons) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === 'shadcn.dialog' && a.part === part), part)
+  for (const a of ui.allow!.filter((a) => a.block === 'shadcn.dialog')) assert.ok(buttons.includes(a.part!), `${a.part} is no button of the block`)
 })

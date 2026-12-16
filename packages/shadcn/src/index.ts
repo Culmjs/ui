@@ -14,6 +14,7 @@ import { button } from './blocks/button.ts'
 import { paginationBlock } from './blocks/pagination.ts'
 import { buttonGroup } from './blocks/button-group.ts'
 import { cardBlock } from './blocks/card.ts'
+import { alertDialog } from './blocks/alert-dialog.ts'
 import { collapsible } from './blocks/collapsible.ts'
 import { dialog } from './blocks/dialog.ts'
 import { checkboxBlock } from './blocks/checkbox.ts'
@@ -95,8 +96,12 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'cancel' },
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'save' },
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'close' },
+    // the alert dialog's trigger and Cancel are the outline button and Continue the default button, 36 px
+    { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'trigger' },
+    { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'cancel' },
+    { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'action' },
   ],
-  blocks: [accordion, alertBlock, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography],
+  blocks: [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography],
 }
 
 export default plugin

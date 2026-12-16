@@ -86,13 +86,13 @@ const navChildren = () => [
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
-// The overlays are on a page of their own: the dialog's content (an overlay, a card of text, three buttons) does not fit the kit page under core's 16,000 byte css ceiling.
+// The overlays are on a page of their own: the dialogs' content (an overlay, a card of text, three buttons each) does not fit the kit page under core's 16,000 byte css ceiling.
 const overlaysChildren = () => [
   {
     kind: 'column',
     id: 'overlays',
     style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16, align: 'start' } },
-    children: [{ block: 'shadcn.dialog', id: 'dlg2' }],
+    children: [{ block: 'shadcn.dialog', id: 'dlg2' }, { block: 'shadcn.alert-dialog', id: 'adlg2' }],
   },
 ]
 // the pagination on a page of its own too: its default look is 7,411 B of css (a button's style on each number, and on the two buttons of Previous and Next each), which, at 6,225 B, took the navigation page over the ceiling (16,213 B); two looks side by side
@@ -169,7 +169,7 @@ const controlsChildren = () => [
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
-/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `controls` the page holds the form controls instead (`controlsChildren`). With `overlays` the page holds the overlays (`overlaysChildren`: the dialog). With `pagination` the page holds the pagination (`pagesChildren`). With `navigation` the page holds the navigation blocks instead (`navChildren`: the button groups and the breadcrumb). With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action), the small button and the contact form too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
+/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `controls` the page holds the form controls instead (`controlsChildren`). With `overlays` the page holds the overlays (`overlaysChildren`: the dialog and the alert dialog). With `pagination` the page holds the pagination (`pagesChildren`). With `navigation` the page holds the navigation blocks instead (`navChildren`: the button groups and the breadcrumb). With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action), the small button and the contact form too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
 export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false, display = false, controls = false, navigation = false, pagination = false, overlays = false): Promise<string> {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))

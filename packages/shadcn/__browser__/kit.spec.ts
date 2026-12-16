@@ -78,15 +78,16 @@ test('folder site: culm check on the pagination page finds nothing but the allow
     await removeSite(site)
   }
 })
-// The overlays are on a page of their own: the dialog is closed, and culm check measures what is drawn, so it reads the trigger (the outline button, 36 px, allowed by name) and not the closed dialog's buttons.
+// The overlays are on a page of their own: the dialog is closed, and culm check measures what is drawn, so it reads the two triggers (the outline button, 36 px, allowed by name) and not the closed dialogs' buttons.
 // The 16 px close X is under the 24 px floor of an allow, so check would report it if it were drawn (gap tap-floor); the page is measured closed, which is how a visitor first sees it.
-test('folder site: culm check on the overlays page measures the closed dialog\'s trigger only, allowed (the close X is not drawn)', async () => {
+test('folder site: culm check on the overlays page measures the closed dialogs\' two triggers only, allowed (the close X is not drawn)', async () => {
   const site = await kitSite(undefined, false, false, false, false, false, true)
   try {
     const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
     assert.equal(r.status, 0, r.stdout + r.stderr)
-    assert.match(r.stdout, /: 1 findings \(1 allowed\), 0 not measured\./)
+    assert.match(r.stdout, /: 2 findings \(2 allowed\), 0 not measured\./)
     assert.match(r.stderr, /Button "Trigger" is 115 x 36 px on phone/)
+    assert.match(r.stderr, /Button "Trigger" is 116 x 36 px on phone/)
   } finally {
     await removeSite(site)
   }

@@ -1,0 +1,154 @@
+import test, { before } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import type { Node } from '@culmjs/core'
+import ui from '../src/index.ts'
+import { buildReference, gate, openPage } from '@culmjs/ui-base'
+import type { State } from '@culmjs/ui-base'
+import { fails, figures, line, pinned, withCss } from './pins.ts'
+
+const registry = createRegistry()
+registry.use(ui)
+const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
+const REF = new URL('../../base/gate/reference/shadcn/', import.meta.url)
+
+let closed: string
+let open: string
+let page: string
+before(async () => {
+  const theme = readFileSync(new URL('theme.css', REF), 'utf8')
+  closed = await buildReference(readFileSync(new URL('alert-dialog.html', REF), 'utf8'), theme)
+  open = await buildReference(readFileSync(new URL('alert-dialog-open.html', REF), 'utf8'), theme)
+  page = culmPage()
+})
+
+// alert-dialog.html: the trigger alone; alert-dialog-open.html: the trigger under the overlay, and the content (R7: static markup with data-state="open")
+export function culmPage(edit: (block: Node) => void = () => {}): string {
+  const site = emptySite('Ada', look)
+  const root = site.pages[0].root
+  root.style = { base: { padding: 24, gap: 16 } }
+  const r = insertBlock(registry, 'shadcn.alert-dialog', 'default', 'ad1')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  edit(r.root as Node)
+  root.children = [r.root as Node]
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+  return compiled.html
+}
+const TRIGGER = 'main button'
+const OPEN = ['main button']
+const SEL = {
+  content: '[data-slot=alert-dialog-content], dialog > :nth-child(2)',
+  header: '[data-slot=alert-dialog-header], dialog > :nth-child(2) > :nth-child(1)',
+  title: '[data-slot=alert-dialog-title], dialog h2',
+  description: '[data-slot=alert-dialog-description], dialog h2 + p',
+  footer: '[data-slot=alert-dialog-footer], dialog > :nth-child(2) > :nth-child(2)',
+  cancel: '[data-slot=alert-dialog-cancel], dialog > :nth-child(2) > :nth-child(2) > :nth-child(1)',
+  action: '[data-slot=alert-dialog-action], dialog > :nth-child(2) > :nth-child(2) > :nth-child(2)',
+}
+const run = (reference: string, culm: string, selector: string, states: State[], opts: { click?: string[]; focus?: string } = {}) => gate({ reference, culm, selector, states, ...opts })
+const REST: State[] = ['rest']
+const STATES: State[] = ['rest', 'hover', 'focus-visible']
+
+const ZERO = [0, 0, 0, 0, 0, 0]
+const OUTLINE = (c: { state: string }) => c.state === 'focus-visible'
+const DARK_HOVER = (c: { scheme: string; state: string }) => c.scheme === 'dark' && c.state === 'hover'
+
+// Closed: the trigger is the outline button (the same cells as the dialog's trigger: 696 px over in focus-visible, 3,759 in dark hover).
+test('closed alert dialog: the trigger as rendered (dark hover and the outline over the ring are the gaps)', { timeout: 180_000 }, async (t) => {
+  const cells = await run(closed, page, TRIGGER, STATES)
+  t.diagnostic(line(cells))
+  pinned(cells, (c) => OUTLINE(c) || DARK_HOVER(c))
+  figures(cells, [696, 3759, 696, 696, 3759, 696, 696, 3759, 696], (c) => OUTLINE(c) || DARK_HOVER(c))
+  figures(cells, Array(9).fill(0), (c) => !OUTLINE(c) && !DARK_HOVER(c))
+})
+test('closed alert dialog: with the outline removed on both pages only the dark hover is over', { timeout: 180_000 }, async (t) => {
+  const cells = await run(withCss(closed), withCss(page), TRIGGER, STATES)
+  t.diagnostic(line(cells))
+  pinned(cells, DARK_HOVER)
+  figures(cells, [3759, 3759, 3759], DARK_HOVER)
+})
+
+// Open: the content and its parts at rest, every cell exact. (The title alone is not shot: shadcn's grid items are as wide as their text from 640 px, place-items-start, and a block here, so the clips differ; the header holds it and is exact.)
+for (const name of ['content', 'header', 'description', 'footer'] as const)
+  test(`open alert dialog: ${name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
+    const cells = await run(open, page, SEL[name], REST, { click: OPEN })
+    assert.equal(cells.length, 6)
+    t.diagnostic(line(cells))
+    assert.deepEqual(fails(cells), [])
+    figures(cells, ZERO)
+  })
+
+// Cancel is the exact outline button, Continue the exact default button: rest, hover and focus-visible. As rendered the gaps are the outline over the ring (outline-none) and, for the outline button, the dark hover (dark-after-state).
+test('open alert dialog: Cancel as rendered (the outline over the ring and the dark hover are the gaps)', { timeout: 180_000 }, async (t) => {
+  const cells = await run(open, page, SEL.cancel, STATES, { click: OPEN })
+  t.diagnostic(line(cells))
+  pinned(cells, (c) => OUTLINE(c) || DARK_HOVER(c))
+  figures(cells, [548, 2618, 548, 548, 2618, 548, 1464, 10844, 1464], (c) => OUTLINE(c) || DARK_HOVER(c))
+  figures(cells, Array(9).fill(0), (c) => !OUTLINE(c) && !DARK_HOVER(c))
+})
+test('open alert dialog: Cancel with the outline removed on both pages: only the dark hover is over', { timeout: 180_000 }, async (t) => {
+  const cells = await run(withCss(open), withCss(page), SEL.cancel, STATES, { click: OPEN })
+  t.diagnostic(line(cells))
+  pinned(cells, DARK_HOVER)
+  figures(cells, [2618, 2618, 10844], DARK_HOVER)
+})
+test('open alert dialog: Continue as rendered (the outline over the ring is the gap)', { timeout: 180_000 }, async (t) => {
+  const cells = await run(open, page, SEL.action, STATES, { click: OPEN })
+  t.diagnostic(line(cells))
+  pinned(cells, OUTLINE)
+  figures(cells, [800, 797, 800, 797, 2096, 2093], OUTLINE)
+  figures(cells, Array(12).fill(0), (c) => !OUTLINE(c))
+})
+test('open alert dialog: Continue is exact in every cell with the outline removed on both pages', { timeout: 180_000 }, async (t) => {
+  const cells = await run(withCss(open), withCss(page), SEL.action, STATES, { click: OPEN })
+  t.diagnostic(line(cells))
+  assert.deepEqual(fails(cells), [])
+  figures(cells, Array(18).fill(0))
+})
+
+// `sm:max-w-lg`, `sm:place-items-start sm:text-left` and `sm:flex-row` begin at 640 px (Tailwind's sm); core's phone layer ends at 600 px: the content's width, the header's alignment and the footer's arrangement, read from layout.
+test('the content is 512 px at most and the header and footer change at 600 px here and at 640 px in shadcn: between them Culm differs (gap alert-dialog-sm-breakpoint)', { timeout: 120_000 }, async () => {
+  const read = async (html: string, w: number, culm: boolean) => {
+    const p = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, 900)
+    try {
+      if (culm) {
+        const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`)
+        await p.click(b.x, b.y)
+      }
+      return await p.eval<string>(`(() => { const c = document.querySelector(${culm ? "'dialog > :nth-child(2)'" : "'[data-slot=alert-dialog-content]'"}); const h = c.children[0]; const f = c.children[1]; const a = f.children[0].getBoundingClientRect(), b = f.children[1].getBoundingClientRect(); return [Math.round(c.getBoundingClientRect().width), getComputedStyle(h).textAlign.replace('start', 'left'), a.top < b.top - 1 ? 'a above b' : b.top < a.top - 1 ? 'b above a' : 'row'].join(' ') })()`)
+    } finally {
+      await p.close()
+    }
+  }
+  const rows: [number, string, string][] = [[390, '358 center b above a', '358 center b above a'], [545, '513 center b above a', '512 center b above a'], [600, '568 center b above a', '512 center b above a'], [601, '569 center b above a', '512 left row'], [620, '588 center b above a', '512 left row'], [639, '607 center b above a', '512 left row'], [640, '512 left row', '512 left row'], [834, '512 left row', '512 left row']]
+  for (const [w, shadcn, here] of rows) {
+    assert.equal(await read(open, w, false), shadcn, `shadcn ${w}`)
+    assert.equal(await read(page, w, true), here, `Culm ${w}`)
+  }
+})
+
+// Other design: the content as a flex item of the layer, centred by the layer (position relative, a 16 px frame): the buttons' lower corners, which cross the compositor's 512 px tile edge in this layout, draw differently from shadcn's fixed, translated content.
+test('other design: the content centred by the layer instead of fixed and moved leaves the footer\'s buttons over', { timeout: 180_000 }, async (t) => {
+  const centred = (b: Node) => {
+    const panel = b.children!.find((n) => n.id.endsWith('.panel'))!
+    Object.assign(panel.style!.base!, { padding: 16, align: 'center', justify: 'center' })
+    const content = panel.children!.find((n) => n.id.endsWith('.content'))!
+    const base = content.style!.base!
+    delete base.inset
+    delete base.place
+    delete base.move
+    Object.assign(base, { position: 'relative', width: 'fill' })
+  }
+  const cells = await run(open, culmPage(centred), SEL.footer, REST, { click: OPEN })
+  t.diagnostic(line(cells))
+  pinned(cells, (c) => c.width !== 390)
+  figures(cells, [12, 19, 12, 19], (c) => c.width !== 390)
+  figures(cells, [0, 0], (c) => c.width === 390)
+})
+
+test.todo('gap outline-none: Cancel, Continue and the trigger draw the browser\'s own focus outline over the ring (a node has no outline decl): 548 px over at Cancel, 800 / 797 (light / dark) at Continue, a link (the UA outline) and 696 at the trigger, at 1280 and 834 px, 1,464 and 2,096 / 2,093 at 390 px; the cells above are measured with the outline removed on both pages')
+test.todo('gap dark-after-state: Cancel and the trigger are the outline button, whose dark hover (dark:hover:bg-input/50, dark:bg-input/30) is written after the hover layer: 2,618 px over at Cancel at 1280 and 834 px, 10,844 at 390 px (the button is full width), and 3,759 at the trigger')
+test.todo('gap alert-dialog-sm-breakpoint: shadcn\'s content is calc(100% - 2rem) wide to 639 px and sm:max-w-lg (512 px) from 640, its header is centred and its footer stacked (Continue first) below 640 px, left aligned and a row from it; core\'s layers end at 600 px (phone) and 1024 px (tablet), so the content is 512 px at most from 545 px: 568 px in shadcn and 512 here at 600 px, 607 and 512 at 639 px, and from 601 to 639 px the header is left aligned and the footer a row; the gate\'s widths 1280, 834 and 390 px are exact')
+test.todo('gap alert-dialog-cancel-link: a button that has a command cannot also have a link (core validate/tree.ts:2013), so Cancel has a label setting and no link setting; Continue is a link (the home page at first) and does not close the dialog by itself, where shadcn\'s AlertDialogAction does; not a pixel gap, the cells above are exact')

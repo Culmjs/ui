@@ -1,0 +1,145 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
+import type { Node, SiteDocument, SurfaceProfile } from '@culmjs/core'
+import ui from '../src/index.ts'
+import { OVERLAY, TRANSPARENT } from '../src/palette.ts'
+import { LOOK } from './fixture.ts'
+
+const PROFILE: SurfaceProfile = { kinds: ['column', 'row', 'box', 'text', 'button'], blocks: ['shadcn.alert-dialog'], layout: 'desktop', elements: 160, depth: 8 }
+
+const registry = createRegistry()
+registry.use(ui)
+
+const inserted = (rootId = 'ad1'): Node => {
+  const r = insertBlock(registry, 'shadcn.alert-dialog', 'default', rootId)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const set = (root: Node, key: string, value: Parameters<typeof applySetting>[3]) => {
+  const r = applySetting(registry, root, key, value)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const siteWith = (node?: Node): SiteDocument => {
+  const site = emptySite('Ada', LOOK)
+  site.pages[0].root.children = node ? [node] : []
+  return site
+}
+const find = (n: Node, id: string): Node | undefined => (n.id === id ? n : n.children?.map((c) => find(c, id)).find(Boolean))
+const nodes = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(nodes)]
+
+test('the registry has shadcn.alert-dialog: a trigger button and a dialog layer, with no island and no close X', () => {
+  const root = inserted()
+  assert.equal(registry.block('shadcn.alert-dialog')?.id, 'shadcn.alert-dialog')
+  assert.equal(find(root, 'ad1.trigger')!.props?.command, 'show-modal')
+  assert.equal(find(root, 'ad1.panel')!.props?.layer, 'dialog')
+  assert.ok(!JSON.stringify(root).includes('"island"'))
+  assert.equal(find(root, 'ad1.close'), undefined, 'an alert dialog has no Close button')
+  assert.ok(!nodes(root).some((n) => n.props?.icon), 'no icon')
+})
+
+test('insertBlock rewrites opens, so the trigger and Cancel still point at the dialog under any root id', () => {
+  for (const id of ['ad1', 'alerttwo']) {
+    const root = inserted(id)
+    assert.equal(find(root, `${id}.trigger`)!.props?.opens, `${id}.panel`)
+    assert.equal(find(root, `${id}.cancel`)!.props?.opens, `${id}.panel`)
+    assert.deepEqual(validateSite(siteWith(root), registry), [], id)
+  }
+})
+
+test('it validates as a second dialog beside the shadcn.dialog on one site', () => {
+  const site = siteWith(inserted('ad1'))
+  const d = insertBlock(registry, 'shadcn.dialog', 'default', 'd1')
+  assert.ok(d.ok)
+  site.pages[0].root.children!.push(d.root)
+  assert.deepEqual(validateSite(site, registry), [])
+})
+
+test('a surface refuses it: the layer and the commands (surface.overlay) and the 100vh of the layer (surface.height)', () => {
+  const problems = validateSite(siteWith(inserted()), registry, PROFILE)
+  assert.ok(problems.every((p) => p.code === 'POLICY_VIOLATION'))
+  assert.deepEqual([...new Set(problems.map((p) => p.rule))].sort(), ['surface.height', 'surface.overlay'])
+  assert.deepEqual(problems.filter((p) => p.rule === 'surface.overlay').map((p) => p.nodeId).sort(), ['ad1.cancel', 'ad1.content', 'ad1.overlay', 'ad1.panel', 'ad1.trigger'])
+})
+
+test('the settings are written and read back: trigger label, title, description, Cancel\'s label, Continue\'s label and link', () => {
+  let root = set(set(set(inserted(), 'label', 'Delete account'), 'title', 'Delete it?'), 'description', 'This cannot be undone.')
+  root = set(set(set(root, 'cancelLabel', 'Keep'), 'actionLabel', 'Delete'), 'actionLink', { url: 'https://example.com/delete' })
+  const s = readSettings(registry, root)
+  assert.deepEqual([s.label, s.title, s.description, s.cancelLabel, s.actionLabel], ['Delete account', 'Delete it?', 'This cannot be undone.', 'Keep', 'Delete'])
+  assert.deepEqual(s.actionLink, { url: 'https://example.com/delete' })
+  assert.deepEqual(validateSite(siteWith(root), registry), [])
+  assert.ok(isAsInserted(registry, inserted()))
+})
+
+// The guide says Cancel takes no link and Continue is a link: Cancel is a close command (a command and a link cannot go together, validate/tree.ts:2013), Continue an <a>.
+test('Cancel closes the dialog and has no link setting; Continue is a link to the home page at first and an <a> on the page', () => {
+  assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['actionLabel', 'actionLink', 'cancelLabel', 'description', 'label', 'title'])
+  const root = inserted()
+  assert.deepEqual(find(root, 'ad1.action')!.props, { label: 'Continue', link: { page: '/' } })
+  find(root, 'ad1.cancel')!.props!.link = { page: '/' }
+  assert.deepEqual(validateSite(siteWith(root), registry).map((p) => [p.nodeId, p.message]), [['ad1.cancel', 'A button with a command cannot also have a link.']])
+  const page = compilePage(siteWith(inserted()), 'home', { registry })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  const dialog = page.html.slice(page.html.indexOf('<dialog'), page.html.indexOf('</dialog>'))
+  assert.equal([...dialog.matchAll(/<button\b[^>]*command="close"/g)].length, 1, 'Cancel')
+  assert.equal([...dialog.matchAll(/<a\b[^>]*href="/g)].length, 1, 'Continue')
+})
+
+// R6: Cancel and the trigger are the exact outline button, Continue the exact default button, cloned.
+const buttonOf = (variant: string): Node => {
+  const r = insertBlock(registry, 'shadcn.button', 'default', 'b1')
+  assert.ok(r.ok)
+  return set(r.root, 'variant', variant)
+}
+test('the trigger and Cancel are shadcn.button\'s outline, Continue its default: the same style, cloned, and on a phone full width in the order flex-col-reverse gives', () => {
+  const root = inserted()
+  for (const [id, variant, order] of [['ad1.trigger', 'outline', undefined], ['ad1.cancel', 'outline', 1], ['ad1.action', 'default', 0]] as const) {
+    const { phone, ...style } = find(root, id)!.style!
+    assert.deepEqual(style, buttonOf(variant).style, id)
+    assert.notEqual(find(root, id)!.style, buttonOf(variant).style)
+    if (order !== undefined) assert.deepEqual(phone, { width: 'fill', order }, id)
+    else assert.equal(phone, undefined)
+  }
+})
+
+// Every button of the block has its tap-target allow by part name.
+test('every button node of the inserted tree has a tap-target allow for its part', () => {
+  const buttons = nodes(inserted()).filter((n) => n.kind === 'button').map((n) => n.id.replace(/^ad1\./, ''))
+  assert.deepEqual(buttons.sort(), ['action', 'cancel', 'trigger'])
+  for (const part of buttons) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === 'shadcn.alert-dialog' && a.part === part), part)
+  for (const a of ui.allow!.filter((a) => a.block === 'shadcn.alert-dialog')) assert.ok(buttons.includes(a.part!), `${a.part} is no button of the block`)
+})
+
+test('the header is 6 px apart (centred on a phone), the title 18 over 28 at weight 600, the footer a right aligned row 8 px apart that is a column on a phone', () => {
+  const root = inserted()
+  const header = find(root, 'ad1.header')!
+  assert.deepEqual([header.style?.base?.gap, header.style?.phone?.textAlign], [6, 'center'])
+  const t = find(root, 'ad1.title')!.style!.base!
+  assert.deepEqual([t.size, t.lineHeight, t.weight, t.color], [18, 28 / 18, 600, { style: 'shadcn-foreground' }])
+  const d = find(root, 'ad1.description')!.style!.base!
+  assert.deepEqual([d.size, d.lineHeight, d.weight, d.color], [14, 20 / 14, 400, { style: 'shadcn-muted-foreground' }])
+  const footer = find(root, 'ad1.footer')!
+  assert.deepEqual([footer.kind, footer.style?.base?.gap, footer.style?.base?.justify, footer.style?.phone?.direction], ['row', 8, 'end', 'column'])
+})
+
+test('the content, layer and overlay are the dialog\'s: the same numbers, shapes and order', () => {
+  const a = inserted('x')
+  const d = insertBlock(registry, 'shadcn.dialog', 'default', 'x')
+  assert.ok(d.ok)
+  for (const id of ['x.panel', 'x.overlay', 'x.content']) assert.deepEqual(find(a, id)!.style, find(d.root, id)!.style, id)
+  assert.equal(find(a, 'x.panel')!.style!.base!.bg, TRANSPARENT)
+  assert.equal(find(a, 'x.overlay')!.style!.base!.bg, OVERLAY)
+})
+
+test('the colours are palette tokens and the two named literals (TRANSPARENT, OVERLAY)', () => {
+  const hex = JSON.stringify(inserted()).match(/#[0-9a-fA-F]{6,8}/g) ?? []
+  assert.deepEqual([...new Set(hex)].sort(), [OVERLAY, TRANSPARENT].sort())
+})
+
+test('the guide is 500 characters or fewer, says it is site only, and names the settings and that there is no close X', () => {
+  const g = registry.blocks().find((b) => b.id === 'shadcn.alert-dialog')!.guide!
+  assert.ok(g.length <= 500, String(g.length))
+  assert.ok(/site only/i.test(g) && /cancelLabel, actionLabel, actionLink/.test(g) && /no close X/.test(g))
+})
