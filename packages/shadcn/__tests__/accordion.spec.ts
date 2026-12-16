@@ -27,7 +27,7 @@ const siteWith = (n: Node) => {
 const find = (n: Node, id: string): Node | undefined => (n.id === id ? n : n.children?.map((c) => find(c, id)).find(Boolean))
 const nodes = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(nodes)]
 
-test('the faq look is a named column with an empty slot holding three details, each with a summary, the name faq, no marker, and one body text', () => {
+test('the faq look is a named column with an empty slot holding three details, each with a summary, the name faq, the chevron marker, and one body text', () => {
   const root = inserted()
   assert.equal(root.kind, 'column')
   assert.equal(root.name, 'FAQ')
@@ -37,8 +37,8 @@ test('the faq look is a named column with an empty slot holding three details, e
   for (const d of root.children!) {
     assert.equal(d.kind, 'details')
     assert.equal(d.props?.name, 'faq')
-    // a native details has no lucide chevron to put in the summary; core's markers are not shadcn's (gap accordion-chevron)
-    assert.equal(d.props?.marker, 'none')
+    // core's chevron wedge, not lucide's glyph (gap accordion-chevron)
+    assert.equal(d.props?.marker, 'chevron')
     assert.equal(typeof d.props?.summary, 'string')
     assert.equal(d.children!.length, 1)
     assert.equal(d.children![0].kind, 'text')
@@ -192,4 +192,27 @@ test("each item transitions all over 150 ms (the trigger's transition-all, on th
   const items = inserted().children!
   assert.equal(items.length, 3)
   for (const d of items) assert.deepEqual(d.style?.base?.transition, { what: 'all', ms: 150, ease: 'smooth' }, d.id)
+})
+
+// core draws the wedge in `summary::after` and turns it over in `[open]` (compile/stylesRules.ts:285-286); markerMs is its transition (compile/stylesRules.ts:274-276), as the trigger's `transition-transform duration-200` is
+test('each item draws a chevron that rotates 180° over 200 ms when opened', () => {
+  for (const d of inserted().children!) assert.deepEqual([d.props?.marker, d.props?.markerMs], ['chevron', 200], d.id)
+  const page = compilePage(siteWith(inserted()), 'home', { registry })
+  assert.ok(page.ok)
+  assert.match(page.css, /summary::after\{content:"";[^}]*transform:rotate\(45deg\);transition-property:transform;transition-duration:200ms\}/)
+  assert.match(page.css, /\[open\]>summary::after\{transform:rotate\(225deg\)\}/)
+})
+
+test('setting open=2 starts the second item open', () => {
+  let root = inserted()
+  assert.equal(readSettings(registry, root).open, 'none')
+  for (const [v, want] of [['2', [false, true, false]], ['1', [true, false, false]], ['3', [false, false, true]], ['none', [false, false, false]]] as const) {
+    root = set(root, 'open', v)
+    assert.equal(readSettings(registry, root).open, v)
+    assert.deepEqual(root.children!.map((d) => d.props?.open === true), want, v)
+    const page = compilePage(siteWith(root), 'home', { registry })
+    assert.ok(page.ok)
+    assert.deepEqual([...page.html.matchAll(/<details[^>]*>/g)].map((m) => / open/.test(m[0])), want, v)
+  }
+  assert.equal(isAsInserted(registry, set(inserted(), 'open', '2')), true)
 })

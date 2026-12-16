@@ -40,7 +40,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 
 | Block | Looks | Where it goes, and the kinds a surface profile needs | Status |
 | --- | --- | --- | --- |
-| `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` | not exact yet: `accordion-chevron`, `accordion-focus-ring`, `accordion-hover-region` |
+| `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` | not exact yet: `accordion-chevron`, `accordion-focus-ring`, `accordion-hover-region`, `accordion-open-animation` |
 | `shadcn.alert` | `default`, `with-icon` | site and surface: `column`, `text`, plus `row` and `icon` for `with-icon` | exact |
 | `shadcn.alert-dialog` | `default` | site only (rules `surface.overlay` and `surface.height`) | not exact yet: `outline-none`, `dark-after-state`, `alert-dialog-sm-breakpoint`, `alert-dialog-cancel-link` (`outline-none` and `dark-after-state` via shadcn.button) |
 | `shadcn.aspect-ratio` | `16-9`, `1-1` | site and surface: `box`, `image` | exact |
@@ -96,7 +96,7 @@ The list is every script-free component of shadcn at the pinned commit except th
 - **No roles.** Core has no `role` or `aria-*` prop. `shadcn.alert` is an `<aside>` with no alert role, a field error is a paragraph, and `shadcn.progress` has no accessible value (`static` prints the percent as text).
 - **Table cells** are edited with `setText` on `<id>.rNcNt` (block id `<id>`, row N, column N, counted from 0; r0 is the header row). A row is added with `add` on `<id>.tbl`.
 - **Links on buttons.** A button's link is `{ url }`, `{ page }` or `{ email }`, never a bare string, and defaults to the home page. To give a button an action in a surface, clear its link first with `setProps {link: null}`, or the surface refuses `setAction` (rule `surface.buttonAction`).
-- **Accordion:** give each accordion on a page its own `group`. An empty group lets several items open at once.
+- **Accordion:** give each accordion on a page its own `group`. An empty group lets several items open at once. `open` (none, 1, 2 or 3) starts that item open.
 - **Forms.** Every field, select, checkbox, switch and radio group goes inside a `shadcn.form` (core refuses one elsewhere). A form posts to its own page, and the deploy host takes the POST. A checkbox, switch or radio group needs a posted name no other field in the form uses; text fields and a select left as named may share one, but a name chosen with Posts as must be free in its form. "Posts as" is a static-form setting, and a surface refuses it. An inserted `shadcn.form` cannot be removed from a site until its node-level `required` is set to false.
 - **`culm check`.** The plug-in declares an `allow` entry for each measured finding that is shadcn's own design (a 36 px button on a phone, muted text over 3:1, an avatar stack's overlap). The findings no entry can cover are the gaps `tap-floor`, `contrast-shimmer` and `contrast-disabled-addon`.
 
@@ -106,7 +106,7 @@ A page's css is capped by core at 16,000 B (`RESOURCE_LIMIT_EXCEEDED`). An empty
 
 The motion runtime is a script, not css, so the 16,000 B css ceiling does not count it: the css figures above did not move. It counts against core's own script ceilings, `timelineScript` (8,192 B) and `sharedScripts` (21,853 B). The script is 5,121 B on a page that only fades (a skeleton) and 7,655 B once it turns an svg (a spinner, or an attachment that is uploading), one copy to a page however many motions it holds, so a page with a spinner is about 8 KB of HTML larger than the same page drawn still. The sizes are pinned in `__tests__/weight.spec.ts`.
 
-Three pages are over the ceiling, and core refuses to build them: a card, the dialog, the contact form and 15 buttons on one page (21,681 B), one page holding every block (47,275 B), and the folder-site kit page with two cards (22,811 B). Put heavy blocks on separate pages (gap `page-css-ceiling`). The figures are pinned in `__tests__/weight.spec.ts`.
+Three pages are over the ceiling, and core refuses to build them: a card, the dialog, the contact form and 15 buttons on one page (21,681 B), one page holding every block (48,139 B), and the folder-site kit page with two cards (23,263 B). Put heavy blocks on separate pages (gap `page-css-ceiling`). The figures are pinned in `__tests__/weight.spec.ts`.
 
 ## Gaps
 
@@ -144,7 +144,8 @@ Beta.9 cannot express the cells below. Each block keeps its closest form, and ea
 - **contrast-shimmer.** the attachment title while uploading or processing is a gradient clipped to the letters, which `culm check` reads at 1:1.
 - **attachment-group-scroll.** core has no `scrollbar-width`, `scroll-padding`, x overscroll or scroll-driven fade, so an overflowing group shows the browser's scrollbar.
 - **attachment-focus-ring.** shadcn rings the card on `focus-within`; a node only has `:focus-visible` on itself, so the ring differs at the corners and a focused action draws no ring around the card.
-- **accordion-chevron.** a native `<details>` summary holds a string, so shadcn's lucide chevron is not drawn.
+- **accordion-chevron.** core's wedge, not lucide's glyph; currentColor, not muted-foreground. It turns over in 200 ms.
+- **accordion-open-animation.** the answer does not slide open or closed: a native `<details>` shows it at once (only the chevron moves).
 - **accordion-focus-ring.** the focused summary cannot be styled, so the 3 px trigger ring is not drawn.
 - **accordion-hover-region.** the hover underline is the item's: the pointer on the answer or the padding underlines the summary.
 - **collapsible-focus-outline.** the summary draws the browser's outline colour where shadcn's is `ring/50`.
