@@ -29,7 +29,7 @@ export const tickBlock = (id: string, name: string, guide: string, props: Record
   settings: [
     { key: 'label', label: 'Label', type: 'text', actions: [{ do: 'set', path: '$root.props.label' }] },
     { key: 'required', label: 'Required', type: 'switch', actions: [{ do: 'set', path: '$root.props.required' }] },
-    postsSetting,
+    postsSetting(),
     toggle('disabled', 'Disabled', disabledLayers),
     toggle('invalid', 'Invalid', tickInvalid, { base: { input: accent } }),
     ...extra,

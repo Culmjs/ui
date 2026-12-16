@@ -17,7 +17,7 @@ export const nativeSelectBlock: BlockDef = {
   name: 'Select',
   category: 'forms',
   guide:
-    'A drop-down list as shadcn draws it, at least 36 px tall (size sm: 32). Its options are one flat list: no optgroup. It goes inside a shadcn.form. Tier: site-only, a surface refuses it (surface.control). Its choices are not a setting: edit props.options on the node ({ value, label }, 1 to 50). It may share a posted name with text fields; a tick box may not. It posts as subject by default; contact uses name, email and message. It draws the browser arrow, not shadcn\'s chevron.',
+    'A drop-down list as shadcn draws it, at least 36 px tall (size sm: 32). Its options are one flat list: no optgroup. It goes inside a shadcn.form. Tier: site-only, a surface refuses it (surface.control). Its choices are not a setting: edit props.options on the node ({ value, label }, 1 to 50). Text fields left as named may share its name; a tick box or a Posts as choice may not. It posts as subject by default; contact uses name, email and message. It draws the browser arrow, not shadcn\'s chevron.',
   looks: [
     {
       id: 'default',
@@ -29,7 +29,7 @@ export const nativeSelectBlock: BlockDef = {
     { key: 'label', label: 'Label', type: 'text', actions: [{ do: 'set', path: '$root.props.label' }] },
     { key: 'placeholder', label: 'Placeholder', type: 'text', actions: [{ do: 'set', path: '$root.props.placeholder' }] },
     { key: 'required', label: 'Required', type: 'switch', actions: [{ do: 'set', path: '$root.props.required' }] },
-    postsSetting,
+    postsSetting(),
     {
       key: 'size',
       label: 'Size',

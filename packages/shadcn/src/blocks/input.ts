@@ -28,7 +28,7 @@ export const inputBlock: BlockDef = {
     { key: 'label', label: 'Label', type: 'text', actions: [{ do: 'set', path: '$root.props.label' }] },
     { key: 'placeholder', label: 'Placeholder', type: 'text', actions: [{ do: 'set', path: '$root.props.placeholder' }] },
     { key: 'required', label: 'Required', type: 'switch', actions: [{ do: 'set', path: '$root.props.required' }] },
-    postsSetting,
+    postsSetting(),
     toggle('disabled', 'Disabled', disabledLayers),
     toggle('invalid', 'Invalid', invalidLayers, restOf(layers)),
   ],

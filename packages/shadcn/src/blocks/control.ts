@@ -11,14 +11,14 @@ export const controlStyle: Node['style'] = {
   invalid: { shadow: ring(DESTRUCTIVE_TINT[40].light) },
 }
 
-/** The "Posts as" setting every inserted field block shares. */
-export const postsSetting: NonNullable<BlockDef['settings']>[number] = {
+/** The "Posts as" setting every inserted field block shares. It writes `post`, the name a static form sends the field under; `name` is the field's role (input or textarea, label default, length limit) and stays as the look made it. An empty value clears `post`, so the field posts under its role. */
+export const postsSetting = (path = '$root.props.post'): NonNullable<BlockDef['settings']>[number] => ({
   key: 'posts',
   label: 'Posts as',
   type: 'select',
-  options: ['name', 'email', 'subject', 'message'].map((value) => ({ label: value[0].toUpperCase() + value.slice(1), value })),
-  actions: [{ do: 'set', path: '$root.props.name' }],
-}
+  options: [{ label: 'As the field is named', value: '' }, ...['name', 'email', 'subject', 'message'].map((value) => ({ label: value[0].toUpperCase() + value.slice(1), value }))],
+  actions: [{ do: 'set', path, unsetWhenEmpty: true }],
+})
 
 /** A field with the control style. `name` is the posted name (name, email, subject or message); `label` is the node's name, by default the id capitalised. */
 export const fieldNode = (id: string, props: Record<string, unknown>, label = id[0].toUpperCase() + id.slice(1)): Node => ({

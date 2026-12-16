@@ -68,14 +68,15 @@ test('each block inserts into the contact form and validates; it keeps the kit c
 test('label, required and posts apply and read back on all three; placeholder on select', () => {
   for (const id of BLOCKS) {
     let n = make(id)
-    assert.equal(readSettings(registry, n).posts, 'subject', `${id} default reads back`)
+    assert.equal(readSettings(registry, n).posts, '', `${id} default reads as named`)
     n = set(set(n, 'label', 'Your thing'), 'required', true)
     assert.deepEqual([n.props?.label, n.props?.required], ['Your thing', true], id)
     const s = readSettings(registry, n)
     assert.deepEqual([s.label, s.required], ['Your thing', true], id)
     for (const name of ['name', 'email', 'subject', 'message']) {
       const p = set(n, 'posts', name)
-      assert.equal(p.props?.name, name)
+      assert.equal(p.props?.post, name)
+      assert.equal(p.props?.name, 'subject', `${id} ${name}: the role stays`)
       assert.equal(readSettings(registry, p).posts, name, `${id} ${name}`)
     }
     assert.deepEqual(validateSite(siteWith(inContact(n)), registry), [], id)
@@ -111,11 +112,12 @@ test('Review Focus 1: a checkbox in contact validates, a second one posting subj
     )
 })
 
-test('a select may share its posted name with a text field, but a tick box may not share with a select', () => {
+test('a select shares its default posted name with a text field left as named, but a name chosen in Posts as is unique, and a tick box may not share with a select', () => {
   const text = insertBlock(registry, 'shadcn.field', 'text', 't1')
   assert.ok(text.ok)
-  const shared = set(text.root, 'posts', 'subject')
-  assert.deepEqual(validateSite(siteWith(inContact(make('shadcn.native-select'), shared)), registry), [])
+  // contact's own name field and this one both post as name, as they always could
+  assert.deepEqual(validateSite(siteWith(inContact(make('shadcn.native-select'), text.root)), registry), [])
+  assert.ok(validateSite(siteWith(inContact(make('shadcn.native-select'), set(text.root, 'posts', 'subject'))), registry).length > 0)
   assert.ok(validateSite(siteWith(inContact(make('shadcn.native-select'), make('shadcn.checkbox'))), registry).length > 0)
 })
 

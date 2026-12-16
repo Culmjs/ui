@@ -18,6 +18,13 @@ const CEILING = 16_000
 const registry = createRegistry()
 registry.use(ui)
 
+// An explicit post name must be unique in its form (the four role names may repeat, as they always could), so a control that needs a name of its own gets one, outside the four.
+const posted = (n: Node, name: string): Node => {
+  const f = n.kind === 'field' ? n : n.children!.find((k) => k.id.endsWith('input'))!
+  f.props = { ...f.props, post: name }
+  return n
+}
+
 const block = (id: string, look: string, root: string, settings: Record<string, string | boolean> = {}): Node => {
   const r = insertBlock(registry, id, look, root)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
@@ -33,7 +40,7 @@ const block = (id: string, look: string, root: string, settings: Record<string, 
 // a form holding one field of each look, and a number and a date input
 const fieldsForm = (): Node => {
   const f = block('shadcn.form', 'signup', 'f1')
-  f.children = [...['text', 'email', 'message'].map((l, i) => block('shadcn.field', l, `fl${i}`)), block('shadcn.input', 'default', 'in3', { type: 'number', posts: 'subject' }), block('shadcn.input', 'default', 'in4', { type: 'date', posts: 'subject' }), block('shadcn.textarea', 'default', 'ta1')]
+  f.children = [...['text', 'email', 'message'].map((l, i) => block('shadcn.field', l, `fl${i}`)), posted(block('shadcn.input', 'default', 'in3', { type: 'number' }), 'pin3'), posted(block('shadcn.input', 'default', 'in4', { type: 'date' }), 'pin4'), block('shadcn.textarea', 'default', 'ta1')]
   return f
 }
 
@@ -125,15 +132,15 @@ test('css bytes per page: a card, the dialog, the contact form and 15 buttons is
 })
 test.todo('gap page-css-ceiling: a card, the dialog, the contact form and 15 buttons on one page is 19112 B, 3112 over core\'s 16,000 B per-page css ceiling')
 
-// Posted names that no other control in the table shares (a tick box may not share one), so any pair of controls validates.
+// Posted names that no other control in the table shares (a tick box and an explicit post name may not share one), so any pair of controls validates.
 const CONTROLS: Record<string, () => Node> = {
   'shadcn.field': () => block('shadcn.field', 'message', 'fl'),
   'shadcn.textarea': () => block('shadcn.textarea', 'default', 'ta1'),
-  'shadcn.input-group': () => block('shadcn.input-group', 'start', 'ig1', { posts: 'message' }),
-  'shadcn.input': () => block('shadcn.input', 'default', 'in1', { posts: 'subject' }),
+  'shadcn.input-group': () => posted(block('shadcn.input-group', 'start', 'ig1'), 'pig1'),
+  'shadcn.input': () => posted(block('shadcn.input', 'default', 'in1'), 'pin1'),
   'shadcn.native-select': () => block('shadcn.native-select', 'default', 'sl'),
-  'shadcn.checkbox': () => block('shadcn.checkbox', 'default', 'cb', { posts: 'name' }),
-  'shadcn.radio-group': () => block('shadcn.radio-group', 'default', 'rg', { posts: 'email' }),
+  'shadcn.checkbox': () => posted(block('shadcn.checkbox', 'default', 'cb'), 'pcb'),
+  'shadcn.radio-group': () => posted(block('shadcn.radio-group', 'default', 'rg'), 'prg'),
   'shadcn.switch': () => block('shadcn.switch', 'default', 'sw'), // its name is chosen in pageOf: the four names are each some other control's
 }
 const PLAIN: Record<string, () => Node> = {
@@ -262,7 +269,7 @@ test('css bytes per page: one page holding every block is over the ceiling, pinn
   const f3 = block('shadcn.form', 'signup', 'f3')
   f3.children = [block('shadcn.switch', 'default', 'sw')]
   const f2 = block('shadcn.form', 'signup', 'f2')
-  f2.children!.splice(0, 0, block('shadcn.field', 'message', 'fl'), block('shadcn.input', 'default', 'in1', { posts: 'subject' }), block('shadcn.textarea', 'default', 'ta1'), block('shadcn.input-group', 'end', 'itg2', { posts: 'message' }), block('shadcn.native-select', 'default', 'sl'), block('shadcn.radio-group', 'default', 'rg', { posts: 'name' }))
+  f2.children!.splice(0, 0, block('shadcn.field', 'message', 'fl'), posted(block('shadcn.input', 'default', 'in1'), 'pin1'), block('shadcn.textarea', 'default', 'ta1'), posted(block('shadcn.input-group', 'end', 'itg2'), 'pitg2'), block('shadcn.native-select', 'default', 'sl'), posted(block('shadcn.radio-group', 'default', 'rg'), 'prg'))
   const bytes = cssBytes(block('shadcn.button', 'default', 'b1'), block('shadcn.card', 'with-action', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.alert-dialog', 'default', 'ad1'), block('shadcn.badge', 'default', 'bg1'), block('shadcn.alert', 'default', 'al1'), block('shadcn.button-group', 'default', 'bgr1'), block('shadcn.breadcrumb', 'ellipsis', 'bc1'), block('shadcn.pagination', 'default', 'pgn1'), block('shadcn.accordion', 'faq', 'ac1'), block('shadcn.collapsible', 'default', 'co1'), block('shadcn.table', 'simple', 'tb1'), block('shadcn.aspect-ratio', '16-9', 'ar1', { src: 'https://example.com/a.jpg' }), block('shadcn.avatar', 'fallback', 'av1', { badge: 'show' }), block('shadcn.avatar-group', 'default', 'av2'), block('shadcn.empty', 'icon', 'em1'), block('shadcn.item', 'icon', 'im1'), block('shadcn.item-group', 'separated', 'itg1'), block('shadcn.progress', 'static', 'pg1'), block('shadcn.typography', 'table', 'ty1'), block('shadcn.bubble', 'link', 'bu1', { variant: 'tinted' }), block('shadcn.kbd', 'group', 'kb1'), block('shadcn.label', 'default', 'lb1'), block('shadcn.marker', 'separator', 'mk1'), block('shadcn.message', 'actions', 'me1'), block('shadcn.attachment', 'image', 'at1', { state: 'error', trigger: 'show', copy: 'show' }), block('shadcn.attachment-group', 'group', 'ag1'), block('shadcn.separator', 'default', 'sp1'), block('shadcn.skeleton', 'card', 'sk1'), block('shadcn.spinner', 'default', 'sn1'), block('shadcn.field-layout', 'responsive', 'fl1'), block('shadcn.field-text', 'error', 'ft1'), block('shadcn.field-separator', 'with-content', 'fs1'), f1, f2, f3)
   t.diagnostic(`every block on one page: ${bytes} B (+${bytes - cssBytes()} over empty; ${(100 * bytes / CEILING).toFixed(1)}% of ${CEILING})`)
   assert.equal(bytes, ALL_BLOCKS_PAGE)

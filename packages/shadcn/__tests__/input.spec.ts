@@ -62,7 +62,7 @@ test('type applies, reads back and compiles to its input type; every type valida
 test('label, placeholder, required and posts apply and read back', () => {
   let n = inserted()
   for (const [k, v] of [['label', 'Guests'], ['placeholder', '2'], ['required', true], ['posts', 'subject']] as const) n = set(n, k, v)
-  assert.deepEqual([n.props?.label, n.props?.placeholder, n.props?.required, n.props?.name], ['Guests', '2', true, 'subject'])
+  assert.deepEqual([n.props?.label, n.props?.placeholder, n.props?.required, n.props?.post, n.props?.name], ['Guests', '2', true, 'subject', 'name'])
   assert.equal(readSettings(registry, n).posts, 'subject')
 })
 

@@ -103,7 +103,7 @@ export const inputGroupBlock: BlockDef = {
   settings: [
     { key: 'placeholder', label: 'Placeholder', type: 'text', actions: [{ do: 'set', path: 'input.props.placeholder' }] },
     { key: 'required', label: 'Required', type: 'switch', actions: [{ do: 'set', path: 'input.props.required' }] },
-    { ...postsSetting, actions: [{ do: 'set', path: 'input.props.name' }] },
+    postsSetting('input.props.post'),
     { key: 'addon', label: 'Addon text', type: 'text', actions: [{ do: 'set', path: 'addon.props.runs' }] },
     { key: 'action', label: 'Button label', type: 'text', actions: [{ do: 'set', path: 'action.props.label' }] },
     toggle('disabled', 'Disabled', DISABLED, {}, ['addon', 'iconaddon', 'input', 'action']),

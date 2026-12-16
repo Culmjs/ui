@@ -85,13 +85,13 @@ test('label, placeholder, required and posts apply and read back on every look',
   }
 })
 
-test('every posts option applies, reads back (the look default included) and validates', () => {
+test('every posts option applies to props.post, leaves the role, reads back and validates; the look default reads as named', () => {
   for (const look of LOOKS) {
-    const dflt = readSettings(registry, field(look)).posts
-    assert.equal(dflt, field(look).props?.name, `${look} default reads back`)
+    assert.equal(readSettings(registry, field(look)).posts, '', `${look} default reads as named`)
     for (const name of ['name', 'email', 'subject', 'message']) {
       const n = set(field(look), 'posts', name)
-      assert.equal(n.props?.name, name)
+      assert.equal(n.props?.name, field(look).props?.name, `${look} ${name}: the role stays`)
+      assert.equal(n.props?.post, name)
       assert.equal(readSettings(registry, n).posts, name, `${look} ${name}`)
       assert.deepEqual(validateSite(siteWith(inForm(n)), registry), [], `${look} ${name}`)
     }
@@ -135,8 +135,8 @@ test('the guide is at most 500 characters and names the form, the tier and the p
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/shadcn\.form/.test(g) && /surface-safe/.test(g))
   assert.ok(/min, max or step on it makes it site-only/.test(g) && /surface\.control/.test(g), 'bounds make a field site-only')
-  assert.ok(/may share a posted name, but each then posts its own value/.test(g), 'text fields may share a name')
-  assert.ok(/tick box needs a posted name no other field in the form uses/.test(g), 'a tick box needs its own name')
+  assert.ok(/left as named may share a posted name/.test(g), 'text fields may share a name')
+  assert.ok(/a Posts as choice or a tick box needs a free one/.test(g), 'a tick box needs its own name')
 })
 
 const profile = { kinds: ['column', 'row', 'text', 'button', 'form', 'field'], blocks: ['shadcn.form', 'shadcn.field'], layout: 'desktop' as const, elements: 40, depth: 8 }
@@ -157,11 +157,11 @@ const html = (n: Node) => {
   return page.html
 }
 
-test('compiled: message is a textarea named message; posts name turns it into an input; posts leaves the email input type', () => {
+test('compiled: message is a textarea named message; posts name keeps it a textarea, posting as name; posts leaves the email input type', () => {
   assert.match(html(field('message')), /<textarea[^>]*name="message"/)
   const asName = set(field('message'), 'posts', 'name')
-  assert.match(html(asName), /<input[^>]*name="name"/)
-  assert.doesNotMatch(html(asName), /<textarea/)
+  assert.match(html(asName), /<textarea[^>]*name="name"/)
+  assert.doesNotMatch(html(asName), /<input[^>]*name="name"/)
   const email = set(field('email'), 'posts', 'subject')
   assert.equal(email.props?.input, 'email')
   assert.match(html(email), /<input[^>]*name="subject"/)

@@ -66,7 +66,7 @@ test('end: an input with pr-2 and a 24 px ghost button of the kit\'s own style, 
 test('placeholder, required, posts, addon text and button label apply and read back', () => {
   let s = inserted('start')
   for (const [k, v] of [['placeholder', 'host'], ['required', true], ['posts', 'subject'], ['addon', 'http://']] as const) s = set(s, k, v)
-  assert.deepEqual([kid(s, 'input').props?.placeholder, kid(s, 'input').props?.required, kid(s, 'input').props?.name], ['host', true, 'subject'])
+  assert.deepEqual([kid(s, 'input').props?.placeholder, kid(s, 'input').props?.required, kid(s, 'input').props?.post, kid(s, 'input').props?.name], ['host', true, 'subject', 'name'])
   assert.equal(readSettings(registry, s).posts, 'subject')
   const e = set(inserted('end'), 'action', 'Go')
   assert.equal(kid(e, 'action').props?.label, 'Go')
