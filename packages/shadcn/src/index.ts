@@ -69,22 +69,11 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.attachment', part: 'trigger' },
     // the group's cards carry the same buttons with their ids numbered (a11 to a25, trigger1 to trigger5: hidden, as the single card's), the first three cards on the group look and all five on the gallery's
     ...[1, 2, 3, 4, 5].flatMap((k) => ['a1', 'a2', 'trigger'].map((p) => ({ rule: 'tap-target' as const, block: 'shadcn.attachment-group', part: `${p}${k}` }))),
-    // the breadcrumb's links are text, 20 px tall (text-sm over 20): shadcn's own size, under the 24 px floor of an exception (gap tap-floor)
+    // the breadcrumb's links are text, 20 px tall (text-sm over 20), shadcn's own size. These two entries do nothing: core's tap floor is 24 px (FLOOR.tapSide), so an allow cannot cover a 20 px side and the findings stay (gap tap-floor, pinned in __browser__/kit.spec.ts)
     { rule: 'tap-target', block: 'shadcn.breadcrumb', part: 'l1a' },
     { rule: 'tap-target', block: 'shadcn.breadcrumb', part: 'l2a' },
-    // pagination: the number buttons are 36 px squares (shadcn's size-9) and each cover link is as large as its 36 px row
-    { rule: 'tap-target', block: 'shadcn.pagination', part: 'n1' },
-    { rule: 'tap-target', block: 'shadcn.pagination', part: 'n2' },
-    { rule: 'tap-target', block: 'shadcn.pagination', part: 'n3' },
-    { rule: 'tap-target', block: 'shadcn.pagination', part: 'pvc' },
-    { rule: 'tap-target', block: 'shadcn.pagination', part: 'nxc' },
-    // the cover link of Previous and Next lies over the row's chevron and word on purpose (the item's cover link does too)
-    { rule: 'overlap', block: 'shadcn.pagination', part: 'pvi' },
-    { rule: 'overlap', block: 'shadcn.pagination', part: 'pvw' },
-    { rule: 'overlap', block: 'shadcn.pagination', part: 'pvc' },
-    { rule: 'overlap', block: 'shadcn.pagination', part: 'nxi' },
-    { rule: 'overlap', block: 'shadcn.pagination', part: 'nxw' },
-    { rule: 'overlap', block: 'shadcn.pagination', part: 'nxc' },
+    // pagination: the number buttons are 36 px squares (shadcn's size-9); Previous and Next are the 36 px ghost button (the word's, wide, and the phone's, 40 px)
+    ...['n1', 'n2', 'n3', 'pvd', 'pvm', 'nxd', 'nxm'].map((part) => ({ rule: 'tap-target' as const, block: 'shadcn.pagination', part })),
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b1' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b2' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b3' },

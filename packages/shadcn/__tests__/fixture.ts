@@ -86,7 +86,7 @@ const navChildren = () => [
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
-// the pagination on a page of its own too: its default look is 6,225 B of css (a button's style on each number), which took the navigation page over the ceiling (16,213 B); two looks side by side
+// the pagination on a page of its own too: its default look is 7,411 B of css (a button's style on each number, and on the two buttons of Previous and Next each), which took the navigation page over the ceiling (16,213 B); two looks side by side
 const pagesChildren = () => [
   { kind: 'row', id: 'pages', style: { base: { ...wide, gap: 16, wrap: true, align: 'start' } }, children: [{ block: 'shadcn.pagination', id: 'pgn1' }, { block: 'shadcn.pagination', id: 'pgn2', look: 'numbers' }] },
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
