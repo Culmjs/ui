@@ -112,7 +112,7 @@ export const root = (kind: 'icon' | 'image', title: string, description: string)
   name: 'Attachment',
   slot: {},
   style: {
-    base: { position: 'relative', wrap: true, width: 'fit', maxWidth: pct(100), minWidth: px(160), gap: 8, align: 'center', size: 14, lineHeight: 20 / 14, color: c('card-foreground'), bg: c('card'), radius: 14, border: rest, padding: [8, 8, 8, 8] },
+    base: { position: 'relative', wrap: true, width: 'fit', maxWidth: pct(100), minWidth: px(160), gap: 8, align: 'center', size: 14, lineHeight: 20 / 14, color: c('card-foreground'), bg: c('card'), radius: 14, border: rest, padding: [8, 8, 8, 8], transition: { what: 'colour', ms: 150, ease: 'smooth' } },
     ...phoneRow(),
     dark: {},
   },

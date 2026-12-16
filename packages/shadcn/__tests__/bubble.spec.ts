@@ -238,3 +238,9 @@ test('on the other four bases the hover fits are off by the recorded levels (neu
   }
 })
 test.todo('gap bubble-hover-bases: the hover fills of secondary, muted, tinted, outline and ghost are fits measured in the gate on the neutral base; modelled on the other four bases they are off by (largest channel difference, levels of 255) stone 3, zinc 4, gray 15 and slate 18, the tinted hover in dark most (core has no colour computed from a variable and no per-scheme hover)')
+
+test('the link look transitions its colours over 150 ms (`[button,a]:transition-colors`) in every variant; the text look, which never hovers, has none', () => {
+  const want = { what: 'colour', ms: 150, ease: 'smooth' }
+  for (const v of VARIANTS) assert.deepEqual(find(set(inserted('link'), 'variant', v), 'link').style?.base?.transition, want, v)
+  assert.equal(find(inserted('default'), 'content').style?.base?.transition, undefined)
+})

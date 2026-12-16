@@ -12,7 +12,7 @@ const item = (i: number, q: string, a: string): Node => ({
   slot: {},
   props: { summary: q, name: 'faq', marker: 'none' },
   style: {
-    base: { padding: [16, 0, 16, 0], size: 14, lineHeight: 20 / 14, weight: 500, color: c('foreground'), overflow: 'scroll-y', ...(i < 3 ? { borderBottom: { width: 1, color: c('border') } } : {}) },
+    base: { padding: [16, 0, 16, 0], size: 14, lineHeight: 20 / 14, weight: 500, color: c('foreground'), overflow: 'scroll-y', transition: { what: 'all', ms: 150, ease: 'smooth' }, ...(i < 3 ? { borderBottom: { width: 1, color: c('border') } } : {}) },
     hover: { underline: true },
   },
   children: [

@@ -280,3 +280,16 @@ test('header off changes only the tags: the first row keeps its 40 px height, we
   assert.equal(head.children![0].style?.base?.weight, 500)
   assert.deepEqual(head.children![0].style?.base?.height, px(40))
 })
+
+// Core's table-row takes PAINT and cursor only (document/kinds.ts:448), so `transition` is refused on it (INVALID_NODE) and a row's hover fill cannot fade in beta.9.
+test('rows carry no transition: core refuses it on a table-row', () => {
+  for (const row of inserted('tb1', 'full').children![0].children!) assert.equal(row.style?.base?.transition, undefined, row.id)
+})
+test.todo('gap table-row-transition: shadcn rows say `transition-colors` (150 ms), but core\'s table-row takes only paint and cursor (document/kinds.ts:448), so a row\'s hover fill changes at once; core plan: allow transition on table-row')
+
+test('table footer row hovers like a body row (hover:bg-muted/50)', () => {
+  const rows = inserted('tb1', 'full').children![0].children!
+  const [body, footer] = [rows[1], rows[4]]
+  assert.deepEqual(footer.style?.hover, body.style?.hover)
+  assert.deepEqual(footer.style?.hover, { bg: c('muted-50') })
+})

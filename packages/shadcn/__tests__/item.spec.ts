@@ -33,7 +33,7 @@ const words = (n: Node) => (n.props?.runs as { text: string }[])[0].text
 test('the item is a wrapping row: 16 px gap and padding, an 8 px radius, a transparent 1 px border, 14 px text; media, content and actions', () => {
   const root = inserted('icon')
   assert.deepEqual([root.kind, root.name, root.slot], ['row', 'Item', {}])
-  assert.deepEqual(root.style!.base, { position: 'relative', wrap: true, align: 'center', gap: 16, padding: 16, radius: 8, border: { width: 1, color: TRANSPARENT }, size: 14, lineHeight: 20 / 14 })
+  assert.deepEqual(root.style!.base, { position: 'relative', wrap: true, align: 'center', gap: 16, padding: 16, radius: 8, border: { width: 1, color: TRANSPARENT }, size: 14, lineHeight: 20 / 14, transition: { what: 'colour', ms: 100, ease: 'smooth' } })
   assert.deepEqual(root.style!.phone, { direction: 'row' })
   assert.deepEqual(root.children!.map((n) => n.id), ['it1.header', 'it1.media', 'it1.content', 'it1.actions', 'it1.footer', 'it1.cover'])
 })
@@ -192,4 +192,15 @@ test('the header and footer are hidden full-width rows; showHeader, showFooter a
   assert.equal(readSettings(registry, bare).descriptionShown, 'hide')
   assert.equal((find(bare, 'it1.description').style!.base as Record<string, unknown>).hidden, true)
   assert.equal(readSettings(registry, set(bare, 'descriptionShown', 'show')).descriptionShown, 'show')
+})
+
+// shadcn's item says `transition-colors duration-100`, not Tailwind's 150 ms default.
+test("the item transitions its colours over 100 ms (transition-colors duration-100), in every look, variant and size, and linked", () => {
+  const want = { what: 'colour', ms: 100, ease: 'smooth' }
+  for (const look of ['default', 'icon', 'image']) assert.deepEqual(inserted(look).style?.base?.transition, want, look)
+  let root = inserted('default')
+  for (const [k, v] of [['variant', 'outline'], ['variant', 'muted'], ['size', 'sm'], ['linked', 'link']]) {
+    root = set(root, k, v)
+    assert.deepEqual(root.style?.base?.transition, want, `${k} ${v}`)
+  }
 })

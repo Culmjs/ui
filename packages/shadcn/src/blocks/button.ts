@@ -88,7 +88,7 @@ const iconOf = (k: string) => k.startsWith('icon')
 const sizeOptions = chooseOf(Object.fromEntries(Object.entries(sizes).map(([k, l]) => [k, { ...paths(l), ...(iconOf(k) ? { '$root.props.iconOnly': true } : {}) }])))
 const starOptions = chooseOf(Object.fromEntries(Object.keys(sizes).map((k) => [k, iconOf(k) ? { '$root.props.icon': 'star' } : {}])))
 // core's interface icons (compile/icons.ts; the table is not exported), without the brand glyphs
-const ICON_NAMES = [
+export const ICON_NAMES = [
   'copy', 'mail', 'rss', 'link', 'external', 'download', 'file', 'calendar', 'map-pin', 'book', 'users', 'award', 'phone', 'globe', 'arrow-right', 'chevron-down', 'menu', 'close', 'home', 'lock', 'help-circle', 'newspaper', 'search', 'sun', 'moon', 'printer', 'eye', 'user', 'chevron-up', 'chevron-right', 'chevron-left', 'check', 'plus', 'minus', 'star', 'heart', 'message-circle', 'bell', 'settings', 'clock', 'image', 'video', 'music', 'code', 'terminal', 'briefcase', 'graduation-cap', 'flask-conical', 'quote', 'info', 'alert-circle',
 ]
 

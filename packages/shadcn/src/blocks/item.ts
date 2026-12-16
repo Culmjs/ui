@@ -86,7 +86,8 @@ export const item = (m: Node): Node => ({
   kind: 'row',
   name: 'Item',
   slot: {},
-  style: { base: { position: 'relative', wrap: true, align: 'center', gap: 16, padding: 16, radius: 8, border: { width: 1, color: TRANSPARENT }, size: 14, lineHeight: 20 / 14 }, ...phoneRow },
+  // `transition-colors duration-100`: the item's own 100 ms, not Tailwind's 150 (item.tsx)
+  style: { base: { position: 'relative', wrap: true, align: 'center', gap: 16, padding: 16, radius: 8, border: { width: 1, color: TRANSPARENT }, size: 14, lineHeight: 20 / 14, transition: { what: 'colour', ms: 100, ease: 'smooth' } }, ...phoneRow },
   children: [band('header', 'Header', 'Header', 'Status'), m, content(), actions(), band('footer', 'Footer', 'Footer', 'Updated today'), cover()],
 })
 

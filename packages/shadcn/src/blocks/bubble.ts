@@ -76,7 +76,7 @@ const link = (): Node => ({
   name: 'Content',
   slot: {},
   props: { label: WORDS, link: { page: '/' } },
-  style: { base: { ...body, width: 'fit', maxWidth: pct(100), minWidth: px(0), overflow: 'clip', textAlign: 'start', ...VARIANTS.default.content.base }, hover: { ...VARIANTS.default.hover }, focus: { ...FOCUS }, dark: {} },
+  style: { base: { ...body, width: 'fit', maxWidth: pct(100), minWidth: px(0), overflow: 'clip', textAlign: 'start', transition: { what: 'colour', ms: 150, ease: 'smooth' }, ...VARIANTS.default.content.base }, hover: { ...VARIANTS.default.hover }, focus: { ...FOCUS }, dark: {} },
 })
 
 // Reactions: the 3 px ring is the card's colour; `bottom end` is the default side and align.

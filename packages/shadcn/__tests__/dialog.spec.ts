@@ -189,3 +189,7 @@ test('the X is shown and the footer Close hidden at first; the settings swap the
   const page = compilePage(siteWith(both), 'home', { registry })
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
 })
+
+test('the close X fades its opacity over 150 ms (transition-opacity), 70% to 100% on hover', () => {
+  assert.deepEqual(find(inserted(), 'd1.close')!.style?.base?.transition, { what: 'opacity', ms: 150, ease: 'smooth' })
+})

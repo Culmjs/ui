@@ -1,5 +1,6 @@
 import type { BlockDef, Color, Node } from '@culmjs/core'
 import { c, DESTRUCTIVE_TINT } from '../palette.ts'
+import { ICON_NAMES } from './button.ts'
 import { chooseOf, labels, merged, paths, type Layers } from './style.ts'
 
 // shadcn.badge: shadcn v4 (new-york) badge.tsx at c666d3cf. Every number is one of its Tailwind classes (px-2 is 8, py-0.5 is 2, gap-1 is 4, text-xs is 12 over 16).
@@ -51,6 +52,9 @@ const variants: Record<string, Variant> = {
 // inline-flex items-center justify-center gap-1 rounded-full text-xs font-medium whitespace-nowrap: the 12 px label is 16 px tall.
 const common: Layers = { base: { radius: 999, justify: 'center', align: 'center', gap: 4, nowrap: true, size: 12, weight: 500, lineHeight: 16 / 12 }, dark: {} }
 
+// transition-[color,box-shadow] on the <a>. Core's `colour` is colour, background and border, so the hover fill (which shadcn's own list leaves out) fades too: the owner's rule is that what moves animates.
+const transition = { what: 'colour', ms: 150, ease: 'smooth' } as const
+
 const badgeNode: Node = {
   id: 'badge',
   kind: 'row',
@@ -66,7 +70,7 @@ const linkNode: Node = {
   name: 'Badge link',
   slot: {},
   props: { label: 'Badge', link: { page: '/' } },
-  style: structuredClone(merged(common, variants.default.link)),
+  style: structuredClone(merged({ ...common, base: { ...common.base, transition } }, variants.default.link)),
 }
 // An invisible wrapper: the variant's paths name the `badge` or the `link` node, and a setting skips a node its look lacks.
 const wrap = (child: Node): Node => ({ id: 'root', kind: 'row', name: 'Badge', slot: {}, style: { base: { width: 'fit' } }, children: [child] })
@@ -79,7 +83,7 @@ export const badge: BlockDef = {
   name: 'Badge',
   category: 'content',
   guide:
-    'A short word in a pill. Variants: default, secondary, destructive, outline, ghost, link. Looks: default (a span, text in a row) and link (an <a>: hover and focus show, set its link and linkLabel; label does not reach it). Safe in a surface: the profile needs the row and text kinds (button for link) and shadcn.badge in blocks. Keep the label to a word or two.',
+    'A short word in a pill. Variants: default, secondary, destructive, outline, ghost, link. Looks: default (a span, text in a row) and link (an <a>: hover and focus show, set its link, linkLabel and icon; label does not reach it). Safe in a surface: the profile needs the row and text kinds (button for link) and shadcn.badge in blocks. Keep the label to a word or two.',
   looks: [
     { id: 'default', name: 'Default', tree: wrap(badgeNode) },
     { id: 'link', name: 'Link', tree: wrap(linkNode) },
@@ -96,5 +100,7 @@ export const badge: BlockDef = {
       options: labels(variants),
       actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(Object.entries(variants).map(([k, v]) => [k, writes(v)]))), default: 'default' }],
     },
+    // [&>svg]:size-3 with gap-1: the <a> is a button, which draws its icon at 1em (the 12 px font) beside the 4 px gap. Like linkLabel, it reaches the link look only: the span look has no icon kind, so a surface of rows and text keeps taking it.
+    { key: 'icon', label: 'Icon', type: 'select', options: [{ label: 'none', value: '' }, ...ICON_NAMES.map((value) => ({ label: value, value }))], actions: [{ do: 'set', path: 'link.props.icon', unsetWhenEmpty: true }] },
   ],
 }

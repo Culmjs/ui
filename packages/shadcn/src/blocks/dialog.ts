@@ -76,7 +76,7 @@ const tree: Node = {
         slot: {},
         props: { label: 'Close', command: 'close', opens: 'panel', icon: 'close', iconOnly: true },
         style: {
-          base: { position: 'absolute', inset: { top: px(16), right: px(16) }, size: 16, width: px(16), height: px(16), padding: 0, radius: 2, color: c('foreground'), opacity: 0.7 },
+          base: { position: 'absolute', inset: { top: px(16), right: px(16) }, size: 16, width: px(16), height: px(16), padding: 0, radius: 2, color: c('foreground'), opacity: 0.7, transition: { what: 'opacity', ms: 150, ease: 'smooth' } },
           hover: { opacity: 1 },
           focus: { shadow: [{ x: 0, y: 0, blur: 0, spread: 2, color: c('background') }, { x: 0, y: 0, blur: 0, spread: 4, color: c('ring') }] },
         },

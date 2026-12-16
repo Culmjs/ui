@@ -187,3 +187,9 @@ test('the shadcn.accordion guide names the tier, the kinds, the settings, and fi
   assert.ok(/1-32 lowercase letters, digits or dashes/.test(g), 'group name rule')
   assert.ok(/no script/i.test(g), 'no script')
 })
+
+test("each item's summary transitions all over 150 ms (the trigger's transition-all; the chevron's own markerMs is a separate gap)", () => {
+  const items = inserted().children!
+  assert.equal(items.length, 3)
+  for (const d of items) assert.deepEqual(d.style?.base?.transition, { what: 'all', ms: 150, ease: 'smooth' }, d.id)
+})

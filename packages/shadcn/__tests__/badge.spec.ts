@@ -148,3 +148,33 @@ test('the shadcn.badge guide names the tier, the kinds and the six variants, wit
   assert.ok(/row and text kinds/.test(g), 'kinds')
   for (const v of VARIANTS) assert.ok(g.includes(v), v)
 })
+
+// transition-[color,box-shadow] on the <a>; core has no box-shadow-only transition, so `colour` (colour, background, border) covers the hover fill the audit asks for.
+test('the link badge transitions its colours over 150 ms; the span badge, which never hovers, has none', () => {
+  const want = { what: 'colour', ms: 150, ease: 'smooth' }
+  for (const v of VARIANTS) {
+    const root = set(inserted('link'), 'variant', v)
+    assert.deepEqual(part(root, 'link').style?.base?.transition, want, v)
+    assert.equal(part(set(inserted('default'), 'variant', v), 'badge').style?.base?.transition, undefined, v)
+  }
+})
+
+test('badge takes an icon setting drawn at size-3 with gap-1', () => {
+  const setting = registry.block('shadcn.badge')!.settings!.find((s) => s.key === 'icon')!
+  assert.ok(setting)
+  // the <a> is a button: its icon is drawn at 1em, which is the 12 px font (size-3), 4 px from the label (gap-1)
+  const link = set(inserted('link'), 'icon', 'check')
+  assert.equal(part(link, 'link').props?.icon, 'check')
+  assert.equal(part(link, 'link').style?.base?.size, 12)
+  assert.equal(part(link, 'link').style?.base?.gap, 4)
+  assert.equal(readSettings(registry, link).icon, 'check')
+  assert.deepEqual(set(link, 'icon', ''), inserted('link'))
+  // like linkLabel, it reaches the link look only: the span look has no icon kind, so a surface of rows and text still takes it
+  assert.deepEqual(set(inserted('default'), 'icon', 'check'), inserted('default'))
+  for (const v of VARIANTS) {
+    const site = siteWith(set(set(inserted('link'), 'variant', v), 'icon', 'star'))
+    assert.deepEqual(validateSite(site, registry), [], v)
+    const page = compilePage(site, 'home', { registry })
+    assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  }
+})

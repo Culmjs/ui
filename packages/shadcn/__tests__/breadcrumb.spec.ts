@@ -176,3 +176,9 @@ test('the guide names the tier, the kinds, the looks, the settings and the link 
   for (const w of [...LOOKS, 'label1', 'label2', 'link1', 'link2', 'page', 'separator']) assert.ok(g.includes(w), w)
   assert.ok(/\{url\}, \{page\} or \{email\}/.test(g), 'link forms')
 })
+
+test('each link transitions its colours over 150 ms (transition-colors); the open page, which never hovers, has none', () => {
+  for (const look of ['default', 'ellipsis'])
+    for (const id of ['l1a', 'l2a']) assert.deepEqual(find(inserted(look), id).style?.base?.transition, { what: 'colour', ms: 150, ease: 'smooth' }, `${look} ${id}`)
+  assert.equal(find(inserted(), 'pga').style?.base?.transition, undefined)
+})

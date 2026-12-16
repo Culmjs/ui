@@ -39,7 +39,7 @@ test('an attachment is a rounded-xl bordered card row of 8 px gap and padding, 1
   const root = inserted()
   assert.deepEqual(root.style!.base, {
     position: 'relative', wrap: true, width: 'fit', maxWidth: { n: 100, unit: '%' }, minWidth: px(160), gap: 8, align: 'center', size: 14, lineHeight: 20 / 14,
-    color: c('card-foreground'), bg: c('card'), radius: 14, border: { width: 1, color: c('border') }, padding: [8, 8, 8, 8],
+    color: c('card-foreground'), bg: c('card'), radius: 14, border: { width: 1, color: c('border') }, padding: [8, 8, 8, 8], transition: { what: 'colour', ms: 150, ease: 'smooth' },
   })
   assert.deepEqual(root.children!.map((k) => k.id.split('.')[1]), ['hbox', 'vbox', 'content', 'actions', 'trigger'])
   assert.deepEqual(find(root, 'media').style!.base, { width: px(40), minWidth: px(40), height: px(40), radius: 10, bg: c('muted'), color: c('foreground'), overflow: 'clip', align: 'center', justify: 'center' })
@@ -211,4 +211,11 @@ test('the guide names the looks, the settings and the surface tier, within 500 c
   const g = registry.blocks().find((b) => b.id === 'shadcn.attachment')!.guide!
   assert.ok(g.length <= 500 && /safe in a surface/i.test(g), g)
   for (const w of [...LOOKS, ...STATES, 'size', 'orientation', 'width', 'title', 'description', 'src', 'trigger', 'actions']) assert.ok(g.includes(w), w)
+})
+
+test('the card transitions its colours over 150 ms (transition-colors) in every state, with or without a trigger', () => {
+  const want = { what: 'colour', ms: 150, ease: 'smooth' }
+  for (const look of LOOKS) assert.deepEqual(inserted(look).style?.base?.transition, want, look)
+  for (const state of STATES) assert.deepEqual(set(inserted(), 'state', state).style?.base?.transition, want, state)
+  assert.deepEqual(set(inserted(), 'trigger', 'show').style?.base?.transition, want)
 })
