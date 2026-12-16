@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { isDeepStrictEqual } from 'node:util'
 import ui from '../src/index.ts'
+import { variantLayers, VARIANTS } from '../src/blocks/button.ts'
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8')
 const SOURCE = read('../../base/gate/reference/SOURCE.md')
@@ -25,6 +27,36 @@ test('the README names every gap of SOURCE.md and a status for every block', () 
   assert.deepEqual([...new Set(named)].filter((n) => !gaps.includes(n) && n !== 'marker-focus-outline'), [])
 })
 
+// A block's row lists the gaps of every node its looks draw, an embedded shadcn.button included: outline-none for every variant, dark-after-state for outline, ghost and destructive, marked "via shadcn.button".
+// A button node is one with the button's base (weight 500, centred, no wrap, a height) whose hover layer and focus shadow are a variant's; other blocks' buttons may change other paths (radius, colour, minHeight).
+type N = { kind: string; style?: { base?: Record<string, unknown>; hover?: unknown; focus?: { shadow?: unknown } }; children?: N[] }
+const buttonVariants = (n: N, out = new Set<string>()): Set<string> => {
+  const { base, hover, focus } = n.style ?? {}
+  if (n.kind === 'button' && base?.height && base.weight === 500 && base.justify === 'center' && base.align === 'center' && base.nowrap === true)
+    for (const v of VARIANTS) if (isDeepStrictEqual(hover, variantLayers(v).hover) && isDeepStrictEqual(focus?.shadow, variantLayers(v).focus!.shadow)) out.add(v)
+  for (const c of n.children ?? []) buttonVariants(c, out)
+  return out
+}
+
+test('a block that embeds a shadcn.button lists its gaps, marked via shadcn.button', () => {
+  const embedding = new Map<string, string[]>()
+  for (const b of ui.blocks!) {
+    if (b.id === 'shadcn.button') continue
+    const used = new Set<string>()
+    for (const l of b.looks) buttonVariants(l.tree as unknown as N, used)
+    if (used.size) embedding.set(b.id, [...used])
+  }
+  // the scan finds the blocks the button style is known to reach (a floor, so a refactor that hides the button from it fails here)
+  for (const id of ['alert-dialog', 'attachment', 'attachment-group', 'bubble', 'button-group', 'card', 'dialog', 'empty', 'field-layout', 'form', 'input-group', 'item', 'item-group', 'message', 'pagination'])
+    assert.ok(embedding.has(`shadcn.${id}`), id)
+  for (const [id, variants] of embedding) {
+    const row = README.split('\n').find((l) => l.startsWith(`| \`${id}\` |`))!
+    assert.ok(row.includes('via shadcn.button'), `${id}: not marked via shadcn.button`)
+    assert.ok(row.includes('`outline-none`'), `${id} lists no outline-none`)
+    if (variants.some((v) => ['outline', 'ghost', 'destructive'].includes(v))) assert.ok(row.includes('`dark-after-state`'), `${id} (${variants}) lists no dark-after-state`)
+  }
+})
+
 test('the README carries the notices the plan requires', () => {
   assert.ok(README.includes('Not affiliated with or endorsed by shadcn.'))
   assert.ok(README.includes('Continue has 17 px side padding instead of 16'))
@@ -35,6 +67,7 @@ test('the README carries the notices the plan requires', () => {
   assert.ok(NOTICES.includes('Permission is hereby granted'))
   // lucide's paths ship in dist (spinner, pagination, breadcrumb): its ISC text and the Feather MIT portion travel with them
   assert.ok(NOTICES.includes('ISC License') && NOTICES.includes('Permission to use, copy, modify, and/or distribute this software'))
+  assert.ok(NOTICES.includes('Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.'))
   assert.ok(NOTICES.includes('Cole Bemis') && NOTICES.includes('The MIT License (MIT) (for the icons listed above)'))
   for (const b of ['shadcn.spinner', 'shadcn.pagination', 'shadcn.breadcrumb']) assert.ok(NOTICES.includes(b), b)
 })

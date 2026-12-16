@@ -44,9 +44,14 @@ icon set shadcn/ui uses (lucide-react 0.474.0 at the pinned commit):
 
 Lucide is distributed under the ISC License; the icons derived from Feather
 (chevron-left, chevron-right and more-horizontal among them) carry the MIT
-License of Feather. This is Lucide's LICENSE file at its main branch, copied
-exactly (the 0.474.0 tag's LICENSE is the ISC text alone, without the Feather
-section):
+License of Feather. The copyright notice of the 0.474.0 tag's LICENSE (the
+version the paths come from), copied exactly:
+
+  Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+The licence text that follows is Lucide's LICENSE file at its main branch,
+copied exactly (the tag's file is the ISC text alone, without the Feather
+section below):
 
 ISC License
 

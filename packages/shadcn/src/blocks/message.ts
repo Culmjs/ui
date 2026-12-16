@@ -127,7 +127,7 @@ export const messageBlock: BlockDef = {
   name: 'Message',
   category: 'content',
   guide:
-    'A chat message: an avatar (shadcn.avatar, initials), a bubble (shadcn.bubble nodes), an optional header and footer. Looks: default, bubbles (two bubbles), header-footer, actions (footer holds three ghost icon buttons) and group (two messages). Settings: align, variant, avatar, initials, text, header, headerText, footer, footerText, and the label and link of each footer button. Safe in a surface: row, column, text, button and shadcn.message.',
+    'A chat message: an avatar (shadcn.avatar, initials), a bubble (shadcn.bubble nodes), an optional header and footer. Looks: default, bubbles (two bubbles), header-footer, actions (footer of three ghost icon buttons: copy, check and close, not shadcn\'s thumbs and refresh) and group (two messages). Settings: align, variant, avatar, initials, text, header, headerText, footer, footerText, and the label and link of each footer button. Safe in a surface: row, column, text, button, shadcn.message.',
   looks: [
     { id: 'default', name: 'Default', tree: group([message(1, {})]) },
     { id: 'bubbles', name: 'Bubbles', tree: group([message(1, { bubbles: [1, 2] })]) },
