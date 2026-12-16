@@ -39,6 +39,11 @@ test('gallery: every block has a page, every composition a labelled cell, the si
       assert.ok(cell, `a cell for ${c.id} (${c.block} ${c.look})`)
       assert.ok(cell.children?.[0]?.props?.runs?.[0]?.text.startsWith(c.look as string), `the cell for ${c.id} is labelled with its look`)
     }
+    // every other cell is labelled as a sample, and there is at least one
+    const own = new Set(everyComposition().map((c) => `w${c.id}`))
+    const extra = all.filter((n) => n.id?.startsWith('w') && !own.has(n.id))
+    assert.ok(extra.length > 0, 'the gallery has sample cells')
+    for (const n of extra) assert.ok(n.children?.[0]?.props?.runs?.[0]?.text.startsWith('sample:'), `the extra cell ${n.id} is labelled as a sample`)
     // the built site has an html file per page
     for (const p of pages.slice(1)) assert.ok(existsSync(join(site, 'dist', p.replace('.json', ''), 'index.html')), `${p} is built`)
   } finally {

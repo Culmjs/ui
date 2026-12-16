@@ -1,9 +1,9 @@
 // The gallery: a Culm site with one page per shadcn.* block, each cell one composition (a look with its settings), labelled, for inspecting by eye.
-// Run: npm run gallery [-- <outDir> <lookId>]   (defaults: a folder under the OS temp dir, shadcn-neutral)
+// Run: npm run gallery [-- <outDir> <lookId>]   (defaults: a new folder under the OS temp dir, shadcn-neutral)
 // A cell is every composition of `everyComposition()`, plus labelled "sample:" cells for what that list never draws: text settings with a sample value,
 // switches off, the settings that only show in combination (bubble reactions, typography spacing).
 import { execFileSync } from 'node:child_process'
-import { mkdir, rm, symlink, writeFile, readFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, symlink, writeFile, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, walk, type Node } from '@culmjs/core'
@@ -15,7 +15,8 @@ type Comp = Record<string, unknown>
 type Setting = { key: string; type: string; options?: { value: string }[] }
 type Cell = { c: Comp; words: string; before?: Comp }
 
-const out = process.argv[2] ?? join(tmpdir(), 'culm-ui-gallery')
+// no outDir: a fresh private folder, never a fixed path that is then deleted
+const out = process.argv[2] ?? join(await mkdtemp(join(tmpdir(), 'culm-ui-gallery-')), 'site')
 const look = (ui.looks ?? []).find((l) => l.id === (process.argv[3] ?? 'shadcn-neutral'))
 if (!look) throw new Error(`no look ${process.argv[3]}; the kit has ${(ui.looks ?? []).map((l) => l.id).join(', ')}`)
 
