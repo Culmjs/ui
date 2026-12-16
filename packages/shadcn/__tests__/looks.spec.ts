@@ -31,7 +31,7 @@ for (const [, name, body] of SOURCE.matchAll(/^### (\w+)\n\n```css\n([\s\S]*?)``
 const opacity = [...SOURCE.matchAll(/^\| ([a-z-]+-\d+) \| ([a-z-]+) \| (\d+) \| ([^|]+) \|/gm)].map(([, id, v, n, where]) => ({ id, v, n: Number(n), where: where.trim() }))
 const inPalette = opacity.filter((o) => o.where === 'palette')
 
-test('the 18 base colours, the 13 opacity entries, tinted and 2 shadows, all shadcn-*, each with a dark value; 32 colours, core\'s cap', () => {
+test('the 18 base colours, the 13 opacity entries, tinted and 3 shadows, all shadcn-*, each with a dark value; 32 colours, core\'s cap', () => {
   assert.equal(palette.namespace, 'shadcn')
   const colors = palette.colors!
   assert.equal(colors.length, 32)
@@ -43,17 +43,18 @@ test('the 18 base colours, the 13 opacity entries, tinted and 2 shadows, all sha
     assert.match(x.value, /^#[0-9a-f]{6}([0-9a-f]{2})?$/)
     assert.match(x.darkValue ?? '', /^#[0-9a-f]{6}([0-9a-f]{2})?$/, x.id)
   }
-  assert.deepEqual(palette.shadows!.map((s) => s.id), ['shadcn-shadow-xs', 'shadcn-shadow-sm'])
+  assert.deepEqual(palette.shadows!.map((s) => s.id), ['shadcn-shadow-xs', 'shadcn-shadow-sm', 'shadcn-shadow-lg'])
   assert.deepEqual(registry.styles().colors, colors)
 })
 
-test('shadow-sm has 2 layers', () => {
-  const [xs, sm] = palette.shadows!
+test('shadow-sm and shadow-lg have 2 layers, shadow-xs 1', () => {
+  const [xs, sm, lg] = palette.shadows!
   assert.equal((xs.value as unknown[]).length, 1)
   assert.equal((sm.value as unknown[]).length, 2)
+  assert.equal((lg.value as unknown[]).length, 2)
 })
 
-test('the shadows are Tailwind v4\'s shadow-xs and shadow-sm from SOURCE.md', () => {
+test('the shadows are Tailwind v4\'s shadow-xs, shadow-sm and shadow-lg from SOURCE.md', () => {
   const layers = (name: string) => {
     const css = new RegExp(`--shadow-${name}: ([^;]+);`).exec(SOURCE)![1]
     return css.split(/,\s*(?=\d)/).map((l) => {
@@ -61,7 +62,7 @@ test('the shadows are Tailwind v4\'s shadow-xs and shadow-sm from SOURCE.md', ()
       return { x: +x, y: +y, blur: +(blur ?? 0), spread: +(spread ?? 0), color: `#000000${Math.round(+a * 255).toString(16).padStart(2, '0')}` }
     })
   }
-  assert.deepEqual(palette.shadows!.map((s) => s.value), [layers('xs'), layers('sm')])
+  assert.deepEqual(palette.shadows!.map((s) => s.value), [layers('xs'), layers('sm'), layers('lg')])
 })
 
 test('each of the 5 looks sets every palette colour', () => {

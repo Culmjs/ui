@@ -202,18 +202,22 @@ export const DESTRUCTIVE_TINT: Record<10 | 20 | 30 | 40 | 60 | 80 | 90, { light:
 /** shadcn's `bg-transparent`: a literal like DESTRUCTIVE_TINT, not a palette slot (core accepts `#rrggbbaa` on a node). */
 export const TRANSPARENT: Hex = '#00000000'
 
+/** shadcn's `bg-black/50`, the overlay of a dialog, as a literal like TRANSPARENT and not a palette slot (the palette is at core's cap of 32). It is #00000071, not #00000080: a modal `<dialog>` also gets the browser's own `::backdrop` (`rgba(0,0,0,.1)`, the HTML standard's rendering rules, and core has no `::backdrop` rule), so the dialog's own fill must cover what is left: 0.9 x (1 - 113/255) = 0.501 of the page shows, as under shadcn's one 50% layer. The measurement is in SOURCE.md (the dialog backdrop). */
+export const OVERLAY: Hex = '#00000071'
+
 const NAME = (k: string) => {
   const m = /^(.*?)(?:-(\d+))?$/.exec(k)!
   const s = m[1].replace(/-/g, ' ')
   return `${s[0].toUpperCase()}${s.slice(1)}${m[2] ? ` ${m[2]}%` : ''}`
 }
 
-/** The kit's colours (the neutral base) and Tailwind v4's two small shadows. A Look sets every colour. */
+/** The kit's colours (the neutral base) and Tailwind v4's three shadows (xs, sm and lg). A Look sets every colour. */
 export const palette: PluginStyles = {
   namespace: 'shadcn',
   colors: NAMES.map((k) => ({ id: `shadcn-${k}`, name: NAME(k), value: VALUES.neutral[k][0], darkValue: VALUES.neutral[k][1] })),
   shadows: [
     { id: 'shadcn-shadow-xs', name: 'Shadow xs', value: [{ x: 0, y: 1, blur: 2, spread: 0, color: '#0000000d' }] },
     { id: 'shadcn-shadow-sm', name: 'Shadow sm', value: [{ x: 0, y: 1, blur: 3, spread: 0, color: '#0000001a' }, { x: 0, y: 1, blur: 2, spread: -1, color: '#0000001a' }] },
+    { id: 'shadcn-shadow-lg', name: 'Shadow lg', value: [{ x: 0, y: 10, blur: 15, spread: -3, color: '#0000001a' }, { x: 0, y: 4, blur: 6, spread: -4, color: '#0000001a' }] },
   ],
 }

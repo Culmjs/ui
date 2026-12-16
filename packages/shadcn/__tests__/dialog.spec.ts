@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
+import { applySetting, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
 import type { Look, Node, SiteDocument, SurfaceProfile } from '@culmjs/core'
 import ui from '../src/index.ts'
+import { OVERLAY, TRANSPARENT } from '../src/palette.ts'
 
 const LOOK: Look = {
   id: 'plain',
@@ -76,49 +77,87 @@ test('it validates on a site, as a second dialog beside the first', () => {
   assert.deepEqual(validateSite(site, registry), [])
 })
 
-test('a surface refuses it with its own overlay rule', (t) => {
+test('a surface refuses it: the layer, the commands that open or close it and the fixed overlay (surface.overlay), and the 100vh of the layer (surface.height)', (t) => {
   const problems = validateSite(siteWith(inserted()), registry, PROFILE)
   t.diagnostic(JSON.stringify(problems))
-  assert.ok(problems.length > 0)
   assert.deepEqual(
-    problems.map((p) => [p.code, p.rule, p.message, p.nodeId]),
-    ['d1.trigger', 'd1.panel', 'd1.close'].map((id) => [
-      'POLICY_VIOLATION',
-      'surface.overlay',
-      'A surface cannot have a layer or a command that opens one.',
-      id,
-    ]),
+    problems.map((p) => [p.code, p.rule, p.nodeId]),
+    [['trigger', 'surface.overlay'], ['panel', 'surface.height'], ['panel', 'surface.overlay'], ['overlay', 'surface.overlay'], ['cancel', 'surface.overlay'], ['save', 'surface.overlay'], ['close', 'surface.overlay']].map(([id, rule]) => ['POLICY_VIOLATION', rule, `d1.${id}`]),
   )
 })
 
-test('trigger label, title and description are written and read back', () => {
-  const root = set(set(set(inserted(), 'label', 'Edit profile'), 'title', 'Edit profile'), 'description', 'Make changes here.')
+test('the settings are written and read back: trigger label, title, description and both buttons\' labels', () => {
+  const root = set(set(set(set(set(inserted(), 'label', 'Edit profile'), 'title', 'Edit profile'), 'description', 'Make changes here.'), 'cancelLabel', 'Dismiss'), 'saveLabel', 'Apply')
   const s = readSettings(registry, root)
-  assert.deepEqual([s.label, s.title, s.description], ['Edit profile', 'Edit profile', 'Make changes here.'])
+  assert.deepEqual([s.label, s.title, s.description, s.cancelLabel, s.saveLabel], ['Edit profile', 'Edit profile', 'Make changes here.', 'Dismiss', 'Apply'])
   assert.deepEqual(validateSite(siteWith(root), registry), [])
   assert.ok(isAsInserted(registry, inserted()))
 })
 
-test('it follows the dark scheme through look tokens and costs this much css', (t) => {
-  const css = (site: SiteDocument) => {
-    const page = compilePage(site, 'home', { registry })
-    assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
-    return page.css
+// The guide says the two buttons take no link: core refuses a button that has a command and a link.
+test('Cancel and Save changes have no link setting, and a link written on one is refused by core (a button with a command cannot also have a link)', () => {
+  assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['cancelLabel', 'description', 'label', 'saveLabel', 'title'])
+  const root = inserted()
+  find(root, 'd1.cancel')!.props!.link = { page: '/' }
+  assert.deepEqual(validateSite(siteWith(root), registry).map((p) => [p.nodeId, p.message]), [['d1.cancel', 'A button with a command cannot also have a link.']])
+})
+
+// R6: the trigger and the footer's buttons are the exact shadcn buttons of their variant, cloned.
+const buttonOf = (variant: string): Node => {
+  const r = insertBlock(registry, 'shadcn.button', 'default', 'b1')
+  assert.ok(r.ok)
+  const set = applySetting(registry, r.root, 'variant', variant)
+  assert.ok(set.ok)
+  return set.root
+}
+test('the trigger is the outline button, Cancel the outline and Save changes the default button, as shadcn.button draws them', () => {
+  const root = inserted()
+  for (const [id, variant] of [['d1.trigger', 'outline'], ['d1.cancel', 'outline'], ['d1.save', 'default']] as const) {
+    const { phone, ...style } = find(root, id)!.style!
+    assert.deepEqual(style, buttonOf(variant).style, id)
+    assert.notEqual(find(root, id)!.style, buttonOf(variant).style)
+    if (id !== 'd1.trigger') assert.deepEqual(phone, { width: 'fill', order: id === 'd1.cancel' ? 1 : 0 }, `${id} on a phone: full width, Save first`)
   }
-  const withDialog = css(siteWith(inserted()))
-  t.diagnostic(`dialog page css ${withDialog.length} bytes, empty page ${css(siteWith()).length}`)
-  assert.ok(withDialog.includes('background-color:var(--s-bg)'))
-  assert.ok(!/s-scheme-dark\) \.c\d/.test(withDialog), 'no dark rule of its own is needed')
-  assert.ok(!/#[0-9a-fA-F]{3,8}"/.test(JSON.stringify(inserted())), 'no literal colour')
-  assert.ok(!JSON.stringify(inserted()).includes('"style":"'), 'no site style')
 })
 
-test('the trigger and the close button pad to a 44 px tap target', () => {
+test('the footer is a row, right aligned, 8 px apart, and a column on a phone; the header is 8 px apart and centred on a phone', () => {
   const root = inserted()
-  for (const id of ['d1.trigger', 'd1.close']) assert.deepEqual(find(root, id)!.style?.base?.padding, [10, 16, 10, 16], id)
+  const footer = find(root, 'd1.footer')!
+  assert.equal(footer.kind, 'row')
+  assert.deepEqual([footer.style?.base?.gap, footer.style?.base?.justify, footer.style?.phone?.direction], [8, 'end', 'column'])
+  const header = find(root, 'd1.header')!
+  assert.deepEqual([header.style?.base?.gap, header.style?.phone?.textAlign], [8, 'center'])
 })
 
-test('the trigger and the close button are as wide as their label (width fit), so a lone dialog in a column does not stretch', () => {
+test('the content is shadcn\'s numbers: 24 padding, 16 gap, 10 px corners, a border, the shadow lg, 512 px at most; the overlay is a fixed node over the viewport', () => {
   const root = inserted()
-  for (const id of ['d1.trigger', 'd1.close']) assert.equal(find(root, id)!.style?.base?.width, 'fit', id)
+  const b = find(root, 'd1.content')!.style!.base!
+  assert.deepEqual([b.padding, b.gap, b.radius, b.maxWidth, b.border, b.shadow, b.bg], [24, 16, 10, { n: 512, unit: 'px' }, { width: 1, color: { style: 'shadcn-border' } }, { style: 'shadcn-shadow-lg' }, { style: 'shadcn-background' }])
+  const o = find(root, 'd1.overlay')!.style!.base!
+  assert.deepEqual([o.position, o.bg], ['fixed', OVERLAY])
+  assert.deepEqual(o.inset, { top: { n: 0, unit: 'px' }, right: { n: 0, unit: 'px' }, bottom: { n: 0, unit: 'px' }, left: { n: 0, unit: 'px' } })
+  assert.equal(find(root, 'd1.panel')!.style!.base!.bg, TRANSPARENT, 'the layer itself draws nothing: the overlay node does')
+  const children = find(root, 'd1.panel')!.children!.map((n) => n.id)
+  assert.deepEqual(children, ['d1.overlay', 'd1.content'], 'the overlay is first, so the content paints over it')
+})
+
+test('the close X is a 16 px square with a close icon, shadcn\'s 70% opacity and 100% on hover, 16 px from the top right', () => {
+  const x = find(inserted(), 'd1.close')!
+  assert.deepEqual([x.props?.icon, x.props?.iconOnly, x.props?.command], ['close', true, 'close'])
+  const b = x.style!.base!
+  assert.deepEqual([b.width, b.height, b.opacity, b.position, b.radius], [{ n: 16, unit: 'px' }, { n: 16, unit: 'px' }, 0.7, 'absolute', 2])
+  assert.deepEqual(b.inset, { top: { n: 16, unit: 'px' }, right: { n: 16, unit: 'px' } })
+  assert.equal(x.style!.hover!.opacity, 1)
+})
+
+test('the colours are palette tokens and the two named literals (TRANSPARENT, OVERLAY)', () => {
+  const json = JSON.stringify(inserted())
+  const hex = json.match(/#[0-9a-fA-F]{6,8}/g) ?? []
+  assert.deepEqual([...new Set(hex)].sort(), [OVERLAY, TRANSPARENT].sort())
+})
+
+test('it is the shadcn.dialog guide: 500 characters or fewer, says it is site only, and names the settings', () => {
+  const g = registry.blocks().find((b) => b.id === 'shadcn.dialog')!.guide!
+  assert.ok(g.length <= 500, String(g.length))
+  assert.ok(/site only/i.test(g) && /cancelLabel, saveLabel/.test(g))
 })

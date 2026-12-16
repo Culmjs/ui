@@ -117,6 +117,7 @@ const DISPLAY = [
   ['shadcn.pagination', 'default', [['active', '3']]],
   ['shadcn.accordion', 'faq', []],
   ['shadcn.collapsible', 'default', []],
+  ['shadcn.dialog', 'default', []],
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {

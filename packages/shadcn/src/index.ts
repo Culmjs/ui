@@ -90,6 +90,11 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.field-layout', part: 'action' },
     // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
     { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
+    // the dialog's trigger, Cancel and Save changes are shadcn's outline, outline and default buttons, 36 px; the close X is a 16 px square (gap tap-floor: the allow does nothing under the 24 px floor)
+    { rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' },
+    { rule: 'tap-target', block: 'shadcn.dialog', part: 'cancel' },
+    { rule: 'tap-target', block: 'shadcn.dialog', part: 'save' },
+    { rule: 'tap-target', block: 'shadcn.dialog', part: 'close' },
   ],
   blocks: [accordion, alertBlock, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography],
 }

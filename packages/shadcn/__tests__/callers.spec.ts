@@ -140,18 +140,17 @@ test('surface: insertBlock and setBlockSetting apply, and the text is drawn', ()
   assert.ok(texts(s).includes('Card description'))
 })
 
-test('surface: shadcn.dialog is refused with surface.overlay, and a block outside profile.blocks with surface.block', () => {
+test('surface: shadcn.dialog is refused with surface.overlay and surface.height, and a block outside profile.blocks with surface.block', () => {
   const s = newSurface()
   const r = s.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.dialog', look: 'default', id: 'd1' } as never])
   assert.ok(!r.ok)
   console.log(`SPIKE dialog refusal: ${JSON.stringify(r.problems)}`)
   assert.ok(r.problems.length > 0)
-  for (const p of r.problems) {
-    assert.equal(p.code, 'POLICY_VIOLATION')
-    assert.equal(p.rule, 'surface.overlay')
-    assert.equal(p.message, 'A surface cannot have a layer or a command that opens one.')
-  }
-  // shadcn.dialog is not in profile.blocks, and the refusal still names only the overlay rule: no surface.block problem comes with it
+  for (const p of r.problems) assert.equal(p.code, 'POLICY_VIOLATION')
+  // the layer, its commands and the fixed overlay are overlay problems, and the layer's 100vh a height problem
+  assert.deepEqual([...new Set(r.problems.map((p) => p.rule))].sort(), ['surface.height', 'surface.overlay'])
+  assert.ok(r.problems.filter((p) => p.rule === 'surface.overlay').length >= 5)
+  // shadcn.dialog is not in profile.blocks, and the refusal names the overlay and height rules only: no surface.block problem comes with it
   assert.ok(!profile.blocks.includes('shadcn.dialog'))
   assert.ok(r.problems.every((p) => p.rule !== 'surface.block'))
   // a block that is neither listed nor refused for its content gets surface.block
