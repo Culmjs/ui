@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
+import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
 import { LOOK } from './fixture.ts'
 
@@ -87,4 +88,23 @@ test('a tree saved with the old props.name role still compiles to the same contr
   assert.equal(renamed.props?.name, 'message')
   assert.match(html(renamed), /<textarea[^>]*name="name"/)
   assert.doesNotMatch(html(renamed), /<input[^>]*name="name"/)
+})
+
+test('the cost: a surface refuses a field given a post name (core validate/surface.ts:358), a field left as named still inserts', () => {
+  const profile = { kinds: ['column', 'row', 'text', 'button', 'form', 'field'], blocks: ['shadcn.form', 'shadcn.field'], layout: 'desktop' as const, elements: 40, depth: 8 }
+  const made = createSurface({ registry, profile, look: LOOK })
+  assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
+  const home = { page: 'home' }
+  const a = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.form', look: 'signup', id: 'f1' } as never])
+  assert.ok(a.ok, JSON.stringify(!a.ok && a.problems))
+  const field = (id: string, settings: Record<string, string>) => ({ op: 'insertBlock', tree: home, parent: 'f1', index: 0, block: 'shadcn.field', look: 'text', id, settings }) as never
+  const plain = made.surface.apply([field('f2', { label: 'Name' })])
+  assert.ok(plain.ok, JSON.stringify(!plain.ok && plain.problems))
+  const posted = made.surface.apply([field('f3', { posts: 'subject' })])
+  assert.ok(!posted.ok)
+  assert.ok(posted.problems.length > 0, 'refused')
+  for (const p of posted.problems) assert.equal(p.message, "A surface does not post its fields, so a field's post name does nothing here. Remove post.", JSON.stringify(p))
+  // the empty choice writes no post, so it is as safe as before
+  const cleared = made.surface.apply([field('f4', { posts: '' })])
+  assert.ok(cleared.ok, JSON.stringify(!cleared.ok && cleared.problems))
 })
