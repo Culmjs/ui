@@ -82,6 +82,7 @@ export const buttonStyle = styleOf()
 
 const options = (o: Record<string, Layers>) => chooseOf(Object.fromEntries(Object.entries(o).map(([k, l]) => [k, paths(l)])))
 // An icon size is a square for one svg: it writes iconOnly (the label stays for a screen reader) and a star to draw; every other size clears both.
+// A `choose` clears every path any of its options writes before it writes the chosen one (core registry/actions.ts:124), so any size change clears the icon: plain data cannot write "star only if empty". The Icon setting sets it again.
 // The star is a second action, not part of the first: a setting reads back from its first action, so a button whose icon was changed still reads as its icon size.
 const iconOf = (k: string) => k.startsWith('icon')
 const sizeOptions = chooseOf(Object.fromEntries(Object.entries(sizes).map(([k, l]) => [k, { ...paths(l), ...(iconOf(k) ? { '$root.props.iconOnly': true } : {}) }])))
@@ -97,7 +98,7 @@ export const button: BlockDef = {
   name: 'Button',
   category: 'actions',
   guide:
-    'A button as shadcn draws it. Settings: label, link, variant (default, secondary, outline, ghost, destructive, link) and size (default, xs, sm, lg, icon, icon-xs, icon-sm, icon-lg). A default button is 36 px tall. The icon sizes are squares for one icon: set props icon (a name) and iconOnly, and the label becomes its name for screen readers. With no link it is a <button>.',
+    'A button as shadcn draws it. Settings: label, link, variant (default, secondary, outline, ghost, destructive, link), size (default, xs, sm, lg, icon, icon-xs, icon-sm, icon-lg) and icon (a core icon name). A default button is 36 px tall. An icon size is a square for one icon: it draws a star and no visible label, which becomes its name for screen readers. A size change clears the icon: choose the size first, then the icon. With no link it is a <button>.',
   looks: [
     {
       id: 'default',

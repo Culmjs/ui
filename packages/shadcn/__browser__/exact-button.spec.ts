@@ -133,34 +133,76 @@ test("a linkless button compiles to <button type=button>, takes Tab focus, and m
   assert.deepEqual(fails(cells), [])
 })
 
-// The owner saw the label spill out of the square icon sizes: a size alone, set through the block's settings, must draw its icon and no visible label, at 390 too.
+// The owner saw the label spill out of the square icon sizes: a size alone, set through the block's settings, must draw its icon and no visible label, with the owner's long label, in both schemes, at 390 px too.
 test('each icon size draws an icon and no visible label, at 390 px too', { timeout: 180_000 }, async () => {
   const site = emptySite('Ada', look)
   const kids = ['icon', 'icon-xs', 'icon-sm', 'icon-lg'].map((size, i) => {
     const r = insertBlock(registry, 'shadcn.button', 'default', `i${i}`)
     assert.ok(r.ok)
-    const s = applySetting(registry, r.root, 'size', size)
-    assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
-    return s.root
+    let root = r.root
+    for (const [key, value] of [['label', 'Get started now'], ['size', size]] as const) {
+      const s = applySetting(registry, root, key, value)
+      assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+      root = s.root
+    }
+    return root
   })
   site.pages[0].root.children = kids
   const compiled = compilePage(site, 'home', { registry })
   assert.ok(compiled.ok)
-  for (const width of [1280, 390]) {
-    await withPage(compiled.html, width, async (page) => {
-      const bad = await page.eval<string[]>(`[...document.querySelectorAll('main button, button')].flatMap((b) => {
-        const r = b.getBoundingClientRect()
-        const out = []
-        if (!b.querySelector('svg')) out.push('no svg in ' + b.className)
-        for (const n of b.childNodes) {
-          if (n.nodeType === 3 && n.textContent.trim()) out.push('bare text ' + n.textContent)
-          if (n.nodeType !== 1 || n.tagName === 'svg') continue
-          const c = n.getBoundingClientRect(), hidden = c.width <= 1 && c.height <= 1
-          if (!hidden) out.push('label visible ' + n.textContent + (c.left < r.left || c.right > r.right ? ' outside the button' : ''))
-        }
-        return out
-      })`)
-      assert.deepEqual(bad, [], `${width} px`)
-    })
-  }
+  for (const width of [1280, 390])
+    for (const scheme of ['light', 'dark'] as const)
+      await withPage(compiled.html, width, async (page) => {
+        await page.setScheme(scheme)
+        const bad = await page.eval<string[]>(`[...document.querySelectorAll('button')].flatMap((b) => {
+          const r = b.getBoundingClientRect()
+          const out = []
+          if (!b.querySelector('svg')) out.push('no svg in ' + b.className)
+          if (Math.abs(r.width - r.height) > 0.5) out.push('not square: ' + r.width + ' x ' + r.height)
+          for (const n of b.childNodes) {
+            if (n.nodeType === 3 && n.textContent.trim()) out.push('bare text ' + n.textContent)
+            if (n.nodeType !== 1 || n.tagName === 'svg') continue
+            const c = n.getBoundingClientRect(), hidden = c.width <= 1 && c.height <= 1
+            if (!hidden) out.push('label visible ' + n.textContent + (c.left < r.left || c.right > r.right ? ' outside the button' : ''))
+          }
+          return out
+        })`)
+        assert.deepEqual(bad, [], `${width} px ${scheme}`)
+      })
+})
+
+// The gate compares two pages that carry the same 150 ms transition, so equal figures cannot show that a shot is settled. This asserts it: right after a hover or a focus a transition is running and the colour is not yet its end value;
+// after the gate's own SETTLE_MS (read from compare.ts, so lowering it under the duration fails here) nothing is running and the colour is the end value.
+test("a hover or a focus is mid-transition at once and settled after the gate's SETTLE_MS", { timeout: 180_000 }, async () => {
+  const settle = Number(/const SETTLE_MS = (\d+)/.exec(readFileSync(new URL('../../base/gate/compare.ts', import.meta.url), 'utf8'))![1])
+  assert.ok(settle >= 150 + 100, `SETTLE_MS ${settle} must outlast the 150 ms transition`)
+  const sel = JSON.stringify(nth(1))
+  const probe = `(() => { const b = document.querySelector(${sel}); const cs = getComputedStyle(b); return { running: document.getAnimations().filter((a) => a instanceof CSSTransition && a.playState === 'running' && a.effect.target === b).length, bg: cs.backgroundColor, shadow: cs.boxShadow } })()`
+  type Probe = { running: number; bg: string; shadow: string }
+  await withPage(noOutline(culmPage(false)), 1280, async (page) => {
+    const rect = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector(${sel}).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })()`)
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+    const rest = await page.eval<Probe>(probe)
+    await page.hover(rect.x, rect.y)
+    const early = await page.eval<Probe>(probe)
+    assert.ok(early.running > 0, 'a hover starts a transition on the button')
+    await wait(settle)
+    const hovered = await page.eval<Probe>(probe)
+    assert.equal(hovered.running, 0, 'no transition is running after SETTLE_MS')
+    assert.notEqual(hovered.bg, rest.bg, 'the hover colour is the end value')
+    assert.notEqual(early.bg, hovered.bg, 'right after the hover the colour is not yet the end value')
+    await wait(1000)
+    assert.equal((await page.eval<Probe>(probe)).bg, hovered.bg, 'the colour after SETTLE_MS is the final one')
+    // focus-visible: the ring is a box-shadow, which transition-all also moves
+    await page.hover(1, 1)
+    await wait(settle)
+    await page.focusVisible(nth(1))
+    assert.ok((await page.eval<Probe>(probe)).running > 0, 'a focus starts a transition on the button')
+    await wait(settle)
+    const focused = await page.eval<Probe>(probe)
+    assert.equal(focused.running, 0)
+    await wait(1000)
+    assert.equal((await page.eval<Probe>(probe)).shadow, focused.shadow, 'the ring after SETTLE_MS is the final one')
+    assert.notEqual(focused.shadow, 'none')
+  })
 })

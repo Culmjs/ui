@@ -178,6 +178,7 @@ test('an icon size writes iconOnly and the star icon; any other size takes both 
 })
 
 test('the icon setting writes a core icon name and reads back; a block-only name is refused', async () => {
+  // core does not export its ICONS table, so the test reads it from the installed package by path
   const names = Object.keys((await import(new URL('../../../node_modules/@culmjs/core/dist/compile/icons.js', import.meta.url).href)).ICONS)
   const setting = registry.block('shadcn.button')!.settings!.find((s) => s.key === 'icon')!
   assert.equal(setting.type, 'select')
@@ -188,4 +189,16 @@ test('the icon setting writes a core icon name and reads back; a block-only name
   assert.equal(readSettings(registry, root).icon, 'plus')
   // a changed icon leaves the size reading as the icon size
   assert.equal(readSettings(registry, root).size, 'icon-lg')
+})
+
+// core's `choose` clears every path any option writes before writing the chosen one, so a size change clears the icon (plain data cannot say "star only if empty"): pinned, with the size reading back whatever the icon is.
+test('a text button with an icon reads back its size; a size change clears the icon, and the icon setting restores it', () => {
+  for (const icon of ['mail', 'plus', 'star']) {
+    const text = set(set(inserted(), 'size', 'sm'), 'icon', icon)
+    assert.equal(readSettings(registry, text).size, 'sm', icon)
+    assert.equal(text.props?.iconOnly, undefined)
+    assert.equal(set(text, 'size', 'lg').props?.icon, undefined)
+    for (const s of ['icon', 'icon-xs', 'icon-sm', 'icon-lg']) assert.equal(readSettings(registry, set(text, 'size', 'icon-lg')).size, 'icon-lg', s)
+  }
+  assert.equal(set(set(set(inserted(), 'size', 'icon'), 'icon', 'mail'), 'icon', '').props?.icon, undefined)
 })
