@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
 import { gate, MAX_OVER } from '../src/index.ts'
 
 // The spec's first anti-goal: the gate must not be lenient. A 120 x 36 box, radius 8 px, #171717.
@@ -50,4 +51,18 @@ test('click: a closed page clicked open is the static open markup; unclicked it 
   for (const c of await gate(opts)) assert.ok(c.over > MAX_OVER, JSON.stringify(c))
   // the reference page is never clicked: clicking its summary would close it
   for (const c of await gate({ ...opts, reference: disclosure(false), click: ['summary'] })) assert.ok(c.over > MAX_OVER, JSON.stringify(c))
+})
+
+// A page that does not load in time must throw: shooting on would clip the page before it (the reference twice), two equal shots, over = 0.
+test('a page that never finishes loading: the gate throws, whichever page it is', { timeout: 60_000 }, async (t) => {
+  const sockets = new Set<import('node:net').Socket>()
+  const server = createServer(() => {}) // accepts a request and never answers it
+  server.on('connection', (s) => { sockets.add(s); s.on('close', () => sockets.delete(s)) })
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+  t.after(() => { for (const s of sockets) s.destroy(); server.close() })
+  const hung = `<!doctype html><meta charset="utf-8"><body style="margin:0"><img src="http://127.0.0.1:${(server.address() as { port: number }).port}/never"><div id="box" style="width:120px;height:36px;background:#171717"></div>`
+  const ok = box(8, '#171717')
+  const opts = { selector: '#box', states: ['rest' as const] }
+  await assert.rejects(gate({ ...opts, reference: hung, culm: ok }), /gate: file:.*reference\.html did not finish loading at 1280 px/)
+  await assert.rejects(gate({ ...opts, reference: ok, culm: hung }), /gate: file:.*culm\.html did not finish loading at 1280 px/)
 })

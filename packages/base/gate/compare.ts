@@ -38,10 +38,13 @@ const VIEWPORT_H = 900
 async function load(page: Page, url: string, width: number, pause?: number) {
   await page.send('Emulation.setDeviceMetricsOverride', { width, height: VIEWPORT_H, deviceScaleFactor: 1, mobile: false })
   await page.send('Page.navigate', { url })
-  for (let i = 0; i < 200; i++) {
-    if (await page.eval<boolean>(`location.href === ${JSON.stringify(url)} && document.readyState === 'complete'`)) break
-    await new Promise((r) => setTimeout(r, 25))
+  let loaded = false
+  for (let i = 0; i < 200 && !loaded; i++) {
+    loaded = await page.eval<boolean>(`location.href === ${JSON.stringify(url)} && document.readyState === 'complete'`)
+    if (!loaded) await new Promise((r) => setTimeout(r, 25))
   }
+  // Going on would shoot the page before it (the reference twice, if this one is the Culm page), and two equal shots read 0 px over.
+  if (!loaded) throw new Error(`gate: ${url} did not finish loading at ${width} px within 5 s`)
   await page.eval('document.fonts.ready.then(() => true)')
   if (pause !== undefined) await pauseAnimations(page, pause)
 }
