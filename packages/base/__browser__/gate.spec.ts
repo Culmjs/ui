@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
+import { compilePage, createRegistry, emptySite } from '@culmjs/core'
+import type { Node } from '@culmjs/core'
 import { gate, MAX_OVER } from '../src/index.ts'
 
 // The spec's first anti-goal: the gate must not be lenient. A 120 x 36 box, radius 8 px, #171717.
@@ -65,4 +67,23 @@ test('a page that never finishes loading: the gate throws, whichever page it is'
   const opts = { selector: '#box', states: ['rest' as const] }
   await assert.rejects(gate({ ...opts, reference: hung, culm: ok }), /gate: file:.*reference\.html did not finish loading at 1280 px/)
   await assert.rejects(gate({ ...opts, reference: ok, culm: hung }), /gate: file:.*culm\.html did not finish loading at 1280 px/)
+})
+
+// A motion core loops runs in its JS motion runtime (the Web Animations API), which starts after the page loads and replays a paused animation when its intersection observer reports. The gate must hold such a page on its first frame, not mid-turn.
+const spinning = (motion: boolean) => {
+  const site = emptySite('Ada', { id: 'plain', name: 'Plain', family: 'Minimal', brand: '#2255aa', ink: '#111111', bg: '#ffffff', headingFont: 'sys:serif', bodyFont: 'sys:sans', corners: 4, dark: 'auto' })
+  const bar: Node = { id: 'bar', kind: 'box', name: 'Bar', slot: {}, style: { base: { width: { n: 120, unit: 'px' }, height: { n: 36, unit: 'px' }, bg: '#171717' } }, ...(motion ? { motion: { trigger: 'load', repeat: 'loop', steps: [{ target: 'self', from: { rotateDeg: 0 }, to: { rotateDeg: 360 }, durationMs: 1000, ease: 'linear' }] } } : {}) } as Node
+  site.pages[0].root.style = { base: { padding: 24, align: 'start' } }
+  site.pages[0].root.children = [bar]
+  const page = compilePage(site, 'home', { registry: createRegistry() })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  return page.html
+}
+
+test('a page animated by core\'s motion runtime: pause 0 holds its first frame in every cell, equal to the same page drawn still', { timeout: 120_000 }, async () => {
+  const html = spinning(true)
+  assert.ok(html.length > spinning(false).length + 4000, 'the page carries the motion runtime')
+  const cells = await gate({ reference: spinning(false), culm: html, selector: 'main > div > :nth-child(1)', states: ['rest'], pause: 0 })
+  assert.equal(cells.length, 6)
+  for (const c of cells) assert.equal(c.over, 0, JSON.stringify(c))
 })

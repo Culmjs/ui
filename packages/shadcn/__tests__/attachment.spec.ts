@@ -170,6 +170,26 @@ test('the trigger\'s radius follows the card (13, 13 and 9 px: the card\'s radiu
   assert.deepEqual(first(set(set(root, 'state', 'error'), 'state', 'done')), first(root))
 })
 
+const SPIN = { trigger: 'load', repeat: 'loop', steps: [{ target: 'self', from: { rotateDeg: 0 }, to: { rotateDeg: 360 }, durationMs: 1000, ease: 'linear' }] }
+
+test('the uploading icon spins (the spinner block\'s motion on both spinners); every other state draws it hidden and still, so the page carries no motion script', () => {
+  // the image look has no spinner, so it never loads the script
+  const image = compilePage(siteWith(set(inserted('image'), 'state', 'uploading')), 'home', { registry })
+  assert.ok(image.ok && image.stats.scriptBytes.timeline === undefined)
+  for (const look of ['default']) {
+    const up = set(inserted(look), 'state', 'uploading')
+    assert.deepEqual([find(up, 'spinner').motion, find(up, 'vspinner').motion], [SPIN, SPIN], look)
+    const page = compilePage(siteWith(up), 'home', { registry })
+    assert.ok(page.ok && (page.stats.scriptBytes.timeline ?? 0) > 0, look)
+    for (const s of STATES.filter((x) => x !== 'uploading')) {
+      const n = set(set(inserted(look), 'state', 'uploading'), 'state', s)
+      assert.deepEqual([find(n, 'spinner').motion, find(n, 'vspinner').motion], [undefined, undefined], `${look} ${s}`)
+      const p = compilePage(siteWith(n), 'home', { registry })
+      assert.ok(p.ok && p.stats.scriptBytes.timeline === undefined, `${look} ${s}`)
+    }
+  }
+})
+
 test('the ui plug-in allows a tap target below 44 px on the two actions and the trigger', () => {
   for (const part of ['a1', 'a2', 'trigger']) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === 'shadcn.attachment' && a.part === part), part)
 })
@@ -207,9 +227,19 @@ test('a surface inserts every look; without the button kind it is refused with s
   assert.equal(m.problems[0].rule, 'surface.block')
 })
 
+// Review Focus 3: core refuses a motion in a surface (validate/surface.ts:280), so only the uploading state is site only
+test('a surface takes every state but uploading, which it refuses with surface.motion (the spinner turns)', () => {
+  const made = createSurface({ registry, profile, look: LOOK })
+  assert.ok(made.ok)
+  const ok = made.surface.apply([op('default', 'x1'), { op: 'setBlockSetting', tree: { page: 'home' }, id: 'x1', key: 'state', value: 'processing' } as never])
+  assert.ok(ok.ok, JSON.stringify(!ok.ok && ok.problems))
+  const up = made.surface.apply([{ op: 'setBlockSetting', tree: { page: 'home' }, id: 'x1', key: 'state', value: 'uploading' } as never])
+  assert.ok(!up.ok && up.problems.length > 0 && up.problems.every((p) => p.rule === 'surface.motion'), JSON.stringify(up))
+})
+
 test('the guide names the looks, the settings and the surface tier, within 500 characters', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.attachment')!.guide!
-  assert.ok(g.length <= 500 && /safe in a surface/i.test(g), g)
+  assert.ok(g.length <= 500 && /safe in a surface/i.test(g) && /uploading.*surface\.motion/i.test(g) && /spinner turns/.test(g) && !/does not turn/.test(g), g)
   for (const w of [...LOOKS, ...STATES, 'size', 'orientation', 'width', 'title', 'description', 'src', 'trigger', 'actions']) assert.ok(g.includes(w), w)
 })
 

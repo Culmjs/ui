@@ -46,16 +46,15 @@ for (const [i, c] of COMPOSITIONS.entries()) {
   })
 }
 
-// pause 250: shadcn's spinner has turned 90 degrees, Culm's has not. The spin is a gap, measured here so the first frame above is not the only evidence.
-test('shadcn.spinner 250 ms into the spin: the measured gap (the reference has turned 90 degrees, Culm has not)', { timeout: 180_000 }, async (t) => {
-  const counts: string[] = []
-  for (const [i, c] of COMPOSITIONS.entries()) {
-    const cells = await gate({ reference, culm: culmPage(), selector: nth(i + 1), states: ['rest'], pause: 250 })
-    counts.push(`${c.name}: ${cells.map((x) => `${x.width} ${x.scheme} ${x.over}`).join(', ')}`)
-    // the seek moves the reference: if a cell were within the gate here, the pause would measure nothing
-    assert.ok(cells.some((x) => x.over > MAX_OVER), `${c.name}: the quarter-turn frame equals the first frame`)
-  }
-  t.diagnostic(counts.join(' | '))
-})
-
-test.todo('gap animate-spin: core loops a motion only in its script runtime (tier 2), with no CSS-only loop, and the kit stays script-free, so a Spinner does not turn (a full turn per second, linear); mid-cycle cells are over the gate (SOURCE.md Gaps)')
+// mid-cycle: core's motion runtime animates through the Web Animations API, so the gate's pauseAnimations seeks Culm's turn as well as shadcn's (a quarter, a half and three quarters of a turn)
+for (const pause of [250, 500, 750]) {
+  test(`shadcn.spinner ${pause} ms into the spin matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
+    const counts: string[] = []
+    for (const [i, c] of COMPOSITIONS.entries()) {
+      const cells = await gate({ reference, culm: culmPage(), selector: nth(i + 1), states: ['rest'], pause })
+      counts.push(`${c.name}: ${cells.map((x) => `${x.width} ${x.scheme} ${x.over}`).join(', ')}`)
+      assert.deepEqual(fails(cells), [], c.name)
+    }
+    t.diagnostic(counts.join(' | '))
+  })
+}

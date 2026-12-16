@@ -113,7 +113,12 @@ export async function openPage(url: string, width: number, height: number): Prom
 /**
  * Freeze every running animation and CSS transition on the page at `at` ms into its cycle (default 0, the first frame), so two pages that animate are shot on the same frame.
  * Call it after each navigation: the animations belong to the document. It does nothing on a page with none.
+ * Core's JS motion runtime animates through the Web Animations API, so `getAnimations()` holds its turns too. It mounts after the fonts are ready and plays a paused animation again when its first intersection-observer callback reports the element in view: wait for one of ours (queued after the runtime's) before pausing, or a still shot lands mid-turn.
  */
 export async function pauseAnimations(page: Page, at = 0): Promise<void> {
-  await page.eval(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = ${Number(at)} } return true })()`)
+  await page.eval(`(async () => {
+    await new Promise((res) => { const io = new IntersectionObserver(() => { io.disconnect(); res() }); io.observe(document.documentElement) })
+    for (const a of document.getAnimations()) { a.pause(); a.currentTime = ${Number(at)} }
+    return true
+  })()`)
 }

@@ -31,7 +31,13 @@ test('default strokes in the ink colour and muted in muted-foreground', () => {
   assert.deepEqual((inserted('muted').props?.stroke as { color: unknown }).color, c('muted-foreground'))
 })
 
-test('both looks validate and compile to a labelled svg, with no animation (core has none)', () => {
+const SPIN = { trigger: 'load', repeat: 'loop', steps: [{ target: 'self', from: { rotateDeg: 0 }, to: { rotateDeg: 360 }, durationMs: 1000, ease: 'linear' }] }
+
+test('both looks turn once per second, linear, forever: a looping rotateDeg motion on the shape itself', () => {
+  for (const look of ['default', 'muted']) assert.deepEqual(inserted(look).motion, SPIN, look)
+})
+
+test('both looks validate and compile to a labelled svg with core\'s motion runtime (a tier 2 script, no css animation)', () => {
   for (const look of ['default', 'muted']) {
     const site = emptySite('Ada', LOOK)
     site.pages[0].root.children = [inserted(look)]
@@ -40,34 +46,36 @@ test('both looks validate and compile to a labelled svg, with no animation (core
     assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
     assert.match(page.html, /<svg[^>]*aria-label="Loading"/)
     assert.ok(!/animation|@keyframes/.test(page.css), look)
+    assert.ok((page.stats.scriptBytes.timeline ?? 0) > 0, look)
   }
 })
 
 const profile = { kinds: ['column', 'shape'], blocks: ['shadcn.spinner'], layout: 'desktop' as const, elements: 40, depth: 8 }
 const op = { op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.spinner', look: 'default', id: 'sp1' } as never
 
-test('a surface listing column, shape and shadcn.spinner inserts it; without shape it is refused with surface.kind, without the block with surface.block', () => {
+// Review Focus 3: core's surface profile refuses any node with a motion (validate/surface.ts:280, rule surface.motion), whatever kinds and blocks the profile lists
+test('a surface refuses a spinner with surface.motion, even when its profile lists column, shape and shadcn.spinner; without shape it is also refused with surface.kind, and a profile without the block gets the same surface.motion', () => {
   const made = createSurface({ registry, profile, look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
   const r = made.surface.apply([op])
-  assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
+  assert.ok(!r.ok && r.problems.length > 0 && r.problems.every((p) => p.rule === 'surface.motion'), JSON.stringify(r))
   const narrow = createSurface({ registry, profile: { ...profile, kinds: ['column'] }, look: LOOK })
   assert.ok(narrow.ok)
   const n = narrow.surface.apply([op])
   assert.ok(!n.ok)
-  assert.ok(n.problems.every((p) => p.rule === 'surface.kind'))
+  assert.ok(n.problems.some((p) => p.rule === 'surface.kind'))
   const none = createSurface({ registry, profile: { ...profile, blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(none.ok)
   const m = none.surface.apply([op])
   assert.ok(!m.ok)
-  assert.equal(m.problems[0].rule, 'surface.block')
+  assert.ok(m.problems.every((p) => p.rule === 'surface.motion')) // core reports the motion and not the missing block
 })
 
-test('the shadcn.spinner guide names the tier, the kind, the looks and that it does not spin, within 500 characters', () => {
+test('the shadcn.spinner guide names the tier, the looks and that it spins, within 500 characters', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.spinner')!.guide!
   assert.ok(g.length <= 500, String(g.length))
-  assert.ok(/safe in a surface/i.test(g), 'tier')
-  assert.ok(/shape kind/.test(g), 'kind')
+  assert.ok(/site only/i.test(g) && /surface\.motion/.test(g), 'tier')
+  assert.ok(/motion runtime/.test(g), 'script')
   for (const l of ['default', 'muted']) assert.ok(g.includes(l), l)
-  assert.ok(/does not spin/.test(g), 'spin')
+  assert.ok(/spins/.test(g) && !/does not spin/.test(g), 'spin')
 })

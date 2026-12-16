@@ -42,7 +42,13 @@ test('a width of 0 or past 1600 is held to 1 to 1600 px (the setting clamps)', (
   assert.deepEqual(set(inserted(), 'width', 1601).style!.base!.width, px(1600))
 })
 
-test('every look validates and compiles, and draws no animation (core has none)', () => {
+const PULSE = { trigger: 'load', repeat: 'loop', steps: [{ target: 'self', from: { opacity: 1 }, to: { opacity: 0.5 }, durationMs: 1000, ease: 'linear' }, { target: 'self', from: { opacity: 0.5 }, to: { opacity: 1 }, durationMs: 1000, ease: 'linear' }] }
+
+test('every look pulses opacity 1 to 0.5 to 1 over 2 s, forever: a looping motion of two 1,000 ms steps on the box itself', () => {
+  for (const look of ['line', 'circle', 'card']) assert.deepEqual(inserted(look).motion, PULSE, look)
+})
+
+test('every look validates and compiles with core\'s motion runtime (a tier 2 script, no css animation)', () => {
   for (const look of ['line', 'circle', 'card']) {
     const site = emptySite('Ada', LOOK)
     site.pages[0].root.children = [inserted(look)]
@@ -50,34 +56,36 @@ test('every look validates and compiles, and draws no animation (core has none)'
     const page = compilePage(site, 'home', { registry })
     assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
     assert.ok(!/animation|@keyframes/.test(page.css), look)
+    assert.ok((page.stats.scriptBytes.timeline ?? 0) > 0, look)
   }
 })
 
 const profile = { kinds: ['column', 'box'], blocks: ['shadcn.skeleton'], layout: 'desktop' as const, elements: 40, depth: 8 }
 const op = { op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.skeleton', look: 'line', id: 'sk1' } as never
 
-test('a surface listing column, box and shadcn.skeleton inserts it; without box it is refused with surface.kind, without the block with surface.block', () => {
+// Review Focus 3: core's surface profile refuses any node with a motion (validate/surface.ts:280, rule surface.motion), whatever kinds and blocks the profile lists
+test('a surface refuses a skeleton with surface.motion, even when its profile lists column, box and shadcn.skeleton; without box it is also refused with surface.kind, and a profile without the block gets the same surface.motion', () => {
   const made = createSurface({ registry, profile, look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
   const r = made.surface.apply([op])
-  assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
+  assert.ok(!r.ok && r.problems.length > 0 && r.problems.every((p) => p.rule === 'surface.motion'), JSON.stringify(r))
   const narrow = createSurface({ registry, profile: { ...profile, kinds: ['column'] }, look: LOOK })
   assert.ok(narrow.ok)
   const n = narrow.surface.apply([op])
   assert.ok(!n.ok)
-  assert.ok(n.problems.every((p) => p.rule === 'surface.kind'))
+  assert.ok(n.problems.some((p) => p.rule === 'surface.kind'))
   const none = createSurface({ registry, profile: { ...profile, blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(none.ok)
   const m = none.surface.apply([op])
   assert.ok(!m.ok)
-  assert.equal(m.problems[0].rule, 'surface.block')
+  assert.ok(m.problems.every((p) => p.rule === 'surface.motion')) // core reports the motion and not the missing block
 })
 
-test('the shadcn.skeleton guide names the tier, the kind, the looks and that it does not pulse, within 500 characters', () => {
+test('the shadcn.skeleton guide names the tier, the kind, the looks and that it pulses, within 500 characters', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.skeleton')!.guide!
   assert.ok(g.length <= 500, String(g.length))
-  assert.ok(/safe in a surface/i.test(g), 'tier')
-  assert.ok(/box kind/.test(g), 'kind')
+  assert.ok(/site only/i.test(g) && /surface\.motion/.test(g), 'tier')
+  assert.ok(/motion runtime/.test(g), 'script')
   for (const l of ['line', 'circle', 'card']) assert.ok(g.includes(l), l)
-  assert.ok(/does not pulse/.test(g), 'pulse')
+  assert.ok(/pulses/.test(g) && !/does not pulse/.test(g), 'pulse')
 })

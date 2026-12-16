@@ -5,7 +5,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock } fro
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { buildReference, gate, type Cell } from '@culmjs/ui-base'
-import { ALL, fails, figures, line, pinned, withCss } from './pins.ts'
+import { fails, figures, line, pinned, withCss } from './pins.ts'
 import { PHOTO, PLACEHOLDER } from './photo.ts'
 
 const registry = createRegistry()
@@ -65,7 +65,7 @@ function suite(file: string, items: Item[], start = false, states: ('rest' | 'ho
 
 suite('attachment', [
   ['idle', { set: { state: 'idle', ...fill, title: 'selected-file.pdf', description: 'Ready to upload', ...remove('selected-file.pdf') } }],
-  ['uploading', { set: { state: 'uploading', ...fill, title: 'design-system.zip', description: 'Uploading · 64%', a2Label: 'Cancel upload' } }, { cells: ALL, over: [26, 12, 26, 12, 26, 12] }],
+  ['uploading', { set: { state: 'uploading', ...fill, title: 'design-system.zip', description: 'Uploading · 64%', a2Label: 'Cancel upload' } }, { cells: LIGHT, over: [19, 19, 19] }],
   ['processing', { set: { state: 'processing', ...fill, title: 'market-research.pdf', description: 'Processing document', ...remove('market-research.pdf') } }, { cells: LIGHT, over: [14, 14, 14] }],
   ['error', { set: { state: 'error', ...fill, title: 'financial-model.xlsx', description: 'Upload failed. Try again.', copy: 'show', a1Label: 'Copy link', ...remove('financial-model.xlsx') } }],
   ['done', { set: { state: 'done', ...fill, title: 'uploaded-report.pdf', description: 'Uploaded · 1.8 MB', ...remove('uploaded-report.pdf') } }],
@@ -80,8 +80,8 @@ suite('attachment-sizes', [
   ['default w-fit with an action', { set: { title: 'sales-dashboard.pdf', description: 'PDF \u00b7 2.4 MB', a2Label: 'Download' } }],
   ['image media, done', { look: 'image', set: { src: PLACEHOLDER, ...fill, ...none, title: 'Workspace', description: 'JPEG \u00b7 1.2 MB' } }],
   ['image media, uploading (opacity 0.6)', { look: 'image', set: { src: PLACEHOLDER, state: 'uploading', ...fill, ...none, title: 'Workspace', description: 'Uploading \u00b7 64%' } }, { cells: LIGHT, over: [12, 12, 12] }],
-  ['sm uploading', { set: { state: 'uploading', size: 'sm', ...fill, ...none, title: 'Small upload', description: 'Uploading \u00b7 64%' } }, { cells: ALL, over: [24, 12, 24, 12, 24, 12] }],
-  ['xs uploading', { set: { state: 'uploading', size: 'xs', ...fill, ...none, title: 'Extra small upload', description: 'Uploading \u00b7 64%' } }, { cells: ALL, over: [29, 12, 29, 12, 29, 12] }],
+  ['sm uploading', { set: { state: 'uploading', size: 'sm', ...fill, ...none, title: 'Small upload', description: 'Uploading \u00b7 64%' } }, { cells: LIGHT, over: [17, 17, 17] }],
+  ['xs uploading', { set: { state: 'uploading', size: 'xs', ...fill, ...none, title: 'Extra small upload', description: 'Uploading \u00b7 64%' } }, { cells: LIGHT, over: [22, 22, 22] }],
 ])
 
 suite('attachment-vertical', [
@@ -89,7 +89,7 @@ suite('attachment-vertical', [
   ['vertical image with an action', { look: 'image', set: { src: PLACEHOLDER, orientation: 'vertical', title: 'workspace.jpg', description: 'JPEG \u00b7 1.2 MB', a2Label: 'Remove workspace.jpg' } }],
   ['vertical icon', { set: { orientation: 'vertical', actions: '', title: 'report.pdf', description: 'PDF \u00b7 2.4 MB' } }],
   ['vertical error', { set: { state: 'error', orientation: 'vertical', actions: '', title: 'model.xlsx', description: 'Failed' } }],
-  ['vertical uploading', { set: { state: 'uploading', orientation: 'vertical', actions: '', title: 'archive.zip', description: '64%' } }, { cells: ALL, over: [24, 15, 24, 15, 24, 15] }],
+  ['vertical uploading', { set: { state: 'uploading', orientation: 'vertical', actions: '', title: 'archive.zip', description: '64%' } }, { cells: LIGHT, over: [17, 17, 17] }],
   ['vertical sm image', { look: 'image', set: { src: PLACEHOLDER, size: 'sm', orientation: 'vertical', actions: '', title: 'workspace.jpg', description: 'JPEG \u00b7 1.2 MB' } }],
   ['vertical xs icon', { set: { size: 'xs', orientation: 'vertical', actions: '', title: 'report.pdf', description: 'PDF' } }],
   ['vertical processing', { set: { state: 'processing', orientation: 'vertical', actions: '', title: 'archive.zip', description: 'Processing' } }],
@@ -110,6 +110,6 @@ suite('attachment-group', [
 ], false, ['rest'], '', false, false) // no pause: pausing sets currentTime on shadcn's scroll-timeline mask animation, which throws
 
 // Gaps (R1: each also has a SOURCE.md Gaps bullet, a README mark and a stable-plan bullet). The figures are pixels over the gate, measured on this page; a clip of a different size counts every pixel.
-test.todo('gap animate-shimmer: the title of an uploading or processing attachment shimmers in shadcn (`animate-shimmer`, a 2 s sweep of a five-stop gradient clipped to the text) and Culm draws it still: core animates no `background-position` on a text fill and a `textFill` has two stops. Even at t=0 the gradient is not the same: the reference letters at the left edge of the title are the highlight colour, Culm\'s are the plain text colour. Over at t=0, light and dark: uploading 26 and 12, sm uploading 24 and 12, xs uploading 29 and 12, processing 14 and 0, image uploading 12 and 0, vertical uploading 24 and 15; vertical processing is inside the gate (10, 8 and 8 light, 0 dark), at 1280, 834 and 390 px')
+test.todo('gap animate-shimmer: the title of an uploading or processing attachment shimmers in shadcn (`animate-shimmer`, a 2 s sweep of a five-stop gradient clipped to the text) and Culm draws it still: core animates no `background-position` on a text fill and a `textFill` has two stops. Even at t=0 the gradient is not the same: the reference letters at the left edge of the title are the highlight colour, Culm\'s are the plain text colour. Over at t=0, light and dark: uploading 19 and 5, sm uploading 17 and 5, xs uploading 22 and 5, processing 14 and 0, image uploading 12 and 0, vertical uploading 17 and 7 (the uploading spinner now turns, which draws it closer to the reference: these were 26 and 12, 24 and 12, 29 and 12, 24 and 15), so the dark cells are inside the gate; vertical processing is inside the gate (10, 8 and 8 light, 0 dark), at 1280, 834 and 390 px')
 test.todo('gap attachment-group-scroll: shadcn\'s AttachmentGroup has `scroll-fade-x` (a mask that fades the overflowing end, scroll-driven), `scrollbar-none`, `scroll-px-1` and `overscroll-x-contain`; core has none of the four. Culm\'s group scrolls with `overflow: scroll-x` and `snap`, so a group wider than its box shows the browser\'s 15 px scrollbar and no fade (a clip of another height: every pixel over). Over: the group of three at 834 px 74,214 and at 390 px 32,922 (light and dark); the gallery at 390 px 70,446; at 1280 px, where nothing overflows, 2 and 9')
 test.todo('gap attachment-focus-ring: shadcn draws `focus-within:ring-1 ring-ring/50` on the card when anything inside it is focused. Culm draws the trigger\'s ring from the trigger (a child: three shadow layers whose first redraws the border), so its focus-visible corner arcs differ by up to 18 levels. Over at the focus-visible cell, light and dark, at every width: default 136 and 71, vertical 138 and 75, sm 136 and 71, xs 100 and 51 (the trigger\'s radius follows the card: 13, 13, 9). Idle: the solid redrawn border over the dashed one, 1,381 and 1,356 at 1280, 1,029 and 979 at 834, 491 and 466 at 390 px. Error: light 145; dark 2,630, 1,738 and 850 (the border colour is the light destructive/30 in dark too: a focus layer has no dark twin, and a dark layer would draw the ring unfocused; a per-scheme destructive-30 palette colour would fix it but the palette is capped at 32 colours and core has no opacity modifier on a palette colour). A focused action (the copy or remove button) draws no card ring at all in Culm (a focus layer is `:focus-visible` on the node itself, core has no `:focus-within` on a card): probed on the five-state page, 2,642 (light) and 2,635 (dark) px over at 1280, 1,750 and 1,742 at 834, 862 and 854 at 390; the gate cannot shoot it because it clips the element it focuses, the action')

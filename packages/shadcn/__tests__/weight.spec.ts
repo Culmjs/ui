@@ -298,3 +298,29 @@ test('css bytes per page: the kit page with two cards is over the ceiling, pinne
   }
 })
 test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 22811 B, 6811 over core\'s 16,000 B per-page css ceiling')
+
+// Core's motion runtime (the spinner's turn, the skeleton's pulse, the uploading attachment's spinner) is a script of the page, not css: the 16,000 B css ceiling does not count it (the css pins above did not move when the motion arrived).
+// It counts against core's own script ceilings, `timelineScript` (8,192 B; compile/budgets.ts) and `sharedScripts` (base + states + timeline, 21,853 B). One copy serves every motion on a page, and it is 5,121 B when the page only fades and 7,655 B once it rotates an svg.
+// The page then carries about 8 KB of HTML more than the same page drawn still (spinner 11,831 B against 3,803 B; the skeleton 9,283 B). Only these blocks, and only the uploading state of the attachment, load it.
+const TIMELINE = 8_192
+const SHARED = 21_853
+const timeline = (...nodes: Node[]): number | undefined => {
+  const site = emptySite('Ada', LOOK)
+  site.pages[0].root.children = nodes
+  const page = compilePage(site, 'home', { registry })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  const s = page.stats.scriptBytes
+  if (s.timeline !== undefined) assert.ok(s.timeline <= TIMELINE && s.base + s.states + s.timeline <= SHARED, JSON.stringify(s))
+  return s.timeline
+}
+test('core\'s motion runtime: the spinner is 7,655 B of script, the skeleton 5,121 B, the uploading attachment the spinner\'s, and one copy serves them together', () => {
+  assert.equal(timeline(block('shadcn.spinner', 'default', 'sn1')), 7_655)
+  assert.equal(timeline(block('shadcn.skeleton', 'line', 'sk1')), 5_121)
+  assert.equal(timeline(block('shadcn.attachment', 'default', 'at1', { state: 'uploading' })), 7_655)
+  assert.equal(timeline(block('shadcn.spinner', 'muted', 'sn1'), block('shadcn.skeleton', 'card', 'sk1'), block('shadcn.attachment', 'default', 'at1', { state: 'uploading' })), 7_655)
+})
+test('core\'s motion runtime: no other block loads it, and the attachment loads it in the uploading state only', () => {
+  const loaders = IDS.filter((id) => timeline(...pageOf([id])) !== undefined)
+  assert.deepEqual(loaders, ['shadcn.skeleton', 'shadcn.spinner'])
+  for (const s of ['idle', 'processing', 'error', 'done']) assert.equal(timeline(block('shadcn.attachment', 'default', 'at1', { state: s })), undefined, s)
+})

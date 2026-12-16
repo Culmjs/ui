@@ -46,16 +46,15 @@ for (const [i, c] of COMPOSITIONS.entries()) {
   })
 }
 
-// pause 1000: shadcn's pulse is at opacity 0.5, Culm's skeleton has no animation. The pulse is a gap, measured here so the first frame above is not the only evidence.
-test('shadcn.skeleton at 1000 ms into the pulse: the measured gap (the reference is at opacity 0.5, Culm is not)', { timeout: 180_000 }, async (t) => {
-  const counts: string[] = []
-  for (const [i, c] of COMPOSITIONS.entries()) {
-    const cells = await gate({ reference, culm: culmPage(), selector: nth(i + 1), states: ['rest'], pause: 1000 })
-    counts.push(`${c.name}: ${cells.map((x) => `${x.width} ${x.scheme} ${x.over}`).join(', ')}`)
-    // the seek moves the reference: if a cell were within the gate here, the pause would measure nothing
-    assert.ok(cells.some((x) => x.over > MAX_OVER), `${c.name}: the mid-cycle frame equals the first frame`)
-  }
-  t.diagnostic(counts.join(' | '))
-})
-
-test.todo('gap animate-pulse: core loops a motion only in its script runtime (tier 2), with no CSS-only loop, and the kit stays script-free, so a Skeleton does not pulse (opacity 1 -> 0.5 -> 1 over 2 s); mid-cycle cells are over the gate (SOURCE.md Gaps)')
+// mid-cycle: core's motion runtime animates through the Web Animations API, so the gate's pauseAnimations seeks Culm's pulse as well as shadcn's. Tailwind eases each half with cubic-bezier(0.4, 0, 0.6, 1) and core's halves are linear: they meet at 0, 0.5 and 1 and differ most a quarter of the way in.
+for (const pause of [250, 500, 1000, 1500]) {
+  test(`shadcn.skeleton ${pause} ms into the pulse matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
+    const counts: string[] = []
+    for (const [i, c] of COMPOSITIONS.entries()) {
+      const cells = await gate({ reference, culm: culmPage(), selector: nth(i + 1), states: ['rest'], pause })
+      counts.push(`${c.name}: ${cells.map((x) => `${x.width} ${x.scheme} ${x.over}`).join(', ')}`)
+      assert.deepEqual(fails(cells), [], c.name)
+    }
+    t.diagnostic(counts.join(' | '))
+  })
+}

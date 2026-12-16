@@ -2,7 +2,8 @@ import type { BlockDef, Node } from '@culmjs/core'
 import { c } from '../palette.ts'
 
 // shadcn.skeleton: shadcn v4 (new-york) skeleton.tsx at c666d3cf: "animate-pulse rounded-md bg-accent" plus the size the caller's className gives it.
-// The shape is exact. animate-pulse (opacity 1 -> 0.5 -> 1 over 2 s) is not: core loops a motion only in its script runtime (no CSS-only loop) and the kit stays script-free, so a Skeleton is drawn still, at opacity 1 (gap animate-pulse in SOURCE.md).
+// animate-pulse (opacity 1 -> 0.5 -> 1 over 2 s) is a looping opacity motion: core loops a motion only in its JS motion runtime (no CSS-only loop), so the page carries that script and a surface refuses it (rule surface.motion).
+// Tailwind eases each half with cubic-bezier(0.4, 0, 0.6, 1); core's eases are linear, ease-out and expo-out, so the halves are linear: at most 0.058 of opacity apart (at 231 ms), 0 pixels over at 250, 500, 1000 and 1500 ms (SOURCE.md, skeleton.html).
 // The looks are the sizes shadcn's docs use: a line (h-4 w-[250px]), a circle (size-12 rounded-full) and a card (h-[125px] w-[250px] rounded-xl). Width and height are settings in px.
 const px = (n: number) => ({ n, unit: 'px' as const })
 const skeleton = (id: string, name: string, width: number, height: number, radius: number): Node => ({
@@ -11,6 +12,15 @@ const skeleton = (id: string, name: string, width: number, height: number, radiu
   name,
   slot: {},
   style: { base: { width: px(width), height: px(height), radius, bg: c('accent') } },
+  // animate-pulse: opacity 1 to 0.5 to 1 over 2 s, forever (core's motion runtime: a tier 2 script, validate/surface.ts:280 refuses a motion in a surface)
+  motion: {
+    trigger: 'load',
+    repeat: 'loop',
+    steps: [
+      { target: 'self', from: { opacity: 1 }, to: { opacity: 0.5 }, durationMs: 1000, ease: 'linear' },
+      { target: 'self', from: { opacity: 0.5 }, to: { opacity: 1 }, durationMs: 1000, ease: 'linear' },
+    ],
+  },
 })
 
 export const skeletonBlock: BlockDef = {
@@ -19,7 +29,7 @@ export const skeletonBlock: BlockDef = {
   name: 'Skeleton',
   category: 'content',
   guide:
-    'A placeholder box in the accent colour. Looks: line (250 x 16), circle (48 x 48) and card (250 x 125); settings width and height in px. It does not pulse: core has no animation. Safe in a surface: the profile needs the box kind and shadcn.skeleton in blocks.',
+    'A placeholder box in the accent colour that pulses (opacity 1 to 0.5 to 1 over 2 s). Looks: line (250 x 16), circle (48 x 48) and card (250 x 125); settings width and height in px. It uses core\'s motion runtime (a script, about 5 KB of HTML), so it is site only: a surface refuses it (rule surface.motion).',
   looks: [
     { id: 'line', name: 'Line', tree: skeleton('root', 'Skeleton', 250, 16, 8) },
     { id: 'circle', name: 'Circle', tree: skeleton('root', 'Skeleton', 48, 48, 999) },

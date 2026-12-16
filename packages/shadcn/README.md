@@ -34,7 +34,7 @@ A site colour with the same id as a palette colour (`shadcn-primary`) wins over 
 
 ## Blocks
 
-Every block is tier `script-free`: it is built from Culm's own kinds, and the plug-in is `trust: 'declarative'` and data only. The components that need script (popovers, tabs, menus and the like) are not in this package.
+Every block is tier `script-free` except where it moves: it is built from Culm's own kinds, and the plug-in is `trust: 'declarative'` and data only. The components that need script (popovers, tabs, menus and the like) are not in this package. Three things use core's motion runtime, a script of about 8 KB of HTML that core writes into the page (core has no CSS-only loop): `shadcn.spinner` turns, `shadcn.skeleton` pulses, and the spinner of `shadcn.attachment` turns in its `uploading` state. A page with none of them carries no script, and core's surface profile refuses any node with a motion (rule `surface.motion`), so those three are site only. See Weight.
 
 A surface takes a block when its profile lists the kinds the block needs and the block itself in `profile.blocks`. "Site only" means a surface refuses it. The last column is the status against shadcn at the pinned commit: "exact" (every measured cell is inside the gate: at most 10 pixels with any channel off by more than 2), or "not exact yet" with the name of each gap. Each gap is explained under Gaps.
 
@@ -44,7 +44,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.alert` | `default`, `with-icon` | site and surface: `column`, `text`, plus `row` and `icon` for `with-icon` | exact |
 | `shadcn.alert-dialog` | `default` | site only (rules `surface.overlay` and `surface.height`) | not exact yet: `outline-none`, `dark-after-state`, `alert-dialog-sm-breakpoint`, `alert-dialog-cancel-link` (`outline-none` and `dark-after-state` via shadcn.button) |
 | `shadcn.aspect-ratio` | `16-9`, `1-1` | site and surface: `box`, `image` | exact |
-| `shadcn.attachment` | `default`, `image` | site and surface: `row`, `column`, `box`, `text`, `icon`, `image`, `shape`, `button` | not exact yet: `animate-shimmer`, `attachment-focus-ring`, `contrast-shimmer`, `outline-none`, `dark-after-state` (`outline-none` and `dark-after-state` via shadcn.button, a ghost button) |
+| `shadcn.attachment` | `default`, `image` | site and surface: `row`, `column`, `box`, `text`, `icon`, `image`, `shape`, `button`. The `uploading` state uses core's motion runtime (script) for its spinner, so a surface refuses that state (rule `surface.motion`) | not exact yet: `animate-shimmer`, `attachment-focus-ring`, `contrast-shimmer`, `outline-none`, `dark-after-state` (`outline-none` and `dark-after-state` via shadcn.button, a ghost button) |
 | `shadcn.attachment-group` | `group`, `gallery` | site and surface: `row`, `column`, `box`, `text`, `icon`, `image`, `shape`, `button` | not exact yet: `attachment-group-scroll`, `outline-none`, `dark-after-state` (`outline-none` and `dark-after-state` via shadcn.button, a ghost button) |
 | `shadcn.avatar` | `image`, `fallback` | site and surface: `box`, `image` for `image`; `row`, `text` for `fallback` | exact |
 | `shadcn.avatar-group` | `default` | site and surface: `row`, `text` | exact |
@@ -72,8 +72,8 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.marker` | `default`, `with-icon`, `separator`, `border`, `link` | site and surface: `row`, `text`, plus `icon` for `with-icon`, `grid` and `box` for `separator`, `button` for `link` | not exact yet: `tap-floor`, `marker-focus-outline` (`link` look only) |
 | `shadcn.message` | `default`, `bubbles`, `header-footer`, `actions`, `group` | site and surface: `row`, `column`, `text`, plus `button` for `actions` | not exact yet: `dark-after-state`, `outline-none` (via shadcn.button, the footer buttons of the `actions` look) |
 | `shadcn.separator` | `default` | site and surface: `box`. A vertical one needs a parent with a height | exact |
-| `shadcn.skeleton` | `line`, `circle`, `card` | site and surface: `box` | not exact yet: `animate-pulse` |
-| `shadcn.spinner` | `default`, `muted` | site and surface: `shape` | not exact yet: `animate-spin` |
+| `shadcn.skeleton` | `line`, `circle`, `card` | site only (rule `surface.motion`): uses core's motion runtime (script) | exact (the two halves of the pulse are linear: Tailwind's are `cubic-bezier(0.4, 0, 0.6, 1)`, at most 0.06 of opacity apart, inside the gate's noise on the pinned theme) |
+| `shadcn.spinner` | `default`, `muted` | site only (rule `surface.motion`): uses core's motion runtime (script) | exact |
 | `shadcn.progress` | `default`, `static`, `reading` | `default`: site and surface (`box`). `static`: site and surface (`column`, `row`, `text`, `box`). `reading` is site only (rule `surface.trigger`) | exact (`static` and `reading` are Culm's own looks, with no shadcn counterpart) |
 | `shadcn.radio-group` | `default` | site only (rule `surface.control`) | not exact yet: `native-appearance`, `checked-attribute`, `disabled-attribute`, `outline-none` |
 | `shadcn.native-select` | `default` | site only (rule `surface.control`). Exact under `centreMaxWidth` | not exact yet: `centre-sizing`, `select-chevron`, `select-optgroup`, `dark-after-state`, `native-select dark hover`, `native-select text`, `field-font-floor`, `disabled-attribute`, `outline-none` |
@@ -103,6 +103,8 @@ The list is every script-free component of shadcn at the pinned commit except th
 ## Weight
 
 A page's css is capped by core at 16,000 B (`RESOURCE_LIMIT_EXCEEDED`). An empty page is 2,430 B. Each block alone, as the weight test builds it (one page of that block), is 2,491 B (`shadcn.label`) to 9,389 B (`shadcn.dialog`). The heaviest pair of blocks is `shadcn.dialog` with `shadcn.attachment-group`, 14,018 B (87.6% of the ceiling); no pair is over it.
+
+The motion runtime is a script, not css, so the 16,000 B css ceiling does not count it: the css figures above did not move. It counts against core's own script ceilings, `timelineScript` (8,192 B) and `sharedScripts` (21,853 B). The script is 5,121 B on a page that only fades (a skeleton) and 7,655 B once it turns an svg (a spinner, or an attachment that is uploading), one copy to a page however many motions it holds, so a page with a spinner is about 8 KB of HTML larger than the same page drawn still. The sizes are pinned in `__tests__/weight.spec.ts`.
 
 Three pages are over the ceiling, and core refuses to build them: a card, the dialog, the contact form and 15 buttons on one page (21,681 B), one page holding every block (47,275 B), and the folder-site kit page with two cards (22,811 B). Put heavy blocks on separate pages (gap `page-css-ceiling`). The figures are pinned in `__tests__/weight.spec.ts`.
 
@@ -138,8 +140,6 @@ Beta.9 cannot express the cells below. Each block keeps its closest form, and ea
 - **addon-focus.** a click on an input group's addon does not focus its input (shadcn runs an `onClick`).
 - **input-group-submit.** the `end` look's button is a submit button, as every link-less button in a form is; clicking it posts the form.
 - **contrast-disabled-addon.** a disabled input group draws 50% opacity on its addon and button: 1.9:1 in light and 2.6:1 in dark, under the 3:1 floor an allow can cover.
-- **animate-pulse.** core loops a motion only in its script runtime (tier 2, about 8 KB of HTML), with no CSS-only infinite animation, and the kit stays script-free: a skeleton is drawn still, at opacity 1.
-- **animate-spin.** core loops a motion only in its script runtime (tier 2, about 8 KB of HTML), with no CSS-only infinite animation, and the kit stays script-free: a spinner is drawn still, at 0 degrees.
 - **animate-shimmer.** core cannot build shadcn's shimmer, a gradient sweep on a text fill: the attachment title is still while uploading or processing.
 - **contrast-shimmer.** the attachment title while uploading or processing is a gradient clipped to the letters, which `culm check` reads at 1:1.
 - **attachment-group-scroll.** core has no `scrollbar-width`, `scroll-padding`, x overscroll or scroll-driven fade, so an overflowing group shows the browser's scrollbar.
