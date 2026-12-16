@@ -76,7 +76,7 @@ test('on a site without centreMaxWidth every text control sits inside its field 
   }
 })
 
-// The kit's display blocks (no field in them) on the same site: nothing inside a block leaves its box (a hidden part, display:none, has no box and is left out), and no block overlaps the next. Task 8a adds one block at a time.
+// The kit's display blocks (no field in them) on the same site: nothing inside a block leaves its box (a hidden part, display:none, has no box and is left out; so is the answer of a closed details, which the browser does not lay out: its box is stale, checkVisibility() is false), and no block overlaps the next. Task 8a adds one block at a time.
 const DISPLAY = [
   ['shadcn.aspect-ratio', '16-9', [['src', 'https://example.com/a.jpg']]],
   ['shadcn.aspect-ratio', '1-1', [['src', 'https://example.com/a.jpg']]],
@@ -115,6 +115,7 @@ const DISPLAY = [
   ['shadcn.breadcrumb', 'default', [['label2', 'A section with a rather long name'], ['page', 'A page whose name is long enough to wrap onto a second line']]],
   ...['default', 'numbers'].map((l) => ['shadcn.pagination', l, []] as const),
   ['shadcn.pagination', 'default', [['active', '3']]],
+  ['shadcn.accordion', 'faq', []],
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {
@@ -129,7 +130,7 @@ test('on a site without centreMaxWidth the display blocks hold their parts insid
   try {
     const boxes = await page.eval<{ top: number; bottom: number; inside: boolean; insideY: boolean; what: string }[]>(`[...document.querySelectorAll('main > div > *')].map((w) => {
       const r = w.getBoundingClientRect()
-      const inner = [...w.querySelectorAll('img,button,a,svg,p,span')].filter((e) => { for (let n = e; n && n !== w; n = n.parentElement) { const st = getComputedStyle(n); if (st.position === 'absolute' && st.transform !== 'none') return false } return true }).map((c) => c.getBoundingClientRect()).filter((c) => c.width || c.height)
+      const inner = [...w.querySelectorAll('img,button,a,svg,p,span')].filter((e) => e.checkVisibility()).filter((e) => { for (let n = e; n && n !== w; n = n.parentElement) { const st = getComputedStyle(n); if (st.position === 'absolute' && st.transform !== 'none') return false } return true }).map((c) => c.getBoundingClientRect()).filter((c) => c.width || c.height)
       return { top: r.top, bottom: r.bottom, what: w.tagName + ' ' + (w.textContent || '').slice(0, 20), insideY: inner.every((c) => c.top >= r.top - 0.5 && c.bottom <= r.bottom + 0.5), inside: inner.every((c) => c.top >= r.top - 0.5 && c.bottom <= r.bottom + 0.5 && c.left >= r.left - 0.5 && c.right <= r.right + 0.5) }
     })`)
     assert.equal(boxes.length, DISPLAY.length)

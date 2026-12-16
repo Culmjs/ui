@@ -49,14 +49,14 @@ async function load(page: Page, url: string, width: number, pause?: number) {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** One page's shots of `selector`, every scheme and state, at the width in force. */
-async function shoot(page: Page, selector: string, states: State[], width: number) {
+async function shoot(page: Page, selector: string, states: State[], width: number, focus = selector) {
   const out = new Map<string, string>()
   for (const scheme of SCHEMES) {
     await page.setScheme(scheme)
     for (const state of states) {
       await page.eval('document.activeElement && document.activeElement.blur()')
       await page.hover(1, 1)
-      if (state === 'focus-visible') await page.focusVisible(selector)
+      if (state === 'focus-visible') await page.focusVisible(focus)
       const r = await page.eval<{ x: number; y: number; w: number; h: number }>(
         `(() => { const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height } })()`,
       )
@@ -84,6 +84,10 @@ export async function gate(opts: {
   states: State[]
   /** Opt in: freeze every animation `pause` ms into its cycle on both pages before each shot (0 is the first frame). Without it nothing is frozen. */
   pause?: number
+  /** Opt in: selectors clicked in order with a real mouse click on the Culm page only, after each load and before each shot: how an open state is reached (the reference page is the static open markup). */
+  click?: string[]
+  /** Opt in: the selector the focus-visible state tabs to, when the element that takes focus is not the clipped one (a trigger button or a `summary` inside the item that is shot). Default: `selector`. */
+  focus?: string
 }): Promise<Cell[]> {
   const dir = await mkdtemp(join(tmpdir(), 'culm-gate-'))
   await writeFile(join(dir, 'reference.html'), opts.reference)
@@ -94,9 +98,13 @@ export async function gate(opts: {
     const shots: { width: number; ref: Map<string, string>; culm: Map<string, string> }[] = []
     for (const width of WIDTHS) {
       await load(page, url('reference.html'), width, opts.pause)
-      const ref = await shoot(page, opts.selector, opts.states, width)
+      const ref = await shoot(page, opts.selector, opts.states, width, opts.focus)
       await load(page, url('culm.html'), width, opts.pause)
-      shots.push({ width, ref, culm: await shoot(page, opts.selector, opts.states, width) })
+      for (const s of opts.click ?? []) {
+        const r = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector(${JSON.stringify(s)}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+        await page.click(r.x, r.y)
+      }
+      shots.push({ width, ref, culm: await shoot(page, opts.selector, opts.states, width, opts.focus) })
     }
     await load(page, 'about:blank', WIDTHS[0])
     const cells: Cell[] = []

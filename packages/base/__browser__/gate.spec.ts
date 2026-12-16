@@ -39,3 +39,15 @@ test('an element below the fold: the gate throws and names the selector, for res
   const cells = await gate({ reference: below(858, '#171717'), culm: below(858, '#ff0000'), selector: '#box', states: ['rest'] })
   for (const c of cells) assert.ok(c.over > MAX_OVER, JSON.stringify(c))
 })
+
+// The click option: an open state is reached by a real click on the Culm page, the reference being the static open markup.
+const disclosure = (open: boolean) =>
+  `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff"><details id="d" ${open ? 'open' : ''} style="position:absolute;left:24px;top:24px;width:200px;font:14px/20px sans-serif"><summary>Trigger</summary><p style="margin:8px 0 0">Content of the item</p></details>`
+
+test('click: a closed page clicked open is the static open markup; unclicked it is over the gate', async () => {
+  const opts = { reference: disclosure(true), culm: disclosure(false), selector: '#d', states: ['rest' as const] }
+  for (const c of await gate({ ...opts, click: ['summary'] })) assert.equal(c.over, 0, JSON.stringify(c))
+  for (const c of await gate(opts)) assert.ok(c.over > MAX_OVER, JSON.stringify(c))
+  // the reference page is never clicked: clicking its summary would close it
+  for (const c of await gate({ ...opts, reference: disclosure(false), click: ['summary'] })) assert.ok(c.over > MAX_OVER, JSON.stringify(c))
+})

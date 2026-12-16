@@ -4,7 +4,6 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAs
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
-import { COLOURS } from '../src/tokens.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -28,22 +27,50 @@ const siteWith = (n: Node) => {
 const find = (n: Node, id: string): Node | undefined => (n.id === id ? n : n.children?.map((c) => find(c, id)).find(Boolean))
 const nodes = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(nodes)]
 
-test('the faq look is a named column with an empty slot holding three details, each with a summary, the name faq, a chevron-end marker, a line bottom border and one body text', () => {
+test('the faq look is a named column with an empty slot holding three details, each with a summary, the name faq, no marker, and one body text', () => {
   const root = inserted()
   assert.equal(root.kind, 'column')
   assert.equal(root.name, 'FAQ')
   assert.deepEqual(root.slot, {})
+  assert.equal(root.style?.base?.gap, 0)
   assert.deepEqual(root.children!.map((c) => c.id.replace(/^ac1\./, '')), ['i1', 'i2', 'i3'])
   for (const d of root.children!) {
     assert.equal(d.kind, 'details')
     assert.equal(d.props?.name, 'faq')
-    assert.equal(d.props?.marker, 'chevron-end')
+    // a native details has no lucide chevron to put in the summary; core's markers are not shadcn's (gap accordion-chevron)
+    assert.equal(d.props?.marker, 'none')
     assert.equal(typeof d.props?.summary, 'string')
-    assert.deepEqual(d.style?.base?.borderBottom, { width: 1, color: 'line' })
     assert.equal(d.children!.length, 1)
     assert.equal(d.children![0].kind, 'text')
   }
   assert.deepEqual(root.children!.map((d) => d.children![0].id.replace(/^ac1\./, '')), ['i1b', 'i2b', 'i3b'])
+})
+
+// AccordionItem is `border-b last:border-b-0`; AccordionTrigger `py-4 text-sm font-medium hover:underline`; AccordionContent `text-sm` over `pt-0 pb-4`
+test('each item is shadcn\'s: border-b on all but the last, the trigger\'s py-4 and 14 over 20 text at weight 500, an underline on hover, and the answer at weight 400 with a 16 px gap above it', () => {
+  const [a, b, c] = inserted().children!
+  for (const d of [a, b]) assert.deepEqual(d.style?.base?.borderBottom, { width: 1, color: { style: 'shadcn-border' } })
+  assert.equal(c.style?.base?.borderBottom, undefined)
+  for (const d of [a, b, c]) {
+    assert.deepEqual(d.style?.base?.padding, [16, 0, 16, 0])
+    assert.deepEqual([d.style?.base?.size, d.style?.base?.lineHeight, d.style?.base?.weight], [14, 20 / 14, 500])
+    assert.deepEqual(d.style?.hover, { underline: true })
+    const answer = d.children![0].style!.base!
+    assert.deepEqual([answer.size, answer.lineHeight, answer.weight, answer.padding], [14, 20 / 14, 400, [16, 0, 0, 0]])
+  }
+})
+
+// the underline of the hover layer is text-decoration on the item, which a block child inherits: a floated answer is outside it (gap accordion-hover-region keeps the rest: the pointer on the answer still underlines the summary)
+test('the answer floats and the item contains the float, so the hover underline stays on the summary', () => {
+  for (const d of inserted().children!) {
+    assert.equal(d.children![0].style?.base?.float, 'start')
+    assert.equal(d.children![0].style?.base?.width, 'fill')
+    assert.equal(d.style?.base?.overflow, 'scroll-y')
+  }
+  const css = compilePage(siteWith(inserted()), 'home', { registry })
+  assert.ok(css.ok)
+  assert.ok(/text-decoration:underline/.test(css.css), 'the hover layer writes an underline')
+  assert.ok(/float:inline-start/.test(css.css), 'the answer floats')
 })
 
 test('the look validates on emptySite and compiles three named details with summaries and no script but the pointer script', () => {
@@ -111,12 +138,18 @@ test('a fresh insert is as inserted, and so is a text change (question, answer, 
   }
 })
 
-test('the look names no colour but line and a core one, and no hex', () => {
+test('the look names palette colours only (shadcn-border, shadcn-foreground), and no hex', () => {
   for (const n of nodes(inserted())) {
-    const b = n.style?.base
-    if (b?.color !== undefined) assert.ok(COLOURS.includes(b.color as string), `${n.id}: ${b.color}`)
+    for (const v of [n.style?.base?.color, (n.style?.base?.borderBottom as { color?: unknown } | undefined)?.color]) {
+      if (v !== undefined) assert.ok(/^shadcn-(border|foreground)$/.test((v as { style: string }).style), `${n.id}: ${JSON.stringify(v)}`)
+    }
   }
   assert.ok(!JSON.stringify(inserted()).includes('#'))
+})
+
+test('the accordion has no button, so it needs no tap-target allow', () => {
+  assert.ok(!nodes(inserted()).some((n) => n.kind === 'button'))
+  assert.ok(!ui.allow!.some((a) => a.block === 'shadcn.accordion'))
 })
 
 const profile = { kinds: ['column', 'details', 'text'], blocks: ['shadcn.accordion'], layout: 'desktop' as const, elements: 40, depth: 8 }
