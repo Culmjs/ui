@@ -33,4 +33,8 @@ test('the README carries the notices the plan requires', () => {
   const sha = /^Commit: `([0-9a-f]{40})`/m.exec(SOURCE)![1]
   assert.ok(README.includes(sha) && NOTICES.includes(sha))
   assert.ok(NOTICES.includes('Permission is hereby granted'))
+  // lucide's paths ship in dist (spinner, pagination, breadcrumb): its ISC text and the Feather MIT portion travel with them
+  assert.ok(NOTICES.includes('ISC License') && NOTICES.includes('Permission to use, copy, modify, and/or distribute this software'))
+  assert.ok(NOTICES.includes('Cole Bemis') && NOTICES.includes('The MIT License (MIT) (for the icons listed above)'))
+  for (const b of ['shadcn.spinner', 'shadcn.pagination', 'shadcn.breadcrumb']) assert.ok(NOTICES.includes(b), b)
 })

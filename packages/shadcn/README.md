@@ -166,6 +166,6 @@ Beta.9 cannot express the cells below. Each block keeps its closest form, and ea
 
 ## License
 
-MIT. shadcn/ui's own MIT notice and the pinned commit are in `THIRD_PARTY_NOTICES`.
+MIT. shadcn/ui's own MIT notice, the pinned commit and the licence of the Lucide icon paths (ISC, with Feather's MIT portion) are in `THIRD_PARTY_NOTICES`.
 
 Not affiliated with or endorsed by shadcn.
