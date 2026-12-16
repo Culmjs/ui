@@ -30,7 +30,7 @@ const page = (n: number, active: boolean): Node => ({
   style: numberStyle(active ? 'outline' : 'ghost'),
 })
 
-// lucide's chevron-left and -right with their round caps drawn as filled outlines (a stroked path with butt caps is 12 px over at rest), in a 24-unit view at 16 px; `x` is the chevron's place from the button's start edge
+// lucide's chevron-left and -right with their round caps drawn as filled outlines, in a 24-unit view at 16 px; `x` is the chevron's place from the button's start edge
 const LEFT = 'M15.7071 17.2929 L9.7071 11.2929 A1 1 0 0 0 8.2929 12.7071 L14.2929 18.7071 A1 1 0 0 0 15.7071 17.2929 Z M9.7071 12.7071 L15.7071 6.7071 A1 1 0 0 0 14.2929 5.2929 L8.2929 11.2929 A1 1 0 0 0 9.7071 12.7071 Z'
 const RIGHT = 'M8.2929 17.2929 L14.2929 11.2929 A1 1 0 0 1 15.7071 12.7071 L9.7071 18.7071 A1 1 0 0 1 8.2929 17.2929 Z M14.2929 12.7071 L8.2929 6.7071 A1 1 0 0 1 9.7071 5.2929 L15.7071 11.2929 A1 1 0 0 1 14.2929 12.7071 Z'
 // Next's chevron sits after the word: `placement` is measured from the start edge, so x is right for the word "Next" (30.7 px at 14 px / 500) and not for another word (gap pagination-next-anchor)
