@@ -110,14 +110,14 @@ const plugin: Plugin = {
     ...allowParts('gradient-text', 'shadcn.attachment', 'title'),
     // a list's bullet is a 5 px dot placed 17 px left of its item, in the list's padding (shadcn's `ul` is `ml-6 list-disc`)
     ...allowParts('overflow', 'shadcn.typography', 'i1d', 'i2d', 'i3d'),
-    // overlaps shadcn draws on purpose: a trigger or cover link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph. A finding names both nodes, so each part has its own entry
+    // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
     ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),
     ...allowParts('overlap', 'shadcn.avatar', 'badge', 'fb'),
     ...allowParts('overlap', 'shadcn.avatar-group', 'a1', 'a2', 'a3', 'count'),
     ...allowParts('overlap', 'shadcn.bubble', 'content', 'content3', 'link', 'reactions'),
     ...allowParts('overlap', 'shadcn.item', 'content', 'cover', 'footer', 'header', 'media'),
     ...allowParts('overlap', 'shadcn.typography', 'after', 'before', 'code'),
-    // a link that fills its parent's width: the item's cover link, the attachment's trigger and the marker's link (shadcn's `a` is a block)
+    // a link that fills its parent's width: the attachment's trigger and the marker's link (shadcn's `a` is a block), and the item's cover (the kit's device for gap item-link-focus)
     ...allowParts('stretched-button', 'shadcn.attachment', 'trigger'),
     ...allowParts('stretched-button', 'shadcn.item', 'cover'),
     ...allowParts('stretched-button', 'shadcn.marker', 'link'),
