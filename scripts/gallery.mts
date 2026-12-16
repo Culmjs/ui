@@ -1,0 +1,160 @@
+// The gallery: a Culm site with one page per shadcn.* block, each cell one composition (a look with its settings), labelled, for inspecting by eye.
+// Run: npm run gallery [-- <outDir> <lookId>]   (defaults: a folder under the OS temp dir, shadcn-neutral)
+// A cell is every composition of `everyComposition()`, plus labelled "sample:" cells for what that list never draws: text settings with a sample value,
+// switches off, the settings that only show in combination (bubble reactions, typography spacing).
+import { execFileSync } from 'node:child_process'
+import { mkdir, rm, symlink, writeFile, readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, walk, type Node } from '@culmjs/core'
+import ui from '../packages/shadcn/src/index.ts'
+import { buildKit, everyComposition, CULM, REPO } from '../packages/shadcn/__tests__/fixture.ts'
+import { PHOTO } from '../packages/shadcn/__browser__/photo.ts'
+
+type Comp = Record<string, unknown>
+type Setting = { key: string; type: string; options?: { value: string }[] }
+type Cell = { c: Comp; words: string; before?: Comp }
+
+const out = process.argv[2] ?? join(tmpdir(), 'culm-ui-gallery')
+const look = (ui.looks ?? []).find((l) => l.id === (process.argv[3] ?? 'shadcn-neutral'))
+if (!look) throw new Error(`no look ${process.argv[3]}; the kit has ${(ui.looks ?? []).map((l) => l.id).join(', ')}`)
+
+buildKit() // the site imports the kit from dist/
+await rm(out, { recursive: true, force: true })
+execFileSync('node', [CULM, 'init', out], { stdio: 'pipe' })
+await writeFile(join(out, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits: { css: false } }))
+await mkdir(join(out, 'node_modules/@culmjs'), { recursive: true })
+await symlink(REPO, join(out, 'node_modules/@culmjs/ui-shadcn'))
+// core takes no data: address for an image, so the gate's sample picture is a site asset
+const PICTURE = '/assets/gallery-photo.svg'
+await mkdir(join(out, 'assets'), { recursive: true })
+await writeFile(join(out, 'assets/gallery-photo.svg'), Buffer.from(PHOTO.split(',')[1], 'base64'))
+
+const registry = createRegistry()
+registry.use(ui)
+const inserted = (c: Comp) => {
+  const r = insertBlock(registry, c.block as string, c.look as string, c.id as string)
+  if (!r.ok) throw new Error(JSON.stringify(r.problems))
+  return r.root
+}
+const needsForm = (c: Comp) => {
+  const kinds = new Set<string>()
+  walk(inserted(c), (n) => kinds.add(n.kind))
+  return kinds.has('field') && !kinds.has('form')
+}
+const withForm = (c: Comp, child: unknown = c) => (needsForm(c) ? { kind: 'form', id: `fm${c.id}`, name: 'Form', slot: {}, props: { formId: `f${c.id}` }, children: [child] } : child)
+// core counts compiled elements, not nodes: compile the composition alone (its inserted nodes; the short form is expanded by `culm build`)
+const elements = (children: unknown[]) => {
+  const site = emptySite('Ada', look)
+  site.pages[0].root.children = children as Node[]
+  const page = compilePage(site, 'home', { registry })
+  if (!page.ok) throw new Error(JSON.stringify(page.problems))
+  return page.stats.elements
+}
+const base = elements([])
+const size = (c: Comp) => elements([withForm(c, inserted(c))]) - base + 4 // + its cell's column and label
+/** Whether the setting changes the composition's tree (it does nothing on a look that has no such part). */
+const changes = (c: Comp, key: string, value: string | boolean) => {
+  const root = inserted(c)
+  const r = applySetting(registry, root, key, value)
+  return r.ok && JSON.stringify(r.root) !== JSON.stringify(root)
+}
+
+const blocks = (ui.blocks ?? []) as (NonNullable<typeof ui.blocks>[number] & { settings?: Setting[] })[]
+const settingsOf = (id: string) => blocks.find((b) => b.id === id)?.settings ?? []
+const words = (c: Comp) => {
+  const { block: _b, id: _i, look: l, ...settings } = c
+  const set = Object.entries(settings).filter(([k]) => k !== 'src').map(([k, v]) => `${k}=${typeof v === 'object' ? 'link' : v}`)
+  return [l, ...(set.length ? [set.join(', ')] : [])].join(' · ')
+}
+
+const cells = new Map<string, Cell[]>()
+const add = (cell: Cell) => cells.set(cell.c.block as string, [...(cells.get(cell.c.block as string) ?? []), cell])
+
+// every composition; an image look gets the sample picture
+for (const c of everyComposition()) {
+  const withPicture = settingsOf(c.block as string).some((s) => s.key === 'src') && changes(c, 'src', PICTURE) ? { ...c, src: PICTURE } : c
+  add({ c: withPicture, words: words(withPicture) })
+}
+
+// the extras, each labelled as a sample
+let n = 0
+const sample = (c: Comp, extra: Comp, before?: Comp, shown: Comp = {}) => {
+  n++
+  const cell = { ...c, ...shown, ...extra, id: `s${n}` } // `shown`: the parts and links on, so the sample is seen; the label names only the extra
+  add({ c: cell, words: `sample: ${Object.entries(extra).map(([k, v]) => `${k}=${v}`).join(', ')} (${c.look})`, before: before && { ...before, id: `sb${n}` } })
+}
+for (const b of blocks) {
+  const settings = settingsOf(b.id)
+  const linkAndShow = [
+    ...settings.filter((s) => s.type === 'select').flatMap((s) => (s.options ?? []).filter((o) => o.value === 'show' || o.value === 'link').map((o) => [s.key, o.value])),
+    ...settings.filter((s) => s.type === 'link').map((s) => [s.key, { page: '/' }]),
+  ]
+  const arrangement = Object.fromEntries(linkAndShow)
+  // the first look a setting changes: a text setting with a sample value, a switch off
+  const onFirstLook = (key: string, value: string | boolean) => {
+    const l = b.looks.find((lk) => changes({ block: b.id, look: lk.id, id: 'p' }, key, value))
+    if (l) sample({ block: b.id, look: l.id }, { [key]: value }, undefined, arrangement)
+  }
+  for (const s of settings) {
+    if (s.type === 'text' && !['src', 'alt', 'formId'].includes(s.key)) onFirstLook(s.key, s.key === 'icon' ? 'star' : s.key === 'group' ? 'sample-group' : `Sample ${s.key}`) // icon and group take a name
+    if (s.type === 'switch') onFirstLook(s.key, false)
+  }
+}
+// dependent settings, shown with the setting they depend on
+for (const [key, option] of [['side', 'top'], ['side', 'bottom'], ['reactionAlign', 'start'], ['reactionAlign', 'end'], ['moreReactions', 'show']]) {
+  sample({ block: 'shadcn.bubble', look: 'default' }, { reactions: 'show', [key]: option })
+}
+for (const spaced of ['no', 'yes']) sample({ block: 'shadcn.typography', look: 'p' }, { spaced }, { block: 'shadcn.typography', look: 'p' })
+
+// pages: the cells of a block, chunked under core's 2,000-node page limit
+const label = (id: string, text: string) => ({ id, kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text }] }, style: { base: { size: 12, color: 'muted' } } })
+const text = (id: string, level: string, runs: unknown[]) => ({ id, kind: 'text', name: 'Text', slot: {}, props: { level, runs }, style: { base: {} } })
+const page = (id: string, title: string, slug: string, children: unknown[]) => ({
+  id, title, slug, on: true, inMenu: false, inFooter: false, icon: '',
+  root: { id: `${id}root`, kind: 'column', name: 'Page', style: { base: { padding: [32, 16, 32, 16], gap: 24 } }, children },
+})
+const WIDE = new Set(['shadcn.table', 'shadcn.typography', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.pagination'])
+await mkdir(join(out, 'pages'), { recursive: true })
+const pageFiles: string[] = []
+const pageLinks: [string, number][] = []
+for (const b of [...cells.keys()].sort()) {
+  const short = b.replace('shadcn.', '')
+  const pid = `p${short.replace(/[^a-z0-9]/g, '')}`
+  const chunks: Cell[][] = [[]]
+  let used = 0
+  for (const cell of cells.get(b)!) {
+    const z = size(cell.c) + (cell.before ? size(cell.before) : 0)
+    if (used + z > 1800) (chunks.push([]), (used = 0))
+    chunks[chunks.length - 1].push(cell)
+    used += z
+  }
+  for (const [i, chunk] of chunks.entries()) {
+    const suffix = i ? `-${i + 1}` : ''
+    const cellNodes = chunk.map(({ c, words: w, before }) => ({
+      kind: 'column',
+      id: `w${c.id}`,
+      style: { base: { gap: 8, width: 'fill', ...(WIDE.has(b) ? {} : { maxWidth: { n: 420, unit: 'px' } }) } },
+      children: [label(`l${c.id}`, w), ...(before ? [withForm(before)] : []), withForm(c)],
+    }))
+    const head = text(`${pid}${i}h`, 'h1', [{ text: b + (chunks.length > 1 ? ` (${i + 1}/${chunks.length})` : '') }])
+    const row = { kind: 'row', id: `${pid}${i}r`, style: { base: { gap: 32, wrap: true, align: 'start' } }, children: cellNodes }
+    await writeFile(join(out, 'pages', `${short}${suffix}.json`), JSON.stringify(page(pid + (i ? `x${i}` : ''), short + suffix, `/${short}${suffix}`, [head, row]), null, 1))
+    pageFiles.push(`${short}${suffix}.json`)
+    pageLinks.push([`${short}${suffix}`, chunk.length])
+  }
+}
+const links = pageLinks.map(([s, count], i) => text(`i${i}`, 'p', [{ text: `${s} (${count})`, link: { page: `/${s}` } }]))
+await writeFile(join(out, 'pages/home.json'), JSON.stringify(page('home', 'shadcn blocks', '/', [text('ht', 'h1', [{ text: `@culmjs/ui-shadcn: ${cells.size} blocks` }]), ...links]), null, 1))
+
+// site.json: list the pages, use the chosen look; centreMaxWidth stays on (as in every `culm init` site) so text controls take the kit's sizes
+const sitePath = join(out, 'site.json')
+const site = JSON.parse((await readFile(sitePath, 'utf8')).replace(/^\/\/.*\n/, ''))
+site.pages = ['home.json', ...pageFiles]
+site.centreMaxWidth = true
+site.look = look
+await writeFile(sitePath, JSON.stringify(site, null, 1))
+
+const total = [...cells.values()].reduce((sum, v) => sum + v.length, 0)
+console.log(`${cells.size} blocks, ${pageFiles.length} pages, ${total} cells (${n} samples), look ${look.id} of ${(ui.looks ?? []).map((l) => l.id).join(', ')}`)
+console.log(`serve it:  cd ${out} && node ${CULM} dev`)

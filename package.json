@@ -5,6 +5,7 @@
   "scripts": {
     "test": "npm run test --workspaces --if-present",
     "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
-    "test:browser": "npm run test:browser --workspaces --if-present"
+    "test:browser": "npm run test:browser --workspaces --if-present",
+    "gallery": "node --import tsx scripts/gallery.mts"
   }
 }

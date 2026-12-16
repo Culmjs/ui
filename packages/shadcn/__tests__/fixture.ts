@@ -46,7 +46,7 @@ export function wideTable(): Node {
 // dist/ is gitignored and goes stale, so build it once per process.
 // `npm run test:browser` builds once itself and sets UI_KIT_BUILT: its spec files are separate processes, and two prepacks at once delete dist/ under each other.
 let built = false
-function buildKit() {
+export function buildKit() {
   if (built || process.env.UI_KIT_BUILT) return
   execFileSync('npm', ['run', 'prepack'], { cwd: REPO, stdio: 'pipe' })
   built = true
