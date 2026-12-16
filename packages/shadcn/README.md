@@ -48,7 +48,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.attachment-group` | `group`, `gallery` | site and surface: `row`, `column`, `box`, `text`, `icon`, `image`, `shape`, `button` | not exact yet: `attachment-group-scroll`, `outline-none`, `dark-after-state` (`outline-none` and `dark-after-state` via shadcn.button, a ghost button) |
 | `shadcn.avatar` | `image`, `fallback` | site and surface: `box`, `image` for `image`; `row`, `text` for `fallback` | exact |
 | `shadcn.avatar-group` | `default` | site and surface: `row`, `text` | exact |
-| `shadcn.badge` | `default`, `link` | site and surface: `column`, `row`, `text`, plus `button` for `link` | not exact yet: `badge-focus-outline`, `dark-after-state`, `tap-floor` (the focus and tap gaps are the `link` look's) |
+| `shadcn.badge` | `default`, `link` | site and surface: `column`, `row`, `text`, `icon` (the Icon setting's node, hidden until named), plus `button` for `link` | not exact yet: `badge-focus-outline`, `dark-after-state`, `tap-floor` (the focus and tap gaps are the `link` look's) |
 | `shadcn.breadcrumb` | `default`, `ellipsis` | site and surface: `row`, `list`, `button`, `icon`, `text`; `shape` for the ellipsis | not exact yet: `breadcrumb-focus-outline`, `breadcrumb-sm-breakpoint`, `tap-floor` |
 | `shadcn.bubble` | `default`, `link`, `group`, `confirm` | site and surface: `column`, `text`, `row`, plus `button` for `link` and `confirm` | not exact yet: `dark-after-state`, `bubble-hover-bases`, `outline-none` (`dark-after-state` and `outline-none` are the `link` look's variants and the `confirm` look's ghost button, via shadcn.button) |
 | `shadcn.button` | `default` | site and surface: `button` | not exact yet: `dark-after-state`, `outline-none`, `has-[>svg]` |
@@ -104,7 +104,7 @@ The list is every script-free component of shadcn at the pinned commit except th
 
 A page's css is capped by core at 16,000 B (`RESOURCE_LIMIT_EXCEEDED`). An empty page is 2,430 B. Each block alone, as the weight test builds it (one page of that block), is 2,491 B (`shadcn.label`) to 9,389 B (`shadcn.dialog`). The heaviest pair of blocks is `shadcn.dialog` with `shadcn.attachment-group`, 14,018 B (87.6% of the ceiling); no pair is over it.
 
-Three pages are over the ceiling, and core refuses to build them: a card, the dialog, the contact form and 15 buttons on one page (21,681 B), one page holding every block (47,172 B), and the folder-site kit page with two cards (22,568 B). Put heavy blocks on separate pages (gap `page-css-ceiling`). The figures are pinned in `__tests__/weight.spec.ts`.
+Three pages are over the ceiling, and core refuses to build them: a card, the dialog, the contact form and 15 buttons on one page (21,681 B), one page holding every block (47,275 B), and the folder-site kit page with two cards (22,811 B). Put heavy blocks on separate pages (gap `page-css-ceiling`). The figures are pinned in `__tests__/weight.spec.ts`.
 
 ## Gaps
 

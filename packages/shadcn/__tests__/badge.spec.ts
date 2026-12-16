@@ -122,10 +122,10 @@ test('both looks validate and compile with every variant: a span, or an <a>', ()
     }
 })
 
-const surfaceProfile = { kinds: ['column', 'row', 'text'], blocks: ['shadcn.badge'], layout: 'desktop' as const, elements: 40, depth: 8 }
+const surfaceProfile = { kinds: ['column', 'row', 'text', 'icon'], blocks: ['shadcn.badge'], layout: 'desktop' as const, elements: 40, depth: 8 }
 const op = { op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.badge', look: 'default', id: 'bd1' }
 
-test('a surface listing the row and text kinds and shadcn.badge inserts it; the link look needs button too, and a profile without the block refuses it', () => {
+test('a surface listing the row, text and icon kinds and shadcn.badge inserts it; the link look needs button too, a profile without icon refuses the span look (surface.kind on its icon node), and a profile without the block refuses it', () => {
   const made = createSurface({ registry, profile: surfaceProfile, look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
   const r = made.surface.apply([op as never])
@@ -134,6 +134,12 @@ test('a surface listing the row and text kinds and shadcn.badge inserts it; the 
   const noButton = made.surface.apply([linkOp])
   assert.ok(!noButton.ok)
   assert.ok(noButton.problems.some((p) => p.rule === 'surface.kind'), JSON.stringify(noButton.problems))
+  // the span look holds an icon node (hidden until the icon setting names one): core's message is "A surface cannot have a kind its profile does not list." (surface.kind)
+  const noIcon = createSurface({ registry, profile: { ...surfaceProfile, kinds: ['column', 'row', 'text'] }, look: LOOK })
+  assert.ok(noIcon.ok)
+  const ni = noIcon.surface.apply([op as never])
+  assert.ok(!ni.ok)
+  assert.deepEqual(ni.problems.map((p) => [p.rule, p.nodeId]), [['surface.kind', 'bd1.icon']])
   const narrow = createSurface({ registry, profile: { ...surfaceProfile, blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(narrow.ok)
   const n = narrow.surface.apply([op as never])
@@ -145,7 +151,7 @@ test('the shadcn.badge guide names the tier, the kinds and the six variants, wit
   const g = registry.blocks().find((b) => b.id === 'shadcn.badge')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/safe in a surface/i.test(g), 'tier')
-  assert.ok(/row and text kinds/.test(g), 'kinds')
+  assert.ok(/row, text and icon kinds/.test(g), 'kinds')
   for (const v of VARIANTS) assert.ok(g.includes(v), v)
 })
 
@@ -159,9 +165,23 @@ test('the link badge transitions its colours over 150 ms; the span badge, which 
   }
 })
 
-test('badge takes an icon setting drawn at size-3 with gap-1', () => {
+test('badge takes an icon setting drawn at size-3 with gap-1, on the span look and on the link look', () => {
   const setting = registry.block('shadcn.badge')!.settings!.find((s) => s.key === 'icon')!
   assert.ok(setting)
+  // the span look: a 12 px icon node (size-3) before the label, hidden until named; the row's gap is 4 px (gap-1)
+  const span = inserted('default')
+  assert.equal(part(span, 'icon').kind, 'icon')
+  assert.equal(part(span, 'icon').style?.base?.size, 12)
+  assert.equal(part(span, 'icon').style?.base?.hidden, true)
+  assert.equal(part(span, 'badge').style?.base?.gap, 4)
+  assert.deepEqual(part(span, 'badge').children!.map((n) => n.id.split('.').pop()), ['icon', 'label'])
+  const shown = set(span, 'icon', 'check')
+  assert.equal(part(shown, 'icon').props?.name, 'check')
+  assert.equal(part(shown, 'icon').style?.base?.hidden, undefined)
+  assert.equal(readSettings(registry, shown).icon, 'check')
+  const cleared = set(shown, 'icon', '')
+  assert.equal(part(cleared, 'icon').style?.base?.hidden, true)
+  assert.ok(!readSettings(registry, cleared).icon)
   // the <a> is a button: its icon is drawn at 1em, which is the 12 px font (size-3), 4 px from the label (gap-1)
   const link = set(inserted('link'), 'icon', 'check')
   assert.equal(part(link, 'link').props?.icon, 'check')
@@ -169,12 +189,14 @@ test('badge takes an icon setting drawn at size-3 with gap-1', () => {
   assert.equal(part(link, 'link').style?.base?.gap, 4)
   assert.equal(readSettings(registry, link).icon, 'check')
   assert.deepEqual(set(link, 'icon', ''), inserted('link'))
-  // like linkLabel, it reaches the link look only: the span look has no icon kind, so a surface of rows and text still takes it
-  assert.deepEqual(set(inserted('default'), 'icon', 'check'), inserted('default'))
-  for (const v of VARIANTS) {
-    const site = siteWith(set(set(inserted('link'), 'variant', v), 'icon', 'star'))
-    assert.deepEqual(validateSite(site, registry), [], v)
-    const page = compilePage(site, 'home', { registry })
-    assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
-  }
+  for (const look of ['default', 'link'])
+    for (const v of VARIANTS) {
+      const site = siteWith(set(set(inserted(look), 'variant', v), 'icon', 'star'))
+      assert.deepEqual(validateSite(site, registry), [], `${look} ${v}`)
+      const page = compilePage(site, 'home', { registry })
+      assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+      assert.match(page.html, /<svg/, `${look} ${v}`)
+    }
+  // an empty icon: the hidden node still compiles and validates
+  assert.deepEqual(validateSite(siteWith(cleared), registry), [])
 })

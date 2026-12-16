@@ -60,8 +60,13 @@ const badgeNode: Node = {
   kind: 'row',
   name: 'Badge',
   slot: {},
-  style: structuredClone(merged(common, variants.default.badge)),
-  children: [{ id: 'label', kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text: 'Badge' }] }, style: { base: { size: 12, weight: 500, lineHeight: 16 / 12 } } }],
+  // a row stacks its children on a phone unless told: the icon and the label stay side by side
+  style: { ...structuredClone(merged(common, variants.default.badge)), phone: { direction: 'row' } },
+  children: [
+    // [&>svg]:size-3: a 12 px icon before the label, hidden until the icon setting names one (gap-1 is the row's 4 px; a hidden node takes no gap)
+    { id: 'icon', kind: 'icon', name: 'Icon', slot: {}, props: { name: 'star' }, style: { base: { hidden: true, size: 12 } } },
+    { id: 'label', kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text: 'Badge' }] }, style: { base: { size: 12, weight: 500, lineHeight: 16 / 12 } } },
+  ],
 }
 // The link look's <a>. Its link defaults to the home page: a button with no link compiles to an <a> with no href on a site.
 const linkNode: Node = {
@@ -83,7 +88,7 @@ export const badge: BlockDef = {
   name: 'Badge',
   category: 'content',
   guide:
-    'A short word in a pill. Variants: default, secondary, destructive, outline, ghost, link. Looks: default (a span, text in a row) and link (an <a>: hover and focus show, set its link, linkLabel and icon; label does not reach it). Safe in a surface: the profile needs the row and text kinds (button for link) and shadcn.badge in blocks. Keep the label to a word or two.',
+    'A short word in a pill. Variants: default, secondary, destructive, outline, ghost, link. Looks: default (a span, text in a row) and link (an <a>: hover and focus show, set its link and linkLabel; label does not reach it). Icon: a core icon name, drawn before the label on both looks. Safe in a surface: the profile needs the row, text and icon kinds (button for link) and shadcn.badge in blocks. Keep the label to a word or two.',
   looks: [
     { id: 'default', name: 'Default', tree: wrap(badgeNode) },
     { id: 'link', name: 'Link', tree: wrap(linkNode) },
@@ -100,7 +105,7 @@ export const badge: BlockDef = {
       options: labels(variants),
       actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(Object.entries(variants).map(([k, v]) => [k, writes(v)]))), default: 'default' }],
     },
-    // [&>svg]:size-3 with gap-1: the <a> is a button, which draws its icon at 1em (the 12 px font) beside the 4 px gap. Like linkLabel, it reaches the link look only: the span look has no icon kind, so a surface of rows and text keeps taking it.
-    { key: 'icon', label: 'Icon', type: 'select', options: [{ label: 'none', value: '' }, ...ICON_NAMES.map((value) => ({ label: value, value }))], actions: [{ do: 'set', path: 'link.props.icon', unsetWhenEmpty: true }] },
+    // [&>svg]:size-3 with gap-1. The span look has an icon node (12 px, hidden until named); the <a> is a button, which draws its icon at 1em (the 12 px font) beside the 4 px gap.
+    { key: 'icon', label: 'Icon', type: 'select', options: [{ label: 'none', value: '' }, ...ICON_NAMES.map((value) => ({ label: value, value }))], actions: [{ do: 'set', path: ['link.props.icon', 'icon.props.name'], unsetWhenEmpty: true }, { do: 'show', nodes: ['icon'] }] },
   ],
 }

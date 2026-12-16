@@ -22,20 +22,23 @@ before(async () => {
   reference = await buildReference(readFileSync(new URL('badge.html', REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
 })
 
-function badge(id: string, lookId: string, variant: string): Node {
+function badge(id: string, lookId: string, variant: string, icon?: string): Node {
   const r = insertBlock(registry, 'shadcn.badge', lookId, id)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   const s = applySetting(registry, r.root, 'variant', variant)
   assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
-  return s.root
+  if (!icon) return s.root
+  const i = applySetting(registry, s.root, 'icon', icon)
+  assert.ok(i.ok, i.ok ? '' : JSON.stringify(i.problems))
+  return i.root
 }
 
 /** The 12 badges of badge.html in the same column: padding 24, gap 16, aligned to the start. */
-function culmPage(): string {
+function culmPage(icon?: string): string {
   const site = emptySite('Ada', look)
   const root = site.pages[0].root
   root.style = { base: { padding: 24, gap: 16, align: 'start' } }
-  root.children = [...VARIANTS.map((v) => ['default', v]), ...VARIANTS.map((v) => ['link', v])].map(([l, v], i) => badge(`b${i + 1}`, l, v))
+  root.children = [...VARIANTS.map((v) => ['default', v]), ...VARIANTS.map((v) => ['link', v])].map(([l, v], i) => badge(`b${i + 1}`, l, v, icon))
   const compiled = compilePage(site, 'home', { registry })
   assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
   return compiled.html
@@ -88,3 +91,17 @@ test('shadcn.badge as a link, focus-visible as rendered (outline kept): the meas
 test.todo(`gap badge-focus-outline: shadcn's badge <a> keeps its focus outline in ring/50 (base rule \`* { outline-ring/50 }\`, no outline-none); Culm's <a> draws the browser default colour and a node has no outline decl. Pixels over, light/dark, the same at 1280, 834 and 390 px: ${Object.entries(AS_RENDERED).map(([k, v]) => `${k} ${v}`).join(', ')} (destructive dark includes the dark-after-state ring)`)
 test.todo('gap dark-after-state: the destructive badge as an <a> shows no hover change in dark ([a&]:hover:bg-destructive/90 outweighs dark:bg-destructive/60 in shadcn)')
 test.todo('gap dark-after-state: the destructive badge as an <a> in dark keeps the light focus ring (dark:focus-visible:ring-destructive/40)')
+
+// The icon setting (shadcn's `<Badge><BadgeCheckIcon /> Verified</Badge>`: an svg child at size-3, gap-1) on both looks, against badge-icon.html (badge.html with lucide's check before each label).
+test('shadcn.badge with an icon: the span and the <a> match shadcn at rest and on hover, every variant', { timeout: 600_000 }, async (t) => {
+  const withIcon = await buildReference(readFileSync(new URL('badge-icon.html', REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
+  const out: string[] = []
+  for (const [i, variant] of VARIANTS.entries()) {
+    const span = await gate({ reference: withIcon, culm: culmPage('check'), selector: nth(i + 1), states: ['rest'] })
+    const link = await gate({ reference: withIcon, culm: culmPage('check'), selector: anchor(VARIANTS.length + i + 1), states: ['rest', 'hover'] })
+    out.push(`${variant} span ${span.map((c) => c.over).join('/')} link ${link.map((c) => c.over).join('/')}`)
+    assert.deepEqual(fails(span), [], `${variant} span`)
+    assert.deepEqual(fails(link.filter((c) => !GAP(variant, c))), [], `${variant} link`)
+  }
+  t.diagnostic(out.join(' | '))
+})
