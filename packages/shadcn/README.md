@@ -40,7 +40,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 
 | Block | Looks | Where it goes, and the kinds a surface profile needs | Status |
 | --- | --- | --- | --- |
-| `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` | not exact yet: `accordion-chevron`, `accordion-focus-ring`, `accordion-hover-region`, `accordion-open-animation` |
+| `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` | not exact yet: `accordion-chevron`, `accordion-focus-ring`, `accordion-hover-region`, `accordion-open-animation`, `accordion-outline-clip` |
 | `shadcn.alert` | `default`, `with-icon` | site and surface: `column`, `text`, plus `row` and `icon` for `with-icon` | exact |
 | `shadcn.alert-dialog` | `default` | site only (rules `surface.overlay` and `surface.height`) | not exact yet: `outline-none`, `dark-after-state`, `alert-dialog-sm-breakpoint`, `alert-dialog-cancel-link` (`outline-none` and `dark-after-state` via shadcn.button) |
 | `shadcn.aspect-ratio` | `16-9`, `1-1` | site and surface: `box`, `image` | exact |
@@ -148,6 +148,7 @@ Beta.9 cannot express the cells below. Each block keeps its closest form, and ea
 - **accordion-open-animation.** the answer does not slide open or closed: a native `<details>` shows it at once (only the chevron moves).
 - **accordion-focus-ring.** the focused summary cannot be styled, so the 3 px trigger ring is not drawn.
 - **accordion-hover-region.** the hover underline is the item's: the pointer on the answer or the padding underlines the summary.
+- **accordion-outline-clip.** the focused summary's browser outline is clipped at the item's left and right edges (the item's overflow holds the floated answer); top and bottom are drawn.
 - **collapsible-focus-outline.** the summary draws the browser's outline colour where shadcn's is `ring/50`.
 - **collapsible-trigger-button.** a native `<details>` cannot hold shadcn's ghost icon button or an always-visible item, so the heading is the trigger.
 - **dialog-sm-breakpoint.** shadcn's `sm` is 640 px and core's phone layer ends at 600 px, so from 545 to 639 px the content is 512 px wide, and from 601 to 639 px the header is left aligned and the footer a row.
