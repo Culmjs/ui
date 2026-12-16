@@ -118,7 +118,11 @@ const DISPLAY = [
   ['shadcn.accordion', 'faq', []],
   ['shadcn.collapsible', 'default', []],
   ['shadcn.dialog', 'default', []],
+  ['shadcn.dialog', 'default', [['footerClose', 'show']]],
   ['shadcn.alert-dialog', 'default', []],
+  ['shadcn.alert-dialog', 'default', [['size', 'sm']]],
+  ['shadcn.alert-dialog', 'default', [['media', 'show']]],
+  ['shadcn.alert-dialog', 'default', [['size', 'sm'], ['media', 'show']]],
 ] as const
 
 test('on a site without centreMaxWidth the display blocks hold their parts inside their boxes and no block overlaps the next', { timeout: 60_000 }, async () => {

@@ -14,14 +14,11 @@ export const px = (n: number) => ({ n, unit: 'px' as const })
 export const text = (id: string, name: string, level: string, words: string, base: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base } })
 
 /** A button of the dialog's footer: the exact shadcn button of its variant (R6, `styleOf`) and the native command. On a phone it is full width, in the order a `flex-col-reverse` gives (the phone layer is all it adds). */
-export const closeButton = (id: string, name: string, label: string, variant: string, order: number): Node => ({
-  id,
-  kind: 'button',
-  name,
-  slot: {},
-  props: { label, command: 'close', opens: 'panel' },
-  style: { ...styleOf(variant), phone: { width: 'fill', order } },
-})
+export const closeButton = (id: string, name: string, label: string, variant: string, order: number, hidden = false): Node => {
+  const style = { ...styleOf(variant), phone: { width: 'fill' as const, order } }
+  if (hidden) style.base = { ...style.base, hidden: true }
+  return { id, kind: 'button', name, slot: {}, props: { label, command: 'close', opens: 'panel' }, style }
+}
 
 /** The layer of a modal dialog: a transparent, viewport-wide <dialog> holding the overlay node and the content (`inner`), which is fixed, centred and painted over it. Shared with shadcn.alert-dialog. */
 export const layer = (name: string, inner: Node[]): Node => ({
@@ -69,7 +66,8 @@ const tree: Node = {
         name: 'Footer',
         slot: {},
         style: { base: { gap: 8, justify: 'end' }, phone: { direction: 'column' } },
-        children: [closeButton('cancel', 'Cancel', 'Cancel', 'outline', 1), closeButton('save', 'Save changes', 'Save changes', 'default', 0)],
+        // DialogFooter's `showCloseButton` (false at first): a third button, the outline Close, last in the footer, so first on a phone (`flex-col-reverse`).
+        children: [closeButton('cancel', 'Cancel', 'Cancel', 'outline', 2), closeButton('save', 'Save changes', 'Save changes', 'default', 1), closeButton('dismiss', 'Close button', 'Close', 'outline', 0, true)],
       },
       {
         id: 'close',
@@ -95,7 +93,7 @@ export const dialog: BlockDef = {
   name: 'Dialog',
   category: 'containers',
   guide:
-    'A button that opens a modal dialog: overlay, title, description, Cancel and Save changes, and a close X. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, saveLabel; the two buttons close the dialog and take no link. Escape, Cancel, Save changes and the X close it and return focus to the trigger.',
+    'A button that opens a modal dialog: overlay, title, description, Cancel and Save changes, and a close X. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, saveLabel, showClose (the X), footerClose (an outline Close button) and footerCloseLabel; the footer buttons close the dialog and take no link. Escape, the buttons and the X close it and return focus to the trigger.',
   looks: [{ id: 'default', name: 'Default', tree }],
   settings: [
     text1('label', 'Trigger label', 'trigger.props.label'),
@@ -103,5 +101,9 @@ export const dialog: BlockDef = {
     text1('description', 'Description', 'description.props.runs'),
     text1('cancelLabel', 'Cancel label', 'cancel.props.label'),
     text1('saveLabel', 'Save label', 'save.props.label'),
+    // DialogContent's `showCloseButton` (the X, shown at first) and DialogFooter's (the outline Close button, hidden at first).
+    { key: 'showClose', label: 'Close X', type: 'select', options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: '' }], actions: [{ do: 'show', nodes: ['close'] }] },
+    { key: 'footerClose', label: 'Footer close button', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['dismiss'] }] },
+    text1('footerCloseLabel', 'Footer close label', 'dismiss.props.label'),
   ],
 }

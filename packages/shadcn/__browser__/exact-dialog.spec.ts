@@ -1,7 +1,7 @@
 import test, { before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { buildReference, gate } from '@culmjs/ui-base'
@@ -178,3 +178,48 @@ test.todo('gap dark-after-state: the trigger is the outline button, whose dark h
 test.todo('gap dialog-sm-breakpoint: shadcn\'s content is calc(100% - 2rem) wide to 639 px and sm:max-w-lg (512 px) from 640; its header is centred and its footer stacked (Save first) below 640 px, left aligned and a row from it; core\'s layers end at 600 px (phone) and 1024 px (tablet), so the content is 512 px at most from 545 px: 568 px in shadcn and 512 here at 600 px, 607 and 512 at 639 px, and from 601 to 639 px the header is left aligned and the footer a row; the gate\'s widths 1280, 834 and 390 px are exact')
 test.todo('gap dialog-close-link: a button that has a command cannot also have a link (core validate/tree.ts:2013), so Cancel and Save changes take a label and no link, and a native dialog does not close on a click outside it (shadcn\'s Radix dialog does); not a pixel gap, the cells above are exact')
 test.todo('gap tap-floor: the close X is a 16 px square button (shadcn\'s `[&_svg]:size-4` over no padding), under the 24 px floor of a tap-target allow, so culm check would report it; it does not while the dialog is closed (kit.spec.ts, the overlays page measures the trigger only), and an open dialog is not a page state check reaches')
+
+// DialogFooter's showCloseButton (setting `footerClose`: dialog-footer-close-open.html) and DialogContent's (setting `showClose`: dialog-no-x-open.html). On a phone the footer's third button is first (`flex-col-reverse`).
+const settingsPage = (settings: Record<string, string>): string =>
+  culmPage((block) => {
+    let root = block
+    for (const [key, value] of Object.entries(settings)) {
+      const r = applySetting(registry, root, key, value)
+      assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+      root = r.root as Node
+    }
+    Object.assign(block, root)
+  })
+const referenceOf = async (file: string) => buildReference(readFileSync(new URL(file, REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
+const FIGS_DISMISS = [516, 2362, 516, 516, 2362, 516, 1464, 10884, 1464]
+const FIGS_DISMISS_DARK = [2362, 2362, 10884]
+const DISMISS = '[data-slot=dialog-footer] > :nth-child(3), dialog > :nth-child(2) > :nth-child(2) > :nth-child(3)'
+for (const name of ['content', 'footer', 'cancel', 'save'] as const)
+  test(`open dialog with the footer close button: ${name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
+    const cells = await run(await referenceOf('dialog-footer-close-open.html'), settingsPage({ footerClose: 'show' }), SEL[name], REST, { click: OPEN })
+    assert.equal(cells.length, 6)
+    t.diagnostic(line(cells))
+    assert.deepEqual(fails(cells), [])
+    figures(cells, ZERO)
+  })
+test('open dialog with the footer close button: the Close button as rendered (the outline over the ring and the dark hover are the gaps)', { timeout: 180_000 }, async (t) => {
+  const cells = await run(await referenceOf('dialog-footer-close-open.html'), settingsPage({ footerClose: 'show' }), DISMISS, STATES, { click: OPEN })
+  t.diagnostic(line(cells))
+  pinned(cells, (c) => OUTLINE(c) || DARK_HOVER(c))
+  figures(cells, FIGS_DISMISS, (c) => OUTLINE(c) || DARK_HOVER(c))
+  figures(cells, Array(9).fill(0), (c) => !OUTLINE(c) && !DARK_HOVER(c))
+})
+test('open dialog with the footer close button: the Close button with the outline removed on both pages: only the dark hover is over', { timeout: 180_000 }, async (t) => {
+  const cells = await run(withCss(await referenceOf('dialog-footer-close-open.html')), withCss(settingsPage({ footerClose: 'show' })), DISMISS, STATES, { click: OPEN })
+  t.diagnostic(line(cells))
+  pinned(cells, DARK_HOVER)
+  figures(cells, FIGS_DISMISS_DARK, DARK_HOVER)
+})
+for (const name of ['content', 'header', 'footer'] as const)
+  test(`open dialog without the close X: ${name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
+    const cells = await run(await referenceOf('dialog-no-x-open.html'), settingsPage({ showClose: '' }), SEL[name], REST, { click: OPEN })
+    assert.equal(cells.length, 6)
+    t.diagnostic(line(cells))
+    assert.deepEqual(fails(cells), [])
+    figures(cells, ZERO)
+  })

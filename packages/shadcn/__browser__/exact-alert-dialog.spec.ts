@@ -1,7 +1,7 @@
 import test, { before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { buildReference, gate, openPage } from '@culmjs/ui-base'
@@ -108,6 +108,54 @@ test('open alert dialog: Continue is exact in every cell with the outline remove
   figures(cells, Array(18).fill(0))
 })
 
+// Size sm, the media, and both together (settings `size` and `media`): alert-dialog-sm-open.html, alert-dialog-media-open.html, alert-dialog-sm-media-open.html. Every rest cell of the content, the header, the description, the footer and the media is exact.
+const settingsPage = (settings: Record<string, string>): string =>
+  culmPage((block) => {
+    let root = block
+    for (const [key, value] of Object.entries(settings)) {
+      const r = applySetting(registry, root, key, value)
+      assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+      root = r.root as Node
+    }
+    Object.assign(block, root)
+  })
+const MEDIA_SEL = '[data-slot=alert-dialog-media], dialog > :nth-child(2) > :nth-child(1) > :nth-child(1)'
+for (const [file, settings, parts] of [
+  ['alert-dialog-sm-open.html', { size: 'sm' }, ['content', 'header', 'description', 'footer']],
+  ['alert-dialog-media-open.html', { media: 'show' }, ['content', 'header', 'description', 'footer', 'media']],
+  ['alert-dialog-sm-media-open.html', { size: 'sm', media: 'show' }, ['content', 'header', 'description', 'footer', 'media']],
+] as const)
+  for (const name of parts)
+    test(`open alert dialog ${file.replace('alert-dialog-', '').replace('-open.html', '')} (${JSON.stringify(settings)}): ${name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
+      const theme = readFileSync(new URL('theme.css', REF), 'utf8')
+      const reference = await buildReference(readFileSync(new URL(file, REF), 'utf8'), theme)
+      const cells = await run(reference, settingsPage(settings), name === 'media' ? MEDIA_SEL : SEL[name], REST, { click: OPEN })
+      assert.equal(cells.length, 6)
+      t.diagnostic(line(cells))
+      assert.deepEqual(fails(cells), [])
+      figures(cells, ZERO)
+    })
+
+// Size sm's buttons fill a column each (a grid's `1fr`): rest, hover and focus-visible, with the outline removed on both pages. Only the outline button's dark hover is over (dark-after-state).
+const SM_REF = 'alert-dialog-sm-open.html'
+test('open alert dialog size sm: Cancel with the outline removed on both pages: only the dark hover is over', { timeout: 180_000 }, async (t) => {
+  const theme = readFileSync(new URL('theme.css', REF), 'utf8')
+  const reference = await buildReference(readFileSync(new URL(SM_REF, REF), 'utf8'), theme)
+  const cells = await run(withCss(reference), withCss(settingsPage({ size: 'sm' })), SEL.cancel, STATES, { click: OPEN })
+  t.diagnostic(line(cells))
+  pinned(cells, DARK_HOVER)
+  figures(cells, SM_CANCEL_DARK, DARK_HOVER)
+})
+test('open alert dialog size sm: Continue is exact in every cell with the outline removed on both pages', { timeout: 180_000 }, async (t) => {
+  const theme = readFileSync(new URL('theme.css', REF), 'utf8')
+  const reference = await buildReference(readFileSync(new URL(SM_REF, REF), 'utf8'), theme)
+  const cells = await run(withCss(reference), withCss(settingsPage({ size: 'sm' })), SEL.action, STATES, { click: OPEN })
+  t.diagnostic(line(cells))
+  assert.deepEqual(fails(cells), [])
+  figures(cells, Array(18).fill(0))
+})
+const SM_CANCEL_DARK = [4473, 4473, 4473]
+
 // `sm:max-w-lg`, `sm:place-items-start sm:text-left` and `sm:flex-row` begin at 640 px (Tailwind's sm); core's phone layer ends at 600 px: the content's width, the header's alignment and the footer's arrangement, read from layout.
 test('the content is 512 px at most and the header and footer change at 600 px here and at 640 px in shadcn: between them Culm differs (gap alert-dialog-sm-breakpoint)', { timeout: 120_000 }, async () => {
   const read = async (html: string, w: number, culm: boolean) => {
@@ -126,6 +174,29 @@ test('the content is 512 px at most and the header and footer change at 600 px h
   for (const [w, shadcn, here] of rows) {
     assert.equal(await read(open, w, false), shadcn, `shadcn ${w}`)
     assert.equal(await read(page, w, true), here, `Culm ${w}`)
+  }
+})
+
+// Size sm is `w-full max-w-xs` from `left-[50%] translate-x-[-50%]`: the screen wide up to 320 px, so 320 px on a 320 px screen and the screen's width below that; the default size leaves 16 px each side (`max-w-[calc(100%-2rem)]`) and has no such rule. Content rect, left and width, read on both pages.
+test('size sm is 320 px wide down to a 320 px screen and the screen wide below it, as shadcn\'s is', { timeout: 120_000 }, async () => {
+  const smPage = settingsPage({ size: 'sm' })
+  const theme = readFileSync(new URL('theme.css', REF), 'utf8')
+  const smRef = await buildReference(readFileSync(new URL('alert-dialog-sm-open.html', REF), 'utf8'), theme)
+  const read = async (html: string, w: number, culm: boolean) => {
+    const p = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, 900)
+    try {
+      if (culm) {
+        const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`)
+        await p.click(b.x, b.y)
+      }
+      return await p.eval<string>(`(() => { const r = document.querySelector(${culm ? "'dialog > :nth-child(2)'" : "'[data-slot=alert-dialog-content]'"}).getBoundingClientRect(); return Math.round(r.left) + ' ' + Math.round(r.width) })()`)
+    } finally {
+      await p.close()
+    }
+  }
+  for (const [w, expected] of [[280, '0 280'], [320, '0 320'], [340, '10 320'], [390, '35 320'], [1280, '480 320']] as const) {
+    assert.equal(await read(smRef, w, false), expected, `shadcn ${w}`)
+    assert.equal(await read(smPage, w, true), expected, `Culm ${w}`)
   }
 })
 

@@ -95,6 +95,8 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' },
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'cancel' },
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'save' },
+    // the footer's Close button (showCloseButton) is the outline button, 36 px
+    { rule: 'tap-target', block: 'shadcn.dialog', part: 'dismiss' },
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'close' },
     // the alert dialog's trigger and Cancel are the outline button and Continue the default button, 36 px
     { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'trigger' },

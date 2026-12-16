@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySetting, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
 import type { Look, Node, SiteDocument, SurfaceProfile } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { OVERLAY, TRANSPARENT } from '../src/palette.ts'
@@ -82,7 +82,7 @@ test('a surface refuses it: the layer, the commands that open or close it and th
   t.diagnostic(JSON.stringify(problems))
   assert.deepEqual(
     problems.map((p) => [p.code, p.rule, p.nodeId]),
-    [['trigger', 'surface.overlay'], ['panel', 'surface.height'], ['panel', 'surface.overlay'], ['overlay', 'surface.overlay'], ['content', 'surface.overlay'], ['cancel', 'surface.overlay'], ['save', 'surface.overlay'], ['close', 'surface.overlay']].map(([id, rule]) => ['POLICY_VIOLATION', rule, `d1.${id}`]),
+    [['trigger', 'surface.overlay'], ['panel', 'surface.height'], ['panel', 'surface.overlay'], ['overlay', 'surface.overlay'], ['content', 'surface.overlay'], ['cancel', 'surface.overlay'], ['save', 'surface.overlay'], ['dismiss', 'surface.overlay'], ['close', 'surface.overlay']].map(([id, rule]) => ['POLICY_VIOLATION', rule, `d1.${id}`]),
   )
 })
 
@@ -96,7 +96,7 @@ test('the settings are written and read back: trigger label, title, description 
 
 // The guide says the two buttons take no link: core refuses a button that has a command and a link.
 test('Cancel and Save changes have no link setting, and a link written on one is refused by core (a button with a command cannot also have a link)', () => {
-  assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['cancelLabel', 'description', 'label', 'saveLabel', 'title'])
+  assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['cancelLabel', 'description', 'footerCloseLabel', 'label', 'saveLabel', 'title'])
   const root = inserted()
   find(root, 'd1.cancel')!.props!.link = { page: '/' }
   assert.deepEqual(validateSite(siteWith(root), registry).map((p) => [p.nodeId, p.message]), [['d1.cancel', 'A button with a command cannot also have a link.']])
@@ -112,11 +112,13 @@ const buttonOf = (variant: string): Node => {
 }
 test('the trigger is the outline button, Cancel the outline and Save changes the default button, as shadcn.button draws them', () => {
   const root = inserted()
-  for (const [id, variant] of [['d1.trigger', 'outline'], ['d1.cancel', 'outline'], ['d1.save', 'default']] as const) {
+  for (const [id, variant] of [['d1.trigger', 'outline'], ['d1.cancel', 'outline'], ['d1.save', 'default'], ['d1.dismiss', 'outline']] as const) {
     const { phone, ...style } = find(root, id)!.style!
+    // the footer's Close button is hidden at first: the one thing its style adds to the shadcn button's
+    if (id === 'd1.dismiss') assert.equal(style.base!.hidden, true), delete style.base!.hidden
     assert.deepEqual(style, buttonOf(variant).style, id)
     assert.notEqual(find(root, id)!.style, buttonOf(variant).style)
-    if (id !== 'd1.trigger') assert.deepEqual(phone, { width: 'fill', order: id === 'd1.cancel' ? 1 : 0 }, `${id} on a phone: full width, Save first`)
+    if (id !== 'd1.trigger') assert.deepEqual(phone, { width: 'fill', order: { 'd1.cancel': 2, 'd1.save': 1, 'd1.dismiss': 0 }[id] }, `${id} on a phone: full width, in the order flex-col-reverse gives (Close, Save changes, Cancel)`)
   }
 })
 
@@ -169,7 +171,22 @@ test('it is the shadcn.dialog guide: 500 characters or fewer, says it is site on
 test('every button node of the inserted tree has a tap-target allow for its part', () => {
   const walk = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(walk)]
   const buttons = walk(inserted()).filter((n) => n.kind === 'button').map((n) => n.id.replace(/^d1\./, ''))
-  assert.deepEqual(buttons.sort(), ['cancel', 'close', 'save', 'trigger'])
+  assert.deepEqual(buttons.sort(), ['cancel', 'close', 'dismiss', 'save', 'trigger'])
   for (const part of buttons) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === 'shadcn.dialog' && a.part === part), part)
   for (const a of ui.allow!.filter((a) => a.block === 'shadcn.dialog')) assert.ok(buttons.includes(a.part!), `${a.part} is no button of the block`)
+})
+
+// DialogContent's showCloseButton (the X, shown at first) and DialogFooter's (the outline Close button, hidden at first).
+test('the X is shown and the footer Close hidden at first; the settings swap them, and the label of the footer Close is a setting', () => {
+  const root = inserted()
+  assert.equal(find(root, 'd1.close')!.style!.base!.hidden, undefined)
+  assert.equal(find(root, 'd1.dismiss')!.style!.base!.hidden, true)
+  assert.deepEqual([find(root, 'd1.dismiss')!.props!.label, find(root, 'd1.dismiss')!.props!.command], ['Close', 'close'])
+  const both = set(set(set(root, 'showClose', ''), 'footerClose', 'show'), 'footerCloseLabel', 'Done')
+  assert.equal(find(both, 'd1.close')!.style!.base!.hidden, true)
+  assert.equal(find(both, 'd1.dismiss')!.style!.base!.hidden, undefined)
+  assert.equal(find(both, 'd1.dismiss')!.props!.label, 'Done')
+  assert.deepEqual(validateSite(siteWith(both), registry), [])
+  const page = compilePage(siteWith(both), 'home', { registry })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
 })

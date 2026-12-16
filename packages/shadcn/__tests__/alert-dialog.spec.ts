@@ -6,7 +6,7 @@ import ui from '../src/index.ts'
 import { OVERLAY, TRANSPARENT } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
-const PROFILE: SurfaceProfile = { kinds: ['column', 'row', 'box', 'text', 'button'], blocks: ['shadcn.alert-dialog'], layout: 'desktop', elements: 160, depth: 8 }
+const PROFILE: SurfaceProfile = { kinds: ['column', 'row', 'box', 'text', 'button', 'icon'], blocks: ['shadcn.alert-dialog'], layout: 'desktop', elements: 160, depth: 8 }
 
 const registry = createRegistry()
 registry.use(ui)
@@ -75,7 +75,7 @@ test('the settings are written and read back: trigger label, title, description,
 
 // The guide says Cancel takes no link and Continue is a link: Cancel is a close command (a command and a link cannot go together, validate/tree.ts:2013), Continue an <a>.
 test('Cancel closes the dialog and has no link setting; Continue is a link to the home page at first and an <a> on the page', () => {
-  assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['actionLabel', 'actionLink', 'cancelLabel', 'description', 'label', 'title'])
+  assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['actionLabel', 'actionLink', 'cancelLabel', 'description', 'icon', 'label', 'size', 'title'])
   const root = inserted()
   assert.deepEqual(find(root, 'ad1.action')!.props, { label: 'Continue', link: { page: '/' } })
   find(root, 'ad1.cancel')!.props!.link = { page: '/' }
@@ -115,7 +115,8 @@ test('every button node of the inserted tree has a tap-target allow for its part
 test('the header is 6 px apart (centred on a phone), the title 18 over 28 at weight 600, the footer a right aligned row 8 px apart that is a column on a phone', () => {
   const root = inserted()
   const header = find(root, 'ad1.header')!
-  assert.deepEqual([header.style?.base?.gap, header.style?.phone?.textAlign], [6, 'center'])
+  assert.deepEqual([header.style?.phone?.gap, header.style?.phone?.textAlign], [6, 'center'])
+  assert.equal(find(root, 'ad1.copy')!.style!.base!.gap, 6)
   const t = find(root, 'ad1.title')!.style!.base!
   assert.deepEqual([t.size, t.lineHeight, t.weight, t.color], [18, 28 / 18, 600, { style: 'shadcn-foreground' }])
   const d = find(root, 'ad1.description')!.style!.base!
@@ -141,5 +142,36 @@ test('the colours are palette tokens and the two named literals (TRANSPARENT, OV
 test('the guide is 500 characters or fewer, says it is site only, and names the settings and that there is no close X', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.alert-dialog')!.guide!
   assert.ok(g.length <= 500, String(g.length))
-  assert.ok(/site only/i.test(g) && /cancelLabel, actionLabel, actionLink/.test(g) && /no close X/.test(g))
+  assert.ok(/site only/i.test(g) && /cancelLabel, actionLabel, actionLink/.test(g) && /size \(default or sm\)/.test(g) && /media/.test(g) && /icon/.test(g))
+})
+
+// size sm: max-w-xs, the header centred at every width, the footer `grid grid-cols-2` (two buttons side by side in written order at every width).
+test('size sm writes a 320 px content, a centred header and a two column footer; default writes them back', () => {
+  const sm = set(inserted(), 'size', 'sm')
+  assert.deepEqual(find(sm, 'ad1.content')!.style!.base!.maxWidth, { n: 320, unit: 'px' })
+  assert.deepEqual([find(sm, 'ad1.header')!.style!.base!.direction, find(sm, 'ad1.header')!.style!.base!.align, find(sm, 'ad1.header')!.style!.base!.textAlign], [undefined, 'center', 'center'])
+  assert.equal(find(sm, 'ad1.footer')!.style!.phone!.direction, 'row')
+  assert.deepEqual([(find(sm, 'ad1.cancel')!.slot as { grow?: number }).grow, (find(sm, 'ad1.action')!.slot as { grow?: number }).grow, find(sm, 'ad1.cancel')!.style!.phone!.order, find(sm, 'ad1.action')!.style!.phone!.order], [1, 1, 0, 0])
+  assert.equal(readSettings(registry, sm).size, 'sm')
+  assert.deepEqual(validateSite(siteWith(sm), registry), [])
+  assert.deepEqual(set(sm, 'size', 'default'), inserted())
+  // R6 still holds in sm: the buttons' own style is the shadcn button's but for that padding, the column they fill is the slot's grow
+  assert.deepEqual(find(sm, 'ad1.cancel')!.style!.base, find(inserted(), 'ad1.cancel')!.style!.base)
+  assert.deepEqual({ ...find(sm, 'ad1.action')!.style!.base, padding: 0 }, { ...find(inserted(), 'ad1.action')!.style!.base, padding: 0 })
+  assert.deepEqual([find(sm, 'ad1.action')!.style!.base!.padding, find(inserted(), 'ad1.action')!.style!.base!.padding], [[8, 17, 8, 17], [8, 16, 8, 16]], 'a pixel more a side for the default button, which has no border to share the columns by')
+})
+
+// AlertDialogMedia: `mb-2 inline-flex size-16 items-center justify-center rounded-md bg-muted`, its svg size-8; hidden at first, shown by `media`, named by `icon`.
+test('the media is a hidden 64 px muted square with a 32 px icon, shown by the media setting and named by the icon setting', () => {
+  const root = inserted()
+  const media = find(root, 'ad1.media')!
+  assert.deepEqual([media.style!.base!.hidden, media.style!.base!.width, media.style!.base!.height, media.style!.base!.radius, media.style!.base!.bg, media.style!.base!.margin], [true, { n: 64, unit: 'px' }, { n: 64, unit: 'px' }, 8, { style: 'shadcn-muted' }, [0, 0, 8, 0]])
+  assert.deepEqual([find(root, 'ad1.icon')!.props!.name, find(root, 'ad1.icon')!.style!.base!.size], ['bell', 32])
+  const shown = set(set(root, 'media', 'show'), 'icon', 'mail')
+  assert.equal(find(shown, 'ad1.media')!.style!.base!.hidden, undefined)
+  assert.equal(find(shown, 'ad1.icon')!.props!.name, 'mail')
+  assert.deepEqual(validateSite(siteWith(shown), registry), [])
+  const page = compilePage(siteWith(shown), 'home', { registry })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  assert.deepEqual(validateSite(siteWith(set(set(set(shown, 'size', 'sm'), 'title', 'T'), 'actionLabel', 'Go')), registry), [])
 })
