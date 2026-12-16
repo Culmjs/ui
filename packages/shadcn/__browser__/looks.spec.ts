@@ -21,15 +21,22 @@ test('each of the 5 looks renders shadcn.button default with that look\'s --prim
     const site = emptySite('Ada', look)
     const r = insertBlock(registry, 'shadcn.button', 'default', 'b1')
     assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
-    site.pages[0].root.children = [r.root]
+    // a spinner and a skeleton beside the button: their motions never finish, so the wait below must not wait for them
+    const loop = ['shadcn.spinner', 'shadcn.skeleton'].map((b, n) => {
+      const m = insertBlock(registry, b, b === 'shadcn.spinner' ? 'default' : 'line', `m${n}`)
+      assert.ok(m.ok, m.ok ? '' : JSON.stringify(m.problems))
+      return m.root
+    })
+    site.pages[0].root.children = [r.root, ...loop]
     const compiled = compilePage(site, 'home', { registry })
     assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled.problems))
     const page = await openPage(`data:text/html;base64,${Buffer.from(compiled.html).toString('base64')}`, 1280, 800)
     try {
       for (const [i, scheme] of (['light', 'dark'] as const).entries()) {
         await page.setScheme(scheme)
-        // the button's transition-all (150 ms) fades the fill after a scheme change: read it settled
-        await page.eval(`Promise.all(document.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => 0))).then(() => true)`)
+        // the button's transition-all (150 ms) fades the fill after a scheme change: read it settled. Only transitions are awaited: core's motion runtime loops the spinner and the skeleton forever
+        assert.ok(await page.eval<number>(`document.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSTransition)).length`) >= 2, 'the page loops its spinner and skeleton')
+        await page.eval(`Promise.all(document.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => 0))).then(() => true)`)
         const bg = await page.eval<string>(`getComputedStyle(document.querySelector('main button')).backgroundColor`)
         assert.equal(bg, rgb(VALUES[name].primary[i]), `${look.id} ${scheme}`)
         seen.add(`${bg}`)

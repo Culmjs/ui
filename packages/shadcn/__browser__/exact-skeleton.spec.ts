@@ -20,12 +20,12 @@ before(async () => {
 })
 
 /** The three of skeleton.html in the same column: padding 24, gap 16, aligned to the start. */
-function culmPage(): string {
+function culmPage(looks = COMPOSITIONS.map((c) => c.look)): string {
   const site = emptySite('Ada', look)
   const root = site.pages[0].root
   root.style = { base: { padding: 24, gap: 16, align: 'start' } }
-  root.children = COMPOSITIONS.map((c, i) => {
-    const r = insertBlock(registry, 'shadcn.skeleton', c.look, `sk${i + 1}`)
+  root.children = looks.map((l, i) => {
+    const r = insertBlock(registry, 'shadcn.skeleton', l, `sk${i + 1}`)
     assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
     return r.root
   })
@@ -58,3 +58,12 @@ for (const pause of [250, 500, 1000, 1500]) {
     t.diagnostic(counts.join(' | '))
   })
 }
+
+// the still look writes no motion (a surface takes it): the line at opacity 1 matches the reference's first frame, and is over the gate half a pulse on (the reference moved: the guard that the pause seeks shadcn's animation)
+test('shadcn.skeleton still matches shadcn\'s line on the first frame in every cell, and is over the gate at 1000 ms', { timeout: 180_000 }, async (t) => {
+  const first = await gate({ reference, culm: culmPage(['still']), selector: nth(1), states: ['rest'], pause: 0 })
+  t.diagnostic(first.map((x) => `${x.width} ${x.scheme}: ${x.over}`).join(', '))
+  assert.deepEqual(fails(first), [])
+  const half = await gate({ reference, culm: culmPage(['still']), selector: nth(1), states: ['rest'], pause: 1000 })
+  assert.ok(half.every((x) => x.over > MAX_OVER), `the mid-cycle frame equals the first frame: ${half.map((x) => x.over)}`)
+})

@@ -5,6 +5,7 @@ Source: `shadcn-ui/ui` at `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`, directory 
 ## How to read the table
 
 - **Tier.** `script-free` means the block is built from core kinds and needs no script. `island` means the React source imports Radix, Base UI or another library for behaviour that no native element gives (popper placement, roving focus, typeahead, a portal, scroll pinning), so it waits for plan 4. The plan's mapping decides the cases where Radix wraps something a native element also gives (checkbox, switch, dialog, accordion and similar): those are `script-free`.
+- **Motion runtime.** `motion-runtime` means the block moves (an infinite animation), which core only does through its JS motion runtime (a tier 2 script, about 8 KB of HTML; `compile/motion.ts:57-62`), and a surface refuses a motion (`validate/surface.ts:280`). The spinner and the skeleton are `motion-runtime`, each with `still` looks that write no motion and are `script-free`. The uploading attachment uses it for its spinner only.
 - **Gate states / compositions.** The gate's interaction states are rest, hover and focus-visible. Checked, open, disabled and `aria-invalid` are compositions, as in the plan's Tasks 6-10 pattern. For islands the column is the plan-4 expectation, not a commitment.
 - **Block ids.** One `shadcn.<component>` block per component. Island ids are reserved names for plan 4.
 - `_registry.ts` in the same directory is the shadcn CLI manifest, not a component. It has no row.
@@ -63,10 +64,10 @@ Source: `shadcn-ui/ui` at `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`, directory 
 | separator.tsx | `shadcn.separator` | script-free | divider | rest; horizontal, vertical | Task 6 | Radix Separator only sets `role` and `aria-orientation`; core `divider` does that. |
 | sheet.tsx | `shadcn.sheet` | island | island, dialog | plan 4 | plan 4 | Radix Dialog as a side panel: portal, focus trap, slide animation. Island per the spec's list, even though `dialog` is script-free. |
 | sidebar.tsx | `shadcn.sidebar` | island | island, column, button | plan 4 | plan 4 | Collapse state, mobile `Sheet`, `Tooltip` and keyboard shortcut. |
-| skeleton.tsx | `shadcn.skeleton` | script-free | box | rest (animation at t = 0) | Task 6 | No Radix. The pulse animates, so Task 6 adds `pauseAnimations()`. |
+| skeleton.tsx | `shadcn.skeleton` | motion-runtime (script-free for the `still` look) | box | rest (animation at t = 0) | Task 6 | No Radix. The pulse animates, so Task 6 adds `pauseAnimations()`. |
 | slider.tsx | `shadcn.slider` | script-free | field | rest, hover, focus-visible; values, disabled | Task 7 | Radix Slider, here a native range input. Whether beta.9 can style the range thumb is open; Task 7 Step 1 measures it. |
 | sonner.tsx | `shadcn.sonner` | island | island, box | plan 4 | plan 4 | `sonner` and `next-themes`: toast queue, timers, portal. |
-| spinner.tsx | `shadcn.spinner` | script-free | shape | rest (animation at t = 0); no sizes | Task 6 | Not a sized block: `spinner.tsx` at the pinned commit has `size-4` plus the caller's `className`, so there is one size (16 px). An SVG with `animate-spin`. Task 6 adds `pauseAnimations()`. |
+| spinner.tsx | `shadcn.spinner` | motion-runtime (script-free for the `still` looks) | shape | rest (animation at t = 0); no sizes | Task 6 | Not a sized block: `spinner.tsx` at the pinned commit has `size-4` plus the caller's `className`, so there is one size (16 px). An SVG with `animate-spin`. Task 6 adds `pauseAnimations()`. |
 | switch.tsx | `shadcn.switch` | script-free | field, row | rest, hover, focus-visible; unchecked, checked, disabled, `aria-invalid`; sizes default, sm | Task 7 | Radix Switch, here a native checkbox. Same native-look question as `checkbox`. |
 | table.tsx | `shadcn.table` | script-free | table, table-row, table-cell | rest, hover (row); header, body, footer, caption; selected row | Task 8 | `"use client"` but no Radix. Kept by Task 2. |
 | tabs.tsx | `shadcn.tabs` | island | island, row, column, button | plan 4 | plan 4 | Radix Tabs: roving focus, arrow-key selection. |

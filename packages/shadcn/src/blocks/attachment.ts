@@ -144,7 +144,7 @@ const stateWrites = (s: (typeof STATES)[number]) => {
     w[`${i}.props.name`] = ICONS[s]
     w[s === 'uploading' ? `${i}.style.base.hidden` : `${sp}.style.base.hidden`] = true
     // animate-spin on the uploading icon: the spinner block's own motion (a surface refuses it: surface.motion)
-    if (s === 'uploading') w[`${sp}.motion`] = spinnerBlock.looks![0].tree.motion
+    if (s === 'uploading') w[`${sp}.motion`] = structuredClone(spinnerBlock.looks![0].tree.motion)
   }
   return w
 }
@@ -214,7 +214,7 @@ export const attachmentBlock: BlockDef = {
   name: 'Attachment',
   category: 'content',
   guide:
-    'Attachment card. Looks: default (icon) and image. Settings: state (idle, uploading, processing, error, done), size, orientation (horizontal, vertical), width (fit, fill; set after orientation), title, description, src, trigger, actions. The uploading spinner turns (core\'s motion runtime, a script), so a surface refuses state uploading (surface.motion). A row of them: shadcn.attachment-group. Safe in a surface otherwise: row, column, box, text, icon, image, shape, button and shadcn.attachment.',
+    'A file attachment card. Looks: default (icon) and image. Settings: state (idle, uploading, processing, error, done), size (default, sm, xs), orientation (horizontal, vertical), width (fit, fill; set after orientation), title, description, src, trigger, actions. The uploading spinner turns (motion runtime script): a surface refuses state uploading (surface.motion). Rows: shadcn.attachment-group. Safe in a surface otherwise: row, column, box, text, icon, image, shape, button and shadcn.attachment.',
   looks: [
     { id: 'default', name: 'Default', tree: root('icon', 'sales-dashboard.pdf', 'PDF \u00b7 2.4 MB') },
     { id: 'image', name: 'Image', tree: root('image', 'workspace.jpg', 'JPEG \u00b7 1.2 MB') },

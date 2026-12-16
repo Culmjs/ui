@@ -88,4 +88,23 @@ test('the shadcn.skeleton guide names the tier, the kind, the looks and that it 
   assert.ok(/motion runtime/.test(g), 'script')
   for (const l of ['line', 'circle', 'card']) assert.ok(g.includes(l), l)
   assert.ok(/pulses/.test(g) && !/does not pulse/.test(g), 'pulse')
+  assert.ok(/still/.test(g) && /surface-safe/.test(g), 'still')
+})
+
+test('the still look is the line with no motion, and a surface accepts it while it refuses the pulsing looks (surface.motion)', () => {
+  const a = inserted('still'), { motion: _m, ...line } = inserted('line')
+  assert.equal(a.motion, undefined)
+  assert.deepEqual({ ...a, origin: undefined }, { ...line, origin: undefined })
+  const site = emptySite('Ada', LOOK)
+  site.pages[0].root.children = [a]
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok && compiled.stats.scriptBytes.timeline === undefined)
+  const made = createSurface({ registry, profile, look: LOOK })
+  assert.ok(made.ok)
+  const ok = made.surface.apply([{ ...(op as object), look: 'still', id: 'st1' } as never])
+  assert.ok(ok.ok, JSON.stringify(!ok.ok && ok.problems))
+  for (const look of ['line', 'circle', 'card']) {
+    const no = made.surface.apply([{ ...(op as object), look, id: `mv${look}` } as never])
+    assert.ok(!no.ok && no.problems.every((p) => p.rule === 'surface.motion'), look)
+  }
 })

@@ -109,7 +109,7 @@ after(async () => {
 test('surface mount: the card and the button are drawn in Chrome, with the palette colours in light and dark', async () => {
   const registry = createRegistry()
   registry.use(ui)
-  const made = createSurface({ registry, profile: { kinds: ['column', 'row', 'text', 'button'], blocks: ['shadcn.button', 'shadcn.card'], layout: 'desktop', elements: 40, depth: 8 }, look: LOOK })
+  const made = createSurface({ registry, profile: { kinds: ['column', 'row', 'text', 'button', 'shape'], blocks: ['shadcn.button', 'shadcn.card', 'shadcn.spinner'], layout: 'desktop', elements: 40, depth: 8 }, look: LOOK })
   assert.ok(made.ok)
   const home = { page: 'home' }
   const r = made.surface.apply([
@@ -117,6 +117,8 @@ test('surface mount: the card and the button are drawn in Chrome, with the palet
     { op: 'setBlockSetting', tree: home, id: 'c1', key: 'title', value: 'Plan' },
     { op: 'insertBlock', tree: home, parent: 'c1.content', index: 1, block: 'shadcn.button', look: 'default', id: 'b1' },
     { op: 'setBlockSetting', tree: home, id: 'b1', key: 'label', value: 'Choose' },
+    // the still spinner is surface-safe; the turning one is refused (surface.motion)
+    { op: 'insertBlock', tree: home, parent: 'homeroot', index: 1, block: 'shadcn.spinner', look: 'still', id: 'sp1' },
   ] as never[])
   assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
 
@@ -128,8 +130,10 @@ test('surface mount: the card and the button are drawn in Chrome, with the palet
   })()`)
   assert.equal(drawn, true)
 
-  // the button's transition-all (150 ms) fades its fill after a scheme change: wait for every animation under the document and the host's shadow root to finish before a read
-  const settled = () => page.eval(`(async () => { const roots = [document, document.getElementById('host').shadowRoot]; await Promise.all(roots.flatMap((r) => r.getAnimations({ subtree: true })).map((a) => a.finished.catch(() => 0))); return true })()`)
+  // the button's transition-all (150 ms) fades its fill after a scheme change: wait for every transition under the document and the host's shadow root to finish before a read (not the animations that never finish: core's motion runtime loops a spinner or a skeleton forever)
+  const settled = () => page.eval(`(async () => { const roots = [document, document.getElementById('host').shadowRoot]; await Promise.all(roots.flatMap((r) => r.getAnimations({ subtree: true })).filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => 0))); return true })()`)
+  // an infinite animation in the document and in the shadow root: the wait must not hang on it
+  await page.eval(`(() => { for (const r of [document.body, document.getElementById('host').shadowRoot.firstElementChild]) r.animate([{ outlineColor: 'red' }, { outlineColor: 'blue' }], { duration: 1000, iterations: Infinity }); return true })()`)
   const read = async () => {
     await settled()
     return page.eval<Record<string, string>>(`(() => {

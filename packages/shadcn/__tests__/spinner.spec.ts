@@ -78,4 +78,22 @@ test('the shadcn.spinner guide names the tier, the looks and that it spins, with
   assert.ok(/motion runtime/.test(g), 'script')
   for (const l of ['default', 'muted']) assert.ok(g.includes(l), l)
   assert.ok(/spins/.test(g) && !/does not spin/.test(g), 'spin')
+  assert.ok(/still-muted/.test(g) && /surface-safe/.test(g), 'still')
+})
+
+test('the still looks draw the same ring with no motion, and a surface accepts them while it refuses the default look (surface.motion)', () => {
+  for (const [still, moving] of [['still', 'default'], ['still-muted', 'muted']]) {
+    const a = inserted(still), b = inserted(moving)
+    assert.equal(a.motion, undefined, still)
+    const { motion: _m, ...rest } = b
+    assert.deepEqual({ ...a, origin: undefined }, { ...rest, origin: undefined }, still)
+    const compiled = (() => { const site = emptySite('Ada', LOOK); site.pages[0].root.children = [a]; return compilePage(site, 'home', { registry }) })()
+    assert.ok(compiled.ok && compiled.stats.scriptBytes.timeline === undefined, still)
+    const made = createSurface({ registry, profile, look: LOOK })
+    assert.ok(made.ok)
+    const ok = made.surface.apply([{ ...(op as object), look: still, id: 'st1' } as never])
+    assert.ok(ok.ok, `${still}: ${JSON.stringify(!ok.ok && ok.problems)}`)
+    const no = made.surface.apply([{ ...(op as object), look: moving, id: 'mv1' } as never])
+    assert.ok(!no.ok && no.problems.every((p) => p.rule === 'surface.motion'), moving)
+  }
 })

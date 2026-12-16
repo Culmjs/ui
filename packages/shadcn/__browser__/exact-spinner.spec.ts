@@ -20,12 +20,12 @@ before(async () => {
 })
 
 /** The two of spinner.html in the same column: padding 24, gap 16, aligned to the start. */
-function culmPage(): string {
+function culmPage(looks = COMPOSITIONS.map((c) => c.look)): string {
   const site = emptySite('Ada', look)
   const root = site.pages[0].root
   root.style = { base: { padding: 24, gap: 16, align: 'start' } }
-  root.children = COMPOSITIONS.map((c, i) => {
-    const r = insertBlock(registry, 'shadcn.spinner', c.look, `sp${i + 1}`)
+  root.children = looks.map((l, i) => {
+    const r = insertBlock(registry, 'shadcn.spinner', l, `sp${i + 1}`)
     assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
     return r.root
   })
@@ -56,5 +56,17 @@ for (const pause of [250, 500, 750]) {
       assert.deepEqual(fails(cells), [], c.name)
     }
     t.diagnostic(counts.join(' | '))
+  })
+}
+
+// the still looks write no motion (a surface takes them): drawn at 0 degrees, they match the reference's first frame, and a quarter turn on they do not (the reference moved: the guard that the pause seeks shadcn's animation)
+const STILL = ['still', 'still-muted']
+for (const [i, c] of COMPOSITIONS.entries()) {
+  test(`shadcn.spinner ${STILL[i]} matches shadcn's ${c.name} on the first frame in every cell, and is over the gate a quarter turn on`, { timeout: 180_000 }, async (t) => {
+    const first = await gate({ reference, culm: culmPage(STILL), selector: nth(i + 1), states: ['rest'], pause: 0 })
+    t.diagnostic(first.map((x) => `${x.width} ${x.scheme}: ${x.over}`).join(', '))
+    assert.deepEqual(fails(first), [])
+    const quarter = await gate({ reference, culm: culmPage(STILL), selector: nth(i + 1), states: ['rest'], pause: 250 })
+    assert.ok(quarter.every((x) => x.over > MAX_OVER), `${STILL[i]}: the quarter-turn frame equals the first frame: ${quarter.map((x) => x.over)}`)
   })
 }
