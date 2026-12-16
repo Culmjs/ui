@@ -155,3 +155,37 @@ test('a blank site holding the block validates clean', () => {
   site.pages[0].root.children = [set(inserted(), 'variant', 'outline')]
   assert.deepEqual(validateSite(site, registry), [])
 })
+
+// shadcn's button is transition-all (Tailwind's 150 ms, cubic-bezier(0.4,0,0.2,1)); core's `smooth` is that curve (style/decl.ts EASES).
+test("styleOf carries shadcn's transition-all, and every variant and size keeps it", async () => {
+  const { styleOf, VARIANTS } = await import('../src/blocks/button.ts')
+  const want = { what: 'all', ms: 150, ease: 'smooth' }
+  for (const v of VARIANTS) assert.deepEqual(styleOf(v, 'icon-lg').base?.transition, want, v)
+  assert.deepEqual(set(inserted(), 'variant', 'outline').style?.base?.transition, want)
+})
+
+test('an icon size writes iconOnly and the star icon; any other size takes both away', () => {
+  for (const s of ['icon', 'icon-xs', 'icon-sm', 'icon-lg']) {
+    const root = set(inserted(), 'size', s)
+    assert.equal(root.props?.iconOnly, true, s)
+    assert.equal(root.props?.icon, 'star', s)
+    assert.equal(readSettings(registry, root).size, s)
+  }
+  const back = set(set(inserted(), 'size', 'icon'), 'size', 'default')
+  assert.equal(back.props?.iconOnly, undefined)
+  assert.equal(back.props?.icon, undefined)
+  assert.deepEqual(back, inserted())
+})
+
+test('the icon setting writes a core icon name and reads back; a block-only name is refused', async () => {
+  const names = Object.keys((await import(new URL('../../../node_modules/@culmjs/core/dist/compile/icons.js', import.meta.url).href)).ICONS)
+  const setting = registry.block('shadcn.button')!.settings!.find((s) => s.key === 'icon')!
+  assert.equal(setting.type, 'select')
+  assert.ok(setting.options!.length > 10)
+  for (const o of setting.options!) assert.ok(o.value === '' || names.includes(o.value), o.value)
+  const root = set(set(inserted(), 'size', 'icon-lg'), 'icon', 'plus')
+  assert.equal(root.props?.icon, 'plus')
+  assert.equal(readSettings(registry, root).icon, 'plus')
+  // a changed icon leaves the size reading as the icon size
+  assert.equal(readSettings(registry, root).size, 'icon-lg')
+})

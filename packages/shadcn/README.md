@@ -102,9 +102,9 @@ The list is every script-free component of shadcn at the pinned commit except th
 
 ## Weight
 
-A page's css is capped by core at 16,000 B (`RESOURCE_LIMIT_EXCEEDED`). An empty page is 2,430 B. Each block alone, as the weight test builds it (one page of that block), is 2,491 B (`shadcn.label`) to 8,680 B (`shadcn.dialog`). The heaviest pair of blocks is `shadcn.dialog` with `shadcn.attachment-group`, 12,905 B (80.7% of the ceiling); no pair is over it.
+A page's css is capped by core at 16,000 B (`RESOURCE_LIMIT_EXCEEDED`). An empty page is 2,430 B. Each block alone, as the weight test builds it (one page of that block), is 2,491 B (`shadcn.label`) to 9,261 B (`shadcn.dialog`). The heaviest pair of blocks is `shadcn.dialog` with `shadcn.pagination`, 13,849 B (86.6% of the ceiling); no pair is over it.
 
-Three pages are over the ceiling, and core refuses to build them: a card, the dialog, the contact form and 15 buttons on one page (19,112 B), one page holding every block (43,327 B), and the folder-site kit page with two cards (21,115 B). Put heavy blocks on separate pages (gap `page-css-ceiling`). The figures are pinned in `__tests__/weight.spec.ts`.
+Three pages are over the ceiling, and core refuses to build them: a card, the dialog, the contact form and 15 buttons on one page (21,553 B), one page holding every block (46,016 B), and the folder-site kit page with two cards (22,192 B). Put heavy blocks on separate pages (gap `page-css-ceiling`). The figures are pinned in `__tests__/weight.spec.ts`.
 
 ## Gaps
 

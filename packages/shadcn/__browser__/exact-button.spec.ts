@@ -132,3 +132,35 @@ test("a linkless button compiles to <button type=button>, takes Tab focus, and m
   const cells = await gate({ reference: noOutline(culmPage(true)), culm: noOutline(culmPage(false)), selector: nth(1), states })
   assert.deepEqual(fails(cells), [])
 })
+
+// The owner saw the label spill out of the square icon sizes: a size alone, set through the block's settings, must draw its icon and no visible label, at 390 too.
+test('each icon size draws an icon and no visible label, at 390 px too', { timeout: 180_000 }, async () => {
+  const site = emptySite('Ada', look)
+  const kids = ['icon', 'icon-xs', 'icon-sm', 'icon-lg'].map((size, i) => {
+    const r = insertBlock(registry, 'shadcn.button', 'default', `i${i}`)
+    assert.ok(r.ok)
+    const s = applySetting(registry, r.root, 'size', size)
+    assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+    return s.root
+  })
+  site.pages[0].root.children = kids
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok)
+  for (const width of [1280, 390]) {
+    await withPage(compiled.html, width, async (page) => {
+      const bad = await page.eval<string[]>(`[...document.querySelectorAll('main button, button')].flatMap((b) => {
+        const r = b.getBoundingClientRect()
+        const out = []
+        if (!b.querySelector('svg')) out.push('no svg in ' + b.className)
+        for (const n of b.childNodes) {
+          if (n.nodeType === 3 && n.textContent.trim()) out.push('bare text ' + n.textContent)
+          if (n.nodeType !== 1 || n.tagName === 'svg') continue
+          const c = n.getBoundingClientRect(), hidden = c.width <= 1 && c.height <= 1
+          if (!hidden) out.push('label visible ' + n.textContent + (c.left < r.left || c.right > r.right ? ' outside the button' : ''))
+        }
+        return out
+      })`)
+      assert.deepEqual(bad, [], `${width} px`)
+    })
+  }
+})

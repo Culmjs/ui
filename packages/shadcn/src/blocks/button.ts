@@ -69,15 +69,27 @@ const sizes: Record<string, Layers> = {
   'icon-lg': square(40, 16, 20),
 }
 
+// transition-all: Tailwind's default 150 ms over cubic-bezier(0.4,0,0.2,1), which is core's `smooth` (style/decl.ts EASES).
+const transition = { what: 'all', ms: 150, ease: 'smooth' } as const
+
 /** The style of a button: rounded-md corners (8 px, not the look's), a centred row, the variant, then the size. Shared with the buttons of other blocks. */
 // `dark` is always present, empty where the variant sets nothing there: choosing a variant clears paths but leaves the layer, so the tree must start with it.
 export const styleOf = (variant = 'default', size = 'default'): NonNullable<Node['style']> =>
-  structuredClone(merged({ base: { weight: 500, radius: 8, justify: 'center', align: 'center', nowrap: true }, dark: {} }, variants[variant], sizes[size]))
+  structuredClone(merged({ base: { weight: 500, radius: 8, justify: 'center', align: 'center', nowrap: true, transition }, dark: {} }, variants[variant], sizes[size]))
 
 /** The default variant at the default size, shared with the submit button of shadcn.form and the action of shadcn.card. */
 export const buttonStyle = styleOf()
 
 const options = (o: Record<string, Layers>) => chooseOf(Object.fromEntries(Object.entries(o).map(([k, l]) => [k, paths(l)])))
+// An icon size is a square for one svg: it writes iconOnly (the label stays for a screen reader) and a star to draw; every other size clears both.
+// The star is a second action, not part of the first: a setting reads back from its first action, so a button whose icon was changed still reads as its icon size.
+const iconOf = (k: string) => k.startsWith('icon')
+const sizeOptions = chooseOf(Object.fromEntries(Object.entries(sizes).map(([k, l]) => [k, { ...paths(l), ...(iconOf(k) ? { '$root.props.iconOnly': true } : {}) }])))
+const starOptions = chooseOf(Object.fromEntries(Object.keys(sizes).map((k) => [k, iconOf(k) ? { '$root.props.icon': 'star' } : {}])))
+// core's interface icons (compile/icons.ts; the table is not exported), without the brand glyphs
+const ICON_NAMES = [
+  'copy', 'mail', 'rss', 'link', 'external', 'download', 'file', 'calendar', 'map-pin', 'book', 'users', 'award', 'phone', 'globe', 'arrow-right', 'chevron-down', 'menu', 'close', 'home', 'lock', 'help-circle', 'newspaper', 'search', 'sun', 'moon', 'printer', 'eye', 'user', 'chevron-up', 'chevron-right', 'chevron-left', 'check', 'plus', 'minus', 'star', 'heart', 'message-circle', 'bell', 'settings', 'clock', 'image', 'video', 'music', 'code', 'terminal', 'briefcase', 'graduation-cap', 'flask-conical', 'quote', 'info', 'alert-circle',
+]
 
 export const button: BlockDef = {
   id: 'shadcn.button',
@@ -125,7 +137,18 @@ export const button: BlockDef = {
       label: 'Size',
       type: 'select',
       options: labels(sizes),
-      actions: [{ do: 'choose', options: options(sizes), default: 'default' }],
+      actions: [
+        { do: 'choose', options: sizeOptions, default: 'default' },
+        { do: 'choose', options: starOptions, default: 'default' },
+      ],
+    },
+    // An icon size sets star; this changes it, and a button of any size draws the icon before its label.
+    {
+      key: 'icon',
+      label: 'Icon',
+      type: 'select',
+      options: [{ label: 'none', value: '' }, ...ICON_NAMES.map((value) => ({ label: value, value }))],
+      actions: [{ do: 'set', path: '$root.props.icon', unsetWhenEmpty: true }],
     },
   ],
 }
