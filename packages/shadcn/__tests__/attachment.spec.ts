@@ -149,6 +149,7 @@ test('the trigger is a transparent link over the whole card that draws the 1 px 
   const t = find(root, 'trigger')
   assert.deepEqual([t.kind, t.style!.base!.hidden, t.style!.base!.position, t.style!.base!.color, t.style!.base!.inset], ['button', true, 'absolute', TRANSPARENT, { top: px(0), right: px(0), bottom: px(0), left: px(0) }])
   assert.deepEqual((t.style!.focus!.shadow as { spread: number; color: unknown }[]).map((l) => [l.spread, l.color]), [[1, c('border')], [1, c('card')], [2, c('ring-50')]])
+  assert.deepEqual([t.props!.icon, t.props!.iconOnly], ['chevron-right', true])
   const shown = set(set(root, 'trigger', 'show'), 'triggerLabel', 'Open report')
   assert.equal(find(shown, 'trigger').style!.base!.hidden, undefined)
   assert.equal(find(shown, 'trigger').props!.label, 'Open report')

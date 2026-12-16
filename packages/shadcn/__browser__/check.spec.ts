@@ -16,7 +16,6 @@ const ALLOWED = / \(allowed by @culmjs\/ui-shadcn\)$/
 // A line that is not allowed must be one of these: the recorded gap, still true. `test.todo` below names each.
 const GAPS = [
   { name: 'tap-floor', line: /tap-target Button "(Badge link|Link|Marker link)" is [\d.]+ x (20|22) px on phone/ },
-  { name: 'contrast-hidden-label', line: /contrast Button "(Trigger|Link)" has text at 1:1 in the (light|dark) scheme( \(sampled over a picture or gradient\))?; body text/ },
   { name: 'contrast-shimmer', line: /contrast Text "Title" has text at 1:1 in the (light|dark) scheme \(sampled over a picture or gradient\)/ },
   { name: 'contrast-disabled-addon', line: /contrast (Text "Addon"|Button "Action") has text at (1\.9|2\.6):1 in the (light|dark) scheme; body text/ },
 ]
@@ -32,7 +31,6 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
     const site = await blocksSite(blocks)
     try {
       const r = check(site)
-      console.log(`SPIKE culm check page ${i} (${blocks.length} compositions): exit ${r.status}; ${r.stdout.split('\n').find((l) => l.startsWith('Measured'))}`)
       assert.match(r.stdout, /Measured 6 cells: \d+ findings( \(\d+ allowed\))?, 0 not measured\./, r.stdout + r.stderr)
       const unallowed = findingLines(r.stderr).filter((l) => !ALLOWED.test(l))
       allowed += findingLines(r.stderr).length - unallowed.length
@@ -53,7 +51,6 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
 })
 
 test.todo('gap tap-floor: the badge as an <a> (22 px), the marker as an <a> (20 px), the breadcrumb links (20 px) and the dialog close X (16 px, not drawn while the dialog is closed) are under the 24 px floor of a tap-target allow (core measure/checks.ts:79, :84-100), so culm check reports them (the todo of the same name in kit.spec.ts, exact-marker.spec.ts, exact-breadcrumb.spec.ts and exact-dialog.spec.ts)')
-test.todo('gap contrast-hidden-label: the attachment trigger and the item cover are links over their card whose label is drawn transparent (the accessible name), and check reads the label as text at 1:1 (tools measure/contrast.ts:174-180 skips only a :disabled control and a missing colour, not alpha 0); shadcn has no text there. Kit-fix candidate: an icon with iconOnly puts the label in a visually hidden span (core compile/elementsText.ts:339-345)')
 test.todo('gap contrast-shimmer: the attachment title while uploading or processing is a gradient clipped to the letters (the shimmer, kept as a flat gradient of the ink), and check samples the pixels behind a clipped gradient and reads 1:1 (tools measure/contrast.ts:187-191); the trade is gate exactness against two findings per card')
 test.todo('gap contrast-disabled-addon: the disabled input group draws shadcn\'s 50% opacity on its addon text and button (1.9:1 light, 2.6:1 dark); check leaves out only a :disabled control (tools measure/contrast.ts:171-172) and core has no disabled prop on a text or a field (gap disabled-attribute)')
 
@@ -87,7 +84,7 @@ test('after the owner sets an inserted button\'s base bg, its tap-target finding
   }
 })
 
-// SOURCE.md's "Check exceptions" table: one row per (rule, block, part). Status `allowed` (read by check, over its floor), `allowed, not read` (a part check never draws: a closed dialog), `gap <name>` (read, under its floor: no entry), `gap <name>, not read`.
+// SOURCE.md's "Check exceptions" table: one row per (rule, block, part). Status `allowed` (read by check, over its floor), `allowed, not read` (a part check never draws: the closed dialog's close X), `gap <name>` (read, under its floor: no entry), `gap <name>, not read`.
 const SOURCE = readFileSync(join(REPO, '../base/gate/reference/SOURCE.md'), 'utf8')
 const rows = (() => {
   const body = SOURCE.split('\n## Check exceptions')[1]?.split('\n## ')[0]
@@ -156,6 +153,6 @@ test('the allow list equals the measured list in SOURCE.md: one entry per (rule,
   const readKeys = (under: boolean) => [...read].filter(([, v]) => v.under === under).map(([k]) => k).sort()
   assert.deepEqual(readKeys(false), rowsWith(/^allowed$/), 'the findings check reads over their floor are not the allowed rows')
   assert.deepEqual(readKeys(true), rows.filter((r) => /^gap [\w-]+$/.test(r.status)).map(keyOf).sort(), 'the findings check reads under their floor are not the gap rows')
-  // a part check does not read is a closed dialog's: no other
-  for (const r of rows.filter((r) => /not read/.test(r.status))) assert.match(r.block, /^shadcn\.(dialog|alert-dialog)$/, keyOf(r))
+  // the one part check does not read is the closed dialog's close X (a gap: no entry)
+  assert.deepEqual(rows.filter((r) => /not read/.test(r.status)).map((r) => `${keyOf(r)} ${r.status}`), ['tap-target shadcn.dialog close gap tap-floor, not read'])
 })

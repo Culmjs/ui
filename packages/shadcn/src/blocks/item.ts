@@ -58,13 +58,13 @@ const actions = (): Node => ({
   children: [{ id: 'action', kind: 'button', name: 'Action', slot: {}, props: { label: 'Open', link: { page: '/' } }, style: structuredClone(buttonStyle) }],
 })
 
-// The link of the link form, hidden until `linked` is on. Its label is its accessible name and is drawn transparent.
+// The link of the link form, hidden until `linked` is on. Its label is its accessible name: an `iconOnly` icon (drawn transparent, like the link) puts the label in a visually hidden span, so culm check reads no text at 1:1 (core compile/elementsText.ts:339-345).
 const cover = (): Node => ({
   id: 'cover',
   kind: 'button',
   name: 'Link',
   slot: {},
-  props: { label: 'Open', link: { page: '/' } },
+  props: { label: 'Open', link: { page: '/' }, icon: 'chevron-right', iconOnly: true },
   style: {
     base: { hidden: true, position: 'absolute', inset: { top: px(-1), right: px(-1), bottom: px(-1), left: px(-1) }, radius: 8, border: { width: 1, color: TRANSPARENT }, color: TRANSPARENT },
     focus: { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] },

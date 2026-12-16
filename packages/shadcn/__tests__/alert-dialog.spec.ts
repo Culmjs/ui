@@ -104,12 +104,11 @@ test('the trigger and Cancel are shadcn.button\'s outline, Continue its default:
   }
 })
 
-// Every button of the block has its tap-target allow by part name.
-test('every button node of the inserted tree has a tap-target allow for its part', () => {
+// Only the trigger is drawn on a closed page, so it is the only button culm check reads: it has the tap-target allow. Cancel and Continue are 36 px but never read (no entry: the allow list is what check measured).
+test('the trigger is the one button of the block with a tap-target allow: the others are not drawn closed', () => {
   const buttons = nodes(inserted()).filter((n) => n.kind === 'button').map((n) => n.id.replace(/^ad1\./, ''))
   assert.deepEqual(buttons.sort(), ['action', 'cancel', 'trigger'])
-  for (const part of buttons) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === 'shadcn.alert-dialog' && a.part === part), part)
-  for (const a of ui.allow!.filter((a) => a.block === 'shadcn.alert-dialog')) assert.ok(buttons.includes(a.part!), `${a.part} is no button of the block`)
+  assert.deepEqual(ui.allow!.filter((a) => a.block === 'shadcn.alert-dialog'), [{ rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'trigger' }])
 })
 
 test('the header is 6 px apart (centred on a phone), the title 18 over 28 at weight 600, the footer a right aligned row 8 px apart that is a column on a phone', () => {

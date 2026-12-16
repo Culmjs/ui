@@ -92,14 +92,14 @@ const actions = (): Node => ({
   style: { base: { position: 'relative', z: 20, align: 'center' }, ...phoneRow() },
   children: [action('a1', 'Copy link', 'copy', true), action('a2', 'Remove', 'close')],
 })
-// AttachmentTrigger: a transparent link over the card's padding box (`absolute inset-0`, its label its accessible name). The ring is the attachment's `focus-within:ring-1 ring-ring/50`, 1 px outside its border box; the trigger is a child, so it draws the ring from
+// AttachmentTrigger: a transparent link over the card's padding box (`absolute inset-0`, its label its accessible name: an `iconOnly` icon, drawn transparent, puts the label in a visually hidden span, so culm check reads no text at 1:1). The ring is the attachment's `focus-within:ring-1 ring-ring/50`, 1 px outside its border box; the trigger is a child, so it draws the ring from
 // its own edge: three shadow layers on its focus (the border redrawn over an opaque card colour, so a translucent border in dark is not drawn twice, and the 1 px ring beyond it). Its corners are the one inexact part (gap attachment-focus-ring).
 const trigger = (): Node => ({
   id: 'trigger',
   kind: 'button',
   name: 'Trigger',
   slot: {},
-  props: { label: 'Open', link: { page: '/' } },
+  props: { label: 'Open', link: { page: '/' }, icon: 'chevron-right', iconOnly: true },
   style: {
     base: { hidden: true, position: 'absolute', z: 10, inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, radius: 13, color: TRANSPARENT },
     focus: { shadow: [ring(c('border'), 1), ring(c('card'), 1), ring(c('ring-50'), 2)] },

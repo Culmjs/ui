@@ -167,16 +167,12 @@ test('it is the shadcn.dialog guide: 500 characters or fewer, says it is site on
   assert.ok(/site only/i.test(g) && /cancelLabel, saveLabel/.test(g))
 })
 
-// Every button of the block has its tap-target allow by part name, except the close X: it is 16 px, under the 24 px floor of an allow (gap tap-floor), so it has no entry.
-const TAP_FLOOR_GAP = ['close']
-test('every button node of the inserted tree has a tap-target allow for its part, but the close X (gap tap-floor)', () => {
+// Only the trigger is drawn on a closed page, so it is the only button culm check reads: it has the tap-target allow. Cancel, Save changes and the footer Close are 36 px but never read (no entry: the allow list is what check measured); the close X is 16 px, under the 24 px floor (gap tap-floor).
+test('the trigger is the one button of the block with a tap-target allow: the others are not drawn closed, and the close X is under the floor', () => {
   const walk = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(walk)]
   const buttons = walk(inserted()).filter((n) => n.kind === 'button').map((n) => n.id.replace(/^d1\./, ''))
   assert.deepEqual(buttons.sort(), ['cancel', 'close', 'dismiss', 'save', 'trigger'])
-  const allowed = buttons.filter((part) => !TAP_FLOOR_GAP.includes(part))
-  for (const part of allowed) assert.ok(ui.allow!.some((a) => a.rule === 'tap-target' && a.block === 'shadcn.dialog' && a.part === part), part)
-  for (const part of TAP_FLOOR_GAP) assert.ok(!ui.allow!.some((a) => a.block === 'shadcn.dialog' && a.part === part), `${part} is under the floor: an entry would do nothing`)
-  for (const a of ui.allow!.filter((a) => a.block === 'shadcn.dialog')) assert.ok(allowed.includes(a.part!), `${a.part} is no button of the block`)
+  assert.deepEqual(ui.allow!.filter((a) => a.block === 'shadcn.dialog'), [{ rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' }])
 })
 
 // DialogContent's showCloseButton (the X, shown at first) and DialogFooter's (the outline Close button, hidden at first).

@@ -89,17 +89,11 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.field-layout', part: 'action' },
     // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
     { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
-    // the dialog's trigger, Cancel and Save changes are shadcn's outline, outline and default buttons, 36 px; the close X is a 16 px square, under the 24 px floor, so it has no entry (gap tap-floor)
+    // the dialog's trigger is shadcn's outline button, 36 px. The closed dialog's other buttons (Cancel, Save changes, Close, Continue: 36 px) are not drawn, so check never reads them and they have no entry; the close X is a 16 px square, under the 24 px floor (gap tap-floor)
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' },
-    { rule: 'tap-target', block: 'shadcn.dialog', part: 'cancel' },
-    { rule: 'tap-target', block: 'shadcn.dialog', part: 'save' },
-    // the footer's Close button (showCloseButton) is the outline button, 36 px
-    { rule: 'tap-target', block: 'shadcn.dialog', part: 'dismiss' },
-    // the alert dialog's trigger and Cancel are the outline button and Continue the default button, 36 px
+    // the alert dialog's trigger is the outline button, 36 px
     { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'trigger' },
-    { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'cancel' },
-    { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'action' },
-    // Task 11: the other rules culm check measured on every composition of every block (packages/base/gate/reference/SOURCE.md, "Check exceptions"). A part under the contrast floor (3:1) has no entry: the attachment's title and trigger, the item's cover and the disabled input group's addon and button (gaps contrast-shimmer, contrast-hidden-label, contrast-disabled-addon)
+    // Task 11: the other rules culm check measured on every composition of every block (packages/base/gate/reference/SOURCE.md, "Check exceptions"). A part under the contrast floor (3:1) has no entry: the attachment's title in two states and the disabled input group's addon and button (gaps contrast-shimmer, contrast-disabled-addon)
     // text: contrast of 3:1 to 4.5:1, shadcn's own colours (muted-foreground on its fills, destructive/80 and /90, the 50% opacity of a disabled control)
     ...allowParts('contrast', 'shadcn.attachment', 'description'),
     ...allowParts('contrast', 'shadcn.avatar', 'initials'),
