@@ -58,4 +58,4 @@ test('shadcn.skeleton at 1000 ms into the pulse: the measured gap (the reference
   t.diagnostic(counts.join(' | '))
 })
 
-test.todo('gap animate-pulse: core has no keyframes, so a Skeleton does not pulse (opacity 1 -> 0.5 -> 1 over 2 s); mid-cycle cells are over the gate (SOURCE.md Gaps)')
+test.todo('gap animate-pulse: core loops a motion only in its script runtime (tier 2), with no CSS-only loop, and the kit stays script-free, so a Skeleton does not pulse (opacity 1 -> 0.5 -> 1 over 2 s); mid-cycle cells are over the gate (SOURCE.md Gaps)')

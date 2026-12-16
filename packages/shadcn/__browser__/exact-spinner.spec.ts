@@ -58,4 +58,4 @@ test('shadcn.spinner 250 ms into the spin: the measured gap (the reference has t
   t.diagnostic(counts.join(' | '))
 })
 
-test.todo('gap animate-spin: core has no keyframes, so a Spinner does not turn (a full turn per second, linear); mid-cycle cells are over the gate (SOURCE.md Gaps)')
+test.todo('gap animate-spin: core loops a motion only in its script runtime (tier 2), with no CSS-only loop, and the kit stays script-free, so a Spinner does not turn (a full turn per second, linear); mid-cycle cells are over the gate (SOURCE.md Gaps)')

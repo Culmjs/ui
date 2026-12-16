@@ -2,7 +2,7 @@ import type { BlockDef, Node } from '@culmjs/core'
 import { c } from '../palette.ts'
 
 // shadcn.skeleton: shadcn v4 (new-york) skeleton.tsx at c666d3cf: "animate-pulse rounded-md bg-accent" plus the size the caller's className gives it.
-// The shape is exact. animate-pulse (opacity 1 -> 0.5 -> 1 over 2 s) is not: core has no keyframes, so a Skeleton is drawn still, at opacity 1 (gap animate-pulse in SOURCE.md).
+// The shape is exact. animate-pulse (opacity 1 -> 0.5 -> 1 over 2 s) is not: core loops a motion only in its script runtime (no CSS-only loop) and the kit stays script-free, so a Skeleton is drawn still, at opacity 1 (gap animate-pulse in SOURCE.md).
 // The looks are the sizes shadcn's docs use: a line (h-4 w-[250px]), a circle (size-12 rounded-full) and a card (h-[125px] w-[250px] rounded-xl). Width and height are settings in px.
 const px = (n: number) => ({ n, unit: 'px' as const })
 const skeleton = (id: string, name: string, width: number, height: number, radius: number): Node => ({

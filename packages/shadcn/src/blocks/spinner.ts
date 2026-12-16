@@ -2,7 +2,7 @@ import type { BlockDef, Color, Node } from '@culmjs/core'
 import { c } from '../palette.ts'
 
 // shadcn.spinner: shadcn v4 (new-york) spinner.tsx at c666d3cf: lucide's loader-circle at "size-4 animate-spin" (16 px, stroke 2, round caps and joins, 24-unit viewBox).
-// The glyph is exact. animate-spin (a full turn per second, linear) is not: core has no keyframes, so a Spinner is drawn still, at 0 degrees (gap animate-spin in SOURCE.md).
+// The glyph is exact. animate-spin (a full turn per second, linear) is not: core loops a motion only in its script runtime (no CSS-only loop) and the kit stays script-free, so a Spinner is drawn still, at 0 degrees (gap animate-spin in SOURCE.md).
 // The colour is the text colour of its parent in shadcn (currentColor); a shape takes an explicit stroke, so the looks are `default` (the page's ink) and `muted` (muted-foreground, the way shadcn's docs colour one).
 const spinner = (stroke: Color): Node => ({
   id: 'root',
