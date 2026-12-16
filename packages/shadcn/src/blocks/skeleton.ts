@@ -2,7 +2,7 @@ import type { BlockDef, Motion, Node } from '@culmjs/core'
 import { c } from '../palette.ts'
 
 // shadcn.skeleton: shadcn v4 (new-york) skeleton.tsx at c666d3cf: "animate-pulse rounded-md bg-accent" plus the size the caller's className gives it.
-// animate-pulse (opacity 1 -> 0.5 -> 1 over 2 s) is a looping opacity motion: core loops a motion only in its JS motion runtime (no CSS-only loop), so the page carries that script and a surface refuses it (rule surface.motion).
+// animate-pulse (opacity 1 -> 0.5 -> 1 over 2 s) is a looping opacity motion: core loops a motion only in its JS motion runtime (no CSS-only loop: document/motion.ts:54-55, compile/motion.ts:57-62), so the page carries that script and a surface refuses it (rule surface.motion).
 // Tailwind eases each half with cubic-bezier(0.4, 0, 0.6, 1); core's eases are linear, ease-out and expo-out, so the halves are linear: at most 0.058 of opacity apart (at 231 ms), 0 pixels over at 250, 500, 1000 and 1500 ms (SOURCE.md, skeleton.html).
 // The looks are the sizes shadcn's docs use: a line (h-4 w-[250px]), a circle (size-12 rounded-full) and a card (h-[125px] w-[250px] rounded-xl). Width and height are settings in px.
 const px = (n: number) => ({ n, unit: 'px' as const })

@@ -2,7 +2,7 @@ import type { BlockDef, Color, Motion, Node } from '@culmjs/core'
 import { c } from '../palette.ts'
 
 // shadcn.spinner: shadcn v4 (new-york) spinner.tsx at c666d3cf: lucide's loader-circle at "size-4 animate-spin" (16 px, stroke 2, round caps and joins, 24-unit viewBox).
-// animate-spin is a looping rotateDeg motion (a full turn per second, linear): core loops a motion only in its JS motion runtime (no CSS-only loop), so the page carries that script and a surface refuses it (rule surface.motion).
+// animate-spin is a looping rotateDeg motion (a full turn per second, linear): core loops a motion only in its JS motion runtime (no CSS-only loop: document/motion.ts:54-55, compile/motion.ts:57-62), so the page carries that script and a surface refuses it (rule surface.motion).
 // The colour is the text colour of its parent in shadcn (currentColor); a shape takes an explicit stroke, so the looks are `default` (the page's ink) and `muted` (muted-foreground, the way shadcn's docs colour one).
 const spin = (): Motion => ({ trigger: 'load', repeat: 'loop', steps: [{ target: 'self', from: { rotateDeg: 0 }, to: { rotateDeg: 360 }, durationMs: 1000, ease: 'linear' }] })
 const spinner = (stroke: Color, still = false): Node => ({

@@ -18,7 +18,7 @@ Source: `shadcn-ui/ui` at `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`, directory 
 | alert-dialog.tsx | `shadcn.alert-dialog` | script-free | dialog, column, row, text, button | rest, hover, focus-visible on action and cancel; closed, open | Task 10 | Radix AlertDialog. Core `dialog` kind. Action and cancel are `shadcn.button` shapes (R6). |
 | alert.tsx | `shadcn.alert` | script-free | box, grid, icon, text | rest; default, destructive; with icon, without icon | Task 6 | No Radix. Kept by Task 2. |
 | aspect-ratio.tsx | `shadcn.aspect-ratio` | script-free | box, image | rest; ratios 16/9 and 1/1 | Task 8 | Radix AspectRatio is a sizing wrapper. Beta.9 has an `aspect` decl, so no script. |
-| attachment.tsx | `shadcn.attachment` | script-free | box, row, column, text, icon, image, button, free | rest, hover, focus-visible on the trigger; states idle, uploading, processing, error, done; sizes default, sm, xs; orientations horizontal, vertical; group | Task 8 | NEW. `Slot` only, no Radix behaviour. Uses the custom utilities `shimmer`, `scroll-fade-x` and `scrollbar-none` from `packages/shadcn/src/tailwind.css`; the reference build must include them. Uploading and processing shimmer, so capture at t = 0. |
+| attachment.tsx | `shadcn.attachment` | script-free (motion-runtime in the `uploading` state: its spinner turns) | box, row, column, text, icon, image, button, free | rest, hover, focus-visible on the trigger; states idle, uploading, processing, error, done; sizes default, sm, xs; orientations horizontal, vertical; group | Task 8 | NEW. `Slot` only, no Radix behaviour. Uses the custom utilities `shimmer`, `scroll-fade-x` and `scrollbar-none` from `packages/shadcn/src/tailwind.css`; the reference build must include them. Uploading and processing shimmer, so capture at t = 0. |
 | avatar.tsx | `shadcn.avatar` | script-free | box, image, text | rest; image, fallback initials; sizes default, sm, lg; badge, group | Task 8 | Radix Avatar swaps image for fallback on load error. The block draws one or the other from its settings, with no load detection. |
 | badge.tsx | `shadcn.badge` | script-free | box, text, icon | rest, hover (link form), focus-visible (link form); default, secondary, destructive, outline, ghost, link | Task 6 | `Slot` only. Kept by Task 2. The plan lists 4 variants; the source has 6 (`ghost`, `link` added). |
 | breadcrumb.tsx | `shadcn.breadcrumb` | script-free | list, row, text, icon | rest, hover, focus-visible on links; separator, ellipsis | Task 9 | `Slot` only. |
@@ -80,7 +80,8 @@ Source: `shadcn-ui/ui` at `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`, directory 
 ## Totals
 
 - Rows: 62 (61 files in `ui/`, excluding `_registry.ts`, plus typography).
-- Script-free: 37 (33 from R1's list including typography and form, plus the four new `attachment`, `bubble`, `marker`, `message`).
+- Script-free: 35 (31 from R1's list including typography and form, plus the four new `attachment`, `bubble`, `marker`, `message`; the `attachment` is motion-runtime in its `uploading` state only).
+- Motion-runtime: 2 (`skeleton` and `spinner`, which are script-free in their `still` looks).
 - Island: 24 (the spec's 23, plus the new `message-scroller`).
 - No block: 1 (`direction`).
-- Check: 37 + 24 + 1 = 62.
+- Check: 35 + 2 + 24 + 1 = 62.
