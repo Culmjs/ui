@@ -87,7 +87,7 @@ test('shadcn.switch is a 16 px tick box where shadcn\'s is 32 x 18.4 (24 x 14 at
   assert.deepEqual(await size(culmPage(), 'form input[type=checkbox]'), Array(6).fill([16, 16]))
 })
 
-test.todo('gap native-appearance: core has no switch input type and no appearance decl, so a switch is the browser\'s own tick box, 16 px square, not a 32 x 18.4 px track with a 16 px thumb (24 x 14 and a 12 px thumb at sm): every cell of every composition is over the gate (see SOURCE.md)')
+test.todo('gap native-appearance: core has no switch input type and no appearance decl, so a switch is the browser\'s own tick box, 16 px square, not a 32 x 18.4 px track with a 16 px thumb (24 x 14 and a 12 px thumb at sm): every cell of every composition is over the gate (it also leaves no thumb to slide: shadcn\'s thumb says transition-transform) (see SOURCE.md)')
 test.todo('gap checked-attribute: core\'s field has no checked prop, so a block cannot make a switch that starts on; the checked compositions add the attribute to the compiled page (see SOURCE.md)')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays clickable and focusable')
 test.todo('gap outline-none: the browser draws its focus outline over the ring (a node has no outline decl)')

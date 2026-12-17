@@ -92,7 +92,7 @@ test('shadcn.checkbox is 16 px square at the 12.8 px row font that makes it so',
   }
 })
 
-test.todo('gap native-appearance: core has no appearance decl and a tick box takes only the input decl (accent-color), so the browser paints the box, its edge, its corners (not rounded-[4px]), its check mark, and no shadow-xs or ring reaches it: every cell of every composition is over the gate (see SOURCE.md)')
+test.todo('gap native-appearance: core has no appearance decl and a tick box takes only the input decl (accent-color), so the browser paints the box, its edge, its corners (not rounded-[4px]), its check mark, and no shadow-xs or ring reaches it: every cell of every composition is over the gate (it also leaves no ring to fade: shadcn\'s checkbox says transition-shadow) (see SOURCE.md)')
 test.todo('gap checked-attribute: core\'s field has no checked or default-checked prop, so a block cannot make a box that starts checked; the checked compositions add the attribute to the compiled page (see SOURCE.md)')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the box stays clickable and focusable')
 test.todo('gap outline-none: the browser draws its focus outline over the ring (a node has no outline decl)')

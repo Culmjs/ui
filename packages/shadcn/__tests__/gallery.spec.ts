@@ -92,9 +92,9 @@ test('gallery: every block has a page, every composition a labelled cell, the si
         for (const o of (ui.blocks!.find((b) => b.id === id) as { settings: { key: string; options: { value: string }[] }[] }).settings.find((s) => s.key === key)!.options)
           assert.ok(open.some((t) => t.includes(`${key}=${o.value} `) || t.includes(`${key}=${o.value})`)), `${short}: an open cell for ${key}=${o.value}`)
     }
-    // all.html: one iframe per built page, each src there
+    // all.html: one iframe per built page, each data-src there
     execFileSync('bash', [ALL, site], { stdio: 'pipe' })
-    const srcs = [...(await readFile(join(site, 'dist/all.html'), 'utf8')).matchAll(/<iframe src="([^"]+)"/g)].map((m) => m[1])
+    const srcs = [...(await readFile(join(site, 'dist/all.html'), 'utf8')).matchAll(/<iframe data-src="([^"]+)"/g)].map((m) => m[1])
     assert.deepEqual(srcs.sort(), pages.slice(1).map((p) => `${p.replace('.json', '')}/index.html`).sort())
     for (const src of srcs) assert.ok(existsSync(join(site, 'dist', src)), `${src} exists`)
   } finally {

@@ -138,3 +138,28 @@ test('progress still does not move: no animation, the whole fill from the first 
     close(await share(page), 1, 'after 800 ms')
   }, true)
 })
+
+// core writes the keyframes and the animation inside prefers-reduced-motion: no-preference (compile/motion.ts:549): a visitor who asks for less motion sees the whole bar at once, not a bar stuck at a fifth
+test('progress default under prefers-reduced-motion: reduce has no animation and shows the whole fill', { timeout: 60_000 }, async () => {
+  const site = emptySite('Ada', LOOK)
+  const r = insertBlock(registry, 'shadcn.progress', 'default', 'b1')
+  assert.ok(r.ok)
+  site.pages[0].root.children = [r.root]
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok)
+  const dir = await mkdtemp(join(tmpdir(), 'culm-motion-'))
+  await writeFile(join(dir, 'page.html'), compiled.html)
+  const page = await openPage('about:blank', 800, 600)
+  try {
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+    await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'page.html')).href })
+    for (let i = 0; i < 100 && !(await page.eval<boolean>(`document.readyState === 'complete' && !!document.querySelector('main')`)); i++) await new Promise((r) => setTimeout(r, 50))
+    await page.eval('document.fonts.ready.then(() => true)')
+    await new Promise((r) => setTimeout(r, 300))
+    assert.equal(await page.eval('document.getAnimations().length'), 0)
+    close(await share(page), 1, 'reduced motion')
+  } finally {
+    await page.close()
+    await rm(dir, { recursive: true, force: true })
+  }
+})

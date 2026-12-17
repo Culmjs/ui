@@ -91,7 +91,7 @@ test('shadcn.radio-group: the radios are 16 px and the group is 38 px tall, wher
   assert.deepEqual(await measure(culmPage(), group(1).split(', ')[1]), [38, 16, 16])
 })
 
-test.todo('gap native-appearance: core has no appearance decl and a radio takes only the input decl (accent-color), so the browser paints the circle, its edge (not input) and its dot (not size-2), no shadow-xs or ring reaches it, and the group fixes its gap at 6 px (shadcn: gap-3) and each option\'s gap at .6em: every cell of every composition is over the gate (see SOURCE.md)')
+test.todo('gap native-appearance: core has no appearance decl and a radio takes only the input decl (accent-color), so the browser paints the circle, its edge (not input) and its dot (not size-2), no shadow-xs or ring reaches it, and the group fixes its gap at 6 px (shadcn: gap-3) and each option\'s gap at .6em: every cell of every composition is over the gate (it also leaves no border or ring to fade: shadcn\'s radio says transition-[color,box-shadow]) (see SOURCE.md)')
 test.todo('gap checked-attribute: core\'s field has no checked prop or radio value, so a block cannot start a radio group with an option chosen; the checked compositions add the attribute to the compiled page (see SOURCE.md)')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the radios stay clickable and focusable')
 test.todo('gap outline-none: the browser draws its focus outline over the ring (a node has no outline decl)')

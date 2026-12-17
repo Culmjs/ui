@@ -60,8 +60,8 @@ for (const [i, v] of VALUES.entries()) {
   })
 }
 
-// a guard that the pause is what makes the default look match: shot as it loads (no pause), the fill holds at 13/66 of its width and the 66 bar is far over the gate
-test('shadcn.progress default shot while it waits (no pause) is over the gate: the motion is really there', { timeout: 180_000 }, async () => {
-  const cells = await gate({ reference, culm: culmPage(), selector: nth(3), states: ['rest'] })
-  assert.ok(cells.some((c) => c.over > MAX_OVER), line(cells))
+// a guard that the motion is really there: seeked to its first frame (pause 0) the fill shows 13/66 of its width, so the 66 and 100 bars are far over the gate. Not timing: the frame is chosen, not waited for.
+test('shadcn.progress default at its first frame is over the gate: the fill starts at 13/66', { timeout: 180_000 }, async () => {
+  const cells = await gate({ reference, culm: culmPage(), selector: nth(3), states: ['rest'], pause: 0 })
+  assert.ok(cells.every((c) => c.over > MAX_OVER), line(cells))
 })

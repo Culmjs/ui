@@ -13,7 +13,7 @@ import ui from '../src/index.ts'
 // - T: shadcn has a transition and the kit page has no transition and no animation at all;
 // - A: shadcn animates a property (the keyframes of a running animation, with transform, rotate and scale as one) that no animation of the kit page animates.
 // A page that fails either is in GAPS, with the gap's name (R1) and what is missing. An entry for a page that passes fails the test, so a gap that closes is noticed. The inventory (shadcn's motion, the kit's, the verdict) prints as a diagnostic.
-// The reference pages are static markup: a motion that needs a class change to start (accordion-open-animation: tw-animate-css, which theme.css does not define) is not on a page and cannot be seen here; its todo is in exact-accordion.spec.ts.
+// What it cannot see. (1) The reference pages are static markup and theme.css defines no tw-animate-css, so `animate-in`/`animate-out` (the dialog and the alert dialog open and close: overlay fade, content fade and zoom, 200 ms) and `animate-accordion-down/up` never run on a page; their gaps are named in UNSEEN below, and a page whose markup has those classes and no named gap fails. (2) Rule T is per page: a page with any transition passes, so form-error, input-group and input-group-blocks read ok on their buttons while their controls have no transition (field-control-transition), and a transition on a tick box lands on its wrapping row (compile/styles.ts:471-476) where nothing visible moves. A beta.10 task that adopts a control transition must look at the control element itself, not at the page. (3) `progress` passes on the fill's transition alone: its grow-on-load is guarded by motion.spec.ts, not here.
 const registry = createRegistry()
 registry.use(ui)
 const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
@@ -71,19 +71,24 @@ const FORM_BLOCKS = ['shadcn.checkbox', 'shadcn.field', 'shadcn.input', 'shadcn.
 // page -> [gap name, what is missing]. A gap has its todo (here or in the spec that names it), a SOURCE.md bullet, a README mark and a bullet in the stable plan (R1).
 const shimmer: [string, string] = ['animate-shimmer', 'the uploading title sweeps a gradient (background-position); the kit draws it still']
 const control: [string, string] = ['field-control-transition', 'the control changes its border and ring at once (shadcn: transition-[color,box-shadow], 150 ms); a field writes transition to its label and paint to its control']
+// the tick boxes are the browser's own boxes: there is no border or ring of shadcn's to fade, and the switch has no thumb to slide
+const tick: [string, string] = ['native-appearance', 'the native box has no drawn border or ring to fade (shadcn: checkbox transition-shadow, radio transition-[color,box-shadow])']
 const GAPS: Record<string, [name: string, missing: string]> = {
   attachment: shimmer,
   'attachment-sizes': shimmer,
   'attachment-vertical': shimmer,
-  checkbox: control,
+  checkbox: tick,
   field: control,
   input: control,
   'native-select': control,
-  'radio-group': control,
-  switch: ['field-control-transition', 'the control and the thumb move (shadcn: transition-all, the thumb transform 150 ms); the kit has a native tick box and a field writes transition to its label'],
+  'radio-group': tick,
+  switch: ['native-appearance', 'the thumb slides (shadcn: transition-transform on the thumb, transition-all on the track); the kit has a native tick box with no thumb'],
   table: ['table-row-transition', 'a row fades its hover fill (transition-colors, 150 ms); core takes only paint and cursor on a table-row'],
   textarea: control,
 }
+
+// pages whose markup has animate-in/out or animate-accordion-*: the reference never plays them (theme.css has no tw-animate-css), so the gap is named here, and a page of that kind with no name fails
+const unseenGap = (name: string) => (name === 'accordion' ? 'accordion-open-animation' : /^(alert-)?dialog/.test(name) ? 'dialog-open-animation' : undefined)
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 type Motion = { transitions: string[]; animated: string[]; names: string[] }
@@ -154,6 +159,7 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
   const page = await openPage('about:blank', 1280, 900)
   const rows: string[] = []
   const bad: string[] = []
+  const needed = new Set<string>()
   try {
     for (const file of readdirSync(REF).filter((f) => f.endsWith('.html')).sort()) {
       const name = file.slice(0, -5)
@@ -162,9 +168,12 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
         continue
       }
       const markup = readFileSync(new URL(file, REF), 'utf8')
-      const ref = await probe(page, await buildReference(markup, theme), true)
+      // a reference page needs no wait: its CSS animations exist once the style is resolved
+      const ref = await probe(page, await buildReference(markup, theme), false)
       // keyframes the reference theme does not define (tw-animate-css): the class is there, the animation is not, so the gate cannot see it. Printed, not failed.
-      const unseen = /\banimate-(in|out|accordion-\w+)\b/.test(markup) ? ' [markup only: animate-in/out, not drawn by the reference]' : ''
+      const hidden = /\banimate-(in|out|accordion-\w+)\b/.test(markup)
+      const unseen = hidden ? ` [markup only, not drawn by the reference: gap ${unseenGap(name)}]` : ''
+      if (hidden && !unseenGap(name)) bad.push(`${name}: the markup has animate-in/out or animate-accordion and no gap is named for it in unseenGap`)
       if (!ref.transitions.length && !ref.animated.length) {
         rows.push(`${name} | - | | no motion${unseen}`)
         continue
@@ -177,22 +186,26 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
       const mine = await probe(page, kitPage(kit), ref.animated.length > 0)
       const noTransition = ref.transitions.length > 0 && !mine.transitions.length && !mine.animated.length
       const noAnimation = ref.animated.filter((p) => !mine.animated.includes(p))
-      const needed = noTransition || noAnimation.length > 0
+      const need = noTransition || noAnimation.length > 0
+      if (need) needed.add(name)
       const gap = GAPS[name]
       // the same duration set on both sides, or a mismatch (printed, not failed: the transitions' properties differ by design)
       const dur = (m: Motion) => [...new Set(m.transitions.map((x) => x.split(' ').pop()))].join(',')
-      const verdict = (needed ? (gap ? `gap ${gap[0]}` : 'FAIL') : 'ok') + (ref.transitions.length && mine.transitions.length && dur(ref) !== dur(mine) ? ` (durations ${dur(ref)} vs ${dur(mine)})` : '')
+      const verdict = (need ? (gap ? `gap ${gap[0]}` : 'FAIL') : 'ok') + (ref.transitions.length && mine.transitions.length && dur(ref) !== dur(mine) ? ` (durations ${dur(ref)} vs ${dur(mine)})` : '')
       rows.push(`${name} | ${show(ref)} | ${show(mine)} | ${verdict}${unseen}`)
-      if (needed && !gap) bad.push(`${name}: ${[noTransition && 'shadcn has a transition and the kit page has no motion', noAnimation.length && `the kit page does not animate ${noAnimation.join(', ')}`].filter(Boolean).join('; ')}`)
-      if (!needed && gap) bad.push(`${name}: the gap ${gap[0]} (${gap[1]}) is closed, remove its entry`)
+      if (need && !gap) bad.push(`${name}: ${[noTransition && 'shadcn has a transition and the kit page has no motion', noAnimation.length && `the kit page does not animate ${noAnimation.join(', ')}`].filter(Boolean).join('; ')}`)
+      if (!need && gap) bad.push(`${name}: the gap ${gap[0]} (${gap[1]}) is closed, remove its entry`)
     }
   } finally {
     await page.close()
   }
+  // an entry for a page that was not visited or does not need it (a typo, a page that stopped moving) is stale too
+  for (const k of Object.keys(GAPS)) if (!needed.has(k)) bad.push(`${k}: a GAPS entry for a page that was not checked as missing motion`)
   t.diagnostic(`\npage | shadcn | kit | verdict\n${rows.join('\n')}`)
   console.log(`\npage | shadcn | kit | verdict\n${rows.join('\n')}`)
   assert.deepEqual(bad, [])
 })
 
 
-test.todo('gap field-control-transition: shadcn\'s controls (input, textarea, native select, checkbox, radio, switch) say transition-[color,box-shadow] (150 ms; the switch thumb transform), so the border and the focus ring fade. Core beta.9 writes a field\'s `transition` to its label (compile/styles.ts:468-476: a field\'s labelKeys hold every key but `input` and, for a text control, the paint) and its paint to the control (compile/styles.ts:1038-1047: ctlKeys are paint, nowrap, sizing and `input`; a tick box takes `input` alone, whose keys are bg, color, border and radius, document/types.ts:401), so no transition reaches the control. Needs a control `transition` in core beta.10')
+test.todo('gap field-control-transition: shadcn\'s input, textarea, native select and field say transition-[color,box-shadow] (150 ms), so the border and the focus ring fade. Core beta.9 writes a field\'s `transition` to its label (compile/styles.ts:468-476: a field\'s labelKeys hold every key but `input` and, for a text control, the paint) and its paint to the control (compile/styles.ts:1038-1047: ctlKeys are paint, nowrap, sizing and `input`), so no transition reaches the control. The input group, the form and the field layout draw such controls too. The checkbox, radio and switch are native boxes (gap native-appearance). Needs a control `transition` in core beta.10')
+test.todo('gap dialog-open-animation: shadcn\'s DialogContent and AlertDialogContent open and close with animate-in / animate-out (fade-in-0 zoom-in-95, 200 ms; the overlay fades) from tw-animate-css, which the reference theme does not define, so the gate cannot see it. The kit\'s dialog opens and closes at once. Core beta.9 cannot do it on every open and close: it has no @starting-style rule (grep of core src), a dialog opens through the command show-modal (document/kinds.ts:207, compile/elementsBase.ts:225), which sets no state a motion trigger could read (document/motion.ts:2-9: load, enter-view, hover, press, scroll, pointer-x or a declared state), and an enter-view motion plays once per page load (scripts/motionHost.ts:392-395); a close has no trigger. Needs an opening transition in core beta.10')
