@@ -45,8 +45,9 @@ export const layer = (name: string, inner: Node[]): Node => ({
 // The demo's body, `grid gap-4` of two `grid gap-3` rows of a Label (`leading-none`) and an Input: a core form (a field must sit inside one, validate/tree.ts:1688-1692) of two fields, hidden at first (`fields`).
 // shadcn's rows are 12 px apart and a core field fixes 4 px between its label and control (gap field-label-gap); the demo's default values ("Pedro Duarte", "@peduarte") are not here, a field has no value prop (document/kinds.ts:683-715; gap dialog-field-value).
 // Username posts as `username`: a form's explicit post names are unique (validate/origins.ts:185-193).
-const demoField = (id: string, name: string, label: string, post?: string): Node => {
-  const n = fieldTree(id, name, { name: 'name', label, ...(post ? { post } : {}) })
+// A field's `name` is its role (name, email, subject or message, document/kinds.ts:689) and only `name` and `email` get an autocomplete (compile/elementsForm.ts:343-349), so Username takes the role `subject`: no autocomplete="name" to fill a full name into it. Its post is `username`.
+const demoField = (id: string, name: string, label: string, role: string, post?: string): Node => {
+  const n = fieldTree(id, name, { name: role, label, ...(post ? { post } : {}) })
   n.required = false
   n.style!.base = { ...n.style!.base, lineHeight: 1 }
   return n
@@ -57,10 +58,10 @@ const body: Node = {
   name: 'Fields',
   slot: {},
   props: { formId: 'profile' },
-  // hidden at first, so `required: false`: a form or a field that the page hides is refused otherwise (validate/required.ts:330-341)
+  // hidden at first, so `required: false`: a form or a field that the page hides is refused otherwise (validate/required.ts:234-256)
   required: false,
   style: { base: { gap: 16, hidden: true } },
-  children: [demoField('fullname', 'Name', 'Name'), demoField('username', 'Username', 'Username', 'username')],
+  children: [demoField('fullname', 'Name', 'Name', 'name'), demoField('username', 'Username', 'Username', 'subject', 'username')],
 }
 
 const tree: Node = {

@@ -216,6 +216,8 @@ test('dialog body holds the demo\'s Name and Username fields in a grid gap-4', (
   assert.ok(page.ok)
   const dialog = page.html.slice(page.html.indexOf('<dialog'), page.html.indexOf('</dialog>'))
   assert.deepEqual([...dialog.matchAll(/<input name="([a-z]+)" class/g)].map((m) => m[1]), ['name', 'username'], 'the fields post as name and username')
+  // Name is autocompleted as a name and Username is not (a full name filled into a username): core writes autocomplete for the role `name` or `email` only (compile/elementsForm.ts:343-349)
+  assert.deepEqual([...dialog.matchAll(/<input name="(?:name|username)"[^>]*>/g)].map((m) => /autocomplete="([a-z]+)"/.exec(m[0])?.[1]), ['name', undefined])
   // two dialogs on one page validate (the shown body's form id is shared, `profile`)
   const site = siteWith(shown)
   site.pages[0].root.children!.push(inserted('d2'))

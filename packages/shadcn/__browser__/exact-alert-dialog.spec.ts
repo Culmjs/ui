@@ -244,7 +244,38 @@ test('open alert dialog with a destructive Continue: hover and focus-visible wit
   figures(cells, Array(15).fill(0), (c) => !DARK_RING(c))
 })
 
+// Size sm with another variant pair: Continue's 17 px padding (sm: the `grid-cols-2` columns the outline Cancel's border shares) matches only the default Continue beside the outline Cancel. Continue as destructive has no border either, so it is the same width as the default one; Continue as outline has its own 1 px border on top of the 17 px, so its column and its text are 2 px wider than shadcn's `1fr` tracks give (gap alert-dialog-sm-variant-padding).
+const SM = (variant: string) => (block: Node) => {
+  for (const [key, value] of [['size', 'sm'], ['actionVariant', variant]]) {
+    const r = applySetting(registry, block, key, value)
+    assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+    Object.assign(block, r.root)
+  }
+}
+const smRef = async (v: string) => buildReference(readFileSync(new URL(`alert-dialog-sm-${v}-open.html`, REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
+test('open alert dialog size sm with a destructive Continue: the footer, Cancel and Continue are exact at rest in every cell', { timeout: 180_000 }, async (t) => {
+  for (const name of ['footer', 'cancel', 'action'] as const) {
+    const cells = await run(await smRef('destructive'), culmPage(SM('destructive')), SEL[name], REST, { click: OPEN })
+    t.diagnostic(`${name}: ${line(cells)}`)
+    assert.deepEqual(fails(cells), [], name)
+    figures(cells, ZERO)
+  }
+})
+test('open alert dialog size sm with an outline Continue: the footer, Cancel and Continue are over the gate (gap alert-dialog-sm-variant-padding)', { timeout: 180_000 }, async (t) => {
+  for (const [name, figs] of [['footer', FIG_SM_FOOTER], ['cancel', FIG_SM_CANCEL], ['action', FIG_SM_ACTION]] as const) {
+    const cells = await run(await smRef('outline'), culmPage(SM('outline')), SEL[name], REST, { click: OPEN })
+    t.diagnostic(`${name}: ${line(cells)}`)
+    pinned(cells, ALLC)
+    figures(cells, [...figs])
+  }
+})
+const ALLC = () => true
+const FIG_SM_FOOTER = [899, 815, 899, 815, 899, 815]
+const FIG_SM_CANCEL = [6864, 6864, 6864, 6864, 6864, 6864]
+const FIG_SM_ACTION = [6912, 6912, 6912, 6912, 6912, 6912]
+
 test.todo('gap outline-none: Cancel, Continue and the trigger draw the browser\'s own focus outline over the ring (a node has no outline decl): 548 px over at Cancel, 800 / 797 (light / dark) at Continue, a link (the UA outline) and 696 at the trigger, at 1280 and 834 px, 1,464 and 2,096 / 2,093 at 390 px; the cells above are measured with the outline removed on both pages')
 test.todo('gap dark-after-state: Cancel and the trigger are the outline button, whose dark hover (dark:hover:bg-input/50, dark:bg-input/30) is written after the hover layer: 2,618 px over at Cancel at 1280 and 834 px, 10,844 at 390 px (the button is full width), and 3,759 at the trigger; and the destructive Continue (actionVariant) in dark focus-visible, the light ring over dark:focus-visible:ring-destructive/40: 817 px over at 1280 and 834 px, 2,113 at 390 px')
 test.todo('gap alert-dialog-sm-breakpoint: shadcn\'s content is calc(100% - 2rem) wide to 639 px and sm:max-w-lg (512 px) from 640, its header is centred and its footer stacked (Continue first) below 640 px, left aligned and a row from it; core\'s layers end at 600 px (phone) and 1024 px (tablet), so the content is 512 px at most from 545 px: 568 px in shadcn and 512 here at 600 px, 607 and 512 at 639 px, and from 601 to 639 px the header is left aligned and the footer a row; the gate\'s widths 1280, 834 and 390 px are exact')
 test.todo('gap alert-dialog-cancel-link: a button that has a command cannot also have a link (core validate/tree.ts:2013), so Cancel has a label setting and no link setting; Continue is a link (the home page at first) and does not close the dialog by itself, where shadcn\'s AlertDialogAction does; not a pixel gap, the cells above are exact')
+test.todo('gap alert-dialog-sm-variant-padding: in size sm Continue has 17 px side padding so its column matches the outline Cancel\'s (16 px and a 1 px border) under `flex: 1 1 0%`; that is exact for the default and the destructive Continue (a variant with no border), and with an outline Continue (a border on top of the 17 px) the footer is 899 (light) and 815 (dark) px over, Cancel 6,864 and Continue 6,912, at 1280, 834 and 390 px; the same holds for any bordered Continue, or a Cancel that is not the outline button; the padding is data and cannot depend on the variant, so it is a footer that does not depend on the variants (`grid-cols-2` tracks) that closes it, the owner\'s to decide')

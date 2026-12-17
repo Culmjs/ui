@@ -42,7 +42,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | --- | --- | --- | --- |
 | `shadcn.accordion` | `faq` | site and surface: `column`, `details`, `text` | not exact yet: `accordion-chevron`, `accordion-focus-ring`, `accordion-hover-region`, `accordion-open-animation`, `accordion-outline-clip` |
 | `shadcn.alert` | `default`, `with-icon` | site and surface: `column`, `text`, plus `row` and `icon` for `with-icon` | exact |
-| `shadcn.alert-dialog` | `default` | site only (rules `surface.overlay` and `surface.height`) | not exact yet: `outline-none`, `dark-after-state`, `alert-dialog-sm-breakpoint`, `alert-dialog-cancel-link` (`outline-none` and `dark-after-state` via shadcn.button) |
+| `shadcn.alert-dialog` | `default` | site only (rules `surface.overlay` and `surface.height`) | not exact yet: `outline-none`, `dark-after-state`, `alert-dialog-sm-breakpoint`, `alert-dialog-cancel-link`, `alert-dialog-sm-variant-padding` (`outline-none` and `dark-after-state` via shadcn.button) |
 | `shadcn.aspect-ratio` | `16-9`, `1-1` | site and surface: `box`, `image` | exact |
 | `shadcn.attachment` | `default`, `image` | site and surface: `row`, `column`, `box`, `text`, `icon`, `image`, `shape`, `button`. The `uploading` state uses core's motion runtime (script) for its spinner, so a surface refuses that state (rule `surface.motion`) | not exact yet: `animate-shimmer`, `attachment-focus-ring`, `contrast-shimmer`, `outline-none`, `dark-after-state` (`outline-none` and `dark-after-state` via shadcn.button, a ghost button) |
 | `shadcn.attachment-group` | `group`, `gallery` | site and surface: `row`, `column`, `box`, `text`, `icon`, `image`, `shape`, `button` | not exact yet: `attachment-group-scroll`, `outline-none`, `dark-after-state` (`outline-none` and `dark-after-state` via shadcn.button, a ghost button) |
@@ -154,6 +154,7 @@ Beta.9 cannot express the cells below. Each block keeps its closest form, and ea
 - **collapsible-chevron-hover.** the trigger's chevrons are a shape, which has no hover layer and no `currentColor` paint, so on a light hover the button turns accent-foreground and the chevrons keep foreground (40 px over).
 - **dialog-sm-breakpoint.** shadcn's `sm` is 640 px and core's phone layer ends at 600 px, so from 545 to 639 px the content is 512 px wide, and from 601 to 639 px the header is left aligned and the footer a row.
 - **dialog-close-link.** core refuses a button that has both a command and a link, so Cancel and Save changes have a label and no link, and a click outside does not close the dialog.
+- **alert-dialog-sm-variant-padding.** in size sm, Continue's 17 px side padding matches only the default pair (default or destructive Continue beside the outline Cancel); an outline Continue is a pixel wider a side, and the footer is over the gate.
 - **dialog-field-value.** the demo's inputs hold "Pedro Duarte" and "@peduarte"; a core field has no value prop, so the body's two fields start empty.
 - **dialog-form-save.** Save changes closes the dialog and does not submit the body's form (a button with a command cannot also submit): the body is a form of its own only because a field must sit in one. A surface refuses the dialog at `surface.required` first (the hidden body's `required: false`).
 - **alert-dialog-sm-breakpoint.** the dialog's breakpoint gap for the alert dialog.

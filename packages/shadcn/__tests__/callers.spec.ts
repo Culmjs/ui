@@ -147,7 +147,7 @@ test('surface: shadcn.dialog is refused, first for the `required: false` of its 
   console.log(`SPIKE dialog refusal: ${JSON.stringify(r.problems)}`)
   assert.ok(r.problems.length > 0)
   for (const p of r.problems) assert.equal(p.code, 'POLICY_VIOLATION')
-  // the body form is hidden at first, so it is `required: false` (validate/required.ts:330-341), and a surface batch cannot set required (ops/plan.ts:369): the batch is refused there, before the layer's overlay and height rules (dialog.spec.ts reads those on validateSite)
+  // the body form is hidden at first, so it is `required: false` (validate/required.ts:234-256), and a surface batch cannot set required (ops/plan.ts:369): the batch is refused there, before the layer's overlay and height rules (dialog.spec.ts reads those on validateSite)
   assert.deepEqual(r.problems.map((p) => [p.rule, p.nodeId]), [['surface.required', 'd1.body']])
   // shadcn.dialog is not in profile.blocks, and the refusal names the required rule only: no surface.block problem comes with it
   assert.ok(!profile.blocks.includes('shadcn.dialog'))
