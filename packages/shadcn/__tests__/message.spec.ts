@@ -124,7 +124,13 @@ test('the group look is two messages, each with its avatar, bubble and edges; in
   assert.deepEqual([find(end, 'avatarcol').style!.base!.order, find(end, 'avatarcol2').style!.base!.order, find(end, 'bubble2').style!.base!.place], [1, 1, 'end'])
 })
 
-test('the actions look holds three buttons that are shadcn.button as ghost icon buttons (the text colour is the footer\'s), with a label and link each as settings', () => {
+const LUCIDE = {
+  a1: ['thumbs-up', 'M7 10v12 M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z', 'Like'],
+  a2: ['thumbs-down', 'M17 14V2 M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z', 'Dislike'],
+  a3: ['refresh-cw', 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16 M8 16H3v5', 'Retry'],
+} as const
+
+test('the actions look holds three buttons that are shadcn.button as ghost icon buttons (the text colour is the footer\'s), each with a label and link as settings', () => {
   let btn = inserted('default', 'bt1', 'shadcn.button')
   for (const [k, v] of [['variant', 'ghost'], ['size', 'icon']]) btn = set(btn, k, v)
   const root = inserted('actions')
@@ -133,12 +139,25 @@ test('the actions look holds three buttons that are shadcn.button as ghost icon 
     assert.equal(b.kind, 'button')
     // shadcn's ghost button has no text colour of its own, so the footer's muted-foreground reaches it: the one path that differs from the block's style
     assert.deepEqual(b.style, { ...btn.style, base: { ...btn.style!.base, color: c('muted-foreground') } }, id)
-    assert.deepEqual(b.props!.iconOnly, true)
+    assert.deepEqual(b.props, { label: '', link: { page: '/' } })
   }
-  assert.deepEqual(find(root, 'a1').props, { label: 'Copy', link: { page: '/' }, icon: 'copy', iconOnly: true })
+  // the label setting writes the shape's label (the button's accessible name); the link setting the button's
   const edited = set(set(root, 'a2Label', 'Save'), 'a2Link', { page: '/saved' })
-  assert.deepEqual(find(edited, 'a2').props, { label: 'Save', link: { page: '/saved' }, icon: 'check', iconOnly: true })
+  assert.equal(find(edited, 'a2s').props!.label, 'Save')
+  assert.deepEqual(find(edited, 'a2').props, { label: '', link: { page: '/saved' } })
   assert.equal(find(root, 'footer').style!.base!.hidden, undefined)
+})
+
+test('message actions draw lucide thumbs-up, thumbs-down and refresh-cw shapes', () => {
+  const root = inserted('actions')
+  for (const [id, [icon, d, label]] of Object.entries(LUCIDE)) {
+    const shape = find(root, `${id}s`)
+    assert.equal(shape.kind, 'shape', icon)
+    assert.deepEqual(shape.props, { geometry: { type: 'path', d, view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 }, label }, icon)
+    // lucide's size-4 icon in the middle of the 36 px button
+    assert.deepEqual(shape.style!.base, { width: px(16), height: px(16) }, icon)
+    assert.deepEqual(shape.placement, { mode: 'behind', x: 10, y: 10 }, icon)
+  }
 })
 
 test('the ui plug-in allows a tap target below 44 px on the three footer buttons (36 px, shadcn\'s own size)', () => {
@@ -156,19 +175,21 @@ test('every look, with every bubble variant, validates and compiles', () => {
   }
 })
 
-const profile = { kinds: ['column', 'text', 'row', 'button'], blocks: ['shadcn.message'], layout: 'desktop' as const, elements: 60, depth: 8 }
+const profile = { kinds: ['column', 'text', 'row', 'button', 'shape'], blocks: ['shadcn.message'], layout: 'desktop' as const, elements: 60, depth: 8 }
 const op = (look: string, id: string) => ({ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.message', look, id }) as never
-test('a surface inserts every look; without the button kind the actions look is refused with surface.kind, without the block with surface.block', () => {
+test('a surface inserts every look; without the button or the shape kind the actions look is refused with surface.kind, without the block with surface.block', () => {
   for (const [i, look] of LOOKS.entries()) {
     const r = createSurface({ registry, profile, look: LOOK })
     assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
     const a = r.surface.apply([op(look, `x${i}`)])
     assert.ok(a.ok, `${look}: ${JSON.stringify(!a.ok && a.problems)}`)
   }
-  const narrow = createSurface({ registry, profile: { ...profile, kinds: ['column', 'text', 'row'] }, look: LOOK })
-  assert.ok(narrow.ok)
-  const n = narrow.surface.apply([op('actions', 'x1')])
-  assert.ok(!n.ok && n.problems.every((p) => p.rule === 'surface.kind'))
+  for (const kinds of [['column', 'text', 'row', 'shape'], ['column', 'text', 'row', 'button']]) {
+    const narrow = createSurface({ registry, profile: { ...profile, kinds }, look: LOOK })
+    assert.ok(narrow.ok)
+    const n = narrow.surface.apply([op('actions', 'x1')])
+    assert.ok(!n.ok && n.problems.every((p) => p.rule === 'surface.kind'), kinds.join())
+  }
   const none = createSurface({ registry, profile: { ...profile, blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(none.ok)
   const m = none.surface.apply([op('default', 'x1')])

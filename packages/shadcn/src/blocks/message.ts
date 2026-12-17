@@ -69,14 +69,29 @@ const muted = (b: Node): Node => {
   delete base.color
   return { ...b, style: { ...b.style, base: { ...b.style!.base, ...v.bubble } }, children: [{ ...ct, style: { ...ct.style, base: { ...base, ...v.content.base } } }, ...b.children!.slice(1)] }
 }
-const ACTIONS = [['a1', 'Copy', 'copy'], ['a2', 'Done', 'check'], ['a3', 'Remove', 'close']] as const
+// lucide 0.474.0 thumbs-up, thumbs-down and refresh-cw (24-unit view, stroke 2), `d` verbatim; core's icon table has none of them, so each is a `shape` as the spinner's ring is (a shape's stroke has butt caps, lucide's are round).
+const THUMBS_UP = 'M7 10v12 M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z'
+const THUMBS_DOWN = 'M17 14V2 M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z'
+const REFRESH = 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16 M8 16H3v5'
+const ACTIONS = [['a1', 'Like', THUMBS_UP], ['a2', 'Dislike', THUMBS_DOWN], ['a3', 'Retry', REFRESH]] as const
 // shadcn's ghost button sets no text colour, so in the footer it takes the footer's `text-muted-foreground`; the block's ghost sets `foreground`, so only `base.color` differs from the block's style (the hover layer is the same).
 const ghostIcon = (): NonNullable<Node['style']> => {
   const style = styleOf('ghost', 'icon')
   style.base!.color = c('muted-foreground')
   return style
 }
-const actionButtons = (): Node[] => ACTIONS.map(([id, label, icon]) => ({ id, kind: 'button', name: label, slot: {}, props: { label, link: { page: '/' }, icon, iconOnly: true }, style: ghostIcon() }))
+// The button's own label is empty (a label shows beside a shape); the shape carries shadcn's aria-label, which the `<id>Label` setting writes. The 16 px icon sits 10 px in from the 36 px button's edges.
+// A shape takes an explicit stroke, so unlike shadcn's currentColor icon it stays muted-foreground on hover (the button's hover colour does not reach it).
+const actionButtons = (): Node[] =>
+  ACTIONS.map(([id, label, d]) => ({
+    id,
+    kind: 'button',
+    name: label,
+    slot: {},
+    props: { label: '', link: { page: '/' } },
+    style: ghostIcon(),
+    children: [{ id: `${id}s`, kind: 'shape', name: label, slot: {}, placement: { mode: 'behind', x: 10, y: 10 }, props: { geometry: { type: 'path', d, view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } as never, label }, style: { base: { width: px(16), height: px(16) } } }],
+  }))
 const shown = (n: Node): Node => {
   delete n.style!.base!.hidden
   return n
@@ -123,11 +138,11 @@ const showHide = [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }
 
 export const messageBlock: BlockDef = {
   id: 'shadcn.message',
-  version: 1,
+  version: 2,
   name: 'Message',
   category: 'content',
   guide:
-    'A chat message: an avatar (shadcn.avatar, initials), a bubble (shadcn.bubble nodes), an optional header and footer. Looks: default, bubbles (two bubbles), header-footer, actions (footer of three ghost icon buttons: copy, check and close, not shadcn\'s thumbs and refresh) and group (two messages). Settings: align, variant, avatar, initials, text, header, headerText, footer, footerText, and the label and link of each footer button. Safe in a surface: row, column, text, button, shadcn.message.',
+    'A chat message: an avatar (shadcn.avatar, initials), a bubble (shadcn.bubble nodes), an optional header and footer. Looks: default, bubbles (two bubbles), header-footer, actions (footer of three ghost icon buttons: thumbs-up, thumbs-down and refresh, lucide shapes) and group (two messages). Settings: align, variant, avatar, initials, text, header, headerText, footer, footerText, and the label and link of each footer button. Safe in a surface: row, column, text, button, shape, shadcn.message.',
   looks: [
     { id: 'default', name: 'Default', tree: group([message(1, {})]) },
     { id: 'bubbles', name: 'Bubbles', tree: group([message(1, { bubbles: [1, 2] })]) },
@@ -173,7 +188,7 @@ export const messageBlock: BlockDef = {
     },
     { key: 'footerText', label: 'Footer text', type: 'text', actions: [{ do: 'set', path: IDS.map((n) => `footer${sfx(n)}text.props.runs`) }] },
     ...ACTIONS.flatMap(([id, label]) => [
-      { key: `${id}Label`, label: `${label} label`, type: 'text' as const, actions: [{ do: 'set' as const, path: `${id}.props.label` }] },
+      { key: `${id}Label`, label: `${label} label`, type: 'text' as const, actions: [{ do: 'set' as const, path: `${id}s.props.label` }] },
       { key: `${id}Link`, label: `${label} link`, type: 'link' as const, actions: [{ do: 'set' as const, path: `${id}.props.link` }] },
     ]),
   ],
