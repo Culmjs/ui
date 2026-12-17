@@ -9,7 +9,8 @@ import { openPage, type Page } from '@culmjs/ui-base'
 import ui from '../src/index.ts'
 import { LOOK } from '../__tests__/fixture.ts'
 
-// Core beta10's opening transition (a details slides, a dialog layer fades and zooms) and a text control's and a table row's transitions: measured on the rendered boxes of a real Chrome, 131 or later, never on the style text.
+// Core beta10's opening transition (a details slides, a dialog layer fades) and a text control's and a table row's transitions: measured on the rendered boxes of a real Chrome, 131 or later, never on the style text.
+// A part-way value is read at a fixed time, never by catching a frame: one page script starts the change (a DOM click or focus), flushes style, pauses every animation of the page 100 ms into its cycle (the body of `pauseAnimations`, ui-base chrome.ts) and reads once. A machine under heavy load cannot make that miss.
 const registry = createRegistry()
 registry.use(ui)
 
@@ -48,76 +49,82 @@ async function withPage(block: string, look: string, settings: Record<string, st
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const reduce = (page: Page) => page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
 
-/** Record `read()` on every frame into window.__s as [ms since the sampler began, value], from now on. Installed before the click, so no frame of the animation is missed. */
-const sample = (page: Page, read: string) =>
-  page.eval(`(() => { const t0 = performance.now(); window.__s = []; window.__stop = false; const f = () => { window.__s.push([performance.now() - t0, (${read})]); if (!window.__stop) requestAnimationFrame(f) }; f(); return true })()`)
-const samples = async (page: Page) => (await page.eval<[number, number][]>('(window.__stop = true, window.__s)')).map(([, v]) => v)
-const centre = (page: Page, selector: string) =>
-  page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: b.left + 20, y: b.top + b.height / 2 } })()`)
+/**
+ * Start a change with `act` (a script: a DOM click or focus) while the page's clock crawls (`Animation.setPlaybackRate` 0.01: 200 ms take 20 s; at 0 Chrome never makes core's ::details-content transition), wait for the transition to exist (`ready`, a script; core's `::details-content` one is made a frame after the click),
+ * put every animation of the page `at` ms into its cycle and read `read` once, then let the clock run again. Nothing in it depends on how fast the machine is. `n` is the animations frozen: 0 means nothing animated.
+ */
+const frozen = async (page: Page, act: string, read: string, at = 100, ready = 'document.getAnimations().length > 0') => {
+  await page.send('Animation.enable')
+  await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
+  try {
+    await page.eval(`(() => { ${act}; return true })()`)
+    for (let i = 0; i < 200 && !(await page.eval<boolean>(`!!(${ready})`)); i++) await wait(25)
+    return await page.eval<{ n: number; v: any }>(`(() => { const all = document.getAnimations(); for (const a of all) { a.pause(); a.currentTime = ${at} } return { n: all.length, v: (${read}) } })()`)
+  } finally {
+    await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
+  }
+}
+/** Let every frozen animation run to its end (the clock is back at full speed), so the next change starts from a settled page. It waits for the end, it does not look for a moment. */
+const settle = async (page: Page) => {
+  await page.eval(`(() => { for (const a of document.getAnimations()) a.play(); return true })()`)
+  for (let i = 0; i < 400 && (await page.eval<number>('document.getAnimations().length')) > 0; i++) await wait(25)
+}
+/** Start a change with `act` and read at once, no animation frozen: what a page with no transition shows. */
+const now = (page: Page, act: string, read: string) => page.eval<any>(`(() => { ${act}; return (${read}) })()`)
+const strictly = (v: number, lo: number, hi: number, what: string) => assert.ok(v > lo + 0.02 * Math.abs(hi - lo) && v < hi - 0.02 * Math.abs(hi - lo), `${what}: ${v} is not part-way between ${lo} and ${hi}`)
 
 // shadcn: AccordionContent runs animate-accordion-down and animate-accordion-up, 200 ms. The rendered box of the answer is the details' own: closed it is the summary and the item's padding; open it adds the answer, which slides.
 const HEIGHT = `document.querySelector('details').getBoundingClientRect().height`
-async function toggle(page: Page, settle: number) {
-  await sample(page, HEIGHT)
-  const c = await centre(page, 'summary')
-  await page.click(c.x, c.y)
-  await wait(settle)
-  return samples(page)
-}
-const between = (v: number[], lo: number, hi: number) => v.filter((h) => h > lo + 1 && h < hi - 1)
+const TOGGLE = `document.querySelector('summary').click()`
+// the answer's slide is a transition of core's ::details-content pseudo-element
+const SLIDE = `document.getAnimations().some((a) => a.effect.pseudoElement === '::details-content')`
 
 test('accordion: the answer slides open and closed, 200 ms; at once under reduced motion', { timeout: 120_000 }, async () => {
   await withPage('shadcn.accordion', 'faq', {}, async (page) => {
     const closed = await page.eval<number>(HEIGHT)
-    const opening = await toggle(page, 800)
-    const full = opening[opening.length - 1]
+    const opening = await frozen(page, TOGGLE, HEIGHT, 100, SLIDE)
+    assert.ok(opening.n > 0, 'the opening animates')
+    await settle(page)
+    const full = await page.eval<number>(HEIGHT)
     assert.ok(full > closed + 10, `open ${full} against closed ${closed}`)
-    const mid = between(opening, closed, full)
-    assert.ok(mid.length >= 2, `part-way through opening: ${JSON.stringify(opening)}`)
-    assert.ok(opening.every((h, i) => i === 0 || h >= opening[i - 1] - 0.5), `opening only grows: ${JSON.stringify(opening)}`)
-    const closing = await toggle(page, 800)
-    assert.equal(closing[closing.length - 1], closed, 'closed again')
-    assert.ok(between(closing, closed, full).length >= 2, `part-way through closing: ${JSON.stringify(closing)}`)
-    // reduced motion: the height jumps
+    strictly(opening.v, closed, full, 'opening, 100 ms in')
+    const closing = await frozen(page, TOGGLE, HEIGHT, 100, SLIDE)
+    assert.ok(closing.n > 0, 'the closing animates')
+    strictly(closing.v, closed, full, 'closing, 100 ms in')
+    await settle(page)
+    const back = await page.eval<number>(HEIGHT)
+    assert.ok(Math.abs(back - closed) < 0.5, `closed again: ${back} for ${closed}`)
+    // reduced motion: the height is the open one at the first read after the click
     await reduce(page)
-    const jump = await toggle(page, 500)
-    assert.deepEqual(between(jump, closed, full), [], `reduced motion opens at once: ${JSON.stringify(jump)}`)
-    assert.equal(jump[jump.length - 1], full)
+    const at1 = await now(page, TOGGLE, HEIGHT)
+    assert.ok(Math.abs(at1 - full) < 0.5, `reduced motion opens at once: ${at1} for ${full}`)
+    await page.eval('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))') // a frame between the two clicks: closing in the frame that opened leaves the old height for one read
+    const at2 = await now(page, TOGGLE, HEIGHT)
+    assert.ok(Math.abs(at2 - closed) < 0.5, `and closes at once: ${at2} for ${closed}`)
   })
 })
 
-// shadcn: DialogContent and AlertDialogContent take animate-in / animate-out, fade-in-0 zoom-in-95 (200 ms); the overlay fades. What the eye sees is a node's opacity through its ancestors, so that is what is measured.
+// shadcn: DialogContent and AlertDialogContent fade in and out (200 ms), and so does the overlay; the kit fades the layer that holds both (gap dialog-open-animation: no zoom). What the eye sees is a node's opacity through its ancestors, so that is what is measured.
 const EFFECTIVE = (el: string) => `(() => { let o = 1; for (let e = ${el}; e; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return Math.round(o * 1000) / 1000 })()`
-const CONTENT = `document.querySelector('dialog').children[1]`
-const OVERLAY = `document.querySelector('dialog').children[0]`
-const SHOWN = `document.querySelector('dialog') && getComputedStyle(document.querySelector('dialog')).display !== 'none'`
-const centreOf = (page: Page, el: string) =>
-  page.eval<{ x: number; y: number }>(`(() => { const b = (${el}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
-const CANCEL = `[...document.querySelectorAll('dialog button')].find((b) => b.textContent.trim() === 'Cancel')`
+const BOTH = `[${EFFECTIVE(`document.querySelector('dialog').children[1]`)}, ${EFFECTIVE(`document.querySelector('dialog').children[0]`)}]`
+const OPEN = `document.querySelector('button').click()`
+const CANCEL = `[...document.querySelectorAll('dialog button')].find((b) => b.textContent.trim() === 'Cancel').click()`
 
 for (const block of ['shadcn.dialog', 'shadcn.alert-dialog'])
   test(`${block}: the content and the overlay fade in on opening and out on closing, 200 ms; at once under reduced motion`, { timeout: 120_000 }, async () => {
     await withPage(block, 'default', {}, async (page) => {
-      const run = async (settle: number, click: string, read: string) => {
-        await sample(page, `${SHOWN} ? [${EFFECTIVE(CONTENT)}, ${EFFECTIVE(OVERLAY)}] : null`)
-        const c = await centreOf(page, click)
-        await page.click(c.x, c.y)
-        await wait(settle)
-        const raw = await page.eval<([number, number] | null)[]>('(window.__stop = true, window.__s.map((s) => s[1]))')
-        return raw.filter((v): v is [number, number] => !!v).map((v) => v[read === 'content' ? 0 : 1])
-      }
-      for (const part of ['content', 'overlay']) {
-        const opening = await run(800, `document.querySelector('button')`, part)
-        assert.ok(opening.length > 3 && opening[opening.length - 1] === 1, `${part} ends opaque: ${JSON.stringify(opening)}`)
-        assert.ok(opening.some((o) => o > 0.02 && o < 0.98), `${part} is part-way through opening: ${JSON.stringify(opening)}`)
-        const closing = await run(800, CANCEL, part)
-        assert.ok(closing.some((o) => o > 0.02 && o < 0.98), `${part} is part-way through closing: ${JSON.stringify(closing)}`)
-      }
+      const opening = await frozen(page, OPEN, BOTH)
+      assert.ok(opening.n > 0, 'the opening animates')
+      opening.v.forEach((o: number, i: number) => strictly(o, 0, 1, `${['content', 'overlay'][i]} opening, 100 ms in`))
+      await settle(page)
+      assert.deepEqual(await page.eval(BOTH), [1, 1], 'open, both are opaque')
+      const closing = await frozen(page, CANCEL, BOTH)
+      assert.ok(closing.n > 0, 'the closing animates')
+      closing.v.forEach((o: number, i: number) => strictly(o, 0, 1, `${['content', 'overlay'][i]} closing, 100 ms in`))
+      await settle(page)
       await reduce(page)
-      const jump = await run(500, `document.querySelector('button')`, 'content')
-      assert.ok(jump.length > 0 && jump.every((o) => o === 1), `reduced motion opens at once: ${JSON.stringify(jump)}`)
-      const gone = await run(500, CANCEL, 'content')
-      assert.ok(gone.every((o) => o === 1), `reduced motion closes at once: ${JSON.stringify(gone)}`)
+      assert.deepEqual(await now(page, OPEN, BOTH), [1, 1], 'reduced motion opens at once')
+      assert.equal(await now(page, CANCEL, `getComputedStyle(document.querySelector('dialog')).display`), 'none', 'and closes at once')
     })
   })
 
@@ -144,22 +151,18 @@ test('table: a row eases its hover fill, 150 ms', { timeout: 120_000 }, async ()
     })
 })
 
-test('input: part-way through gaining focus the ring is between none and whole; at rest it is the shadow alone', { timeout: 120_000 }, async () => {
+test('input: part-way through gaining or losing focus the ring is between none and whole', { timeout: 120_000 }, async () => {
   await withPage('shadcn.input', 'default', {}, async (page) => {
+    const INPUT = `document.querySelector('input:not([type=hidden]):not([name=website])')`
     // the first shadow of the list: at rest shadow-xs (no spread), focused the 3 px ring
-    const FIRST = `(() => { const m = getComputedStyle(document.querySelector('input:not([type=hidden]):not([name=website])')).boxShadow.match(/rgba?\\(([^)]+)\\) (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/); return m ? Number(m[5]) : -1 })()`
+    const FIRST = `(() => { const m = getComputedStyle(${INPUT}).boxShadow.match(/rgba?\\(([^)]+)\\) (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/); return m ? Number(m[5]) : -1 })()`
     assert.equal(await page.eval<number>(FIRST), 0)
-    await sample(page, FIRST)
-    await page.eval(`document.querySelector('input:not([type=hidden]):not([name=website])').focus()`)
-    await wait(600)
-    const spread = await samples(page)
-    assert.equal(spread[spread.length - 1], 3, `the ring is 3 px at the end: ${JSON.stringify(spread)}`)
-    assert.ok(spread.some((v) => v > 0.2 && v < 2.8), `part-way through gaining focus: ${JSON.stringify(spread)}`)
-    // and it leaves the same way
-    await sample(page, FIRST)
-    await page.eval(`document.querySelector('input:not([type=hidden]):not([name=website])').blur()`)
-    await wait(600)
-    const out = await samples(page)
-    assert.ok(out.some((v) => v > 0.2 && v < 2.8) && out[out.length - 1] === 0, `part-way through losing it: ${JSON.stringify(out)}`)
+    const gaining = await frozen(page, `${INPUT}.focus()`, FIRST, 50)
+    assert.ok(gaining.n > 0, 'gaining focus animates')
+    strictly(gaining.v, 0, 3, 'the ring, 50 ms into gaining focus')
+    await settle(page)
+    assert.equal(await page.eval<number>(FIRST), 3, 'the ring is 3 px when it is whole')
+    const losing = await frozen(page, `${INPUT}.blur()`, FIRST, 50)
+    strictly(losing.v, 0, 3, 'the ring, 50 ms into losing focus')
   }, 800, 600, true)
 })

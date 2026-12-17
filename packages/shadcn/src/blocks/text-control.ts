@@ -20,7 +20,7 @@ export const controlLayers = (size: { height?: number; minHeight?: number; lineH
     radius: 8,
     bg: TRANSPARENT,
     shadow: xs,
-    // transition-[color,box-shadow], 150 ms: the border and the ring fade on focus and on invalid. `what: 'all'`, because `colour` does not name box-shadow; core beta10 writes it on the control and on the label (task 1.1).
+    // shadcn: transition-[color,box-shadow], 150 ms, so the ring fades on focus and on invalid. `what: 'all'`, because core's `colour` is color,background-color,border-color (style/decl.ts:276-282) and has no box-shadow. The difference: the border colour and the dark fill ease too, where shadcn's change at once. Core (beta10 b7ead7bc, task 1.1) writes it on the control and on the label.
     transition: { what: 'all', ms: 150, ease: 'smooth' },
   },
   focus: { borderColor: c('ring'), shadow: [ring(c('ring-50')), xs] },

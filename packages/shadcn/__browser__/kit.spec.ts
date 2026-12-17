@@ -42,8 +42,8 @@ test('folder site: culm check on the display page finds only the 22 px badge lin
     await removeSite(site)
   }
 })
-// The form controls are on a page of their own too: the labels, the inputs (rest, number, date), the textarea, the select, the input group, the tick box and the contact form. culm check reads their contrast and tap targets and finds only the two buttons the kit allows by name (the form's submit and the input group's action).
-test('folder site: culm check on the controls page finds nothing but the allowed submit (36 px) and input-group action (24 px)', async () => {
+// The form controls are on two pages of their own. This one holds the contact form, the labels, the Field parts (field-layout, field-separator) and the form with an error. culm check reads their contrast and tap targets and finds only buttons the kit allows by name: the two forms' Submit (66 x 36 on a phone) and the Field layouts' two Action buttons.
+test('folder site: culm check on the controls page finds nothing but the allowed Submit and Action buttons (36 px)', async () => {
   const site = await kitSite(undefined, false, false, true)
   try {
     const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
@@ -53,8 +53,8 @@ test('folder site: culm check on the controls page finds nothing but the allowed
     await removeSite(site)
   }
 })
-// The controls' other half, a page of its own since the controls took a transition (the two halves together are over core's css ceiling): the text controls of a plain form, the input group and the tick boxes.
-test('folder site: culm check on the fields page finds nothing but the allowed input-group action (24 px) and submit', async () => {
+// The controls' other half, a page of its own since the controls took a transition (the two halves together are over core's css ceiling): the inputs (rest, number, date), the textarea, the select, the input group and the tick box of a plain form, then the radio group and the switch. culm check finds only the input group's Action button (62 x 24 on a phone), which the kit allows by name.
+test('folder site: culm check on the fields page finds nothing but the allowed input-group action (24 px)', async () => {
   const site = await kitSite(undefined, false, false, 'fields')
   try {
     const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })

@@ -5,7 +5,7 @@ import { c } from '../palette.ts'
 // An item is a native <details> (no script): its padding is the trigger's py-4 above the summary and the content's pb-4 below; the summary line is the trigger's 14 over 20 at weight 500, the answer a 14 over 20 text at weight 400 with a 16 px gap above.
 // The summary takes no style of its own (core writes the details' style to the <details>), so what shadcn puts on the trigger button is drawn on the item: the underline on hover (gap accordion-hover-region). The chevron is core's marker
 // (a .5em wedge in the item's colour that turns over in 200 ms: gap accordion-chevron), and the focus ring is not drawn (gap accordion-focus-ring).
-// The answer slides open and closed in 200 ms, ease-out, as shadcn's accordion-down and accordion-up do: `opening` on the item's transition (core beta10 compile/stylesRules.ts, ::details-content). The slide takes the transition's one `ms`, so the item's own transition-all, 150 ms in shadcn's trigger, is 200 here.
+// The answer slides open and closed in 200 ms, ease-out, as shadcn's accordion-down and accordion-up do: `opening` on the item's transition (core beta10 b7ead7bc, compile/opening.ts:62-63, called at compile/stylesRules.ts:298: a ::details-content transition). The slide takes the transition's one `ms`, so the item's own transition-all, 150 ms in shadcn's trigger, is 200 here.
 const item = (i: number, q: string, a: string): Node => ({
   id: `i${i}`,
   kind: 'details',

@@ -17,6 +17,7 @@
     "typescript": ">=5.7"
   },
   "scripts": {
+    "test": "node --import tsx --test \"__tests__/*.spec.ts\"",
     "typecheck": "tsc --noEmit",
     "test:browser": "node --import tsx --test \"__browser__/*.spec.ts\""
   }

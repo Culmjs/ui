@@ -28,6 +28,18 @@ export type Page = {
   close(): Promise<void>
 }
 
+/** Run `fn` until it succeeds or `until` (a Date.now() time) has passed, `pause` ms apart; the last failure is thrown as it was. */
+export async function retryUntil<T>(fn: () => Promise<T>, until: number, pause = 500): Promise<T> {
+  for (;;) {
+    try {
+      return await fn()
+    } catch (e) {
+      if (Date.now() >= until) throw e
+      await new Promise((r) => setTimeout(r, pause))
+    }
+  }
+}
+
 export async function openPage(url: string, width: number, height: number): Promise<Page> {
   const exe = CHROMES.find(existsSync)
   if (!exe) throw new Error('No Chrome found: set CULM_CHROME to a Chrome or Chromium executable')
@@ -58,9 +70,23 @@ export async function openPage(url: string, width: number, height: number): Prom
   }
   try {
     if (!port) throw new Error('Chrome did not open a DevTools port in 30 s')
-    const targets = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as { type: string; webSocketDebuggerUrl: string }[]
-    const ws = new WebSocket(targets.find((t) => t.type === 'page')!.webSocketDebuggerUrl)
-    await new Promise((res, rej) => ((ws.onopen = res), (ws.onerror = () => rej(new Error('DevTools socket failed')))))
+    // Under load Chrome has opened its DevTools port but does not answer within undici's 10 s connect timeout: ask again, for up to 60 s in all (the last error is thrown as it is).
+    const until = Date.now() + 60_000
+    const target = await retryUntil(async () => {
+      const targets = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as { type: string; webSocketDebuggerUrl: string }[]
+      const page = targets.find((t) => t.type === 'page')
+      if (!page) throw new Error('Chrome lists no page target')
+      return page
+    }, until)
+    const ws = await retryUntil(
+      () =>
+        new Promise<WebSocket>((res, rej) => {
+          const w = new WebSocket(target.webSocketDebuggerUrl)
+          w.onopen = () => res(w)
+          w.onerror = () => rej(new Error('DevTools socket failed'))
+        }),
+      until,
+    )
     let id = 0
     const waiting = new Map<number, (m: any) => void>()
     ws.onmessage = (e) => {

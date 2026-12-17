@@ -209,8 +209,8 @@ test('css bytes per page: every pair of blocks stays under the ceiling, but the 
   assert.deepEqual(over, OVER_PAIRS)
   assert.deepEqual(worst, HEAVIEST_PAIR)
 })
-test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.pagination on one page is 16205 B, 205 over core\'s 16,000 B per-page css ceiling')
-test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.attachment-group on one page is 16247 B, 247 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.pagination on one page is 16205 B, 205 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.attachment-group on one page is 16247 B, 247 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
 
 // Task 12 pins, re-measured on beta.9: the three over-ceiling pages above did not move since Task 10's fix round 1 (19,112, 43,327 and 21,115 B). The empty page, the heaviest pair and each block alone are pinned here for the first time. The README quotes only the pins of this file.
 const EMPTY_PAGE = 2_430
@@ -277,8 +277,8 @@ test('css bytes per page: the empty page and each block alone are pinned', () =>
 // 50,229 B after Task 10's message icons (+845 over 49,384: the actions look's two lucide shapes beside Copy's icon; the message alone is +904, 6,390 B against 5,486).
 // 50,492 B with both merged (avatar +263 and message +845 over 49,384).
 // The every-block page holds the static progress, which did not change when the default grew on load (the pin below holds the default look).
-// 51,472 B after the dialog's fade (+348 over 51,124: the layer's rules are the same for the dialog and the alert dialog, so they are on the page once).
 // 51,124 B after the accordion's opening transition (+632 over 50,492; the accordion alone is +626, 5,173 B against 4,547: the item's ::details-content slide rules, once for the three items).
+// 51,472 B after the dialog's fade (+348 over 51,124: the layer's rules are the same for the dialog and the alert dialog, so they are on the page once).
 // 52,781 after the text controls' transition and the table rows' (+1,309 over 51,472: the control rules, the dialog's two fields, the form's, the table's).
 const ALL_BLOCKS_PAGE = 52_781
 test('css bytes per page: one page holding every block is over the ceiling, pinned at its measured size', (t) => {
