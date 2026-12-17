@@ -88,7 +88,9 @@ const GAPS: Record<string, [name: string, missing: string]> = {
 }
 
 // pages whose markup has animate-in/out or animate-accordion-*: the reference never plays them (theme.css has no tw-animate-css), so the gap is named here, and a page of that kind with no name fails
-const unseenGap = (name: string) => (name === 'accordion' ? 'accordion-open-animation' : /^(alert-)?dialog/.test(name) ? 'dialog-open-animation' : undefined)
+// the accordion's slide is drawn (core beta10's opening transition, opening.spec.ts), so its page has no unseen gap left
+const DRAWN = ['accordion']
+const unseenGap = (name: string) => (/^(alert-)?dialog/.test(name) ? 'dialog-open-animation' : undefined)
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 type Motion = { transitions: string[]; animated: string[]; names: string[] }
@@ -171,7 +173,7 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
       // a reference page needs no wait: its CSS animations exist once the style is resolved
       const ref = await probe(page, await buildReference(markup, theme), false)
       // keyframes the reference theme does not define (tw-animate-css): the class is there, the animation is not, so the gate cannot see it. Printed, not failed.
-      const hidden = /\banimate-(in|out|accordion-\w+)\b/.test(markup)
+      const hidden = !DRAWN.includes(name) && /\banimate-(in|out|accordion-\w+)\b/.test(markup)
       const unseen = hidden ? ` [markup only, not drawn by the reference: gap ${unseenGap(name)}]` : ''
       if (hidden && !unseenGap(name)) bad.push(`${name}: the markup has animate-in/out or animate-accordion and no gap is named for it in unseenGap`)
       if (!ref.transitions.length && !ref.animated.length) {

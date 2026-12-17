@@ -107,6 +107,8 @@ export async function gate(opts: {
         const r = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector(${JSON.stringify(s)}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
         await page.click(r.x, r.y)
       }
+      // An open state that slides (a details with core's opening transition) has the clip's box read mid-slide otherwise: the shot's size is the box's size at that moment.
+      if (opts.click?.length) await wait(SETTLE_MS)
       shots.push({ width, ref, culm: await shoot(page, opts.selector, opts.states, width, opts.focus) })
     }
     await load(page, 'about:blank', WIDTHS[0])

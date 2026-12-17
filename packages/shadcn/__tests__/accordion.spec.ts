@@ -188,10 +188,13 @@ test('the shadcn.accordion guide names the tier, the kinds, the settings, and fi
   assert.ok(/no script/i.test(g), 'no script')
 })
 
-test("each item transitions all over 150 ms (the trigger's transition-all, on the details, which carries the summary's style; the chevron's own markerMs is a separate gap)", () => {
+test("each item transitions all over 200 ms and slides its answer (core beta10's opening: the slide takes the transition's one ms, so the item's own transition-all is 200 where the trigger's is 150)", () => {
   const items = inserted().children!
   assert.equal(items.length, 3)
-  for (const d of items) assert.deepEqual(d.style?.base?.transition, { what: 'all', ms: 150, ease: 'smooth' }, d.id)
+  for (const d of items) assert.deepEqual(d.style?.base?.transition, { what: 'all', ms: 200, ease: 'out', opening: true }, d.id)
+  const page = compilePage(siteWith(inserted()), 'home', { registry })
+  assert.ok(page.ok)
+  assert.match(page.css, /::details-content\{display:flow-root;height:0;overflow:clip;transition:height 200ms cubic-bezier\(0,0,0\.2,1\) 0ms/)
 })
 
 // core draws the wedge in `summary::after` and turns it over in `[open]` (compile/stylesRules.ts:285-286); markerMs is its transition (compile/stylesRules.ts:274-276), as the trigger's `transition-transform duration-200` is
