@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import ui from '../src/index.ts'
@@ -14,6 +14,18 @@ const ROOT = join(import.meta.dirname, '../../..')
 
 type N = { id?: string; props?: { runs?: { text: string }[] }; children?: N[] }
 const nodes = (n: N, out: N[] = []): N[] => (out.push(n), (n.children ?? []).forEach((c) => nodes(c, out)), out)
+
+// the script deletes its out folder before it builds: a folder it did not make must survive
+test('gallery: refuses an out folder that is not empty and has no marker, and leaves it as it was', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'culm-gallery-keep-'))
+  try {
+    await writeFile(join(dir, 'mine.txt'), 'keep me')
+    assert.throws(() => execFileSync('node', ['--import', 'tsx', SCRIPT, dir], { cwd: ROOT, stdio: 'pipe', env: { ...process.env, UI_KIT_BUILT: '1' } }), (e: { status: number; stderr: Buffer }) => e.status !== 0 && /refusing to delete/.test(String(e.stderr)))
+    assert.equal(await readFile(join(dir, 'mine.txt'), 'utf8'), 'keep me')
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
 
 test('gallery: every block has a page, every composition a labelled cell, the site builds', { timeout: 600_000 }, async () => {
   const dir = await mkdtemp(join(tmpdir(), 'culm-gallery-'))
@@ -27,6 +39,7 @@ test('gallery: every block has a page, every composition a labelled cell, the si
     const all = trees.flatMap((t) => nodes(t))
     const home = JSON.stringify(trees[0])
 
+    assert.ok(existsSync(join(site, '.culm-gallery')), 'the marker that lets a later run replace this folder')
     // one page per block, each linked from home
     for (const b of ui.blocks ?? []) {
       const short = b.id.replace('shadcn.', '')

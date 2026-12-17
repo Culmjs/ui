@@ -31,23 +31,32 @@ export type Page = {
 export async function openPage(url: string, width: number, height: number): Promise<Page> {
   const exe = CHROMES.find(existsSync)
   if (!exe) throw new Error('No Chrome found: set CULM_CHROME to a Chrome or Chromium executable')
-  const dir = await mkdtemp(join(tmpdir(), 'culm-ui-chrome-'))
-  const proc: ChildProcess = spawn(
-    exe,
-    ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank'],
-    { stdio: 'ignore' },
-  )
-  const close = async () => {
-    proc.kill()
-    await rm(dir, { recursive: true, force: true, maxRetries: 3 })
-  }
-  try {
+  // Under heavy load Chrome sometimes never writes DevToolsActivePort, and a longer wait does not cure it: a second launch, in a fresh profile, does.
+  const launch = async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'culm-ui-chrome-'))
+    const proc: ChildProcess = spawn(
+      exe,
+      ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank'],
+      { stdio: 'ignore' },
+    )
+    const close = async () => {
+      proc.kill()
+      await rm(dir, { recursive: true, force: true, maxRetries: 3 })
+    }
     // Chrome writes the port it picked to <profile>/DevToolsActivePort.
     let port = ''
     for (let i = 0; i < 300 && !port; i++) {
       port = (await readFile(join(dir, 'DevToolsActivePort'), 'utf8').catch(() => '')).split('\n')[0]
       if (!port) await new Promise((r) => setTimeout(r, 100))
     }
+    return { port, close }
+  }
+  let { port, close } = await launch()
+  if (!port) {
+    await close()
+    ;({ port, close } = await launch())
+  }
+  try {
     if (!port) throw new Error('Chrome did not open a DevTools port in 30 s')
     const targets = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as { type: string; webSocketDebuggerUrl: string }[]
     const ws = new WebSocket(targets.find((t) => t.type === 'page')!.webSocketDebuggerUrl)

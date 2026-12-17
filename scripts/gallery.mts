@@ -3,7 +3,8 @@
 // A cell is every composition of `everyComposition()`, plus labelled "sample:" cells for what that list never draws: text settings with a sample value,
 // switches off, the settings that only show in combination (bubble reactions, typography spacing).
 import { execFileSync } from 'node:child_process'
-import { mkdir, mkdtemp, rm, symlink, writeFile, readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { mkdir, mkdtemp, readdir, rm, symlink, writeFile, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, walk, type Node } from '@culmjs/core'
@@ -21,9 +22,16 @@ const out = process.argv[2] ?? join(await mkdtemp(join(tmpdir(), 'culm-ui-galler
 const look = (ui.looks ?? []).find((l) => l.id === (process.argv[3] ?? 'shadcn-neutral'))
 if (!look) throw new Error(`no look ${process.argv[3]}; the kit has ${(ui.looks ?? []).map((l) => l.id).join(', ')}`)
 
+// the next line deletes `out`: only a folder this script made (it holds the marker) or an empty one, never one that holds other files (a typo, `.`)
+const MARK = '.culm-gallery'
+if (existsSync(out) && !existsSync(join(out, MARK)) && ((await readdir(out).catch(() => ['not a folder'])).length > 0)) {
+  console.error(`refusing to delete ${out}: it is not empty and has no ${MARK} marker, so this script did not make it. Pass a new or empty folder, or delete it yourself.`)
+  process.exit(1)
+}
 buildKit() // the site imports the kit from dist/
 await rm(out, { recursive: true, force: true })
 execFileSync('node', [CULM, 'init', out], { stdio: 'pipe' })
+await writeFile(join(out, MARK), 'made by scripts/gallery.mts: it may delete this folder\n')
 await writeFile(join(out, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits: { css: false } }))
 await mkdir(join(out, 'node_modules/@culmjs'), { recursive: true })
 await symlink(REPO, join(out, 'node_modules/@culmjs/ui-shadcn'))
