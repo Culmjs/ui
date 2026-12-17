@@ -74,7 +74,7 @@ test('the default is "as the field is named": it reads back empty, writes no pos
   }
 })
 
-test('a tree saved with the old props.name role still compiles to the same control and reads back the same posts value', () => {
+test('a tree saved with the old props.name role still compiles to the same control and reads Posts as back as an empty value ("As the field is named")', () => {
   // The old setting wrote the role: a text field "posted as" message was a textarea named message.
   const old = make('shadcn.field', 'text')
   old.props = { ...old.props, name: 'message' }

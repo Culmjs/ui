@@ -39,6 +39,7 @@ Some icon paths in this package are copied from Lucide (https://lucide.dev), the
 icon set shadcn/ui uses (lucide-react 0.474.0 at the pinned commit):
 
   shadcn.spinner      loader-circle
+  shadcn.attachment   loader-circle (the spinner's path, on its uploading state)
   shadcn.pagination   chevron-left, chevron-right, more-horizontal
   shadcn.breadcrumb   more-horizontal
   shadcn.collapsible  chevrons-up-down

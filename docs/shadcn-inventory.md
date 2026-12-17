@@ -5,6 +5,7 @@ Source: `shadcn-ui/ui` at `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`, directory 
 ## How to read the table
 
 - **Tier.** `script-free` means the block is built from core kinds and needs no script. `island` means the React source imports Radix, Base UI or another library for behaviour that no native element gives (popper placement, roving focus, typeahead, a portal, scroll pinning), so it waits for plan 4. The plan's mapping decides the cases where Radix wraps something a native element also gives (checkbox, switch, dialog, accordion and similar): those are `script-free`.
+- **States script.** `states-script` means the block holds a state that core's states runtime toggles, a script that a page with the block carries; it is not the motion runtime. The collapsible is the one block.
 - **Motion runtime.** `motion-runtime` means the block moves (an infinite animation), which core only does through its JS motion runtime (a tier 2 script, about 8 KB of HTML; `compile/motion.ts:57-62`), and a surface refuses a motion (`validate/surface.ts:280`). The spinner and the skeleton are `motion-runtime`, each with `still` looks that write no motion and are `script-free`. The uploading attachment uses it for its spinner only.
 - **Gate states / compositions.** The gate's interaction states are rest, hover and focus-visible. Checked, open, disabled and `aria-invalid` are compositions, as in the plan's Tasks 6-10 pattern. For islands the column is the plan-4 expectation, not a commitment.
 - **Block ids.** One `shadcn.<component>` block per component. Island ids are reserved names for plan 4.
@@ -30,7 +31,7 @@ Source: `shadcn-ui/ui` at `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`, directory 
 | carousel.tsx | `shadcn.carousel` | island | island, row, button | plan 4 | plan 4 | embla-carousel-react: drag, snap, scroll state. |
 | chart.tsx | `shadcn.chart` | island | island, shape | plan 4 | plan 4 | recharts. |
 | checkbox.tsx | `shadcn.checkbox` | script-free | field, row, text, icon | rest, hover, focus-visible; unchecked, checked, disabled, `aria-invalid` | Task 7 | Radix Checkbox, here a native input. Whether beta.9 can style a native checked look is open; Task 7 Step 1 measures it. Kept by Task 2. |
-| collapsible.tsx | `shadcn.collapsible` | script-free | details, column, text | rest, hover, focus-visible on the trigger; closed, open | Task 10 | Radix Collapsible. Native `details`. |
+| collapsible.tsx | `shadcn.collapsible` | states-script | column, row, text, button, shape | rest, hover, focus-visible on the trigger; closed, open | Task 10 | Radix Collapsible. A column holding a state and an icon button (not a native `details`): core's states script toggles it, so a page with one carries that script (`compile/page.ts:823`). |
 | combobox.tsx | `shadcn.combobox` | island | island, field, list | plan 4 | plan 4 | Base UI Combobox: popper, typeahead, chips. |
 | command.tsx | `shadcn.command` | island | island, field, list | plan 4 | plan 4 | cmdk: filtering and arrow-key navigation. |
 | context-menu.tsx | `shadcn.context-menu` | island | island, menu | plan 4 | plan 4 | Radix ContextMenu: popper, roving focus, typeahead. |
@@ -80,8 +81,9 @@ Source: `shadcn-ui/ui` at `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`, directory 
 ## Totals
 
 - Rows: 62 (61 files in `ui/`, excluding `_registry.ts`, plus typography).
-- Script-free: 35 (31 from R1's list including typography and form, plus the four new `attachment`, `bubble`, `marker`, `message`; the `attachment` is motion-runtime in its `uploading` state only).
+- Script-free: 34 (30 from R1's list including typography and form (31 before the `collapsible` moved to `states-script`), plus the four new `attachment`, `bubble`, `marker`, `message`; the `attachment` is motion-runtime in its `uploading` state only).
 - Motion-runtime: 2 (`skeleton` and `spinner`, which are script-free in their `still` looks).
+- States script: 1 (`collapsible`).
 - Island: 24 (the spec's 23, plus the new `message-scroller`).
 - No block: 1 (`direction`).
-- Check: 35 + 2 + 24 + 1 = 62.
+- Check: 34 + 1 + 2 + 24 + 1 = 62.
