@@ -26,7 +26,7 @@ const skeleton = (id: string, name: string, width: number, height: number, radiu
 
 export const skeletonBlock: BlockDef = {
   id: 'shadcn.skeleton',
-  version: 1,
+  version: 2,
   name: 'Skeleton',
   category: 'content',
   guide:

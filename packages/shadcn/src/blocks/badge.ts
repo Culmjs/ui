@@ -84,7 +84,7 @@ const writes = (v: Variant) => ({ ...paths(v.badge, 'badge'), ...paths(v.link, '
 
 export const badge: BlockDef = {
   id: 'shadcn.badge',
-  version: 1,
+  version: 2,
   name: 'Badge',
   category: 'content',
   guide:

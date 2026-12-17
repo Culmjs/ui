@@ -41,7 +41,7 @@ const text = (key: string, label: string, path: string): Setting => ({ key, labe
 
 export const accordion: BlockDef = {
   id: 'shadcn.accordion',
-  version: 1,
+  version: 2,
   name: 'Accordion',
   category: 'content',
   guide:

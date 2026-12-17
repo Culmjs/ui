@@ -53,7 +53,7 @@ const row = (id: string, name: string, phone: 'row' | 'column'): Node => ({
 
 export const fieldLayout: BlockDef = {
   id: 'shadcn.field-layout',
-  version: 1,
+  version: 2,
   name: 'Field layout',
   category: 'forms',
   guide:

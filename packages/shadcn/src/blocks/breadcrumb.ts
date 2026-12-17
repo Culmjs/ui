@@ -66,7 +66,7 @@ const trail = {
 
 export const breadcrumbBlock: BlockDef = {
   id: 'shadcn.breadcrumb',
-  version: 1,
+  version: 2,
   name: 'Breadcrumb',
   category: 'navigation',
   guide:

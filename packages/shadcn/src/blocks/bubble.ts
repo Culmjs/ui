@@ -111,7 +111,7 @@ const confirm = (): Node => ({
 
 export const bubbleBlock: BlockDef = {
   id: 'shadcn.bubble',
-  version: 1,
+  version: 2,
   name: 'Bubble',
   category: 'content',
   guide:

@@ -155,8 +155,8 @@ test('pagination has no previous/next/previousName/nextName settings; it reads P
   assert.deepEqual(['pvd', 'nxd', 'pvm', 'nxm'].map((id) => find(root, id).props!.label), ['Previous', 'Next', 'Go to previous page', 'Go to next page'])
   assert.deepEqual(Object.keys(readSettings(registry, root)).filter((k) => /previous|next/i.test(k)).sort(), ['nextLink', 'previousLink'])
   assert.equal(applySetting(registry, root, 'previous', 'Back').ok, false)
-  // the block id and version stay: an inserted tree is as it was
-  assert.deepEqual([registry.block(ID)!.id, registry.block(ID)!.version], [ID, 1])
+  // the block id stays; the version is 2 (the button's transition changed the tree)
+  assert.deepEqual([registry.block(ID)!.id, registry.block(ID)!.version], [ID, 2])
   assert.ok(isAsInserted(registry, root))
 })
 

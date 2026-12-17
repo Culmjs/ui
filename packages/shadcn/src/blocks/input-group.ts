@@ -86,7 +86,7 @@ const DISABLED = { base: { opacity: 0.5 } }
 
 export const inputGroupBlock: BlockDef = {
   id: 'shadcn.input-group',
-  version: 1,
+  version: 2,
   name: 'Input group',
   category: 'forms',
   guide:

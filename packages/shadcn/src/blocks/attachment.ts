@@ -210,7 +210,7 @@ const set = (key: string, label: string, path: string) => ({ key, label, type: '
 
 export const attachmentBlock: BlockDef = {
   id: 'shadcn.attachment',
-  version: 1,
+  version: 2,
   name: 'Attachment',
   category: 'content',
   guide:

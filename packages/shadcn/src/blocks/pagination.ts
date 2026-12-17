@@ -84,7 +84,7 @@ const active = chooseOf(Object.fromEntries([1, 2, 3].map((a) => [String(a), Obje
 
 export const paginationBlock: BlockDef = {
   id: 'shadcn.pagination',
-  version: 1,
+  version: 2,
   name: 'Pagination',
   category: 'navigation',
   guide:

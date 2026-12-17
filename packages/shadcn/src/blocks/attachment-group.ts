@@ -29,7 +29,7 @@ const group = (items: Node[]): Node => ({ id: 'root', kind: 'row', name: 'Attach
 
 export const attachmentGroupBlock: BlockDef = {
   id: 'shadcn.attachment-group',
-  version: 1,
+  version: 2,
   name: 'Attachment group',
   category: 'content',
   guide:

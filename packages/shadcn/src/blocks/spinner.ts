@@ -18,7 +18,7 @@ const spinner = (stroke: Color, still = false): Node => ({
 
 export const spinnerBlock: BlockDef = {
   id: 'shadcn.spinner',
-  version: 1,
+  version: 2,
   name: 'Spinner',
   category: 'content',
   guide:

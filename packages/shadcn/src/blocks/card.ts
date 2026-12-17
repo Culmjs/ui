@@ -83,7 +83,7 @@ const card = (children: Node[]): Node => ({
 
 export const cardBlock: BlockDef = {
   id: 'shadcn.card',
-  version: 1,
+  version: 2,
   name: 'Card',
   category: 'containers',
   guide:

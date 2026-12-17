@@ -57,7 +57,7 @@ const empty = (variant: 'default' | 'icon'): Node => ({
 
 export const emptyBlock: BlockDef = {
   id: 'shadcn.empty',
-  version: 1,
+  version: 2,
   name: 'Empty state',
   category: 'content',
   guide:

@@ -103,7 +103,7 @@ export const sizes: Record<string, Layers> = {
 
 export const itemBlock: BlockDef = {
   id: 'shadcn.item',
-  version: 1,
+  version: 2,
   name: 'Item',
   category: 'content',
   guide:

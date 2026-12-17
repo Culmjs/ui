@@ -94,7 +94,7 @@ export const ICON_NAMES = [
 
 export const button: BlockDef = {
   id: 'shadcn.button',
-  version: 1,
+  version: 2,
   name: 'Button',
   category: 'actions',
   guide:

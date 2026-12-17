@@ -86,7 +86,7 @@ const each = (l: ReturnType<typeof variantLayers>) => Object.assign({}, ...['b1'
 
 export const buttonGroup: BlockDef = {
   id: 'shadcn.button-group',
-  version: 1,
+  version: 2,
   name: 'Button group',
   category: 'actions',
   guide:

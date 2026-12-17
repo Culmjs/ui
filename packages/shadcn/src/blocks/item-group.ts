@@ -26,7 +26,7 @@ const each = (l: Record<string, Record<string, unknown>>) => Object.fromEntries(
 
 export const itemGroupBlock: BlockDef = {
   id: 'shadcn.item-group',
-  version: 1,
+  version: 2,
   name: 'Item group',
   category: 'content',
   guide:
