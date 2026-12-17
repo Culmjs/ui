@@ -221,7 +221,7 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.breadcrumb': 4_246,
   'shadcn.pagination': 8_116,
   'shadcn.accordion': 4_547,
-  'shadcn.collapsible': 3_452,
+  'shadcn.collapsible': 5_009,
   'shadcn.table': 3_612,
   'shadcn.aspect-ratio': 3_039,
   'shadcn.avatar': 3_629,
@@ -263,7 +263,8 @@ test('css bytes per page: the empty page and each block alone are pinned', () =>
 // One page holding every block is over the ceiling again once the three Field blocks are in (43,327 B after Task 10's fix round 1 (+2,816: the dialog's footer Close button, +944 on the page; the alert dialog's media and size, +650; the dialog and the alert dialog are on it once each, the rest is the shared header and button rules the new nodes add); 40,511 B once the dialog's content is fixed and moved (+9); 40,502 B after Task 10's alert dialog (+199: the dialog's styles, one outline and one default button, repeat byte for byte and are not written twice); 40,303 B after Task 10's dialog (+2,446: the dialog's trigger, Cancel and Save changes are the exact shadcn buttons, with the overlay node and the close X); 37,857 B after Task 10's collapsible (+359: the heading, the content column and two bordered items); 37,498 B after Task 10's accordion rebuild (+475: the palette colours, the 16 px padding, the float and the border of each item); 37,023 B after the pagination's fix round 1 (+1,327: Previous and Next are two buttons each, with a chevron shape; the page's pagination is +3,646 in all); 35,696 B after the pagination (+2,319: its default look, Previous, three numbers, an ellipsis and Next); 33,377 B after the breadcrumb (+969: its ellipsis look, a nav of items, links, chevrons and a dots shape); 32,408 B after the button group's rebuild (+1,185: outline buttons with their border, shadow and dark fill, six looks' worth of corners: its default look is three of them, and the page has the default look only); 31,223 B after the attachment and its group block (+5,417: the attachment's error image look with the trigger and the copy action, and the group look); 25,806 B after the message (+1,603: its actions look); 24,203 B after the bubble (+1,500: its link look, tinted); 22,703 B after the typography (+533: its table look); 22,170 B after Round 0 (+195: the item's hidden header and footer, +191 per item, and the item group, +2,467 for its separated look); 21,975 B after the item (+1,233: its icon look, the action button and the hidden link); 20,742 B after the empty state (+1,039: its icon look and the action button); 19,703 B after the table rebuild (+493: a four-column table with the line, the hover and the 40 px head); 19,210 B after the avatar (+1,315: its fallback with a badge and the group); 17,895 B after the aspect ratio (+412: its 16-9 look with a picture); 17,483 B after the progress rebuild (task 8a: the identity move, the palette colours); 17,289 B after the Field parts; 15,955 B with the checkbox, radio group and switch alone; 16,051 B after the checkbox, 16,061 B after Fix round 2, 16,057 after round 1, 16,310 B before it). The horizontal and responsive Field carry a shadcn.button (about 1,100 B of it): core refuses to build it. Pinned so growth shows.
 // 46,016 B after the button's transition-all (+2,689 over 43,327; every button class repeats the transition declaration).
 // 48,139 B after the accordion's chevron marker and 200 ms markerMs (+864 over 47,275; the accordion alone is +452, 4,547 B against 4,095, and the two-card page 23,263 B against 22,811).
-const ALL_BLOCKS_PAGE = 48_139
+// 49,166 B after the collapsible's rebuild as shadcn's demo (+1,027 over 48,139; the collapsible alone is +1,557, 5,009 B against 3,452: the ghost icon button with its transition, the header row, the chevrons shape, the state layer and the fade's keyframes).
+const ALL_BLOCKS_PAGE = 49_166
 test('css bytes per page: one page holding every block is over the ceiling, pinned at its measured size', (t) => {
   // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -277,7 +278,7 @@ test('css bytes per page: one page holding every block is over the ceiling, pinn
   assert.equal(bytes, ALL_BLOCKS_PAGE)
   assert.ok(bytes > CEILING)
 })
-test.todo('gap page-css-ceiling: one page holding every block is 48139 B, 32139 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: one page holding every block is 49166 B, 33166 over core\'s 16,000 B per-page css ceiling')
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).

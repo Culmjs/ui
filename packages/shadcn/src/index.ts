@@ -77,6 +77,8 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b1' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b2' },
     { rule: 'tap-target', block: 'shadcn.button-group', part: 'b3' },
+    // the collapsible's trigger is shadcn's ghost icon button at size-8, 32 px
+    { rule: 'tap-target', block: 'shadcn.collapsible', part: 'toggle' },
     { rule: 'tap-target', block: 'shadcn.card', part: 'action' },
     { rule: 'tap-target', block: 'shadcn.card', part: 'cardaction' },
     { rule: 'tap-target', block: 'shadcn.empty', part: 'action' },
