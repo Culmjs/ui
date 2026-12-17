@@ -1,4 +1,4 @@
-import { OPTIONS, TICK, TIER, tickBlock } from './tick.ts'
+import { INVALID, OPTIONS, TICK, TIER, tickBlock } from './tick.ts'
 
 const options = ['one', 'two', 'three'].map((value) => ({ value, label: `Option ${value}` }))
 
@@ -7,6 +7,6 @@ const options = ['one', 'two', 'three'].map((value) => ({ value, label: `Option 
 export const radioGroupBlock = tickBlock(
   'shadcn.radio-group',
   'Radio group',
-  `A group of radio buttons, one choice: the browser's own radios in the primary colour, not shadcn's drawn ones. ${TIER} ${OPTIONS} ${TICK}`,
+  `A group of radio buttons, one choice: the browser's own radios, not shadcn's. ${TIER} ${OPTIONS} ${TICK} ${INVALID}`,
   { input: 'radio', label: 'Choose one', options },
 )

@@ -9,12 +9,13 @@ import { disabledLayers, toggle } from './text-control.ts'
 // Colour: `input.color` is the accent-color the browser tints a checked box with (primary); the box's own edge, corners and check mark are the browser's (SOURCE.md, Gaps: native-appearance).
 const accent = { color: c('primary') }
 export const tickLayers: Layers = { base: { size: 12.8, lineHeight: 1.375, weight: 500, input: accent } }
-// aria-invalid:border-destructive: the browser draws a native box's edge itself, so this reaches only a browser that paints it from border-color
-export const tickInvalid: Layers = { base: { input: { ...accent, border: c('destructive') } } }
+// aria-invalid:border-destructive: the browser draws a native box's edge itself, so the border reaches only a browser that paints it from border-color. The label text goes destructive (Field's data-[invalid=true]:text-destructive), the change every browser shows: a stopgap until core draws the controls (SOURCE.md, Gaps: native-appearance).
+export const tickInvalid: Layers = { base: { color: c('destructive'), input: { ...accent, border: c('destructive') } } }
 
 export const OPTIONS = 'Its choices are not a setting: edit props.options on the node ({ value, label }, 1 to 50).'
 export const TIER = 'It goes inside a shadcn.form (core refuses it elsewhere). Tier: site-only, a surface refuses it (surface.control).'
 export const TICK = 'A static form holds one tick box or radio group per free posted name. It posts as subject by default; contact uses name, email and message.'
+export const INVALID = 'Invalid tints the label: a stopgap until core draws the controls.'
 
 export const tickStyle = (layers: Layers = tickLayers): NonNullable<Node['style']> => structuredClone(merged(layers))
 
