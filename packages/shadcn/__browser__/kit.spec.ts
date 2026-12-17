@@ -53,6 +53,17 @@ test('folder site: culm check on the controls page finds nothing but the allowed
     await removeSite(site)
   }
 })
+// The controls' other half, a page of its own since the controls took a transition (the two halves together are over core's css ceiling): the text controls of a plain form, the input group and the tick boxes.
+test('folder site: culm check on the fields page finds nothing but the allowed input-group action (24 px) and submit', async () => {
+  const site = await kitSite(undefined, false, false, 'fields')
+  try {
+    const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
+    assert.equal(r.status, 0, r.stdout + r.stderr)
+    assert.match(r.stdout, /: (\d+) findings \((\1) allowed\), 0 not measured\.|: 0 findings, 0 not measured\./)
+  } finally {
+    await removeSite(site)
+  }
+})
 // The navigation blocks are on a page of their own too: the button group and the breadcrumb. culm check reads their contrast and tap targets: the group's 36 px buttons are allowed by name,
 // and the breadcrumb's two links are 20 px tall (text-sm over 20, shadcn's own size), under the 24 px floor of an allow, so check reports them (gap tap-floor).
 test('folder site: culm check on the navigation page finds only the allowed 36 px group buttons and the 20 px breadcrumb links (gap tap-floor)', async () => {
