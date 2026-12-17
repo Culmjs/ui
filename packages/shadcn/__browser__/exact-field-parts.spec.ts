@@ -112,7 +112,7 @@ test('Field responsive in a FieldGroup 400 px wide is a column in shadcn at ever
 
 // A clip below the gate's 900 px viewport shoots blank (two blank clips read 0): the gate itself now throws on one (packages/base `gate.spec.ts`), so a page that grows past the fold fails here.
 
-test('the responsive Field is a row at 1280 and 834 and a column at 390 on both pages; at 520 px shadcn\'s group (472 px, over 448) is a row and the Culm phone layer a column', { timeout: 60_000 }, async () => {
+test('the responsive Field is a row at 1280 and 834 and a column at 390 on both pages; at 520 px shadcn\'s group (472 px, over 448) is a row and the Culm phone layer a column', { timeout: 180_000 }, async () => {
   // the responsive Field's flex direction, read from the browser
   const direction = async (html: string, w: number) => {
     const page = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, 900)

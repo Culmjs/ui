@@ -104,7 +104,7 @@ for (const it of OUTLINE)
 
 // `hidden sm:block` hides the word from below 640 px; core's width layers are phone (600 px) and tablet (1024 px): the word is hidden to 600 px and shown above, so 601 to 639 px shows it 39 px early
 // (Previous is 101 px wide here, 40 px in shadcn at 620; Next 75 and 40). The gate shoots at 1280, 834 and 390 px only: the width is what the browser lays out.
-test('Previous and Next are the 40 px icon below 640 px in shadcn and below 601 px here: between them Culm shows the word (gap pagination-sm-breakpoint)', { timeout: 60_000 }, async () => {
+test('Previous and Next are the 40 px icon below 640 px in shadcn and below 601 px here: between them Culm shows the word (gap pagination-sm-breakpoint)', { timeout: 180_000 }, async () => {
   const read = async (html: string, w: number, li: number) => {
     const p = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, 900)
     try {

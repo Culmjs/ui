@@ -9,6 +9,7 @@ import ui from '../src/index.ts'
 import { CULM, everyComposition } from './fixture.ts'
 
 const SCRIPT = join(import.meta.dirname, '../../../scripts/gallery.mts')
+const ALL = join(import.meta.dirname, '../../../scripts/gallery-all.sh')
 const ROOT = join(import.meta.dirname, '../../..')
 
 type N = { id?: string; props?: { runs?: { text: string }[] }; children?: N[] }
@@ -46,6 +47,16 @@ test('gallery: every block has a page, every composition a labelled cell, the si
     for (const n of extra) assert.ok(n.children?.[0]?.props?.runs?.[0]?.text.startsWith('sample:'), `the extra cell ${n.id} is labelled as a sample`)
     // the built site has an html file per page
     for (const p of pages.slice(1)) assert.ok(existsSync(join(site, 'dist', p.replace('.json', ''), 'index.html')), `${p} is built`)
+    // the overlays and the disclosure are also drawn open: a collapsible of each look, a dialog, and an alert dialog with each variant setting
+    const opens = extra.map((n) => n.children![0].props!.runs![0].text).filter((t) => t.startsWith('sample: open'))
+    for (const want of ['sample: open (default)', 'sample: open (still)', 'sample: open, actionVariant=destructive', 'sample: open, cancelVariant=secondary'])
+      assert.ok(opens.some((t) => t.startsWith(want)), `an open cell: ${want}`)
+    assert.ok(opens.filter((t) => t.includes('opened by the gallery')).length >= 4, 'the dialogs say the gallery opened them')
+    // all.html: one iframe per built page, each src there
+    execFileSync('bash', [ALL, site], { stdio: 'pipe' })
+    const srcs = [...(await readFile(join(site, 'dist/all.html'), 'utf8')).matchAll(/<iframe src="([^"]+)"/g)].map((m) => m[1])
+    assert.deepEqual(srcs.sort(), pages.slice(1).map((p) => `${p.replace('.json', '')}/index.html`).sort())
+    for (const src of srcs) assert.ok(existsSync(join(site, 'dist', src)), `${src} exists`)
   } finally {
     await rm(dir, { recursive: true, force: true })
   }

@@ -13,7 +13,7 @@ import { PHOTO } from '../packages/shadcn/__browser__/photo.ts'
 
 type Comp = Record<string, unknown>
 type Setting = { key: string; type: string; options?: { value: string }[] }
-type Cell = { c: Comp; words: string; before?: Comp }
+type Cell = { c: Comp; words: string; before?: Comp; tree?: Node }
 
 // no outDir: a fresh private folder, never a fixed path that is then deleted
 const out = process.argv[2] ?? join(await mkdtemp(join(tmpdir(), 'culm-ui-gallery-')), 'site')
@@ -108,6 +108,29 @@ for (const [key, option] of [['side', 'top'], ['side', 'bottom'], ['reactionAlig
 }
 for (const spaced of ['no', 'yes']) sample({ block: 'shadcn.typography', look: 'p' }, { spaced }, { block: 'shadcn.typography', look: 'p' })
 
+// Open overlays. A disclosure opens statically: the collapsible's `expanded` state starts on (its tree with `initial: 'on'`, drawn as inserted otherwise).
+// A modal dialog does not: core compiles its layer to a <dialog> that only showModal() shows (compile/elements.ts:593-602 writes no `open` attribute for it, and base css hides
+// `dialog:not([open])`, style/baseCss.ts:95); `props.open` on load is for a manual popover only (validate/tree.ts:1975-1980). So each open dialog is a page of its own (the modal covers its
+// whole page) and scripts/gallery-all.sh adds a click on its trigger after load; the cell says so.
+for (const lk of ['default', 'still']) {
+  n++
+  const c = { block: 'shadcn.collapsible', look: lk, id: `s${n}` }
+  const root = inserted(c) as Node & { state: { initial: string }[] }
+  root.state[0].initial = 'on'
+  add({ c, words: `sample: open (${lk})`, tree: root })
+}
+const NOTE = 'opened by the gallery: core has no static open dialog'
+const overlays: [string, Comp, string][] = [] // block, composition, label
+const opened = (block: string, extra: Comp = {}) => {
+  n++
+  overlays.push([block, { block, look: 'default', id: `s${n}`, ...extra }, `sample: open${Object.entries(extra).map(([k, v]) => `, ${k}=${v}`).join('')} (default) · ${NOTE}`])
+}
+opened('shadcn.dialog')
+opened('shadcn.alert-dialog')
+// the variant settings only show on the buttons inside the open dialog
+opened('shadcn.alert-dialog', { actionVariant: 'destructive' })
+opened('shadcn.alert-dialog', { cancelVariant: 'secondary' })
+
 // pages: the cells of a block, chunked under core's 2,000-node page limit
 const label = (id: string, text: string) => ({ id, kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text }] }, style: { base: { size: 12, color: 'muted' } } })
 const text = (id: string, level: string, runs: unknown[]) => ({ id, kind: 'text', name: 'Text', slot: {}, props: { level, runs }, style: { base: {} } })
@@ -132,11 +155,11 @@ for (const b of [...cells.keys()].sort()) {
   }
   for (const [i, chunk] of chunks.entries()) {
     const suffix = i ? `-${i + 1}` : ''
-    const cellNodes = chunk.map(({ c, words: w, before }) => ({
+    const cellNodes = chunk.map(({ c, words: w, before, tree }) => ({
       kind: 'column',
       id: `w${c.id}`,
       style: { base: { gap: 8, width: 'fill', ...(WIDE.has(b) ? {} : { maxWidth: { n: 420, unit: 'px' } }) } },
-      children: [label(`l${c.id}`, w), ...(before ? [withForm(before)] : []), withForm(c)],
+      children: [label(`l${c.id}`, w), ...(before ? [withForm(before)] : []), tree ?? withForm(c)],
     }))
     const head = text(`${pid}${i}h`, 'h1', [{ text: b + (chunks.length > 1 ? ` (${i + 1}/${chunks.length})` : '') }])
     const row = { kind: 'row', id: `${pid}${i}r`, style: { base: { gap: 32, wrap: true, align: 'start' } }, children: cellNodes }
@@ -144,6 +167,14 @@ for (const b of [...cells.keys()].sort()) {
     pageFiles.push(`${short}${suffix}.json`)
     pageLinks.push([`${short}${suffix}`, chunk.length])
   }
+}
+// one page per open dialog, its one cell wide like the closed ones
+for (const [i, [b, c, w]] of overlays.entries()) {
+  const short = `${b.replace('shadcn.', '')}-open-${i + 1}`
+  const cell = { kind: 'column', id: `w${c.id}`, style: { base: { gap: 8, width: 'fill' } }, children: [label(`l${c.id}`, w), withForm(c)] }
+  await writeFile(join(out, 'pages', `${short}.json`), JSON.stringify(page(`po${i}`, short, `/${short}`, [text(`po${i}h`, 'h1', [{ text: `${b} (open)` }]), cell]), null, 1))
+  pageFiles.push(`${short}.json`)
+  pageLinks.push([short, 1])
 }
 const links = pageLinks.map(([s, count], i) => text(`i${i}`, 'p', [{ text: `${s} (${count})`, link: { page: `/${s}` } }]))
 await writeFile(join(out, 'pages/home.json'), JSON.stringify(page('home', 'shadcn blocks', '/', [text('ht', 'h1', [{ text: `@culmjs/ui-shadcn: ${cells.size} blocks` }]), ...links]), null, 1))
@@ -158,4 +189,5 @@ await writeFile(sitePath, JSON.stringify(site, null, 1))
 
 const total = [...cells.values()].reduce((sum, v) => sum + v.length, 0)
 console.log(`${cells.size} blocks, ${pageFiles.length} pages, ${total} cells (${n} samples), look ${look.id} of ${(ui.looks ?? []).map((l) => l.id).join(', ')}`)
+console.log(`build it:  cd ${out} && node ${CULM} build && bash ${join(REPO, '../../scripts/gallery-all.sh')} ${out}   (dist/all.html: every page in one)`)
 console.log(`serve it:  cd ${out} && node ${CULM} dev`)
