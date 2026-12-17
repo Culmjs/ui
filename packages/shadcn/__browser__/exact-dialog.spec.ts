@@ -26,8 +26,9 @@ before(async () => {
 })
 
 // dialog.html: the trigger alone; dialog-open.html: the trigger under the overlay, and the content (R7: static markup with data-state="open", the reference of an open dialog)
-export function culmPage(edit: (block: Node) => void = () => {}): string {
+export function culmPage(edit: (block: Node) => void = () => {}, centre = false): string {
   const site = emptySite('Ada', look)
+  site.centreMaxWidth = centre
   const root = site.pages[0].root
   root.style = { base: { padding: 24, gap: 16 } }
   const r = insertBlock(registry, 'shadcn.dialog', 'default', 'd1')
@@ -40,16 +41,16 @@ export function culmPage(edit: (block: Node) => void = () => {}): string {
 }
 const TRIGGER = 'main button'
 const OPEN = ['main button'] // a real click on the trigger: the browser opens the modal dialog
-// the reference selector, then the Culm one (the Culm dialog holds the overlay node, then the content)
+// the reference selector, then the Culm one (the Culm dialog holds the overlay node, then the content: header, body (hidden at first), footer, close X)
 const SEL = {
   content: '[data-slot=dialog-content], dialog > :nth-child(2)',
   header: '[data-slot=dialog-header], dialog > :nth-child(2) > :nth-child(1)',
   title: '[data-slot=dialog-title], dialog h2',
   description: '[data-slot=dialog-description], dialog h2 + p',
-  footer: '[data-slot=dialog-footer], dialog > :nth-child(2) > :nth-child(2)',
-  cancel: '[data-slot=dialog-footer] > :nth-child(1), dialog > :nth-child(2) > :nth-child(2) > :nth-child(1)',
-  save: '[data-slot=dialog-footer] > :nth-child(2), dialog > :nth-child(2) > :nth-child(2) > :nth-child(2)',
-  close: '[data-slot=dialog-content] > [data-slot=dialog-close], dialog > :nth-child(2) > :nth-child(3)',
+  footer: '[data-slot=dialog-footer], dialog > :nth-child(2) > :nth-child(3)',
+  cancel: '[data-slot=dialog-footer] > :nth-child(1), dialog > :nth-child(2) > :nth-child(3) > :nth-child(1)',
+  save: '[data-slot=dialog-footer] > :nth-child(2), dialog > :nth-child(2) > :nth-child(3) > :nth-child(2)',
+  close: '[data-slot=dialog-content] > [data-slot=dialog-close], dialog > :nth-child(2) > :nth-child(4)',
 }
 const run = (reference: string, culm: string, selector: string, states: State[], opts: { click?: string[]; focus?: string } = {}) => gate({ reference, culm, selector, states, ...opts })
 
@@ -161,7 +162,7 @@ test('the content is 512 px at most and the header and footer change at 600 px h
         const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`)
         await p.click(b.x, b.y)
       }
-      return await p.eval<string>(`(() => { const c = document.querySelector(${culm ? "'dialog > :nth-child(2)'" : "'[data-slot=dialog-content]'"}); const h = c.children[0]; const f = c.children[1]; const a = f.children[0].getBoundingClientRect(), b = f.children[1].getBoundingClientRect(); return [Math.round(c.getBoundingClientRect().width), getComputedStyle(h).textAlign.replace('start', 'left'), a.top < b.top - 1 ? 'a above b' : b.top < a.top - 1 ? 'b above a' : 'row'].join(' ') })()`)
+      return await p.eval<string>(`(() => { const c = document.querySelector(${culm ? "'dialog > :nth-child(2)'" : "'[data-slot=dialog-content]'"}); const h = c.children[0]; const f = c.children[${culm ? 2 : 1}]; const a = f.children[0].getBoundingClientRect(), b = f.children[1].getBoundingClientRect(); return [Math.round(c.getBoundingClientRect().width), getComputedStyle(h).textAlign.replace('start', 'left'), a.top < b.top - 1 ? 'a above b' : b.top < a.top - 1 ? 'b above a' : 'row'].join(' ') })()`)
     } finally {
       await p.close()
     }
@@ -193,7 +194,7 @@ const settingsPage = (settings: Record<string, string>): string =>
 const referenceOf = async (file: string) => buildReference(readFileSync(new URL(file, REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
 const FIGS_DISMISS = [516, 2362, 516, 516, 2362, 516, 1464, 10884, 1464]
 const FIGS_DISMISS_DARK = [2362, 2362, 10884]
-const DISMISS = '[data-slot=dialog-footer] > :nth-child(3), dialog > :nth-child(2) > :nth-child(2) > :nth-child(3)'
+const DISMISS = '[data-slot=dialog-footer] > :nth-child(3), dialog > :nth-child(2) > :nth-child(3) > :nth-child(3)'
 for (const name of ['content', 'footer', 'cancel', 'save'] as const)
   test(`open dialog with the footer close button: ${name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
     const cells = await run(await referenceOf('dialog-footer-close-open.html'), settingsPage({ footerClose: 'show' }), SEL[name], REST, { click: OPEN })
@@ -223,3 +224,63 @@ for (const name of ['content', 'header', 'footer'] as const)
     assert.deepEqual(fails(cells), [])
     figures(cells, ZERO)
   })
+
+// The demo's body (setting `fields`: dialog-form-open.html): two rows of a Label and an Input in a `grid gap-4`. `centreMaxWidth` is on, as on every `culm init` site, so a field's height and padding reach its control; the controls carry a blank placeholder and the focus outline and caret are removed (outline-none), as exact-field.spec.ts does.
+// shadcn's rows are `grid gap-3`; a core field fixes 4 px between its label and control (gap field-label-gap), so the reference's rows are set to 4 px, as exact-field.spec.ts does for the whole field.
+const FORM_REF = 'dialog-form-open.html'
+const GAP_4 = '[data-slot=dialog-content] .gap-3{gap:4px!important}'
+const formPage = (): string => withCss(culmPage((block) => {
+  const r = applySetting(registry, block, 'fields', 'show')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  Object.assign(block, r.root)
+}, true))
+const formReference = async (gap4: boolean) => withCss(await referenceOf(FORM_REF), TEST_CSS_NOCARET + (gap4 ? GAP_4 : ''))
+const TEST_CSS_NOCARET = 'input{caret-color:transparent!important}*:focus-visible{outline:none!important}'
+const FORM_SEL = {
+  content: SEL.content,
+  header: SEL.header,
+  body: '[data-slot=dialog-content] > .gap-4, dialog > :nth-child(2) > form',
+  name: '[data-slot=dialog-content] > .gap-4 > :nth-child(1), dialog > :nth-child(2) > form > label:nth-last-child(2)',
+  username: '[data-slot=dialog-content] > .gap-4 > :nth-child(2), dialog > :nth-child(2) > form > label:nth-last-child(1)',
+  nameInput: '[data-slot=dialog-content] > .gap-4 > :nth-child(1) > input, dialog > :nth-child(2) > form > label:nth-last-child(2) > input',
+  usernameInput: '[data-slot=dialog-content] > .gap-4 > :nth-child(2) > input, dialog > :nth-child(2) > form > label:nth-last-child(1) > input',
+  footer: '[data-slot=dialog-footer], dialog > :nth-child(2) > :nth-child(3)',
+}
+for (const name of ['content', 'header', 'body', 'name', 'username', 'footer'] as const)
+  test(`open dialog with the demo's body: ${name} matches shadcn at rest in every cell (the rows' label gap at 4 px)`, { timeout: 180_000 }, async (t) => {
+    const cells = await run(await formReference(true), formPage(), FORM_SEL[name], REST, { click: OPEN })
+    assert.equal(cells.length, 6)
+    t.diagnostic(line(cells))
+    assert.deepEqual(fails(cells), [])
+    figures(cells, ZERO)
+  })
+for (const name of ['nameInput', 'usernameInput'] as const)
+  test(`open dialog with the demo's body: the ${name === 'nameInput' ? 'Name' : 'Username'} control at rest, hover and focus-visible (the rows' label gap at 4 px, so the dialog is centred alike)`, { timeout: 180_000 }, async (t) => {
+    const cells = await run(await formReference(true), formPage(), FORM_SEL[name], STATES, { click: OPEN })
+    assert.equal(cells.length, 18)
+    t.diagnostic(line(cells))
+    assert.deepEqual(fails(cells), [])
+    figures(cells, Array(18).fill(0))
+  })
+test('open dialog with the demo\'s body: as rendered, with shadcn\'s 12 px between a label and its control, the body is over the gate (gap field-label-gap)', { timeout: 180_000 }, async (t) => {
+  const cells = await run(await formReference(false), formPage(), FORM_SEL.body, REST, { click: OPEN })
+  t.diagnostic(line(cells))
+  pinned(cells, ALL)
+  figures(cells, [72048, 72048, 72048, 72048, 48640, 48640])
+})
+
+// On a `centreMaxWidth` site (every `culm init` site), core gives a block with a max width and no slot align of its own `align-self:center;width:100%` (compile/styles.ts:433-439): the fixed content was then the viewport wide from 16 px, 16 px off the right edge of a phone. A slot align of `start` is a choice of its own, so the content keeps its inset (the content is `fixed`, so the align draws nothing else).
+test('on a centreMaxWidth site the content is 16 px in from each side of a phone, as without it', { timeout: 120_000 }, async () => {
+  for (const html of [culmPage(() => {}, true), culmPage(() => {}, false)]) {
+    const p = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, 390, 900)
+    try {
+      const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`)
+      await p.click(b.x, b.y)
+      assert.deepEqual(await p.eval<number[]>(`(() => { const r = document.querySelector('dialog > :nth-child(2)').getBoundingClientRect(); return [r.x, r.width] })()`), [16, 358])
+    } finally {
+      await p.close()
+    }
+  }
+})
+test.todo('gap dialog-field-value: the demo\'s inputs carry defaultValue "Pedro Duarte" and "@peduarte"; a core field has no value prop (core document/kinds.ts:683-715), so the fields start empty (placeholder is the only text a field can hold); the reference above leaves the values out, and the gate is exact without them')
+test.todo('gap dialog-form-save: the demo\'s Save changes submits its form; Save changes here is a command button that closes the dialog (a button with a command cannot also be a form\'s submit, core validate/tree.ts:2013), and the footer is outside the body\'s form, so the two fields post nowhere: the form is the only container core allows a field in (validate/tree.ts:1688-1692); not a pixel gap')

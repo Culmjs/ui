@@ -56,7 +56,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.card` | `plain`, `with-footer`, `with-action`, `with-card-action` | site and surface: `column`, `text`, plus `button` for `with-action` and `with-card-action`, and `row` for `with-card-action` | not exact yet: `outline-none` (via shadcn.button, the default and link buttons) |
 | `shadcn.checkbox` | `default` | site only (rule `surface.control`) | not exact yet: `native-appearance`, `checked-attribute`, `disabled-attribute`, `outline-none` |
 | `shadcn.collapsible` | `default`, `still` | `default`: site only (rule `surface.motion`), its content fades in with a css animation and the block holds a state, so core's states runtime (script) toggles it. `still` (no fade): site and surface: `column`, `row`, `text`, `button`, `shape` | not exact yet: `collapsible-chevron-hover`, `dark-after-state`, `outline-none` (`dark-after-state` and `outline-none` via shadcn.button, the ghost trigger) |
-| `shadcn.dialog` | `default` | site only (rules `surface.overlay` and `surface.height`) | not exact yet: `outline-none`, `dark-after-state`, `dialog-sm-breakpoint`, `dialog-close-link`, `tap-floor` (`outline-none` and `dark-after-state` via shadcn.button) |
+| `shadcn.dialog` | `default` | site only (rules `surface.overlay` and `surface.height`) | not exact yet: `outline-none`, `dark-after-state`, `dialog-sm-breakpoint`, `dialog-close-link`, `dialog-field-value`, `dialog-form-save`, `field-label-gap`, `tap-floor` (`outline-none` and `dark-after-state` via shadcn.button) |
 | `shadcn.empty` | `default`, `icon` | site and surface: `column`, `row`, `icon`, `text`, `button` | not exact yet: `empty-md-breakpoint`, `outline-none` (`outline-none` via shadcn.button) |
 | `shadcn.field` | `text`, `email`, `message` | site and surface: `form` and `field`. A `min`, `max` or `step` on it makes it site only (rule `surface.control`). Exact under `centreMaxWidth` | not exact yet: `centre-sizing`, `field-label-gap`, `dark-after-state`, `disabled-attribute`, `outline-none` |
 | `shadcn.field-layout` | `set`, `group`, `content`, `errors`, `vertical`, `horizontal`, `responsive` | site and surface: `column`, `text`, `row`, `list`, `box`, `button` | not exact yet: `container-query`, `outline-none` (`container-query` is the `responsive` look only; `outline-none` via shadcn.button) |
@@ -104,11 +104,11 @@ The list is every script-free component of shadcn at the pinned commit except th
 
 ## Weight
 
-A page's css is capped by core at 16,000 B (`RESOURCE_LIMIT_EXCEEDED`). An empty page is 2,430 B. Each block alone, as the weight test builds it (one page of that block), is 2,491 B (`shadcn.label`) to 9,389 B (`shadcn.dialog`). The heaviest pair of blocks is `shadcn.dialog` with `shadcn.attachment-group`, 14,018 B (87.6% of the ceiling); no pair is over it.
+A page's css is capped by core at 16,000 B (`RESOURCE_LIMIT_EXCEEDED`). An empty page is 2,430 B. Each block alone, as the weight test builds it (one page of that block), is 2,491 B (`shadcn.label`) to 11,021 B (`shadcn.dialog`). The heaviest pair of blocks is `shadcn.dialog` with `shadcn.attachment-group`, 15,651 B (97.8% of the ceiling); no pair is over it.
 
 The motion runtime is a script, not css, so the 16,000 B css ceiling does not count it: the css figures above did not move. It counts against core's own script ceilings, `timelineScript` (8,192 B) and `sharedScripts` (21,853 B). The script is 5,121 B on a page that only fades (a skeleton) and 7,655 B once it turns an svg (a spinner, or an attachment that is uploading), one copy to a page however many motions it holds, so a page with a spinner is about 8 KB of HTML larger than the same page drawn still. The sizes are pinned in `__tests__/weight.spec.ts`.
 
-Three pages are over the ceiling, and core refuses to build them: a card, the dialog, the contact form and 15 buttons on one page (21,681 B), one page holding every block (49,166 B), and the folder-site kit page with two cards (23,263 B). Put heavy blocks on separate pages (gap `page-css-ceiling`). The figures are pinned in `__tests__/weight.spec.ts`.
+Three pages are over the ceiling, and core refuses to build them: a card, the dialog, the contact form and 15 buttons on one page (21,900 B), one page holding every block (49,384 B), and the folder-site kit page with two cards (23,415 B). Put heavy blocks on separate pages (gap `page-css-ceiling`). The figures are pinned in `__tests__/weight.spec.ts`.
 
 ## Gaps
 
@@ -154,6 +154,8 @@ Beta.9 cannot express the cells below. Each block keeps its closest form, and ea
 - **collapsible-chevron-hover.** the trigger's chevrons are a shape, which has no hover layer and no `currentColor` paint, so on a light hover the button turns accent-foreground and the chevrons keep foreground (40 px over).
 - **dialog-sm-breakpoint.** shadcn's `sm` is 640 px and core's phone layer ends at 600 px, so from 545 to 639 px the content is 512 px wide, and from 601 to 639 px the header is left aligned and the footer a row.
 - **dialog-close-link.** core refuses a button that has both a command and a link, so Cancel and Save changes have a label and no link, and a click outside does not close the dialog.
+- **dialog-field-value.** the demo's inputs hold "Pedro Duarte" and "@peduarte"; a core field has no value prop, so the body's two fields start empty.
+- **dialog-form-save.** Save changes closes the dialog and does not submit the body's form (a button with a command cannot also submit): the body is a form of its own only because a field must sit in one. A surface refuses the dialog at `surface.required` first (the hidden body's `required: false`).
 - **alert-dialog-sm-breakpoint.** the dialog's breakpoint gap for the alert dialog.
 - **alert-dialog-cancel-link.** Cancel has a label and no link; Continue is a link and does not close the dialog itself.
 - **table-row-transition.** core's `table-row` takes paint and cursor only, so a row cannot carry shadcn's `transition-colors`: its hover fill changes at once, not over 150 ms.

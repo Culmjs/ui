@@ -20,7 +20,7 @@ const LOOK: Look = {
 
 // The smallest profile that allows every kind the dialog uses, so what refuses it is the dialog's layer and not a kind.
 const PROFILE: SurfaceProfile = {
-  kinds: ['column', 'row', 'box', 'text', 'button'],
+  kinds: ['column', 'row', 'box', 'text', 'button', 'form', 'field'],
   blocks: ['shadcn.dialog'],
   layout: 'desktop',
   elements: 160,
@@ -82,7 +82,7 @@ test('a surface refuses it: the layer, the commands that open or close it and th
   t.diagnostic(JSON.stringify(problems))
   assert.deepEqual(
     problems.map((p) => [p.code, p.rule, p.nodeId]),
-    [['trigger', 'surface.overlay'], ['panel', 'surface.height'], ['panel', 'surface.overlay'], ['overlay', 'surface.overlay'], ['content', 'surface.overlay'], ['cancel', 'surface.overlay'], ['save', 'surface.overlay'], ['dismiss', 'surface.overlay'], ['close', 'surface.overlay']].map(([id, rule]) => ['POLICY_VIOLATION', rule, `d1.${id}`]),
+    [['trigger', 'surface.overlay'], ['panel', 'surface.height'], ['panel', 'surface.overlay'], ['overlay', 'surface.overlay'], ['content', 'surface.overlay'], ['username', 'surface.post'], ['cancel', 'surface.overlay'], ['save', 'surface.overlay'], ['dismiss', 'surface.overlay'], ['close', 'surface.overlay']].map(([id, rule]) => ['POLICY_VIOLATION', rule, `d1.${id}`]),
   )
 })
 
@@ -192,4 +192,32 @@ test('the X is shown and the footer Close hidden at first; the settings swap the
 
 test('the close X fades its opacity over 150 ms (transition-opacity), 70% to 100% on hover', () => {
   assert.deepEqual(find(inserted(), 'd1.close')!.style?.base?.transition, { what: 'opacity', ms: 150, ease: 'smooth' })
+})
+
+// K6: the demo's body, between the header and the footer. A core field must sit in a form (validate/tree.ts:1688-1692), so the body is a form; it is hidden at first (the reference dialog-open.html has no body), which needs `required: false` (validate/required.ts).
+test('dialog body holds the demo\'s Name and Username fields in a grid gap-4', () => {
+  const root = inserted()
+  assert.deepEqual(find(root, 'd1.content')!.children!.map((n) => n.id), ['d1.header', 'd1.body', 'd1.footer', 'd1.close'], 'the body is between the header and the footer')
+  const body = find(root, 'd1.body')!
+  assert.deepEqual([body.kind, body.style!.base!.gap, body.style!.base!.hidden, body.required], ['form', 16, true, false])
+  assert.deepEqual(body.children!.map((f) => [f.kind, f.props!.label, f.required]), [['field', 'Name', false], ['field', 'Username', false]])
+  // a form's explicit post names are unique (validate/origins.ts:185-193)
+  assert.deepEqual(body.children!.map((f) => f.props!.post), [undefined, 'username'])
+  assert.equal(readSettings(registry, root).fields, undefined, 'a show action does not read back')
+  const shown = set(root, 'fields', 'show')
+  assert.equal(find(shown, 'd1.body')!.style!.base!.hidden, undefined)
+  assert.deepEqual(set(shown, 'fields', ''), root)
+  for (const r of [root, shown]) {
+    assert.deepEqual(validateSite(siteWith(r), registry), [])
+    const page = compilePage(siteWith(r), 'home', { registry })
+    assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  }
+  const page = compilePage(siteWith(shown), 'home', { registry })
+  assert.ok(page.ok)
+  const dialog = page.html.slice(page.html.indexOf('<dialog'), page.html.indexOf('</dialog>'))
+  assert.deepEqual([...dialog.matchAll(/<input name="([a-z]+)" class/g)].map((m) => m[1]), ['name', 'username'], 'the fields post as name and username')
+  // two dialogs on one page validate (the shown body's form id is shared, `profile`)
+  const site = siteWith(shown)
+  site.pages[0].root.children!.push(inserted('d2'))
+  assert.deepEqual(validateSite(site, registry), [])
 })

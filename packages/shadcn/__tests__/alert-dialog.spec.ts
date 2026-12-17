@@ -75,7 +75,7 @@ test('the settings are written and read back: trigger label, title, description,
 
 // The guide says Cancel takes no link and Continue is a link: Cancel is a close command (a command and a link cannot go together, validate/tree.ts:2013), Continue an <a>.
 test('Cancel closes the dialog and has no link setting; Continue is a link to the home page at first and an <a> on the page', () => {
-  assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['actionLabel', 'actionLink', 'cancelLabel', 'description', 'icon', 'label', 'size', 'title'])
+  assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['actionLabel', 'actionLink', 'actionVariant', 'cancelLabel', 'cancelVariant', 'description', 'icon', 'label', 'size', 'title'])
   const root = inserted()
   assert.deepEqual(find(root, 'ad1.action')!.props, { label: 'Continue', link: { page: '/' } })
   find(root, 'ad1.cancel')!.props!.link = { page: '/' }
@@ -173,4 +173,29 @@ test('the media is a hidden 64 px muted square with a 32 px icon, shown by the m
   const page = compilePage(siteWith(shown), 'home', { registry })
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
   assert.deepEqual(validateSite(siteWith(set(set(set(shown, 'size', 'sm'), 'title', 'T'), 'actionLabel', 'Go')), registry), [])
+})
+
+// K5: the variants are shadcn.button's, written to Cancel's and Continue's own paths (button-group's `choose` over `variantLayers`).
+test('actionVariant and cancelVariant choose any button variant; the drawn button is styleOf(variant)', () => {
+  const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link']
+  assert.deepEqual([readSettings(registry, inserted()).cancelVariant, readSettings(registry, inserted()).actionVariant], ['outline', 'default'])
+  for (const v of VARIANTS)
+    for (const [key, id, order] of [['actionVariant', 'ad1.action', 0], ['cancelVariant', 'ad1.cancel', 1]] as const) {
+      const root = set(inserted(), key, v)
+      const { phone, ...style } = find(root, id)!.style!
+      assert.deepEqual(style, buttonOf(v).style, `${id} as ${v}`)
+      assert.deepEqual(phone, { width: 'fill', order }, `${id} keeps its phone layer`)
+      assert.equal(readSettings(registry, root)[key], v)
+      assert.deepEqual(validateSite(siteWith(root), registry), [], `${id} as ${v}`)
+    }
+  // going round every variant leaves no path of the last one behind
+  let root = inserted()
+  for (const v of [...VARIANTS, 'default']) root = set(root, 'actionVariant', v)
+  assert.deepEqual(find(root, 'ad1.action')!.style, find(inserted(), 'ad1.action')!.style)
+  // the two choose over different buttons: one does not touch the other
+  const both = set(set(inserted(), 'actionVariant', 'destructive'), 'cancelVariant', 'ghost')
+  assert.deepEqual(find(both, 'ad1.action')!.style!.base!.bg, buttonOf('destructive').style!.base!.bg)
+  assert.deepEqual(find(both, 'ad1.cancel')!.style!.base!.bg, undefined)
+  // sm keeps its 17 px padding on Continue (R6's one exception) whatever the variant
+  assert.deepEqual(find(set(set(inserted(), 'size', 'sm'), 'actionVariant', 'destructive'), 'ad1.action')!.style!.base!.padding, [8, 17, 8, 17])
 })

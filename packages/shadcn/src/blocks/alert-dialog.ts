@@ -1,7 +1,7 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c } from '../palette.ts'
-import { styleOf } from './button.ts'
-import { chooseOf } from './style.ts'
+import { styleOf, variantLayers, VARIANTS } from './button.ts'
+import { chooseOf, labels, paths } from './style.ts'
 import { closeButton, layer, px, text } from './dialog.ts'
 
 // shadcn.alert-dialog: shadcn v4 (new-york) alert-dialog.tsx at c666d3cf, with the docs demo's content (alert-dialog-demo: "Are you absolutely sure?", Cancel and Continue), size default.
@@ -96,6 +96,9 @@ const SIZES: Record<string, Record<string, unknown>> = {
   },
 }
 
+// The variant of a button: one choose over shadcn.button's layers (R6), written to that button's own paths, as button-group does. A variant clears the paths the others write, so changing it leaves no border or shadow of the last one.
+const variantOf = (id: string, key: string, label: string, first: string): Setting => ({ key, label, type: 'select', options: labels(Object.fromEntries(VARIANTS.map((v) => [v, 1]))), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(VARIANTS.map((v) => [v, paths(variantLayers(v), id)]))), default: first }] })
+
 const text1 = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
 
 export const alertDialog: BlockDef = {
@@ -104,7 +107,7 @@ export const alertDialog: BlockDef = {
   name: 'Alert dialog',
   category: 'containers',
   guide:
-    'A button that opens a modal alert: overlay, title, description, Cancel and Continue. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, actionLabel, actionLink (the home page at first), size (default or sm), media (an icon square beside the title, hidden at first) and icon (its name). Cancel closes it and takes no link. Escape and Cancel close it and return focus to the trigger.',
+    'A button that opens a modal alert: overlay, title, description, Cancel and Continue. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, actionLabel, actionLink (the home page at first), cancelVariant, actionVariant (any button variant), size (default or sm), media (an icon square beside the title, hidden at first) and icon (its name). Cancel closes it and takes no link. Escape and Cancel close it and return focus to the trigger.',
   looks: [{ id: 'default', name: 'Default', tree }],
   settings: [
     text1('label', 'Trigger label', 'trigger.props.label'),
@@ -115,6 +118,8 @@ export const alertDialog: BlockDef = {
     { key: 'size', label: 'Size', type: 'select', options: [{ label: 'Default', value: 'default' }, { label: 'Small', value: 'sm' }], actions: [{ do: 'choose', options: chooseOf(SIZES), default: 'default' }] },
     { key: 'media', label: 'Media', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['media'] }] },
     text1('icon', 'Media icon', 'icon.props.name'),
+    variantOf('cancel', 'cancelVariant', 'Cancel variant', 'outline'),
+    variantOf('action', 'actionVariant', 'Action variant', 'default'),
     { key: 'actionLink', label: 'Action link', type: 'link', actions: [{ do: 'set', path: 'action.props.link' }] },
   ],
 }

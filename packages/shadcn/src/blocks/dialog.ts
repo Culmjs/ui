@@ -1,6 +1,7 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c, OVERLAY, TRANSPARENT } from '../palette.ts'
 import { styleOf } from './button.ts'
+import { fieldTree } from './field.ts'
 
 // shadcn.dialog: shadcn v4 (new-york) dialog.tsx at c666d3cf, with the docs demo's content (dialog-demo: Edit profile, Cancel and Save changes). A native modal <dialog> (core's `dialog` layer) gives the focus trap, Escape and the return of focus, and no script.
 // The layer is full height and transparent and holds three things: an overlay node (`fixed inset-0 bg-black/50`, painted first), then the content
@@ -34,12 +35,33 @@ export const layer = (name: string, inner: Node[]): Node => ({
       id: 'content',
       kind: 'column',
       name: 'Content',
-      slot: {},
+      slot: { align: 'start' },
       style: { base: { position: 'fixed', inset: { top: { n: 50, unit: '%' }, right: px(16), left: px(16) }, place: 'center', move: { x: px(0), y: { n: -50, unit: '%' } }, maxWidth: px(512), padding: 24, gap: 16, radius: 10, bg: c('background'), color: c('foreground'), border: { width: 1, color: c('border') }, shadow: { style: 'shadcn-shadow-lg' } } },
       children: inner,
     },
   ],
 })
+
+// The demo's body, `grid gap-4` of two `grid gap-3` rows of a Label (`leading-none`) and an Input: a core form (a field must sit inside one, validate/tree.ts:1688-1692) of two fields, hidden at first (`fields`).
+// shadcn's rows are 12 px apart and a core field fixes 4 px between its label and control (gap field-label-gap); the demo's default values ("Pedro Duarte", "@peduarte") are not here, a field has no value prop (document/kinds.ts:683-715; gap dialog-field-value).
+// Username posts as `username`: a form's explicit post names are unique (validate/origins.ts:185-193).
+const demoField = (id: string, name: string, label: string, post?: string): Node => {
+  const n = fieldTree(id, name, { name: 'name', label, ...(post ? { post } : {}) })
+  n.required = false
+  n.style!.base = { ...n.style!.base, lineHeight: 1 }
+  return n
+}
+const body: Node = {
+  id: 'body',
+  kind: 'form',
+  name: 'Fields',
+  slot: {},
+  props: { formId: 'profile' },
+  // hidden at first, so `required: false`: a form or a field that the page hides is refused otherwise (validate/required.ts:330-341)
+  required: false,
+  style: { base: { gap: 16, hidden: true } },
+  children: [demoField('fullname', 'Name', 'Name'), demoField('username', 'Username', 'Username', 'username')],
+}
 
 const tree: Node = {
   id: 'root',
@@ -60,6 +82,7 @@ const tree: Node = {
           text('description', 'Description', 'p', "Make changes to your profile here. Click save when you're done.", { size: 14, lineHeight: 20 / 14, weight: 400, color: c('muted-foreground') }),
         ],
       },
+      body,
       {
         id: 'footer',
         kind: 'row',
@@ -93,7 +116,7 @@ export const dialog: BlockDef = {
   name: 'Dialog',
   category: 'containers',
   guide:
-    'A button that opens a modal dialog: overlay, title, description, Cancel and Save changes, and a close X. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, saveLabel, showClose (the X), footerClose (an outline Close button) and footerCloseLabel; the footer buttons close the dialog and take no link. Escape, the buttons and the X close it and return focus to the trigger.',
+    'A button that opens a modal dialog: overlay, title, description, Cancel and Save changes, and a close X. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, saveLabel, showClose (the X), footerClose (an outline Close button), footerCloseLabel and fields (a Name and a Username field, hidden at first); the footer buttons close the dialog and take no link. Escape, the buttons and the X close it and return focus to the trigger.',
   looks: [{ id: 'default', name: 'Default', tree }],
   settings: [
     text1('label', 'Trigger label', 'trigger.props.label'),
@@ -104,6 +127,8 @@ export const dialog: BlockDef = {
     // DialogContent's `showCloseButton` (the X, shown at first) and DialogFooter's (the outline Close button, hidden at first).
     { key: 'showClose', label: 'Close X', type: 'select', options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: '' }], actions: [{ do: 'show', nodes: ['close'] }] },
     { key: 'footerClose', label: 'Footer close button', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['dismiss'] }] },
+    // the demo's Name and Username fields, between the header and the footer
+    { key: 'fields', label: 'Name and Username fields', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['body'] }] },
     text1('footerCloseLabel', 'Footer close label', 'dismiss.props.label'),
   ],
 }
