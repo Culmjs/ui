@@ -16,10 +16,13 @@ for index in "$dist"/*/index.html; do
 done
 cat >"$dist/all.html" <<HTML
 <!doctype html><meta charset=utf-8><title>shadcn blocks, all pages</title>
-<style>html{scroll-padding-top:84px}body{margin:0;font:14px system-ui,sans-serif}nav{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd}
+<style>body{margin:0;font:14px system-ui,sans-serif}nav{max-height:72px;overflow-y:auto;position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd}
 section{border-bottom:4px solid #ddd}h2{margin:0;padding:8px 12px;font-size:13px;background:#f4f4f5}iframe{display:block;width:100%;border:0;height:100px}</style>
 <nav>$nav</nav>$frames
 <script>
+// the nav wraps to more lines on a narrow window: an anchor lands below it, whatever its height
+const nav = document.querySelector("nav")
+new ResizeObserver(() => { document.documentElement.style.scrollPaddingTop = nav.offsetHeight + "px" }).observe(nav)
 for (const f of document.querySelectorAll("iframe")) f.addEventListener("load", () => {
   try {
     const d = f.contentDocument

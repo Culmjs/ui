@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -47,11 +47,33 @@ test('gallery: every block has a page, every composition a labelled cell, the si
     for (const n of extra) assert.ok(n.children?.[0]?.props?.runs?.[0]?.text.startsWith('sample:'), `the extra cell ${n.id} is labelled as a sample`)
     // the built site has an html file per page
     for (const p of pages.slice(1)) assert.ok(existsSync(join(site, 'dist', p.replace('.json', ''), 'index.html')), `${p} is built`)
-    // the overlays and the disclosure are also drawn open: a collapsible of each look, a dialog, and an alert dialog with each variant setting
-    const opens = extra.map((n) => n.children![0].props!.runs![0].text).filter((t) => t.startsWith('sample: open'))
-    for (const want of ['sample: open (default)', 'sample: open (still)', 'sample: open, actionVariant=destructive', 'sample: open, cancelVariant=secondary'])
-      assert.ok(opens.some((t) => t.startsWith(want)), `an open cell: ${want}`)
-    assert.ok(opens.filter((t) => t.includes('opened by the gallery')).length >= 4, 'the dialogs say the gallery opened them')
+    // The collapsible is also drawn open, each look: the cell's tree really starts with its state on (a closed one would pass a label check).
+    const collapsible: N[] = nodes(JSON.parse(await readFile(join(site, 'pages/collapsible.json'), 'utf8')).root)
+    for (const look of ['default', 'still']) {
+      const cell = collapsible.find((n) => n.children?.[0]?.props?.runs?.[0]?.text === `sample: open (${look})`)
+      assert.ok(cell, `a collapsible open cell, look ${look}`)
+      assert.equal((cell.children![1] as N & { state: { name: string; initial: string }[] }).state?.[0]?.initial, 'on', `the open ${look} collapsible starts on`)
+    }
+    // A closed dialog draws only its trigger. So on a closed page every cell is the plain one or changes the trigger (its label); every other setting is drawn on an open page,
+    // each open page says the gallery opened it, and every value of the alert dialog's two variant settings has one.
+    for (const [id, nonTrigger, variants] of [
+      ['shadcn.dialog', ['title', 'description', 'cancelLabel', 'saveLabel', 'showClose', 'footerClose', 'fields', 'footerCloseLabel'], []],
+      ['shadcn.alert-dialog', ['title', 'description', 'cancelLabel', 'actionLabel', 'size', 'media', 'icon', 'actionLink'], ['actionVariant', 'cancelVariant']],
+    ] as const) {
+      const short = id.replace('shadcn.', '')
+      const label = (n: N) => n.children?.[0]?.props?.runs?.[0]?.text ?? ''
+      const cellsOf = (p: string) => nodes(JSON.parse(readFileSync(join(site, 'pages', p), 'utf8')).root).filter((n) => n.id?.startsWith('w'))
+      const closed = pages.filter((p) => p === `${short}.json` || /^.+-\d+\.json$/.test(p) && p.startsWith(`${short}-`) && !p.startsWith(`${short}-open-`)).flatMap(cellsOf)
+      assert.ok(closed.length > 0, `${short} has closed cells`)
+      for (const n of closed) for (const [, key] of label(n).matchAll(/(\w+)=/g)) assert.equal(key, 'label', `closed ${short} cell "${label(n)}" shows only what changes the trigger`)
+      const open = pages.filter((p) => p.startsWith(`${short}-open-`)).flatMap(cellsOf).map(label)
+      assert.ok(open.length > 0 && open.every((t) => t.includes('opened by the gallery')), `${short}: every open page says the gallery opened it`)
+      assert.ok(open.some((t) => t.startsWith('sample: open (default)')), `${short}: the plain open cell`)
+      for (const key of nonTrigger) assert.ok(open.some((t) => t.includes(`${key}=`)), `${short}: an open cell for ${key}`)
+      for (const key of variants)
+        for (const o of (ui.blocks!.find((b) => b.id === id) as { settings: { key: string; options: { value: string }[] }[] }).settings.find((s) => s.key === key)!.options)
+          assert.ok(open.some((t) => t.includes(`${key}=${o.value} `) || t.includes(`${key}=${o.value})`)), `${short}: an open cell for ${key}=${o.value}`)
+    }
     // all.html: one iframe per built page, each src there
     execFileSync('bash', [ALL, site], { stdio: 'pipe' })
     const srcs = [...(await readFile(join(site, 'dist/all.html'), 'utf8')).matchAll(/<iframe src="([^"]+)"/g)].map((m) => m[1])
