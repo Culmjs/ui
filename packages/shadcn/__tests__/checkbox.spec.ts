@@ -73,3 +73,20 @@ test('Tier: site only: a surface with form and field refuses it (surface.control
   const r = made.surface.apply([{ op: 'insertBlock', tree: home, parent: 'f1', index: 0, block: 'shadcn.checkbox', look: 'default', id: 'c1' } as never])
   assert.ok(!r.ok && r.problems.every((p) => p.code === 'POLICY_VIOLATION' && p.rule === 'surface.control'))
 })
+
+test('invalid=true on checkbox, radio-group and switch turns the label destructive', () => {
+  for (const id of ['shadcn.checkbox', 'shadcn.radio-group', 'shadcn.switch']) {
+    const r = insertBlock(registry, id, 'default', 'x1')
+    assert.ok(r.ok, id)
+    const on = applySetting(registry, r.root, 'invalid', true)
+    assert.ok(on.ok, id)
+    assert.deepEqual(on.root.style!.base!.color, c('destructive'), id)
+    const off = applySetting(registry, on.root, 'invalid', false)
+    assert.ok(off.ok, id)
+    assert.equal(off.root.style!.base!.color, undefined, id)
+    assert.ok(isAsInserted(registry, off.root), id)
+    const page = compilePage(siteWith(inForm(on.root)), 'home', { registry })
+    assert.ok(page.ok, id)
+    assert.match(page.css, /color:var\(--s-c-shadcn-destructive\)/, id)
+  }
+})
