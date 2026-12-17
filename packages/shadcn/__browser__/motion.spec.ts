@@ -14,7 +14,7 @@ const registry = createRegistry()
 registry.use(ui)
 
 // One block on a page of its own, in a real Chrome: core's motion runtime animates through the Web Animations API, so document.getAnimations() sees what the gate's pauseAnimations pauses.
-async function withPage(block: string, look: string, settings: Record<string, string>, run: (page: Page) => Promise<void>, still = false) {
+async function withPage(block: string, look: string, settings: Record<string, string | number>, run: (page: Page) => Promise<void>, still = false) {
   const site = emptySite('Ada', LOOK)
   const r = insertBlock(registry, block, look, 'b1')
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
@@ -100,4 +100,41 @@ test('spinner/skeleton in a surface: refused with surface.motion, exactly as cor
     const r = made.surface.apply([{ op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block, look: block === 'shadcn.spinner' ? 'default' : 'line', id: 'x1' } as never])
     assert.ok(!r.ok && r.problems.length > 0 && r.problems.every((p) => p.rule === 'surface.motion'), `${block} ${JSON.stringify(r)}`)
   }
+})
+
+// shadcn's docs demo: the bar is at 13, and 500 ms later at 66, with transition-all (150 ms) on the indicator. What is visible is the fill's box against the track's, as a share of the fill's own width.
+const SHARE = `(() => { const f = document.querySelector('main > div > div > div'), t = f.parentElement, a = f.getBoundingClientRect(), b = t.getBoundingClientRect(); return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) / f.offsetWidth })()`
+const share = (page: Page) => page.eval<number>(SHARE)
+const close = (got: number, want: number, ms: string) => assert.ok(Math.abs(got - want) < 0.01, `${ms}: ${got} for ${want}`)
+
+test('progress default: 13/66 of the fill shows for 500 ms, then it slides to all of it in 150 ms; whatever the value', { timeout: 60_000 }, async () => {
+  for (const value of [33, 66, 100]) {
+    await withPage('shadcn.progress', 'default', { value }, async (page) => {
+      const timing = await page.eval<{ delay: number; duration: number; fill: string }>(`(() => { const t = document.getAnimations()[0].effect.getTiming(); return { delay: t.delay, duration: t.duration, fill: t.fill } })()`)
+      assert.deepEqual(timing, { delay: 500, duration: 150, fill: 'both' }, String(value))
+      // just after load, in real time: the animation's own clock says which part of the story this read is
+      const first = await page.eval<{ t: number }>(`({ t: document.getAnimations()[0].currentTime })`)
+      const s = await share(page)
+      const after = await page.eval<number>('document.getAnimations()[0].currentTime')
+      if (after < 500) close(s, 13 / 66, `first read at ${first.t} ms`)
+      // by 1 s all of it shows (the animation ends 650 ms after it starts)
+      let end = s
+      for (let i = 0; i < 100 && end < 0.999; i++) (await new Promise((r) => setTimeout(r, 50)), (end = await share(page)))
+      close(end, 1, 'by the end')
+      // seeked: the first frame is the wait (no flash of the full bar), the slide is monotone, the end is the whole fill
+      const at = async (ms: number) => (await pauseAnimations(page, ms), share(page))
+      const seen = [await at(0), await at(499), await at(550), await at(575), await at(600), await at(650)]
+      close(seen[0], 13 / 66, '0 ms'); close(seen[1], 13 / 66, '499 ms'); close(seen[5], 1, '650 ms')
+      assert.ok(seen[2] > seen[1] && seen[3] > seen[2] && seen[4] > seen[3] && seen[5] > seen[4], seen.join(' '))
+    })
+  }
+})
+
+test('progress still does not move: no animation, the whole fill from the first frame', { timeout: 60_000 }, async () => {
+  await withPage('shadcn.progress', 'still', { value: 66 }, async (page) => {
+    assert.equal(await page.eval('document.getAnimations().length'), 0)
+    close(await share(page), 1, 'at once')
+    await new Promise((r) => setTimeout(r, 800))
+    close(await share(page), 1, 'after 800 ms')
+  }, true)
 })

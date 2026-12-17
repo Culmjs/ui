@@ -268,6 +268,7 @@ test('css bytes per page: the empty page and each block alone are pinned', () =>
 // 49,647 B after Task 9 of plan 3's avatar (+263 over 49,384: the wrapper, the circle, and the image look's plate with its initials; the avatar alone is +88, 3,717 B against 3,629).
 // 50,229 B after Task 10's message icons (+845 over 49,384: the actions look's two lucide shapes beside Copy's icon; the message alone is +904, 6,390 B against 5,486).
 // 50,492 B with both merged (avatar +263 and message +845 over 49,384).
+// The every-block page holds the static progress, which did not change when the default grew on load (the pin below holds the default look).
 const ALL_BLOCKS_PAGE = 50_492
 test('css bytes per page: one page holding every block is over the ceiling, pinned at its measured size', (t) => {
   // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
@@ -288,7 +289,8 @@ test.todo('gap page-css-ceiling: one page holding every block is 50492 B, 34492 
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).
 // 21,115 after Task 10's fix round 1 (+968: the dialog's footer Close button, hidden at first, on the `full` fixture's dialog); 20,147 once the dialog's content is fixed and moved (+38); 20,109 after Task 10's dialog (+2,997 over 17,112, with the brand divider the default kit page needs now (+120): the dialog's trigger, Cancel and Save changes are the exact shadcn buttons; the dialog is on this page of the `full` fixture only, and on the overlays page); 17,112 after Task 10's accordion rebuild (+472: the palette colours, the float and the item's own border); 16,640 after the button group's rebuild: its outline buttons weigh 1,347 B more than the secondary ones and took the folder-site kit page to 16,297 B, over the ceiling, so the group moved to a navigation page of its own (fixture.ts, navChildren: the display page was over the ceiling with it, 16,654 B), which lowers this page by the old group's 1,881 B; 18,521 after the table rebuild (+582); 17,939 after the progress rebuild (its default look is a bare bar: no label row); 16,990 until Task 7a moved the field form (fld1, num1, date1, the tick box) to the controls page, which lowers it to 16,688, and the contact form with its three input-style fields brings it back up to 18,143 (17,991 after Fix round 1, when the controls took a minimum height and a clear fill). 16,933 in Task 5. Task 6 moved the kit page's extra badges and its default alert to the display page (fixture.ts), which lowers it; the palette alert (16,801) and the palette badge add back what it saved.
 // 22,192 after the button's transition-all (+1,077 over 21,115).
-const TWO_CARD_PAGE = 23_415
+// 23,752 after the progress bar grows on load (+337 over 23,415: the kit page holds the default progress, whose fill carries a keyframe rule, an animation and transition-all).
+const TWO_CARD_PAGE = 23_752
 test('css bytes per page: the kit page with two cards is over the ceiling, pinned at its measured size', async () => {
   const site = await kitSite(undefined, true)
   try {
@@ -303,9 +305,9 @@ test('css bytes per page: the kit page with two cards is over the ceiling, pinne
     await removeSite(site)
   }
 })
-test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 23415 B, 7415 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 23752 B, 7752 over core\'s 16,000 B per-page css ceiling')
 
-// Core's motion runtime (the spinner's turn, the skeleton's pulse, the uploading attachment's spinner) is a script of the page, not css: the 16,000 B css ceiling does not count it (the css pins above did not move when the motion arrived).
+// Core's motion runtime (the spinner's turn, the skeleton's pulse, the uploading attachment's spinner) is a script of the page, not css: the 16,000 B css ceiling does not count it (the css pins above did not move when the motion arrived; the progress bar's grow-on-load is a CSS animation, below).
 // It counts against core's own script ceilings, `timelineScript` (8,192 B; compile/budgets.ts) and `sharedScripts` (base + states + timeline, 21,853 B). One copy serves every motion on a page, and it is 5,121 B when the page only fades and 7,655 B once it rotates an svg.
 // The page then carries about 8 KB of HTML more than the same page drawn still (spinner 11,831 B against 3,803 B; the skeleton 9,283 B). Only these blocks, and only the uploading state of the attachment, load it.
 const TIMELINE = 8_192
@@ -329,4 +331,9 @@ test('core\'s motion runtime: no other block loads it, and the attachment loads 
   const loaders = IDS.filter((id) => timeline(...pageOf([id])) !== undefined)
   assert.deepEqual(loaders, ['shadcn.skeleton', 'shadcn.spinner'])
   for (const s of ['idle', 'processing', 'error', 'done']) assert.equal(timeline(block('shadcn.attachment', 'default', 'at1', { state: s })), undefined, s)
+  // the progress bar's grow-on-load is one finite motion on one box: a CSS animation (a keyframe rule, +213 B of css, the pin below), not the runtime
+  assert.equal(timeline(block('shadcn.progress', 'default', 'pg1')), undefined)
+  // the default look alone is 3,336 B, +213 over still (3,123 B; the table above holds static, 3,509 B): the keyframe rule and the animation on the fill
+  assert.equal(cssBytes(block('shadcn.progress', 'default', 'pg1')), 3_336)
+  assert.equal(cssBytes(block('shadcn.progress', 'still', 'pg1')), 3_123); assert.equal(cssBytes(block('shadcn.progress', 'static', 'pg1')), 3_509)
 })

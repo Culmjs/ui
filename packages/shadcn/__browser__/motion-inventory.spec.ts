@@ -83,8 +83,6 @@ const GAPS: Record<string, [name: string, missing: string]> = {
   switch: ['field-control-transition', 'the control and the thumb move (shadcn: transition-all, the thumb transform 150 ms); the kit has a native tick box and a field writes transition to its label'],
   table: ['table-row-transition', 'a row fades its hover fill (transition-colors, 150 ms); core takes only paint and cursor on a table-row'],
   textarea: control,
-  // pending: the progress block's grow-on-load lands in the next commit, which removes this entry (and the test then holds it)
-  progress: ['progress-pending', 'the fill grows to its width (transition-all, 150 ms)'],
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))

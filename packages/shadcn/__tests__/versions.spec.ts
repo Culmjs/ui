@@ -56,7 +56,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.separator': [1, '1e6cfa0b39e8'],
   'shadcn.skeleton': [2, '571cad663cc5'],
   'shadcn.spinner': [2, '7ad52d63fdf3'],
-  'shadcn.progress': [1, 'f82c41a8bf15'],
+  'shadcn.progress': [2, '7893b8a86d25'],
   'shadcn.radio-group': [1, '3ea9d59f4167'],
   'shadcn.native-select': [1, '7b4d6ec95e4c'],
   'shadcn.pagination': [2, '0528525fedef'],

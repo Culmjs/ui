@@ -67,6 +67,11 @@ test('gallery: every block has a page, every composition a labelled cell, the si
       assert.ok(cell, `a collapsible open cell, look ${look}`)
       assert.equal((cell.children![1] as N & { state: { name: string; initial: string }[] }).state?.[0]?.initial, 'on', `the open ${look} collapsible starts on`)
     }
+    // shadcn's docs demo draws the progress bar at 66: the default look at 66 is a sample cell (it grows on load)
+    const bars: N[] = nodes(JSON.parse(await readFile(join(site, 'pages/progress.json'), 'utf8')).root)
+    const demo = bars.find((n) => n.children?.[0]?.props?.runs?.[0]?.text === 'sample: value=66 (default)')
+    assert.ok(demo, 'a progress cell at 66')
+    assert.deepEqual(demo.children![1], { block: 'shadcn.progress', look: 'default', value: 66, id: (demo.children![1] as N).id })
     // A closed dialog draws only its trigger. So on a closed page every cell is the plain one or changes the trigger (its label); every other setting is drawn on an open page,
     // each open page says the gallery opened it, and every value of the alert dialog's two variant settings has one.
     for (const [id, nonTrigger, variants] of [

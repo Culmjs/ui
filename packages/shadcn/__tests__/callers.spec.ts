@@ -187,7 +187,7 @@ test('surface: describeSurface lists only profile.blocks, and each block costs t
   assert.ok(tb.text.includes('- shadcn.table (looks: simple, full)'), tb.text)
   const pr = describeSurface(registry, { ...profile, blocks: ['shadcn.progress'] })
   assert.ok(pr.ok)
-  assert.ok(pr.text.includes('- shadcn.progress (looks: default, static, reading)'), pr.text)
+  assert.ok(pr.text.includes('- shadcn.progress (looks: default, still, static, reading)'), pr.text)
   const lens = Object.fromEntries(
     [[], ['shadcn.button'], ['shadcn.card'], ['shadcn.button', 'shadcn.card']].map((blocks) => {
       const r = describeSurface(registry, { ...profile, blocks })

@@ -117,6 +117,8 @@ for (const [key, option] of [['side', 'top'], ['side', 'bottom'], ['reactionAlig
   sample({ block: 'shadcn.bubble', look: 'default' }, { reactions: 'show', [key]: option })
 }
 for (const spaced of ['no', 'yes']) sample({ block: 'shadcn.typography', look: 'p' }, { spaced }, { block: 'shadcn.typography', look: 'p' })
+// shadcn's docs demo ends at 66 (the bar starts at 13 and grows to 66 after 500 ms): the default look at 66 grows on load, so reload the page to see it
+sample({ block: 'shadcn.progress', look: 'default' }, { value: 66 })
 
 // Open overlays. A disclosure opens statically: the collapsible's `expanded` state starts on (its tree with `initial: 'on'`, drawn as inserted otherwise).
 // A modal dialog does not: core compiles its layer to a <dialog> that only showModal() shows (compile/elements.ts:593-602 writes no `open` attribute for it, and base css hides
