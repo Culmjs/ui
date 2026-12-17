@@ -203,6 +203,16 @@ for (const [i, [b, c, w]] of overlays.entries()) {
   pageFiles.push(`${short}.json`)
   pageLinks.push([short, 1])
 }
+// home order: a block's closed pages, then its open pages in number order (not text order)
+const orderKey = (s: string): [string, number, number] => {
+  const o = /^(.*)-open-(\d+)$/.exec(s)
+  const c = /^(.*)-(\d+)$/.exec(s)
+  return o ? [o[1], 1, +o[2]] : c ? [c[1], 0, +c[2]] : [s, 0, 1]
+}
+pageLinks.sort(([x], [y]) => {
+  const [a, b] = [orderKey(x), orderKey(y)]
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1] || a[2] - b[2]
+})
 const links = pageLinks.map(([s, count], i) => text(`i${i}`, 'p', [{ text: `${s} (${count})`, link: { page: `/${s}` } }]))
 await writeFile(join(out, 'pages/home.json'), JSON.stringify(page('home', 'shadcn blocks', '/', [text('ht', 'h1', [{ text: `@culmjs/ui-shadcn: ${cells.size} blocks` }]), ...links]), null, 1))
 
