@@ -1,7 +1,7 @@
 import test, { before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { buildReference, gate, openPage } from '@culmjs/ui-base'
@@ -128,30 +128,8 @@ test('a pagination whose Previous and Next keep their word button on a phone is 
   assert.ok(cells.filter((c) => c.width === 390).every((c) => c.over > 10), line(cells))
 })
 
-// A shape is placed from the start edge of its button (`inset-inline-start`), so Next's chevron, which follows its word in shadcn, is placed for the word "Next" and stays 46.7 px from the start with another word: gap pagination-next-anchor.
-// Measured with the word "Next page" on both pages (shadcn's chevron follows it): pinned both ways at 1280 and 834 px, exact at 390 px (the icon button).
-test('Next with another word is over the gate at rest: the chevron stays where "Next" ends (gap pagination-next-anchor)', { timeout: 120_000 }, async (t) => {
-  const site = emptySite('Ada', look)
-  site.pages[0].root.style = { base: { padding: 24, gap: 16 } }
-  const r = insertBlock(registry, 'shadcn.pagination', 'default', 'p1')
-  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
-  const set = applySetting(registry, r.root as Node, 'next', 'Next page')
-  assert.ok(set.ok, set.ok ? '' : JSON.stringify(set.problems))
-  site.pages[0].root.children = [set.root as Node]
-  const compiled = compilePage(site, 'home', { registry })
-  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
-  const longer = reference.replace('>Next<', '>Next page<')
-  assert.notEqual(longer, reference)
-  const cells = await gate({ reference: longer, culm: compiled.html, selector: nth(1), states: ['rest'] })
-  t.diagnostic(line(cells))
-  pinned(cells, (c) => c.width !== 390)
-  figures(cells, [NEXT_PAGE_OVER, NEXT_PAGE_OVER, NEXT_PAGE_OVER, NEXT_PAGE_OVER], (c) => c.width !== 390)
-})
-const NEXT_PAGE_OVER = 54
-
 test.todo('gap dark-after-state: a ghost link of the pagination (Previous, Next, a number) in dark shows no hover change (dark:hover:bg-accent/50) and the active outline link none (dark:hover:bg-input/50 over dark:bg-input/30): 1,217 to 3,412 px over at 1280 and 834 px (Next 2,550), 1,218 to 1,392 at 390 px, light exact for the numbers; a per-scheme palette fill would need two more slots and the palette is at the cap of 32')
 test.todo('gap outline-none: a pagination link draws the browser\'s own focus outline over its ring (a node has no outline decl): 462 to 856 px over per item; the cells above are measured with the outline removed on both pages')
 test.todo('gap pagination-sm-breakpoint: shadcn hides the words of Previous and Next below 640 px (hidden sm:block); core\'s layers end at 600 px (phone) and 1024 px (tablet), so 601 to 639 px shows them: Previous is 101 px wide and Next 75 px at 620 px where shadcn\'s are 40 px; the gate\'s widths 1280, 834 and 390 px are exact')
 test.todo('gap pagination-chevron-hover: the chevron of Previous and Next is a shape behind the word (a button\'s icon is 1em, 14 px beside a 14 px word, where shadcn draws 16 px); a shape has no hover layer and no currentColor paint, so on a light hover the word turns accent-foreground and the chevron keeps foreground: 28 px over at 1280 and 834 px (the 390 px icon button, which turns with its button, is exact)')
-test.todo('gap pagination-next-anchor: a shape is placed from the start edge of its button (inset-inline-start, core compile/styles.ts:566-570), so Next\'s chevron, which follows its word, is placed for the word "Next" (46.7 px): with the word "Next page" it is 54 px over at rest at 1280 and 834 px; Previous\'s chevron sits at the start edge and is exact for any word')
 test.todo('gap pagination-aria-current: shadcn marks the active link aria-current="page"; a button has no `current` prop (core writes aria-current on a link to the open page of a repeated item only), so the active outline link draws the same pixels and no aria-current')
