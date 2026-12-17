@@ -4,7 +4,11 @@ import { readFileSync } from 'node:fs'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
-import { buildReference, gate } from '@culmjs/ui-base'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { buildReference, gate, openPage } from '@culmjs/ui-base'
 import { fails, line } from './pins.ts'
 import { PLACEHOLDER, withPhoto } from './photo.ts'
 
@@ -71,4 +75,65 @@ test('the badge is in the pixels: without it the fallback and the image avatar w
     const cells = await gate({ reference, culm: hidden, selector: nth(n), states: ['rest'] })
     assert.ok(cells.every((c) => c.over > 10), line(cells))
   }
+})
+
+// Deliberate departure from shadcn (the owner's ruling, SOURCE.md "avatar badge"): shadcn's overflow-hidden circle clips the badge and its ring to a crescent; here an unclipped relative wrapper holds the clipped circle and the badge.
+/** A page of one avatar, run in the browser. */
+async function inBrowser<T>(settings: [string, string][], look: string, expr: string): Promise<T> {
+  const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  const r = insertBlock(registry, 'shadcn.avatar', look, 'av1')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  let n: Node = r.root
+  for (const [k, v] of settings) {
+    const s = applySetting(registry, n, k, v)
+    assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+    n = s.root
+  }
+  site.pages[0].root.children = [n]
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+  const dir = await mkdtemp(join(tmpdir(), 'culm-ui-avatar-'))
+  await writeFile(join(dir, 'index.html'), withPhoto(compiled.html))
+  const page = await openPage(pathToFileURL(join(dir, 'index.html')).href, 800, 600)
+  try {
+    return await page.eval<T>(expr)
+  } finally {
+    await page.close()
+    await rm(dir, { recursive: true, force: true })
+  }
+}
+/** The badge (the one absolutely placed element) with its 2 px ring, as a circle, against every clipping ancestor's rounded rectangle: what is outside one is not drawn. Returns the ancestors that cut it. */
+const CUTS = `(() => {
+  const b = [...document.querySelectorAll('main *')].find((e) => getComputedStyle(e).position === 'absolute')
+  if (!b) return ['no badge']
+  const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, rb = r.width / 2 + 2
+  const cuts = []
+  for (let a = b.parentElement; a && a.tagName !== 'BODY'; a = a.parentElement) {
+    const s = getComputedStyle(a)
+    if (s.overflowX === 'visible' && s.overflowY === 'visible') continue
+    const q = a.getBoundingClientRect(), rad = Math.min(parseFloat(s.borderTopLeftRadius) || 0, q.width / 2, q.height / 2)
+    // 64 points round the ring against the rounded rectangle (the inner rectangle grown by the radius)
+    const inside = Array.from({ length: 64 }, (_, i) => [cx + rb * Math.cos((i * Math.PI) / 32), cy + rb * Math.sin((i * Math.PI) / 32)]).every(([x, y]) => Math.hypot(x - Math.min(Math.max(x, q.left + rad), q.right - rad), y - Math.min(Math.max(y, q.top + rad), q.bottom - rad)) <= rad + 0.01)
+    if (!inside) cuts.push(a.tagName + '.' + a.className + ' ' + s.overflowX + ' radius ' + rad)
+  }
+  return cuts
+})()`
+for (const look of ['image', 'fallback']) {
+  for (const size of SIZES) {
+    test(`the badge is wholly inside the visible area at every size: ${look}, ${size}`, { timeout: 60_000 }, async () => {
+      const cuts = await inBrowser<string[]>([['size', size], ['badge', 'show'], ...(look === 'image' ? [['src', PLACEHOLDER] as [string, string]] : [])], look, CUTS)
+      assert.deepEqual(cuts, [])
+    })
+  }
+}
+
+test('an image avatar with no address shows its initials, and the setting changes them', { timeout: 60_000 }, async () => {
+  const show = `(() => { const a = document.querySelector('main > div > *'); const r = a.getBoundingClientRect(); return { text: a.innerText.trim(), w: r.width, h: r.height, bg: getComputedStyle(a.querySelector('[role=img]') ?? a).backgroundColor } })()`
+  const a = await inBrowser<{ text: string; w: number; h: number; bg: string }>([], 'image', show)
+  assert.deepEqual([a.text, a.w, a.h], ['CN', 32, 32])
+  const b = await inBrowser<{ text: string }>([['initials', 'LR']], 'image', show)
+  assert.equal(b.text, 'LR')
+  // an address that is set and then cleared falls back again
+  const c = await inBrowser<{ text: string }>([['src', PLACEHOLDER], ['src', '']], 'image', show)
+  assert.equal(c.text, 'CN')
 })
