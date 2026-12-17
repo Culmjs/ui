@@ -35,8 +35,11 @@ const edge = (id: string, name: string, words: string): Node => ({
 const avatarTree = (n: number): Node => {
   const look = avatarBlock.looks!.find((l) => l.id === 'fallback')!
   const rename: Record<string, string> = { root: `avatar${sfx(n)}`, fb: `fb${sfx(n)}`, initials: `initials${sfx(n)}` }
-  const walk = (x: Node): Node => ({ ...x, id: rename[x.id] ?? x.id, children: x.children?.filter((k) => k.id !== 'badge').map(walk) })
-  return walk(structuredClone(look.tree) as Node)
+  const walk = (x: Node): Node => ({ ...x, id: rename[x.id] ?? x.id, children: x.children?.map(walk) })
+  // the avatar is an unclipped wrapper of a clipped circle and a badge (avatar.ts); here there is no badge and the box clips, so the wrapper is the clipped circle holding the fallback
+  const root = structuredClone(look.tree) as Node
+  const circle = root.children!.find((k) => k.id === 'circle')!
+  return walk({ ...root, style: { ...root.style, base: { ...root.style!.base, radius: 999, overflow: 'clip' } }, children: circle.children })
 }
 const avatarOf = (n: number, shown: boolean): Node => ({
   id: `avatarcol${sfx(n)}`,

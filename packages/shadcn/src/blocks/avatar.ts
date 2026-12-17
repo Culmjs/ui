@@ -48,7 +48,26 @@ const fallback = (id: string, textId: string, words: string): Node => ({
   style: { base: { width: 'fill', height: 'fill', radius: 999, bg: c('muted'), justify: 'center', align: 'center' }, ...phoneRow },
   children: [text(textId, words, 14, 20)],
 })
-const picture: Node = { id: 'image', kind: 'image', name: 'Image', slot: {}, props: { alt: '' }, style: { base: { width: 'fill', height: 'fill' } } }
+// No `src`: core draws a photo plate for an image without one, or a bare span holding `props.fallback` that an image's style cannot centre or colour (kinds.ts:491-509 gives it BOX, PAINT, FX and fit only; compile/elementsText.ts:187-199). So the image look holds the initials in their own `plate` (the fallback look's node) and the picture, and the `src` setting shows exactly one: the picture when it has an address, the plate when it has none. An empty address is never an empty plate.
+const picture: Node = { id: 'image', kind: 'image', name: 'Image', slot: {}, props: { alt: '' }, style: { base: { hidden: true, width: 'fill', height: 'fill' } } }
+
+// Deliberate departure from shadcn (the owner's ruling): shadcn's Avatar is `overflow-hidden rounded-full` and the AvatarBadge is its child, so the circle clips the badge and its ring to a crescent (reference/SOURCE.md, "avatar badge"). Here the avatar is an unclipped relative wrapper of the fixed size holding the clipped circle (the picture or the fallback) and the badge, which sits whole at the corner.
+const wrapper = (kind: 'box' | 'row', children: Node[]): Node => ({
+  id: 'root',
+  kind,
+  name: 'Avatar',
+  slot: {},
+  style: { base: { position: 'relative', ...dim(32) }, ...(kind === 'row' ? phoneRow : {}) },
+  children,
+})
+const circle = (kind: 'box' | 'row', children: Node[]): Node => ({
+  id: 'circle',
+  kind,
+  name: 'Circle',
+  slot: {},
+  style: { base: { width: 'fill', height: 'fill', radius: 999, overflow: 'clip' }, ...(kind === 'row' ? phoneRow : {}) },
+  children,
+})
 
 // AvatarGroup: -space-x-2 (each avatar overlaps the next by 8 px), ring-2 ring-background on each avatar; the count is `relative flex size-8 ... bg-muted text-sm text-muted-foreground ring-2 ring-background`, with its words straight on the fill (no overflow clip on it).
 const group = (): Node => {
@@ -98,17 +117,17 @@ const sizeSetting = (writes: ReturnType<typeof sizeWrites>) => ({
 
 export const avatarBlock: BlockDef = {
   id: 'shadcn.avatar',
-  version: 1,
+  version: 2,
   name: 'Avatar',
   category: 'content',
   guide:
-    'A round avatar. Looks: image (a picture; settings src, alt) and fallback (initials; setting initials). Settings: size (default 32 px, sm 24, lg 40), badge (a small dot at the bottom right). It does not swap the picture for the initials on a load error: choose one. Safe in a surface: the profile needs the box and image kinds for image, the row and text kinds for fallback, and shadcn.avatar in blocks.',
+    'A round avatar, its badge whole (shadcn clips it). Looks: image (a picture; src, alt; with no src its initials) and fallback (initials; setting initials). Settings: size (default 32 px, sm 24, lg 40), badge (a small dot at the bottom right). It does not swap the picture for the initials on a load error: choose one. Safe in a surface: the profile needs the box and image kinds for image, the row and text kinds for fallback, and shadcn.avatar in blocks.',
   looks: [
-    { id: 'image', name: 'Image', tree: avatar('root', 'Avatar', 'box', [picture, badge()]) },
-    { id: 'fallback', name: 'Fallback', tree: avatar('root', 'Avatar', 'row', [fallback('fb', 'initials', 'CN'), badge()]) },
+    { id: 'image', name: 'Image', tree: wrapper('box', [circle('box', [picture, { ...fallback('plate', 'plateinitials', 'CN') }]), badge()]) },
+    { id: 'fallback', name: 'Fallback', tree: wrapper('row', [circle('row', [fallback('fb', 'initials', 'CN')]), badge()]) },
   ],
   settings: [
-    sizeSetting(sizeWrites(['$root'], ['initials'], true)),
+    sizeSetting(sizeWrites(['$root'], ['initials', 'plateinitials'], true)),
     {
       key: 'badge',
       label: 'Badge',
@@ -119,8 +138,8 @@ export const avatarBlock: BlockDef = {
       ],
       actions: [{ do: 'show', nodes: ['badge'] }],
     },
-    { key: 'initials', label: 'Initials', type: 'text', actions: [{ do: 'set', path: 'initials.props.runs' }] },
-    { key: 'src', label: 'Image address', type: 'text', actions: [{ do: 'set', path: 'image.props.src', unsetWhenEmpty: true }] },
+    { key: 'initials', label: 'Initials', type: 'text', actions: [{ do: 'set', path: ['initials.props.runs', 'plateinitials.props.runs'] }] },
+    { key: 'src', label: 'Image address', type: 'text', actions: [{ do: 'set', path: 'image.props.src', unsetWhenEmpty: true }, { do: 'show', nodes: ['image'] }, { do: 'show', nodes: ['plate'], emptyIs: 'shown' }] },
     { key: 'alt', label: 'Image description', type: 'text', actions: [{ do: 'set', path: 'image.props.alt' }] },
   ],
 }

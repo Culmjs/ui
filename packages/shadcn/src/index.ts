@@ -98,7 +98,7 @@ const plugin: Plugin = {
     // Task 11: the other rules culm check measured on every composition of every block (packages/base/gate/reference/SOURCE.md, "Check exceptions"). A part under the contrast floor (3:1) has no entry: the attachment's title in two states and the disabled input group's addon and button (gaps contrast-shimmer, contrast-disabled-addon)
     // text: contrast of 3:1 to 4.5:1, shadcn's own colours (muted-foreground on its fills, destructive/80 and /90, the 50% opacity of a disabled control)
     ...allowParts('contrast', 'shadcn.attachment', 'description'),
-    ...allowParts('contrast', 'shadcn.avatar', 'initials'),
+    ...allowParts('contrast', 'shadcn.avatar', 'initials', 'plateinitials'),
     ...allowParts('contrast', 'shadcn.avatar-group', 'a1t', 'a2t', 'a3t', 'countt'),
     ...allowParts('contrast', 'shadcn.bubble', 'content', 'content2', 'content3', 'link'),
     ...['checkbox', 'field', 'label', 'native-select', 'radio-group', 'switch'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),
@@ -114,7 +114,7 @@ const plugin: Plugin = {
     ...allowParts('overflow', 'shadcn.typography', 'i1d', 'i2d', 'i3d'),
     // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
     ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),
-    ...allowParts('overlap', 'shadcn.avatar', 'badge', 'fb'),
+    ...allowParts('overlap', 'shadcn.avatar', 'badge', 'circle'),
     ...allowParts('overlap', 'shadcn.avatar-group', 'a1', 'a2', 'a3', 'count'),
     ...allowParts('overlap', 'shadcn.bubble', 'content', 'content3', 'link', 'reactions'),
     ...allowParts('overlap', 'shadcn.item', 'content', 'cover', 'footer', 'header', 'media'),

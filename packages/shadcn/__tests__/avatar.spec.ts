@@ -31,13 +31,35 @@ const px = (n: number) => ({ n, unit: 'px' })
 const dims = (n: Node) => [n.style!.base!.width, n.style!.base!.minWidth, n.style!.base!.height]
 const words = (n: Node) => (n.props?.runs as { text: string }[])[0].text
 
-test('the image avatar is a relative 32 px circle clipping a picture that fills it, with a hidden badge', () => {
+// Deliberate departure from shadcn: an unclipped relative wrapper holds the clipped circle and the badge, so the badge is whole (exact-avatar.spec.ts measures it)
+test('the image avatar is an unclipped relative 32 px wrapper holding the clipped circle that holds the picture, and a hidden badge', () => {
   const root = inserted('shadcn.avatar', 'image')
   assert.deepEqual([root.kind, root.name, root.slot], ['box', 'Avatar', {}])
-  assert.deepEqual(root.style!.base, { position: 'relative', width: px(32), minWidth: px(32), height: px(32), radius: 999, overflow: 'clip' })
-  assert.deepEqual(root.children!.map((n) => [n.kind, n.id]), [['image', 'av1.image'], ['box', 'av1.badge']])
-  assert.deepEqual(find(root, 'av1.image').style!.base, { width: 'fill', height: 'fill' })
+  assert.deepEqual(root.style!.base, { position: 'relative', width: px(32), minWidth: px(32), height: px(32) })
+  assert.deepEqual(root.children!.map((n) => [n.kind, n.id]), [['box', 'av1.circle'], ['box', 'av1.badge']])
+  const circle = find(root, 'av1.circle')
+  assert.deepEqual([circle.style!.base!.radius, circle.style!.base!.overflow, circle.style!.base!.width, circle.style!.base!.height], [999, 'clip', 'fill', 'fill'])
+  assert.deepEqual(circle.children!.map((n) => n.id), ['av1.image', 'av1.plate'])
   assert.equal(find(root, 'av1.badge').style!.base!.hidden, true)
+})
+
+// core draws a photo plate for an image with no src, and a span an image's style cannot centre when it has props.fallback (kinds.ts:491-509, compile/elementsText.ts:187-199): the image look holds the picture (hidden until it has an address) and the fallback's own plate (shown until it has one)
+test('the image look holds the picture, hidden, and the initials on their own plate, and src shows exactly one of them', () => {
+  const root = inserted('shadcn.avatar', 'image')
+  assert.deepEqual(find(root, 'av1.circle').children!.map((n) => n.id), ['av1.image', 'av1.plate'])
+  assert.equal(find(root, 'av1.image').style!.base!.hidden, true)
+  assert.equal(find(root, 'av1.plate').style!.base!.hidden, undefined)
+  assert.deepEqual(find(root, 'av1.plate').style!.base, find(inserted('shadcn.avatar', 'fallback'), 'av1.fb').style!.base)
+  assert.equal(words(find(root, 'av1.plateinitials')), 'CN')
+  const withSrc = set(root, 'src', 'https://example.com/a.jpg')
+  assert.deepEqual([find(withSrc, 'av1.image').style!.base!.hidden, find(withSrc, 'av1.plate').style!.base!.hidden], [undefined, true])
+  const cleared = set(withSrc, 'src', '')
+  assert.deepEqual([find(cleared, 'av1.image').style!.base!.hidden, find(cleared, 'av1.plate').style!.base!.hidden, find(cleared, 'av1.image').props!.src], [true, undefined, undefined])
+  assert.equal(isAsInserted(registry, cleared), true)
+  // initials write both looks' text
+  assert.equal(words(find(set(root, 'initials', 'LR'), 'av1.plateinitials')), 'LR')
+  // a src on the fallback look has no picture to show and leaves the initials alone
+  assert.equal(find(set(inserted('shadcn.avatar', 'fallback'), 'src', 'https://example.com/a.jpg'), 'av1.fb').style!.base!.hidden, undefined)
 })
 
 // AvatarFallback is its own node with the fill: initials straight on the avatar's clipped fill are 17 to 102 px over (exact-avatar.spec.ts)
@@ -45,6 +67,9 @@ test('the fallback avatar holds the fallback node (the muted fill, centred 14 px
   const root = inserted('shadcn.avatar', 'fallback')
   assert.equal(root.kind, 'row')
   assert.equal(root.style!.base!.bg, undefined)
+  assert.deepEqual([root.style!.base!.overflow, root.style!.base!.radius], [undefined, undefined])
+  assert.deepEqual(root.children!.map((n) => n.id), ['av1.circle', 'av1.badge'])
+  assert.deepEqual([find(root, 'av1.circle').style!.base!.overflow, find(root, 'av1.circle').children!.map((n) => n.id)], ['clip', ['av1.fb']])
   const fb = find(root, 'av1.fb')
   assert.deepEqual(fb.style!.base, { width: 'fill', height: 'fill', radius: 999, bg: c('muted'), justify: 'center', align: 'center' })
   const t = find(root, 'av1.initials')
@@ -68,10 +93,12 @@ test('size writes the avatar, its initials and its badge: default 32 / 14 px / 1
     assert.deepEqual(validateSite(siteWith(root), registry), [], size)
   }
   assert.equal(isAsInserted(registry, set(inserted('shadcn.avatar', 'fallback'), 'size', 'default')), true)
-  // the image look has no initials: the write is skipped
-  const img = set(inserted('shadcn.avatar', 'image'), 'size', 'lg')
-  assert.deepEqual(dims(img), [px(40), px(40), px(40)])
+  // the image look has its own plate text and no initials node
+  const img = set(inserted('shadcn.avatar', 'image'), 'size', 'sm')
+  assert.deepEqual(dims(img), [px(24), px(24), px(24)])
   assert.equal(find(img, 'av1.initials'), undefined)
+  assert.deepEqual([find(img, 'av1.plateinitials').style!.base!.size, find(img, 'av1.plateinitials').style!.base!.lineHeight], [12, 16 / 12])
+  assert.equal(isAsInserted(registry, set(inserted('shadcn.avatar', 'image'), 'size', 'default')), true)
 })
 
 test('badge shows and hides the dot, initials, src and alt write their nodes', () => {
@@ -151,7 +178,7 @@ test('the guides name the tier, the kinds, the looks and the settings, within 50
   const a = registry.blocks().find((b) => b.id === 'shadcn.avatar')!.guide!
   const g = registry.blocks().find((b) => b.id === 'shadcn.avatar-group')!.guide!
   for (const t of [a, g]) assert.ok(t.length <= 500 && /safe in a surface/i.test(t), t)
-  for (const w of ['image', 'fallback', 'size', 'badge', 'initials', 'src', 'alt']) assert.ok(a.includes(w), w)
+  for (const w of ['image', 'fallback', 'size', 'badge', 'initials', 'src', 'alt', 'whole']) assert.ok(a.includes(w), w)
   assert.ok(/does not swap/.test(a))
   for (const w of ['size', '+3', 'row and text kinds']) assert.ok(g.includes(w), w)
 })
