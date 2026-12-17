@@ -235,7 +235,7 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.kbd': 3_213,
   'shadcn.label': 2_491,
   'shadcn.marker': 3_329,
-  'shadcn.message': 5_486,
+  'shadcn.message': 6_390,
   'shadcn.attachment': 6_405,
   'shadcn.attachment-group': 7_917,
   'shadcn.separator': 2_679,
@@ -266,7 +266,9 @@ test('css bytes per page: the empty page and each block alone are pinned', () =>
 // 49,384 B after Task 8 of plan 3's dialog body (+218 over 49,166: the hidden form of two fields and the content's slot align, which a centreMaxWidth site needs to keep the 16 px inset; the dialog alone is +1,632, 11,021 B against 9,389, the alert dialog +17, 8,547 B, and the two-card page 23,415 B against 23,263).
 // 49,166 B after the collapsible's rebuild as shadcn's demo (+1,027 over 48,139; the collapsible alone is +1,557, 5,009 B against 3,452: the ghost icon button with its transition, the header row, the chevrons shape, the state layer and the fade's keyframes).
 // 49,647 B after Task 9 of plan 3's avatar (+263 over 49,384: the wrapper, the circle, and the image look's plate with its initials; the avatar alone is +88, 3,717 B against 3,629).
-const ALL_BLOCKS_PAGE = 49_647
+// 50,229 B after Task 10's message icons (+845 over 49,384: the actions look's two lucide shapes beside Copy's icon; the message alone is +904, 6,390 B against 5,486).
+// 50,492 B with both merged (avatar +263 and message +845 over 49,384).
+const ALL_BLOCKS_PAGE = 50_492
 test('css bytes per page: one page holding every block is over the ceiling, pinned at its measured size', (t) => {
   // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -280,7 +282,7 @@ test('css bytes per page: one page holding every block is over the ceiling, pinn
   assert.equal(bytes, ALL_BLOCKS_PAGE)
   assert.ok(bytes > CEILING)
 })
-test.todo('gap page-css-ceiling: one page holding every block is 49647 B, 33647 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: one page holding every block is 50492 B, 34492 over core\'s 16,000 B per-page css ceiling')
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).

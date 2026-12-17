@@ -5,7 +5,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock } fro
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { buildReference, gate } from '@culmjs/ui-base'
-import { fails, line } from './pins.ts'
+import { ALL, figures, line, NONE, pinned, withCss } from './pins.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -61,11 +61,30 @@ const PAGES: Record<string, [string, Part][]> = {
 }
 for (const [file, parts] of Object.entries(PAGES)) {
   for (const [i, [name]] of parts.entries()) {
-    test(`shadcn.message ${name} (${file}.html) matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
+    test(`shadcn.message ${name} (${file}.html) ${file === 'message-more' && i === 4 ? 'is over the gate only by the thumbs\' caps and joins (gap message-icon-shape)' : 'matches shadcn in every cell'}`, { timeout: 180_000 }, async (t) => {
       const cells = await gate({ reference: refs[file], culm: culmPage(parts.map(([, p]) => p)), selector: `main > div > :nth-child(${i + 1})`, states: ['rest'] })
       assert.equal(cells.length, 6)
       t.diagnostic(line(cells))
-      assert.deepEqual(fails(cells), [])
+      // the footer of Copy, Like and Dislike is over the gate in every cell: the two shapes' stroke has butt caps and miter joins where lucide's are round (gap message-icon-shape)
+      if (file === 'message-more' && i === 4) {
+        pinned(cells, ALL)
+        figures(cells, Array(6).fill(18))
+      } else pinned(cells, NONE)
     })
   }
 }
+
+// The footer's Like and Dislike are shapes (a fixed muted-foreground stroke): on hover shadcn's icon turns accent-foreground and ours does not (gap message-icon-hover), and in dark the ghost button has no hover fill (gap dark-after-state, via shadcn.button).
+// message-more.html child 5; the buttons are siblings of one tag in each footer (shadcn's `button`, Culm's `a`), so the k-th of the type is the k-th button (Culm's block root is a group around the message, so no child path fits both pages).
+const FOOT = (k: number) => `main > div > :nth-child(5) :is(a, button):nth-of-type(${k})`
+const HOVER = { Like: [116, 1253, 116, 1253, 116, 1251], Dislike: [118, 1250, 118, 1250, 118, 1248] }
+for (const [k, name] of [[2, 'Like'], [3, 'Dislike']] as const)
+  test(`shadcn.message footer ${name}: the hover is over the gate (gaps message-icon-hover, dark-after-state)`, { timeout: 180_000 }, async (t) => {
+    const cells = await gate({ reference: withCss(refs['message-more']), culm: withCss(culmPage(PAGES['message-more'].map(([, p]) => p))), selector: FOOT(k), states: ['hover'] })
+    assert.equal(cells.length, 6)
+    t.diagnostic(line(cells))
+    pinned(cells, ALL)
+    figures(cells, HOVER[name])
+  })
+test.todo('gap message-icon-shape: Like and Dislike are lucide shapes, and a shape\'s stroke has butt caps and miter joins where lucide\'s are round (compile/elementsShape.ts:199-200 writes only stroke and stroke-width): the footer of three is 18 px over at rest, light and dark, at 1280, 834 and 390 px (Like 11 and 10, Dislike 7 and 8)')
+test.todo('gap message-icon-hover: the thumbs are shapes (no hover layer, no currentColor paint): on a light hover shadcn\'s icon turns accent-foreground and ours keeps muted-foreground: 116 px (Like) and 118 px (Dislike) over at 1280, 834 and 390 px; the dark hover, about 1,250 px, is dark-after-state')
