@@ -223,3 +223,12 @@ test('dialog body holds the demo\'s Name and Username fields in a grid gap-4', (
   site.pages[0].root.children!.push(inserted('d2'))
   assert.deepEqual(validateSite(site, registry), [])
 })
+
+// The inserted tree changed at version 2 (the body, the content's slot align): a version 1 block is not as inserted, and the README has the migration note.
+test('shadcn.dialog is at version 2, and a version 1 origin is no longer as inserted', () => {
+  assert.equal(registry.block('shadcn.dialog')?.version, 2)
+  const root = inserted()
+  assert.equal(root.origin?.version, 2)
+  assert.ok(isAsInserted(registry, root))
+  assert.ok(!isAsInserted(registry, { ...root, origin: { ...root.origin!, version: 1 } }))
+})
