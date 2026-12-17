@@ -125,9 +125,8 @@ test('the group look is two messages, each with its avatar, bubble and edges; in
 })
 
 const LUCIDE = {
-  a1: ['thumbs-up', 'M7 10v12 M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z', 'Like'],
-  a2: ['thumbs-down', 'M17 14V2 M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z', 'Dislike'],
-  a3: ['refresh-cw', 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16 M8 16H3v5', 'Retry'],
+  a2: ['thumbs-up', 'M7 10v12 M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z', 'Like'],
+  a3: ['thumbs-down', 'M17 14V2 M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z', 'Dislike'],
 } as const
 
 test('the actions look holds three buttons that are shadcn.button as ghost icon buttons (the text colour is the footer\'s), each with a label and link as settings', () => {
@@ -139,16 +138,20 @@ test('the actions look holds three buttons that are shadcn.button as ghost icon 
     assert.equal(b.kind, 'button')
     // shadcn's ghost button has no text colour of its own, so the footer's muted-foreground reaches it: the one path that differs from the block's style
     assert.deepEqual(b.style, { ...btn.style, base: { ...btn.style!.base, color: c('muted-foreground') } }, id)
-    assert.deepEqual(b.props, { label: '', link: { page: '/' } })
   }
-  // the label setting writes the shape's label (the button's accessible name); the link setting the button's
-  const edited = set(set(root, 'a2Label', 'Save'), 'a2Link', { page: '/saved' })
+  // Copy is core's icon; Like and Dislike are shapes with an empty label
+  assert.deepEqual(find(root, 'a1').props, { label: 'Copy', link: { page: '/' }, icon: 'copy', iconOnly: true })
+  assert.deepEqual(find(root, 'a2').props, { label: '', link: { page: '/' } })
+  assert.deepEqual(find(root, 'a3').props, { label: '', link: { page: '/' } })
+  // the label setting writes the icon button's label or the shape's (the button's accessible name); the link setting the button's
+  const edited = set(set(set(root, 'a1Label', 'Duplicate'), 'a2Label', 'Save'), 'a2Link', { page: '/saved' })
+  assert.equal(find(edited, 'a1').props!.label, 'Duplicate')
   assert.equal(find(edited, 'a2s').props!.label, 'Save')
   assert.deepEqual(find(edited, 'a2').props, { label: '', link: { page: '/saved' } })
   assert.equal(find(root, 'footer').style!.base!.hidden, undefined)
 })
 
-test('message actions draw lucide thumbs-up, thumbs-down and refresh-cw shapes', () => {
+test('message actions draw lucide thumbs-up and thumbs-down shapes (Retry, refresh-ccw, is not built)', () => {
   const root = inserted('actions')
   for (const [id, [icon, d, label]] of Object.entries(LUCIDE)) {
     const shape = find(root, `${id}s`)

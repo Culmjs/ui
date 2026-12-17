@@ -42,7 +42,7 @@ icon set shadcn/ui uses (lucide-react 0.474.0 at the pinned commit):
   shadcn.pagination   chevron-left, chevron-right, more-horizontal
   shadcn.breadcrumb   more-horizontal
   shadcn.collapsible  chevrons-up-down
-  shadcn.message      thumbs-up, thumbs-down, refresh-cw
+  shadcn.message      thumbs-up, thumbs-down
 
 Lucide is distributed under the ISC License; the icons derived from Feather
 (chevron-left, chevron-right and more-horizontal among them) carry the MIT
