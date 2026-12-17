@@ -201,10 +201,10 @@ test('actionVariant and cancelVariant choose any button variant; the drawn butto
 })
 
 // The inserted tree changed at version 2 (the body, the content's slot align): a version 1 block is not as inserted, and the README has the migration note.
-test('shadcn.alert-dialog is at version 2, and a version 1 origin is no longer as inserted', () => {
-  assert.equal(registry.block('shadcn.alert-dialog')?.version, 2)
+test('shadcn.alert-dialog is at version 3, and a version 1 or 2 origin is no longer as inserted', () => {
+  assert.equal(registry.block('shadcn.alert-dialog')?.version, 3)
   const root = inserted()
-  assert.equal(root.origin?.version, 2)
+  assert.equal(root.origin?.version, 3)
   assert.ok(isAsInserted(registry, root))
-  assert.ok(!isAsInserted(registry, { ...root, origin: { ...root.origin!, version: 1 } }))
+  for (const version of [1, 2]) assert.ok(!isAsInserted(registry, { ...root, origin: { ...root.origin!, version } }))
 })

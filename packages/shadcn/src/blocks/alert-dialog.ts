@@ -103,7 +103,7 @@ const text1 = (key: string, label: string, path: string): Setting => ({ key, lab
 
 export const alertDialog: BlockDef = {
   id: 'shadcn.alert-dialog',
-  version: 2,
+  version: 3,
   name: 'Alert dialog',
   category: 'containers',
   guide:

@@ -28,7 +28,8 @@ export const layer = (name: string, inner: Node[]): Node => ({
   name,
   slot: {},
   props: { layer: 'dialog' },
-  style: { base: { width: 'fill', maxWidth: { n: 100, unit: '%' }, height: { n: 100, unit: 'vh' }, bg: TRANSPARENT } },
+  // `opening` fades the layer in and out in 200 ms, ease out (core beta10 compile/opening.ts), the fade-in-0 / fade-out-0 of shadcn's overlay and content. shadcn's zoom-in-95 is not drawn (gap dialog-open-animation): a `scale` on the layer, the only node core can zoom, makes it the containing block of the fixed overlay and content, so the overlay would stop short of the screen's edge (18 px bands, measured), settled and mid-zoom.
+  style: { base: { width: 'fill', maxWidth: { n: 100, unit: '%' }, height: { n: 100, unit: 'vh' }, bg: TRANSPARENT, opacity: 0, transition: { what: 'opacity', ms: 200, ease: 'out', opening: true } }, open: { opacity: 1 } },
   children: [
     { id: 'overlay', kind: 'column', name: 'Overlay', slot: {}, style: { base: { position: 'fixed', inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, bg: OVERLAY } } },
     {
@@ -113,7 +114,7 @@ const text1 = (key: string, label: string, path: string): Setting => ({ key, lab
 
 export const dialog: BlockDef = {
   id: 'shadcn.dialog',
-  version: 2,
+  version: 3,
   name: 'Dialog',
   category: 'containers',
   guide:

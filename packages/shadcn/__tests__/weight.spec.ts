@@ -123,14 +123,15 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
 })
 
 // A card, the dialog, the contact form and 15 buttons on one compiled page: 21,553 B after the button's transition-all (+2,441: `transition-property`, duration and timing on every distinct button rule), 19,112 B after Task 10's fix round 1 (+944: the dialog's footer Close button, hidden at first, and its phone order), 16,006 B once the input-style fields were in the form, 16,549 B with the fields of the contact form on the full control style (Task 7a), 16,538 B once the controls take a minimum height and a clear fill (Fix round 1), 18,168 B with Task 10's dialog (+1,621: a fixed overlay node, three buttons as the exact shadcn buttons, and the close X). Over the ceiling, so core refuses to build it; pinned so growth shows.
-const FOUR_AND_BUTTONS = 21_900
+// 22,248 after the dialog's fade (+348 over 21,900: the layer's opacity, the opening transition and the open layer, on the one dialog).
+const FOUR_AND_BUTTONS = 22_248
 test('css bytes per page: a card, the dialog, the contact form and 15 buttons is over the ceiling, pinned at its measured size', () => {
   const bytes = cssBytes(block('shadcn.card', 'with-footer', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.form', 'contact', 'f1'), ...['default', 'secondary', 'outline', 'ghost', 'destructive'].flatMap((v, i) =>
     ['sm', 'default', 'lg'].map((sz, j) => block('shadcn.button', 'default', `b${i}${j}`, { variant: v, size: sz }))))
   assert.equal(bytes, FOUR_AND_BUTTONS)
   assert.ok(bytes > CEILING)
 })
-test.todo('gap page-css-ceiling: a card, the dialog, the contact form and 15 buttons on one page is 21900 B, 5900 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: a card, the dialog, the contact form and 15 buttons on one page is 22248 B, 6248 over core\'s 16,000 B per-page css ceiling')
 
 // Posted names that no other control in the table shares (a tick box and an explicit post name may not share one), so any pair of controls validates.
 const CONTROLS: Record<string, () => Node> = {
@@ -208,13 +209,13 @@ test('css bytes per page: every pair of blocks stays under the ceiling', (t) => 
 
 // Task 12 pins, re-measured on beta.9: the three over-ceiling pages above did not move since Task 10's fix round 1 (19,112, 43,327 and 21,115 B). The empty page, the heaviest pair and each block alone are pinned here for the first time. The README quotes only the pins of this file.
 const EMPTY_PAGE = 2_430
-const HEAVIEST_PAIR: [string, number] = ['shadcn.dialog + shadcn.attachment-group', 15_651]
+const HEAVIEST_PAIR: [string, number] = ['shadcn.dialog + shadcn.attachment-group', 15_999]
 // each block's page from `pageOf([id])`: its plain look, or the look `PLAIN` and `CONTROLS` name (a control in the form `pageOf` builds), css bytes
 const BLOCK_BYTES: Record<string, number> = {
   'shadcn.button': 3_627,
   'shadcn.card': 3_461,
-  'shadcn.dialog': 11_021,
-  'shadcn.alert-dialog': 8_547,
+  'shadcn.dialog': 11_369,
+  'shadcn.alert-dialog': 8_895,
   'shadcn.badge': 3_437,
   'shadcn.alert': 3_379,
   'shadcn.button-group': 6_846,
@@ -269,8 +270,9 @@ test('css bytes per page: the empty page and each block alone are pinned', () =>
 // 50,229 B after Task 10's message icons (+845 over 49,384: the actions look's two lucide shapes beside Copy's icon; the message alone is +904, 6,390 B against 5,486).
 // 50,492 B with both merged (avatar +263 and message +845 over 49,384).
 // The every-block page holds the static progress, which did not change when the default grew on load (the pin below holds the default look).
+// 51,472 B after the dialog's fade (+348 over 51,124: the layer's rules are the same for the dialog and the alert dialog, so they are on the page once).
 // 51,124 B after the accordion's opening transition (+632 over 50,492; the accordion alone is +626, 5,173 B against 4,547: the item's ::details-content slide rules, once for the three items).
-const ALL_BLOCKS_PAGE = 51_124
+const ALL_BLOCKS_PAGE = 51_472
 test('css bytes per page: one page holding every block is over the ceiling, pinned at its measured size', (t) => {
   // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -284,7 +286,7 @@ test('css bytes per page: one page holding every block is over the ceiling, pinn
   assert.equal(bytes, ALL_BLOCKS_PAGE)
   assert.ok(bytes > CEILING)
 })
-test.todo('gap page-css-ceiling: one page holding every block is 51124 B, 35124 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: one page holding every block is 51472 B, 35472 over core\'s 16,000 B per-page css ceiling')
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).
@@ -292,7 +294,8 @@ test.todo('gap page-css-ceiling: one page holding every block is 51124 B, 35124 
 // 22,192 after the button's transition-all (+1,077 over 21,115).
 // 23,752 after the progress bar grows on load (+337 over 23,415: the kit page holds the default progress, whose fill carries a keyframe rule, an animation and transition-all).
 // 24,378 after the accordion's opening transition (+626 over 23,752: the kit page holds the accordion).
-const TWO_CARD_PAGE = 24_378
+// 24,729 after the dialog's fade (+351 over 24,378; the kit page holds the dialog).
+const TWO_CARD_PAGE = 24_729
 test('css bytes per page: the kit page with two cards is over the ceiling, pinned at its measured size', async () => {
   const site = await kitSite(undefined, true)
   try {
@@ -307,7 +310,7 @@ test('css bytes per page: the kit page with two cards is over the ceiling, pinne
     await removeSite(site)
   }
 })
-test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 24378 B, 8378 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 24729 B, 8729 over core\'s 16,000 B per-page css ceiling')
 
 // Core's motion runtime (the spinner's turn, the skeleton's pulse, the uploading attachment's spinner) is a script of the page, not css: the 16,000 B css ceiling does not count it (the css pins above did not move when the motion arrived; the progress bar's grow-on-load is a CSS animation, below).
 // It counts against core's own script ceilings, `timelineScript` (8,192 B; compile/budgets.ts) and `sharedScripts` (base + states + timeline, 21,853 B). One copy serves every motion on a page, and it is 5,121 B when the page only fades and 7,655 B once it rotates an svg.

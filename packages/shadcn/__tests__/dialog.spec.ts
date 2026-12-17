@@ -225,10 +225,18 @@ test('dialog body holds the demo\'s Name and Username fields in a grid gap-4', (
 })
 
 // The inserted tree changed at version 2 (the body, the content's slot align): a version 1 block is not as inserted, and the README has the migration note.
-test('shadcn.dialog is at version 2, and a version 1 origin is no longer as inserted', () => {
-  assert.equal(registry.block('shadcn.dialog')?.version, 2)
+test('shadcn.dialog is at version 3, and a version 1 or 2 origin is no longer as inserted', () => {
+  assert.equal(registry.block('shadcn.dialog')?.version, 3)
   const root = inserted()
-  assert.equal(root.origin?.version, 2)
+  assert.equal(root.origin?.version, 3)
   assert.ok(isAsInserted(registry, root))
-  assert.ok(!isAsInserted(registry, { ...root, origin: { ...root.origin!, version: 1 } }))
+  for (const version of [1, 2]) assert.ok(!isAsInserted(registry, { ...root, origin: { ...root.origin!, version } }))
+})
+
+// The layer fades in and out (core beta10's opening) and takes no scale: a transform on it would make it the containing block of the fixed overlay and content, and the overlay would stop 18 px short of the screen's edge (gap dialog-open-animation, task M2).
+test('shadcn.dialog: the layer opens with a fade and no scale or transform', () => {
+  const layer = find(inserted(), 'd1.panel')!
+  assert.deepEqual(layer.style!.base!.transition, { what: 'opacity', ms: 200, ease: 'out', opening: true })
+  assert.deepEqual([layer.style!.base!.opacity, layer.style!.open!.opacity], [0, 1])
+  for (const k of ['scale', 'move', 'rotate', 'tilt', 'skew']) assert.ok(!(k in layer.style!.base!) && !(k in layer.style!.open!), k)
 })

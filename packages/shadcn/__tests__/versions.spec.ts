@@ -24,7 +24,7 @@ const digest = (id: string) => {
 const RECORDED: Record<string, [number, string]> = {
   'shadcn.accordion': [3, '36a43a33cbcd'],
   'shadcn.alert': [1, '97f91d7f571c'],
-  'shadcn.alert-dialog': [2, '850477e85d18'],
+  'shadcn.alert-dialog': [3, 'b2c4539da5bd'],
   'shadcn.aspect-ratio': [1, '123c1c74a435'],
   'shadcn.attachment': [2, 'bb5c97d17886'],
   'shadcn.attachment-group': [2, '1215f33242f4'],
@@ -38,7 +38,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.card': [2, 'fd89de72666b'],
   'shadcn.checkbox': [1, 'e19a07703891'],
   'shadcn.collapsible': [2, '261ace1181e1'],
-  'shadcn.dialog': [2, '858383b10f03'],
+  'shadcn.dialog': [3, '1a04c83ecfbc'],
   'shadcn.empty': [2, '19a80131b4b4'],
   'shadcn.field': [1, '5a8ba12c8be6'],
   'shadcn.field-layout': [2, '6513acfe1193'],

@@ -13,7 +13,7 @@ import { LOOK } from '../__tests__/fixture.ts'
 const registry = createRegistry()
 registry.use(ui)
 
-async function withPage(block: string, look: string, settings: Record<string, string | number>, run: (page: Page) => Promise<void>, width = 800, height = 600) {
+async function withPage(block: string, look: string, settings: Record<string, string | number>, run: (page: Page) => Promise<void>, width = 800, height = 600, inForm = false) {
   const site = emptySite('Ada', LOOK)
   const r = insertBlock(registry, block, look, 'b1')
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
@@ -22,6 +22,13 @@ async function withPage(block: string, look: string, settings: Record<string, st
     const s = applySetting(registry, root, k, v)
     assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
     root = s.root
+  }
+  if (inForm) {
+    // a control is refused outside a form
+    const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
+    assert.ok(f.ok, f.ok ? '' : JSON.stringify(f.problems))
+    f.root.children = [root]
+    root = f.root
   }
   site.pages[0].root.children = [root]
   const compiled = compilePage(site, 'home', { registry })
@@ -78,3 +85,39 @@ test('accordion: the answer slides open and closed, 200 ms; at once under reduce
     assert.equal(jump[jump.length - 1], full)
   })
 })
+
+// shadcn: DialogContent and AlertDialogContent take animate-in / animate-out, fade-in-0 zoom-in-95 (200 ms); the overlay fades. What the eye sees is a node's opacity through its ancestors, so that is what is measured.
+const EFFECTIVE = (el: string) => `(() => { let o = 1; for (let e = ${el}; e; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return Math.round(o * 1000) / 1000 })()`
+const CONTENT = `document.querySelector('dialog').children[1]`
+const OVERLAY = `document.querySelector('dialog').children[0]`
+const SHOWN = `document.querySelector('dialog') && getComputedStyle(document.querySelector('dialog')).display !== 'none'`
+const centreOf = (page: Page, el: string) =>
+  page.eval<{ x: number; y: number }>(`(() => { const b = (${el}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+const CANCEL = `[...document.querySelectorAll('dialog button')].find((b) => b.textContent.trim() === 'Cancel')`
+
+for (const block of ['shadcn.dialog', 'shadcn.alert-dialog'])
+  test(`${block}: the content and the overlay fade in on opening and out on closing, 200 ms; at once under reduced motion`, { timeout: 120_000 }, async () => {
+    await withPage(block, 'default', {}, async (page) => {
+      const run = async (settle: number, click: string, read: string) => {
+        await sample(page, `${SHOWN} ? [${EFFECTIVE(CONTENT)}, ${EFFECTIVE(OVERLAY)}] : null`)
+        const c = await centreOf(page, click)
+        await page.click(c.x, c.y)
+        await wait(settle)
+        const raw = await page.eval<([number, number] | null)[]>('(window.__stop = true, window.__s.map((s) => s[1]))')
+        return raw.filter((v): v is [number, number] => !!v).map((v) => v[read === 'content' ? 0 : 1])
+      }
+      for (const part of ['content', 'overlay']) {
+        const opening = await run(800, `document.querySelector('button')`, part)
+        assert.ok(opening.length > 3 && opening[opening.length - 1] === 1, `${part} ends opaque: ${JSON.stringify(opening)}`)
+        assert.ok(opening.some((o) => o > 0.02 && o < 0.98), `${part} is part-way through opening: ${JSON.stringify(opening)}`)
+        const closing = await run(800, CANCEL, part)
+        assert.ok(closing.some((o) => o > 0.02 && o < 0.98), `${part} is part-way through closing: ${JSON.stringify(closing)}`)
+      }
+      await reduce(page)
+      const jump = await run(500, `document.querySelector('button')`, 'content')
+      assert.ok(jump.length > 0 && jump.every((o) => o === 1), `reduced motion opens at once: ${JSON.stringify(jump)}`)
+      const gone = await run(500, CANCEL, 'content')
+      assert.ok(gone.every((o) => o === 1), `reduced motion closes at once: ${JSON.stringify(gone)}`)
+    })
+  })
+
