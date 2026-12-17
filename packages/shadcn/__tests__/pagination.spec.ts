@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySetting, compilePage, createRegistry, emptySite, insertBlock, readSettings, validateSite } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
@@ -141,9 +141,37 @@ test('the phone buttons are named as shadcn names the links, and the active numb
 })
 
 // the numbers look has no Previous or Next: a setting for a part a look lacks changes nothing (core skips a missing node id)
-test('the Previous and Next settings leave the numbers look unchanged', () => {
+test('the Previous and Next link settings leave the numbers look unchanged', () => {
   const root = inserted('numbers')
-  for (const [k, v] of [['previous', 'Back'], ['next', 'Forward'], ['previousName', 'Go back'], ['nextName', 'Go forward'], ['previousLink', { page: '/p' }], ['nextLink', { page: '/n' }]] as const) assert.deepEqual(set(root, k, v as never), root, k)
+  for (const [k, v] of [['previousLink', { page: '/p' }], ['nextLink', { page: '/n' }]] as const) assert.deepEqual(set(root, k, v as never), root, k)
+})
+
+// An owner ruling: shadcn's words are not settings. The words and the phone names are what shadcn writes, and what the guide says.
+test('pagination has no previous/next/previousName/nextName settings; it reads Previous and Next and names them as shadcn does', () => {
+  const keys = registry.block(ID)!.settings.map((s) => s.key)
+  for (const k of ['previous', 'next', 'previousName', 'nextName']) assert.ok(!keys.includes(k), k)
+  assert.deepEqual(keys.filter((k) => /previous|next/i.test(k)), ['previousLink', 'nextLink'])
+  const root = inserted()
+  assert.deepEqual(['pvd', 'nxd', 'pvm', 'nxm'].map((id) => find(root, id).props!.label), ['Previous', 'Next', 'Go to previous page', 'Go to next page'])
+  assert.deepEqual(Object.keys(readSettings(registry, root)).filter((k) => /previous|next/i.test(k)).sort(), ['nextLink', 'previousLink'])
+  assert.equal(applySetting(registry, root, 'previous', 'Back').ok, false)
+  // the block id and version stay: an inserted tree is as it was
+  assert.deepEqual([registry.block(ID)!.id, registry.block(ID)!.version], [ID, 1])
+  assert.ok(isAsInserted(registry, root))
+})
+
+// A tree saved while the words were settings keeps the words it was given; it compiles and validates, and its links still change.
+test('a tree saved with other words still compiles, validates, and takes the link settings', () => {
+  let old = inserted()
+  for (const [id, label] of [['pvd', 'Back'], ['pvm', 'Go back'], ['nxd', 'Forward'], ['nxm', 'Go forward']] as const) find(old, id).props!.label = label
+  assert.deepEqual(validateSite(siteWith(old), registry), [])
+  assert.equal(isAsInserted(registry, old), false, 'the README migration note says so: its allow entries stop reaching it, its settings still apply')
+  const page = compilePage(siteWith(old), 'home', { registry })
+  assert.ok(page.ok)
+  for (const w of ['Back', 'Go back', 'Forward', 'Go forward']) assert.ok(page.html.includes(w), w)
+  old = set(old, 'previousLink', { page: '/prev' })
+  assert.deepEqual(['pvd', 'pvm'].map((id) => find(old, id).props!.link), [{ page: '/prev' }, { page: '/prev' }])
+  assert.deepEqual(['pvd', 'nxd'].map((id) => find(old, id).props!.label), ['Back', 'Forward'])
 })
 
 test('the ellipsis is a 36 px square of three dots in the text colour, 16 px, stroke 2', () => {
@@ -153,21 +181,19 @@ test('the ellipsis is a 36 px square of three dots in the text colour, 16 px, st
   assert.deepEqual([find(inserted(), 'eli').style!.base!.width, find(inserted(), 'eli').style!.base!.height], [px(36), px(36)])
 })
 
-test('labels, links, the active page, Previous and Next apply to their own part and read back', () => {
+test('labels, links, the active page, and the Previous and Next links apply to their own part and read back', () => {
   let root = inserted()
   const s = (k: string, v: unknown) => { root = set(root, k, v as never) }
   s('label1', 'One'); s('label2', 'Two'); s('label3', 'Three')
   s('link1', { url: 'https://example.com/1' }); s('link2', { page: '/two' }); s('link3', { email: 'a@example.com' })
-  s('previous', 'Back'); s('next', 'Forward'); s('previousName', 'Go back'); s('nextName', 'Go forward'); s('previousLink', { page: '/prev' }); s('nextLink', { page: '/next' })
+  s('previousLink', { page: '/prev' }); s('nextLink', { page: '/next' })
   assert.deepEqual([1, 2, 3].map((n) => find(root, `n${n}`).props!.label), ['One', 'Two', 'Three'])
   assert.deepEqual(find(root, 'n1').props!.link, { url: 'https://example.com/1' })
   assert.deepEqual(find(root, 'n3').props!.link, { email: 'a@example.com' })
-  assert.deepEqual([find(root, 'pvd').props!.label, find(root, 'pvm').props!.label], ['Back', 'Go back'])
-  assert.deepEqual([find(root, 'nxd').props!.label, find(root, 'nxm').props!.label], ['Forward', 'Go forward'])
   // the link is on both buttons of an item
   assert.deepEqual(['pvd', 'pvm', 'nxd', 'nxm'].map((id) => find(root, id).props!.link), [{ page: '/prev' }, { page: '/prev' }, { page: '/next' }, { page: '/next' }])
   const read = readSettings(registry, root)
-  assert.deepEqual([read.label1, read.label2, read.previous, read.next, read.previousLink], ['One', 'Two', 'Back', 'Forward', { page: '/prev' }])
+  assert.deepEqual([read.label1, read.label2, read.previousLink, read.nextLink], ['One', 'Two', { page: '/prev' }, { page: '/next' }])
 })
 
 test('the active setting outlines one number and leaves the others ghost; choosing again moves it; it is the exact variant each time', () => {
@@ -249,7 +275,8 @@ test('the guide names the tier, the kinds, the looks, the settings and the link 
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/safe in a surface/i.test(g), 'tier')
   assert.ok(/row, list and button kinds \(shape for the ellipsis and the chevrons\)/.test(g), 'kinds')
-  for (const w of [...LOOKS, 'label1', 'label3', 'link1', 'link3', 'active', 'previous', 'next', 'previousName', 'nextName', 'previousLink', 'nextLink']) assert.ok(g.includes(w), w)
+  for (const w of [...LOOKS, 'label1', 'label3', 'link1', 'link3', 'active', 'previousLink', 'nextLink']) assert.ok(g.includes(w), w)
+  for (const w of ['previousName', 'nextName']) assert.ok(!g.includes(w), w)
   assert.ok(/default look only/.test(g), 'Previous and Next are the default look only')
   assert.ok(!/column/.test(g), 'no column kind')
   assert.ok(/\{url\}, \{page\} or \{email\}/.test(g), 'link forms')

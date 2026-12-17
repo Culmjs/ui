@@ -33,7 +33,7 @@ const page = (n: number, active: boolean): Node => ({
 // lucide's chevron-left and -right with their round caps drawn as filled outlines, in a 24-unit view at 16 px; `x` is the chevron's place from the button's start edge
 const LEFT = 'M15.7071 17.2929 L9.7071 11.2929 A1 1 0 0 0 8.2929 12.7071 L14.2929 18.7071 A1 1 0 0 0 15.7071 17.2929 Z M9.7071 12.7071 L15.7071 6.7071 A1 1 0 0 0 14.2929 5.2929 L8.2929 11.2929 A1 1 0 0 0 9.7071 12.7071 Z'
 const RIGHT = 'M8.2929 17.2929 L14.2929 11.2929 A1 1 0 0 1 15.7071 12.7071 L9.7071 18.7071 A1 1 0 0 1 8.2929 17.2929 Z M14.2929 12.7071 L8.2929 6.7071 A1 1 0 0 1 9.7071 5.2929 L15.7071 11.2929 A1 1 0 0 1 14.2929 12.7071 Z'
-// Next's chevron sits after the word: `placement` is measured from the start edge, so x is right for the word "Next" (30.7 px at 14 px / 500) and not for another word (gap pagination-next-anchor)
+// Next's chevron sits after the word: `placement` is measured from the start edge, so x is right for the word "Next" (30.7 px at 14 px / 500); the word is not a setting
 const NEXT_X = 46.7
 
 /** A Previous or Next button: the exact ghost button with the padding `has-[>svg]:px-3 gap-1` gives, and the 16 px chevron as a shape behind its label; hidden on a phone, where the icon-only button below shows. */
@@ -88,7 +88,7 @@ export const paginationBlock: BlockDef = {
   name: 'Pagination',
   category: 'navigation',
   guide:
-    'Page links as shadcn draws them. Looks: default (Previous, 1, 2, 3, ellipsis, Next) and numbers (1, 2, 3). Settings: label1 to label3 and link1 to link3 (the numbers), active (1, 2 or 3); previous, next, previousName, nextName (link names on a phone), previousLink and nextLink (default look only). A link is {url}, {page} or {email}. Safe in a surface: the profile needs the row, list and button kinds (shape for the ellipsis and the chevrons) and shadcn.pagination in blocks.',
+    'Page links as shadcn draws them. Looks: default (Previous, 1, 2, 3, ellipsis, Next) and numbers (1, 2, 3). Settings: label1 to label3 and link1 to link3 (the numbers), active (1, 2 or 3); previousLink and nextLink (default look only). Previous and Next read as in shadcn. A link is {url}, {page} or {email}. Safe in a surface: the profile needs the row, list and button kinds (shape for the ellipsis and the chevrons) and shadcn.pagination in blocks.',
   looks: [
     { id: 'default', name: 'Default', tree: looks.default() },
     { id: 'numbers', name: 'Numbers', tree: looks.numbers() },
@@ -99,10 +99,6 @@ export const paginationBlock: BlockDef = {
       { key: `link${n}`, label: `Link ${n}`, type: 'link' as const, actions: [{ do: 'set' as const, path: `n${n}.props.link` }] },
     ]),
     { key: 'active', label: 'Active page', type: 'select', options: [1, 2, 3].map((n) => ({ label: String(n), value: String(n) })), actions: [{ do: 'choose', options: active, default: '2' }] },
-    { key: 'previous', label: 'Previous', type: 'text', actions: [{ do: 'set', path: 'pvd.props.label' }] },
-    { key: 'previousName', label: 'Previous link name on a phone', type: 'text', actions: [{ do: 'set', path: 'pvm.props.label' }] },
-    { key: 'next', label: 'Next', type: 'text', actions: [{ do: 'set', path: 'nxd.props.label' }] },
-    { key: 'nextName', label: 'Next link name on a phone', type: 'text', actions: [{ do: 'set', path: 'nxm.props.label' }] },
     { key: 'previousLink', label: 'Previous link', type: 'link', actions: [{ do: 'set', path: ['pvd.props.link', 'pvm.props.link'] }] },
     { key: 'nextLink', label: 'Next link', type: 'link', actions: [{ do: 'set', path: ['nxd.props.link', 'nxm.props.link'] }] },
   ],
