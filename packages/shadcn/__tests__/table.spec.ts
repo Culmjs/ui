@@ -68,7 +68,7 @@ test('the header cells are 40 px high (height: min-height does nothing on a cell
 test('every row has the line bottom border and the muted/50 hover but the last body row, which has no border (the table\'s [&_tr:last-child]:border-0)', () => {
   const rows = inserted().children![0].children!
   rows.forEach((row, r) => {
-    assert.deepEqual(row.style?.base, r === 3 ? {} : { borderBottom: { width: 1, color: c('border') } }, row.id)
+    assert.deepEqual(row.style?.base, r === 3 ? { transition: { what: 'colour', ms: 150, ease: 'smooth' } } : { borderBottom: { width: 1, color: c('border') }, transition: { what: 'colour', ms: 150, ease: 'smooth' } }, row.id)
     assert.deepEqual(row.style?.hover, { bg: c('muted-50') }, row.id)
   })
 })
@@ -78,9 +78,9 @@ test('the full look adds a footer row (muted/50, weight 500, a top line, Total o
   const [tbl, caption] = root.children!
   const rows = tbl.children!
   assert.deepEqual(rows.map(short), ['r0', 'r1', 'r2', 'r3', 'r4'])
-  for (const row of rows.slice(0, 4)) assert.deepEqual(base(row), { borderBottom: { width: 1, color: c('border') } }, row.id)
+  for (const row of rows.slice(0, 4)) assert.deepEqual(base(row), { borderBottom: { width: 1, color: c('border') }, transition: { what: 'colour', ms: 150, ease: 'smooth' } }, row.id)
   const foot = rows[4]
-  assert.deepEqual(base(foot), { bg: c('muted-50'), borderTop: { width: 1, color: c('border') } })
+  assert.deepEqual(base(foot), { bg: c('muted-50'), borderTop: { width: 1, color: c('border') }, transition: { what: 'colour', ms: 150, ease: 'smooth' } })
   assert.deepEqual(foot.children!.map((x) => [short(x), x.props?.span, x.style?.base?.weight]), [['r4c0', 3, 500], ['r4c1', undefined, 500]])
   assert.equal(foot.children![1].style?.base?.textAlign, 'end')
   assert.deepEqual([caption.kind, caption.id], ['text', 'tb1.caption'])
@@ -276,16 +276,15 @@ test('cell ids count from 0: r0c0t is the header cell, r3c3t the last one, and t
 test('header off changes only the tags: the first row keeps its 40 px height, weight 500 and line', () => {
   const root = set(inserted(), 'header', false)
   const head = find(root, 'tb1.r0')!
-  assert.deepEqual(head.style?.base, { borderBottom: { width: 1, color: c('border') } })
+  assert.deepEqual(head.style?.base, { borderBottom: { width: 1, color: c('border') }, transition: { what: 'colour', ms: 150, ease: 'smooth' } })
   assert.equal(head.children![0].style?.base?.weight, 500)
   assert.deepEqual(head.children![0].style?.base?.height, px(40))
 })
 
-// Core's table-row takes PAINT and cursor only (document/kinds.ts:448), so `transition` is refused on it (INVALID_NODE) and a row's hover fill cannot fade in beta.9.
-test('rows carry no transition: core refuses it on a table-row', () => {
-  for (const row of inserted('tb1', 'full').children![0].children!) assert.equal(row.style?.base?.transition, undefined, row.id)
+// shadcn's rows say `transition-colors` (150 ms), so the hover fill fades: core beta10 takes `transition` on a table-row (task 1.1). The header, the body rows and the footer row all carry it.
+test('every row carries transition-colors, 150 ms', () => {
+  for (const row of inserted('tb1', 'full').children![0].children!) assert.deepEqual(row.style?.base?.transition, { what: 'colour', ms: 150, ease: 'smooth' }, row.id)
 })
-test.todo('gap table-row-transition: shadcn rows say `transition-colors` (150 ms), but core\'s table-row takes only paint and cursor (document/kinds.ts:448), so a row\'s hover fill changes at once; core plan: allow transition on table-row')
 
 test('table footer row hovers like a body row (hover:bg-muted/50)', () => {
   const rows = inserted('tb1', 'full').children![0].children!

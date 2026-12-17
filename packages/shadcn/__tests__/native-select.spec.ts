@@ -36,7 +36,7 @@ const px = (n: number) => ({ n, unit: 'px' })
 test('the default is a named select field: at least 36 px tall, py-2 pl-3 pr-9, rounded-md, border-input, shadow-xs, three options', () => {
   const n = inserted()
   assert.deepEqual([n.kind, n.name, n.props?.input, n.props?.name], ['field', 'Select', 'select', 'subject'])
-  assert.deepEqual(n.style!.base, { minHeight: px(36), lineHeight: 1, padding: [8, 36, 8, 12], border: { width: 1, color: c('input') }, radius: 8, bg: TRANSPARENT, shadow: { style: 'shadcn-shadow-xs' } })
+  assert.deepEqual(n.style!.base, { minHeight: px(36), lineHeight: 1, padding: [8, 36, 8, 12], border: { width: 1, color: c('input') }, radius: 8, bg: TRANSPARENT, shadow: { style: 'shadcn-shadow-xs' }, transition: { what: 'all', ms: 150, ease: 'smooth' } })
   assert.deepEqual(n.style!.dark, { bg: c('input-30') })
   assert.deepEqual(n.style!.focus, { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }] })
   assert.equal((n.props?.options as unknown[]).length, 3)

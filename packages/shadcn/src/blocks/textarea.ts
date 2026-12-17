@@ -8,7 +8,7 @@ const style = (): NonNullable<Node['style']> => ({ ...structuredClone(merged(lay
 
 export const textareaBlock: BlockDef = {
   id: 'shadcn.textarea',
-  version: 1,
+  version: 2,
   name: 'Textarea',
   category: 'forms',
   guide:

@@ -11,7 +11,7 @@ const TYPES = ['text', 'email', 'password', 'search', 'number', 'date']
 
 export const inputBlock: BlockDef = {
   id: 'shadcn.input',
-  version: 1,
+  version: 2,
   name: 'Input',
   category: 'forms',
   guide:

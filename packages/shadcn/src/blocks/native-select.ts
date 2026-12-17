@@ -13,7 +13,7 @@ const options = ['one', 'two', 'three'].map((value) => ({ value, label: `Option 
 
 export const nativeSelectBlock: BlockDef = {
   id: 'shadcn.native-select',
-  version: 1,
+  version: 2,
   name: 'Select',
   category: 'forms',
   guide:

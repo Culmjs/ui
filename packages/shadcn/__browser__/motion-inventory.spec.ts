@@ -13,7 +13,7 @@ import ui from '../src/index.ts'
 // - T: shadcn has a transition and the kit page has no transition and no animation at all;
 // - A: shadcn animates a property (the keyframes of a running animation, with transform, rotate and scale as one) that no animation of the kit page animates.
 // A page that fails either is in GAPS, with the gap's name (R1) and what is missing. An entry for a page that passes fails the test, so a gap that closes is noticed. The inventory (shadcn's motion, the kit's, the verdict) prints as a diagnostic.
-// What it cannot see. (1) The reference pages are static markup and theme.css defines no tw-animate-css, so `animate-in`/`animate-out` (the dialog and the alert dialog open and close: overlay fade, content fade and zoom, 200 ms) and `animate-accordion-down/up` never run on a page; their gaps are named in UNSEEN below, and a page whose markup has those classes and no named gap fails. (2) Rule T is per page: a page with any transition passes, so form-error, input-group and input-group-blocks read ok on their buttons while their controls have no transition (field-control-transition), and a transition on a tick box lands on its wrapping row (compile/styles.ts:471-476) where nothing visible moves. A beta.10 task that adopts a control transition must look at the control element itself, not at the page. (3) `progress` passes on the fill's transition alone: its grow-on-load is guarded by motion.spec.ts, not here.
+// What it cannot see. (1) The reference pages are static markup and theme.css defines no tw-animate-css, so `animate-in`/`animate-out` (the dialog and the alert dialog open and close: overlay fade, content fade and zoom, 200 ms) and `animate-accordion-down/up` never run on a page; the dialog's gap is named in `unseenGap` below (the accordion's slide is drawn, so it is in DRAWN, and `opening.spec.ts` measures it), and a page whose markup has those classes and no named gap fails. (2) Rule T is per page: a page with any transition passes, so a page reads ok on its buttons while its controls have none (the text controls' transition is measured on the control element itself, `opening.spec.ts`), and a transition on a tick box lands on its wrapping row where nothing visible moves. (3) `progress` passes on the fill's transition alone: its grow-on-load is guarded by motion.spec.ts, not here.
 const registry = createRegistry()
 registry.use(ui)
 const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
@@ -70,7 +70,6 @@ const FORM_BLOCKS = ['shadcn.checkbox', 'shadcn.field', 'shadcn.input', 'shadcn.
 
 // page -> [gap name, what is missing]. A gap has its todo (here or in the spec that names it), a SOURCE.md bullet, a README mark and a bullet in the stable plan (R1).
 const shimmer: [string, string] = ['animate-shimmer', 'the uploading title sweeps a gradient (background-position); the kit draws it still']
-const control: [string, string] = ['field-control-transition', 'the control changes its border and ring at once (shadcn: transition-[color,box-shadow], 150 ms); a field writes transition to its label and paint to its control']
 // the tick boxes are the browser's own boxes: there is no border or ring of shadcn's to fade, and the switch has no thumb to slide
 const tick: [string, string] = ['native-appearance', 'the native box has no drawn border or ring to fade (shadcn: checkbox transition-shadow, radio transition-[color,box-shadow])']
 const GAPS: Record<string, [name: string, missing: string]> = {
@@ -78,13 +77,8 @@ const GAPS: Record<string, [name: string, missing: string]> = {
   'attachment-sizes': shimmer,
   'attachment-vertical': shimmer,
   checkbox: tick,
-  field: control,
-  input: control,
-  'native-select': control,
   'radio-group': tick,
   switch: ['native-appearance', 'the thumb slides (shadcn: transition-transform on the thumb, transition-all on the track); the kit has a native tick box with no thumb'],
-  table: ['table-row-transition', 'a row fades its hover fill (transition-colors, 150 ms); core takes only paint and cursor on a table-row'],
-  textarea: control,
 }
 
 // pages whose markup has animate-in/out or animate-accordion-*: the reference never plays them (theme.css has no tw-animate-css), so the gap is named here, and a page of that kind with no name fails
@@ -209,5 +203,4 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
 })
 
 
-test.todo('gap field-control-transition: shadcn\'s input, textarea, native select and field say transition-[color,box-shadow] (150 ms), so the border and the focus ring fade. Core beta.9 writes a field\'s `transition` to its label (compile/styles.ts:468-476: a field\'s labelKeys hold every key but `input` and, for a text control, the paint) and its paint to the control (compile/styles.ts:1038-1047: ctlKeys are paint, nowrap, sizing and `input`), so no transition reaches the control. The input group, the form and the field layout draw such controls too. The checkbox, radio and switch are native boxes (gap native-appearance). Needs a control `transition` in core beta.10')
 test.todo('gap dialog-open-animation: shadcn\'s DialogContent and AlertDialogContent also zoom from 95% on open and to 95% on close (zoom-in-95 / zoom-out-95, 200 ms), and the browser\'s own ::backdrop (rgba(0,0,0,.1)) does not fade; the kit fades the layer, which holds the overlay and the content, in and out over 200 ms (fade-in-0 / fade-out-0, closed by task M2 with core beta10 b7ead7bc compile/opening.ts). The zoom is not drawn: `opening` is accepted on a block with a layer, a details or a state-shown block only (the sentence "Its transition opening plays only on a layer, a details or a block a state shows and hides" refuses it on the content node, measured), so a scale can only go on the layer, and a transform on the layer makes it the containing block of the fixed overlay and content: the overlay then follows the layer\'s box, 18 px short of the screen\'s edge at top and bottom (the layer is 36 px short of the viewport, the browser\'s max-height of a modal dialog), settled as well as mid-zoom (rects at 1280 and 390 px, shots in the M2 report folder, m2-shots). Core would have to offer `opening` on a node inside a layer (the content), shown and hidden with the layer, or a layer scale that does not become a containing block (`scale` on the layer\'s content only).')

@@ -36,7 +36,7 @@ const siteWith = (n: Node, centre = false) => {
 test('the default is a named field that posts as message: at least 64 px tall, px-3 py-2, rounded-md, border-input, shadow-xs', () => {
   const n = inserted()
   assert.deepEqual([n.kind, n.name, n.slot, n.props?.name], ['field', 'Textarea', {}, 'message'])
-  assert.deepEqual(n.style!.base, { minHeight: { n: 64, unit: 'px' }, lineHeight: 1.5, padding: [8, 12, 8, 12], border: { width: 1, color: c('input') }, radius: 8, bg: TRANSPARENT, shadow: { style: 'shadcn-shadow-xs' } })
+  assert.deepEqual(n.style!.base, { minHeight: { n: 64, unit: 'px' }, lineHeight: 1.5, padding: [8, 12, 8, 12], border: { width: 1, color: c('input') }, radius: 8, bg: TRANSPARENT, shadow: { style: 'shadcn-shadow-xs' }, transition: { what: 'all', ms: 150, ease: 'smooth' } })
   assert.deepEqual(n.style!.dark, { bg: c('input-30') })
   assert.deepEqual(n.style!.focus, { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }] })
 })

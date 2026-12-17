@@ -29,12 +29,14 @@ const rows = [
   ['INV003', 'Unpaid', 'Bank Transfer', '$350.00'],
 ]
 
+const ROW_TRANSITION = { what: 'colour', ms: 150, ease: 'smooth' } as const
 const row = (r: number, words: string[], extra: Decl = {}): Node => ({
   id: `r${r}`,
   kind: 'table-row',
   name: r === 0 ? 'Header row' : `Row ${r}`,
   slot: {},
-  style: { base: extra, hover: { bg: c('muted-50') } },
+  // transition-colors on every row (150 ms), so the hover fill fades
+  style: { base: { ...extra, transition: ROW_TRANSITION }, hover: { bg: c('muted-50') } },
   children: words.map((w, k) => cell(r, k, w, k === words.length - 1)),
 })
 
@@ -43,7 +45,7 @@ const footer: Node = {
   kind: 'table-row',
   name: 'Footer row',
   slot: {},
-  style: { base: { bg: c('muted-50'), borderTop: line }, hover: { bg: c('muted-50') } },
+  style: { base: { bg: c('muted-50'), borderTop: line, transition: ROW_TRANSITION }, hover: { bg: c('muted-50') } },
   children: [{ ...cell(4, 0, 'Total', false, 3), style: { base: { padding: 8, weight: 500 } } }, { ...cell(4, 1, '$750.00', true), style: { base: { padding: 8, weight: 500, textAlign: 'end' } } }],
 }
 
@@ -69,7 +71,7 @@ const tree = (full: boolean): Node => ({
 
 export const table: BlockDef = {
   id: 'shadcn.table',
-  version: 1,
+  version: 2,
   name: 'Table',
   category: 'content',
   guide:

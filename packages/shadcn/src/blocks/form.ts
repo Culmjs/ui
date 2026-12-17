@@ -49,7 +49,7 @@ const emailError = (): Node => ({
 
 export const formBlock: BlockDef = {
   id: 'shadcn.form',
-  version: 2,
+  version: 3,
   name: 'Form',
   category: 'forms',
   guide:

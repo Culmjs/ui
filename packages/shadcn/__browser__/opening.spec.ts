@@ -121,3 +121,45 @@ for (const block of ['shadcn.dialog', 'shadcn.alert-dialog'])
     })
   })
 
+// shadcn: input, textarea and native-select say transition-[color,box-shadow] (150 ms); a table row transition-colors. The transition has to be on the control ELEMENT, not on its label, and cover box-shadow (the ring).
+// a form holds a hidden input and a honeypot before its own controls
+const PICK = (tag: string) => (tag === 'input' ? `input:not([type=hidden]):not([name=website])` : tag)
+const TRANSITION = (el: string) => `(() => { const c = getComputedStyle(${el}); return { property: c.transitionProperty, duration: c.transitionDuration } })()`
+const covers = (t: { property: string; duration: string }, prop: string) => /^[1-9]|^0\.[0-9]*[1-9]/.test(t.duration.split(', ')[0]) && t.property.split(', ').some((p) => p === 'all' || p === prop)
+for (const [block, look, tag] of [['shadcn.input', 'default', 'input'], ['shadcn.textarea', 'default', 'textarea'], ['shadcn.native-select', 'default', 'select'], ['shadcn.field', 'text', 'input'], ['shadcn.field', 'message', 'textarea'], ['shadcn.form', 'contact', 'input'], ['shadcn.form', 'contact', 'textarea']] as const)
+  test(`${block} ${look}: the <${tag}> itself eases its ring and border, 150 ms`, { timeout: 120_000 }, async () => {
+    await withPage(block, look, {}, async (page) => {
+      const t = await page.eval<{ property: string; duration: string }>(TRANSITION(`document.querySelector('${PICK(tag)}')`))
+      assert.ok(covers(t, 'box-shadow') && covers(t, 'border-color'), JSON.stringify(t))
+      assert.equal(t.duration.split(', ')[0], '0.15s')
+    }, 800, 600, block !== 'shadcn.form')
+  })
+
+test('table: a row eases its hover fill, 150 ms', { timeout: 120_000 }, async () => {
+  for (const look of ['simple', 'full'])
+    await withPage('shadcn.table', look, {}, async (page) => {
+      const rows = await page.eval<{ property: string; duration: string }[]>(`[...document.querySelectorAll('tr')].map((r) => ${TRANSITION('r')})`)
+      assert.ok(rows.length >= 4)
+      for (const t of rows) assert.ok(covers(t, 'background-color') && t.duration.split(', ')[0] === '0.15s', `${look}: ${JSON.stringify(t)}`)
+    })
+})
+
+test('input: part-way through gaining focus the ring is between none and whole; at rest it is the shadow alone', { timeout: 120_000 }, async () => {
+  await withPage('shadcn.input', 'default', {}, async (page) => {
+    // the first shadow of the list: at rest shadow-xs (no spread), focused the 3 px ring
+    const FIRST = `(() => { const m = getComputedStyle(document.querySelector('input:not([type=hidden]):not([name=website])')).boxShadow.match(/rgba?\\(([^)]+)\\) (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/); return m ? Number(m[5]) : -1 })()`
+    assert.equal(await page.eval<number>(FIRST), 0)
+    await sample(page, FIRST)
+    await page.eval(`document.querySelector('input:not([type=hidden]):not([name=website])').focus()`)
+    await wait(600)
+    const spread = await samples(page)
+    assert.equal(spread[spread.length - 1], 3, `the ring is 3 px at the end: ${JSON.stringify(spread)}`)
+    assert.ok(spread.some((v) => v > 0.2 && v < 2.8), `part-way through gaining focus: ${JSON.stringify(spread)}`)
+    // and it leaves the same way
+    await sample(page, FIRST)
+    await page.eval(`document.querySelector('input:not([type=hidden]):not([name=website])').blur()`)
+    await wait(600)
+    const out = await samples(page)
+    assert.ok(out.some((v) => v > 0.2 && v < 2.8) && out[out.length - 1] === 0, `part-way through losing it: ${JSON.stringify(out)}`)
+  }, 800, 600, true)
+})

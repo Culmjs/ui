@@ -24,7 +24,7 @@ const look = (id: string, name: string, props: Record<string, unknown>, layers: 
 
 export const fieldBlock: BlockDef = {
   id: 'shadcn.field',
-  version: 1,
+  version: 2,
   name: 'Field',
   category: 'forms',
   guide:
