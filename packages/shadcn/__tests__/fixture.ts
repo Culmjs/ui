@@ -87,13 +87,13 @@ const navChildren = () => [
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
-// The overlays are on a page of their own: the dialogs' content (an overlay, a card of text, three buttons each) does not fit the kit page under core's 16,000 byte css ceiling.
-const overlaysChildren = () => [
+// The overlays are on pages of their own: the dialogs' content (an overlay, a card of text, three buttons each) does not fit the kit page under core's 16,000 byte css ceiling, and with the dialog's hidden body (a form of two fields, +1,615 B) the two together are 16,657 B: the dialog has a page and the alert dialog another (`alert`).
+const overlaysChildren = (alert: boolean) => [
   {
     kind: 'column',
     id: 'overlays',
     style: { base: { width: 'fill', maxWidth: { n: 1100, unit: 'px' }, gap: 16, align: 'start' } },
-    children: [{ block: 'shadcn.dialog', id: 'dlg2' }, { block: 'shadcn.alert-dialog', id: 'adlg2' }],
+    children: [alert ? { block: 'shadcn.alert-dialog', id: 'adlg2' } : { block: 'shadcn.dialog', id: 'dlg2' }],
   },
 ]
 // the pagination on a page of its own too: its default look is 7,411 B of css (a button's style on each number, and on the two buttons of Previous and Next each), which, at 6,225 B, took the navigation page over the ceiling (16,213 B); two looks side by side
@@ -170,8 +170,8 @@ const controlsChildren = () => [
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
-/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `controls` the page holds the form controls instead (`controlsChildren`). With `overlays` the page holds the overlays (`overlaysChildren`: the dialog and the alert dialog). With `pagination` the page holds the pagination (`pagesChildren`). With `navigation` the page holds the navigation blocks instead (`navChildren`: the button groups and the breadcrumb). With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action), the small button and the contact form too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
-export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false, display = false, controls = false, navigation = false, pagination = false, overlays = false): Promise<string> {
+/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `controls` the page holds the form controls instead (`controlsChildren`). With `overlays` the page holds the dialog, with `'alert'` the alert dialog (`overlaysChildren`). With `pagination` the page holds the pagination (`pagesChildren`). With `navigation` the page holds the navigation blocks instead (`navChildren`: the button groups and the breadcrumb). With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action), the small button and the contact form too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
+export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false, display = false, controls = false, navigation = false, pagination = false, overlays: boolean | 'alert' = false): Promise<string> {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
   try {
@@ -196,7 +196,7 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = 
             kind: 'column',
             name: 'Page',
             style: { base: { padding: [40, 16, 40, 16], align: 'center', gap: 16 } },
-            children: overlays ? overlaysChildren() : display ? displayChildren() : controls ? controlsChildren() : navigation ? navChildren() : pagination ? pagesChildren() : [
+            children: overlays ? overlaysChildren(overlays === 'alert') : display ? displayChildren() : controls ? controlsChildren() : navigation ? navChildren() : pagination ? pagesChildren() : [
               // sticky holds only inside its parent, so the reading bar sits first in the page column, over the site header
               { block: 'shadcn.progress', id: 'prog2', look: 'reading' },
               // the shapes `culm init` writes: sections in a centred inner column, so the blocks sit in a row below a hero
