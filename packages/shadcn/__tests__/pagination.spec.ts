@@ -165,7 +165,7 @@ test('a tree saved with other words still compiles, validates, and takes the lin
   let old = inserted()
   for (const [id, label] of [['pvd', 'Back'], ['pvm', 'Go back'], ['nxd', 'Forward'], ['nxm', 'Go forward']] as const) find(old, id).props!.label = label
   assert.deepEqual(validateSite(siteWith(old), registry), [])
-  assert.equal(isAsInserted(registry, old), false, 'the README migration note says so')
+  assert.equal(isAsInserted(registry, old), false, 'the README migration note says so: its allow entries stop reaching it, its settings still apply')
   const page = compilePage(siteWith(old), 'home', { registry })
   assert.ok(page.ok)
   for (const w of ['Back', 'Go back', 'Forward', 'Go forward']) assert.ok(page.html.includes(w), w)
