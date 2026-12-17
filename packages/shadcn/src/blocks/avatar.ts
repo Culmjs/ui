@@ -121,7 +121,7 @@ export const avatarBlock: BlockDef = {
   name: 'Avatar',
   category: 'content',
   guide:
-    'A round avatar, its badge whole (shadcn clips it). Looks: image (a picture; src, alt; with no src its initials) and fallback (initials; setting initials). Settings: size (default 32 px, sm 24, lg 40), badge (a small dot at the bottom right). It does not swap the picture for the initials on a load error: choose one. Safe in a surface: the profile needs the box and image kinds for image, the row and text kinds for fallback, and shadcn.avatar in blocks.',
+    'A round avatar, its badge whole (shadcn clips it). Looks: image (a picture; src, alt; with no src its initials) and fallback (initials; setting initials). Settings: size (default 32 px, sm 24, lg 40), badge (a small dot at the bottom right). It does not swap the picture for the initials on a load error: choose one. Safe in a surface: the profile needs the box, image, row and text kinds for image, the box, row and text kinds for fallback, and shadcn.avatar in blocks.',
   looks: [
     { id: 'image', name: 'Image', tree: wrapper('box', [circle('box', [picture, { ...fallback('plate', 'plateinitials', 'CN') }]), badge()]) },
     { id: 'fallback', name: 'Fallback', tree: wrapper('row', [circle('row', [fallback('fb', 'initials', 'CN')]), badge()]) },

@@ -167,6 +167,17 @@ test('a surface inserts them; without image the image look is refused with surfa
   const n = narrow.surface.apply([op('shadcn.avatar', 'image')])
   assert.ok(!n.ok)
   assert.ok(n.problems.every((p) => p.rule === 'surface.kind'))
+  // the image look holds the initials plate: box and image alone refuse it, on the plate and its text
+  const boxImage = createSurface({ registry, profile: { ...profile, kinds: ['column', 'box', 'image'] }, look: LOOK })
+  assert.ok(boxImage.ok)
+  const bi = boxImage.surface.apply([op('shadcn.avatar', 'image')])
+  assert.ok(!bi.ok)
+  assert.deepEqual([...new Set(bi.problems.map((p) => p.nodeId))].sort(), ['av1.plate', 'av1.plateinitials'])
+  // the fallback look needs row and text (and box for its badge) but not image
+  const noImage = createSurface({ registry, profile: { ...profile, kinds: ['column', 'box', 'row', 'text'] }, look: LOOK })
+  assert.ok(noImage.ok)
+  const nf = noImage.surface.apply([op('shadcn.avatar', 'fallback')])
+  assert.ok(nf.ok, JSON.stringify(!nf.ok && nf.problems))
   const none = createSurface({ registry, profile: { ...profile, blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(none.ok)
   const m = none.surface.apply([op('shadcn.avatar-group', 'default')])
