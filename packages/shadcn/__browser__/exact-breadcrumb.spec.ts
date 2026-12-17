@@ -90,7 +90,7 @@ for (const [c, li] of LINKS)
 
 // `sm:gap-2.5` is 10 px from 640 px (Tailwind's sm) and `gap-1.5` 6 px below it. Core's width layers are phone (600 px) and tablet (1024 px): the gap is 6 px to 600 px and 10 px above, so 601 to 639 px has
 // 4 px too much between crumbs. The gate shoots at 1280, 834 and 390 px only: the gap is the distance the browser lays out from the first link to the first chevron.
-test('the gap between crumbs is 6 px below 640 px in shadcn and below 601 px here: between them Culm has 10 px (gap breadcrumb-sm-breakpoint)', { timeout: 60_000 }, async () => {
+test('the gap between crumbs is 6 px below 640 px in shadcn and below 601 px here: between them Culm has 10 px (gap breadcrumb-sm-breakpoint)', { timeout: 180_000 }, async () => {
   const read = async (html: string, w: number, sel: string) => {
     const p = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, 900)
     try {

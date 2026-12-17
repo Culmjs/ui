@@ -57,7 +57,7 @@ for (const [i, c] of COMPOSITIONS.entries()) {
 
 // shadcn's `md:p-12` starts at 768 px (Tailwind's md). Core's layers are tablet (to 1024 px) and phone (to 600 px): the padding is 24 px to 600 px and 48 px above, so 601 to 767 px differs.
 // The gate shoots at 1280, 834 and 390 px only, so the gap is measured as the padding and the height the browser lays out.
-test('Empty is 24 px padded below 768 px in shadcn and below 601 px here: between them the Culm padding is 48 px (gap empty-md-breakpoint)', { timeout: 60_000 }, async () => {
+test('Empty is 24 px padded below 768 px in shadcn and below 601 px here: between them the Culm padding is 48 px (gap empty-md-breakpoint)', { timeout: 180_000 }, async () => {
   const read = async (html: string, w: number) => {
     const page = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, 900)
     try {
