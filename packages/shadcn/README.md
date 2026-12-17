@@ -150,7 +150,7 @@ Beta.9 cannot express the cells below. Each block keeps its closest form, and ea
 - **contrast-disabled-addon.** a disabled input group draws 50% opacity on its addon and button: 1.9:1 in light and 2.6:1 in dark, under the 3:1 floor an allow can cover.
 - **animate-shimmer.** core cannot build shadcn's shimmer, a gradient sweep on a text fill: the attachment title is still while uploading or processing.
 - **contrast-shimmer.** the attachment title while uploading or processing is a gradient clipped to the letters, which `culm check` reads at 1:1.
-- **attachment-group-scroll.** core has no `scrollbar-width`, `scroll-padding`, x overscroll or scroll-driven fade, so an overflowing group shows the browser's scrollbar.
+- **attachment-group-scroll.** core has no `scrollbar-width`, `scroll-padding`, x overscroll or scroll-driven fade, so an overflowing group shows the browser's scrollbar (15 px with classic scrollbars, which also makes its clip taller than shadcn's; none with overlay ones, where only the fade is missing).
 - **attachment-focus-ring.** shadcn rings the card on `focus-within`; a node only has `:focus-visible` on itself, so the ring differs at the corners and a focused action draws no ring around the card.
 - **accordion-chevron.** core's wedge, not lucide's glyph; currentColor, not muted-foreground. It turns over in 200 ms.
 - **accordion-open-animation.** the answer does not slide open or closed: a native `<details>` shows it at once (only the chevron moves).

@@ -44,11 +44,11 @@ export async function openPage(url: string, width: number, height: number): Prom
   try {
     // Chrome writes the port it picked to <profile>/DevToolsActivePort.
     let port = ''
-    for (let i = 0; i < 100 && !port; i++) {
+    for (let i = 0; i < 300 && !port; i++) {
       port = (await readFile(join(dir, 'DevToolsActivePort'), 'utf8').catch(() => '')).split('\n')[0]
       if (!port) await new Promise((r) => setTimeout(r, 100))
     }
-    if (!port) throw new Error('Chrome did not open a DevTools port in 10 s')
+    if (!port) throw new Error('Chrome did not open a DevTools port in 30 s')
     const targets = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as { type: string; webSocketDebuggerUrl: string }[]
     const ws = new WebSocket(targets.find((t) => t.type === 'page')!.webSocketDebuggerUrl)
     await new Promise((res, rej) => ((ws.onopen = res), (ws.onerror = () => rej(new Error('DevTools socket failed')))))

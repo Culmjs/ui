@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
-import { buildReference, gate, type Cell } from '@culmjs/ui-base'
+import { buildReference, gate, openPage, type Cell } from '@culmjs/ui-base'
 import { fails, figures, line, pinned, withCss } from './pins.ts'
 import { PHOTO, PLACEHOLDER } from './photo.ts'
 
@@ -50,6 +50,18 @@ const remove = (title: string) => ({ a2Label: `Remove ${title}` })
 /** A recorded gap: the cells it covers and the pixels over the gate each had when it was measured (width, then light and dark, then state). */
 type Gap = { cells: (c: Cell) => boolean; over: number[] }
 type Item = [string, Part, Gap?]
+/** The browser's scrollbar height: 15 with classic scrollbars, 0 with overlay ones (macOS draws overlay scrollbars when no mouse is connected, so it can change between runs). */
+const SCROLLBAR = await (async () => {
+  const page = await openPage(`data:text/html,${encodeURIComponent('<div id=a style="overflow-x:auto;width:50px"><div style="width:200px;height:1px"></div></div>')}`, 800, 600)
+  try {
+    return await page.eval<number>('a.offsetHeight - a.clientHeight')
+  } finally {
+    await page.close()
+  }
+})()
+assert.ok(SCROLLBAR === 15 || SCROLLBAR === 0, `the scrollbar is ${SCROLLBAR} px tall: only 15 (classic) and 0 (overlay) are recorded for attachment-group-scroll`)
+/** attachment-group-scroll: the figures of a scrolling group depend on the scrollbar style (a classic bar makes the clip 15 px taller than shadcn's). */
+const scrollGap = (classic: Gap, overlay: Gap): Gap => (SCROLLBAR === 15 ? classic : overlay)
 function suite(file: string, items: Item[], start = false, states: ('rest' | 'hover' | 'focus-visible')[] = ['rest'], inner = '', row = false, pause = true) {
   for (const [i, [name, , gap]] of items.entries()) {
     test(`shadcn.attachment ${name} (${file}.html) matches shadcn in every cell`, { timeout: 240_000 }, async (t) => {
@@ -105,11 +117,11 @@ suite('attachment-trigger', [
 ], true, ['rest', 'hover', 'focus-visible'], ' > :last-child')
 
 suite('attachment-group', [
-  ['group of three w-64 cards', { block: 'shadcn.attachment-group', look: 'group', set: { src: PLACEHOLDER } }, { cells: (c) => c.width < 1280, over: [74214, 74214, 32922, 32922] }],
-  ['gallery of five vertical pictures', { block: 'shadcn.attachment-group', look: 'gallery', set: { src: PLACEHOLDER } }, { cells: (c) => c.width === 390, over: [70446, 70446] }],
+  ['group of three w-64 cards', { block: 'shadcn.attachment-group', look: 'group', set: { src: PLACEHOLDER } }, scrollGap({ cells: (c) => c.width < 1280, over: [74214, 74214, 32922, 32922] }, { cells: (c) => c.width === 390, over: [731, 2186] })],
+  ['gallery of five vertical pictures', { block: 'shadcn.attachment-group', look: 'gallery', set: { src: PLACEHOLDER } }, scrollGap({ cells: (c) => c.width === 390, over: [70446, 70446] }, { cells: (c) => c.width === 390, over: [2294, 6088] })],
 ], false, ['rest'], '', false, false) // no pause: pausing sets currentTime on shadcn's scroll-timeline mask animation, which throws
 
 // Gaps (R1: each also has a SOURCE.md Gaps bullet, a README mark and a stable-plan bullet). The figures are pixels over the gate, measured on this page; a clip of a different size counts every pixel.
 test.todo('gap animate-shimmer: the title of an uploading or processing attachment shimmers in shadcn (`animate-shimmer`, a 2 s sweep of a five-stop gradient clipped to the text) and Culm draws it still: core animates no `background-position` on a text fill and a `textFill` has two stops. Even at t=0 the gradient is not the same: the reference letters at the left edge of the title are the highlight colour, Culm\'s are the plain text colour. Over at t=0, light and dark: uploading 19 and 5, sm uploading 17 and 5, xs uploading 22 and 5, processing 14 and 0, image uploading 12 and 0, vertical uploading 17 and 7 (the uploading spinner now turns, which draws it closer to the reference: these were 26 and 12, 24 and 12, 29 and 12, 24 and 15), so the dark cells are inside the gate; vertical processing is inside the gate (10, 8 and 8 light, 0 dark), at 1280, 834 and 390 px')
-test.todo('gap attachment-group-scroll: shadcn\'s AttachmentGroup has `scroll-fade-x` (a mask that fades the overflowing end, scroll-driven), `scrollbar-none`, `scroll-px-1` and `overscroll-x-contain`; core has none of the four. Culm\'s group scrolls with `overflow: scroll-x` and `snap`, so a group wider than its box shows the browser\'s 15 px scrollbar and no fade (a clip of another height: every pixel over). Over: the group of three at 834 px 74,214 and at 390 px 32,922 (light and dark); the gallery at 390 px 70,446; at 1280 px, where nothing overflows, 2 and 9')
+test.todo('gap attachment-group-scroll: shadcn\'s AttachmentGroup has `scroll-fade-x` (a mask that fades the overflowing end, scroll-driven), `scrollbar-none`, `scroll-px-1` and `overscroll-x-contain`; core has none of the four. Culm\'s group scrolls with `overflow: scroll-x` and `snap`, so a group wider than its box shows the browser\'s scrollbar and no fade. With a classic 15 px scrollbar the clip is another height (every pixel over): the group of three at 834 px 74,214 and at 390 px 32,922 (light and dark), the gallery at 390 px 70,446. With overlay scrollbars (0 px, no mouse connected) the clips match and only the fade differs: the group of three 0 at 834 px (inside the gate), 731 (light) and 2,186 (dark) at 390 px, the gallery 2,294 (light) and 6,088 (dark) at 390 px and 9 at 834. At 1280 px, where nothing overflows, 2 and 9 in both styles. The spec measures the scrollbar and pins the matching figures')
 test.todo('gap attachment-focus-ring: shadcn draws `focus-within:ring-1 ring-ring/50` on the card when anything inside it is focused. Culm draws the trigger\'s ring from the trigger (a child: three shadow layers whose first redraws the border), so its focus-visible corner arcs differ by up to 18 levels. Over at the focus-visible cell, light and dark, at every width: default 136 and 71, vertical 138 and 75, sm 136 and 71, xs 100 and 51 (the trigger\'s radius follows the card: 13, 13, 9). Idle: the solid redrawn border over the dashed one, 1,381 and 1,356 at 1280, 1,029 and 979 at 834, 491 and 466 at 390 px. Error: light 145; dark 2,630, 1,738 and 850 (the border colour is the light destructive/30 in dark too: a focus layer has no dark twin, and a dark layer would draw the ring unfocused; a per-scheme destructive-30 palette colour would fix it but the palette is capped at 32 colours and core has no opacity modifier on a palette colour). A focused action (the copy or remove button) draws no card ring at all in Culm (a focus layer is `:focus-visible` on the node itself, core has no `:focus-within` on a card): probed on the five-state page, 2,642 (light) and 2,635 (dark) px over at 1280, 1,750 and 1,742 at 834, 862 and 854 at 390; the gate cannot shoot it because it clips the element it focuses, the action')
