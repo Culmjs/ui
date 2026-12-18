@@ -5,7 +5,7 @@ import { apply, checkLook, compilePage, createRegistry, emptySite, memoryStore, 
 import type { Node, SiteStyles } from '@culmjs/core'
 import { oklchToHex } from '@culmjs/ui-base'
 import ui from '../src/index.ts'
-import { looks } from '../src/looks.ts'
+import { LOOK_ORDER, looks } from '../src/looks.ts'
 import { DESTRUCTIVE_TINT, palette, VALUES } from '../src/palette.ts'
 
 const registry = createRegistry()
@@ -65,14 +65,19 @@ test('the shadows are Tailwind v4\'s shadow-xs, shadow-sm and shadow-lg from SOU
   assert.deepEqual(palette.shadows!.map((s) => s.value), [layers('xs'), layers('sm'), layers('lg')])
 })
 
-test('each of the 5 looks sets every palette colour', () => {
-  assert.deepEqual(looks.map((l) => l.id), BASES.map((b) => `shadcn-${b}`))
+test('each of the 26 looks sets every palette colour: 7 base colours, 17 colour themes, then the legacy gray and slate', () => {
+  assert.equal(looks.length, 26)
+  assert.deepEqual(looks.map((l) => l.id), LOOK_ORDER.map((b) => `shadcn-${b}`))
+  assert.deepEqual(LOOK_ORDER.slice(0, 7), ['neutral', 'stone', 'zinc', 'mauve', 'olive', 'mist', 'taupe'])
+  assert.deepEqual(LOOK_ORDER.slice(-2), ['gray', 'slate'])
   for (const l of looks) {
     assert.deepEqual(l.styles!.colors!.map((x) => x.id), palette.colors!.map((x) => x.id), l.id)
     assert.deepEqual([l.corners, l.headingFont, l.bodyFont, l.dark], [10, 'sys:sans', 'sys:sans', 'auto'], l.id)
     assert.deepEqual(checkLook(l), [], l.id)
   }
   assert.deepEqual(registry.looks().map((l) => l.id), looks.map((l) => l.id))
+  // the five that were there keep their values byte for byte (the ids are the same and so is every colour)
+  assert.equal(JSON.stringify(looks.find((l) => l.id === 'shadcn-slate')!.styles), JSON.stringify({ colors: Object.keys(VALUES.slate).map((k) => ({ id: `shadcn-${k}`, value: VALUES.slate[k as keyof typeof VALUES.slate][0], darkValue: VALUES.slate[k as keyof typeof VALUES.slate][1] })) }))
 })
 
 test('every value equals the oklch→hex of SOURCE.md\'s value', () => {
@@ -127,7 +132,7 @@ const swatch = (look: (typeof looks)[number], styles?: Partial<SiteStyles>) => {
 }
 
 test('a page compiled under shadcn-slate writes slate\'s --primary where shadcn-neutral wrote neutral\'s', () => {
-  const [neutral, slate] = [looks[0], looks[4]].map((l) => swatch(l))
+  const [neutral, slate] = ['shadcn-neutral', 'shadcn-slate'].map((id) => swatch(looks.find((l) => l.id === id)!))
   assert.deepEqual(neutral, { light: VALUES.neutral.primary[0], dark: VALUES.neutral.primary[1], auto: VALUES.neutral.primary[1] })
   assert.deepEqual(slate, { light: VALUES.slate.primary[0], dark: VALUES.slate.primary[1], auto: VALUES.slate.primary[1] })
   assert.notEqual(neutral.light, slate.light)

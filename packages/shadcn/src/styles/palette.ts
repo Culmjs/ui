@@ -2,6 +2,7 @@ import type { Look, PluginStyles } from '@culmjs/core'
 import { NAME, NAMES, palette as newYorkPalette, VALUES, type Hex, type LookName } from '../palette.ts'
 import { looks as newYorkLooks } from '../looks.ts'
 import type { StyleName } from './index.ts'
+import { EXTRA as GENERATED } from './theme-extra.ts'
 
 // The colours of a style. core caps a plug-in at 32 colours and New York uses all 32, and the blocks not converted yet are New York's in every style,
 // so a style cannot add a colour: it renames three that no block reads (primary-5, primary-10, input-80) and gives the new names its values.
@@ -13,43 +14,11 @@ import type { StyleName } from './index.ts'
 type Pair = readonly [Hex, Hex]
 type Extra = Record<string, Record<LookName, Pair>>
 
-const SECONDARY_MIX: Record<LookName, Pair> = {
-  neutral: ['#e7e7e7', '#2f2f2f'],
-  stone: ['#e7e7e7', '#322e2c'],
-  zinc: ['#e6e6e7', '#303033'],
-  gray: ['#e5e6e9', '#273241'],
-  slate: ['#e2e7ec', '#253245'],
-}
-
+// Per Look, light and dark, literal hex, written by scripts/parity/build-themes.mjs into theme-extra.ts for all 26 Looks (secondary-mix is the pixel Chrome paints, scripts/parity/paint-secondary-mix.mts).
 const EXTRA: Record<StyleName, Extra> = {
   'new-york': {},
-  nova: {
-    'card-ring': {
-      neutral: ['#0a0a0a1a', '#fafafa1a'],
-      stone: ['#0c0a091a', '#fafaf91a'],
-      zinc: ['#09090b1a', '#fafafa1a'],
-      gray: ['#0307121a', '#f9fafb1a'],
-      slate: ['#0206181a', '#f8fafc1a'],
-    },
-    'secondary-mix': SECONDARY_MIX,
-  },
-  rhea: {
-    'card-ring': {
-      neutral: ['#0a0a0a0d', '#fafafa1a'],
-      stone: ['#0c0a090d', '#fafaf91a'],
-      zinc: ['#09090b0d', '#fafafa1a'],
-      gray: ['#0307120d', '#f9fafb1a'],
-      slate: ['#0206180d', '#f8fafc1a'],
-    },
-    'secondary-mix': SECONDARY_MIX,
-    'ring-30': {
-      neutral: ['#a1a1a14d', '#7373734d'],
-      stone: ['#a6a09b4d', '#79716b4d'],
-      zinc: ['#9f9fa94d', '#71717b4d'],
-      gray: ['#99a1af4d', '#6a72824d'],
-      slate: ['#90a1b94d', '#6a72824d'],
-    },
-  },
+  nova: GENERATED.nova,
+  rhea: GENERATED.rhea,
 }
 
 /** The names a style's palette leaves out, for the names that replace them. */
