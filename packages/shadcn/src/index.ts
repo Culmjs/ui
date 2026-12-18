@@ -29,7 +29,7 @@ import { inputBlock } from './blocks/input.ts'
 import { inputGroupBlock } from './blocks/input-group.ts'
 import { itemBlock } from './blocks/item.ts'
 import { itemGroupBlock } from './blocks/item-group.ts'
-import { kbd } from './blocks/kbd.ts'
+import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock } from './blocks/label.ts'
 import { markerBlock } from './blocks/marker.ts'
 import { separator } from './blocks/separator.ts'
@@ -49,7 +49,7 @@ const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): All
 const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
-const inStyle = (style: StyleName): Record<string, BlockDef> => (style === 'new-york' ? {} : { 'shadcn.button': buttonKit(style).block, 'shadcn.card': cardKit(style) })
+const inStyle = (style: StyleName): Record<string, BlockDef> => (style === 'new-york' ? {} : { 'shadcn.button': buttonKit(style).block, 'shadcn.card': cardKit(style), 'shadcn.kbd': kbdKit(style) })
 
 /** The blocks converted to style tables (src/styles/): each is built per style, and has a reference page, an exact spec and a digest in every style but New York (`__tests__/styles.spec.ts` checks the files). */
 export const CONVERTED: readonly string[] = Object.keys(inStyle('nova'))

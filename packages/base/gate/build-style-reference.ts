@@ -303,8 +303,9 @@ type Page = (of: (component: string) => Classes, head: string) => string
 const buttonOf = (of: (c: string) => Classes, variant: string, size: string, label: string) =>
   `<button data-slot="button" class="${of('button').variant(variant, size)}">${label}</button>`
 
-export const PAGES: Record<string, { page: Page }> = {
+export const PAGES: Record<string, { note: string; page: Page }> = {
   button: {
+    note: 'Children 1-6 are the variants at size default, 7-14 the sizes at variant default.',
     page: (of, head) => `${head}
 <main>
   <div class="flex flex-col items-start gap-4 p-6">
@@ -314,6 +315,7 @@ ${[...VARIANTS.map((v) => buttonOf(of, v, 'default', 'Button')), ...SIZES.map((s
 `,
   },
   card: {
+    note: "Children 1 and 2 of the column: the card with a title, description, content and footer button; the same with a CardAction (the link button, as in shadcn's login-form block).",
     page: (of, head) => {
       const c = of('card')
       const part = (slot: string, inner: string) => `<div data-slot="${slot}"${c.attrs(slot)} class="${c.slot(slot)}">${inner}</div>`
@@ -338,6 +340,25 @@ ${card(true)}
 </main>
 `
     },
+  },
+}
+
+PAGES.kbd = {
+  note: 'Children of the column: a single key, a wider single key, a KbdGroup of three keys.',
+  page: (of, head) => {
+    const k = of('kbd')
+    const key = (words: string, indent = '    ') => `${indent}<kbd data-slot="kbd" class="${k.slot('kbd')}">${words}</kbd>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${key('K')}
+${key('Ctrl')}
+    <kbd data-slot="kbd-group" class="${k.slot('kbd-group')}">
+${['Ctrl', 'Shift', 'K'].map((w) => key(w, '      ')).join('\n')}
+    </kbd>
+  </div>
+</main>
+`
   },
 }
 
@@ -381,7 +402,7 @@ export async function build(style: RefStyle, component: string, opts: { src: str
   const tools: Tools = { rules, merge: await twMergeOf(), dropped: new Set() }
   const source = `bases/${flavour}/ui/${component}.tsx`
   const head = `<!-- shadcn-ui/ui apps/v4/registry/${source} at ${PIN}: each class string with every cn-* name replaced by its @apply list from registry/styles/style-${style}.css, merged as cn() merges (tailwind-merge).
-     ${component === 'button' ? 'Children 1-6 are the variants at size default, 7-14 the sizes at variant default.' : 'Children 1 and 2 of the column: the card with a title, description, content and footer button; the same with a CardAction (the link button, as in shadcn\'s login-form block).'}
+     ${entry.note}
      Made by gate/build-style-reference.ts; do not edit by hand. -->`
   const html = entry.page((name) => classesOf(readSource(join(registry, `bases/${flavour}/ui/${name}.tsx`)), tools), head)
   if (/\bcn-[\w-]+/.test(html.replace(/<!--[\s\S]*?-->/, ''))) throw new Error(`${component}: a cn-* name is left in the page`)

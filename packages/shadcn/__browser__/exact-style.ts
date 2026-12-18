@@ -270,3 +270,49 @@ export function cardSuite(style: StyleName, opts: { todos?: string[] } = {}) {
   }
   return { culmPage, registry, look }
 }
+
+export function kbdSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  for (const t of opts.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = opts.gap ?? (() => undefined)
+  // kbd.html: child 1 is the key "K" (as wide as its minimum), 2 the key "Ctrl" (wider), 3 a KbdGroup of Ctrl, Shift and K
+  const COMPOSITIONS = [
+    { name: 'single key', look: 'key', labels: { label: 'K' } },
+    { name: 'single wide key', look: 'key', labels: { label: 'Ctrl' } },
+    { name: 'KbdGroup of three keys', look: 'group', labels: { label: 'Ctrl', label2: 'Shift', label3: 'K' } },
+  ]
+  let reference: string
+  before(async () => {
+    reference = await refPage(style, 'kbd')
+  })
+  /** The three of kbd.html in the same column: padding 24, gap 16, aligned to the start. */
+  function culmPage(): string {
+    const site = emptySite('Ada', look)
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24, gap: 16, align: 'start' } }
+    root.children = COMPOSITIONS.map((c, i) => {
+      const r = insertBlock(registry, 'shadcn.kbd', c.look, `k${i + 1}`)
+      assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+      let node = r.root
+      for (const [key, value] of Object.entries(c.labels)) {
+        const s = applySetting(registry, node, key, value)
+        assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+        node = s.root
+      }
+      return node
+    })
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  for (const [i, c] of COMPOSITIONS.entries()) {
+    test(`${style} shadcn.kbd ${c.name} matches shadcn in every cell`, { timeout: 180_000 }, async () => {
+      const cells = await gate({ reference, culm: culmPage(), selector: nth(i + 1), states: ['rest'] })
+      assert.equal(cells.length, 6) // 3 widths x 2 schemes
+      assert.deepEqual(fails(cells, (cell) => gap(c.look, cell), `${style} kbd ${c.name}`), [])
+    })
+  }
+}

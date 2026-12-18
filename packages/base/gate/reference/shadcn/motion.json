@@ -18,5 +18,10 @@
  "card": [
   ["transition-all"],
   ["transition-all"]
+ ],
+ "kbd": [
+  [],
+  [],
+  []
  ]
 }

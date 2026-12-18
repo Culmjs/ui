@@ -11,7 +11,8 @@ for (const style of ['nova', 'rhea'] as const) {
   test(`${style}: theme.css is the new-york theme plus the radius scale`, () => {
     assert.equal(read(`shadcn-${style}/theme.css`), themeOf(read('shadcn/theme.css'), style))
   })
-  for (const component of ['button', 'card']) {
+  // every component of PAGES: a recipe added there is covered, and its page must exist in both styles
+  for (const component of Object.keys(PAGES)) {
     test(`${style} ${component}: the committed page is what the generator writes from the pinned source`, { skip: src ? false : 'SHADCN_SRC or TAILWIND_MERGE_DIR is not set' }, async () => {
       const { html, missing } = await build(style, component, { src: src! })
       assert.deepEqual(missing, [])
