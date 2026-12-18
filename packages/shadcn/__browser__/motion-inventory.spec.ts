@@ -69,13 +69,9 @@ const UNPAIRED = ['slider']
 const FORM_BLOCKS = ['shadcn.checkbox', 'shadcn.field', 'shadcn.input', 'shadcn.input-group', 'shadcn.native-select', 'shadcn.radio-group', 'shadcn.switch', 'shadcn.textarea']
 
 // page -> [gap name, what is missing]. A gap has its todo (here or in the spec that names it), a SOURCE.md bullet, a README mark and a bullet in the stable plan (R1).
-const shimmer: [string, string] = ['animate-shimmer', 'the uploading title sweeps a gradient (background-position); the kit draws it still']
 // the tick boxes are the browser's own boxes: there is no border or ring of shadcn's to fade, and the switch has no thumb to slide
 const tick: [string, string] = ['native-appearance', 'the native box has no drawn border or ring to fade (shadcn: checkbox transition-shadow, radio transition-[color,box-shadow])']
 const GAPS: Record<string, [name: string, missing: string]> = {
-  attachment: shimmer,
-  'attachment-sizes': shimmer,
-  'attachment-vertical': shimmer,
   checkbox: tick,
   'radio-group': tick,
   switch: ['native-appearance', 'the thumb slides (shadcn: transition-transform on the thumb, transition-all on the track); the kit has a native tick box with no thumb'],

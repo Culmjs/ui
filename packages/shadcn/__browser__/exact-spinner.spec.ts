@@ -46,7 +46,7 @@ for (const [i, c] of COMPOSITIONS.entries()) {
   })
 }
 
-// mid-cycle: core's motion runtime animates through the Web Animations API, so the gate's pauseAnimations seeks Culm's turn as well as shadcn's (a quarter, a half and three quarters of a turn)
+// mid-cycle: the gate's pauseAnimations seeks Culm's css loop (`animate: 'spin'`, the rotate property) as well as shadcn's (a quarter, a half and three quarters of a turn)
 for (const pause of [250, 500, 750]) {
   test(`shadcn.spinner ${pause} ms into the spin matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
     const counts: string[] = []
@@ -59,7 +59,7 @@ for (const pause of [250, 500, 750]) {
   })
 }
 
-// the still looks write no motion (a surface takes them): drawn at 0 degrees, they match the reference's first frame, and a quarter turn on they do not (the reference moved: the guard that the pause seeks shadcn's animation)
+// the still looks write no loop: drawn at 0 degrees, they match the reference's first frame, and a quarter turn on they do not (the reference moved: the guard that the pause seeks shadcn's animation)
 const STILL = ['still', 'still-muted']
 for (const [i, c] of COMPOSITIONS.entries()) {
   test(`shadcn.spinner ${STILL[i]} matches shadcn's ${c.name} on the first frame in every cell, and is over the gate a quarter turn on`, { timeout: 180_000 }, async (t) => {

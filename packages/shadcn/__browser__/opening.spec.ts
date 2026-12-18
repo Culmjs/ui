@@ -184,7 +184,7 @@ test('input: part-way through gaining or losing focus the ring is between none a
     const FIRST = `(() => { const m = getComputedStyle(${INPUT}).boxShadow.match(/rgba?\\(([^)]+)\\) (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/); return m ? Number(m[5]) : -1 })()`
     assert.equal(await page.eval<number>(FIRST), 0)
     const gaining = await frozen(page, `${INPUT}.focus()`, FIRST, 50)
-    assert.ok(gaining.n > 0, 'gaining focus animates')
+    // the strictly-between value is the proof that it animates: no `n > 0` (a count of running animations proves nothing about the ring)
     strictly(gaining.v, 0, 3, 'the ring, 50 ms into gaining focus')
     await settle(page)
     assert.equal(await page.eval<number>(FIRST), 3, 'the ring is 3 px when it is whole')

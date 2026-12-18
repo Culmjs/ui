@@ -27,7 +27,7 @@ const siteWith = (n: Node) => {
 const find = (n: Node, id: string): Node | undefined => (n.id === id ? n : n.children?.map((c) => find(c, id)).find(Boolean))
 const nodes = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(nodes)]
 
-test('the faq look is a named column with an empty slot holding three details, each with a summary, the name faq, the chevron marker, and one body text', () => {
+test('the faq look is a named column with an empty slot holding three details, each with a summary, the name faq, a summary icon (no marker), and one body text', () => {
   const root = inserted()
   assert.equal(root.kind, 'column')
   assert.equal(root.name, 'FAQ')
@@ -37,8 +37,9 @@ test('the faq look is a named column with an empty slot holding three details, e
   for (const d of root.children!) {
     assert.equal(d.kind, 'details')
     assert.equal(d.props?.name, 'faq')
-    // core's chevron wedge, not lucide's glyph (gap accordion-chevron)
-    assert.equal(d.props?.marker, 'chevron')
+    // lucide's chevron-down as the summary's icon (core beta10 summaryIcon), not core's wedge marker
+    assert.equal(d.props?.marker, 'none')
+    assert.deepEqual(d.props?.summaryIcon, { name: 'chevron-down', size: 16, color: { style: 'shadcn-muted-foreground' }, turn: true })
     assert.equal(typeof d.props?.summary, 'string')
     assert.equal(d.children!.length, 1)
     assert.equal(d.children![0].kind, 'text')
@@ -47,30 +48,41 @@ test('the faq look is a named column with an empty slot holding three details, e
 })
 
 // AccordionItem is `border-b last:border-b-0`; AccordionTrigger `py-4 text-sm font-medium hover:underline`; AccordionContent `text-sm` over `pt-0 pb-4`
-test('each item is shadcn\'s: border-b on all but the last, the trigger\'s py-4 and 14 over 20 text at weight 500, an underline on hover, and the answer at weight 400 with a 16 px gap above it', () => {
+test('each item is shadcn\'s: border-b on all but the last, the trigger (the summary) with py-4 and rounded-md, 14 over 20 text at weight 500, an underline of the summary only on hover, and the answer at weight 400 with pb-4 and no padding above it', () => {
   const [a, b, c] = inserted().children!
   for (const d of [a, b]) assert.deepEqual(d.style?.base?.borderBottom, { width: 1, color: { style: 'shadcn-border' } })
   assert.equal(c.style?.base?.borderBottom, undefined)
   for (const d of [a, b, c]) {
-    assert.deepEqual(d.style?.base?.padding, [16, 0, 16, 0])
+    // the trigger's box is the summary's (py-4, rounded-md = 8 px); the details itself has no padding
+    assert.equal(d.style?.base?.padding, undefined)
+    assert.deepEqual(d.style?.base?.summary, { padding: [16, 0, 16, 0], radius: 8 })
     assert.deepEqual([d.style?.base?.size, d.style?.base?.lineHeight, d.style?.base?.weight], [14, 20 / 14, 500])
-    assert.deepEqual(d.style?.hover, { underline: true })
+    // hover:underline is the trigger's alone: the summary's hover layer, not the item's
+    assert.deepEqual(d.style?.hover, { summary: { underline: true } })
     const answer = d.children![0].style!.base!
-    assert.deepEqual([answer.size, answer.lineHeight, answer.weight, answer.padding], [14, 20 / 14, 400, [16, 0, 0, 0]])
+    assert.deepEqual([answer.size, answer.lineHeight, answer.weight, answer.padding], [14, 20 / 14, 400, [0, 0, 16, 0]])
   }
 })
 
-// the underline of the hover layer is text-decoration on the item, which a block child inherits: a floated answer is outside it (gap accordion-hover-region keeps the rest: the pointer on the answer still underlines the summary)
-test('the answer floats and the item contains the float, so the hover underline stays on the summary', () => {
+// outline-none and focus-visible:ring-[3px] ring-ring/50 on the trigger: core's focus layer of a details writes the outline and the shadow on the summary (beta10 Task 1.8)
+test('keyboard focus draws a 3 px ring-ring/50 shadow on the summary and removes the browser outline', () => {
+  for (const d of inserted().children!) assert.deepEqual(d.style?.focus, { outline: 'none', summary: { shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: { style: 'shadcn-ring-50' } }] } }, d.id)
+  const css = compilePage(siteWith(inserted()), 'home', { registry })
+  assert.ok(css.ok)
+  assert.match(css.css, /summary:where\(:focus-visible\)\{outline:none;box-shadow:0px 0px 0px 3px var\(--s-c-shadcn-ring-50\)\}/)
+})
+
+// the underline is text-decoration on the summary alone, so the answer inherits none: it needs no float and the item no overflow (they were the old design, which the item-level underline needed)
+test('the underline is written on the summary only: the answer neither floats nor is contained, and the item does not clip the focus ring', () => {
   for (const d of inserted().children!) {
-    assert.equal(d.children![0].style?.base?.float, 'start')
-    assert.equal(d.children![0].style?.base?.width, 'fill')
-    assert.equal(d.style?.base?.overflow, 'scroll-y')
+    assert.equal(d.children![0].style?.base?.float, undefined)
+    assert.equal(d.style?.base?.overflow, undefined)
   }
   const css = compilePage(siteWith(inserted()), 'home', { registry })
   assert.ok(css.ok)
-  assert.ok(/text-decoration:underline/.test(css.css), 'the hover layer writes an underline')
-  assert.ok(/float:inline-start/.test(css.css), 'the answer floats')
+  assert.match(css.css, /summary:where\(:hover\)\{text-decoration:underline\}/)
+  assert.ok(!/float:inline-start/.test(css.css), 'no float')
+  assert.ok(!/\.c\d+:where\(:hover\)\{text-decoration:underline\}/.test(css.css), 'no item-level underline')
 })
 
 test('the look validates on emptySite and compiles three named details with summaries and no script but the pointer script', () => {
@@ -138,10 +150,10 @@ test('a fresh insert is as inserted, and so is a text change (question, answer, 
   }
 })
 
-test('the look names palette colours only (shadcn-border, shadcn-foreground), and no hex', () => {
+test('the look names palette colours only (shadcn-border, shadcn-foreground, shadcn-muted-foreground, shadcn-ring-50), and no hex', () => {
   for (const n of nodes(inserted())) {
-    for (const v of [n.style?.base?.color, (n.style?.base?.borderBottom as { color?: unknown } | undefined)?.color]) {
-      if (v !== undefined) assert.ok(/^shadcn-(border|foreground)$/.test((v as { style: string }).style), `${n.id}: ${JSON.stringify(v)}`)
+    for (const v of [n.style?.base?.color, (n.style?.base?.borderBottom as { color?: unknown } | undefined)?.color, (n.props?.summaryIcon as { color?: unknown } | undefined)?.color]) {
+      if (v !== undefined) assert.ok(/^shadcn-(border|foreground|muted-foreground)$/.test((v as { style: string }).style), `${n.id}: ${JSON.stringify(v)}`)
     }
   }
   assert.ok(!JSON.stringify(inserted()).includes('#'))
@@ -197,13 +209,16 @@ test("each item transitions all over 200 ms and slides its answer (core beta10's
   assert.match(page.css, /::details-content\{display:flow-root;height:0;overflow:clip;transition:height 200ms cubic-bezier\(0,0,0\.2,1\) 0ms/)
 })
 
-// core draws the wedge in `summary::after` and turns it over in `[open]` (compile/stylesRules.ts:285-286); markerMs is its transition (compile/stylesRules.ts:274-276), as the trigger's `transition-transform duration-200` is
-test('each item draws a chevron that rotates 180° over 200 ms when opened', () => {
-  for (const d of inserted().children!) assert.deepEqual([d.props?.marker, d.props?.markerMs], ['chevron', 200], d.id)
+// core draws the icon as an svg after the words (.s-si) and turns it in `[open]` (beta10 Task 1.8); markerMs is its transition, as the trigger's `transition-transform duration-200` is; shadcn's `[&[data-state=open]>svg]:rotate-180`
+test('each item draws lucide\'s chevron-down as a 16 px svg after the words that turns 180° over 200 ms when opened, and no marker wedge', () => {
+  for (const d of inserted().children!) assert.deepEqual([d.props?.marker, d.props?.markerMs], ['none', 200], d.id)
   const page = compilePage(siteWith(inserted()), 'home', { registry })
-  assert.ok(page.ok)
-  assert.match(page.css, /summary::after\{content:"";[^}]*transform:rotate\(45deg\);transition-property:transform;transition-duration:200ms\}/)
-  assert.match(page.css, /\[open\]>summary::after\{transform:rotate\(225deg\)\}/)
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  assert.equal(page.html.match(/<summary[^>]*>[^<]*<svg viewBox="0 0 24 24" width="16" height="16"[^>]* class="s-si"><path d="m6 9 6 6 6-6"\/><\/svg><\/summary>/g)?.length, 3)
+  assert.match(page.css, /\.s-si\{flex:none;color:var\(--s-c-shadcn-muted-foreground\);transition-property:transform;transition-duration:200ms\}/)
+  assert.match(page.css, /\[open\]>summary>\.s-si\{transform:rotate\(180deg\)\}/)
+  assert.equal(page.html.match(/<details[^>]* class="[^"]*s-mk-none/g)?.length, 3, 'the browser marker is gone')
+  assert.ok(!/<details[^>]* class="[^"]*s-mk-(end|chevron|plus)/.test(page.html), 'no wedge')
 })
 
 test('setting open=2 starts the second item open', () => {

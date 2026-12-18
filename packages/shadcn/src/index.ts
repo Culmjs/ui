@@ -95,7 +95,7 @@ const plugin: Plugin = {
     { rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' },
     // the alert dialog's trigger is the outline button, 36 px
     { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'trigger' },
-    // Task 11: the other rules culm check measured on every composition of every block (packages/base/gate/reference/SOURCE.md, "Check exceptions"). A part under the contrast floor (3:1) has no entry: the attachment's title in two states and the disabled input group's addon and button (gaps contrast-shimmer, contrast-disabled-addon)
+    // Task 11: the other rules culm check measured on every composition of every block (packages/base/gate/reference/SOURCE.md, "Check exceptions"). A part under the contrast floor (3:1) has no entry: the disabled input group's addon and button (gap contrast-disabled-addon)
     // text: contrast of 3:1 to 4.5:1, shadcn's own colours (muted-foreground on its fills, destructive/80 and /90, the 50% opacity of a disabled control)
     ...allowParts('contrast', 'shadcn.attachment', 'description'),
     ...allowParts('contrast', 'shadcn.avatar', 'initials', 'plateinitials'),
@@ -108,8 +108,6 @@ const plugin: Plugin = {
     ...allowParts('contrast', 'shadcn.message', 'content', 'content2', 'initials', 'initials2'),
     // the bubble's reactions are the emoji shadcn's reaction buttons hold
     ...allowParts('emoji-icon', 'shadcn.bubble', 'r1', 'r2'),
-    // the attachment's title while uploading or processing is shadcn's shimmer: a gradient clipped to the letters
-    ...allowParts('gradient-text', 'shadcn.attachment', 'title'),
     // a list's bullet is a 5 px dot placed 17 px left of its item, in the list's padding (shadcn's `ul` is `ml-6 list-disc`)
     ...allowParts('overflow', 'shadcn.typography', 'i1d', 'i2d', 'i3d'),
     // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
