@@ -4,7 +4,7 @@ import { THEME_BRANDS } from './theme-values.ts'
 
 const look = (name: LookName, label: string): Look => {
   const v = VALUES[name]
-  // core's checkLook wants 4.5:1 for the brand: shadcn's primary of 17 colour themes is under it, so those Looks take the theme's own nearest colour (theme-values.ts, THEME_BRANDS); the palette's shadcn-primary stays shadcn's
+  // core's checkLook wants 4.5:1 for the brand: shadcn's primary of 17 colour themes is under it, so those Looks take the first colour of the theme that passes (theme-values.ts, THEME_BRANDS, THEME_BRAND_FROM); the palette's shadcn-primary stays shadcn's
   const brand = THEME_BRANDS[name] ?? v.primary
   return {
     id: `shadcn-${name}`,

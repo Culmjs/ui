@@ -2,7 +2,7 @@
 // The palette values (palette.ts: VALUES) of the 21 Looks palette.ts does not list: the base colours mauve, olive, mist and taupe, and the 17 colour themes, each on the neutral base.
 // A colour theme is neutral's variables with the theme's primary, primary-foreground, secondary and secondary-foreground over them (create page: { ...neutral, ...theme }); every entry
 // derived from one of those (the opacity entries, tinted) follows. Literal hex like palette.ts, oklch converted by packages/base/src/oklch.ts. [light, dark]. Checked against the
-// committed reference/shadcn-themes/<name>.theme.css by __tests__/looks.spec.ts.
+// committed reference/shadcn-themes/<name>.theme.css by __tests__/themes.spec.ts.
 type Pair = readonly [`#${string}`, `#${string}`]
 
 export const THEME_VALUES = {
@@ -722,7 +722,7 @@ export const THEME_VALUES = {
   },
 } as const satisfies Record<string, Record<string, Pair>>
 
-/** The Look's `brand` where shadcn's primary is under core's 4.5:1 floor on the Look's background (checkLook): the theme's own first colour that passes, [light, dark]. Which colour each is: scripts/parity/build-themes.mjs, CANDIDATES. */
+/** The Look's `brand` where shadcn's primary is under core's 4.5:1 floor on the Look's background (checkLook): the theme's own first colour that passes, [light, dark], in the order of build-themes.mjs's CANDIDATES. */
 export const THEME_BRANDS: Record<string, Pair> = {
   amber: ['#bb4d00', '#fe9a00'],
   blue: ['#1447e6', '#2b7fff'],
@@ -741,4 +741,25 @@ export const THEME_BRANDS: Record<string, Pair> = {
   teal: ['#00786f', '#00bba7'],
   violet: ['#7008e7', '#c4b4ff'],
   yellow: ['#a65f00', '#f0b100'],
+}
+
+/** Which variable of the theme each mode of THEME_BRANDS is, [light, dark]: 'primary' where shadcn's own primary passes. */
+export const THEME_BRAND_FROM: Record<string, readonly [string, string]> = {
+  amber: ['primary', 'sidebar-primary'],
+  blue: ['primary', 'sidebar-primary'],
+  cyan: ['primary', 'sidebar-primary'],
+  emerald: ['primary', 'sidebar-primary'],
+  fuchsia: ['primary', 'sidebar-primary'],
+  green: ['primary', 'sidebar-primary'],
+  indigo: ['primary', 'chart-1'],
+  lime: ['chart-4', 'primary'],
+  orange: ['primary', 'sidebar-primary'],
+  pink: ['primary', 'sidebar-primary'],
+  purple: ['primary', 'sidebar-primary'],
+  red: ['primary', 'sidebar-primary'],
+  rose: ['primary', 'sidebar-primary'],
+  sky: ['primary', 'sidebar-primary'],
+  teal: ['primary', 'sidebar-primary'],
+  violet: ['primary', 'chart-1'],
+  yellow: ['chart-4', 'primary'],
 }

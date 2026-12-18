@@ -96,7 +96,8 @@ const NEW = themes.filter((t) => !['neutral', 'stone', 'zinc'].includes(t.name))
 
 // A Look's `brand` is core's own colour (links, the focus outline), and core's checkLook refuses a Look whose brand has less than 4.5:1 against its background. shadcn's primary of 17 of the colour
 // themes is below that (a dark blue on near-black, a pale lime on white), so a registered Look could not use it. The palette keeps shadcn's --primary (shadcn-primary); the Look's brand is the
-// first of the theme's own colours that passes: primary, sidebar-primary, then chart-3, chart-2, chart-4, chart-1, chart-5. Only the Looks that need it are listed.
+// first of the theme's own colours that passes, in this fixed order: primary, sidebar-primary, then chart-3, chart-2, chart-4, chart-1, chart-5 (not the nearest to the primary: the first that passes).
+// Only the Looks that need it are listed, with the variable each mode took (THEME_BRAND_FROM), which __tests__/themes.spec.ts pins.
 const CANDIDATES = ['primary', 'sidebar-primary', 'chart-3', 'chart-2', 'chart-4', 'chart-1', 'chart-5']
 const bg = (t) => [oklchToHex(t.light.background), oklchToHex(t.dark.background)]
 const look = (t, brand, darkBrand) => ({ id: 'x', name: 'x', family: 'Minimal', headingFont: 'sys:sans', bodyFont: 'sys:sans', corners: 10, dark: 'auto', bg: bg(t)[0], ink: oklchToHex(t.light.foreground), brand, darkBg: bg(t)[1], darkInk: oklchToHex(t.dark.foreground), darkBrand })
@@ -110,10 +111,10 @@ const brandOf = (t, mode) => {
   throw new Error(`${t.name} ${mode}: none of ${CANDIDATES} passes core's brand contrast`)
 }
 const brands = {}
-const brandNote = []
+const from = {}
 for (const t of NEW) {
   const l = brandOf(t, 'light'), d = brandOf(t, 'dark')
-  if (l.c !== 'primary' || d.c !== 'primary') { brands[t.name] = [l.hex, d.hex]; brandNote.push(`${t.name}: light ${l.c}, dark ${d.c}`) }
+  if (l.c !== 'primary' || d.c !== 'primary') { brands[t.name] = [l.hex, d.hex]; from[t.name] = [l.c, d.c] }
 }
 const entry = (o) => `    ${/^[a-z]+$/.test(o[0]) ? o[0] : `'${o[0]}'`}: ['${o[1][0]}', '${o[1][1]}'],`
 const tables = NEW.map((t) => `  ${t.name}: {\n${Object.entries(values(t)).map(entry).join('\n')}\n  },`).join('\n')
@@ -121,16 +122,21 @@ fs.writeFileSync(path.join(KIT_ROOT, 'packages/shadcn/src/theme-values.ts'), `//
 // The palette values (palette.ts: VALUES) of the 21 Looks palette.ts does not list: the base colours mauve, olive, mist and taupe, and the 17 colour themes, each on the neutral base.
 // A colour theme is neutral's variables with the theme's primary, primary-foreground, secondary and secondary-foreground over them (create page: { ...neutral, ...theme }); every entry
 // derived from one of those (the opacity entries, tinted) follows. Literal hex like palette.ts, oklch converted by packages/base/src/oklch.ts. [light, dark]. Checked against the
-// committed reference/shadcn-themes/<name>.theme.css by __tests__/looks.spec.ts.
+// committed reference/shadcn-themes/<name>.theme.css by __tests__/themes.spec.ts.
 type Pair = readonly [\`#\${string}\`, \`#\${string}\`]
 
 export const THEME_VALUES = {
 ${tables}
 } as const satisfies Record<string, Record<string, Pair>>
 
-/** The Look's \`brand\` where shadcn's primary is under core's 4.5:1 floor on the Look's background (checkLook): the theme's own first colour that passes, [light, dark]. Which colour each is: scripts/parity/build-themes.mjs, CANDIDATES. */
+/** The Look's \`brand\` where shadcn's primary is under core's 4.5:1 floor on the Look's background (checkLook): the theme's own first colour that passes, [light, dark], in the order of build-themes.mjs's CANDIDATES. */
 export const THEME_BRANDS: Record<string, Pair> = {
 ${Object.entries(brands).map(([n, p]) => `  ${n}: ['${p[0]}', '${p[1]}'],`).join('\n')}
+}
+
+/** Which variable of the theme each mode of THEME_BRANDS is, [light, dark]: 'primary' where shadcn's own primary passes. */
+export const THEME_BRAND_FROM: Record<string, readonly [string, string]> = {
+${Object.entries(from).map(([n, p]) => `  ${n}: ['${p[0]}', '${p[1]}'],`).join('\n')}
 }
 `)
 
@@ -155,7 +161,7 @@ else {
 //   card-ring     the Look's --foreground at 10% (Nova) or 5% and 10% (Rhea)
 //   ring-30       the Look's --ring at 30% (Rhea)
 //   secondary-mix color-mix(in oklch, var(--secondary), var(--foreground) 5%) as Chrome paints it (scripts/parity/paint-secondary-mix.mts; __browser__/themes.spec.ts paints it again and compares)
-// Checked against palette.ts's values by __tests__/looks.spec.ts.
+// Checked against palette.ts's values by __tests__/themes.spec.ts.
 type Pair = readonly [\`#\${string}\`, \`#\${string}\`]
 
 export const EXTRA = {
@@ -168,5 +174,5 @@ ${body('rhea')}
 } as const satisfies Record<string, Record<string, Record<string, Pair>>>
 `)
 }
-console.log(brandNote.join('\n'))
+console.log(Object.entries(from).map(([n, p]) => `${n}: light ${p[0]}, dark ${p[1]}`).join('\n'))
 console.log(`${themes.length} theme.css files, ${NEW.length} palette tables${mix ? ', styles/theme-extra.ts' : ''}`)

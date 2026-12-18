@@ -2,7 +2,7 @@
 //   card-ring     the Look's --foreground at 10% (Nova) or 5% and 10% (Rhea)
 //   ring-30       the Look's --ring at 30% (Rhea)
 //   secondary-mix color-mix(in oklch, var(--secondary), var(--foreground) 5%) as Chrome paints it (scripts/parity/paint-secondary-mix.mts; __browser__/themes.spec.ts paints it again and compares)
-// Checked against palette.ts's values by __tests__/looks.spec.ts.
+// Checked against palette.ts's values by __tests__/themes.spec.ts.
 type Pair = readonly [`#${string}`, `#${string}`]
 
 export const EXTRA = {
