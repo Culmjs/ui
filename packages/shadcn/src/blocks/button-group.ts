@@ -1,6 +1,7 @@
 import type { BlockDef, Node } from '@culmjs/core'
 import { c } from '../palette.ts'
 import { styleOf, variantLayers, VARIANTS } from './button.ts'
+import type { ButtonVariant } from '../styles/button.ts'
 import { chooseOf, labels, paths } from './style.ts'
 
 // shadcn.button-group: shadcn v4 (new-york) button-group.tsx at c666d3cf. ButtonGroup is `flex w-fit items-stretch`, `flex-col` when vertical; the buttons are shadcn.button's (R6), and the group
@@ -24,7 +25,7 @@ const radiusOf = (o: Orientation, first: boolean, last: boolean): Radius => {
 const px = (n: number) => ({ n, unit: 'px' as const })
 
 // A link defaults to the home page: a button with no link compiles to an <a> with no href on a site.
-const button = (id: string, o: Orientation, i: number, n: number, variant: string, label: string): Node => {
+const button = (id: string, o: Orientation, i: number, n: number, variant: ButtonVariant, label: string): Node => {
   const style = styleOf(variant)
   style.base!.radius = radiusOf(o, i === 0, i === n - 1)
   // items-stretch in a column: each button is as wide as the widest (a `fit` width would not stretch)
@@ -55,7 +56,7 @@ const textPart = (o: Orientation, i: number, n: number): Node => ({
   children: [{ id: 'tl', kind: 'text', name: 'Text label', slot: {}, props: { level: 'span', runs: [{ text: 'Page' }] }, style: { base: { size: 14, lineHeight: 20 / 14, weight: 500 } } }],
 })
 
-const group = (o: Orientation, parts: Part[], variant: string): Node => {
+const group = (o: Orientation, parts: Part[], variant: ButtonVariant): Node => {
   let b = 0
   const kids = parts.map((p, i) => {
     if (p === 'separator') return separator(o)

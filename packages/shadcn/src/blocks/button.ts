@@ -1,6 +1,6 @@
 import type { BlockDef, Node } from '@culmjs/core'
 import { chooseOf, labels, merged, paths, type Layers } from './style.ts'
-import { buttonValues, type IconSize, type TextSize } from '../styles/button.ts'
+import { BUTTON_SIZES, BUTTON_VARIANTS, buttonValues, type ButtonSize, type ButtonVariant, type IconSize, type TextSize } from '../styles/button.ts'
 import type { StyleName } from '../styles/index.ts'
 
 // shadcn.button, built from the style's table (styles/button.ts).
@@ -11,9 +11,9 @@ const transition = { what: 'all', ms: 150, ease: 'smooth' } as const
 
 /** The pieces of the button in a style: its layers per variant and size, the style of one button, and the block. */
 export type ButtonKit = {
-  variants: Record<string, Layers>
-  sizes: Record<string, Layers>
-  styleOf: (variant?: string, size?: string) => NonNullable<Node['style']>
+  variants: Record<ButtonVariant, Layers>
+  sizes: Record<ButtonSize, Layers>
+  styleOf: (variant?: ButtonVariant, size?: ButtonSize) => NonNullable<Node['style']>
   buttonStyle: NonNullable<Node['style']>
   block: BlockDef
 }
@@ -46,11 +46,11 @@ export function buttonKit(style: StyleName): ButtonKit {
       ...(s.radius ? { radius: s.radius - edge } : {}),
     },
   })
-  const sizes: Record<string, Layers> = Object.fromEntries(Object.entries(v.sizes).map(([k, s]) => [k, 'n' in s ? square(s) : tall(s)]))
+  const sizes = Object.fromEntries(BUTTON_SIZES.map((k) => [k, 'n' in v.sizes[k] ? square(v.sizes[k] as IconSize) : tall(v.sizes[k] as TextSize)])) as Record<ButtonSize, Layers>
 
   /** The style of a button: the style's corners, a centred row, the variant, then the size. Shared with the buttons of other blocks. */
   // `dark` is always present, empty where the variant sets nothing there: choosing a variant clears paths but leaves the layer, so the tree must start with it.
-  const styleOf = (variant = 'default', size = 'default'): NonNullable<Node['style']> =>
+  const styleOf = (variant: ButtonVariant = 'default', size: ButtonSize = 'default'): NonNullable<Node['style']> =>
     structuredClone(merged({ base: { weight: 500, radius: v.radius - edge, justify: 'center', align: 'center', nowrap: true, transition }, ...v.start }, variants[variant], sizes[size]))
   const buttonStyle = styleOf()
 
@@ -67,8 +67,8 @@ export function buttonKit(style: StyleName): ButtonKit {
     version: 2,
     name: 'Button',
     category: 'actions',
-    guide:
-      'A button as shadcn draws it. Settings: label, link, variant (default, secondary, outline, ghost, destructive, link), size (default, xs, sm, lg, icon, icon-xs, icon-sm, icon-lg) and icon (a core icon name). A default button is 36 px tall. An icon size is a square for one icon: it draws a star and no visible label, which becomes its name for screen readers. A size change clears the icon: choose the size first, then the icon. With no link it is a <button>.',
+    // the numbers in a guide come from the style's table: an agent reads it, and Nova's default button is 32 px
+    guide: `A button as shadcn draws it. Settings: label, link, variant (${BUTTON_VARIANTS.join(', ')}), size (${BUTTON_SIZES.join(', ')}) and icon (a core icon name). A default button is ${(v.sizes.default as TextSize).h} px tall. An icon size is a square for one icon: it draws a star and no visible label, which becomes its name for screen readers. A size change clears the icon: choose the size first, then the icon. With no link it is a <button>.`,
     looks: [
       {
         id: 'default',
@@ -134,8 +134,8 @@ export const ICON_NAMES = [
 const newYork = buttonKit('new-york')
 
 /** A variant's layers (shared with the blocks that write a button's variant). */
-export const variantLayers = (v: string): Layers => newYork.variants[v]
-export const VARIANTS = Object.keys(newYork.variants)
+export const variantLayers = (v: ButtonVariant): Layers => newYork.variants[v]
+export const VARIANTS: readonly ButtonVariant[] = BUTTON_VARIANTS
 /** The New York button; a block in another style takes that style's from buttonKit. */
 export const styleOf = newYork.styleOf
 /** The default variant at the default size, shared with the submit button of shadcn.form and the action of shadcn.card. */
