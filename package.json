@@ -6,6 +6,7 @@
     "test": "npm run test --workspaces --if-present",
     "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
     "test:browser": "npm run test:browser --workspaces --if-present",
-    "gallery": "node --import tsx scripts/gallery.mts"
+    "gallery": "node --import tsx scripts/gallery.mts",
+    "parity": "node --import tsx scripts/parity-site.mts"
   }
 }

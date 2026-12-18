@@ -1,26 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFile } from 'node:fs/promises'
-import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { CULM, kitSite, removeSite } from '../__tests__/fixture.ts'
-import { openPage } from '@culmjs/ui-base'
+import { openPage, serveDir } from '@culmjs/ui-base'
 
 // The page loads /_culm/tools.js by an absolute path, so it is served over http from the built folder.
 test('on the built fixture the reading bar starts at 0 and its fill grows as the page scrolls', async () => {
   const site = await kitSite()
-  const server = createServer((req, res) => {
-    const path = req.url === '/' ? '/index.html' : req.url!.split('?')[0]
-    readFile(join(site, 'dist', path)).then(
-      (body) => res.writeHead(200, { 'content-type': path.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(body),
-      () => res.writeHead(404).end(),
-    )
-  })
-  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+  const server = await serveDir(join(site, 'dist')) // lazily: the folder is built below
   try {
     execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe', timeout: 120_000 })
-    const page = await openPage(`http://127.0.0.1:${(server.address() as { port: number }).port}/`, 1280, 800)
+    const page = await openPage(`http://127.0.0.1:${server.port}/`, 1280, 800)
     try {
       const widths = () => page.eval<{ reading: number; top: number; docTop: number; scrollY: number; viewport: number; room: number; drawn: boolean }>(`(() => {
         const f = document.querySelector('[data-s-on="scroll:progress:page"]'), root = f.parentElement.parentElement, r = root.getBoundingClientRect()
@@ -44,7 +35,7 @@ test('on the built fixture the reading bar starts at 0 and its fill grows as the
       await page.close()
     }
   } finally {
-    server.close()
+    await server.close()
     await removeSite(site)
   }
 })

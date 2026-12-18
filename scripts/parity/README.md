@@ -31,3 +31,7 @@ Then run `node --import tsx --test packages/shadcn/__tests__/parity.spec.ts`. Th
 - `build-map.mjs`: the rules for every other row, and `writeNames()` at the end.
 
 A `have` row must name a block the plug-in registers, and a look that block has. A row whose block exists is never `missing`. Do not bend the spec: fix the rule here and regenerate.
+
+## The site
+
+`npm run parity -- <outDir>` draws the parity site from `names.json` (`scripts/parity-site.mts`; the exact settings of each built cell are in `scripts/parity-have.mts`). It builds a Culm site of small frame pages, then writes the html into `<outDir>/dist`. Serve `dist` over http (a page reads its frames to size them). `__tests__/parity-site.spec.ts` checks the pages and counts; `__browser__/parity-site.spec.ts` loads every built cell's frame in Chrome.
