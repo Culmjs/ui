@@ -39,4 +39,19 @@ const newYork: CardValues = {
   body: { size: 16, lineHeight: 1.5 },
 }
 
-export const cardValues: Record<StyleName, CardValues> = { 'new-york': newYork }
+// nova: registry/styles/style-nova.css (.cn-card*) over bases/base/ui/card.tsx. --card-spacing is 4 (16 px); text-sm on the card; the title is text-base leading-snug font-medium.
+const nova: CardValues = {
+  pad: 16,
+  gap: 16,
+  radius: 14,
+  headGap: 4,
+  padOn: 'parts',
+  edge: 'ring',
+  ring: 'card-ring',
+  shadow: false,
+  footer: 'band',
+  title: { size: 16, weight: 500, lineHeight: 1.375 },
+  body: { size: 14, lineHeight: 20 / 14 },
+}
+
+export const cardValues: Record<StyleName, CardValues> = { 'new-york': newYork, nova }

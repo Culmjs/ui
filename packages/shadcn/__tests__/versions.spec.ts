@@ -2,15 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { createRegistry, insertBlock } from '@culmjs/core'
-import ui from '../src/index.ts'
+import ui, { makePlugin } from '../src/index.ts'
+import { STYLES, type StyleName } from '../src/styles/index.ts'
 
 const registry = createRegistry()
 registry.use(ui)
 
 /** A short digest of the JSON of every look's inserted tree (the origin is left out: it carries the version, which is recorded beside the digest). */
-const digest = (id: string) => {
-  const trees = registry.block(id)!.looks.map((l) => {
-    const r = insertBlock(registry, id, l.id, 'v1')
+const digest = (id: string, reg = registry) => {
+  const trees = reg.block(id)!.looks.map((l) => {
+    const r = insertBlock(reg, id, l.id, 'v1')
     assert.ok(r.ok, `${id} ${l.id}`)
     const { origin: _origin, ...tree } = r.root
     return tree
@@ -86,3 +87,32 @@ for (const b of ui.blocks ?? []) {
 test('the digest is stable: two inserts of a block give the same one', () => {
   for (const b of ui.blocks ?? []) assert.equal(digest(b.id), digest(b.id), b.id)
 })
+
+// A block converted to styles (src/styles/) has one tree per style and ONE version, shared by all of them. The recorded version above is that version.
+// Any style's tree changed (a digest below differs): bump the block's version once, add a README Migration line saying which style changed, and record the new digest here.
+// New York's digest is the one in RECORDED above (a style table must never move it); the others are recorded here, per style.
+const STYLE_DIGESTS: Record<Exclude<StyleName, 'new-york'>, Record<string, string>> = {
+  nova: { 'shadcn.button': 'b8507358a1d3', 'shadcn.card': '5cbcba1830d5' },
+}
+
+for (const style of STYLES.filter((s): s is Exclude<StyleName, 'new-york'> => s !== 'new-york')) {
+  const plugin = makePlugin(style)
+  const reg = createRegistry()
+  reg.use(plugin)
+  for (const [id, recorded] of Object.entries(STYLE_DIGESTS[style])) {
+    test(`${id} in ${style}: the inserted tree matches its recorded digest, at the version every style shares`, () => {
+      const now = digest(id, reg)
+      assert.equal(
+        now,
+        recorded,
+        `${id} in ${style}: the inserted tree changed (digest ${now}, recorded ${recorded}), so bump the block's version once for every style (now ${reg.block(id)!.version}), add a README Migration line, and record the new digest in __tests__/versions.spec.ts`,
+      )
+      assert.equal(reg.block(id)!.version, RECORDED[id][0], `${id} in ${style}: the version is not the one New York records (one shared version per block)`)
+    })
+  }
+  test(`${style}: a block not converted to styles is the New York tree (same digest)`, () => {
+    const reg2 = createRegistry()
+    reg2.use(plugin)
+    for (const b of ui.blocks ?? []) if (!(b.id in STYLE_DIGESTS[style])) assert.equal(digest(b.id, reg2), digest(b.id), b.id)
+  })
+}

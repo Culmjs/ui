@@ -205,7 +205,7 @@ export const TRANSPARENT: Hex = '#00000000'
 /** shadcn's `bg-black/50`, the overlay of a dialog, as a literal like TRANSPARENT and not a palette slot (the palette is at core's cap of 32). It is #00000071, not #00000080: a modal `<dialog>` also gets the browser's own `::backdrop` (`rgba(0,0,0,.1)`, the HTML standard's rendering rules, and core has no `::backdrop` rule), so the dialog's own fill must cover what is left: 0.9 x (1 - 113/255) = 0.501 of the page shows, as under shadcn's one 50% layer. The measurement is in SOURCE.md (the dialog backdrop). */
 export const OVERLAY: Hex = '#00000071'
 
-const NAME = (k: string) => {
+export const NAME = (k: string) => {
   const m = /^(.*?)(?:-(\d+))?$/.exec(k)!
   const s = m[1].replace(/-/g, ' ')
   return `${s[0].toUpperCase()}${s.slice(1)}${m[2] ? ` ${m[2]}%` : ''}`
