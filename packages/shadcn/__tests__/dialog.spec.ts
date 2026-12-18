@@ -167,6 +167,8 @@ test('it is the shadcn.dialog guide: 500 characters or fewer, says it is site on
   const g = registry.blocks().find((b) => b.id === 'shadcn.dialog')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/site only/i.test(g) && /cancelLabel, saveLabel/.test(g))
+  // review I2: the panel's 13 px only sets the width, and text a site adds inside inherits it
+  assert.ok(/text size of 13/.test(g) && /set its own size/.test(g), g)
 })
 
 // Only the trigger is drawn on a closed page, so it is the only button culm check reads: it has the tap-target allow. Cancel, Save changes and the footer Close are 36 px but never read (no entry: the allow list is what check measured); the close X is 16 px, under the 24 px floor (gap tap-floor).

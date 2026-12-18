@@ -167,6 +167,8 @@ test('the guide is 500 characters or fewer, says it is site only, and names the 
   const g = registry.blocks().find((b) => b.id === 'shadcn.alert-dialog')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/site only/i.test(g) && /cancelLabel, actionLabel, actionLink/.test(g) && /size \(default or sm\)/.test(g) && /media/.test(g) && /icon/.test(g))
+  // review I2: the panel's 13 px only sets the width, and text a site adds inside inherits it
+  assert.ok(/text size of 13/.test(g) && /set its own size/.test(g), g)
 })
 
 // size sm: max-w-xs, the header centred at every width, the footer `grid grid-cols-2` (two buttons side by side in written order at every width).

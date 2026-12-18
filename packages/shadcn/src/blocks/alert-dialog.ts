@@ -101,7 +101,7 @@ export const alertDialog: BlockDef = {
   name: 'Alert dialog',
   category: 'containers',
   guide:
-    'A modal alert: dimmed backdrop, title, description, Cancel and Continue. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, actionLabel, actionLink (the home page at first), cancelVariant, actionVariant (any button variant; size sm fits the default pair), size (default or sm), media (an icon square, hidden at first) and icon (its name). Cancel closes it and takes no link. Escape and Cancel close it and return focus to the trigger.',
+    'A modal alert: dimmed backdrop, title, description, Cancel and Continue. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, actionLabel, actionLink (home at first), cancelVariant, actionVariant (any button variant; sm fits the pair), size (default or sm), media (icon square, hidden) and icon (its name). Cancel closes it and takes no link. Its text size of 13 only sets the width: text you add must set its own size. Escape and Cancel close it.',
   looks: [{ id: 'default', name: 'Default', tree }],
   settings: [
     text1('label', 'Trigger label', 'trigger.props.label'),
