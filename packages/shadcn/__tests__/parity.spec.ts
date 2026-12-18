@@ -78,21 +78,18 @@ test('parity: a null kitId is only on an example of another docs page, and it li
   }
 })
 
-test('parity: an example on another docs page that has the name of a component or AI Element example is that row, status and all', () => {
-  const owners = new Map<string, Row[]>()
-  for (const r of names.rows) if (r.kind === 'preview' && r.section !== 'other-docs') owners.set(r.shadcn, [...(owners.get(r.shadcn) ?? []), r])
-  const fields = ['kitId', 'status', 'look', 'settings', 'note'] as const
-  for (const r of names.rows.filter((x) => x.section === 'other-docs')) {
-    const own = owners.get(r.shadcn)
-    if (!own) continue
-    // a name on two component pages (button-group-demo): the row is one of them
-    assert.ok(own.some((o) => fields.every((k) => r[k] === o[k])), `${who(r)} has the name of an example on ${own.map((o) => `${o.section}/${o.page}`).join(' and ')}, but is not a copy of any (kitId, status, look, settings, note)`)
+test('parity: one example name has one status and one kitId on every page it is on', () => {
+  const byName = new Map<string, Row[]>()
+  for (const r of names.rows) if (r.kind === 'preview') byName.set(r.shadcn, [...(byName.get(r.shadcn) ?? []), r])
+  for (const [name, rows] of byName) {
+    const same = rows.every((r) => r.status === rows[0].status && r.kitId === rows[0].kitId)
+    assert.ok(same, `the example "${name}" is on ${rows.length} pages with different status or kitId: ${rows.map((r) => `${r.section}/${r.page} ${r.status} ${r.kitId}`).join('; ')}`)
   }
 })
 
 // The names themselves, not only how many: a name that is renamed, dropped, duplicated at another order or moved to another page changes this.
 // To see what moved, regenerate (scripts/parity/README.md) and read `git diff packages/shadcn/parity/names.json`. Change the hash on purpose only.
-const NAMES_SHA256 = '87b660ddb90d0a72a11fd29738c9a2c4ef1e7c46ff4d68b5e6eaaaa1ba323e82'
+const NAMES_SHA256 = '314b40df64759b0a565d552e0315e5bf530eddd8b74da5814fa09fba30662b24'
 test('parity: the sorted names (kind, section, page, name, order, status) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -100,10 +97,10 @@ test('parity: the sorted names (kind, section, page, name, order, status) are pi
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 68, partial: 298, missing: 532, 'not-applicable': 11 }
+const BY_STATUS = { have: 68, partial: 299, missing: 532, 'not-applicable': 10 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
-  preview: { have: 57, partial: 270, missing: 324, 'not-applicable': 1 },
+  preview: { have: 57, partial: 271, missing: 324 },
   component: { have: 11, partial: 24, missing: 31, 'not-applicable': 1 },
   'ai-element': { missing: 21 },
   block: { missing: 27, 'not-applicable': 9 },

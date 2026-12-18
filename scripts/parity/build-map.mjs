@@ -278,6 +278,13 @@ for (const d of otherDocs) {
     otherRows.push(rr)
   }
 }
+// One example name has one status and one kitId on every page it is on: a component page that shows another page's example (card-rtl on direction) copies the owner too.
+for (const r of mapping) {
+  if (r.kind !== 'preview' || r.section === 'other-docs') continue
+  const o = ownerOf(r.shadcn)
+  if (o === r || (o.status === r.status && o.kitId === r.kitId)) continue
+  Object.assign(r, { kitId: o.kitId, status: o.status, look: o.look ?? null, settings: o.settings ?? null, note: `This is the ${o.page} example ${r.shadcn}, which the ${r.page} page also shows. ${o.note}` })
+}
 // kit-only ui files: components in new-york-v4/ui with no docs page (the `form` ui file)
 const docsSlugs = new Set(components.map((c) => c.slug))
 const uiOnly = ls(`${V4}/registry/new-york-v4/ui`).filter((f) => f.endsWith('.tsx')).map((f) => f.replace('.tsx', '')).filter((n) => !docsSlugs.has(n))

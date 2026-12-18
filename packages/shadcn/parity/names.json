@@ -14,16 +14,15 @@
   },
   "byStatus": {
    "have": 68,
-   "partial": 298,
+   "partial": 299,
    "missing": 532,
-   "not-applicable": 11
+   "not-applicable": 10
   },
   "byKindStatus": {
    "preview": {
     "have": 57,
-    "partial": 270,
-    "missing": 324,
-    "not-applicable": 1
+    "partial": 271,
+    "missing": 324
    },
    "component": {
     "have": 11,
@@ -2557,11 +2556,11 @@
     "base": "base-nova",
     "aria": "aria-nova"
    },
-   "kitId": "shadcn.button",
+   "kitId": "shadcn.button-group",
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu (no kit block) beside shadcn.button"
+   "note": "This is the button-group example button-group-demo, which the button page also shows. needs dropdown-menu (no kit block) beside shadcn.button-group"
   },
   {
    "shadcn": "button-aschild",
@@ -5987,11 +5986,11 @@
     "base": "base-nova",
     "aria": "aria-nova"
    },
-   "kitId": "shadcn.direction",
-   "status": "not-applicable",
+   "kitId": "shadcn.card",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "Direction is a React context provider (DirectionProvider, useDirection): nothing to draw"
+   "note": "This is the card example card-rtl, which the direction page also shows. RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)"
   },
   {
    "shadcn": "direction",
@@ -8687,11 +8686,11 @@
     "base": "base-nova",
     "aria": "aria-nova"
    },
-   "kitId": "shadcn.label",
+   "kitId": "shadcn.field",
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.label"
+   "note": "This is the field example field-demo, which the label page also shows. needs select (no kit block) beside shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator"
   },
   {
    "shadcn": "label-rtl",
