@@ -69,3 +69,16 @@ Browser specs: one file at a time, always through the shared slot (`chrome-slot.
 - `npx tsc --noEmit` at the root: clean (it covers `packages/base/gate`, `__tests__` and `__browser__` too).
 - Unit, shadcn: 0 fail. Unit, base: run it **with `SHADCN_SRC` and `TAILWIND_MERGE_DIR` set** (Setup) and report `skipped 0`. Without them 84 of the 96 base tests skip and still count as "0 fail", and the reader's refusals, the guard against reading the wrong cva or class, are not run. The controller reruns it at merge. Browser: each touched file, alone, through the slot; report the counts as provisional.
 - The report lists each pinned cell with its count, each gap with its four places, each reader throw you met.
+
+# Themes (Looks)
+
+A theme is a Look, not a style: it changes colours only, in every style (Nova and Rhea carry the same 26 Looks, with their three renamed colours per Look in `src/styles/theme-extra.ts`). `scripts/parity/README.md` says how the data is made.
+
+| piece | where |
+| --- | --- |
+| the Look and its values | `src/looks.ts` (26 Looks, `THEME_PICKER`), `src/palette.ts` (VALUES: neutral, stone, zinc, gray, slate), `src/theme-values.ts` (the other 21, generated) |
+| reference page | `packages/base/gate/reference/shadcn-themes/cells.html` (a button, a badge, a card and an input, the same for every theme) under `<name>.theme.css` (shadcn's values for the theme) |
+| exact spec | `__browser__/exact-theme.<name>.spec.ts`, a thin call into `exact-theme.ts`: the kit's page under `shadcn-<name>` against the reference page, 1280/834/390, light and dark, MAX_OVER 10 |
+| unit | `__tests__/looks.spec.ts` (the five original Looks from SOURCE.md), `__tests__/themes.spec.ts` (all 26 from the theme.css files) |
+
+A gap in a theme is pinned the way a style's is: `themeSuite(name, { gap: { 'button-default': { hover: { light: n, dark: n } } } })`, `CULM_PINS=1` prints the counts.

@@ -24,8 +24,8 @@ const KIT_ONLY: Record<string, string> = {
   'shadcn.item-group': 'ItemGroup and ItemSeparator, exports of the `item` page',
 }
 
-test('parity: the map holds 909 rows', () => {
-  assert.equal(names.rows.length, 909)
+test('parity: the map holds 935 rows', () => {
+  assert.equal(names.rows.length, 935)
 })
 
 test('parity: every row has a status, and every row that is not `have` has a note', () => {
@@ -71,6 +71,7 @@ test('parity: a row that names a registered block is at least partial', () => {
 const pageSlugs = names.nav.flatMap((s) => (['components', 'ai-elements'].includes(s.id) ? s.pages.map((p) => p.slug) : s.id === 'other-docs' ? s.pages.filter((p) => p.slug.startsWith('utils/')).map((p) => p.slug.slice('utils/'.length)) : []))
 test('parity: a null kitId is only on an example of another docs page that no component, AI Element or utils page owns, and it lists the registered blocks it needs', () => {
   for (const r of names.rows) {
+    if (r.kitId === null && r.kind === 'palette') continue // a Tailwind palette of /colors: data, not a block
     if (r.kitId === null) {
       assert.equal(r.section, 'other-docs', `${who(r)} has no kitId, but only an example on another docs page may have none`)
       assert.equal(r.kind, 'preview', `${who(r)} has no kitId and is not an example`)
@@ -96,7 +97,7 @@ test('parity: one example name has one status and one kitId on every page it is 
 
 // The names themselves, not only how many: a name that is renamed, dropped, duplicated at another order or moved to another page changes this.
 // To see what moved, regenerate (scripts/parity/README.md) and read `git diff packages/shadcn/parity/names.json`. Change the hash on purpose only.
-const NAMES_SHA256 = '7336a16f97f9e753296f50317ea210eda55bab739c34d33a735a33600cebb1bb'
+const NAMES_SHA256 = '86d44397e2bc02fe5421cad26c4c7271c2ca9fde036bb3fb75ed6f5df06463be'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -104,15 +105,16 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 93, partial: 274, missing: 532, 'not-applicable': 10 }
-const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, style: 8, font: 26, 'icon-library': 5 }
+const BY_STATUS = { have: 93, partial: 295, missing: 511, 'not-applicable': 36 }
+const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
   preview: { have: 80, partial: 248, missing: 324 },
   component: { have: 13, partial: 22, missing: 31, 'not-applicable': 1 },
   'ai-element': { missing: 21 },
   block: { missing: 27, 'not-applicable': 9 },
   chart: { missing: 70 },
-  theme: { partial: 3, missing: 21 },
+  theme: { partial: 24 }, // the 24 themes are Looks since W1.B; chart and sidebar colours keep each partial (gap theme-chart-sidebar)
+  palette: { 'not-applicable': 26 }, // the Tailwind palettes of /colors: no kit block, the parity site draws them from scripts/parity/tailwind-colors.json
   style: { missing: 8 },
   font: { missing: 26 },
   'icon-library': { partial: 1, missing: 4 },

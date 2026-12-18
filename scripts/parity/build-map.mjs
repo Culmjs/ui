@@ -329,12 +329,20 @@ for (const c of charts) {
   row({ shadcn: c.name, kind: 'chart', kitId: `shadcn.${c.name}`, status: 'missing', look: null, settings: null, note: `${c.category} chart; needs chart (recharts: an island in the kit's plan) and ${c.usesUi.filter((u) => u !== 'chart').join(', ') || 'no other ui'}; the kit has no chart` })
 }
 // ---- themes
+// The 24 themes are Looks (packages/shadcn/src/looks.ts, values checked against shadcn's themes.ts by __tests__/themes.spec.ts and the gate: __browser__/exact-theme.<name>.spec.ts).
+// A Look sets the 32 palette colours; themes.ts also sets the chart (5) and sidebar (8) variables, which no palette colour holds (gap theme-chart-sidebar, core task 1.11), so a theme is partial until they are.
 const kitLookNames = new Set(kit.looks.map((l) => l.id.replace('shadcn-', '')))
+const themeGap = 'chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)'
 for (const t of themes.baseColors) {
   const have = kitLookNames.has(t.name)
-  row({ shadcn: t.name, kind: 'theme', themeKind: 'base-colour', kitId: `shadcn-${t.name}`, status: have ? 'partial' : 'missing', look: have ? `shadcn-${t.name}` : null, settings: null, note: have ? `the Look sets the 18 variables, their opacity entries and radius 0.625rem; themes.ts also sets chart-1..5 (5) and sidebar* (8) variables, which the kit palette does not hold; values not re-verified against themes.ts here` : 'no Look' })
+  row({ shadcn: t.name, kind: 'theme', themeKind: 'base-colour', kitId: `shadcn-${t.name}`, status: have ? 'partial' : 'missing', look: have ? `shadcn-${t.name}` : null, settings: null, note: have ? `the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; ${themeGap}` : 'no Look' })
 }
-for (const t of themes.colorThemes) row({ shadcn: t.name, kind: 'theme', themeKind: 'colour-theme', kitId: `shadcn-${t.name}`, status: 'missing', look: null, settings: null, note: `a colour theme: sets ${t.setsLight.length} variables in light and ${t.setsDark.length} in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only` })
+for (const t of themes.colorThemes) {
+  const have = kitLookNames.has(t.name)
+  row({ shadcn: t.name, kind: 'theme', themeKind: 'colour-theme', kitId: `shadcn-${t.name}`, status: have ? 'partial' : 'missing', look: have ? `shadcn-${t.name}` : null, settings: null, note: have ? `a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (${t.setsLight.length} variables in light, ${t.setsDark.length} in dark in themes.ts), all 32 palette colours set; ${themeGap}` : `a colour theme: sets ${t.setsLight.length} variables in light and ${t.setsDark.length} in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; no Look` })
+}
+// ---- the Colors page: the Tailwind palettes of shadcn's /colors. The kit has no block for them; the parity site draws the swatches from scripts/parity/tailwind-colors.json.
+for (const name of themes.legacyColorScales) row({ shadcn: name, kind: 'palette', kitId: null, status: 'not-applicable', look: null, settings: null, note: 'a Tailwind palette on shadcn\'s /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json' })
 // ---- styles
 for (const s of styles.styles) row({ shadcn: s.name, kind: 'style', kitId: `shadcn.style.${s.name}`, status: 'missing', look: null, settings: null, note: `css in ${s.css} (${s.cssBytes} bytes); the kit draws the new-york-v4 style, none of the eight` })
 for (const f of fi.fonts) row({ shadcn: f.name, kind: 'font', kitId: `shadcn.font.${f.name}`, status: 'missing', look: null, settings: null, note: `${f.title} (${f.type}); the kit's Looks use sys:sans for both fonts` })
@@ -695,7 +703,7 @@ const gex = gallery.routes.find((r) => r.route === '/examples')
 table(['Example route', 'Title', 'Description', 'ui trees it imports'], gex.children.map((c) => [c.route, c.title, c.description, Object.entries(c.uiTrees).map(([t, u]) => `${t}: ${u.length}`).join('; ')]))
 w('## Themes')
 w()
-table(['Theme', 'Kind', 'Sets (light / dark vars)', 'Radius', 'Status', 'Kit Look'], [...themes.baseColors.map((t) => [t.name, 'base colour', `${t.setsLight.length} / ${t.setsDark.length}`, t.radius, mapping.find((r) => r.kind === 'theme' && r.shadcn === t.name).status, mapping.find((r) => r.kind === 'theme' && r.shadcn === t.name).look ?? '-']), ...themes.colorThemes.map((t) => [t.name, 'colour theme', `${t.setsLight.length} / ${t.setsDark.length}`, t.radius ?? '-', 'missing', '-'])])
+table(['Theme', 'Kind', 'Sets (light / dark vars)', 'Radius', 'Status', 'Kit Look'], [...themes.baseColors.map((t) => [t.name, 'base colour', `${t.setsLight.length} / ${t.setsDark.length}`, t.radius, mapping.find((r) => r.kind === 'theme' && r.shadcn === t.name).status, mapping.find((r) => r.kind === 'theme' && r.shadcn === t.name).look ?? '-']), ...themes.colorThemes.map((t) => [t.name, 'colour theme', `${t.setsLight.length} / ${t.setsDark.length}`, t.radius ?? '-', mapping.find((r) => r.kind === 'theme' && r.shadcn === t.name).status, mapping.find((r) => r.kind === 'theme' && r.shadcn === t.name).look ?? '-'])])
 w('Legacy base colours the site still holds (`_legacy-base-colors.ts`): ' + themes.legacyBaseColors.map((c) => c.name).join(', ') + '. The kit Looks `gray` and `slate` come from there.')
 w()
 w('## Styles, bases, fonts, icons')
@@ -734,8 +742,8 @@ console.log(JSON.stringify({ counts, briefCheck }, null, 1))
 // ===================================================================== names.json
 // Names only, for the kit's parity test and site: no shadcn prose (descriptions, docs text, example source).
 function writeNames() {
-  const SECTION = { block: 'blocks', chart: 'charts', theme: 'themes', style: 'styles', font: 'styles', 'icon-library': 'styles' }
-  const PAGE = { block: 'blocks', chart: 'charts', theme: 'themes', style: 'styles', font: 'fonts', 'icon-library': 'icon-libraries' }
+  const SECTION = { block: 'blocks', chart: 'charts', theme: 'themes', palette: 'colors', style: 'styles', font: 'styles', 'icon-library': 'styles' }
+  const PAGE = { block: 'blocks', chart: 'charts', theme: 'themes', palette: 'colors', style: 'styles', font: 'fonts', 'icon-library': 'icon-libraries' }
   const blockHeading = new Map(blocks.map((b) => [b.name, b.categories[0] === 'authentication' ? b.categories[1] : b.categories[0]]))
   const chartHeading = new Map(charts.map((c) => [c.name, c.category]))
   const fontType = new Map(fi.fonts.map((f) => [f.name, f.type]))
@@ -773,6 +781,7 @@ function writeNames() {
     { id: 'blocks', title: 'Blocks', pages: [page('blocks', 'Blocks')] },
     { id: 'charts', title: 'Charts', pages: [page('charts', 'Charts')] },
     { id: 'themes', title: 'Themes', pages: [page('themes', 'Themes')] },
+    { id: 'colors', title: 'Colors', pages: [page('colors', 'Colors')] },
     { id: 'styles', title: 'Styles', pages: [page('styles', 'Styles'), page('fonts', 'Fonts'), page('icon-libraries', 'Icon libraries')] },
     { id: 'other-docs', title: 'Other docs pages', pages: docPages },
   ]

@@ -34,6 +34,47 @@ ${head}${block(':root', t.light)}\n${block('.dark', t.dark)}\n${tail}`
   fs.writeFileSync(path.join(REF_DIR, `${t.name}.theme.css`), css)
 }
 
+// ---------- the cells every theme's reference page holds: a button (default, secondary), a badge (default, secondary), a card and an input, as the New York pages of those four write them
+// A cell is an element at the column's own indent (4 spaces) in button.html, badge.html, card.html and input.html; the first of each (and the second of button and badge) is copied, class strings verbatim.
+const ref = (f) => fs.readFileSync(path.join(KIT_ROOT, 'packages/base/gate/reference/shadcn', f), 'utf8').split('\n')
+const cellsOf = (f) => {
+  const lines = ref(f)
+  const out = []
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^ {4}<[a-z]/.test(lines[i])) continue
+    const open = lines[i].match(/^ {4}<([a-z]+)/)[1]
+    let j = i
+    if (open === 'input') { out.push([lines[i]]); continue } // a void element: the cell is its one line
+    while (!(lines[j].trimEnd().endsWith(`</${open}>`) && (j === i ? lines[j].includes(`</${open}>`) : /^ {4}<\/[a-z]+>$/.test(lines[j])))) j++
+    out.push(lines.slice(i, j + 1))
+    i = j
+  }
+  return out
+}
+const indent = (cell, by) => cell.map((l) => ' '.repeat(by) + l).join('\n')
+const [btn1, btn2] = cellsOf('button.html')
+const [bdg1, bdg2] = cellsOf('badge.html')
+const [card1] = cellsOf('card.html')
+const [input1] = cellsOf('input.html')
+fs.writeFileSync(path.join(REF_DIR, 'cells.html'), `<!-- The cells of every theme's reference page (the theme is the page's theme.css: <name>.theme.css), class strings verbatim from the New York pages of the same folder's parent (shadcn-ui/ui apps/v4/registry/new-york-v4/ui at c666d3cf934de461faf5ebfb24717cf06ab3bbd5):
+     button.html children 1 and 2 (default, secondary), badge.html children 1 and 2 (default, secondary, as a <span>), card.html child 1 (title, description, content, footer button), input.html child 1 (rest).
+     The column has three children: 1 a column of the two buttons and the two badges (items-start), 2 the card, 3 a form holding the input. Written by scripts/parity/build-themes.mjs. -->
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    <div class="flex flex-col items-start gap-4">
+${indent(btn1, 2)}
+${indent(btn2, 2)}
+${indent(bdg1, 2)}
+${indent(bdg2, 2)}
+    </div>
+${card1.join('\n')}
+    <form class="flex flex-col gap-4">
+${indent(input1, 2)}
+    </form>
+  </div>
+</main>
+`)
+
 // ---------- the palette values: the 18 variables, then the opacity entries and tinted, in palette.ts's order
 const paletteSrc = fs.readFileSync(path.join(KIT_ROOT, 'packages/shadcn/src/palette.ts'), 'utf8')
 const NAMES = [...[...paletteSrc.matchAll(/export const NAMES = \[([^\]]*)\]/g)][0][1].matchAll(/'([^']+)'/g)].map((m) => m[1])

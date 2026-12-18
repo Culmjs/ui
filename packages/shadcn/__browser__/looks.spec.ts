@@ -13,8 +13,8 @@ const rgb = (hex: string) => {
   return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`
 }
 
-test('each of the 5 looks renders shadcn.button default with that look\'s --primary', { timeout: 120_000 }, async () => {
-  assert.equal(ui.looks!.length, 5)
+test('each of the 26 looks renders shadcn.button default with that look\'s --primary', { timeout: 400_000 }, async () => {
+  assert.equal(ui.looks!.length, 26)
   const seen = new Set<string>()
   for (const look of ui.looks!) {
     const name = look.id.slice('shadcn-'.length) as keyof typeof VALUES
@@ -45,5 +45,6 @@ test('each of the 5 looks renders shadcn.button default with that look\'s --prim
       await page.close()
     }
   }
-  assert.equal(seen.size, 10, [...seen].join(' ')) // five bases, light and dark: ten different fills
+  // 26 Looks, light and dark: as many different fills as there are different primaries in the palette tables (a colour theme's dark primary can be another Look's)
+  assert.equal(seen.size, new Set(ui.looks!.flatMap((l) => VALUES[l.id.slice('shadcn-'.length) as keyof typeof VALUES].primary.map((p) => rgb(p)))).size, [...seen].join(' '))
 })

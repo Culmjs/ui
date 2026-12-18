@@ -43,7 +43,7 @@ test('parity site: pages equal nav, every row has one cell on its page, the coun
     // the page list is nav's, no more and no less
     const expected = ['index.html', ...names.nav.flatMap((s) => s.pages.map((p) => file(s.id, p.slug)))].sort()
     assert.deepEqual(await htmlFiles(dist), expected)
-    assert.deepEqual(names.nav.map((s) => s.title).slice(0, 6), ['Components', 'AI Elements', 'Blocks', 'Charts', 'Themes', 'Styles'], 'the sections are in the site\'s order')
+    assert.deepEqual(names.nav.map((s) => s.title).slice(0, 7), ['Components', 'AI Elements', 'Blocks', 'Charts', 'Themes', 'Colors', 'Styles'], 'the sections are in the site\'s order')
 
     // every row is one cell, on its own page
     const seen = new Map<number, string>()
