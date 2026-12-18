@@ -60,6 +60,33 @@
   },
   "total": 935
  },
+ "blockCategories": [
+  {
+   "slug": "sidebar",
+   "name": "Sidebar",
+   "hidden": false
+  },
+  {
+   "slug": "dashboard",
+   "name": "Dashboard",
+   "hidden": true
+  },
+  {
+   "slug": "authentication",
+   "name": "Authentication",
+   "hidden": true
+  },
+  {
+   "slug": "login",
+   "name": "Login",
+   "hidden": false
+  },
+  {
+   "slug": "signup",
+   "name": "Signup",
+   "hidden": false
+  }
+ ],
  "nav": [
   {
    "id": "components",
@@ -2754,30 +2781,27 @@
    "style": "nova"
   },
   {
-   "shadcn": "button-aschild",
+   "shadcn": "button-render",
    "kind": "preview",
    "section": "components",
    "page": "button",
    "order": 14,
-   "heading": "As Child",
+   "heading": "As Link",
    "flavours": [
-    "radix"
+    "base",
+    "aria"
    ],
-   "onlyIn": "radix",
+   "onlyIn": null,
    "styleNames": {
-    "radix": "radix-nova"
+    "base": "base-nova",
+    "aria": "aria-nova"
    },
    "kitId": "shadcn.button",
-   "status": "have",
-   "look": "default",
-   "settings": "label=\"Login\"; link={url:\"/login\"} (a link makes it an <a>)",
-   "note": "",
-   "style": "nova",
-   "builtIn": [
-    "nova",
-    "rhea",
-    "new-york"
-   ]
+   "status": "partial",
+   "look": null,
+   "settings": null,
+   "note": "shadcn.button exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name) Shown on the base and aria pages, not on radix.",
+   "style": "nova"
   },
   {
    "shadcn": "button-rtl",
@@ -2805,27 +2829,30 @@
    "style": "nova"
   },
   {
-   "shadcn": "button-render",
+   "shadcn": "button-aschild",
    "kind": "preview",
    "section": "components",
    "page": "button",
-   "order": 1,
-   "heading": "As Link",
+   "order": 16,
+   "heading": "As Child",
    "flavours": [
-    "base",
-    "aria"
+    "radix"
    ],
-   "onlyIn": null,
+   "onlyIn": "radix",
    "styleNames": {
-    "base": "base-nova",
-    "aria": "aria-nova"
+    "radix": "radix-nova"
    },
    "kitId": "shadcn.button",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "shadcn.button exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name) Shown on the base and aria pages, not on radix.",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Login\"; link={url:\"/login\"} (a link makes it an <a>)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "button",
@@ -5787,11 +5814,34 @@
    "style": "nova"
   },
   {
-   "shadcn": "context-menu-rtl",
+   "shadcn": "context-menu-sides",
    "kind": "preview",
    "section": "components",
    "page": "context-menu",
    "order": 10,
+   "heading": "Sides",
+   "flavours": [
+    "base",
+    "aria"
+   ],
+   "onlyIn": null,
+   "styleNames": {
+    "base": "base-nova",
+    "aria": "aria-nova"
+   },
+   "kitId": "shadcn.context-menu",
+   "status": "missing",
+   "look": null,
+   "settings": null,
+   "note": "no block; kit inventory tier: island Shown on the base and aria pages, not on radix.",
+   "style": "nova"
+  },
+  {
+   "shadcn": "context-menu-rtl",
+   "kind": "preview",
+   "section": "components",
+   "page": "context-menu",
+   "order": 11,
    "heading": "RTL",
    "flavours": [
     "radix",
@@ -5809,29 +5859,6 @@
    "look": null,
    "settings": null,
    "note": "no block; kit inventory tier: island",
-   "style": "nova"
-  },
-  {
-   "shadcn": "context-menu-sides",
-   "kind": "preview",
-   "section": "components",
-   "page": "context-menu",
-   "order": 1,
-   "heading": "Sides",
-   "flavours": [
-    "base",
-    "aria"
-   ],
-   "onlyIn": null,
-   "styleNames": {
-    "base": "base-nova",
-    "aria": "aria-nova"
-   },
-   "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the base and aria pages, not on radix.",
    "style": "nova"
   },
   {
@@ -6390,33 +6417,12 @@
    "style": "rhea"
   },
   {
-   "shadcn": "drawer-scrollable-content",
-   "kind": "preview",
-   "section": "components",
-   "page": "drawer",
-   "order": 2,
-   "heading": "Scrollable Content",
-   "flavours": [
-    "radix"
-   ],
-   "onlyIn": "radix",
-   "styleNames": {
-    "radix": "radix-nova"
-   },
-   "kitId": "shadcn.drawer",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Only the radix page has this preview.",
-   "style": "nova"
-  },
-  {
    "shadcn": "drawer-sides",
    "kind": "preview",
    "section": "components",
    "page": "drawer",
-   "order": 3,
-   "heading": "Sides",
+   "order": 2,
+   "heading": "Position",
    "flavours": [
     "radix",
     "base",
@@ -6436,57 +6442,11 @@
    "style": "rhea"
   },
   {
-   "shadcn": "drawer-dialog",
-   "kind": "preview",
-   "section": "components",
-   "page": "drawer",
-   "order": 4,
-   "heading": "Responsive Dialog",
-   "flavours": [
-    "radix",
-    "base",
-    "aria"
-   ],
-   "onlyIn": null,
-   "styleNames": {
-    "radix": "radix-nova",
-    "base": "base-rhea",
-    "aria": "aria-nova"
-   },
-   "kitId": "shadcn.drawer",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, dialog, input, label",
-   "style": "rhea"
-  },
-  {
-   "shadcn": "drawer-rtl",
-   "kind": "preview",
-   "section": "components",
-   "page": "drawer",
-   "order": 5,
-   "heading": "RTL",
-   "flavours": [
-    "radix"
-   ],
-   "onlyIn": "radix",
-   "styleNames": {
-    "radix": "radix-nova"
-   },
-   "kitId": "shadcn.drawer",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island Only the radix page has this preview.",
-   "style": "nova"
-  },
-  {
    "shadcn": "drawer-swipe-handle",
    "kind": "preview",
    "section": "components",
    "page": "drawer",
-   "order": 1,
+   "order": 3,
    "heading": "Swipe Handle",
    "flavours": [
     "base",
@@ -6509,7 +6469,7 @@
    "kind": "preview",
    "section": "components",
    "page": "drawer",
-   "order": 2,
+   "order": 4,
    "heading": "Nested",
    "flavours": [
     "base",
@@ -6532,7 +6492,7 @@
    "kind": "preview",
    "section": "components",
    "page": "drawer",
-   "order": 3,
+   "order": 5,
    "heading": "Non Modal",
    "flavours": [
     "base",
@@ -6555,7 +6515,7 @@
    "kind": "preview",
    "section": "components",
    "page": "drawer",
-   "order": 4,
+   "order": 6,
    "heading": "Snap Points",
    "flavours": [
     "base",
@@ -6572,6 +6532,73 @@
    "settings": null,
    "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the base and aria pages, not on radix.",
    "style": "rhea"
+  },
+  {
+   "shadcn": "drawer-dialog",
+   "kind": "preview",
+   "section": "components",
+   "page": "drawer",
+   "order": 7,
+   "heading": "Responsive",
+   "flavours": [
+    "radix",
+    "base",
+    "aria"
+   ],
+   "onlyIn": null,
+   "styleNames": {
+    "radix": "radix-nova",
+    "base": "base-rhea",
+    "aria": "aria-nova"
+   },
+   "kitId": "shadcn.drawer",
+   "status": "missing",
+   "look": null,
+   "settings": null,
+   "note": "no block; kit inventory tier: island; parts the kit has: button, dialog, input, label",
+   "style": "rhea"
+  },
+  {
+   "shadcn": "drawer-scrollable-content",
+   "kind": "preview",
+   "section": "components",
+   "page": "drawer",
+   "order": 8,
+   "heading": "Scrollable Content",
+   "flavours": [
+    "radix"
+   ],
+   "onlyIn": "radix",
+   "styleNames": {
+    "radix": "radix-nova"
+   },
+   "kitId": "shadcn.drawer",
+   "status": "missing",
+   "look": null,
+   "settings": null,
+   "note": "no block; kit inventory tier: island; parts the kit has: button Only the radix page has this preview.",
+   "style": "nova"
+  },
+  {
+   "shadcn": "drawer-rtl",
+   "kind": "preview",
+   "section": "components",
+   "page": "drawer",
+   "order": 9,
+   "heading": "RTL",
+   "flavours": [
+    "radix"
+   ],
+   "onlyIn": "radix",
+   "styleNames": {
+    "radix": "radix-nova"
+   },
+   "kitId": "shadcn.drawer",
+   "status": "missing",
+   "look": null,
+   "settings": null,
+   "note": "no block; kit inventory tier: island Only the radix page has this preview.",
+   "style": "nova"
   },
   {
    "shadcn": "drawer",
@@ -11699,7 +11726,7 @@
    "kind": "preview",
    "section": "components",
    "page": "select",
-   "order": 1,
+   "order": 8,
    "heading": "Searchable",
    "flavours": [
     "aria"
@@ -18584,6 +18611,9 @@
    "page": "blocks",
    "order": 1,
    "heading": "dashboard",
+   "categories": [
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18601,6 +18631,10 @@
    "page": "blocks",
    "order": 2,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18618,6 +18652,10 @@
    "page": "blocks",
    "order": 3,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18635,6 +18673,10 @@
    "page": "blocks",
    "order": 4,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18652,6 +18694,10 @@
    "page": "blocks",
    "order": 5,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18669,6 +18715,10 @@
    "page": "blocks",
    "order": 6,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18686,6 +18736,10 @@
    "page": "blocks",
    "order": 7,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18703,6 +18757,10 @@
    "page": "blocks",
    "order": 8,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18720,6 +18778,10 @@
    "page": "blocks",
    "order": 9,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18737,6 +18799,10 @@
    "page": "blocks",
    "order": 10,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18754,6 +18820,10 @@
    "page": "blocks",
    "order": 11,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18771,6 +18841,10 @@
    "page": "blocks",
    "order": 12,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18788,6 +18862,10 @@
    "page": "blocks",
    "order": 13,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18805,6 +18883,10 @@
    "page": "blocks",
    "order": 14,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18822,6 +18904,10 @@
    "page": "blocks",
    "order": 15,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18839,6 +18925,10 @@
    "page": "blocks",
    "order": 16,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18856,6 +18946,10 @@
    "page": "blocks",
    "order": 17,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18873,6 +18967,10 @@
    "page": "blocks",
    "order": 18,
    "heading": "login",
+   "categories": [
+    "authentication",
+    "login"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18890,6 +18988,10 @@
    "page": "blocks",
    "order": 19,
    "heading": "login",
+   "categories": [
+    "authentication",
+    "login"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18907,6 +19009,10 @@
    "page": "blocks",
    "order": 20,
    "heading": "login",
+   "categories": [
+    "authentication",
+    "login"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18924,6 +19030,10 @@
    "page": "blocks",
    "order": 21,
    "heading": "login",
+   "categories": [
+    "authentication",
+    "login"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18941,6 +19051,10 @@
    "page": "blocks",
    "order": 22,
    "heading": "login",
+   "categories": [
+    "authentication",
+    "login"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18958,6 +19072,10 @@
    "page": "blocks",
    "order": 23,
    "heading": "signup",
+   "categories": [
+    "authentication",
+    "signup"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18975,6 +19093,10 @@
    "page": "blocks",
    "order": 24,
    "heading": "signup",
+   "categories": [
+    "authentication",
+    "signup"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18992,6 +19114,10 @@
    "page": "blocks",
    "order": 25,
    "heading": "signup",
+   "categories": [
+    "authentication",
+    "signup"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19009,6 +19135,10 @@
    "page": "blocks",
    "order": 26,
    "heading": "signup",
+   "categories": [
+    "authentication",
+    "signup"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19026,6 +19156,10 @@
    "page": "blocks",
    "order": 27,
    "heading": "signup",
+   "categories": [
+    "authentication",
+    "signup"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19042,7 +19176,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 28,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19059,7 +19194,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 29,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19076,7 +19212,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 30,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19093,7 +19230,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 31,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19110,7 +19248,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 32,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19127,7 +19266,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 33,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19144,7 +19284,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 34,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19161,7 +19302,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 35,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19178,7 +19320,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 36,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -20801,7 +20944,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -20818,7 +20961,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -20835,7 +20978,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -20852,7 +20995,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -20869,7 +21012,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -20886,7 +21029,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -20903,7 +21046,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -20920,7 +21063,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -20937,7 +21080,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -20954,7 +21097,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -20971,7 +21114,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -20988,7 +21131,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21005,7 +21148,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21022,7 +21165,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21039,7 +21182,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21056,7 +21199,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21073,7 +21216,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21090,7 +21233,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21107,7 +21250,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21124,7 +21267,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21141,7 +21284,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21158,7 +21301,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21175,7 +21318,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21192,7 +21335,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21209,7 +21352,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {
@@ -21226,7 +21369,7 @@
    "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): not a kit block; the parity site draws its swatches from scripts/parity/tailwind-colors.json",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {

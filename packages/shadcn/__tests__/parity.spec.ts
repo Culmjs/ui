@@ -6,8 +6,9 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ui from '../src/index.ts'
+import { previewNames } from '../../../scripts/parity/base-order.mjs'
 
-type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; kitId: string | null; status: string; style: string | null; builtIn?: string[]; look: string | null; settings: string | null; note: string; needs?: string[] }
+type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; flavours: string[]; kitId: string | null; status: string; style: string | null; builtIn?: string[]; look: string | null; settings: string | null; note: string; needs?: string[] }
 const names: { source: string; counts: unknown; nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]; rows: Row[] } = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/names.json'), 'utf8'))
 const REFERENCE = join(import.meta.dirname, '../../base/gate/reference/SOURCE.md')
 
@@ -97,7 +98,7 @@ test('parity: one example name has one status and one kitId on every page it is 
 
 // The names themselves, not only how many: a name that is renamed, dropped, duplicated at another order or moved to another page changes this.
 // To see what moved, regenerate (scripts/parity/README.md) and read `git diff packages/shadcn/parity/names.json`. Change the hash on purpose only.
-const NAMES_SHA256 = '86d44397e2bc02fe5421cad26c4c7271c2ca9fde036bb3fb75ed6f5df06463be'
+const NAMES_SHA256 = '04856b38712e6692a262fc2ce512c709d2c9df9070c63277f8f07b7358be81f7'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -161,4 +162,32 @@ test('parity: the built rows by style, and how many match the style shadcn shows
   assert.deepEqual(by('component'), HAVE_BY_STYLE.component, 'built page rows by the style of their first example; this moves on purpose')
   assert.equal(have.filter(matches).length, HAVE_MATCHING, 'built rows the kit draws in the style shadcn shows: this moves on purpose when a block gains a style')
   assert.equal(have.filter((r) => !matches(r)).length, HAVE_OTHER_STYLE, 'built rows the kit draws only in another style: this moves on purpose when a block gains a style')
+})
+
+// Example order (ruling 4: the Base page is the reference). parity/base-order.json is each Base page's ComponentPreview names in page order (scripts/parity/base-order.mjs reads the mdx on its own).
+const baseOrder = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/base-order.json'), 'utf8')) as Record<string, Record<string, string[]>>
+test('parity: the examples of a page are in the Base page\'s order, then what only radix or aria shows', () => {
+  for (const section of ['components', 'ai-elements']) for (const [page, want] of Object.entries(baseOrder[section])) {
+    const rows = names.rows.filter((r) => r.kind === 'preview' && r.section === section && r.page === page).sort((a, b) => a.order - b.order)
+    assert.equal(new Set(rows.map((r) => r.order)).size, rows.length, `${section}/${page}: two examples have the same order`)
+    const first = [...new Set(rows.map((r) => r.shadcn))]
+    assert.deepEqual(first.filter((n) => want.includes(n)), want, `${section}/${page}: its examples are not in the order of the Base page`)
+    const lastBase = Math.max(...want.map((n) => first.indexOf(n)))
+    assert.deepEqual(first.slice(lastBase + 1).filter((n) => want.includes(n)), [], `${section}/${page}: a Base example comes after one only radix or aria show`)
+    assert.ok(rows.slice(want.length).every((r) => !r.flavours.includes('base') || want.includes(r.shadcn)), `${section}/${page}: an example of the Base page is placed after the others`)
+  }
+})
+test('parity: base-order.json is the Base mdx (SHADCN_DOCS: apps/v4/content/docs of the checkout)', { skip: !process.env.SHADCN_DOCS }, () => {
+  for (const section of ['components', 'ai-elements']) for (const [page, want] of Object.entries(baseOrder[section])) assert.deepEqual(previewNames(readFileSync(join(process.env.SHADCN_DOCS!, section, 'base', `${page}.mdx`), 'utf8')), want, `${section}/${page}`)
+})
+
+// Blocks: a block is under every category it has (shadcn's /blocks/<category> lists it so); one with none is a base-registry preview.
+test('parity: blocks carry their categories, as shadcn\'s lib/blocks.ts keeps them', () => {
+  const n = names as unknown as { blockCategories: { slug: string; name: string; hidden: boolean }[] }
+  assert.deepEqual(n.blockCategories.map((c) => c.slug), ['sidebar', 'dashboard', 'authentication', 'login', 'signup'])
+  const blocksRows = names.rows.filter((r) => r.kind === 'block') as (Row & { categories: string[] })[]
+  const under = (c: string) => blocksRows.filter((r) => r.categories.includes(c)).length
+  assert.deepEqual(Object.fromEntries(n.blockCategories.map((c) => [c.slug, under(c.slug)])), { sidebar: 16, dashboard: 17, authentication: 10, login: 5, signup: 5 })
+  assert.deepEqual(blocksRows.filter((r) => !r.categories.length).map((r) => r.status), Array(9).fill('not-applicable'))
+  assert.ok(blocksRows.every((r) => r.categories.length || r.heading === null), 'a block with no category has a heading')
 })
