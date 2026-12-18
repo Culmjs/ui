@@ -54,4 +54,20 @@ const nova: CardValues = {
   body: { size: 14, lineHeight: 20 / 14 },
 }
 
-export const cardValues: Record<StyleName, CardValues> = { 'new-york': newYork, nova }
+// rhea: registry/styles/style-rhea.css (.cn-card*). --card-spacing is 5 (20 px); the card is rounded-[min(var(--radius-4xl),24px)], ring-foreground/5 (dark 10) and shadow-sm; the header gap is 1.5; the title is text-base font-medium (line 1.5);
+// the footer is plain (px only: no band, no border), and the card keeps its bottom padding.
+const rhea: CardValues = {
+  pad: 20,
+  gap: 20,
+  radius: 24,
+  headGap: 6,
+  padOn: 'parts',
+  edge: 'ring',
+  ring: 'card-ring',
+  shadow: true,
+  footer: 'plain',
+  title: { size: 16, weight: 500, lineHeight: 1.5 },
+  body: { size: 14, lineHeight: 20 / 14 },
+}
+
+export const cardValues: Record<StyleName, CardValues> = { 'new-york': newYork, nova, rhea }

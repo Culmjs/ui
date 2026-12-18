@@ -93,6 +93,7 @@ test('the digest is stable: two inserts of a block give the same one', () => {
 // New York's digest is the one in RECORDED above (a style table must never move it); the others are recorded here, per style.
 const STYLE_DIGESTS: Record<Exclude<StyleName, 'new-york'>, Record<string, string>> = {
   nova: { 'shadcn.button': 'b8507358a1d3', 'shadcn.card': '5cbcba1830d5' },
+  rhea: { 'shadcn.button': '998031453a2a', 'shadcn.card': '68f22cdece83' },
 }
 
 for (const style of STYLES.filter((s): s is Exclude<StyleName, 'new-york'> => s !== 'new-york')) {

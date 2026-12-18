@@ -33,12 +33,30 @@ const EXTRA: Record<StyleName, Extra> = {
     },
     'secondary-mix': SECONDARY_MIX,
   },
+  rhea: {
+    'card-ring': {
+      neutral: ['#0a0a0a0d', '#fafafa1a'],
+      stone: ['#0c0a090d', '#fafaf91a'],
+      zinc: ['#09090b0d', '#fafafa1a'],
+      gray: ['#0307120d', '#f9fafb1a'],
+      slate: ['#0206180d', '#f8fafc1a'],
+    },
+    'secondary-mix': SECONDARY_MIX,
+    'ring-30': {
+      neutral: ['#a1a1a14d', '#7373734d'],
+      stone: ['#a6a09b4d', '#79716b4d'],
+      zinc: ['#9f9fa94d', '#71717b4d'],
+      gray: ['#99a1af4d', '#6a72824d'],
+      slate: ['#90a1b94d', '#6a72824d'],
+    },
+  },
 }
 
 /** The names a style's palette leaves out, for the names that replace them. */
 const RENAMED: Record<StyleName, Record<string, string>> = {
   'new-york': {},
   nova: { 'primary-5': 'card-ring', 'primary-10': 'secondary-mix' },
+  rhea: { 'primary-5': 'card-ring', 'primary-10': 'secondary-mix', 'input-80': 'ring-30' },
 }
 
 export function paletteOf(style: StyleName): { styles: PluginStyles; looks: Look[]; names: string[] } {

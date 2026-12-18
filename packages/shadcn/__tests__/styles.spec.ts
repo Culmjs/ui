@@ -22,7 +22,7 @@ test('every style has a table for every converted block', () => {
 })
 
 // core caps a plug-in at 32 colours; each style's palette is pinned at its own count.
-const COLOURS: Record<string, number> = { 'new-york': 32, nova: 32 }
+const COLOURS: Record<string, number> = { 'new-york': 32, nova: 32, rhea: 32 }
 for (const s of STYLES) {
   test(`${s}: the plug-in registers, keeps every block id, and its palette is ${COLOURS[s]} colours`, () => {
     const plugin = makePlugin(s)

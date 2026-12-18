@@ -24,6 +24,10 @@
     "./nova": {
       "types": "./dist/nova.d.ts",
       "default": "./dist/nova.js"
+    },
+    "./rhea": {
+      "types": "./dist/rhea.d.ts",
+      "default": "./dist/rhea.js"
     }
   },
   "files": [
