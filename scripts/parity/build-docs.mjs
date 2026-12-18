@@ -161,7 +161,7 @@ const installs = (body) => {
   return { add: adds, sources, npm }
 }
 
-// previews of one slug as the union of the three flavour pages: radix order first, then what only base has (base order), then what only aria has
+// previews of one slug as the union of the three flavour pages, in the Base page's order (ruling 4: Base is the reference), then what only radix shows (radix order), then what only aria shows (aria order)
 function unionPreviews(section, slug) {
   const entries = [] // { name, byFlavour }
   const find = (name, k) => entries.find((e) => e.name === name && e.k === k)
@@ -176,10 +176,12 @@ function unionPreviews(section, slug) {
       e.byFlavour[b] = { order: pv.order, heading: pv.heading, headingLevel: pv.headingLevel, styleName: pv.styleName, attrs: pv.attrs, direction: pv.direction, type: pv.type, nestedBraces: pv.nestedBraces }
     }
   }
+  const rank = (e) => (e.byFlavour.base ? [0, e.byFlavour.base.order] : e.byFlavour.radix ? [1, e.byFlavour.radix.order] : [2, e.byFlavour.aria.order])
+  entries.sort((a, b) => rank(a)[0] - rank(b)[0] || rank(a)[1] - rank(b)[1])
   return entries.map((e, i) => {
     const fl = BASES.filter((b) => e.byFlavour[b])
-    const first = e.byFlavour[fl[0]]
-    return { name: e.name, occurrence: e.k, flavours: fl, onlyIn: fl.length === 1 ? fl[0] : null, heading: first.heading, order: e.byFlavour.radix?.order ?? null, byFlavour: e.byFlavour }
+    const first = e.byFlavour[e.byFlavour.base ? 'base' : fl[0]]
+    return { name: e.name, occurrence: e.k, flavours: fl, onlyIn: fl.length === 1 ? fl[0] : null, heading: first.heading, order: i + 1, byFlavour: e.byFlavour }
   })
 }
 
