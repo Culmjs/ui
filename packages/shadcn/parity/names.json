@@ -13,20 +13,20 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 68,
-   "partial": 299,
+   "have": 95,
+   "partial": 272,
    "missing": 532,
    "not-applicable": 10
   },
   "byKindStatus": {
    "preview": {
-    "have": 57,
-    "partial": 271,
+    "have": 82,
+    "partial": 246,
     "missing": 324
    },
    "component": {
-    "have": 11,
-    "partial": 24,
+    "have": 13,
+    "partial": 22,
     "missing": 31,
     "not-applicable": 1
    },
@@ -739,7 +739,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -916,7 +916,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -1121,7 +1121,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -1254,7 +1254,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -1702,7 +1702,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -1904,7 +1904,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -2112,7 +2112,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -2236,7 +2236,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "look group draws three bubbles; this preview draws five in two alignments with reactions",
+   "note": "arranged as a column of look default, look group (align=end, reaction \"👀\" at the start) and look default, it matches except that an align=start bubble sits centred in a site with centreMaxWidth, where shadcn puts it at the left: the block writes no slot align for start",
    "style": "rhea"
   },
   {
@@ -2774,7 +2774,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -2993,7 +2993,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.button-group, shadcn.button, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "the group holds an Input beside an icon-only outline button (search); the kit button-group holds buttons only, so the input cannot join it",
    "style": "nova"
   },
   {
@@ -3118,7 +3118,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -3458,7 +3458,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.card, shadcn.button, shadcn.input, shadcn.label. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "the card holds an email field, a password field with a 'Forgot your password?' link on the label row, and two full-width buttons: the kit card has no content slot, and no width setting on its footer buttons",
    "style": "nova"
   },
   {
@@ -3583,7 +3583,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -4046,7 +4046,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.checkbox, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.label. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "four rows: the second starts checked (no checked setting, gap checked-attribute), two have a description under the label, and the last sits in a bordered choice card",
    "style": "nova"
   },
   {
@@ -4180,7 +4180,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.checkbox, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "four checkboxes under a label legend; the first two start checked: the kit checkbox has no checked setting (gap checked-attribute)",
    "style": "nova"
   },
   {
@@ -4205,7 +4205,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.checkbox, shadcn.table. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a checkbox in each header and row cell of a table, the first row selected and checked: the kit table cells hold text only, and the checkbox has no checked setting (gap checked-attribute)",
    "style": "nova"
   },
   {
@@ -4230,7 +4230,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -4947,7 +4947,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.collapsible, shadcn.button, shadcn.card. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a Collapsible inside a Card: a full-width ghost trigger with a chevron that turns, and a panel holding text and an extra-small Learn More button; the kit collapsible has one fixed trigger and list and the card has no content slot",
    "style": "nova"
   },
   {
@@ -4972,7 +4972,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.collapsible, shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a Collapsible of Field and Input settings inside a Card: the kit card has no content slot and the collapsible holds no controls",
    "style": "nova"
   },
   {
@@ -5022,7 +5022,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -6267,7 +6267,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -6313,7 +6313,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the card example card-rtl, which the direction page also shows. RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "This is the card example card-rtl, which the direction page also shows. RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -7085,7 +7085,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -7152,12 +7152,15 @@
     "base": "base-nova",
     "aria": "aria-nova"
    },
-   "kitId": "shadcn.field",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "kitId": "shadcn.input",
+   "status": "have",
+   "look": "default",
+   "settings": "a column (320 px at most) of two Fields in a FieldGroup (28 px): shadcn.input (label=\"Username\"; placeholder=\"Max Leiter\") under a description; shadcn.field-text title \"Password\", description-above-control, shadcn.input (type=password; placeholder=\"••••••••\")",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "field-textarea",
@@ -7181,7 +7184,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.textarea. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "the textarea has rows=4 (about 98 px tall) and the kit textarea is a fixed 64 px minimum: it has no rows setting (gap textarea-rows)",
    "style": "nova"
   },
   {
@@ -7252,12 +7255,15 @@
     "base": "base-nova",
     "aria": "aria-nova"
    },
-   "kitId": "shadcn.field",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "kitId": "shadcn.input",
+   "status": "have",
+   "look": "default",
+   "settings": "a FieldSet column (384 px at most, 24 px): shadcn.field-text legend, description-after-legend, then a FieldGroup of shadcn.input \"Street Address\" and a row (16 px) of two shadcn.input, \"City\" and \"Postal Code\"",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "field-checkbox",
@@ -7281,7 +7287,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.checkbox. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "checkboxes that start checked (no checked setting, gap checked-attribute), horizontal Fields with a description beside a checkbox, and a FieldSeparator between the two sets",
    "style": "nova"
   },
   {
@@ -7306,7 +7312,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.radio-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a radio group whose 'Monthly' item starts checked: the kit radio group has no checked state (gap checked-attribute) and draws one label, not three items",
    "style": "nova"
   },
   {
@@ -7331,7 +7337,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.switch. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a Switch beside its label: the kit switch is a browser tick box, not a track and thumb (core has no switch)",
    "style": "nova"
   },
   {
@@ -7356,7 +7362,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.radio-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "radio items inside bordered label cards, the first checked: no checked state (gap checked-attribute) and no bordered choice card",
    "style": "nova"
   },
   {
@@ -7381,7 +7387,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.checkbox. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a checkbox that starts checked and disabled, a description holding a link, and a FieldSeparator: no checked setting (gap checked-attribute), and the kit description holds text only",
    "style": "nova"
   },
   {
@@ -7406,7 +7412,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -7431,7 +7437,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.button, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting and core has no container query (gap container-query)",
    "style": "nova"
   },
   {
@@ -7452,7 +7458,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator; 0 of 13 previews drawn today; first preview field-demo is partial",
+   "note": "shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator; 2 of 13 previews drawn today; first preview field-demo is partial",
    "style": "nova"
   },
   {
@@ -7595,11 +7601,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.input, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "a column of shadcn.input (label=\"API Key\"; type=password; placeholder=\"sk-...\") and shadcn.field-text look description",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-basic",
@@ -7648,11 +7657,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.input, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "a column of shadcn.input (label=\"Username\"; placeholder=\"Enter your username\") and shadcn.field-text look description",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-fieldgroup",
@@ -7673,11 +7685,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.input, shadcn.button, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "a column (28 px): shadcn.input Name; a column of shadcn.input Email and a description; a row of two shadcn.button (outline \"Reset\", default \"Submit\")",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-disabled",
@@ -7698,11 +7713,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.input, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "a column of shadcn.input (label=\"Email\"; type=email; placeholder=\"Email\"; disabled=true) and shadcn.field-text look description",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-invalid",
@@ -7723,11 +7741,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.input, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "a column of shadcn.input (label=\"Invalid Input\"; placeholder=\"Error\"; invalid=true) and shadcn.field-text look description",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-file",
@@ -7751,7 +7772,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.input, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "type=file: the kit input type is text, email, password, search, number or date",
    "style": "nova"
   },
   {
@@ -7773,11 +7794,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.input, shadcn.button, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "a row of shadcn.input (type=search; placeholder=\"Search...\", grows) and shadcn.button label=\"Search\"",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-grid",
@@ -7798,11 +7822,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.input, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "a row (28 px, 384 px at most) of two shadcn.input that share the width: labels \"First Name\" and \"Last Name\"",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-required",
@@ -7823,11 +7850,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.input, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "a column of a row (shadcn.field-text look title \"Required Field\", a destructive \"*\" as page text), shadcn.input (placeholder=\"This field is required\"; required=true) and shadcn.field-text look description",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-badge",
@@ -7848,11 +7878,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.input, shadcn.badge, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "a column of a row (shadcn.field-text look title \"Webhook URL\" growing, shadcn.badge variant=secondary label=\"Beta\" at the end) and shadcn.input (placeholder=\"https://api.example.com/webhook\")",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-input-group",
@@ -7876,7 +7909,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.input, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "an input group with 'https://' at the start and an info icon at the end: the kit input-group looks hold one addon each",
    "style": "nova"
   },
   {
@@ -7901,7 +7934,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.input, shadcn.button, shadcn.button-group, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a button group holding an input and a button: the kit button-group holds buttons only",
    "style": "nova"
   },
   {
@@ -7926,7 +7959,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.input",
+   "note": "needs select (no kit block) beside shadcn.input; the form is a Card with fields and buttons",
    "style": "nova"
   },
   {
@@ -7951,7 +7984,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -7969,11 +8002,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.input",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.input; 1 of 15 previews drawn today; first preview input-demo is partial",
-   "style": "nova"
+   "note": "shadcn.input; 10 of 15 previews drawn today; first preview input-demo is have",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-group-demo",
@@ -8019,11 +8055,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-group",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.input-group, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "icon",
+   "settings": "a column of shadcn.field-text title \"Input\", shadcn.input-group look icon (placeholder=\"Search...\") and a description",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-group-inline-end",
@@ -8047,7 +8086,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.input-group, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "the eye-off icon is not in core's icon table (eye is); the arrangement is a title, a password group with an end icon, and a description",
    "style": "nova"
   },
   {
@@ -8072,7 +8111,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.input-group, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "two groups: the first (look block-start, addon 'Full Name') exists, the second has a header of a file icon, 'script.js' and a copy icon button, on a monospace textarea: the kit looks hold one block addon of text, and file-code and copy-in-button are not set by any setting",
    "style": "nova"
   },
   {
@@ -8097,7 +8136,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.input-group, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "two groups: the first (look block-end, addon 'USD') exists, the second has a footer of '0/280' and a Post button under a textarea: the kit looks hold one addon each",
    "style": "nova"
   },
   {
@@ -8197,7 +8236,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.input-group, shadcn.kbd. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a search icon at the start and a Kbd at the end of one group: the kit input-group looks hold one addon each, and a kbd is not one",
    "style": "nova"
   },
   {
@@ -8247,7 +8286,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.input-group, shadcn.spinner. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a spinner as the end addon of a disabled input and as the footer addon of a disabled textarea: no nesting of shadcn.spinner in shadcn.input-group",
    "style": "nova"
   },
   {
@@ -8322,7 +8361,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -8343,7 +8382,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.input-group; 0 of 14 previews drawn today; first preview input-group-demo is partial",
+   "note": "shadcn.input-group; 1 of 14 previews drawn today; first preview input-group-demo is partial",
    "style": "nova"
   },
   {
@@ -8639,7 +8678,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.item, shadcn.item-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "an outline item with an action button, and a linked small item with badge-check (not in core's icon table) as media and a chevron as its action; the kit action is a labelled button",
    "style": "nova"
   },
   {
@@ -8714,7 +8753,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.item, shadcn.item-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "an outline item with the shield-alert icon as media, which core's icon table does not hold",
    "style": "nova"
   },
   {
@@ -8739,7 +8778,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.item, shadcn.item-group, shadcn.avatar, shadcn.avatar-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "an avatar (a picture, and a group of three) as the media of an item with a rounded plus icon button: the kit item media is an icon or one picture, not an avatar or a group",
    "style": "nova"
   },
   {
@@ -8789,7 +8828,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.item, shadcn.item-group, shadcn.avatar, shadcn.avatar-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "three outline items in a group, each with a grayscale picture avatar as media and a round ghost plus button: the kit item-group draws three icon items and no avatar media",
    "style": "nova"
   },
   {
@@ -8889,7 +8928,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -8932,11 +8971,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.kbd",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a group of four modifier symbols and a Ctrl + B group with a \"+\" between: the kit group is three keys",
-   "style": "nova"
+   "status": "have",
+   "look": "key",
+   "settings": "a column (16 px, centred) of two rows (4 px): four shadcn.kbd look key (label=\"⌘\", \"⇧\", \"⌥\", \"⌃\"); then look key \"Ctrl\", page text \"+\", look key \"B\"",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "kbd-group",
@@ -8957,11 +8999,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.kbd",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "look group draws three keys; the preview has two keys (\"Ctrl + B\", \"Ctrl + K\") inline in a sentence",
-   "style": "nova"
+   "status": "have",
+   "look": "key",
+   "settings": "a centred column holding a row (4 px) of page text \"Use\", two shadcn.kbd look key (label=\"Ctrl + B\", \"Ctrl + K\") and page text \"to open the command palette\"",
+   "note": "the sentence is laid out as a row, so it does not wrap inside a narrow frame as a paragraph does",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "kbd-button",
@@ -8985,7 +9030,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.kbd, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a Kbd inside an outline button's label: no nesting of shadcn.kbd in shadcn.button",
    "style": "nova"
   },
   {
@@ -9035,7 +9080,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.kbd, shadcn.input-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a search icon at the start and two Kbd at the end of one input group: the kit input-group looks hold one addon each",
    "style": "nova"
   },
   {
@@ -9060,7 +9105,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -9078,11 +9123,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.kbd",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.kbd; 0 of 6 previews drawn today; first preview kbd-demo is partial",
-   "style": "nova"
+   "note": "shadcn.kbd; 2 of 6 previews drawn today; first preview kbd-demo is have",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "label-demo",
@@ -9159,7 +9207,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -9593,7 +9641,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.message, shadcn.avatar, shadcn.avatar-group, shadcn.bubble, shadcn.marker. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a thread of messages with avatars, a picture avatar group, bubbles in groups and a marker between: the kit message has no picture avatar or avatar group, and a marker is another block inside the thread",
    "style": "rhea"
   },
   {
@@ -9618,7 +9666,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.message, shadcn.avatar, shadcn.avatar-group, shadcn.bubble. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "three messages whose avatars are pictures (/avatars/03.png): the kit message avatar is initials only (setting initials); the third message holds a two-bubble group (look bubbles exists)",
    "style": "rhea"
   },
   {
@@ -9643,7 +9691,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.message, shadcn.avatar, shadcn.avatar-group, shadcn.bubble. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a MessageGroup of two messages whose first avatar is empty and second is a picture: the kit group look draws two initials avatars and sets text for the first message only",
    "style": "rhea"
   },
   {
@@ -9665,11 +9713,14 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.message, shadcn.bubble. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "rhea"
+   "status": "have",
+   "look": "header-footer",
+   "settings": "a column (32 px, 384 px at most) of two blocks: variant=muted header=show headerText=\"Olivia\" footer=\"\" and the text; align=end variant=default header=\"\" footer=show footerText=\"Read Yesterday\" and the text",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "rhea",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "message-actions",
@@ -9693,7 +9744,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.message, shadcn.bubble, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "the first message draws with look actions (copy, thumbs-up, thumbs-down); the second has a destructive 'Failed to send' text and a retry icon button (refresh-cw, not in core's icon table) in its footer, which no setting draws",
    "style": "rhea"
   },
   {
@@ -9718,7 +9769,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.message, shadcn.attachment, shadcn.attachment-group, shadcn.bubble. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "an image attachment and a PDF attachment inside messages: no nesting of shadcn.attachment in shadcn.message",
    "style": "rhea"
   },
   {
@@ -9739,7 +9790,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.message; 0 of 6 previews drawn today; first preview message-demo is partial",
+   "note": "shadcn.message; 1 of 6 previews drawn today; first preview message-demo is partial",
    "style": "rhea"
   },
   {
@@ -10169,7 +10220,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -10362,7 +10413,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -10635,7 +10686,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -11080,7 +11131,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.radio-group, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "three items each with a description, the second checked: the kit radio group draws one label and has no checked state (gap checked-attribute)",
    "style": "nova"
   },
   {
@@ -11105,7 +11156,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.radio-group, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "three radio items inside bordered cards with a title and a description, the first checked: no checked state (gap checked-attribute) and no choice card",
    "style": "nova"
   },
   {
@@ -11130,7 +11181,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.radio-group, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a legend, a description and three items, the first checked: the kit radio group draws one label and has no checked state (gap checked-attribute)",
    "style": "nova"
   },
   {
@@ -11180,7 +11231,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.radio-group, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "three invalid items, the first checked: the kit radio group draws one label and has no checked state (gap checked-attribute)",
    "style": "nova"
   },
   {
@@ -11205,7 +11256,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -11792,7 +11843,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -12086,11 +12137,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.skeleton",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "lines of w-full and w-3/4: the width setting is a px number, not a percentage",
-   "style": "nova"
+   "status": "have",
+   "look": "line",
+   "settings": "a column (8 px, 320 px at most) of three look line, height=16: two at the full width of the column and one at 75%",
+   "note": "the widths w-full and w-3/4 are the arrangement's (the block's own width setting is a px number)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "skeleton-form",
@@ -12111,11 +12165,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.skeleton",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "w-full bars: the width setting is a px number, not a percentage",
-   "style": "nova"
+   "status": "have",
+   "look": "line",
+   "settings": "a column (28 px, 320 px at most): two columns (12 px) of a look line 80 or 96 px wide, height=16, over a bar of height=32 at the full width; then a bar 96 x 32",
+   "note": "the width w-full is the arrangement's (the block's own width setting is a px number)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "skeleton-table",
@@ -12136,11 +12193,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.skeleton",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a flex-1 bar and two fixed bars per row, five rows: flex-1 is not a setting",
-   "style": "nova"
+   "status": "have",
+   "look": "line",
+   "settings": "a column (8 px, 384 px at most) of five rows (16 px): a look line height=16 that grows, then widths 96 and 80",
+   "note": "flex-1 is the arrangement's (the block's own width setting is a px number)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "skeleton-rtl",
@@ -12164,7 +12224,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -12185,7 +12245,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.skeleton; 2 of 7 previews drawn today; first preview skeleton-demo is have",
+   "note": "shadcn.skeleton; 5 of 7 previews drawn today; first preview skeleton-demo is have",
    "style": "nova",
    "builtIn": [
     "new-york"
@@ -12596,7 +12656,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.spinner, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a spinner inside each of three disabled buttons: the kit button holds one named icon, not a spinner block",
    "style": "nova"
   },
   {
@@ -12621,7 +12681,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.spinner, shadcn.badge. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a spinner inside each of three badges: the kit badge holds one named icon, not a spinner block",
    "style": "nova"
   },
   {
@@ -12646,7 +12706,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.spinner, shadcn.input-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a spinner as an addon of two disabled input groups, one with a footer and a send button: no nesting of shadcn.spinner in shadcn.input-group",
    "style": "nova"
   },
   {
@@ -12671,7 +12731,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.spinner, shadcn.button, shadcn.empty. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a spinner as the media of an Empty: the kit empty media is an icon, and no nesting of shadcn.spinner in shadcn.empty",
    "style": "nova"
   },
   {
@@ -12696,7 +12756,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -12767,7 +12827,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.switch, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "a Switch beside a title and a description: the kit switch is a browser tick box, not a track and thumb (core has no switch)",
    "style": "nova"
   },
   {
@@ -12792,7 +12852,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.switch, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "two Switch rows in bordered cards, the second on: the kit switch is a browser tick box (core has no switch), has no checked state and no card",
    "style": "nova"
   },
   {
@@ -12842,7 +12902,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.switch, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "an invalid Switch beside a title and description: the kit switch is a browser tick box, not a track and thumb (core has no switch)",
    "style": "nova"
   },
   {
@@ -12892,7 +12952,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -13013,7 +13073,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -13255,11 +13315,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.textarea",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.textarea, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "a column of shadcn.field-text looks title (\"Message\") and description-above-control, and shadcn.textarea (placeholder=\"Type your message here.\")",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "textarea-disabled",
@@ -13308,11 +13371,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.textarea",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.textarea, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "a column of shadcn.textarea (label=\"Message\"; invalid=true) and shadcn.field-text look description",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "textarea-button",
@@ -13333,11 +13399,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.textarea",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "a composition of shadcn.textarea, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "a column (8 px, items stretch) of shadcn.textarea and shadcn.button label=\"Send message\" at the full width of the column",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "textarea-rtl",
@@ -13361,7 +13430,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -13382,7 +13451,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.textarea; 2 of 6 previews drawn today; first preview textarea-demo is have",
+   "note": "shadcn.textarea; 5 of 6 previews drawn today; first preview textarea-demo is have",
    "style": "nova",
    "builtIn": [
     "new-york"
@@ -14842,7 +14911,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -16313,11 +16382,14 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.spinner",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/spinner-basic.tsx (styleName new-york-v4).",
-   "style": "new-york"
+   "status": "have",
+   "look": "default",
+   "settings": "the default look, centred",
+   "note": "the preview is on the changelog page only Rendered from apps/v4/registry/new-york-v4/examples/spinner-basic.tsx (styleName new-york-v4).",
+   "style": "new-york",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "spinner-button",
@@ -16335,7 +16407,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the spinner example spinner-button, which this page also shows. a composition of shadcn.spinner, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "This is the spinner example spinner-button, which this page also shows. a spinner inside each of three disabled buttons: the kit button holds one named icon, not a spinner block",
    "style": "new-york"
   },
   {
@@ -16370,11 +16442,14 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.kbd",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "This is the kbd example kbd-demo, which this page also shows. a group of four modifier symbols and a Ctrl + B group with a \"+\" between: the kit group is three keys",
-   "style": "new-york"
+   "status": "have",
+   "look": "key",
+   "settings": "a column (16 px, centred) of two rows (4 px): four shadcn.kbd look key (label=\"⌘\", \"⇧\", \"⌥\", \"⌃\"); then look key \"Ctrl\", page text \"+\", look key \"B\"",
+   "note": "This is the kbd example kbd-demo, which this page also shows. an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "new-york",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "button-group-demo",
@@ -16525,7 +16600,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the input-group example input-group-spinner, which this page also shows. a composition of shadcn.input-group, shadcn.spinner. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "This is the input-group example input-group-spinner, which this page also shows. a spinner as the end addon of a disabled input and as the footer addon of a disabled textarea: no nesting of shadcn.spinner in shadcn.input-group",
    "style": "new-york"
   },
   {
@@ -16540,12 +16615,15 @@
    "styleNames": {
     "page": "new-york-v4"
    },
-   "kitId": "shadcn.field",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "This is the field example field-input, which this page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "new-york"
+   "kitId": "shadcn.input",
+   "status": "have",
+   "look": "default",
+   "settings": "a column (320 px at most) of two Fields in a FieldGroup (28 px): shadcn.input (label=\"Username\"; placeholder=\"Max Leiter\") under a description; shadcn.field-text title \"Password\", description-above-control, shadcn.input (type=password; placeholder=\"••••••••\")",
+   "note": "This is the field example field-input, which this page also shows. an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "new-york",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "field-demo",
@@ -16582,7 +16660,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the field example field-checkbox, which this page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.checkbox. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "This is the field example field-checkbox, which this page also shows. checkboxes that start checked (no checked setting, gap checked-attribute), horizontal Fields with a description beside a checkbox, and a FieldSeparator between the two sets",
    "style": "new-york"
   },
   {
@@ -16597,12 +16675,15 @@
    "styleNames": {
     "page": "new-york-v4"
    },
-   "kitId": "shadcn.field",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "This is the field example field-fieldset, which this page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
-   "style": "new-york"
+   "kitId": "shadcn.input",
+   "status": "have",
+   "look": "default",
+   "settings": "a FieldSet column (384 px at most, 24 px): shadcn.field-text legend, description-after-legend, then a FieldGroup of shadcn.input \"Street Address\" and a row (16 px) of two shadcn.input, \"City\" and \"Postal Code\"",
+   "note": "This is the field example field-fieldset, which this page also shows. an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "new-york",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "field-responsive",
@@ -16620,7 +16701,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the field example field-responsive, which this page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.button, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "This is the field example field-responsive, which this page also shows. a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting and core has no container query (gap container-query)",
    "style": "new-york"
   },
   {
@@ -16639,7 +16720,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the field example field-choice-card, which this page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.radio-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "This is the field example field-choice-card, which this page also shows. radio items inside bordered label cards, the first checked: no checked state (gap checked-attribute) and no bordered choice card",
    "style": "new-york"
   },
   {
@@ -16658,7 +16739,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the item example item-demo, which this page also shows. a composition of shadcn.item, shadcn.item-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "This is the item example item-demo, which this page also shows. an outline item with an action button, and a linked small item with badge-check (not in core's icon table) as media and a chevron as its action; the kit action is a labelled button",
    "style": "new-york"
   },
   {
@@ -16677,7 +16758,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the item example item-icon, which this page also shows. a composition of shadcn.item, shadcn.item-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "This is the item example item-icon, which this page also shows. an outline item with the shield-alert icon as media, which core's icon table does not hold",
    "style": "new-york"
   },
   {
@@ -16696,7 +16777,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the item example item-avatar, which this page also shows. a composition of shadcn.item, shadcn.item-group, shadcn.avatar, shadcn.avatar-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "This is the item example item-avatar, which this page also shows. an avatar (a picture, and a group of three) as the media of an item with a rounded plus icon button: the kit item media is an icon or one picture, not an avatar or a group",
    "style": "new-york"
   },
   {
@@ -16715,7 +16796,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the item example item-group, which this page also shows. a composition of shadcn.item, shadcn.item-group, shadcn.avatar, shadcn.avatar-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
+   "note": "This is the item example item-group, which this page also shows. three outline items in a group, each with a grayscale picture avatar as media and a round ghost plus button: the kit item-group draws three icon items and no avatar media",
    "style": "new-york"
   },
   {
@@ -16810,7 +16891,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the alert example alert-rtl, which this page also shows. RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "This is the alert example alert-rtl, which this page also shows. RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -16829,7 +16910,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the card example card-rtl, which this page also shows. RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "This is the card example card-rtl, which this page also shows. RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -17022,7 +17103,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-demo.tsx (styleName new-york-v4).",
+   "note": "a Card of fields and buttons, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-demo.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17051,7 +17132,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-input.tsx (styleName new-york-v4).",
+   "note": "a Card with one text field, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-input.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17079,7 +17160,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-textarea.tsx (styleName new-york-v4).",
+   "note": "a Card with one textarea, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-textarea.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17134,7 +17215,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-checkbox.tsx (styleName new-york-v4).",
+   "note": "a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-checkbox.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17162,7 +17243,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-radiogroup.tsx (styleName new-york-v4).",
+   "note": "a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-radiogroup.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17190,7 +17271,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-switch.tsx (styleName new-york-v4).",
+   "note": "a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is a browser tick box (core has no switch); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-switch.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17248,7 +17329,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-array.tsx (styleName new-york-v4).",
+   "note": "a Card with an array of input groups the page adds and removes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; adding and removing rows needs script; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-array.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17276,7 +17357,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-next-demo.tsx (styleName new-york-v4).",
+   "note": "a Card of fields and buttons, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-next-demo.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17337,7 +17418,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-demo.tsx (styleName new-york-v4).",
+   "note": "a Card of fields and buttons, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-demo.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17366,7 +17447,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-input.tsx (styleName new-york-v4).",
+   "note": "a Card with one text field, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-input.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17394,7 +17475,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-textarea.tsx (styleName new-york-v4).",
+   "note": "a Card with one textarea, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-textarea.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17449,7 +17530,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-checkbox.tsx (styleName new-york-v4).",
+   "note": "a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-checkbox.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17477,7 +17558,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-radiogroup.tsx (styleName new-york-v4).",
+   "note": "a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-radiogroup.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17505,7 +17586,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-switch.tsx (styleName new-york-v4).",
+   "note": "a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is a browser tick box (core has no switch); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-switch.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17563,7 +17644,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-array.tsx (styleName new-york-v4).",
+   "note": "a Card with an array of input groups the page adds and removes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; adding and removing rows needs script; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-array.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17591,7 +17672,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-demo.tsx (styleName new-york-v4).",
+   "note": "a Card of fields and buttons, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-demo.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17620,7 +17701,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-input.tsx (styleName new-york-v4).",
+   "note": "a Card with one text field, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-input.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17648,7 +17729,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-textarea.tsx (styleName new-york-v4).",
+   "note": "a Card with one textarea, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-textarea.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17703,7 +17784,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-checkbox.tsx (styleName new-york-v4).",
+   "note": "a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-checkbox.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17731,7 +17812,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-radiogroup.tsx (styleName new-york-v4).",
+   "note": "a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-radiogroup.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17759,7 +17840,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-switch.tsx (styleName new-york-v4).",
+   "note": "a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is a browser tick box (core has no switch); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-switch.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17817,7 +17898,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-array.tsx (styleName new-york-v4).",
+   "note": "a Card with an array of input groups the page adds and removes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; adding and removing rows needs script; the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-array.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -18161,7 +18242,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the card example card-rtl, which this page also shows. RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)",
+   "note": "This is the card example card-rtl, which this page also shows. RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -18332,7 +18413,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/examples/base/shimmer-marker.tsx (styleName base-rhea).",
+   "note": "a Marker whose icon is a Spinner and whose label shimmers (a moving gradient), and a separator Marker that shimmers: the kit marker has neither Rendered from apps/v4/examples/base/shimmer-marker.tsx (styleName base-rhea).",
    "needs": [
     "shadcn.marker",
     "shadcn.spinner"
@@ -18431,7 +18512,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/examples/base/shimmer-once.tsx (styleName base-rhea).",
+   "note": "a line of text that shimmers once, and a Replay button that restarts it: a one-shot shimmer is core's motion, not a block, and the replay needs script Rendered from apps/v4/examples/base/shimmer-once.tsx (styleName base-rhea).",
    "needs": [
     "shadcn.button"
    ],

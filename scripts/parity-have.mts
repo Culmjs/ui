@@ -1,11 +1,13 @@
-// The 56 examples (and, through their first example, the 11 pages) that names.json marks `have`, each as the exact blocks, looks and settings that draw it.
+// The examples (and, through their first example, the pages) that names.json marks `have`, each as the exact blocks, looks and settings that draw it; an example of several blocks is a tree of groups (column, row, a gap, a width the source's classes give).
 // names.json keeps a sentence for `settings`; this is the same thing as data. scripts/parity-site.mts builds a frame from each entry, and throws if a setting does not apply.
 // Text in a frame is the kit's own (a block's default words, or a short sentence written here); the quoted labels are the variant names the sentence in names.json gives.
 
 type Value = string | number | boolean | { url: string }
-export type Block = { block: string; look: string; set?: Record<string, Value>; options?: [string, string][] }
-export type Text = { text: string; level?: string; muted?: boolean; bold?: boolean }
-export type Group = { group: 'row' | 'column'; parts: Part[]; gap?: number; height?: number; align?: 'start' | 'center' }
+/** How a part sits in its parent, as the source's classes say: a width (px, or the parent's), a cap on it, flex-1, an own margin. A block's own settings never change; this is the arrangement's. */
+export type Fit = { width?: number | 'fill' | `${number}%`; maxWidth?: number; grow?: boolean; margin?: [number, number, number, number] }
+export type Block = Fit & { block: string; look: string; set?: Record<string, Value>; options?: [string, string][] }
+export type Text = Fit & { text: string; level?: string; muted?: boolean; destructive?: boolean; bold?: boolean; size?: number }
+export type Group = Fit & { group: 'row' | 'column'; parts: Part[]; gap?: number; height?: number; align?: 'start' | 'center' | 'end' | 'stretch' }
 export type Part = Block | Text | Group
 
 /** The sample picture is a site asset (core takes no data: address), set by the site script. */
@@ -25,6 +27,18 @@ const FRUIT: [string, string][] = [['apple', 'Apple'], ['banana', 'Banana'], ['b
 const crumbs = { label1: 'Home', link1: link('/'), label2: 'Components', link2: link('/docs/components'), page: 'Breadcrumb' }
 const check = { label: 'Accept terms and conditions' }
 const typo = (look: string) => one('shadcn.typography', look)
+
+// Field's containers, as the kit's own shadcn.field-layout draws them: a Field is 12 px between its parts, a FieldGroup 28, a FieldSet 24 (new-york; the styles lanes move these).
+const FIELD = 12
+const GROUP = 28
+const SET = 24
+/** A skeleton line or bar: its height is the block's setting, its width the arrangement's (w-full, w-3/4: the block's own width is a px number). */
+const sk = (height: number, width: number | 'fill' | `${number}%`): Block => ({ ...b('shadcn.skeleton', 'line', { height, ...(typeof width === 'number' ? { width } : {}) }), ...(typeof width === 'number' ? {} : { width }) })
+const col = (gap: number, parts: Part[], fit: Omit<Partial<Group>, 'group' | 'parts' | 'gap'> = {}): Group => ({ group: 'column', parts, gap, ...fit })
+const field = (...parts: Part[]) => col(FIELD, parts)
+const fieldGroup = (parts: Part[], fit: Omit<Partial<Group>, 'group' | 'parts' | 'gap'> = {}) => col(GROUP, parts, fit)
+const description = (text: string, look = 'description') => b('shadcn.field-text', look, { text })
+const control = (set: Record<string, Value>) => b('shadcn.input', 'default', set)
 
 /** Keyed by the example's name in names.json. */
 export const HAVE: Record<string, Group> = {
@@ -63,6 +77,36 @@ export const HAVE: Record<string, Group> = {
   'checkbox-basic': one('shadcn.checkbox', 'default', check),
   'checkbox-disabled': one('shadcn.checkbox', 'default', { label: 'Enable notifications', disabled: true }),
   'input-basic': one('shadcn.input', 'default', { placeholder: 'Enter text' }),
+  'input-demo': field(control({ label: 'API Key', type: 'password', placeholder: 'sk-...' }), description('Your API key is encrypted and stored securely.')),
+  'input-field': field(control({ label: 'Username', placeholder: 'Enter your username' }), description('Choose a unique username for your account.')),
+  'input-disabled': field(control({ label: 'Email', type: 'email', placeholder: 'Email', disabled: true }), description('This field is currently disabled.')),
+  'input-invalid': field(control({ label: 'Invalid Input', placeholder: 'Error', invalid: true }), description('This field contains validation errors.')),
+  'input-fieldgroup': fieldGroup([
+    control({ label: 'Name', placeholder: 'Jordan Lee' }),
+    field(control({ label: 'Email', type: 'email', placeholder: 'name@example.com' }), description("We'll send updates to this address.")),
+    rowOf(b('shadcn.button', 'default', { variant: 'outline', label: 'Reset' }), b('shadcn.button', 'default', { label: 'Submit' })),
+  ]),
+  'input-inline': rowOf({ ...control({ type: 'search', placeholder: 'Search...' }), grow: true }, b('shadcn.button', 'default', { label: 'Search' })),
+  'input-grid': { group: 'row', gap: GROUP, maxWidth: 384, width: 'fill', parts: [{ ...control({ label: 'First Name', placeholder: 'Jordan' }), grow: true }, { ...control({ label: 'Last Name', placeholder: 'Lee' }), grow: true }] },
+  'field-input': col(SET, [fieldGroup([field(control({ label: 'Username', placeholder: 'Max Leiter' }), description('Choose a unique username for your account.')), field(b('shadcn.field-text', 'title', { text: 'Password' }), description('Must be at least 8 characters long.', 'description-above-control'), control({ type: 'password', placeholder: '••••••••' }))])], { width: 'fill', maxWidth: 320 }),
+  'field-fieldset': col(SET, [{ ...b('shadcn.field-text', 'legend', { text: 'Address Information' }), margin: [0, 0, -12, 0] }, // the legend's mb-3 stands alone: the 24 px FieldSet gap does not follow a legend (as the kit's field-layout set look)
+     b('shadcn.field-text', 'description-after-legend', { text: 'We need your address to deliver your order.' }), fieldGroup([control({ label: 'Street Address', placeholder: '123 Main St' }), { group: 'row', gap: 16, width: 'fill', parts: [{ ...control({ label: 'City', placeholder: 'New York' }), grow: true }, { ...control({ label: 'Postal Code', placeholder: '90502' }), grow: true }] }])], { width: 'fill', maxWidth: 384 }),
+  'input-group-inline-start': field(b('shadcn.field-text', 'title', { text: 'Input' }), b('shadcn.input-group', 'icon', { placeholder: 'Search...' }), description('Icon positioned at the start.')),
+  'message-header-footer': col(32, [
+    b('shadcn.message', 'header-footer', { variant: 'muted', header: 'show', headerText: 'Olivia', footer: '', text: 'I already checked the logs.' }),
+    b('shadcn.message', 'header-footer', { align: 'end', variant: 'default', header: '', footer: 'show', footerText: 'Read Yesterday', text: 'Send the report to the team. Ping @shadcn if you need help.' }),
+  ], { width: 'fill', maxWidth: 384 }),
+  'skeleton-text': col(8, [sk(16, 'fill'), sk(16, 'fill'), sk(16, '75%')], { width: 'fill', maxWidth: 320 }),
+  'skeleton-form': col(28, [col(12, [sk(16, 80), sk(32, 'fill')]), col(12, [sk(16, 96), sk(32, 'fill')]), sk(32, 96)], { width: 'fill', maxWidth: 320 }),
+  'skeleton-table': col(8, [0, 1, 2, 3, 4].map(() => ({ group: 'row', gap: 16, width: 'fill', parts: [{ ...sk(16, 'fill'), grow: true }, sk(16, 96), sk(16, 80)] }) as Group), { width: 'fill', maxWidth: 384 }),
+  'kbd-demo': col(16, [{ group: 'row', gap: 4, parts: ['⌘', '⇧', '⌥', '⌃'].map((label) => b('shadcn.kbd', 'key', { label })) }, { group: 'row', gap: 4, align: 'center', parts: [b('shadcn.kbd', 'key', { label: 'Ctrl' }), t('+'), b('shadcn.kbd', 'key', { label: 'B' })] }], { align: 'center' }),
+  'kbd-group': col(16, [{ group: 'row', gap: 4, align: 'center', parts: [t('Use', { muted: true }), b('shadcn.kbd', 'key', { label: 'Ctrl + B' }), b('shadcn.kbd', 'key', { label: 'Ctrl + K' }), t('to open the command palette', { muted: true })] }], { align: 'center' }),
+  'input-required': field({ group: 'row', gap: 4, parts: [b('shadcn.field-text', 'title', { text: 'Required Field' }), { text: '*', destructive: true }] }, control({ placeholder: 'This field is required', required: true }), description('This field must be filled out.')),
+  'input-badge': field({ group: 'row', width: 'fill', align: 'center', gap: 8, parts: [{ ...b('shadcn.field-text', 'title', { text: 'Webhook URL' }), grow: true }, b('shadcn.badge', 'default', { variant: 'secondary', label: 'Beta' })] }, control({ placeholder: 'https://api.example.com/webhook' })),
+  'textarea-field': field(b('shadcn.field-text', 'title', { text: 'Message' }), description('Enter your message below.', 'description-above-control'), b('shadcn.textarea', 'default', { placeholder: 'Type your message here.' })),
+  'textarea-invalid': field(b('shadcn.textarea', 'default', { label: 'Message', placeholder: 'Type your message here.', invalid: true }), description('Please enter a valid message.')),
+  'textarea-button': col(8, [b('shadcn.textarea', 'default', { placeholder: 'Type your message here.' }), { ...b('shadcn.button', 'default', { label: 'Send message' }), width: 'fill' }], { width: 'fill', align: 'stretch' }),
+  'spinner-basic': col(32, [b('shadcn.spinner', 'default')], { align: 'center' }),
   'label-demo': one('shadcn.checkbox', 'default', check),
   'marker-variants': colOf(
     b('shadcn.marker', 'default', { label: 'A default marker for inline notes.' }),
