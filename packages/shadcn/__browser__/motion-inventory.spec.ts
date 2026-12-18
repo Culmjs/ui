@@ -13,7 +13,7 @@ import ui from '../src/index.ts'
 // - T: shadcn has a transition and the kit page has no transition and no animation at all;
 // - A: shadcn animates a property (the keyframes of a running animation, with transform, rotate and scale as one) that no animation of the kit page animates.
 // A page that fails either is in GAPS, with the gap's name (R1) and what is missing. An entry for a page that passes fails the test, so a gap that closes is noticed. The inventory (shadcn's motion, the kit's, the verdict) prints as a diagnostic.
-// What it cannot see. (1) The reference pages are static markup and theme.css defines no tw-animate-css, so `animate-in`/`animate-out` (the dialog and the alert dialog open and close: overlay fade, content fade and zoom, 200 ms) and `animate-accordion-down/up` never run on a page; the dialog's gap is named in `unseenGap` below (the accordion's slide is drawn, so it is in DRAWN, and `opening.spec.ts` measures it), and a page whose markup has those classes and no named gap fails. (2) Rule T is per page: a page with any transition passes, so a page reads ok on its buttons while its controls have none (the text controls' transition is measured on the control element itself, `opening.spec.ts`), and a transition on a tick box lands on its wrapping row where nothing visible moves. (3) `progress` passes on the fill's transition alone: its grow-on-load is guarded by motion.spec.ts, not here.
+// What it cannot see. (1) The reference pages are static markup and theme.css defines no tw-animate-css, so `animate-in`/`animate-out` (the dialog and the alert dialog open and close: overlay fade, content fade and zoom, 200 ms) and `animate-accordion-down/up` never run on a page; the accordion's slide and the dialogs' fade, zoom and backdrop fade are drawn, so they are in DRAWN (`opening.spec.ts` measures them), and a page whose markup has those classes and is neither drawn nor named in `unseenGap` fails. (2) Rule T is per page: a page with any transition passes, so a page reads ok on its buttons while its controls have none (the text controls' transition is measured on the control element itself, `opening.spec.ts`), and a transition on a tick box lands on its wrapping row where nothing visible moves. (3) `progress` passes on the fill's transition alone: its grow-on-load is guarded by motion.spec.ts, not here.
 const registry = createRegistry()
 registry.use(ui)
 const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
@@ -82,9 +82,9 @@ const GAPS: Record<string, [name: string, missing: string]> = {
 }
 
 // pages whose markup has animate-in/out or animate-accordion-*: the reference never plays them (theme.css has no tw-animate-css), so the gap is named here, and a page of that kind with no name fails
-// the accordion's slide is drawn (core beta10's opening transition, opening.spec.ts), so its page has no unseen gap left
-const DRAWN = ['accordion']
-const unseenGap = (name: string) => (/^(alert-)?dialog/.test(name) ? 'dialog-open-animation' : undefined)
+// the accordion's slide and the dialogs' fade, zoom and backdrop fade are drawn (core beta10's opening transition, a dialog's backdrop, opening.spec.ts), so those pages have no unseen gap left; a new page of this kind is named in unseenGap until it is drawn
+const DRAWN = (name: string) => name === 'accordion' || /^(alert-)?dialog/.test(name)
+const unseenGap = (_name: string): string | undefined => undefined
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 type Motion = { transitions: string[]; animated: string[]; names: string[] }
@@ -167,7 +167,7 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
       // a reference page needs no wait: its CSS animations exist once the style is resolved
       const ref = await probe(page, await buildReference(markup, theme), false)
       // keyframes the reference theme does not define (tw-animate-css): the class is there, the animation is not, so the gate cannot see it. Printed, not failed.
-      const hidden = !DRAWN.includes(name) && /\banimate-(in|out|accordion-\w+)\b/.test(markup)
+      const hidden = !DRAWN(name) && /\banimate-(in|out|accordion-\w+)\b/.test(markup)
       const unseen = hidden ? ` [markup only, not drawn by the reference: gap ${unseenGap(name)}]` : ''
       if (hidden && !unseenGap(name)) bad.push(`${name}: the markup has animate-in/out or animate-accordion and no gap is named for it in unseenGap`)
       if (!ref.transitions.length && !ref.animated.length) {
@@ -201,6 +201,3 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
   console.log(`\npage | shadcn | kit | verdict\n${rows.join('\n')}`)
   assert.deepEqual(bad, [])
 })
-
-
-test.todo('gap dialog-open-animation: shadcn\'s DialogContent and AlertDialogContent also zoom from 95% on open and to 95% on close (zoom-in-95 / zoom-out-95, 200 ms), and the browser\'s own ::backdrop (rgba(0,0,0,.1)) fades with the layer on core 952ca886 (measured in opening.spec.ts), so it is not part of the gap; the kit fades the layer, which holds the overlay and the content, in and out over 200 ms (fade-in-0 / fade-out-0, closed by task M2 with core beta10 952ca886, `compile/opening.ts:43-52` for the layer\'s hold and `compile/styles.ts:1025-1027` for its `@starting-style`). The zoom is not drawn: `opening` is accepted on a block with a layer, a details or a state-shown block only (the sentence "Its transition opening plays only on a layer, a details or a block a state shows and hides", `validate/opening.ts:9`, refuses it on the content node, measured), so a scale can only go on the layer, and a transform on the layer makes it the containing block of the fixed overlay and content: the overlay follows the layer\'s box. Two reasons, the second the deeper: settled, the overlay stops 18 px short of the screen\'s edge at top and bottom, because the layer is 36 px short of the viewport (the browser\'s max-height of a modal dialog), which only shows once a transform makes the layer the containing block; and mid-zoom the overlay shrinks with the layer\'s scale, which shadcn\'s overlay (it only fades) never does, so a fix of the clamp alone would still leave the shrink (rects at 1280 and 390 px, shots in the M2 report folder, m2-shots). Core would have to offer `opening` on a node inside a layer (the content), shown and hidden with the layer, or a layer scale that does not become a containing block (`scale` on the layer\'s content only).')

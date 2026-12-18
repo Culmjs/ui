@@ -125,27 +125,31 @@ test('accordion: the answer is clipped while closed and sliding, and not once op
   })
 })
 
-// shadcn: DialogContent and AlertDialogContent fade in and out (200 ms), and so does the overlay; the kit fades the layer that holds both (gap dialog-open-animation: no zoom). What the eye sees is a node's opacity through its ancestors, so that is what is measured.
-const EFFECTIVE = (el: string) => `(() => { let o = 1; for (let e = ${el}; e; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return Math.round(o * 1000) / 1000 })()`
-// the third is the browser's ::backdrop, which core 952ca886 makes follow the layer's timing
-const BOTH = `[${EFFECTIVE(`document.querySelector('dialog').children[1]`)}, ${EFFECTIVE(`document.querySelector('dialog').children[0]`)}, parseFloat(getComputedStyle(document.querySelector('dialog'), '::backdrop').opacity)]`
+// shadcn: DialogContent and AlertDialogContent fade and zoom from 95% on opening and to 95% on closing (fade-in-0 zoom-in-95, 200 ms), and the overlay (bg-black/50) fades with them. The kit's dialog IS the content (core beta.10). shadcn's overlay is a div with `bg-black/50` that fades; the kit's is the browser's own `::backdrop`, painted by core's `backdrop` and faded with the dialog's own timing (core `compile/opening.ts:79-90`, `backdropRules` at 952ca886).
+// Read in one script: the dialog's opacity, its scale (the transform matrix's a: the dialog has no other transform), the ::backdrop's opacity, and the ::backdrop's colour.
+const READ = `(() => { const d = document.querySelector('dialog'); const r = (n) => Math.round(n * 1000) / 1000; return [r(parseFloat(getComputedStyle(d).opacity)), r(new DOMMatrix(getComputedStyle(d).transform).a), r(parseFloat(getComputedStyle(d, '::backdrop').opacity)), getComputedStyle(d, '::backdrop').backgroundColor] })()`
 const OPEN = `document.querySelector('button').click()`
 const CANCEL = `[...document.querySelectorAll('dialog button')].find((b) => b.textContent.trim() === 'Cancel').click()`
+const NAMES = ['panel opacity', 'panel scale', 'backdrop opacity']
+const FROM = [0, 0.95, 0] // the closed look: where an opening starts and a closing ends
+const HALF = 'rgba(0, 0, 0, 0.5)' // shadcn's bg-black/50
 
 for (const block of ['shadcn.dialog', 'shadcn.alert-dialog'])
-  test(`${block}: the content and the overlay fade in on opening and out on closing, 200 ms; at once under reduced motion`, { timeout: 120_000 }, async () => {
+  test(`${block}: the panel fades and zooms from 95% and the backdrop fades, on opening and on closing, 200 ms; at once under reduced motion`, { timeout: 120_000 }, async () => {
     await withPage(block, 'default', {}, async (page) => {
-      const opening = await frozen(page, OPEN, BOTH)
-      assert.ok(opening.n > 0, 'the opening animates')
-      opening.v.forEach((o: number, i: number) => strictly(o, 0, 1, `${['content', 'overlay', 'backdrop'][i]} opening, 100 ms in`))
+      // the strictly-between values are the proof that it animates: no `n > 0` (a focus move or a label's transition counts there too)
+      const opening = await frozen(page, OPEN, READ)
+      opening.v.slice(0, 3).forEach((o: number, i: number) => strictly(o, FROM[i], 1, `${NAMES[i]} opening, 100 ms in`))
+      assert.equal(opening.v[3], HALF, 'the backdrop is bg-black/50 while it fades in')
       await settle(page)
-      assert.deepEqual(await page.eval(BOTH), [1, 1, 1], 'open, all are opaque')
-      const closing = await frozen(page, CANCEL, BOTH)
-      assert.ok(closing.n > 0, 'the closing animates')
-      closing.v.forEach((o: number, i: number) => strictly(o, 0, 1, `${['content', 'overlay', 'backdrop'][i]} closing, 100 ms in`))
+      assert.deepEqual(await page.eval(READ), [1, 1, 1, HALF], 'open: opaque, full size, the backdrop whole and bg-black/50')
+      const closing = await frozen(page, CANCEL, READ)
+      closing.v.slice(0, 3).forEach((o: number, i: number) => strictly(o, FROM[i], 1, `${NAMES[i]} closing, 100 ms in`))
+      assert.equal(closing.v[3], HALF, 'and while it fades out')
       await settle(page)
+      assert.equal(await page.eval(`getComputedStyle(document.querySelector('dialog')).display`), 'none', 'closed after the fade')
       await reduce(page)
-      assert.deepEqual(await now(page, OPEN, BOTH), [1, 1, 1], 'reduced motion opens at once')
+      assert.deepEqual(await now(page, OPEN, READ), [1, 1, 1, HALF], 'reduced motion opens at once')
       assert.equal(await now(page, CANCEL, `getComputedStyle(document.querySelector('dialog')).display`), 'none', 'and closes at once')
     })
   })

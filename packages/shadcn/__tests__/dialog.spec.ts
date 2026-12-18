@@ -77,12 +77,12 @@ test('it validates on a site, as a second dialog beside the first', () => {
   assert.deepEqual(validateSite(site, registry), [])
 })
 
-test('a surface refuses it: the layer, the commands that open or close it and the fixed overlay and content (surface.overlay), and the 100vh of the layer (surface.height)', (t) => {
+test('a surface refuses it: the layer and the commands that open or close it (surface.overlay)', (t) => {
   const problems = validateSite(siteWith(inserted()), registry, PROFILE)
   t.diagnostic(JSON.stringify(problems))
   assert.deepEqual(
     problems.map((p) => [p.code, p.rule, p.nodeId]),
-    [['trigger', 'surface.overlay'], ['panel', 'surface.height'], ['panel', 'surface.overlay'], ['overlay', 'surface.overlay'], ['content', 'surface.overlay'], ['username', 'surface.post'], ['cancel', 'surface.overlay'], ['save', 'surface.overlay'], ['dismiss', 'surface.overlay'], ['close', 'surface.overlay']].map(([id, rule]) => ['POLICY_VIOLATION', rule, `d1.${id}`]),
+    [['trigger', 'surface.overlay'], ['panel', 'surface.overlay'], ['username', 'surface.post'], ['cancel', 'surface.overlay'], ['save', 'surface.overlay'], ['dismiss', 'surface.overlay'], ['close', 'surface.overlay']].map(([id, rule]) => ['POLICY_VIOLATION', rule, `d1.${id}`]),
   )
 })
 
@@ -131,19 +131,21 @@ test('the footer is a row, right aligned, 8 px apart, and a column on a phone; t
   assert.deepEqual([header.style?.base?.gap, header.style?.phone?.textAlign], [8, 'center'])
 })
 
-test('the content is shadcn\'s numbers: 24 padding, 16 gap, 10 px corners, a border, the shadow lg, 512 px at most, fixed and centred as shadcn\'s is; the overlay is a fixed node over the viewport', () => {
+test('the dialog IS the panel: shadcn\'s numbers (24 padding, 16 gap, 10 px corners, a border, the shadow lg, 512 px at most), core\'s backdrop, centred by the browser, and no overlay node', () => {
   const root = inserted()
-  const b = find(root, 'd1.content')!.style!.base!
-  assert.deepEqual([b.padding, b.gap, b.radius, b.maxWidth, b.border, b.shadow, b.bg], [24, 16, 10, { n: 512, unit: 'px' }, { width: 1, color: { style: 'shadcn-border' } }, { style: 'shadcn-shadow-lg' }, { style: 'shadcn-background' }])
-  // `fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] max-w-[calc(100%-2rem)]`: 50% from the top and a half-height lift, 16 px from each side, centred between them
-  assert.deepEqual([b.position, b.place, b.move], ['fixed', 'center', { x: { n: 0, unit: 'px' }, y: { n: -50, unit: '%' } }])
-  assert.deepEqual(b.inset, { top: { n: 50, unit: '%' }, right: { n: 16, unit: 'px' }, left: { n: 16, unit: 'px' } })
-  const o = find(root, 'd1.overlay')!.style!.base!
-  assert.deepEqual([o.position, o.bg], ['fixed', OVERLAY])
-  assert.deepEqual(o.inset, { top: { n: 0, unit: 'px' }, right: { n: 0, unit: 'px' }, bottom: { n: 0, unit: 'px' }, left: { n: 0, unit: 'px' } })
-  assert.equal(find(root, 'd1.panel')!.style!.base!.bg, TRANSPARENT, 'the layer itself draws nothing: the overlay node does')
-  const children = find(root, 'd1.panel')!.children!.map((n) => n.id)
-  assert.deepEqual(children, ['d1.overlay', 'd1.content'], 'the overlay is first, so the content paints over it')
+  const panel = find(root, 'd1.panel')!
+  const b = panel.style!.base!
+  assert.deepEqual([b.padding, b.gap, b.radius, b.width, b.border, b.shadow, b.bg], [24, 16, 10, { n: 512, unit: 'px' }, { width: 1, color: { style: 'shadcn-border' } }, { style: 'shadcn-shadow-lg' }, { style: 'shadcn-background' }])
+  // shadcn's content has no max height (core has no `none`: 2000 px stands in) and no scroll container (`overflow: visible` over the browser's `auto`: the alert dialog's media square drew 11 px off)
+  assert.deepEqual([b.maxHeight, b.overflow], [{ n: 2000, unit: 'px' }, 'visible'])
+  // the browser centres a modal dialog (`inset: 0; margin: auto`); a `top: 50%` makes a dialog taller than half the screen jump up (Chrome's over-constrained `bottom: 0`)
+  for (const k of ['inset', 'move', 'margin', 'position']) assert.ok(!(k in b), k)
+  // core's `::backdrop` is shadcn's `bg-black/50`, over the whole screen, and there is no node for it
+  assert.equal(b.backdrop, OVERLAY)
+  assert.equal(OVERLAY, '#00000080')
+  assert.ok(!JSON.stringify(root).includes('verlay'), 'no overlay node and no Overlay name')
+  assert.deepEqual(panel.children!.map((n) => n.id), ['d1.header', 'd1.body', 'd1.footer', 'd1.close'], 'the parts are the dialog\'s own children: no content node')
+  assert.equal(find(root, 'd1.content'), undefined)
 })
 
 test('the close X is a 16 px square with a close icon, shadcn\'s 70% opacity and 100% on hover, 16 px from the top right', () => {
@@ -155,7 +157,7 @@ test('the close X is a 16 px square with a close icon, shadcn\'s 70% opacity and
   assert.equal(x.style!.hover!.opacity, 1)
 })
 
-test('the colours are palette tokens and the two named literals (TRANSPARENT, OVERLAY)', () => {
+test('the colours are palette tokens and the two named literals (TRANSPARENT, OVERLAY: the backdrop)', () => {
   const json = JSON.stringify(inserted())
   const hex = json.match(/#[0-9a-fA-F]{6,8}/g) ?? []
   assert.deepEqual([...new Set(hex)].sort(), [OVERLAY, TRANSPARENT].sort())
@@ -197,7 +199,7 @@ test('the close X fades its opacity over 150 ms (transition-opacity), 70% to 100
 // K6: the demo's body, between the header and the footer. A core field must sit in a form (validate/tree.ts:1688-1692), so the body is a form; it is hidden at first (the reference dialog-open.html has no body), which needs `required: false` (validate/required.ts).
 test('dialog body holds the demo\'s Name and Username fields in a grid gap-4', () => {
   const root = inserted()
-  assert.deepEqual(find(root, 'd1.content')!.children!.map((n) => n.id), ['d1.header', 'd1.body', 'd1.footer', 'd1.close'], 'the body is between the header and the footer')
+  assert.deepEqual(find(root, 'd1.panel')!.children!.map((n) => n.id), ['d1.header', 'd1.body', 'd1.footer', 'd1.close'], 'the body is between the header and the footer')
   const body = find(root, 'd1.body')!
   assert.deepEqual([body.kind, body.style!.base!.gap, body.style!.base!.hidden, body.required], ['form', 16, true, false])
   assert.deepEqual(body.children!.map((f) => [f.kind, f.props!.label, f.required]), [['field', 'Name', false], ['field', 'Username', false]])
@@ -224,19 +226,48 @@ test('dialog body holds the demo\'s Name and Username fields in a grid gap-4', (
   assert.deepEqual(validateSite(site, registry), [])
 })
 
-// The inserted tree changed at version 2 (the body, the content's slot align): a version 1 block is not as inserted, and the README has the migration note.
-test('shadcn.dialog is at version 3, and a version 1 or 2 origin is no longer as inserted', () => {
-  assert.equal(registry.block('shadcn.dialog')?.version, 3)
+// The inserted tree changed at version 2 (the body, the content's slot align) and at 4 (the dialog is the panel itself: no overlay and content nodes): an older block is not as inserted, and the README has the migration notes.
+test('shadcn.dialog is at version 4, and a version 1, 2 or 3 origin is no longer as inserted', () => {
+  assert.equal(registry.block('shadcn.dialog')?.version, 4)
   const root = inserted()
-  assert.equal(root.origin?.version, 3)
+  assert.equal(root.origin?.version, 4)
   assert.ok(isAsInserted(registry, root))
-  for (const version of [1, 2]) assert.ok(!isAsInserted(registry, { ...root, origin: { ...root.origin!, version } }))
+  for (const version of [1, 2, 3]) assert.ok(!isAsInserted(registry, { ...root, origin: { ...root.origin!, version } }))
 })
 
-// The layer fades in and out (core beta10's opening) and takes no scale: a transform on it would make it the containing block of the fixed overlay and content, and the overlay would stop 18 px short of the screen's edge (gap dialog-open-animation, task M2).
-test('shadcn.dialog: the layer opens with a fade and no scale or transform', () => {
-  const layer = find(inserted(), 'd1.panel')!
-  assert.deepEqual(layer.style!.base!.transition, { what: 'opacity', ms: 200, ease: 'out', opening: true })
-  assert.deepEqual([layer.style!.base!.opacity, layer.style!.open!.opacity], [0, 1])
-  for (const k of ['scale', 'move', 'rotate', 'tilt', 'skew']) assert.ok(!(k in layer.style!.base!) && !(k in layer.style!.open!), k)
+// shadcn's DialogContent: `fade-in-0 zoom-in-95` on open, `fade-out-0 zoom-out-95` on close, 200 ms. Core beta.10 plays `opening` on a dialog layer, so the layer node itself fades and zooms.
+test('shadcn.dialog: the panel opens with a fade and a zoom from 95%, 200 ms, ease out, and the backdrop is the dialog\'s own', () => {
+  const panel = find(inserted(), 'd1.panel')!
+  assert.deepEqual(panel.style!.base!.transition, { what: 'all', ms: 200, ease: 'out', opening: true })
+  assert.deepEqual([panel.style!.base!.opacity, panel.style!.base!.scale, panel.style!.open!.opacity, panel.style!.open!.scale], [0, 0.95, 1, 1])
+  assert.equal(panel.style!.base!.backdrop, '#00000080')
+})
+
+// shadcn's Dialog closes on Escape and on a click outside (Radix Dialog's onPointerDownOutside is not prevented); core's closedby 'any' is exactly that (a browser without closedby closes it on Escape only).
+test('shadcn.dialog closes on a click outside as well as Escape: closedby any', () => {
+  assert.equal(find(inserted(), 'd1.panel')!.props!.closedby, 'any')
+})
+
+// The panel's font size is 13 (so the browser's own `max-width: calc(100% - 6px - 2em)` on a modal dialog is shadcn's `calc(100% - 2rem)`: 2em at 13 px + 6 px is 32 px; gap dialog-width-font-size). Nothing inside may inherit it.
+test('the panel\'s 13 px font size is only the width: every text, button, field and icon under it sets its own size', () => {
+  const panel = find(inserted(), 'd1.panel')!
+  assert.equal(panel.style!.base!.size, 13)
+  const bad: string[] = []
+  const walk = (n: Node, sized: boolean) => {
+    const own = n.style?.base?.size !== undefined
+    if (!sized && !own && ['text', 'button', 'field', 'icon', 'input', 'textarea'].includes(n.kind)) bad.push(n.id)
+    for (const k of n.children ?? []) walk(k, sized || own)
+  }
+  for (const k of panel.children!) walk(k, false)
+  assert.deepEqual(bad, [])
+})
+
+// gap dialog-width-font-size: the panel's 13 px is what makes the browser's own width clamp shadcn's `calc(100% - 2rem)`. A site whose `styles.textRange` starts above 13 refuses the block (core validate/required.ts:220-227), as it already refuses the blocks that draw 12 px text (attachment, attachment-group, badge, bubble's confirm look, kbd, message).
+test('a site whose text range starts above 13 refuses the dialog at its panel\'s size, and one that starts at 13 or less does not (gap dialog-width-font-size)', () => {
+  const styles = (min: number): SiteDocument['styles'] => ({ colors: [], text: [], space: { xs: 4, s: 8, m: 16, l: 24, xl: 32, '2xl': 48 }, shadows: [], textRange: { min, max: 48 } })
+  const site = siteWith(inserted())
+  site.styles = styles(14)
+  assert.deepEqual(validateSite(site, registry).map((p) => [p.rule ?? p.code, p.nodeId, p.message]), [['textRange', 'd1.panel', "A text size of 13 is outside the site's range of 14 to 48."]])
+  site.styles = styles(13)
+  assert.deepEqual(validateSite(site, registry), [])
 })

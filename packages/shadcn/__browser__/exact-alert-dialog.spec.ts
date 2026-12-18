@@ -39,13 +39,13 @@ export function culmPage(edit: (block: Node) => void = () => {}): string {
 const TRIGGER = 'main button'
 const OPEN = ['main button']
 const SEL = {
-  content: '[data-slot=alert-dialog-content], dialog > :nth-child(2)',
-  header: '[data-slot=alert-dialog-header], dialog > :nth-child(2) > :nth-child(1)',
+  content: '[data-slot=alert-dialog-content], dialog',
+  header: '[data-slot=alert-dialog-header], dialog > :nth-child(1)',
   title: '[data-slot=alert-dialog-title], dialog h2',
   description: '[data-slot=alert-dialog-description], dialog h2 + p',
-  footer: '[data-slot=alert-dialog-footer], dialog > :nth-child(2) > :nth-child(2)',
-  cancel: '[data-slot=alert-dialog-cancel], dialog > :nth-child(2) > :nth-child(2) > :nth-child(1)',
-  action: '[data-slot=alert-dialog-action], dialog > :nth-child(2) > :nth-child(2) > :nth-child(2)',
+  footer: '[data-slot=alert-dialog-footer], dialog > :nth-child(2)',
+  cancel: '[data-slot=alert-dialog-cancel], dialog > :nth-child(2) > :nth-child(1)',
+  action: '[data-slot=alert-dialog-action], dialog > :nth-child(2) > :nth-child(2)',
 }
 const run = (reference: string, culm: string, selector: string, states: State[], opts: { click?: string[]; focus?: string } = {}) => gate({ reference, culm, selector, states, ...opts })
 const REST: State[] = ['rest']
@@ -119,7 +119,7 @@ const settingsPage = (settings: Record<string, string>): string =>
     }
     Object.assign(block, root)
   })
-const MEDIA_SEL = '[data-slot=alert-dialog-media], dialog > :nth-child(2) > :nth-child(1) > :nth-child(1)'
+const MEDIA_SEL = '[data-slot=alert-dialog-media], dialog > :nth-child(1) > :nth-child(1)'
 for (const [file, settings, parts] of [
   ['alert-dialog-sm-open.html', { size: 'sm' }, ['content', 'header', 'description', 'footer']],
   ['alert-dialog-media-open.html', { media: 'show' }, ['content', 'header', 'description', 'footer', 'media']],
@@ -164,8 +164,9 @@ test('the content is 512 px at most and the header and footer change at 600 px h
       if (culm) {
         const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`)
         await p.click(b.x, b.y)
+        await new Promise((r) => setTimeout(r, 400)) // the dialog zooms from 95% for 200 ms: read it settled
       }
-      return await p.eval<string>(`(() => { const c = document.querySelector(${culm ? "'dialog > :nth-child(2)'" : "'[data-slot=alert-dialog-content]'"}); const h = c.children[0]; const f = c.children[1]; const a = f.children[0].getBoundingClientRect(), b = f.children[1].getBoundingClientRect(); return [Math.round(c.getBoundingClientRect().width), getComputedStyle(h).textAlign.replace('start', 'left'), a.top < b.top - 1 ? 'a above b' : b.top < a.top - 1 ? 'b above a' : 'row'].join(' ') })()`)
+      return await p.eval<string>(`(() => { const c = document.querySelector(${culm ? "'dialog'" : "'[data-slot=alert-dialog-content]'"}); const h = c.children[0]; const f = c.children[1]; const a = f.children[0].getBoundingClientRect(), b = f.children[1].getBoundingClientRect(); return [Math.round(c.getBoundingClientRect().width), getComputedStyle(h).textAlign.replace('start', 'left'), a.top < b.top - 1 ? 'a above b' : b.top < a.top - 1 ? 'b above a' : 'row'].join(' ') })()`)
     } finally {
       await p.close()
     }
@@ -188,8 +189,9 @@ test('size sm is 320 px wide down to a 320 px screen and the screen wide below i
       if (culm) {
         const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`)
         await p.click(b.x, b.y)
+        await new Promise((r) => setTimeout(r, 400)) // the dialog zooms from 95% for 200 ms: read it settled
       }
-      return await p.eval<string>(`(() => { const r = document.querySelector(${culm ? "'dialog > :nth-child(2)'" : "'[data-slot=alert-dialog-content]'"}).getBoundingClientRect(); return Math.round(r.left) + ' ' + Math.round(r.width) })()`)
+      return await p.eval<string>(`(() => { const r = document.querySelector(${culm ? "'dialog'" : "'[data-slot=alert-dialog-content]'"}).getBoundingClientRect(); return Math.round(r.left) + ' ' + Math.round(r.width) })()`)
     } finally {
       await p.close()
     }
@@ -198,25 +200,6 @@ test('size sm is 320 px wide down to a 320 px screen and the screen wide below i
     assert.equal(await read(smRef, w, false), expected, `shadcn ${w}`)
     assert.equal(await read(smPage, w, true), expected, `Culm ${w}`)
   }
-})
-
-// Other design: the content as a flex item of the layer, centred by the layer (position relative, a 16 px frame): the buttons' lower corners, which cross the compositor's 512 px tile edge in this layout, draw differently from shadcn's fixed, translated content.
-test('other design: the content centred by the layer instead of fixed and moved leaves the footer\'s buttons over', { timeout: 180_000 }, async (t) => {
-  const centred = (b: Node) => {
-    const panel = b.children!.find((n) => n.id.endsWith('.panel'))!
-    Object.assign(panel.style!.base!, { padding: 16, align: 'center', justify: 'center' })
-    const content = panel.children!.find((n) => n.id.endsWith('.content'))!
-    const base = content.style!.base!
-    delete base.inset
-    delete base.place
-    delete base.move
-    Object.assign(base, { position: 'relative', width: 'fill' })
-  }
-  const cells = await run(open, culmPage(centred), SEL.footer, REST, { click: OPEN })
-  t.diagnostic(line(cells))
-  pinned(cells, (c) => c.width !== 390)
-  figures(cells, [12, 19, 12, 19], (c) => c.width !== 390)
-  figures(cells, [0, 0], (c) => c.width === 390)
 })
 
 // actionVariant `destructive` (alert-dialog-destructive-open.html: Continue is button.html's destructive string): the open dialog, in every rest cell, and Continue in each state with the outline removed on both pages.
@@ -279,3 +262,21 @@ test.todo('gap dark-after-state: Cancel and the trigger are the outline button, 
 test.todo('gap alert-dialog-sm-breakpoint: shadcn\'s content is calc(100% - 2rem) wide to 639 px and sm:max-w-lg (512 px) from 640, its header is centred and its footer stacked (Continue first) below 640 px, left aligned and a row from it; core\'s layers end at 600 px (phone) and 1024 px (tablet), so the content is 512 px at most from 545 px: 568 px in shadcn and 512 here at 600 px, 607 and 512 at 639 px, and from 601 to 639 px the header is left aligned and the footer a row; the gate\'s widths 1280, 834 and 390 px are exact')
 test.todo('gap alert-dialog-cancel-link: a button that has a command cannot also have a link (core validate/tree.ts:2013), so Cancel has a label setting and no link setting; Continue is a link (the home page at first) and does not close the dialog by itself, where shadcn\'s AlertDialogAction does; not a pixel gap, the cells above are exact')
 test.todo('gap alert-dialog-sm-variant-padding: in size sm Continue has 17 px side padding so its column matches the outline Cancel\'s (16 px and a 1 px border) under `flex: 1 1 0%`; that is exact for the default and the destructive Continue (a variant with no border), and with an outline Continue (a border on top of the 17 px) the footer is 899 (light) and 815 (dark) px over, Cancel 6,864 and Continue 6,912, at 1280, 834 and 390 px; the same holds for any bordered Continue, or a Cancel that is not the outline button; the padding is data and cannot depend on the variant, so it is a footer that does not depend on the variants (`grid-cols-2` tracks) that closes it, the owner\'s to decide')
+
+// A viewport shorter than half the open dialog's height: shadcn's fixed content is centred (50% down, lifted half its height); the browser's centring of a modal dialog is the same box. A `top: 50%` with the over-constrained `bottom: 0` pushed the alert dialog 90 px up at 390 x 300.
+test('in a viewport 300 px tall the alert dialog is centred as shadcn\'s is (390 x 300, 1280 x 300)', { timeout: 120_000 }, async () => {
+  const rect = async (html: string, w: number, culm: boolean) => {
+    const p = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, 300)
+    try {
+      if (culm) {
+        const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`)
+        await p.click(b.x, b.y)
+        await new Promise((r) => setTimeout(r, 400))
+      }
+      return await p.eval<number[]>(`(() => { const r = document.querySelector(${culm ? "'dialog'" : "'[data-slot=alert-dialog-content]'"}).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round) })()`)
+    } finally {
+      await p.close()
+    }
+  }
+  for (const w of [390, 1280]) assert.deepEqual(await rect(page, w, true), await rect(open, w, false), `at ${w} x 300`)
+})

@@ -1,16 +1,14 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
-import { c, OVERLAY, TRANSPARENT } from '../palette.ts'
+import { c, OVERLAY } from '../palette.ts'
 import { styleOf } from './button.ts'
 import { fieldTree } from './field.ts'
 
 // shadcn.dialog: shadcn v4 (new-york) dialog.tsx at c666d3cf, with the docs demo's content (dialog-demo: Edit profile, Cancel and Save changes). A native modal <dialog> (core's `dialog` layer) gives the focus trap, Escape and the return of focus, and no script.
-// The layer is full height and transparent and holds three things: an overlay node (`fixed inset-0 bg-black/50`, painted first), then the content
-// (`fixed top-[50%] left-[50%] grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg sm:max-w-lg`: fixed, 50% from the top and lifted half its height (`move`, style/decl.ts:951-962), 16 px from each side and centred between them (`place`), 512 px wide at most).
-// The content is fixed and moved as shadcn's is on purpose: with flex centring instead, the same pixels draw differently where a rounded corner crosses the compositor's 512 px tile edge (the alert dialog's buttons: 12 and 19 px over, `exact-alert-dialog.spec.ts`, "other design").
-// The overlay is its own node because a modal dialog is at most the viewport less 36 px tall (the browser's `max-height: calc(100% - 6px - 2em)`, and a node has no max-height decl), so a fill on the layer would leave 18 px bands. The browser also draws its own `::backdrop` (`rgba(0,0,0,.1)`) under it: OVERLAY is sized for that (palette.ts).
+// The dialog IS shadcn's DialogContent (`layer` below): `grid w-full max-w-[calc(100%-2rem)] gap-4 rounded-lg border bg-background p-6 shadow-lg sm:max-w-lg`, centred (the browser centres a modal dialog), 512 px wide at most, and `fade-in-0 zoom-in-95` / `fade-out-0 zoom-out-95` in 200 ms (`opening`, `scale`).
+// shadcn's overlay is a node (`fixed inset-0 bg-black/50`, fading with the content). The kit's is the browser's own `::backdrop`, which core's `backdrop: '#00000080'` paints over the whole screen and fades with the dialog's timing (`compile/opening.ts:79-90`, `backdropRules` at 952ca886): no node, and no compensation for the browser's own 10% dim, which the author rule replaces.
 // Header `flex flex-col gap-2 text-center sm:text-left`, title `text-lg leading-none font-semibold`, description `text-sm text-muted-foreground`, footer `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`, close `absolute top-4 right-4 rounded-xs opacity-70 hover:opacity-100` over a 16 px X.
 // The footer's buttons close the dialog (a command), and core refuses a button that has a command and a link (validate/tree.ts:2013), so they have a label setting and no link setting.
-// `sm` is 640 px in Tailwind and core's phone layer ends at 600 px: the content stops at 512 px from 545 px, where shadcn's is calc(100% - 2rem) to 639 px, and the phone arrangement (centred header, stacked full-width footer with Save first) ends at 600 px, not 640 (gap dialog-sm-breakpoint).
+// `sm` is 640 px in Tailwind and core's phone layer ends at 600 px: the panel stops at 512 px from 545 px, where shadcn's is calc(100% - 2rem) to 639 px, and the phone arrangement (centred header, stacked full-width footer with Save first) ends at 600 px, not 640 (gap dialog-sm-breakpoint).
 export const px = (n: number) => ({ n, unit: 'px' as const })
 export const text = (id: string, name: string, level: string, words: string, base: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base } })
 
@@ -21,26 +19,39 @@ export const closeButton = (id: string, name: string, label: string, variant: st
   return { id, kind: 'button', name, slot: {}, props: { label, command: 'close', opens: 'panel' }, style }
 }
 
-/** The layer of a modal dialog: a transparent, viewport-wide <dialog> holding the overlay node and the content (`inner`), which is fixed, centred and painted over it. Shared with shadcn.alert-dialog. */
-export const layer = (name: string, inner: Node[]): Node => ({
+/**
+ * The modal dialog as the panel itself (core beta.10: `backdrop`, `maxHeight`, `closedby`, `opening` on a dialog layer). Shared with shadcn.alert-dialog, which passes no `closedby`: the dialog is `any` (Escape and a click outside close it, as Radix's Dialog does; a browser without `closedby` closes it on Escape only), and a modal dialog with no `closedby` is `closerequest`, which is Radix's AlertDialog.
+ * `size: 13` is the width: the browser clamps a modal dialog to `max-width: calc(100% - 6px - 2em)` and core has no calc(), no auto width and no side inset that stretches a width (decl.ts: `width` is fit, fill or a size), so the font size is the one lever that gives shadcn's `calc(100% - 2rem)` (2em at 13 px is 26 px, plus the browser's 6, is 32). Every text, button and field below sets its own size (a unit test holds that), and a site whose `styles.textRange` starts above 13 refuses the block (gap dialog-width-font-size).
+ * `maxHeight: 2000px` replaces the browser's own `max-height: calc(100% - 6px - 2em)`: shadcn's content has no max height and core has no `none` (decl.ts: a size), so the largest size stands in; the box grows with its content, as shadcn's does. `overflow: visible` replaces the browser's `auto` on a modal dialog, which put the alert dialog's media square 11 px off.
+ * No `inset`, `move` or `margin`: the browser centres a modal dialog (`inset: 0; margin: auto`), which draws shadcn's fixed 50% and half-size lift to the pixel. With `top: 50%` instead (the first try) a dialog taller than half the screen is pushed up by the over-constrained `bottom: 0` (Chrome 159: 62 px at 390 x 300).
+ */
+export const layer = (name: string, inner: Node[], closedby?: 'any'): Node => ({
   id: 'panel',
   kind: 'column',
   name,
-  slot: {},
-  props: { layer: 'dialog' },
-  // `opening` fades the layer in and out in 200 ms, ease out (core beta10 compile/opening.ts), the fade-in-0 / fade-out-0 of shadcn's overlay and content. shadcn's zoom-in-95 is not drawn (gap dialog-open-animation): a `scale` on the layer, the only node core can zoom, makes it the containing block of the fixed overlay and content, so the overlay would stop short of the screen's edge (18 px bands, measured), settled and mid-zoom.
-  style: { base: { width: 'fill', maxWidth: { n: 100, unit: '%' }, height: { n: 100, unit: 'vh' }, bg: TRANSPARENT, opacity: 0, transition: { what: 'opacity', ms: 200, ease: 'out', opening: true } }, open: { opacity: 1 } },
-  children: [
-    { id: 'overlay', kind: 'column', name: 'Overlay', slot: {}, style: { base: { position: 'fixed', inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, bg: OVERLAY } } },
-    {
-      id: 'content',
-      kind: 'column',
-      name: 'Content',
-      slot: { align: 'start' },
-      style: { base: { position: 'fixed', inset: { top: { n: 50, unit: '%' }, right: px(16), left: px(16) }, place: 'center', move: { x: px(0), y: { n: -50, unit: '%' } }, maxWidth: px(512), padding: 24, gap: 16, radius: 10, bg: c('background'), color: c('foreground'), border: { width: 1, color: c('border') }, shadow: { style: 'shadcn-shadow-lg' } } },
-      children: inner,
+  slot: { align: 'start' },
+  props: closedby ? { layer: 'dialog', closedby } : { layer: 'dialog' },
+  style: {
+    base: {
+      width: px(512),
+      maxHeight: px(2000),
+      size: 13,
+      padding: 24,
+      gap: 16,
+      radius: 10,
+      bg: c('background'),
+      color: c('foreground'),
+      border: { width: 1, color: c('border') },
+      shadow: { style: 'shadcn-shadow-lg' },
+      backdrop: OVERLAY,
+      overflow: 'visible',
+      opacity: 0,
+      scale: 0.95,
+      transition: { what: 'all', ms: 200, ease: 'out', opening: true },
     },
-  ],
+    open: { opacity: 1, scale: 1 },
+  },
+  children: inner,
 })
 
 // The demo's body, `grid gap-4` of two `grid gap-3` rows of a Label (`leading-none`) and an Input: a core form (a field must sit inside one, validate/tree.ts:1688-1692) of two fields, hidden at first (`fields`).
@@ -106,7 +117,7 @@ const tree: Node = {
           focus: { shadow: [{ x: 0, y: 0, blur: 0, spread: 2, color: c('background') }, { x: 0, y: 0, blur: 0, spread: 4, color: c('ring') }] },
         },
       },
-    ]),
+    ], 'any'),
   ],
 }
 
@@ -114,11 +125,11 @@ const text1 = (key: string, label: string, path: string): Setting => ({ key, lab
 
 export const dialog: BlockDef = {
   id: 'shadcn.dialog',
-  version: 3,
+  version: 4,
   name: 'Dialog',
   category: 'containers',
   guide:
-    'A button that opens a modal dialog: overlay, title, description, Cancel and Save changes, and a close X. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, saveLabel, showClose (the X), footerClose (an outline Close button), footerCloseLabel and fields (a Name and a Username field, hidden at first); the footer buttons close the dialog and take no link. Escape, the buttons and the X close it and return focus to the trigger.',
+    'A button that opens a modal dialog: dimmed backdrop, title, description, Cancel and Save changes, and a close X. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, saveLabel, showClose (the X), footerClose (an outline Close button), footerCloseLabel and fields (a Name and a Username field, hidden at first); the footer buttons close the dialog and take no link. Escape, the buttons and the X close it and return focus to the trigger.',
   looks: [{ id: 'default', name: 'Default', tree }],
   settings: [
     text1('label', 'Trigger label', 'trigger.props.label'),
