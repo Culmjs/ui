@@ -133,7 +133,7 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
     await pickSet('style', 'nova')
     const nova = await until(() => buttonOf('button-default'), (v) => !!v && v.src.includes('/view/nova/'))
     assert.ok(nova && ny2 && nova.h < ny2.h, `a Nova button (${nova?.h} px) is not shorter than a New York one (${ny2?.h} px)`)
-    assert.equal(await cdp.eval<string>(`document.querySelector('article[data-frame="button-default"] .pickcap').textContent`), 'Drawn in Nova, not yet counted as built there.', 'the caption of a converted block calls its Nova drawing New York\'s')
+    assert.equal(await cdp.eval<string>(`document.querySelector('article[data-frame="button-default"] .pickcap').textContent`), 'Built in Nova.', 'the caption of a converted block (CONVERTED, W0.4) says it is built in Nova')
     await pickSet('theme', 'shadcn-zinc')
     const zinc = await until(() => buttonOf('button-default'), (v) => !!v && v.bg !== nova.bg)
     assert.notEqual(zinc?.bg, nova.bg, 'a theme did not repaint the frame')
