@@ -20,7 +20,20 @@ const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'li
 const SIZES = ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg']
 // button.html: children 1-6 are the variants at size default, 7-14 the sizes at variant default
 const nth = (n: number) => `main > div > :nth-child(${n})`
-const fails = (cells: Cell[]) => cells.filter((c) => c.over > MAX_OVER).map((c) => `${c.width}px ${c.scheme} ${c.state}: ${c.over} px over`)
+/** A gap cell is pinned: the pixels over measured when the gap was recorded. It fails above `max(MAX_OVER, pinned + PIN_SLACK)`, so a regression in a gap cell fails and the gap stays recorded. A cell with no pin fails above MAX_OVER. */
+export const PIN_SLACK = 10
+export type Pin = number | undefined
+/** `CULM_PINS=1` prints every cell over the limit as `PIN <label> <state> <scheme> <width> <over>`: how the pins are measured (STYLES.md). */
+const fails = (cells: Cell[], pin: (c: Cell) => Pin = () => undefined, label = '') =>
+  cells.flatMap((c) => {
+    if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over}`)
+    const pinned = pin(c)
+    const limit = pinned === undefined ? MAX_OVER : Math.max(MAX_OVER, pinned + PIN_SLACK)
+    return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${pinned === undefined ? '' : ` (pinned ${pinned}, limit ${limit})`}`] : []
+  })
+/** A pin table by variant (or any label), then state, then scheme: `{ default: { 'focus-visible': { light: 42, dark: 48 } } }`. */
+export type PinTable = Record<string, Partial<Record<State, { light: number; dark: number }>>>
+const pinOf = (table: PinTable | undefined, label: string) => (c: Cell): Pin => table?.[label]?.[c.state]?.[c.scheme]
 
 // The browser draws its own focus outline on :focus-visible and a node has no outline decl to turn it off (SOURCE.md, gap outline-none): the focus cells are measured with it removed on both pages.
 const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}</style></head>')
@@ -37,19 +50,17 @@ async function withPage(html: string, width: number, run: (page: Awaited<ReturnT
   }
 }
 
-/** A cell core cannot draw in a style, named in the spec as a `test.todo` and in SOURCE.md: it is left out of the comparison. */
-export type GapFilter = (variant: string, cell: Cell) => boolean
 
 // The nova and rhea button is inset by the width of the border shadcn draws transparent (`border border-transparent bg-clip-padding`; core cannot clip a fill), so its own box is 2 px smaller than shadcn's
 // and the gate, which shoots the element's box on both pages, would compare two sizes. The specs put each button in a plain column: the wrapper's box is the button's border box in shadcn's terms.
-export function buttonSuite(style: StyleName, opts: { gap?: GapFilter; defaultHeight: number; todos?: string[]; wrap?: boolean; keepOutline?: boolean }) {
+/** `pins`: the cells core cannot draw in this style (each has a `test.todo`, a SOURCE.md bullet and a README mark), by variant: they are measured against their pin, not dropped. */
+export function buttonSuite(style: StyleName, opts: { pins?: PinTable; defaultHeight: number; todos?: string[]; wrap?: boolean; keepOutline?: boolean }) {
   // New York has no outline decl in its focus layer, so the browser's own shows over the ring and the spec removes it; nova writes its own outline, which must stay
   const bare = opts.keepOutline ? (h: string) => h : noOutline
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
   const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
-  const gap = opts.gap ?? (() => false)
   // the button itself, which takes the focus: shadcn's is the cell, Culm's is inside the wrapper
   const inner = (n: number) => (opts.wrap ? `${nth(n)}:is(a, button), ${nth(n)} > :is(a, button)` : nth(n))
   let reference: string
@@ -89,12 +100,12 @@ export function buttonSuite(style: StyleName, opts: { gap?: GapFilter; defaultHe
     test(`${style} shadcn.button ${variant} at size default matches shadcn in every cell`, { timeout: 180_000 }, async () => {
       const cells = await gate({ reference, culm: culmPage(), selector: nth(i + 1), focus: inner(i + 1), states: ['rest', 'hover'] })
       assert.equal(cells.length, 12)
-      assert.deepEqual(fails(cells.filter((c) => !gap(variant, c))), [])
+      assert.deepEqual(fails(cells, pinOf(opts.pins, variant), `${style} ${variant}`), [])
     })
     test(`${style} shadcn.button ${variant} focus ring and border match shadcn with the browser outline removed`, { timeout: 180_000 }, async () => {
       const cells = await gate({ reference, culm: bare(culmPage()), selector: nth(i + 1), focus: inner(i + 1), states: ['focus-visible'] })
       assert.equal(cells.length, 6)
-      assert.deepEqual(fails(cells.filter((c) => !gap(variant, c))), [])
+      assert.deepEqual(fails(cells, pinOf(opts.pins, variant), `${style} ${variant}`), [])
     })
   }
   for (const t of opts.todos ?? []) test.todo(t)
@@ -102,7 +113,7 @@ export function buttonSuite(style: StyleName, opts: { gap?: GapFilter; defaultHe
   for (const [i, size] of SIZES.entries()) {
     test(`${style} size ${size} matches`, { timeout: 180_000 }, async () => {
       const cells = await gate({ reference, culm: culmPage(), selector: nth(VARIANTS.length + i + 1), focus: inner(VARIANTS.length + i + 1), states: ['rest'] })
-      assert.deepEqual(fails(cells), [])
+      assert.deepEqual(fails(cells, () => undefined, `${style} size ${size}`), [])
     })
   }
 
@@ -161,6 +172,41 @@ export function buttonSuite(style: StyleName, opts: { gap?: GapFilter; defaultHe
         })
   })
 
+  // The gate compares two pages that carry the same 150 ms transition, so equal figures cannot show that a shot is settled: right after a hover or a focus a transition runs and the colour is not yet its end value; after the gate's own SETTLE_MS nothing runs.
+  test(`${style}: a hover or a focus is mid-transition at once and settled after the gate's SETTLE_MS`, { timeout: 180_000 }, async () => {
+    const settle = Number(/const SETTLE_MS = (\d+)/.exec(readFileSync(new URL('../../base/gate/compare.ts', import.meta.url), 'utf8'))![1])
+    assert.ok(settle >= 150 + 100, `SETTLE_MS ${settle} must outlast the 150 ms transition`)
+    const sel = JSON.stringify(inner(1))
+    const probe = `(() => { const b = document.querySelector(${sel}); const cs = getComputedStyle(b); return { running: document.getAnimations().filter((a) => a instanceof CSSTransition && a.playState === 'running' && a.effect.target === b).length, bg: cs.backgroundColor, shadow: cs.boxShadow } })()`
+    type Probe = { running: number; bg: string; shadow: string }
+    await withPage(bare(culmPage(false)), 1280, async (page) => {
+      const rect = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector(${sel}).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })()`)
+      const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+      const rest = await page.eval<Probe>(probe)
+      await page.hover(rect.x, rect.y)
+      const early = await page.eval<Probe>(probe)
+      assert.ok(early.running > 0, 'a hover starts a transition on the button')
+      await wait(settle)
+      const hovered = await page.eval<Probe>(probe)
+      assert.equal(hovered.running, 0, 'no transition is running after SETTLE_MS')
+      assert.notEqual(hovered.bg, rest.bg, 'the hover colour is the end value')
+      assert.notEqual(early.bg, hovered.bg, 'right after the hover the colour is not yet the end value')
+      await wait(1000)
+      assert.equal((await page.eval<Probe>(probe)).bg, hovered.bg, 'the colour after SETTLE_MS is the final one')
+      // focus-visible: the ring is a box-shadow, which transition-all also moves
+      await page.hover(1, 1)
+      await wait(settle)
+      await page.focusVisible(inner(1))
+      assert.ok((await page.eval<Probe>(probe)).running > 0, 'a focus starts a transition on the button')
+      await wait(settle)
+      const focused = await page.eval<Probe>(probe)
+      assert.equal(focused.running, 0)
+      await wait(1000)
+      assert.equal((await page.eval<Probe>(probe)).shadow, focused.shadow, 'the ring after SETTLE_MS is the final one')
+      assert.notEqual(focused.shadow, 'none')
+    })
+  })
+
   // shadcn's `active:translate-y-px`: core's `pressed` layer (`:active`) with `move`. A real mouse press on the button.
   test(`${style}: pressing a button moves it down 1 px (active:translate-y-px), and not before`, { timeout: 120_000 }, async () => {
     await withPage(bare(culmPage(false)), 1280, async (page) => {
@@ -181,7 +227,8 @@ export function buttonSuite(style: StyleName, opts: { gap?: GapFilter; defaultHe
   })
 }
 
-export function cardSuite(style: StyleName) {
+export function cardSuite(style: StyleName, opts: { todos?: string[] } = {}) {
+  for (const t of opts.todos ?? []) test.todo(t)
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
