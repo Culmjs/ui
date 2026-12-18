@@ -15291,7 +15291,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island"
+   "note": "This is the combobox example combobox-demo, which this page also shows. no block; kit inventory tier: island"
   },
   {
    "shadcn": "button-icon",
@@ -15309,7 +15309,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "size=icon variant=outline exists, but lucide circle-fading-arrow-up is not in core's icon table"
+   "note": "This is the button example button-icon, which this page also shows. size=icon variant=outline exists, but lucide circle-fading-arrow-up is not in core's icon table"
   },
   {
    "shadcn": "sheet-side",
@@ -15327,7 +15327,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button"
+   "note": "This is the sheet example sheet-side, which this page also shows. no block; kit inventory tier: island; parts the kit has: button"
   },
   {
    "shadcn": "carousel-demo",
@@ -15345,7 +15345,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card"
+   "note": "This is the carousel example carousel-demo, which this page also shows. no block; kit inventory tier: island; parts the kit has: card"
   },
   {
    "shadcn": "drawer-demo",
@@ -15363,7 +15363,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button"
+   "note": "This is the drawer example drawer-demo, which this page also shows. no block; kit inventory tier: island; parts the kit has: button"
   },
   {
    "shadcn": "pagination-demo",
@@ -15381,7 +15381,7 @@
    "status": "have",
    "look": "default",
    "settings": "label1=\"1\"; label2=\"2\"; label3=\"3\"; active=2; link1..3, previousLink, nextLink = \"#\"",
-   "note": ""
+   "note": "This is the pagination example pagination-demo, which this page also shows."
   },
   {
    "shadcn": "resizable-demo-with-handle",
@@ -15395,12 +15395,11 @@
    "styleNames": {
     "page": "new-york-v4"
    },
-   "kitId": null,
+   "kitId": "shadcn.resizable",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs resizable (no kit block) Rendered from apps/v4/registry/new-york-v4/examples/resizable-demo-with-handle.tsx (styleName new-york-v4).",
-   "needs": []
+   "note": "needs resizable (no kit block). Rendered from apps/v4/registry/new-york-v4/examples/resizable-demo-with-handle.tsx (styleName new-york-v4)."
   },
   {
    "shadcn": "sonner-demo",
@@ -15418,7 +15417,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the radix and aria pages, not on base."
+   "note": "This is the sonner example sonner-demo, which this page also shows. no block; kit inventory tier: island; parts the kit has: button"
   },
   {
    "shadcn": "breadcrumb-demo",
@@ -15436,7 +15435,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the ellipsis is a DropdownMenu trigger button: no dropdown-menu block"
+   "note": "This is the breadcrumb example breadcrumb-demo, which this page also shows. the ellipsis is a DropdownMenu trigger button: no dropdown-menu block"
   },
   {
    "shadcn": "input-otp-demo",
@@ -15454,7 +15453,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island"
+   "note": "This is the input-otp example input-otp-demo, which this page also shows. no block; kit inventory tier: island"
   },
   {
    "shadcn": "spinner-basic",
@@ -15468,14 +15467,11 @@
    "styleNames": {
     "page": "new-york-v4"
    },
-   "kitId": null,
+   "kitId": "shadcn.spinner",
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.spinner); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/spinner-basic.tsx (styleName new-york-v4).",
-   "needs": [
-    "shadcn.spinner"
-   ]
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/spinner-basic.tsx (styleName new-york-v4)."
   },
   {
    "shadcn": "spinner-button",
@@ -15493,7 +15489,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.spinner, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
+   "note": "This is the spinner example spinner-button, which this page also shows. a composition of shadcn.spinner, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
   },
   {
    "shadcn": "spinner-custom",
@@ -15511,7 +15507,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a custom icon (lucide loader) in place of the ring: the kit draws loader-circle only"
+   "note": "This is the spinner example spinner-custom, which this page also shows. a custom icon (lucide loader) in place of the ring: the kit draws loader-circle only"
   },
   {
    "shadcn": "kbd-demo",
@@ -15529,7 +15525,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a group of four modifier symbols and a Ctrl + B group with a \"+\" between: the kit group is three keys"
+   "note": "This is the kbd example kbd-demo, which this page also shows. a group of four modifier symbols and a Ctrl + B group with a \"+\" between: the kit group is three keys"
   },
   {
    "shadcn": "button-group-demo",
@@ -15547,7 +15543,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu (no kit block) beside shadcn.button-group"
+   "note": "This is the button-group example button-group-demo, which this page also shows. needs dropdown-menu (no kit block) beside shadcn.button-group"
   },
   {
    "shadcn": "button-group-dropdown",
@@ -15565,7 +15561,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu (no kit block) beside shadcn.button-group"
+   "note": "This is the button-group example button-group-dropdown, which this page also shows. needs dropdown-menu (no kit block) beside shadcn.button-group"
   },
   {
    "shadcn": "button-group-select",
@@ -15583,7 +15579,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.button-group"
+   "note": "This is the button-group example button-group-select, which this page also shows. needs select (no kit block) beside shadcn.button-group"
   },
   {
    "shadcn": "input-group-icon",
@@ -15601,7 +15597,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "four groups with icon addons at both ends; look icon draws one, and lucide credit-card is not in core's icon table"
+   "note": "This is the input-group example input-group-icon, which this page also shows. four groups with icon addons at both ends; look icon draws one, and lucide credit-card is not in core's icon table"
   },
   {
    "shadcn": "input-group-button",
@@ -15619,7 +15615,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs popover (no kit block) beside shadcn.input-group"
+   "note": "This is the input-group example input-group-button, which this page also shows. needs popover (no kit block) beside shadcn.input-group"
   },
   {
    "shadcn": "input-group-text",
@@ -15637,7 +15633,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "four groups with text addons at the start, the end and below a textarea: the kit looks hold one addon each"
+   "note": "This is the input-group example input-group-text, which this page also shows. four groups with text addons at the start, the end and below a textarea: the kit looks hold one addon each"
   },
   {
    "shadcn": "input-group-textarea",
@@ -15655,7 +15651,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a textarea with a header (file name, tabler icon, buttons) and a footer (Line 1, Column 1, Run button) at once: the kit looks hold one block addon"
+   "note": "This is the input-group example input-group-textarea, which this page also shows. a textarea with a header (file name, tabler icon, buttons) and a footer (Line 1, Column 1, Run button) at once: the kit looks hold one block addon"
   },
   {
    "shadcn": "input-group-spinner",
@@ -15673,7 +15669,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.input-group, shadcn.spinner. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
+   "note": "This is the input-group example input-group-spinner, which this page also shows. a composition of shadcn.input-group, shadcn.spinner. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
   },
   {
    "shadcn": "field-input",
@@ -15691,7 +15687,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
+   "note": "This is the field example field-input, which this page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
   },
   {
    "shadcn": "field-demo",
@@ -15709,7 +15705,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator"
+   "note": "This is the field example field-demo, which this page also shows. needs select (no kit block) beside shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator"
   },
   {
    "shadcn": "field-checkbox",
@@ -15727,7 +15723,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.checkbox. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
+   "note": "This is the field example field-checkbox, which this page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.checkbox. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
   },
   {
    "shadcn": "field-fieldset",
@@ -15745,7 +15741,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
+   "note": "This is the field example field-fieldset, which this page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
   },
   {
    "shadcn": "field-responsive",
@@ -15763,7 +15759,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.button, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
+   "note": "This is the field example field-responsive, which this page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.button, shadcn.input. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
   },
   {
    "shadcn": "field-choice-card",
@@ -15781,7 +15777,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.radio-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
+   "note": "This is the field example field-choice-card, which this page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.radio-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
   },
   {
    "shadcn": "item-demo",
@@ -15799,7 +15795,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.item, shadcn.item-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
+   "note": "This is the item example item-demo, which this page also shows. a composition of shadcn.item, shadcn.item-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
   },
   {
    "shadcn": "item-icon",
@@ -15817,7 +15813,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.item, shadcn.item-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
+   "note": "This is the item example item-icon, which this page also shows. a composition of shadcn.item, shadcn.item-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
   },
   {
    "shadcn": "item-avatar",
@@ -15835,7 +15831,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.item, shadcn.item-group, shadcn.avatar, shadcn.avatar-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
+   "note": "This is the item example item-avatar, which this page also shows. a composition of shadcn.item, shadcn.item-group, shadcn.avatar, shadcn.avatar-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
   },
   {
    "shadcn": "item-group",
@@ -15853,7 +15849,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a composition of shadcn.item, shadcn.item-group, shadcn.avatar, shadcn.avatar-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
+   "note": "This is the item example item-group, which this page also shows. a composition of shadcn.item, shadcn.item-group, shadcn.avatar, shadcn.avatar-group, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured"
   },
   {
    "shadcn": "item-link",
@@ -15871,7 +15867,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "two linked items (linked=link) whose action is a bare icon (chevron-right, external); the kit action is a button with a label"
+   "note": "This is the item example item-link, which this page also shows. two linked items (linked=link) whose action is a bare icon (chevron-right, external); the kit action is a button with a label"
   },
   {
    "shadcn": "empty-demo",
@@ -15889,7 +15885,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "two actions (Create Project, Import Project) and a link button: the kit empty has one action; tabler folder-code is not in the icon table"
+   "note": "This is the empty example empty-demo, which this page also shows. two actions (Create Project, Import Project) and a link button: the kit empty has one action; tabler folder-code is not in the icon table"
   },
   {
    "shadcn": "empty-avatar",
@@ -15907,7 +15903,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an Avatar as the media: the kit media is an icon"
+   "note": "This is the empty example empty-avatar, which this page also shows. an Avatar as the media: the kit media is an icon"
   },
   {
    "shadcn": "empty-input-group",
@@ -15925,7 +15921,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an input group with a kbd inside the empty: no nesting of shadcn.input-group in shadcn.empty"
+   "note": "This is the empty example empty-input-group, which this page also shows. an input group with a kbd inside the empty: no nesting of shadcn.input-group in shadcn.empty"
   },
   {
    "shadcn": "alert-rtl",
@@ -15943,7 +15939,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)"
+   "note": "This is the alert example alert-rtl, which this page also shows. RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)"
   },
   {
    "shadcn": "card-rtl",
@@ -15961,7 +15957,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)"
+   "note": "This is the card example card-rtl, which this page also shows. RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)"
   },
   {
    "shadcn": "message-scroller-demo",
@@ -15979,7 +15975,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty, input-group; parts the kit lacks: dropdown-menu, tooltip"
+   "note": "This is the message-scroller example message-scroller-demo, which this page also shows. no block; kit inventory tier: island; parts the kit has: button, card, empty, input-group; parts the kit lacks: dropdown-menu, tooltip"
   },
   {
    "shadcn": "scroll-fade-demo",
@@ -15993,12 +15989,11 @@
    "styleNames": {
     "page": "radix-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.scroll-fade",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/radix/scroll-fade-demo.tsx: no ui import found Rendered from apps/v4/examples/radix/scroll-fade-demo.tsx (styleName radix-rhea).",
-   "needs": []
+   "note": "This is the utils/scroll-fade example scroll-fade-demo, which this page also shows. source apps/v4/examples/base/scroll-fade-demo.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-demo.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "shimmer-demo",
@@ -16012,12 +16007,11 @@
    "styleNames": {
     "page": "radix-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.shimmer",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/radix/shimmer-demo.tsx: no ui import found Rendered from apps/v4/examples/radix/shimmer-demo.tsx (styleName radix-rhea).",
-   "needs": []
+   "note": "This is the utils/shimmer example shimmer-demo, which this page also shows. source apps/v4/examples/base/shimmer-demo.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-demo.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "toast-demo",
@@ -16035,7 +16029,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button Only the base page has this preview."
+   "note": "This is the toast example toast-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button"
   },
   {
    "shadcn": "questionnaire-demo",
@@ -16053,7 +16047,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)"
+   "note": "This is the questionnaire example questionnaire-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)"
   },
   {
    "shadcn": "trace-demo",
@@ -16071,7 +16065,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: code-block"
+   "note": "This is the trace example trace-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: code-block"
   },
   {
    "shadcn": "code-block-demo",
@@ -16089,7 +16083,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button"
+   "note": "This is the code-block example code-block-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button"
   },
   {
    "shadcn": "chat-demo",
@@ -16107,7 +16101,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, empty, input-group, message; parts the kit lacks: code-block, dropdown-menu, message-scroller, tooltip, trace"
+   "note": "This is the chat example chat-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, empty, input-group, message; parts the kit lacks: code-block, dropdown-menu, message-scroller, tooltip, trace"
   },
   {
    "shadcn": "mode-toggle",
@@ -16125,7 +16119,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu (no kit block); the kit has button Rendered from apps/v4/registry/new-york-v4/examples/mode-toggle.tsx (styleName new-york-v4).",
+   "note": "needs dropdown-menu (no kit block); the kit has button. Rendered from apps/v4/registry/new-york-v4/examples/mode-toggle.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button"
    ]
@@ -16146,7 +16140,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input, shadcn.input-group); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-demo.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-demo.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16174,7 +16168,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-input.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-input.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16201,7 +16195,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.textarea); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-textarea.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-textarea.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16228,7 +16222,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, field Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-select.tsx (styleName new-york-v4).",
+   "note": "needs select (no kit block); the kit has button, card, field. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-select.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16254,7 +16248,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.checkbox, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-checkbox.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-checkbox.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16281,7 +16275,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.radio-group); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-radiogroup.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-radiogroup.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16308,7 +16302,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.switch); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-switch.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-switch.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16335,7 +16329,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, switch Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-complex.tsx (styleName new-york-v4).",
+   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, switch. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-complex.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16364,7 +16358,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input-group); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-array.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-array.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16391,7 +16385,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input, shadcn.input-group, shadcn.spinner); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-next-demo.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-next-demo.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16420,7 +16414,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, spinner, switch Rendered from apps/v4/registry/new-york-v4/examples/form-next-complex.tsx (styleName new-york-v4).",
+   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, spinner, switch. Rendered from apps/v4/registry/new-york-v4/examples/form-next-complex.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16450,7 +16444,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input, shadcn.input-group); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-demo.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-demo.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16478,7 +16472,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-input.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-input.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16505,7 +16499,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.textarea); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-textarea.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-textarea.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16532,7 +16526,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, field Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-select.tsx (styleName new-york-v4).",
+   "note": "needs select (no kit block); the kit has button, card, field. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-select.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16558,7 +16552,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.checkbox, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-checkbox.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-checkbox.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16585,7 +16579,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.radio-group); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-radiogroup.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-radiogroup.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16612,7 +16606,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.switch); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-switch.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-switch.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16639,7 +16633,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, switch Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-complex.tsx (styleName new-york-v4).",
+   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, switch. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-complex.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16668,7 +16662,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input-group); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-array.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-array.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16695,7 +16689,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input, shadcn.input-group); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-demo.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-demo.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16723,7 +16717,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-input.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-input.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16750,7 +16744,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.textarea); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-textarea.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-textarea.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16777,7 +16771,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, field Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-select.tsx (styleName new-york-v4).",
+   "note": "needs select (no kit block); the kit has button, card, field. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-select.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16803,7 +16797,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.checkbox, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-checkbox.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-checkbox.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16830,7 +16824,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.radio-group); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-radiogroup.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-radiogroup.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16857,7 +16851,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.switch); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-switch.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-switch.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16884,7 +16878,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, switch Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-complex.tsx (styleName new-york-v4).",
+   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, switch. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-complex.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16913,7 +16907,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button, shadcn.card, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.input-group); the composition is not drawn as one piece and was not measured Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-array.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-array.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16940,7 +16934,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu, message-scroller, tooltip (no kit block); the kit has button, card, empty, input-group Rendered from apps/v4/examples/base/ai-sdk-helper-demo.tsx (styleName base-rhea).",
+   "note": "needs dropdown-menu, message-scroller, tooltip (no kit block); the kit has button, card, empty, input-group. Rendered from apps/v4/examples/base/ai-sdk-helper-demo.tsx (styleName base-rhea).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16964,7 +16958,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu, message-scroller, tooltip (no kit block); the kit has button, card, empty, input-group Rendered from apps/v4/examples/base/tanstack-ai-helper-demo.tsx (styleName base-rhea).",
+   "note": "needs dropdown-menu, message-scroller, tooltip (no kit block); the kit has button, card, empty, input-group. Rendered from apps/v4/examples/base/tanstack-ai-helper-demo.tsx (styleName base-rhea).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -16988,7 +16982,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)"
+   "note": "This is the questionnaire example questionnaire-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)"
   },
   {
    "shadcn": "questionnaire-multiple",
@@ -17006,7 +17000,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)"
+   "note": "This is the questionnaire example questionnaire-multiple, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)"
   },
   {
    "shadcn": "questionnaire-freeform",
@@ -17024,7 +17018,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)"
+   "note": "This is the questionnaire example questionnaire-freeform, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)"
   },
   {
    "shadcn": "questionnaire-skip",
@@ -17042,7 +17036,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)"
+   "note": "This is the questionnaire example questionnaire-skip, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)"
   },
   {
    "shadcn": "questionnaire-shortcuts",
@@ -17060,7 +17054,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: native-select"
+   "note": "This is the questionnaire example questionnaire-shortcuts, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: native-select"
   },
   {
    "shadcn": "questionnaire-validation",
@@ -17078,7 +17072,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: card"
+   "note": "This is the questionnaire example questionnaire-validation, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: card"
   },
   {
    "shadcn": "questionnaire-controlled",
@@ -17096,7 +17090,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)"
+   "note": "This is the questionnaire example questionnaire-controlled, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)"
   },
   {
    "shadcn": "questionnaire-resume",
@@ -17114,7 +17108,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button"
+   "note": "This is the questionnaire example questionnaire-resume, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button"
   },
   {
    "shadcn": "questionnaire-conditional",
@@ -17132,7 +17126,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)"
+   "note": "This is the questionnaire example questionnaire-conditional, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)"
   },
   {
    "shadcn": "questionnaire-navigation-state",
@@ -17150,7 +17144,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)"
+   "note": "This is the questionnaire example questionnaire-navigation-state, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)"
   },
   {
    "shadcn": "questionnaire-progress",
@@ -17168,7 +17162,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)"
+   "note": "This is the questionnaire example questionnaire-progress, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)"
   },
   {
    "shadcn": "questionnaire-animated",
@@ -17186,7 +17180,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)"
+   "note": "This is the questionnaire example questionnaire-animated, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)"
   },
   {
    "shadcn": "questionnaire-card",
@@ -17204,7 +17198,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: card"
+   "note": "This is the questionnaire example questionnaire-card, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: card"
   },
   {
    "shadcn": "questionnaire-dialog",
@@ -17222,7 +17216,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, dialog"
+   "note": "This is the questionnaire example questionnaire-dialog, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, dialog"
   },
   {
    "shadcn": "card-rtl",
@@ -17240,7 +17234,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)"
+   "note": "This is the card example card-rtl, which this page also shows. RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)"
   },
   {
    "shadcn": "scroll-fade-demo",
@@ -17254,12 +17248,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.scroll-fade",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-demo.tsx: no ui import found Rendered from apps/v4/examples/base/scroll-fade-demo.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/scroll-fade-demo.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-demo.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "scroll-fade-overflow",
@@ -17273,12 +17266,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.scroll-fade",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-overflow.tsx: no ui import found Rendered from apps/v4/examples/base/scroll-fade-overflow.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/scroll-fade-overflow.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-overflow.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "scroll-fade-horizontal",
@@ -17292,12 +17284,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.scroll-fade",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-horizontal.tsx: no ui import found Rendered from apps/v4/examples/base/scroll-fade-horizontal.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/scroll-fade-horizontal.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-horizontal.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "scroll-fade-edge",
@@ -17311,12 +17302,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.scroll-fade",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-edge.tsx: no ui import found Rendered from apps/v4/examples/base/scroll-fade-edge.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/scroll-fade-edge.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-edge.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "scroll-fade-size",
@@ -17330,12 +17320,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.scroll-fade",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-size.tsx: no ui import found Rendered from apps/v4/examples/base/scroll-fade-size.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/scroll-fade-size.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-size.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "scroll-fade-none",
@@ -17349,12 +17338,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.scroll-fade",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-none.tsx: no ui import found Rendered from apps/v4/examples/base/scroll-fade-none.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/scroll-fade-none.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-none.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "scroll-fade-rtl",
@@ -17368,12 +17356,11 @@
    "styleNames": {
     "page": "base-nova"
    },
-   "kitId": null,
+   "kitId": "shadcn.scroll-fade",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-rtl.tsx: no ui import found Rendered from apps/v4/examples/base/scroll-fade-rtl.tsx (styleName base-nova).",
-   "needs": []
+   "note": "source apps/v4/examples/base/scroll-fade-rtl.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-rtl.tsx (styleName base-nova)."
   },
   {
    "shadcn": "shimmer-demo",
@@ -17387,12 +17374,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.shimmer",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-demo.tsx: no ui import found Rendered from apps/v4/examples/base/shimmer-demo.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/shimmer-demo.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-demo.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "shimmer-marker",
@@ -17406,11 +17392,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.shimmer",
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.marker, shadcn.spinner); the composition is not drawn as one piece and was not measured Rendered from apps/v4/examples/base/shimmer-marker.tsx (styleName base-rhea).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/examples/base/shimmer-marker.tsx (styleName base-rhea).",
    "needs": [
     "shadcn.marker",
     "shadcn.spinner"
@@ -17428,12 +17414,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.shimmer",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-color.tsx: no ui import found Rendered from apps/v4/examples/base/shimmer-color.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/shimmer-color.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-color.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "shimmer-duration",
@@ -17447,12 +17432,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.shimmer",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-duration.tsx: no ui import found Rendered from apps/v4/examples/base/shimmer-duration.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/shimmer-duration.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-duration.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "shimmer-spread",
@@ -17466,12 +17450,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.shimmer",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-spread.tsx: no ui import found Rendered from apps/v4/examples/base/shimmer-spread.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/shimmer-spread.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-spread.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "shimmer-angle",
@@ -17485,12 +17468,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.shimmer",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-angle.tsx: no ui import found Rendered from apps/v4/examples/base/shimmer-angle.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/shimmer-angle.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-angle.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "shimmer-once",
@@ -17504,11 +17486,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.shimmer",
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "every ui it uses has a kit block (shadcn.button); the composition is not drawn as one piece and was not measured Rendered from apps/v4/examples/base/shimmer-once.tsx (styleName base-rhea).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/examples/base/shimmer-once.tsx (styleName base-rhea).",
    "needs": [
     "shadcn.button"
    ]
@@ -17525,12 +17507,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.shimmer",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-none.tsx: no ui import found Rendered from apps/v4/examples/base/shimmer-none.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/shimmer-none.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-none.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "shimmer-rtl",
@@ -17544,12 +17525,11 @@
    "styleNames": {
     "page": "base-rhea"
    },
-   "kitId": null,
+   "kitId": "shadcn.shimmer",
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-rtl.tsx: no ui import found Rendered from apps/v4/examples/base/shimmer-rtl.tsx (styleName base-rhea).",
-   "needs": []
+   "note": "source apps/v4/examples/base/shimmer-rtl.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-rtl.tsx (styleName base-rhea)."
   },
   {
    "shadcn": "dashboard-01",

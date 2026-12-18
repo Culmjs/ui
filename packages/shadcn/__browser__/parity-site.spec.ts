@@ -97,6 +97,13 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
       if (p === 'components/alert-dialog.html') await shoot('alert-dialog.png', 2300)
       if (p === 'components/button.html') await shoot('button.png', 1900)
     }
+    if (shots) {
+      for (const [p, name] of [['direction.html', 'direction.png'], ['docs/utils/shimmer.html', 'shimmer.png']] as const) {
+        await go(p.startsWith('docs') ? p : `components/${p}`)
+        await loadFrames()
+        await shoot(name, 1600)
+      }
+    }
     const haveCells = names.rows.filter((r) => r.status === 'have').length
     assert.ok(frames >= haveCells, `${frames} frames seen on the ${pages.length} pages with a built cell; ${haveCells} cells are built`)
     console.log(`parity site: ${pages.length} pages, ${frames} frames loaded with no error, ${haveCells} built cells`)

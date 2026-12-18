@@ -135,6 +135,7 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 const LABEL: Record<string, string> = { have: 'built', partial: 'part', missing: 'not built', 'not-applicable': 'not applicable' }
 const STATUSES = ['have', 'partial', 'missing', 'not-applicable']
 const tally = (list: Row[]) => Object.fromEntries(STATUSES.map((s) => [s, list.filter((r) => r.status === s).length])) as Record<string, number>
+const nonZero = (t: Record<string, number>) => STATUSES.filter((s) => t[s]).map((s) => `${t[s]} ${LABEL[s]}`).join(' · ')
 const tallyText = (t: Record<string, number>) => `${t.have} built · ${t.partial} part · ${t.missing} not built${t['not-applicable'] ? ` · ${t['not-applicable']} not applicable` : ''}`
 
 // where each page lives (relative to dist)
@@ -157,7 +158,7 @@ h1{font-size:26px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 10px;padding-bo
 .tag{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid #d4d4d8;color:#52525b}
 .tag.have{background:#dcfce7;border-color:#86efac;color:#166534}.tag.partial{background:#fef9c3;border-color:#fde047;color:#854d0e}.tag.missing{background:#f4f4f5}.tag.not-applicable{background:#f4f4f5;color:#71717a}
 .frame{border:1px solid #f0f0f2;border-radius:6px;overflow:hidden}.frame iframe{display:block;width:100%;border:0;height:80px}
-.ph{height:120px;overflow:auto;border:1px dashed #d4d4d8;border-radius:6px;padding:8px;font-size:12px;color:#71717a;background:#fcfcfd}
+.ph{min-height:120px;border:1px dashed #d4d4d8;border-radius:6px;padding:8px;font-size:12px;color:#71717a;background:#fcfcfd}
 .swatch{display:flex;height:64px;border-radius:6px;overflow:hidden;border:1px solid #e4e4e7}.swatch i{flex:1}
 .cap,.note{font-size:12px;color:#52525b;margin:6px 0 0;word-break:break-word}.cap code{font-size:11px}
 .pages{columns:3 220px;list-style:none;padding:0;margin:0}.pages li{break-inside:avoid;padding:1px 0}.pages small{color:#71717a}
@@ -199,7 +200,7 @@ const cell = (r: Row, depth: string) => {
     body = `<div class=swatch>${[look?.bg, look?.ink, look?.brand].map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</div>`
     cap = `<p class=cap>The kit's Look <code>${esc(r.look)}</code>: background, ink, brand.</p>`
   } else {
-    body = `<div class=ph>${r.status === 'not-applicable' ? 'Nothing to draw. ' : r.status === 'partial' ? 'Part: the kit has its pieces, not this piece. ' : 'Not built. '}${esc(r.note.charAt(0).toUpperCase() + r.note.slice(1))}${r.kitId === null && r.needs?.length ? ` <br>uses: ${r.needs.map((id) => `<code>${esc(id)}</code>`).join(', ')}` : ''}</div>`
+    body = `<div class=ph>${r.status === 'not-applicable' ? 'Nothing to draw. ' : r.status === 'partial' ? (r.needs?.length ? 'Part: the kit has every block this uses, not this arrangement. ' : 'Part. ') : 'Not built. '}${esc(r.note.charAt(0).toUpperCase() + r.note.slice(1))}${r.needs?.length ? ` <br>uses: ${r.needs.map((id) => `<code>${esc(id)}</code>`).join(', ')}` : ''}</div>`
   }
   if (frame && opened.has(frame)) cap += '<p class=cap>Opened by this page: core has no static open dialog.</p>'
   const note = r.note && (frame || (r.kind === 'theme' && r.look)) ? `<p class=note>${esc(r.note)}</p>` : ''
@@ -243,7 +244,7 @@ let index = `<h1>Culm kit against shadcn's site</h1><p class=intro>Every page an
 for (const s of names.nav) {
   const t = tally(rows.filter((r) => r.section === s.id))
   index += `<h2 id="${s.id}">${esc(s.title)} <small class=sum data-section="${s.id}" ${STATUSES.map((k) => `data-${k}="${t[k]}"`).join(' ')}>${tallyText(t)}</small></h2><ul class=pages>`
-  for (const p of s.pages) index += `<li><a href="${fileOf(s.id, p.slug)}">${esc(p.title)}</a> <small>${tallyText(tally(rows.filter((r) => r.section === s.id && r.page === p.slug))).replace(/ · 0 [a-z ]+/g, '')}</small></li>`
+  for (const p of s.pages) index += `<li><a href="${fileOf(s.id, p.slug)}">${esc(p.title)}</a> <small>${nonZero(tally(rows.filter((r) => r.section === s.id && r.page === p.slug)))}</small></li>`
   index += '</ul>'
 }
 await writeFile(join(dist, 'index.html'), shell('index.html', 'Index', index))

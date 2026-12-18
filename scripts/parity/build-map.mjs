@@ -247,17 +247,27 @@ for (const [section, list] of [['components', components], ['ai-elements', aiEle
 }
 
 // previews on every other docs page (forms, changelog, dark-mode, helpers, react, utils, rtl).
-// A row's kitId is the block that owns the row, never an example's name. An example that is also on a component or AI Element page IS that row (one name, one status everywhere).
-// Any other example has no owner: kitId null, and `needs` lists the kit blocks it is made of (the ui it uses that the kit has).
-// A name can be on two component pages (button-group-demo on button and button-group). The owner is the page whose slug starts the name, the longest such slug; else the first.
+// A row's kitId is the block that owns the row, never an example's name. In this order:
+//  1. the exact name is an example on a component or AI Element page: copy that row (one name, one status everywhere);
+//  2. else the component or AI Element page whose slug is the longest prefix of the name, at a "-" boundary: that page's block id; status is the row's own coverage;
+//  3. else the row is on utils/<x>, or its name starts with <x>- for a utils page <x>: shadcn.<x> (a planned block, one per utils page);
+//  4. else null, and `needs` lists the kit blocks it is made of.
+// A name can be on two component pages (button-group-demo on button and button-group): the owner is the longest page slug that prefixes the name, else the first.
 const ownersOf = new Map()
 for (const r of mapping) if (r.kind === 'preview') ownersOf.set(r.shadcn, [...(ownersOf.get(r.shadcn) ?? []), r])
+const under = (name, slug) => name === slug || name.startsWith(`${slug}-`)
+const longest = (list, name) => sortBy(list.filter((p) => under(name, p.slug)), (p) => -p.slug.length)[0]
 const ownerOf = (name) => {
   const all = ownersOf.get(name) ?? []
-  return sortBy(all.filter((r) => name.startsWith(r.page)), (r) => -r.page.length)[0] ?? all[0]
+  return longest(all.map((r) => ({ slug: r.page, r })), name)?.r ?? all[0]
 }
+const pageBlocks = mapping.filter((r) => r.kind === 'component' || r.kind === 'ai-element').map((r) => ({ slug: r.shadcn, kitId: r.kitId }))
+const utilsPages = otherDocs.map((d) => /^\/docs\/utils\/(.+)$/.exec(d.url ?? '')?.[1]).filter(Boolean).map((x) => ({ slug: x, kitId: `shadcn.${x}` }))
+// the lead-in of a copy; the owner's "Shown on the ... pages" sentence is about the owner's page, so it stays behind
+const copyNote = (o, name, page) => `This is the ${o.page} example ${name}, which ${page} also shows. ${(o.note ?? '').replace(/ (Shown on the [^.]*\.|Only the \w+ page has this preview\.)/g, '')}`.trim()
 const otherRows = []
 for (const d of otherDocs) {
+  const onUtils = /^\/docs\/utils\/(.+)$/.exec(d.url ?? '')?.[1]
   for (const pv of d.previews) {
     const r = resolve(null, pv)
     const u = usesOf(r)
@@ -267,15 +277,27 @@ for (const d of otherDocs) {
     const n = u.length === 0
       ? `source ${r.path ?? 'not found'}: no ui import found`
       : status === 'partial'
-        ? `every ui it uses has a kit block (${kitIds.join(', ')}); the composition is not drawn as one piece and was not measured`
+        ? 'every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured'
         : `needs ${cov.kitLacks.join(', ')} (no kit block)${cov.kitHas.length ? `; the kit has ${cov.kitHas.join(', ')}` : ''}`
     const base = { shadcn: pv.name, kind: 'preview', section: 'other-docs', page: d.url ?? d.file, order: pv.order, heading: pv.heading, flavours: [], onlyIn: null, styleNames: { page: pv.styleName }, attrs: Object.keys(pv.attrs ?? {}).length ? { page: pv.attrs } : {}, uses: u, ...cov }
     const o = ownerOf(pv.name)
-    const rr = o
-      ? { ...base, kitId: o.kitId, status: o.status, look: o.look ?? null, settings: o.settings ?? null, note: o.note ?? '' }
-      : { ...base, kitId: null, needs: kitIds, status, look: null, settings: null, note: n + ` Rendered from ${r.kind === 'unresolved' ? 'no file' : r.path} (styleName ${pv.styleName}).` }
+    let rr
+    if (o) rr = { ...base, kitId: o.kitId, status: o.status, look: o.look ?? null, settings: o.settings ?? null, note: copyNote(o, pv.name, 'this page') }
+    else {
+      const own = longest(pageBlocks, pv.name)?.kitId
+      const kitId = own || (onUtils ? `shadcn.${onUtils}` : longest(utilsPages, pv.name)?.kitId) || null
+      const needs = kitIds.filter((id) => id !== kitId)
+      rr = { ...base, kitId, status, look: null, settings: null, note: n + `. Rendered from ${r.kind === 'unresolved' ? 'no file' : r.path} (styleName ${pv.styleName}).`, ...(kitId === null || (status === 'partial' && needs.length) ? { needs } : {}) }
+    }
     row(rr)
     otherRows.push(rr)
+  }
+}
+// a changelog copy of an example of a utils page follows the utils page's row (rule 1 again)
+for (const r of otherRows) {
+  if (r.kitId !== null && !/^\/docs\/utils\//.test(r.page ?? '')) {
+    const o = otherRows.find((x) => x !== r && x.shadcn === r.shadcn && /^\/docs\/utils\//.test(x.page ?? ''))
+    if (o) Object.assign(r, { kitId: o.kitId, status: o.status, look: o.look, settings: o.settings, note: copyNote({ ...o, page: o.page.replace('/docs/', '') }, r.shadcn, 'this page') })
   }
 }
 // One example name has one status and one kitId on every page it is on: a component page that shows another page's example (card-rtl on direction) copies the owner too.
@@ -283,7 +305,7 @@ for (const r of mapping) {
   if (r.kind !== 'preview' || r.section === 'other-docs') continue
   const o = ownerOf(r.shadcn)
   if (o === r || (o.status === r.status && o.kitId === r.kitId)) continue
-  Object.assign(r, { kitId: o.kitId, status: o.status, look: o.look ?? null, settings: o.settings ?? null, note: `This is the ${o.page} example ${r.shadcn}, which the ${r.page} page also shows. ${o.note}` })
+  Object.assign(r, { kitId: o.kitId, status: o.status, look: o.look ?? null, settings: o.settings ?? null, note: copyNote(o, r.shadcn, `the ${r.page} page`) })
 }
 // kit-only ui files: components in new-york-v4/ui with no docs page (the `form` ui file)
 const docsSlugs = new Set(components.map((c) => c.slug))
@@ -726,7 +748,7 @@ function writeNames() {
     const page = r.kind === 'component' || r.kind === 'ai-element' ? r.shadcn : r.section === 'other-docs' ? docSlug(r.page) : r.page ?? PAGE[r.kind]
     const k = `${section}/${page}`
     const order = r.order ?? (r.kind === 'component' || r.kind === 'ai-element' ? 0 : (seen[k] = (seen[k] ?? 0) + 1))
-    return { shadcn: r.shadcn, kind: r.kind, section, page, order, heading: heading(r), flavours: r.flavours ?? [], onlyIn: r.onlyIn ?? null, styleNames: r.styleNames ?? {}, kitId: r.kitId, status: r.status, look: r.look ?? null, settings: r.settings ?? null, note: r.note ?? '', ...(r.kitId === null ? { needs: r.needs } : {}) }
+    return { shadcn: r.shadcn, kind: r.kind, section, page, order, heading: heading(r), flavours: r.flavours ?? [], onlyIn: r.onlyIn ?? null, styleNames: r.styleNames ?? {}, kitId: r.kitId, status: r.status, look: r.look ?? null, settings: r.settings ?? null, note: r.note ?? '', ...(r.needs ? { needs: r.needs } : {}) }
   })
   const page = (slug, title) => ({ slug, title })
   const docPages = otherDocs.filter((d) => d.previews.length).map((d) => page(docSlug(d.url), d.title))

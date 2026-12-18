@@ -46,6 +46,7 @@ test('parity site: pages equal nav, every row has one cell on its page, the coun
       const html = await readFile(join(dist, f), 'utf8')
       assert.match(html, /MIT/, `${f} has the MIT notice`)
       assert.ok(html.includes('Not affiliated with shadcn.'), `${f} says it is not affiliated`)
+      assert.ok(!/[^\s]·/.test(html), `${f} has a "·" with no space before it: ${/.{20}[^\s]·.{10}/.exec(html)?.[0]}`)
       for (const m of html.matchAll(/<article class=cell id="r(\d+)" data-row="(\d+)" data-status="([^"]+)"/g)) {
         const n = Number(m[2])
         assert.equal(m[1], m[2])
@@ -67,6 +68,11 @@ test('parity site: pages equal nav, every row has one cell on its page, the coun
           if (r.needs?.length) for (const id of r.needs) assert.ok(cell.includes(id), `row ${n} "${r.shadcn}" does not list ${id} under "uses:"`)
           assert.ok(!r.needs?.length || cell.includes('uses: '), `row ${n} "${r.shadcn}" has needs and no "uses:" line`)
         }
+        if (r.status === 'partial' && cell.includes('class=ph')) {
+          assert.ok(!cell.includes('its pieces'), `row ${n} "${r.shadcn}" is a part placeholder with the old "its pieces" wording`)
+          for (const id of r.needs ?? []) assert.equal(cell.split(`<code>${id}</code>`).length - 1, 1, `row ${n} "${r.shadcn}" names ${id} more than once in its placeholder`)
+          if (r.needs?.length) assert.ok(cell.includes('the kit has every block this uses, not this arrangement.'), `row ${n} "${r.shadcn}" is a part placeholder with needs and not the wording for that`)
+        }
         if (r.status === 'have' && r.kind === 'component') assert.match(cell, /Drawn as its first example, <code>[^<]+<\/code>/, `row ${n} "${r.shadcn}" is a page drawn from its first example and does not say so`)
         for (const src of cell.matchAll(/data-src="((?:\.\.\/)*)(f-[^"]+)"/g)) assert.ok(existsSync(join(dist, src[2])), `the frame ${src[2]} of row ${n} was not built`)
       }
@@ -76,6 +82,7 @@ test('parity site: pages equal nav, every row has one cell on its page, the coun
 
     // index.html: the totals, and each section's counts, are the map's
     const index = await readFile(join(dist, 'index.html'), 'utf8')
+    assert.ok(!/[^\s]·/.test(index), `index.html has a "·" with no space before it: ${/.{20}[^\s]·.{10}/.exec(index)?.[0]}`)
     assert.ok(/MIT/.test(index) && index.includes('Not affiliated with shadcn.'), 'index.html has the MIT notice and says it is not affiliated')
     for (const s of STATUSES) assert.equal(Number(new RegExp(`data-total="${s}">(\\d+)<`).exec(index)?.[1]), names.counts.byStatus[s], `index.html total ${s}`)
     assert.equal(Number(/data-total="all">(\d+)</.exec(index)?.[1]), names.rows.length)

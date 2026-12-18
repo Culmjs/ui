@@ -66,15 +66,22 @@ test('parity: a row that names a registered block is at least partial', () => {
   for (const r of names.rows) if (r.kitId && blocks.has(r.kitId)) assert.notEqual(r.status, 'missing', `${who(r)} names the block ${r.kitId}, which exists, so it is not missing`)
 })
 
-// A row's kitId is the block that owns the row: its page's block, or null for an example that no component or AI Element page owns.
-test('parity: a null kitId is only on an example of another docs page, and it lists the registered blocks it needs', () => {
+// A row's kitId is the block that owns the row, or null for an example no page owns (a form, a helper demo).
+// A null must not hide a planned block: an example whose name starts with a component, AI Element or utils page slug and a dash belongs to that page.
+const pageSlugs = names.nav.flatMap((s) => (['components', 'ai-elements'].includes(s.id) ? s.pages.map((p) => p.slug) : s.id === 'other-docs' ? s.pages.filter((p) => p.slug.startsWith('utils/')).map((p) => p.slug.slice('utils/'.length)) : []))
+test('parity: a null kitId is only on an example of another docs page that no component, AI Element or utils page owns, and it lists the registered blocks it needs', () => {
   for (const r of names.rows) {
     if (r.kitId === null) {
       assert.equal(r.section, 'other-docs', `${who(r)} has no kitId, but only an example on another docs page may have none`)
       assert.equal(r.kind, 'preview', `${who(r)} has no kitId and is not an example`)
       assert.ok(Array.isArray(r.needs), `${who(r)} has no kitId and no needs list`)
-      for (const id of r.needs!) assert.ok(blocks.has(id), `${who(r)} needs ${id}, which the plug-in does not register`)
-    } else assert.ok(!('needs' in r), `${who(r)} has a kitId and also a needs list`)
+      const slug = pageSlugs.find((p) => r.shadcn === p || r.shadcn.startsWith(`${p}-`))
+      assert.ok(!slug, `${who(r)} has no kitId, but its name starts with the page "${slug}", so the page's block owns it`)
+    }
+    if (r.needs) {
+      assert.equal(r.section, 'other-docs', `${who(r)} has a needs list, but only an example on another docs page may have one`)
+      for (const id of r.needs) assert.ok(blocks.has(id), `${who(r)} needs ${id}, which the plug-in does not register`)
+    }
   }
 })
 
