@@ -67,7 +67,8 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
     // index.html: the counts shown are the map's
     await go('index.html')
     const shown = await cdp.eval<Record<string, number>>(`Object.fromEntries([...document.querySelectorAll('[data-total]')].map((e) => [e.dataset.total, Number(e.textContent)]))`)
-    for (const [s, n] of Object.entries(names.counts.byStatus)) assert.equal(shown[s], n, `index.html shows ${shown[s]} ${s}; names.json has ${n}`)
+    for (const [s, n] of Object.entries(names.counts.byStatus)) if (s !== 'have') assert.equal(shown[s], n, `index.html shows ${shown[s]} ${s}; names.json has ${n}`)
+    assert.equal(shown.have + shown['have-other'], names.counts.byStatus.have, `index.html shows ${shown.have} built and ${shown['have-other']} built in another style; names.json has ${names.counts.byStatus.have} have`)
     assert.equal(shown.all, names.rows.length)
     await shoot('index.png', 2300)
 

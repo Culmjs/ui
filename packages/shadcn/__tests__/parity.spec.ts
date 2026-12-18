@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ui from '../src/index.ts'
 
-type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; kitId: string | null; status: string; look: string | null; settings: string | null; note: string; needs?: string[] }
+type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; kitId: string | null; status: string; style: string | null; builtIn?: string[]; look: string | null; settings: string | null; note: string; needs?: string[] }
 const names: { source: string; counts: unknown; nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]; rows: Row[] } = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/names.json'), 'utf8'))
 const REFERENCE = join(import.meta.dirname, '../../base/gate/reference/SOURCE.md')
 
@@ -96,9 +96,9 @@ test('parity: one example name has one status and one kitId on every page it is 
 
 // The names themselves, not only how many: a name that is renamed, dropped, duplicated at another order or moved to another page changes this.
 // To see what moved, regenerate (scripts/parity/README.md) and read `git diff packages/shadcn/parity/names.json`. Change the hash on purpose only.
-const NAMES_SHA256 = '314b40df64759b0a565d552e0315e5bf530eddd8b74da5814fa09fba30662b24'
-test('parity: the sorted names (kind, section, page, name, order, status) are pinned', () => {
-  const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status].join('|')).sort()
+const NAMES_SHA256 = '6ed5470e0569519329bf2e6713ef5ad2ee06c8b4d4dbeda9323bcbf4b95566b4'
+test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
+  const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
   assert.equal(sha, NAMES_SHA256, `the names of parity/names.json changed (sha256 ${sha}). Read \`git diff packages/shadcn/parity/names.json\` to see which rows moved, and change NAMES_SHA256 only if that is meant.`)
 })
@@ -137,4 +137,26 @@ test('parity: every row has a place in nav (its section and page), and every pag
   for (const r of names.rows) assert.ok(pages.has(`${r.section}/${r.page}`), `${who(r)} is on a page that nav does not list`)
   const used = new Set(names.rows.map((r) => `${r.section}/${r.page}`))
   for (const p of pages) assert.ok(used.has(p), `nav lists ${p}, which no row is on`)
+})
+
+// The style shadcn shows a row in (nova, rhea, new-york) against the styles the kit draws its block in (scripts/parity/styles-built.mjs).
+// A built example counts as built only when the kit draws it in the style shadcn shows. These numbers move on purpose: when a block gains a style, or a page changes its style.
+const HAVE_BY_STYLE = { preview: { nova: 52, rhea: 4, 'new-york': 1 }, component: { nova: 11 } }
+const HAVE_MATCHING = 1
+const HAVE_OTHER_STYLE = 67
+const have = names.rows.filter((r) => r.status === 'have')
+const matches = (r: Row) => r.style === null || (r.builtIn ?? []).includes(r.style)
+test('parity: every row has a style, and a built row lists the styles the kit draws it in', () => {
+  for (const r of names.rows) {
+    assert.ok(r.style === null || ['nova', 'rhea', 'new-york'].includes(r.style), `${who(r)} has the style ${r.style}, which is not nova, rhea, new-york or null`)
+    if (r.status === 'have') assert.ok(Array.isArray(r.builtIn) && r.builtIn.length > 0, `${who(r)} is have and lists no style the kit draws it in`)
+    else assert.ok(!('builtIn' in r), `${who(r)} is not have and has a builtIn list`)
+  }
+})
+test('parity: the built rows by style, and how many match the style shadcn shows, are pinned', () => {
+  const by = (kind: string) => Object.fromEntries([...new Set(have.filter((r) => r.kind === kind).map((r) => String(r.style)))].sort().map((k) => [k, have.filter((r) => r.kind === kind && String(r.style) === k).length]))
+  assert.deepEqual(by('preview'), HAVE_BY_STYLE.preview, 'built examples by the style shadcn shows them in; this moves on purpose')
+  assert.deepEqual(by('component'), HAVE_BY_STYLE.component, 'built page rows by the style of their first example; this moves on purpose')
+  assert.equal(have.filter(matches).length, HAVE_MATCHING, 'built rows the kit draws in the style shadcn shows: this moves on purpose when a block gains a style')
+  assert.equal(have.filter((r) => !matches(r)).length, HAVE_OTHER_STYLE, 'built rows the kit draws only in another style: this moves on purpose when a block gains a style')
 })

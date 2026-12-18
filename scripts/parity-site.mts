@@ -13,7 +13,7 @@ import { buildKit, CULM, REPO } from '../packages/shadcn/__tests__/fixture.ts'
 import { PHOTO } from '../packages/shadcn/__browser__/photo.ts'
 import { HAVE, PICTURE, type Block, type Group, type Part } from './parity-have.mts'
 
-type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; flavours: string[]; onlyIn: string | null; styleNames: Record<string, string>; kitId: string | null; status: string; look: string | null; settings: string | null; note: string; needs?: string[] }
+type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; flavours: string[]; onlyIn: string | null; styleNames: Record<string, string>; kitId: string | null; status: string; style: string | null; builtIn?: string[]; look: string | null; settings: string | null; note: string; needs?: string[] }
 type Names = { source: string; counts: { byStatus: Record<string, number>; total: number }; nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]; rows: Row[] }
 const names: Names = JSON.parse(readFileSync(join(REPO, 'parity/names.json'), 'utf8'))
 
@@ -132,19 +132,21 @@ const dist = join(out, 'dist')
 
 // ---------------------------------------------------------------- the html
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
-const LABEL: Record<string, string> = { have: 'built', partial: 'part', missing: 'not built', 'not-applicable': 'not applicable' }
-const STATUSES = ['have', 'partial', 'missing', 'not-applicable']
-const tally = (list: Row[]) => Object.fromEntries(STATUSES.map((s) => [s, list.filter((r) => r.status === s).length])) as Record<string, number>
+const STYLE_WORDS: Record<string, string> = { nova: 'Nova', rhea: 'Rhea', 'new-york': 'New York' }
+// A built row counts as built only when the kit draws it in the style shadcn shows it in (or shadcn shows no style): the others are "built in another style".
+const matches = (r: Row) => r.style === null || (r.builtIn ?? []).includes(r.style)
+const keyOf = (r: Row) => (r.status === 'have' && !matches(r) ? 'have-other' : r.status)
+const LABEL: Record<string, string> = { have: 'built', 'have-other': 'built in another style', partial: 'part', missing: 'not built', 'not-applicable': 'not applicable' }
+const STATUSES = ['have', 'have-other', 'partial', 'missing', 'not-applicable']
+const tally = (list: Row[]) => Object.fromEntries(STATUSES.map((s) => [s, list.filter((r) => keyOf(r) === s).length])) as Record<string, number>
 const nonZero = (t: Record<string, number>) => STATUSES.filter((s) => t[s]).map((s) => `${t[s]} ${LABEL[s]}`).join(' · ')
-const tallyText = (t: Record<string, number>) => `${t.have} built · ${t.partial} part · ${t.missing} not built${t['not-applicable'] ? ` · ${t['not-applicable']} not applicable` : ''}`
+const tallyText = nonZero
 
 // where each page lives (relative to dist)
 const fileOf = (section: string, slug: string) => (section === 'components' ? `components/${slug}.html` : section === 'ai-elements' ? `ai-elements/${slug}.html` : section === 'other-docs' ? `docs/${slug}.html` : `${slug}.html`)
 const up = (file: string) => '../'.repeat(file.split('/').length - 1)
 const allPages = names.nav.flatMap((s) => s.pages.map((p) => ({ ...p, section: s.id, sectionTitle: s.title, file: fileOf(s.id, p.slug) })))
 
-const STYLE_WORDS: Record<string, string> = { nova: 'Nova', rhea: 'Rhea', 'new-york-v4': 'New York' }
-const styleOf = (r: Row) => [...new Set(Object.values(r.styleNames).map((v) => STYLE_WORDS[v.replace(/^(radix|base|aria)-/, '')] ?? v))].join(' / ')
 
 const PAGE_CSS = `
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#1c1c1e;background:#fafafa}
@@ -156,7 +158,7 @@ h1{font-size:26px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 10px;padding-bo
 .cell{background:#fff;border:1px solid #e4e4e7;border-radius:8px;padding:10px;min-width:0}
 .cell header{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-bottom:8px}.cell h3{font-size:13px;margin:0;font-weight:600;word-break:break-all;flex:1 1 100%}
 .tag{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid #d4d4d8;color:#52525b}
-.tag.have{background:#dcfce7;border-color:#86efac;color:#166534}.tag.partial{background:#fef9c3;border-color:#fde047;color:#854d0e}.tag.missing{background:#f4f4f5}.tag.not-applicable{background:#f4f4f5;color:#71717a}
+.tag.have{background:#dcfce7;border-color:#86efac;color:#166534}.tag.partial{background:#fef9c3;border-color:#fde047;color:#854d0e}.tag.have-other{background:#e0e7ff;border-color:#a5b4fc;color:#3730a3}.tag.shows{background:#fff;border-style:dashed}.tag.missing{background:#f4f4f5}.tag.not-applicable{background:#f4f4f5;color:#71717a}
 .frame{border:1px solid #f0f0f2;border-radius:6px;overflow:hidden}.frame iframe{display:block;width:100%;border:0;height:80px}
 .ph{min-height:120px;border:1px dashed #d4d4d8;border-radius:6px;padding:8px;font-size:12px;color:#71717a;background:#fcfcfd}
 .swatch{display:flex;height:64px;border-radius:6px;overflow:hidden;border:1px solid #e4e4e7}.swatch i{flex:1}
@@ -179,9 +181,10 @@ const shell = (file: string, title: string, body: string) => {
 
 const idOf = (r: Row) => rows.indexOf(r)
 const cell = (r: Row, depth: string) => {
-  const tags = [`<span class="tag ${r.status}">${LABEL[r.status]}</span>`]
-  const style = styleOf(r)
-  if (style) tags.push(`<span class="tag">${esc(style)}</span>`)
+  const k = keyOf(r)
+  // a built cell the kit draws in another style says which one; it never carries the plain "built" chip
+  const tags = [`<span class="tag ${k}">${k === 'have-other' ? `built in ${esc(r.builtIn!.map((x) => STYLE_WORDS[x] ?? x).join(' / '))}` : LABEL[k]}</span>`]
+  if (r.style) tags.push(`<span class="tag shows">shadcn shows: ${esc(STYLE_WORDS[r.style] ?? r.style)}</span>`)
   if (r.onlyIn) tags.push(`<span class="tag">only on ${esc(r.onlyIn)}</span>`)
   const frame = cellFrame.get(r)
   let body: string, cap = ''
@@ -239,7 +242,7 @@ for (const p of allPages) {
 
 // index.html: totals, then each section with its pages and their counts
 const total = tally(rows)
-let index = `<h1>Culm kit against shadcn's site</h1><p class=intro>Every page and example on shadcn's site has a cell here, marked built, part or not built. Built cells show the kit's own rendering. Names are shadcn's, so the mapping is one to one; the text and the layout are the kit's.</p>
+let index = `<h1>Culm kit against shadcn's site</h1><p class=intro>Every page and example on shadcn's site has a cell here, marked built, part or not built. Built cells show the kit's own rendering. Cells are counted as built only when the kit draws them in the style shadcn shows them in; a cell the kit draws in another style says which one and is counted apart. Names are shadcn's, so the mapping is one to one; the text and the layout are the kit's.</p>
 <div class=totals>${STATUSES.map((s) => `<div><b data-total="${s}">${total[s]}</b>${LABEL[s]}</div>`).join('')}<div><b data-total="all">${rows.length}</b>cells</div></div>`
 for (const s of names.nav) {
   const t = tally(rows.filter((r) => r.section === s.id))

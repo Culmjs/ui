@@ -12,9 +12,14 @@ const ROOT = join(import.meta.dirname, '../../..')
 const names = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/names.json'), 'utf8')) as {
   counts: { byStatus: Record<string, number> }
   nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]
-  rows: { shadcn: string; kind: string; section: string; page: string; status: string; kitId: string | null; look: string | null; needs?: string[] }[]
+  rows: { shadcn: string; kind: string; section: string; page: string; status: string; kitId: string | null; look: string | null; needs?: string[]; style: string | null; builtIn?: string[] }[]
 }
-const STATUSES = ['have', 'partial', 'missing', 'not-applicable']
+const STATUSES = ['have', 'have-other', 'partial', 'missing', 'not-applicable']
+type R = (typeof names.rows)[number]
+// a built row counts as built only when the kit draws it in the style shadcn shows (or shadcn shows no style)
+const matches = (r: R) => r.style === null || (r.builtIn ?? []).includes(r.style)
+const key = (r: R) => (r.status === 'have' && !matches(r) ? 'have-other' : r.status)
+const WORDS: Record<string, string> = { nova: 'Nova', rhea: 'Rhea', 'new-york': 'New York' }
 const file = (section: string, slug: string) => (section === 'components' ? `components/${slug}.html` : section === 'ai-elements' ? `ai-elements/${slug}.html` : section === 'other-docs' ? `docs/${slug}.html` : `${slug}.html`)
 
 /** Every .html under dist that is not a frame (the frames are pages of the Culm site, in the `f-*` folders). */
@@ -59,6 +64,15 @@ test('parity site: pages equal nav, every row has one cell on its page, the coun
         const cell = html.slice(html.indexOf(m[0]), html.indexOf('</article>', html.indexOf(m[0])))
         if (r.status === 'have') assert.ok(cell.includes('<iframe data-src="'), `row ${n} "${r.shadcn}" is built and draws no frame`)
         if (r.status === 'missing') assert.ok(cell.includes('class=ph') && !cell.includes('<iframe'), `row ${n} "${r.shadcn}" is not built and draws a frame`)
+        if (r.status === 'have') {
+          const plain = cell.includes('<span class="tag have">built</span>')
+          if (matches(r)) assert.ok(plain, `row ${n} "${r.shadcn}" matches the style shadcn shows and does not carry the plain "built" chip`)
+          else {
+            assert.ok(!plain, `row ${n} "${r.shadcn}" is built in another style and carries the plain "built" chip`)
+            assert.ok(cell.includes(`built in ${r.builtIn!.map((x) => WORDS[x]).join(' / ')}</span>`), `row ${n} "${r.shadcn}" does not say which style the kit built it in`)
+          }
+        }
+        if (r.style) assert.ok(cell.includes(`shadcn shows: ${WORDS[r.style]}</span>`), `row ${n} "${r.shadcn}" does not say which style shadcn shows it in`)
         if (r.status === 'partial' && cell.includes('<iframe')) {
           if (r.look) assert.ok(cell.includes('Nearest the kit has:'), `row ${n} "${r.shadcn}" names the look ${r.look}, so its caption says nearest`)
           else assert.ok(/Shown: <code>[^<]+<\/code> in its default look/.test(cell) && !cell.includes('Nearest'), `row ${n} "${r.shadcn}" names no look, so its caption says "in its default look", not nearest`)
@@ -84,11 +98,13 @@ test('parity site: pages equal nav, every row has one cell on its page, the coun
     const index = await readFile(join(dist, 'index.html'), 'utf8')
     assert.ok(!/[^\s]·/.test(index), `index.html has a "·" with no space before it: ${/.{20}[^\s]·.{10}/.exec(index)?.[0]}`)
     assert.ok(/MIT/.test(index) && index.includes('Not affiliated with shadcn.'), 'index.html has the MIT notice and says it is not affiliated')
-    for (const s of STATUSES) assert.equal(Number(new RegExp(`data-total="${s}">(\\d+)<`).exec(index)?.[1]), names.counts.byStatus[s], `index.html total ${s}`)
+    for (const s of STATUSES) assert.equal(Number(new RegExp(`data-total="${s}">(\\d+)<`).exec(index)?.[1]), names.rows.filter((r) => key(r) === s).length, `index.html total ${s}`)
+    assert.equal(names.rows.filter((r) => key(r) === 'have' || key(r) === 'have-other').length, names.counts.byStatus.have, 'the two built tallies add up to the map\'s have')
+    assert.ok(/counted as built only when the kit draws them in the style shadcn shows/.test(index), 'index.html says built means the style shadcn shows')
     assert.equal(Number(/data-total="all">(\d+)</.exec(index)?.[1]), names.rows.length)
     const ids = [...index.matchAll(/<small class=sum data-section="([^"]+)" ([^>]*)>/g)]
     assert.deepEqual(ids.map((m) => m[1]), names.nav.map((s) => s.id), 'index.html lists the sections in nav order')
-    for (const m of ids) for (const s of STATUSES) assert.equal(Number(new RegExp(`data-${s}="(\\d+)"`).exec(m[2])?.[1]), names.rows.filter((r) => r.section === m[1] && r.status === s).length, `index.html ${m[1]} ${s}`)
+    for (const m of ids) for (const s of STATUSES) assert.equal(Number(new RegExp(`data-${s}="(\\d+)"`).exec(m[2])?.[1]), names.rows.filter((r) => r.section === m[1] && key(r) === s).length, `index.html ${m[1]} ${s}`)
     for (const s of names.nav) for (const p of s.pages) assert.ok(index.includes(`href="${file(s.id, p.slug)}"`), `index.html links ${file(s.id, p.slug)}`)
   } finally {
     await rm(dir, { recursive: true, force: true })

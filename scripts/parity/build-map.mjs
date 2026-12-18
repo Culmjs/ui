@@ -10,6 +10,7 @@ import { buildGallery, unparsed as galleryUnparsed } from './build-gallery.mjs'
 import * as Docs from './build-docs.mjs'
 import * as Reg from './build-registry.mjs'
 import { KIT_FOR, PREVIEWS, KIT_ONLY } from './rules.mjs'
+import { stylesBuilt } from './styles-built.mjs'
 
 const NAMES_OUT = path.join(KIT_ROOT, 'packages/shadcn/parity/names.json')
 const FULL_OUT = process.env.PARITY_MAP_OUT ? path.resolve(process.env.PARITY_MAP_OUT) : null
@@ -750,6 +751,16 @@ function writeNames() {
     const order = r.order ?? (r.kind === 'component' || r.kind === 'ai-element' ? 0 : (seen[k] = (seen[k] ?? 0) + 1))
     return { shadcn: r.shadcn, kind: r.kind, section, page, order, heading: heading(r), flavours: r.flavours ?? [], onlyIn: r.onlyIn ?? null, styleNames: r.styleNames ?? {}, kitId: r.kitId, status: r.status, look: r.look ?? null, settings: r.settings ?? null, note: r.note ?? '', ...(r.needs ? { needs: r.needs } : {}) }
   })
+  // The style shadcn shows a row in: the Base flavour's entry, else page, else radix, else aria, with the flavour prefix and the -v4 suffix removed.
+  // A page row (component, AI Element) takes the style of its first example.
+  const strip = (v) => v.replace(/^(radix|base|aria)-/, '').replace(/-v4$/, '')
+  const styleOf = (sn) => { const v = ['base', 'page', 'radix', 'aria'].map((f) => sn?.[f]).find(Boolean); return v ? strip(v) : null }
+  const disagree = rows.filter((r) => new Set(Object.values(r.styleNames).map(strip)).size > 1)
+  if (disagree.length) console.log(`rows whose flavours disagree on the style: ${disagree.length}; first three: ${disagree.slice(0, 3).map((r) => `${r.page}/${r.shadcn}`).join(', ')}`)
+  else console.log('rows whose flavours disagree on the style: 0')
+  for (const r of rows) r.style = r.kind === 'preview' ? styleOf(r.styleNames) : null
+  for (const r of rows) if (r.kind === 'component' || r.kind === 'ai-element') r.style = rows.filter((x) => x.kind === 'preview' && x.section === r.section && x.page === r.page).sort((a, b) => a.order - b.order)[0]?.style ?? null
+  for (const r of rows) if (r.status === 'have') r.builtIn = stylesBuilt(r.kitId)
   const page = (slug, title) => ({ slug, title })
   const docPages = otherDocs.filter((d) => d.previews.length).map((d) => page(docSlug(d.url), d.title))
   const nav = [
