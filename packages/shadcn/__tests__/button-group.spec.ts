@@ -67,7 +67,7 @@ test('a horizontal group stays one row on a phone', () => {
 
 // R6: the exact shadcn.button. Its own settings are the only way the variant changes.
 test('every button is the exact shadcn.button at its variant, apart from the corners, the shared edge and the raise on focus', () => {
-  for (const [look, variant] of [['default', 'outline'], ['vertical', 'outline'], ['separated', 'secondary'], ['vertical-separated', 'secondary'], ['text', 'outline'], ['vertical-text', 'outline']]) {
+  for (const [look, variant] of [['default', 'outline'], ['vertical', 'outline'], ['separated', 'secondary'], ['vertical-separated', 'secondary'], ['text', 'outline'], ['vertical-text', 'outline']] as const) {
     const bs = buttons(inserted(look))
     assert.ok(bs.length >= 1, look)
     for (const b of bs) {

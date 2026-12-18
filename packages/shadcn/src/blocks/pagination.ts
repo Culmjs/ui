@@ -1,6 +1,7 @@
 import type { BlockDef, Node } from '@culmjs/core'
 import { c } from '../palette.ts'
 import { styleOf, variantLayers } from './button.ts'
+import type { ButtonVariant } from '../styles/button.ts'
 import { dotsSquare } from './breadcrumb.ts'
 import { chooseOf, paths } from './style.ts'
 
@@ -16,7 +17,7 @@ const phoneRow = { phone: { direction: 'row' as const } }
 const li = (id: string, children: Node[], style: NonNullable<Node['style']> = { base: { align: 'center' }, ...phoneRow }): Node => ({ id, kind: 'row', name: 'Item', slot: {}, style, children })
 
 /** A page number: the exact icon-size button of `variant`, its label at text-sm (the icon size's own 16 px is for an svg). Linked to the home page by default (a button with no link has no href). */
-export const numberStyle = (variant: string): NonNullable<Node['style']> => {
+export const numberStyle = (variant: ButtonVariant): NonNullable<Node['style']> => {
   const style = styleOf(variant, 'icon')
   style.base = { ...style.base, ...T }
   return style

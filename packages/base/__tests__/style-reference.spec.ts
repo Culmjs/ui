@@ -1,18 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { build, themeOf } from '../gate/build-style-reference.ts'
+import { existsSync, readFileSync } from 'node:fs'
+import { build, motionOf, PAGES, themeOf } from '../gate/build-style-reference.ts'
 
 const REF = new URL('../gate/reference/', import.meta.url)
 const read = (f: string) => readFileSync(new URL(f, REF), 'utf8')
-const src = process.env.SHADCN_SRC
+const src = process.env.SHADCN_SRC && process.env.TAILWIND_MERGE_DIR ? process.env.SHADCN_SRC : undefined // the generator needs both: the checkout and the tailwind-merge tree
 
 for (const style of ['nova', 'rhea'] as const) {
   test(`${style}: theme.css is the new-york theme plus the radius scale`, () => {
     assert.equal(read(`shadcn-${style}/theme.css`), themeOf(read('shadcn/theme.css'), style))
   })
   for (const component of ['button', 'card']) {
-    test(`${style} ${component}: the committed page is what the generator writes from the pinned source`, { skip: src ? false : 'SHADCN_SRC is not set' }, async () => {
+    test(`${style} ${component}: the committed page is what the generator writes from the pinned source`, { skip: src ? false : 'SHADCN_SRC or TAILWIND_MERGE_DIR is not set' }, async () => {
       const { html, missing } = await build(style, component, { src: src! })
       assert.deepEqual(missing, [])
       assert.equal(read(`shadcn-${style}/${component}.html`), html)
@@ -22,3 +22,26 @@ for (const style of ['nova', 'rhea'] as const) {
     })
   }
 }
+
+// motion.json beside each directory of pages lists, per cell, its motion classes (`style-motion.spec.ts` in the kit reads it). It is written from the pages, and stays what they say.
+for (const dir of ['shadcn', 'shadcn-nova', 'shadcn-rhea']) {
+  test(`${dir}/motion.json is what the committed pages say (node --import tsx gate/build-style-reference.ts --motion writes it)`, () => {
+    const json = JSON.parse(read(`${dir}/motion.json`)) as Record<string, string[][]>
+    assert.deepEqual(Object.keys(json), Object.keys(PAGES).sort().filter((c) => existsSync(new URL(`${dir}/${c}.html`, REF))), 'one entry per component of PAGES that has a page here')
+    for (const [component, cells] of Object.entries(json)) assert.deepEqual(cells, motionOf(read(`${dir}/${component}.html`)), `${dir} ${component}`)
+  })
+}
+
+test('motionOf: one list per cell, variants stripped, and only the classes that move', () => {
+  const page = `<!-- c -->
+<main>
+  <div class="flex">
+    <button class="transition-all hover:bg-x">a</button>
+    <div class="p-2 data-[state=open]:animate-in fade-in-0 [&_svg]:transition-none">
+      <p class="duration-200 ease-out mt-1">b</p>
+    </div>
+    <i class="p-1">c</i>
+  </div>
+</main>`
+  assert.deepEqual(motionOf(page), [['transition-all'], ['[&_svg]:transition-none', 'data-[state=open]:animate-in', 'duration-200', 'ease-out', 'fade-in-0'], []])
+})

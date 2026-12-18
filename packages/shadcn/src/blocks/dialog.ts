@@ -1,6 +1,7 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c, OVERLAY } from '../palette.ts'
 import { styleOf } from './button.ts'
+import type { ButtonVariant } from '../styles/button.ts'
 import { fieldTree } from './field.ts'
 
 // shadcn.dialog: shadcn v4 (new-york) dialog.tsx at c666d3cf, with the docs demo's content (dialog-demo: Edit profile, Cancel and Save changes). A native modal <dialog> (core's `dialog` layer) gives the focus trap, Escape and the return of focus, and no script.
@@ -13,7 +14,7 @@ export const px = (n: number) => ({ n, unit: 'px' as const })
 export const text = (id: string, name: string, level: string, words: string, base: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base } })
 
 /** A button of the dialog's footer: the exact shadcn button of its variant (R6, `styleOf`) and the native command. On a phone it is full width, in the order a `flex-col-reverse` gives (the phone layer is all it adds). */
-export const closeButton = (id: string, name: string, label: string, variant: string, order: number, hidden = false): Node => {
+export const closeButton = (id: string, name: string, label: string, variant: ButtonVariant, order: number, hidden = false): Node => {
   const style = { ...styleOf(variant), phone: { width: 'fill' as const, order } }
   if (hidden) style.base = { ...style.base, hidden: true }
   return { id, kind: 'button', name, slot: {}, props: { label, command: 'close', opens: 'panel' }, style }

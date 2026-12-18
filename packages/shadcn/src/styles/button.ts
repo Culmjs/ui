@@ -10,6 +10,12 @@ export type TextSize = { h: number; px: number; py?: number; gap: number; font: 
 /** A button for one icon: a square. Its font size is the icon's: size-4 is 16, size-3 is 12. */
 export type IconSize = { n: number; font: number; line: number; radius?: number }
 
+/** The keys of a button table are these unions, and a table's values are required: a style without `ghost`, or without `icon-xs`, does not compile. They are also the order of the Variant and Size selects. */
+export const BUTTON_VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const
+export type ButtonVariant = (typeof BUTTON_VARIANTS)[number]
+export const BUTTON_SIZES = ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'] as const
+export type ButtonSize = (typeof BUTTON_SIZES)[number]
+
 export type ButtonValues = {
   /** the corner of every size that sets none */
   radius: number
@@ -17,8 +23,8 @@ export type ButtonValues = {
   edge: number
   /** layers every button starts with besides `base`: the tree must start with a layer a variant may write later */
   start: Layers
-  variants: Record<string, Layers>
-  sizes: Record<string, TextSize | IconSize>
+  variants: Record<ButtonVariant, Layers>
+  sizes: Record<ButtonSize, TextSize | IconSize>
 }
 
 // ring-[3px] ring-ring/50: a 3 px shadow layer, after the xs shadow where there is one.

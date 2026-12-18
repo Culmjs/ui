@@ -48,13 +48,13 @@ const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): All
 
 const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography]
 
-/** The blocks converted to style tables (src/styles/): each is built per style. */
-const CONVERTED = ['shadcn.button', 'shadcn.card']
-/** The blocks still the New York ones in every style, so the fan-out can see what is left. A test reads this list. */
-export const NOT_YET: readonly string[] = BLOCKS.map((b) => b.id).filter((id) => !CONVERTED.includes(id))
-
-/** A block in a style: the converted blocks are built from the style's table, the others are New York's. */
+/** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> => (style === 'new-york' ? {} : { 'shadcn.button': buttonKit(style).block, 'shadcn.card': cardKit(style) })
+
+/** The blocks converted to style tables (src/styles/): each is built per style, and has a reference page, an exact spec and a digest in every style but New York (`__tests__/styles.spec.ts` checks the files). */
+export const CONVERTED: readonly string[] = Object.keys(inStyle('nova'))
+/** The blocks still the New York ones in every style, so the fan-out can see what is left. */
+export const NOT_YET: readonly string[] = BLOCKS.map((b) => b.id).filter((id) => !CONVERTED.includes(id))
 
 /** The Culm UI kit in one shadcn style: components as blocks. Data only, no functions. A site registers one style; block ids stay `shadcn.<name>`. */
 export function makePlugin(style: StyleName = 'new-york'): Plugin {

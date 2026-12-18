@@ -1,0 +1,76 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { CONVERTED, makePlugin } from '../src/index.ts'
+import { STYLES, type StyleName } from '../src/styles/index.ts'
+
+// The static pixel gate cannot see motion. The generator writes, per reference cell, its motion classes (packages/base/gate/reference/<dir>/motion.json), and a converted block must ANSWER each of them in each style:
+// the block's trees hold the transition, the animation or the opening the class asks for. A class this table does not know, or that the block does not answer, fails unless GAPS names it (a gap has its `test.todo`,
+// a SOURCE.md bullet, a README mark and a stable-plan bullet, R1). This is a check on data: how it moves is measured by `motion-inventory.spec.ts` and `opening.spec.ts` in the browser.
+const dirOf = (s: StyleName) => (s === 'new-york' ? 'shadcn' : `shadcn-${s}`)
+const motion = (s: StyleName): Record<string, string[][]> => JSON.parse(readFileSync(new URL(`../../base/gate/reference/${dirOf(s)}/motion.json`, import.meta.url), 'utf8'))
+
+/** The class without its variants (`data-[state=open]:animate-in` is `animate-in`). */
+const bare = (tok: string) => {
+  let depth = 0, cut = -1
+  for (const [i, ch] of [...tok].entries()) {
+    if (ch === '[') depth++
+    else if (ch === ']') depth--
+    else if (ch === ':' && depth === 0) cut = i
+  }
+  return tok.slice(cut + 1)
+}
+
+/** Does the block's JSON hold what the class asks for? `undefined`: this table does not know the class, which fails like an answer that is missing. `cell` is the cell's classes (a transition's duration is the cell's `duration-*`). */
+function answers(cls: string, cell: string[], trees: string): boolean | undefined {
+  const c = bare(cls)
+  const duration = Number(cell.map(bare).find((x) => /^duration-\d+$/.test(x))?.slice(9) ?? 150) // Tailwind's default
+  // the curve is Tailwind's default (cubic-bezier(0.4, 0, 0.2, 1), core's `smooth`) unless the cell names one: `ease-*` classes are unknown here and fail
+  const transition = (what: string) => !cell.some((x) => /^ease-/.test(bare(x))) && trees.includes(`"transition":{"what":"${what}","ms":${duration},"ease":"smooth"`)
+  if (c === 'transition-none') return true // nothing moves
+  if (c === 'transition-all') return transition('all')
+  if (c === 'transition' || c === 'transition-colors') return transition('colour')
+  if (c === 'transition-opacity') return transition('opacity')
+  if (c === 'transition-transform') return transition('transform')
+  if (/^duration-\d+$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
+  if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`)
+  // the accordion's panel slides open and closed: `transition.opening` on the item (src/blocks/accordion.ts), 200 ms ease-out like the keyframes themselves (checked by opening.spec.ts in the browser)
+  if (/^(animate-(in|out|accordion-(down|up))|fade-(in|out)|zoom-(in|out)|slide-(in|out))/.test(c)) return trees.includes('"opening":true')
+  return undefined
+}
+
+/** block -> class -> the gap's name. A class a block does not answer and that is not here fails. */
+const GAPS: Record<string, Record<string, string>> = {}
+
+for (const style of STYLES) {
+  const plugin = makePlugin(style)
+  const sheet = motion(style)
+  for (const id of CONVERTED) {
+    test(`${id} in ${style}: every motion class of its reference page is answered, or its gap is named`, () => {
+      const cells = sheet[id.replace('shadcn.', '')]
+      assert.ok(cells, `${dirOf(style)}/motion.json has no cells for ${id}`)
+      const trees = JSON.stringify(plugin.blocks!.find((b) => b.id === id)!.looks.map((l) => l.tree))
+      const unanswered = new Set<string>()
+      const seen = new Set<string>()
+      for (const cell of cells)
+        for (const cls of cell) {
+          seen.add(cls)
+          if (answers(cls, cell, trees) !== true) unanswered.add(cls)
+        }
+      const named = GAPS[id] ?? {}
+      assert.deepEqual([...unanswered].filter((c) => !named[c]).sort(), [], `${id} in ${style}: the block does not answer these motion classes of the reference page (or this table does not know them: add an answer to answers() or a GAPS entry with the gap's name)`)
+      for (const c of Object.keys(named)) assert.ok(unanswered.has(c), `${id} in ${style}: GAPS names ${c}, which is answered or not on the page: remove the entry`)
+    })
+  }
+}
+
+test('the check is not vacuous: a block with no transition does not answer transition-all, and a made-up class is unknown', () => {
+  assert.equal(answers('transition-all', ['transition-all'], '{}'), false)
+  assert.equal(answers('transition-all', ['transition-all'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), true)
+  assert.equal(answers('transition-all', ['transition-all', 'duration-200'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), false)
+  assert.equal(answers('transition-all', ['transition-all'], '{"transition":{"what":"all","ms":150,"ease":"snappy"}}'), false)
+  assert.equal(answers('data-[state=open]:animate-in', [], '{"transition":{}}'), false)
+  assert.equal(answers('data-open:animate-accordion-down', [], '{"transition":{"opening":true}}'), true)
+  assert.equal(answers('data-closed:animate-accordion-up', [], '{"transition":{}}'), false)
+  assert.equal(answers('motion-banana', [], '{}'), undefined)
+})

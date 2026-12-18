@@ -1,0 +1,71 @@
+# Converting a block to shadcn styles
+
+For an implementer who has not seen this work. A **converted** block has one source, `<block>Kit(style)`, and one table of numbers per style (New York, Nova, Rhea). Every other block is still New York in every style (`NOT_YET` in `src/index.ts`).
+
+What a converted block has, in every style but New York (`__tests__/styles.spec.ts` checks the files exist):
+
+| piece | where |
+| --- | --- |
+| reference page | `packages/base/gate/reference/shadcn-<style>/<block>.html`, made by `packages/base/gate/build-style-reference.ts` |
+| motion sheet | `packages/base/gate/reference/shadcn-<style>/motion.json` (the generator writes it) |
+| table | `src/styles/<block>.ts` (all three styles) |
+| builder | `src/blocks/<block>.ts`: `<block>Kit(style)` |
+| exact spec | `packages/shadcn/__browser__/exact-<block>.<style>.spec.ts`, a thin call into `exact-style.ts` |
+| digests | `__tests__/style-digests.ts`: `TREES`, `DEFINITIONS`, `PLUGINS` |
+| registration | `inStyle` in `src/index.ts` (the one list; `CONVERTED` is derived from it) |
+
+## Setup (never `npm install`)
+
+The generator needs `tailwind-merge` 3.7.3 and the TypeScript 5.x compiler API; the repo has neither (its TypeScript is 7, with no JavaScript API). Both are in the tree of core's spike:
+
+```sh
+# <Culmjs> is the folder that holds the worktrees (ui-shadcn, core, ...)
+export SHADCN_SRC=<Culmjs>/ui-shadcn/.superpowers/shadcn-src/pinned   # shadcn-ui/ui at c666d3cf
+export TAILWIND_MERGE_DIR=<Culmjs>/core/packages-private/render-compare
+```
+
+Without them the generator tests skip and the committed pages are used. Another tailwind-merge version is refused (`TWM_VERSION`).
+
+Browser specs: one file at a time, always through the shared slot (`chrome-slot.sh`), never the whole suite. Unit: `cd packages/shadcn && npm run prepack && UI_KIT_BUILT=1 node --import tsx --test "__tests__/**/*.spec.ts"`; root `npm run typecheck`.
+
+## Steps
+
+1. **Read the New York page first** (`reference/shadcn/<block>.html`): its cells, in order, are the cells of every style. A cell is an element at the page column's own indent (4 spaces). Also read the Base source `apps/v4/registry/bases/base/ui/<block>.tsx` and `registry/styles/style-<style>.css` (`.cn-<block>*` rules).
+
+2. **Reference recipe** (`PAGES` in `build-style-reference.ts`): `page: (of, head) => html`. `of('card')` reads another component of the same flavour and gives `slot(name, nth?)`, `attrs(name)`, `variant(variant, size)` and `cva(name, { group: value })`. Rules:
+   - Write the cells in the New York page's order; the column and the cells are indented as the existing recipes do.
+   - A `data-slot` part is read from the source. One the reader cannot read (a part drawn through a `render` prop, a condition in `cn()`, a cva with `compoundVariants`, two parts with one slot that differ) **throws with the file and the slot**. Do not work around it in the recipe: teach the reader, and add the case to `__tests__/reader.spec.ts`. `reader.spec.ts` lists the parts known to be unreadable (`RECORDED_THROWS`).
+   - A part that is not a `data-slot` (an icon, a plain `<p>`): write its classes by hand, copied from the source.
+   - States (open, checked, invalid, disabled): put the attribute the class keys on (`data-state="open"`, `checked`, `aria-invalid="true"`) on the element, as the New York `-open.html` pages do. Cells that need a state are separate cells of the page.
+   - `aria-*`, `data-*` and `group-*` classes are carried to the page verbatim, and the page must hold what they key on (`data-size`, a `group/...` ancestor). The kit has to draw each by hand; one core cannot draw is a gap.
+   - Run `node --import tsx gate/build-style-reference.ts nova <block>` and `rhea <block>` (writes the page and `motion.json`), then `--diff <block>` (Base against Radix: 0 cells should differ, or say why). The generator refuses a `cn-*` name with no rule and a class with no css.
+     - A `cn-*` name with no rule in the style (a hook the CLI reads: `cn-font-heading`, `cn-card-action`, and for the accordion `cn-accordion`, `cn-accordion-trigger-icon`) goes in `HOOKS` (`build-style-reference.ts`), with the reason beside it. The generator drops it from the page. Add a name only after you read the style CSS and found no rule for it.
+     - A class with no css that is a keyframe animation (`animate-accordion-*`) needs its `--animate-*` and `@keyframes` in the theme: `themeOf` writes them for Nova and Rhea (`ACCORDION_CSS`), so a new keyframe class is added there, and the theme tests then want the regenerated `theme.css` of both. The pages are static: this only gives the class a rule. Otherwise record a gap.
+     - The motion check (step 11) answers `animate-accordion-down` and `animate-accordion-up` with `transition.opening` on the node, as `src/blocks/accordion.ts` does. Another keyframe class needs its own answer in `answers()` and a browser check.
+   - Add the page to the "Reference pages of nova and rhea" list of `SOURCE.md`, and to `__tests__/style-reference.spec.ts`'s component list.
+
+3. **The table** (`src/styles/<block>.ts`). A type whose values are all required, and **union types for the keys**: `type ButtonVariant = ...` with `Record<ButtonVariant, Layers>`. Export the union and its array (`BUTTON_VARIANTS`) and build the selects from the array, so a style missing a key fails `tsc` and the selects keep one order. The New York table is the old code, verbatim; then one table per style, every number one of the style's Tailwind classes (read them from the generated page, not from memory). For a `dark:` class beside a state class use core's `darkHover` / `darkFocus` layers.
+
+4. **The builder** (`<block>Kit(style)`). It reads `table[style]`, never the style's name. Where a style changes the tree and not only a number, the **table** says so and the builder branches on the table: the card's `padOn: 'card' | 'parts'` and `footer: 'plain' | 'band'`. **The tree rule:** node ids and setting paths are the same in every style, so a setting made in one style is the same setting in another (`styles.spec.ts`, "has New York's node ids and setting paths"). New York must come out byte-identical: its entries in `style-digests.ts` (`PLUGINS['new-york']`, `DEFINITIONS['new-york']`) and in `versions.spec.ts` must not move.
+
+5. **Embedding.** A block that draws a button takes the style's, `const { styleOf, buttonStyle } = buttonKit(style)` as `cardKit` does, never the module-level `styleOf` (New York's). A block that draws another converted block calls `<block>Kit(style)`. The blocks that still embed New York's button in Nova and Rhea are pinned in `styles.spec.ts` (`EMBED_NEW_YORK`, gap `embedded-button-style`): a converted block must not be on it.
+
+6. **Colours.** A style adds none (core caps a plug-in at 32): it renames colours no block reads. `src/styles/palette.ts` is the themes lane's file; put the colour you need and its values per base in your report.
+
+7. **Register** the block in `inStyle` (`src/index.ts`). `CONVERTED` and `NOT_YET` follow.
+
+8. **The exact spec.** A thin `exact-<block>.<style>.spec.ts` calling a suite in `exact-style.ts` (copy `buttonSuite` or `cardSuite`: the kit's page in the style against the reference page, 1280/834/390, light and dark, MAX_OVER 10). Run it alone through the slot. A cell over 10: look at the pixels before calling it a gap. A real gap is **pinned, never dropped**: `gap: pinsOf({ <variant>: { <state>: { light, dark } } })` (`gap(variant, cell)` returns the pinned count or `undefined`) with the counts measured now (`CULM_PINS=1` prints `PIN <label> <state> <scheme> <width> <over>`; take the largest over the three widths). A cell fails above `max(MAX_OVER, pin + 10)`. A pinned cell counts as todo-plus-pin in your report, not as a pass; lower a pin when the gap narrows. Each gap also has its `test.todo('gap <name> ...')`.
+
+9. **Digests** (`__tests__/style-digests.ts`; `node --import tsx __tests__/style-digests.ts` prints `DEFINITIONS` and `PLUGINS`). `TREES[style][id][version]`: the tree digest per version, shared version, **add an entry, never edit one**. The version is shared by all styles: if any style's inserted tree changed, bump it once and add a README Migration line. `DEFINITIONS` (the whole block: looks, settings, guide) and `PLUGINS` (the whole plug-in) change with any edit; New York's move only with a version bump.
+
+10. **Settings read back.** `style-settings.spec.ts` sets every setting of every converted block in every style and reads it back, so a `choose` whose options are the style's own must round-trip. A site that changes style re-inserts its blocks (README, Styles).
+
+11. **Motion.** `style-motion.spec.ts` reads `motion.json` and fails when a motion class of a cell (`transition-*`, `duration-*`, `ease-*`, `animate-*`, `data-[state=open]:animate-in`, `fade-*`, `zoom-*`) is not answered by the block's trees in that style. Add the answer to `answers()` (a class it does not know is a failure) or name the class in `GAPS` with a gap. The browser side (does it move, how long) is `motion-inventory.spec.ts` and `opening.spec.ts`.
+
+12. **A gap lives in four places:** a `test.todo` (named `gap <name> ...`), a bullet in `SOURCE.md` Gaps, a README mark (the Gaps list and the block's status row), a bullet in the stable plan. The README and `SOURCE.md` are hot files: put their text in your report.
+
+## Check before you hand over
+
+- `npx tsc --noEmit` at the root: clean (it covers `packages/base/gate`, `__tests__` and `__browser__` too).
+- Unit, shadcn: 0 fail. Unit, base: run it **with `SHADCN_SRC` and `TAILWIND_MERGE_DIR` set** (Setup) and report `skipped 0`. Without them 84 of the 96 base tests skip and still count as "0 fail", and the reader's refusals, the guard against reading the wrong cva or class, are not run. The controller reruns it at merge. Browser: each touched file, alone, through the slot; report the counts as provisional.
+- The report lists each pinned cell with its count, each gap with its four places, each reader throw you met.

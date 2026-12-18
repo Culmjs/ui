@@ -3,11 +3,12 @@
 //   SHADCN_SRC=<shadcn checkout> TAILWIND_MERGE_DIR=<dir with node_modules/tailwind-merge> \
 //     node --import tsx gate/build-style-reference.ts <nova|rhea> <button|card>...   (writes gate/reference/shadcn-<style>/)
 //   ... gate/build-style-reference.ts --diff <button|card>...                         (Base against Radix class strings)
+//   node --import tsx gate/build-style-reference.ts --motion                                (offline: motion.json of new-york and of every style, from the committed pages)
 //
 // Every class string comes from registry/bases/<flavour>/ui/<component>.tsx. Each `cn-*` name is replaced by the `@apply` list of
 // registry/styles/style-<style>.css, and the pieces are merged as shadcn's `cn()` merges them (tailwind-merge: a later class of the same group wins).
 // The cells are the new-york page's cells (same order), so one spec shape serves every style.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,19 +21,35 @@ export type RefStyle = (typeof STYLES)[number]
 type Flavour = 'base' | 'radix'
 
 /** `cn-*` names that have no rule in a style on purpose: hooks with no classes, and markers the shadcn CLI rewrites. A name with no rule that is not listed here is a typo, and the generator refuses it. */
-const HOOKS = new Set(['cn-font-heading', 'cn-rtl-flip', 'cn-menu-target', 'cn-card-action'])
+const HOOKS = new Set([
+  'cn-font-heading', 'cn-rtl-flip', 'cn-menu-target', 'cn-card-action',
+  // the accordion's root and its trigger icon carry a cn-* name for the CLI and no rule in any style (style-nova.css has .cn-accordion-item, -trigger, -content and -content-inner)
+  'cn-accordion', 'cn-accordion-trigger-icon',
+])
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
 const MARKERS = /^(group|peer|@container)(\/|$)/
 
+/** The tailwind-merge the pages were made with (SOURCE.md): another version may merge differently, so the generator refuses it. */
+export const TWM_VERSION = '3.7.3'
+function twVersion(resolved: string): string {
+  const root = resolved.slice(0, resolved.lastIndexOf('node_modules/tailwind-merge') + 'node_modules/tailwind-merge'.length)
+  return JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
+}
 async function twMergeOf(): Promise<(s: string) => string> {
+  const from = (dir: string) => {
+    const req = createRequire(join(dir, 'x.js'))
+    const v = twVersion(req.resolve('tailwind-merge'))
+    if (v !== TWM_VERSION) throw new Error(`tailwind-merge ${v} is installed (${dir}), the pages are made with ${TWM_VERSION}: use that version, or check the merge order and change TWM_VERSION here and in SOURCE.md`)
+    return req('tailwind-merge').twMerge as (s: string) => string
+  }
+  const dir = process.env.TAILWIND_MERGE_DIR
+  if (dir) return from(dir)
   try {
-    const name = 'tailwind-merge' // not a devDependency (nothing is installed here): a variable keeps the type checker from asking for it
-    return (await import(name)).twMerge
-  } catch {
-    const dir = process.env.TAILWIND_MERGE_DIR
-    if (!dir) throw new Error('tailwind-merge is not installed here and TAILWIND_MERGE_DIR is not set: point it at a directory whose node_modules holds tailwind-merge 3.x (the spike used core/packages-private/render-compare)')
-    return createRequire(join(dir, 'x.js'))('tailwind-merge').twMerge
+    return from(dirname(fileURLToPath(import.meta.url))) // not a devDependency (nothing is installed here); a kit that has it uses it
+  } catch (e) {
+    if ((e as { code?: string }).code !== 'MODULE_NOT_FOUND') throw e
+    throw new Error('tailwind-merge is not installed here and TAILWIND_MERGE_DIR is not set: point it at a directory whose node_modules holds tailwind-merge ' + TWM_VERSION + ' (the spike used core/packages-private/render-compare)')
   }
 }
 
@@ -51,44 +68,160 @@ export function parseStyle(css: string): Map<string, string> {
 }
 
 // ---------- the component source: class strings ----------
-// shadcn's ui files are regular: no TypeScript parser is needed (the TypeScript installed here has no compiler API), only string literals and brace matching.
-const quoted = (s: string) => [...s.matchAll(/"([^"]*)"/g)].map((m) => m[1])
-/** The text between the `{` at `open` and its closing `}`. */
-function block(s: string, open: number): string {
-  let depth = 0
-  for (let i = open; i < s.length; i++) {
-    if (s[i] === '{') depth++
-    else if (s[i] === '}' && --depth === 0) return s.slice(open + 1, i)
-  }
-  throw new Error('unbalanced braces')
+// Read with the TypeScript compiler API, not with patterns: a part is a JSX element with a `data-slot` (or a `useRender({ state: { slot } })` call), its classes are the strings of its `className`.
+// Anything the reader does not understand (a condition inside cn(), a cva it cannot name, a data-slot that is not a string) is a problem of that slot or cva and is kept in `Source.problems`; asking for it throws, naming the file and the slot.
+// The TypeScript installed with the kit is 7.x, which has no JavaScript API: the reader takes 5.x from TAILWIND_MERGE_DIR's tree (the same directory that holds tailwind-merge).
+let tsCache: any // the compiler API has no types here (see above)
+function loadTs(): any {
+  if (tsCache) return tsCache
+  const tries: (() => any)[] = [() => createRequire(import.meta.url)('typescript')]
+  if (process.env.TAILWIND_MERGE_DIR) tries.push(() => createRequire(join(process.env.TAILWIND_MERGE_DIR!, 'x.js'))('typescript'))
+  for (const t of tries)
+    try {
+      const m = t()
+      if (typeof m.createSourceFile === 'function' && String(m.version).startsWith('5.')) return (tsCache = m) // 5.x only: another major may parse JSX differently
+    } catch {}
+  throw new Error('the reader needs the TypeScript 5.x compiler API: the installed typescript has none (7.x) and TAILWIND_MERGE_DIR does not point at a tree that holds typescript 5.x (5.9.3 was used) (the spike used core/packages-private/render-compare)')
 }
 
-type Source = {
-  /** cva: base string and `variants[group][value]` */
-  cva?: { base: string; variants: Record<string, Record<string, string>> }
-  /** a part by its data-slot: the class strings of its cn() */
-  slots: Map<string, { classes: string; attrs: Record<string, string> }>
+export type CvaTable = { base: string; variants: Record<string, Record<string, string>> }
+export type Slot = {
+  /** the class strings of its cn() (or of a plain `className="..."`), in source order */
+  classes: string
+  attrs: Record<string, string>
+  /** the name of the cva whose result the part takes (`cn(itemVariants({ ... }), className)`); its classes depend on the arguments, so `slot()` refuses it */
+  via?: string
+  /** the part has no className at all (a Root, a Portal, a Trigger): it adds no class */
+  bare?: boolean
 }
-export function readSource(file: string): Source {
+type Got = { classes: string; via?: string; bare?: boolean }
+export type Source = {
+  file: string
+  /** by data-slot: one part, or more where the same slot is on several elements (the Close button and the X of a dialog) */
+  slots: Map<string, Slot[]>
+  /** by the name of the const that holds it */
+  cva: Map<string, CvaTable>
+  /** what the reader could not read, as `<file>: slot "x": why`. Using that slot or cva throws. */
+  problems: string[]
+  /** the slots and cvas of `problems`, with the reason */
+  bad: Map<string, string>
+}
+const where = (file: string) => file.split('/').slice(-3).join('/')
+
+export function readSource(file: string, opts: { strict?: boolean } = {}): Source {
+  const ts = loadTs()
   const text = readFileSync(file, 'utf8')
-  const out: Source = { slots: new Map() }
-  const cva = text.indexOf('cva(')
-  if (cva >= 0) {
-    const base = quoted(text.slice(cva, text.indexOf('\n', text.indexOf('"', cva) + 1)))[0]
-    const vs = text.indexOf('variants: {', cva)
-    const variants: Record<string, Record<string, string>> = {}
-    const body = block(text, vs + 'variants: '.length)
-    for (const g of body.matchAll(/([\w-]+):\s*\{/g)) {
-      const open = body.indexOf('{', g.index!)
-      variants[g[1]] = Object.fromEntries([...block(body, open).matchAll(/["']?([\w-]+)["']?:\s*"([^"]*)"/g)].map((m) => [m[1], m[2]]))
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const out: Source = { file, slots: new Map(), cva: new Map(), problems: [], bad: new Map() }
+  /** `key` names what is unusable (`slot:x`, `cva:x`); a problem with none (a count that does not add up) taints nothing but is still listed */
+  const problem = (what: string, why: string, key?: string) => {
+    out.problems.push(`${where(file)}: ${what}: ${why}`)
+    if (key) out.bad.set(key, why)
+  }
+  const str = (n: any): string | undefined => (n && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) ? n.text : undefined)
+  const key = (n: any): string | undefined => (n && (ts.isIdentifier(n) || ts.isStringLiteral(n) || ts.isNumericLiteral(n)) ? n.text : undefined)
+  const prop = (o: any, name: string) => o.properties.find((p: any) => ts.isPropertyAssignment(p) && key(p.name) === name)?.initializer
+  const callee = (c: any): string | undefined => (ts.isIdentifier(c.expression) ? c.expression.text : undefined)
+
+  // cva: `const name = cva("base", { variants: { group: { value: "classes" } } })`
+  const named = new Set<any>()
+  const readCva = (name: string, call: any) => {
+    const [base, config] = call.arguments
+    const b = str(base)
+    if (b === undefined) return problem(`cva ${name}`, 'the base is not a string literal', `cva:${name}`)
+    const table: CvaTable = { base: b, variants: {} }
+    if (config && !ts.isObjectLiteralExpression(config)) return problem(`cva ${name}`, 'the config is not an object literal', `cva:${name}`)
+    if (config?.properties.some((p: any) => key(p.name) === 'compoundVariants')) return problem(`cva ${name}`, 'has compoundVariants, which the reader does not apply', `cva:${name}`)
+    const variants = config && prop(config, 'variants')
+    if (variants && !ts.isObjectLiteralExpression(variants)) return problem(`cva ${name}`, 'variants is not an object literal', `cva:${name}`)
+    for (const g of variants?.properties ?? []) {
+      const group = ts.isPropertyAssignment(g) ? key(g.name) : undefined
+      if (group === undefined || !ts.isObjectLiteralExpression(g.initializer)) return problem(`cva ${name}`, 'a variant group is not a plain object', `cva:${name}`)
+      table.variants[group] = {}
+      for (const v of g.initializer.properties) {
+        const value = ts.isPropertyAssignment(v) ? key(v.name) : undefined
+        const classes = ts.isPropertyAssignment(v) ? str(v.initializer) : undefined
+        if (value === undefined || classes === undefined) return problem(`cva ${name}`, `${group}: a value is not a string literal`, `cva:${name}`)
+        table.variants[group][value] = classes
+      }
     }
-    out.cva = { base, variants }
+    out.cva.set(name, table)
   }
-  // data-slot="x" ... className={cn(<strings>, className)}: the first className after a data-slot is that element's
-  for (const m of text.matchAll(/data-slot="([\w-]+)"([\s\S]*?)className=\{cn\(([\s\S]*?)\)\}/g)) {
-    if (m[3].includes('buttonVariants')) continue // a part that takes another component's classes
-    out.slots.set(m[1], { classes: quoted(m[3]).join(' '), attrs: /data-size=\{size\}/.test(m[2]) ? { 'data-size': 'default' } : {} })
+
+  // cn(...): strings and `className` only. Another cva's call is a `via`; anything else (a condition, an object, a template) is a problem.
+  const readCn = (call: any, slot: string): Got | undefined => {
+    const parts: string[] = []
+    let via: string | undefined
+    for (const a of call.arguments) {
+      const s = str(a)
+      if (s !== undefined) parts.push(s)
+      else if (ts.isIdentifier(a) && a.text === 'className') continue
+      else if (ts.isCallExpression(a) && callee(a)?.endsWith('Variants')) via = callee(a)
+      else {
+        const cond = ts.isConditionalExpression(a) || (ts.isBinaryExpression(a) && /&&|\|\||\?\?/.test(a.operatorToken.getText(sf)))
+        return void problem(`slot "${slot}"`, `cn() holds ${cond ? 'a condition' : `a ${ts.SyntaxKind[a.kind]}`}: ${a.getText(sf).slice(0, 60)}`, `slot:${slot}`)
+      }
+    }
+    return { classes: parts.join(' '), via }
   }
+  const classOf = (expr: any, slot: string): Got | undefined => {
+    const s = str(expr)
+    if (s !== undefined) return { classes: s }
+    if (expr && ts.isCallExpression(expr) && callee(expr) === 'cn') return readCn(expr, slot)
+    problem(`slot "${slot}"`, `className is ${expr ? ts.SyntaxKind[expr.kind] : 'missing'}, not a string or a cn() call`, `slot:${slot}`)
+  }
+  const put = (slot: string, got: Got | undefined, attrs: Record<string, string>) => {
+    if (!got) return // classOf recorded why
+    out.slots.set(slot, [...(out.slots.get(slot) ?? []), { ...got, attrs }])
+  }
+
+  let slotAttrs = 0
+  const visit = (n: any): void => {
+    if (ts.isVariableDeclaration(n) && n.initializer && ts.isCallExpression(n.initializer) && callee(n.initializer) === 'cva') {
+      named.add(n.initializer)
+      if (ts.isIdentifier(n.name)) readCva(n.name.text, n.initializer)
+      else problem('cva', 'is assigned to a pattern, not a name', 'cva:?')
+    } else if (ts.isCallExpression(n) && callee(n) === 'cva' && !named.has(n)) problem('cva', `a cva( with no const name: ${n.getText(sf).slice(0, 40)}`, 'cva:?')
+    if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
+      const attrs = n.attributes.properties.filter((p: any) => ts.isJsxAttribute(p))
+      const attr = (name: string) => attrs.find((p: any) => p.name.getText(sf) === name)
+      const ds = attr('data-slot')
+      if (ds) {
+        slotAttrs++
+        const init = ds.initializer
+        const slot = str(init) ?? (init && ts.isJsxExpression(init) ? str(init.expression) : undefined)
+        // a part drawn through another element's `render` prop (Base UI): its classes sit on the render prop's element or on its parent, which the reader does not follow
+        let drawn = !!attr('render')
+        for (let p = n.parent; p && !drawn; p = p.parent) drawn = ts.isJsxAttribute(p) && p.name.getText(sf) === 'render'
+        if (slot === undefined) problem('a data-slot', `is not a string literal: ${ds.getText(sf)}`, 'slot:?')
+        else if (drawn) problem(`slot "${slot}"`, 'is drawn through a render prop, so its classes are on another element', `slot:${slot}`)
+        else {
+          const cn = attr('className')
+          const got: Got | undefined = cn ? classOf(cn.initializer && ts.isJsxExpression(cn.initializer) ? cn.initializer.expression : cn.initializer, slot) : { classes: '', bare: true }
+          const size = attr('data-size')?.initializer
+          const attrsOut: Record<string, string> = size && ts.isJsxExpression(size) && size.expression && ts.isIdentifier(size.expression) && size.expression.text === 'size' ? { 'data-size': 'default' } : {}
+          put(slot, got, attrsOut)
+        }
+      }
+    }
+    // useRender({ props: mergeProps({ className: cn(...) }, props), state: { slot: "x" } }): the part is named by the state
+    if (ts.isCallExpression(n) && callee(n) === 'useRender' && n.arguments[0] && ts.isObjectLiteralExpression(n.arguments[0])) {
+      const state = prop(n.arguments[0], 'state')
+      const slot = state && ts.isObjectLiteralExpression(state) ? str(prop(state, 'slot')) : undefined
+      const merged = prop(n.arguments[0], 'props')
+      const first = merged && ts.isCallExpression(merged) ? merged.arguments[0] : undefined
+      if (slot === undefined) problem('useRender', 'has no string state.slot', 'slot:?')
+      else if (!first || !ts.isObjectLiteralExpression(first)) problem(`slot "${slot}"`, 'useRender props are not mergeProps({ ... }, props)', `slot:${slot}`)
+      else {
+        put(slot, classOf(prop(first, 'className'), slot), {})
+      }
+    }
+    ts.forEachChild(n, visit)
+  }
+  visit(sf)
+  const mentions = (text.match(/\sdata-slot=["{]/g) ?? []).length // an attribute, not the `[data-slot=x]` of a class selector
+  if (mentions !== slotAttrs) problem('data-slot', `${mentions} attributes in the text, ${slotAttrs} read`)
+  if (opts.strict && out.problems.length) throw new Error(out.problems.join('\n'))
   return out
 }
 
@@ -109,25 +242,53 @@ export function expand(classes: string, t: Tools): string {
 /** What the cells of a component's page are made of: a class string per cell, merged. */
 export type Classes = {
   /** `buttonVariants({ variant, size })` */
-  variant(variant: string, size: string): string
-  slot(slot: string): string
-  attrs(slot: string): string
+  variant(variant: string, size: string, cvaName?: string): string
+  /** a cva table by its const name (the only one when the file has one): `picks` is `{ group: value }` */
+  cva(cvaName: string | undefined, picks: Record<string, string>): string
+  /** the classes of a part; `nth` picks one where several parts share the data-slot and differ */
+  slot(slot: string, nth?: number): string
+  attrs(slot: string, nth?: number): string
 }
 export function classesOf(src: Source, t: Tools): Classes {
+  const here = where(src.file)
+  const cvaOf = (name: string | undefined, picks: string): CvaTable => {
+    // a refused cva counts: a nameless lookup beside one good and one refused table must not take the good one, and a file with only a refused table must say why
+    const names = [...src.cva.keys(), ...[...src.bad.keys()].filter((k) => k.startsWith('cva:') && k !== 'cva:?').map((k) => k.slice(4))]
+    const n = name ?? (names.length === 1 ? names[0] : undefined)
+    if (!n) throw new Error(`${here}: ${picks}: the file has ${names.length ? `${names.length} cva tables (${names.join(', ')}): name one` : 'no cva table'}`)
+    if (src.bad.has(`cva:${n}`)) throw new Error(`${here}: cva ${n}: ${src.bad.get(`cva:${n}`)}`)
+    const c = src.cva.get(n)
+    if (!c) throw new Error(`${here}: no cva named ${n} (has: ${names.join(', ') || 'none'})`)
+    return c
+  }
+  const slotOf = (slot: string, nth?: number): Slot => {
+    if (src.bad.has(`slot:${slot}`)) throw new Error(`${here}: slot "${slot}": ${src.bad.get(`slot:${slot}`)}`)
+    const all = src.slots.get(slot)
+    const s = nth === undefined ? all?.[0] : all?.[nth]
+    if (all && nth === undefined && all.some((x) => JSON.stringify(x) !== JSON.stringify(all[0]))) throw new Error(`${here}: slot "${slot}" is on ${all.length} parts that differ: pass the index of the one you mean (0 to ${all.length - 1})`)
+    if (!s) throw new Error(`${here}: no part with data-slot "${slot}" was read (read: ${[...src.slots.keys()].join(', ') || 'none'}${src.problems.length ? `; problems: ${src.problems.join(' | ')}` : ''})`)
+    return s
+  }
   return {
-    variant(variant, size) {
-      const c = src.cva
-      if (!c?.variants.variant?.[variant] || !c.variants.size?.[size]) throw new Error(`no cva variant ${variant} / size ${size}`)
-      return expand([c.base, c.variants.variant[variant], c.variants.size[size]].join(' '), t)
+    variant(variant, size, cvaName) {
+      return this.cva(cvaName, { variant, size })
     },
-    slot(slot) {
-      const s = src.slots.get(slot)
-      if (!s) throw new Error(`no part with data-slot ${slot}`)
+    cva(cvaName, picks) {
+      const c = cvaOf(cvaName, Object.entries(picks).map(([k, v]) => `${k} ${v}`).join(' / '))
+      const parts = Object.entries(picks).map(([g, v]) => {
+        const got = c.variants[g]?.[v]
+        if (got === undefined) throw new Error(`${here}: no cva variant ${g} ${v}`)
+        return got
+      })
+      return expand([c.base, ...parts].join(' '), t)
+    },
+    slot(slot, nth) {
+      const s = slotOf(slot, nth)
+      if (s.via) throw new Error(`${here}: slot "${slot}" takes the classes of ${s.via}(...): ask for them with cva()`)
       return expand(s.classes, t)
     },
-    attrs(slot) {
-      const s = src.slots.get(slot)
-      return Object.entries(s?.attrs ?? {}).map(([k, v]) => ` ${k}="${v}"`).join('')
+    attrs(slot, nth) {
+      return Object.entries(slotOf(slot, nth).attrs).map(([k, v]) => ` ${k}="${v}"`).join('')
     },
   }
 }
@@ -180,6 +341,21 @@ ${card(true)}
   },
 }
 
+/** What the Nova and Rhea accordion's `data-open:animate-accordion-down data-closed:animate-accordion-up` need. The pin holds no tailwind.css: the keyframes are the ones `shadcn eject` writes (apps/v4/content/docs/(root)/cli.mdx), the 0.2s ease-out is SOURCE.md's accordion note (tw-animate-css). The pages are static, so nothing plays: this only gives the classes a rule, as the generator requires. */
+const ACCORDION_CSS = `
+@theme inline {
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  @keyframes accordion-down {
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto)); }
+  }
+  @keyframes accordion-up {
+    from { height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto)); }
+    to { height: 0; }
+  }
+}
+`
 /** The theme of a style: the new-york theme (neutral colours, radius default) with the radius scale above `xl` and a note on the font. */
 export function themeOf(newYorkTheme: string, style: RefStyle): string {
   const xl = '  --radius-xl: calc(var(--radius) * 1.4);\n'
@@ -188,7 +364,7 @@ export function themeOf(newYorkTheme: string, style: RefStyle): string {
   return newYorkTheme.replace(
     xl,
     `${xl}  --radius-2xl: calc(var(--radius) * 1.8);\n  --radius-3xl: calc(var(--radius) * 2.2);\n  --radius-4xl: calc(var(--radius) * 2.6);\n`,
-  ).replace(
+  ).concat(ACCORDION_CSS).replace(
     ' */\n@custom-variant',
     `\n   ${style} adds: --radius-2xl, -3xl, -4xl (SOURCE.md, "Reference pages of nova and rhea": the pin has no globals.css; 18, 22 and 26 px at --radius 0.625rem).
    Font: the preset names ${font}; the gate draws both sides in the system stack below, because a page naming it would draw differently on a machine that has it (core's font list has ${style === 'rhea' ? 'Inter' : 'no Geist'}). */
@@ -219,6 +395,40 @@ export async function build(style: RefStyle, component: string, opts: { src: str
 }
 
 
+// ---------- motion: what moves on a reference page ----------
+// The static pixel gate cannot see a transition or an animation. Per reference cell (a child of the page's column, in the order of the page's cells) the generator writes the motion classes of that cell
+// to `motion.json` beside the pages, so a spec can ask whether the kit answers each of them (`packages/shadcn/__tests__/style-motion.spec.ts`).
+const MOTION = /^(transition|duration-|ease-|delay-|animate-|fade-(in|out)|zoom-(in|out)|slide-(in|out))/
+/** The class without its variants: `data-[state=open]:animate-in` is `animate-in` (a colon inside brackets belongs to the variant). */
+const bare = (tok: string) => {
+  let depth = 0, cut = -1
+  for (const [i, ch] of [...tok].entries()) {
+    if (ch === '[') depth++
+    else if (ch === ']') depth--
+    else if (ch === ':' && depth === 0) cut = i
+  }
+  return tok.slice(cut + 1)
+}
+/** The motion classes of each cell of a page: the cells are the elements at the page column's own indent (4 spaces), as every page recipe writes them. */
+export function motionOf(html: string): string[][] {
+  const cells: string[] = []
+  for (const line of html.replace(/<!--[\s\S]*?-->/, '').split('\n')) {
+    if (/^ {4}<(?!\/)/.test(line)) cells.push(line)
+    else if (cells.length) cells[cells.length - 1] += '\n' + line
+  }
+  return cells.map((c) => [...new Set([...c.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/).filter((t) => MOTION.test(bare(t)))))].sort())
+}
+/** `motion.json` of a directory of reference pages: for each component of PAGES that has a page there, its cells' motion classes. */
+export function writeMotion(dir: string): void {
+  const out: Record<string, string[][]> = {}
+  for (const c of Object.keys(PAGES).sort()) {
+    const file = join(dir, `${c}.html`)
+    if (existsSync(file)) out[c] = motionOf(readFileSync(file, 'utf8'))
+  }
+  // one line per cell
+  writeFileSync(join(dir, 'motion.json'), `{\n${Object.entries(out).map(([c, cells]) => ` ${JSON.stringify(c)}: [\n${cells.map((x) => `  ${JSON.stringify(x)}`).join(',\n')}\n ]`).join(',\n')}\n}\n`)
+}
+
 /** Base against Radix: the merged class strings of every cell, and where they differ. */
 export async function diffFlavours(style: RefStyle, component: string, src: string): Promise<string[]> {
   const a = (await build(style, component, { src, flavour: 'base' })).html
@@ -230,6 +440,11 @@ export async function diffFlavours(style: RefStyle, component: string, src: stri
 
 async function main() {
   const args = process.argv.slice(2)
+  if (args[0] === '--motion') {
+    // offline: from the committed pages of new-york and of every style
+    for (const d of ['shadcn', ...STYLES.map((x) => `shadcn-${x}`)]) writeMotion(join(REFERENCE, d))
+    return
+  }
   const src = process.env.SHADCN_SRC
   if (!src) throw new Error('SHADCN_SRC is not set: the path of a shadcn-ui/ui checkout at the kit pin')
   if (args[0] === '--diff') {
@@ -248,6 +463,7 @@ async function main() {
     writeFileSync(join(dir, `${c}.html`), html)
     console.log(`${style} ${c}: written (hooks dropped: ${dropped.join(', ') || 'none'})`)
   }
+  writeMotion(dir)
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main()
