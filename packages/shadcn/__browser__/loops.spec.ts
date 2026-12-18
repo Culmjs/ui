@@ -147,7 +147,7 @@ test('shadcn.attachment: the title of an uploading and a processing card shimmer
   }, 390)
 })
 
-// reduced motion: core writes every loop inside `@media (prefers-reduced-motion: no-preference)` (compile/styles.ts:1557-1566, the shimmer's rule 1567-1568 too), so a visitor who asks for less motion gets the block still:
+// reduced motion: core writes every loop inside `@media (prefers-reduced-motion: no-preference)` (compile/styles.ts:1557-1566, the shimmer's rule 1570-1571 too), so a visitor who asks for less motion gets the block still:
 // no spin, no pulse, no sweep, and the title keeps its plain colour. shadcn's `animate-spin` and `animate-pulse` have no motion-reduce variant and keep running (gap loops-reduced-motion); its `shimmer` stops (`@media (prefers-reduced-motion: reduce)`).
 test('with prefers-reduced-motion: reduce core stops the spinner, the skeleton and the title shimmer, and draws them still', { timeout: 120_000 }, async () => {
   await withPage([{ block: 'shadcn.spinner', look: 'default' }, { block: 'shadcn.skeleton', look: 'line' }, ...CARDS.slice(0, 1)], async (page) => {
