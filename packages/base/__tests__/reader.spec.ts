@@ -163,6 +163,7 @@ const KNOWN: [file: string, slot: string, classes: string, nth?: number][] = [
   ['card', 'card-footer', 'cn-card-footer flex items-center'],
   ['card', 'card-action', 'cn-card-action col-start-2 row-span-2 row-start-1 self-start justify-self-end'],
   ['input', 'input', 'cn-input w-full min-w-0 outline-none file:inline-flex file:border-0 file:bg-transparent file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50'],
+  ['textarea', 'textarea', 'cn-textarea flex field-sizing-content min-h-16 w-full outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50'],
   ['kbd', 'kbd-group', 'cn-kbd-group inline-flex items-center'],
   ['label', 'label', 'cn-label flex items-center select-none group-data-[disabled=true]:pointer-events-none peer-disabled:cursor-not-allowed'],
   ['separator', 'separator', 'shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch'],

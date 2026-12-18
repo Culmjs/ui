@@ -31,9 +31,11 @@ const fails = (cells: Cell[], pin: (c: Cell) => Pin = () => undefined, label = '
     const limit = pinned === undefined ? MAX_OVER : Math.max(MAX_OVER, pinned + PIN_SLACK)
     return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${pinned === undefined ? '' : ` (pinned ${pinned}, limit ${limit})`}`] : []
   })
-/** A pin table by variant (or any label), then state, then scheme: `{ default: { 'focus-visible': { light: 42, dark: 48 } } }`. */
+/** `gap(variant, cell)`: the pinned count of a cell core cannot draw in this style, or `undefined` for a cell that must be exact. */
+export type Gap = (variant: string, cell: Cell) => Pin
+/** A pin table by variant, then state, then scheme: `pinsOf({ default: { 'focus-visible': { light: 42, dark: 48 } } })` is a `Gap`. */
 export type PinTable = Record<string, Partial<Record<State, { light: number; dark: number }>>>
-const pinOf = (table: PinTable | undefined, label: string) => (c: Cell): Pin => table?.[label]?.[c.state]?.[c.scheme]
+export const pinsOf = (table: PinTable): Gap => (variant, c) => table[variant]?.[c.state]?.[c.scheme]
 
 // The browser draws its own focus outline on :focus-visible and a node has no outline decl to turn it off (SOURCE.md, gap outline-none): the focus cells are measured with it removed on both pages.
 const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}</style></head>')
@@ -53,14 +55,15 @@ async function withPage(html: string, width: number, run: (page: Awaited<ReturnT
 
 // The nova and rhea button is inset by the width of the border shadcn draws transparent (`border border-transparent bg-clip-padding`; core cannot clip a fill), so its own box is 2 px smaller than shadcn's
 // and the gate, which shoots the element's box on both pages, would compare two sizes. The specs put each button in a plain column: the wrapper's box is the button's border box in shadcn's terms.
-/** `pins`: the cells core cannot draw in this style (each has a `test.todo`, a SOURCE.md bullet and a README mark), by variant: they are measured against their pin, not dropped. */
-export function buttonSuite(style: StyleName, opts: { pins?: PinTable; defaultHeight: number; todos?: string[]; wrap?: boolean; keepOutline?: boolean }) {
+/** `gap`: the cells core cannot draw in this style (each has a `test.todo`, a SOURCE.md bullet and a README mark): they are measured against their pinned count, not dropped. */
+export function buttonSuite(style: StyleName, opts: { gap?: Gap; defaultHeight: number; todos?: string[]; wrap?: boolean; keepOutline?: boolean }) {
   // New York has no outline decl in its focus layer, so the browser's own shows over the ring and the spec removes it; nova writes its own outline, which must stay
   const bare = opts.keepOutline ? (h: string) => h : noOutline
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
   const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = opts.gap ?? (() => undefined)
   // the button itself, which takes the focus: shadcn's is the cell, Culm's is inside the wrapper
   const inner = (n: number) => (opts.wrap ? `${nth(n)}:is(a, button), ${nth(n)} > :is(a, button)` : nth(n))
   let reference: string
@@ -100,12 +103,12 @@ export function buttonSuite(style: StyleName, opts: { pins?: PinTable; defaultHe
     test(`${style} shadcn.button ${variant} at size default matches shadcn in every cell`, { timeout: 180_000 }, async () => {
       const cells = await gate({ reference, culm: culmPage(), selector: nth(i + 1), focus: inner(i + 1), states: ['rest', 'hover'] })
       assert.equal(cells.length, 12)
-      assert.deepEqual(fails(cells, pinOf(opts.pins, variant), `${style} ${variant}`), [])
+      assert.deepEqual(fails(cells, (c) => gap(variant, c), `${style} ${variant}`), [])
     })
     test(`${style} shadcn.button ${variant} focus ring and border match shadcn with the browser outline removed`, { timeout: 180_000 }, async () => {
       const cells = await gate({ reference, culm: bare(culmPage()), selector: nth(i + 1), focus: inner(i + 1), states: ['focus-visible'] })
       assert.equal(cells.length, 6)
-      assert.deepEqual(fails(cells, pinOf(opts.pins, variant), `${style} ${variant}`), [])
+      assert.deepEqual(fails(cells, (c) => gap(variant, c), `${style} ${variant}`), [])
     })
   }
   for (const t of opts.todos ?? []) test.todo(t)

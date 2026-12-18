@@ -89,21 +89,39 @@ test('a button table needs every variant and every size', () => {
   }
 })
 
-// A block that draws a button takes the style's button (`buttonKit(style).styleOf`), not New York's. In another style, every `button` node that carries one of New York's button heights must carry that style's.
+// A block that draws a button takes the style's button (`buttonKit(style).styleOf`), not New York's. A kit button is a `button` node with the button's base (weight 500, centred, no wrap, a height). In another style it must carry
+// every layer the style's table starts a button with (`start`: Nova and Rhea have `pressed`, `darkHover` and `darkFocus`, New York only `dark`) and not one of New York's own heights: the layers tell the buttons apart
+// whatever the numbers are (a style whose button is as tall as New York's still fails), the heights catch a button built by hand from New York's numbers.
 // 15 blocks still draw New York's button in Nova and Rhea (they wait for core's `bgClip`, which the button needs: gap embedded-button-style), so the test pins them: the list is exact, a block that joins it fails, and a block that leaves it must be removed.
-const heights = (s: StyleName) => new Set(Object.values(buttonKit(s).sizes).map((l) => (l.base!.height as { n: number } | undefined)?.n ?? (l.base!.width as { n: number }).n))
-const buttons = (n: Node): Node[] => [...(n.kind === 'button' ? [n] : []), ...(n.children ?? []).flatMap(buttons)]
+const px = (v: unknown) => (v as { n: number } | undefined)?.n
+const heightsOf = (s: StyleName) => new Set(Object.values(buttonKit(s).sizes).map((l) => px(l.base!.height) ?? px(l.base!.width)))
+const kitButtons = (n: Node): Node[] => [
+  ...(n.kind === 'button' && n.style?.base?.height && n.style.base.weight === 500 && n.style.base.justify === 'center' && n.style.base.align === 'center' && n.style.base.nowrap === true ? [n] : []),
+  ...(n.children ?? []).flatMap(kitButtons),
+]
 const EMBED_NEW_YORK = ['shadcn.alert-dialog', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.bubble', 'shadcn.button-group', 'shadcn.collapsible', 'shadcn.dialog', 'shadcn.empty', 'shadcn.field-layout', 'shadcn.form', 'shadcn.input-group', 'shadcn.item', 'shadcn.item-group', 'shadcn.message', 'shadcn.pagination']
 for (const s of others) {
-  test(`${s}: every button node of every block has ${s}'s button height, but the pinned blocks that still draw New York's`, () => {
-    const mine = heights(s)
-    const ny = [...heights('new-york')].filter((h) => !mine.has(h))
-    const embedding = (ui.blocks ?? []).filter((b) => makePlugin(s).blocks!.find((x) => x.id === b.id)!.looks.some((l) => buttons(l.tree).some((n) => ny.includes((n.style?.base?.height as { n: number } | undefined)?.n ?? -1)))).map((b) => b.id)
-    assert.deepEqual(embedding, EMBED_NEW_YORK.filter((id) => embedding.includes(id)), 'a block draws New York\'s button in this style that is not pinned: take buttonKit(style).styleOf (STYLES.md)')
-    assert.deepEqual(embedding, EMBED_NEW_YORK, 'a pinned block no longer draws New York\'s button: remove it from EMBED_NEW_YORK and the todo')
+  const embedding = (ui.blocks ?? [])
+    .filter((b) => {
+      const own = [...heightsOf(s)]
+      const nyOnly = [...heightsOf('new-york')].filter((h) => !own.includes(h))
+      return makePlugin(s).blocks!.find((x) => x.id === b.id)!.looks.some((l) =>
+        kitButtons(l.tree).some((n) => Object.keys(buttonValues[s].start).some((k) => !(k in n.style!)) || nyOnly.includes(px(n.style!.base!.height))),
+      )
+    })
+    .map((b) => b.id)
+  test(`${s}: every button node of every block is ${s}'s button, but the pinned blocks that still draw New York's`, () => {
+    assert.deepEqual(embedding.filter((id) => !EMBED_NEW_YORK.includes(id)), [], "a block draws New York's button in this style and is not pinned: take buttonKit(style).styleOf (STYLES.md)")
+    assert.deepEqual(EMBED_NEW_YORK.filter((id) => !embedding.includes(id)), [], 'a pinned block no longer draws New York\'s button: remove it from EMBED_NEW_YORK and from the todo')
     for (const id of CONVERTED) assert.ok(!embedding.includes(id), `${id} is converted and must draw ${s}'s button`)
   })
 }
+// The detector is not vacuous: New York's own button in Nova carries no pressed layer and is caught even at New York's height
+test('the embedded-button check tells New York\'s button from Nova\'s by its layers, not only by its height', () => {
+  const ny = buttonKit('new-york').styleOf()
+  assert.ok(Object.keys(buttonValues.nova.start).some((k) => !(k in ny)), 'New York\'s button lacks a layer Nova\'s starts with')
+  assert.ok(Object.keys(buttonValues.nova.start).every((k) => k in buttonKit('nova').styleOf()), "Nova's button has every one")
+})
 test.todo(`gap embedded-button-style: in Nova and Rhea, ${EMBED_NEW_YORK.length} blocks draw New York's button (${EMBED_NEW_YORK.map((b) => b.replace('shadcn.', '')).join(', ')}): they wait for core's bgClip, which the Nova and Rhea button needs, then each takes buttonKit(style).styleOf`)
 
 test('every style has a table for every converted block', () => {

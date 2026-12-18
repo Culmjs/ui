@@ -19,8 +19,9 @@ What a converted block has, in every style but New York (`__tests__/styles.spec.
 The generator needs `tailwind-merge` 3.7.3 and the TypeScript 5.x compiler API; the repo has neither (its TypeScript is 7, with no JavaScript API). Both are in the tree of core's spike:
 
 ```sh
-export SHADCN_SRC=/Users/mehdiyazdani/dev/VsCodeProjects/Culmjs/ui-shadcn/.superpowers/shadcn-src/pinned   # shadcn-ui/ui at c666d3cf
-export TAILWIND_MERGE_DIR=/Users/mehdiyazdani/dev/VsCodeProjects/Culmjs/core/packages-private/render-compare
+# <Culmjs> is the folder that holds the worktrees (ui-shadcn, core, ...)
+export SHADCN_SRC=<Culmjs>/ui-shadcn/.superpowers/shadcn-src/pinned   # shadcn-ui/ui at c666d3cf
+export TAILWIND_MERGE_DIR=<Culmjs>/core/packages-private/render-compare
 ```
 
 Without them the generator tests skip and the committed pages are used. Another tailwind-merge version is refused (`TWM_VERSION`).
@@ -50,7 +51,7 @@ Browser specs: one file at a time, always through the shared slot (`chrome-slot.
 
 7. **Register** the block in `inStyle` (`src/index.ts`). `CONVERTED` and `NOT_YET` follow.
 
-8. **The exact spec.** A thin `exact-<block>.<style>.spec.ts` calling a suite in `exact-style.ts` (copy `buttonSuite` or `cardSuite`: the kit's page in the style against the reference page, 1280/834/390, light and dark, MAX_OVER 10). Run it alone through the slot. A cell over 10: look at the pixels before calling it a gap. A real gap is **pinned, never dropped**: `pins: { <variant>: { <state>: { light, dark } } }` with the count measured now (`CULM_PINS=1` prints `PIN <label> <state> <scheme> <width> <over>`; take the largest over the three widths). A cell fails above `max(MAX_OVER, pin + 10)`. A pinned cell counts as todo-plus-pin in your report, not as a pass; lower a pin when the gap narrows. Each gap also has its `test.todo('gap <name> ...')`.
+8. **The exact spec.** A thin `exact-<block>.<style>.spec.ts` calling a suite in `exact-style.ts` (copy `buttonSuite` or `cardSuite`: the kit's page in the style against the reference page, 1280/834/390, light and dark, MAX_OVER 10). Run it alone through the slot. A cell over 10: look at the pixels before calling it a gap. A real gap is **pinned, never dropped**: `gap: pinsOf({ <variant>: { <state>: { light, dark } } })` (`gap(variant, cell)` returns the pinned count or `undefined`) with the counts measured now (`CULM_PINS=1` prints `PIN <label> <state> <scheme> <width> <over>`; take the largest over the three widths). A cell fails above `max(MAX_OVER, pin + 10)`. A pinned cell counts as todo-plus-pin in your report, not as a pass; lower a pin when the gap narrows. Each gap also has its `test.todo('gap <name> ...')`.
 
 9. **Digests** (`__tests__/style-digests.ts`; `node --import tsx __tests__/style-digests.ts` prints `DEFINITIONS` and `PLUGINS`). `TREES[style][id][version]`: the tree digest per version, shared version, **add an entry, never edit one**. The version is shared by all styles: if any style's inserted tree changed, bump it once and add a README Migration line. `DEFINITIONS` (the whole block: looks, settings, guide) and `PLUGINS` (the whole plug-in) change with any edit; New York's move only with a version bump.
 

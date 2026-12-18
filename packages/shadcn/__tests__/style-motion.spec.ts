@@ -25,7 +25,8 @@ const bare = (tok: string) => {
 function answers(cls: string, cell: string[], trees: string): boolean | undefined {
   const c = bare(cls)
   const duration = Number(cell.map(bare).find((x) => /^duration-\d+$/.test(x))?.slice(9) ?? 150) // Tailwind's default
-  const transition = (what: string) => trees.includes(`"transition":{"what":"${what}","ms":${duration},`)
+  // the curve is Tailwind's default (cubic-bezier(0.4, 0, 0.2, 1), core's `smooth`) unless the cell names one: `ease-*` classes are unknown here and fail
+  const transition = (what: string) => !cell.some((x) => /^ease-/.test(bare(x))) && trees.includes(`"transition":{"what":"${what}","ms":${duration},"ease":"smooth"`)
   if (c === 'transition-none') return true // nothing moves
   if (c === 'transition-all') return transition('all')
   if (c === 'transition' || c === 'transition-colors') return transition('colour')
@@ -66,6 +67,7 @@ test('the check is not vacuous: a block with no transition does not answer trans
   assert.equal(answers('transition-all', ['transition-all'], '{}'), false)
   assert.equal(answers('transition-all', ['transition-all'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), true)
   assert.equal(answers('transition-all', ['transition-all', 'duration-200'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), false)
+  assert.equal(answers('transition-all', ['transition-all'], '{"transition":{"what":"all","ms":150,"ease":"snappy"}}'), false)
   assert.equal(answers('data-[state=open]:animate-in', [], '{"transition":{}}'), false)
   assert.equal(answers('motion-banana', [], '{}'), undefined)
 })
