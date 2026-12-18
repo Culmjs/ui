@@ -60,7 +60,8 @@ test('a block that embeds a shadcn.button lists its gaps, marked via shadcn.butt
 test('the README carries the notices the plan requires', () => {
   assert.ok(README.includes('Not affiliated with or endorsed by shadcn.'))
   assert.ok(README.includes('Continue has 17 px side padding instead of 16'))
-  assert.ok(README.includes('#00000071'))
+  assert.ok(README.includes('#00000080') && README.includes('#00000071'), 'the overlay is #00000080; #00000071 stays only as history')
+  assert.ok(!/cannot restyle/.test(SOURCE), 'core restyles ::backdrop since beta.10')
   assert.ok(README.includes('`shadcn.field`') && README.includes('`number` and `date` looks'))
   const sha = /^Commit: `([0-9a-f]{40})`/m.exec(SOURCE)![1]
   assert.ok(README.includes(sha) && NOTICES.includes(sha))
@@ -70,4 +71,14 @@ test('the README carries the notices the plan requires', () => {
   assert.ok(NOTICES.includes('Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.'))
   assert.ok(NOTICES.includes('Cole Bemis') && NOTICES.includes('The MIT License (MIT) (for the icons listed above)'))
   for (const b of ['shadcn.spinner', 'shadcn.pagination', 'shadcn.breadcrumb']) assert.ok(NOTICES.includes(b), b)
+})
+
+// M3 fix round 1 (review I2, I3, N3): the two dialog gaps are written down in the README and SOURCE.md with their figures, and the version 4 migration says what `updateBlock` loses.
+test('the dialog gaps carry their costs and the version 4 migration says the overlay and content edits are lost', () => {
+  for (const [name, doc] of [['README', README], ['SOURCE.md', SOURCE]] as const) {
+    assert.ok(doc.includes('dialog-ease-curve') && doc.includes('cubic-bezier(0.25,0.1,0.25,1)') && doc.includes('0.225'), `${name}: gap dialog-ease-curve with its figures`)
+    assert.ok(/regression against 93ebc64/.test(doc) && doc.includes('15.21') && /lever goes/.test(doc), `${name}: both costs of dialog-width-font-size and when the lever goes`)
+  }
+  assert.ok(/nodes `overlay` and `content` are gone[^.]*lost on `updateBlock`/.test(README), 'README migration: edits on overlay and content are lost on updateBlock')
+  assert.ok(/larger than 2,000 px|taller than 2,000 px/.test(SOURCE), 'SOURCE.md: content taller than 2,000 px is squeezed')
 })

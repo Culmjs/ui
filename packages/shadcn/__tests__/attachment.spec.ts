@@ -68,7 +68,7 @@ test('each state writes its border, media colours, icon and description; done is
   assert.deepEqual([find(error, 'media').style!.base!.bg, find(error, 'media').style!.base!.color, find(error, 'icon').props!.name], [DESTRUCTIVE_TINT[10].light, c('destructive'), 'alert-circle'])
   const processing = set(done, 'state', 'processing')
   assert.equal(find(processing, 'icon').props!.name, 'file')
-  assert.deepEqual(find(processing, 'title').style!.base!.textFill, { from: c('card-foreground'), to: c('card-foreground'), angle: 0 })
+  assert.equal(find(processing, 'title').style!.base!.animate, 'shimmer')
   for (const s of STATES) assert.deepEqual(set(set(done, 'state', s), 'state', 'done'), done, s)
 })
 
@@ -81,7 +81,7 @@ test('uploading hides the icon and shows the spinner; the spinner is the shadcn.
   assert.deepEqual([find(up, 'spinner').kind, find(up, 'spinner').children], [own.kind, own.children])
   const photo = (s: string) => find(set(inserted('image'), 'state', s), 'photo').style!.base!.opacity
   assert.deepEqual(STATES.map(photo), [1, 0.6, 0.6, 0.6, 1])
-  assert.deepEqual(find(up, 'title').style!.base!.textFill, { from: c('card-foreground'), to: c('card-foreground'), angle: 0 })
+  assert.equal(find(up, 'title').style!.base!.animate, 'shimmer')
 })
 
 test('sizes write gap, padding, radius, text, the media and the icon: sm 10/6/14, xs 6/4/10 with a 28 px media of rounded-md and a 14 px icon; default restores', () => {
@@ -170,24 +170,38 @@ test('the trigger\'s radius follows the card (13, 13 and 9 px: the card\'s radiu
   assert.deepEqual(first(set(set(root, 'state', 'error'), 'state', 'done')), first(root))
 })
 
-const SPIN = { trigger: 'load', repeat: 'loop', steps: [{ target: 'self', from: { rotateDeg: 0 }, to: { rotateDeg: 360 }, durationMs: 1000, ease: 'linear' }] }
-
-test('the uploading icon spins (the spinner block\'s motion on both spinners); every other state draws it hidden and still, so the page carries no motion script', () => {
-  // the image look has no spinner, so it never loads the script
-  const image = compilePage(siteWith(set(inserted('image'), 'state', 'uploading')), 'home', { registry })
-  assert.ok(image.ok && image.stats.scriptBytes.timeline === undefined)
-  for (const look of ['default']) {
+test('the uploading icon spins with core\'s CSS loop (animate spin on both spinners); every other state draws it hidden and still, and no state loads a script', () => {
+  for (const look of ['default']) { // the image look has no spinner
     const up = set(inserted(look), 'state', 'uploading')
-    assert.deepEqual([find(up, 'spinner').motion, find(up, 'vspinner').motion], [SPIN, SPIN], look)
+    assert.deepEqual([find(up, 'spinner').style!.base!.animate, find(up, 'vspinner').style!.base!.animate], ['spin', 'spin'], look)
+    assert.deepEqual([find(up, 'spinner').motion, find(up, 'vspinner').motion], [undefined, undefined], look)
     const page = compilePage(siteWith(up), 'home', { registry })
-    assert.ok(page.ok && (page.stats.scriptBytes.timeline ?? 0) > 0, look)
+    assert.ok(page.ok && page.stats.scriptBytes.timeline === undefined && /animation:s-lp-spin 1s linear infinite/.test(page.css), look)
     for (const s of STATES.filter((x) => x !== 'uploading')) {
       const n = set(set(inserted(look), 'state', 'uploading'), 'state', s)
-      assert.deepEqual([find(n, 'spinner').motion, find(n, 'vspinner').motion], [undefined, undefined], `${look} ${s}`)
+      assert.deepEqual([find(n, 'spinner').style!.base!.animate, find(n, 'vspinner').style!.base!.animate], [undefined, undefined], `${look} ${s}`)
       const p = compilePage(siteWith(n), 'home', { registry })
       assert.ok(p.ok && p.stats.scriptBytes.timeline === undefined, `${look} ${s}`)
     }
   }
+})
+
+test('the title shimmers (animate shimmer, no textFill) while uploading and processing, and is plain in every other state; no state writes a motion on it', () => {
+  for (const look of LOOKS) {
+    for (const s of STATES) {
+      const root = set(inserted(look), 'state', s)
+      const b = find(root, 'title').style!.base!
+      const loops = s === 'uploading' || s === 'processing'
+      assert.equal(b.animate, loops ? 'shimmer' : undefined, `${look} ${s}`)
+      assert.equal(b.textFill, undefined, `${look} ${s}`)
+      assert.equal(find(root, 'title').motion, undefined, `${look} ${s}`)
+      const page = compilePage(siteWith(root), 'home', { registry })
+      assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+      assert.equal(/animation:s-lp-shimmer 2s linear infinite/.test(page.css), loops, `${look} ${s}`)
+    }
+  }
+  // leaving a shimmering state clears it again, whichever state it was left for
+  for (const s of ['idle', 'error', 'done']) assert.equal(find(set(set(inserted(), 'state', 'processing'), 'state', s), 'title').style!.base!.animate, undefined, s)
 })
 
 test('the ui plug-in allows a tap target below 44 px on the two actions and the trigger', () => {
@@ -227,19 +241,21 @@ test('a surface inserts every look; without the button kind it is refused with s
   assert.equal(m.problems[0].rule, 'surface.block')
 })
 
-// Review Focus 3: core refuses a motion in a surface (validate/surface.ts:280), so only the uploading state is site only
-test('a surface takes every state but uploading, which it refuses with surface.motion (the spinner turns)', () => {
+// core Task 1.10: animate is a style decl, not a motion, so a surface takes every state, uploading too
+test('a surface takes every state, uploading and processing included: the spinner and the title loop in css', () => {
   const made = createSurface({ registry, profile, look: LOOK })
   assert.ok(made.ok)
-  const ok = made.surface.apply([op('default', 'x1'), { op: 'setBlockSetting', tree: { page: 'home' }, id: 'x1', key: 'state', value: 'processing' } as never])
-  assert.ok(ok.ok, JSON.stringify(!ok.ok && ok.problems))
-  const up = made.surface.apply([{ op: 'setBlockSetting', tree: { page: 'home' }, id: 'x1', key: 'state', value: 'uploading' } as never])
-  assert.ok(!up.ok && up.problems.length > 0 && up.problems.every((p) => p.rule === 'surface.motion'), JSON.stringify(up))
+  const first = made.surface.apply([op('default', 'x1')])
+  assert.ok(first.ok, JSON.stringify(!first.ok && first.problems))
+  for (const state of STATES) {
+    const r = made.surface.apply([{ op: 'setBlockSetting', tree: { page: 'home' }, id: 'x1', key: 'state', value: state } as never])
+    assert.ok(r.ok, `${state}: ${JSON.stringify(!r.ok && r.problems)}`)
+  }
 })
 
 test('the guide names the looks, the settings and the surface tier, within 500 characters', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.attachment')!.guide!
-  assert.ok(g.length <= 500 && /safe in a surface/i.test(g) && /uploading.*surface\.motion/i.test(g) && /spinner turns/.test(g) && !/does not turn/.test(g), g)
+  assert.ok(g.length <= 500 && /safe in a surface/i.test(g) && !/surface\.motion|motion runtime/i.test(g) && /no script/.test(g) && /spinner turns/.test(g) && /title shimmers/.test(g) && !/does not turn/.test(g), g)
   for (const w of [...LOOKS, ...STATES, 'size', 'orientation', 'width', 'title', 'description', 'src', 'trigger', 'actions']) assert.ok(g.includes(w), w)
 })
 

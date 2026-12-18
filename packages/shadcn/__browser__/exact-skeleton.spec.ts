@@ -46,8 +46,8 @@ for (const [i, c] of COMPOSITIONS.entries()) {
   })
 }
 
-// mid-cycle: core's motion runtime animates through the Web Animations API, so the gate's pauseAnimations seeks Culm's pulse as well as shadcn's. Tailwind eases each half with cubic-bezier(0.4, 0, 0.6, 1) and core's halves are linear: they meet at 0, 0.5 and 1 and differ most a quarter of the way in.
-for (const pause of [250, 500, 1000, 1500]) {
+// mid-cycle: the gate's pauseAnimations seeks Culm's css loop as well as shadcn's. Tailwind eases each half with cubic-bezier(0.4, 0, 0.6, 1) and core's pulse (`animate: 'pulse'`) uses the same curve (its `sine` ease), so they agree at every time: 125 and 375 ms are where linear halves (the motion runtime's) were furthest apart (0.058 of opacity at 231 ms).
+for (const pause of [125, 250, 375, 500, 1000, 1500]) {
   test(`shadcn.skeleton ${pause} ms into the pulse matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
     const counts: string[] = []
     for (const [i, c] of COMPOSITIONS.entries()) {

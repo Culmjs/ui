@@ -5,7 +5,7 @@ import { chooseOf, labels, paths } from './style.ts'
 import { closeButton, layer, px, text } from './dialog.ts'
 
 // shadcn.alert-dialog: shadcn v4 (new-york) alert-dialog.tsx at c666d3cf, with the docs demo's content (alert-dialog-demo: "Are you absolutely sure?", Cancel and Continue), size default.
-// It is the dialog's layer, overlay and content (see dialog.ts: the overlay node, OVERLAY, the 16 px frame) with an alert dialog's header and footer, and no close X:
+// It is the dialog's panel (see dialog.ts `layer`: the dialog IS the content, core's backdrop, the 13 px font size that gives the width) with an alert dialog's header and footer, and no close X. Radix's AlertDialog closes on Escape and not on a click outside: the block sets NO `closedby`, because a modal dialog's default (`closerequest`) is exactly that, and a browser that does not know `closedby` behaves the same (the dialog, shared `layer`, is `any`):
 // header `grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center` (left aligned from 640 px), title `text-lg font-semibold` (28 px line), description `text-sm text-muted-foreground`,
 // footer `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end` of AlertDialogCancel (the outline button) and AlertDialogAction (the default button): both exact shadcn buttons (R6, `styleOf`).
 // Cancel closes the dialog (a command, so it has no link: core refuses both, validate/tree.ts:2013). Continue is a link (default: the home page): a native dialog has no handler to run, and a click that goes nowhere would be a dead button.
@@ -66,11 +66,7 @@ const tree: Node = {
 // `data-size`: default is `sm:max-w-lg` (512 px) with the header beside the media from 640 px; sm is `max-w-xs` (320 px), the header always centred with the media above it, and the footer `grid grid-cols-2`: the two buttons side by side in the order they are written, at every width, one column each (`grow`, which is `flex: 1 1 0%`).
 const SIZES: Record<string, Record<string, unknown>> = {
   default: {
-    'content.style.base.maxWidth': px(512),
-    'content.style.base.inset.left': px(16),
-    'content.style.base.inset.right': px(16),
-    'content.style.base.place': 'center',
-    'content.style.base.move.x': px(0),
+    'panel.style.base.width': px(512),
     'header.style.base.direction': 'row',
     'header.style.base.gap': 24,
     'header.style.base.align': 'start',
@@ -78,12 +74,10 @@ const SIZES: Record<string, Record<string, unknown>> = {
     'cancel.style.phone.order': 1,
     'action.style.base.padding': [8, 16, 8, 16],
   },
-  // `w-full max-w-xs` with `left-[50%] translate-x-[-50%]`: the viewport wide up to 320 px, even on a 320 px screen (the default's `max-w-[calc(100%-2rem)]` leaves 16 px each side)
+  // `w-full max-w-xs`: the viewport wide up to 320 px, even on a 320 px screen (the default's `max-w-[calc(100%-2rem)]` leaves 16 px each side). `maxWidth: fill` lifts the browser's own clamp.
   sm: {
-    'content.style.base.maxWidth': px(320),
-    'content.style.base.inset.left': { n: 50, unit: '%' },
-    'content.style.base.width': 'fill',
-    'content.style.base.move.x': { n: -50, unit: '%' },
+    'panel.style.base.width': px(320),
+    'panel.style.base.maxWidth': 'fill',
     'header.style.base.gap': 6,
     'header.style.base.align': 'center',
     'header.style.base.textAlign': 'center',
@@ -103,11 +97,11 @@ const text1 = (key: string, label: string, path: string): Setting => ({ key, lab
 
 export const alertDialog: BlockDef = {
   id: 'shadcn.alert-dialog',
-  version: 3,
+  version: 4,
   name: 'Alert dialog',
   category: 'containers',
   guide:
-    'A modal alert: overlay, title, description, Cancel and Continue. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, actionLabel, actionLink (the home page at first), cancelVariant, actionVariant (any button variant; size sm fits the default pair), size (default or sm), media (an icon square, hidden at first) and icon (its name). Cancel closes it and takes no link. Escape and Cancel close it and return focus to the trigger.',
+    'A modal alert: dimmed backdrop, title, description, Cancel and Continue. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, actionLabel, actionLink (home at first), cancelVariant, actionVariant (any button variant; sm fits the pair), size (default or sm), media (icon square, hidden) and icon (its name). Cancel closes it and takes no link. Its text size of 13 only sets the width: text you add must set its own size. Escape and Cancel close it.',
   looks: [{ id: 'default', name: 'Default', tree }],
   settings: [
     text1('label', 'Trigger label', 'trigger.props.label'),

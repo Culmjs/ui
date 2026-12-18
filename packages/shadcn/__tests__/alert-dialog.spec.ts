@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
 import type { Node, SiteDocument, SurfaceProfile } from '@culmjs/core'
 import ui from '../src/index.ts'
-import { OVERLAY, TRANSPARENT } from '../src/palette.ts'
+import { OVERLAY } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const PROFILE: SurfaceProfile = { kinds: ['column', 'row', 'box', 'text', 'button', 'icon'], blocks: ['shadcn.alert-dialog'], layout: 'desktop', elements: 160, depth: 8 }
@@ -56,11 +56,11 @@ test('it validates as a second dialog beside the shadcn.dialog on one site', () 
   assert.deepEqual(validateSite(site, registry), [])
 })
 
-test('a surface refuses it: the layer and the commands (surface.overlay) and the 100vh of the layer (surface.height)', () => {
+test('a surface refuses it: the layer and the commands (surface.overlay)', () => {
   const problems = validateSite(siteWith(inserted()), registry, PROFILE)
   assert.ok(problems.every((p) => p.code === 'POLICY_VIOLATION'))
-  assert.deepEqual([...new Set(problems.map((p) => p.rule))].sort(), ['surface.height', 'surface.overlay'])
-  assert.deepEqual(problems.filter((p) => p.rule === 'surface.overlay').map((p) => p.nodeId).sort(), ['ad1.cancel', 'ad1.content', 'ad1.overlay', 'ad1.panel', 'ad1.trigger'])
+  assert.deepEqual([...new Set(problems.map((p) => p.rule))], ['surface.overlay'])
+  assert.deepEqual(problems.filter((p) => p.rule === 'surface.overlay').map((p) => p.nodeId).sort(), ['ad1.cancel', 'ad1.panel', 'ad1.trigger'])
 })
 
 test('the settings are written and read back: trigger label, title, description, Cancel\'s label, Continue\'s label and link', () => {
@@ -124,30 +124,57 @@ test('the header is 6 px apart (centred on a phone), the title 18 over 28 at wei
   assert.deepEqual([footer.kind, footer.style?.base?.gap, footer.style?.base?.justify, footer.style?.phone?.direction], ['row', 8, 'end', 'column'])
 })
 
-test('the content, layer and overlay are the dialog\'s: the same numbers, shapes and order', () => {
+test('the panel is the dialog\'s: the same shape and the same backdrop, no overlay or content node; the alert dialog sets no closedby, so Escape closes it and a click outside does not', () => {
   const a = inserted('x')
   const d = insertBlock(registry, 'shadcn.dialog', 'default', 'x')
   assert.ok(d.ok)
-  for (const id of ['x.panel', 'x.overlay', 'x.content']) assert.deepEqual(find(a, id)!.style, find(d.root, id)!.style, id)
-  assert.equal(find(a, 'x.panel')!.style!.base!.bg, TRANSPARENT)
-  assert.equal(find(a, 'x.overlay')!.style!.base!.bg, OVERLAY)
+  assert.deepEqual(find(a, 'x.panel')!.style, find(d.root, 'x.panel')!.style)
+  assert.equal(find(a, 'x.panel')!.style!.base!.backdrop, OVERLAY)
+  assert.ok(!JSON.stringify(a).includes('verlay'))
+  assert.equal(find(a, 'x.content'), undefined)
+  assert.deepEqual(find(a, 'x.panel')!.children!.map((n) => n.id), ['x.header', 'x.footer'])
+  // Radix's AlertDialog closes on Escape and not on a click outside: a modal dialog with no closedby is closerequest (HTML standard), and no attribute is written, so a browser without closedby does the same
+  assert.ok(!('closedby' in find(a, 'x.panel')!.props!))
+  assert.equal(find(d.root, 'x.panel')!.props!.closedby, 'any')
 })
 
-test('the colours are palette tokens and the two named literals (TRANSPARENT, OVERLAY)', () => {
+test('the panel opens with a fade and a zoom from 95%, 200 ms, and its 13 px font size is only the width: every text, button and icon under it sets its own size', () => {
+  const panel = find(inserted(), 'ad1.panel')!
+  assert.deepEqual(panel.style!.base!.transition, { what: 'all', ms: 200, ease: 'out', opening: true })
+  assert.deepEqual([panel.style!.base!.opacity, panel.style!.base!.scale, panel.style!.open!.opacity, panel.style!.open!.scale], [0, 0.95, 1, 1])
+  assert.equal(panel.style!.base!.size, 13)
+  const bad: string[] = []
+  const walk = (n: Node, sized: boolean) => {
+    const own = n.style?.base?.size !== undefined
+    if (!sized && !own && ['text', 'button', 'field', 'icon'].includes(n.kind)) bad.push(n.id)
+    for (const k of n.children ?? []) walk(k, sized || own)
+  }
+  for (const k of panel.children!) walk(k, false)
+  assert.deepEqual(bad, [])
+  // the media square holds the icon, which sets its own size too
+  for (const size of ['default', 'sm']) {
+    const root = set(set(inserted(), 'media', 'show'), 'size', size)
+    assert.equal(find(root, 'ad1.icon')!.style!.base!.size, 32)
+  }
+})
+
+test('the colours are palette tokens and the one named literal (OVERLAY: the backdrop)', () => {
   const hex = JSON.stringify(inserted()).match(/#[0-9a-fA-F]{6,8}/g) ?? []
-  assert.deepEqual([...new Set(hex)].sort(), [OVERLAY, TRANSPARENT].sort())
+  assert.deepEqual([...new Set(hex)], [OVERLAY])
 })
 
 test('the guide is 500 characters or fewer, says it is site only, and names the settings and that there is no close X', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.alert-dialog')!.guide!
   assert.ok(g.length <= 500, String(g.length))
   assert.ok(/site only/i.test(g) && /cancelLabel, actionLabel, actionLink/.test(g) && /size \(default or sm\)/.test(g) && /media/.test(g) && /icon/.test(g))
+  // review I2: the panel's 13 px only sets the width, and text a site adds inside inherits it
+  assert.ok(/text size of 13/.test(g) && /set its own size/.test(g), g)
 })
 
 // size sm: max-w-xs, the header centred at every width, the footer `grid grid-cols-2` (two buttons side by side in written order at every width).
 test('size sm writes a 320 px content, a centred header and a two column footer; default writes them back', () => {
   const sm = set(inserted(), 'size', 'sm')
-  assert.deepEqual(find(sm, 'ad1.content')!.style!.base!.maxWidth, { n: 320, unit: 'px' })
+  assert.deepEqual([find(sm, 'ad1.panel')!.style!.base!.width, find(sm, 'ad1.panel')!.style!.base!.maxWidth], [{ n: 320, unit: 'px' }, 'fill'])
   assert.deepEqual([find(sm, 'ad1.header')!.style!.base!.direction, find(sm, 'ad1.header')!.style!.base!.align, find(sm, 'ad1.header')!.style!.base!.textAlign], [undefined, 'center', 'center'])
   assert.equal(find(sm, 'ad1.footer')!.style!.phone!.direction, 'row')
   assert.deepEqual([(find(sm, 'ad1.cancel')!.slot as { grow?: number }).grow, (find(sm, 'ad1.action')!.slot as { grow?: number }).grow, find(sm, 'ad1.cancel')!.style!.phone!.order, find(sm, 'ad1.action')!.style!.phone!.order], [1, 1, 0, 0])
@@ -200,11 +227,18 @@ test('actionVariant and cancelVariant choose any button variant; the drawn butto
   assert.deepEqual(find(set(set(inserted(), 'size', 'sm'), 'actionVariant', 'destructive'), 'ad1.action')!.style!.base!.padding, [8, 17, 8, 17])
 })
 
-// The inserted tree changed at version 2 (the body, the content's slot align): a version 1 block is not as inserted, and the README has the migration note.
-test('shadcn.alert-dialog is at version 3, and a version 1 or 2 origin is no longer as inserted', () => {
-  assert.equal(registry.block('shadcn.alert-dialog')?.version, 3)
+// The inserted tree changed at version 2 (the body, the content's slot align) and at 4 (the alert dialog is the panel itself): an older block is not as inserted, and the README has the migration notes.
+test('shadcn.alert-dialog is at version 4, and a version 1, 2 or 3 origin is no longer as inserted', () => {
+  assert.equal(registry.block('shadcn.alert-dialog')?.version, 4)
   const root = inserted()
-  assert.equal(root.origin?.version, 3)
+  assert.equal(root.origin?.version, 4)
   assert.ok(isAsInserted(registry, root))
-  for (const version of [1, 2]) assert.ok(!isAsInserted(registry, { ...root, origin: { ...root.origin!, version } }))
+  for (const version of [1, 2, 3]) assert.ok(!isAsInserted(registry, { ...root, origin: { ...root.origin!, version } }))
+})
+
+// gap dialog-width-font-size, for the alert dialog (see dialog.spec.ts): the same refusal at the panel's 13 px.
+test('a site whose text range starts above 13 refuses the alert dialog at its panel\'s size (gap dialog-width-font-size)', () => {
+  const site = siteWith(inserted())
+  site.styles = { colors: [], text: [], space: { xs: 4, s: 8, m: 16, l: 24, xl: 32, '2xl': 48 }, shadows: [], textRange: { min: 14, max: 48 } }
+  assert.deepEqual(validateSite(site, registry).map((p) => [p.nodeId, p.message]), [['ad1.panel', "A text size of 13 is outside the site's range of 14 to 48."]])
 })

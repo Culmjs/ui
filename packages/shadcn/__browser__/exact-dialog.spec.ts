@@ -8,7 +8,6 @@ import { buildReference, gate } from '@culmjs/ui-base'
 import { openPage } from '@culmjs/ui-base'
 import type { State } from '@culmjs/ui-base'
 import { ALL, fails, figures, line, pinned, withCss } from './pins.ts'
-import { OVERLAY } from '../src/palette.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -41,16 +40,16 @@ export function culmPage(edit: (block: Node) => void = () => {}, centre = false)
 }
 const TRIGGER = 'main button'
 const OPEN = ['main button'] // a real click on the trigger: the browser opens the modal dialog
-// the reference selector, then the Culm one (the Culm dialog holds the overlay node, then the content: header, body (hidden at first), footer, close X)
+// the reference selector, then the Culm one (the Culm dialog IS the content: header, body (hidden at first), footer, close X)
 const SEL = {
-  content: '[data-slot=dialog-content], dialog > :nth-child(2)',
-  header: '[data-slot=dialog-header], dialog > :nth-child(2) > :nth-child(1)',
+  content: '[data-slot=dialog-content], dialog',
+  header: '[data-slot=dialog-header], dialog > :nth-child(1)',
   title: '[data-slot=dialog-title], dialog h2',
   description: '[data-slot=dialog-description], dialog h2 + p',
-  footer: '[data-slot=dialog-footer], dialog > :nth-child(2) > :nth-child(3)',
-  cancel: '[data-slot=dialog-footer] > :nth-child(1), dialog > :nth-child(2) > :nth-child(3) > :nth-child(1)',
-  save: '[data-slot=dialog-footer] > :nth-child(2), dialog > :nth-child(2) > :nth-child(3) > :nth-child(2)',
-  close: '[data-slot=dialog-content] > [data-slot=dialog-close], dialog > :nth-child(2) > :nth-child(4)',
+  footer: '[data-slot=dialog-footer], dialog > :nth-child(3)',
+  cancel: '[data-slot=dialog-footer] > :nth-child(1), dialog > :nth-child(3) > :nth-child(1)',
+  save: '[data-slot=dialog-footer] > :nth-child(2), dialog > :nth-child(3) > :nth-child(2)',
+  close: '[data-slot=dialog-content] > [data-slot=dialog-close], dialog > :nth-child(4)',
 }
 const run = (reference: string, culm: string, selector: string, states: State[], opts: { click?: string[]; focus?: string } = {}) => gate({ reference, culm, selector, states, ...opts })
 
@@ -105,52 +104,27 @@ test('closed dialog: with the outline removed on both pages only the dark hover 
   figures(cells, [3726, 3726, 3726], DARK_HOVER)
 })
 
-// A probe of nothing: a fixed transparent box at the top left corner, so the gate's clip reads the first pixels of the viewport, where the old design left a band. It draws nothing and sits under the overlay on both pages.
+// A probe of nothing: a fixed transparent box at the top left corner, so the gate's clip reads the first pixels of the viewport, where the layer-and-overlay design left an 18 px band (task 10). It draws nothing and sits under the overlay (shadcn's) and the ::backdrop (the kit's) on its page.
 const withCorner = (html: string) => html.replace('</body>', '<div id="corner" style="position:fixed;top:0;left:0;width:40px;height:30px;pointer-events:none"></div></body>')
-test('the overlay reaches the corner of the viewport: the strip the dialog layer itself leaves (18 px, max-height) is the same grey as the rest', { timeout: 180_000 }, async (t) => {
+test('the backdrop reaches the corner of the viewport: the strip the old layer left (18 px, max-height) is the same grey as the rest', { timeout: 180_000 }, async (t) => {
   const cells = await run(withCorner(open), withCorner(page), '#corner', REST, { click: OPEN })
   t.diagnostic(line(cells))
   assert.deepEqual(fails(cells), [])
   figures(cells, ZERO)
 })
-test('the overlay node covers the whole viewport at 1280 and 390 px, the layer itself 36 px less tall', { timeout: 120_000 }, async () => {
-  for (const w of [1280, 390]) {
+test('the dialog is the content, and its ::backdrop is core\'s bg-black/50 over the whole viewport at 1280 and 390 px', { timeout: 120_000 }, async () => {
+  for (const [w, x, width] of [[1280, 384, 512], [390, 16, 358]]) {
     const p = await openPage(`data:text/html;base64,${Buffer.from(page).toString('base64')}`, w, 900)
     try {
       const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`)
       await p.click(b.x, b.y)
-      const rects = await p.eval<number[][]>(`['dialog', 'dialog > :nth-child(1)'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height] })`)
-      assert.deepEqual(rects[1], [0, 0, w, 900], `overlay at ${w}`)
-      assert.deepEqual(rects[0], [0, 18, w, 864], `layer at ${w}`)
+      await new Promise((r) => setTimeout(r, 400))
+      const got = await p.eval<[number, number, string]>(`(() => { const d = document.querySelector('dialog'); const r = d.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.width), getComputedStyle(d, '::backdrop').backgroundColor] })()`)
+      assert.deepEqual(got, [x, width, 'rgba(0, 0, 0, 0.5)'], `at ${w}`)
     } finally {
       await p.close()
     }
   }
-})
-
-// Other designs (the figures are what the gate measured on the top-left corner and on the content's own edge):
-// 1. the layer's own fill (no overlay node): the layer is 18 px short of each edge (the browser's max-height), so the first 18 px of the viewport show the browser's backdrop alone, 10% against 50%: 828 px over in the corner, light and dark, at every width.
-// 2. the overlay at `bg-black/50` exactly (#00000080) over the browser's backdrop: 0.9 x 0.5 = 0.45 of the page shows against shadcn's 0.5, so 10% too dark: 8,171 px over (390 px: 7,089) in light around the content, and in dark the page is too near black to differ (2 px).
-test('other design: the layer\'s own fill leaves 18 px strips (the corner is over)', { timeout: 180_000 }, async (t) => {
-  const fill = (b: Node) => {
-    const panel = nodeOf(b, 'panel')
-    panel.children = panel.children!.filter((x) => !x.id.endsWith('overlay'))
-    panel.style!.base!.bg = OVERLAY
-  }
-  const cells = await run(withCorner(open), withCorner(culmPage(fill)), '#corner', REST, { click: OPEN })
-  t.diagnostic(line(cells))
-  pinned(cells, ALL)
-  figures(cells, Array(6).fill(828))
-})
-test('other design: the overlay at #00000080 over the browser backdrop is too dark in light', { timeout: 180_000 }, async (t) => {
-  const half = (b: Node) => {
-    nodeOf(b, 'overlay').style!.base!.bg = '#00000080'
-  }
-  const cells = await run(open, culmPage(half), SEL.content, REST, { click: OPEN })
-  t.diagnostic(line(cells))
-  pinned(cells, (c) => c.scheme === 'light')
-  figures(cells, [8171, 8171, 7089], (c) => c.scheme === 'light')
-  figures(cells, [2, 2, 0], (c) => c.scheme === 'dark')
 })
 
 // `sm:max-w-lg`, `sm:text-left` and `sm:flex-row` begin at 640 px (Tailwind's sm); core's phone layer ends at 600 px. Read from layout at widths between the gate's: the content's width, the header's alignment and the footer's arrangement.
@@ -161,8 +135,9 @@ test('the content is 512 px at most and the header and footer change at 600 px h
       if (culm) {
         const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`)
         await p.click(b.x, b.y)
+        await new Promise((r) => setTimeout(r, 400)) // the dialog zooms from 95% for 200 ms: read it settled
       }
-      return await p.eval<string>(`(() => { const c = document.querySelector(${culm ? "'dialog > :nth-child(2)'" : "'[data-slot=dialog-content]'"}); const h = c.children[0]; const f = c.children[${culm ? 2 : 1}]; const a = f.children[0].getBoundingClientRect(), b = f.children[1].getBoundingClientRect(); return [Math.round(c.getBoundingClientRect().width), getComputedStyle(h).textAlign.replace('start', 'left'), a.top < b.top - 1 ? 'a above b' : b.top < a.top - 1 ? 'b above a' : 'row'].join(' ') })()`)
+      return await p.eval<string>(`(() => { const c = document.querySelector(${culm ? "'dialog'" : "'[data-slot=dialog-content]'"}); const h = c.children[0]; const f = c.children[${culm ? 2 : 1}]; const a = f.children[0].getBoundingClientRect(), b = f.children[1].getBoundingClientRect(); return [Math.round(c.getBoundingClientRect().width), getComputedStyle(h).textAlign.replace('start', 'left'), a.top < b.top - 1 ? 'a above b' : b.top < a.top - 1 ? 'b above a' : 'row'].join(' ') })()`)
     } finally {
       await p.close()
     }
@@ -194,7 +169,7 @@ const settingsPage = (settings: Record<string, string>): string =>
 const referenceOf = async (file: string) => buildReference(readFileSync(new URL(file, REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
 const FIGS_DISMISS = [516, 2362, 516, 516, 2362, 516, 1464, 10884, 1464]
 const FIGS_DISMISS_DARK = [2362, 2362, 10884]
-const DISMISS = '[data-slot=dialog-footer] > :nth-child(3), dialog > :nth-child(2) > :nth-child(3) > :nth-child(3)'
+const DISMISS = '[data-slot=dialog-footer] > :nth-child(3), dialog > :nth-child(3) > :nth-child(3)'
 for (const name of ['content', 'footer', 'cancel', 'save'] as const)
   test(`open dialog with the footer close button: ${name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
     const cells = await run(await referenceOf('dialog-footer-close-open.html'), settingsPage({ footerClose: 'show' }), SEL[name], REST, { click: OPEN })
@@ -239,12 +214,12 @@ const TEST_CSS_NOCARET = 'input{caret-color:transparent!important}*:focus-visibl
 const FORM_SEL = {
   content: SEL.content,
   header: SEL.header,
-  body: '[data-slot=dialog-content] > .gap-4, dialog > :nth-child(2) > form',
-  name: '[data-slot=dialog-content] > .gap-4 > :nth-child(1), dialog > :nth-child(2) > form > label:nth-last-child(2)',
-  username: '[data-slot=dialog-content] > .gap-4 > :nth-child(2), dialog > :nth-child(2) > form > label:nth-last-child(1)',
-  nameInput: '[data-slot=dialog-content] > .gap-4 > :nth-child(1) > input, dialog > :nth-child(2) > form > label:nth-last-child(2) > input',
-  usernameInput: '[data-slot=dialog-content] > .gap-4 > :nth-child(2) > input, dialog > :nth-child(2) > form > label:nth-last-child(1) > input',
-  footer: '[data-slot=dialog-footer], dialog > :nth-child(2) > :nth-child(3)',
+  body: '[data-slot=dialog-content] > .gap-4, dialog > form',
+  name: '[data-slot=dialog-content] > .gap-4 > :nth-child(1), dialog > form > label:nth-last-child(2)',
+  username: '[data-slot=dialog-content] > .gap-4 > :nth-child(2), dialog > form > label:nth-last-child(1)',
+  nameInput: '[data-slot=dialog-content] > .gap-4 > :nth-child(1) > input, dialog > form > label:nth-last-child(2) > input',
+  usernameInput: '[data-slot=dialog-content] > .gap-4 > :nth-child(2) > input, dialog > form > label:nth-last-child(1) > input',
+  footer: '[data-slot=dialog-footer], dialog > :nth-child(3)',
 }
 for (const name of ['content', 'header', 'body', 'name', 'username', 'footer'] as const)
   test(`open dialog with the demo's body: ${name} matches shadcn at rest in every cell (the rows' label gap at 4 px)`, { timeout: 180_000 }, async (t) => {
@@ -276,11 +251,63 @@ test('on a centreMaxWidth site the content is 16 px in from each side of a phone
     try {
       const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`)
       await p.click(b.x, b.y)
-      assert.deepEqual(await p.eval<number[]>(`(() => { const r = document.querySelector('dialog > :nth-child(2)').getBoundingClientRect(); return [r.x, r.width] })()`), [16, 358])
+      await new Promise((r) => setTimeout(r, 400))
+      assert.deepEqual(await p.eval<number[]>(`(() => { const r = document.querySelector('dialog').getBoundingClientRect(); return [r.x, r.width] })()`), [16, 358])
     } finally {
       await p.close()
     }
   }
 })
+test.todo('gap dialog-width-font-size: shadcn\'s `max-w-[calc(100%-2rem)]` has no form in core (a width is fit, fill or a size, style/decl.ts:146-165; inset has no auto), so the dialog and the alert dialog take the browser\'s own `max-width: calc(100% - 6px - 2em)` on a modal dialog at the panel\'s font size of 13 px (2em at 13 px plus 6 is shadcn\'s 32); exact at 1280, 834 and 390 px, but two costs: (a) a site whose styles.textRange starts above 13 refuses both blocks at panel, style.base.size (core validate/required.ts:220-227), a regression against 93ebc64, where both validated on a site with a minimum of 14, as it already refuses the six blocks that draw 12 px text (attachment, attachment-group, badge, bubble confirm, kbd, message); (b) a text, a heading or a link button a site adds inside the panel with no size inherits the 13 (measured: 13, 15.21 and 13 px); the lever goes when core has a width form (asked of core, with the owner; no ruling yet); not a pixel gap')
+test.todo('gap dialog-ease-curve: shadcn\'s content animates 200 ms (duration-200, dialog.tsx:64) and its overlay the default 150 ms (dialog.tsx:42), both on tw-animate-css 1.4.0\'s default `ease`, cubic-bezier(0.25,0.1,0.25,1), as no ease-* class is set; the kit runs the panel and the backdrop at 200 ms on core\'s `out`, cubic-bezier(0,0,0.2,1), because core has no `ease` curve (EASES, style/decl.ts:269-277 at 952ca886) and the backdrop takes the dialog\'s timing (compile/opening.ts:79-90); the largest gap in progress is 0.225, 28 ms in (smooth would be 0.173); not a pixel gap')
 test.todo('gap dialog-field-value: the demo\'s inputs carry defaultValue "Pedro Duarte" and "@peduarte"; a core field has no value prop (core document/kinds.ts:683-715), so the fields start empty (placeholder is the only text a field can hold); the reference above leaves the values out, and the gate is exact without them')
 test.todo('gap dialog-form-save: the demo\'s Save changes submits its form; Save changes here is a command button that closes the dialog (a button with a command cannot also be a form\'s submit, core validate/tree.ts:2013), and the footer is outside the body\'s form, so the two fields post nowhere: the form is the only container core allows a field in (validate/tree.ts:1688-1692); not a pixel gap')
+
+// The dialog as the content is a modal <dialog>, which the browser clamps to the viewport less 6 px and 2em (`max-height: calc(100% - 6px - 2em)`); shadcn's content has no max-height. `maxHeight: 2000px` replaces the clamp (core has no `none`): with the demo's body at 390 px, a viewport 20 px taller than shadcn's content shows the whole content, as shadcn's. Other design: no maxHeight, the browser's clamp cuts it.
+test('the dialog is as tall as shadcn\'s content in a viewport 20 px taller than it (maxHeight lifts the browser clamp; without it the dialog is 12 px short)', { timeout: 120_000 }, async () => {
+  const height = async (html: string, w: number, h: number, culm: boolean) => {
+    const p = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, h)
+    try {
+      if (culm) {
+        const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`)
+        await p.click(b.x, b.y)
+        await new Promise((r) => setTimeout(r, 400))
+      }
+      return await p.eval<number>(`Math.round(document.querySelector(${culm ? "'dialog'" : "'[data-slot=dialog-content]'"}).getBoundingClientRect().height)`)
+    } finally {
+      await p.close()
+    }
+  }
+  const ref = await formReference(true)
+  const noMax = withCss(culmPage((block) => {
+    const r = applySetting(registry, block, 'fields', 'show')
+    assert.ok(r.ok)
+    Object.assign(block, r.root)
+    delete nodeOf(block, 'panel').style!.base!.maxHeight
+  }, true))
+  const h = await height(ref, 390, 900, false)
+  assert.equal(await height(formPage(), 390, h + 20, true), h, 'with maxHeight')
+  assert.equal(await height(noMax, 390, h + 20, true), h - 12, 'other design, no maxHeight: the browser clamp (calc(100% - 6px - 2em) at the 13 px font)')
+})
+
+// A viewport shorter than the open dialog (shadcn's fixed content, 50% down and lifted half its height, is cut at both ends and nothing scrolls; the browser's centring of a modal dialog does the same, with a negative auto margin). The kit's box is shadcn's to the pixel at 390 x 300 and 1280 x 300, the demo's body included (the reference rows at 4 px). A `top: 50%` with the over-constrained `bottom: 0` pushed a dialog taller than half the screen up by 62 px here.
+test('in a viewport shorter than the open dialog (390 x 300, 1280 x 300) the box is shadcn\'s: centred and cut at both ends', { timeout: 180_000 }, async () => {
+  const rect = async (html: string, w: number, h: number, culm: boolean) => {
+    const p = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, h)
+    try {
+      if (culm) {
+        const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`)
+        await p.click(b.x, b.y)
+        await new Promise((r) => setTimeout(r, 400))
+      }
+      return await p.eval<number[]>(`(() => { const r = document.querySelector(${culm ? "'dialog'" : "'[data-slot=dialog-content]'"}).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round) })()`)
+    } finally {
+      await p.close()
+    }
+  }
+  const ref = await formReference(true)
+  for (const [w, h] of [[390, 300], [1280, 300]]) {
+    assert.deepEqual(await rect(formPage(), w, h, true), await rect(ref, w, h, false), `the demo's body at ${w} x ${h}`)
+    assert.deepEqual(await rect(page, w, h, true), await rect(open, w, h, false), `the default dialog at ${w} x ${h}`)
+  }
+})
