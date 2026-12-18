@@ -737,10 +737,11 @@ function writeNames() {
   const SECTION = { block: 'blocks', chart: 'charts', theme: 'themes', style: 'styles', font: 'styles', 'icon-library': 'styles' }
   const PAGE = { block: 'blocks', chart: 'charts', theme: 'themes', style: 'styles', font: 'fonts', 'icon-library': 'icon-libraries' }
   const blockHeading = new Map(blocks.map((b) => [b.name, b.categories[0] === 'authentication' ? b.categories[1] : b.categories[0]]))
+  const blockCategories = new Map(blocks.map((b) => [b.name, b.categories])) // every category a block has: /blocks/<category> lists it under each
   const chartHeading = new Map(charts.map((c) => [c.name, c.category]))
   const fontType = new Map(fi.fonts.map((f) => [f.name, f.type]))
   const heading = (r) => {
-    if (r.kind === 'block') return blockHeading.get(r.shadcn) ?? 'base only'
+    if (r.kind === 'block') return blockHeading.get(r.shadcn) ?? null // a block of a base registry only (the /create previews) has no category
     if (r.kind === 'chart') return chartHeading.get(r.shadcn)
     if (r.kind === 'theme') return r.themeKind === 'base-colour' ? 'base colours' : 'colour themes'
     if (r.kind === 'font') return fontType.get(r.shadcn)
@@ -753,7 +754,7 @@ function writeNames() {
     const page = r.kind === 'component' || r.kind === 'ai-element' ? r.shadcn : r.section === 'other-docs' ? docSlug(r.page) : r.page ?? PAGE[r.kind]
     const k = `${section}/${page}`
     const order = r.order ?? (r.kind === 'component' || r.kind === 'ai-element' ? 0 : (seen[k] = (seen[k] ?? 0) + 1))
-    return { shadcn: r.shadcn, kind: r.kind, section, page, order, heading: heading(r), flavours: r.flavours ?? [], onlyIn: r.onlyIn ?? null, styleNames: r.styleNames ?? {}, kitId: r.kitId, status: r.status, look: r.look ?? null, settings: r.settings ?? null, note: r.note ?? '', ...(r.needs ? { needs: r.needs } : {}) }
+    return { shadcn: r.shadcn, kind: r.kind, section, page, order, heading: heading(r), ...(r.kind === 'block' ? { categories: blockCategories.get(r.shadcn) ?? [] } : {}), flavours: r.flavours ?? [], onlyIn: r.onlyIn ?? null, styleNames: r.styleNames ?? {}, kitId: r.kitId, status: r.status, look: r.look ?? null, settings: r.settings ?? null, note: r.note ?? '', ...(r.needs ? { needs: r.needs } : {}) }
   })
   // The style shadcn shows a row in: the Base flavour's entry, else page, else radix, else aria, with the flavour prefix and the -v4 suffix removed.
   // A page row (component, AI Element) takes the style of its first example.
@@ -781,7 +782,10 @@ function writeNames() {
   const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [])
   for (const r of rows) for (const [k, v] of Object.entries(r)) for (const d of prose) if (strings(v).some((x) => x.includes(d))) throw new Error(`row ${r.kind} ${r.shadcn}: its ${k} holds shadcn's description "${d}"`)
   for (const d of prose) if (strings(nav).some((x) => x.includes(d))) throw new Error(`nav holds shadcn's description "${d}"`)
-  const names = { source: gitHead(), counts: counts.mapping, nav, rows }
+  // shadcn's /blocks categories (lib/categories.ts, in its order); `hidden` ones are routes but not in the blocks nav
+  const categoriesTs = gitFiles(['apps/v4/lib/categories.ts']).get('apps/v4/lib/categories.ts')
+  const blockCategoryList = [...categoriesTs.matchAll(/name: "([^"]+)",\s*slug: "([^"]+)",\s*hidden: (true|false)/g)].map((x) => ({ slug: x[2], name: x[1], hidden: x[3] === 'true' }))
+  const names = { source: gitHead(), counts: counts.mapping, blockCategories: blockCategoryList, nav, rows }
   fs.mkdirSync(path.dirname(NAMES_OUT), { recursive: true })
   fs.writeFileSync(NAMES_OUT, JSON.stringify(names, null, 1) + '\n')
   console.log(`${NAMES_OUT}: ${rows.length} rows, ${fs.statSync(NAMES_OUT).size} bytes`)
