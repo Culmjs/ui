@@ -1,4 +1,11 @@
 // The styles the kit draws a block in, by block id: a list of 'nova', 'rhea', 'new-york'.
-// Today the kit draws every block in New York only. The style tables (branch `styles`, packages/shadcn/src/styles) will replace this constant when they merge.
-// Nothing here guesses that a block has a Nova or Rhea look: add a style only when the kit draws it.
-export const stylesBuilt = (_blockId) => ['new-york']
+// Every block is drawn in New York; a block in the kit's CONVERTED list is drawn in Nova and Rhea too. Read from the built kit (run `npm run prepack` in packages/shadcn first).
+// shortcut: judged by the row's kitId only, so an arrangement that also draws an unconverted block counts as converted; check every block it draws once arrangements use converted blocks with others.
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+const dist = new URL('../../packages/shadcn/dist/index.js', import.meta.url)
+if (!existsSync(fileURLToPath(dist))) throw new Error('styles-built: packages/shadcn/dist is missing; run `npm run prepack` in packages/shadcn first')
+const { CONVERTED } = await import(dist.href)
+
+export const stylesBuilt = (blockId) => (CONVERTED.includes(blockId) ? ['nova', 'rhea', 'new-york'] : ['new-york'])

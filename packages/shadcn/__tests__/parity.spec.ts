@@ -142,8 +142,8 @@ test('parity: every row has a place in nav (its section and page), and every pag
 // The style shadcn shows a row in (nova, rhea, new-york) against the styles the kit draws its block in (scripts/parity/styles-built.mjs).
 // A built example counts as built only when the kit draws it in the style shadcn shows. These numbers move on purpose: when a block gains a style, or a page changes its style.
 const HAVE_BY_STYLE = { preview: { nova: 71, rhea: 4, 'new-york': 5 }, component: { nova: 13 } }
-const HAVE_MATCHING = 5
-const HAVE_OTHER_STYLE = 88
+const HAVE_MATCHING = 12 // 7 button examples in Nova since styles merged (W0.4), plus 5 New York rows
+const HAVE_OTHER_STYLE = 81
 const have = names.rows.filter((r) => r.status === 'have')
 const matches = (r: Row) => r.style === null || (r.builtIn ?? []).includes(r.style)
 test('parity: every row has a style, and a built row lists the styles the kit draws it in', () => {
