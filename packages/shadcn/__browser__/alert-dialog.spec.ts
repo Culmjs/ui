@@ -83,3 +83,51 @@ test('a click on Cancel closes the alert dialog and focus returns to the trigger
   assert.equal(closed.open, false, 'Cancel did not close the dialog')
   assert.ok(closed.onTrigger, 'focus did not return to the trigger')
 })
+
+// Radix's AlertDialog ignores a click outside it and closes on Escape: the block sets no `closedby`, and a modal dialog's default is `closerequest` (Escape only; probed in Chrome 159: no closedby and `closerequest` behave the same). A trusted click on the ::backdrop, as a visitor's.
+test('a click outside the open alert dialog leaves it open', async () => {
+  const b = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('button').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+  await page.click(b.x, b.y)
+  assert.ok((await state()).open)
+  await new Promise((r) => setTimeout(r, 400))
+  await page.click(380, 830)
+  assert.equal((await state()).open, true, 'a click outside closed the alert dialog')
+  await page.key('Escape', 'Escape', 27)
+  const closed = await state()
+  assert.equal(closed.open, false, 'Escape did not close the alert dialog')
+  assert.ok(closed.onTrigger, 'focus did not return to the trigger')
+})
+
+// The alert dialog sets no closedby. A modal dialog with no closedby and one with `closerequest` must behave the same: both measured here (trusted input), so the kit can leave the attribute out (fewer bytes, and a browser without closedby does the same).
+test('a modal alert dialog with no closedby and one with closerequest both close on Escape and stay open on a click outside', { timeout: 120_000 }, async () => {
+  const registry = createRegistry()
+  registry.use(ui)
+  for (const closedby of [undefined, 'closerequest'] as const) {
+    const r = insertBlock(registry, 'shadcn.alert-dialog', 'default', 'ad1')
+    assert.ok(r.ok)
+    const panel = r.root.children!.find((n) => n.id.endsWith('.panel'))!
+    assert.ok(!('closedby' in panel.props!), 'the block itself sets none')
+    if (closedby) panel.props!.closedby = closedby
+    const site = emptySite('Ada', LOOK)
+    site.pages[0].root.children = [r.root]
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok)
+    assert.equal(/<dialog[^>]*closedby=/.test(compiled.html), !!closedby, `closedby attribute written: ${closedby}`)
+    const p = await openPage(`data:text/html;base64,${Buffer.from(compiled.html).toString('base64')}`, 1280, 800)
+    try {
+      const open = () => p.eval<boolean>(`document.querySelector('dialog').open`)
+      const b = await p.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('button').getBoundingClientRect(); return { x: r.x + 5, y: r.y + 5 } })()`)
+      await p.click(b.x, b.y)
+      await new Promise((r) => setTimeout(r, 400))
+      assert.ok(await open(), `${closedby}: opened`)
+      await p.click(40, 780)
+      await new Promise((r) => setTimeout(r, 400))
+      assert.ok(await open(), `${closedby}: a click outside left it open`)
+      await p.key('Escape', 'Escape', 27)
+      await new Promise((r) => setTimeout(r, 400))
+      assert.ok(!(await open()), `${closedby}: Escape closed it`)
+    } finally {
+      await p.close()
+    }
+  }
+})

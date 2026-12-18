@@ -11,7 +11,7 @@ import { chooseOf, labels, type Decl } from './style.ts'
 // leading-tight` (`px-1` vertical); title `block max-w-full min-w-0 truncate font-medium` (`shimmer` while uploading or processing); description `mt-0.5 block min-w-0 truncate text-xs text-muted-foreground` (`text-destructive/80` in error);
 // actions `relative z-20 flex shrink-0 items-center` (vertical `absolute top-3 right-3 gap-1`); action shadcn's ghost icon-xs button; trigger `absolute inset-0 z-10 outline-none`; group `flex min-w-0 snap-x ... gap-3 overflow-x-auto py-1`.
 // Settings do not write one path from two settings: the media is drawn twice, once for each orientation (the horizontal one in `hbox`, the vertical one in `vbox`, the orientation hides one), so `size` writes only the horizontal media's width.
-// The state and the media variant (a look: `default` holds an icon, `image` a picture) are orthogonal too. The shimmer on the title (uploading, processing) is an animation core has not: the gate freezes shadcn's at t=0 (gap animate-shimmer in SOURCE.md). The spinner's spin is the spinner block's motion, written by the uploading state only.
+// The state and the media variant (a look: `default` holds an icon, `image` a picture) are orthogonal too. The title shimmers (uploading, processing) and the uploading icon spins with core's CSS loops (`animate: 'shimmer'` on the title, `animate: 'spin'` on the spinner: beta10 Task 1.10), each written by the state setting on the base layer; no script.
 export const px = (n: number) => ({ n, unit: 'px' as const })
 const pct = (n: number) => ({ n, unit: '%' as const })
 // a fresh object each time: the gallery look writes the vertical orientation into its items' styles
@@ -31,8 +31,8 @@ const ICONS: Record<(typeof STATES)[number], string> = { idle: 'clock', uploadin
 const text = (id: string, name: string, words: string, base: Decl): Node => ({ id, kind: 'text', name, slot: {}, props: { level: 'span', runs: [{ text: words }] }, style: { base, dark: {} } })
 const iconNode = (id: string, size: number): Node => ({ id, kind: 'icon', name: 'Icon', slot: {}, props: { name: 'check' }, style: { base: { size, width: px(size), minWidth: px(size) } } })
 const spinnerNode = (id: string, size: number): Node => {
-  // without the spinner block's motion: only the uploading state turns it (stateWrites), so no other state ships core's motion script
-  const { motion: _still, ...tree } = structuredClone(spinnerBlock.looks![0].tree) as Node
+  // without the spinner block's `animate`: only the uploading state turns it (stateWrites)
+  const tree = structuredClone(spinnerBlock.looks![0].tree) as Node
   return { ...tree, id, style: { base: { width: px(size), height: px(size), hidden: true } } } as Node
 }
 const picture = (id: string): Node => ({ id, kind: 'image', name: 'Image', slot: {}, props: { alt: '' }, style: { base: { width: 'fill', height: 'fill', fit: 'cover' } } })
@@ -136,15 +136,15 @@ const stateWrites = (s: (typeof STATES)[number]) => {
     w[`${m}.style.base.color`] = err ? c('destructive') : c('foreground')
     if (err) w[`${m}.style.dark.bg`] = tint[10].dark
   }
-  // the title shimmers while uploading and processing: its text is a gradient clipped to the letters (still, at t=0 it is the plain colour, drawn through the same clip as the reference)
-  if (s === 'uploading' || s === 'processing') w['title.style.base.textFill'] = { from: c('card-foreground'), to: c('card-foreground'), angle: 0 }
+  // the title shimmers while uploading and processing (shadcn's `shimmer` utility): core's CSS loop, a highlight sweeping the letters
+  if (s === 'uploading' || s === 'processing') w['title.style.base.animate'] = 'shimmer'
   // the image variant: opacity-60, 1 when done or idle
   for (const m of ['photo', 'vphoto']) w[`${m}.style.base.opacity`] = s === 'done' || s === 'idle' ? 1 : 0.6
   for (const [i, sp] of [['icon', 'spinner'], ['vicon', 'vspinner']]) {
     w[`${i}.props.name`] = ICONS[s]
     w[s === 'uploading' ? `${i}.style.base.hidden` : `${sp}.style.base.hidden`] = true
-    // animate-spin on the uploading icon: the spinner block's own motion (a surface refuses it: surface.motion)
-    if (s === 'uploading') w[`${sp}.motion`] = structuredClone(spinnerBlock.looks![0].tree.motion)
+    // animate-spin on the uploading icon: core's CSS loop, the spinner block's own
+    if (s === 'uploading') w[`${sp}.style.base.animate`] = 'spin'
   }
   return w
 }
@@ -210,11 +210,11 @@ const set = (key: string, label: string, path: string) => ({ key, label, type: '
 
 export const attachmentBlock: BlockDef = {
   id: 'shadcn.attachment',
-  version: 2,
+  version: 3,
   name: 'Attachment',
   category: 'content',
   guide:
-    'A file attachment card. Looks: default (icon) and image. Settings: state (idle, uploading, processing, error, done), size (default, sm, xs), orientation (horizontal, vertical), width (fit, fill; set after orientation), title, description, src, trigger, actions. The uploading spinner turns (motion runtime script): a surface refuses state uploading (surface.motion). Rows: shadcn.attachment-group. Safe in a surface otherwise: row, column, box, text, icon, image, shape, button and shadcn.attachment.',
+    'A file attachment card. Looks: default (icon) and image. Settings: state (idle, uploading, processing, error, done), size (default, sm, xs), orientation (horizontal, vertical), width (fit, fill; set after orientation), title, description, src, trigger, actions. The uploading spinner turns and the title shimmers (uploading, processing), in css with no script. Rows: shadcn.attachment-group. Safe in a surface: row, column, box, text, icon, image, shape, button and shadcn.attachment.',
   looks: [
     { id: 'default', name: 'Default', tree: root('icon', 'sales-dashboard.pdf', 'PDF \u00b7 2.4 MB') },
     { id: 'image', name: 'Image', tree: root('image', 'workspace.jpg', 'JPEG \u00b7 1.2 MB') },

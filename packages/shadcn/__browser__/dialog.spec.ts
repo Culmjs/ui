@@ -71,3 +71,30 @@ test('at 390 px a click opens the dialog, Escape closes it and focus returns to 
   assert.ok(closed.onTrigger, 'focus did not return to the trigger')
   assert.ok(closed.scroll <= closed.client, `horizontal scroll with the dialog closed: ${closed.scroll} > ${closed.client}`)
 })
+
+// shadcn's Radix dialog closes on a click outside it: core beta.10's `closedby: 'any'` on the dialog (a trusted click on the ::backdrop; a synthetic click() never light-dismisses).
+test('a click outside the open dialog closes it and focus returns to the trigger', async () => {
+  const b = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('button').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+  await page.click(b.x, b.y)
+  assert.ok((await state()).open)
+  await new Promise((r) => setTimeout(r, 400))
+  await page.click(380, 830)
+  const closed = await state()
+  assert.equal(closed.open, false, 'a click outside did not close the dialog')
+  assert.ok(closed.onTrigger, 'focus did not return to the trigger')
+})
+
+// The footer's buttons and the X are close commands: a trusted click on each closes the dialog and focus goes back to the trigger.
+for (const [what, pick] of [['Cancel', `[...document.querySelectorAll('dialog button')].find((e) => e.textContent.trim() === 'Cancel')`], ['Save changes', `[...document.querySelectorAll('dialog button')].find((e) => e.textContent.trim() === 'Save changes')`], ['the close X', `document.querySelector('dialog > button')`]] as const)
+  test(`a click on ${what} closes the dialog and focus returns to the trigger`, async () => {
+    const trigger = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector('button').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
+    await page.click(trigger.x, trigger.y)
+    assert.ok((await state()).open)
+    await new Promise((r) => setTimeout(r, 400))
+    const at = await page.eval<{ x: number; y: number }>(`(() => { const b = (${pick}).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
+    assert.ok(at.x > 0 && at.y > 0, `${what} is not drawn: ${JSON.stringify(at)}`)
+    await page.click(at.x, at.y)
+    const closed = await state()
+    assert.equal(closed.open, false, `${what} did not close the dialog`)
+    assert.ok(closed.onTrigger, 'focus did not return to the trigger')
+  })

@@ -31,13 +31,15 @@ test('default strokes in the ink colour and muted in muted-foreground', () => {
   assert.deepEqual((inserted('muted').props?.stroke as { color: unknown }).color, c('muted-foreground'))
 })
 
-const SPIN = { trigger: 'load', repeat: 'loop', steps: [{ target: 'self', from: { rotateDeg: 0 }, to: { rotateDeg: 360 }, durationMs: 1000, ease: 'linear' }] }
-
-test('both looks turn once per second, linear, forever: a looping rotateDeg motion on the shape itself', () => {
-  for (const look of ['default', 'muted']) assert.deepEqual(inserted(look).motion, SPIN, look)
+test('both looks turn with core\'s CSS loop: animate spin on the shape itself, and no motion', () => {
+  for (const look of ['default', 'muted']) {
+    const n = inserted(look)
+    assert.equal(n.style!.base!.animate, 'spin', look)
+    assert.equal(n.motion, undefined, look)
+  }
 })
 
-test('both looks validate and compile to a labelled svg with core\'s motion runtime (a tier 2 script, no css animation)', () => {
+test('both looks validate and compile to a labelled svg that spins in css: a keyframe rule and no motion script', () => {
   for (const look of ['default', 'muted']) {
     const site = emptySite('Ada', LOOK)
     site.pages[0].root.children = [inserted(look)]
@@ -45,55 +47,52 @@ test('both looks validate and compile to a labelled svg with core\'s motion runt
     const page = compilePage(site, 'home', { registry })
     assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
     assert.match(page.html, /<svg[^>]*aria-label="Loading"/)
-    assert.ok(!/animation|@keyframes/.test(page.css), look)
-    assert.ok((page.stats.scriptBytes.timeline ?? 0) > 0, look)
+    assert.match(page.css, /@keyframes s-lp-spin\{to\{rotate:360deg\}\}/, look)
+    assert.match(page.css, /animation:s-lp-spin 1s linear infinite/, look)
+    assert.equal(page.stats.scriptBytes.timeline, undefined, look)
   }
 })
 
 const profile = { kinds: ['column', 'shape'], blocks: ['shadcn.spinner'], layout: 'desktop' as const, elements: 40, depth: 8 }
 const op = { op: 'insertBlock', tree: { page: 'home' }, parent: 'homeroot', index: 0, block: 'shadcn.spinner', look: 'default', id: 'sp1' } as never
 
-// Review Focus 3: core's surface profile refuses any node with a motion (validate/surface.ts:280, rule surface.motion), whatever kinds and blocks the profile lists
-test('a surface refuses a spinner with surface.motion, even when its profile lists column, shape and shadcn.spinner; without shape it is also refused with surface.kind, and a profile without the block gets the same surface.motion', () => {
+// core Task 1.10: animate is a style decl, not a motion, so a surface takes it (validate/surface.ts refuses a node with a motion only)
+test('a surface takes every look of the spinner: animate is no motion (shape and shadcn.spinner in the profile are enough)', () => {
   const made = createSurface({ registry, profile, look: LOOK })
   assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
-  const r = made.surface.apply([op])
-  assert.ok(!r.ok && r.problems.length > 0 && r.problems.every((p) => p.rule === 'surface.motion'), JSON.stringify(r))
+  for (const [i, look] of ['default', 'muted', 'still', 'still-muted'].entries()) {
+    const r = made.surface.apply([{ ...(op as object), look, id: `x${i}` } as never])
+    assert.ok(r.ok, `${look}: ${JSON.stringify(!r.ok && r.problems)}`)
+  }
   const narrow = createSurface({ registry, profile: { ...profile, kinds: ['column'] }, look: LOOK })
   assert.ok(narrow.ok)
   const n = narrow.surface.apply([op])
-  assert.ok(!n.ok)
-  assert.ok(n.problems.some((p) => p.rule === 'surface.kind'))
+  assert.ok(!n.ok && n.problems.some((p) => p.rule === 'surface.kind'))
   const none = createSurface({ registry, profile: { ...profile, blocks: ['shadcn.button'] }, look: LOOK })
   assert.ok(none.ok)
   const m = none.surface.apply([op])
-  assert.ok(!m.ok)
-  assert.ok(m.problems.every((p) => p.rule === 'surface.motion')) // core reports the motion and not the missing block
+  assert.ok(!m.ok && m.problems.some((p) => p.rule === 'surface.block'), JSON.stringify(m))
 })
 
-test('the shadcn.spinner guide names the tier, the looks and that it spins, within 500 characters', () => {
+test('the shadcn.spinner guide names the looks and that it spins in css, within 500 characters, with no script and no site-only tier', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.spinner')!.guide!
   assert.ok(g.length <= 500, String(g.length))
-  assert.ok(/site only/i.test(g) && /surface\.motion/.test(g), 'tier')
-  assert.ok(/motion runtime/.test(g), 'script')
-  for (const l of ['default', 'muted']) assert.ok(g.includes(l), l)
+  assert.ok(!/surface\.motion|motion runtime|site only/i.test(g), 'no old tier')
+  assert.ok(/css/i.test(g) && /no script/i.test(g) && /safe in a surface/i.test(g), 'css, no script, surface')
+  for (const l of ['default', 'muted', 'still', 'still-muted']) assert.ok(g.includes(l), l)
   assert.ok(/spins/.test(g) && !/does not spin/.test(g), 'spin')
-  assert.ok(/still-muted/.test(g) && /surface-safe/.test(g), 'still')
 })
 
-test('the still looks draw the same ring with no motion, and a surface accepts them while it refuses the default look (surface.motion)', () => {
+test('the still looks draw the same ring with no animate: they differ from the spinning looks by that one decl', () => {
   for (const [still, moving] of [['still', 'default'], ['still-muted', 'muted']]) {
     const a = inserted(still), b = inserted(moving)
+    assert.equal(a.style!.base!.animate, undefined, still)
     assert.equal(a.motion, undefined, still)
-    const { motion: _m, ...rest } = b
-    assert.deepEqual({ ...a, origin: undefined }, { ...rest, origin: undefined }, still)
-    const compiled = (() => { const site = emptySite('Ada', LOOK); site.pages[0].root.children = [a]; return compilePage(site, 'home', { registry }) })()
-    assert.ok(compiled.ok && compiled.stats.scriptBytes.timeline === undefined, still)
-    const made = createSurface({ registry, profile, look: LOOK })
-    assert.ok(made.ok)
-    const ok = made.surface.apply([{ ...(op as object), look: still, id: 'st1' } as never])
-    assert.ok(ok.ok, `${still}: ${JSON.stringify(!ok.ok && ok.problems)}`)
-    const no = made.surface.apply([{ ...(op as object), look: moving, id: 'mv1' } as never])
-    assert.ok(!no.ok && no.problems.every((p) => p.rule === 'surface.motion'), moving)
+    const { animate: _a, ...base } = b.style!.base!
+    assert.deepEqual({ ...a, origin: undefined }, { ...b, style: { ...b.style, base }, origin: undefined }, still)
+    const site = emptySite('Ada', LOOK)
+    site.pages[0].root.children = [a]
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok && !/s-lp-spin/.test(compiled.css), still)
   }
 })
