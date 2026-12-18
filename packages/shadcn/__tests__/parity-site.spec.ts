@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { HAVE } from '../../../scripts/parity-have.mts'
 import ui from '../src/index.ts'
 
@@ -13,7 +13,8 @@ const ROOT = join(import.meta.dirname, '../../..')
 const names = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/names.json'), 'utf8')) as {
   counts: { byStatus: Record<string, number> }
   nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]
-  rows: { shadcn: string; kind: string; section: string; page: string; heading: string; order: number; status: string; kitId: string | null; look: string | null; needs?: string[]; style: string | null; builtIn?: string[] }[]
+  blockCategories: { slug: string; name: string; hidden: boolean }[]
+  rows: { categories?: string[]; shadcn: string; kind: string; section: string; page: string; heading: string; order: number; status: string; kitId: string | null; look: string | null; needs?: string[]; style: string | null; builtIn?: string[] }[]
 }
 const STATUSES = ['have', 'have-other', 'partial', 'missing', 'not-applicable']
 type R = (typeof names.rows)[number]
@@ -24,17 +25,17 @@ const WORDS: Record<string, string> = { nova: 'Nova', rhea: 'Rhea', 'new-york': 
 const STYLES = ['new-york', 'nova', 'rhea']
 const order = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/docs-order.json'), 'utf8')) as Record<string, string[]>
 const slug = (s: string) => s.replace(/\s+/g, '-')
-/** shadcn's routes, said again here (not read from the generator): the page a row's cell is on. */
-const route = (r: R) =>
-  r.section === 'components' ? `docs/components/${r.page}/`
-  : r.section === 'ai-elements' ? `docs/ai-elements/${r.page}/`
-  : r.section === 'other-docs' ? `docs/${r.page}/`
-  : r.section === 'blocks' ? `blocks/${slug(r.heading)}/`
-  : r.section === 'charts' ? `charts/${slug(r.heading)}/`
-  : r.section === 'themes' ? 'themes/'
-  : `create/${r.page}/`
+/** shadcn's routes, said again here (not read from the generator): the pages a row's cell is on. A block is on every category it has (lib/blocks.ts), or on /blocks/ with none. */
+const routes = (r: R): string[] =>
+  r.kind === 'block' ? (r.categories?.length ? r.categories.map((c) => `blocks/${c}/`) : ['blocks/'])
+  : r.section === 'components' ? [`docs/components/${r.page}/`]
+  : r.section === 'ai-elements' ? [`docs/ai-elements/${r.page}/`]
+  : r.section === 'other-docs' ? [`docs/${r.page}/`]
+  : r.section === 'charts' ? [`charts/${slug(r.heading)}/`]
+  : r.section === 'themes' ? ['themes/']
+  : [`create/${r.page}/`]
 const OWN = ['docs/', 'docs/installation/', 'docs/theming/', 'docs/dark-mode/']
-const INDEXES = ['docs/components/', 'docs/ai-elements/', 'blocks/', 'charts/', 'examples/', 'create/']
+const INDEXES = ['docs/components/', 'docs/ai-elements/', 'docs/changelog/', 'blocks/', 'charts/', 'examples/', 'create/']
 const EXTRA = ['colors/', ...['dashboard', 'tasks', 'playground', 'authentication', 'rtl'].map((a) => `examples/${a}/`)]
 
 /** Every page of the docs (not a frame, not an asset): its path with a trailing slash, '' for the overview. */
@@ -59,16 +60,16 @@ before(async () => {
 after(async () => { if (dir) await rm(dir, { recursive: true, force: true }) })
 
 test('parity site: the pages are shadcn\'s routes, every row has one cell on its page, the counts are names.json\'s', async () => {
-  const expected = ['', ...new Set([...names.rows.map(route), ...OWN, ...INDEXES, ...EXTRA])].sort()
+  const expected = ['', ...new Set([...names.rows.flatMap(routes), ...names.blockCategories.map((c) => `blocks/${c.slug}/`), ...OWN, ...INDEXES, ...EXTRA])].sort()
   assert.deepEqual(await pagesOf(dist), expected)
 
-  const seen = new Map<number, string>()
+  const seen = new Map<number, string[]>()
   for (const f of expected.filter((x) => x !== '')) {
     const html = await readFile(join(dist, f, 'index.html'), 'utf8')
     assert.match(html, /MIT/, `${f} has the MIT notice`)
     assert.ok(html.includes('Not affiliated with shadcn.'), `${f} says it is not affiliated`)
     assert.ok(!/[^\s]·/.test(html), `${f} has a "·" with no space before it: ${/.{20}[^\s]·.{10}/.exec(html)?.[0]}`)
-    const mine = names.rows.filter((r) => route(r) === f)
+    const mine = names.rows.filter((r) => routes(r).includes(f))
     // the header counts what is on the page
     const sum = /<p class=sum data-page="([^"]*)"([^>]*)>/.exec(html)
     if (OWN.includes(f)) assert.equal(sum, null)
@@ -79,11 +80,11 @@ test('parity site: the pages are shadcn\'s routes, every row has one cell on its
     for (const m of html.matchAll(/<article class=cell id="r(\d+)" data-row="(\d+)" data-status="([^"]+)"/g)) {
       const n = Number(m[2])
       assert.equal(m[1], m[2])
-      assert.ok(!seen.has(n), `row ${n} (${names.rows[n]?.shadcn}) is a cell on both ${seen.get(n)} and ${f}`)
-      seen.set(n, f)
+      assert.ok(!seen.get(n)?.includes(f), `row ${n} (${names.rows[n]?.shadcn}) is two cells on ${f}`)
+      seen.set(n, [...(seen.get(n) ?? []), f])
       const r = names.rows[n]
       assert.equal(m[3], r.status, `row ${n} "${r.shadcn}" has another status in its cell`)
-      assert.equal(f, route(r), `row ${n} "${r.shadcn}" is a cell on ${f}, not on ${route(r)}`)
+      assert.ok(routes(r).includes(f), `row ${n} "${r.shadcn}" is a cell on ${f}, not on ${routes(r).join(' or ')}`)
       const cell = html.slice(html.indexOf(m[0]), html.indexOf('</article>', html.indexOf(m[0])))
       // a built cell draws a frame; a missing one holds a placeholder and no frame
       if (r.status === 'have') assert.ok(cell.includes('<iframe data-src="'), `row ${n} "${r.shadcn}" is built and draws no frame`)
@@ -125,6 +126,7 @@ test('parity site: the pages are shadcn\'s routes, every row has one cell on its
     }
   }
   assert.equal(seen.size, names.rows.length, 'every row has a cell')
+  for (const [n, fs] of seen) assert.deepEqual([...fs].sort(), [...routes(names.rows[n])].sort(), `row ${n} "${names.rows[names.rows[n] ? n : 0].shadcn}" is not a cell on each of its pages`)
   for (let i = 0; i < names.rows.length; i++) assert.ok(seen.has(i), `row ${i} ("${names.rows[i].shadcn}") has no cell`)
 
   // the pages shadcn's site has that names.json has no rows for are cells that say not built
@@ -146,42 +148,76 @@ test('parity site: the pages are shadcn\'s routes, every row has one cell on its
   for (const m of sections) for (const s of STATUSES) assert.equal(Number(new RegExp(`data-${s}="(\\d+)"`).exec(m[2])?.[1]), tallyOf(names.rows.filter(bySection[m[1]]))[s], `index.html ${m[1]} ${s}`)
 })
 
-test('parity site: the sidebar lists shadcn\'s pages in shadcn\'s order (meta.json), and every page is in it', async () => {
+test('parity site: the sidebar is the one docs-sidebar.tsx draws, in meta.json\'s order; the other pages stay reachable', async () => {
   const html = await readFile(join(dist, 'docs/components/button/index.html'), 'utf8')
   const groups = [...html.matchAll(/<ul data-group="([^"]+)">(.*?)<\/ul>(?=<h2>|<\/nav>)/gs)].map((m) => ({ id: m[1], hrefs: [...m[2].matchAll(/href="((?:\.\.\/)*)([^"]+)"/g)].map((h) => h[2]) }))
-  const ids = groups.map((g) => g.id)
-  assert.deepEqual(ids.slice(0, 3), ['get-started', 'components', 'ai-elements'])
-  // the folders after them are in meta.json's order
-  const folders = order.groups.filter((g) => ['changelog', 'react', 'helpers', 'forms', 'dark-mode', 'utils'].includes(g))
-  assert.deepEqual(ids.slice(3, 3 + folders.length), folders)
-  assert.deepEqual(ids.slice(3 + folders.length), ['blocks', 'charts', 'themes', 'examples', 'create'])
+  // a Sections group, then the folders of the root meta.json in its order; the excluded folders (installation, dark-mode, changelog, rtl) and the gallery routes are not in it
+  const FOLDERS: Record<string, string> = { components: 'components', 'ai-elements': 'ai-elements', '(root)': 'get-started', react: 'react', helpers: 'helpers', forms: 'forms', utils: 'utils' }
+  assert.deepEqual(order.groups.filter((g) => ['changelog', 'installation', 'dark-mode', 'rtl', 'registry'].includes(g)), ['changelog', 'installation', 'dark-mode', 'rtl', 'registry'], 'docs-order.json holds the whole root meta.json')
+  assert.deepEqual(groups.map((g) => g.id), ['sections', ...order.groups.filter((g) => FOLDERS[g]).map((g) => FOLDERS[g])])
   const hrefs = (id: string) => groups.find((g) => g.id === id)!.hrefs
-  assert.deepEqual(hrefs('components').filter((h) => h !== 'docs/components/'), order.components.map((c) => `docs/components/${c}/`))
-  assert.deepEqual(hrefs('components')[0], 'docs/components/')
-  assert.deepEqual(hrefs('ai-elements').filter((h) => h !== 'docs/ai-elements/'), order['ai-elements'].map((c) => `docs/ai-elements/${c}/`))
+  assert.deepEqual(hrefs('sections'), ['docs/', 'docs/components/', 'docs/ai-elements/', 'docs/installation/', 'docs/theming/', 'docs/changelog/'])
+  assert.deepEqual(hrefs('components'), order.components.map((c) => `docs/components/${c}/`), 'Base lists no sonner: its page redirects to toast')
+  assert.ok(!hrefs('components').includes('docs/components/sonner/'))
+  assert.deepEqual(hrefs('ai-elements'), order['ai-elements'].map((c) => `docs/ai-elements/${c}/`))
+  assert.deepEqual(hrefs('get-started'), ['docs/installation/', 'docs/theming/', 'docs/dark-mode/'])
   // a folder lists the pages meta.json names first, in its order, then the others by name
-  for (const f of ['forms', 'helpers', 'utils']) {
+  for (const f of ['forms', 'helpers', 'utils', 'react']) {
     const listed = order[f].filter((p) => p !== 'index')
     const got = hrefs(f).map((h) => h.slice(`docs/${f}/`.length, -1))
-    assert.deepEqual(got.slice(0, listed.length), listed.filter((p) => got.includes(p)), `the ${f} pages come in meta.json's order`)
+    assert.deepEqual(got.slice(0, listed.filter((p) => got.includes(p)).length), listed.filter((p) => got.includes(p)), `the ${f} pages come in meta.json's order`)
   }
-  // the order of the components is also names.json's nav
-  assert.deepEqual(order.components, names.nav[0].pages.map((p) => p.slug))
-  // every page is linked from the sidebar, once
-  const all = groups.flatMap((g) => g.hrefs)
-  assert.equal(new Set(all).size, all.length, 'a page is in the sidebar twice')
-  const pages = (await pagesOf(dist)).filter((p) => p !== '' && !EXTRA.includes(p) || p === 'colors/')
-  for (const p of pages) assert.ok(all.includes(p), `${p} is not in the sidebar`)
-  // the same sidebar on every page
-  assert.equal((await readFile(join(dist, 'blocks/index.html'), 'utf8')).match(/<ul data-group="components">.*?<\/ul>/s)?.[0].replace(/(\.\.\/)+| aria-current=page/g, ''), html.match(/<ul data-group="components">.*?<\/ul>/s)?.[0].replace(/(\.\.\/)+| aria-current=page/g, ''))
+  // Base is the reference: the page list is nav's (every component page, sonner included) in Base order, sonner off the sidebar
+  assert.deepEqual(names.nav[0].pages.map((p) => p.slug).filter((x) => x !== 'sonner'), order.components)
+  assert.ok(!all(groups).some((h) => h.startsWith('blocks/') || h.startsWith('charts/') || h.startsWith('examples/') || h.startsWith('create/') || h === 'themes/' || h === 'colors/'), 'a gallery route is in the docs sidebar')
+  // docs pages share one sidebar; a gallery page has none, only its own nav
+  assert.equal((await readFile(join(dist, 'docs/theming/index.html'), 'utf8')).match(/<ul data-group="components">.*?<\/ul>/s)?.[0].replace(/(\.\.\/)+| aria-current=page/g, ''), html.match(/<ul data-group="components">.*?<\/ul>/s)?.[0].replace(/(\.\.\/)+| aria-current=page/g, ''))
+  const blocks = await readFile(join(dist, 'blocks/sidebar/index.html'), 'utf8')
+  assert.ok(!blocks.includes('data-group=') && blocks.includes('<nav class=subnav'), 'a blocks page has the docs sidebar or no nav of its own')
+  assert.ok(!blocks.includes('href="../dashboard/"') && !blocks.includes('href="../authentication/"'), 'shadcn\'s blocks nav leaves out the hidden categories')
+
+  // every page is reachable: some page links to it
+  const linked = new Set<string>()
+  for (const p of await pagesOf(dist)) {
+    const page = await readFile(join(dist, p, 'index.html'), 'utf8')
+    for (const m of page.matchAll(/href="([^"#]+)(?:#[^"]*)?"/g)) if (!/^(https?:|mailto:)/.test(m[1])) linked.add(posix.normalize(posix.join(p, m[1])).replace(/index\.html$/, '').replace(/^\.$/, ''))
+  }
+  for (const p of await pagesOf(dist)) if (p !== '') assert.ok(linked.has(p), `${p} is not linked from any page`)
   // docs-order.json is shadcn's meta.json: checked against the checkout when SHADCN_DOCS (apps/v4/content/docs) is set
   if (process.env.SHADCN_DOCS) {
     const meta = (p: string) => (JSON.parse(readFileSync(join(process.env.SHADCN_DOCS!, p, 'meta.json'), 'utf8')) as { pages: string[] }).pages
-    assert.deepEqual(order.components, meta('components/radix').filter((p) => p !== 'form'))
-    assert.deepEqual(order['ai-elements'], meta('ai-elements/radix'))
-    assert.deepEqual(order.groups, meta('.').filter((p) => p !== '(root)'))
-    for (const f of ['forms', 'helpers', 'utils', 'react', 'dark-mode']) assert.deepEqual(order[f], meta(f))
+    assert.deepEqual(order.components, meta('components/base').filter((p) => p !== 'form'))
+    assert.deepEqual(order['ai-elements'], meta('ai-elements/base'))
+    assert.deepEqual(order.groups, meta('.'))
+    assert.deepEqual(order.rootPages, meta('(root)'))
+    for (const f of ['changelog', 'forms', 'helpers', 'utils', 'react', 'dark-mode', 'rtl']) assert.deepEqual(order[f], meta(f))
   }
+})
+const all = (groups: { hrefs: string[] }[]) => groups.flatMap((g) => g.hrefs)
+
+test('parity site: a block is under every category it has, the categories are shadcn\'s, the previews of the base registries are on /blocks/', async () => {
+  assert.deepEqual(names.blockCategories.map((c) => c.slug), ['sidebar', 'dashboard', 'authentication', 'login', 'signup'])
+  const cells = async (path: string) => [...(await readFile(join(dist, path, 'index.html'), 'utf8')).matchAll(/<article class=cell id="r\d+" data-row="(\d+)"/g)].map((m) => names.rows[Number(m[1])].shadcn)
+  assert.equal((await cells('blocks/dashboard/')).length, 17, 'dashboard-01 and the 16 sidebar blocks')
+  assert.ok((await cells('blocks/dashboard/')).includes('sidebar-07') && (await cells('blocks/sidebar/')).includes('sidebar-07'))
+  assert.equal((await cells('blocks/authentication/')).length, 10)
+  assert.deepEqual([await cells('blocks/login/').then((x) => x.length), await cells('blocks/signup/').then((x) => x.length), await cells('blocks/sidebar/').then((x) => x.length)], [5, 5, 16])
+  assert.ok(!existsSync(join(dist, 'blocks/base-only')), 'there is a base-only category')
+  const index = await readFile(join(dist, 'blocks/index.html'), 'utf8')
+  assert.equal((await cells('blocks/')).length, 9)
+  assert.equal(index.match(/data-status="not-applicable"/g)?.length, 9, 'the nine previews are not applicable cells on /blocks/')
+  for (const f of ['dashboard-01', 'sidebar-07', 'sidebar-03', 'login-03', 'login-04']) assert.ok(index.includes(`>${f}</a>`), `${f} is featured`)
+})
+
+test('parity site: the Installation page teaches only what core accepts today, and the notices are served and linked', async () => {
+  const inst = await readFile(join(dist, 'docs/installation/index.html'), 'utf8')
+  assert.ok(inst.includes('{ "plugins": ["@culmjs/ui-shadcn"] }'))
+  assert.ok(!/ui-shadcn\/(nova|rhea)/.test(inst), 'the Installation page shows a plug-in name core refuses')
+  assert.ok(inst.includes('Nova and Rhea need a core change (tracked).'))
+  assert.ok(inst.includes('href="../../THIRD_PARTY_NOTICES.txt"'))
+  assert.match(await readFile(join(dist, 'THIRD_PARTY_NOTICES.txt'), 'utf8'), /MIT/)
+  assert.ok((await readFile(join(dist, 'examples/rtl/index.html'), 'utf8')).includes('<h1>RTL</h1>'), 'RTL is written RTL')
+  assert.ok((await readFile(join(dist, 'docs/utils/shimmer/index.html'), 'utf8')).includes('<h1>Shimmer</h1>'))
 })
 
 test('parity site: every frame of a built row is built in all three styles, and the picker lists the styles and every Look', async () => {
@@ -195,7 +231,11 @@ test('parity site: every frame of a built row is built in all three styles, and 
   assert.notEqual(await readFile(join(dist, 'view/nova/button-default/index.html'), 'utf8'), await readFile(join(dist, 'view/new-york/button-default/index.html'), 'utf8'), 'the Nova frame is the New York one')
   assert.ok((await height('nova')) < (await height('new-york')), 'a Nova button is not shorter than a New York one')
 
-  const html = await readFile(join(dist, 'docs/components/button/index.html'), 'utf8')
+  // a frame says which styles it really draws in: the button is converted, the accordion is New York's in every style
+  const buttonPage = await readFile(join(dist, 'docs/components/button/index.html'), 'utf8')
+  assert.ok(/data-frame="button-default"[^>]*data-drawn="new-york nova rhea"/.test(buttonPage))
+  assert.ok(/data-frame="accordion-demo"[^>]*data-drawn="new-york"/.test(await readFile(join(dist, 'docs/components/accordion/index.html'), 'utf8')))
+  const html = buttonPage
   const options = (id: string) => [...(new RegExp(`<select id=${id}>(.*?)</select>`, 's').exec(html)?.[1] ?? '').matchAll(/<option value="?([^">]+)"?>/g)].map((m) => m[1])
   assert.deepEqual(options('pick-style'), ['shows', ...STYLES])
   assert.deepEqual(options('pick-theme'), (ui.looks ?? []).map((l) => l.id))

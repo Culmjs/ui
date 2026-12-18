@@ -1,8 +1,9 @@
 {
- "_source": "the meta.json files of shadcn-ui/ui at c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/content/docs); names only, in their order. A page the folder has and meta.json does not list comes after, in name order.",
+ "_source": "the meta.json files of shadcn-ui/ui at c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/content/docs), names only, in their order: components and ai-elements are the Base pages that have a page here (docs-sidebar.tsx lists the current base, and Base is the reference). A page the folder has and meta.json does not list comes after, in name order.",
  "groups": [
   "components",
   "ai-elements",
+  "(root)",
   "changelog",
   "react",
   "helpers",
@@ -90,7 +91,6 @@
   "sidebar",
   "skeleton",
   "slider",
-  "sonner",
   "spinner",
   "switch",
   "table",

@@ -13,7 +13,7 @@ const ROOT = join(import.meta.dirname, '../../..')
 const names = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/names.json'), 'utf8')) as { counts: { byStatus: Record<string, number> }; rows: { shadcn: string; kind: string; section: string; page: string; heading: string; order: number; status: string }[] }
 const slug = (s: string) => s.replace(/\s+/g, '-')
 type R = (typeof names.rows)[number]
-const file = (r: R) => (r.section === 'components' ? `docs/components/${r.page}/` : r.section === 'ai-elements' ? `docs/ai-elements/${r.page}/` : r.section === 'other-docs' ? `docs/${r.page}/` : r.section === 'blocks' ? `blocks/${slug(r.heading)}/` : r.section === 'charts' ? `charts/${slug(r.heading)}/` : r.section === 'themes' ? 'themes/' : `create/${r.page}/`)
+const file = (r: R) => (r.section === 'components' ? `docs/components/${r.page}/` : r.section === 'ai-elements' ? `docs/ai-elements/${r.page}/` : r.section === 'other-docs' ? `docs/${r.page}/` : r.section === 'blocks' ? 'blocks/' : /* blocks are on many pages and none is built: the browser spec never asks */ r.section === 'charts' ? `charts/${slug(r.heading)}/` : r.section === 'themes' ? 'themes/' : `create/${r.page}/`)
 const STYLES = ['new-york', 'nova', 'rhea']
 /** The example a built row draws (a component's page draws its first example). */
 const frameName = (r: R) => (r.kind === 'component' ? names.rows.filter((x) => x.kind === 'preview' && x.section === r.section && x.page === r.page).sort((a, b) => a.order - b.order)[0].shadcn : r.shadcn)
@@ -133,6 +133,7 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
     await pickSet('style', 'nova')
     const nova = await until(() => buttonOf('button-default'), (v) => !!v && v.src.includes('/view/nova/'))
     assert.ok(nova && ny2 && nova.h < ny2.h, `a Nova button (${nova?.h} px) is not shorter than a New York one (${ny2?.h} px)`)
+    assert.equal(await cdp.eval<string>(`document.querySelector('article[data-frame="button-default"] .pickcap').textContent`), 'Drawn in Nova, not yet counted as built there.', 'the caption of a converted block calls its Nova drawing New York\'s')
     await pickSet('theme', 'shadcn-zinc')
     const zinc = await until(() => buttonOf('button-default'), (v) => !!v && v.bg !== nova.bg)
     assert.notEqual(zinc?.bg, nova.bg, 'a theme did not repaint the frame')

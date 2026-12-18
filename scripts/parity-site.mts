@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { cp, mkdir, readdir, rm, symlink, writeFile, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { applySetting, createRegistry, insertBlock, walk, type Node } from '@culmjs/core'
-import ui from '../packages/shadcn/src/index.ts'
+import ui, { NOT_YET } from '../packages/shadcn/src/index.ts'
 import nova from '../packages/shadcn/src/nova.ts'
 import rhea from '../packages/shadcn/src/rhea.ts'
 import { buildKit, CULM, REPO } from '../packages/shadcn/__tests__/fixture.ts'
@@ -99,7 +99,8 @@ const partNode = (registry: ReturnType<typeof createRegistry>, id: string, p: Pa
 }
 const page = (id: string, title: string, slug: string, children: unknown[]) => ({
   id, title, slug, on: true, inMenu: false, inFooter: false, icon: '',
-  root: { id: `${id}root`, kind: 'column', name: 'Page', style: css({ padding: [16, 16, 16, 16], gap: 12 }), children },
+  // 56 px at the sides on a wide window (the gutter culm check asks for); a frame in a docs cell is narrower than the tablet layer and keeps 16
+  root: { id: `${id}root`, kind: 'column', name: 'Page', style: { base: { padding: [16, 56, 16, 56], gap: 12 }, tablet: { padding: [16, 16, 16, 16] } }, children },
 })
 
 buildKit() // the sites import the kit from dist/
@@ -150,7 +151,11 @@ for (const style of STYLES) {
 }
 
 // ---------------------------------------------------------------- the docs and gallery pages around the frames
+// Nova and Rhea draw a frame in their own style only where one of its blocks is converted (NOT_YET lists the rest: those are New York's in every style)
+const blocksOf = (p: Part): string[] => ('block' in p ? [p.block] : 'group' in p ? p.parts.flatMap(blocksOf) : [])
+const drawn = new Map([...frames].map(([name, group]) => [name, ['new-york', ...(blocksOf(group).some((id) => !NOT_YET.includes(id)) ? ['nova', 'rhea'] : [])]]))
+await cp(join(REPO, 'THIRD_PARTY_NOTICES'), join(dist, 'THIRD_PARTY_NOTICES.txt'))
 const guides = new Map([...kitBlocks].filter(([, b]) => b.guide).map(([id, b]) => [id, b.guide!]))
-const done = await writeDocs({ dist, names, order: loadOrder(REPO), looks: ui.looks ?? [], frameOf, nearest, opened, guides, firstPreview })
+const done = await writeDocs({ dist, names, order: loadOrder(REPO), looks: ui.looks ?? [], frameOf, nearest, opened, drawn, guides, firstPreview })
 console.log(`${done.pages} pages, ${done.cells} cells, ${frames.size} frames in ${STYLES.length} styles (${frameOf.size} cells show one), source ${names.source.slice(0, 8)}`)
 console.log(`serve it:  cd "${dist}" && python3 -m http.server 8765 --bind 127.0.0.1`)

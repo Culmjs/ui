@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; flavours: string[]; onlyIn: string | null; styleNames: Record<string, string>; kitId: string | null; status: string; style: string | null; builtIn?: string[]; look: string | null; settings: string | null; note: string; needs?: string[] }
-export type Names = { source: string; counts: { byStatus: Record<string, number>; total: number }; nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]; rows: Row[] }
+export type Row = { categories?: string[]; shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; flavours: string[]; onlyIn: string | null; styleNames: Record<string, string>; kitId: string | null; status: string; style: string | null; builtIn?: string[]; look: string | null; settings: string | null; note: string; needs?: string[] }
+export type Names = { source: string; counts: { byStatus: Record<string, number>; total: number }; blockCategories: { slug: string; name: string; hidden: boolean }[]; nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]; rows: Row[] }
 /** A cell with no row in names.json: a Tailwind palette on /colors, an app on /examples. It is always not built. */
 export type Extra = Row & { extra: true }
 export type PageDef = { path: string; title: string; kind: 'rows' | 'own' | 'index'; group: string; rows: (Row | Extra)[] }
@@ -19,15 +19,15 @@ export const loadOrder = (repo: string): Record<string, string[]> => JSON.parse(
 const slugify = (s: string) => s.replace(/\s+/g, '-')
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-/** The page a row's cell is on. */
-export const rowPath = (r: Row): string =>
-  r.section === 'components' ? `docs/components/${r.page}/`
-  : r.section === 'ai-elements' ? `docs/ai-elements/${r.page}/`
-  : r.section === 'other-docs' ? `docs/${r.page}/`
-  : r.section === 'blocks' ? `blocks/${slugify(r.heading!)}/`
-  : r.section === 'charts' ? `charts/${slugify(r.heading!)}/`
-  : r.section === 'themes' ? 'themes/'
-  : `create/${r.page}/`
+/** The pages a row's cell is on: one, except a block, which is on every category it has (shadcn's /blocks/<category>), or on /blocks/ when it has none. */
+export const rowPaths = (r: Row): string[] =>
+  r.kind === 'block' ? (r.categories?.length ? r.categories.map((c) => `blocks/${c}/`) : ['blocks/'])
+  : r.section === 'components' ? [`docs/components/${r.page}/`]
+  : r.section === 'ai-elements' ? [`docs/ai-elements/${r.page}/`]
+  : r.section === 'other-docs' ? [`docs/${r.page}/`]
+  : r.section === 'charts' ? [`charts/${slugify(r.heading!)}/`]
+  : r.section === 'themes' ? ['themes/']
+  : [`create/${r.page}/`]
 
 const extra = (name: string, kind: string, section: string, page: string, order: number, note: string, needs?: string[]): Extra => ({ extra: true, shadcn: name, kind, section, page, order, heading: null, flavours: [], onlyIn: null, styleNames: {}, kitId: null, status: 'missing', style: null, look: null, settings: null, note, ...(needs ? { needs } : {}) })
 
@@ -51,59 +51,56 @@ export const OWN = [
   { path: 'docs/dark-mode/', title: 'Dark mode' },
 ]
 
+const ACRONYMS: Record<string, string> = { rtl: 'RTL' }
+/** A page title: names.json's, with a bare slug (`scroll-fade`) turned into words. */
+const titleCase = (t: string) => ACRONYMS[t] ?? (t === t.toLowerCase() && /[a-z]/.test(t) ? t.split('-').map(capital).join(' ') : t)
+
 export function buildRoutes(names: Names, order: Record<string, string[]>): { pages: PageDef[]; groups: NavGroup[] } {
   const pages: PageDef[] = []
   const byPath = new Map<string, PageDef>()
   const add = (p: PageDef) => (pages.push(p), byPath.set(p.path, p), p)
-  const titleOf = (section: string, slug: string) => names.nav.find((s) => s.id === section)?.pages.find((p) => p.slug === slug)?.title ?? slug
-  const sorted = (section: string, slugs: string[], first: string[]) => [...slugs].sort((a, b) => (first.includes(a) ? first.indexOf(a) : 1e6) - (first.includes(b) ? first.indexOf(b) : 1e6) || a.localeCompare(b))
+  const titleOf = (section: string, slug: string) => titleCase(names.nav.find((s) => s.id === section)?.pages.find((p) => p.slug === slug)?.title ?? slug)
+  const sorted = (slugs: string[], first: string[]) => [...slugs].sort((a, b) => (first.includes(a) ? first.indexOf(a) : 1e6) - (first.includes(b) ? first.indexOf(b) : 1e6) || a.localeCompare(b))
 
   for (const o of OWN) add({ ...o, kind: 'own', group: 'Get started', rows: [] })
 
   // the pages names.json has rows for, in nav order
   const slugsOf = (id: string) => names.nav.find((s) => s.id === id)!.pages.map((p) => p.slug)
-  const headings = (section: string) => [...new Set(names.rows.filter((r) => r.section === section).sort((a, b) => a.order - b.order).map((r) => r.heading!))]
-  const rowsOn = (path: string) => names.rows.filter((r) => rowPath(r) === path).sort((a, b) => a.order - b.order)
+  const rowsOn = (path: string) => names.rows.filter((r) => rowPaths(r).includes(path)).sort((a, b) => a.order - b.order)
   const rowsPage = (path: string, title: string, group: string) => add({ path, title, kind: 'rows', group, rows: rowsOn(path) })
 
   for (const slug of slugsOf('components')) rowsPage(`docs/components/${slug}/`, titleOf('components', slug), 'Components')
   for (const slug of slugsOf('ai-elements')) rowsPage(`docs/ai-elements/${slug}/`, titleOf('ai-elements', slug), 'AI Elements')
   const folderOf = (slug: string) => slug.split('/')[0]
-  const GROUP_TITLES: Record<string, string> = { changelog: 'Changelog', react: 'React', helpers: 'Helpers', forms: 'Forms', 'dark-mode': 'Dark mode', rtl: 'Get started', utils: 'Utilities' }
-  for (const slug of slugsOf('other-docs')) {
-    const f = folderOf(slug)
-    rowsPage(`docs/${slug}/`, titleOf('other-docs', slug), GROUP_TITLES[f] ?? 'Docs')
-  }
-  for (const h of headings('blocks')) rowsPage(`blocks/${slugify(h)}/`, capital(h), 'Blocks')
-  for (const h of headings('charts')) rowsPage(`charts/${slugify(h)}/`, `${capital(h)} charts`, 'Charts')
+  const GROUP_TITLES: Record<string, string> = { changelog: 'Changelog', react: 'React', helpers: 'Helpers', forms: 'Forms', 'dark-mode': 'Dark mode', rtl: 'Get Started', utils: 'Utilities' }
+  for (const slug of slugsOf('other-docs')) rowsPage(`docs/${slug}/`, titleOf('other-docs', slug), GROUP_TITLES[folderOf(slug)] ?? 'Docs')
+  // /blocks/<category>: a block is on every category it has; the five categories are shadcn's (lib/categories.ts)
+  for (const c of names.blockCategories) rowsPage(`blocks/${c.slug}/`, c.name, 'Blocks')
+  for (const h of [...new Set(names.rows.filter((r) => r.section === 'charts').sort((a, b) => a.order - b.order).map((r) => r.heading!))]) rowsPage(`charts/${slugify(h)}/`, `${capital(h)} charts`, 'Charts')
   rowsPage('themes/', 'Themes', 'Themes')
   add({ path: 'colors/', title: 'Colors', kind: 'rows', group: 'Colors', rows: COLORS })
-  for (const e of EXAMPLES) add({ path: `examples/${e.shadcn}/`, title: capital(e.shadcn), kind: 'rows', group: 'Examples', rows: [e] })
+  for (const e of EXAMPLES) add({ path: `examples/${e.shadcn}/`, title: e.shadcn === 'rtl' ? 'RTL' : capital(e.shadcn), kind: 'rows', group: 'Examples', rows: [e] })
   for (const slug of slugsOf('styles')) rowsPage(`create/${slug}/`, titleOf('styles', slug), 'Create')
 
-  // index pages: a list of the pages under them
-  for (const [path, title, group] of [['docs/components/', 'Components', 'Components'], ['docs/ai-elements/', 'AI Elements', 'AI Elements'], ['blocks/', 'Blocks', 'Blocks'], ['charts/', 'Charts', 'Charts'], ['examples/', 'Examples', 'Examples'], ['create/', 'Create', 'Create']] as const) add({ path, title, kind: 'index', group, rows: [] })
+  // index pages: a list of the pages under them. /blocks/ also holds the blocks that have no category (the previews of the base registries).
+  for (const [path, title, group] of [['docs/components/', 'Components', 'Components'], ['docs/ai-elements/', 'AI Elements', 'AI Elements'], ['docs/changelog/', 'Changelog', 'Changelog'], ['charts/', 'Charts', 'Charts'], ['examples/', 'Examples', 'Examples'], ['create/', 'Create', 'Create']] as const) add({ path, title, kind: 'index', group, rows: [] })
+  add({ path: 'blocks/', title: 'Blocks', kind: 'index', group: 'Blocks', rows: rowsOn('blocks/') })
 
-  // ---- the sidebar: Get started, Components, AI Elements, then the folders in meta.json's order, then the gallery
+  // ---- the sidebar, as docs-sidebar.tsx draws it: a Sections group, then the folders of the root meta.json in its order.
+  // It leaves out the excluded folders (installation, dark-mode, changelog, rtl) and the excluded pages (/docs, changelog, rtl); those stay reachable by their routes.
+  // The gallery routes (blocks, charts, themes, colors, examples, create) have their own navs, not this sidebar.
   const item = (path: string): NavItem => ({ path, title: byPath.get(path)!.title })
-  const folderItems = (folder: string): NavItem[] =>
-    sorted(folder, slugsOf('other-docs').filter((s) => folderOf(s) === folder), (order[folder] ?? []).map((s) => `${folder}/${s}`)).map((s) => item(`docs/${s}/`))
-  const under = (index: string, prefix: string) => ({ ...item(index), children: pages.filter((p) => p.path.startsWith(prefix) && p.path !== index).map((p) => item(p.path)) })
-  const groups: NavGroup[] = [
-    { id: 'get-started', title: 'Get started', items: [item('docs/'), item('docs/installation/'), item('docs/theming/'), item('docs/rtl/')] },
-    { id: 'components', title: 'Components', items: [item('docs/components/'), ...slugsOf('components').map((s) => item(`docs/components/${s}/`))] },
-    { id: 'ai-elements', title: 'AI Elements', items: [item('docs/ai-elements/'), ...slugsOf('ai-elements').map((s) => item(`docs/ai-elements/${s}/`))] },
-  ]
-  for (const f of order.groups) if (['changelog', 'react', 'helpers', 'forms', 'dark-mode', 'utils'].includes(f)) {
-    const items = f === 'dark-mode' ? [item('docs/dark-mode/'), ...folderItems(f)] : folderItems(f)
-    if (items.length) groups.push({ id: f, title: GROUP_TITLES[f], items })
+  const folderItems = (folder: string): NavItem[] => sorted(slugsOf('other-docs').filter((s) => folderOf(s) === folder), (order[folder] ?? []).map((s) => `${folder}/${s}`)).map((s) => item(`docs/${s}/`))
+  const FOLDER: Record<string, () => NavGroup> = {
+    components: () => ({ id: 'components', title: 'Components', items: order.components.map((s) => item(`docs/components/${s}/`)) }), // Base has no sonner page (it redirects to toast)
+    'ai-elements': () => ({ id: 'ai-elements', title: 'AI Elements', items: order['ai-elements'].map((s) => item(`docs/ai-elements/${s}/`)) }),
+    '(root)': () => ({ id: 'get-started', title: 'Get Started', items: [item('docs/installation/'), item('docs/theming/'), item('docs/dark-mode/')] }),
+    react: () => ({ id: 'react', title: 'React', items: folderItems('react') }),
+    helpers: () => ({ id: 'helpers', title: 'Helpers', items: folderItems('helpers') }),
+    forms: () => ({ id: 'forms', title: 'Forms', items: folderItems('forms') }),
+    utils: () => ({ id: 'utils', title: 'Utilities', items: folderItems('utils') }),
   }
-  groups.push(
-    { id: 'blocks', title: 'Blocks', items: [under('blocks/', 'blocks/')] },
-    { id: 'charts', title: 'Charts', items: [under('charts/', 'charts/')] },
-    { id: 'themes', title: 'Themes', items: [item('themes/'), item('colors/')] },
-    { id: 'examples', title: 'Examples', items: [under('examples/', 'examples/')] },
-    { id: 'create', title: 'Create', items: [under('create/', 'create/')] },
-  )
+  const groups: NavGroup[] = [{ id: 'sections', title: 'Sections', items: ['docs/', 'docs/components/', 'docs/ai-elements/', 'docs/installation/', 'docs/theming/', 'docs/changelog/'].map(item) }]
+  for (const f of order.groups) if (FOLDER[f]) groups.push(FOLDER[f]())
   return { pages, groups }
 }
