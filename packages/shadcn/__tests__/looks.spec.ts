@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs'
 import { apply, checkLook, compilePage, createRegistry, emptySite, memoryStore, restore } from '@culmjs/core'
 import type { Node, SiteStyles } from '@culmjs/core'
 import { oklchToHex } from '@culmjs/ui-base'
-import ui from '../src/index.ts'
+import ui, { makePlugin } from '../src/index.ts'
+import type { StyleName } from '../src/styles/index.ts'
+import { sha } from './style-digests.ts'
 import { LOOK_ORDER, looks } from '../src/looks.ts'
 import { DESTRUCTIVE_TINT, palette, VALUES } from '../src/palette.ts'
 
@@ -173,4 +175,22 @@ test('restore undoes it', async () => {
   const head = await store.head('s')
   assert.ok('doc' in head)
   assert.deepEqual(head.doc.look, PLAIN)
+})
+
+// The five Looks the plug-in had before W1.B (neutral, stone, zinc, gray, slate) are byte for byte what they were, in each style: a digest of each Look as `makePlugin(style)` lists it, recorded from e801d98.
+// This is why New York's plug-in digest moved with a README Migration line and no block version bump: only the Looks list grew.
+const OLD_FIVE: Record<StyleName, Record<string, string>> = {
+  'new-york': { 'shadcn-neutral': 'afffa0f45020', 'shadcn-stone': '873b62a3a45e', 'shadcn-zinc': '072e72985a6a', 'shadcn-gray': '58aa7535b643', 'shadcn-slate': '068f83b0b5a7' },
+  nova: { 'shadcn-neutral': '72500bbcefd4', 'shadcn-stone': 'd3809c8a226e', 'shadcn-zinc': '38796a5342c4', 'shadcn-gray': '1f0c3291e70a', 'shadcn-slate': 'a4af337798f3' },
+  rhea: { 'shadcn-neutral': 'fd51c0ab4b50', 'shadcn-stone': 'e82b73776699', 'shadcn-zinc': '32622e597298', 'shadcn-gray': '9edfeb771f76', 'shadcn-slate': '7f09062478ea' },
+}
+test('looks: the five Looks of before the themes round are unchanged in every style (so a plug-in that only added Looks needs no block version bump)', () => {
+  for (const [style, expected] of Object.entries(OLD_FIVE) as [StyleName, Record<string, string>][]) {
+    const lookList = makePlugin(style).looks ?? []
+    for (const [id, digest] of Object.entries(expected)) {
+      const l = lookList.find((x) => x.id === id)
+      assert.ok(l, `${style} lists ${id}`)
+      assert.equal(sha(l), digest, `${style} ${id} is what it was`)
+    }
+  }
 })
