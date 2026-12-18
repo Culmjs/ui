@@ -22,7 +22,7 @@ const digest = (id: string) => {
 // no longer "as inserted", so the plug-in's allow entries stop applying to it, and `updateBlock` answers "already at version N" until the version moves),
 // add a README Migration line, and record the new digest here.
 const RECORDED: Record<string, [number, string]> = {
-  'shadcn.accordion': [3, '36a43a33cbcd'],
+  'shadcn.accordion': [4, '689e52baed0e'],
   'shadcn.alert': [1, '97f91d7f571c'],
   'shadcn.alert-dialog': [3, 'b2c4539da5bd'],
   'shadcn.aspect-ratio': [1, '123c1c74a435'],

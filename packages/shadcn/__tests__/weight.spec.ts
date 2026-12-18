@@ -229,7 +229,7 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.button-group': 6_846,
   'shadcn.breadcrumb': 4_246,
   'shadcn.pagination': 8_116,
-  'shadcn.accordion': 5_549,
+  'shadcn.accordion': 6_130,
   'shadcn.collapsible': 5_009,
   'shadcn.table': 4_013,
   'shadcn.aspect-ratio': 3_039,
@@ -284,7 +284,7 @@ test('css bytes per page: the empty page and each block alone are pinned', () =>
 // 53,157 B on core beta10 b4df5d50 (+376 over 52,781: the accordion's two item classes each gain 188 B, the details rules now name interpolate-size in the @supports, carry the delay on content-visibility and an open rule with `overflow:visible` and the `overflow 0s allow-discrete` transition; the accordion alone is 5,549 B against 5,173; no other block moved).
 // 53,540 B on core beta10 952ca886 (+383 over 53,157: the ::backdrop rules of the dialog layer, once for the dialog and the alert dialog).
 // 53,857 B with M4a (+317 over 53,540: the spinner's and the skeleton's loops are css now: a keyframe rule and an animation rule each, the spinner +142 and the skeleton +162 alone; the page loses the motion script, which was never counted here).
-const ALL_BLOCKS_PAGE = 53_857
+const ALL_BLOCKS_PAGE = 54_235
 test('css bytes per page: one page holding every block is over the ceiling, pinned at its measured size', (t) => {
   // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -310,7 +310,7 @@ test.todo('gap page-css-ceiling: one page holding every block is 52781 B, 36781 
 // 25,542 after the text controls' transition and the table rows' (+813 over 24,729: the kit page holds the contact form, the table and the dialog).
 // 25,918 B on core beta10 b4df5d50 (+376 over 25,542: the accordion's slide rules, as above).
 // 26,305 B on core beta10 952ca886 (+387 over 25,918: the ::backdrop rules of the dialog layer).
-const TWO_CARD_PAGE = 26_305
+const TWO_CARD_PAGE = 26_679
 test('css bytes per page: the kit page with two cards is over the ceiling, pinned at its measured size', async () => {
   const site = await kitSite(undefined, true)
   try {
