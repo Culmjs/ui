@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stitch the built gallery into <out>/dist/all.html: every block page in an iframe sized to its content, under a sticky nav of anchors.
 # A frame loads when its section scrolls into view (data-src, set by an IntersectionObserver), so a load motion plays in front of the reader, and each heading has a replay button that reloads its frame.
-# Run after `culm build` in <out>, and serve <out>/dist over http (all.html reads and clicks inside its same-origin frames; a file:// page cannot).
+# Run after `culm build` in <out>, and serve <out>/dist over http on loopback only, e.g. python3 -m http.server 8765 --bind 127.0.0.1 (all.html reads and clicks inside its same-origin frames; a file:// page cannot).
 # The pages named *-open-* hold one closed dialog: all.html clicks its trigger after load, because core has no static open dialog (see scripts/gallery.mts).
 set -euo pipefail
 out=${1:?usage: gallery-all.sh <outDir>}

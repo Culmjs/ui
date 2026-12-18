@@ -1,7 +1,8 @@
 // The parity site: every page and example of shadcn's site has a cell, marked built, part or not built. It is the kit's own page, generated from packages/shadcn/parity/names.json.
 // Run: npm run parity -- <outDir>        (or: node --import tsx scripts/parity-site.mts <outDir>)
 // It makes a Culm site in <outDir> (one small page per rendering a cell shows, as scripts/gallery.mts does), builds it, and writes the html pages into <outDir>/dist.
-// Serve <outDir>/dist over http: a page reads its frames to size them, which a file:// page cannot.
+// Serve <outDir>/dist over http on loopback only (python3 -m http.server --bind 127.0.0.1): a page reads its frames to size them, which a file:// page cannot.
+// Like scripts/gallery.mts, it builds the kit into packages/shadcn/dist in the repo (buildKit), as well as writing <outDir>.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, readdir, rm, symlink, writeFile, readFile } from 'node:fs/promises'
@@ -12,7 +13,7 @@ import { buildKit, CULM, REPO } from '../packages/shadcn/__tests__/fixture.ts'
 import { PHOTO } from '../packages/shadcn/__browser__/photo.ts'
 import { HAVE, PICTURE, type Block, type Group, type Part } from './parity-have.mts'
 
-type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; flavours: string[]; onlyIn: string | null; styleNames: Record<string, string>; kitId: string; status: string; look: string | null; settings: string | null; note: string }
+type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; flavours: string[]; onlyIn: string | null; styleNames: Record<string, string>; kitId: string | null; status: string; look: string | null; settings: string | null; note: string; needs?: string[] }
 type Names = { source: string; counts: { byStatus: Record<string, number>; total: number }; nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]; rows: Row[] }
 const names: Names = JSON.parse(readFileSync(join(REPO, 'parity/names.json'), 'utf8'))
 
@@ -56,10 +57,10 @@ for (const r of rows) {
     if (!group) throw new Error(`row ${r.kind} "${r.shadcn}" is have, but scripts/parity-have.mts has no settings for "${key}"`)
     cellFrame.set(r, frameFor(`have-${key}`, group))
   } else if (r.status === 'partial') {
-    const block = kitBlocks.get(r.kitId)
-    if (!block) continue // a theme or an icon library: no block to show
+    const block = r.kitId ? kitBlocks.get(r.kitId) : undefined
+    if (!r.kitId || !block) continue // a theme or an icon library: no block to show
     const look = block.looks.find((l) => l.id === r.look)?.id ?? block.looks[0].id
-    nearest.set(r, `${r.kitId} · ${look}`)
+    nearest.set(r, r.look ? `${r.kitId} · ${look}` : r.kitId)
     cellFrame.set(r, frameFor(`near-${r.kitId.replace('shadcn.', '')}-${look}`, { group: 'column', parts: [{ block: r.kitId, look }] }))
   }
 }
@@ -76,7 +77,7 @@ const inserted = (id: string, p: Block): Node => {
     if (!s.ok) throw new Error(`${p.block} ${p.look} ${k}: ${JSON.stringify(s.problems)}`)
     root = s.root
   }
-  p.tweak?.(root)
+  if (p.options) root.props = { ...root.props, options: p.options.map(([value, label]) => ({ value, label })) }
   const kinds = new Set<string>()
   walk(root, (n) => kinds.add(n.kind))
   // core refuses a field outside a form
@@ -187,15 +188,18 @@ const cell = (r: Row, depth: string) => {
   if (frame && r.status === 'have') {
     body = iframe!
     cap = `<p class=cap><code>${esc(r.kitId)}${r.look ? ` · ${esc(r.look)}` : ''}</code>${r.settings ? `<br>${esc(r.settings)}` : ''}</p>`
+    // a component's own row has no example of its own: the cell draws its first example
+    if (r.kind === 'component') cap += `<p class=cap>Drawn as its first example, <code>${esc(firstPreview(r)?.shadcn)}</code>.</p>`
   } else if (frame) {
     body = iframe!
-    cap = `<p class=cap>Nearest the kit has: <code>${esc(nearest.get(r))}</code></p>`
+    // "nearest" only where a rule of the map names the look; otherwise say what is drawn
+    cap = r.look ? `<p class=cap>Nearest the kit has: <code>${esc(nearest.get(r))}</code></p>` : `<p class=cap>Shown: <code>${esc(nearest.get(r))}</code> in its default look</p>`
   } else if (r.kind === 'theme' && r.look) {
     const look = (ui.looks ?? []).find((l) => l.id === r.look)
     body = `<div class=swatch>${[look?.bg, look?.ink, look?.brand].map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</div>`
     cap = `<p class=cap>The kit's Look <code>${esc(r.look)}</code>: background, ink, brand.</p>`
   } else {
-    body = `<div class=ph>${r.status === 'not-applicable' ? 'Nothing to draw. ' : 'Not built. '}${esc(r.note.charAt(0).toUpperCase() + r.note.slice(1))}</div>`
+    body = `<div class=ph>${r.status === 'not-applicable' ? 'Nothing to draw. ' : r.status === 'partial' ? 'Part: the kit has its pieces, not this piece. ' : 'Not built. '}${esc(r.note.charAt(0).toUpperCase() + r.note.slice(1))}${r.kitId === null && r.needs?.length ? ` <br>uses: ${r.needs.map((id) => `<code>${esc(id)}</code>`).join(', ')}` : ''}</div>`
   }
   if (frame && opened.has(frame)) cap += '<p class=cap>Opened by this page: core has no static open dialog.</p>'
   const note = r.note && (frame || (r.kind === 'theme' && r.look)) ? `<p class=note>${esc(r.note)}</p>` : ''
@@ -215,7 +219,7 @@ for (const p of allPages) {
   const t = tally(mine)
   const depth = up(p.file)
   const pageRow = mine.find((r) => r.kind === 'component' || r.kind === 'ai-element')
-  const block = pageRow && kitBlocks.get(pageRow.kitId)
+  const block = pageRow?.kitId ? kitBlocks.get(pageRow.kitId) : undefined
   const intro = INTRO[p.slug] ?? (block ? `The kit draws this page with <code>${esc(block.id)}</code>. ${esc(block.guide ?? '')}` : 'The kit has no block for this page yet.')
   let last: string | null | undefined, cells = ''
   for (const r of mine) {
@@ -245,4 +249,4 @@ for (const s of names.nav) {
 await writeFile(join(dist, 'index.html'), shell('index.html', 'Index', index))
 
 console.log(`${allPages.length} pages, ${rows.length} cells, ${frames.size} frames (${[...cellFrame.values()].length} cells show one), source ${names.source.slice(0, 8)}`)
-console.log(`serve it:  cd "${dist}" && python3 -m http.server 8765`)
+console.log(`serve it:  cd "${dist}" && python3 -m http.server 8765 --bind 127.0.0.1`)

@@ -8,12 +8,11 @@ import { serveDir } from '../src/serve.ts'
 
 /** A raw path, sent as it is: `fetch` and `new URL` remove `..` before they send. */
 const get = (port: number, path: string) =>
-  new Promise<{ status: number; body: string; address: string }>((resolve, reject) => {
+  new Promise<{ status: number; body: string }>((resolve, reject) => {
     const req = request({ host: '127.0.0.1', port, path, method: 'GET' }, (res) => {
       let body = ''
-      const address = res.socket!.remoteAddress! // read while the socket is open
       res.on('data', (c) => (body += c))
-      res.on('end', () => resolve({ status: res.statusCode!, body, address }))
+      res.on('end', () => resolve({ status: res.statusCode!, body }))
     })
     req.on('error', reject)
     req.end()
@@ -35,8 +34,8 @@ test('serveDir: serves files under the root, and nothing from outside it', async
     assert.equal((await get(server.port, '/a/')).body, '<p>a</p>')
     assert.equal((await get(server.port, '/a/x.js?v=1')).body, 'x')
     assert.equal((await get(server.port, '/nope.html')).status, 404)
-    const r = await get(server.port, '/')
-    assert.equal(r.address, '127.0.0.1', 'bound to the loopback address')
+    // the address the server listens on, not the one the client dialled (that is 127.0.0.1 even when the server listens on every interface)
+    assert.equal(server.address, '127.0.0.1', 'the server listens on the loopback address only')
     for (const path of ['/../package.json', '/%2e%2e/package.json', '/a/../../package.json', '/%2e%2e%2fpackage.json', '/a/%2e%2e/%2e%2e/package.json']) {
       const res = await get(server.port, path)
       assert.ok(res.status === 403 || res.status === 404, `${path}: status ${res.status}`)

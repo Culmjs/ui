@@ -34,4 +34,4 @@ A `have` row must name a block the plug-in registers, and a look that block has.
 
 ## The site
 
-`npm run parity -- <outDir>` draws the parity site from `names.json` (`scripts/parity-site.mts`; the exact settings of each built cell are in `scripts/parity-have.mts`). It builds a Culm site of small frame pages, then writes the html into `<outDir>/dist`. Serve `dist` over http (a page reads its frames to size them). `__tests__/parity-site.spec.ts` checks the pages and counts; `__browser__/parity-site.spec.ts` loads every built cell's frame in Chrome.
+`npm run parity -- <outDir>` draws the parity site from `names.json` (`scripts/parity-site.mts`; the exact settings of each built cell are in `scripts/parity-have.mts`). It builds a Culm site of small frame pages, then writes the html into `<outDir>/dist`. Serve `dist` over http on loopback only, for example `python3 -m http.server 8765 --bind 127.0.0.1` from inside `dist` (a page reads its frames to size them). `__tests__/parity-site.spec.ts` checks the pages and counts; `__browser__/parity-site.spec.ts` loads every built cell's frame in Chrome.

@@ -3,7 +3,7 @@
 // Text in a frame is the kit's own (a block's default words, or a short sentence written here); the quoted labels are the variant names the sentence in names.json gives.
 
 type Value = string | number | boolean | { url: string }
-export type Block = { block: string; look: string; set?: Record<string, Value>; tweak?: (root: any) => void }
+export type Block = { block: string; look: string; set?: Record<string, Value>; options?: [string, string][] }
 export type Text = { text: string; level?: string; muted?: boolean; bold?: boolean }
 export type Group = { group: 'row' | 'column'; parts: Part[]; gap?: number; height?: number; align?: 'start' | 'center' }
 export type Part = Block | Text | Group
@@ -11,8 +11,8 @@ export type Part = Block | Text | Group
 /** The sample picture is a site asset (core takes no data: address), set by the site script. */
 export const PICTURE = '/assets/parity-photo.svg'
 
-const b = (block: string, look: string, set: Record<string, Value> = {}, tweak?: Block['tweak']): Block => ({ block, look, set, ...(tweak ? { tweak } : {}) })
-const one = (block: string, look: string, set: Record<string, Value> = {}, tweak?: Block['tweak']): Group => ({ group: 'column', parts: [b(block, look, set, tweak)] })
+const b = (block: string, look: string, set: Record<string, Value> = {}, options?: Block['options']): Block => ({ block, look, set, ...(options ? { options } : {}) })
+const one = (block: string, look: string, set: Record<string, Value> = {}, options?: Block['options']): Group => ({ group: 'column', parts: [b(block, look, set, options)] })
 const rowOf = (...parts: Part[]): Group => ({ group: 'row', parts, gap: 12 })
 const colOf = (...parts: Part[]): Group => ({ group: 'column', parts, gap: 12 })
 const t = (text: string, o: Partial<Text> = {}): Text => ({ text, ...o })
@@ -21,8 +21,7 @@ const link = (url: string) => ({ url })
 
 const ACCORDION = { open: '1', group: 'faq-demo' }
 const ALERT_DIALOG = { label: 'Show Dialog', title: 'Delete this file?', description: 'This cannot be undone.', cancelLabel: 'Cancel', actionLabel: 'Continue' }
-const options = (...o: [string, string][]) => (root: any) => { root.props.options = o.map(([value, label]) => ({ value, label })) }
-const FRUIT = options(['apple', 'Apple'], ['banana', 'Banana'], ['blueberry', 'Blueberry'])
+const FRUIT: [string, string][] = [['apple', 'Apple'], ['banana', 'Banana'], ['blueberry', 'Blueberry']]
 const crumbs = { label1: 'Home', link1: link('/'), label2: 'Components', link2: link('/docs/components'), page: 'Breadcrumb' }
 const check = { label: 'Accept terms and conditions' }
 const typo = (look: string) => one('shadcn.typography', look)
@@ -71,7 +70,7 @@ export const HAVE: Record<string, Group> = {
     b('shadcn.marker', 'border', { label: 'A border marker for row boundaries.' }),
   ),
   'marker-separator': colOf(...['Today', 'Worked for 42s', 'Conversation compacted'].map((label) => b('shadcn.marker', 'separator', { label }))),
-  'native-select-demo': one('shadcn.native-select', 'default', { placeholder: 'Select status' }, options(['todo', 'Todo'], ['in-progress', 'In Progress'], ['done', 'Done'], ['cancelled', 'Cancelled'])),
+  'native-select-demo': one('shadcn.native-select', 'default', { placeholder: 'Select status' }, [['todo', 'Todo'], ['in-progress', 'In Progress'], ['done', 'Done'], ['cancelled', 'Cancelled']]),
   'native-select-disabled': one('shadcn.native-select', 'default', { disabled: true, placeholder: 'Disabled' }, FRUIT),
   'native-select-invalid': one('shadcn.native-select', 'default', { invalid: true, placeholder: 'Error state' }, FRUIT),
   'pagination-demo': one('shadcn.pagination', 'default', { label1: '1', label2: '2', label3: '3', active: '2', link1: link('#'), link2: link('#'), link3: link('#'), previousLink: link('#'), nextLink: link('#') }),

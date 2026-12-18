@@ -73,9 +73,9 @@ export const PREVIEWS = {
   'alert-dialog-destructive': partial('shadcn.alert-dialog', 'a destructive-tinted media square with lucide trash-2 (not in the icon table), a link inside the description, destructive trigger and action'),
 
   // aspect-ratio
-  'aspect-ratio-demo': have('shadcn.aspect-ratio', '16-9', 'src=https://avatar.vercel.sh/shadcn1; alt=Photo'),
-  'aspect-ratio-square': have('shadcn.aspect-ratio', '1-1', 'src=https://avatar.vercel.sh/shadcn1; alt=Photo', 'the 12rem width is the page container\'s'),
-  'aspect-ratio-portrait': have('shadcn.aspect-ratio', '16-9', 'ratio=0.5625 (9/16, inside the 0.25 to 4 range); src=https://avatar.vercel.sh/shadcn1; alt=Photo', 'the 10rem width is the page container\'s'),
+  'aspect-ratio-demo': have('shadcn.aspect-ratio', '16-9', 'src=a sample photo; alt=Photo'),
+  'aspect-ratio-square': have('shadcn.aspect-ratio', '1-1', 'src=a sample photo; alt=Photo', 'the 12rem width is the page container\'s'),
+  'aspect-ratio-portrait': have('shadcn.aspect-ratio', '16-9', 'ratio=0.5625 (9/16, inside the 0.25 to 4 range); src=a sample photo; alt=Photo', 'the 10rem width is the page container\'s'),
 
   // attachment
   'attachment-sizes': have('shadcn.attachment', 'default', 'three blocks: size=default, size=sm, size=xs; title and description per card; descriptionShown="" on the xs one'),

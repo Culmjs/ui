@@ -246,7 +246,16 @@ for (const [section, list] of [['components', components], ['ai-elements', aiEle
   }
 }
 
-// previews on every other docs page (forms, changelog, dark-mode, helpers, react, utils, rtl): not judged one by one; the ui they use against the kit
+// previews on every other docs page (forms, changelog, dark-mode, helpers, react, utils, rtl).
+// A row's kitId is the block that owns the row, never an example's name. An example that is also on a component or AI Element page IS that row (one name, one status everywhere).
+// Any other example has no owner: kitId null, and `needs` lists the kit blocks it is made of (the ui it uses that the kit has).
+// A name can be on two component pages (button-group-demo on button and button-group). The owner is the page whose slug starts the name, the longest such slug; else the first.
+const ownersOf = new Map()
+for (const r of mapping) if (r.kind === 'preview') ownersOf.set(r.shadcn, [...(ownersOf.get(r.shadcn) ?? []), r])
+const ownerOf = (name) => {
+  const all = ownersOf.get(name) ?? []
+  return sortBy(all.filter((r) => name.startsWith(r.page)), (r) => -r.page.length)[0] ?? all[0]
+}
 const otherRows = []
 for (const d of otherDocs) {
   for (const pv of d.previews) {
@@ -260,8 +269,11 @@ for (const d of otherDocs) {
       : status === 'partial'
         ? `every ui it uses has a kit block (${kitIds.join(', ')}); the composition is not drawn as one piece and was not measured`
         : `needs ${cov.kitLacks.join(', ')} (no kit block)${cov.kitHas.length ? `; the kit has ${cov.kitHas.join(', ')}` : ''}`
-    // a missing row names no block that exists (its kitId is the block it would need)
-    const rr = { shadcn: pv.name, kind: 'preview', section: 'other-docs', page: d.url ?? d.file, order: pv.order, heading: pv.heading, flavours: [], onlyIn: null, styleNames: { page: pv.styleName }, attrs: Object.keys(pv.attrs ?? {}).length ? { page: pv.attrs } : {}, uses: u, ...cov, kitId: status === 'partial' ? kitIds[0] : `shadcn.${pv.name}`, status, look: null, settings: null, note: n + ` Rendered from ${r.kind === 'unresolved' ? 'no file' : r.path} (styleName ${pv.styleName}).` }
+    const base = { shadcn: pv.name, kind: 'preview', section: 'other-docs', page: d.url ?? d.file, order: pv.order, heading: pv.heading, flavours: [], onlyIn: null, styleNames: { page: pv.styleName }, attrs: Object.keys(pv.attrs ?? {}).length ? { page: pv.attrs } : {}, uses: u, ...cov }
+    const o = ownerOf(pv.name)
+    const rr = o
+      ? { ...base, kitId: o.kitId, status: o.status, look: o.look ?? null, settings: o.settings ?? null, note: o.note ?? '' }
+      : { ...base, kitId: null, needs: kitIds, status, look: null, settings: null, note: n + ` Rendered from ${r.kind === 'unresolved' ? 'no file' : r.path} (styleName ${pv.styleName}).` }
     row(rr)
     otherRows.push(rr)
   }
@@ -707,7 +719,7 @@ function writeNames() {
     const page = r.kind === 'component' || r.kind === 'ai-element' ? r.shadcn : r.section === 'other-docs' ? docSlug(r.page) : r.page ?? PAGE[r.kind]
     const k = `${section}/${page}`
     const order = r.order ?? (r.kind === 'component' || r.kind === 'ai-element' ? 0 : (seen[k] = (seen[k] ?? 0) + 1))
-    return { shadcn: r.shadcn, kind: r.kind, section, page, order, heading: heading(r), flavours: r.flavours ?? [], onlyIn: r.onlyIn ?? null, styleNames: r.styleNames ?? {}, kitId: r.kitId, status: r.status, look: r.look ?? null, settings: r.settings ?? null, note: r.note ?? '' }
+    return { shadcn: r.shadcn, kind: r.kind, section, page, order, heading: heading(r), flavours: r.flavours ?? [], onlyIn: r.onlyIn ?? null, styleNames: r.styleNames ?? {}, kitId: r.kitId, status: r.status, look: r.look ?? null, settings: r.settings ?? null, note: r.note ?? '', ...(r.kitId === null ? { needs: r.needs } : {}) }
   })
   const page = (slug, title) => ({ slug, title })
   const docPages = otherDocs.filter((d) => d.previews.length).map((d) => page(docSlug(d.url), d.title))
@@ -720,9 +732,11 @@ function writeNames() {
     { id: 'styles', title: 'Styles', pages: [page('styles', 'Styles'), page('fonts', 'Fonts'), page('icon-libraries', 'Icon libraries')] },
     { id: 'other-docs', title: 'Other docs pages', pages: docPages },
   ]
-  // the map holds names, not shadcn's sentences: stop if a page description turned up in a note or a heading
+  // the map holds names, not shadcn's sentences: stop if a page description turned up in any string of a row or of nav
   const prose = [...components, ...aiElements, ...blocks, ...styles.styles, ...otherDocs].map((x) => x.description).filter((d) => d && d.length > 12)
-  for (const r of rows) for (const d of prose) if (`${r.note} ${r.heading}`.includes(d)) throw new Error(`row ${r.kind} ${r.shadcn}: its note or heading holds shadcn's description "${d}"`)
+  const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [])
+  for (const r of rows) for (const [k, v] of Object.entries(r)) for (const d of prose) if (strings(v).some((x) => x.includes(d))) throw new Error(`row ${r.kind} ${r.shadcn}: its ${k} holds shadcn's description "${d}"`)
+  for (const d of prose) if (strings(nav).some((x) => x.includes(d))) throw new Error(`nav holds shadcn's description "${d}"`)
   const names = { source: gitHead(), counts: counts.mapping, nav, rows }
   fs.mkdirSync(path.dirname(NAMES_OUT), { recursive: true })
   fs.writeFileSync(NAMES_OUT, JSON.stringify(names, null, 1) + '\n')

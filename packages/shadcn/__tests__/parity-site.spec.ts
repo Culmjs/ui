@@ -6,12 +6,13 @@ import { existsSync, readFileSync } from 'node:fs'
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { HAVE } from '../../../scripts/parity-have.mts'
 
 const ROOT = join(import.meta.dirname, '../../..')
 const names = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/names.json'), 'utf8')) as {
   counts: { byStatus: Record<string, number> }
   nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]
-  rows: { shadcn: string; kind: string; section: string; page: string; status: string }[]
+  rows: { shadcn: string; kind: string; section: string; page: string; status: string; kitId: string | null; look: string | null; needs?: string[] }[]
 }
 const STATUSES = ['have', 'partial', 'missing', 'not-applicable']
 const file = (section: string, slug: string) => (section === 'components' ? `components/${slug}.html` : section === 'ai-elements' ? `ai-elements/${slug}.html` : section === 'other-docs' ? `docs/${slug}.html` : `${slug}.html`)
@@ -57,6 +58,16 @@ test('parity site: pages equal nav, every row has one cell on its page, the coun
         const cell = html.slice(html.indexOf(m[0]), html.indexOf('</article>', html.indexOf(m[0])))
         if (r.status === 'have') assert.ok(cell.includes('<iframe data-src="'), `row ${n} "${r.shadcn}" is built and draws no frame`)
         if (r.status === 'missing') assert.ok(cell.includes('class=ph') && !cell.includes('<iframe'), `row ${n} "${r.shadcn}" is not built and draws a frame`)
+        if (r.status === 'partial' && cell.includes('<iframe')) {
+          if (r.look) assert.ok(cell.includes('Nearest the kit has:'), `row ${n} "${r.shadcn}" names the look ${r.look}, so its caption says nearest`)
+          else assert.ok(/Shown: <code>[^<]+<\/code> in its default look/.test(cell) && !cell.includes('Nearest'), `row ${n} "${r.shadcn}" names no look, so its caption says "in its default look", not nearest`)
+        }
+        if (r.kitId === null) {
+          assert.ok(cell.includes('class=ph') && !cell.includes('<iframe'), `row ${n} "${r.shadcn}" has no kitId and draws a frame`)
+          if (r.needs?.length) for (const id of r.needs) assert.ok(cell.includes(id), `row ${n} "${r.shadcn}" does not list ${id} under "uses:"`)
+          assert.ok(!r.needs?.length || cell.includes('uses: '), `row ${n} "${r.shadcn}" has needs and no "uses:" line`)
+        }
+        if (r.status === 'have' && r.kind === 'component') assert.match(cell, /Drawn as its first example, <code>[^<]+<\/code>/, `row ${n} "${r.shadcn}" is a page drawn from its first example and does not say so`)
         for (const src of cell.matchAll(/data-src="((?:\.\.\/)*)(f-[^"]+)"/g)) assert.ok(existsSync(join(dist, src[2])), `the frame ${src[2]} of row ${n} was not built`)
       }
     }
@@ -65,6 +76,7 @@ test('parity site: pages equal nav, every row has one cell on its page, the coun
 
     // index.html: the totals, and each section's counts, are the map's
     const index = await readFile(join(dist, 'index.html'), 'utf8')
+    assert.ok(/MIT/.test(index) && index.includes('Not affiliated with shadcn.'), 'index.html has the MIT notice and says it is not affiliated')
     for (const s of STATUSES) assert.equal(Number(new RegExp(`data-total="${s}">(\\d+)<`).exec(index)?.[1]), names.counts.byStatus[s], `index.html total ${s}`)
     assert.equal(Number(/data-total="all">(\d+)</.exec(index)?.[1]), names.rows.length)
     const ids = [...index.matchAll(/<small class=sum data-section="([^"]+)" ([^>]*)>/g)]
@@ -85,4 +97,11 @@ test('parity site: refuses an out folder that is not empty and has no marker, an
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
+})
+
+test('parity site: a built example is data, so two entries that differ only in their options do not share a frame', () => {
+  const functions: string[] = []
+  JSON.stringify(HAVE, (k, v) => (typeof v === 'function' && functions.push(k), v))
+  assert.deepEqual(functions, [], 'an entry of scripts/parity-have.mts holds a function; the frame key could not see what it does')
+  assert.ok(JSON.stringify(HAVE['native-select-demo']).includes('In Progress'), 'the options of a native select are in the entry')
 })

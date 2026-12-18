@@ -15,8 +15,8 @@ const TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
 }
 
-/** Serve the files under `root` over http, on 127.0.0.1 and a free port. A path that leaves `root` is a 403 (symlinks are not followed or checked: serve a folder you made). */
-export async function serveDir(root: string): Promise<{ port: number; close: () => Promise<void> }> {
+/** Serve the files under `root` over http, on 127.0.0.1 and a free port. A path that leaves `root` is a 403 (symlinks are followed: serve a folder you made). It returns the port and the address it is bound to. */
+export async function serveDir(root: string): Promise<{ port: number; address: string; close: () => Promise<void> }> {
   const rootAbs = resolve(root)
   const server = createServer(async (req, res) => {
     let path: string
@@ -37,5 +37,6 @@ export async function serveDir(root: string): Promise<{ port: number; close: () 
     }
   })
   await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok))
-  return { port: (server.address() as AddressInfo).port, close: () => new Promise<void>((ok) => (server.closeAllConnections(), server.close(() => ok()))) }
+  const bound = server.address() as AddressInfo
+  return { port: bound.port, address: bound.address, close: () => new Promise<void>((ok) => (server.closeAllConnections(), server.close(() => ok()))) }
 }
