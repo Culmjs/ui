@@ -125,7 +125,8 @@ test('css bytes per page: each block alone, a few mixed pages, and every button 
 // A card, the dialog, the contact form and 15 buttons on one compiled page: 21,553 B after the button's transition-all (+2,441: `transition-property`, duration and timing on every distinct button rule), 19,112 B after Task 10's fix round 1 (+944: the dialog's footer Close button, hidden at first, and its phone order), 16,006 B once the input-style fields were in the form, 16,549 B with the fields of the contact form on the full control style (Task 7a), 16,538 B once the controls take a minimum height and a clear fill (Fix round 1), 18,168 B with Task 10's dialog (+1,621: a fixed overlay node, three buttons as the exact shadcn buttons, and the close X). Over the ceiling, so core refuses to build it; pinned so growth shows.
 // 22,248 after the dialog's fade (+348 over 21,900: the layer's opacity, the opening transition and the open layer, on the one dialog).
 // 22,744 after the text controls' transition (+496 over 22,248: the contact form's three fields, +248, and the dialog's two demo fields, +248).
-const FOUR_AND_BUTTONS = 22_744
+// 23,127 B on core beta10 952ca886 (+383 over 22,744: a dialog layer's ::backdrop now follows the layer's opacity transition, five rules).
+const FOUR_AND_BUTTONS = 23_127
 test('css bytes per page: a card, the dialog, the contact form and 15 buttons is over the ceiling, pinned at its measured size', () => {
   const bytes = cssBytes(block('shadcn.card', 'with-footer', 'c1'), block('shadcn.dialog', 'default', 'd1'), block('shadcn.form', 'contact', 'f1'), ...['default', 'secondary', 'outline', 'ghost', 'destructive'].flatMap((v, i) =>
     ['sm', 'default', 'lg'].map((sz, j) => block('shadcn.button', 'default', `b${i}${j}`, { variant: v, size: sz }))))
@@ -209,26 +210,26 @@ test('css bytes per page: every pair of blocks stays under the ceiling, but the 
   assert.deepEqual(over, OVER_PAIRS)
   assert.deepEqual(worst, HEAVIEST_PAIR)
 })
-test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.pagination on one page is 16205 B, 205 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
-test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.attachment-group on one page is 16247 B, 247 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.pagination on one page is 16588 B, 588 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.attachment-group on one page is 16630 B, 630 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
 
 // Task 12 pins, re-measured on beta.9: the three over-ceiling pages above did not move since Task 10's fix round 1 (19,112, 43,327 and 21,115 B). The empty page, the heaviest pair and each block alone are pinned here for the first time. The README quotes only the pins of this file.
 const EMPTY_PAGE = 2_430
 // Two pairs are over the ceiling since the dialog's fade and its demo fields' transition (task M2): core refuses a page that holds them together. Pinned as the over-ceiling pages are, with a todo each; the heaviest pair under it is below.
-const OVER_PAIRS: Record<string, number> = { 'shadcn.dialog + shadcn.pagination': 16_205, 'shadcn.dialog + shadcn.attachment-group': 16_247 }
-const HEAVIEST_PAIR: [string, number] = ['shadcn.dialog + shadcn.message', 14_903]
+const OVER_PAIRS: Record<string, number> = { 'shadcn.dialog + shadcn.pagination': 16_588, 'shadcn.dialog + shadcn.attachment-group': 16_630 }
+const HEAVIEST_PAIR: [string, number] = ['shadcn.dialog + shadcn.message', 15_286]
 // each block's page from `pageOf([id])`: its plain look, or the look `PLAIN` and `CONTROLS` name (a control in the form `pageOf` builds), css bytes
 const BLOCK_BYTES: Record<string, number> = {
   'shadcn.button': 3_627,
   'shadcn.card': 3_461,
-  'shadcn.dialog': 11_617,
-  'shadcn.alert-dialog': 8_895,
+  'shadcn.dialog': 12_000,
+  'shadcn.alert-dialog': 9_278,
   'shadcn.badge': 3_437,
   'shadcn.alert': 3_379,
   'shadcn.button-group': 6_846,
   'shadcn.breadcrumb': 4_246,
   'shadcn.pagination': 8_116,
-  'shadcn.accordion': 5_173,
+  'shadcn.accordion': 5_549,
   'shadcn.collapsible': 5_009,
   'shadcn.table': 4_013,
   'shadcn.aspect-ratio': 3_039,
@@ -277,10 +278,12 @@ test('css bytes per page: the empty page and each block alone are pinned', () =>
 // 50,229 B after Task 10's message icons (+845 over 49,384: the actions look's two lucide shapes beside Copy's icon; the message alone is +904, 6,390 B against 5,486).
 // 50,492 B with both merged (avatar +263 and message +845 over 49,384).
 // The every-block page holds the static progress, which did not change when the default grew on load (the pin below holds the default look).
-// 51,124 B after the accordion's opening transition (+632 over 50,492; the accordion alone is +626, 5,173 B against 4,547: the item's ::details-content slide rules, once for the three items).
+// 51,124 B after the accordion's opening transition (+632 over 50,492; the accordion alone is +626, 5,173 B against 4,547: the item's ::details-content slide rules, once for each of its two item classes).
 // 51,472 B after the dialog's fade (+348 over 51,124: the layer's rules are the same for the dialog and the alert dialog, so they are on the page once).
 // 52,781 after the text controls' transition and the table rows' (+1,309 over 51,472: the control rules, the dialog's two fields, the form's, the table's).
-const ALL_BLOCKS_PAGE = 52_781
+// 53,157 B on core beta10 b4df5d50 (+376 over 52,781: the accordion's two item classes each gain 188 B, the details rules now name interpolate-size in the @supports, carry the delay on content-visibility and an open rule with `overflow:visible` and the `overflow 0s allow-discrete` transition; the accordion alone is 5,549 B against 5,173; no other block moved).
+// 53,540 B on core beta10 952ca886 (+383 over 53,157: the ::backdrop rules of the dialog layer, once for the dialog and the alert dialog).
+const ALL_BLOCKS_PAGE = 53_540
 test('css bytes per page: one page holding every block is over the ceiling, pinned at its measured size', (t) => {
   // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -304,7 +307,9 @@ test.todo('gap page-css-ceiling: one page holding every block is 52781 B, 36781 
 // 24,378 after the accordion's opening transition (+626 over 23,752: the kit page holds the accordion).
 // 24,729 after the dialog's fade (+351 over 24,378; the kit page holds the dialog).
 // 25,542 after the text controls' transition and the table rows' (+813 over 24,729: the kit page holds the contact form, the table and the dialog).
-const TWO_CARD_PAGE = 25_542
+// 25,918 B on core beta10 b4df5d50 (+376 over 25,542: the accordion's slide rules, as above).
+// 26,305 B on core beta10 952ca886 (+387 over 25,918: the ::backdrop rules of the dialog layer).
+const TWO_CARD_PAGE = 26_305
 test('css bytes per page: the kit page with two cards is over the ceiling, pinned at its measured size', async () => {
   const site = await kitSite(undefined, true)
   try {

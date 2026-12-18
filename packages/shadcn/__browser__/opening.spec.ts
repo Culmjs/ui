@@ -104,9 +104,31 @@ test('accordion: the answer slides open and closed, 200 ms; at once under reduce
   })
 })
 
+// Core 952ca886: the answer is clipped only while the item is closed or sliding; an open item at rest is `overflow: visible`, so a ring or a shadow at the answer's edge is not cut.
+const OVERFLOW = `getComputedStyle(document.querySelector('details'), '::details-content').overflow`
+// The end state is waited for (up to 10 s), never a moment in the slide.
+const reaches = async (page: Page, expr: string, want: string) => {
+  for (let i = 0; i < 400 && (await page.eval<string>(expr)) !== want; i++) await wait(25)
+  return page.eval<string>(expr)
+}
+test('accordion: the answer is clipped while closed and sliding, and not once open', { timeout: 120_000 }, async () => {
+  await withPage('shadcn.accordion', 'faq', {}, async (page) => {
+    await page.eval(HEIGHT) // the first layout of the closed item, as the slide test has it
+    await frozen(page, TOGGLE, HEIGHT, 100, SLIDE)
+    assert.equal(await page.eval(OVERFLOW), 'clip', 'opening, 100 ms in')
+    await settle(page)
+    assert.equal(await reaches(page, OVERFLOW, 'visible'), 'visible', 'open at rest')
+    await frozen(page, TOGGLE, HEIGHT, 100, SLIDE)
+    assert.equal(await page.eval(OVERFLOW), 'clip', 'closing, 100 ms in')
+    await settle(page)
+    assert.equal(await page.eval(OVERFLOW), 'clip', 'closed again')
+  })
+})
+
 // shadcn: DialogContent and AlertDialogContent fade in and out (200 ms), and so does the overlay; the kit fades the layer that holds both (gap dialog-open-animation: no zoom). What the eye sees is a node's opacity through its ancestors, so that is what is measured.
 const EFFECTIVE = (el: string) => `(() => { let o = 1; for (let e = ${el}; e; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return Math.round(o * 1000) / 1000 })()`
-const BOTH = `[${EFFECTIVE(`document.querySelector('dialog').children[1]`)}, ${EFFECTIVE(`document.querySelector('dialog').children[0]`)}]`
+// the third is the browser's ::backdrop, which core 952ca886 makes follow the layer's timing
+const BOTH = `[${EFFECTIVE(`document.querySelector('dialog').children[1]`)}, ${EFFECTIVE(`document.querySelector('dialog').children[0]`)}, parseFloat(getComputedStyle(document.querySelector('dialog'), '::backdrop').opacity)]`
 const OPEN = `document.querySelector('button').click()`
 const CANCEL = `[...document.querySelectorAll('dialog button')].find((b) => b.textContent.trim() === 'Cancel').click()`
 
@@ -115,15 +137,15 @@ for (const block of ['shadcn.dialog', 'shadcn.alert-dialog'])
     await withPage(block, 'default', {}, async (page) => {
       const opening = await frozen(page, OPEN, BOTH)
       assert.ok(opening.n > 0, 'the opening animates')
-      opening.v.forEach((o: number, i: number) => strictly(o, 0, 1, `${['content', 'overlay'][i]} opening, 100 ms in`))
+      opening.v.forEach((o: number, i: number) => strictly(o, 0, 1, `${['content', 'overlay', 'backdrop'][i]} opening, 100 ms in`))
       await settle(page)
-      assert.deepEqual(await page.eval(BOTH), [1, 1], 'open, both are opaque')
+      assert.deepEqual(await page.eval(BOTH), [1, 1, 1], 'open, all are opaque')
       const closing = await frozen(page, CANCEL, BOTH)
       assert.ok(closing.n > 0, 'the closing animates')
-      closing.v.forEach((o: number, i: number) => strictly(o, 0, 1, `${['content', 'overlay'][i]} closing, 100 ms in`))
+      closing.v.forEach((o: number, i: number) => strictly(o, 0, 1, `${['content', 'overlay', 'backdrop'][i]} closing, 100 ms in`))
       await settle(page)
       await reduce(page)
-      assert.deepEqual(await now(page, OPEN, BOTH), [1, 1], 'reduced motion opens at once')
+      assert.deepEqual(await now(page, OPEN, BOTH), [1, 1, 1], 'reduced motion opens at once')
       assert.equal(await now(page, CANCEL, `getComputedStyle(document.querySelector('dialog')).display`), 'none', 'and closes at once')
     })
   })
