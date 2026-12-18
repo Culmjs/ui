@@ -3,11 +3,12 @@
 //   SHADCN_SRC=<shadcn checkout> TAILWIND_MERGE_DIR=<dir with node_modules/tailwind-merge> \
 //     node --import tsx gate/build-style-reference.ts <nova|rhea> <button|card>...   (writes gate/reference/shadcn-<style>/)
 //   ... gate/build-style-reference.ts --diff <button|card>...                         (Base against Radix class strings)
+//   node --import tsx gate/build-style-reference.ts --motion                                (offline: motion.json of new-york and of every style, from the committed pages)
 //
 // Every class string comes from registry/bases/<flavour>/ui/<component>.tsx. Each `cn-*` name is replaced by the `@apply` list of
 // registry/styles/style-<style>.css, and the pieces are merged as shadcn's `cn()` merges them (tailwind-merge: a later class of the same group wins).
 // The cells are the new-york page's cells (same order), so one spec shape serves every style.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -374,6 +375,40 @@ export async function build(style: RefStyle, component: string, opts: { src: str
 }
 
 
+// ---------- motion: what moves on a reference page ----------
+// The static pixel gate cannot see a transition or an animation. Per reference cell (a child of the page's column, in the order of the page's cells) the generator writes the motion classes of that cell
+// to `motion.json` beside the pages, so a spec can ask whether the kit answers each of them (`packages/shadcn/__tests__/style-motion.spec.ts`).
+const MOTION = /^(transition|duration-|ease-|delay-|animate-|fade-(in|out)|zoom-(in|out)|slide-(in|out))/
+/** The class without its variants: `data-[state=open]:animate-in` is `animate-in` (a colon inside brackets belongs to the variant). */
+const bare = (tok: string) => {
+  let depth = 0, cut = -1
+  for (const [i, ch] of [...tok].entries()) {
+    if (ch === '[') depth++
+    else if (ch === ']') depth--
+    else if (ch === ':' && depth === 0) cut = i
+  }
+  return tok.slice(cut + 1)
+}
+/** The motion classes of each cell of a page: the cells are the elements at the page column's own indent (4 spaces), as every page recipe writes them. */
+export function motionOf(html: string): string[][] {
+  const cells: string[] = []
+  for (const line of html.replace(/<!--[\s\S]*?-->/, '').split('\n')) {
+    if (/^ {4}<(?!\/)/.test(line)) cells.push(line)
+    else if (cells.length) cells[cells.length - 1] += '\n' + line
+  }
+  return cells.map((c) => [...new Set([...c.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/).filter((t) => MOTION.test(bare(t)))))].sort())
+}
+/** `motion.json` of a directory of reference pages: for each component of PAGES that has a page there, its cells' motion classes. */
+export function writeMotion(dir: string): void {
+  const out: Record<string, string[][]> = {}
+  for (const c of Object.keys(PAGES).sort()) {
+    const file = join(dir, `${c}.html`)
+    if (existsSync(file)) out[c] = motionOf(readFileSync(file, 'utf8'))
+  }
+  // one line per cell
+  writeFileSync(join(dir, 'motion.json'), `{\n${Object.entries(out).map(([c, cells]) => ` ${JSON.stringify(c)}: [\n${cells.map((x) => `  ${JSON.stringify(x)}`).join(',\n')}\n ]`).join(',\n')}\n}\n`)
+}
+
 /** Base against Radix: the merged class strings of every cell, and where they differ. */
 export async function diffFlavours(style: RefStyle, component: string, src: string): Promise<string[]> {
   const a = (await build(style, component, { src, flavour: 'base' })).html
@@ -385,6 +420,11 @@ export async function diffFlavours(style: RefStyle, component: string, src: stri
 
 async function main() {
   const args = process.argv.slice(2)
+  if (args[0] === '--motion') {
+    // offline: from the committed pages of new-york and of every style
+    for (const d of ['shadcn', ...STYLES.map((x) => `shadcn-${x}`)]) writeMotion(join(REFERENCE, d))
+    return
+  }
   const src = process.env.SHADCN_SRC
   if (!src) throw new Error('SHADCN_SRC is not set: the path of a shadcn-ui/ui checkout at the kit pin')
   if (args[0] === '--diff') {
@@ -403,6 +443,7 @@ async function main() {
     writeFileSync(join(dir, `${c}.html`), html)
     console.log(`${style} ${c}: written (hooks dropped: ${dropped.join(', ') || 'none'})`)
   }
+  writeMotion(dir)
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main()

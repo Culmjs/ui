@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { build, themeOf } from '../gate/build-style-reference.ts'
+import { build, motionOf, themeOf } from '../gate/build-style-reference.ts'
 
 const REF = new URL('../gate/reference/', import.meta.url)
 const read = (f: string) => readFileSync(new URL(f, REF), 'utf8')
@@ -22,3 +22,26 @@ for (const style of ['nova', 'rhea'] as const) {
     })
   }
 }
+
+// motion.json beside each directory of pages lists, per cell, its motion classes (`style-motion.spec.ts` in the kit reads it). It is written from the pages, and stays what they say.
+for (const dir of ['shadcn', 'shadcn-nova', 'shadcn-rhea']) {
+  test(`${dir}/motion.json is what the committed pages say (node --import tsx gate/build-style-reference.ts --motion writes it)`, () => {
+    const json = JSON.parse(read(`${dir}/motion.json`)) as Record<string, string[][]>
+    assert.deepEqual(Object.keys(json), ['button', 'card'])
+    for (const [component, cells] of Object.entries(json)) assert.deepEqual(cells, motionOf(read(`${dir}/${component}.html`)), `${dir} ${component}`)
+  })
+}
+
+test('motionOf: one list per cell, variants stripped, and only the classes that move', () => {
+  const page = `<!-- c -->
+<main>
+  <div class="flex">
+    <button class="transition-all hover:bg-x">a</button>
+    <div class="p-2 data-[state=open]:animate-in fade-in-0 [&_svg]:transition-none">
+      <p class="duration-200 ease-out mt-1">b</p>
+    </div>
+    <i class="p-1">c</i>
+  </div>
+</main>`
+  assert.deepEqual(motionOf(page), [['transition-all'], ['[&_svg]:transition-none', 'data-[state=open]:animate-in', 'duration-200', 'ease-out', 'fade-in-0'], []])
+})
