@@ -11,7 +11,7 @@ import { applySetting, createRegistry, insertBlock, walk, type Node } from '@cul
 import ui from '../packages/shadcn/src/index.ts'
 import { buildKit, CULM, REPO } from '../packages/shadcn/__tests__/fixture.ts'
 import { PHOTO } from '../packages/shadcn/__browser__/photo.ts'
-import { HAVE, PICTURE, type Block, type Group, type Part } from './parity-have.mts'
+import { HAVE, PICTURE, type Block, type Fit, type Group, type Part } from './parity-have.mts'
 
 type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; flavours: string[]; onlyIn: string | null; styleNames: Record<string, string>; kitId: string | null; status: string; style: string | null; builtIn?: string[]; look: string | null; settings: string | null; note: string; needs?: string[] }
 type Names = { source: string; counts: { byStatus: Record<string, number>; total: number }; nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]; rows: Row[] }
@@ -83,16 +83,22 @@ const inserted = (id: string, p: Block): Node => {
   // core refuses a field outside a form
   return kinds.has('field') && !kinds.has('form') ? ({ kind: 'form', id: `${id}f`, name: 'Form', slot: {}, props: { formId: `${id}f` }, children: [root] } as Node) : root
 }
+// A part's place in its parent (parity-have.mts, `Fit`): a width, a cap, flex-1, its own margin. A block's own settings are never touched.
+const fitted = (node: Node, p: Fit): Node => {
+  const px = (n: number) => ({ n, unit: 'px' as const })
+  const base = { ...(node.style?.base ?? {}), ...(p.width ? { width: typeof p.width === 'number' ? px(p.width) : p.width === 'fill' ? 'fill' : { n: Number.parseFloat(p.width), unit: '%' as const } } : {}), ...(p.maxWidth ? { maxWidth: px(p.maxWidth) } : {}), ...(p.margin ? { margin: p.margin } : {}) }
+  return { ...node, ...(p.grow ? { slot: { ...(node.slot ?? {}), grow: 1 } } : {}), style: { ...(node.style ?? {}), base } } as Node
+}
 const partNode = (id: string, p: Part): Node => {
-  if ('block' in p) return inserted(id, p)
-  if ('text' in p) return { id, kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: p.text }] }, style: css({ size: 14, ...(p.muted ? { color: 'muted' } : {}), ...(p.bold ? { weight: 600 } : {}) }) } as Node
-  return {
+  if ('block' in p) return fitted(inserted(id, p), p)
+  if ('text' in p) return fitted({ id, kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: p.text }] }, style: css({ size: p.size ?? 14, ...(p.muted ? { color: 'muted' } : {}), ...(p.destructive ? { color: { style: 'shadcn-destructive' } } : {}), ...(p.bold ? { weight: 600 } : {}) }) } as Node, p)
+  return fitted({
     id,
     kind: p.group,
     name: 'Group',
-    style: css({ gap: p.gap ?? 12, ...(p.group === 'row' ? { wrap: true, align: p.align ?? 'start' } : {}), ...(p.height ? { height: { n: p.height, unit: 'px' } } : {}) }),
+    style: css({ gap: p.gap ?? 12, ...(p.group === 'row' ? { wrap: true } : {}), ...(p.group === 'row' || p.align ? { align: p.align ?? 'start' } : {}), ...(p.height ? { height: { n: p.height, unit: 'px' } } : {}) }),
     children: p.parts.map((q, i) => partNode(`${id}p${i}`, q)),
-  } as Node
+  } as Node, p)
 }
 const page = (id: string, title: string, slug: string, children: unknown[]) => ({
   id, title, slug, on: true, inMenu: false, inFooter: false, icon: '',

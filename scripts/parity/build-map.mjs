@@ -203,7 +203,7 @@ function classifyPreview(c, section, pv) {
     const cur = PREVIEWS[pv.name]
     if (cur) return { ...base, kitId: cur.kitId, status: cur.status, look: cur.look ?? null, settings: cur.settings ?? null, note: (cur.note ?? '') + (cur.note ? '' : '') + (pv.usesDifferByFlavour ? ' The base and aria examples import different ui from the radix one; this status was judged on the radix example.' : ''), ...(cur.status === 'have' ? { kitStatus: readmeStatus[cur.kitId]?.status ?? null } : {}) }
     let n
-    if (pv.name.endsWith('-rtl')) n = 'RTL preview: the kit has no direction setting; text can be typed in Arabic or Hebrew but the layout does not mirror (core has no dir)'
+    if (pv.name.endsWith('-rtl')) n = 'RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)'
     else if (cov.kitLacks.length) n = `needs ${cov.kitLacks.join(', ')} (no kit block) beside ${kitIds.join(', ')}`
     else if (cov.kitHas.length) n = `a composition of ${[...kitIds, ...cov.kitHas.flatMap((u) => KIT_FOR[u])].join(', ')}. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured`
     else n = `${kitIds.join(', ')} exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name)`
@@ -287,8 +287,12 @@ for (const d of otherDocs) {
     else {
       const own = longest(pageBlocks, pv.name)?.kitId
       const kitId = own || (onUtils ? `shadcn.${onUtils}` : longest(utilsPages, pv.name)?.kitId) || null
-      const needs = kitIds.filter((id) => id !== kitId)
-      rr = { ...base, kitId, status, look: null, settings: null, note: n + `. Rendered from ${r.kind === 'unresolved' ? 'no file' : r.path} (styleName ${pv.styleName}).`, ...(kitId === null || (status === 'partial' && needs.length) ? { needs } : {}) }
+      // an example judged one by one (rules.mjs PREVIEWS) keeps its judgement here too: a `have`, or a `partial` with its own reason; its kitId is its own when it names one (null keeps the `needs` list)
+      const cur = PREVIEWS[pv.name]
+      const k = cur && cur.kitId !== undefined ? cur.kitId : kitId
+      const needs = kitIds.filter((id) => id !== k)
+      const st = cur?.status ?? status
+      rr = { ...base, kitId: k, status: st, look: cur?.look ?? null, settings: cur?.settings ?? null, note: cur ? `${cur.note ?? ''} Rendered from ${r.kind === 'unresolved' ? 'no file' : r.path} (styleName ${pv.styleName}).`.trim() : n + `. Rendered from ${r.kind === 'unresolved' ? 'no file' : r.path} (styleName ${pv.styleName}).`, ...(k === null || (st === 'partial' && needs.length) ? { needs } : {}) }
     }
     row(rr)
     otherRows.push(rr)
