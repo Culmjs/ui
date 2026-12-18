@@ -2,7 +2,7 @@ import type { Node } from '@culmjs/core'
 
 // Generic style helpers shared by the blocks: the layers of a node's style and the `choose` paths a setting writes.
 export type Decl = NonNullable<NonNullable<Node['style']>['base']>
-export type Layers = Partial<Record<'base' | 'hover' | 'focus' | 'dark', Decl>>
+export type Layers = Partial<Record<'base' | 'hover' | 'focus' | 'dark' | 'pressed' | 'darkHover' | 'darkFocus', Decl>>
 
 /** The `choose` write paths of a node's layers: `$root.style.base.bg`, `title.style.dark.color`… */
 export const paths = (l: Layers, node = '$root'): Record<string, unknown> => Object.fromEntries(Object.entries(l).flatMap(([layer, decl]) => Object.entries(decl).map(([k, v]) => [`${node}.style.${layer}.${k}`, v])))

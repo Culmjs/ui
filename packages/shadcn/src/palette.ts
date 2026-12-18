@@ -205,7 +205,7 @@ export const TRANSPARENT: Hex = '#00000000'
 /** shadcn's `bg-black/50`, the overlay of a dialog, as a literal like TRANSPARENT and not a palette slot (the palette is at core's cap of 32). It is the dialog's `backdrop` (core beta.10 paints and fades the browser's `::backdrop` with it, over the whole screen), exactly `#00000080`: the browser's own `rgba(0,0,0,.1)` dim is replaced by it, not stacked under it (it was `#00000071` while the overlay was a node over that dim, task 10). */
 export const OVERLAY: Hex = '#00000080'
 
-const NAME = (k: string) => {
+export const NAME = (k: string) => {
   const m = /^(.*?)(?:-(\d+))?$/.exec(k)!
   const s = m[1].replace(/-/g, ' ')
   return `${s[0].toUpperCase()}${s.slice(1)}${m[2] ? ` ${m[2]}%` : ''}`
