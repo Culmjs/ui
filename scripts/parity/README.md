@@ -1,0 +1,33 @@
+# The parity map
+
+`build-map.mjs` lists every name on shadcn's site (component and AI Element pages, their examples, blocks, charts, themes, styles, fonts, icon libraries, examples on other docs pages) and says what the kit draws of each: `have`, `partial`, `missing` or `not-applicable`.
+
+It writes `packages/shadcn/parity/names.json`: names, statuses and notes, never shadcn's prose. The file is development data and is not in the published package (`files` in `packages/shadcn/package.json` leaves it out). `packages/shadcn/__tests__/parity.spec.ts` checks it against the kit, and `scripts/parity-site.mts` draws the site from it.
+
+## What it reads
+
+Local files only, no network.
+
+- `SHADCN_SRC`: a checkout of `shadcn-ui/ui` at commit `c666d3cf934de461faf5ebfb24717cf06ab3bbd5` (the commit in `packages/base/gate/reference/SOURCE.md`). Files missing from a sparse checkout are read from its git objects; git never fetches (`GIT_NO_LAZY_FETCH=1`), so the objects must already be there.
+- `SHADCN_APP`: a folder that holds the site's route files, as `apps/v4/app/...`. Where a file is there it is used; otherwise git supplies it.
+- The kit itself: `packages/shadcn/src` (the registered blocks), its README and `docs/shadcn-inventory.md`.
+
+With either variable unset the script stops and says so.
+
+## Regenerate
+
+```sh
+SHADCN_SRC=/path/to/shadcn-ui-at-c666d3cf SHADCN_APP=/path/to/app-files \
+  node --import tsx scripts/parity/build-map.mjs
+```
+
+Add `PARITY_MAP_OUT=<dir>` to also write the full map (`shadcn-map.json`, `shadcn-map.md`) there. It holds shadcn's descriptions, so keep it out of the repo.
+
+Then run `node --import tsx --test packages/shadcn/__tests__/parity.spec.ts`. The counts are pinned in the spec: a change to the map fails it until someone changes the numbers on purpose.
+
+## Where the judgements are
+
+- `rules.mjs`: which kit block draws which shadcn component, and the examples judged one by one (`PREVIEWS`: `have` with look and settings, or `partial` with the reason).
+- `build-map.mjs`: the rules for every other row, and `writeNames()` at the end.
+
+A `have` row must name a block the plug-in registers, and a look that block has. A row whose block exists is never `missing`. Do not bend the spec: fix the rule here and regenerate.
