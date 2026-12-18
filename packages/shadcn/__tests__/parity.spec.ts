@@ -96,7 +96,7 @@ test('parity: one example name has one status and one kitId on every page it is 
 
 // The names themselves, not only how many: a name that is renamed, dropped, duplicated at another order or moved to another page changes this.
 // To see what moved, regenerate (scripts/parity/README.md) and read `git diff packages/shadcn/parity/names.json`. Change the hash on purpose only.
-const NAMES_SHA256 = 'cf255164a1971a89ded9b2d7ba704ff50061b897abeedeb45b34863f91e4445b'
+const NAMES_SHA256 = '7336a16f97f9e753296f50317ea210eda55bab739c34d33a735a33600cebb1bb'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -104,10 +104,10 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 95, partial: 272, missing: 532, 'not-applicable': 10 }
+const BY_STATUS = { have: 93, partial: 274, missing: 532, 'not-applicable': 10 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
-  preview: { have: 82, partial: 246, missing: 324 },
+  preview: { have: 80, partial: 248, missing: 324 },
   component: { have: 13, partial: 22, missing: 31, 'not-applicable': 1 },
   'ai-element': { missing: 21 },
   block: { missing: 27, 'not-applicable': 9 },
@@ -141,9 +141,9 @@ test('parity: every row has a place in nav (its section and page), and every pag
 
 // The style shadcn shows a row in (nova, rhea, new-york) against the styles the kit draws its block in (scripts/parity/styles-built.mjs).
 // A built example counts as built only when the kit draws it in the style shadcn shows. These numbers move on purpose: when a block gains a style, or a page changes its style.
-const HAVE_BY_STYLE = { preview: { nova: 72, rhea: 5, 'new-york': 5 }, component: { nova: 13 } }
+const HAVE_BY_STYLE = { preview: { nova: 71, rhea: 4, 'new-york': 5 }, component: { nova: 13 } }
 const HAVE_MATCHING = 5
-const HAVE_OTHER_STYLE = 90
+const HAVE_OTHER_STYLE = 88
 const have = names.rows.filter((r) => r.status === 'have')
 const matches = (r: Row) => r.style === null || (r.builtIn ?? []).includes(r.style)
 test('parity: every row has a style, and a built row lists the styles the kit draws it in', () => {

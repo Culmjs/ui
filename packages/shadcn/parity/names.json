@@ -13,15 +13,15 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 95,
-   "partial": 272,
+   "have": 93,
+   "partial": 274,
    "missing": 532,
    "not-applicable": 10
   },
   "byKindStatus": {
    "preview": {
-    "have": 82,
-    "partial": 246,
+    "have": 80,
+    "partial": 248,
     "missing": 324
    },
    "component": {
@@ -7184,7 +7184,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the textarea has rows=4 (about 98 px tall) and the kit textarea is a fixed 64 px minimum: it has no rows setting (gap textarea-rows)",
+   "note": "the textarea has rows=4 (about 98 px tall) and the kit textarea draws 90 px: it has no rows setting (gap textarea-rows)",
    "style": "nova"
   },
   {
@@ -7687,7 +7687,7 @@
    "kitId": "shadcn.input",
    "status": "have",
    "look": "default",
-   "settings": "a column (28 px): shadcn.input Name; a column of shadcn.input Email and a description; a row of two shadcn.button (outline \"Reset\", default \"Submit\")",
+   "settings": "a column (28 px): shadcn.input Name; a column of shadcn.input Email and a shadcn.field-text description; a row of two shadcn.button (outline \"Reset\", default \"Submit\")",
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
@@ -9713,14 +9713,11 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message",
-   "status": "have",
-   "look": "header-footer",
-   "settings": "a column (32 px, 384 px at most) of two blocks: variant=muted header=show headerText=\"Olivia\" footer=\"\" and the text; align=end variant=default header=\"\" footer=show footerText=\"Read Yesterday\" and the text",
-   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
-   "style": "rhea",
-   "builtIn": [
-    "new-york"
-   ]
+   "status": "partial",
+   "look": null,
+   "settings": null,
+   "note": "two messages (look header-footer: muted with header \"Olivia\"; align=end with footer \"Read Yesterday\") match, except that the start message's bubble sits centred in its column on a centreMaxWidth site, where shadcn puts it at the left: bubble align=start writes nothing (bubble.ts:142)",
+   "style": "rhea"
   },
   {
    "shadcn": "message-actions",
@@ -9790,7 +9787,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.message; 1 of 6 previews drawn today; first preview message-demo is partial",
+   "note": "shadcn.message; 0 of 6 previews drawn today; first preview message-demo is partial",
    "style": "rhea"
   },
   {
@@ -13371,14 +13368,11 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.textarea",
-   "status": "have",
-   "look": "default",
-   "settings": "a column of shadcn.textarea (label=\"Message\"; invalid=true) and shadcn.field-text look description",
-   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
-   "style": "nova",
-   "builtIn": [
-    "new-york"
-   ]
+   "status": "partial",
+   "look": null,
+   "settings": null,
+   "note": "a Field with data-invalid: the textarea draws invalid (red border), but its label stays dark where shadcn turns the FieldLabel destructive; the kit textarea's invalid setting does not colour its label (shadcn.field does)",
+   "style": "nova"
   },
   {
    "shadcn": "textarea-button",
@@ -13451,7 +13445,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.textarea; 5 of 6 previews drawn today; first preview textarea-demo is have",
+   "note": "shadcn.textarea; 4 of 6 previews drawn today; first preview textarea-demo is have",
    "style": "nova",
    "builtIn": [
     "new-york"

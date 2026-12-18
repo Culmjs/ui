@@ -128,3 +128,17 @@ test('parity site: a built example is data, so two entries that differ only in t
   assert.deepEqual(functions, [], 'an entry of scripts/parity-have.mts holds a function; the frame key could not see what it does')
   assert.ok(JSON.stringify(HAVE['native-select-demo']).includes('In Progress'), 'the options of a native select are in the entry')
 })
+
+// An entry of HAVE can name any registered block, so a wrong arrangement would still build. Every block an entry draws must be the row's own kitId or one its `settings` sentence names (the sentences name each `shadcn.x` they use).
+test('parity site: every block of a built example is its row\'s kitId or is named in its settings sentence', () => {
+  const blocksOf = (p: unknown): string[] => (p && typeof p === 'object' && 'block' in p ? [(p as { block: string }).block] : p && typeof p === 'object' && 'parts' in p ? (p as { parts: unknown[] }).parts.flatMap(blocksOf) : [])
+  const full = names.rows as (R & { settings: string | null })[]
+  let checked = 0
+  for (const r of full.filter((x) => x.status === 'have' && x.kind === 'preview')) {
+    for (const id of new Set(blocksOf(HAVE[r.shadcn]))) {
+      assert.ok(id === r.kitId || (r.settings ?? '').includes(id), `"${r.shadcn}" draws ${id}, which is neither its kitId (${r.kitId}) nor named in its settings sentence`)
+      checked++
+    }
+  }
+  assert.ok(checked > 50, 'the guard looked at the blocks of the built examples')
+})

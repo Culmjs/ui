@@ -91,11 +91,7 @@ export const HAVE: Record<string, Group> = {
   'field-input': col(SET, [fieldGroup([field(control({ label: 'Username', placeholder: 'Max Leiter' }), description('Choose a unique username for your account.')), field(b('shadcn.field-text', 'title', { text: 'Password' }), description('Must be at least 8 characters long.', 'description-above-control'), control({ type: 'password', placeholder: '••••••••' }))])], { width: 'fill', maxWidth: 320 }),
   'field-fieldset': col(SET, [{ ...b('shadcn.field-text', 'legend', { text: 'Address Information' }), margin: [0, 0, -12, 0] }, // the legend's mb-3 stands alone: the 24 px FieldSet gap does not follow a legend (as the kit's field-layout set look)
      b('shadcn.field-text', 'description-after-legend', { text: 'We need your address to deliver your order.' }), fieldGroup([control({ label: 'Street Address', placeholder: '123 Main St' }), { group: 'row', gap: 16, width: 'fill', parts: [{ ...control({ label: 'City', placeholder: 'New York' }), grow: true }, { ...control({ label: 'Postal Code', placeholder: '90502' }), grow: true }] }])], { width: 'fill', maxWidth: 384 }),
-  'input-group-inline-start': field(b('shadcn.field-text', 'title', { text: 'Input' }), b('shadcn.input-group', 'icon', { placeholder: 'Search...' }), description('Icon positioned at the start.')),
-  'message-header-footer': col(32, [
-    b('shadcn.message', 'header-footer', { variant: 'muted', header: 'show', headerText: 'Olivia', footer: '', text: 'I already checked the logs.' }),
-    b('shadcn.message', 'header-footer', { align: 'end', variant: 'default', header: '', footer: 'show', footerText: 'Read Yesterday', text: 'Send the report to the team. Ping @shadcn if you need help.' }),
-  ], { width: 'fill', maxWidth: 384 }),
+  'input-group-inline-start': col(FIELD, [b('shadcn.field-text', 'title', { text: 'Input' }), b('shadcn.input-group', 'icon', { placeholder: 'Search...' }), description('Icon positioned at the start.')], { width: 'fill', maxWidth: 384 }),
   'skeleton-text': col(8, [sk(16, 'fill'), sk(16, 'fill'), sk(16, '75%')], { width: 'fill', maxWidth: 320 }),
   'skeleton-form': col(28, [col(12, [sk(16, 80), sk(32, 'fill')]), col(12, [sk(16, 96), sk(32, 'fill')]), sk(32, 96)], { width: 'fill', maxWidth: 320 }),
   'skeleton-table': col(8, [0, 1, 2, 3, 4].map(() => ({ group: 'row', gap: 16, width: 'fill', parts: [{ ...sk(16, 'fill'), grow: true }, sk(16, 96), sk(16, 80)] }) as Group), { width: 'fill', maxWidth: 384 }),
@@ -104,7 +100,6 @@ export const HAVE: Record<string, Group> = {
   'input-required': field({ group: 'row', gap: 4, parts: [b('shadcn.field-text', 'title', { text: 'Required Field' }), { text: '*', destructive: true }] }, control({ placeholder: 'This field is required', required: true }), description('This field must be filled out.')),
   'input-badge': field({ group: 'row', width: 'fill', align: 'center', gap: 8, parts: [{ ...b('shadcn.field-text', 'title', { text: 'Webhook URL' }), grow: true }, b('shadcn.badge', 'default', { variant: 'secondary', label: 'Beta' })] }, control({ placeholder: 'https://api.example.com/webhook' })),
   'textarea-field': field(b('shadcn.field-text', 'title', { text: 'Message' }), description('Enter your message below.', 'description-above-control'), b('shadcn.textarea', 'default', { placeholder: 'Type your message here.' })),
-  'textarea-invalid': field(b('shadcn.textarea', 'default', { label: 'Message', placeholder: 'Type your message here.', invalid: true }), description('Please enter a valid message.')),
   'textarea-button': col(8, [b('shadcn.textarea', 'default', { placeholder: 'Type your message here.' }), { ...b('shadcn.button', 'default', { label: 'Send message' }), width: 'fill' }], { width: 'fill', align: 'stretch' }),
   'spinner-basic': col(32, [b('shadcn.spinner', 'default')], { align: 'center' }),
   'label-demo': one('shadcn.checkbox', 'default', check),

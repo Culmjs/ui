@@ -180,7 +180,7 @@ export const PREVIEWS = {
   'input-field': have('shadcn.input', 'default', 'a column of shadcn.input (label="Username"; placeholder="Enter your username") and shadcn.field-text look description', ARRANGED),
   'input-disabled': have('shadcn.input', 'default', 'a column of shadcn.input (label="Email"; type=email; placeholder="Email"; disabled=true) and shadcn.field-text look description', ARRANGED),
   'input-invalid': have('shadcn.input', 'default', 'a column of shadcn.input (label="Invalid Input"; placeholder="Error"; invalid=true) and shadcn.field-text look description', ARRANGED),
-  'input-fieldgroup': have('shadcn.input', 'default', 'a column (28 px): shadcn.input Name; a column of shadcn.input Email and a description; a row of two shadcn.button (outline "Reset", default "Submit")', ARRANGED),
+  'input-fieldgroup': have('shadcn.input', 'default', 'a column (28 px): shadcn.input Name; a column of shadcn.input Email and a shadcn.field-text description; a row of two shadcn.button (outline "Reset", default "Submit")', ARRANGED),
   'input-inline': have('shadcn.input', 'default', 'a row of shadcn.input (type=search; placeholder="Search...", grows) and shadcn.button label="Search"', ARRANGED),
   'input-required': have('shadcn.input', 'default', 'a column of a row (shadcn.field-text look title "Required Field", a destructive "*" as page text), shadcn.input (placeholder="This field is required"; required=true) and shadcn.field-text look description', ARRANGED),
   'input-badge': have('shadcn.input', 'default', 'a column of a row (shadcn.field-text look title "Webhook URL" growing, shadcn.badge variant=secondary label="Beta" at the end) and shadcn.input (placeholder="https://api.example.com/webhook")', ARRANGED),
@@ -222,7 +222,7 @@ export const PREVIEWS = {
   'marker-link-button': partial('shadcn.marker', 'look link exists for the first marker; the second is a button with lucide rotate-ccw (not in the icon table)'),
 
   // message
-  'message-header-footer': have('shadcn.message', 'header-footer', 'a column (32 px, 384 px at most) of two blocks: variant=muted header=show headerText="Olivia" footer="" and the text; align=end variant=default header="" footer=show footerText="Read Yesterday" and the text', ARRANGED),
+  'message-header-footer': partial('shadcn.message', 'two messages (look header-footer: muted with header "Olivia"; align=end with footer "Read Yesterday") match, except that the start message\'s bubble sits centred in its column on a centreMaxWidth site, where shadcn puts it at the left: bubble align=start writes nothing (bubble.ts:142)'),
 
   // native-select
   'native-select-demo': have('shadcn.native-select', 'default', 'placeholder="Select status"; options on props.options: todo "Todo", in-progress "In Progress", done "Done", cancelled "Cancelled"', `${FORM}; the kit draws the browser arrow, not shadcn's chevron (gap select-chevron)`),
@@ -274,7 +274,7 @@ export const PREVIEWS = {
   // textarea
   'textarea-demo': have('shadcn.textarea', 'default', 'placeholder="Type your message here."', FORM),
   'textarea-field': have('shadcn.textarea', 'default', 'a column of shadcn.field-text looks title ("Message") and description-above-control, and shadcn.textarea (placeholder="Type your message here.")', ARRANGED),
-  'textarea-invalid': have('shadcn.textarea', 'default', 'a column of shadcn.textarea (label="Message"; invalid=true) and shadcn.field-text look description', ARRANGED),
+  'textarea-invalid': partial('shadcn.textarea', 'a Field with data-invalid: the textarea draws invalid (red border), but its label stays dark where shadcn turns the FieldLabel destructive; the kit textarea\'s invalid setting does not colour its label (shadcn.field does)'),
   'textarea-button': have('shadcn.textarea', 'default', 'a column (8 px, items stretch) of shadcn.textarea and shadcn.button label="Send message" at the full width of the column', ARRANGED),
   'textarea-disabled': have('shadcn.textarea', 'default', 'label="Message"; placeholder="Type your message here."; disabled=true', FORM),
 
@@ -302,7 +302,7 @@ export const PREVIEWS = {
   'checkbox-table': partial('shadcn.checkbox', 'a checkbox in each header and row cell of a table, the first row selected and checked: the kit table cells hold text only, and the checkbox has no checked setting (gap checked-attribute)'),
   'collapsible-basic': partial('shadcn.collapsible', 'a Collapsible inside a Card: a full-width ghost trigger with a chevron that turns, and a panel holding text and an extra-small Learn More button; the kit collapsible has one fixed trigger and list and the card has no content slot'),
   'collapsible-settings': partial('shadcn.collapsible', 'a Collapsible of Field and Input settings inside a Card: the kit card has no content slot and the collapsible holds no controls'),
-  'field-textarea': partial('shadcn.field', 'the textarea has rows=4 (about 98 px tall) and the kit textarea is a fixed 64 px minimum: it has no rows setting (gap textarea-rows)'),
+  'field-textarea': partial('shadcn.field', 'the textarea has rows=4 (about 98 px tall) and the kit textarea draws 90 px: it has no rows setting (gap textarea-rows)'),
   'field-checkbox': partial('shadcn.field', 'checkboxes that start checked (no checked setting, gap checked-attribute), horizontal Fields with a description beside a checkbox, and a FieldSeparator between the two sets'),
   'field-radio': partial('shadcn.field', 'a radio group whose \'Monthly\' item starts checked: the kit radio group has no checked state (gap checked-attribute) and draws one label, not three items'),
   'field-switch': partial('shadcn.field', 'a Switch beside its label: the kit switch is a browser tick box, not a track and thumb (core has no switch)'),
