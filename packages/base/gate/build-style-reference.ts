@@ -21,7 +21,11 @@ export type RefStyle = (typeof STYLES)[number]
 type Flavour = 'base' | 'radix'
 
 /** `cn-*` names that have no rule in a style on purpose: hooks with no classes, and markers the shadcn CLI rewrites. A name with no rule that is not listed here is a typo, and the generator refuses it. */
-const HOOKS = new Set(['cn-font-heading', 'cn-rtl-flip', 'cn-menu-target', 'cn-card-action'])
+const HOOKS = new Set([
+  'cn-font-heading', 'cn-rtl-flip', 'cn-menu-target', 'cn-card-action',
+  // the accordion's root and its trigger icon carry a cn-* name for the CLI and no rule in any style (style-nova.css has .cn-accordion-item, -trigger, -content and -content-inner)
+  'cn-accordion', 'cn-accordion-trigger-icon',
+])
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
 const MARKERS = /^(group|peer|@container)(\/|$)/
@@ -75,9 +79,9 @@ function loadTs(): any {
   for (const t of tries)
     try {
       const m = t()
-      if (typeof m.createSourceFile === 'function') return (tsCache = m)
+      if (typeof m.createSourceFile === 'function' && String(m.version).startsWith('5.')) return (tsCache = m) // 5.x only: another major may parse JSX differently
     } catch {}
-  throw new Error('the reader needs the TypeScript 5.x compiler API: the installed typescript has none (7.x) and TAILWIND_MERGE_DIR does not point at a tree that holds typescript 5.x (the spike used core/packages-private/render-compare)')
+  throw new Error('the reader needs the TypeScript 5.x compiler API: the installed typescript has none (7.x) and TAILWIND_MERGE_DIR does not point at a tree that holds typescript 5.x (5.9.3 was used) (the spike used core/packages-private/render-compare)')
 }
 
 export type CvaTable = { base: string; variants: Record<string, Record<string, string>> }
@@ -248,7 +252,8 @@ export type Classes = {
 export function classesOf(src: Source, t: Tools): Classes {
   const here = where(src.file)
   const cvaOf = (name: string | undefined, picks: string): CvaTable => {
-    const names = [...src.cva.keys()]
+    // a refused cva counts: a nameless lookup beside one good and one refused table must not take the good one, and a file with only a refused table must say why
+    const names = [...src.cva.keys(), ...[...src.bad.keys()].filter((k) => k.startsWith('cva:') && k !== 'cva:?').map((k) => k.slice(4))]
     const n = name ?? (names.length === 1 ? names[0] : undefined)
     if (!n) throw new Error(`${here}: ${picks}: the file has ${names.length ? `${names.length} cva tables (${names.join(', ')}): name one` : 'no cva table'}`)
     if (src.bad.has(`cva:${n}`)) throw new Error(`${here}: cva ${n}: ${src.bad.get(`cva:${n}`)}`)
@@ -336,6 +341,21 @@ ${card(true)}
   },
 }
 
+/** What the Nova and Rhea accordion's `data-open:animate-accordion-down data-closed:animate-accordion-up` need. The pin holds no tailwind.css: the keyframes are the ones `shadcn eject` writes (apps/v4/content/docs/(root)/cli.mdx), the 0.2s ease-out is SOURCE.md's accordion note (tw-animate-css). The pages are static, so nothing plays: this only gives the classes a rule, as the generator requires. */
+const ACCORDION_CSS = `
+@theme inline {
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  @keyframes accordion-down {
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto)); }
+  }
+  @keyframes accordion-up {
+    from { height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto)); }
+    to { height: 0; }
+  }
+}
+`
 /** The theme of a style: the new-york theme (neutral colours, radius default) with the radius scale above `xl` and a note on the font. */
 export function themeOf(newYorkTheme: string, style: RefStyle): string {
   const xl = '  --radius-xl: calc(var(--radius) * 1.4);\n'
@@ -344,7 +364,7 @@ export function themeOf(newYorkTheme: string, style: RefStyle): string {
   return newYorkTheme.replace(
     xl,
     `${xl}  --radius-2xl: calc(var(--radius) * 1.8);\n  --radius-3xl: calc(var(--radius) * 2.2);\n  --radius-4xl: calc(var(--radius) * 2.6);\n`,
-  ).replace(
+  ).concat(ACCORDION_CSS).replace(
     ' */\n@custom-variant',
     `\n   ${style} adds: --radius-2xl, -3xl, -4xl (SOURCE.md, "Reference pages of nova and rhea": the pin has no globals.css; 18, 22 and 26 px at --radius 0.625rem).
    Font: the preset names ${font}; the gate draws both sides in the system stack below, because a page naming it would draw differently on a machine that has it (core's font list has ${style === 'rhea' ? 'Inter' : 'no Geist'}). */

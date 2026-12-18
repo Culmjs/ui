@@ -34,7 +34,8 @@ function answers(cls: string, cell: string[], trees: string): boolean | undefine
   if (c === 'transition-transform') return transition('transform')
   if (/^duration-\d+$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
   if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`)
-  if (/^(animate-(in|out)|fade-(in|out)|zoom-(in|out)|slide-(in|out))/.test(c)) return trees.includes('"opening":true')
+  // the accordion's panel slides open and closed: `transition.opening` on the item (src/blocks/accordion.ts), 200 ms ease-out like the keyframes themselves (checked by opening.spec.ts in the browser)
+  if (/^(animate-(in|out|accordion-(down|up))|fade-(in|out)|zoom-(in|out)|slide-(in|out))/.test(c)) return trees.includes('"opening":true')
   return undefined
 }
 
@@ -69,5 +70,7 @@ test('the check is not vacuous: a block with no transition does not answer trans
   assert.equal(answers('transition-all', ['transition-all', 'duration-200'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), false)
   assert.equal(answers('transition-all', ['transition-all'], '{"transition":{"what":"all","ms":150,"ease":"snappy"}}'), false)
   assert.equal(answers('data-[state=open]:animate-in', [], '{"transition":{}}'), false)
+  assert.equal(answers('data-open:animate-accordion-down', [], '{"transition":{"opening":true}}'), true)
+  assert.equal(answers('data-closed:animate-accordion-up', [], '{"transition":{}}'), false)
   assert.equal(answers('motion-banana', [], '{}'), undefined)
 })

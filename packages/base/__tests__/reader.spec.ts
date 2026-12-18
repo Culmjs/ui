@@ -9,6 +9,7 @@ import { classesOf, readSource, type Source } from '../gate/build-style-referenc
 // It needs the TypeScript 5.x compiler API from TAILWIND_MERGE_DIR's tree; the real-file tests also need SHADCN_SRC (a checkout at the pin).
 const needTs = process.env.TAILWIND_MERGE_DIR ? false : 'TAILWIND_MERGE_DIR is not set (the reader needs typescript 5.x from there)'
 const needSrc = needTs || (process.env.SHADCN_SRC ? false : 'SHADCN_SRC is not set')
+if (needSrc) console.warn(`reader.spec.ts: ${needSrc}: the reader guard is SKIPPED. Set SHADCN_SRC and TAILWIND_MERGE_DIR (STYLES.md, Setup) before you hand a block over.`)
 const UI = () => join(process.env.SHADCN_SRC!, 'apps/v4/registry/bases/base/ui')
 
 // ---------- what the reader refuses: a fixture file per case ----------
@@ -59,6 +60,17 @@ test('a cva it cannot name throws; a second cva is read under its own name', { s
   assert.equal(classesOf(two, tools).cva('bVariants', { size: 'sm' }), 'b b-sm')
   const compound = readSource(fixture('compound', `const xVariants = cva("x", { variants: { v: { a: "a" } }, compoundVariants: [{ v: "a", class: "z" }] })`))
   assert.throws(() => classesOf(compound, tools).cva('xVariants', { v: 'a' }), /compound\.tsx: cva xVariants: has compoundVariants/)
+})
+
+test('a refused cva is counted: a nameless lookup beside one good and one refused table throws, and a file with only a refused table says why', { skip: needTs }, () => {
+  const mixed = readSource(
+    fixture('mixed', `const buttonVariants = cva("b", { variants: { size: { sm: "b-sm" } }, compoundVariants: [{ size: "sm", class: "z" }] })\nconst iconVariants = cva("icon", { variants: { size: { sm: "size-3" } } })`),
+  )
+  assert.throws(() => classesOf(mixed, tools).cva(undefined, { size: 'sm' }), /mixed\.tsx: size sm: the file has 2 cva tables \(iconVariants, buttonVariants\): name one/)
+  assert.throws(() => classesOf(mixed, tools).cva('buttonVariants', { size: 'sm' }), /cva buttonVariants: has compoundVariants/)
+  assert.equal(classesOf(mixed, tools).cva('iconVariants', { size: 'sm' }), 'icon size-3')
+  const only = readSource(fixture('only', `const xVariants = cva("x", { variants: { v: { a: "a" } }, compoundVariants: [] })`))
+  assert.throws(() => classesOf(only, tools).variant('a', 'b'), /only\.tsx: cva xVariants: has compoundVariants/)
 })
 
 test('className: cn(...) in useRender is read under its state.slot, and a cva call in it is a `via`', { skip: needTs }, () => {
