@@ -248,8 +248,8 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.attachment': 6_405,
   'shadcn.attachment-group': 7_917,
   'shadcn.separator': 2_679,
-  'shadcn.skeleton': 2_711,
-  'shadcn.spinner': 2_554,
+  'shadcn.skeleton': 2_873,
+  'shadcn.spinner': 2_696,
   'shadcn.field-layout': 4_155,
   'shadcn.field-text': 2_708,
   'shadcn.field-separator': 3_152,
@@ -283,7 +283,8 @@ test('css bytes per page: the empty page and each block alone are pinned', () =>
 // 52,781 after the text controls' transition and the table rows' (+1,309 over 51,472: the control rules, the dialog's two fields, the form's, the table's).
 // 53,157 B on core beta10 b4df5d50 (+376 over 52,781: the accordion's two item classes each gain 188 B, the details rules now name interpolate-size in the @supports, carry the delay on content-visibility and an open rule with `overflow:visible` and the `overflow 0s allow-discrete` transition; the accordion alone is 5,549 B against 5,173; no other block moved).
 // 53,540 B on core beta10 952ca886 (+383 over 53,157: the ::backdrop rules of the dialog layer, once for the dialog and the alert dialog).
-const ALL_BLOCKS_PAGE = 53_540
+// 53,857 B with M4a (+317 over 53,540: the spinner's and the skeleton's loops are css now: a keyframe rule and an animation rule each, the spinner +142 and the skeleton +162 alone; the page loses the motion script, which was never counted here).
+const ALL_BLOCKS_PAGE = 53_857
 test('css bytes per page: one page holding every block is over the ceiling, pinned at its measured size', (t) => {
   // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -326,30 +327,23 @@ test('css bytes per page: the kit page with two cards is over the ceiling, pinne
 })
 test.todo('gap page-css-ceiling: the kit page with two cards (with-card-action, with-action) is 25542 B, 9542 over core\'s 16,000 B per-page css ceiling')
 
-// Core's motion runtime (the spinner's turn, the skeleton's pulse, the uploading attachment's spinner) is a script of the page, not css: the 16,000 B css ceiling does not count it (the css pins above did not move when the motion arrived; the progress bar's grow-on-load is a CSS animation, below).
-// It counts against core's own script ceilings, `timelineScript` (8,192 B; compile/budgets.ts) and `sharedScripts` (base + states + timeline, 21,853 B). One copy serves every motion on a page, and it is 5,121 B when the page only fades and 7,655 B once it rotates an svg.
-// The page then carries about 8 KB of HTML more than the same page drawn still (spinner 11,831 B against 3,803 B; the skeleton 9,283 B). Only these blocks, and only the uploading state of the attachment, load it.
-const TIMELINE = 8_192
-const SHARED = 21_853
+// The loops are core's CSS `animate` (spin, pulse, shimmer: beta10 Task 1.10), not its motion runtime: the spinner, the skeleton and the uploading attachment carry a keyframe rule and an animation rule in the css (which the 16,000 B ceiling counts) and no script.
+// Before M4 the spinner loaded core's motion script (7,655 B, 11,831 B of HTML against 3,803 B drawn still) and the skeleton 5,121 B (9,283 B of HTML); no page of the kit loads it now.
 const timeline = (...nodes: Node[]): number | undefined => {
   const site = emptySite('Ada', LOOK)
   site.pages[0].root.children = nodes
   const page = compilePage(site, 'home', { registry })
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
-  const s = page.stats.scriptBytes
-  if (s.timeline !== undefined) assert.ok(s.timeline <= TIMELINE && s.base + s.states + s.timeline <= SHARED, JSON.stringify(s))
-  return s.timeline
+  return page.stats.scriptBytes.timeline
 }
-test('core\'s motion runtime: the spinner is 7,655 B of script, the skeleton 5,121 B, the uploading attachment the spinner\'s, and one copy serves them together', () => {
-  assert.equal(timeline(block('shadcn.spinner', 'default', 'sn1')), 7_655)
-  assert.equal(timeline(block('shadcn.skeleton', 'line', 'sk1')), 5_121)
-  assert.equal(timeline(block('shadcn.attachment', 'default', 'at1', { state: 'uploading' })), 7_655)
-  assert.equal(timeline(block('shadcn.spinner', 'muted', 'sn1'), block('shadcn.skeleton', 'card', 'sk1'), block('shadcn.attachment', 'default', 'at1', { state: 'uploading' })), 7_655)
+test('the spinner, the skeleton and the uploading and processing attachment loop in css: no page loads core\'s motion script', () => {
+  assert.equal(timeline(block('shadcn.spinner', 'default', 'sn1')), undefined)
+  assert.equal(timeline(block('shadcn.skeleton', 'line', 'sk1')), undefined)
+  for (const s of ['uploading', 'processing']) assert.equal(timeline(block('shadcn.attachment', 'default', 'at1', { state: s })), undefined, s)
+  assert.equal(timeline(block('shadcn.spinner', 'muted', 'sn1'), block('shadcn.skeleton', 'card', 'sk1'), block('shadcn.attachment', 'default', 'at1', { state: 'uploading' })), undefined)
 })
-test('core\'s motion runtime: no other block loads it, and the attachment loads it in the uploading state only', () => {
-  const loaders = IDS.filter((id) => timeline(...pageOf([id])) !== undefined)
-  assert.deepEqual(loaders, ['shadcn.skeleton', 'shadcn.spinner'])
-  for (const s of ['idle', 'processing', 'error', 'done']) assert.equal(timeline(block('shadcn.attachment', 'default', 'at1', { state: s })), undefined, s)
+test('no block loads the motion runtime; the progress bar\'s grow-on-load is one finite motion on one box, a CSS animation', () => {
+  assert.deepEqual(IDS.filter((id) => timeline(...pageOf([id])) !== undefined), [])
   // the progress bar's grow-on-load is one finite motion on one box: a CSS animation (a keyframe rule, +213 B of css, the pin below), not the runtime
   assert.equal(timeline(block('shadcn.progress', 'default', 'pg1')), undefined)
   // the default look alone is 3,336 B, +213 over still (3,123 B; the table above holds static, 3,509 B): the keyframe rule and the animation on the fill
