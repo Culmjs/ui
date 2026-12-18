@@ -34,4 +34,19 @@ A `have` row must name a block the plug-in registers, and a look that block has.
 
 ## The site
 
-`npm run parity -- <outDir>` draws the parity site from `names.json` (`scripts/parity-site.mts`; the exact settings of each built cell are in `scripts/parity-have.mts`). It builds a Culm site of small frame pages, then writes the html into `<outDir>/dist`. Serve `dist` over http on loopback only, for example `python3 -m http.server 8765 --bind 127.0.0.1` from inside `dist` (a page reads its frames to size them). `__tests__/parity-site.spec.ts` checks the pages and counts; `__browser__/parity-site.spec.ts` loads every built cell's frame in Chrome.
+`npm run parity -- <outDir>` draws the docs and gallery from `names.json`, laid out under shadcn's routes (own words and design; the MIT notice and the "not affiliated" line stay):
+
+| Route | What it holds |
+| --- | --- |
+| `/` | the overview: totals and each section's counts |
+| `/docs/`, `/docs/installation/`, `/docs/theming/`, `/docs/dark-mode/` | the kit's own pages |
+| `/docs/components/<name>/`, `/docs/ai-elements/<name>/` | one page per component or AI element, examples in shadcn's order under shadcn's headings |
+| `/docs/<changelog, forms, helpers, react, utils, rtl, dark-mode>/...` | the other docs pages that have examples |
+| `/blocks/`, `/blocks/<category>/` | the screens by category |
+| `/charts/`, `/charts/<type>/` | the charts by type |
+| `/themes/`, `/colors/`, `/examples/<app>/`, `/create/<page>/` | themes, the Tailwind palettes, the example apps, styles/fonts/icon libraries |
+| `/view/<style>/<name>/` | one frame per example per style, the page a cell's iframe loads |
+
+The sidebar follows shadcn's `meta.json` order, kept in `parity/docs-order.json`. One Culm site is built per style (`<outDir>/builds/<style>`, one site one style); the pages of each go to `dist/view/<style>/`. The top bar's Style, Theme and Mode pickers re-point every frame on the page at another style's build, or repaint it with a Look's colours; the pick is kept across pages. A built cell the kit has not drawn in the picked style says so (the frame is New York's drawing). The exact settings of each built cell are in `scripts/parity-have.mts`; a row that becomes `have` in `names.json` gets its frame and chip with no site change. `/colors/` and `/examples/` have no rows in `names.json`; their cells are listed in `scripts/parity-routes.mts` and are always not built.
+
+Serve `<outDir>/dist` over http on loopback only, for example `python3 -m http.server 8765 --bind 127.0.0.1` from inside `dist` (a page reads its frames to size them). `__tests__/parity-site.spec.ts` checks the routes, cells, sidebar order, frames and picker; `__browser__/parity-site.spec.ts` loads every frame in each style in Chrome and drives the picker.
