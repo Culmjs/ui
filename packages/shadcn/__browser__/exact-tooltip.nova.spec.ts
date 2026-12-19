@@ -1,4 +1,4 @@
-import { nth, popupSuite } from './exact-popup.ts'
+import { nth, popupSuite } from './exact-anchored.ts'
 
 // nova's tooltip against packages/base/gate/reference/shadcn-nova/tooltip.html: 1 the closed trigger, 2 to 5 the trigger with the tooltip open on top, bottom, left and right (the docs' demo and its sides). The open ones are reached by `At first: open`; the click on the first trigger moves the pointer, after which the gate waits for the opening to settle.
 const open = (look: string) => ({ look, set: { state: 'on' } })

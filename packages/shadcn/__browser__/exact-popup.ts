@@ -2,101 +2,76 @@ import test, { before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
-import type { Node } from '@culmjs/core'
 import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
-import { buildReference, gate, MAX_OVER, type Cell, type State } from '@culmjs/ui-base'
-import { PIN_SLACK, type Gap } from './exact-style.ts'
+import { buildReference, gate, MAX_OVER, type Cell } from '@culmjs/ui-base'
 
-// The exact specs of a popup block (shadcn.popover, hover-card, tooltip, dropdown-menu) in one style: the kit's page against the style's reference page (packages/base/gate/reference/shadcn[-<style>]/<page>.html),
-// 1280, 834 and 390 px, light and dark, MAX_OVER 10. A reference page is static markup with the popup open (R7); the kit's popup is reached the way a visitor reaches it: `click` is a real mouse click on a selector of the Culm page, or `reach` runs a step in the page
-// (a hover or a focus is not a click, and the gate blurs and moves the pointer away before each shot: a popup that a hover shows is held open by the state it writes, see `hold`).
-const dirOf = (s: StyleName) => (s === 'new-york' ? 'shadcn' : `shadcn-${s}`)
-const REF = (style: StyleName) => new URL(`../../base/gate/reference/${dirOf(style)}/`, import.meta.url)
-export const refPage = (style: StyleName, name: string) => buildReference(readFileSync(new URL(`${name}.html`, REF(style)), 'utf8'), readFileSync(new URL('theme.css', REF(style)), 'utf8'))
+// The exact specs of the toast and sonner blocks against packages/base/gate/reference/shadcn[-<style>]/<block>.html. A toast is a layer in the top layer, one at a time, so each cell of the page is its own gate run:
+// the Culm page holds one block with its setting writes and `open` (the toast shows at load), the reference cell is the `data-cell` card. The popover's transition is switched off on the Culm page, so the shot is of the toast at rest, not the slide
+// (the slide is measured by popup-motion.spec.ts). The selector names both: `[popover] > *` is the card on the Culm page, `[data-cell="n"]` on the reference page.
+const REF = (style: StyleName) => new URL(`../../base/gate/reference/${style === 'new-york' ? 'shadcn' : `shadcn-${style}`}/`, import.meta.url)
 
-/** `main > div > :nth-child(n)`: the n-th cell of the page's column (the reference's wrapper, the kit's block). */
-export const nth = (n: number) => `main > div > :nth-child(${n})`
-
-export type PopupCell = {
-  name: string
-  /** one selector for both pages: `reference, culm` (only one of them matches on a page) */
-  selector: string
-  states?: State[]
-  focus?: string
-  /** selectors of the Culm page clicked with a real mouse click, in order, before the shots */
-  click?: string[]
-}
-export type PopupSuite = {
-  /** `shadcn.popover` */
-  block: string
-  /** the reference file, without `.html` */
-  page: string
-  /** the column's `items-*`: start (the default) or center (a hover card and a tooltip sit centred on the trigger) */
-  align?: 'start' | 'center'
-  /** the vertical margin of each block, top and bottom (the reference's `my-10` or `mb-40`): room for a tooltip or a menu */
-  margin?: number | [number, number]
-  /** one entry per child of the column: the look and settings of the block */
-  blocks: { look: string; set?: Record<string, string> }[]
-  cells: PopupCell[]
-  /** the pinned count of a cell core cannot draw in this style: `(cell name, cell)` */
-  gap?: Gap
-  todos?: string[]
-}
-
-/** A pin table by cell name, then scheme: `popupPins({ 'closed trigger': { light: 48, dark: 18 } })` is a `Gap`; the count is the same at every width. */
-export const popupPins = (table: Record<string, { light: number; dark: number }>): Gap => (name, c) => table[name]?.[c.scheme]
-
-const failures = (cells: Cell[], pin: (c: Cell) => number | undefined, label: string) =>
+export type PopupCell = { name: string; settings: Record<string, string | boolean>; pause?: number }
+const fails = (cells: Cell[], pin: (c: Cell) => number | undefined = () => undefined) =>
   cells.flatMap((c) => {
-    if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over}`)
-    const pinned = pin(c)
-    const limit = pinned === undefined ? MAX_OVER : Math.max(MAX_OVER, pinned + PIN_SLACK)
-    return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${pinned === undefined ? '' : ` (pinned ${pinned}, limit ${limit})`}`] : []
+    const p = pin(c)
+    const limit = p === undefined ? MAX_OVER : Math.max(MAX_OVER, p + 10)
+    if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${c.state} ${c.scheme} ${c.width} ${c.over}`)
+    return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${p === undefined ? '' : ` (pinned ${p}, limit ${limit})`}`] : []
   })
 
-/** The page of the blocks in a column, padded 24 and 16 apart, aligned to the start (the reference column is `flex flex-col items-start gap-4 p-6`). */
-export function popupPage(style: StyleName, suite: Pick<PopupSuite, 'block' | 'blocks' | 'align' | 'margin'>, edit: (root: Node, i: number) => void = () => {}): string {
+export function popupSuite(style: StyleName, block: 'toast' | 'sonner', cells: PopupCell[], opts: { pins?: Record<number, Partial<Record<number, number>>>; todos?: string[] } = {}) {
+  for (const t of opts.todos ?? []) test.todo(t)
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
   const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
-  const site = emptySite('Ada', look)
-  const root = site.pages[0].root
-  root.style = { base: { padding: 24, gap: 16, align: suite.align ?? 'start' } }
-  root.children = suite.blocks.map((b, i) => {
-    const r = insertBlock(registry, suite.block, b.look, `p${i + 1}`)
-    assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
-    let node = r.root as Node
-    for (const [k, v] of Object.entries(b.set ?? {})) {
-      const s = applySetting(registry, node, k, v)
-      assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
-      node = s.root as Node
-    }
-    if (suite.margin) node.style = { ...node.style, base: { ...node.style!.base, margin: Array.isArray(suite.margin) ? [suite.margin[0], 0, suite.margin[1], 0] : [suite.margin, 0, suite.margin, 0] } }
-    edit(node, i)
-    return node
+  let reference: string
+  before(async () => {
+    reference = await buildReference(readFileSync(new URL(`${block}.html`, REF(style)), 'utf8'), readFileSync(new URL('theme.css', REF(style)), 'utf8'))
   })
-  const compiled = compilePage(site, 'home', { registry })
-  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
-  return compiled.html
+
+  function culmPage(settings: Record<string, string | boolean>): string {
+    const site = emptySite('Ada', look)
+    const r = insertBlock(registry, `shadcn.${block}`, 'default', 'b1')
+    assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+    let root = r.root
+    for (const [k, v] of Object.entries({ open: true, ...settings })) {
+      const s = applySetting(registry, root, k, v)
+      assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+      root = s.root
+    }
+    site.pages[0].root.children = [root]
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled.problems))
+    return compiled.html.replace('</head>', '<style>[popover]{transition:none!important}</style></head>')
+  }
+
+  for (const [i, c] of cells.entries())
+    test(`${style} shadcn.${block} ${c.name} matches shadcn in every cell`, { timeout: 180_000 }, async () => {
+      // the reference page holds every cell: its scrollbar would narrow the toast at 390 px (the toast is fixed to the viewport), so a page shows only the cell under test
+      const only = `<style>main > div > :not(:has([data-cell="${i + 1}"])){display:none!important}</style></head>`
+      const out = await gate({ reference: reference.replace('</head>', only), culm: culmPage(c.settings), selector: `[popover] > *, [data-cell="${i + 1}"]`, states: ['rest'], ...(c.pause === undefined ? {} : { pause: c.pause }) })
+      assert.equal(out.length, 6)
+      assert.deepEqual(fails(out, (cell) => opts.pins?.[i]?.[cell.width]), [])
+    })
+  return { culmPage, registry, look }
 }
 
-export function popupSuite(style: StyleName, suite: PopupSuite): { page: () => string; reference: () => string } {
-  let reference = ''
-  let page = ''
-  before(async () => {
-    reference = await refPage(style, suite.page)
-    page = popupPage(style, suite)
-  })
-  const gap = suite.gap ?? (() => undefined)
-  for (const cell of suite.cells)
-    test(`${style} ${suite.page}: ${cell.name} matches shadcn in every cell`, { timeout: 240_000 }, async () => {
-      const states = cell.states ?? ['rest']
-      const cells = await gate({ reference, culm: page, selector: cell.selector, states, ...(cell.focus ? { focus: cell.focus } : {}), ...(cell.click ? { click: cell.click } : {}) })
-      assert.equal(cells.length, 6 * states.length)
-      assert.deepEqual(failures(cells, (c) => gap(cell.name, c), `${style} ${cell.name}`), [])
-    })
-  for (const t of suite.todos ?? []) test.todo(t)
-  return { page: () => page, reference: () => reference }
-}
+export const TOAST_CELLS: PopupCell[] = [
+  { name: 'basic', settings: { showAction: '' } },
+  { name: 'with an action', settings: { showAction: 'show' } },
+  { name: 'success', settings: { showAction: '', type: 'success' } },
+  { name: 'info', settings: { showAction: '', type: 'info' } },
+  { name: 'warning', settings: { showAction: '', type: 'warning' } },
+  { name: 'error', settings: { showAction: '', type: 'error' } },
+  { name: 'loading', settings: { showAction: '', type: 'loading' }, pause: 0 },
+]
+export const SONNER_CELLS: PopupCell[] = [
+  { name: 'demo (description and Undo)', settings: {} },
+  { name: 'default', settings: { showDescription: '', showAction: '' } },
+  { name: 'success', settings: { showDescription: '', showAction: '', type: 'success' } },
+  { name: 'info', settings: { showDescription: '', showAction: '', type: 'info', title: 'Be at the area 10 minutes before the event time' } },
+  { name: 'warning', settings: { showDescription: '', showAction: '', type: 'warning', title: 'Event start time cannot be earlier than 8am' } },
+  { name: 'error', settings: { showDescription: '', showAction: '', type: 'error', title: 'Event has not been created' } },
+]

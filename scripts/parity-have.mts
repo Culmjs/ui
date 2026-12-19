@@ -26,6 +26,7 @@ const ALERT_DIALOG = { label: 'Show Dialog', title: 'Delete this file?', descrip
 const FRUIT: [string, string][] = [['apple', 'Apple'], ['banana', 'Banana'], ['blueberry', 'Blueberry']]
 const crumbs = { label1: 'Home', link1: link('/'), label2: 'Components', link2: link('/docs/components'), page: 'Breadcrumb' }
 const check = { label: 'Accept terms and conditions' }
+const DENSITY: [string, string][] = [['one', 'Default'], ['two', 'Comfortable'], ['three', 'Compact']]
 const typo = (look: string) => one('shadcn.typography', look)
 
 // Field's containers, as the kit's own shadcn.field-layout draws them: a Field is 12 px between its parts, a FieldGroup 28, a FieldSet 24 (new-york; the styles lanes move these).
@@ -49,6 +50,15 @@ export const HAVE: Record<string, Group> = {
   'accordion-demo': one('shadcn.accordion', 'faq', ACCORDION),
   'accordion-basic': one('shadcn.accordion', 'faq', ACCORDION),
   'accordion-multiple': one('shadcn.accordion', 'faq', { open: '1', group: '' }), // an empty group lets several stay open
+  'carousel-demo': one('shadcn.carousel', 'default'),
+  'carousel-size': one('shadcn.carousel', 'size'),
+  'carousel-spacing': one('shadcn.carousel', 'spacing'),
+  'carousel-orientation': one('shadcn.carousel', 'vertical'),
+  'sonner-demo': one('shadcn.sonner', 'default', { label: 'Show Toast', title: 'Event has been created', description: 'Sunday, December 03, 2023 at 9:00 AM', actionLabel: 'Undo' }),
+  'sonner-description': one('shadcn.sonner', 'default', { label: 'Show Toast', title: 'Event has been created', description: 'Monday, January 3rd at 6:00pm', showAction: '' }),
+  'sonner-position': rowOf(...[['top-left', 'Top Left'], ['top-center', 'Top Center'], ['top-right', 'Top Right'], ['bottom-left', 'Bottom Left'], ['bottom-center', 'Bottom Center'], ['bottom-right', 'Bottom Right']].map(([position, label]) => b('shadcn.sonner', 'default', { position, label, title: 'Event has been created', showDescription: '', showAction: '' }))),
+  'toast-demo': one('shadcn.toast', 'default', { label: 'Show Toast', title: 'Event created', description: 'Sunday, December 3 at 9:00 AM' }),
+  'toast-types': rowOf(...[['success', 'Success', 'Event created'], ['info', 'Info', 'Be at the area 10 minutes before the event time'], ['warning', 'Warning', 'Event start time cannot be earlier than 8am'], ['error', 'Error', 'Event has not been created'], ['loading', 'Loading', 'Creating the event']].map(([type, label, title]) => b('shadcn.toast', 'default', { type, label, title, description: '' }))),
   'alert-destructive': one('shadcn.alert', 'with-icon', { variant: 'destructive', icon: 'alert-circle', title: 'Payment failed', description: 'Check the card details and try again.' }),
   'alert-dialog-demo': one('shadcn.alert-dialog', 'default', ALERT_DIALOG),
   'alert-dialog-basic': one('shadcn.alert-dialog', 'default', ALERT_DIALOG),
@@ -80,6 +90,13 @@ export const HAVE: Record<string, Group> = {
   'checkbox-invalid': one('shadcn.checkbox', 'default', { ...check, invalid: true }),
   'checkbox-basic': one('shadcn.checkbox', 'default', check),
   'checkbox-disabled': one('shadcn.checkbox', 'default', { label: 'Enable notifications', disabled: true }),
+  'radio-group-demo': one('shadcn.radio-group', 'default', { label: '', value: 'two' }, DENSITY),
+  'radio-group-disabled': one('shadcn.radio-group', 'default', { label: '', value: 'two', disabled: true }, DENSITY),
+  'switch-demo': one('shadcn.switch', 'default', { label: 'Airplane Mode' }),
+  'switch-disabled': one('shadcn.switch', 'default', { label: 'Airplane Mode', disabled: true }),
+  'switch-sizes': rowOf(b('shadcn.switch', 'default', { label: 'Default' }), b('shadcn.switch', 'default', { label: 'Small', size: 'sm' })),
+  'slider-demo': one('shadcn.slider', 'default', { value: 50, min: 0, max: 100, step: 1 }),
+  'slider-disabled': one('shadcn.slider', 'default', { value: 50, min: 0, max: 100, step: 1, disabled: true }),
   'input-basic': one('shadcn.input', 'default', { placeholder: 'Enter text' }),
   'input-demo': field(control({ label: 'API Key', type: 'password', placeholder: 'sk-...' }), description('Your API key is encrypted and stored securely.')),
   'input-field': field(control({ label: 'Username', placeholder: 'Enter your username' }), description('Choose a unique username for your account.')),

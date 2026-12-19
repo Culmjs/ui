@@ -46,3 +46,10 @@ test('motionOf: one list per cell, variants stripped, and only the classes that 
 </main>`
   assert.deepEqual(motionOf(page), [['transition-all'], ['[&_svg]:transition-none', 'data-[state=open]:animate-in', 'duration-200', 'ease-out', 'fade-in-0'], []])
 })
+
+// The site applies `.cn-field-title` (`leading-snug text-sm`) as css, where leading-snug wins; a cn() merge would drop it. The generator keeps it (siteOrder), and only for a leading-* written before a text size.
+for (const style of ['nova', 'rhea'])
+  test(`${style}: the field title keeps leading-snug, and a label's leading-none after text-sm is untouched`, () => {
+    assert.match(read(`shadcn-${style}/field-text.html`), /data-slot="field-label" class="[^"]*\btext-sm\b[^"]*\bleading-snug\b/)
+    assert.match(read(`shadcn-${style}/label.html`), /class="gap-2 text-sm leading-none font-medium/)
+  })

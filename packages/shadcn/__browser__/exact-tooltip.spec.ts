@@ -1,4 +1,4 @@
-import { nth, popupSuite } from './exact-popup.ts'
+import { nth, popupSuite } from './exact-anchored.ts'
 
 // New York's tooltip against packages/base/gate/reference/shadcn/tooltip.html: 1 the closed trigger, 2 the trigger and the open tooltip on top (the docs' demo, with the arrow). The other sides are not written in New York's page (gap tooltip-sides-new-york).
 popupSuite('new-york', {

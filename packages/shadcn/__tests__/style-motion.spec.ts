@@ -22,7 +22,7 @@ const bare = (tok: string) => {
 }
 
 /** Does the block's JSON hold what the class asks for? `undefined`: this table does not know the class, which fails like an answer that is missing. `cell` is the cell's classes (a transition's duration is the cell's `duration-*`). */
-function answers(cls: string, cell: string[], trees: string): boolean | undefined {
+function answers(cls: string, cell: string[], trees: string, writes = ''): boolean | undefined {
   const c = bare(cls)
   // a popup's cell (tw-animate's `animate-in`): its `duration-N` is the popup's opening, not the trigger's transition-all, which keeps Tailwind's 150 ms
   const popup = cell.some((x) => bare(x) === 'animate-in')
@@ -33,6 +33,13 @@ function answers(cls: string, cell: string[], trees: string): boolean | undefine
   if (c === 'transition-none') return true // nothing moves
   // `animate-none!` (a translucent menu, cn-menu-translucent): the opening classes of the same cell are switched off, so the block must have no opening
   if (cell.some((x) => bare(x) === 'animate-none!') && /^(animate-|fade-|zoom-|slide-|duration-)/.test(c)) return !trees.includes('"opening":true')
+  // the toast (Base UI): its card slides in and out in 500 ms, `[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),...]` (the kit: `transform` 500 ms `out` with `opening` on the layer; core's curves have no 0.22,1,0.36,1: gap toast-ease)
+  const slides = cell.some((x) => x.startsWith('[transition:transform_500ms'))
+  if (slides && (c.startsWith('[transition:transform_500ms') || c.startsWith('ease-[cubic-bezier(0.22,1,0.36,1)]'))) return trees.includes('"transition":{"what":"transform","ms":500,"ease":"out","opening":true}')
+  // the content's opacity moves only for a toast behind another or an expanded stack (`data-behind:opacity-0 data-expanded:opacity-100`): the kit shows one toast (gap toast-stack), so there is nothing to move
+  if (slides && c === 'transition-opacity') return true
+  // the toast's own buttons keep their 150 ms, though the cell names an ease for the card
+  if (slides && c === 'transition-all') return trees.includes('"transition":{"what":"all","ms":150,"ease":"smooth"')
   // the accordion's trigger is transition-all (150 ms) beside the panel's animate-accordion-*: the kit has one transition on the item, `all` 200 ms ease-out with `opening` (a summary takes no transition of its own: gap accordion-trigger-motion)
   if (c === 'transition-all' && cell.some((x) => /^(data-\S+:)?animate-accordion-/.test(x))) return /"transition":\{"what":"all","ms":\d+,"ease":"out","opening":true\}/.test(trees)
   if (c === 'transition-all') return transition('all')
@@ -40,10 +47,15 @@ function answers(cls: string, cell: string[], trees: string): boolean | undefine
   // transition-[color,box-shadow] (the text controls of new-york and rhea): the kit writes `all`, because core's `colour` has no box-shadow (src/blocks/text-control.ts); the border and fill ease too, where shadcn's change at once
   if (c === 'transition-[color,box-shadow]') return transition('all')
   if (c === 'transition-opacity') return transition('opacity')
+  // transition-shadow (the checkbox of new-york and rhea): the kit writes `all` 150 ms on the control (core's `colour` has no box-shadow), so the border and the fill ease too, where shadcn's change at once
+  if (c === 'transition-shadow') return transition('all')
+  // the switch's thumb (transition-transform): core slides it as the `margin-inline-start` of the thumb with the node's own transition (`all`), so it is the switch's `transition-all`, same duration
+  if (c === 'transition-transform' && trees.includes('"input":"switch"')) return transition('all')
   // the accordion chevron (transition-transform duration-200): core's `turn` on the summary icon, `markerMs` ms (its curve is CSS ease, shadcn's cubic-bezier(0.4,0,0.2,1): gap accordion-trigger-motion)
   if (c === 'transition-transform') return transition('transform') || (trees.includes('"turn":true') && trees.includes(`"markerMs":${duration}`))
   if (/^duration-\d+$/.test(c)) return popup ? trees.includes(`"ms":${named},"ease":"out","opening":true`) : cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks; a popup's is its opening's
-  if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`)
+  // in a tree (`"animate":"spin"`) or written by a setting (`writes`: the attachment's spinner turns only in the uploading state, `"spinner.style.base.animate":"spin"`)
+  if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`) || writes.includes(`.animate":"${c.slice(8)}"`)
   // the accordion's panel slides open and closed: `transition.opening` on the item (src/blocks/accordion.ts), 200 ms ease-out like the keyframes themselves (checked by opening.spec.ts in the browser)
   // a popup's panel: `transition.opening` for the length its cell names (src/blocks/popup.ts), and a slide of 8 px from the side its `slide-in-from-*-2` says (top: -8 on y; bottom: +8 on y; left: -8 on x; right: +8 on x)
   const slide = /^slide-in-from-(top|bottom|left|right)-2$/.exec(c)
@@ -58,7 +70,11 @@ const GAPS: Record<string, Record<string, string>> = {
   // the menu opens below its trigger (bottom, start) and its submenu to the right: the slides of the other sides are not drawn
   // (nova's and rhea's menu is animate-none!: nothing opens there, so every slide is answered by having no opening)
   'shadcn.dropdown-menu@new-york': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides' },
+  // the slider's thumb ring that fades in on hover and focus (transition-[color,box-shadow]): core's thumb has a fixed 2 px ring and no hover or focus layer
+  'shadcn.slider': { 'transition-[color,box-shadow]': 'slider-thumb' },
 }
+/** block -> class -> why it does not apply (not a gap: nothing is missing). The message holds shadcn's bubble, whose content is `[button,a]:transition-colors` when it is a link; a message's bubble is never a link (shadcn.bubble's link look is the one that is). */
+const NOT_APPLICABLE: Record<string, Record<string, string>> = { 'shadcn.message': { '[button,a]:transition-colors': 'a message bubble is not a link' } }
 
 for (const style of STYLES) {
   const plugin = makePlugin(style)
@@ -67,15 +83,17 @@ for (const style of STYLES) {
     test(`${id} in ${style}: every motion class of its reference page is answered, or its gap is named`, () => {
       const cells = sheet[id.replace('shadcn.', '')]
       assert.ok(cells, `${dirOf(style)}/motion.json has no cells for ${id}`)
-      const trees = JSON.stringify(plugin.blocks!.find((b) => b.id === id)!.looks.map((l) => l.tree))
+      const def = plugin.blocks!.find((b) => b.id === id)!
+      const trees = JSON.stringify(def.looks.map((l) => l.tree))
+      const writes = JSON.stringify(def.settings ?? [])
       const unanswered = new Set<string>()
       const seen = new Set<string>()
       for (const cell of cells)
         for (const cls of cell) {
           seen.add(cls)
-          if (answers(cls, cell, trees) !== true) unanswered.add(cls)
+          if (answers(cls, cell, trees, writes) !== true) unanswered.add(cls)
         }
-      const named = GAPS[`${id}@${style}`] ?? GAPS[id] ?? {}
+      const named = { ...(GAPS[`${id}@${style}`] ?? GAPS[id]), ...NOT_APPLICABLE[id] }
       assert.deepEqual([...unanswered].filter((c) => !named[c]).sort(), [], `${id} in ${style}: the block does not answer these motion classes of the reference page (or this table does not know them: add an answer to answers() or a GAPS entry with the gap's name)`)
       for (const c of Object.keys(named)) assert.ok(unanswered.has(c), `${id} in ${style}: GAPS names ${c}, which is answered or not on the page: remove the entry`)
     })

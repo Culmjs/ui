@@ -1,6 +1,7 @@
 import type { BlockDef, Node } from '@culmjs/core'
 import { c } from '../palette.ts'
 import { chooseOf } from './style.ts'
+import type { StyleName } from '../styles/index.ts'
 import type { Decl } from './style.ts'
 
 // shadcn's typography: the class strings of apps/v4/registry/new-york-v4/examples/typography-*.tsx at c666d3cf (the docs page holds only previews). Tailwind's text-N sizes carry their own line heights.
@@ -138,3 +139,6 @@ export const typography: BlockDef = {
     },
   ],
 }
+
+/** shadcn's typography is the classes of new-york-v4/examples/typography-*.tsx in every style: there is no `cn-*` name for a style to rewrite, so Nova and Rhea draw New York's block (no table: nothing varies, STYLES.md). */
+export const typographyKit = (_style: StyleName): BlockDef => typography

@@ -1,4 +1,4 @@
-import { nth, popupSuite } from './exact-popup.ts'
+import { nth, popupSuite } from './exact-anchored.ts'
 
 // nova's dropdown menu against packages/base/gate/reference/shadcn-nova/dropdown-menu.html (1 the closed trigger, 2 the trigger and the demo menu, submenu closed) and dropdown-menu-sets.html (1 the checkboxes menu, 2 the radio group menu).
 // The open menus are reached by a real click on their triggers. A submenu is not compared (gap dropdown-menu-sub-place).

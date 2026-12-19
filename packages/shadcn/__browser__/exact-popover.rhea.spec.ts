@@ -1,4 +1,4 @@
-import { nth, popupPins, popupSuite } from './exact-popup.ts'
+import { nth, popupPins, popupSuite } from './exact-anchored.ts'
 
 // rhea's popover against packages/base/gate/reference/shadcn-rhea/popover.html: 1 the closed trigger, 2 the open trigger and the content (the docs' Basic: a header, align start).
 popupSuite('rhea', {

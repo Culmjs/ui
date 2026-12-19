@@ -1,4 +1,4 @@
-import { nth, popupSuite } from './exact-popup.ts'
+import { nth, popupSuite } from './exact-anchored.ts'
 
 // New York's popover against packages/base/gate/reference/shadcn/popover.html: 1 the closed trigger, 2 the open trigger and the content (the docs' Basic: a header, align start).
 popupSuite('new-york', {
