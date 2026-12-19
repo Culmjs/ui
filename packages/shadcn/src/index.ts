@@ -31,12 +31,12 @@ import { itemBlock } from './blocks/item.ts'
 import { itemGroupBlock } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
-import { markerBlock } from './blocks/marker.ts'
-import { separator } from './blocks/separator.ts'
+import { markerBlock, markerKit } from './blocks/marker.ts'
+import { separator, separatorKit } from './blocks/separator.ts'
 import { switchBlock } from './blocks/switch.ts'
-import { skeletonBlock } from './blocks/skeleton.ts'
-import { spinnerBlock } from './blocks/spinner.ts'
-import { progress } from './blocks/progress.ts'
+import { skeletonBlock, skeletonKit } from './blocks/skeleton.ts'
+import { spinnerBlock, spinnerKit } from './blocks/spinner.ts'
+import { progress, progressKit } from './blocks/progress.ts'
 import { table } from './blocks/table.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
 import { typography } from './blocks/typography.ts'
@@ -60,7 +60,12 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.input': inputKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
+        'shadcn.marker': markerKit(style),
         'shadcn.native-select': nativeSelectKit(style),
+        'shadcn.progress': progressKit(style),
+        'shadcn.separator': separatorKit(style),
+        'shadcn.skeleton': skeletonKit(style),
+        'shadcn.spinner': spinnerKit(style),
         'shadcn.textarea': textareaKit(style),
       }
 

@@ -47,12 +47,38 @@
   [],
   []
  ],
+ "marker": [
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
  "native-select": [
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"]
+ ],
+ "progress": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
+ "separator": [
+  [],
+  []
+ ],
+ "skeleton": [
+  ["animate-pulse"],
+  ["animate-pulse"],
+  ["animate-pulse"]
+ ],
+ "spinner": [
+  ["animate-spin"],
+  ["animate-spin"]
  ],
  "textarea": [
   ["duration-200","transition-[color,box-shadow]"],

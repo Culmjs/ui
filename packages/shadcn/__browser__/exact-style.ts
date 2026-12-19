@@ -19,12 +19,12 @@ const refPage = (style: string, name: string) => buildReference(readFileSync(new
 const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link']
 const SIZES = ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg']
 // button.html: children 1-6 are the variants at size default, 7-14 the sizes at variant default
-const nth = (n: number) => `main > div > :nth-child(${n})`
+export const nth = (n: number) => `main > div > :nth-child(${n})`
 /** A gap cell is pinned: the pixels over measured when the gap was recorded. It fails above `max(MAX_OVER, pinned + PIN_SLACK)`, so a regression in a gap cell fails and the gap stays recorded. A cell with no pin fails above MAX_OVER. */
 export const PIN_SLACK = 10
 export type Pin = number | undefined
 /** `CULM_PINS=1` prints every cell over the limit as `PIN <label> <state> <scheme> <width> <over>`: how the pins are measured (STYLES.md). */
-const fails = (cells: Cell[], pin: (c: Cell) => Pin = () => undefined, label = '') =>
+export const fails = (cells: Cell[], pin: (c: Cell) => Pin = () => undefined, label = '') =>
   cells.flatMap((c) => {
     if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over}`)
     const pinned = pin(c)
@@ -566,4 +566,170 @@ export function accordionSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
       assert.equal(cells.length, 18)
       assert.deepEqual(fails(cells, (x) => gap(name, x), `${style} accordion ${name}`), [])
     })
+}
+
+// ---------- the content blocks: progress, separator, skeleton, spinner, marker ----------
+type Setting = [string, string | number | boolean]
+export type Item = {
+  name: string
+  look?: string
+  settings?: Setting[]
+  /** the element the gate measures; the item's position in the column by default */
+  selector?: string
+  states?: State[]
+  /** seek every animation to this time on both pages (the references play theirs) */
+  pause?: number
+}
+
+/** The shared body of the content suites: the items of the style's reference page (same order) as blocks in a column (padding 24, gap 16), and the gate on each against the page.
+ * `children` lays the built blocks out when the page holds more than the blocks (separator's row). It returns what the extra tests of a spec need. */
+export function contentSuite(
+  style: StyleName,
+  o: { block: string; page: string; items: Item[]; align?: 'start'; children?: (nodes: Node[]) => Node[]; gap?: Gap; todos?: string[] },
+) {
+  for (const t of o.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = o.gap ?? (() => undefined)
+  let reference = ''
+  before(async () => {
+    reference = await refPage(style, o.page)
+  })
+  /** The Culm page: `looks` replaces the look of items by position (the still looks of a motion block). */
+  function culmPage(looks: Record<number, string> = {}): string {
+    const site = emptySite('Ada', look)
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24, gap: 16, ...(o.align ? { align: o.align } : {}) } }
+    const nodes = o.items.map((item, i) => {
+      const r = insertBlock(registry, o.block, looks[i] ?? item.look ?? 'default', `b${i + 1}`)
+      assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+      let node = r.root
+      for (const [key, value] of item.settings ?? []) {
+        const s = applySetting(registry, node, key, value)
+        assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+        node = s.root
+      }
+      return node
+    })
+    root.children = o.children ? o.children(nodes) : nodes
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  for (const [i, item] of o.items.entries()) {
+    const states = item.states ?? (['rest'] as State[])
+    test(`${style} ${o.block} ${item.name} matches shadcn in ${states.length === 1 ? 'its rest cell' : 'every cell'}`, { timeout: 180_000 }, async (t) => {
+      const cells = await gate({ reference, culm: culmPage(), selector: item.selector ?? nth(i + 1), states, pause: item.pause })
+      assert.equal(cells.length, 6 * states.length) // 3 widths x 2 schemes x states
+      t.diagnostic(cells.map((x) => `${x.width} ${x.scheme} ${x.state}: ${x.over}`).join(', '))
+      assert.deepEqual(fails(cells, (x) => gap(item.name, x), `${style} ${o.block} ${item.name}`), [])
+    })
+  }
+  return { culmPage, reference: () => reference, registry, look, gap }
+}
+
+/** The gate on every item of a suite at each of `pauses` (ms into the animation, on both pages), the way the New York specs of the loops do: a frame the Culm page and the reference must agree on. */
+function atPauses(style: StyleName, label: string, s: ReturnType<typeof contentSuite>, items: Item[], pauses: number[], gap: Gap = () => undefined) {
+  for (const pause of pauses)
+    test(`${style} ${label} ${pause} ms into the animation matches shadcn in every cell`, { timeout: 240_000 }, async (t) => {
+      const counts: string[] = []
+      for (const [i, item] of items.entries()) {
+        const cells = await gate({ reference: s.reference(), culm: s.culmPage(), selector: nth(i + 1), states: ['rest'], pause })
+        counts.push(`${item.name}: ${cells.map((x) => `${x.width} ${x.scheme} ${x.over}`).join(', ')}`)
+        assert.deepEqual(fails(cells, (x) => gap(item.name, x), `${style} ${label} ${item.name}`), [], item.name)
+      }
+      t.diagnostic(counts.join(' | '))
+    })
+}
+
+export function progressSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  // progress.html: children 1-3 are value 0, 33 and 100 (Base's indicator is `width: N%`), 4 is the labelled form at 70 (ProgressLabel, ProgressValue, the track wrapped under them)
+  // The default look grows on load (500 ms of wait, then 150 ms) and the gate shoots about 400 ms after the load, before the motion ends: `pause: 650` seeks every animation to its end on the Culm page (the reference has none).
+  const END = 650
+  const items: Item[] = [
+    ...[0, 33, 100].map((v) => ({ name: `value ${v}`, look: 'default', settings: [['value', v]] as Setting[], pause: END })),
+    { name: 'labelled form at 70', look: 'static', settings: [['value', 70], ['valueText', '70%'], ['label', 'Progress']] as Setting[] },
+  ]
+  const s = contentSuite(style, { block: 'shadcn.progress', page: 'progress', items, gap: opts.gap, todos: opts.todos })
+  // the still look is the same bar with no motion: every value, as shot
+  for (const [i, v] of [0, 33, 100].entries())
+    test(`${style} shadcn.progress still value ${v} matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
+      const cells = await gate({ reference: s.reference(), culm: s.culmPage({ 0: 'still', 1: 'still', 2: 'still' }), selector: nth(i + 1), states: ['rest'] })
+      t.diagnostic(cells.map((x) => `${x.width} ${x.scheme}: ${x.over}`).join(', '))
+      assert.deepEqual(fails(cells, (x) => s.gap(`value ${v}`, x), `${style} progress still ${v}`), [])
+    })
+  // a guard that the motion is really there: seeked to its first frame (pause 0) the fill shows 13/66 of its width, so the 100 bar is far over the gate
+  test(`${style} shadcn.progress default at its first frame is over the gate: the fill starts at 13/66`, { timeout: 180_000 }, async () => {
+    const cells = await gate({ reference: s.reference(), culm: s.culmPage(), selector: nth(3), states: ['rest'], pause: 0 })
+    assert.ok(cells.every((c) => c.over > MAX_OVER), cells.map((c) => c.over).join(' '))
+  })
+}
+
+export function separatorSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  // separator.html: child 1 is a horizontal separator; child 2 is a 20 px row of "Blog", a vertical separator and "Docs"
+  const word = (id: string, text: string): Node => ({ id, kind: 'text', name: 'Word', slot: {}, props: { level: 'span', runs: [{ text }] }, style: { base: { size: 14, lineHeight: 20 / 14 } } })
+  contentSuite(style, {
+    block: 'shadcn.separator',
+    page: 'separator',
+    items: [
+      { name: 'horizontal', settings: [['orientation', 'horizontal']] },
+      { name: 'vertical', settings: [['orientation', 'vertical']], selector: nth(2) + ' > :nth-child(2)' },
+    ],
+    // the row is h-5 with gap 16, centred
+    children: (n) => [n[0], { id: 'rw', kind: 'row', name: 'Row', slot: {}, style: { base: { height: { n: 20, unit: 'px' }, align: 'center', gap: 16 }, phone: { direction: 'row' } }, children: [word('w1', 'Blog'), n[1], word('w2', 'Docs')] }],
+    ...opts,
+  })
+}
+
+export function skeletonSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  // skeleton.html: children 1-3 are the line, the circle and the card. pause 0: both pages are frozen on the first frame of animate-pulse (opacity 1), so this is the shape, size and colour.
+  const items: Item[] = [{ name: 'line', look: 'line', pause: 0 }, { name: 'circle', look: 'circle', pause: 0 }, { name: 'card', look: 'card', pause: 0 }]
+  const s = contentSuite(style, { block: 'shadcn.skeleton', page: 'skeleton', items, align: 'start', gap: opts.gap, todos: opts.todos })
+  // mid-cycle: the gate's pauseAnimations seeks Culm's css loop as well as shadcn's (the same 2 s and the same curve, so the figures agree at every time)
+  atPauses(style, 'shadcn.skeleton', s, items, [500, 1000], s.gap)
+  // the still look writes no motion (a surface takes it): the line at opacity 1 matches the reference's first frame, and is over the gate half a pulse on (the reference moved: the guard that the pause seeks shadcn's animation)
+  test(`${style} shadcn.skeleton still matches shadcn's line on the first frame, and is over the gate at 1000 ms`, { timeout: 180_000 }, async () => {
+    const first = await gate({ reference: s.reference(), culm: s.culmPage({ 0: 'still' }), selector: nth(1), states: ['rest'], pause: 0 })
+    assert.deepEqual(fails(first, (x) => s.gap('line', x), `${style} skeleton still`), [])
+    const half = await gate({ reference: s.reference(), culm: s.culmPage({ 0: 'still' }), selector: nth(1), states: ['rest'], pause: 1000 })
+    assert.ok(half.every((x) => x.over > MAX_OVER), `the mid-cycle frame equals the first frame: ${half.map((x) => x.over)}`)
+  })
+}
+
+export function spinnerSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  // spinner.html: child 1 is the spinner in the text colour, child 2 the same in muted-foreground. pause 0: the first frame of animate-spin (0 degrees).
+  const items: Item[] = [{ name: 'default', look: 'default', pause: 0 }, { name: 'muted', look: 'muted', pause: 0 }]
+  const s = contentSuite(style, { block: 'shadcn.spinner', page: 'spinner', items, align: 'start', gap: opts.gap, todos: opts.todos })
+  // a quarter and a half of a turn: the gate's pauseAnimations seeks Culm's css loop (`animate: 'spin'`, the rotate property) as well as shadcn's
+  atPauses(style, 'shadcn.spinner', s, items, [250, 500], s.gap)
+  // the still looks write no loop: drawn at 0 degrees they match the first frame, and a quarter turn on they do not
+  test(`${style} shadcn.spinner still matches shadcn on the first frame, and is over the gate a quarter turn on`, { timeout: 180_000 }, async () => {
+    const still = { 0: 'still', 1: 'still-muted' }
+    const first = await gate({ reference: s.reference(), culm: s.culmPage(still), selector: nth(1), states: ['rest'], pause: 0 })
+    assert.deepEqual(fails(first, (x) => s.gap('default', x), `${style} spinner still`), [])
+    const quarter = await gate({ reference: s.reference(), culm: s.culmPage(still), selector: nth(1), states: ['rest'], pause: 250 })
+    assert.ok(quarter.every((x) => x.over > MAX_OVER), `the quarter-turn frame equals the first frame: ${quarter.map((x) => x.over)}`)
+  })
+}
+
+export function markerSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  // marker.html: children 1-4 are the default, the default with an icon, the separator and the border variants; 5 is the default as an <a href> (the render form)
+  // the <a> itself: in the reference it is the child, in Culm it sits in the block's wrapper
+  const anchor = `main > div > a:nth-child(5), main > div > :nth-child(5) > a`
+  contentSuite(style, {
+    block: 'shadcn.marker',
+    page: 'marker',
+    items: [
+      { name: 'default', look: 'default', settings: [['label', 'Today']] },
+      { name: 'default with an icon', look: 'with-icon', settings: [['label', 'Today at 9:41']] },
+      { name: 'separator', look: 'separator', settings: [['label', 'New messages']] },
+      { name: 'border', look: 'border', settings: [['label', 'Yesterday']] },
+      { name: 'link form', look: 'link', settings: [['linkLabel', 'Jump to latest']], selector: anchor, states: ['rest', 'hover'] },
+      // the <a> has no focus classes and no outline-none: shadcn keeps the UA outline in ring/50 (the base rule `* { outline-ring/50 }`), Culm draws the browser's default colour (gap marker-focus-outline): measured as rendered, pinned
+      { name: 'link form focus', look: 'link', settings: [['linkLabel', 'Jump to latest']], selector: anchor, states: ['focus-visible'] },
+    ],
+    ...opts,
+  })
 }
