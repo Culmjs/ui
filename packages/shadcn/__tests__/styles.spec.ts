@@ -99,7 +99,7 @@ const kitButtons = (n: Node): Node[] => [
   ...(n.kind === 'button' && n.style?.base?.height && n.style.base.weight === 500 && n.style.base.justify === 'center' && n.style.base.align === 'center' && n.style.base.nowrap === true ? [n] : []),
   ...(n.children ?? []).flatMap(kitButtons),
 ]
-const EMBED_NEW_YORK = ['shadcn.alert-dialog', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.bubble', 'shadcn.button-group', 'shadcn.collapsible', 'shadcn.dialog', 'shadcn.empty', 'shadcn.field-layout', 'shadcn.form', 'shadcn.input-group', 'shadcn.item', 'shadcn.item-group', 'shadcn.message', 'shadcn.pagination']
+const EMBED_NEW_YORK = ['shadcn.alert-dialog', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.bubble', 'shadcn.dialog', 'shadcn.field-layout', 'shadcn.form', 'shadcn.input-group', 'shadcn.item-group', 'shadcn.message']
 for (const s of others) {
   const embedding = (ui.blocks ?? [])
     .filter((b) => {

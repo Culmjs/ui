@@ -2,7 +2,7 @@ import type { BlockDef, Plugin } from '@culmjs/core'
 import { accordion, accordionKit } from './blocks/accordion.ts'
 import { alertBlock } from './blocks/alert.ts'
 import { aspectRatioBlock } from './blocks/aspect-ratio.ts'
-import { emptyBlock } from './blocks/empty.ts'
+import { emptyBlock, emptyKit } from './blocks/empty.ts'
 import { avatarBlock, avatarGroupBlock } from './blocks/avatar.ts'
 import { badge } from './blocks/badge.ts'
 import { bubbleBlock } from './blocks/bubble.ts'
@@ -11,11 +11,11 @@ import { attachmentGroupBlock } from './blocks/attachment-group.ts'
 import { messageBlock } from './blocks/message.ts'
 import { breadcrumbBlock } from './blocks/breadcrumb.ts'
 import { button, buttonKit } from './blocks/button.ts'
-import { paginationBlock } from './blocks/pagination.ts'
-import { buttonGroup } from './blocks/button-group.ts'
+import { paginationBlock, paginationKit } from './blocks/pagination.ts'
+import { buttonGroup, buttonGroupKit } from './blocks/button-group.ts'
 import { cardBlock, cardKit } from './blocks/card.ts'
 import { alertDialog } from './blocks/alert-dialog.ts'
-import { collapsible } from './blocks/collapsible.ts'
+import { collapsible, collapsibleKit } from './blocks/collapsible.ts'
 import { dialog } from './blocks/dialog.ts'
 import { checkboxBlock } from './blocks/checkbox.ts'
 import { radioGroupBlock } from './blocks/radio-group.ts'
@@ -27,7 +27,7 @@ import { fieldText } from './blocks/field-text.ts'
 import { formBlock } from './blocks/form.ts'
 import { inputBlock, inputKit } from './blocks/input.ts'
 import { inputGroupBlock } from './blocks/input-group.ts'
-import { itemBlock } from './blocks/item.ts'
+import { itemBlock, itemKit } from './blocks/item.ts'
 import { itemGroupBlock } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
@@ -55,12 +55,17 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
     : {
         'shadcn.accordion': accordionKit(style),
         'shadcn.button': buttonKit(style).block,
+        'shadcn.button-group': buttonGroupKit(style).block,
         'shadcn.card': cardKit(style),
+        'shadcn.collapsible': collapsibleKit(style),
+        'shadcn.empty': emptyKit(style),
         'shadcn.field': fieldKit(style).block,
         'shadcn.input': inputKit(style),
+        'shadcn.item': itemKit(style).block,
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
         'shadcn.native-select': nativeSelectKit(style),
+        'shadcn.pagination': paginationKit(style).block,
         'shadcn.textarea': textareaKit(style),
       }
 

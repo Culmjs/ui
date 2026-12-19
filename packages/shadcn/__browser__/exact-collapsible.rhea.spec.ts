@@ -1,0 +1,11 @@
+import { compositionSuite } from './exact-style.ts'
+
+// The rhea collapsible against packages/base/gate/reference/shadcn-rhea/collapsible.html: 1 closed, 2 open (a real click on the trigger, then the 150 ms fade is over before the shot). The trigger is shot alone at rest, hover and focus-visible.
+compositionSuite('rhea', {
+  block: 'shadcn.collapsible',
+  page: 'collapsible',
+  cells: [
+    { name: 'closed', look: 'default', parts: [{ name: 'the trigger', sel: 'button', states: ['rest', 'hover', 'focus-visible'] }] },
+    { name: 'open', look: 'default', click: ['main > div > :nth-child(2) button'], parts: [{ name: 'the trigger', sel: 'button', states: ['rest', 'hover', 'focus-visible'] }] },
+  ],
+})

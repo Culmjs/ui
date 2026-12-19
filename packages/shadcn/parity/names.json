@@ -10439,6 +10439,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -10538,6 +10540,8 @@
    "note": "shadcn.pagination; 1 of 4 previews drawn today; first preview pagination-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -16398,6 +16402,8 @@
    "note": "This is the pagination example pagination-demo, which this page also shows.",
    "style": "new-york",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },

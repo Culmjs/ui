@@ -1,8 +1,10 @@
 import type { BlockDef, Node } from '@culmjs/core'
 import { TRANSPARENT, c } from '../palette.ts'
-import { buttonStyle } from './button.ts'
+import { buttonKit } from './button.ts'
 import { chooseOf, labels, paths } from './style.ts'
 import type { Decl, Layers } from './style.ts'
+import { itemValues } from '../styles/item.ts'
+import type { StyleName } from '../styles/index.ts'
 
 // shadcn's Item (item.tsx): `group/item flex flex-wrap items-center rounded-md border border-transparent text-sm`; variants default (`bg-transparent`), outline (`border-border`), muted (`bg-muted/50`);
 // sizes default (`gap-4 p-4`) and sm (`gap-2.5 px-4 py-3`). ItemMedia: `flex shrink-0 items-center justify-center gap-2`, 2 px down and self-start when the item has a description (always here);
@@ -18,6 +20,8 @@ const text = (id: string, name: string, words: string, base: Decl): Node => ({ i
 
 const icon = (size: number): Node => ({ id: 'icon', kind: 'icon', name: 'Icon', slot: {}, props: { name: 'mail' }, style: { base: { size } } })
 
+// The numbers come from the style's table (styles/item.ts); the tree is the same in every style.
+
 const mediaOf = (base: Decl, kind: 'row' | 'box', children: Node[]): Node => ({
   id: 'media',
   kind,
@@ -27,49 +31,6 @@ const mediaOf = (base: Decl, kind: 'row' | 'box', children: Node[]): Node => ({
   children,
 })
 
-export const media = {
-  default: () => mediaOf({ gap: 8, justify: 'center', align: 'center' }, 'row', [icon(20)]),
-  icon: () => mediaOf({ width: px(32), minWidth: px(32), height: px(32), radius: 6, border: { width: 1, color: c('border') }, bg: c('muted'), justify: 'center', align: 'center' }, 'row', [icon(16)]),
-  image: () =>
-    mediaOf({ width: px(40), minWidth: px(40), height: px(40), radius: 6, overflow: 'clip' }, 'box', [
-      { id: 'image', kind: 'image', name: 'Image', slot: {}, props: { alt: '' }, style: { base: { width: 'fill', height: 'fill', fit: 'cover' } } },
-    ]),
-}
-
-const content = (): Node => ({
-  id: 'content',
-  kind: 'column',
-  name: 'Content',
-  slot: { grow: 1 },
-  style: { base: { gap: 4 } },
-  children: [
-    text('title', 'Title', 'Project update', { size: 14, lineHeight: 1.375, weight: 500 }),
-    text('description', 'Description', 'A short note about the project, long enough to take a second line on a narrow screen.', { size: 14, lineHeight: 1.5, color: c('muted-foreground'), clampLines: 2, balance: true }),
-  ],
-})
-
-// ItemActions: the button is shadcn.button's default (R6). The link defaults to the home page: a button with no link compiles to an <a> with no href on a site.
-const actions = (): Node => ({
-  id: 'actions',
-  kind: 'row',
-  name: 'Actions',
-  slot: {},
-  style: { base: { gap: 8, align: 'center' }, ...phoneRow },
-  children: [{ id: 'action', kind: 'button', name: 'Action', slot: {}, props: { label: 'Open', link: { page: '/' } }, style: structuredClone(buttonStyle) }],
-})
-
-// The link of the link form, hidden until `linked` is on. Its label is its accessible name: an `iconOnly` icon (drawn transparent, like the link) puts the label in a visually hidden span, so culm check reads no text at 1:1 (core compile/elementsText.ts:339-345).
-const cover = (): Node => ({
-  id: 'cover',
-  kind: 'button',
-  name: 'Link',
-  slot: {},
-  props: { label: 'Open', link: { page: '/' }, icon: 'chevron-right', iconOnly: true },
-  style: {
-    base: { hidden: true, position: 'absolute', inset: { top: px(-1), right: px(-1), bottom: px(-1), left: px(-1) }, radius: 8, border: { width: 1, color: TRANSPARENT }, color: TRANSPARENT },
-    focus: { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] },
-  },
-})
 
 // ItemHeader and ItemFooter: `flex basis-full items-center justify-between gap-2`, a full line of the wrapping item; hidden until shown.
 const band = (id: 'header' | 'footer', name: string, left: string, right: string): Node => ({
@@ -81,85 +42,159 @@ const band = (id: 'header' | 'footer', name: string, left: string, right: string
   children: [text(`${id}start`, `${name} start`, left, {}), text(`${id}end`, `${name} end`, right, {})],
 })
 
-export const item = (m: Node): Node => ({
-  id: 'root',
-  kind: 'row',
-  name: 'Item',
+// The link of the link form, hidden until `linked` is on. Its label is its accessible name: an `iconOnly` icon (drawn transparent, like the link) puts the label in a visually hidden span, so culm check reads no text at 1:1 (core compile/elementsText.ts:339-345).
+const cover = (radius: number): Node => ({
+  id: 'cover',
+  kind: 'button',
+  name: 'Link',
   slot: {},
-  // `transition-colors duration-100`: the item's own 100 ms, not Tailwind's 150 (item.tsx)
-  style: { base: { position: 'relative', wrap: true, align: 'center', gap: 16, padding: 16, radius: 8, border: { width: 1, color: TRANSPARENT }, size: 14, lineHeight: 20 / 14, transition: { what: 'colour', ms: 100, ease: 'smooth' } }, ...phoneRow },
-  children: [band('header', 'Header', 'Header', 'Status'), m, content(), actions(), band('footer', 'Footer', 'Footer', 'Updated today'), cover()],
+  props: { label: 'Open', link: { page: '/' }, icon: 'chevron-right', iconOnly: true },
+  style: {
+    base: { hidden: true, position: 'absolute', inset: { top: px(-1), right: px(-1), bottom: px(-1), left: px(-1) }, radius, border: { width: 1, color: TRANSPARENT }, color: TRANSPARENT },
+    focus: { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] },
+  },
 })
 
-export const variants: Record<string, Layers> = {
-  default: { base: { border: { width: 1, color: TRANSPARENT } } },
-  outline: { base: { border: { width: 1, color: c('border') } } },
-  muted: { base: { border: { width: 1, color: TRANSPARENT }, bg: c('muted-50') } },
+
+/** A style's item: the trees of its media, its root and its block. */
+export type ItemKit = {
+  media: { default: () => Node; icon: () => Node; image: () => Node }
+  item: (m: Node) => Node
+  variants: Record<string, Layers>
+  sizes: Record<string, Layers>
+  block: BlockDef
 }
-export const sizes: Record<string, Layers> = {
-  default: { base: { gap: 16, padding: 16 } },
-  sm: { base: { gap: 10, padding: [12, 16, 12, 16] } },
+export function itemKit(style: StyleName): ItemKit {
+  const v = itemValues[style]
+  const { buttonStyle } = buttonKit(style)
+  const media = {
+    default: () => mediaOf({ gap: 8, justify: 'center', align: 'center' }, 'row', [icon(20)]),
+    // new-york draws the icon in a bordered, muted 32 px square; nova and rhea draw the bare svg
+    icon: () =>
+      mediaOf(
+        v.iconBox ? { width: px(32), minWidth: px(32), height: px(32), radius: 6, border: { width: 1, color: c('border') }, bg: c('muted'), justify: 'center', align: 'center' } : { gap: 8, justify: 'center', align: 'center' },
+        'row',
+        [icon(16)],
+      ),
+    image: () =>
+      mediaOf({ width: px(40), minWidth: px(40), height: px(40), radius: v.imageRadius, overflow: 'clip' }, 'box', [
+        { id: 'image', kind: 'image', name: 'Image', slot: {}, props: { alt: '' }, style: { base: { width: 'fill', height: 'fill', fit: 'cover' } } },
+      ]),
+  }
+
+  const content = (): Node => ({
+    id: 'content',
+    kind: 'column',
+    name: 'Content',
+    slot: { grow: 1 },
+    style: { base: { gap: 4 } },
+    children: [
+      text('title', 'Title', 'Project update', { size: 14, lineHeight: 1.375, weight: 500, ...(v.titleClamp ? { clampLines: 1 } : {}) }),
+      text('description', 'Description', 'A short note about the project, long enough to take a second line on a narrow screen.', { size: 14, lineHeight: v.description.lineHeight, color: c('muted-foreground'), clampLines: 2, ...(v.description.balance ? { balance: true } : {}) }),
+    ],
+  })
+
+  // ItemActions: the button is shadcn.button's default (R6). The link defaults to the home page: a button with no link compiles to an <a> with no href on a site.
+  const actions = (): Node => ({
+    id: 'actions',
+    kind: 'row',
+    name: 'Actions',
+    slot: {},
+    style: { base: { gap: 8, align: 'center' }, ...phoneRow },
+    children: [{ id: 'action', kind: 'button', name: 'Action', slot: {}, props: { label: 'Open', link: { page: '/' } }, style: structuredClone(buttonStyle) }],
+  })
+
+
+  const item = (m: Node): Node => ({
+    id: 'root',
+    kind: 'row',
+    name: 'Item',
+    slot: {},
+    // `transition-colors duration-100`: the item's own 100 ms, not Tailwind's 150 (item.tsx)
+    style: { base: { position: 'relative', wrap: true, align: 'center', gap: v.sizes.default.gap, padding: v.sizes.default.padding, radius: v.radius, border: { width: 1, color: TRANSPARENT }, size: 14, lineHeight: 20 / 14, transition: { what: 'colour', ms: 100, ease: 'smooth' } }, ...phoneRow },
+    children: [band('header', 'Header', 'Header', 'Status'), m, content(), actions(), band('footer', 'Footer', 'Footer', 'Updated today'), cover(v.radius)],
+  })
+
+  const variants: Record<string, Layers> = {
+    default: { base: { border: { width: 1, color: TRANSPARENT } } },
+    outline: { base: { border: { width: 1, color: c('border') } } },
+    muted: { base: { border: { width: 1, color: TRANSPARENT }, bg: c('muted-50') } },
+  }
+  // shortcut: nova's sm is default's classes exactly (gap-2.5 px-3 py-2.5; only the image media differs, gap item-size-sm-media), so a choose could not tell them apart on read-back: sm also writes a margin of 0, which draws nothing.
+  const same = JSON.stringify(v.sizes.sm) === JSON.stringify(v.sizes.default)
+  const sizes: Record<string, Layers> = {
+    default: { base: { gap: v.sizes.default.gap, padding: v.sizes.default.padding } },
+    sm: { base: { gap: v.sizes.sm.gap, padding: v.sizes.sm.padding, ...(same ? { margin: 0 } : {}) } },
+  }
+
+  const block: BlockDef = {
+    id: 'shadcn.item',
+    version: 2,
+    name: 'Item',
+    category: 'content',
+    guide:
+      `A row with a media, title, description and action. Looks: default (bare icon), icon (${v.iconBox ? 'icon in a square' : 'a bare icon'}), image (src, alt). Settings: variant, size (default, sm), title, description, icon, actionLabel, actionLink, showAction, linked (whole item links to linkTo, named linkLabel), showHeader and showFooter (headerStart, headerEnd, footerStart, footerEnd), descriptionShown (hide). Safe in a surface: needs the row, column, icon, text, button kinds (box, image for image) and shadcn.item.`,
+    looks: [
+      { id: 'default', name: 'Default media', tree: item(media.default()) },
+      { id: 'icon', name: 'Icon media', tree: item(media.icon()) },
+      { id: 'image', name: 'Image media', tree: item(media.image()) },
+    ],
+    settings: [
+      { key: 'variant', label: 'Variant', type: 'select', options: labels(variants), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(Object.entries(variants).map(([k, l]) => [k, paths(l)]))), default: 'default' }] },
+      { key: 'size', label: 'Size', type: 'select', options: labels(sizes), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(Object.entries(sizes).map(([k, l]) => [k, paths(l)]))), default: 'default' }] },
+      { key: 'title', label: 'Title', type: 'text', actions: [{ do: 'set', path: 'title.props.runs' }] },
+      { key: 'description', label: 'Description', type: 'text', actions: [{ do: 'set', path: 'description.props.runs' }] },
+      { key: 'icon', label: 'Icon', type: 'text', actions: [{ do: 'set', path: 'icon.props.name' }] },
+      { key: 'src', label: 'Image address', type: 'text', actions: [{ do: 'set', path: 'image.props.src', unsetWhenEmpty: true }] },
+      { key: 'alt', label: 'Image description', type: 'text', actions: [{ do: 'set', path: 'image.props.alt' }] },
+      { key: 'actionLabel', label: 'Action label', type: 'text', actions: [{ do: 'set', path: 'action.props.label' }] },
+      { key: 'actionLink', label: 'Action link', type: 'link', actions: [{ do: 'set', path: 'action.props.link' }] },
+      {
+        key: 'showAction',
+        label: 'Action',
+        type: 'select',
+        options: [
+          { label: 'Show', value: 'show' },
+          { label: 'Hide', value: '' },
+        ],
+        actions: [{ do: 'show', nodes: ['actions'] }],
+      },
+      // ItemHeader and ItemFooter: a full line above and below (hidden until shown).
+      { key: 'showHeader', label: 'Header', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['header'] }] },
+      { key: 'showFooter', label: 'Footer', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['footer'] }] },
+      { key: 'headerStart', label: 'Header start', type: 'text', actions: [{ do: 'set', path: 'headerstart.props.runs' }] },
+      { key: 'headerEnd', label: 'Header end', type: 'text', actions: [{ do: 'set', path: 'headerend.props.runs' }] },
+      { key: 'footerStart', label: 'Footer start', type: 'text', actions: [{ do: 'set', path: 'footerstart.props.runs' }] },
+      { key: 'footerEnd', label: 'Footer end', type: 'text', actions: [{ do: 'set', path: 'footerend.props.runs' }] },
+      // shadcn moves the media 2 px down and to the start only when the item has a description (`group-has-[[data-slot=item-description]]/item`): without one, both go.
+      {
+        key: 'descriptionShown',
+        label: 'Description',
+        type: 'select',
+        options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: 'hide' }],
+        actions: [{ do: 'choose', options: chooseOf({ show: { 'media.style.base.move': down, 'media.slot.align': 'start' }, hide: { 'description.style.base.hidden': true } }), default: 'show' }],
+      },
+      // The link form: the cover is shown, the action is hidden (it would sit under the cover, still reachable by Tab) and the item takes the hover fill (`[a]:hover:bg-accent/50`). A choose clears what every option writes first, so none hides the cover and takes the fill off.
+      {
+        key: 'linked',
+        label: 'Link form',
+        type: 'select',
+        options: [
+          { label: 'None', value: 'none' },
+          { label: 'Link', value: 'link' },
+        ],
+        actions: [{ do: 'choose', options: chooseOf({ none: { 'cover.style.base.hidden': true }, link: { '$root.style.hover.bg': c(v.linkHover), 'actions.style.base.hidden': true } }), default: 'none' }],
+      },
+      { key: 'linkTo', label: 'Link', type: 'link', actions: [{ do: 'set', path: 'cover.props.link' }] },
+      { key: 'linkLabel', label: 'Link name', type: 'text', actions: [{ do: 'set', path: 'cover.props.label' }] },
+    ],
+  }
+  return { media, item, variants, sizes, block }
 }
 
-export const itemBlock: BlockDef = {
-  id: 'shadcn.item',
-  version: 2,
-  name: 'Item',
-  category: 'content',
-  guide:
-    'A row with a media, title, description and action. Looks: default (bare icon), icon (icon in a square), image (src, alt). Settings: variant, size (default, sm), title, description, icon, actionLabel, actionLink, showAction, linked (whole item links to linkTo, named linkLabel), showHeader and showFooter (headerStart, headerEnd, footerStart, footerEnd), descriptionShown (hide). Safe in a surface: needs the row, column, icon, text, button kinds (box, image for image) and shadcn.item.',
-  looks: [
-    { id: 'default', name: 'Default media', tree: item(media.default()) },
-    { id: 'icon', name: 'Icon media', tree: item(media.icon()) },
-    { id: 'image', name: 'Image media', tree: item(media.image()) },
-  ],
-  settings: [
-    { key: 'variant', label: 'Variant', type: 'select', options: labels(variants), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(Object.entries(variants).map(([k, l]) => [k, paths(l)]))), default: 'default' }] },
-    { key: 'size', label: 'Size', type: 'select', options: labels(sizes), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(Object.entries(sizes).map(([k, l]) => [k, paths(l)]))), default: 'default' }] },
-    { key: 'title', label: 'Title', type: 'text', actions: [{ do: 'set', path: 'title.props.runs' }] },
-    { key: 'description', label: 'Description', type: 'text', actions: [{ do: 'set', path: 'description.props.runs' }] },
-    { key: 'icon', label: 'Icon', type: 'text', actions: [{ do: 'set', path: 'icon.props.name' }] },
-    { key: 'src', label: 'Image address', type: 'text', actions: [{ do: 'set', path: 'image.props.src', unsetWhenEmpty: true }] },
-    { key: 'alt', label: 'Image description', type: 'text', actions: [{ do: 'set', path: 'image.props.alt' }] },
-    { key: 'actionLabel', label: 'Action label', type: 'text', actions: [{ do: 'set', path: 'action.props.label' }] },
-    { key: 'actionLink', label: 'Action link', type: 'link', actions: [{ do: 'set', path: 'action.props.link' }] },
-    {
-      key: 'showAction',
-      label: 'Action',
-      type: 'select',
-      options: [
-        { label: 'Show', value: 'show' },
-        { label: 'Hide', value: '' },
-      ],
-      actions: [{ do: 'show', nodes: ['actions'] }],
-    },
-    // ItemHeader and ItemFooter: a full line above and below (hidden until shown).
-    { key: 'showHeader', label: 'Header', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['header'] }] },
-    { key: 'showFooter', label: 'Footer', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['footer'] }] },
-    { key: 'headerStart', label: 'Header start', type: 'text', actions: [{ do: 'set', path: 'headerstart.props.runs' }] },
-    { key: 'headerEnd', label: 'Header end', type: 'text', actions: [{ do: 'set', path: 'headerend.props.runs' }] },
-    { key: 'footerStart', label: 'Footer start', type: 'text', actions: [{ do: 'set', path: 'footerstart.props.runs' }] },
-    { key: 'footerEnd', label: 'Footer end', type: 'text', actions: [{ do: 'set', path: 'footerend.props.runs' }] },
-    // shadcn moves the media 2 px down and to the start only when the item has a description (`group-has-[[data-slot=item-description]]/item`): without one, both go.
-    {
-      key: 'descriptionShown',
-      label: 'Description',
-      type: 'select',
-      options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: 'hide' }],
-      actions: [{ do: 'choose', options: chooseOf({ show: { 'media.style.base.move': down, 'media.slot.align': 'start' }, hide: { 'description.style.base.hidden': true } }), default: 'show' }],
-    },
-    // The link form: the cover is shown, the action is hidden (it would sit under the cover, still reachable by Tab) and the item takes the hover fill (`[a]:hover:bg-accent/50`). A choose clears what every option writes first, so none hides the cover and takes the fill off.
-    {
-      key: 'linked',
-      label: 'Link form',
-      type: 'select',
-      options: [
-        { label: 'None', value: 'none' },
-        { label: 'Link', value: 'link' },
-      ],
-      actions: [{ do: 'choose', options: chooseOf({ none: { 'cover.style.base.hidden': true }, link: { '$root.style.hover.bg': c('accent-50'), 'actions.style.base.hidden': true } }), default: 'none' }],
-    },
-    { key: 'linkTo', label: 'Link', type: 'link', actions: [{ do: 'set', path: 'cover.props.link' }] },
-    { key: 'linkLabel', label: 'Link name', type: 'text', actions: [{ do: 'set', path: 'cover.props.label' }] },
-  ],
-}
+const newYork = itemKit('new-york')
+export const media = newYork.media
+export const item = newYork.item
+export const variants = newYork.variants
+export const sizes = newYork.sizes
+export const itemBlock: BlockDef = newYork.block

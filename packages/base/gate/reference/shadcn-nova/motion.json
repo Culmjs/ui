@@ -20,9 +20,27 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "button-group": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
  "card": [
   ["transition-all"],
   ["transition-all"]
+ ],
+ "collapsible": [
+  ["transition-all"],
+  ["transition-all"]
+ ],
+ "empty": [
+  ["transition-all"],
+  ["transition-all"],
+  []
  ],
  "field": [
   ["transition-colors"],
@@ -36,6 +54,15 @@
   ["transition-colors"],
   ["transition-colors"],
   ["transition-colors"]
+ ],
+ "item": [
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-colors"]
  ],
  "kbd": [
   [],
@@ -53,6 +80,10 @@
   ["transition-colors"],
   ["transition-colors"],
   ["transition-colors"]
+ ],
+ "pagination": [
+  ["transition-all"],
+  ["transition-all"]
  ],
  "textarea": [
   ["transition-colors"],

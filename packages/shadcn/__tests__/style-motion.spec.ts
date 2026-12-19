@@ -26,7 +26,9 @@ function answers(cls: string, cell: string[], trees: string): boolean | undefine
   const c = bare(cls)
   const duration = Number(cell.map(bare).find((x) => /^duration-\d+$/.test(x))?.slice(9) ?? 150) // Tailwind's default
   // the curve is Tailwind's default (cubic-bezier(0.4, 0, 0.2, 1), core's `smooth`) unless the cell names one: `ease-*` classes are unknown here and fail
-  const transition = (what: string) => !cell.some((x) => /^ease-/.test(bare(x))) && trees.includes(`"transition":{"what":"${what}","ms":${duration},"ease":"smooth"`)
+  // a cell with two transition classes holds two elements (the item's `transition-colors duration-100` and its button's `transition-all`): the one `duration-*` belongs to one of them, the other keeps Tailwind's 150
+  const mixed = new Set(cell.map(bare).filter((x) => /^transition(-|$)/.test(x))).size > 1
+  const transition = (what: string) => !cell.some((x) => /^ease-/.test(bare(x))) && (mixed ? [duration, 150] : [duration]).some((ms) => trees.includes(`"transition":{"what":"${what}","ms":${ms},"ease":"smooth"`))
   if (c === 'transition-none') return true // nothing moves
   // the accordion's trigger is transition-all (150 ms) beside the panel's animate-accordion-*: the kit has one transition on the item, `all` 200 ms ease-out with `opening` (a summary takes no transition of its own: gap accordion-trigger-motion)
   if (c === 'transition-all' && cell.some((x) => /^(data-\S+:)?animate-accordion-/.test(x))) return /"transition":\{"what":"all","ms":\d+,"ease":"out","opening":true\}/.test(trees)
@@ -84,5 +86,8 @@ test('the check is not vacuous: a block with no transition does not answer trans
   assert.equal(answers('transition-transform', ['transition-transform', 'duration-200'], '{"props":{"markerMs":150,"summaryIcon":{"turn":true}}}'), false)
   assert.equal(answers('transition-all', ['transition-all', 'data-open:animate-accordion-down'], '{"transition":{"what":"all","ms":200,"ease":"out","opening":true}}'), true)
   assert.equal(answers('transition-all', ['transition-all', 'data-open:animate-accordion-down'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), false)
+  // two elements in one cell: the item's own 100 ms colour transition and its button's 150 ms `all`
+  assert.equal(answers('transition-all', ['transition-all', 'transition-colors', 'duration-100'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), true)
+  assert.equal(answers('transition-all', ['transition-all', 'duration-100'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), false)
   assert.equal(answers('motion-banana', [], '{}'), undefined)
 })
