@@ -79,7 +79,8 @@ test('disabled draws opacity 0.5 and false clears it; invalid writes the destruc
   assert.ok(isAsInserted(registry, set(inserted(), 'placeholder', 'Other')))
 })
 
-test('under centreMaxWidth the minimum height and padding reach the <input> (36 px, 4 px 12 px); without it they stay on the label and core keeps its 44 px control', () => {
+// core beta10 (CHANGELOG: a field's size keys reach its control with or without centreMaxWidth) closes the old split
+test('the minimum height and padding reach the <input> (36 px, 4 px 12 px) with and without centreMaxWidth', () => {
   const css = (centre: boolean) => {
     const page = compilePage(siteWith(inForm(inserted()), centre), 'home', { registry })
     assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
@@ -87,7 +88,7 @@ test('under centreMaxWidth the minimum height and padding reach the <input> (36 
     return page.css.split('}').filter((r) => r.startsWith(`.${cls}{`) || r.startsWith(`.${cls}:`)).join('}')
   }
   assert.match(css(true), /min-height:36px;padding:4px 12px;background-color:#00000000/)
-  assert.doesNotMatch(css(false), /height:36px|padding:4px 12px/)
+  assert.match(css(false), /min-height:36px;padding:4px 12px;background-color:#00000000/)
 })
 
 test('tier: surface-safe with the form and field kinds; a bound makes it site-only (surface.control, covered by field.spec)', () => {

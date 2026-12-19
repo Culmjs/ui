@@ -125,7 +125,10 @@ test('a focused button is raised over its neighbours, so its ring is not covered
   for (const look of LOOKS) for (const b of buttons(inserted(look))) assert.deepEqual([b.style!.focus!.position, b.style!.focus!.z], ['relative', 10], look)
   const page = compilePage(siteWith(inserted('default')), 'home', { registry })
   assert.ok(page.ok)
-  assert.equal(page.css.match(/:where\(:focus-visible\)\{[^}]*position:relative;z-index:10/g)?.length, 3)
+  // core beta10 (CHANGELOG: rules of one body in one layer share a selector list): the three buttons' identical focus rule is one rule with three selectors
+  const rule = page.css.match(/((?:\.\w+:where\(:focus-visible\),?)+)\{[^}]*position:relative;z-index:10/g)
+  assert.equal(rule?.length, 1)
+  assert.equal(rule![0].split(':where(:focus-visible)').length - 1, 3)
 })
 
 test('the separator is a 1 px rule in the input colour, along the group; the text box is a bordered muted box with the shadcn shadow', () => {

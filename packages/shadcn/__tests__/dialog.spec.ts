@@ -94,12 +94,13 @@ test('the settings are written and read back: trigger label, title, description 
   assert.ok(isAsInserted(registry, inserted()))
 })
 
-// The guide says the two buttons take no link: core refuses a button that has a command and a link.
-test('Cancel and Save changes have no link setting, and a link written on one is refused by core (a button with a command cannot also have a link)', () => {
+// The guide says the two buttons take no link: core used to refuse a button with a command and a link; beta10 allows it for close.
+test('Cancel and Save changes have no link setting, and a link written on one is allowed by core now (a close command may also follow a link)', () => {
   assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['cancelLabel', 'description', 'footerCloseLabel', 'label', 'saveLabel', 'title'])
   const root = inserted()
   find(root, 'd1.cancel')!.props!.link = { page: '/' }
-  assert.deepEqual(validateSite(siteWith(root), registry).map((p) => [p.nodeId, p.message]), [['d1.cancel', 'A button with a command cannot also have a link.']])
+  // core beta10 (CHANGELOG: a button that closes a dialog may also follow its link): a close command with a link is allowed now; the kit still offers no link setting
+  assert.deepEqual(validateSite(siteWith(root), registry).map((p) => [p.nodeId, p.message]), [])
 })
 
 // R6: the trigger and the footer's buttons are the exact shadcn buttons of their variant, cloned.

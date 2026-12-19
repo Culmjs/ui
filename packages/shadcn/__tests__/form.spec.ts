@@ -131,10 +131,11 @@ const focusRule = (centre: boolean) => {
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
   const cls = /<input name="email" class="(\w+)"/.exec(page.html)?.[1]
   assert.ok(cls, 'the email control has a class')
-  const rules = [...page.css.matchAll(/\.(\w+):where\(:focus-visible\)\{([^}]*)\}/g)].filter((m) => m[2].includes('0px 0px 0px 3px'))
-  const mine = rules.filter((m) => m[1] === cls)
+  // core beta10 shares one selector list between classes with the same rule (CHANGELOG, shared selector list): find the rule whose list names the control class
+  const rules = [...page.css.matchAll(/((?:\.\w+:where\(:focus-visible\),?)+)\{([^}]*)\}/g)].filter((m) => m[2].includes('0px 0px 0px 3px'))
+  const mine = rules.filter((m) => m[1].split(',').includes(`.${cls}:where(:focus-visible)`))
   assert.equal(mine.length, 1, `one kit focus rule on ${cls}`)
-  return mine[0][0].replace(cls, 'CTRL')
+  return mine[0][2]
 }
 
 test('the kit focus rule lands on the control class, the same on emptySite and under centreMaxWidth', () => {

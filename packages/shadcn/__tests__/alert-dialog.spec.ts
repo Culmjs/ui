@@ -79,7 +79,8 @@ test('Cancel closes the dialog and has no link setting; Continue is a link to th
   const root = inserted()
   assert.deepEqual(find(root, 'ad1.action')!.props, { label: 'Continue', link: { page: '/' } })
   find(root, 'ad1.cancel')!.props!.link = { page: '/' }
-  assert.deepEqual(validateSite(siteWith(root), registry).map((p) => [p.nodeId, p.message]), [['ad1.cancel', 'A button with a command cannot also have a link.']])
+  // core beta10 (CHANGELOG: a button that closes a dialog may also follow its link): a close command with a link is allowed now; the kit still offers no link setting
+  assert.deepEqual(validateSite(siteWith(root), registry).map((p) => [p.nodeId, p.message]), [])
   const page = compilePage(siteWith(inserted()), 'home', { registry })
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
   const dialog = page.html.slice(page.html.indexOf('<dialog'), page.html.indexOf('</dialog>'))
