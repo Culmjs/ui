@@ -14,12 +14,14 @@ export type AlertValues = {
   titleClamp: boolean;
   /** the description's `text-balance md:text-pretty`: nova's and rhea's (balanced below 768 px, `pretty` is close to the greedy wrap above) */
   balance: boolean;
+  /** Base's AlertAction (`.cn-alert-action`: absolute top-2 right-2, or top-2.5 right-3) and the alert's `has-data-[slot=alert-action]:pr-18`: where the action sits, or null where the style has none (new-york-v4's alert has no AlertAction) */
+  action: { top: number; right: number } | null;
 };
 
 export const alertValues: Record<StyleName, AlertValues> = {
-  "new-york": { padY: 12, padX: 16, radius: 10, iconGap: 12, titleClamp: true, balance: false },
+  "new-york": { padY: 12, padX: 16, radius: 10, iconGap: 12, titleClamp: true, balance: false, action: null },
   // .cn-alert: gap-0.5 rounded-lg border px-2.5 py-2 text-sm has-[>svg]:gap-x-2
-  nova: { padY: 8, padX: 10, radius: 10, iconGap: 8, titleClamp: false, balance: true },
+  nova: { padY: 8, padX: 10, radius: 10, iconGap: 8, titleClamp: false, balance: true, action: { top: 8, right: 8 } },
   // .cn-alert: gap-0.5 rounded-2xl border px-4 py-3 text-sm has-[>svg]:gap-x-2.5
-  rhea: { padY: 12, padX: 16, radius: 18, iconGap: 10, titleClamp: false, balance: true },
+  rhea: { padY: 12, padX: 16, radius: 18, iconGap: 10, titleClamp: false, balance: true, action: { top: 10, right: 12 } },
 };

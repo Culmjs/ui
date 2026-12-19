@@ -4,6 +4,17 @@
   ["data-closed:animate-accordion-up","data-open:animate-accordion-down","transition-all"],
   ["data-closed:animate-accordion-up","data-open:animate-accordion-down","transition-all"]
  ],
+ "alert": [
+  [],
+  [],
+  [],
+  [],
+  ["transition-all"]
+ ],
+ "aspect-ratio": [
+  [],
+  []
+ ],
  "attachment": [
   ["transition-all","transition-colors"],
   ["animate-spin","transition-all","transition-colors"],
@@ -40,6 +51,58 @@
   ["transition-colors"],
   ["transition-colors"],
   ["animate-spin","transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
+ "avatar": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "avatar-group": [
+  [],
+  [],
+  []
+ ],
+ "badge": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
+ "badge-icon": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
+ "breadcrumb": [
   ["transition-colors"],
   ["transition-colors"],
   ["transition-colors"]
@@ -149,6 +212,13 @@
   [],
   []
  ],
+ "marker": [
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
  "message": [
   ["[button,a]:transition-colors"],
   ["[button,a]:transition-colors"],
@@ -170,12 +240,27 @@
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"]
  ],
+ "progress": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
  "radio-group": [
   [],
   [],
   [],
   [],
   []
+ ],
+ "separator": [
+  [],
+  []
+ ],
+ "skeleton": [
+  ["animate-pulse"],
+  ["animate-pulse"],
+  ["animate-pulse"]
  ],
  "slider": [
   ["duration-200","transition-[color,box-shadow]"],
@@ -190,6 +275,10 @@
   [],
   [],
   []
+ ],
+ "spinner": [
+  ["animate-spin"],
+  ["animate-spin"]
  ],
  "switch": [
   ["transition-all","transition-transform"],

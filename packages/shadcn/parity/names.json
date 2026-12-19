@@ -14,15 +14,15 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 132,
-   "partial": 307,
+   "have": 134,
+   "partial": 305,
    "missing": 460,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 111,
-    "partial": 261,
+    "have": 113,
+    "partial": 259,
     "missing": 280
    },
    "component": {
@@ -913,11 +913,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.alert",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "an AlertAction button sits at the alert's top right: the kit alert has no action slot",
-   "style": "nova"
+   "status": "have",
+   "look": "with-icon",
+   "settings": "variant=default; icon=alert-circle; title; description; showAction=show; actionLabel=\"Undo\"",
+   "note": "Nova and Rhea only: the AlertAction (Base's alert-example.tsx: a Button size xs in an absolute div at the top right, the alert's right padding 72); New York's alert has none, so its page and a New York site do not show the action",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "alert-colors",
@@ -987,7 +992,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.alert; 1 of 6 previews drawn today; first preview alert-demo is partial",
+   "note": "shadcn.alert; 2 of 6 previews drawn today; first preview alert-demo is partial",
    "style": "nova"
   },
   {
@@ -9439,6 +9444,8 @@
    "note": "",
    "style": "rhea",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -9517,6 +9524,8 @@
    "note": "",
    "style": "rhea",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -10771,6 +10780,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -10793,11 +10804,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.progress",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "look static draws a label and N% over the bar (label=\"Upload progress\", valueText=\"66%\", value=66), but static is Culm's own look, not measured against a Field label row The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
-   "style": "nova"
+   "status": "have",
+   "look": "static",
+   "settings": "label=\"Upload progress\", valueText=\"66%\", value=66",
+   "note": "the Nova and Rhea static look is Base's ProgressLabel and ProgressValue, measured in exact-progress.<style> (gap progress-tabular-nums: the value's digits are not tabular) The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "progress-controlled",
@@ -10867,9 +10883,11 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.progress; 1 of 4 previews drawn today; first preview progress-demo is have",
+   "note": "shadcn.progress; 2 of 4 previews drawn today; first preview progress-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -11912,6 +11930,8 @@
    "note": "the text around the separator is core text, not a kit block",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -11940,6 +11960,8 @@
    "note": "the parent row needs its own height (the guide says so)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -11993,6 +12015,8 @@
    "note": "the rows are core text",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -12042,6 +12066,8 @@
    "note": "shadcn.separator; 3 of 5 previews drawn today; first preview separator-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -12237,6 +12263,8 @@
    "note": "the pulsing looks are site only (motion); look still is the surface-safe form",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -12265,6 +12293,8 @@
    "note": "the pulsing looks are site only (motion)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -12318,6 +12348,8 @@
    "note": "the widths w-full and w-3/4 are the arrangement's (the block's own width setting is a px number)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -12346,6 +12378,8 @@
    "note": "the width w-full is the arrangement's (the block's own width setting is a px number)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -12374,6 +12408,8 @@
    "note": "flex-1 is the arrangement's (the block's own width setting is a px number)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -12423,6 +12459,8 @@
    "note": "shadcn.skeleton; 5 of 7 previews drawn today; first preview skeleton-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -16746,6 +16784,8 @@
    "note": "the preview is on the changelog page only Rendered from apps/v4/registry/new-york-v4/examples/spinner-basic.tsx (styleName new-york-v4).",
    "style": "new-york",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },

@@ -55,6 +55,7 @@ export const HAVE: Record<string, Group> = {
   'sonner-position': rowOf(...[['top-left', 'Top Left'], ['top-center', 'Top Center'], ['top-right', 'Top Right'], ['bottom-left', 'Bottom Left'], ['bottom-center', 'Bottom Center'], ['bottom-right', 'Bottom Right']].map(([position, label]) => b('shadcn.sonner', 'default', { position, label, title: 'Event has been created', showDescription: '', showAction: '' }))),
   'toast-demo': one('shadcn.toast', 'default', { label: 'Show Toast', title: 'Event created', description: 'Sunday, December 3 at 9:00 AM' }),
   'toast-types': rowOf(...[['success', 'Success', 'Event created'], ['info', 'Info', 'Be at the area 10 minutes before the event time'], ['warning', 'Warning', 'Event start time cannot be earlier than 8am'], ['error', 'Error', 'Event has not been created'], ['loading', 'Loading', 'Creating the event']].map(([type, label, title]) => b('shadcn.toast', 'default', { type, label, title, description: '' }))),
+  'alert-action': one('shadcn.alert', 'with-icon', { variant: 'default', icon: 'alert-circle', title: 'The selected emails have been marked as spam.', description: 'This is a very long alert title that demonstrates how the component handles extended text content.', showAction: 'show', actionLabel: 'Undo' }),
   'alert-destructive': one('shadcn.alert', 'with-icon', { variant: 'destructive', icon: 'alert-circle', title: 'Payment failed', description: 'Check the card details and try again.' }),
   'alert-dialog-demo': one('shadcn.alert-dialog', 'default', ALERT_DIALOG),
   'alert-dialog-basic': one('shadcn.alert-dialog', 'default', ALERT_DIALOG),
@@ -143,6 +144,7 @@ export const HAVE: Record<string, Group> = {
   'native-select-disabled': one('shadcn.native-select', 'default', { disabled: true, placeholder: 'Disabled' }, FRUIT),
   'native-select-invalid': one('shadcn.native-select', 'default', { invalid: true, placeholder: 'Error state' }, FRUIT),
   'pagination-demo': one('shadcn.pagination', 'default', { label1: '1', label2: '2', label3: '3', active: '2', link1: link('#'), link2: link('#'), link3: link('#'), previousLink: link('#'), nextLink: link('#') }),
+  'progress-label': one('shadcn.progress', 'static', { label: 'Upload progress', valueText: '66%', value: 66 }),
   'progress-demo': one('shadcn.progress', 'default', { value: 66 }), // the look grows from 13 on load, as the docs demo does
   'separator-demo': colOf(t('Blocks for Culm', { bold: true }), t('A kit of ready parts.', { muted: true }), b('shadcn.separator', 'default', { orientation: 'horizontal' }), t('Every block is plain data: no script, no extra css.')),
   'separator-vertical': { group: 'row', gap: 16, height: 20, align: 'center', parts: [t('Blog'), b('shadcn.separator', 'default', { orientation: 'vertical' }), t('Docs'), b('shadcn.separator', 'default', { orientation: 'vertical' }), t('Source')] },

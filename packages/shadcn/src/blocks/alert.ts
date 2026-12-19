@@ -1,8 +1,11 @@
-import type { BlockDef, Node } from '@culmjs/core'
+import type { BlockDef, Node, Size } from '@culmjs/core'
 import { c, DESTRUCTIVE_TINT } from '../palette.ts'
 import { alertValues } from '../styles/alert.ts'
 import type { StyleName } from '../styles/index.ts'
+import { buttonKit } from './button.ts'
 import { chooseOf, labels, paths, type Layers } from './style.ts'
+
+const px = (n: number): Size => ({ n, unit: 'px' })
 
 // shadcn.alert: shadcn v4 (new-york) alert.tsx at c666d3cf. Every number is one of its Tailwind classes (px-4 is 16, py-3 is 12, gap-y-0.5 is 2, gap-x-3 is 12, rounded-lg is 10, text-sm is 14 over 20).
 // A row folds to a column on a phone unless its phone layer says row; shadcn's grid never folds.
@@ -39,6 +42,21 @@ export function alertKit(style: StyleName): BlockDef {
     },
   }
 
+  // AlertAction (Nova and Rhea): `absolute top-2 right-2` (top-2.5 right-3), holding a Button (the example's is `size="xs"`). Hidden until the `showAction` setting shows it; the alert then has `has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18`,
+  // a `has` layer on the action's kind (a column: no other direct child of the alert is one). New York has none (STYLE_ONLY in styles.spec.ts).
+  const action: Node[] = v.action
+    ? [
+        {
+          id: 'action',
+          kind: 'column',
+          name: 'Action',
+          slot: {},
+          style: { base: { hidden: true, position: 'absolute', inset: { top: px(v.action.top), right: px(v.action.right) } } },
+          children: [{ id: 'actionbutton', kind: 'button', name: 'Action button', slot: {}, props: { label: 'Undo', link: { page: '/' } }, style: buttonKit(style).styleOf('default', 'xs') }],
+        },
+      ]
+    : []
+
   // Alert: relative grid w-full items-start rounded-lg border px-4 py-3 text-sm. The grid is two columns (16 px icon, 1fr) only when an svg is there.
   const alert = (children: Node[]): Node => ({
     id: 'root',
@@ -55,8 +73,9 @@ export function alertKit(style: StyleName): BlockDef {
         bg: c('card'),
         color: c('card-foreground'),
       },
+      ...(action.length ? { has: [{ child: 'column' as const, decl: { position: 'relative' as const, padding: [v.padY, 72, v.padY, v.padX] as [number, number, number, number] } }] } : {}),
     },
-    children,
+    children: [...children, ...structuredClone(action)],
   })
 
   // [&>svg]:size-4 [&>svg]:translate-y-0.5: a 16 px icon, 2 px down. It takes the alert's colour (text-current). Its width is fixed, or a long text shrinks it on a phone (min-width is 0 on every node).
@@ -81,6 +100,13 @@ export function alertKit(style: StyleName): BlockDef {
       { key: 'description', label: 'Description', type: 'text', actions: [{ do: 'set', path: 'body.props.runs' }] },
       // an icon name; the default look has no icon and skips it
       { key: 'icon', label: 'Icon', type: 'text', actions: [{ do: 'set', path: 'icon.props.name' }] },
+      // Nova and Rhea only (STYLE_ONLY): the AlertAction
+      ...(action.length
+        ? [
+            { key: 'showAction', label: 'Action', type: 'select' as const, options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: '' }], actions: [{ do: 'show' as const, nodes: ['action'] }] },
+            { key: 'actionLabel', label: 'Action label', type: 'text' as const, actions: [{ do: 'set' as const, path: 'actionbutton.props.label' }] },
+          ]
+        : []),
       {
         key: 'variant',
         label: 'Variant',

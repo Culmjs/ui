@@ -30,7 +30,8 @@ for (const style of STYLES) {
         assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
         const present = Object.keys(readSettings(registry, r.root))
         if (NO_SETTINGS.includes(`${id} ${look.id}`)) return assert.equal(present.length, 0, `${id} ${look.id} is listed as having no setting`)
-        assert.ok(present.length > 0 || UNSET.has(id), `${id} ${look.id} reads no setting at all`)
+        // a block with no settings (the spinner) has nothing to read
+        assert.ok(present.length > 0 || UNSET.has(id) || !def.settings?.length, `${id} ${look.id} reads no setting at all`)
         for (const setting of def.settings ?? []) {
           // a `show` has no read-back (the card's showFooter), and a setting the look lacks is not read
           if ((!present.includes(setting.key) && !UNSET.has(id)) || !setting.actions?.length || setting.actions.every((a) => a.do === 'show')) continue

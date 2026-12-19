@@ -38,6 +38,10 @@ const HOOKS = new Set([
   'cn-breadcrumb',
   // no rule in nova or rhea: the avatar group's own classes are in the component (flex -space-x-2 ...); style-nova.css and style-rhea.css have .cn-avatar-group-count only
   'cn-avatar-group',
+  // the Progress root: style-nova.css and style-rhea.css have .cn-progress, -track, -indicator, -label and -value, and no .cn-progress-root (the root's classes are `flex flex-wrap gap-3` in the component)
+  'cn-progress-root',
+  // the Marker's default variant: style-nova.css and style-rhea.css have .cn-marker, -variant-separator, -variant-border, -icon and -content, and no .cn-marker-variant-default
+  'cn-marker-variant-default',
 ])
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
@@ -871,14 +875,14 @@ ${(['default', 'lg', 'sm'] as const).map(cell).join('\n')}
 }
 
 PAGES.alert = {
-  note: `The markup is the new-york page's (the icon is the svg Culm draws for \`alert-circle\`, lucide's circle-alert, with no size of its own: the style's \`*:[svg:not([class*='size-'])]:size-4\` makes it 16 px). Children of the column, in order: default without icon, destructive without icon, default with icon, destructive with icon. AlertAction (an absolute button at the top right) is not in these cells: the new-york alert has none, and the kit alert has no action slot yet (gap alert-action).`,
+  note: `The markup is the new-york page's (the icon is the svg Culm draws for \`alert-circle\`, lucide's circle-alert, with no size of its own: the style's \`*:[svg:not([class*='size-'])]:size-4\` makes it 16 px). Children of the column, in order: default without icon, destructive without icon, default with icon, destructive with icon, and a fifth: default with icon and an AlertAction (a div with data-slot alert-action holding a Button of size xs, as Base's alert-example.tsx draws it; the new-york alert has no AlertAction, so this cell has no new-york counterpart).`,
   page: (of, head) => {
     const a = of('alert')
     const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>'
-    const cell = (variant: string, icon: boolean) => `    <div data-slot="alert" role="alert" class="${a.cva('alertVariants', { variant })}">
+    const cell = (variant: string, icon: boolean, action = false) => `    <div data-slot="alert" role="alert" class="${a.cva('alertVariants', { variant })}">
       ${icon ? ICON : ''}
       <div data-slot="alert-title" class="${a.slot('alert-title')}">Heads up!</div>
-      <div data-slot="alert-description" class="${a.slot('alert-description')}">You can add components and dependencies to your app using the cli.</div>
+      <div data-slot="alert-description" class="${a.slot('alert-description')}">You can add components and dependencies to your app using the cli.</div>${action ? `\n      <div data-slot="alert-action" class="${a.slot('alert-action')}">${buttonOf(of, 'default', 'xs', 'Undo')}</div>` : ''}
     </div>`
     return `${head}
 <main>
@@ -887,6 +891,7 @@ ${cell('default', false)}
 ${cell('destructive', false)}
 ${cell('default', true)}
 ${cell('destructive', true)}
+${cell('default', true, true)}
   </div>
 </main>
 `
@@ -920,6 +925,98 @@ ${badgeCells(of, '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
 </main>
 `,
 }
+
+// ---------- the content blocks: progress, separator, skeleton, spinner, marker ----------
+PAGES.progress = {
+  note: `Base UI's Progress: Root (role=progressbar), Track and Indicator (the width is the value; no translate), and for the labelled form ProgressLabel and ProgressValue. The generator drops cn-progress-root (no rule in either style).
+     Children of the column: 1 value 0, 2 value 33, 3 value 100, 4 the labelled form at 70 (a label and its value over the bar: Culm's \`static\` look).`,
+  page: (of, head) => {
+    const p = of('progress')
+    const cell = (value: number, head = '') => `    <div role="progressbar" aria-valuenow="${value}" data-slot="progress" class="${p.slot('progress')}">${head}<div data-slot="progress-track" class="${p.slot('progress-track')}"><div data-slot="progress-indicator" class="${p.slot('progress-indicator')}" style="width: ${value}%"></div></div></div>`
+    const labelled = `<span data-slot="progress-label" class="${p.slot('progress-label')}">Progress</span><span data-slot="progress-value" class="${p.slot('progress-value')}">70%</span>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell(0)}
+${cell(33)}
+${cell(100)}
+${cell(70, labelled)}
+  </div>
+</main>
+`
+  },
+}
+PAGES.separator = {
+  note: `Base UI's Separator: role=separator with data-horizontal or data-vertical (the classes key on them). The class string has no cn-* name, so it is the same in every style.
+     Children of the column: 1 horizontal; 2 a h-5 flex row holding text, a vertical separator and text.`,
+  page: (of, head) => {
+    const sep = of('separator').slot('separator')
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    <div data-slot="separator" role="separator" data-horizontal aria-orientation="horizontal" class="${sep}"></div>
+    <div class="flex h-5 items-center gap-4 text-sm"><span>Blog</span><div data-slot="separator" role="separator" data-vertical aria-orientation="vertical" class="${sep}"></div><span>Docs</span></div>
+  </div>
+</main>
+`
+  },
+}
+PAGES.skeleton = {
+  note: `Skeleton with the size classes the shadcn docs demo gives it (cn() = tailwind-merge: rounded-full and rounded-xl replace the style's radius).
+     Children of the column: 1 line (h-4 w-[250px]); 2 circle (size-12 rounded-full); 3 card (h-[125px] w-[250px] rounded-xl). animate-pulse is the Tailwind utility (the page is shot twice: paused at the first frame and 1000 ms in).`,
+  page: (of, head) => {
+    const k = of('skeleton')
+    const cell = (size: string) => `    <div data-slot="skeleton" class="${k.merge(k.slot('skeleton'), size)}"></div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${cell('h-4 w-[250px]')}
+${cell('size-12 rounded-full')}
+${cell('h-[125px] w-[250px] rounded-xl')}
+  </div>
+</main>
+`
+  },
+}
+PAGES.spinner = {
+  note: `Spinner on lucide's Loader2Icon (loader-circle), role="status" aria-label="Loading": lucide's own attributes, 24 x 24 viewBox, stroke currentColor, width 2, round caps and joins. animate-spin is the Tailwind utility (the page is shot paused at the first frame and 250 ms in).
+     Children of the column: 1 the spinner (in the page's text colour), 2 the same in muted-foreground (text-muted-foreground, the way shadcn's docs colour one).`,
+  page: (of, head) => {
+    const s = of('spinner')
+    const svg = (extra = '') => `    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="status" aria-label="Loading" data-slot="spinner" class="${s.merge(s.slot('spinner'), extra)}"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${svg()}
+${svg('text-muted-foreground')}
+  </div>
+</main>
+`
+  },
+}
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'
+PAGES.marker = {
+  note: `Base's Marker (useRender: data-slot="marker" and data-variant come from the state): markerVariants (the cva), MarkerIcon and MarkerContent. The icon is the svg Culm draws for \`clock\`.
+     Children of the column: default, default with an icon, separator, border, and the default as an <a href> (the render form, which underlines and hovers).`,
+  page: (of, head) => {
+    const m = of('marker')
+    const root = (variant: string, inner: string, tag = 'div') => `    <${tag}${tag === 'a' ? ' href="#"' : ''} data-slot="marker" data-variant="${variant}" class="${m.cva('markerVariants', { variant })}">${inner}</${tag}>`
+    const content = (words: string) => `<span data-slot="marker-content" class="${m.slot('marker-content')}">${words}</span>`
+    const icon = `<span data-slot="marker-icon" aria-hidden="true" class="${m.slot('marker-icon')}">${CLOCK}</span>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${root('default', content('Today'))}
+${root('default', icon + content('Today at 9:41'))}
+${root('separator', content('New messages'))}
+${root('border', content('Yesterday'))}
+${root('default', content('Jump to latest'), 'a')}
+  </div>
+</main>
+`
+  },
+}
+
 
 /** What the Nova and Rhea accordion's `data-open:animate-accordion-down data-closed:animate-accordion-up` need. The pin holds no tailwind.css: the keyframes are the ones `shadcn eject` writes (apps/v4/content/docs/(root)/cli.mdx), the 0.2s ease-out is SOURCE.md's accordion note (tw-animate-css). The pages are static, so nothing plays: this only gives the classes a rule, as the generator requires. */
 const ACCORDION_CSS = `

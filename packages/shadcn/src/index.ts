@@ -32,13 +32,13 @@ import { itemBlock } from './blocks/item.ts'
 import { itemGroupBlock } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
-import { markerBlock } from './blocks/marker.ts'
-import { separator } from './blocks/separator.ts'
+import { markerBlock, markerKit } from './blocks/marker.ts'
+import { separator, separatorKit } from './blocks/separator.ts'
 import { switchBlock, switchKit } from './blocks/switch.ts'
 import { sliderBlock, sliderKit } from './blocks/slider.ts'
-import { skeletonBlock } from './blocks/skeleton.ts'
-import { spinnerBlock } from './blocks/spinner.ts'
-import { progress } from './blocks/progress.ts'
+import { skeletonBlock, skeletonKit } from './blocks/skeleton.ts'
+import { spinnerBlock, spinnerKit } from './blocks/spinner.ts'
+import { progress, progressKit } from './blocks/progress.ts'
 import { table, tableKit } from './blocks/table.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
 import { tabsKit, tabs } from './blocks/tabs.ts'
@@ -82,10 +82,15 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.input': inputKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
+        'shadcn.marker': markerKit(style),
         'shadcn.message': messageKit(style),
         'shadcn.native-select': nativeSelectKit(style),
+        'shadcn.progress': progressKit(style),
         'shadcn.radio-group': radioGroupKit(style),
+        'shadcn.separator': separatorKit(style),
+        'shadcn.skeleton': skeletonKit(style),
         'shadcn.slider': sliderKit(style),
+        'shadcn.spinner': spinnerKit(style),
         'shadcn.switch': switchKit(style),
         'shadcn.table': tableKit(style),
         'shadcn.typography': typographyKit(style),

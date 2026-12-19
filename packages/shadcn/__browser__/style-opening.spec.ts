@@ -228,3 +228,69 @@ for (const style of ['new-york', 'nova', 'rhea'] as const)
       assert.notEqual(checking.v.fill, end.fill, 'and is not yet its end colour')
     }, true)
   })
+
+// ---------- progress, skeleton, spinner: what moves in Nova and Rhea ----------
+// The same CSS the New York blocks use (loops.spec.ts and motion.spec.ts measure those): the bar grows on load (500 ms wait, 150 ms slide), the fill eases `all` over 150 ms on Tailwind's curve, the skeleton pulses (2 s) and the spinner turns (1 s, linear).
+// Each is read part-way at a fixed time on the page of the style, with the duration and the easing asserted.
+const SHARE = `(() => { const f = document.querySelector('main > div > div > div'), t = f.parentElement, a = f.getBoundingClientRect(), b = t.getBoundingClientRect(); return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) / f.offsetWidth })()`
+const timingOf = (el: string) => `(() => { const a = (${el}).getAnimations()[0], t = a.effect.getTiming(); return { name: a.animationName, css: a instanceof CSSAnimation, delay: t.delay, duration: t.duration, easing: t.easing, fill: t.fill, iterations: String(t.iterations) } })()`
+for (const style of ['nova', 'rhea'] as const) {
+  test(`${style} progress: the bar grows on load (13/66 of the fill, 500 ms wait, then 150 ms ease-out), part-way 75 ms into the slide`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.progress', 'default', async (page) => {
+      for (let i = 0; i < 100 && !(await page.eval<number>('document.getAnimations().length')); i++) await wait(50)
+      const FILL = `document.querySelector('main > div > div > div')`
+      const tm = await page.eval<{ css: boolean; delay: number; duration: number; fill: string; iterations: string }>(timingOf(FILL))
+      assert.deepEqual({ css: tm.css, delay: tm.delay, duration: tm.duration, fill: tm.fill, iterations: tm.iterations }, { css: true, delay: 500, duration: 150, fill: 'both', iterations: '1' })
+      // a CSS animation's curve is its `animation-timing-function` (the effect's own easing reads linear): core's ease-out, cubic-bezier(.333, .667, .667, 1)
+      const easing = await page.eval<string>(`getComputedStyle(${FILL}).animationTimingFunction`)
+      const bez = /^cubic-bezier\(([^)]+)\)$/.exec(easing)?.[1].split(',').map(Number)
+      assert.ok(bez && [0.333, 0.667, 0.667, 1].every((n, i) => Math.abs(bez[i] - n) < 0.001), easing)
+      const wait500 = await frozen(page, '', SHARE, 400)
+      assert.ok(Math.abs(wait500.v - 13 / 66) < 0.01, `still in the wait at 400 ms: ${wait500.v}`)
+      const sliding = await frozen(page, '', SHARE, 575)
+      strictly(sliding.v, 13 / 66, 1, 'the fill, 75 ms into the slide')
+      await settle(page)
+      assert.ok(Math.abs((await page.eval<number>(SHARE)) - 1) < 0.01, 'the whole fill at the end')
+    })
+  })
+  test(`${style} progress: a change of value eases the fill over 150 ms (transition-all, Tailwind's curve), part-way 75 ms in`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.progress', 'still', async (page) => {
+      const FILL = `document.querySelector('main > div > div > div')`
+      const t = await page.eval<{ property: string; duration: string; fn: string }>(`(() => { const c = getComputedStyle(${FILL}); return { property: c.transitionProperty, duration: c.transitionDuration, fn: c.transitionTimingFunction } })()`)
+      assert.deepEqual(t, { property: 'all', duration: '0.15s', fn: 'cubic-bezier(0.4, 0, 0.2, 1)' })
+      const from = await page.eval<number>(`${FILL}.offsetWidth`)
+      const moving = await frozen(page, `${FILL}.style.width = '90%'`, `${FILL}.offsetWidth`, 75)
+      assert.ok(moving.n > 0, 'the change animates')
+      const to = await (async () => (await settle(page), page.eval<number>(`${FILL}.offsetWidth`)))()
+      assert.ok(to > from + 20, `the fill grows from ${from} to ${to}`)
+      strictly(moving.v, from, to, 'the fill, 75 ms into the change')
+    })
+  })
+  test(`${style} skeleton: pulses in css, 2 s forever, half way at 1 s, the eased curve at 250 and 750 ms (Tailwind's cubic-bezier(0.4, 0, 0.6, 1))`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.skeleton', 'line', async (page) => {
+      const SK = `document.querySelector('main > div > div')`
+      const timing = await page.eval<{ css: boolean; duration: number; easing: string; iterations: string; name: string }>(timingOf(SK))
+      assert.deepEqual({ ...timing, name: undefined }, { css: true, delay: 0, duration: 2000, easing: 'linear', fill: 'none', iterations: 'Infinity', name: undefined })
+      assert.match(timing.name, /pulse/)
+      // a CSS animation's curve is its computed animation-timing-function (the effect's easing reads linear); 500 ms is the symmetric middle of the first half, where linear and eased agree, so 250 and 750 ms tell them apart
+      assert.equal(await page.eval<string>(`getComputedStyle(${SK}).animationTimingFunction`), 'cubic-bezier(0.4, 0, 0.6, 1)')
+      const OPACITY = `parseFloat(getComputedStyle(${SK}).opacity)`
+      for (const [ms, want] of [[250, 0.932], [500, 0.75], [750, 0.568], [1000, 0.5], [2000, 1]] as const) {
+        const at = await frozen(page, '', OPACITY, ms)
+        assert.ok(Math.abs(at.v - want) < 0.02, `opacity at ${ms} ms: ${at.v}, wanted ${want}`)
+      }
+    })
+  })
+  test(`${style} spinner: turns in css, one turn a second, linear, forever: 90 degrees at 250 ms, 180 at 500`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.spinner', 'default', async (page) => {
+      const SP = `document.querySelector('main svg[aria-label="Loading"]')`
+      const timing = await page.eval<{ css: boolean; duration: number; easing: string; iterations: string }>(timingOf(SP))
+      assert.deepEqual({ css: timing.css, duration: timing.duration, easing: timing.easing, iterations: timing.iterations }, { css: true, duration: 1000, easing: 'linear', iterations: 'Infinity' })
+      assert.equal(await page.eval<string>(`getComputedStyle(${SP}).animationTimingFunction`), 'linear')
+      for (const [ms, want] of [[250, 90], [500, 180]] as const) {
+        const at = await frozen(page, '', `parseFloat(getComputedStyle(${SP}).rotate)`, ms)
+        assert.ok(Math.abs(at.v - want) < 0.5, `rotate at ${ms} ms: ${at.v}, wanted ${want}`)
+      }
+    })
+  })
+}
