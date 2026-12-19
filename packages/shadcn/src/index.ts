@@ -20,6 +20,7 @@ import { buttonGroup, buttonGroupKit } from './blocks/button-group.ts'
 import { cardBlock, cardKit } from './blocks/card.ts'
 import { carousel, carouselKit } from './blocks/carousel.ts'
 import { alertDialog, alertDialogKit } from './blocks/alert-dialog.ts'
+import { chartArea, chartBar, chartLine, chartPie, chartRadar, chartRadial, chartSettingFns, chartTooltip } from './blocks/chart.ts'
 import { collapsible, collapsibleKit } from './blocks/collapsible.ts'
 import { dialog, dialogKit } from './blocks/dialog.ts'
 import { drawer, drawerKit } from './blocks/drawer.ts'
@@ -63,7 +64,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, chartArea, chartBar, chartLine, chartPie, chartRadar, chartRadial, chartTooltip, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -146,7 +147,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     api: [2],
     runs: ['load', 'edit', 'build'],
     trust: 'declarative',
-    settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style) },
+    settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style), ...chartSettingFns() },
     styles: colours.styles,
     looks: colours.looks,
     allow: [

@@ -1,0 +1,245 @@
+// The geometry of recharts' charts (the version shadcn's New York charts render on the site, read live on 2026-12-19), computed here so the kit can draw a chart from data it is given. recharts is not installed and never imported: every rule below was fitted to the numbers the live site draws, and `__tests__/chart-geometry.spec.ts` checks each against the captured svg (`packages/base/gate/reference/charts/live-capture.json`).
+// Each function returns primitives in the chart's own pixel space; chart.ts turns them into core shape marks. Numbers are rounded to 3 decimals (recharts prints 3 or 4).
+
+export type Prim =
+  | { t: 'line'; x1: number; y1: number; x2: number; y2: number; ink: Ink }
+  | { t: 'path'; d: string; fill?: Ink; fillOpacity?: number; stroke?: Ink; sw?: number }
+  | { t: 'circle'; cx: number; cy: number; r: number; fill: Ink; stroke: Ink; sw: number }
+  | { t: 'text'; x: number; y: number; s: string; anchor: 'start' | 'middle' | 'end'; size: number; ink: Ink; weight?: number }
+/** What a primitive is painted with: a series (0 based), the grid's border at 50% (`stroke-border/50`, a cartesian grid) or at full strength (`stroke-border`, a polar one), the axis text, the radar's grey, the muted fill of a radial track, or the page's foreground. */
+export type Ink = { series: number } | 'grid' | 'border' | 'axis' | 'grey' | 'track' | 'foreground' | 'muted-foreground'
+
+export const n3 = (n: number): number => +n.toFixed(3)
+const f = (n: number): string => String(n3(n))
+
+/** The top of recharts' y domain for data from 0 (getNiceTickValues with 5 ticks): the rough step max/4 rounded up to a multiple of 0.05 of its power of ten (0.1 when that is 10^1), and the max rounded up to a step. `shortcut`: recharts adds ticks when that gives fewer than 4 steps (a rough step just above 0.1 x 10^k); not read, no pilot chart does. */
+export function niceMax(max: number, ticks = 5): number {
+  const rough = max / (ticks - 1)
+  const digits = Math.floor(Math.log10(rough)) + 1
+  const pow = 10 ** digits
+  const scale = digits !== 1 ? 0.05 : 0.1
+  const step = Math.ceil(+(rough / pow / scale).toFixed(9)) * scale * pow
+  return Math.ceil(+(max / step).toFixed(9)) * step
+}
+
+/** d3's curveNatural as the cubic segments recharts prints (`type="natural"`). */
+export function natural(pts: [number, number][]): string {
+  const n = pts.length - 1
+  const solve = (v: number[]): [number[], number[]] => {
+    const a: number[] = []
+    const b: number[] = []
+    const r: number[] = []
+    a[0] = 0
+    b[0] = 2
+    r[0] = v[0] + 2 * v[1]
+    for (let i = 1; i < n - 1; i++) { a[i] = 1; b[i] = 4; r[i] = 4 * v[i] + 2 * v[i + 1] }
+    a[n - 1] = 2
+    b[n - 1] = 7
+    r[n - 1] = 8 * v[n - 1] + v[n]
+    for (let i = 1; i < n; i++) { const m = a[i] / b[i - 1]; b[i] -= m; r[i] -= m * r[i - 1] }
+    a[n - 1] = r[n - 1] / b[n - 1]
+    for (let i = n - 2; i >= 0; i--) a[i] = (r[i] - a[i + 1]) / b[i]
+    b[n - 1] = (v[n] + a[n - 1]) / 2
+    for (let i = 0; i < n - 1; i++) b[i] = 2 * v[i + 1] - a[i + 1]
+    return [a, b]
+  }
+  if (n < 2) return `M${f(pts[0][0])},${f(pts[0][1])}` + pts.slice(1).map((p) => `L${f(p[0])},${f(p[1])}`).join('')
+  const [ax, bx] = solve(pts.map((p) => p[0]))
+  const [ay, by] = solve(pts.map((p) => p[1]))
+  let d = `M${f(pts[0][0])},${f(pts[0][1])}`
+  for (let i = 0; i < n; i++) d += `C${f(ax[i])},${f(ay[i])},${f(bx[i])},${f(by[i])},${f(pts[i + 1][0])},${f(pts[i + 1][1])}`
+  return d
+}
+
+export type Cartesian = { w: number; h: number; margin: { t: number; r: number; b: number; l: number } }
+/** A category chart's plot box: the margin, and the 30 px of the x axis under it. */
+const plot = (c: Cartesian) => ({ x0: c.margin.l, x1: c.w - c.margin.r, y0: c.margin.t, y1: c.h - c.margin.b - 30 })
+
+/** The horizontal grid: one line per y tick (5, from the top), and recharts drops the tick second from the top when the plot is under 150 px high (two widths measured: 134 and 124 drop it, 194 and 184 do not; the rule between is not read, `shortcut`). */
+function grid(c: Cartesian): Prim[] {
+  const { x0, x1, y0, y1 } = plot(c)
+  const dropped = y1 - y0 < 150
+  const out: Prim[] = []
+  for (let k = 0; k < 5; k++) {
+    if (dropped && k === 3) continue
+    const y = y1 - (k * (y1 - y0)) / 4
+    out.push({ t: 'line', x1: x0, y1: n3(y), x2: x1, y2: n3(y), ink: 'grid' })
+  }
+  return out
+}
+
+/** x axis labels: `y` is where recharts puts the text box (plot bottom + tick margin + tick size 6); the baseline is 0.71em below it (the tspan's dy). */
+const axisText = (labels: string[], xs: number[], y: number): Prim[] => {
+  // recharts drops labels that would touch (`minTickGap` 5): every k-th is kept so that the widest (about 6.7 px a character at 12 px) clears its neighbour. `shortcut`: an estimate of recharts' own measure, exact only when no label is dropped (the pilot's six).
+  const gap = xs.length > 1 ? Math.abs(xs[1] - xs[0]) : Infinity
+  const k = Math.max(1, Math.ceil((Math.max(...labels.map((l) => l.length)) * 6.7 + 5) / gap))
+  return labels.flatMap((s, i): Prim[] => (i % k ? [] : [{ t: 'text', x: n3(xs[i]), y: n3(y + 0.71 * 12), s, anchor: 'middle', size: 12, ink: 'axis' }]))
+}
+
+export type SeriesData = { labels: string[]; values: number[][] }
+
+/** AreaChart with one natural area: a linear x axis from the left to the right edge of the plot (n points), a y axis from 0 to the nice maximum; `margin` left and right 12 and no top margin as in chart-area-default. */
+export function area(c: Cartesian, d: SeriesData, tickMargin = 8): Prim[] {
+  const { x0, x1, y0, y1 } = plot(c)
+  const max = niceMax(Math.max(...d.values.flat()))
+  const n = d.labels.length
+  const xs = d.labels.map((_, i) => x0 + (i * (x1 - x0)) / (n - 1))
+  const out: Prim[] = grid(c)
+  d.values.forEach((vs, s) => {
+    const pts = vs.map((v, i) => [n3(xs[i]), n3(y1 - (v / max) * (y1 - y0))] as [number, number])
+    const curve = natural(pts)
+    out.push({ t: 'path', d: `${curve}L${f(x1)},${f(y1)}L${f(x0)},${f(y1)}Z`, fill: { series: s }, fillOpacity: 0.4 })
+    out.push({ t: 'path', d: curve, stroke: { series: s }, sw: 1 })
+  })
+  return [...out, ...axisText(d.labels, xs, y1 + tickMargin + 6)]
+}
+
+/** LineChart, natural lines with a 3 px dot per point (stroke 2, filled with the series colour). */
+export function lineDots(c: Cartesian, d: SeriesData, tickMargin = 8): Prim[] {
+  const { x0, x1, y0, y1 } = plot(c)
+  const max = niceMax(Math.max(...d.values.flat()))
+  const n = d.labels.length
+  const xs = d.labels.map((_, i) => x0 + (i * (x1 - x0)) / (n - 1))
+  const out: Prim[] = grid(c)
+  d.values.forEach((vs, s) => {
+    const pts = vs.map((v, i) => [n3(xs[i]), n3(y1 - (v / max) * (y1 - y0))] as [number, number])
+    out.push({ t: 'path', d: natural(pts), stroke: { series: s }, sw: 2 })
+    // the dots keep 4 decimals (recharts passes them unrounded)
+    vs.forEach((v, i) => out.push({ t: 'circle', cx: +xs[i].toFixed(4), cy: +(y1 - (v / max) * (y1 - y0)).toFixed(4), r: 3, fill: { series: s }, stroke: { series: s }, sw: 2 }))
+  })
+  return [...out, ...axisText(d.labels, xs, y1 + tickMargin + 6)]
+}
+
+const roundRect = (x: number, y: number, w: number, h: number, [tl, tr, br, bl]: [number, number, number, number]): string => {
+  const a = (r: number, ex: number, ey: number) => (r ? `A${r},${r},0,0,1,${f(ex)},${f(ey)}` : '')
+  return `M${f(x)},${f(y + tl)}${a(tl, x + tl, y)}L${f(x + w - tr)},${f(y)}${a(tr, x + w, y + tr)}L${f(x + w)},${f(y + h - br)}${a(br, x + w - br, y + h)}L${f(x + bl)},${f(y + h)}${a(bl, x, y + h - bl)}Z`
+}
+
+/** BarChart: one band per label, a 10% category gap on each side of it, bars of floor((band - 2 gap - (n - 1) 4) / n) px, 4 px apart. `stacked` puts the series on top of each other (one bar the width of the band less the gaps), the first with its bottom corners rounded and the last its top corners (radius [0,0,4,4] and [4,4,0,0] in chart-tooltip-default). `margin` 5 all round as recharts defaults. */
+export function bars(c: Cartesian, d: SeriesData, o: { stacked?: boolean; radius?: number; grid?: boolean; tickMargin?: number } = {}): Prim[] {
+  const { x0, x1, y0, y1 } = plot(c)
+  const r = o.radius ?? 4
+  const nSeries = d.values.length
+  const totals = d.labels.map((_, i) => (o.stacked ? d.values.reduce((a, v) => a + v[i], 0) : Math.max(...d.values.map((v) => v[i]))))
+  const max = niceMax(Math.max(...totals))
+  const band = (x1 - x0) / d.labels.length
+  const gap = band * 0.1
+  const per = o.stacked ? 1 : nSeries
+  const size = Math.floor((band - 2 * gap - (per - 1) * 4) / per)
+  const out: Prim[] = o.grid === false ? [] : grid(c)
+  // series by series (the live svg's order, and one run of one ink for the merge into a single path mark)
+  const base = d.labels.map(() => y1)
+  d.values.forEach((vs, s) => {
+    d.labels.forEach((_, i) => {
+      const h = (vs[i] / max) * (y1 - y0)
+      const x = x0 + band * i + gap + (o.stacked ? 0 : s * (size + 4))
+      const corners: [number, number, number, number] = o.stacked ? (s === 0 ? [0, 0, r, r] : s === nSeries - 1 ? [r, r, 0, 0] : [0, 0, 0, 0]) : [r, r, r, r]
+      out.push({ t: 'path', d: roundRect(n3(x), n3(base[i] - h), size, n3(h), corners), fill: { series: s } })
+      if (o.stacked) base[i] -= h
+    })
+  })
+  const centres = d.labels.map((_, i) => x0 + band * (i + 0.5))
+  return [...out, ...axisText(d.labels, centres, y1 + (o.tickMargin ?? 10) + 6)]
+}
+
+const pt = (cx: number, cy: number, r: number, deg: number): [number, number] => [cx + r * Math.cos((deg * Math.PI) / 180), cy - r * Math.sin((deg * Math.PI) / 180)]
+/** A ring sector as recharts' Sector prints it: outer arc from `a0` to `a1` degrees (counter-clockwise on screen, from east), the inner arc back. */
+export function sector(cx: number, cy: number, inner: number, outer: number, a0: number, a1: number): string {
+  const [ox0, oy0] = pt(cx, cy, outer, a0)
+  const [ox1, oy1] = pt(cx, cy, outer, a1)
+  const [ix1, iy1] = pt(cx, cy, inner, a1)
+  const [ix0, iy0] = pt(cx, cy, inner, a0)
+  const big = a1 - a0 > 180 ? 1 : 0
+  return `M${f(ox0)},${f(oy0)}A${outer},${outer},0,${big},0,${f(ox1)},${f(oy1)}L${f(ix1)},${f(iy1)}A${inner},${inner},0,${big},1,${f(ix0)},${f(iy0)}Z`
+}
+
+/** PieChart with a donut: `size` square with a 5 px margin, outer radius 80% of the half that is left (96 at 250), inner `inner`; the sectors share 360 degrees by value; a full-circle sector is drawn 0.0001 short as recharts does. */
+export function donut(size: number, values: number[], inner = 60): Prim[] {
+  const c = size / 2
+  const outer = ((size - 10) / 2) * 0.8
+  const total = values.reduce((a, b) => a + b, 0)
+  let a = 0
+  return values.map((v, s) => {
+    const a1 = a + (v / total) * 360
+    const p: Prim = { t: 'path', d: sector(c, c, inner, outer, a, a1), fill: { series: s } }
+    a = a1
+    return p
+  })
+}
+
+/** RadarChart, one polygon: 5 concentric polygons (radius 0 to 96 in 4 steps), a spoke per label, the polygon at value / nice max of 96, and the labels 8 px past the rim (anchor, and the baseline shift, by side). */
+export function radar(size: number, d: { labels: string[]; values: number[] }): Prim[] {
+  const c = size / 2
+  const R = ((size - 10) / 2) * 0.8
+  const n = d.labels.length
+  const max = niceMax(Math.max(...d.values))
+  const ang = (i: number) => 90 - (i * 360) / n
+  const out: Prim[] = []
+  for (let k = 1; k <= 4; k++) {
+    const r = (R * k) / 4
+    out.push({ t: 'path', d: d.labels.map((_, i) => { const [x, y] = pt(c, c, r, ang(i)); return `${i ? 'L' : 'M'}${f(x)},${f(y)}` }).join('') + 'Z', stroke: 'border', sw: 1 })
+  }
+  d.labels.forEach((_, i) => { const [x, y] = pt(c, c, R, ang(i)); out.push({ t: 'line', x1: c, y1: c, x2: n3(x), y2: n3(y), ink: 'border' }) })
+  out.push({ t: 'path', d: d.values.map((v, i) => { const [x, y] = pt(c, c, (R * v) / max, ang(i)); return `${i ? 'L' : 'M'}${f(x)},${f(y)}` }).join('') + 'Z', fill: { series: 0 }, fillOpacity: 0.6 })
+  d.labels.forEach((s, i) => {
+    const [x, y] = pt(c, c, R + 8, ang(i))
+    const cos = Math.cos((ang(i) * Math.PI) / 180)
+    const sin = Math.sin((ang(i) * Math.PI) / 180)
+    const anchor = Math.abs(cos) < 1e-6 ? 'middle' : cos > 0 ? 'start' : 'end'
+    // dy: 0 for the top, 0.355em for the sides, 0.71em for the bottom (recharts' text baseline), written into y as em of the 12 px font
+    const dy = Math.abs(cos) < 1e-6 ? (sin > 0 ? 0 : 0.71) : 0.355
+    out.push({ t: 'text', x: n3(x), y: n3(y + dy * 12), s, anchor, size: 12, ink: 'grey' })
+  })
+  return out
+}
+
+/** RadialBarChart (innerRadius 30, outerRadius 110, `background`): one track per bar, `n` bars of equal width with a 4 px gap, the largest value a full circle; the bars start at the top-right (angle 0) and go counter-clockwise like a pie. */
+export function radial(size: number, values: number[], inner = 30, outer = 110): Prim[] {
+  const c = size / 2
+  const n = values.length
+  const band = (outer - inner) / n // 16 at 5 bars
+  const gap = band * 0.1 // barCategoryGap 10%, as in a bar chart: the bar starts one gap into its band, floor((band - 2 gap)) wide
+  const bar = Math.floor(band - 2 * gap)
+  const max = Math.max(...values) // the angle axis domain, 0 to the largest value: it is the full circle
+  const track: Prim[] = []
+  const fill: Prim[] = []
+  values.forEach((v, i) => {
+    const r0 = inner + band * i + gap
+    const r1 = r0 + bar
+    const full = 359.999
+    track.push({ t: 'path', d: sector(c, c, r0, r1, 0, full), fill: 'track' })
+    fill.push({ t: 'path', d: sector(c, c, r0, r1, 0, Math.min(full, (v / max) * 360)), fill: { series: i } })
+  })
+  return [...track, ...fill]
+}
+
+/** A ring segment as a stroked arc, for the draw-in motion: the middle radius, the ring's thickness as the stroke width (butt caps: the same pixels as the filled sector), from `a0` to `a1` degrees counter-clockwise from east. `start` is a0, which the motion rotates back by. */
+export type Arc = { d: string; r: number; width: number; series: number; start: number }
+export function arc(cx: number, cy: number, inner: number, outer: number, a0: number, a1: number, series: number): Arc {
+  const r = (inner + outer) / 2
+  const [x0, y0] = pt(cx, cy, r, a0)
+  const [x1, y1] = pt(cx, cy, r, a1)
+  return { d: `M${f(x0)},${f(y0)}A${r},${r},0,${a1 - a0 > 180 ? 1 : 0},0,${f(x1)},${f(y1)}`, r, width: outer - inner, series, start: a0 }
+}
+/** `donut` as arcs (same angles, same radii). */
+export function donutArcs(size: number, values: number[], inner = 60): Arc[] {
+  const c = size / 2
+  const outer = ((size - 10) / 2) * 0.8
+  const total = values.reduce((a, b) => a + b, 0)
+  let a = 0
+  return values.map((v, s) => {
+    const a1 = a + (v / total) * 360
+    const out = arc(c, c, inner, outer, a, a1, s)
+    a = a1
+    return out
+  })
+}
+/** `radial` as arcs: the filled bars (the tracks stay `radial`'s `track` sectors). */
+export function radialArcs(size: number, values: number[], inner = 30, outer = 110): Arc[] {
+  const c = size / 2
+  const band = (outer - inner) / values.length
+  const gap = band * 0.1
+  const bar = Math.floor(band - 2 * gap)
+  const max = Math.max(...values)
+  return values.map((v, i) => { const r0 = inner + band * i + gap; return arc(c, c, r0, r0 + bar, 0, Math.min(359.999, (v / max) * 360), i) })
+}

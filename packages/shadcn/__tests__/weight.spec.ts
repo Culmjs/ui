@@ -213,8 +213,15 @@ const PLAIN: Record<string, () => Node> = {
   'shadcn.tabs': () => block('shadcn.tabs', 'default', 'tbs1'),
   'shadcn.toggle': () => block('shadcn.toggle', 'default', 'tg1'),
   'shadcn.toggle-group': () => block('shadcn.toggle-group', 'multiple', 'tgg1'),
+  'shadcn.chart-area': () => block('shadcn.chart-area', 'default', 'chaa1'),
+  'shadcn.chart-bar': () => block('shadcn.chart-bar', 'multiple', 'chbb1'),
+  'shadcn.chart-line': () => block('shadcn.chart-line', 'dots', 'chll1'),
+  'shadcn.chart-pie': () => block('shadcn.chart-pie', 'donut-text', 'chpp1'),
+  'shadcn.chart-radar': () => block('shadcn.chart-radar', 'default', 'chrr1'),
+  'shadcn.chart-radial': () => block('shadcn.chart-radial', 'simple', 'chrd1'),
+  'shadcn.chart-tooltip': () => block('shadcn.chart-tooltip', 'default', 'chtt1'),
 }
-const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.navigation-menu', 'shadcn.menubar', 'shadcn.drawer', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', ...Object.keys(CONTROLS), 'shadcn.carousel', 'shadcn.toast', 'shadcn.sonner', 'shadcn.tabs', 'shadcn.toggle', 'shadcn.toggle-group', 'shadcn.trace', 'shadcn.code-block', 'shadcn.questionnaire', 'shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.dropdown-menu']
+const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.navigation-menu', 'shadcn.menubar', 'shadcn.drawer', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', ...Object.keys(CONTROLS), 'shadcn.carousel', 'shadcn.toast', 'shadcn.sonner', 'shadcn.tabs', 'shadcn.toggle', 'shadcn.toggle-group', 'shadcn.trace', 'shadcn.code-block', 'shadcn.questionnaire', 'shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.dropdown-menu', 'shadcn.chart-area', 'shadcn.chart-bar', 'shadcn.chart-line', 'shadcn.chart-pie', 'shadcn.chart-radar', 'shadcn.chart-radial', 'shadcn.chart-tooltip']
 
 // The page for a set of blocks: a control sits in a form (core refuses it elsewhere), so the form's own children give way to the controls.
 const pageOf = (ids: string[]): Node[] => {
@@ -249,11 +256,15 @@ test.todo('gap page-css-ceiling: shadcn.questionnaire + shadcn.dropdown-menu on 
 test.todo('gap page-css-ceiling: shadcn.drawer and shadcn.questionnaire on one page is 18747 B, 2747 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
 test.todo('gap page-css-ceiling: shadcn.menubar and shadcn.questionnaire on one page is 19272 B, 3272 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
 test.todo('gap page-css-ceiling: shadcn.navigation-menu and shadcn.questionnaire on one page is 18024 B, 2024 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.questionnaire + shadcn.chart-area on one page is 16312 B, 312 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed (the chart pilot: two shapes per width and a data table; the answer is core rule dedupe, core beta.10 Task 1.33)')
+test.todo('gap page-css-ceiling: shadcn.questionnaire + shadcn.chart-bar on one page is 16177 B, 177 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed (the chart pilot: two shapes per width and a data table; the answer is core rule dedupe, core beta.10 Task 1.33)')
+test.todo('gap page-css-ceiling: shadcn.questionnaire + shadcn.chart-line on one page is 16387 B, 387 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed (the chart pilot: two shapes per width and a data table; the answer is core rule dedupe, core beta.10 Task 1.33)')
+test.todo('gap page-css-ceiling: shadcn.questionnaire + shadcn.chart-tooltip on one page is 16635 B, 635 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed (the chart pilot: two shapes per width and a data table; the answer is core rule dedupe, core beta.10 Task 1.33)')
 
 // Task 12 pins, re-measured on beta.9: the three over-ceiling pages above did not move since Task 10's fix round 1 (19,112, 43,327 and 21,115 B). The empty page, the heaviest pair and each block alone are pinned here for the first time. The README quotes only the pins of this file.
 const EMPTY_PAGE = 2_430
 // Two pairs are over the ceiling since the dialog's fade and its demo fields' transition (task M2): core refuses a page that holds them together. Pinned as the over-ceiling pages are, with a todo each; the heaviest pair under it is below.
-const OVER_PAIRS: Record<string, number> = { 'shadcn.dialog + shadcn.questionnaire': 18886, 'shadcn.alert-dialog + shadcn.questionnaire': 16597, 'shadcn.pagination + shadcn.questionnaire': 16917, 'shadcn.accordion + shadcn.questionnaire': 16766, 'shadcn.navigation-menu + shadcn.questionnaire': 18024, 'shadcn.menubar + shadcn.questionnaire': 19272, 'shadcn.dialog + shadcn.menubar': 16667, 'shadcn.drawer + shadcn.questionnaire': 18747, 'shadcn.attachment + shadcn.questionnaire': 16303, 'shadcn.attachment-group + shadcn.questionnaire': 18208, 'shadcn.carousel + shadcn.questionnaire': 17512, 'shadcn.toast + shadcn.questionnaire': 17514, 'shadcn.sonner + shadcn.questionnaire': 16318, 'shadcn.tabs + shadcn.questionnaire': 17396, 'shadcn.code-block + shadcn.questionnaire': 16942, 'shadcn.questionnaire + shadcn.dropdown-menu': 19390, 'shadcn.dialog + shadcn.dropdown-menu': 16699 }
+const OVER_PAIRS: Record<string, number> = { 'shadcn.dialog + shadcn.questionnaire': 18886, 'shadcn.alert-dialog + shadcn.questionnaire': 16597, 'shadcn.pagination + shadcn.questionnaire': 16917, 'shadcn.accordion + shadcn.questionnaire': 16766, 'shadcn.navigation-menu + shadcn.questionnaire': 18024, 'shadcn.menubar + shadcn.questionnaire': 19272, 'shadcn.dialog + shadcn.menubar': 16667, 'shadcn.drawer + shadcn.questionnaire': 18747, 'shadcn.attachment + shadcn.questionnaire': 16303, 'shadcn.attachment-group + shadcn.questionnaire': 18208, 'shadcn.carousel + shadcn.questionnaire': 17512, 'shadcn.toast + shadcn.questionnaire': 17514, 'shadcn.sonner + shadcn.questionnaire': 16318, 'shadcn.tabs + shadcn.questionnaire': 17396, 'shadcn.code-block + shadcn.questionnaire': 16942, 'shadcn.questionnaire + shadcn.dropdown-menu': 19390, 'shadcn.dialog + shadcn.dropdown-menu': 16699, 'shadcn.questionnaire + shadcn.chart-area': 16312, 'shadcn.questionnaire + shadcn.chart-bar': 16177, 'shadcn.questionnaire + shadcn.chart-line': 16387, 'shadcn.questionnaire + shadcn.chart-tooltip': 16635 }
 const HEAVIEST_PAIR: [string, number] = ['shadcn.dialog + shadcn.attachment-group', 15_939] // core beta10 25052801 shares selectors (was shadcn.dialog + shadcn.dropdown-menu at 15,869)
 // each block's page from `pageOf([id])`: its plain look, or the look `PLAIN` and `CONTROLS` name (a control in the form `pageOf` builds), css bytes
 // task M3: the dialog 12,000 to 11,871 and the alert dialog 9,278 to 9,149 (-129 each: the dialog is the panel itself, no full-screen layer and no overlay node)
@@ -317,6 +328,13 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.tabs': 7666,
   'shadcn.toggle': 4614,
   'shadcn.toggle-group': 5907,
+  'shadcn.chart-area': 5954,
+  'shadcn.chart-bar': 5818,
+  'shadcn.chart-line': 6026,
+  'shadcn.chart-pie': 5157,
+  'shadcn.chart-radar': 4258,
+  'shadcn.chart-radial': 4429,
+  'shadcn.chart-tooltip': 6334,
 }
 test('css bytes per page: the empty page and each block alone are pinned', () => {
   assert.equal(cssBytes(), EMPTY_PAGE)
@@ -405,7 +423,8 @@ test('the spinner, the skeleton and the uploading and processing attachment loop
   assert.equal(timeline(block('shadcn.spinner', 'muted', 'sn1'), block('shadcn.skeleton', 'card', 'sk1'), block('shadcn.attachment', 'default', 'at1', { state: 'uploading' })), undefined)
 })
 test('no block loads the motion runtime; the progress bar\'s grow-on-load is one finite motion on one box, a CSS animation', () => {
-  assert.deepEqual(IDS.filter((id) => timeline(...pageOf([id])) !== undefined), [])
+  // the charts pilot's donut and radial bars draw their sectors in with a `draw`, which is always the motion runtime (tier 2, +7,656 B once per page): the two named here, no other block
+  assert.deepEqual(IDS.filter((id) => timeline(...pageOf([id])) !== undefined), ['shadcn.chart-pie', 'shadcn.chart-radial'])
   // the progress bar's grow-on-load is one finite motion on one box: a CSS animation (a keyframe rule, +213 B of css, the pin below), not the runtime
   assert.equal(timeline(block('shadcn.progress', 'default', 'pg1')), undefined)
   // the default look alone is 3,336 B, +213 over still (3,123 B; the table above holds static, 3,509 B): the keyframe rule and the animation on the fill

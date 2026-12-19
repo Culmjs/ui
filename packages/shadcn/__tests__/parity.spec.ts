@@ -19,6 +19,13 @@ const STATUS = ['have', 'partial', 'missing', 'not-applicable']
 
 // Registered blocks with no row of their own, each with its reason (from the map's kitOnly).
 const KIT_ONLY: Record<string, string> = {
+  'shadcn.chart-area': "charts pilot (task-w3-charts-pilot.md): chart-area-default; the map's chart rows are not wired to it yet",
+  'shadcn.chart-bar': "charts pilot (task-w3-charts-pilot.md): chart-bar-multiple; the map's chart rows are not wired to it yet",
+  'shadcn.chart-line': "charts pilot (task-w3-charts-pilot.md): chart-line-dots; the map's chart rows are not wired to it yet",
+  'shadcn.chart-pie': "charts pilot (task-w3-charts-pilot.md): chart-pie-donut-text; the map's chart rows are not wired to it yet",
+  'shadcn.chart-radar': "charts pilot (task-w3-charts-pilot.md): chart-radar-default; the map's chart rows are not wired to it yet",
+  'shadcn.chart-radial': "charts pilot (task-w3-charts-pilot.md): chart-radial-simple; the map's chart rows are not wired to it yet",
+  'shadcn.chart-tooltip': "charts pilot (task-w3-charts-pilot.md): chart-tooltip-default; the map's chart rows are not wired to it yet",
   'shadcn.field-layout': "the containers of shadcn's Field: not a page of their own",
   'shadcn.field-separator': 'FieldSeparator, an export of the `field` page',
   'shadcn.field-text': 'the text parts of a Field',
