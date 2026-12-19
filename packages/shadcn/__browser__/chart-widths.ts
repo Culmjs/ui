@@ -19,6 +19,10 @@ export const KINDS: Record<string, Kind> = {
   'line-default': { block: 'shadcn.chart-line-default', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
   'bar-label': { block: 'shadcn.chart-bar-label', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 0, mode: 'bands', grid: true },
   'line-label': { block: 'shadcn.chart-line-label', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
+  'bar-stacked': { block: 'shadcn.chart-bar-stacked', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 5, mode: 'bands', grid: true },
+  'area-stacked': { block: 'shadcn.chart-area-stacked', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
+  'line-multiple': { block: 'shadcn.chart-line-multiple', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
+  'area-legend': { block: 'shadcn.chart-area-legend', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
   tooltip: { block: 'shadcn.chart-tooltip-default', look: 'default', labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'], margin: 5, mode: 'bands', grid: false },
 }
 

@@ -20,16 +20,18 @@ export const inkColour = (i: Ink): Color => {
 }
 
 /** The primitives as the marks of one scene shape. A shape holds 64 marks and a path 8,000 characters: consecutive paths of one ink (the bars of a series) are joined into one mark, and the dots of a line into one path of circles, cut at 7,900 characters. A text mark's `at` is its baseline: recharts' `dy 0.71em` is already in y. */
+/** A fill: the ink, or (`gradient`) recharts' `linearGradient` of the demos: the ink from 0.8 at 5% to 0.1 at 95% of the shape, top to bottom. */
+const paint = (p: { fill: Ink; gradient?: boolean }) => (p.gradient ? { angle: 180, stops: [{ color: inkColour(p.fill), at: 5, alpha: 0.8 }, { color: inkColour(p.fill), at: 95, alpha: 0.1 }] } : inkColour(p.fill))
 export function marks(prims: Prim[]): SceneMark[] {
   const out: SceneMark[] = []
-  const key = (p: Prim) => (p.t === 'path' && !p.stroke ? JSON.stringify([p.fill, p.fillOpacity]) : p.t === 'circle' ? JSON.stringify(['c', p.fill, p.stroke, p.sw]) : undefined)
+  const key = (p: Prim) => (p.t === 'path' && !p.stroke ? JSON.stringify([p.fill, p.fillOpacity, p.gradient]) : p.t === 'circle' ? JSON.stringify(['c', p.fill, p.stroke, p.sw]) : undefined)
   let run: { k: string; d: string; prim: Prim } | undefined
   const flush = () => {
     if (!run) return
     const p = run.prim
     out.push(p.t === 'circle'
       ? { path: run.d, fill: inkColour(p.fill), stroke: { color: inkColour(p.stroke), width: p.sw } }
-      : { path: run.d, fill: (p as { fill?: Ink }).fill ? inkColour((p as { fill: Ink }).fill) : 'none', ...((p as { fillOpacity?: number }).fillOpacity !== undefined ? { opacity: (p as { fillOpacity: number }).fillOpacity } : {}) })
+      : { path: run.d, fill: (p as { fill?: Ink }).fill ? paint(p as { fill: Ink; gradient?: boolean }) : 'none', ...((p as { fillOpacity?: number }).fillOpacity !== undefined ? { opacity: (p as { fillOpacity: number }).fillOpacity } : {}) })
     run = undefined
   }
   const circle = (p: Extract<Prim, { t: 'circle' }>) => `M${+(p.cx - p.r).toFixed(4)},${p.cy}a${p.r},${p.r},0,1,0,${p.r * 2},0a${p.r},${p.r},0,1,0,${-p.r * 2},0Z`
@@ -44,7 +46,7 @@ export function marks(prims: Prim[]): SceneMark[] {
     flush()
     if (p.t === 'line') out.push({ line: [p.x1, p.y1, p.x2, p.y2], stroke: { color: inkColour(p.ink), width: 1 } })
     else if (p.t === 'text') out.push({ label: p.s, at: [p.x, p.y], anchor: p.anchor, size: p.size, fill: inkColour(p.ink), ...(p.weight ? { weight: p.weight } : {}) })
-    else if (p.t === 'path') out.push({ path: p.d, fill: p.fill ? inkColour(p.fill) : 'none', ...(p.stroke ? { stroke: { color: inkColour(p.stroke), width: p.sw ?? 1 } } : {}), ...(p.fillOpacity !== undefined ? { opacity: p.fillOpacity } : {}) })
+    else if (p.t === 'path') out.push({ path: p.d, fill: p.fill ? paint(p as { fill: Ink; gradient?: boolean }) : 'none', ...(p.stroke ? { stroke: { color: inkColour(p.stroke), width: p.sw ?? 1 } } : {}), ...(p.fillOpacity !== undefined ? { opacity: p.fillOpacity } : {}) })
   }
   flush()
   return out
@@ -175,3 +177,25 @@ export const dataTable = (d: ChartData, names: string[], hidden: boolean): Node 
   return { id: 'datatable', kind: 'box', name: 'Data table', slot: {}, style: { base: { ...(hidden ? { hidden: true } : {}) } }, children: [{ id: 'tbl', kind: 'table', name: 'Table', slot: {}, props: { header: true }, style: { base: { width: 'fill', color: c('foreground') } }, children: [row(0, ['', ...series], true), ...d.labels.map((l, i) => row(i + 1, [l, ...d.values.map((v) => String(v[i]))]))] }] }
 }
 export const tableSetting: Setting = { key: 'table', label: 'Data table', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['datatable'] }] }
+
+/** recharts' legend (ui/chart.tsx `ChartLegendContent`): a wrapper 5 px in from the chart's edges at its bottom (the wrapper is `bottom: 5px; left: 5px; width: chart - 10`), a `flex items-center justify-center pt-3` row of the items, each a 8 px dot (radius 2) and the name 12 px, 6 px apart; `basis` is the demos' `*:basis-1/4` (a percent of the row), `lift` their `-translate-y-2`, `gap` their `gap-2`. */
+export function legend(names: string[], colours: readonly Color[], o: { basis?: number; lift?: number; gap?: number; edge?: number; sides?: number } = {}): Node {
+  const edge = o.edge ?? 5
+  const sides = o.sides ?? edge
+  const item = (i: number): Node => ({
+    id: `lg${i}`,
+    kind: 'row',
+    name: 'Legend item',
+    slot: {},
+    style: { base: { align: 'center', gap: 6, ...(o.basis ? { width: pct(o.basis), justify: 'center' as const } : {}) }, phone: { direction: 'row' } },
+    children: [{ id: `lg${i}d`, kind: 'box', name: 'Key', slot: {}, style: { base: { width: px(8), height: px(8), radius: 2, bg: colours[i % colours.length] } } }, text(`lg${i}t`, 'p', names[i], { size: 12, lineHeight: 16 / 12, margin: 0 })],
+  })
+  return {
+    id: 'legend',
+    kind: 'box',
+    name: 'Legend',
+    slot: {},
+    style: { base: { position: 'absolute', inset: { left: px(sides), right: px(sides), bottom: px(edge) } } },
+    children: [{ id: 'lgrow', kind: 'row', name: 'Legend row', slot: {}, style: { base: { justify: 'center', align: 'center', wrap: true, gap: o.gap ?? 8, padding: [12, 0, 0, 0], move: { x: px(0), y: px(-(o.lift ?? 0)) } }, phone: { direction: 'row' } }, children: names.map((_, i) => item(i)) }],
+  }
+}

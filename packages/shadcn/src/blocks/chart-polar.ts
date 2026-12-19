@@ -1,6 +1,6 @@
 import type { Decl, Node, SceneMark } from '@culmjs/core'
 import { c } from '../palette.ts'
-import { pieOuter, pieSpans, radar, radial, radialBars, sector, donut, type Prim } from './chart-geometry.ts'
+import { pieLabels, pieOuter, pieSpans, radar, radial, radialBars, sector, donut, type Prim } from './chart-geometry.ts'
 import { easeInv, easeSteps, PLAN2, play } from './chart-motion.ts'
 import { inkColour, px, shape, short120, pct } from './chart-parts.ts'
 
@@ -12,13 +12,13 @@ const full = { width: 'fill' as const, height: 'fill' as const }
 const MS = 1500
 
 /** The square the chart is drawn in: at most 250 px, the card's width under that. */
-export const square = (id: string, name: string, children: Node[]): Node => ({ id, kind: 'box', name, slot: { align: 'center' }, style: { base: { width: 'fill', maxWidth: px(250), aspect: 1, position: 'relative' } }, children })
-const still = (id: string, prims: Prim[], label: string, extra: Decl = {}): Node => shape(id, [250, 250], prims, label, { ...full, ...fill, ...extra }) // the layers of a round chart lie over each other
+export const square = (id: string, name: string, children: Node[], max = 250): Node => ({ id, kind: 'box', name, slot: { align: 'center' }, style: { base: { width: 'fill', maxWidth: px(max), aspect: 1, position: 'relative' } }, children })
+const still = (id: string, prims: Prim[], label: string, extra: Decl = {}, size = 250): Node => shape(id, [size, size], prims, label, { ...full, ...fill, ...extra }) // the layers of a round chart lie over each other
 
 /** One wedge from east to `e` degrees in the ring r0 to r1, grown by two turning half-rings. */
-function wedge(id: string, r0: number, r1: number, e: number, colour: { series: number }): Node[] {
-  const upper = sector(125, 125, r0, r1, 0, 180)
-  const lower = sector(125, 125, r0, r1, 180, 359.999)
+function wedge(id: string, r0: number, r1: number, e: number, colour: { series: number }, size = 250): Node[] {
+  const upper = sector(size / 2, size / 2, r0, r1, 0, 180)
+  const lower = sector(size / 2, size / 2, r0, r1, 180, 359.999)
   const at = e > 180 ? [easeInv(180 / e)] : []
   const piece = (key: string, d: string, top: number, turn: (theta: number) => number): Node => ({
     id: `${id}${key}c`,
@@ -33,7 +33,7 @@ function wedge(id: string, r0: number, r1: number, e: number, colour: { series: 
       slot: {},
       style: { base: { position: 'absolute', inset: { left: px(0), right: px(0), top: pct(top), bottom: pct(top === 0 ? -100 : 0) } } }, // twice the clip's height: the whole chart box, whose centre it turns about
       motion: play(easeSteps((p) => ({ rotateDeg: turn(p * e) }), MS, { at, plan: PLAN2 })),
-      children: [{ id: `${id}${key}s`, kind: 'shape', name: 'Wedge', slot: {}, props: { geometry: { type: 'path', d, view: [250, 250] }, fill: inkColour(colour) }, style: { base: full } }],
+      children: [{ id: `${id}${key}s`, kind: 'shape', name: 'Wedge', slot: {}, props: { geometry: { type: 'path', d, view: [size, size] }, fill: inkColour(colour) }, style: { base: full } }],
     }],
   })
   // the upper piece is the half-ring turned so that its far end lies at theta (hidden below east at 0); the lower one likewise from half a turn on
@@ -51,14 +51,26 @@ function sweep(wedges: Node[], ring: Node): Node[] {
 }
 
 export type RingText = SceneMark[]
-/** A pie or donut: `inner` 60 for the donut, 0 for a pie. `names` are for the accessible name. */
-export function pie(values: number[], names: string[], o: { inner: number; text?: RingText; title: string }): Node {
+/** A pie or donut: `inner` 60 for the donut, 0 for a pie. `names` are for the accessible name. `size` is the square the geometry is drawn in (250, or 300 for the legend demo); `labels` are the marks over the pie (pie-label, -custom, -list); `legend` is HTML over its bottom. */
+export function pie(values: number[], names: string[], o: { inner: number; text?: RingText; title: string; labels?: 'line' | 'custom' | 'list'; legend?: { node: Node; rows: number } }): Node {
+  const size = 250
+  // with a legend the chart box is 300 and the pie lies in what the legend leaves (290 wide, 238 high for two rows of items): centred at (150, 124), the rim 80% of half the shorter side. The pie is drawn as usual, in a 250 square that sits so that its middle is there.
+  const rows = o.legend?.rows ?? 0
+  const plotH = 290 - (12 + 16 * rows + 8 * Math.max(0, rows - 1))
+  const outer = o.legend ? (Math.min(290, plotH) / 2) * 0.8 : pieOuter(size)
   const spans = pieSpans(values)
-  const outer = pieOuter(250)
-  const wedges = spans.flatMap((s, k) => [{ k, s }]).reverse().flatMap(({ k, s }) => wedge(`w${k}`, o.inner, outer, s.e, { series: k }))
-  const ring = still('ring', donut(250, values, o.inner), short120(`${o.title}: ${values.map((v, i) => `${names[i] ?? i + 1} ${v}`).join(', ')}`))
-  const text = o.text ? [{ ...still('text', [], ''), props: { geometry: { type: 'scene', view: [250, 250] }, marks: o.text } } as Node] : []
-  return square('plot', 'Pie chart', [...sweep(wedges, ring), ...text])
+  const wedges = spans.flatMap((s, k) => [{ k, s }]).reverse().flatMap(({ k, s }) => wedge(`w${k}`, o.inner, outer, s.e, { series: k }, size))
+  const ring = still('ring', donut(size, values, o.inner, outer), short120(`${o.title}: ${values.map((v, i) => `${names[i] ?? i + 1} ${v}`).join(', ')}`), {}, size)
+  const marks = o.text ?? []
+  const text = marks.length ? [{ ...still('text', [], '', {}, size), props: { geometry: { type: 'scene', view: [size, size] }, marks } } as Node] : []
+  const lab = o.labels ? pieLabels(values, size, o.labels, o.labels === 'list' ? names.map((n) => n[0].toUpperCase() + n.slice(1)) : values.map((v) => String(v)), outer) : undefined
+  const lines = lab?.lines.length ? [still('lines', lab.lines, '', {}, size)] : []
+  const words = lab ? [{ ...still('words', [], '', {}, size), props: { geometry: { type: 'scene', view: [size, size] }, marks: lab.texts.map((t) => ({ label: t.s, at: [t.x, t.y + t.shift], anchor: t.anchor, size: 12, fill: o.labels === 'list' ? c('background') : c('foreground') })) } } as Node] : []
+  const layers = [...sweep(wedges, ring), ...text, ...lines, ...words]
+  if (!o.legend) return square('plot', 'Pie chart', layers)
+  const cy = 5 + plotH / 2
+  const box: Node = { id: 'piebox', kind: 'box', name: 'Pie', slot: {}, style: { base: { position: 'absolute', inset: { left: pct(((150 - 125) / 300) * 100), top: pct(((cy - 125) / 300) * 100), right: pct(((300 - 150 - 125) / 300) * 100), bottom: pct(((300 - cy - 125) / 300) * 100) } } }, children: layers }
+  return square('plot', 'Pie chart', [box, o.legend.node], 300)
 }
 
 /** Radial bars: each bar its own wedge, from east to its own end, over the full tracks. */

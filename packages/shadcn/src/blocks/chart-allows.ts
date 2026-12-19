@@ -7,98 +7,146 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
   'shadcn.chart-area-default': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
-    'overlap': ['plotf', 'plotg4', 'plotgr', 'plotgt', 'plotk0', 'plotov', 'plotpl'],
-    'raw-colour': ['plotf', 'plotk0', 'plotk1', 'plotk2', 'plotk3'],
+    'overlap': ['plotf', 'plotgr', 'plotk0', 'plotov', 'plotpl'],
+  },
+  'shadcn.chart-area-gradient': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overlap': ['plotf', 'plotgr', 'plotk0', 'plotov', 'plotpl'],
+  },
+  'shadcn.chart-area-legend': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overlap': ['legend', 'plotf', 'plotgr', 'plotk0', 'plotlb', 'plotov', 'plotpl'],
+  },
+  'shadcn.chart-area-linear': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overlap': ['plotf', 'plotgr', 'plotk0', 'plotov', 'plotpl'],
+  },
+  'shadcn.chart-area-stacked': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overlap': ['plotf', 'plotgr', 'plotk0', 'plotov', 'plotpl'],
+  },
+  'shadcn.chart-area-stacked-expand': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overlap': ['plotf', 'plotgr', 'plotk0', 'plotov', 'plotpl'],
+  },
+  'shadcn.chart-area-step': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overlap': ['plotf', 'plotgr', 'plotk0', 'plotov', 'plotpl'],
   },
   'shadcn.chart-bar-default': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overlap': ['plotgr', 'plotov', 'plotpl'],
-    'raw-colour': ['plotpb', 'plotwb'],
   },
   'shadcn.chart-bar-label': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overlap': ['plotgr', 'plotov', 'plotpl', 'plotvl'],
-    'raw-colour': ['plotpb', 'plotwb'],
   },
   'shadcn.chart-bar-multiple': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overlap': ['plotgr', 'plotov', 'plotpl'],
-    'raw-colour': ['plotpb', 'plotwb'],
+  },
+  'shadcn.chart-bar-stacked': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overlap': ['legend', 'plotgr', 'plotlb', 'plotov', 'plotpl'],
   },
   'shadcn.chart-line-default': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overlap': ['plotgr', 'plotov', 'plotpl'],
-    'raw-colour': ['plotk0', 'plotk1', 'plotk2', 'plotk3'],
   },
   'shadcn.chart-line-dots': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
-    'overflow': ['hrw', 'plotrc', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hrw', 'plote0', 'plote1', 'plote2', 'plote3', 'plote4', 'plote5', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overlap': ['plotgr', 'plotov', 'plotpl'],
-    'raw-colour': ['plotk0', 'plotk1', 'plotk2', 'plotk3'],
   },
   'shadcn.chart-line-label': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
-    'overflow': ['hrw', 'plotrc', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5', 'plotv0', 'plotv5'],
+    'overflow': ['hrw', 'plote0', 'plote1', 'plote2', 'plote3', 'plote4', 'plote5', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5', 'plotv0', 'plotv5'],
     'overlap': ['plotgr', 'plotov', 'plotpl', 'plotvl'],
-    'raw-colour': ['plotk0', 'plotk1', 'plotk2', 'plotk3'],
+  },
+  'shadcn.chart-line-linear': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overlap': ['plotgr', 'plotov', 'plotpl'],
+  },
+  'shadcn.chart-line-multiple': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overlap': ['plotgr', 'plotov', 'plotpl'],
+  },
+  'shadcn.chart-line-step': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overlap': ['plotgr', 'plotov', 'plotpl'],
   },
   'shadcn.chart-tooltip-default': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overlap': ['hd', 'plotov', 'plotpl'],
-    'raw-colour': ['plotpb', 'plotwb'],
   },
   'shadcn.chart-tooltip-indicator-line': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hd'],
     'overlap': ['hd', 'plotlb', 'plotov', 'plotpl'],
-    'raw-colour': ['plotpb', 'plotwb'],
   },
   'shadcn.chart-tooltip-indicator-none': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hd'],
     'overlap': ['hd', 'plotlb', 'plotov', 'plotpl'],
-    'raw-colour': ['plotpb', 'plotwb'],
   },
   'shadcn.chart-tooltip-label-custom': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overlap': ['hd', 'plotov', 'plotpl'],
-    'raw-colour': ['plotpb', 'plotwb'],
   },
   'shadcn.chart-tooltip-label-formatter': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overlap': ['hd', 'plotov', 'plotpl'],
-    'raw-colour': ['plotpb', 'plotwb'],
   },
   'shadcn.chart-tooltip-label-none': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hd', 'plott1', 'plott3'],
     'overlap': ['hd', 'plotlb', 'plotov', 'plotpl'],
-    'raw-colour': ['plotpb', 'plotwb'],
+  },
+  'shadcn.chart-line-label-custom': {
+    'overflow': ['hrw', 'plote0', 'plote1', 'plote2', 'plote3', 'plote4', 'plotv0', 'plotv4'],
+    'overlap': ['plotgr', 'plotov', 'plotpl', 'plotvl'],
+  },
+  'shadcn.chart-pie-legend': {
+    'overflow': ['lg0d', 'lg0t', 'lg1d', 'lg1t', 'lg2d', 'lg2t', 'lg3d', 'lg3t', 'lg4d', 'lg4t'],
+    'overlap': ['legend', 'piebox', 'ring', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges'],
   },
   'shadcn.chart-pie-donut': {
     'overlap': ['ring', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges'],
-    'raw-colour': ['ring', 'w0us', 'w1ls', 'w1us', 'w2ls', 'w2us', 'w3ls', 'w3us', 'w4ls', 'w4us'],
   },
   'shadcn.chart-pie-donut-text': {
     'overlap': ['ring', 'text', 'w0uc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges'],
-    'raw-colour': ['ring', 'w0us', 'w1us', 'w2ls', 'w2us', 'w3ls', 'w3us', 'w4ls', 'w4us'],
+  },
+  'shadcn.chart-pie-label': {
+    'overlap': ['lines', 'ring', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges', 'words'],
+  },
+  'shadcn.chart-pie-label-custom': {
+    'overlap': ['ring', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges', 'words'],
+  },
+  'shadcn.chart-pie-label-list': {
+    'overlap': ['ring', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges', 'words'],
   },
   'shadcn.chart-pie-separator-none': {
     'overlap': ['ring', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges'],
-    'raw-colour': ['ring', 'w0us', 'w1ls', 'w1us', 'w2ls', 'w2us', 'w3ls', 'w3us', 'w4ls', 'w4us'],
   },
   'shadcn.chart-pie-simple': {
     'overlap': ['ring', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges'],
-    'raw-colour': ['ring', 'w0us', 'w1ls', 'w1us', 'w2ls', 'w2us', 'w3ls', 'w3us', 'w4ls', 'w4us'],
   },
   'shadcn.chart-radar-default': {
     'overlap': ['grid', 'poly'],
-    'raw-colour': ['grid', 'poly'],
+    'raw-colour': ['grid'],
   },
   'shadcn.chart-radial-simple': {
     'overlap': ['ring', 'tracks', 'w0lc', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4uc', 'wedges'],
-    'raw-colour': ['ring', 'w0ls', 'w0us', 'w1ls', 'w1us', 'w2ls', 'w2us', 'w3ls', 'w3us', 'w4us'],
   },
 }
 

@@ -761,6 +761,9 @@
   .max-h-\[250px\] {
     max-height: 250px;
   }
+  .max-h-\[300px\] {
+    max-height: 300px;
+  }
   .min-h-0 {
     min-height: 0px;
   }
@@ -998,6 +1001,10 @@
   }
   .-translate-y-1\/2 {
     --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .-translate-y-2 {
+    --tw-translate-y: calc(var(--spacing) * -2);
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   .-translate-y-3 {
@@ -1586,6 +1593,9 @@
   .bg-clip-padding {
     background-clip: padding-box;
   }
+  .fill-background {
+    fill: var(--background);
+  }
   .fill-current {
     fill: currentcolor;
   }
@@ -1633,6 +1643,9 @@
   }
   .px-\(--card-spacing\) {
     padding-inline: var(--card-spacing);
+  }
+  .px-0 {
+    padding-inline: 0px;
   }
   .px-1 {
     padding-inline: var(--spacing);
@@ -2065,6 +2078,10 @@
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .ring-30 {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(30px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .ring-50 {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(50px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -2361,6 +2378,12 @@
   }
   :is(.\*\:w-full > *) {
     width: 100%;
+  }
+  :is(.\*\:basis-1\/4 > *) {
+    flex-basis: calc(1 / 4 * 100%);
+  }
+  :is(.\*\:justify-center > *) {
+    justify-content: center;
   }
   .not-last\:border-b:not(:last-child) {
     border-bottom-style: var(--tw-border-style);
@@ -5450,6 +5473,9 @@
       outline-offset: 2px;
     }
   }
+  .\[\&_\.recharts-pie-label-text\]\:fill-foreground .recharts-pie-label-text {
+    fill: var(--foreground);
+  }
   .\[\&_\.recharts-polar-grid_\[stroke\=\'\#ccc\'\]\]\:stroke-border .recharts-polar-grid [stroke='#ccc'] {
     stroke: var(--border);
   }
@@ -5480,6 +5506,9 @@
       outline: 2px solid transparent;
       outline-offset: 2px;
     }
+  }
+  .\[\&_\.recharts-text\]\:fill-background .recharts-text {
+    fill: var(--background);
   }
   .\[\&_a\]\:underline a {
     text-decoration-line: underline;
@@ -6054,8 +6083,14 @@
   .\[\&\>svg\]\:h-2\.5 > svg {
     height: calc(var(--spacing) * 2.5);
   }
+  .\[\&\>svg\]\:h-3 > svg {
+    height: calc(var(--spacing) * 3);
+  }
   .\[\&\>svg\]\:w-2\.5 > svg {
     width: calc(var(--spacing) * 2.5);
+  }
+  .\[\&\>svg\]\:w-3 > svg {
+    width: calc(var(--spacing) * 3);
   }
   .\[\&\>svg\]\:translate-y-0\.5 > svg {
     --tw-translate-y: calc(var(--spacing) * 0.5);
@@ -6720,7 +6755,7 @@
   --color-running: var(--chart-1);
   --color-swimming: var(--chart-2);
 }
-</style><div class="recharts-responsive-container" style="width:100%;height:100%;min-width:0"><div style="width:0;height:0;overflow:visible"><div width="398" height="224" class="recharts-wrapper" style="position: relative; cursor: default; width: 398px; height: 224px;"><div xmlns="http://www.w3.org/1999/xhtml" tabindex="-1" class="recharts-tooltip-wrapper recharts-tooltip-wrapper-right recharts-tooltip-wrapper-top" style="transition: transform 400ms; visibility: visible; pointer-events: none; position: absolute; top: 0px; left: 0px; transform: translate(112px, 38.5px);"><div class="grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl"><div class="font-medium">2024-07-16</div><div class="grid gap-1.5"><div class="flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground"><div class="shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg) w-1" style="--color-bg: var(--color-running); --color-border: var(--color-running);"></div><div class="flex flex-1 justify-between leading-none items-center"><div class="grid gap-1.5"><span class="text-muted-foreground">Running</span></div><span class="font-mono font-medium text-foreground tabular-nums">380</span></div></div><div class="flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground"><div class="shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg) w-1" style="--color-bg: var(--color-swimming); --color-border: var(--color-swimming);"></div><div class="flex flex-1 justify-between leading-none items-center"><div class="grid gap-1.5"><span class="text-muted-foreground">Swimming</span></div><span class="font-mono font-medium text-foreground tabular-nums">420</span></div></div></div></div></div><svg role="application" tabindex="0" class="recharts-surface" width="398" height="224" viewBox="0 0 398 224" style="width: 100%; height: 100%; display: block;"><title></title><desc></desc><g tabindex="-1" class="recharts-zIndex-layer_-100"></g><g tabindex="-1" class="recharts-zIndex-layer_-50"></g><defs><clipPath id="recharts1-clip"><rect x="5" y="5" height="184" width="388"></rect></clipPath></defs><g tabindex="-1" class="recharts-zIndex-layer_100"></g><g tabindex="-1" class="recharts-zIndex-layer_200"></g><g tabindex="-1" class="recharts-zIndex-layer_300"><g class="recharts-layer recharts-bar" id="recharts-bar-_r_0_"><g class="recharts-layer recharts-bar-rectangles"><g class="recharts-layer"><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-running)" name="undefined" x="11.4667" y="106.2" width="51" height="82.8" class="recharts-rectangle" d="M11.4667,106.2L 62.4667,106.2L 62.4667,185A 4,4,0,0,1,
+</style><div class="recharts-responsive-container" style="width:100%;height:100%;min-width:0"><div style="width:0;height:0;overflow:visible"><div width="398" height="224" class="recharts-wrapper" style="position: relative; cursor: default; width: 398px; height: 224px;"><div xmlns="http://www.w3.org/1999/xhtml" tabindex="-1" class="recharts-tooltip-wrapper recharts-tooltip-wrapper-right recharts-tooltip-wrapper-top" style="transition: transform 400ms; visibility: visible; pointer-events: none; position: absolute; top: 0px; left: 0px; transform: translate(112px, 38.5px);"><div class="grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl"><div class="font-medium">2024-07-16</div><div class="grid gap-1.5"><div class="flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground"><div class="shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg) w-1" style="--color-bg: var(--color-running); --color-border: var(--color-running);"></div><div class="flex flex-1 justify-between leading-none items-center"><div class="grid gap-1.5"><span class="text-muted-foreground">Running</span></div><span class="font-mono font-medium text-foreground tabular-nums">380</span></div></div><div class="flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground"><div class="shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg) w-1" style="--color-bg: var(--color-swimming); --color-border: var(--color-swimming);"></div><div class="flex flex-1 justify-between leading-none items-center"><div class="grid gap-1.5"><span class="text-muted-foreground">Swimming</span></div><span class="font-mono font-medium text-foreground tabular-nums">420</span></div></div></div></div></div><svg role="application" tabindex="0" class="recharts-surface" width="398" height="224" viewBox="0 0 398 224" style="width: 100%; height: 100%; display: block;"><title></title><desc></desc><g tabindex="-1" class="recharts-zIndex-layer_-100"></g><g tabindex="-1" class="recharts-zIndex-layer_-50"></g><defs><clipPath id="recharts1-clip-w"><rect x="5" y="5" height="184" width="388"></rect></clipPath></defs><g tabindex="-1" class="recharts-zIndex-layer_100"></g><g tabindex="-1" class="recharts-zIndex-layer_200"></g><g tabindex="-1" class="recharts-zIndex-layer_300"><g class="recharts-layer recharts-bar" id="recharts-bar-_r_0_-w"><g class="recharts-layer recharts-bar-rectangles"><g class="recharts-layer"><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-running)" name="undefined" x="11.4667" y="106.2" width="51" height="82.8" class="recharts-rectangle" d="M11.4667,106.2L 62.4667,106.2L 62.4667,185A 4,4,0,0,1,
         58.4667,189L 15.4667,189A 4,4,0,0,1,
         11.4667,185Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-running)" name="undefined" x="76.1333" y="119.08" width="51" height="69.92" class="recharts-rectangle" d="M76.1333,119.08L 127.1333,119.08L 127.1333,185A 4,4,0,0,1,
         123.1333,189L 80.1333,189A 4,4,0,0,1,
@@ -6732,7 +6767,7 @@
         317.1333,189L 274.1333,189A 4,4,0,0,1,
         270.1333,185Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-running)" name="undefined" x="334.8" y="100.68" width="51" height="88.32" class="recharts-rectangle" d="M334.8,100.68L 385.8,100.68L 385.8,185A 4,4,0,0,1,
         381.8,189L 338.8,189A 4,4,0,0,1,
-        334.8,185Z"></path></g></g></g></g></g><g class="recharts-layer recharts-bar" id="recharts-bar-_r_1_"><g class="recharts-layer recharts-bar-rectangles"><g class="recharts-layer"><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-swimming)" name="undefined" x="11.4667" y="51" width="51" height="55.2" class="recharts-rectangle" d="M11.4667,55A 4,4,0,0,1,15.4667,51L 58.4667,51A 4,4,0,0,1,
+        334.8,185Z"></path></g></g></g></g></g><g class="recharts-layer recharts-bar" id="recharts-bar-_r_1_-w"><g class="recharts-layer recharts-bar-rectangles"><g class="recharts-layer"><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-swimming)" name="undefined" x="11.4667" y="51" width="51" height="55.2" class="recharts-rectangle" d="M11.4667,55A 4,4,0,0,1,15.4667,51L 58.4667,51A 4,4,0,0,1,
         62.4667,55L 62.4667,106.2L 11.4667,106.2Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-swimming)" name="undefined" x="76.1333" y="41.8" width="51" height="77.28" class="recharts-rectangle" d="M76.1333,45.8A 4,4,0,0,1,80.1333,41.8L 123.1333,41.8A 4,4,0,0,1,
         127.1333,45.8L 127.1333,119.08L 76.1333,119.08Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-swimming)" name="undefined" x="140.8" y="71.24" width="51" height="22.08" class="recharts-rectangle" d="M140.8,75.24A 4,4,0,0,1,144.8,71.24L 187.8,71.24A 4,4,0,0,1,
         191.8,75.24L 191.8,93.32L 140.8,93.32Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-swimming)" name="undefined" x="205.4667" y="62.04" width="51" height="101.2" class="recharts-rectangle" d="M205.4667,66.04A 4,4,0,0,1,209.4667,62.04L 252.4667,62.04A 4,4,0,0,1,

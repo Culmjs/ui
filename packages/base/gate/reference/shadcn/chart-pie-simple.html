@@ -761,6 +761,9 @@
   .max-h-\[250px\] {
     max-height: 250px;
   }
+  .max-h-\[300px\] {
+    max-height: 300px;
+  }
   .min-h-0 {
     min-height: 0px;
   }
@@ -998,6 +1001,10 @@
   }
   .-translate-y-1\/2 {
     --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .-translate-y-2 {
+    --tw-translate-y: calc(var(--spacing) * -2);
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   .-translate-y-3 {
@@ -1586,6 +1593,9 @@
   .bg-clip-padding {
     background-clip: padding-box;
   }
+  .fill-background {
+    fill: var(--background);
+  }
   .fill-current {
     fill: currentcolor;
   }
@@ -1633,6 +1643,9 @@
   }
   .px-\(--card-spacing\) {
     padding-inline: var(--card-spacing);
+  }
+  .px-0 {
+    padding-inline: 0px;
   }
   .px-1 {
     padding-inline: var(--spacing);
@@ -2065,6 +2078,10 @@
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .ring-30 {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(30px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .ring-50 {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(50px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -2361,6 +2378,12 @@
   }
   :is(.\*\:w-full > *) {
     width: 100%;
+  }
+  :is(.\*\:basis-1\/4 > *) {
+    flex-basis: calc(1 / 4 * 100%);
+  }
+  :is(.\*\:justify-center > *) {
+    justify-content: center;
   }
   .not-last\:border-b:not(:last-child) {
     border-bottom-style: var(--tw-border-style);
@@ -5450,6 +5473,9 @@
       outline-offset: 2px;
     }
   }
+  .\[\&_\.recharts-pie-label-text\]\:fill-foreground .recharts-pie-label-text {
+    fill: var(--foreground);
+  }
   .\[\&_\.recharts-polar-grid_\[stroke\=\'\#ccc\'\]\]\:stroke-border .recharts-polar-grid [stroke='#ccc'] {
     stroke: var(--border);
   }
@@ -5480,6 +5506,9 @@
       outline: 2px solid transparent;
       outline-offset: 2px;
     }
+  }
+  .\[\&_\.recharts-text\]\:fill-background .recharts-text {
+    fill: var(--background);
   }
   .\[\&_a\]\:underline a {
     text-decoration-line: underline;
@@ -6054,8 +6083,14 @@
   .\[\&\>svg\]\:h-2\.5 > svg {
     height: calc(var(--spacing) * 2.5);
   }
+  .\[\&\>svg\]\:h-3 > svg {
+    height: calc(var(--spacing) * 3);
+  }
   .\[\&\>svg\]\:w-2\.5 > svg {
     width: calc(var(--spacing) * 2.5);
+  }
+  .\[\&\>svg\]\:w-3 > svg {
+    width: calc(var(--spacing) * 3);
   }
   .\[\&\>svg\]\:translate-y-0\.5 > svg {
     --tw-translate-y: calc(var(--spacing) * 0.5);

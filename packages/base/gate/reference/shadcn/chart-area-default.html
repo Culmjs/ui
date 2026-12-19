@@ -761,6 +761,9 @@
   .max-h-\[250px\] {
     max-height: 250px;
   }
+  .max-h-\[300px\] {
+    max-height: 300px;
+  }
   .min-h-0 {
     min-height: 0px;
   }
@@ -998,6 +1001,10 @@
   }
   .-translate-y-1\/2 {
     --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .-translate-y-2 {
+    --tw-translate-y: calc(var(--spacing) * -2);
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   .-translate-y-3 {
@@ -1586,6 +1593,9 @@
   .bg-clip-padding {
     background-clip: padding-box;
   }
+  .fill-background {
+    fill: var(--background);
+  }
   .fill-current {
     fill: currentcolor;
   }
@@ -1633,6 +1643,9 @@
   }
   .px-\(--card-spacing\) {
     padding-inline: var(--card-spacing);
+  }
+  .px-0 {
+    padding-inline: 0px;
   }
   .px-1 {
     padding-inline: var(--spacing);
@@ -2065,6 +2078,10 @@
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .ring-30 {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(30px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .ring-50 {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(50px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -2361,6 +2378,12 @@
   }
   :is(.\*\:w-full > *) {
     width: 100%;
+  }
+  :is(.\*\:basis-1\/4 > *) {
+    flex-basis: calc(1 / 4 * 100%);
+  }
+  :is(.\*\:justify-center > *) {
+    justify-content: center;
   }
   .not-last\:border-b:not(:last-child) {
     border-bottom-style: var(--tw-border-style);
@@ -5450,6 +5473,9 @@
       outline-offset: 2px;
     }
   }
+  .\[\&_\.recharts-pie-label-text\]\:fill-foreground .recharts-pie-label-text {
+    fill: var(--foreground);
+  }
   .\[\&_\.recharts-polar-grid_\[stroke\=\'\#ccc\'\]\]\:stroke-border .recharts-polar-grid [stroke='#ccc'] {
     stroke: var(--border);
   }
@@ -5480,6 +5506,9 @@
       outline: 2px solid transparent;
       outline-offset: 2px;
     }
+  }
+  .\[\&_\.recharts-text\]\:fill-background .recharts-text {
+    fill: var(--background);
   }
   .\[\&_a\]\:underline a {
     text-decoration-line: underline;
@@ -6054,8 +6083,14 @@
   .\[\&\>svg\]\:h-2\.5 > svg {
     height: calc(var(--spacing) * 2.5);
   }
+  .\[\&\>svg\]\:h-3 > svg {
+    height: calc(var(--spacing) * 3);
+  }
   .\[\&\>svg\]\:w-2\.5 > svg {
     width: calc(var(--spacing) * 2.5);
+  }
+  .\[\&\>svg\]\:w-3 > svg {
+    width: calc(var(--spacing) * 3);
   }
   .\[\&\>svg\]\:translate-y-0\.5 > svg {
     --tw-translate-y: calc(var(--spacing) * 0.5);
@@ -6698,7 +6733,7 @@
 .dark [data-chart=chart-_R_inpfiv5ubr6lb_] {
   --color-desktop: var(--chart-1);
 }
-</style><div class="recharts-responsive-container" style="width:100%;height:100%;min-width:0"><div style="width:0;height:0;overflow:visible"><div width="398" height="224" class="recharts-wrapper" style="position: relative; cursor: default; width: 398px; height: 224px;"><div xmlns="http://www.w3.org/1999/xhtml" tabindex="-1" class="recharts-tooltip-wrapper" style="visibility: hidden; pointer-events: none; position: absolute; top: 0px; left: 0px;"></div><svg role="application" tabindex="0" class="recharts-surface" width="398" height="224" viewBox="0 0 398 224" style="width: 100%; height: 100%; display: block;"><title></title><desc></desc><g tabindex="-1" class="recharts-zIndex-layer_-100"><g class="recharts-cartesian-grid"><g class="recharts-cartesian-grid-horizontal"><line stroke="#ccc" fill="none" x="12" y="0" width="374" height="194" x1="12" y1="194" x2="386" y2="194"></line><line stroke="#ccc" fill="none" x="12" y="0" width="374" height="194" x1="12" y1="145.5" x2="386" y2="145.5"></line><line stroke="#ccc" fill="none" x="12" y="0" width="374" height="194" x1="12" y1="97" x2="386" y2="97"></line><line stroke="#ccc" fill="none" x="12" y="0" width="374" height="194" x1="12" y1="48.5" x2="386" y2="48.5"></line><line stroke="#ccc" fill="none" x="12" y="0" width="374" height="194" x1="12" y1="0" x2="386" y2="0"></line></g></g></g><g tabindex="-1" class="recharts-zIndex-layer_-50"></g><defs><clipPath id="recharts1-clip"><rect x="12" y="0" height="194" width="374"></rect></clipPath></defs><g tabindex="-1" class="recharts-zIndex-layer_100"><g class="recharts-layer recharts-area"><g class="recharts-layer"><path stroke-width="1" fill="var(--color-desktop)" fill-opacity="0.4" height="194" stroke="none" width="374" id="recharts-area-_r_0_" class="recharts-curve recharts-area-area" d="M12,81.238C36.933,49.743,61.867,18.249,86.8,9.094C111.733,-0.062,136.667,13.121,161.6,50.319C186.533,87.517,211.467,148.729,236.4,149.744C261.333,150.758,286.267,91.574,311.2,67.294C336.133,43.014,361.067,53.638,386,64.263L386,194C361.067,194,336.133,194,311.2,194C286.267,194,261.333,194,236.4,194C211.467,194,186.533,194,161.6,194C136.667,194,111.733,194,86.8,194C61.867,194,36.933,194,12,194Z"></path><path stroke-width="1" fill="none" fill-opacity="0.4" height="194" stroke="var(--color-desktop)" width="374" class="recharts-curve recharts-area-curve" d="M12,81.238C36.933,49.743,61.867,18.249,86.8,9.094C111.733,-0.062,136.667,13.121,161.6,50.319C186.533,87.517,211.467,148.729,236.4,149.744C261.333,150.758,286.267,91.574,311.2,67.294C336.133,43.014,361.067,53.638,386,64.263"></path></g></g></g><g tabindex="-1" class="recharts-zIndex-layer_200"></g><g tabindex="-1" class="recharts-zIndex-layer_300"></g><g tabindex="-1" class="recharts-zIndex-layer_400"></g><g tabindex="-1" class="recharts-zIndex-layer_500"><g class="recharts-layer recharts-cartesian-axis recharts-xAxis xAxis"><g class="recharts-cartesian-axis-ticks recharts-xAxis-ticks"><g class="recharts-cartesian-axis-tick-lines recharts-xAxis-tick-lines"><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g></g></g></g></g><g tabindex="-1" class="recharts-zIndex-layer_600"></g><g tabindex="-1" class="recharts-zIndex-layer_1000"></g><g tabindex="-1" class="recharts-zIndex-layer_1100"></g><g tabindex="-1" class="recharts-zIndex-layer_1200"></g><g tabindex="-1" class="recharts-zIndex-layer_2000"><g class="recharts-cartesian-axis-tick-labels recharts-xAxis-tick-labels"><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="374" stroke="none" x="12" y="208" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="12" dy="0.71em">Jan</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="374" stroke="none" x="86.8" y="208" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="86.8" dy="0.71em">Feb</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="374" stroke="none" x="161.6" y="208" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="161.6" dy="0.71em">Mar</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="374" stroke="none" x="236.39999999999998" y="208" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="236.39999999999998" dy="0.71em">Apr</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="374" stroke="none" x="311.2" y="208" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="311.2" dy="0.71em">May</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="374" stroke="none" x="386" y="208" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="386" dy="0.71em">Jun</tspan></text></g></g></g></svg></div></div></div></div></div><div data-slot="card-footer" class="flex items-center px-6 [.border-t]:pt-6"><div class="flex w-full items-start gap-2 text-sm"><div class="grid gap-2"><div class="flex items-center gap-2 leading-none font-medium">Trending up by 5.2% this month <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up h-4 w-4"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg></div><div class="flex items-center gap-2 leading-none text-muted-foreground">January - June 2024</div></div></div></div></div></div>
+</style><div class="recharts-responsive-container" style="width:100%;height:100%;min-width:0"><div style="width:0;height:0;overflow:visible"><div width="398" height="224" class="recharts-wrapper" style="position: relative; cursor: default; width: 398px; height: 224px;"><div xmlns="http://www.w3.org/1999/xhtml" tabindex="-1" class="recharts-tooltip-wrapper" style="visibility: hidden; pointer-events: none; position: absolute; top: 0px; left: 0px;"></div><svg role="application" tabindex="0" class="recharts-surface" width="398" height="224" viewBox="0 0 398 224" style="width: 100%; height: 100%; display: block;"><title></title><desc></desc><g tabindex="-1" class="recharts-zIndex-layer_-100"><g class="recharts-cartesian-grid"><g class="recharts-cartesian-grid-horizontal"><line stroke="#ccc" fill="none" x="12" y="0" width="374" height="194" x1="12" y1="194" x2="386" y2="194"></line><line stroke="#ccc" fill="none" x="12" y="0" width="374" height="194" x1="12" y1="145.5" x2="386" y2="145.5"></line><line stroke="#ccc" fill="none" x="12" y="0" width="374" height="194" x1="12" y1="97" x2="386" y2="97"></line><line stroke="#ccc" fill="none" x="12" y="0" width="374" height="194" x1="12" y1="48.5" x2="386" y2="48.5"></line><line stroke="#ccc" fill="none" x="12" y="0" width="374" height="194" x1="12" y1="0" x2="386" y2="0"></line></g></g></g><g tabindex="-1" class="recharts-zIndex-layer_-50"></g><defs><clipPath id="recharts1-clip-w"><rect x="12" y="0" height="194" width="374"></rect></clipPath></defs><g tabindex="-1" class="recharts-zIndex-layer_100"><g class="recharts-layer recharts-area"><g class="recharts-layer"><path stroke-width="1" fill="var(--color-desktop)" fill-opacity="0.4" height="194" stroke="none" width="374" id="recharts-area-_r_0_-w" class="recharts-curve recharts-area-area" d="M12,81.238C36.933,49.743,61.867,18.249,86.8,9.094C111.733,-0.062,136.667,13.121,161.6,50.319C186.533,87.517,211.467,148.729,236.4,149.744C261.333,150.758,286.267,91.574,311.2,67.294C336.133,43.014,361.067,53.638,386,64.263L386,194C361.067,194,336.133,194,311.2,194C286.267,194,261.333,194,236.4,194C211.467,194,186.533,194,161.6,194C136.667,194,111.733,194,86.8,194C61.867,194,36.933,194,12,194Z"></path><path stroke-width="1" fill="none" fill-opacity="0.4" height="194" stroke="var(--color-desktop)" width="374" class="recharts-curve recharts-area-curve" d="M12,81.238C36.933,49.743,61.867,18.249,86.8,9.094C111.733,-0.062,136.667,13.121,161.6,50.319C186.533,87.517,211.467,148.729,236.4,149.744C261.333,150.758,286.267,91.574,311.2,67.294C336.133,43.014,361.067,53.638,386,64.263"></path></g></g></g><g tabindex="-1" class="recharts-zIndex-layer_200"></g><g tabindex="-1" class="recharts-zIndex-layer_300"></g><g tabindex="-1" class="recharts-zIndex-layer_400"></g><g tabindex="-1" class="recharts-zIndex-layer_500"><g class="recharts-layer recharts-cartesian-axis recharts-xAxis xAxis"><g class="recharts-cartesian-axis-ticks recharts-xAxis-ticks"><g class="recharts-cartesian-axis-tick-lines recharts-xAxis-tick-lines"><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g></g></g></g></g><g tabindex="-1" class="recharts-zIndex-layer_600"></g><g tabindex="-1" class="recharts-zIndex-layer_1000"></g><g tabindex="-1" class="recharts-zIndex-layer_1100"></g><g tabindex="-1" class="recharts-zIndex-layer_1200"></g><g tabindex="-1" class="recharts-zIndex-layer_2000"><g class="recharts-cartesian-axis-tick-labels recharts-xAxis-tick-labels"><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="374" stroke="none" x="12" y="208" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="12" dy="0.71em">Jan</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="374" stroke="none" x="86.8" y="208" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="86.8" dy="0.71em">Feb</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="374" stroke="none" x="161.6" y="208" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="161.6" dy="0.71em">Mar</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="374" stroke="none" x="236.39999999999998" y="208" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="236.39999999999998" dy="0.71em">Apr</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="374" stroke="none" x="311.2" y="208" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="311.2" dy="0.71em">May</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="374" stroke="none" x="386" y="208" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="386" dy="0.71em">Jun</tspan></text></g></g></g></svg></div></div></div></div></div><div data-slot="card-footer" class="flex items-center px-6 [.border-t]:pt-6"><div class="flex w-full items-start gap-2 text-sm"><div class="grid gap-2"><div class="flex items-center gap-2 leading-none font-medium">Trending up by 5.2% this month <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up h-4 w-4"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg></div><div class="flex items-center gap-2 leading-none text-muted-foreground">January - June 2024</div></div></div></div></div></div>
     </div>
   </div>
 </main></body></html>

@@ -1,9 +1,9 @@
 import type { BlockDef, Node, Setting, SettingFn } from '@culmjs/core'
 import { cartesian, grid5Of, SWAP, WIDE, type Cart, type Margin } from './chart-cartesian.ts'
 import { DATA_RULE, LIMITS, parseData, type ChartData, type ChartType } from './chart-data.ts'
-import { area, bars, lineDots, niceMax, type Cartesian } from './chart-geometry.ts'
+import { area, bars, lineDots, niceMax, type Cartesian, type Curve } from './chart-geometry.ts'
 import { centreText, pie, radarChart, radialChart } from './chart-polar.ts'
-import { CHART, body, card, dataNode, dataOf, dataTable, describe, fromRuns, frame, has, named, tableSetting, type CardText } from './chart-parts.ts'
+import { CHART, body, card, legend, dataNode, dataOf, dataTable, describe, fromRuns, frame, has, named, tableSetting, type CardText } from './chart-parts.ts'
 import { hoverLayer, type Place, type Tip } from './chart-tooltip.ts'
 
 // shadcn's charts, one block per demo with shadcn's name (`shadcn.chart-area-default`), from one table of rows and one `chartBlock(row)` (round 3). A demo is a row, a capture of the live site and a spec line. The `data` setting is a settings function of the same block, so a stacked or horizontal demo is never redrawn as a grouped one.
@@ -22,7 +22,7 @@ export type Row = {
   tick?: 'slice3' | 'weekday'
   /** the name a screen reader hears */
   aria: string
-  opts?: { dots?: boolean; stacked?: boolean; radius?: number; inner?: number; grid?: boolean; centreText?: string; margin?: Margin; valueLabels?: boolean; indicator?: 'dot' | 'line' | 'dashed' | 'none'; hideLabel?: boolean; hideIndicator?: boolean; /** the tooltip's label: a fixed text (`labelKey`) or the date as `toLocaleDateString` formats it (`labelFormatter`) */ label?: string | 'date-long'; defaultIndex?: number; /** where the tooltip sits (px from the chart box's top: wide, phone) */ tipTop?: [number, number]; noHover?: boolean }
+  opts?: { curve?: Curve; stack?: 'stack' | 'expand'; gradient?: boolean; areaOrder?: number[]; areaOpacity?: number[]; tipOrder?: number[]; noAxis?: boolean; colour?: number; labelNames?: boolean; size?: number; pieLabels?: 'line' | 'custom' | 'list'; legend?: boolean; dots?: boolean; stacked?: boolean; radius?: number; inner?: number; grid?: boolean; centreText?: string; margin?: Margin; valueLabels?: boolean; indicator?: 'dot' | 'line' | 'dashed' | 'none'; hideLabel?: boolean; hideIndicator?: boolean; /** the tooltip's label: a fixed text (`labelKey`) or the date as `toLocaleDateString` formats it (`labelFormatter`) */ label?: string | 'date-long'; defaultIndex?: number; /** where the tooltip sits (px from the chart box's top: wide, phone) */ tipTop?: [number, number]; noHover?: boolean }
 }
 
 const MONTHS = 'January,186\nFebruary,305\nMarch,237\nApril,73\nMay,209\nJune,214'
@@ -53,6 +53,23 @@ export const ROWS: Row[] = [
   { name: 'chart-tooltip-label-none', type: 'bar', card: { title: 'Tooltip - No Label', description: 'Tooltip with no label.' }, data: TIP, names: ['Running', 'Swimming'], tick: 'weekday', aria: 'Stacked bar chart of running and swimming', opts: { stacked: true, grid: false, defaultIndex: 1, hideIndicator: true, hideLabel: true, tipTop: [124.5, 30.5] } },
   { name: 'chart-tooltip-label-custom', type: 'bar', card: { title: 'Tooltip - Custom label', description: 'Tooltip with custom label from chartConfig.' }, data: TIP, names: ['Running', 'Swimming'], tick: 'weekday', aria: 'Stacked bar chart of running and swimming', opts: { stacked: true, grid: false, defaultIndex: 1, indicator: 'line', label: 'Activities' } },
   { name: 'chart-tooltip-label-formatter', type: 'bar', card: { title: 'Tooltip - Label Formatter', description: 'Tooltip with label formatter.' }, data: TIP, names: ['Running', 'Swimming'], tick: 'weekday', aria: 'Stacked bar chart of running and swimming', opts: { stacked: true, grid: false, defaultIndex: 1, label: 'date-long' } },
+  // round 4, batch 1: labels and legends
+  { name: 'chart-pie-legend', type: 'pie', card: { title: 'Pie Chart - Legend', description: 'January - June 2024' }, data: BROWSERS, names: ['Visitors'], aria: 'Pie chart of visitors by browser', opts: { inner: 0, size: 300, legend: true } },
+  { name: 'chart-pie-label', type: 'pie', card: { title: 'Pie Chart - Label', description: 'January - June 2024', ...FOOT }, footer: 'centre', data: BROWSERS, names: ['Visitors'], aria: 'Pie chart of visitors by browser', opts: { inner: 0, pieLabels: 'line' } },
+  { name: 'chart-pie-label-custom', type: 'pie', card: { title: 'Pie Chart - Custom Label', description: 'January - June 2024', ...FOOT }, footer: 'centre', data: BROWSERS, names: ['Visitors'], aria: 'Pie chart of visitors by browser', opts: { inner: 0, pieLabels: 'custom' } },
+  { name: 'chart-pie-label-list', type: 'pie', card: { title: 'Pie Chart - Label List', description: 'January - June 2024', ...FOOT }, footer: 'centre', data: BROWSERS, names: ['Visitors'], aria: 'Pie chart of visitors by browser', opts: { inner: 0, pieLabels: 'list' } },
+  { name: 'chart-bar-stacked', type: 'bar', card: { title: 'Bar Chart - Stacked + Legend', description: 'January - June 2024', ...FOOT }, footer: 'icon-top', data: TWO, names: ['Desktop', 'Mobile'], tick: 'slice3', aria: 'Stacked bar chart of desktop and mobile', opts: { stacked: true, hideLabel: true, legend: true, radius: 4, margin: { t: 5, r: 5, b: 33, l: 5 }, tipTop: [124.5, 30.5] } },
+  { name: 'chart-line-label-custom', type: 'line', card: { title: 'Line Chart - Custom Label', description: 'January - June 2024', ...FOOT }, footer: 'icon-top', data: BROWSERS, names: ['Visitors'], aria: 'Line chart of visitors by browser', opts: { dots: true, indicator: 'line', hideLabel: true, valueLabels: true, labelNames: true, noAxis: true, colour: 1, margin: { t: 24, r: 24, b: -30, l: 24 } } },
+  // round 4, batch 2: curves, stacks, gradients
+  { name: 'chart-area-linear', type: 'area', card: { title: 'Area Chart - Linear', description: 'Showing total visitors for the last 6 months', line1: FOOT.line1, line2: 'January - June 2024' }, footer: 'icon-centre', data: MONTHS, names: ['Desktop'], tick: 'slice3', aria: 'Area chart', opts: { curve: 'linear', hideLabel: true } },
+  { name: 'chart-area-step', type: 'area', card: { title: 'Area Chart - Step', description: 'Showing total visitors for the last 6 months', line1: FOOT.line1, line2: 'January - June 2024' }, footer: 'icon-centre', data: MONTHS, names: ['Desktop'], tick: 'slice3', aria: 'Area chart', opts: { curve: 'step', hideLabel: true } },
+  { name: 'chart-line-linear', type: 'line', card: { title: 'Line Chart - Linear', description: 'January - June 2024', ...FOOT }, footer: 'icon-top', data: MONTHS, names: ['Desktop'], tick: 'slice3', aria: 'Line chart', opts: { curve: 'linear', hideLabel: true } },
+  { name: 'chart-line-step', type: 'line', card: { title: 'Line Chart - Step', description: 'January - June 2024', ...FOOT }, footer: 'icon-top', data: MONTHS, names: ['Desktop'], tick: 'slice3', aria: 'Line chart', opts: { curve: 'step', hideLabel: true } },
+  { name: 'chart-line-multiple', type: 'line', card: { title: 'Line Chart - Multiple', description: 'January - June 2024', line1: FOOT.line1, line2: FOOT.line2 }, footer: 'icon-centre', data: TWO, names: ['Desktop', 'Mobile'], tick: 'slice3', aria: 'Line chart', opts: { curve: 'monotone' } },
+  { name: 'chart-area-stacked', type: 'area', card: { title: 'Area Chart - Stacked', description: 'Showing total visitors for the last 6 months', line1: FOOT.line1, line2: 'January - June 2024' }, footer: 'icon-centre', data: TWO, names: ['Desktop', 'Mobile'], tick: 'slice3', aria: 'Stacked area chart of desktop and mobile', opts: { stack: 'stack', areaOrder: [1, 0], tipOrder: [1, 0] } },
+  { name: 'chart-area-stacked-expand', type: 'area', card: { title: 'Area Chart - Stacked Expanded', description: 'Showing total visitors for the last 6months', line1: FOOT.line1, line2: 'January - June 2024' }, footer: 'icon-centre', data: 'January,186,80,45\nFebruary,305,200,100\nMarch,237,120,150\nApril,73,190,50\nMay,209,130,100\nJune,214,140,160', names: ['Desktop', 'Mobile', 'Other'], tick: 'slice3', aria: 'Stacked area chart of desktop, mobile and other, as shares', opts: { stack: 'expand', areaOrder: [2, 1, 0], areaOpacity: [0.4, 0.4, 0.1], tipOrder: [2, 1, 0], indicator: 'line', margin: { t: 12, r: 12, b: 0, l: 12 } } },
+  { name: 'chart-area-gradient', type: 'area', card: { title: 'Area Chart - Gradient', description: 'Showing total visitors for the last 6 months', line1: FOOT.line1, line2: 'January - June 2024' }, footer: 'icon-centre', data: TWO, names: ['Desktop', 'Mobile'], tick: 'slice3', aria: 'Stacked area chart of desktop and mobile', opts: { stack: 'stack', gradient: true, areaOrder: [1, 0], tipOrder: [1, 0] } },
+  { name: 'chart-area-legend', type: 'area', card: { title: 'Area Chart - Legend', description: 'Showing total visitors for the last 6 months', line1: FOOT.line1, line2: 'January - June 2024' }, footer: 'icon-centre', data: TWO, names: ['Desktop', 'Mobile'], tick: 'slice3', aria: 'Stacked area chart of desktop and mobile', opts: { stack: 'stack', areaOrder: [1, 0], tipOrder: [1, 0], indicator: 'line', legend: true, margin: { t: 0, r: 12, b: 28, l: 12 } } },
 ]
 
 const AREA_MARGIN = { t: 0, r: 12, b: 0, l: 12 }
@@ -68,7 +85,7 @@ const tips = (row: Row, d: ChartData): Tip[] =>
   d.labels.map((l, i) => ({
     ...(row.opts?.hideLabel ? {} : { label: row.opts?.label === 'date-long' ? dateLong(l) : row.opts?.label ?? l }),
     indicator: row.opts?.hideIndicator ? 'none' : row.opts?.indicator ?? 'dot',
-    rows: d.values.map((v, k) => ({ colour: CHART[k % CHART.length], name: row.names[k] ?? `Series ${k + 1}`, value: fmt(v[i]) })),
+    rows: order(row.opts?.tipOrder, d.values.length).map((k) => ({ colour: CHART[(k + (row.opts?.colour ?? 0)) % CHART.length], name: row.names[k] ?? `Series ${k + 1}`, value: fmt(d.values[k][i]) })),
   }))
 
 /** The chart node(s) of a row drawn from `d`. */
@@ -83,27 +100,31 @@ function chart(row: Row, d: ChartData): Node[] {
   const hover = o.noHover ? { columns: [] as Node[], floating: [] as Node[], state: undefined } : hoverLayer({ id: 'h', n: d.labels.length, mode: row.type === 'bar' ? 'bands' : 'points', tips: tips(row, d), initial: o.defaultIndex, place })
   const max = niceMax(Math.max(...(o.stacked ? d.labels.map((_, i) => d.values.reduce((a, v) => a + v[i], 0)) : d.values.flat())))
   const n = d.labels.length
-  const valueLabels = o.valueLabels ? d.values[0].map((v, i) => ({ x: row.type === 'bar' ? (i + 0.5) / n : i / Math.max(1, n - 1), y: 1 - v / max, text: String(v) })) : undefined
+  const valueLabels = o.valueLabels ? d.values[0].map((v, i) => ({ x: row.type === 'bar' ? (i + 0.5) / n : i / Math.max(1, n - 1), y: 1 - v / max, text: o.labelNames ? d.labels[i][0].toUpperCase() + d.labels[i].slice(1) : String(v) })) : undefined
   const base = { id: 'plot', labels, name, over: hover.columns, floating: hover.floating, ...(hover.state ? { state: hover.state } : {}) } as const
   let cart: Cart | undefined
   if (row.type === 'area') {
-    const prims = flat((cc) => area(cc, sd))
-    cart = { ...base, margin, mode: 'points', tickMargin: 8, how: 'reveal', grid5: grid5Of(margin), fill: (w, h) => prims(w, h).filter((p) => p.t === 'path' && p.fill), strokes: (w, h) => prims(w, h).filter((p) => p.t === 'path' && p.stroke) }
+    const prims = flat((cc) => area(cc, sd, 8, { ...(o.curve ? { curve: o.curve } : {}), ...(o.stack ? { stack: o.stack } : {}), ...(o.gradient ? { gradient: true } : {}), ...(o.areaOrder ? { order: order(o.areaOrder, d.values.length) } : {}), ...(o.areaOpacity ? { opacity: o.areaOpacity } : {}) }))
+    cart = { ...base, margin, mode: 'points', tickMargin: 8, how: 'reveal', grid5: grid5Of(margin), ...(o.legend ? { legend: legend(row.names, CHART, { gap: 16, edge: 0, sides: 12 }) } : {}), fill: (w, h) => prims(w, h).filter((p) => p.t === 'path' && p.fill), strokes: (w, h) => prims(w, h).filter((p) => p.t === 'path' && p.stroke) }
   } else if (row.type === 'line') {
-    const prims = flat((cc) => lineDots(cc, sd))
-    cart = { ...base, margin, mode: 'points', tickMargin: 8, how: 'reveal', grid5: grid5Of(margin), ...(valueLabels ? { valueLabels } : {}), strokes: (w, h) => prims(w, h).filter((p) => p.t === 'path'), ...(o.dots ? { dotsOf: (w: number, h: number) => prims(w, h).filter((p) => p.t === 'circle') } : {}) }
+    const recolour = (ps: ReturnType<typeof lineDots>) => (o.colour ? ps.map((p) => ({ ...p, ...('fill' in p && p.fill && typeof p.fill === 'object' ? { fill: { series: p.fill.series + o.colour! } } : {}), ...('stroke' in p && p.stroke && typeof p.stroke === 'object' ? { stroke: { series: p.stroke.series + o.colour! } } : {}) })) as ReturnType<typeof lineDots> : ps)
+    const prims = flat((cc) => recolour(lineDots(cc, sd, 8, { ...(o.curve ? { curve: o.curve } : {}), dots: !!o.dots || !!o.valueLabels })))
+    cart = { ...base, ...(o.noAxis ? { noLabels: true } : {}), margin, mode: 'points', tickMargin: 8, how: 'reveal', grid5: grid5Of(margin), ...(valueLabels ? { valueLabels } : {}), strokes: (w, h) => prims(w, h).filter((p) => p.t === 'path'), ...(o.dots ? { dotsOf: (w: number, h: number) => prims(w, h).filter((p) => p.t === 'circle') } : {}) }
   } else if (row.type === 'bar') {
     const prims = flat((cc) => bars(cc, sd, { stacked: o.stacked, radius: o.radius, grid: o.grid }))
-    cart = { ...base, margin, mode: 'bands', tickMargin: 10, how: 'rise', ...(valueLabels ? { valueLabels } : {}), ...(o.grid === false ? {} : { grid5: grid5Of(margin) }), bars: (w, h) => prims(w, h).filter((p) => p.t === 'path') }
+    cart = { ...base, margin, mode: 'bands', tickMargin: 10, how: 'rise', ...(o.legend ? { legend: legend(row.names, CHART, { gap: 16 }) } : {}), ...(valueLabels ? { valueLabels } : {}), ...(o.grid === false ? {} : { grid5: grid5Of(margin) }), bars: (w, h) => prims(w, h).filter((p) => p.t === 'path') }
   }
   if (cart) {
     return [cartesian(cart)]
   }
   const v = d.values[0]
-  if (row.type === 'pie') return [pie(v, d.labels, { inner: o.inner ?? 0, title: row.aria, ...(o.centreText ? { text: centreText(fmt(v.reduce((a, b) => a + b, 0)), o.centreText) } : {}) })]
+  if (row.type === 'pie') return [pie(v, d.labels, { inner: o.inner ?? 0, title: row.aria, ...(o.pieLabels ? { labels: o.pieLabels } : {}), ...(o.legend ? { legend: { node: legend(d.labels.map((l) => l[0].toUpperCase() + l.slice(1)), CHART, { basis: 25, lift: 8 }), rows: Math.ceil(d.labels.length / 4) } } : {}), ...(o.centreText ? { text: centreText(fmt(v.reduce((a, b) => a + b, 0)), o.centreText) } : {}) })]
   if (row.type === 'radar') return [radarChart(d.labels, v, { title: row.aria })]
   return [radialChart(v, d.labels, { title: row.aria })]
 }
+
+/** A row's order of series (the stack's, the tooltip's) for the data a person typed: the row's own where the series exist, then any other, as typed. */
+const order = (given: number[] | undefined, n: number): number[] => [...(given ?? []).filter((i) => i < n), ...Array.from({ length: n }, (_, i) => i).filter((i) => !(given ?? []).includes(i))]
 
 const SERIES = (row: Row) => row.names
 

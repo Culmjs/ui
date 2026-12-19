@@ -1,4 +1,4 @@
 import { chartSuite } from './exact-chart.ts'
 
-// Pins (round 3): the pixels over the gate's noise floor that are left at each width, measured per scheme and rounded up 5%. What they are: the dots as circles of the stretched drawing (an ellipse a little off a circle away from 398 px), the trending icon (chart-icon-caps), the stretched curve's edge (chart-stroke-stretch).
-chartSuite('chart-line-dots', { pins: { light: { 1280: 115, 834: 115, 390: 48 }, dark: { 1280: 195, 834: 195, 390: 83 } } })
+// Pins (round 4): the pixels over the gate's noise floor that are left at each width, measured per scheme (in the blue Look: the reference's chart colours) and rounded up 5%. What they are: the round dots (boxes: a class each) against recharts' svg circles, the stretched curve's edge (chart-stroke-stretch), the trending icon (chart-icon-caps), the labels' text on whole pixels.
+chartSuite('chart-line-dots', { pins: { light: { 1280: 275, 834: 275, 390: 195 }, dark: { 1280: 351, 834: 351, 390: 232 } } })

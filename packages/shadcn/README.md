@@ -78,6 +78,21 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.chart-line-default` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
 | `shadcn.chart-pie-donut` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
 | `shadcn.chart-pie-simple` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-pie-legend` | `default` | site only | not exact yet: `chart-label-contrast`, `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-pie-label` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-pie-label-custom` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-pie-label-list` | `default` | site only | not exact yet: `chart-label-contrast`, `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-bar-stacked` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-line-label-custom` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-area-linear` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-area-step` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-line-linear` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-line-step` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-line-multiple` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-area-stacked` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-area-stacked-expand` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-area-gradient` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-area-legend` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
 | `shadcn.chart-pie-separator-none` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
 | `shadcn.chart-bar-label` | `default` | site only | not exact yet: `chart-label-contrast`, `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
 | `shadcn.chart-line-label` | `default` | site only | not exact yet: `chart-label-contrast`, `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
@@ -351,7 +366,7 @@ Core (beta10 952ca886) cannot express the cells below. Each block keeps its clos
 - **chart-icon-caps.** The trending-up icon is a filled outline of lucide's round-capped stroke (core has no such icon and a shape's stroke has butt caps): 12 to 18 px over in each chart's footer.
 - **chart-tooltip-position.** recharts places a tooltip from the pointer and keeps it inside the chart; the kit reads its place at the two widths the references were captured at (a tooltip with a label 38.5 and 8.5 px down, one without 124.5 and 30.5), draws it 10 px right of the active column at every width (exact below 345 px of content and at 398, within about a pixel between) and does not move it back inside the card: in a card under about 260 px the last tooltips leave its edge.
 - **chart-stroke-stretch.** A shape that stretches thickens its strokes (core has no non-scaling stroke): a curve is drawn at four widths and shown by `atWidth`, within about 20% of its 2 px from 250 to 900 px; the bars' 4 px corners stretch to about 9 px in a 900 px card. Core ask: `nonScalingStroke` on a shape. The dots of a line are circles of the same drawings, so a dot is an ellipse a little off a circle away from 398 px (about 16% at 340 px).
-- **chart-label-contrast.** `check` finds the value labels of bar-label and line-label (the 186 and 237 over the grid line behind them) at 1.7:1 and 2.8:1 in dark, under the 3:1 floor no allow goes below: it samples the grid line behind the text as a picture. shadcn draws the same labels over the same lines (fill-foreground). A fix is a hole in the grid behind each label, or a core allow below 3:1 with a named floor.
+- **chart-label-contrast.** `check` finds the value labels of bar-label and line-label (the 186 and 237 over the grid line behind them) at 1.7:1 and 2.8:1 in dark, under the 3:1 floor no allow goes below: it samples the grid line behind the text as a picture. shadcn draws the same labels over the same lines (fill-foreground). A fix is a hole in the grid behind each label, or a core allow below 3:1 with a named floor. The legend of `chart-pie-legend` (over the square its pie is drawn in, 2.5:1 on a white card: `check` samples the svg as a picture) and the names inside the sectors of `chart-pie-label-list` (shadcn's own `fill-background` text on the light chart colours, 1.4:1) are read the same way.
 
 ## License
 

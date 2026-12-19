@@ -17,15 +17,24 @@ export const PILOTS = [...new Set(Object.keys(capture.charts).map((k) => k.repla
 /** outerHTML writes `&` in a class value as `&amp;` (and `>` as `&gt;`): Tailwind scans the text, so a variant such as `[&_.recharts-layer]:outline-hidden` is only found with the characters the browser reads. */
 const decode = (html: string) => html.replace(/class="([^"]*)"/g, (_, v: string) => `class="${v.replaceAll('&amp;', '&').replaceAll('&gt;', '>')}"`)
 
+/** The two cards share a document, and an id (a gradient, a clip) may only be defined once: the wide card's ids and their references get a suffix, or the phone card's, in a `display: none` box, would be the one a `url(#id)` finds. */
+const suffixIds = (html: string, sfx: string) => {
+  const ids = [...new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]))]
+  let out = html
+  for (const id of ids) out = out.replaceAll(`id="${id}"`, `id="${id}${sfx}"`).replaceAll(`url(#${id})`, `url(#${id}${sfx})`).replaceAll(`href="#${id}"`, `href="#${id}${sfx}"`)
+  return out
+}
+
 export function chartPage(name: string): string {
   const wide = decode(capture.charts[`${name}-448`].card)
   const phone = decode(capture.charts[`${name}-342`].card)
-  const same = wide === phone // pie, radar and radial: the chart is 250 px square at both widths and the card text does not wrap
+  const same = wide === phone
+  const wideUnique = same ? wide : suffixIds(wide, '-w') // pie, radar and radial: the chart is 250 px square at both widths and the card text does not wrap
   return `<!-- ${name}: shadcn-ui/ui apps/v4/registry/new-york-v4/charts/${name}.tsx as ui.shadcn.com renders it (recharts), captured by reference/charts/live-capture.json (SOURCE.md, Charts); the card is the site's DOM unedited. Chart colours: the site's blue ramp over the kit's neutral theme. -->
 <main>
   <div class="flex flex-col gap-4 p-6">
     <div class="w-full max-w-md">
-      ${same ? wide : `<div class="min-[496px]:hidden">${phone}</div><div class="max-[495px]:hidden">${wide}</div>`}
+      ${same ? wide : `<div class="min-[496px]:hidden">${phone}</div><div class="max-[495px]:hidden">${wideUnique}</div>`}
     </div>
   </div>
 </main>`

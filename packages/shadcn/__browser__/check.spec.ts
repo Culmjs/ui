@@ -23,7 +23,7 @@ const GAPS = [
   { name: 'contrast-disabled-addon', line: /contrast (Text "Addon"|Button "Action") has text at (1\.9|2\.6):1 in the (light|dark) scheme; body text/ },
   { name: 'contrast-pending-step', line: /contrast Text "(Title|Description)" has text at (1\.7|2\.2|2\.6|3\.3|4):1 in the (light|dark) scheme; body text/ },
   // a chart's value label (bar-label, line-label) over a grid line: shadcn draws the same (fill-foreground over recharts' grid), `check` samples the line behind the text as a picture
-  { name: 'contrast-chart-grid', line: /contrast Text "Value \d+" has text at [\d.]+:1 in the dark scheme \(sampled over a picture or gradient\); body text/ },
+  { name: 'contrast-chart-grid', line: /contrast (Shape "Chart"|Text "(Value \d+|Lg\dt)") has text at [\d.]+:1 in the (dark|light) scheme \(sampled over a picture or gradient\); body text/ },
 ]
 const findingLines = (stderr: string) => stderr.split('\n').filter((l) => l.startsWith('pages/'))
 const check = (site: string) => spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 300_000 })
@@ -62,7 +62,7 @@ test.todo('gap contrast-disabled-addon: the disabled input group draws shadcn\'s
 test.todo('gap contrast-disabled-tab: the disabled tab (the disabled look) draws shadcn\'s text-foreground/60 at 50% opacity, 2:1 light and 2.5:1 dark, under the 3:1 floor no allow goes below; check leaves out only a :disabled control and a tab here is a row with a text (core refuses a button that sets nothing), so it cannot be one')
 
 test.todo('gap contrast-pending-step: shadcn.trace\'s pending step is `opacity-60` on `text-muted-foreground` and its description is `/70` on that (shadcn\'s own colours, kept): the title reads 2.2:1 in light and 3.3:1 in dark, the description 1.7 to 2.6:1 in light and 2.2 to 4:1 in dark, under core\'s 3:1 floor, so check reports them and no allow can cover them')
-test.todo('gap contrast-chart-grid: the value labels of bar-label and line-label (the 186 and 237 over the grid line behind them) read 1.7:1 and 2.8:1 in dark, `check` samples the grid line as a picture and no allow goes below 3:1; shadcn draws the same labels over the same lines (SOURCE.md chart-label-contrast)')
+test.todo('gap contrast-chart-grid: the legend of pie-legend (over the square the pie is drawn in: `check` samples the svg as a picture, 2.5:1 on a white card) and the names inside the sectors of pie-label-list (shadcn\'s own `fill-background` on the light chart colours, 1.4:1) and the value labels of bar-label and line-label (the 186 and 237 over the grid line behind them) read 1.7:1 and 2.8:1 in dark, `check` samples the grid line as a picture and no allow goes below 3:1; shadcn draws the same labels over the same lines (SOURCE.md chart-label-contrast)')
 test('after the owner sets an inserted button\'s base bg, its tap-target finding fails', { timeout: 300_000 }, async () => {
   const site = await blocksSite([{ block: 'shadcn.button', id: 'b1', label: 'Go' }, { block: 'shadcn.button', id: 'b2', label: 'Stay' }])
   try {

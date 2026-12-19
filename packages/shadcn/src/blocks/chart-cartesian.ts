@@ -2,7 +2,7 @@ import type { Decl, Node } from '@culmjs/core'
 import { c, CHART_AXIS } from '../palette.ts'
 import { grid, thinStep, type Cartesian, type Prim } from './chart-geometry.ts'
 import { easeSteps, PLAN2, play } from './chart-motion.ts'
-import { pct, px, shape } from './chart-parts.ts'
+import { CHART, pct, px, shape } from './chart-parts.ts'
 
 // A cartesian chart (area, line, bar) at any card width, as recharts lays it out (round 2, kept in round 3): a 16:9 box the card's width; the plot inside it at recharts' px margins, filling the rest; the series and the grid as shapes that stretch to the plot (`fit: stretch`), their geometry drawn in the plot's own coordinates at a content width recharts is exact at; the axis labels 12 px HTML text at percent positions of the plot; the dots 8 px discs at percent positions.
 
@@ -42,6 +42,10 @@ export type Cart = {
   over?: Node[]
   /** the tooltip panels, children of the chart box, drawn under the hover columns (the pointer then always reaches a column: a panel takes none) */
   floating?: Node[]
+  /** no x axis (no labels, and the plot takes the axis's 30 px: the row's margin.b is -30) */
+  noLabels?: boolean
+  /** the legend row (HTML at the chart's bottom; the plot's bottom margin leaves room for it) */
+  legend?: Node
   /** the state the chart box holds (which tooltip is open) */
   state?: Node['state']
 }
@@ -73,6 +77,14 @@ export function cartesian(f: Cart): Node {
   const SW = SWAP
   const plotBox = (id: string, name: string, children: Node[], extra: Decl = {}): Node => ({ id, kind: 'box', name, slot: {}, style: { base: { position: 'absolute', inset: edges(f.margin, slack(PHONE)), ...extra }, atWidth: [{ min: SW, decl: { inset: edges(f.margin, slack(WIDE)) } }] }, children })
   const fillBox = { position: 'absolute' as const, inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) } }
+  // a line's dots are round whatever the width: boxes in the hover columns (x is the column's middle: one class for all; only the height is a class of its own), and where the chart has no hover columns they are circles of the stretched drawing (an ellipse a little off a circle away from the design's width: up to 16% at 340 px)
+  const dp0 = plotOf(f.margin, WIDE)
+  const circles = f.dotsOf ? f.dotsOf(dp0.w, dp0.h).filter((q): q is Extract<Prim, { t: 'circle' }> => q.t === 'circle') : []
+  const colRow = f.over?.[0]
+  const dotsInSvg = !!f.dotsOf && !(colRow?.children && colRow.children.length === circles.length && circles.length > 0)
+  const overNodes: Node[] | undefined = f.over && f.dotsOf && !dotsInSvg && colRow?.children
+    ? [{ ...colRow, children: colRow.children.map((col, i): Node => { const d = circles[i]; const R = d.r + d.sw / 2; return { ...col, children: [{ id: `${f.id}d${i}`, kind: 'box', name: 'Dot place', slot: {}, style: { base: { position: 'absolute', inset: { left: pct(50), top: pct((100 * d.cy) / dp0.h) } } }, children: [{ id: `${f.id}e${i}`, kind: 'box', name: 'Dot', slot: {}, style: { base: { move: { x: px(-R), y: px(-R) }, width: px(2 * R), height: px(2 * R), radius: R, border: { width: R, color: CHART[d.fill && typeof d.fill === 'object' ? d.fill.series % CHART.length : 0] } } } }] }, ...(col.children ?? [])] } }) }, ...f.over.slice(1)]
+    : f.over
 
   // the grid: 4 lines on a plot under 150 px, 5 above; an svg that does not clip the half of a line that straddles the plot's edge
   const gridOf = (content: number, key: string, show5: boolean): Node => {
@@ -93,7 +105,7 @@ export function cartesian(f: Cart): Node {
   if (f.strokes) {
     STROKE_DESIGNS.forEach((content, i) => {
       const p = plotOf(f.margin, content)
-      const s = stretch(`${f.id}k${i}`, [p.w, p.h], [...f.strokes!(p.w, p.h), ...(f.dotsOf ? f.dotsOf(p.w, p.h).filter((q) => q.t === 'circle') : [])], f.fill ? '' : f.name, { width: 'fill', ...(f.dotsOf ? { overflow: 'visible' as const } : {}) })
+      const s = stretch(`${f.id}k${i}`, [p.w, p.h], [...f.strokes!(p.w, p.h), ...(dotsInSvg ? f.dotsOf!(p.w, p.h).filter((q) => q.t === 'circle') : [])], f.fill ? '' : f.name, { width: 'fill', ...(f.dotsOf ? { overflow: 'visible' as const } : {}) })
       series.push(between(s, i === 0 ? undefined : STROKE_CUTS[i - 1], i === STROKE_DESIGNS.length - 1 ? undefined : STROKE_CUTS[i]))
     })
   }
@@ -109,7 +121,7 @@ export function cartesian(f: Cart): Node {
 
   // drawn in: an area and a line are revealed by a clip that moves in from the left while its content moves out of it (the chart stands still, nothing covers it); bars rise inside a clip at the plot's edge
   // a line's dots hang over the plot's edge (a dot is 8 px and its first and last are on the edge): the clip reaches 8 px past the plot on every side, and the drawing is in a box that is the plot
-  const pad = f.dotsOf ? 8 : 0
+  const pad = dotsInSvg ? 8 : 0
   const out = { left: px(-pad), top: px(-pad), right: px(-pad), bottom: px(-pad) }
   const inner = (children: Node[]): Node[] => (pad ? [{ id: `${f.id}rp`, kind: 'box', name: 'Plot', slot: {}, style: { base: { position: 'absolute', inset: { left: px(pad), top: px(pad), right: px(pad), bottom: px(pad) } } }, children }] : children)
   const revealed = (children: Node[]): Node => ({
@@ -141,5 +153,5 @@ export function cartesian(f: Cart): Node {
   const values: Node[] = f.valueLabels?.length
     ? [plotBox(`${f.id}vl`, 'Value labels', f.valueLabels.slice(0, 60).map((l, i): Node => placed(`${f.id}v${i}`, { inset: { left: pct(100 * l.x), top: pct(100 * l.y) }, move: { x: { n: -50, unit: '%' }, y: px(-24) } }, { id: `${f.id}u${i}`, kind: 'text', name: `Value ${l.text}`, slot: {}, props: { level: 'p', runs: [{ text: l.text }] }, style: { base: { margin: 0, size: 12, lineHeight: 15 / 12, color: c('foreground'), nowrap: true } } })))]
     : []
-  return { id: `${f.id}ch`, kind: 'box', name: 'Chart', slot: {}, ...(f.state ? { state: f.state } : {}), style: { base: { width: 'fill', aspect: 16 / 9, position: 'relative', queryWidth: true } }, children: [...(grids.length ? [plotBox(`${f.id}gr`, 'Grid', grids)] : []), layer, labels, ...values, ...(f.floating ?? []), ...(f.over?.length ? [plotBox(`${f.id}ov`, 'Overlay', f.over)] : [])] }
+  return { id: `${f.id}ch`, kind: 'box', name: 'Chart', slot: {}, ...(f.state ? { state: f.state } : {}), style: { base: { width: 'fill', aspect: 16 / 9, position: 'relative', queryWidth: true } }, children: [...(grids.length ? [plotBox(`${f.id}gr`, 'Grid', grids)] : []), layer, ...(f.noLabels ? [] : [labels]), ...values, ...(f.legend ? [f.legend] : []), ...(f.floating ?? []), ...(overNodes?.length ? [plotBox(`${f.id}ov`, 'Overlay', overNodes)] : [])] }
 }

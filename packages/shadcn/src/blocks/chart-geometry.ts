@@ -3,7 +3,7 @@
 
 export type Prim =
   | { t: 'line'; x1: number; y1: number; x2: number; y2: number; ink: Ink }
-  | { t: 'path'; d: string; fill?: Ink; fillOpacity?: number; stroke?: Ink; sw?: number }
+  | { t: 'path'; d: string; fill?: Ink; fillOpacity?: number; gradient?: boolean; stroke?: Ink; sw?: number }
   | { t: 'circle'; cx: number; cy: number; r: number; fill: Ink; stroke: Ink; sw: number }
   | { t: 'text'; x: number; y: number; s: string; anchor: 'start' | 'middle' | 'end'; size: number; ink: Ink; weight?: number }
 /** What a primitive is painted with: a series (0 based), the grid's border at 50% (`stroke-border/50`, a cartesian grid) or at full strength (`stroke-border`, a polar one), the axis text, the radar's grey, the muted fill of a radial track, or the page's foreground. */
@@ -52,6 +52,35 @@ export function natural(pts: [number, number][]): string {
   return d
 }
 
+export type Curve = 'natural' | 'linear' | 'step' | 'monotone'
+/** d3's curveLinear, curveStep (a step at the middle of each interval) and curveMonotoneX, as recharts prints them. */
+export function curvePath(curve: Curve, pts: [number, number][]): string {
+  if (curve === 'natural') return natural(pts)
+  const m = (p: [number, number]) => `${f(p[0])},${f(p[1])}`
+  if (curve === 'linear' || pts.length < 2) return `M${m(pts[0])}` + pts.slice(1).map((p) => `L${m(p)}`).join('')
+  if (curve === 'step') {
+    let d = `M${m(pts[0])}`
+    for (let i = 1; i < pts.length; i++) { const xm = (pts[i - 1][0] + pts[i][0]) / 2; d += `L${f(xm)},${f(pts[i - 1][1])}L${f(xm)},${f(pts[i][1])}` }
+    return d + `L${m(pts[pts.length - 1])}`
+  }
+  // monotone: Fritsch-Carlson tangents as d3 computes them
+  const n = pts.length
+  const sgn = (x: number) => (x < 0 ? -1 : 1)
+  const dxs = pts.slice(1).map((p, i) => p[0] - pts[i][0])
+  const sl = pts.slice(1).map((p, i) => (p[1] - pts[i][1]) / dxs[i])
+  const t: number[] = new Array(n)
+  for (let i = 1; i < n - 1; i++) {
+    const [s0, s1, h0, h1] = [sl[i - 1], sl[i], dxs[i - 1], dxs[i]]
+    const p = (s0 * h1 + s1 * h0) / (h0 + h1)
+    t[i] = (sgn(s0) + sgn(s1)) * Math.min(Math.abs(s0), Math.abs(s1), 0.5 * Math.abs(p)) || 0
+  }
+  t[0] = n > 2 ? (3 * sl[0] - t[1]) / 2 : sl[0]
+  t[n - 1] = n > 2 ? (3 * sl[n - 2] - t[n - 2]) / 2 : sl[n - 2]
+  let d = `M${m(pts[0])}`
+  for (let i = 1; i < n; i++) { const dx = dxs[i - 1] / 3; d += `C${f(pts[i - 1][0] + dx)},${f(pts[i - 1][1] + dx * t[i - 1])},${f(pts[i][0] - dx)},${f(pts[i][1] - dx * t[i])},${m(pts[i])}` }
+  return d
+}
+
 export type Cartesian = { w: number; h: number; margin: { t: number; r: number; b: number; l: number } }
 /** A category chart's plot box: the margin, and the 30 px of the x axis under it. */
 const plot = (c: Cartesian) => ({ x0: c.margin.l, x1: c.w - c.margin.r, y0: c.margin.t, y1: c.h - c.margin.b - 30 })
@@ -80,23 +109,34 @@ const axisText = (labels: string[], xs: number[], y: number): Prim[] => {
 export type SeriesData = { labels: string[]; values: number[][] }
 
 /** AreaChart with one natural area: a linear x axis from the left to the right edge of the plot (n points), a y axis from 0 to the nice maximum; `margin` left and right 12 and no top margin as in chart-area-default. */
-export function area(c: Cartesian, d: SeriesData, tickMargin = 8): Prim[] {
+export function area(c: Cartesian, d: SeriesData, tickMargin = 8, o: { curve?: Curve; stack?: 'none' | 'stack' | 'expand'; opacity?: number[]; gradient?: boolean; colour?: number[]; order?: number[]; sw?: number } = {}): Prim[] {
   const { x0, x1, y0, y1 } = plot(c)
-  const max = niceMax(Math.max(...d.values.flat()))
+  const stacked = o.stack === 'stack' || o.stack === 'expand'
+  const curve = o.curve ?? 'natural'
   const n = d.labels.length
+  const totals = d.labels.map((_, i) => d.values.reduce((a, v) => a + v[i], 0))
+  const max = o.stack === 'expand' ? 1 : niceMax(Math.max(...(stacked ? totals : d.values.flat())))
   const xs = d.labels.map((_, i) => x0 + (i * (x1 - x0)) / (n - 1))
+  const yOf = (v: number, i: number) => n3(y1 - ((o.stack === 'expand' ? v / (totals[i] || 1) : v) / max) * (y1 - y0))
   const out: Prim[] = grid(c)
-  d.values.forEach((vs, s) => {
-    const pts = vs.map((v, i) => [n3(xs[i]), n3(y1 - (v / max) * (y1 - y0))] as [number, number])
-    const curve = natural(pts)
-    out.push({ t: 'path', d: `${curve}L${f(x1)},${f(y1)}L${f(x0)},${f(y1)}Z`, fill: { series: s }, fillOpacity: 0.4 })
-    out.push({ t: 'path', d: curve, stroke: { series: s }, sw: 1 })
+  // the areas are drawn in `order` (the stack's bottom one first)
+  const order = o.order ?? d.values.map((_, s) => s)
+  const cumTo = (rank: number) => d.labels.map((_, i) => order.slice(0, rank + 1).reduce((a, s) => a + d.values[s][i], 0))
+  order.forEach((s, rank) => {
+    const top = (stacked ? cumTo(rank) : d.values[s]).map((v, i) => [n3(xs[i]), yOf(v, i)] as [number, number])
+    const base = stacked && rank > 0 ? cumTo(rank - 1).map((v, i) => [n3(xs[i]), yOf(v, i)] as [number, number]) : undefined
+    const line = curvePath(curve, top)
+    const closing = base ? `${curvePath(curve, base.slice().reverse()).replace(/^M/, 'L')}Z` : `L${f(x1)},${f(y1)}L${f(x0)},${f(y1)}Z`
+    const ink = { series: (o.colour ?? [])[s] ?? s }
+    out.push({ t: 'path', d: line + closing, fill: ink, fillOpacity: (o.opacity ?? [])[s] ?? 0.4, ...(o.gradient ? { gradient: true } : {}) })
+    out.push({ t: 'path', d: line, stroke: ink, sw: o.sw ?? 1 })
+    void rank
   })
   return [...out, ...axisText(d.labels, xs, y1 + tickMargin + 6)]
 }
 
 /** LineChart, natural lines with a 3 px dot per point (stroke 2, filled with the series colour). */
-export function lineDots(c: Cartesian, d: SeriesData, tickMargin = 8): Prim[] {
+export function lineDots(c: Cartesian, d: SeriesData, tickMargin = 8, o: { curve?: Curve; dots?: boolean } = {}): Prim[] {
   const { x0, x1, y0, y1 } = plot(c)
   const max = niceMax(Math.max(...d.values.flat()))
   const n = d.labels.length
@@ -104,9 +144,9 @@ export function lineDots(c: Cartesian, d: SeriesData, tickMargin = 8): Prim[] {
   const out: Prim[] = grid(c)
   d.values.forEach((vs, s) => {
     const pts = vs.map((v, i) => [n3(xs[i]), n3(y1 - (v / max) * (y1 - y0))] as [number, number])
-    out.push({ t: 'path', d: natural(pts), stroke: { series: s }, sw: 2 })
+    out.push({ t: 'path', d: curvePath(o.curve ?? 'natural', pts), stroke: { series: s }, sw: 2 })
     // the dots keep 4 decimals (recharts passes them unrounded)
-    vs.forEach((v, i) => out.push({ t: 'circle', cx: +xs[i].toFixed(4), cy: +(y1 - (v / max) * (y1 - y0)).toFixed(4), r: 3, fill: { series: s }, stroke: { series: s }, sw: 2 }))
+    if (o.dots !== false) vs.forEach((v, i) => out.push({ t: 'circle', cx: +xs[i].toFixed(4), cy: +(y1 - (v / max) * (y1 - y0)).toFixed(4), r: 3, fill: { series: s }, stroke: { series: s }, sw: 2 }))
   })
   return [...out, ...axisText(d.labels, xs, y1 + tickMargin + 6)]
 }
@@ -160,9 +200,9 @@ export function sector(cx: number, cy: number, inner: number, outer: number, a0:
 }
 
 /** PieChart with a donut: `size` square with a 5 px margin, outer radius 80% of the half that is left (96 at 250), inner `inner`; the sectors share 360 degrees by value; a full-circle sector is drawn 0.0001 short as recharts does. */
-export function donut(size: number, values: number[], inner = 60): Prim[] {
+export function donut(size: number, values: number[], inner = 60, outerOverride?: number): Prim[] {
   const c = size / 2
-  const outer = ((size - 10) / 2) * 0.8
+  const outer = outerOverride ?? ((size - 10) / 2) * 0.8
   const vs = values.reduce((a, b) => a + b, 0) > 0 ? values : values.map(() => 1) // no data above 0: equal sectors
   const total = vs.reduce((a, b) => a + b, 0)
   let a = 0
@@ -249,6 +289,24 @@ export function pieSpans(values: number[]): { s: number; e: number }[] {
   return vs.map((v) => { const s = a; a += (v / total) * 360; return { s, e: Math.min(a, s + 359.999) } })
 }
 export const pieOuter = (size: number): number => ((size - 10) / 2) * 0.8
+/** The labels of a pie (recharts' `label` props, read on the captures): `line` (pie-label) a leader line from the rim to 20 px past it and the value at its end, anchored away from the pie, the text centred on the point; `custom` the same text with no line and its baseline on the point; `list` the name at half the rim, centred, 12 px. */
+export function pieLabels(values: number[], size: number, kind: 'line' | 'custom' | 'list', texts: string[], outerRim?: number): { lines: Prim[]; texts: { s: string; x: number; y: number; anchor: 'start' | 'middle' | 'end'; shift: number }[] } {
+  const c = size / 2
+  const outer = outerRim ?? pieOuter(size)
+  const spans = pieSpans(values)
+  const lines: Prim[] = []
+  const out: { s: string; x: number; y: number; anchor: 'start' | 'middle' | 'end'; shift: number }[] = []
+  spans.forEach((sp, k) => {
+    const mid = (sp.s + sp.e) / 2
+    if (kind === 'list') { const [x, y] = pt(c, c, outer / 2, mid); out.push({ s: texts[k], x: n3(x), y: n3(y), anchor: 'middle', shift: 0.355 * 12 }); return }
+    const [x0, y0] = pt(c, c, outer, mid)
+    const [x1, y1] = pt(c, c, outer + 20, mid)
+    if (kind === 'line') lines.push({ t: 'path', d: `M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}`, stroke: { series: k }, sw: 1 })
+    out.push({ s: texts[k], x: n3(x1), y: n3(y1), anchor: x1 > c ? 'start' : 'end', shift: kind === 'line' ? 0 : 0 })
+  })
+  return { lines, texts: out }
+}
+
 /** The ring each radial bar lies in (radii) and the angle it ends at: the largest value is the full circle. */
 export function radialBars(values: number[], inner = 30, outer = 110): { r0: number; r1: number; e: number }[] {
   const band = (outer - inner) / values.length

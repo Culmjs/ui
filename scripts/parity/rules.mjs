@@ -570,6 +570,21 @@ export const KIT_ONLY = [
 
 // The chart demos the kit draws (round 3): each is a block of its own name, `shadcn.<demo>`, look `default`, with the settings title, description, data (one `label,value` row per line) and table. A cartesian chart is `have`: drawn at any card width, drawn in on load, the hover tooltip up to 30 points. A round chart (pie, radar, radial) is `partial` until its hover tooltip is drawn (its hit areas are wedges, gap chart-hover-polar). The gaps every chart has (the arrow keys, the literal colours) are the README's, not each row's.
 export const CHART_BUILT = {
+  'chart-pie-legend': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-pie-label': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-pie-label-custom': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-pie-label-list': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-bar-stacked': { status: 'have' },
+  'chart-line-label-custom': { status: 'have' },
+  'chart-area-linear': { status: 'have' },
+  'chart-area-step': { status: 'have' },
+  'chart-line-linear': { status: 'have' },
+  'chart-line-step': { status: 'have' },
+  'chart-line-multiple': { status: 'have' },
+  'chart-area-stacked': { status: 'have' },
+  'chart-area-stacked-expand': { status: 'have' },
+  'chart-area-gradient': { status: 'have' },
+  'chart-area-legend': { status: 'have' },
   'chart-area-default': { status: 'have' },
   'chart-bar-default': { status: 'have' },
   'chart-bar-label': { status: 'have' },

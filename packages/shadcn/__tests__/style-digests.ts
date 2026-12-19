@@ -25,7 +25,7 @@ export const DEFINITIONS: Record<StyleName, Record<string, string>> = {
 }
 
 // W1.B: 26 Looks (was 5) and Nova's and Rhea's colours per Look: every plug-in moves, New York's with no block version bump (the blocks and their trees are untouched; a site keeps the Look it stored, so no site changes).
-export const PLUGINS: Record<StyleName, string> = { 'new-york': '3d58932af622', nova: '1567fb47db59', rhea: '22a7c831ee92' }
+export const PLUGINS: Record<StyleName, string> = { 'new-york': '232ecb77e5e9', nova: '4aa48c07bb5d', rhea: '5d6a3e4d18d1' }
 
 export const sha = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 12)
 
