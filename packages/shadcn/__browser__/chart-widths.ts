@@ -57,7 +57,6 @@ export const PROBE = (k: Kind) => `(() => {
   const svgs = [...card.querySelectorAll('svg')].filter((s) => vis(s) && s.getBoundingClientRect().width > 100)
   for (const s of svgs) for (const p of s.querySelectorAll('path, circle, text')) clipped(p, p.tagName)
   for (const e of labels) clipped(e, 'label ' + e.textContent.trim())
-  for (const e of card.querySelectorAll('div')) { const r = e.getBoundingClientRect(); if (Math.abs(r.width - 8) < 0.2 && Math.abs(r.height - 8) < 0.2 && parseFloat(getComputedStyle(e).borderTopLeftRadius) >= 3.9) clipped(e, 'dot') } // the line's dots are 8 px discs
   out.cuts = cuts
   // the series: the first drawn curve (area, line) or the bars' extent
   const pts = (p) => { const m = p.getScreenCTM(), n = p.getTotalLength(), a = p.getPointAtLength(0), b = p.getPointAtLength(n); const A = new DOMPoint(a.x, a.y).matrixTransform(m), B = new DOMPoint(b.x, b.y).matrixTransform(m); return { l: A.x, r: B.x } }

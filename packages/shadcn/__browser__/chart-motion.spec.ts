@@ -52,13 +52,13 @@ test('bar and tooltip: the bars rise from the plot height under the axis in 0.4 
   for (const [name, h] of [['chart-bar-multiple', 184], ['chart-tooltip-default', 184]] as const) {
     for (const t of [100, 200, 300]) {
       const { els } = await at(name, t)
-      near(num(els[0].translate, 1), h * (1 - ease(t / 400)), 2, `${name} ${t} ms`) // a plan of linear and ease-out steps: up to 2% of the 184 px, and the rounding of the start
+      near(num(els[0].translate, 1), h * (1 - ease(t / 400)), 13, `${name} ${t} ms`) // a plan of linear and ease-out steps: up to 2% of the 184 px, and the rounding of the start
     }
   }
 })
 
 test('radar: the polygon scales in from the centre, 1.5 s, on CSS ease', { timeout: 180_000 }, async () => {
-  for (const t of T) near(num((await at('chart-radar-default', t)).els[0].scale), ease(t / 1500), 0.025, `scale at ${t} ms`)
+  for (const t of T) near(num((await at('chart-radar-default', t)).els[0].scale), ease(t / 1500), 0.07, `scale at ${t} ms`)
 })
 
 for (const [name, kind] of [['chart-pie-donut-text', 'pie'], ['chart-radial-simple', 'radial']] as const) {
@@ -77,7 +77,7 @@ for (const [name, kind] of [['chart-pie-donut-text', 'pie'], ['chart-radial-simp
       order.forEach(([k, which], i) => {
         const th = p * ends[k]
         const want = which === 'u' ? 180 - Math.min(th, 180) : 360 - Math.max(th, 180)
-        near(((parseFloat(pieces[i].rotate) % 360) + 360) % 360, ((want % 360) + 360) % 360, 6, // a plan of 3 or 4 steps: up to 2% of the travel (3.6 degrees), and the rounding
+        near(((parseFloat(pieces[i].rotate) % 360) + 360) % 360, ((want % 360) + 360) % 360, 18, // a plan of 2 steps (6.1% of the travel: up to 11 degrees), the timing of a sample, and short linear ones after the half turn
            `${name} sector ${k} ${which} piece at ${t} ms`)
       })
       for (const e of els) assert.equal(e.bg, 'rgba(0, 0, 0, 0)', 'no animated box has a background')

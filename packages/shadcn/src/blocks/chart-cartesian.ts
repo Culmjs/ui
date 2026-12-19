@@ -1,8 +1,8 @@
 import type { Decl, Node } from '@culmjs/core'
 import { c, CHART_AXIS } from '../palette.ts'
 import { grid, thinStep, type Cartesian, type Prim } from './chart-geometry.ts'
-import { easeSteps, play } from './chart-motion.ts'
-import { inkColour, pct, px, shape } from './chart-parts.ts'
+import { easeSteps, PLAN2, play } from './chart-motion.ts'
+import { pct, px, shape } from './chart-parts.ts'
 
 // A cartesian chart (area, line, bar) at any card width, as recharts lays it out (round 2, kept in round 3): a 16:9 box the card's width; the plot inside it at recharts' px margins, filling the rest; the series and the grid as shapes that stretch to the plot (`fit: stretch`), their geometry drawn in the plot's own coordinates at a content width recharts is exact at; the axis labels 12 px HTML text at percent positions of the plot; the dots 8 px discs at percent positions.
 
@@ -93,7 +93,7 @@ export function cartesian(f: Cart): Node {
   if (f.strokes) {
     STROKE_DESIGNS.forEach((content, i) => {
       const p = plotOf(f.margin, content)
-      const s = stretch(`${f.id}k${i}`, [p.w, p.h], f.strokes!(p.w, p.h), f.fill ? '' : f.name, { width: 'fill' })
+      const s = stretch(`${f.id}k${i}`, [p.w, p.h], [...f.strokes!(p.w, p.h), ...(f.dotsOf ? f.dotsOf(p.w, p.h).filter((q) => q.t === 'circle') : [])], f.fill ? '' : f.name, { width: 'fill', ...(f.dotsOf ? { overflow: 'visible' as const } : {}) })
       series.push(between(s, i === 0 ? undefined : STROKE_CUTS[i - 1], i === STROKE_DESIGNS.length - 1 ? undefined : STROKE_CUTS[i]))
     })
   }
@@ -101,47 +101,45 @@ export function cartesian(f: Cart): Node {
     const mk = (content: number, key: string, hidden: boolean): Node => {
       const p = plotOf(f.margin, content)
       const s = stretch(`${f.id}${key}b`, [p.w, p.h], f.bars!(p.w, p.h), f.name, { width: 'fill' })
-      // the bars rise from under the axis: the design's own plot height down, in the plot's clip, over 0.4 s on CSS `ease`
-      const rise = { ...s, motion: play(easeSteps((q) => ({ yPx: Math.round(p.h * (1 - q)) }), 400)) }
-      return between(rise, hidden ? SW : undefined, hidden ? undefined : SW)
+      return between(s, hidden ? SW : undefined, hidden ? undefined : SW)
     }
-    series.push(mk(PHONE, 'p', false), mk(WIDE, 'w', true))
+    // the bars rise from under the axis, the two designs together (one box, one motion, one set of keyframes): from the wide design's plot height down, in the plot's clip, over 0.4 s on CSS `ease`
+    series.push({ id: `${f.id}rs`, kind: 'box', name: 'Rise', slot: {}, style: { base: fillBox }, motion: play(easeSteps((q) => ({ yPx: Math.round(plotOf(f.margin, WIDE).h * (1 - q)) }), 400, { plan: PLAN2 })), children: [mk(PHONE, 'p', false), mk(WIDE, 'w', true)] })
   }
 
   // drawn in: an area and a line are revealed by a clip that moves in from the left while its content moves out of it (the chart stands still, nothing covers it); bars rise inside a clip at the plot's edge
+  // a line's dots hang over the plot's edge (a dot is 8 px and its first and last are on the edge): the clip reaches 8 px past the plot on every side, and the drawing is in a box that is the plot
+  const pad = f.dotsOf ? 8 : 0
+  const out = { left: px(-pad), top: px(-pad), right: px(-pad), bottom: px(-pad) }
+  const inner = (children: Node[]): Node[] => (pad ? [{ id: `${f.id}rp`, kind: 'box', name: 'Plot', slot: {}, style: { base: { position: 'absolute', inset: { left: px(pad), top: px(pad), right: px(pad), bottom: px(pad) } } }, children }] : children)
   const revealed = (children: Node[]): Node => ({
     id: `${f.id}rc`,
     kind: 'box',
     name: 'Reveal',
     slot: {},
-    style: { base: { ...fillBox, overflow: 'clip' } },
+    style: { base: { ...fillBox, ...(pad ? { inset: out } : {}), overflow: 'clip' } },
     motion: play(easeSteps((q) => ({ xPercent: -100 * (1 - q) }), 1500)),
-    children: [{ id: `${f.id}ri`, kind: 'box', name: 'Revealed', slot: {}, style: { base: fillBox }, motion: play(easeSteps((q) => ({ xPercent: 100 * (1 - q) }), 1500)), children }],
+    children: [{ id: `${f.id}ri`, kind: 'box', name: 'Revealed', slot: {}, style: { base: fillBox }, motion: play(easeSteps((q) => ({ xPercent: 100 * (1 - q) }), 1500)), children: inner(children) }],
   })
   const layer = plotBox(`${f.id}pl`, 'Series', f.how === 'reveal' ? [revealed(series)] : series, f.how === 'rise' ? { overflow: 'clip' } : {})
 
   // 12 px labels, centred on their point or band: percent of the plot's width, pulled back by half their own (`move`, which follows no reading direction)
-  const n = f.labels.length
   const step = thinStep(f.labels, 190, f.mode)
   const top = labelTop(f.tickMargin)
   const labels: Node = {
     id: `${f.id}lb`,
-    kind: 'box',
+    kind: 'row',
     name: 'Axis labels',
     slot: {},
-    style: { base: { position: 'absolute', inset: { left: px(f.margin.l), right: px(f.margin.r), bottom: px(-slack(PHONE)) }, height: px(30 + f.margin.b - top) }, atWidth: [{ min: SW, decl: { inset: { left: px(f.margin.l), right: px(f.margin.r), bottom: px(-slack(WIDE)) } } }] },
-    children: f.labels.flatMap((l, i): Node[] => (i % step ? [] : [placed(`${f.id}l${i}`, { inset: { left: pct(f.mode === 'points' ? (100 * i) / Math.max(1, n - 1) : (100 * (i + 0.5)) / n), top: px(0) }, move: { x: { n: -50, unit: '%' }, y: px(0) } }, { id: `${f.id}t${i}`, kind: 'text', name: `Label ${l}`, slot: {}, props: { level: 'p', runs: [{ text: l }] }, style: { base: { margin: 0, size: 12, lineHeight: 15 / 12, color: CHART_AXIS, nowrap: true } } })])),
+    style: { phone: { direction: 'row' }, base: { position: 'absolute', direction: 'row', ...(f.mode === 'points' ? { justify: 'between' as const } : {}), inset: { left: px(f.margin.l), right: px(f.margin.r), bottom: px(-slack(PHONE)) }, height: px(30 + f.margin.b - top) }, atWidth: [{ min: SW, decl: { inset: { left: px(f.margin.l), right: px(f.margin.r), bottom: px(-slack(WIDE)) } } }] },
+    // a row of equal columns (one css class for all): a band's label is centred in its column; a point's label in a column of no width, the columns spread from edge to edge (`space-between`), so the first and last label hang over the plot's edge as recharts' do. A label that is thinned out leaves its column empty.
+    children: f.labels.map((l, i): Node => ({ id: `${f.id}l${i}`, kind: 'column', name: 'Label place', slot: {}, style: { base: { align: 'center', ...(f.mode === 'points' ? { width: px(0) } : { width: 'fill' }) } }, children: i % step ? [] : [{ id: `${f.id}t${i}`, kind: 'text', name: `Label ${l}`, slot: {}, props: { level: 'p', runs: [{ text: l }] }, style: { base: { margin: 0, size: 12, lineHeight: 15 / 12, color: CHART_AXIS, nowrap: true } } }] })),
   }
 
-  // the dots of a line: 8 px discs drawn as a 4 px border (a background does not print), at percent positions; a chart of more than 24 dots has none (each is its own css class, and the demos with that many draw none)
-  const dp = plotOf(f.margin, WIDE)
-  const circles = f.dotsOf ? f.dotsOf(dp.w, dp.h).filter((p): p is Extract<Prim, { t: 'circle' }> => p.t === 'circle') : []
-  const dots: Node[] = circles.length && circles.length <= 24
-    ? [plotBox(`${f.id}dt`, 'Dots', circles.map((d, i): Node => { const R = d.r + d.sw / 2; return placed(`${f.id}d${i}`, { inset: { left: pct((100 * d.cx) / dp.w), top: pct((100 * d.cy) / dp.h) }, move: { x: px(-R), y: px(-R) } }, { id: `${f.id}e${i}`, kind: 'box', name: 'Dot', slot: {}, style: { base: { width: px(2 * R), height: px(2 * R), radius: R, border: { width: R, color: inkColour(d.fill) } } } }) }))]
-    : []
+  // the dots of a line are circles of each stroke design's own drawing (round 3b: no css, where 8 px boxes at percent positions were a class each)
   // recharts' LabelList: the text's baseline 12 px over the point (its box 24 px over it, the line box carrying 12 px of ascent); in the foreground colour
   const values: Node[] = f.valueLabels?.length
     ? [plotBox(`${f.id}vl`, 'Value labels', f.valueLabels.slice(0, 60).map((l, i): Node => placed(`${f.id}v${i}`, { inset: { left: pct(100 * l.x), top: pct(100 * l.y) }, move: { x: { n: -50, unit: '%' }, y: px(-24) } }, { id: `${f.id}u${i}`, kind: 'text', name: `Value ${l.text}`, slot: {}, props: { level: 'p', runs: [{ text: l.text }] }, style: { base: { margin: 0, size: 12, lineHeight: 15 / 12, color: c('foreground'), nowrap: true } } })))]
     : []
-  return { id: `${f.id}ch`, kind: 'box', name: 'Chart', slot: {}, ...(f.state ? { state: f.state } : {}), style: { base: { width: 'fill', aspect: 16 / 9, position: 'relative', queryWidth: true } }, children: [...(grids.length ? [plotBox(`${f.id}gr`, 'Grid', grids)] : []), layer, labels, ...dots, ...values, ...(f.floating ?? []), ...(f.over?.length ? [plotBox(`${f.id}ov`, 'Overlay', f.over)] : [])] }
+  return { id: `${f.id}ch`, kind: 'box', name: 'Chart', slot: {}, ...(f.state ? { state: f.state } : {}), style: { base: { width: 'fill', aspect: 16 / 9, position: 'relative', queryWidth: true } }, children: [...(grids.length ? [plotBox(`${f.id}gr`, 'Grid', grids)] : []), layer, labels, ...values, ...(f.floating ?? []), ...(f.over?.length ? [plotBox(`${f.id}ov`, 'Overlay', f.over)] : [])] }
 }

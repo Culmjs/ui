@@ -32,7 +32,7 @@ const srv = await serveDir(dir)
 try {
   for (const [name, k] of Object.entries(KINDS)) {
     const wrong: string[] = []
-    for (const w of CONTENT_WIDTHS) for (const m of problems(k, JSON.parse(await run(srv, `${name}-${w}.html`, `return ${PROBE(k)}`)))) wrong.push(`${w}px: ${m}`)
+    for (const w of CONTENT_WIDTHS) for (const m of problems(k, JSON.parse(await run(srv, `${name}-${w}.html`, `document.getAnimations().forEach((a) => a.finish()); return ${PROBE(k)}`)))) wrong.push(`${w}px: ${m}`)
     console.log(`WEBKIT widths ${k.block}: ${wrong.length ? wrong.join('; ') : 'right at all ' + CONTENT_WIDTHS.length + ' widths'}`)
   }
   for (const [n] of pages) {

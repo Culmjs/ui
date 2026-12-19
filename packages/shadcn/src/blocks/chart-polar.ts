@@ -1,7 +1,7 @@
 import type { Decl, Node, SceneMark } from '@culmjs/core'
 import { c } from '../palette.ts'
 import { pieOuter, pieSpans, radar, radial, radialBars, sector, donut, type Prim } from './chart-geometry.ts'
-import { easeInv, easeSteps, PLAN3, play } from './chart-motion.ts'
+import { easeInv, easeSteps, PLAN2, play } from './chart-motion.ts'
 import { inkColour, px, shape, short120, pct } from './chart-parts.ts'
 
 // Pie, radar and radial charts: `aspect-square max-h-[250px]` as in shadcn, so a card under 300 px shrinks the chart with it (round 3, I7); everything inside is sized in percent of that box, the geometry drawn in a 250 viewBox.
@@ -32,7 +32,7 @@ function wedge(id: string, r0: number, r1: number, e: number, colour: { series: 
       name: 'Wedge piece',
       slot: {},
       style: { base: { position: 'absolute', inset: { left: px(0), right: px(0), top: pct(top), bottom: pct(top === 0 ? -100 : 0) } } }, // twice the clip's height: the whole chart box, whose centre it turns about
-      motion: play(easeSteps((p) => ({ rotateDeg: turn(p * e) }), MS, { at, plan: PLAN3 })),
+      motion: play(easeSteps((p) => ({ rotateDeg: turn(p * e) }), MS, { at, plan: PLAN2 })),
       children: [{ id: `${id}${key}s`, kind: 'shape', name: 'Wedge', slot: {}, props: { geometry: { type: 'path', d, view: [250, 250] }, fill: inkColour(colour) }, style: { base: full } }],
     }],
   })
@@ -42,6 +42,7 @@ function wedge(id: string, r0: number, r1: number, e: number, colour: { series: 
 
 /** The grown wedges and the exact finished shapes: `ring` (the finished fills, a shape) fades in as the wedges go out. */
 function sweep(wedges: Node[], ring: Node): Node[] {
+  // from `a` (held while the rings grow, by the first frame filling backwards) to `b` in 1 ms at the end
   const hold = (a: number, b: number) => [{ target: 'self' as const, from: { opacity: a }, to: { opacity: a }, durationMs: MS, ease: 'linear' as const }, { target: 'self' as const, from: { opacity: a }, to: { opacity: b }, durationMs: 1, ease: 'linear' as const }]
   return [
     { ...ring, motion: play(hold(0, 1)) },
@@ -75,7 +76,7 @@ export function radarChart(labels: string[], values: number[], o: { title: strin
   const prims = radar(250, { labels, values })
   const poly = prims.filter((p) => p.t === 'path' && p.fill)
   const rest = prims.filter((p) => !(p.t === 'path' && p.fill))
-  const grown = { ...still('poly', poly, short120(`${o.title}: ${labels.map((l, i) => `${l} ${values[i]}`).join(', ')}`)), motion: play(easeSteps((p) => ({ scale: p }), MS)) }
+  const grown = { ...still('poly', poly, short120(`${o.title}: ${labels.map((l, i) => `${l} ${values[i]}`).join(', ')}`)), motion: play(easeSteps((p) => ({ scale: p }), MS, { plan: PLAN2 })) }
   return square('plot', 'Radar chart', [still('grid', rest, ''), grown])
 }
 

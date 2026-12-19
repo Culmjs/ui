@@ -18,6 +18,7 @@ for (const [name, k] of Object.entries(KINDS)) {
         writeFileSync(join(dir, `${name}-${w}.html`), pageAt(k.block, k.look, w))
         await page.send('Page.navigate', { url: pathToFileURL(join(dir, `${name}-${w}.html`)).href })
         await new Promise((r) => setTimeout(r, 450))
+        await page.eval('document.getAnimations().forEach((a) => a.finish())') // the reveal's clip is mid-way at 450 ms: the drawing is read finished
         const p = JSON.parse(await page.eval<string>(PROBE(k)))
         for (const m of problems(k, p)) wrong.push(`${w}px: ${m}`)
       }

@@ -343,7 +343,10 @@ export function compositionPages(): Record<string, unknown>[][] {
   const base = elements([])
   const pages: Record<string, unknown>[][] = [[]]
   let used = 0
-  for (const c of everyComposition()) {
+  // the charts last: what is drawn on a page depends on where its cell falls (the kit tooltip's off-screen finding is one), so a chart's size must not move the other blocks' pages
+  const every = everyComposition()
+  const isChart = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-')
+  for (const c of [...every.filter((x) => !isChart(x)), ...every.filter(isChart)]) {
     const r = insertBlock(registry, c.block as string, c.look as string, c.id as string)
     if (!r.ok) throw new Error(JSON.stringify(r.problems))
     // the composition's settings count too: an Icon setting adds an svg, a shown part adds its nodes (counting the plain look undercounted by up to 600 elements)

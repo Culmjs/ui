@@ -167,17 +167,11 @@ export const describe = (title: string, names: string[], d: ChartData): string =
 
 /** The chart's data as a table in a `details`, hidden until the `table` setting shows it: the way to every value (a screen reader gets the table, a sighted reader opens it). Every type with data has one. */
 export const dataTable = (d: ChartData, names: string[], hidden: boolean): Node => {
-  const cell = (id: string, words: string, head = false): Node => ({ id, kind: 'table-cell', name: 'Cell', slot: {}, style: { base: { padding: [4, 8, 4, 8], ...(head ? { weight: 500 } : {}) } }, children: [text(`${id}t`, 'p', words, { margin: 0, size: 12, lineHeight: 16 / 12 })] })
+  // the cells carry their text (size, padding, weight on the cell, the text inside has none of its own): one css class a kind, not two
+  const cell = (id: string, words: string, head = false): Node => ({ id, kind: 'table-cell', name: 'Cell', slot: {}, style: { base: { padding: [4, 8, 4, 8], size: 12, lineHeight: 16 / 12, ...(head ? { weight: 500 } : {}) } }, children: [text(`${id}t`, 'p', words, { margin: 0 })] })
   const row = (r: number, words: string[], head = false): Node => ({ id: `row${r}`, kind: 'table-row', name: 'Row', slot: {}, style: { base: { borderBottom: { width: 1, color: c('border') } } }, children: words.map((w, k) => cell(`r${r}c${k}`, w, head)) })
   const series = d.values.map((_, k) => names[k] ?? `Series ${k + 1}`)
-  return {
-    id: 'datatable',
-    kind: 'details',
-    name: 'Data table',
-    slot: {},
-    props: { summary: 'Data', marker: 'none' },
-    style: { base: { size: 12, lineHeight: 16 / 12, color: c('muted-foreground'), ...(hidden ? { hidden: true } : {}) } },
-    children: [{ id: 'tbl', kind: 'table', name: 'Table', slot: {}, props: { header: true }, style: { base: { width: 'fill', color: c('foreground') } }, children: [row(0, ['', ...series], true), ...d.labels.map((l, i) => row(i + 1, [l, ...d.values.map((v) => String(v[i]))]))] }],
-  }
+  // a table in a box, not a `details` (the summary's marker css is 0.4 KB a page, and a table that is hidden is no more reachable inside a closed disclosure); the box is what is hidden (a hidden `table` element is shown again by the phone's rules)
+  return { id: 'datatable', kind: 'box', name: 'Data table', slot: {}, style: { base: { ...(hidden ? { hidden: true } : {}) } }, children: [{ id: 'tbl', kind: 'table', name: 'Table', slot: {}, props: { header: true }, style: { base: { width: 'fill', color: c('foreground') } }, children: [row(0, ['', ...series], true), ...d.labels.map((l, i) => row(i + 1, [l, ...d.values.map((v) => String(v[i]))]))] }] }
 }
 export const tableSetting: Setting = { key: 'table', label: 'Data table', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['datatable'] }] }

@@ -81,11 +81,11 @@ function chart(row: Row, d: ChartData): Node[] {
   const flat = (draw: (c: Cartesian) => ReturnType<typeof area>) => (w: number, h: number) => draw({ w, h: h + 30, margin: { t: 0, r: 0, b: 0, l: 0 } })
   const margin = o.margin ?? (row.type === 'bar' ? BAR_MARGIN : AREA_MARGIN)
   const place: Place = { top: o.tipTop ?? [38.5, 8.5], swap: SWAP, wide: WIDE, margin }
-  const hover = o.noHover ? { columns: [] as Node[], panels: [] as Node[], state: undefined } : hoverLayer({ id: 'h', n: d.labels.length, mode: row.type === 'bar' ? 'bands' : 'points', tips: tips(row, d), initial: o.defaultIndex, place })
+  const hover = o.noHover ? { columns: [] as Node[], floating: [] as Node[], state: undefined } : hoverLayer({ id: 'h', n: d.labels.length, mode: row.type === 'bar' ? 'bands' : 'points', tips: tips(row, d), initial: o.defaultIndex, place })
   const max = niceMax(Math.max(...(o.stacked ? d.labels.map((_, i) => d.values.reduce((a, v) => a + v[i], 0)) : d.values.flat())))
   const n = d.labels.length
   const valueLabels = o.valueLabels ? d.values[0].map((v, i) => ({ x: row.type === 'bar' ? (i + 0.5) / n : i / Math.max(1, n - 1), y: 1 - v / max, text: String(v) })) : undefined
-  const base = { id: 'plot', labels, name, over: hover.columns, floating: hover.panels, ...(hover.state ? { state: hover.state } : {}) } as const
+  const base = { id: 'plot', labels, name, over: hover.columns, floating: hover.floating, ...(hover.state ? { state: hover.state } : {}) } as const
   let cart: Cart | undefined
   if (row.type === 'area') {
     const prims = flat((cc) => area(cc, sd))
