@@ -140,7 +140,7 @@ export function partsOf(style: StyleName) {
     const shape: Node = { id: `${id}mark`, kind: 'shape', name: 'Mark', slot: {}, props: { geometry: { type: 'path', d: MARKS[mark], view: [24, 24] }, fill: 'currentColor', ...(o.iconOnly ? { label } : {}) }, style: { base: { width: px(16), height: px(16) } } }
     // a row takes no `pressed` layer: Nova's and Rhea's button press (gap provider-pressed)
     delete s.pressed
-    return { id, kind: 'row', name: 'Provider', slot: {}, props: { link: { page: '/' } }, style: { ...s, phone: { direction: 'row' } }, children: o.iconOnly ? [shape] : [shape, text(`${id}label`, 'Label', 'span', [{ text: label }], {})] }
+    return { id, kind: 'row', name: 'Provider', slot: {}, props: { link: { page: '/' } }, style: { ...s, phone: { direction: 'row' } }, children: o.iconOnly ? [shape] : [shape, text(`${id}label`, 'Label', 'span', [{ text: label }], { minWidth: 'fit' })] }
   }
   /** FieldSeparator with its words: the kit's own, its ids prefixed. */
   const separator = (id: string, words: string): Node => {
