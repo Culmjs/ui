@@ -8,5 +8,6 @@ toggleGroupSuite('new-york', {
     'gap toggle-group-deselect: type single lets a pressed item be pressed again to turn it off; the kit\'s single look keeps the choice',
     'gap toggle-group-vertical: orientation vertical is not a look of the kit\'s group',
     'gap toggle-group-item-label: an item holds an icon or a label, not both',
+    'gap toggle-group-font-weight-selector: shadcn\'s toggle-group-font-weight-selector demo is a group of three text items with a font-weight style each; the kit\'s items have the one weight',
   ],
 })
