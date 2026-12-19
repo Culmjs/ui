@@ -5,9 +5,9 @@ import type { StyleName } from '../styles/index.ts'
 import { navigationMenuValues } from '../styles/navigation-menu.ts'
 
 // shadcn.navigation-menu: shadcn's navigation menu in each style (the numbers are src/styles/navigation-menu.ts), as the docs' "With Viewport" example cut to two items: Getting started, which opens a panel of three links, and a Documentation link.
-// The panel is core's anchored popover layer (`popover-auto`, `anchor` bottom start, gap = the style's gap) opened by the trigger's toggle-popover command: it flips at the window's edge, closes on Escape and on a click outside, and the arrow keys move between its links (`keys: arrows` on the panel, not on the list: ArrowDown on the trigger enters the panel). The panel is 396 px wide, wider than a phone, and core's anchor does not shift along the align axis (gap navigation-menu-panels).
+// The panel is core's anchored popover layer (`popover-auto`, `anchor` bottom start, gap = the style's gap) opened by the trigger's toggle-popover command and, with `openOn: 'hover'`, by the pointer resting on the trigger for 150 ms (it stays while the pointer is on the trigger or the panel or crosses between them, and closes 300 ms after both are left; a click keeps it open until Escape, a click outside or the next click): it flips at the window's edge, closes on Escape and on a click outside, and the arrow keys move between its links (`keys: arrows` on the panel, not on the list: ArrowDown on the trigger enters the panel). The panel is 396 px wide, wider than a phone, and core's anchor does not shift along the align axis (gap navigation-menu-panels).
 // The root holds the state `menu`: the panel's `enter-view` and `leave-view` write it (a closed popover is not in view however it closes), and the trigger's open fill and its chevron's turn (180 degrees in 300 ms, `transition duration-300 group-data-[state=open]:rotate-180`) read it. They follow the panel, not the click: after a close they release once the closing has played (gap popup-expanded-dark). The panel opens with a zoom from 90% on core's `ease` (new-york's viewport `zoom-in-90` in 150 ms, nova's in 100 ms; rhea's popup scales from 90% and fades).
-// Each link is a real link (an `<a>` laid over its row, reachable by Tab, with shadcn's focus ring). No hover to open (gap menubar-hover-switch's sibling, navigation-menu-panels), no sliding between items (data-motion) and no indicator: the example has one panel.
+// Each link is a real link (an `<a>` laid over its row, reachable by Tab, with shadcn's focus ring). No sliding between items (data-motion) and no indicator: the example has one panel.
 
 // [id, title, words]: the ids are the setting paths and stay when a link is added
 const LINKS: [string, string, string][] = [
@@ -73,7 +73,7 @@ export function navigationMenuKit(style: StyleName): BlockDef {
     kind: 'button',
     name: 'Getting started trigger',
     slot: {},
-    props: { label: 'Getting started', command: 'toggle-popover', opens: 'panel' },
+    props: { label: 'Getting started', command: 'toggle-popover', opens: 'panel', openOn: 'hover' },
     style: { base: { ...triggerBase, padding: [v.trigger.py, v.trigger.px + 16, v.trigger.py, v.trigger.px] as [number, number, number, number] }, hover, focus, expanded: open },
     children: [chevron],
   }
@@ -163,7 +163,7 @@ export function navigationMenuKit(style: StyleName): BlockDef {
     name: 'Navigation menu',
     category: 'navigation',
     guide:
-      "shadcn's Navigation Menu (the docs' With Viewport example): a Getting started trigger that opens an anchored panel of three real links, and a Documentation link. The panel flips at the window's edge, closes on Escape or a click outside, and the arrow keys move between its links; the trigger's chevron turns and its fill shows while open. No hover opening. The panel is 396 px wide, wider than a phone. Settings: triggerLabel, linkLabel, introductionTo, installationTo, typographyTo. Site only.",
+      "shadcn's Navigation Menu (the docs' With Viewport example): a Getting started trigger that opens an anchored panel of three real links on a click or after the pointer rests on it, and a Documentation link. It flips at the window's edge, closes on Escape, a click outside or 300 ms after the pointer leaves; the arrow keys move between its links; the chevron turns while open. 396 px, wider than a phone. Settings: triggerLabel, linkLabel, introductionTo, installationTo, typographyTo. Site only.",
     // one look: a layer open at load cannot take core's anchor, so the docs and the gallery click the trigger open
     looks: [{ id: 'default', name: 'Default', tree: tree() }],
     settings: [
