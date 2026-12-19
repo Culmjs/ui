@@ -73,13 +73,13 @@ export function screenParts(style: StyleName) {
   }
 
   /** The two-line lg button: the box (a rounded square in the primary colour with a 16 px lucide icon, or the avatar's muted square with its letters), the first line as the label, the second line over it, and the chevrons at the end. */
-  const lg = (pre: string, o: { id: string; title: string; sub: string; logo?: LucideName; letters?: string; opens?: string; link?: boolean; chevrons: boolean; kind: Collapsible; titleWeight?: number; small?: boolean }): Node => {
+  const lg = (pre: string, o: { id: string; title: string; sub: string; logo?: LucideName; letters?: string; opens?: string; link?: boolean; chevrons: boolean; kind: Collapsible; titleWeight?: number; small?: boolean; tight?: boolean }): Node => {
     const b = sp.button({ id: `${pre}${o.id}b`, label: o.title, size: 'lg', link: o.link, opens: o.opens, kind: o.kind })
     // the fill under the pointer is the row's (`hover` of the item), so the second line, placed behind the transparent button, stays visible and the whole control is the button's click; the button keeps the ring and the label
     const { hover: _h, pressed: _p, expanded: _e, ...rest } = b.style as Record<string, unknown>
     const { color: _c, ...base } = b.style!.base as Record<string, unknown>
-    b.style = { ...rest, base: { ...base, align: 'start', padding: [9, 8, 0, 48], lineHeight: 1, weight: o.titleWeight ?? 500, size: 14 } } as never
-    const box = (id: string, fill: ReturnType<typeof c>): Node => ({ id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: 8, y: 8 }, props: { geometry: { type: 'path', d: 'M10 0H22A10 10 0 0 1 32 10V22A10 10 0 0 1 22 32H10A10 10 0 0 1 0 22V10A10 10 0 0 1 10 0Z', view: [32, 32] }, fill, label: o.title }, style: { base: { width: px(32), height: px(32) } } })
+    b.style = { ...rest, base: { ...base, align: 'start', padding: [o.tight ? 7.75 : 9, 8, 0, 48], lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500, size: 14 } } as never
+    const box = (id: string, fill: ReturnType<typeof c>): Node => ({ id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: 8, y: 8 }, props: { geometry: { type: 'path', d: 'M10 0H22A10 10 0 0 1 32 10V22A10 10 0 0 1 22 32H10A10 10 0 0 1 0 22V10A10 10 0 0 1 10 0Z', view: [32, 32] }, fill }, style: { base: { width: px(32), height: px(32) } } })
     const kids: Node[] = [box(`${pre}${o.id}bx`, o.letters ? c('muted') : c('sidebar-primary'))]
     if (o.logo) {
       const ic = lucideShape(`${pre}${o.id}lg`, o.logo, 16, 16)
@@ -89,7 +89,7 @@ export function screenParts(style: StyleName) {
     if (o.chevrons) kids.push({ ...lucideShape(`${pre}${o.id}cv`, 'chevrons-up-down', 8, 16), placement: { mode: 'behind', from: 'end', x: 8, y: 16 } } as Node)
     b.children = kids
     const closed = o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { hidden: true } }] } : {}
-    const second: Node = { id: `${pre}${o.id}t2`, kind: 'text', name: 'Second line', slot: {}, placement: { mode: 'behind', x: 48, y: o.small ? 26 : 25 }, props: { level: 'span', runs: [{ text: o.sub }] }, style: { base: { size: o.small ? 12 : 14, lineHeight: 1, weight: 400, margin: 0 }, ...closed } } as Node
+    const second: Node = { id: `${pre}${o.id}t2`, kind: 'text', name: 'Second line', slot: {}, placement: { mode: 'behind', x: 48, y: o.tight ? 25.25 : 25 }, props: { level: 'span', runs: [{ text: o.sub }] }, style: { base: { size: o.small ? 12 : 14, lineHeight: o.tight ? 1.25 : 1, weight: 400, margin: 0 }, ...closed } } as Node
     const letters: Node[] = o.letters ? [{ id: `${pre}${o.id}ab`, kind: 'text', name: 'Initials', slot: {}, placement: { mode: 'behind', x: 8, y: 17 }, props: { level: 'span', runs: [{ text: o.letters }] }, style: { base: { size: 14, lineHeight: 1, width: px(32), margin: [0, 0, 0, 0], textAlign: 'center' } } } as Node] : []
     // the item: the row the lg button fills, with the sidebar's text colour and the accent fill under the pointer; while an icon sidebar is closed it is the 32 px square
     return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { radius: v.button.radius, color: c('sidebar-foreground') }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') } } as never, children: [...letters, second, b] }
@@ -174,7 +174,7 @@ export function sidebar07Kit(style: StyleName): BlockDef {
     guide: '',
     bar: { h: 64, hClosed: 48, px: 16, border: false, ml: -4, crumbs: true },
     header: (pre) => {
-      const sw = p.lg(pre, { id: 'team', title: 'Acme Inc', sub: 'Enterprise', logo: 'gallery-vertical-end', opens: `${pre}tmenu`, chevrons: true, kind: 'icon', small: true })
+      const sw = p.lg(pre, { id: 'team', title: 'Acme Inc', sub: 'Enterprise', logo: 'gallery-vertical-end', opens: `${pre}tmenu`, chevrons: true, kind: 'icon', small: true, tight: true })
       sw.children!.push(p.panel(`${pre}tmenu`, [{ t: 'label', text: 'Teams', muted: true }, ...teams.map(([n, , i]) => ({ t: 'item', text: n, box: i, shortcut: `⌘${teams.findIndex((x) => x[0] === n) + 1}` }) as Row), { t: 'sep' }, { t: 'item', text: 'Add team', box: 'plus' } as Row], { side: 'right', align: 'start', width: 224, offset: 4 }))
       return [{ id: `${pre}tsw`, kind: 'list', name: 'Team', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [sw] } as Node]
     },
@@ -183,7 +183,7 @@ export function sidebar07Kit(style: StyleName): BlockDef {
       { key: 'projects', label: 'Projects', hideWhenIcon: true, items: [{ key: 'design', label: 'Design Engineering', icon: 'frame', action: projectMenu }, { key: 'sales', label: 'Sales & Marketing', icon: 'chart-pie', action: projectMenu }, { key: 'travel', label: 'Travel', icon: 'map', action: projectMenu }, { key: 'more', label: 'More', icon: 'ellipsis', muted: true }] },
     ],
     footer: (pre) => {
-      const u = p.lg(pre, { id: 'user', title: 'shadcn', sub: 'm@example.com', letters: 'CN', opens: `${pre}umenu`, chevrons: true, kind: 'icon', titleWeight: 500, small: true })
+      const u = p.lg(pre, { id: 'user', title: 'shadcn', sub: 'm@example.com', letters: 'CN', opens: `${pre}umenu`, chevrons: true, kind: 'icon', titleWeight: 500, small: true, tight: true })
       u.children!.push(p.panel(`${pre}umenu`, [{ t: 'label', text: 'shadcn' }, { t: 'sep' }, { t: 'item', text: 'Upgrade to Pro', icon: 'sparkles' }, { t: 'sep' }, { t: 'item', text: 'Account', icon: 'badge-check' }, { t: 'item', text: 'Billing', icon: 'credit-card' }, { t: 'item', text: 'Notifications', icon: 'bell' }, { t: 'sep' }, { t: 'item', text: 'Log out', icon: 'log-out' }], { side: 'right', align: 'end', width: 224, offset: 4 }))
       return [{ id: `${pre}usr`, kind: 'list', name: 'User', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [u] } as Node]
     },

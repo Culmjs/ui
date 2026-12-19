@@ -149,7 +149,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       // the chevron turns 90 degrees while the item is open (`transition-transform duration-200`): a shape at the end of the button, after the label
       btn.children = [
         ...(btn.children ?? []),
-        { id: `${id}ch`, kind: 'shape', name: 'Chevron', slot: {}, placement: { mode: 'behind', from: 'end', x: v.button.px, y: 8 }, props: { geometry: { type: 'path', d: 'M9 18L15 12L9 6', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } as never, label: 'chevron' }, style: { base: { width: px(16), height: px(16), transition: { what: 'transform', ms: 200, ease: 'smooth' } }, when: [{ state: fold!, is: 'on', decl: { rotate: 90 } }] } } as Node,
+        { id: `${id}ch`, kind: 'shape', name: 'Chevron', slot: {}, placement: { mode: 'behind', from: 'end', x: v.button.px, y: 8 }, props: { geometry: { type: 'path', d: 'M9 18L15 12L9 6', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } as never }, style: { base: { width: px(16), height: px(16), transition: { what: 'transform', ms: 200, ease: 'smooth' } }, when: [{ state: fold!, is: 'on', decl: { rotate: 90 } }] } } as Node,
       ]
     }
     if (it.sub) {
@@ -160,7 +160,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
         slot: {},
         props: { marker: 'none' },
         style: {
-          base: { margin: [0, 14, 0, 14], padding: [2, 10, 2, 10], gap: v.menuGap, borderLeft: { width: 1, color: c('sidebar-border') }, ...(it.folds ? { hidden: true } : {}) },
+          base: { margin: [0, 14, 0, 14], move: { x: px(1), y: px(0) }, padding: [2, 10, 2, 10], gap: v.menuGap, borderLeft: { width: 1, color: c('sidebar-border') }, ...(it.folds ? { hidden: true } : {}) },
           ...(it.folds ? { when: [{ state: fold!, is: 'on', decl: { hidden: false } }] } : {}),
         },
         children: it.sub.map((s, si) => ({
@@ -176,7 +176,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
             slot: {},
             props: { label: s.label, link: { page: '/' }, ...(s.current ? { current: true } : {}) } as never,
             style: {
-              base: { width: pct(100), height: px(28), padding: [0, v.sub.px, 0, v.sub.px], align: 'center', justify: 'start', textAlign: 'start', size: 14, lineHeight: 20 / 14, radius: v.sub.radius, overflow: 'clip', nowrap: true, color: c('sidebar-foreground') },
+              base: { width: pct(100), height: px(28), move: { x: px(-1), y: px(0) }, padding: [0, v.sub.px, 0, v.sub.px], align: 'center', justify: 'start', textAlign: 'start', size: 14, lineHeight: 20 / 14, radius: v.sub.radius, overflow: 'clip', nowrap: true, color: c('sidebar-foreground') },
               hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
               pressed: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
               current: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
@@ -203,7 +203,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
         slot: {},
         props: { level: 'p', runs: [{ text: g.label }] },
         style: {
-          base: { height: px(32), padding: [0, v.label.px, 0, v.label.px], size: 12, lineHeight: 16 / 12, weight: 500, radius: v.label.radius, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 }, margin: 0, transition: { what: 'all', ms: 200, ease: 'linear' } },
+          base: { padding: [8, v.label.px, 8, v.label.px], size: 12, lineHeight: 16 / 12, weight: 500, radius: v.label.radius, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 }, margin: 0, transition: { what: 'all', ms: 200, ease: 'linear' } },
           ...(icon ? { when: [{ ...off[0], decl: { margin: [-32, 0, 0, 0], opacity: 0 } }] } : {}),
         } as never,
       })
@@ -236,7 +236,8 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
   ]
 
   const edge = floating ? { padding: 8 } : { borderRight: { width: 1, color: c('sidebar-border') } }
-  const panelBox: Decl = { width: icon ? 'fill' : px(SIDEBAR_WIDTH), bg: c('sidebar'), color: c('sidebar-foreground'), ...edge, ...(floating ? {} : {}) }
+  // `overflow: clip` keeps WebKit's width transition honest: without it Safari widens the sidebar at once (it narrows it in 200 ms), measured in the hidden window with document.timeline beside setTimeout (see the pilot's evidence)
+  const panelBox: Decl = { width: icon ? 'fill' : px(SIDEBAR_WIDTH), overflow: 'clip', bg: c('sidebar'), color: c('sidebar-foreground'), ...edge, ...(floating ? {} : {}) }
   const panel: Node = {
     id: 'panel',
     kind: 'column',
@@ -401,8 +402,8 @@ export const placeholders = (pt0 = false): Node => ({
       name: 'Cards',
       slot: {},
       style: { base: { columns: [{ fr: 1 }, { fr: 1 }, { fr: 1 }], gap: 16 }, md: { columns: [{ fr: 1 }] } },
-      children: ['c1', 'c2', 'c3'].map((id) => ({ id, kind: 'box', name: 'Card', slot: {}, style: { base: { aspect: 16 / 9, radius: 12, bg: c('muted-50') } } }) as Node),
+      children: ['c1', 'c2', 'c3'].map((id) => ({ id, kind: 'box', name: 'Card', slot: {}, style: { base: { aspect: 16 / 9, radius: 14, bg: c('muted-50') } } }) as Node),
     },
-    { id: 'main', kind: 'box', name: 'Main', slot: { grow: 1 }, style: { base: { radius: 12, bg: c('muted-50') }, md: { minHeight: { n: 100, unit: 'vh' } } } },
+    { id: 'main', kind: 'box', name: 'Main', slot: { grow: 1 }, style: { base: { radius: 14, bg: c('muted-50') }, md: { minHeight: { n: 100, unit: 'vh' } } } },
   ],
 })

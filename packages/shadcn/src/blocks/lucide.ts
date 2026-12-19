@@ -71,13 +71,13 @@ export function toPath(svg: string): string {
   return out.join('')
 }
 
-/** A lucide icon as a shape, `size` px at `x`, `y` in the button's padding box, stroked 2 with the text's colour. The name is for a screen reader only when `label` is given: a decorative shape has none. */
+/** A lucide icon as a shape, `size` px at `x`, `y` in the button's padding box, stroked 2 with the text's colour. A screen reader reads the shape only when `label` is given: a decorative shape has none, and the button's own label names the button. */
 export const lucideShape = (id: string, name: LucideName, x: number, y: number, size = 16, label?: string): Node => ({
   id,
   kind: 'shape',
   name: 'Icon',
   slot: {},
   placement: { mode: 'behind', x, y },
-  props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG[name]), view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } as never, label: label ?? name },
+  props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG[name]), view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } as never, ...(label ? { label } : {}) },
   style: { base: { width: px(size), height: px(size) } },
 })
