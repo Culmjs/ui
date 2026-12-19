@@ -246,9 +246,9 @@ test('shadcn.dialog: the panel opens with a fade and a zoom from 95%, 200 ms, ea
   assert.equal(panel.style!.base!.backdrop, '#00000080')
 })
 
-// shadcn's Dialog closes on Escape and on a click outside (Radix Dialog's onPointerDownOutside is not prevented); core's closedby 'any' is exactly that (a browser without closedby closes it on Escape only).
-test('shadcn.dialog closes on a click outside as well as Escape: closedby any', () => {
-  assert.equal(find(inserted(), 'd1.panel')!.props!.closedby, 'any')
+// shadcn's Dialog closes on Escape and on a click outside (Radix Dialog's onPointerDownOutside is not prevented); core's closedBy 'any' is exactly that (a browser without closedBy closes it on Escape only).
+test('shadcn.dialog closes on a click outside as well as Escape: closedBy any', () => {
+  assert.equal(find(inserted(), 'd1.panel')!.props!.closedBy, 'any')
 })
 
 // The panel's font size is 13 (so the browser's own `max-width: calc(100% - 6px - 2em)` on a modal dialog is shadcn's `calc(100% - 2rem)`: 2em at 13 px + 6 px is 32 px; gap dialog-width-font-size). Nothing inside may inherit it.

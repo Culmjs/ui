@@ -125,7 +125,7 @@ test('the header is 6 px apart (centred on a phone), the title 18 over 28 at wei
   assert.deepEqual([footer.kind, footer.style?.base?.gap, footer.style?.base?.justify, footer.style?.phone?.direction], ['row', 8, 'end', 'column'])
 })
 
-test('the panel is the dialog\'s: the same shape and the same backdrop, no overlay or content node; the alert dialog sets no closedby, so Escape closes it and a click outside does not', () => {
+test('the panel is the dialog\'s: the same shape and the same backdrop, no overlay or content node; the alert dialog sets no closedBy, so Escape closes it and a click outside does not', () => {
   const a = inserted('x')
   const d = insertBlock(registry, 'shadcn.dialog', 'default', 'x')
   assert.ok(d.ok)
@@ -134,9 +134,9 @@ test('the panel is the dialog\'s: the same shape and the same backdrop, no overl
   assert.ok(!JSON.stringify(a).includes('verlay'))
   assert.equal(find(a, 'x.content'), undefined)
   assert.deepEqual(find(a, 'x.panel')!.children!.map((n) => n.id), ['x.header', 'x.footer'])
-  // Radix's AlertDialog closes on Escape and not on a click outside: a modal dialog with no closedby is closerequest (HTML standard), and no attribute is written, so a browser without closedby does the same
-  assert.ok(!('closedby' in find(a, 'x.panel')!.props!))
-  assert.equal(find(d.root, 'x.panel')!.props!.closedby, 'any')
+  // Radix's AlertDialog closes on Escape and not on a click outside: a modal dialog with no closedBy is closerequest (HTML standard), and no attribute is written, so a browser without closedBy does the same
+  assert.ok(!('closedBy' in find(a, 'x.panel')!.props!))
+  assert.equal(find(d.root, 'x.panel')!.props!.closedBy, 'any')
 })
 
 test('the panel opens with a fade and a zoom from 95%, 200 ms, and its 13 px font size is only the width: every text, button and icon under it sets its own size', () => {

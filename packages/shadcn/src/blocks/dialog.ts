@@ -57,17 +57,17 @@ export function dialogParts(style: StyleName) {
   const footerBase = (): Record<string, unknown> => ({ gap: 8, justify: 'end', ...(v.footer === 'band' ? band() : {}) })
 
   /**
-   * The modal dialog as the panel itself (core beta.10: `backdrop`, `maxHeight`, `closedby`, `opening` on a dialog layer). Shared with shadcn.alert-dialog, which passes no `closedby`: the dialog is `any` (Escape and a click outside close it, as Radix's Dialog does; a browser without `closedby` closes it on Escape only), and a modal dialog with no `closedby` is `closerequest`, which is Radix's AlertDialog.
+   * The modal dialog as the panel itself (core beta.10: `backdrop`, `maxHeight`, `closedBy`, `opening` on a dialog layer). Shared with shadcn.alert-dialog, which passes no `closedBy`: the dialog is `any` (Escape and a click outside close it, as Radix's Dialog does; a browser without `closedBy` closes it on Escape only), and a modal dialog with no `closedBy` is `closerequest`, which is Radix's AlertDialog.
    * `size: 13` is the width: the browser clamps a modal dialog to `max-width: calc(100% - 6px - 2em)` and core has no calc(), no auto width and no side inset that stretches a width (decl.ts: `width` is fit, fill or a size), so the font size is the one lever that gives shadcn's `calc(100% - 2rem)` (2em at 13 px is 26 px, plus the browser's 6, is 32). Every text, button and field below sets its own size (a unit test holds that), and a site whose `styles.textRange` starts above 13 refuses the block, and text a site adds inside with no size inherits the 13 (both costs: gap dialog-width-font-size).
    * `maxHeight: 2000px` replaces the browser's own `max-height: calc(100% - 6px - 2em)`: shadcn's content has no max height and core has no `none` (decl.ts: a size), so the largest size stands in; the box grows with its content, as shadcn's does; content taller than 2,000 px is squeezed (shadcn's has no limit). `overflow: visible` replaces the browser's `auto` on a modal dialog, which put the alert dialog's media square 11 px off.
    * No `inset`, `move` or `margin`: the browser centres a modal dialog (`inset: 0; margin: auto`), which draws shadcn's fixed 50% and half-size lift to the pixel. With `top: 50%` instead (the first try) a dialog taller than half the screen is pushed up by the over-constrained `bottom: 0` (Chrome 159: 62 px at 390 x 300).
    */
-  const layer = (name: string, inner: Node[], closedby?: 'any', width = v.width): Node => ({
+  const layer = (name: string, inner: Node[], closedBy?: 'any', width = v.width): Node => ({
     id: 'panel',
     kind: 'column',
     name,
     slot: { align: 'start' },
-    props: closedby ? { layer: 'dialog', closedby } : { layer: 'dialog' },
+    props: closedBy ? { layer: 'dialog', closedBy } : { layer: 'dialog' },
     style: {
       base: {
         width: px(width),
