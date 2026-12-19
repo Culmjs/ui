@@ -54,9 +54,9 @@ async function withPage(html: string, width: number, run: (page: Awaited<ReturnT
 
 
 /** `gap`: the cells core cannot draw in this style (each has a `test.todo`, a SOURCE.md bullet and a README mark): they are measured against their pinned count, not dropped. */
-export function buttonSuite(style: StyleName, opts: { gap?: Gap; defaultHeight: number; todos?: string[] }) {
-  // a node has no outline decl: the browser's own focus outline is removed on both pages (gap outline-none)
-  const bare = noOutline
+export function buttonSuite(style: StyleName, opts: { gap?: Gap; defaultHeight: number; todos?: string[]; keepOutline?: boolean }) {
+  // New York has no outline decl in its focus layer, so the browser's own shows over the ring and the spec removes it on both pages (gap outline-none); Nova and Rhea write `outline: 'none'`, so their focus cells are measured with the outline kept: a regression to core's 2 px outline is seen
+  const bare = opts.keepOutline ? (h: string) => h : noOutline
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
