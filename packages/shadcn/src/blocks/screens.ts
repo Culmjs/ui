@@ -119,7 +119,8 @@ export function partsOf(style: StyleName) {
     return column('passwordgroup', 'Password', { width: 'fill', gap: layout.field }, [
       rowOf('passwordrow', 'Label row', { width: 'fill', align: 'center', justify: 'between' }, [
         text('passwordlabel', 'Label', 'span', [{ text: o.label }], word),
-        { id: 'forgot', kind: 'button', name: 'Forgot link', slot: {}, props: { label: o.forgot, link: { page: '/' } }, style: { base: { size: 14, lineHeight: 20 / 14, weight: 400, padding: 0, minHeight: px(0), color: c('foreground'), underlineOffset: o.underline }, hover: { underline: true } } },
+        { id: 'forgot', kind: 'button', name: 'Forgot link', slot: {}, // type: 'button': a button in a form with no link and no type is a submit button, and an author who deletes the link (a site with no reset page) would post the password
+        props: { label: o.forgot, link: { page: '/' }, type: 'button' }, style: { base: { size: 14, lineHeight: 20 / 14, weight: 400, padding: 0, minHeight: px(0), color: c('foreground'), underlineOffset: o.underline }, hover: { underline: true } } },
       ]),
       f,
     ])

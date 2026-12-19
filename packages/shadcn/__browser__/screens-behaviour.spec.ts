@@ -59,26 +59,54 @@ const enter = async (page: Page) => {
 }
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-for (const style of STYLES)
-  test(`${style}: login-01 as inserted sends nothing: Enter in the password field and a click on Login post nothing, with a form address set`, { timeout: 120_000 }, async () => {
-    const mail = await listen(async () => ({ text: 'mail' }))
-    const html = compile(style, 'login-01', { links: { form: () => `http://127.0.0.1:${mail.port}/mail` } })
-    const site = await listen(async () => ({ text: html }))
-    const page = await openPage(`http://127.0.0.1:${site.port}/`, 1280, 900)
-    try {
-      await type(page, 'input[type=email]', 'a@b.co')
-      await type(page, 'input[type=password]', 'hunter2')
+// (1) A form address on the page's own origin (`/mail`: the page's policy, form-action 'self', lets a post there through), so a post that happens is seen. The control case posts, so the test can fail.
+const NAMES = Object.keys(SCREEN_KITS)
+const fill = async (page: Page) => {
+  const n = await page.eval<number>(`document.querySelectorAll('form input:not([tabindex])').length`)
+  for (let i = 0; i < n; i++) {
+    const t = await page.eval<string>(`document.querySelectorAll('form input:not([tabindex])')[${i}].type`)
+    await page.eval(`document.querySelectorAll('form input:not([tabindex])')[${i}].focus()`)
+    await page.send('Input.insertText', { text: t === 'email' ? 'a@b.co' : t === 'password' ? 'hunter2' : 'Ada' })
+  }
+}
+const posts = (hits: Hit[]) => hits.filter((h) => h.method === 'POST')
+/** Every control that could send the form: each input (Enter) and each button and link in it (a click), every one on a fresh page. */
+async function pressEverything(html: string, withForm: (hits: Hit[]) => void) {
+  const site = await listen(async () => ({ text: html }))
+  const page = await openPage(`http://127.0.0.1:${site.port}/`, 1280, 900)
+  try {
+    const load = async () => { await page.send('Page.navigate', { url: `http://127.0.0.1:${site.port}/` }); await wait(300); await fill(page) }
+    await load()
+    const inputs = await page.eval<number>(`document.querySelectorAll('form input:not([tabindex])').length`)
+    const targets = await page.eval<number>(`document.querySelectorAll('form button, form a').length`)
+    for (let i = 0; i < inputs; i++) {
+      await load()
+      await page.eval(`document.querySelectorAll('form input:not([tabindex])')[${i}].focus()`)
       await enter(page)
-      await wait(600)
-      await page.click(...(await page.eval<[number, number]>(`(() => { const b = document.querySelector('form button').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2] })()`)))
-      await wait(600)
-      assert.deepEqual(site.hits.map((h) => `${h.method} ${h.url}`), ['GET /'], 'the page asked for nothing else and posted nothing')
-      assert.deepEqual(mail.hits, [], 'the form address got nothing')
-      assert.equal(await page.eval('location.href'), `http://127.0.0.1:${site.port}/`)
-      assert.equal(await page.eval(`document.querySelector('input[type=password]').value`), 'hunter2', 'the password is still in the field')
-    } finally {
-      await page.close()
-      await Promise.all([close(site.server), close(mail.server)])
+      await wait(250)
+    }
+    for (let i = 0; i < targets; i++) {
+      await load()
+      const [x, y] = await page.eval<[number, number]>(`(() => { const b = document.querySelectorAll('form button, form a')[${i}].getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2] })()`)
+      await page.click(x, y)
+      await wait(250)
+    }
+    withForm(site.hits)
+  } finally {
+    await page.close()
+    await close(site.server)
+  }
+}
+const MAIL = { form: () => '/mail', passwords: true } as unknown as { form: () => string }
+for (const style of STYLES)
+  test(`${style}: every screen as inserted sends nothing (Enter in every field, a click on every button and link), with a form address on the page's own origin; the control that posts is seen`, { timeout: 900_000 }, async () => {
+    for (const name of NAMES) {
+      await pressEverything(compile(style, name, { links: MAIL }), (hits) => assert.deepEqual(posts(hits), [], `${style} ${name}: a post left the page: ${JSON.stringify(posts(hits))}`))
+      // the forgot link's address deleted: it is still no submit button
+      if (/login-0[1-4]/.test(name))
+        await pressEverything(compile(style, name, { links: MAIL, edit: (root) => { delete (find(root, 'x1.forgot').props as { link?: unknown }).link } }), (hits) => assert.deepEqual(posts(hits), [], `${style} ${name} without the forgot address: ${JSON.stringify(posts(hits))}`))
+      // the control: the submit made a submit button posts, so the check above could see a post
+      await pressEverything(compile(style, name, { links: MAIL, edit: (root) => { (find(root, 'x1.submit').props as { type?: string }).type = 'submit' } }), (hits) => assert.ok(posts(hits).some((h) => h.url === '/mail' && (/-05$/.test(name) || h.body.includes('hunter2'))), `${style} ${name}: the control did not post`))
     }
   })
 

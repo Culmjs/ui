@@ -115,3 +115,22 @@ test('the guide carries the connection, in at most 500 characters with the scree
   assert.equal(CONNECT.length, 279)
   for (const name of NAMES) assert.ok(makePlugin('new-york').blocks!.find((b) => b.id === `shadcn.${name}`)!.guide!.length <= 500, name)
 })
+
+// A button in a form with no link and no `type: 'button'` is a submit button: every button of every screen has the type, as inserted and after each setting, so an author who deletes an address (a site with no reset page) does not make a button that posts the password.
+const SAMPLE: Record<string, unknown> = { text: 'Sample', link: { url: 'https://example.com/x' } }
+for (const style of STYLES)
+  for (const name of NAMES)
+    test(`${name} in ${style}: every button has type "button", as inserted and after each setting; with its address deleted it still submits nothing`, () => {
+      const { registry, root, plugin } = insert(style, name)
+      const buttons = (r: Node) => nodes(r).filter((n) => n.kind === 'button')
+      assert.ok(buttons(root).length >= 1)
+      for (const b of buttons(root)) assert.equal((b.props as { type?: string }).type, 'button', `${b.id}`)
+      for (const s of plugin.blocks!.find((b) => b.id === `shadcn.${name}`)!.settings!) {
+        if (!(s.type in SAMPLE)) continue
+        const r = applySetting(registry, root, s.key, SAMPLE[s.type] as never)
+        assert.ok(r.ok, `${name} ${s.key}`)
+        for (const b of buttons(r.root)) assert.equal((b.props as { type?: string }).type, 'button', `${name} ${s.key}: ${b.id}`)
+      }
+      const edit = (r: Node) => { for (const b of buttons(r)) delete (b.props as { link?: unknown }).link }
+      assert.ok(!page(style, name, [], undefined, edit).includes('type="submit"'))
+    })
