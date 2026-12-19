@@ -81,11 +81,15 @@ const tinted = (primary, lightness) => {
   const [, , C, H] = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(primary)
   return oklchToHex(`oklch(${lightness} ${Number(C) * 0.4} ${H})`)
 }
+// The neutral Look's chart-1..5: themes.ts has greys (oklch 0.87 to 0.269); shadcn's live site draws its charts in a blue ramp on neutral. Open question for the owner: to take the ramp, set
+// NEUTRAL_CHARTS to five hex colours (the same in light and dark, as in themes.ts) and run this script again; null keeps themes.ts. Nothing else reads the choice.
+const NEUTRAL_CHARTS = null
 function values(t) {
   const out = {}
   // shadcn-sidebar-primary-foreground is 33 characters, one over core's id limit: the palette calls it sidebar-primary-fg
   const VAR = { 'sidebar-primary-fg': 'sidebar-primary-foreground' }
   for (const k of NAMES) out[k] = k === 'tinted' ? [tinted(t.light.primary, 0.93), tinted(t.dark.primary, 0.3)] : [oklchToHex(t.light[VAR[k] ?? k]), oklchToHex(t.dark[VAR[k] ?? k])]
+  if (NEUTRAL_CHARTS && t.name === 'neutral') NEUTRAL_CHARTS.forEach((hex, i) => (out[`chart-${i + 1}`] = [hex, hex]))
   return out
 }
 const NEW = themes.filter((t) => !['neutral', 'stone', 'zinc'].includes(t.name)) // the Looks whose brand may need another colour (THEME_BRANDS)
