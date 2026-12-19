@@ -3,6 +3,7 @@ import { c } from '../palette.ts'
 import { SIDEBAR_ICON, SIDEBAR_MOBILE, SIDEBAR_WIDTH, sidebarValues } from '../styles/sidebar.ts'
 import type { StyleName } from '../styles/index.ts'
 import { breadcrumbKit } from './breadcrumb.ts'
+import { tooltipKit } from './tooltip.ts'
 import { buttonKit } from './button.ts'
 import { lucideShape, type LucideName } from './lucide.ts'
 import type { Decl } from './popup.ts'
@@ -34,8 +35,14 @@ export type Item = {
   /** a folding item (sidebar-07): the sub-menu is shown by the item's own state */
   folds?: boolean
   open?: boolean
+  /** the item has a tooltip with its label, shown on hover and focus while an icon sidebar is closed (shadcn's `tooltip={item.title}`) */
+  tip?: boolean
+  /** the muted row at the end of a group (shadcn's `text-sidebar-foreground/70`) */
+  muted?: boolean
+  /** a round action button at the row's end (SidebarMenuAction): it opens the menu this makes for the row (an anchored layer has one opener, so each row has its own menu) */
+  action?: (menuId: string) => Node
 }
-export type Group = { key: string; label?: string; items: Item[]; hideWhenIcon?: boolean }
+export type Group = { key: string; label?: string; items: Item[]; hideWhenIcon?: boolean; extra?: (pre: string) => Node[] }
 export type Spec = {
   variant: Variant
   collapsible: Collapsible
@@ -45,8 +52,10 @@ export type Spec = {
   footer?: (pre: string) => Node[]
   /** the inset's header and body */
   inset: Node[]
-  /** the height of the inset's header: 64, and 48 while an icon sidebar is closed (sidebar-07's `group-has-data-[collapsible=icon]/sidebar-wrapper:h-12`) */
-  headerH?: { open: number; closed?: number }
+  /** the inset's header: its height (and the height while an icon sidebar is closed: sidebar-07's `group-has-data-[collapsible=icon]/sidebar-wrapper:h-12`), its side padding, the rule under it, the trigger's left margin, and whether it holds the separator and the breadcrumb */
+  bar?: { h: number; hClosed?: number; px: number; border: boolean; ml: number; crumbs: boolean }
+  /** draw the items' tooltips (the look `tooltips`): about 2.8 KB of css each */
+  tips?: boolean
   /** the ids of the settings the screen adds */
   settings?: Setting[]
   guide: string
@@ -65,7 +74,7 @@ export function sidebarParts(style: StyleName) {
     const h = { default: 32, sm: 28, lg: 48 }[o.size ?? 'default']
     const lg = o.size === 'lg'
     const left = o.icon ? v.button.iconPad + 16 + 8 : v.button.px
-    const closedBox: Decl = lg ? { width: px(32), height: px(32), padding: 0 } : { width: px(32), height: px(32), padding: [0, 0, 0, left] }
+    const closedBox: Decl = lg ? { width: px(32), height: px(32), padding: [0, 0, 0, 48] } : { width: px(32), height: px(32), padding: [0, 0, 0, left] }
     const base: Decl = {
       width: pct(100),
       height: px(h),
@@ -94,7 +103,8 @@ export function sidebarParts(style: StyleName) {
       style: {
         base,
         hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
-        pressed: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), weight: 500 },
+        pressed: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
+        current: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), weight: 500 },
         focus: { outline: 'none', shadow: [ring(v.button.ring)] },
         ...(o.opens ? { expanded: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') } } : {}),
         ...(o.kind === 'icon' ? { when: [{ ...off[0], decl: closedBox }] } : {}),
@@ -109,7 +119,7 @@ export function sidebarParts(style: StyleName) {
 
 /** shadcn.sidebar in a style: the tree of a spec (a look is a variant and a collapsible kind), and the block. */
 export function sidebarTree(style: StyleName, spec: Spec): Node {
-  const { v, button, clean, ring } = sidebarParts(style)
+  const { v, button, ring } = sidebarParts(style)
   const icon = spec.collapsible === 'icon'
   const offcanvas = spec.collapsible === 'offcanvas'
   const floating = spec.variant !== 'sidebar'
@@ -117,8 +127,24 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
   const item = (pre: string, it: Item, at: string): Node => {
     const id = `${pre}${at}`
     const fold = it.folds ? `f${at}` : undefined
-    const btn = button({ id: `${id}b`, label: it.label, icon: it.icon, current: it.current, bold: it.bold, link: !it.folds, fold, kind: spec.collapsible })
+    const btn = button({ id: `${id}b`, label: it.label, icon: it.icon, current: it.current, bold: it.bold, link: !it.folds && !it.muted, fold, kind: spec.collapsible })
     const children: Node[] = [btn]
+    if (it.muted) btn.style = { ...btn.style, base: { ...btn.style!.base, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 } } } as never
+    if (it.action) {
+      // the action: a 20 px square at the row's end, `absolute top-1.5 right-1`; shadcn shows it on hover of the row on a desktop (gap group-hover-reveal: core has no hover layer that reaches a child), so it is always drawn
+      const s = btn.style!
+      children.push({ id: `${id}ac`, kind: 'button', name: 'Action', slot: {}, placement: { mode: 'front', from: 'end', x: 4, y: 6 }, props: { label: '', command: 'toggle-popover', opens: `${id}pm` } as never, style: { base: { width: px(20), height: px(20), radius: v.button.radius, color: c('sidebar-foreground') }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, focus: s.focus, expanded: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') } } as never, children: [{ ...lucideShape(`${id}ai`, 'ellipsis', 2, 2), props: { ...lucideShape('x', 'ellipsis', 0, 0).props, label: 'More' } as never }] } as Node, it.action(`${id}pm`))
+    }
+    if (it.tip && icon && spec.tips) {
+      // the tooltip is the kit's own (side right): an anchored manual popover opened on hover, and on keyboard focus; its words are the item's. It is drawn empty while the sidebar is open (`hidden` is refused beside an anchor).
+      const t = structuredClone(tooltipKit(style).looks.find((l) => l.id === 'right')!.tree.children![1]) as Node
+      const rename = (n: Node, k: number): Node => ({ ...n, id: k === 0 ? `${id}tp` : `${id}t${k}`, ...(n.children ? { children: n.children.map((m, i) => rename(m, i + 1)) } : {}) })
+      const tp = rename(t, 0)
+      ;(tp.children![0].props as { runs: unknown }).runs = [{ text: it.label }]
+      tp.style = { ...tp.style, when: [{ state: SHOWN, is: 'on', decl: { opacity: 0, width: px(0), maxWidth: px(0), padding: 0, overflow: 'clip' } }] } as never
+      btn.props = { ...btn.props, openOn: 'hover', command: 'show-popover', opens: tp.id } as never
+      children.push(tp)
+    }
     if (it.folds) {
       // the chevron turns 90 degrees while the item is open (`transition-transform duration-200`): a shape at the end of the button, after the label
       btn.children = [
@@ -153,6 +179,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
               base: { width: pct(100), height: px(28), padding: [0, v.sub.px, 0, v.sub.px], align: 'center', justify: 'start', textAlign: 'start', size: 14, lineHeight: 20 / 14, radius: v.sub.radius, overflow: 'clip', nowrap: true, color: c('sidebar-foreground') },
               hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
               pressed: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
+              current: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
               focus: { outline: 'none', shadow: [ring(v.sub.ring)] },
             } as never,
           }],
@@ -190,6 +217,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       style: { base: { gap: v.menuGap } },
       children: g.items.map((it, ii) => item(pre, it, `g${gi}i${ii}`)),
     })
+    if (g.extra) kids.push(...g.extra(pre))
     return { id: `${id}gp`, kind: 'column', name: g.label ?? 'Group', slot: {}, style: { base: { padding: 8, ...(g.hideWhenIcon && icon ? {} : {}) }, ...(g.hideWhenIcon && icon ? { when: [{ ...off[0], decl: { hidden: true } }] } : {}) } as never, children: kids }
   }
 
@@ -239,9 +267,10 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     const s = buttonKit(style).styleOf('ghost', 'icon')
     return { id, kind: 'button', name, slot: {}, props: { label: '', ...props } as never, ...(on ? { on } : {}), style: { ...s, base: { ...s.base, width: px(28), height: px(28), margin: [0, 0, 0, -4], ...extra } } as never, children: [{ ...triggerShape(`${id}ic`), props: { ...triggerShape(`${id}ic`).props, label: 'Toggle Sidebar' } as never }] }
   }
-  const desk = trigger('trig', 'Toggle Sidebar', spec.collapsible === 'none' ? undefined : [{ on: 'click', do: { toggle: SHOWN } }], {}, {})
+  const bar = spec.bar ?? { h: 64, px: 16, border: true, ml: -4, crumbs: true }
+  const desk = trigger('trig', 'Toggle Sidebar', spec.collapsible === 'none' ? undefined : [{ on: 'click', do: { toggle: SHOWN } }], {}, { margin: [0, 0, 0, bar.ml] })
   desk.style!.md = { hidden: true } as never
-  const phone = trigger('mtrig', 'Open Sidebar', undefined, { command: 'show-modal', opens: 'sheet' }, { hidden: true })
+  const phone = trigger('mtrig', 'Open Sidebar', undefined, { command: 'show-modal', opens: 'sheet' }, { hidden: true, margin: [0, 0, 0, bar.ml] })
   phone.style!.md = { hidden: false } as never
 
   // sidebar-01's breadcrumb is the kit's: Build Your Application, a separator and the open page; the first two are `hidden md:block`
@@ -278,8 +307,12 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
             kind: 'row',
             name: 'Header',
             slot: {},
-            style: { base: { height: px(spec.headerH?.open ?? 64), padding: [0, 16, 0, 16], gap: 8, align: 'center', borderBottom: { width: 1, color: c('border') } }, phone: { direction: 'row' } } as never,
-            children: [desk, phone, { id: 'bsep', kind: 'box', name: 'Separator', slot: {}, style: { base: { width: px(1), height: px(16), bg: c('border'), margin: [0, 8, 0, 0] } } }, crumbs],
+            style: {
+              base: { height: px(bar.h), padding: [0, bar.px, 0, bar.px], gap: 8, align: 'center', ...(bar.border ? { borderBottom: { width: 1, color: c('border') } } : {}), ...(bar.hClosed ? { transition: { what: 'size', ms: 150, ease: 'linear' } } : {}) },
+              ...(bar.hClosed ? { when: [{ ...off[0], decl: { height: px(bar.hClosed) } }] } : {}),
+              phone: { direction: 'row' },
+            } as never,
+            children: [desk, phone, ...(bar.crumbs ? [{ id: 'bsep', kind: 'box', name: 'Separator', slot: {}, style: { base: { width: px(1), height: px(16), bg: c('border'), margin: [0, 8, 0, 0] } } } as Node, crumbs] : [])],
           },
           ...spec.inset,
         ],
@@ -339,7 +372,7 @@ export function sidebarKit(style: StyleName): BlockDef {
     COLLAPSIBLES.map((collapsible) => ({
       id: lookId(variant, collapsible),
       name: `${variant[0].toUpperCase()}${variant.slice(1)}, ${collapsible}`,
-      tree: sidebarTree(style, { variant, collapsible, header: () => [], groups: DEMO, inset: [], id: 'shadcn.sidebar', name: 'Sidebar', guide: '' }),
+      tree: sidebarTree(style, { variant, collapsible, header: () => [], groups: DEMO, inset: [], id: 'shadcn.sidebar', name: 'Sidebar', guide: '', bar: { h: 48, px: 16, border: false, ml: 0, crumbs: false } }),
     })),
   )
   return {
