@@ -28,31 +28,40 @@ const siteWith = (n: Node) => {
   return site
 }
 
-test('the default is a core radio group with the checkbox\'s tick style: 12.8 px on its row so each radio is size-4, primary as its accent', () => {
+test('the default is a core radio group drawn from its own style: 16 px circles, a primary dot of 8 px, gap-3 between the options', () => {
   const n = inserted()
   assert.deepEqual([n.kind, n.name, n.slot, n.props?.input], ['field', 'Radio group', {}, 'radio'])
-  assert.deepEqual(n.style, { base: { size: 12.8, lineHeight: 1.375, weight: 500, input: { color: c('primary') } } })
+  const b = n.style!.base!
+  assert.deepEqual([b.appearance, b.gap, b.size, b.lineHeight, b.weight], ['none', 12, 14, 1, 500])
+  assert.deepEqual(b.input, { radius: 999, border: c('input'), width: 16, height: 16, bg: '#00000000' })
+  assert.deepEqual(b.mark, { color: c('primary'), size: 8 })
   assert.equal((n.props?.options as unknown[]).length, 3)
 })
 
-test('disabled and invalid round trip: opacity 50% and the destructive edge are written and undone', () => {
+test('disabled, the option it starts on and invalid round trip', () => {
   let n = set(inserted(), 'disabled', true)
-  assert.equal(n.style!.base!.opacity, 0.5)
+  assert.equal(n.props!.disabled, true)
   assert.equal(readSettings(registry, n).disabled, true)
   n = set(n, 'disabled', false)
   assert.ok(isAsInserted(registry, n))
+  n = set(inserted(), 'value', 'two')
+  assert.equal(readSettings(registry, n).value, 'two')
+  n = set(n, 'value', '')
+  assert.ok(isAsInserted(registry, n))
   n = set(inserted(), 'invalid', true)
-  assert.deepEqual(n.style!.base!.input, { color: c('primary'), border: c('destructive') })
+  assert.deepEqual(n.style!.base!.input!.border, c('destructive'))
   n = set(n, 'invalid', false)
   assert.ok(isAsInserted(registry, n))
 })
 
-test('it validates in a form and compiles to three radios of 1.25em with the accent colour', () => {
-  const n = set(inserted(), 'label', 'Plan')
+test('it validates in a form and compiles to three drawn radios of 16 px, the chosen one checked, 12 px apart', () => {
+  const n = set(set(inserted(), 'label', 'Plan'), 'value', 'two')
   assert.deepEqual(validateSite(siteWith(n), registry), [])
   const page = compilePage(siteWith(n), 'home', { registry })
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
   assert.equal(page.html.match(/type="radio"/g)?.length, 3)
-  assert.match(page.css, /width:1\.25em;height:1\.25em/)
-  assert.match(page.css, /accent-color:var\(--s-c-shadcn-primary\)/)
+  assert.match(page.html, /value="two"[^>]*checked=""|checked=""[^>]*value="two"/)
+  assert.match(page.css, /appearance:none/)
+  assert.match(page.css, /width:16px;height:16px/)
+  assert.match(page.css, /gap:12px/)
 })

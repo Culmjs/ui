@@ -19,8 +19,8 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number]
 export type ButtonValues = {
   /** the corner of every size that sets none */
   radius: number
-  /** width of the transparent border under the fill (nova and rhea: `border border-transparent bg-clip-padding`); 0 where there is none. Core cannot clip a fill to the padding box, so the button is inset by this much (margin) and the "border" is a shadow ring. */
-  edge: number
+  /** nova and rhea: `border border-transparent bg-clip-padding`, a 1 px border that draws nothing and a fill that stops inside it (core's `bgClip: 'padding'`); false in New York. */
+  clip: boolean
   /** layers every button starts with besides `base`: the tree must start with a layer a variant may write later */
   start: Layers
   variants: Record<ButtonVariant, Layers>
@@ -33,7 +33,7 @@ const xs = { style: 'shadcn-shadow-xs' }
 
 const newYork: ButtonValues = {
   radius: 8,
-  edge: 0,
+  clip: false,
   start: { dark: {} },
   // Each variant writes every path it owns; a path another variant writes and this one does not is cleared when the variant is chosen.
   // Core's `dark` layer is written after the state layers at the same weight, so a property set there cannot also change on hover or focus: the dark cells of outline, ghost and destructive that need it are gaps (SOURCE.md, Gaps).
@@ -86,12 +86,10 @@ const newYork: ButtonValues = {
 }
 
 // nova and rhea: registry/styles/style-<name>.css (.cn-button*) over bases/base/ui/button.tsx. Every button has `border border-transparent bg-clip-padding`: a 1 px border that draws nothing, and a fill that stops inside it.
-// Core cannot clip a fill, so the box is the fill (2 px smaller than shadcn's), inset by a margin of 1. The border is a shadow ring under the fill where a variant draws one at rest (outline), and the focus layer's outline on focus:
-// an outline is painted over the fill like shadcn's border, so the antialiased corner pixels match better than a shadow would (gap bg-clip-padding, SOURCE.md).
-const edge = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 1, color })
-// focus-visible:border-ring focus-visible:ring-3: the ring starts at the border's outer edge, so its spread is the edge and the ring's 3 px
-const ring3 = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 4, color })
-const border = (color: Color) => ({ outline: { color, width: 1, offset: 0 } })
+// Core draws both (`border` and `bgClip: 'padding'`), so the box is shadcn's box and a variant's border colour is its own (outline: border-border; focus: border-ring).
+const edge = (color: Color) => ({ border: { width: 1, color } })
+// focus-visible:ring-3: a 3 px shadow outside the border box
+const ring3 = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 3, color })
 // active:not-aria-[haspopup]:translate-y-px: core's `pressed` layer (:active) moves the button down 1 px
 const pressed = { move: { x: { n: 0, unit: 'px' as const }, y: { n: 1, unit: 'px' as const } } }
 
@@ -99,34 +97,35 @@ type Insetted = { radius: number; ring: 'ring-50' | 'ring-30'; outlineDark: 'inp
 
 /** The variants of nova and rhea: the same, but for the ring's strength (ring-ring/50, ring-ring/30) and the outline variant's dark fill. */
 const inset = ({ radius, ring, outlineDark, sizes }: Insetted): ButtonValues => {
-  const focused = { ...border(c('ring')), shadow: [ring3(c(ring))] }
+  // outline-none: core draws its own 2 px outline on a focused button unless told not to
+  const focused = { borderColor: c('ring'), outline: 'none' as const, shadow: [ring3(c(ring))] }
+  const clear = edge(TRANSPARENT)
   return {
     radius,
-    edge: 1,
+    clip: true,
     // every layer a variant writes must be there from the start, and pressed is the same for every variant
     start: { dark: {}, darkHover: {}, darkFocus: {}, pressed },
     variants: {
       default: {
-        base: { bg: c('primary'), color: c('primary-foreground') },
+        base: { bg: c('primary'), color: c('primary-foreground'), ...clear },
         hover: { bg: c('primary-80') },
         focus: focused,
       },
       secondary: {
-        base: { bg: c('secondary'), color: c('secondary-foreground') },
+        base: { bg: c('secondary'), color: c('secondary-foreground'), ...clear },
         hover: { bg: c('secondary-mix') },
         focus: focused,
       },
       outline: {
-        base: { bg: c('background'), color: c('foreground'), shadow: [edge(c('border'))] },
+        base: { bg: c('background'), color: c('foreground'), ...edge(c('border')) },
         hover: { bg: c('muted'), color: c('foreground') },
         focus: focused,
         // The dark layer is written after the focus layer, and darkHover and darkFocus after dark (core's `darkHover` and `darkFocus` layers close the dark-after-state gap).
         ...(outlineDark === 'input'
           ? {
-              // nova: dark:bg-input/30 dark:border-input dark:hover:bg-input/50. dark:border-input (white at 15%) wins over focus-visible:border-ring. It is painted over the ring here and over the page in shadcn, so it is the opaque colour 15% white makes on the dark page (#0a0a0a).
-              dark: { bg: c('input-30'), shadow: [edge(c('input'))] },
+              // nova: dark:bg-input/30 dark:border-input dark:hover:bg-input/50. dark:border-input (white at 15%) wins over focus-visible:border-ring, and the dark layer is written after the focus layer.
+              dark: { bg: c('input-30'), borderColor: c('input') },
               darkHover: { bg: c('input-50') },
-              darkFocus: { ...border('#2f2f2f'), shadow: [ring3(c(ring))] },
             }
           : {
               // rhea: dark:bg-transparent dark:hover:bg-input/30, and the border stays border-border
@@ -135,23 +134,23 @@ const inset = ({ radius, ring, outlineDark, sizes }: Insetted): ButtonValues => 
             }),
       },
       ghost: {
-        base: { color: c('foreground') },
+        base: { color: c('foreground'), ...clear },
         hover: { bg: c('muted'), color: c('foreground') },
         focus: focused,
         darkHover: { bg: c('muted-50') },
       },
       destructive: {
-        base: { bg: tint[10].light, color: c('destructive') },
+        base: { bg: tint[10].light, color: c('destructive'), ...clear },
         hover: { bg: tint[20].light },
-        // the border is destructive/40 and the ring destructive/20 under it: the border painted over the ring must add up to 40%, so it is the 25% that makes it (0.2 + 0.8 x 0.25)
-        focus: { ...border('#e7000b40'), shadow: [ring3(tint[20].light)] },
+        // focus-visible:border-destructive/40 focus-visible:ring-destructive/20
+        focus: { borderColor: tint[40].light, outline: 'none' as const, shadow: [ring3(tint[20].light)] },
         dark: { bg: tint[20].dark },
         darkHover: { bg: tint[30].dark },
-        // dark: border and ring are both destructive/40, so the ring already draws the border
-        darkFocus: { outline: 'none' as const, shadow: [ring3(tint[40].dark)] },
+        // dark: border and ring are both destructive/40
+        darkFocus: { borderColor: tint[40].dark, outline: 'none' as const, shadow: [ring3(tint[40].dark)] },
       },
       link: {
-        base: { color: c('primary'), underlineOffset: 4 },
+        base: { color: c('primary'), underlineOffset: 4, ...clear },
         hover: { underline: true },
         focus: focused,
       },

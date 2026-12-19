@@ -5,25 +5,26 @@ import { aspectRatioBlock, aspectRatioKit } from './blocks/aspect-ratio.ts'
 import { emptyBlock } from './blocks/empty.ts'
 import { avatarBlock, avatarGroupBlock, avatarKit } from './blocks/avatar.ts'
 import { badge, badgeKit } from './blocks/badge.ts'
-import { bubbleBlock } from './blocks/bubble.ts'
-import { attachmentBlock } from './blocks/attachment.ts'
-import { attachmentGroupBlock } from './blocks/attachment-group.ts'
-import { messageBlock } from './blocks/message.ts'
+import { bubbleBlock, bubbleKit } from './blocks/bubble.ts'
+import { attachmentBlock, attachmentKit } from './blocks/attachment.ts'
+import { attachmentGroupBlock, attachmentGroupKit } from './blocks/attachment-group.ts'
+import { messageBlock, messageKit } from './blocks/message.ts'
 import { breadcrumbBlock, breadcrumbKit } from './blocks/breadcrumb.ts'
 import { button, buttonKit } from './blocks/button.ts'
 import { paginationBlock } from './blocks/pagination.ts'
 import { buttonGroup } from './blocks/button-group.ts'
 import { cardBlock, cardKit } from './blocks/card.ts'
+import { carousel, carouselKit } from './blocks/carousel.ts'
 import { alertDialog } from './blocks/alert-dialog.ts'
 import { collapsible } from './blocks/collapsible.ts'
 import { dialog } from './blocks/dialog.ts'
-import { checkboxBlock } from './blocks/checkbox.ts'
-import { radioGroupBlock } from './blocks/radio-group.ts'
+import { checkboxBlock, checkboxKit } from './blocks/checkbox.ts'
+import { radioGroupBlock, radioGroupKit } from './blocks/radio-group.ts'
 import { nativeSelectBlock, nativeSelectKit } from './blocks/native-select.ts'
 import { fieldBlock, fieldKit } from './blocks/field.ts'
 import { fieldLayout } from './blocks/field-layout.ts'
-import { fieldSeparator } from './blocks/field-separator.ts'
-import { fieldText } from './blocks/field-text.ts'
+import { fieldSeparator, fieldSeparatorKit } from './blocks/field-separator.ts'
+import { fieldText, fieldTextKit } from './blocks/field-text.ts'
 import { formBlock } from './blocks/form.ts'
 import { inputBlock, inputKit } from './blocks/input.ts'
 import { inputGroupBlock } from './blocks/input-group.ts'
@@ -33,20 +34,26 @@ import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
 import { markerBlock } from './blocks/marker.ts'
 import { separator } from './blocks/separator.ts'
-import { switchBlock } from './blocks/switch.ts'
+import { switchBlock, switchKit } from './blocks/switch.ts'
+import { sliderBlock, sliderKit } from './blocks/slider.ts'
 import { skeletonBlock } from './blocks/skeleton.ts'
 import { spinnerBlock } from './blocks/spinner.ts'
 import { progress } from './blocks/progress.ts'
-import { table } from './blocks/table.ts'
+import { table, tableKit } from './blocks/table.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
-import { typography } from './blocks/typography.ts'
+import { tabsKit, tabs } from './blocks/tabs.ts'
+import { toggle, toggleKit, toggleSettingFns } from './blocks/toggle.ts'
+import { groupSettingFns, toggleGroup, toggleGroupKit } from './blocks/toggle-group.ts'
+import { sonner, sonnerKit } from './blocks/sonner.ts'
+import { toast, toastKit } from './blocks/toast.ts'
+import { typography, typographyKit } from './blocks/typography.ts'
 import type { StyleName } from './styles/index.ts'
 import { paletteOf } from './styles/palette.ts'
 
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -58,16 +65,34 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.aspect-ratio': aspectRatioKit(style),
         'shadcn.avatar': avatarKit(style).avatar,
         'shadcn.avatar-group': avatarKit(style).group,
+        'shadcn.attachment': attachmentKit(style).block,
+        'shadcn.attachment-group': attachmentGroupKit(style),
+        'shadcn.bubble': bubbleKit(style).block,
         'shadcn.badge': badgeKit(style),
         'shadcn.breadcrumb': breadcrumbKit(style),
         'shadcn.button': buttonKit(style).block,
         'shadcn.card': cardKit(style),
+        'shadcn.carousel': carouselKit(style),
+        'shadcn.checkbox': checkboxKit(style),
+        'shadcn.sonner': sonnerKit(style),
+        'shadcn.toast': toastKit(style),
         'shadcn.field': fieldKit(style).block,
+        'shadcn.field-separator': fieldSeparatorKit(style),
+        'shadcn.field-text': fieldTextKit(style),
         'shadcn.input': inputKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
+        'shadcn.message': messageKit(style),
         'shadcn.native-select': nativeSelectKit(style),
+        'shadcn.radio-group': radioGroupKit(style),
+        'shadcn.slider': sliderKit(style),
+        'shadcn.switch': switchKit(style),
+        'shadcn.table': tableKit(style),
+        'shadcn.typography': typographyKit(style),
         'shadcn.textarea': textareaKit(style),
+        'shadcn.tabs': tabsKit(style),
+        'shadcn.toggle': toggleKit(style).block,
+        'shadcn.toggle-group': toggleGroupKit(style),
       }
 
 /** The blocks converted to style tables (src/styles/): each is built per style, and has a reference page, an exact spec and a digest in every style but New York (`__tests__/styles.spec.ts` checks the files). */
@@ -85,6 +110,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     api: [2],
     runs: ['load', 'edit', 'build'],
     trust: 'declarative',
+    settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style) },
     styles: colours.styles,
     looks: colours.looks,
     allow: [
@@ -122,6 +148,10 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       { rule: 'tap-target', block: 'shadcn.field-layout', part: 'action' },
       // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
       { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
+      // a tab is 29 px tall (the list's h-9 less its 3 px padding and 1 px). The toggle (32, 36 and 40 px tall) and the group's items (24 to 42 px wide, 36 px tall) are shadcn's own sizes too. The toggle's and the group's entries, and the tabs' in the icons look, take effect when core fixes allow-has-layer: a block with a `has` layer is never as inserted to check (core ask allow-has-layer)
+      ...allowParts('tap-target', 'shadcn.tabs', 't1', 't2', 't3'),
+      { rule: 'tap-target', block: 'shadcn.toggle', part: '$root' },
+      ...allowParts('tap-target', 'shadcn.toggle-group', 'i1', 'i2', 'i3'),
       // the dialog's trigger is shadcn's outline button, 36 px. The closed dialog's other buttons (Cancel, Save changes, Close, Continue: 36 px) are not drawn, so check never reads them and they have no entry; the close X is a 16 px square, under the 24 px floor (gap tap-floor)
       { rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' },
       // the alert dialog's trigger is the outline button, 36 px
@@ -132,15 +162,28 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('contrast', 'shadcn.avatar', 'initials', 'plateinitials'),
       ...allowParts('contrast', 'shadcn.avatar-group', 'a1t', 'a2t', 'a3t', 'countt'),
       ...allowParts('contrast', 'shadcn.bubble', 'content', 'content2', 'content3', 'link'),
-      ...['checkbox', 'field', 'label', 'native-select', 'radio-group', 'switch'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),
+      ...['field', 'label', 'native-select'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),
+      // the pressed toggle's text, muted-foreground on its pill, is 3.6:1 (takes effect when core fixes allow-has-layer)
+      { rule: 'contrast', block: 'shadcn.toggle', part: '$root' },
+      // New York's filled icon is Tailwind's blue-500 as a hex (docs: `fill-blue-500 stroke-blue-500`), the same in light and dark: the palette has no blue token (takes effect when core fixes allow-has-layer)
+      { rule: 'raw-colour', block: 'shadcn.toggle', part: 'icf' },
       ...allowParts('contrast', 'shadcn.item', 'description'),
       ...allowParts('contrast', 'shadcn.item-group', 'i1description', 'i2description', 'i3description'),
       ...allowParts('contrast', 'shadcn.kbd', 'label', 'label2', 'label3'),
       ...allowParts('contrast', 'shadcn.message', 'content', 'content2', 'initials', 'initials2'),
       // the bubble's reactions are the emoji shadcn's reaction buttons hold
       ...allowParts('emoji-icon', 'shadcn.bubble', 'r1', 'r2'),
+      // the vertical looks' indicator (shadcn's `after:-right-1`, a 2 px bar) is 3 px past its tab, where it is invisible too; the line look's, 5 px below the tab, is inside the tab's 29 px and its list's padding
+      ...allowParts('overflow', 'shadcn.tabs', 'ul1', 'ul2', 'ul3'),
       // a list's bullet is a 5 px dot placed 17 px left of its item, in the list's padding (shadcn's `ul` is `ml-6 list-disc`)
       ...allowParts('overflow', 'shadcn.typography', 'i1d', 'i2d', 'i3d'),
+      // carousel (W2 n4): shadcn's Previous and Next sit outside the carousel (-left-12, -right-12), so on a phone the wrapper of Next reaches past the screen, as shadcn's does; the buttons are icon-sm (32 px)
+      ...allowParts('overflow', 'shadcn.carousel', 'nxw', 'pvoff'),
+      ...allowParts('off-screen', 'shadcn.carousel', 'nxw'),
+      ...allowParts('tap-target', 'shadcn.carousel', 'nx'),
+      // toast and sonner (W2 n4): shadcn's close X is icon-sm (32 px), the Undo action and the demo trigger are sm (32 px tall)
+      ...allowParts('tap-target', 'shadcn.toast', 'close', 'trigger'),
+      ...allowParts('tap-target', 'shadcn.sonner', 'action', 'trigger'),
       // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
       ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),
       ...allowParts('overlap', 'shadcn.avatar', 'badge', 'circle'),

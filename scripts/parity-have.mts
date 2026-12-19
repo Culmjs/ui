@@ -26,6 +26,7 @@ const ALERT_DIALOG = { label: 'Show Dialog', title: 'Delete this file?', descrip
 const FRUIT: [string, string][] = [['apple', 'Apple'], ['banana', 'Banana'], ['blueberry', 'Blueberry']]
 const crumbs = { label1: 'Home', link1: link('/'), label2: 'Components', link2: link('/docs/components'), page: 'Breadcrumb' }
 const check = { label: 'Accept terms and conditions' }
+const DENSITY: [string, string][] = [['one', 'Default'], ['two', 'Comfortable'], ['three', 'Compact']]
 const typo = (look: string) => one('shadcn.typography', look)
 
 // Field's containers, as the kit's own shadcn.field-layout draws them: a Field is 12 px between its parts, a FieldGroup 28, a FieldSet 24 (new-york; the styles lanes move these).
@@ -45,6 +46,15 @@ export const HAVE: Record<string, Group> = {
   'accordion-demo': one('shadcn.accordion', 'faq', ACCORDION),
   'accordion-basic': one('shadcn.accordion', 'faq', ACCORDION),
   'accordion-multiple': one('shadcn.accordion', 'faq', { open: '1', group: '' }), // an empty group lets several stay open
+  'carousel-demo': one('shadcn.carousel', 'default'),
+  'carousel-size': one('shadcn.carousel', 'size'),
+  'carousel-spacing': one('shadcn.carousel', 'spacing'),
+  'carousel-orientation': one('shadcn.carousel', 'vertical'),
+  'sonner-demo': one('shadcn.sonner', 'default', { label: 'Show Toast', title: 'Event has been created', description: 'Sunday, December 03, 2023 at 9:00 AM', actionLabel: 'Undo' }),
+  'sonner-description': one('shadcn.sonner', 'default', { label: 'Show Toast', title: 'Event has been created', description: 'Monday, January 3rd at 6:00pm', showAction: '' }),
+  'sonner-position': rowOf(...[['top-left', 'Top Left'], ['top-center', 'Top Center'], ['top-right', 'Top Right'], ['bottom-left', 'Bottom Left'], ['bottom-center', 'Bottom Center'], ['bottom-right', 'Bottom Right']].map(([position, label]) => b('shadcn.sonner', 'default', { position, label, title: 'Event has been created', showDescription: '', showAction: '' }))),
+  'toast-demo': one('shadcn.toast', 'default', { label: 'Show Toast', title: 'Event created', description: 'Sunday, December 3 at 9:00 AM' }),
+  'toast-types': rowOf(...[['success', 'Success', 'Event created'], ['info', 'Info', 'Be at the area 10 minutes before the event time'], ['warning', 'Warning', 'Event start time cannot be earlier than 8am'], ['error', 'Error', 'Event has not been created'], ['loading', 'Loading', 'Creating the event']].map(([type, label, title]) => b('shadcn.toast', 'default', { type, label, title, description: '' }))),
   'alert-destructive': one('shadcn.alert', 'with-icon', { variant: 'destructive', icon: 'alert-circle', title: 'Payment failed', description: 'Check the card details and try again.' }),
   'alert-dialog-demo': one('shadcn.alert-dialog', 'default', ALERT_DIALOG),
   'alert-dialog-basic': one('shadcn.alert-dialog', 'default', ALERT_DIALOG),
@@ -76,6 +86,13 @@ export const HAVE: Record<string, Group> = {
   'checkbox-invalid': one('shadcn.checkbox', 'default', { ...check, invalid: true }),
   'checkbox-basic': one('shadcn.checkbox', 'default', check),
   'checkbox-disabled': one('shadcn.checkbox', 'default', { label: 'Enable notifications', disabled: true }),
+  'radio-group-demo': one('shadcn.radio-group', 'default', { label: '', value: 'two' }, DENSITY),
+  'radio-group-disabled': one('shadcn.radio-group', 'default', { label: '', value: 'two', disabled: true }, DENSITY),
+  'switch-demo': one('shadcn.switch', 'default', { label: 'Airplane Mode' }),
+  'switch-disabled': one('shadcn.switch', 'default', { label: 'Airplane Mode', disabled: true }),
+  'switch-sizes': rowOf(b('shadcn.switch', 'default', { label: 'Default' }), b('shadcn.switch', 'default', { label: 'Small', size: 'sm' })),
+  'slider-demo': one('shadcn.slider', 'default', { value: 50, min: 0, max: 100, step: 1 }),
+  'slider-disabled': one('shadcn.slider', 'default', { value: 50, min: 0, max: 100, step: 1, disabled: true }),
   'input-basic': one('shadcn.input', 'default', { placeholder: 'Enter text' }),
   'input-demo': field(control({ label: 'API Key', type: 'password', placeholder: 'sk-...' }), description('Your API key is encrypted and stored securely.')),
   'input-field': field(control({ label: 'Username', placeholder: 'Enter your username' }), description('Choose a unique username for your account.')),
@@ -95,6 +112,19 @@ export const HAVE: Record<string, Group> = {
   'skeleton-text': col(8, [sk(16, 'fill'), sk(16, 'fill'), sk(16, '75%')], { width: 'fill', maxWidth: 320 }),
   'skeleton-form': col(28, [col(12, [sk(16, 80), sk(32, 'fill')]), col(12, [sk(16, 96), sk(32, 'fill')]), sk(32, 96)], { width: 'fill', maxWidth: 320 }),
   'skeleton-table': col(8, [0, 1, 2, 3, 4].map(() => ({ group: 'row', gap: 16, width: 'fill', parts: [{ ...sk(16, 'fill'), grow: true }, sk(16, 96), sk(16, 80)] }) as Group), { width: 'fill', maxWidth: 384 }),
+  // toggle and tabs (lane n1)
+  'tabs-line': one('shadcn.tabs', 'line', { label1: 'Overview', label2: 'Analytics', label3: 'Reports', text1: '', text2: '', text3: '' }),
+  'tabs-vertical': one('shadcn.tabs', 'vertical', { label1: 'Account', label2: 'Password', label3: 'Notifications', text1: '', text2: '', text3: '' }),
+  'tabs-disabled': one('shadcn.tabs', 'disabled', { text1: '' }),
+  'tabs-icons': one('shadcn.tabs', 'icons', { label1: 'Preview', label2: 'Code', text1: '', text2: '' }),
+  'toggle-demo': one('shadcn.toggle', 'default', { variant: 'outline', size: 'sm', icon: 'bookmark', label: 'Bookmark', fill: true }),
+  'toggle-outline': { group: 'row', gap: 8, parts: [b('shadcn.toggle', 'default', { variant: 'outline', icon: 'italic', label: 'Italic' }), b('shadcn.toggle', 'default', { variant: 'outline', icon: 'bold', label: 'Bold' })] },
+  'toggle-text': one('shadcn.toggle', 'default', { icon: 'italic', label: 'Italic' }),
+  'toggle-sizes': { group: 'row', gap: 8, parts: [['sm', 'Small'], ['default', 'Default'], ['lg', 'Large']].map(([size, label]) => b('shadcn.toggle', 'default', { variant: 'outline', icon: 'none', size, label })) },
+  'toggle-disabled': { group: 'row', gap: 8, parts: [b('shadcn.toggle', 'default', { icon: 'none', label: 'Disabled', disabled: true }), b('shadcn.toggle', 'default', { variant: 'outline', icon: 'none', label: 'Disabled', disabled: true })] },
+  'toggle-group-demo': one('shadcn.toggle-group', 'multiple', { variant: 'outline' }),
+  'toggle-group-vertical': one('shadcn.toggle-group', 'vertical', { variant: 'outline', size: 'sm' }),
+  'toggle-group-disabled': one('shadcn.toggle-group', 'disabled'),
   'kbd-demo': col(16, [{ group: 'row', gap: 4, parts: ['⌘', '⇧', '⌥', '⌃'].map((label) => b('shadcn.kbd', 'key', { label })) }, { group: 'row', gap: 4, align: 'center', parts: [b('shadcn.kbd', 'key', { label: 'Ctrl' }), t('+'), b('shadcn.kbd', 'key', { label: 'B' })] }], { align: 'center' }),
   'kbd-group': col(16, [{ group: 'row', gap: 4, align: 'center', parts: [t('Use', { muted: true }), b('shadcn.kbd', 'key', { label: 'Ctrl + B' }), b('shadcn.kbd', 'key', { label: 'Ctrl + K' }), t('to open the command palette', { muted: true })] }], { align: 'center' }),
   'input-required': field({ group: 'row', gap: 4, parts: [b('shadcn.field-text', 'title', { text: 'Required Field' }), { text: '*', destructive: true }] }, control({ placeholder: 'This field is required', required: true }), description('This field must be filled out.')),
