@@ -117,7 +117,8 @@ for (const style of ['nova', 'rhea'] as const)
 
 // The ring is a 3 px box-shadow on focus. Rhea: part-way 50 ms in. Nova: whole as soon as the focus lands, while the border colour is part-way.
 const INPUT = `document.querySelector('input:not([type=hidden]):not([name=website])')`
-const RING = `(() => { const m = getComputedStyle(${INPUT}).boxShadow.match(/rgba?\\(([^)]+)\\) (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/); return m ? Number(m[5]) : -1 })()`
+// the shadow colour is rgb, oklab or color-mix text (alpha refs in the palette): any colour function, then offsets, blur and spread
+const RING = `(() => { const m = getComputedStyle(${INPUT}).boxShadow.match(/(?:rgba?|oklab|oklch|color|color-mix)\\([^)]*\\)+ (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/); return m ? Number(m[4]) : -1 })()`
 const BORDER = `getComputedStyle(${INPUT}).borderTopColor`
 test('rhea input: part-way through gaining focus the ring is between none and whole', { timeout: 120_000 }, async () => {
   await withPage('rhea', 'shadcn.input', 'default', async (page) => {
@@ -280,7 +281,8 @@ const CENTRE = (sel: string) => `(() => { const r = document.querySelector('${se
 const channels = (c: string) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return [n[0], n[1], n[2], (n[3] ?? 1) * 255] }
 /** the hover of `sel`, 75 ms in: the colour of `prop` is between the rest colour and the settled hover colour, on a transition of `property` for 150 ms with core's `smooth` curve */
 async function hoverEases(page: Page, sel: string, prop: 'backgroundColor' | 'color', property: string[]) {
-  const read = `getComputedStyle(document.querySelector('${sel}')).${prop}`
+  // any computed colour text (rgb, oklab, color-mix) is read through a canvas as rgba, so a palette alpha ref is compared as numbers
+  const read = `((c) => { const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 1, 1); g.fillStyle = c; g.fillRect(0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + d[3] / 255 + ')' })(getComputedStyle(document.querySelector('${sel}')).${prop})`
   const t = await page.eval<{ property: string; duration: string; fn: string }>(`(() => { const c = getComputedStyle(document.querySelector('${sel}')); return { property: c.transitionProperty, duration: c.transitionDuration, fn: c.transitionTimingFunction } })()`)
   assert.equal(t.duration.split(', ')[0], '0.15s', JSON.stringify(t))
   assert.equal(t.fn.split('), ')[0].replace(/\)$/, ''), 'cubic-bezier(0.4, 0, 0.2, 1', 'core\'s smooth curve')
