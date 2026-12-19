@@ -108,7 +108,8 @@ export function carouselKit(style: StyleName): BlockDef {
             ? { columns: [pct(100)], rows: Array.from({ length: COUNT }, () => px(slidePx)) }
             : { margin: 0, columns: Array.from({ length: COUNT }, () => pct(round(pitch))), gap: 0 }),
         },
-        when: spec.vertical ? [] : rows.map(({ s, w }) => ({ state: 'slide', is: s, decl: { margin: [0, 0, 0, w.d ? pct(-w.d) : 0] as never } })),
+        // a rule that writes what the base writes is left out (the strip's margin is 0 until the fourth shift is needed)
+        when: spec.vertical ? [] : rows.filter(({ w }) => w.d).map(({ s, w }) => ({ state: 'slide', is: s, decl: { margin: [0, 0, 0, pct(-w.d)] as never } })),
       },
       children: Array.from({ length: COUNT }, (_, k) => slide(k + 1)),
     }
@@ -119,7 +120,7 @@ export function carouselKit(style: StyleName): BlockDef {
       slot: {},
       style: {
         base: { transition: slow, position: 'relative', inset: { left: px(0) } },
-        when: rows.map(({ s, w }) => ({ state: 'slide', is: s, decl: { ...moved(w.b), inset: { left: neg(w.c) } } })),
+        when: rows.filter(({ w }) => w.b).map(({ s, w }) => ({ state: 'slide', is: s, decl: { ...moved(w.b), ...(w.c ? { inset: { left: neg(w.c) } } : {}) } })),
       },
       children: [strip],
     }
@@ -145,10 +146,12 @@ export function carouselKit(style: StyleName): BlockDef {
     // class and the button's pressed shift (a `transform` of its own) does not replace the placement (a button's `move` of -14 px would have been dropped while pressed). Their box is the style's icon-sm at shadcn's offsets (-left-12 and
     // top-1/2, or -top-12 and left-1/2 turned a quarter).
     const last = positions
+    // shadcn turns the whole button a quarter in the vertical look; a chevron turned a quarter is core's chevron-up and chevron-down, so Nova and Rhea draw those and turn nothing (the pressed 1 px then goes down, as shadcn's `translate` does). New York's arrow has no up or down: its wrapper turns.
+    const glyphOf = (left: boolean) => (v.glyph === 'arrow' ? 'arrow-right' : spec.vertical ? (left ? 'chevron-up' : 'chevron-down') : left ? 'chevron-left' : 'chevron-right')
     const wrap = (id: string, dir: 'prev' | 'next', off: boolean, child: Node): Node => {
       const left = dir === 'prev'
       const place: Decl = spec.vertical
-        ? { position: 'absolute', inset: left ? { top: px(-48), left: pct(50) } : { bottom: px(-48), left: pct(50) }, move: { x: px(-box / 2), y: px(0) }, rotate: 90 }
+        ? { position: 'absolute', inset: left ? { top: px(-48), left: pct(50) } : { bottom: px(-48), left: pct(50) }, move: { x: px(-box / 2), y: px(0) }, ...(v.glyph === 'arrow' ? { rotate: 90 } : {}) }
         : { position: 'absolute', inset: left ? { top: pct(50), left: px(-48) } : { top: pct(50), right: px(-48) }, move: { x: px(0), y: px(-box / 2) } }
       const edgeAt = `s${left ? 1 : last}`
       return {
@@ -170,7 +173,7 @@ export function carouselKit(style: StyleName): BlockDef {
         kind: 'button',
         name: left ? 'Previous slide' : 'Next slide',
         slot: {},
-        props: { label: left ? 'Previous slide' : 'Next slide', icon: v.glyph === 'arrow' ? 'arrow-right' : left ? 'chevron-left' : 'chevron-right', iconOnly: true },
+        props: { label: left ? 'Previous slide' : 'Next slide', icon: glyphOf(left), iconOnly: true },
         on: [{ on: 'click', do: { step: 'slide', by: left ? -1 : 1, over: values } }],
         style: { ...base, base: { ...base.base, radius: Math.min(v.radius, box / 2) } },
       }
@@ -184,7 +187,7 @@ export function carouselKit(style: StyleName): BlockDef {
         name: 'Disabled button',
         slot: {},
         style: { base: { ...rest, radius: Math.min(v.radius, box / 2) } as never, ...(base.dark ? { dark: base.dark } : {}) },
-        children: [{ id: `${id}g`, kind: 'icon', name: 'Glyph', slot: {}, props: { name: v.glyph === 'arrow' ? 'arrow-right' : left ? 'chevron-left' : 'chevron-right' }, style: { base: { size: 16 } } }],
+        children: [{ id: `${id}g`, kind: 'icon', name: 'Glyph', slot: {}, props: { name: glyphOf(left) }, style: { base: { size: 16 } } }],
       }
     }
 

@@ -188,9 +188,9 @@ test('carousel (size look, 3 up): the strip moves a third of its width per slide
   })
 })
 
-// A pressed button shifts 1 px down in Nova and Rhea (`active:translate-y-px`) and nowhere else: the placement (-16 px up, or a quarter turn) is on a wrapper, so the shift does not replace it.
+// A pressed button shifts 1 px down in Nova and Rhea (`active:translate-y-px`) and nowhere else: the placement is on a wrapper, so the shift does not replace it.
 for (const [style, look] of [['new-york', 'default'], ['nova', 'default'], ['rhea', 'default'], ['nova', 'vertical']] as const)
-  test(`${style} carousel (${look}): a pressed Next button stays where it is (1 px down at most)`, { timeout: 120_000 }, async () => {
+  test(`${style} carousel (${look}): a pressed Next button moves 1 px down (Nova, Rhea) or not at all (New York)`, { timeout: 120_000 }, async () => {
     await withPage(style, look, async (page) => {
       const BOX = `(() => { const r = document.querySelector('[data-n4]').getBoundingClientRect(); return { x: r.left, y: r.top } })()`
       await page.eval(`(() => { [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Next slide' && b.offsetParent).setAttribute('data-n4', ''); return true })()`)
@@ -204,8 +204,8 @@ for (const [style, look] of [['new-york', 'default'], ['nova', 'default'], ['rhe
       const down = await page.eval<{ x: number; y: number }>(BOX)
       const dx = down.x - rest.x
       const dy = down.y - rest.y
-      // the vertical look turns the wrapper a quarter, so the shift goes sideways there (shadcn's `translate` is applied before the button's own rotation, a pixel down): 1 px either way, not 14
-      if (look === 'vertical') assert.ok(Math.abs(dx) < 1.5 && Math.abs(dy) < 1.5, `at most 1 px: (${dx}, ${dy})`)
-      else assert.ok(Math.abs(dx) < 1 && dy > -1 && dy < 2, `1 px down at most, no sideways jump: (${dx}, ${dy})`)
+      // shadcn's `active:translate-y-px`: Nova and Rhea press 1 px down (in the vertical look too: its chevrons are core's up and down, nothing is turned), New York does not move
+      const want = style === 'new-york' ? 0 : 1
+      assert.ok(Math.abs(dx) < 0.5 && Math.abs(dy - want) < 0.5, `pressed: (${dx}, ${dy}), wanted (0, ${want})`)
     })
   })

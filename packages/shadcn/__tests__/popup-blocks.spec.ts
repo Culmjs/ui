@@ -99,10 +99,12 @@ test('carousel: one state of the resting positions, and the strip moves under a 
   for (const [look, positions] of [['default', 5], ['size', 3], ['spacing', 3], ['vertical', 5]] as const) {
     const root = make('shadcn.carousel', look, 'x1')
     assert.deepEqual(root.state, [{ name: 'slide', values: Array.from({ length: positions }, (_, i) => `s${i + 1}`), initial: 's1' }], look)
-    // the horizontal strip is shifted by three nodes, the vertical one by its first wrapper alone (px stops)
-    const strip = find(root, look === 'vertical' ? 'lv1' : 'strip')
-    assert.deepEqual([strip.style?.base?.transition?.ms, strip.style?.base?.transition?.ease], [500, 'out'], look)
-    assert.equal(strip.style?.when?.length, positions - 1, look)
+    // the first wrapper moves at every position; the other two nodes of a horizontal strip carry only the shifts that go past what one wrapper can do (a rule that writes the base's value is left out)
+    const lv1 = find(root, 'lv1')
+    assert.deepEqual([lv1.style?.base?.transition?.ms, lv1.style?.base?.transition?.ease], [500, 'out'], look)
+    assert.equal(lv1.style?.when?.length, positions - 1, look)
+    const rules = (id: string) => (look === 'vertical' ? 0 : find(root, id).style?.when?.length ?? 0)
+    assert.deepEqual([rules('lv2'), rules('strip')], { default: [3, 1], size: [0, 0], spacing: [0, 0], vertical: [0, 0] }[look], `${look}: lv2 and strip rules`)
     assert.ok(compile(root).css.length < 16_000, look)
   }
 })
