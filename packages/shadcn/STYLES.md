@@ -181,7 +181,7 @@ The steps above convert a block; a new component is the same work in New York fi
 
 # Themes (Looks)
 
-A theme is a Look, not a style: it changes colours only, in every style (Nova and Rhea carry the same 26 Looks, with their three renamed colours per Look in `src/styles/theme-extra.ts`). `scripts/parity/README.md` says how the data is made.
+A theme is a Look, not a style: it changes colours only, in every style (Nova and Rhea carry the same 26 Looks and the same 32 palette colours; their own `card-ring`, `ring-30` and `secondary-mix` are an alpha ref and a `mix`, `c('secondary-mix')` and `ringOf` in `src/palette.ts`). `scripts/parity/README.md` says how the data is made.
 
 | piece | where |
 | --- | --- |

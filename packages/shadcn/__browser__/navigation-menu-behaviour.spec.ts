@@ -47,6 +47,33 @@ for (const style of STYLES) {
     })
   })
 
+  test(`${style}: reopening the panel while it is closing leaves the chevron turned and the trigger filled (Escape then Enter, a click outside then a click on the trigger)`, { timeout: 120_000 }, async () => {
+    await withBlocks(style, one, { align: 'start' }, async (page) => {
+      const settled = async (what: string) => {
+        await wait(900) // past the longest closing (350 ms) and the chevron's turn (300 ms)
+        assert.ok(await isOpen(page, panel), `${what}: the panel is open`)
+        assert.deepEqual(await state(page), { fill: true, turn: 180 }, `${what}: the chevron is turned and the trigger filled`)
+        assert.equal(await page.eval<string | null>(`document.querySelector(${JSON.stringify(trigger)}).getAttribute('aria-expanded')`), null, `${what}: no false aria-expanded`)
+      }
+      for (const delay of [40, 120, 250]) {
+        await open(page)
+        await press(page, 'Escape')
+        await wait(delay)
+        await press(page, 'Enter')
+        await until(() => isOpen(page, panel), `Enter reopens it ${delay} ms after Escape`)
+        await settled(`Escape, ${delay} ms, Enter`)
+        await press(page, 'Escape')
+        await shut(page, 'Escape closes')
+        await wait(700)
+      }
+      await open(page)
+      await page.click(700, 600)
+      await clickOn(page, trigger)
+      await until(() => isOpen(page, panel), 'a click on the trigger reopens it')
+      await settled('a click outside, then the trigger')
+    })
+  })
+
   test(`${style}: the panel's three links are real links, ArrowDown on the trigger enters them, the arrow keys, Home and End move between them, and the list has no arrow keys`, { timeout: 120_000 }, async () => {
     await withBlocks(style, one, { align: 'start' }, async (page) => {
       await page.focusVisible(trigger)

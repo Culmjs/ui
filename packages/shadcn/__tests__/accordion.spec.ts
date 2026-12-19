@@ -66,10 +66,10 @@ test('each item is shadcn\'s: border-b on all but the last, the trigger (the sum
 
 // outline-none and focus-visible:ring-[3px] ring-ring/50 on the trigger: core's focus layer of a details writes the outline and the shadow on the summary (beta10 Task 1.8)
 test('keyboard focus draws a 3 px ring-ring/50 shadow on the summary and removes the browser outline', () => {
-  for (const d of inserted().children!) assert.deepEqual(d.style?.focus, { outline: 'none', summary: { shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: { style: 'shadcn-ring-50' } }] } }, d.id)
+  for (const d of inserted().children!) assert.deepEqual(d.style?.focus, { outline: 'none', summary: { shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: { style: 'shadcn-ring', alpha: 0.5 } }] } }, d.id)
   const css = compilePage(siteWith(inserted()), 'home', { registry })
   assert.ok(css.ok)
-  assert.match(css.css, /summary:where\(:focus-visible\)\{outline:none;box-shadow:0px 0px 0px 3px var\(--s-c-shadcn-ring-50\)\}/)
+  assert.match(css.css, /summary:where\(:focus-visible\)\{outline:none;box-shadow:0px 0px 0px 3px color-mix\(in oklab,var\(--s-c-shadcn-ring\) 50%,transparent\)\}/)
 })
 
 // the underline is text-decoration on the summary alone, so the answer inherits none: it needs no float and the item no overflow (they were the old design, which the item-level underline needed)
@@ -150,7 +150,7 @@ test('a fresh insert is as inserted, and so is a text change (question, answer, 
   }
 })
 
-test('the look names palette colours only (shadcn-border, shadcn-foreground, shadcn-muted-foreground, shadcn-ring-50), and no hex', () => {
+test('the look names palette colours only (shadcn-border, shadcn-foreground, shadcn-muted-foreground, shadcn-ring at an alpha), and no hex', () => {
   for (const n of nodes(inserted())) {
     for (const v of [n.style?.base?.color, (n.style?.base?.borderBottom as { color?: unknown } | undefined)?.color, (n.props?.summaryIcon as { color?: unknown } | undefined)?.color]) {
       if (v !== undefined) assert.ok(/^shadcn-(border|foreground|muted-foreground)$/.test((v as { style: string }).style), `${n.id}: ${JSON.stringify(v)}`)

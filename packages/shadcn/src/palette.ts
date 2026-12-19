@@ -1,195 +1,40 @@
 import type { Color, PluginStyles } from '@culmjs/core'
 import { THEME_VALUES } from './theme-values.ts'
 
-// Values from shadcn-ui/ui at c666d3cf934de461faf5ebfb24717cf06ab3bbd5, converted oklch to hex (see packages/base/gate/reference/SOURCE.md). Literal hex only: nothing here is computed.
+// Values from shadcn-ui/ui at c666d3cf934de461faf5ebfb24717cf06ab3bbd5, converted oklch to hex (see packages/base/gate/reference/SOURCE.md), generated into theme-values.ts by scripts/parity/build-themes.mjs. Literal hex only: nothing here is computed.
 
-/** A block's reference to a palette colour: `c('primary')` is `shadcn-primary`. */
-export const c = (name: string): Color => ({ style: `shadcn-${name}` })
+/**
+ * The opacity modifiers shadcn writes (`bg-muted/50`, `ring-ring/30`, `text-primary/90`): they were 13 palette entries (`muted-50`, ...), each exactly its base colour at that alpha in all 26 Looks (676 of 676 value pairs). Core's `{ style, alpha }` compiles to the same `color-mix(in oklab, var(--c) N%, transparent)`, so they are refs now and the slots are chart-1..5 and the sidebar colours.
+ * A name `<base>-<n>` of this list is that ref; `c('muted-50')` is `{ style: 'shadcn-muted', alpha: 0.5 }`.
+ */
+export const ALPHA_NAMES = ['accent-50', 'input-30', 'input-50', 'input-80', 'muted-50', 'primary-5', 'primary-10', 'primary-20', 'primary-80', 'primary-90', 'ring-30', 'ring-50', 'secondary-80', 'secondary-90'] as const
+
+/** A block's reference to a palette colour: `c('primary')` is `shadcn-primary`; an opacity modifier (`c('ring-50')`) is that colour at an alpha. */
+export const c = (name: string): Color => {
+  const m = /^(.+)-(\d+)$/.exec(name)
+  // the hover of a secondary button: color-mix(in oklch, var(--secondary), var(--foreground) 5%) in shadcn; core's mix is in oklab (the pixel differs by a level or two, __tests__/palette.spec.ts)
+  if (name === 'secondary-mix') return { mix: [{ style: 'shadcn-secondary' }, { style: 'shadcn-foreground' }, 5] }
+  if (name === 'sidebar-primary-foreground') return { style: 'shadcn-sidebar-primary-fg' } // the full name does not fit core's 32 characters of an id with the namespace
+  return m && (ALPHA_NAMES as readonly string[]).includes(name) ? { style: `shadcn-${m[1]}`, alpha: Number(m[2]) / 100 } : { style: `shadcn-${name}` }
+}
+/**
+ * The ring of a card, a popup and a dialog in Nova and Rhea: `ring-foreground/10` (Nova), `ring-foreground/5` and `dark:ring-foreground/10` (Rhea), the Look's --foreground at that alpha. `light` goes in the layer that applies; `dark` is set only where it differs (Rhea: the node's `dark` layer).
+ */
+export const ringOf = (ring: 'card-ring' | 'card-ring-rhea'): { light: Color; dark?: Color } =>
+  ring === 'card-ring' ? { light: alpha('foreground', 0.1) } : { light: alpha('foreground', 0.05), dark: alpha('foreground', 0.1) }
+
+/** A palette colour at an alpha (0 to 1), as shadcn's `/N` writes it. */
+export const alpha = (name: string, a: number): Color => ({ style: `shadcn-${name}`, alpha: a })
 
 export type Hex = `#${string}`
-/** [light, dark] */
-type Pair = readonly [Hex, Hex]
 
-/** Per Look (the 5 base colours here, the other 21 in theme-values.ts): the 18 variables, then the 13 opacity entries (`<var>-<n>`), each as [light, dark]. */
-export const VALUES = {
-  neutral: {
-    background: ['#ffffff', '#0a0a0a'],
-    foreground: ['#0a0a0a', '#fafafa'],
-    card: ['#ffffff', '#171717'],
-    'card-foreground': ['#0a0a0a', '#fafafa'],
-    popover: ['#ffffff', '#171717'],
-    'popover-foreground': ['#0a0a0a', '#fafafa'],
-    primary: ['#171717', '#e5e5e5'],
-    'primary-foreground': ['#fafafa', '#171717'],
-    secondary: ['#f5f5f5', '#262626'],
-    'secondary-foreground': ['#171717', '#fafafa'],
-    muted: ['#f5f5f5', '#262626'],
-    'muted-foreground': ['#737373', '#a1a1a1'],
-    accent: ['#f5f5f5', '#262626'],
-    'accent-foreground': ['#171717', '#fafafa'],
-    destructive: ['#e7000b', '#ff6467'],
-    border: ['#e5e5e5', '#ffffff1a'],
-    input: ['#e5e5e5', '#ffffff26'],
-    ring: ['#a1a1a1', '#737373'],
-    'accent-50': ['#f5f5f580', '#26262680'],
-    'input-30': ['#e5e5e54d', '#ffffff0b'],
-    'input-50': ['#e5e5e580', '#ffffff13'],
-    'input-80': ['#e5e5e5cc', '#ffffff1f'],
-    'muted-50': ['#f5f5f580', '#26262680'],
-    'primary-5': ['#1717170d', '#e5e5e50d'],
-    'primary-10': ['#1717171a', '#e5e5e51a'],
-    'primary-20': ['#17171733', '#e5e5e533'],
-    'primary-80': ['#171717cc', '#e5e5e5cc'],
-    'primary-90': ['#171717e6', '#e5e5e5e6'],
-    'ring-50': ['#a1a1a180', '#73737380'],
-    'secondary-80': ['#f5f5f5cc', '#262626cc'],
-    'secondary-90': ['#f5f5f5e6', '#262626e6'],
-    tinted: ['#e8e8e8', '#2e2e2e'],
-  },
-  stone: {
-    background: ['#ffffff', '#0c0a09'],
-    foreground: ['#0c0a09', '#fafaf9'],
-    card: ['#ffffff', '#1c1917'],
-    'card-foreground': ['#0c0a09', '#fafaf9'],
-    popover: ['#ffffff', '#1c1917'],
-    'popover-foreground': ['#0c0a09', '#fafaf9'],
-    primary: ['#1c1917', '#e7e5e4'],
-    'primary-foreground': ['#fafaf9', '#1c1917'],
-    secondary: ['#f5f5f4', '#292524'],
-    'secondary-foreground': ['#1c1917', '#fafaf9'],
-    muted: ['#f5f5f4', '#292524'],
-    'muted-foreground': ['#79716b', '#a6a09b'],
-    accent: ['#f5f5f4', '#292524'],
-    'accent-foreground': ['#1c1917', '#fafaf9'],
-    destructive: ['#e7000b', '#ff6467'],
-    border: ['#e7e5e4', '#ffffff1a'],
-    input: ['#e7e5e4', '#ffffff26'],
-    ring: ['#a6a09b', '#79716b'],
-    'accent-50': ['#f5f5f480', '#29252480'],
-    'input-30': ['#e7e5e44d', '#ffffff0b'],
-    'input-50': ['#e7e5e480', '#ffffff13'],
-    'input-80': ['#e7e5e4cc', '#ffffff1f'],
-    'muted-50': ['#f5f5f480', '#29252480'],
-    'primary-5': ['#1c19170d', '#e7e5e40d'],
-    'primary-10': ['#1c19171a', '#e7e5e41a'],
-    'primary-20': ['#1c191733', '#e7e5e433'],
-    'primary-80': ['#1c1917cc', '#e7e5e4cc'],
-    'primary-90': ['#1c1917e6', '#e7e5e4e6'],
-    'ring-50': ['#a6a09b80', '#79716b80'],
-    'secondary-80': ['#f5f5f4cc', '#292524cc'],
-    'secondary-90': ['#f5f5f4e6', '#292524e6'],
-    tinted: ['#e9e7e6', '#2e2e2d'],
-  },
-  zinc: {
-    background: ['#ffffff', '#09090b'],
-    foreground: ['#09090b', '#fafafa'],
-    card: ['#ffffff', '#18181b'],
-    'card-foreground': ['#09090b', '#fafafa'],
-    popover: ['#ffffff', '#18181b'],
-    'popover-foreground': ['#09090b', '#fafafa'],
-    primary: ['#18181b', '#e4e4e7'],
-    'primary-foreground': ['#fafafa', '#18181b'],
-    secondary: ['#f4f4f5', '#27272a'],
-    'secondary-foreground': ['#18181b', '#fafafa'],
-    muted: ['#f4f4f5', '#27272a'],
-    'muted-foreground': ['#71717b', '#9f9fa9'],
-    accent: ['#f4f4f5', '#27272a'],
-    'accent-foreground': ['#18181b', '#fafafa'],
-    destructive: ['#e7000b', '#ff6467'],
-    border: ['#e4e4e7', '#ffffff1a'],
-    input: ['#e4e4e7', '#ffffff26'],
-    ring: ['#9f9fa9', '#71717b'],
-    'accent-50': ['#f4f4f580', '#27272a80'],
-    'input-30': ['#e4e4e74d', '#ffffff0b'],
-    'input-50': ['#e4e4e780', '#ffffff13'],
-    'input-80': ['#e4e4e7cc', '#ffffff1f'],
-    'muted-50': ['#f4f4f580', '#27272a80'],
-    'primary-5': ['#18181b0d', '#e4e4e70d'],
-    'primary-10': ['#18181b1a', '#e4e4e71a'],
-    'primary-20': ['#18181b33', '#e4e4e733'],
-    'primary-80': ['#18181bcc', '#e4e4e7cc'],
-    'primary-90': ['#18181be6', '#e4e4e7e6'],
-    'ring-50': ['#9f9fa980', '#71717b80'],
-    'secondary-80': ['#f4f4f5cc', '#27272acc'],
-    'secondary-90': ['#f4f4f5e6', '#27272ae6'],
-    tinted: ['#e7e8e9', '#2e2e2f'],
-  },
-  gray: {
-    background: ['#ffffff', '#030712'],
-    foreground: ['#030712', '#f9fafb'],
-    card: ['#ffffff', '#101828'],
-    'card-foreground': ['#030712', '#f9fafb'],
-    popover: ['#ffffff', '#101828'],
-    'popover-foreground': ['#030712', '#f9fafb'],
-    primary: ['#101828', '#e5e7eb'],
-    'primary-foreground': ['#f9fafb', '#101828'],
-    secondary: ['#f3f4f6', '#1e2939'],
-    'secondary-foreground': ['#101828', '#f9fafb'],
-    muted: ['#f3f4f6', '#1e2939'],
-    'muted-foreground': ['#6a7282', '#99a1af'],
-    accent: ['#f3f4f6', '#1e2939'],
-    'accent-foreground': ['#101828', '#f9fafb'],
-    destructive: ['#e7000b', '#ff6467'],
-    border: ['#e5e7eb', '#ffffff1a'],
-    input: ['#e5e7eb', '#ffffff26'],
-    ring: ['#99a1af', '#6a7282'],
-    'accent-50': ['#f3f4f680', '#1e293980'],
-    'input-30': ['#e5e7eb4d', '#ffffff0b'],
-    'input-50': ['#e5e7eb80', '#ffffff13'],
-    'input-80': ['#e5e7ebcc', '#ffffff1f'],
-    'muted-50': ['#f3f4f680', '#1e293980'],
-    'primary-5': ['#1018280d', '#e5e7eb0d'],
-    'primary-10': ['#1018281a', '#e5e7eb1a'],
-    'primary-20': ['#10182833', '#e5e7eb33'],
-    'primary-80': ['#101828cc', '#e5e7ebcc'],
-    'primary-90': ['#101828e6', '#e5e7ebe6'],
-    'ring-50': ['#99a1af80', '#6a728280'],
-    'secondary-80': ['#f3f4f6cc', '#1e2939cc'],
-    'secondary-90': ['#f3f4f6e6', '#1e2939e6'],
-    tinted: ['#e3e8f1', '#2d2e2f'],
-  },
-  slate: {
-    background: ['#ffffff', '#020618'],
-    foreground: ['#020618', '#f8fafc'],
-    card: ['#ffffff', '#0f172b'],
-    'card-foreground': ['#020618', '#f8fafc'],
-    popover: ['#ffffff', '#0f172b'],
-    'popover-foreground': ['#020618', '#f8fafc'],
-    primary: ['#0f172b', '#e2e8f0'],
-    'primary-foreground': ['#f8fafc', '#0f172b'],
-    secondary: ['#f1f5f9', '#1d293d'],
-    'secondary-foreground': ['#0f172b', '#f8fafc'],
-    muted: ['#f1f5f9', '#1d293d'],
-    'muted-foreground': ['#62748e', '#90a1b9'],
-    accent: ['#f1f5f9', '#1d293d'],
-    'accent-foreground': ['#0f172b', '#f8fafc'],
-    destructive: ['#e7000b', '#ff6467'],
-    border: ['#e2e8f0', '#ffffff1a'],
-    input: ['#e2e8f0', '#ffffff26'],
-    ring: ['#90a1b9', '#6a7282'],
-    'accent-50': ['#f1f5f980', '#1d293d80'],
-    'input-30': ['#e2e8f04d', '#ffffff0b'],
-    'input-50': ['#e2e8f080', '#ffffff13'],
-    'input-80': ['#e2e8f0cc', '#ffffff1f'],
-    'muted-50': ['#f1f5f980', '#1d293d80'],
-    'primary-5': ['#0f172b0d', '#e2e8f00d'],
-    'primary-10': ['#0f172b1a', '#e2e8f01a'],
-    'primary-20': ['#0f172b33', '#e2e8f033'],
-    'primary-80': ['#0f172bcc', '#e2e8f0cc'],
-    'primary-90': ['#0f172be6', '#e2e8f0e6'],
-    'ring-50': ['#90a1b980', '#6a728280'],
-    'secondary-80': ['#f1f5f9cc', '#1d293dcc'],
-    'secondary-90': ['#f1f5f9e6', '#1d293de6'],
-    tinted: ['#e2e8f4', '#2c2e30'],
-  },
-  // the other 21 Looks: mauve, olive, mist, taupe and the 17 colour themes (generated, theme-values.ts)
-  ...THEME_VALUES,
-} as const satisfies Record<string, Record<string, Pair>>
+/** Per Look (all 26, generated in theme-values.ts): the colours of NAMES, each as [light, dark]. */
+export const VALUES = THEME_VALUES
 
 export type LookName = keyof typeof VALUES
 
 /** The palette's colour names, in order: `shadcn-<name>`. */
-export const NAMES = ['background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground', 'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground', 'accent', 'accent-foreground', 'destructive', 'border', 'input', 'ring', 'accent-50', 'input-30', 'input-50', 'input-80', 'muted-50', 'primary-5', 'primary-10', 'primary-20', 'primary-80', 'primary-90', 'ring-50', 'secondary-80', 'secondary-90', 'tinted'] as const
+export const NAMES = ['background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground', 'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground', 'accent', 'accent-foreground', 'destructive', 'border', 'input', 'ring', 'tinted', 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'sidebar', 'sidebar-foreground', 'sidebar-primary', 'sidebar-primary-fg', 'sidebar-accent', 'sidebar-accent-foreground', 'sidebar-border', 'sidebar-ring'] as const
 
 /** `--destructive` is the same in all five bases, so its opacity modifiers are shared constants, not palette colours (core caps a plug-in at 32 colours). `light` goes in the layer that applies; `dark` in the node's `dark` style layer. */
 export const DESTRUCTIVE_TINT: Record<10 | 20 | 30 | 40 | 60 | 80 | 90, { light: Hex; dark: Hex }> = {
@@ -209,9 +54,8 @@ export const TRANSPARENT: Hex = '#00000000'
 export const OVERLAY: Hex = '#00000080'
 
 export const NAME = (k: string) => {
-  const m = /^(.*?)(?:-(\d+))?$/.exec(k)!
-  const s = m[1].replace(/-/g, ' ')
-  return `${s[0].toUpperCase()}${s.slice(1)}${m[2] ? ` ${m[2]}%` : ''}`
+  const s = k === 'sidebar-primary-fg' ? 'sidebar primary foreground' : k.replace(/-/g, ' ')
+  return `${s[0].toUpperCase()}${s.slice(1)}`
 }
 
 /** The kit's colours (the neutral base) and Tailwind v4's shadows (xs, sm, md and lg). A Look sets every colour. */

@@ -248,7 +248,7 @@ for (const style of ['new-york', 'nova', 'rhea'] as const)
       const read = `({ panel: ${PANEL(NAV_PANEL)}, chevron: ${CHEVRON} })`
       // the length of the panel's own transition is its `ms`; a time 100 ms in is part-way only inside it (rhea's 350 ms; new-york's 150 and nova's 100 are read at a third of their length)
       const at = Math.round(ms / 3)
-      const opening = await frozen(page, CLICK_FIRST, read, at, `document.getAnimations().some((a) => a.effect.target === ${NAV_PANEL})`)
+      const opening = await frozen(page, CLICK_FIRST, read, at, `document.getAnimations().some((a) => a.effect.target === ${NAV_PANEL}) && document.getAnimations().some((a) => a.effect.target === document.querySelector('main button svg'))`) // the chevron's turn starts a frame or two after the panel's opening: the state follows the panel's enter-view
       const { panel, chevron } = opening.v
       assert.ok(panel.shown)
       assert.ok(panel.anims.length > 0 && panel.anims.every((a: { ms: number; ease: string }) => a.ms === ms && a.ease === EASE), JSON.stringify(panel.anims))
@@ -260,12 +260,13 @@ for (const style of ['new-york', 'nova', 'rhea'] as const)
       const end = await page.eval<{ panel: { scale: number; opacity: number }; chevron: { angle: number } }>(read)
       assert.deepEqual([end.panel.scale, end.panel.opacity], [1, 1])
       assert.ok(Math.abs(end.chevron.angle - 180) < 0.5, 'the chevron is at 180 degrees when open')
-      // the chevron alone, 100 ms into its 300
-      const turning = await frozen(page, CLICK_FIRST, CHEVRON, 100, `document.getAnimations().some((a) => a.effect.target === document.querySelector('main button svg'))`)
-      strictly(turning.v.angle, 0, 180, 'closing, 100 ms in: the chevron')
+      // the chevron turns back once the panel has closed (the state follows the panel's leave-view: gap popup-expanded-dark), on a normal clock: sampled every 8 ms for 1.5 s, it is seen part-way on a 300 ms transition on `smooth`
+      const turning = await page.eval<{ angle: number; anims: [number, string][] }[]>(`(async () => { ${CLICK_FIRST}; const s = document.querySelector('main button svg'); const out = []; const t0 = performance.now(); while (performance.now() - t0 < 1500) { const m = new DOMMatrix(getComputedStyle(s).transform); out.push({ angle: Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI), anims: document.getAnimations().filter((a) => a.effect.target === s).map((a) => [a.effect.getTiming().duration, a.effect.getTiming().easing]) }); await new Promise((r) => setTimeout(r, 8)) } return out })()`)
+      assert.ok(turning.some((t) => t.angle > 20 && t.angle < 160), 'closing: the chevron is seen part-way between 180 and 0')
+      assert.ok(turning.flatMap((t) => t.anims).every(([ms, ease]) => ms === 300 && ease === SMOOTH), JSON.stringify(turning.flatMap((t) => t.anims).slice(0, 3)))
+      assert.ok(turning.at(-1)!.angle < 0.5, 'closing: the chevron is back')
       await settle(page)
       assert.equal((await page.eval<{ panel: { shown: boolean } }>(read)).panel.shown, false, 'closed again')
-      assert.ok((await page.eval<{ chevron: { angle: number } }>(read)).chevron.angle < 0.5, 'the chevron is back')
       await reduce(page)
       await page.eval(`(() => { ${CLICK_FIRST}; return true })()`)
       const none = await page.eval<{ panel: { shown: boolean; scale: number; anims: unknown[] } }>(read)

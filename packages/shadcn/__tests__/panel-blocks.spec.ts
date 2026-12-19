@@ -82,7 +82,7 @@ for (const style of STYLES) {
     assert.equal(root.props?.as, 'nav')
     assert.equal(find(root, 'b1.chevron')!.props?.label, undefined, 'the trigger is named by its words, not Chevron')
     const tr = find(root, 'b1.trigger')!
-    assert.deepEqual([tr.props?.command, tr.props?.opens, tr.on!.map((t) => t.do)], ['toggle-popover', 'b1.panel', [{ toggle: 'menu' }]], 'a second click turns the chevron back at once; the panel corrects the state')
+    assert.deepEqual([tr.props?.command, tr.props?.opens, tr.on], ['toggle-popover', 'b1.panel', undefined], 'no click toggle: a reopen during the closing fires no enter-view, so a toggle would turn the state off under an open panel')
     const chevron = find(root, 'b1.chevron')!
     assert.deepEqual(chevron.style!.base!.transition, { what: 'transform', ms: 300, ease: 'smooth' })
     assert.deepEqual(chevron.style!.when!.map((w) => [w.state, w.is, w.decl.rotate]), [['menu', 'on', 180]])

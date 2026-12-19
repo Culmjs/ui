@@ -56,7 +56,7 @@ test('variant outline changes bg, border and the hover layer in one step', () =>
   assert.equal(before.style?.base?.border, undefined)
   assert.ok(after.style?.base?.border)
   assert.notDeepEqual(after.style?.hover?.bg, before.style?.hover?.bg)
-  assert.deepEqual(before.style?.hover, { bg: { style: 'shadcn-primary-90' } })
+  assert.deepEqual(before.style?.hover, { bg: { style: 'shadcn-primary', alpha: 0.9 } })
   assert.deepEqual(after.style?.hover, { bg: { style: 'shadcn-accent' }, color: { style: 'shadcn-accent-foreground' } })
   assert.equal(readSettings(registry, after).variant, 'outline')
 })
@@ -124,10 +124,10 @@ test('the eight sizes have shadcn heights and no phone layer, and every size rea
 
 test('the variants use palette colours, an opacity entry for a hover, and the tint constants for destructive', () => {
   const v = (name: string) => set(inserted(), 'variant', name).style!
-  assert.deepEqual(v('secondary').hover, { bg: { style: 'shadcn-secondary-80' } })
-  assert.deepEqual(v('outline').dark, { bg: { style: 'shadcn-input-30' }, borderColor: { style: 'shadcn-input' } })
+  assert.deepEqual(v('secondary').hover, { bg: { style: 'shadcn-secondary', alpha: 0.8 } })
+  assert.deepEqual(v('outline').dark, { bg: { style: 'shadcn-input', alpha: 0.3 }, borderColor: { style: 'shadcn-input' } })
   // Tailwind lists the ring before the shadow (ring-[3px] shadow-xs), and the first layer is on top: the other order differs by 75 px in the gate.
-  assert.deepEqual(v('outline').focus?.shadow, [{ x: 0, y: 0, blur: 0, spread: 3, color: { style: 'shadcn-ring-50' } }, { style: 'shadcn-shadow-xs' }])
+  assert.deepEqual(v('outline').focus?.shadow, [{ x: 0, y: 0, blur: 0, spread: 3, color: { style: 'shadcn-ring', alpha: 0.5 } }, { style: 'shadcn-shadow-xs' }])
   assert.deepEqual(v('outline').focus?.borderColor, { style: 'shadcn-ring' })
   assert.equal(v('destructive').hover?.bg, '#e7000be6')
   assert.equal(v('destructive').dark?.bg, '#ff646799')

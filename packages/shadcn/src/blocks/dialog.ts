@@ -1,5 +1,5 @@
-import type { BlockDef, Node, Setting } from '@culmjs/core'
-import { c, type Hex } from '../palette.ts'
+import type { BlockDef, Color, Node, Setting } from '@culmjs/core'
+import { c, ringOf, type Hex } from '../palette.ts'
 import { buttonKit } from './button.ts'
 import type { ButtonVariant } from '../styles/button.ts'
 import { fieldKit } from './field.ts'
@@ -57,17 +57,19 @@ export function dialogParts(style: StyleName) {
   const footerBase = (): Record<string, unknown> => ({ gap: 8, justify: 'end', ...(v.footer === 'band' ? band() : {}) })
 
   /**
-   * The modal dialog as the panel itself (core beta.10: `backdrop`, `maxHeight`, `closedby`, `opening` on a dialog layer). Shared with shadcn.alert-dialog, which passes no `closedby`: the dialog is `any` (Escape and a click outside close it, as Radix's Dialog does; a browser without `closedby` closes it on Escape only), and a modal dialog with no `closedby` is `closerequest`, which is Radix's AlertDialog.
+   * The modal dialog as the panel itself (core beta.10: `backdrop`, `maxHeight`, `closedBy`, `opening` on a dialog layer). Shared with shadcn.alert-dialog, which passes no `closedBy`: the dialog is `any` (Escape and a click outside close it, as Radix's Dialog does; a browser without `closedBy` closes it on Escape only), and a modal dialog with no `closedBy` is `closerequest`, which is Radix's AlertDialog.
    * `size: 13` is the width: the browser clamps a modal dialog to `max-width: calc(100% - 6px - 2em)` and core has no calc(), no auto width and no side inset that stretches a width (decl.ts: `width` is fit, fill or a size), so the font size is the one lever that gives shadcn's `calc(100% - 2rem)` (2em at 13 px is 26 px, plus the browser's 6, is 32). Every text, button and field below sets its own size (a unit test holds that), and a site whose `styles.textRange` starts above 13 refuses the block, and text a site adds inside with no size inherits the 13 (both costs: gap dialog-width-font-size).
    * `maxHeight: 2000px` replaces the browser's own `max-height: calc(100% - 6px - 2em)`: shadcn's content has no max height and core has no `none` (decl.ts: a size), so the largest size stands in; the box grows with its content, as shadcn's does; content taller than 2,000 px is squeezed (shadcn's has no limit). `overflow: visible` replaces the browser's `auto` on a modal dialog, which put the alert dialog's media square 11 px off.
    * No `inset`, `move` or `margin`: the browser centres a modal dialog (`inset: 0; margin: auto`), which draws shadcn's fixed 50% and half-size lift to the pixel. With `top: 50%` instead (the first try) a dialog taller than half the screen is pushed up by the over-constrained `bottom: 0` (Chrome 159: 62 px at 390 x 300).
    */
-  const layer = (name: string, inner: Node[], closedby?: 'any', width = v.width): Node => ({
+  const ring = v.edge === 'ring' ? ringOf(v.ring as 'card-ring') : undefined
+  const ringShadow = (color: Color) => [{ x: 0, y: 0, blur: 0, spread: 1, color }, ...(v.shadow === 'xl' ? shadowXl : [])]
+  const layer = (name: string, inner: Node[], closedBy?: 'any', width = v.width): Node => ({
     id: 'panel',
     kind: 'column',
     name,
     slot: { align: 'start' },
-    props: closedby ? { layer: 'dialog', closedby } : { layer: 'dialog' },
+    props: closedBy ? { layer: 'dialog', closedBy } : { layer: 'dialog' },
     style: {
       base: {
         width: px(width),
@@ -80,13 +82,14 @@ export function dialogParts(style: StyleName) {
         color: c(v.fg),
         ...(v.edge === 'border'
           ? { border: { width: 1, color: c('border') }, shadow: { style: 'shadcn-shadow-lg' } }
-          : { shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: c(v.ring) }, ...(v.shadow === 'xl' ? shadowXl : [])] }),
+          : { shadow: ringShadow(ring!.light) }),
         backdrop: v.backdrop,
         overflow: 'visible',
         opacity: 0,
         scale: 0.95,
         transition: { what: 'all', ms: v.ms, ease: 'out', opening: true },
       },
+      ...(ring?.dark ? { dark: { shadow: ringShadow(ring.dark) } } : {}),
       open: { opacity: 1, scale: 1 },
     },
     children: inner,
@@ -116,9 +119,9 @@ export function dialogKit(style: StyleName): BlockDef {
     name: 'Fields',
     slot: {},
     props: { formId: 'profile' },
-    // hidden at first, so `required: false`: a form or a field that the page hides is refused otherwise (validate/required.ts:234-256)
+    // an optional part (`fields`), absent at first: `required: false`, as a form the page might hide is refused otherwise (validate/required.ts:234-256)
     required: false,
-    style: { base: { gap: v.bodyGap, hidden: true } },
+    style: { base: { gap: v.bodyGap } },
     children: [demoField('fullname', 'Name', 'Name', 'name'), demoField('username', 'Username', 'Username', 'subject', 'username')],
   }
 
@@ -149,7 +152,7 @@ export function dialogKit(style: StyleName): BlockDef {
           slot: {},
           style: { base: footerBase(), phone: { direction: 'column' } },
           // DialogFooter's `showCloseButton` (false at first): a third button, the outline Close, last in the footer, so first on a phone (`flex-col-reverse`).
-          children: [closeButton('cancel', 'Cancel', 'Cancel', 'outline', 2), closeButton('save', 'Save changes', 'Save changes', 'default', 1), closeButton('dismiss', 'Close button', 'Close', 'outline', 0, true)],
+          children: [closeButton('cancel', 'Cancel', 'Cancel', 'outline', 2), closeButton('save', 'Save changes', 'Save changes', 'default', 1), closeButton('dismiss', 'Close button', 'Close', 'outline', 0)],
         },
         closeX(),
       ], 'any'),
@@ -164,8 +167,9 @@ export function dialogKit(style: StyleName): BlockDef {
     name: 'Dialog',
     category: 'containers',
     guide:
-      'A button that opens a modal dialog: dimmed backdrop, title, description, Cancel and Save changes, and a close X. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, saveLabel, showClose (the X), footerClose (outline Close), footerCloseLabel and fields (Name, Username; hidden); the footer buttons close it and take no link. Its text size of 13 only sets the width: text you add must set its own size. Escape, the buttons and the X close it.',
-    looks: [{ id: 'default', name: 'Default', tree }],
+      'A button that opens a modal dialog: dimmed backdrop, title, description, Cancel and Save changes, and a close X. Site only: a surface refuses a layer. Settings: label, title, description, cancelLabel, saveLabel, showClose (the X), footerClose (outline Close, absent until shown; footerCloseLabel works once it is), fields (Name, Username, absent until shown). Its text size of 13 only sets the width: text you add must set its own size. Escape, the buttons and the X close it.',
+    // the demo's fields and the third footer button are optional parts (core's `looks[].optional` and a `choose` option's `parts`): a page that does not show them does not carry their css (2.4 to 2.7 KB)
+    looks: [{ id: 'default', name: 'Default', tree, optional: ['body', 'dismiss'] }],
     settings: [
       text1('label', 'Trigger label', 'trigger.props.label'),
       text1('title', 'Title', 'title.props.runs'),
@@ -174,9 +178,9 @@ export function dialogKit(style: StyleName): BlockDef {
       text1('saveLabel', 'Save label', 'save.props.label'),
       // DialogContent's `showCloseButton` (the X, shown at first) and DialogFooter's (the outline Close button, hidden at first).
       { key: 'showClose', label: 'Close X', type: 'select', options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: '' }], actions: [{ do: 'show', nodes: ['close'] }] },
-      { key: 'footerClose', label: 'Footer close button', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['dismiss'] }] },
+      { key: 'footerClose', label: 'Footer close button', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'choose', options: { '': { parts: [] }, show: { parts: ['dismiss'] } }, default: '' }] },
       // the demo's Name and Username fields, between the header and the footer
-      { key: 'fields', label: 'Name and Username fields', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['body'] }] },
+      { key: 'fields', label: 'Name and Username fields', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'choose', options: { '': { parts: [] }, show: { parts: ['body'] } }, default: '' }] },
       text1('footerCloseLabel', 'Footer close label', 'dismiss.props.label'),
     ],
   }

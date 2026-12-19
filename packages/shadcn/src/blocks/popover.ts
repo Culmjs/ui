@@ -1,5 +1,5 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
-import { c } from '../palette.ts'
+import { c, ringOf } from '../palette.ts'
 import { popoverValues } from '../styles/popover.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
@@ -16,7 +16,9 @@ export function popoverKit(style: StyleName): BlockDef {
 
   const tree = (side: Side, align: Align): Node => {
     const at = anchoredPlace(side, align, 4)
-    const ring = { x: 0, y: 0, blur: 0, spread: 1, color: c('card-ring') }
+    const rg = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
+    const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
+    const darkOf = (shadow: any[]) => (rg.dark ? { dark: { shadow: [{ ...ring, color: rg.dark }, ...shadow] } } : {})
     const shadow = shadowOf(v.shadow)
     return openFill(style, {
       id: 'root',
@@ -44,6 +46,7 @@ export function popoverKit(style: StyleName): BlockDef {
               ...(v.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow: [ring, ...shadow] }),
               transition: { what: 'all', ms: v.ms, ease: 'ease', opening: true },
             },
+            ...(v.edge === 'ring' ? darkOf(shadow) : {}),
             open: at.open,
           },
           children: [

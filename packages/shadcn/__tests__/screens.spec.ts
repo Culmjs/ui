@@ -96,19 +96,22 @@ test('the addresses, words and the image are settings', () => {
   assert.match(button, /<a class="[^"]*" href="https:\/\/example\.com\/google">Login with Google<\/a>/)
 })
 
-// The password question. Core accepts a password field in a static form and posts it like any other field: to the form address of the build when there is one, else to the page itself.
-// Nothing in core masks or refuses it there. If core starts to refuse or protect it, this test fails: update the README Notes, the guide and the gap.
-test('a static form posts its password field, to the form address when the build has one: core does not protect it; the screen sends nothing as inserted', () => {
-  const edit = (root: Node) => {
-    const s = nodes(root).find((n) => n.id === 'x1.submit')!
-    ;(s.props as { type?: string }).type = 'submit'
+// The password question. Since core beta.10 a static form that holds a password does not compile when the host gives a form address (`links.form`), whatever its buttons are, unless the host also sets `links.passwords: true` (a form address that is a sign-in address).
+// With no form address it compiles and posts to its own page; a live (connected) form compiles anywhere. If core changes this rule, this test fails: update the README Notes and the guide.
+const compileWith = (name: string, links?: Record<string, unknown>) => {
+  const { registry, plugin, root } = insert('new-york', name)
+  const site = emptySite('Ada', plugin.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  site.pages[0].root.children = [root]
+  return compilePage(site, 'home', { registry, ...(links ? { links: { page: (x: string) => x, file: () => undefined, ...links } } : {}) } as never)
+}
+test('a static form with a password does not compile on a host with a form address, unless the host says passwords: the refusal is core\'s; a screen with no password compiles', () => {
+  for (const name of NAMES.filter((n) => !/-05$/.test(n))) {
+    const refused = compileWith(name, { form: () => '/mail' })
+    assert.ok(!refused.ok && refused.problems.some((x) => x.code === 'POLICY_VIOLATION'), `${name}: refused`)
+    assert.ok(compileWith(name).ok, `${name}: no form address compiles`)
+    assert.ok(compileWith(name, { form: () => '/mail', passwords: true }).ok, `${name}: passwords true compiles (nobody should set it to silence the refusal on a host that mails its forms)`)
   }
-  const mailed = page('new-york', 'login-01', [], { form: () => 'https://forms.example/post' }, edit)
-  assert.match(mailed, /<form class="[^"]*" action="https:\/\/forms\.example\/post" method="post">/)
-  assert.match(mailed, /type="password"/)
-  assert.match(mailed, /type="submit"/)
-  // as inserted: the same form has no submit button
-  assert.ok(!page('new-york', 'login-01', [], { form: () => 'https://forms.example/post' }).includes('type="submit"'))
+  for (const name of NAMES.filter((n) => /-05$/.test(n))) assert.ok(compileWith(name, { form: () => '/mail' }).ok, `${name}: no password, compiles`)
 })
 
 test('the guide carries the connection, in at most 500 characters with the screen\'s own words', () => {

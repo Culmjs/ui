@@ -57,9 +57,8 @@ Three more scripts, each reading `SHADCN_SRC` only (the pinned checkout) and wri
 
 ```sh
 export SHADCN_SRC=/path/to/shadcn-ui-at-c666d3cf
-node --import tsx scripts/parity/build-themes.mjs     # reference theme.css of the 24 themes, cells.html, src/theme-values.ts, src/styles/theme-extra.ts
+node --import tsx scripts/parity/build-themes.mjs     # reference theme.css of the 24 themes, cells.html, src/theme-values.ts (all 26 Looks)
 node --import tsx scripts/parity/build-colors.mjs     # scripts/parity/tailwind-colors.json: the 26 Tailwind palettes as /colors shows them
-chrome-slot.sh node --import tsx scripts/parity/paint-secondary-mix.mts   # secondary-mix.json: what Chrome paints for color-mix(), per Look (--check compares)
 ```
 
 - `build-themes.mjs` reads `apps/v4/registry/themes.ts` (7 base colours, 17 colour themes), applies a colour theme over the neutral base as shadcn's create page does (`merge-theme.ts`: `{ ...base, ...theme }`), and writes one `packages/base/gate/reference/shadcn-themes/<name>.theme.css` per theme, values verbatim, plus the palette tables as literal hex. The 18 variables and the 13 opacity entries are converted as `palette.ts` does (`oklchToHex`); `tinted` is the primary's hue at 0.4 of its chroma. `secondary-mix.json` is painted, not computed, because Chrome's `color-mix()` differs from plain interpolation by a level.

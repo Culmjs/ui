@@ -140,15 +140,15 @@ test('surface: insertBlock and setBlockSetting apply, and the text is drawn', ()
   assert.ok(texts(s).includes('Card description'))
 })
 
-test('surface: shadcn.dialog is refused, first for the `required: false` of its hidden body (surface.required), and a block outside profile.blocks with surface.block', () => {
+test('surface: shadcn.dialog is refused for its layer and the commands (surface.overlay; its hidden body is an optional part, absent), and a block outside profile.blocks with surface.block', () => {
   const s = newSurface()
   const r = s.apply([{ op: 'insertBlock', tree: home, parent: 'homeroot', index: 0, block: 'shadcn.dialog', look: 'default', id: 'd1' } as never])
   assert.ok(!r.ok)
   console.log(`SPIKE dialog refusal: ${JSON.stringify(r.problems)}`)
   assert.ok(r.problems.length > 0)
   for (const p of r.problems) assert.equal(p.code, 'POLICY_VIOLATION')
-  // the body form is hidden at first, so it is `required: false` (validate/required.ts:234-256), and a surface batch cannot set required (ops/plan.ts:369): the batch is refused there, before the layer's overlay and height rules (dialog.spec.ts reads those on validateSite)
-  assert.deepEqual(r.problems.map((p) => [p.rule, p.nodeId]), [['surface.required', 'd1.body']])
+  // the body form is an optional part, absent at first (it was a hidden `required: false` form, which a surface batch cannot make: ops/plan.ts:369), so what refuses the dialog is its layer and the commands that open and close it (dialog.spec.ts reads those on validateSite)
+  assert.deepEqual(r.problems.map((p) => [p.rule, p.nodeId]), [['surface.overlay', 'd1.trigger'], ['surface.overlay', 'd1.panel'], ['surface.overlay', 'd1.cancel'], ['surface.overlay', 'd1.save'], ['surface.overlay', 'd1.close']])
   // shadcn.dialog is not in profile.blocks, and the refusal names the required rule only: no surface.block problem comes with it
   assert.ok(!profile.blocks.includes('shadcn.dialog'))
   assert.ok(r.problems.every((p) => p.rule !== 'surface.block'))

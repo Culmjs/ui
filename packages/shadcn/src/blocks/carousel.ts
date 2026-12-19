@@ -1,5 +1,5 @@
-import type { BlockDef, Decl, Node, Setting } from '@culmjs/core'
-import { c } from '../palette.ts'
+import type { BlockDef, Color, Decl, Node, Setting } from '@culmjs/core'
+import { c, ringOf } from '../palette.ts'
 import { cardValues } from '../styles/card.ts'
 import { carouselValues } from '../styles/carousel.ts'
 import type { StyleName } from '../styles/index.ts'
@@ -28,6 +28,8 @@ const round = (n: number) => Math.round(n * 10000) / 10000
 export function carouselKit(style: StyleName): BlockDef {
   const v = carouselValues[style]
   const card = cardValues[style]
+  const cardRing = card.edge === 'ring' ? ringOf(card.ring as 'card-ring') : undefined
+  const ringShadow = (color: Color) => [{ x: 0, y: 0, blur: 0, spread: 1, color }, ...(card.shadow ? [{ style: 'shadcn-shadow-sm' }] : [])]
   const { styleOf, sizes } = buttonKit(style)
   const box = (sizes[v.button].base as { width: { n: number } }).width.n // the button's border box (the clip draws its border inside it)
 
@@ -64,8 +66,9 @@ export function carouselKit(style: StyleName): BlockDef {
           color: c('card-foreground'),
           ...(card.edge === 'border'
             ? { border: { width: 1, color: c('border') }, shadow: { style: 'shadcn-shadow-sm' } }
-            : { shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: c(card.ring) }, ...(card.shadow ? [{ style: 'shadcn-shadow-sm' }] : [])] }),
+            : { shadow: ringShadow(cardRing!.light) }),
         },
+        ...(cardRing?.dark ? { dark: { shadow: ringShadow(cardRing.dark) } } : {}),
       },
       children: [
         {

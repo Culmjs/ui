@@ -34,7 +34,8 @@ const find = (root: Node, id: string): Node => {
   assert.ok(hit, id)
   return hit!
 }
-const hidden = (root: Node, id: string) => find(root, id).style?.base?.hidden === true
+// hidden, or absent: the toast's action is an optional part (the setting puts it in)
+const hidden = (root: Node, id: string) => { let hit: Node | undefined; walk(root, (n: Node) => void (n.id === `${root.id}.${id}` && (hit = n))); return !hit || hit.style?.base?.hidden === true }
 
 for (const id of ['shadcn.toast', 'shadcn.sonner', 'shadcn.carousel']) {
   test(`${id}: every look validates and compiles, and the guide stays within 500 characters`, () => {
@@ -47,7 +48,7 @@ for (const id of ['shadcn.toast', 'shadcn.sonner', 'shadcn.carousel']) {
 for (const id of ['shadcn.toast', 'shadcn.sonner']) {
   const word = id.replace('shadcn.', '')
   test(`${word}: a trigger opens the popover, a close or action button hides it, and the panel slides with an opening transition`, () => {
-    const root = make(id, 'default', 'x1')
+    const root = make(id, 'default', 'x1', { showAction: 'show' })
     const trigger = find(root, 'trigger')
     assert.deepEqual([trigger.props?.command, trigger.props?.opens], ['show-popover', 'x1.panel'])
     const panel = find(root, 'panel')
@@ -74,7 +75,7 @@ for (const id of ['shadcn.toast', 'shadcn.sonner']) {
   })
 
   test(`${word}: the text settings write the title, the description and the action label`, () => {
-    const root = make(id, 'default', 'x1', { title: 'Saved', description: 'All done', actionLabel: 'Redo', showAction: 'show' })
+    const root = make(id, 'default', 'x1', { title: 'Saved', description: 'All done', showAction: 'show', actionLabel: 'Redo' })
     assert.equal((find(root, 'title').props?.runs as { text: string }[])[0].text, 'Saved')
     assert.equal((find(root, 'description').props?.runs as { text: string }[])[0].text, 'All done')
     assert.equal(find(root, 'action').props?.label, 'Redo')

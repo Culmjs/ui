@@ -8,7 +8,7 @@ import ui, { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 import { sha } from './style-digests.ts'
 import { LOOK_ORDER, looks } from '../src/looks.ts'
-import { DESTRUCTIVE_TINT, palette, VALUES } from '../src/palette.ts'
+import { c, DESTRUCTIVE_TINT, NAMES, palette, VALUES } from '../src/palette.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -33,13 +33,13 @@ for (const [, name, body] of SOURCE.matchAll(/^### (\w+)\n\n```css\n([\s\S]*?)``
 const opacity = [...SOURCE.matchAll(/^\| ([a-z-]+-\d+) \| ([a-z-]+) \| (\d+) \| ([^|]+) \|/gm)].map(([, id, v, n, where]) => ({ id, v, n: Number(n), where: where.trim() }))
 const inPalette = opacity.filter((o) => o.where === 'palette')
 
-test('the 18 base colours, the 13 opacity entries, tinted and 4 shadows, all shadcn-*, each with a dark value; 32 colours, core\'s cap', () => {
+test('the 18 base colours, tinted, chart-1..5, the 8 sidebar colours and 4 shadows, all shadcn-*, each with a dark value; 32 colours, core\'s cap', () => {
   assert.equal(palette.namespace, 'shadcn')
   const colors = palette.colors!
   assert.equal(colors.length, 32)
   assert.ok(colors.length <= 32)
-  assert.deepEqual(colors.map((x) => x.id), [...BASE_VARS, ...inPalette.map((o) => o.id), 'tinted'].map((n) => `shadcn-${n}`))
-  assert.equal(inPalette.length, 13)
+  assert.deepEqual(colors.map((x) => x.id), [...BASE_VARS, ...NAMES.slice(18)].map((n) => `shadcn-${n}`))
+  assert.equal(inPalette.length, 13, 'SOURCE.md still lists the 13 opacity modifiers (now refs)')
   for (const x of colors) {
     assert.match(x.id, /^shadcn-/)
     assert.match(x.value, /^#[0-9a-f]{6}([0-9a-f]{2})?$/)
@@ -92,7 +92,18 @@ test('every value equals the oklch→hex of SOURCE.md\'s value', () => {
     const want = (id: string, lv: string, dv: string, n = 100) => [oklchToHex(lv, n), oklchToHex(dv, n)]
     const got = new Map(l.styles!.colors!.map((x) => [x.id, [x.value, x.darkValue]]))
     for (const v of BASE_VARS) assert.deepEqual(got.get(`shadcn-${v}`), want(v, light[v], dark[v]), `${b} ${v}`)
-    for (const o of inPalette) assert.deepEqual(got.get(`shadcn-${o.id}`), want(o.id, light[o.v], dark[o.v], o.n), `${b} ${o.id}`)
+    // an opacity modifier is a ref to its base colour at the alpha (no palette colour): the ref and the base colour give the value of SOURCE.md's table, the alpha to one level (the old entries were 8-bit hex)
+    for (const o of inPalette) {
+      assert.deepEqual(c(o.id), { style: `shadcn-${o.v}`, alpha: o.n / 100 }, o.id)
+      const base = got.get(`shadcn-${o.v}`)!
+      ;[0, 1].forEach((m) => {
+        const hx = (x: string) => [0, 2, 4, 6].map((i) => (x.length >= 3 + i ? parseInt(x.slice(1 + i, 3 + i), 16) : 255))
+        const [br, bg, bb, ba] = hx(base[m]!)
+        const [wr, wg, wb, wa] = hx(want(o.id, light[o.v], dark[o.v], o.n)[m])
+        assert.deepEqual([br, bg, bb], [wr, wg, wb], `${b} ${o.id} colour`)
+        assert.ok(Math.abs((ba * o.n) / 100 - wa) <= 1, `${b} ${o.id} alpha: ${(ba * o.n) / 100} against ${wa}`)
+      })
+    }
     // shadcn-tinted is `oklch(from var(--primary) 0.93 calc(c*0.4) h)` (0.3 in dark): the primary's chroma and hue at a fixed lightness
     const tinted = (primary: string, lightness: number) => { const [, , C, H] = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(primary)!; return oklchToHex(`oklch(${lightness} ${Number(C) * 0.4} ${H})`) }
     assert.deepEqual(got.get('shadcn-tinted'), [tinted(light.primary, 0.93), tinted(dark.primary, 0.3)], `${b} tinted`)
@@ -113,8 +124,8 @@ test('DESTRUCTIVE_TINT equals the oklch→hex of --destructive at each opacity, 
 })
 
 test('a translucent variable keeps its alpha under an opacity modifier (dark input 15% x 30% = 4.5%)', () => {
-  assert.equal(VALUES.neutral['input-30'][1], '#ffffff0b') // round(0.045 x 255) = 11 = 0x0b
-  assert.equal(VALUES.neutral['input-30'][0], '#e5e5e54d') // opaque light input, 30% = 0x4d
+  assert.equal(VALUES.neutral.input[1], '#ffffff26') // 15%
+  assert.deepEqual(c('input-30'), { style: 'shadcn-input', alpha: 0.3 }) // core: color-mix(in oklab, var(--input) 30%, transparent) = 4.5% in dark, as Tailwind's
   assert.equal(VALUES.neutral.border[1], '#ffffff1a')
 })
 
@@ -180,10 +191,11 @@ test('restore undoes it', async () => {
 
 // The five Looks the plug-in had before W1.B (neutral, stone, zinc, gray, slate) are byte for byte what they were, in each style: a digest of each Look as `makePlugin(style)` lists it, recorded from e801d98.
 // This is why New York's plug-in digest moved with a README Migration line and no block version bump: only the Looks list grew.
+// re-recorded in the palette swap round (the 13 opacity entries left the palette, chart-1..5 and the sidebar colours joined it)
 const OLD_FIVE: Record<StyleName, Record<string, string>> = {
-  'new-york': { 'shadcn-neutral': 'afffa0f45020', 'shadcn-stone': '873b62a3a45e', 'shadcn-zinc': '072e72985a6a', 'shadcn-gray': '58aa7535b643', 'shadcn-slate': '068f83b0b5a7' },
-  nova: { 'shadcn-neutral': '72500bbcefd4', 'shadcn-stone': 'd3809c8a226e', 'shadcn-zinc': '38796a5342c4', 'shadcn-gray': '1f0c3291e70a', 'shadcn-slate': 'a4af337798f3' },
-  rhea: { 'shadcn-neutral': 'fd51c0ab4b50', 'shadcn-stone': 'e82b73776699', 'shadcn-zinc': '32622e597298', 'shadcn-gray': '9edfeb771f76', 'shadcn-slate': '7f09062478ea' },
+  'new-york': { 'shadcn-neutral': '4e699e4e2b79', 'shadcn-stone': 'c8143336129a', 'shadcn-zinc': '4b10fd0d6966', 'shadcn-gray': '4a139083baec', 'shadcn-slate': '4a74a33c70fe' },
+  nova: { 'shadcn-neutral': '4e699e4e2b79', 'shadcn-stone': 'c8143336129a', 'shadcn-zinc': '4b10fd0d6966', 'shadcn-gray': '4a139083baec', 'shadcn-slate': '4a74a33c70fe' },
+  rhea: { 'shadcn-neutral': '4e699e4e2b79', 'shadcn-stone': 'c8143336129a', 'shadcn-zinc': '4b10fd0d6966', 'shadcn-gray': '4a139083baec', 'shadcn-slate': '4a74a33c70fe' },
 }
 test('looks: the five Looks of before the themes round are unchanged in every style (so a plug-in that only added Looks needs no block version bump)', () => {
   for (const [style, expected] of Object.entries(OLD_FIVE) as [StyleName, Record<string, string>][]) {

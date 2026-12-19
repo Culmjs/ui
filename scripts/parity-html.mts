@@ -99,10 +99,10 @@ function apply(){
     if(f.dataset.src!==src){f.dataset.src=src;delete f.dataset.loaded;if(f.getAttribute('src'))f.src=src}
     else if(f.dataset.loaded)theme(f)
     const n=c.querySelector('.pickcap');if(!n)continue
-    const built=c.dataset.builtIn.split(' ').includes(st),drawn=c.dataset.drawn.split(' ').includes(st);c.dataset.picked=pick.style==='shows'||c.dataset.status!=='have'||built?'':'other'
+    const built=(c.dataset.builtIn||'').split(' ').includes(st),drawn=(c.dataset.drawn||'').split(' ').includes(st);c.dataset.picked=pick.style==='shows'||c.dataset.status!=='have'||!c.dataset.frame||built?'':'other'
     n.textContent=c.dataset.status!=='have'||pick.style==='shows'?'':built?'Built in '+W[st]+'.':drawn?'Drawn in '+W[st]+', not yet counted as built there.':'Not built in '+W[st]+' yet: the frame is New York\\u2019s drawing.'
   }
-  const p=D.getElementById('pickcount');if(p){const cells=[...D.querySelectorAll('article.cell[data-status=have]')];const n=cells.filter((c)=>c.dataset.builtIn.split(' ').includes(styleOf(c))).length;p.textContent=pick.style==='shows'?'':' · '+n+' of '+cells.length+' built cells are drawn in '+W[pick.style]}
+  const p=D.getElementById('pickcount');if(p){const cells=[...D.querySelectorAll('article.cell[data-status=have][data-frame]')];const n=cells.filter((c)=>(c.dataset.builtIn||'').split(' ').includes(styleOf(c))).length;p.textContent=pick.style==='shows'?'':' · '+n+' of '+cells.length+' built cells are drawn in '+W[pick.style]}
 }
 for(const [id,k] of [['pick-style','style'],['pick-theme','theme'],['pick-scheme','scheme']]){const s=sel(id);s.value=pick[k];s.addEventListener('change',()=>{pick[k]=s.value;try{localStorage.setItem(KEY,JSON.stringify(pick))}catch(e){}apply()})}
 apply()
