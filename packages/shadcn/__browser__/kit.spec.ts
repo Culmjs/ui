@@ -53,9 +53,19 @@ test('folder site: culm check on the controls page finds nothing but the allowed
     await removeSite(site)
   }
 })
-// The controls' other half, a page of its own since the controls took a transition (the two halves together are over core's css ceiling): the inputs (rest, number, date), the textarea, the select, the input group and the tick box of a plain form, then the radio group and the switch. culm check finds only the input group's Action button (62 x 24 on a phone), which the kit allows by name.
+// The controls' other half, a page of its own since the controls took a transition (the two halves together are over core's css ceiling): the inputs (rest, number, date), the textarea, the select, and the input group of a plain form; the tick box, the radio group and the switch are on a third (they are drawn since W2 t1). culm check finds only the input group's Action button (62 x 24 on a phone), which the kit allows by name.
 test('folder site: culm check on the fields page finds nothing but the allowed input-group action (24 px)', async () => {
   const site = await kitSite(undefined, false, false, 'fields')
+  try {
+    const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
+    assert.equal(r.status, 0, r.stdout + r.stderr)
+    assert.match(r.stdout, /: (\d+) findings \((\1) allowed\), 0 not measured\.|: 0 findings, 0 not measured\./)
+  } finally {
+    await removeSite(site)
+  }
+})
+test('folder site: culm check on the ticks page finds nothing: the radio group, the tick box and the switch', async () => {
+  const site = await kitSite(undefined, false, false, 'ticks')
   try {
     const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
     assert.equal(r.status, 0, r.stdout + r.stderr)

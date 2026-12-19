@@ -134,7 +134,7 @@ const controlsChildren = () => [
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
-// the controls' other half: the plain form of every text control and the form of the tick boxes. Split from the page above when the controls took a transition (task M2): the two together are 16,893 B, 893 over core's ceiling (split, not trimmed).
+// the controls' other half: the plain form of every text control. Split from the page above when the controls took a transition (task M2): the two together are 16,893 B, 893 over core's ceiling (split, not trimmed).
 const fieldsChildren = () => [
   {
     kind: 'column',
@@ -148,25 +148,38 @@ const fieldsChildren = () => [
         style: { base: { gap: 12 } },
         children: [
           { block: 'shadcn.input', id: 'fld1', label: 'Your name' },
-          // the text controls keep their own names (name), which they may share; a chosen Posts as name must be unique in the form, so only the select takes one (email), leaving subject free for the tick box below
+          // the text controls keep their own names (name), which they may share; a chosen Posts as name must be unique in the form, so only the select takes one (email), leaving subject free
           { block: 'shadcn.input', id: 'num1', type: 'number', label: 'Guests' },
           { block: 'shadcn.input', id: 'date1', type: 'date', label: 'Arrival' },
           { block: 'shadcn.input-group', id: 'grp1', look: 'end' },
           { block: 'shadcn.native-select', id: 'sel1', label: 'Topic', posts: 'email' },
           { block: 'shadcn.textarea', id: 'msg1', label: 'Message' },
-          // a block cannot take children, so the tick box goes in this plain form; it posts as subject, which fld1 (name) leaves free
-          { block: 'shadcn.checkbox', id: 'agree1', label: 'I agree to be contacted' },
           { block: 'shadcn.button', id: 'send2', label: 'Send' },
         ],
       },
+    ],
+  },
+  { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
+]
+
+// the tick controls on a page of their own since they are drawn (W2 t1): with the text controls they are 17,281 B, over core's ceiling (split, not trimmed)
+const ticksChildren = () => [
+  {
+    // side by side with a label: the rule all-stacked wants one row
+    kind: 'row',
+    id: 'ticks',
+    style: { base: { ...wide, gap: 16, wrap: true, align: 'start' } },
+    children: [
+      { block: 'shadcn.label', id: 'lab3', text: 'Your choices' },
       {
-        // a tick box, a radio group and a switch each need a posted name no other control in their form uses, and a form has four: this form holds the radio group and the switch
+        // a tick box, a radio group and a switch each need a posted name no other control in their form uses, and a form has four: this form holds one of each
         kind: 'form',
         id: 'form3',
         props: { formId: 'choices' },
         style: { base: { gap: 12 } },
         children: [
           { block: 'shadcn.radio-group', id: 'rad1', label: 'Plan', posts: 'name' },
+          { block: 'shadcn.checkbox', id: 'agree1', label: 'I agree to be contacted', posts: 'email' },
           { block: 'shadcn.switch', id: 'sw1', label: 'Airplane mode' },
         ],
       },
@@ -175,8 +188,8 @@ const fieldsChildren = () => [
   { kind: 'divider', id: 'accent', style: { base: { border: { width: 2, color: 'brand' } } } },
 ]
 
-/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `controls` the page holds the form controls instead (`controlsChildren`), with `'fields'` their other half (`fieldsChildren`). With `overlays` the page holds the dialog, with `'alert'` the alert dialog (`overlaysChildren`). With `pagination` the page holds the pagination (`pagesChildren`). With `navigation` the page holds the navigation blocks instead (`navChildren`: the button groups and the breadcrumb). With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action), the small button and the contact form too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
-export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false, display = false, controls: boolean | 'fields' = false, navigation = false, pagination = false, overlays: boolean | 'alert' = false): Promise<string> {
+/** A folder site (`culm init`) with the kit as its only plug-in and one page holding a button and a card. With `controls` the page holds the form controls instead (`controlsChildren`), with `'fields'` the text controls (`fieldsChildren`), with `'ticks'` the tick controls (`ticksChildren`). With `overlays` the page holds the dialog, with `'alert'` the alert dialog (`overlaysChildren`). With `pagination` the page holds the pagination (`pagesChildren`). With `navigation` the page holds the navigation blocks instead (`navChildren`: the button groups and the breadcrumb). With `display` the page holds the display blocks instead (`displayChildren`): every variant of badge and alert, so `culm check` reads each fill and its text; the kit page has no room for them under core's 16,000 byte css ceiling. With `full` the page holds the heaviest two cards (with-card-action and with-action), the small button and the contact form too: that page is over core's 16,000 byte css ceiling (weight.spec.ts), so a project built on it does not build. Remove it with `rm(dir, { recursive: true, force: true })`. */
+export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = false, display = false, controls: boolean | 'fields' | 'ticks' = false, navigation = false, pagination = false, overlays: boolean | 'alert' = false): Promise<string> {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
   try {
@@ -201,7 +214,7 @@ export async function kitSite(plugins: string[] = ['@culmjs/ui-shadcn'], full = 
             kind: 'column',
             name: 'Page',
             style: { base: { padding: [40, 16, 40, 16], align: 'center', gap: 16 } },
-            children: overlays ? overlaysChildren(overlays === 'alert') : display ? displayChildren() : controls === 'fields' ? fieldsChildren() : controls ? controlsChildren() : navigation ? navChildren() : pagination ? pagesChildren() : [
+            children: overlays ? overlaysChildren(overlays === 'alert') : display ? displayChildren() : controls === 'fields' ? fieldsChildren() : controls === 'ticks' ? ticksChildren() : controls ? controlsChildren() : navigation ? navChildren() : pagination ? pagesChildren() : [
               // sticky holds only inside its parent, so the reading bar sits first in the page column, over the site header
               { block: 'shadcn.progress', id: 'prog2', look: 'reading' },
               // the shapes `culm init` writes: sections in a centred inner column, so the blocks sit in a row below a hero
