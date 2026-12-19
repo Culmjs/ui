@@ -75,7 +75,7 @@ test('the settings are written and read back: trigger label, title, description,
 
 // The guide says Cancel takes no link and Continue is a link: Cancel is a close command (a command and a link cannot go together, validate/tree.ts:2013), Continue an <a>.
 test('Cancel closes the dialog and has no link setting; Continue is a link to the home page at first and an <a> on the page', () => {
-  assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['actionLabel', 'actionLink', 'actionVariant', 'cancelLabel', 'cancelVariant', 'description', 'icon', 'label', 'size', 'title'])
+  assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['actionLabel', 'actionLink', 'actionVariant', 'cancelLabel', 'cancelVariant', 'description', 'label', 'media', 'size', 'title'], 'icon reads back once the media is shown')
   const root = inserted()
   assert.deepEqual(find(root, 'ad1.action')!.props, { label: 'Continue', link: { page: '/' } })
   find(root, 'ad1.cancel')!.props!.link = { page: '/' }
@@ -191,11 +191,14 @@ test('size sm writes a 320 px content, a centred header and a two column footer;
 // AlertDialogMedia: `mb-2 inline-flex size-16 items-center justify-center rounded-md bg-muted`, its svg size-8; hidden at first, shown by `media`, named by `icon`.
 test('the media is a hidden 64 px muted square with a 32 px icon, shown by the media setting and named by the icon setting', () => {
   const root = inserted()
-  const media = find(root, 'ad1.media')!
-  assert.deepEqual([media.style!.base!.hidden, media.style!.base!.width, media.style!.base!.height, media.style!.base!.radius, media.style!.base!.bg, media.style!.base!.margin], [true, { n: 64, unit: 'px' }, { n: 64, unit: 'px' }, 8, { style: 'shadcn-muted' }, [0, 0, 8, 0]])
-  assert.deepEqual([find(root, 'ad1.icon')!.props!.name, find(root, 'ad1.icon')!.style!.base!.size], ['bell', 32])
+  // an optional part: absent at first, so not in the page; `media` puts it in and `icon` names it
+  assert.equal(find(root, 'ad1.media'), undefined)
+  assert.deepEqual([readSettings(registry, root).media, readSettings(registry, set(root, 'media', 'show')).media], ['', 'show'])
+  const media = find(set(root, 'media', 'show'), 'ad1.media')!
+  assert.deepEqual([media.style!.base!.hidden, media.style!.base!.width, media.style!.base!.height, media.style!.base!.radius, media.style!.base!.bg, media.style!.base!.margin], [undefined, { n: 64, unit: 'px' }, { n: 64, unit: 'px' }, 8, { style: 'shadcn-muted' }, [0, 0, 8, 0]])
+  assert.deepEqual([find(set(root, 'media', 'show'), 'ad1.icon')!.props!.name, find(set(root, 'media', 'show'), 'ad1.icon')!.style!.base!.size], ['bell', 32])
+  assert.deepEqual(set(set(root, 'media', 'show'), 'media', ''), root)
   const shown = set(set(root, 'media', 'show'), 'icon', 'mail')
-  assert.equal(find(shown, 'ad1.media')!.style!.base!.hidden, undefined)
   assert.equal(find(shown, 'ad1.icon')!.props!.name, 'mail')
   assert.deepEqual(validateSite(siteWith(shown), registry), [])
   const page = compilePage(siteWith(shown), 'home', { registry })

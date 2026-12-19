@@ -46,10 +46,10 @@ const SEL = {
   header: '[data-slot=dialog-header], dialog > :nth-child(1)',
   title: '[data-slot=dialog-title], dialog h2',
   description: '[data-slot=dialog-description], dialog h2 + p',
-  footer: '[data-slot=dialog-footer], dialog > :nth-child(3)',
-  cancel: '[data-slot=dialog-footer] > :nth-child(1), dialog > :nth-child(3) > :nth-child(1)',
-  save: '[data-slot=dialog-footer] > :nth-child(2), dialog > :nth-child(3) > :nth-child(2)',
-  close: '[data-slot=dialog-content] > [data-slot=dialog-close], dialog > :nth-child(4)',
+  footer: '[data-slot=dialog-footer], dialog > :nth-last-child(2)',
+  cancel: '[data-slot=dialog-footer] > :nth-child(1), dialog > :nth-last-child(2) > :nth-child(1)',
+  save: '[data-slot=dialog-footer] > :nth-child(2), dialog > :nth-last-child(2) > :nth-child(2)',
+  close: '[data-slot=dialog-content] > [data-slot=dialog-close], dialog > :nth-last-child(1)',
 }
 const run = (reference: string, culm: string, selector: string, states: State[], opts: { click?: string[]; focus?: string } = {}) => gate({ reference, culm, selector, states, ...opts })
 
@@ -137,7 +137,7 @@ test('the content is 512 px at most and the header and footer change at 600 px h
         await p.click(b.x, b.y)
         await new Promise((r) => setTimeout(r, 400)) // the dialog zooms from 95% for 200 ms: read it settled
       }
-      return await p.eval<string>(`(() => { const c = document.querySelector(${culm ? "'dialog'" : "'[data-slot=dialog-content]'"}); const h = c.children[0]; const f = c.children[${culm ? 2 : 1}]; const a = f.children[0].getBoundingClientRect(), b = f.children[1].getBoundingClientRect(); return [Math.round(c.getBoundingClientRect().width), getComputedStyle(h).textAlign.replace('start', 'left'), a.top < b.top - 1 ? 'a above b' : b.top < a.top - 1 ? 'b above a' : 'row'].join(' ') })()`)
+      return await p.eval<string>(`(() => { const c = document.querySelector(${culm ? "'dialog'" : "'[data-slot=dialog-content]'"}); const h = c.children[0]; const f = c.children[1]; /* the footer follows the header (the body is an optional part, absent here) */ const a = f.children[0].getBoundingClientRect(), b = f.children[1].getBoundingClientRect(); return [Math.round(c.getBoundingClientRect().width), getComputedStyle(h).textAlign.replace('start', 'left'), a.top < b.top - 1 ? 'a above b' : b.top < a.top - 1 ? 'b above a' : 'row'].join(' ') })()`)
     } finally {
       await p.close()
     }
@@ -169,7 +169,7 @@ const settingsPage = (settings: Record<string, string>): string =>
 const referenceOf = async (file: string) => buildReference(readFileSync(new URL(file, REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
 const FIGS_DISMISS = [516, 2362, 516, 516, 2362, 516, 1464, 10884, 1464]
 const FIGS_DISMISS_DARK = [2362, 2362, 10884]
-const DISMISS = '[data-slot=dialog-footer] > :nth-child(3), dialog > :nth-child(3) > :nth-child(3)'
+const DISMISS = '[data-slot=dialog-footer] > :nth-child(3), dialog > :nth-last-child(2) > :nth-child(3)'
 for (const name of ['content', 'footer', 'cancel', 'save'] as const)
   test(`open dialog with the footer close button: ${name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
     const cells = await run(await referenceOf('dialog-footer-close-open.html'), settingsPage({ footerClose: 'show' }), SEL[name], REST, { click: OPEN })
@@ -219,7 +219,7 @@ const FORM_SEL = {
   username: '[data-slot=dialog-content] > .gap-4 > :nth-child(2), dialog > form > label:nth-last-child(1)',
   nameInput: '[data-slot=dialog-content] > .gap-4 > :nth-child(1) > input, dialog > form > label:nth-last-child(2) > input',
   usernameInput: '[data-slot=dialog-content] > .gap-4 > :nth-child(2) > input, dialog > form > label:nth-last-child(1) > input',
-  footer: '[data-slot=dialog-footer], dialog > :nth-child(3)',
+  footer: '[data-slot=dialog-footer], dialog > :nth-last-child(2)',
 }
 for (const name of ['content', 'header', 'body', 'name', 'username', 'footer'] as const)
   test(`open dialog with the demo's body: ${name} matches shadcn at rest in every cell (the rows' label gap at 4 px)`, { timeout: 180_000 }, async (t) => {

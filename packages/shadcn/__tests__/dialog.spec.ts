@@ -36,6 +36,9 @@ const inserted = (rootId = 'd1'): Node => {
   return r.root
 }
 
+// the demo's fields and the third footer button are optional parts: the settings `fields` and `footerClose` put them in
+const everything = (rootId = 'd1'): Node => set(set(inserted(rootId), 'fields', 'show'), 'footerClose', 'show')
+
 const set = (root: Node, key: string, value: Parameters<typeof applySetting>[3]) => {
   const r = applySetting(registry, root, key, value)
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
@@ -82,7 +85,7 @@ test('a surface refuses it: the layer and the commands that open or close it (su
   t.diagnostic(JSON.stringify(problems))
   assert.deepEqual(
     problems.map((p) => [p.code, p.rule, p.nodeId]),
-    [['trigger', 'surface.overlay'], ['panel', 'surface.overlay'], ['username', 'surface.post'], ['cancel', 'surface.overlay'], ['save', 'surface.overlay'], ['dismiss', 'surface.overlay'], ['close', 'surface.overlay']].map(([id, rule]) => ['POLICY_VIOLATION', rule, `d1.${id}`]),
+    [['trigger', 'surface.overlay'], ['panel', 'surface.overlay'], ['cancel', 'surface.overlay'], ['save', 'surface.overlay'], ['close', 'surface.overlay']].map(([id, rule]) => ['POLICY_VIOLATION', rule, `d1.${id}`]),
   )
 })
 
@@ -96,7 +99,9 @@ test('the settings are written and read back: trigger label, title, description 
 
 // The guide says the two buttons take no link: core used to refuse a button with a command and a link; beta10 allows it for close.
 test('Cancel and Save changes have no link setting, and a link written on one is allowed by core now (a close command may also follow a link)', () => {
-  assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['cancelLabel', 'description', 'footerCloseLabel', 'label', 'saveLabel', 'title'])
+  // footerClose and fields read back (a choice of optional parts); footerCloseLabel is left out until the Close button is there
+  assert.deepEqual(Object.keys(readSettings(registry, inserted())).sort(), ['cancelLabel', 'description', 'fields', 'footerClose', 'label', 'saveLabel', 'title'])
+  assert.deepEqual(Object.keys(readSettings(registry, everything())).sort(), ['cancelLabel', 'description', 'fields', 'footerClose', 'footerCloseLabel', 'label', 'saveLabel', 'title'])
   const root = inserted()
   find(root, 'd1.cancel')!.props!.link = { page: '/' }
   // core beta10 (CHANGELOG: a button that closes a dialog may also follow its link): a close command with a link is allowed now; the kit still offers no link setting
@@ -112,11 +117,9 @@ const buttonOf = (variant: string): Node => {
   return set.root
 }
 test('the trigger is the outline button, Cancel the outline and Save changes the default button, as shadcn.button draws them', () => {
-  const root = inserted()
+  const root = everything()
   for (const [id, variant] of [['d1.trigger', 'outline'], ['d1.cancel', 'outline'], ['d1.save', 'default'], ['d1.dismiss', 'outline']] as const) {
     const { phone, ...style } = find(root, id)!.style!
-    // the footer's Close button is hidden at first: the one thing its style adds to the shadcn button's
-    if (id === 'd1.dismiss') assert.equal(style.base!.hidden, true), delete style.base!.hidden
     assert.deepEqual(style, buttonOf(variant).style, id)
     assert.notEqual(find(root, id)!.style, buttonOf(variant).style)
     if (id !== 'd1.trigger') assert.deepEqual(phone, { width: 'fill', order: { 'd1.cancel': 2, 'd1.save': 1, 'd1.dismiss': 0 }[id] }, `${id} on a phone: full width, in the order flex-col-reverse gives (Close, Save changes, Cancel)`)
@@ -145,7 +148,7 @@ test('the dialog IS the panel: shadcn\'s numbers (24 padding, 16 gap, 10 px corn
   assert.equal(b.backdrop, OVERLAY)
   assert.equal(OVERLAY, '#00000080')
   assert.ok(!JSON.stringify(root).includes('verlay'), 'no overlay node and no Overlay name')
-  assert.deepEqual(panel.children!.map((n) => n.id), ['d1.header', 'd1.body', 'd1.footer', 'd1.close'], 'the parts are the dialog\'s own children: no content node')
+  assert.deepEqual(panel.children!.map((n) => n.id), ['d1.header', 'd1.footer', 'd1.close'], 'the parts are the dialog\'s own children: no content node, and the optional body is absent')
   assert.equal(find(root, 'd1.content'), undefined)
 })
 
@@ -159,7 +162,7 @@ test('the close X is a 16 px square with a close icon, shadcn\'s 70% opacity and
 })
 
 test('the colours are palette tokens and the two named literals (TRANSPARENT, OVERLAY: the backdrop)', () => {
-  const json = JSON.stringify(inserted())
+  const json = JSON.stringify(everything())
   const hex = json.match(/#[0-9a-fA-F]{6,8}/g) ?? []
   assert.deepEqual([...new Set(hex)].sort(), [OVERLAY, TRANSPARENT].sort())
 })
@@ -175,17 +178,21 @@ test('it is the shadcn.dialog guide: 500 characters or fewer, says it is site on
 // Only the trigger is drawn on a closed page, so it is the only button culm check reads: it has the tap-target allow. Cancel, Save changes and the footer Close are 36 px but never read (no entry: the allow list is what check measured); the close X is 16 px, under the 24 px floor (gap tap-floor).
 test('the trigger is the one button of the block with a tap-target allow: the others are not drawn closed, and the close X is under the floor', () => {
   const walk = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(walk)]
-  const buttons = walk(inserted()).filter((n) => n.kind === 'button').map((n) => n.id.replace(/^d1\./, ''))
+  const buttons = walk(everything()).filter((n) => n.kind === 'button').map((n) => n.id.replace(/^d1\./, ''))
   assert.deepEqual(buttons.sort(), ['cancel', 'close', 'dismiss', 'save', 'trigger'])
   assert.deepEqual(ui.allow!.filter((a) => a.block === 'shadcn.dialog'), [{ rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' }])
 })
 
 // DialogContent's showCloseButton (the X, shown at first) and DialogFooter's (the outline Close button, hidden at first).
-test('the X is shown and the footer Close hidden at first; the settings swap them, and the label of the footer Close is a setting', () => {
+test('the X is shown and the footer Close absent at first; the settings swap them, and the label of the footer Close is a setting', () => {
   const root = inserted()
   assert.equal(find(root, 'd1.close')!.style!.base!.hidden, undefined)
-  assert.equal(find(root, 'd1.dismiss')!.style!.base!.hidden, true)
-  assert.deepEqual([find(root, 'd1.dismiss')!.props!.label, find(root, 'd1.dismiss')!.props!.command], ['Close', 'close'])
+  assert.equal(find(root, 'd1.dismiss'), undefined, 'an optional part: not in the tree, so not in the page')
+  assert.equal(readSettings(registry, root).footerClose, '')
+  const shown = set(root, 'footerClose', 'show')
+  assert.deepEqual([find(shown, 'd1.dismiss')!.props!.label, find(shown, 'd1.dismiss')!.props!.command], ['Close', 'close'])
+  assert.equal(readSettings(registry, shown).footerClose, 'show')
+  assert.deepEqual(set(shown, 'footerClose', ''), root)
   const both = set(set(set(root, 'showClose', ''), 'footerClose', 'show'), 'footerCloseLabel', 'Done')
   assert.equal(find(both, 'd1.close')!.style!.base!.hidden, true)
   assert.equal(find(both, 'd1.dismiss')!.style!.base!.hidden, undefined)
@@ -202,15 +209,15 @@ test('the close X fades its opacity over 150 ms (transition-opacity), 70% to 100
 // K6: the demo's body, between the header and the footer. A core field must sit in a form (validate/tree.ts:1688-1692), so the body is a form; it is hidden at first (the reference dialog-open.html has no body), which needs `required: false` (validate/required.ts).
 test('dialog body holds the demo\'s Name and Username fields in a grid gap-4', () => {
   const root = inserted()
-  assert.deepEqual(find(root, 'd1.panel')!.children!.map((n) => n.id), ['d1.header', 'd1.body', 'd1.footer', 'd1.close'], 'the body is between the header and the footer')
-  const body = find(root, 'd1.body')!
-  assert.deepEqual([body.kind, body.style!.base!.gap, body.style!.base!.hidden, body.required], ['form', 16, true, false])
+  assert.deepEqual(find(root, 'd1.panel')!.children!.map((n) => n.id), ['d1.header', 'd1.footer', 'd1.close'], 'an optional part: absent at first')
+  const shown = set(root, 'fields', 'show')
+  assert.deepEqual(find(shown, 'd1.panel')!.children!.map((n) => n.id), ['d1.header', 'd1.body', 'd1.footer', 'd1.close'], 'the body is between the header and the footer')
+  const body = find(shown, 'd1.body')!
+  assert.deepEqual([body.kind, body.style!.base!.gap, body.style!.base!.hidden, body.required], ['form', 16, undefined, false])
   assert.deepEqual(body.children!.map((f) => [f.kind, f.props!.label, f.required]), [['field', 'Name', false], ['field', 'Username', false]])
   // a form's explicit post names are unique (validate/origins.ts:185-193)
   assert.deepEqual(body.children!.map((f) => f.props!.post), [undefined, 'username'])
-  assert.equal(readSettings(registry, root).fields, undefined, 'a show action does not read back')
-  const shown = set(root, 'fields', 'show')
-  assert.equal(find(shown, 'd1.body')!.style!.base!.hidden, undefined)
+  assert.deepEqual([readSettings(registry, root).fields, readSettings(registry, shown).fields], ['', 'show'], 'the choice reads back from the parts the tree holds')
   assert.deepEqual(set(shown, 'fields', ''), root)
   for (const r of [root, shown]) {
     assert.deepEqual(validateSite(siteWith(r), registry), [])
@@ -273,4 +280,19 @@ test('a site whose text range starts above 13 refuses the dialog at its panel\'s
   assert.deepEqual(validateSite(site, registry).map((p) => [p.rule ?? p.code, p.nodeId, p.message]), [['textRange', 'd1.panel', "A text size of 13 is outside the site's range of 14 to 48."]])
   site.styles = styles(13)
   assert.deepEqual(validateSite(site, registry), [])
+})
+
+// A dialog stored before the parts were optional holds both of them, hidden: it is still as inserted, reads the choice from the parts it holds, and a setting takes a part out.
+test('a dialog stored with the body and the Close button hidden is still as inserted, and the settings put them in and take them out', () => {
+  const hide = (n: Node, id: string): void => {
+    if (n.id === id) n.style = { ...n.style, base: { ...n.style!.base, hidden: true } }
+    for (const c of n.children ?? []) hide(c, id)
+  }
+  const old = structuredClone(everything())
+  hide(old, 'd1.body')
+  hide(old, 'd1.dismiss')
+  assert.ok(isAsInserted(registry, old))
+  assert.ok(isAsInserted(registry, inserted()) && isAsInserted(registry, everything()))
+  assert.equal(find(set(old, 'fields', ''), 'd1.body'), undefined)
+  assert.deepEqual(set(set(old, 'fields', ''), 'footerClose', ''), inserted())
 })

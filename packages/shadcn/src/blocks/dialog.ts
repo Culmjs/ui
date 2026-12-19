@@ -116,9 +116,9 @@ export function dialogKit(style: StyleName): BlockDef {
     name: 'Fields',
     slot: {},
     props: { formId: 'profile' },
-    // hidden at first, so `required: false`: a form or a field that the page hides is refused otherwise (validate/required.ts:234-256)
+    // an optional part (`fields`), absent at first: `required: false`, as a form the page might hide is refused otherwise (validate/required.ts:234-256)
     required: false,
-    style: { base: { gap: v.bodyGap, hidden: true } },
+    style: { base: { gap: v.bodyGap } },
     children: [demoField('fullname', 'Name', 'Name', 'name'), demoField('username', 'Username', 'Username', 'subject', 'username')],
   }
 
@@ -149,7 +149,7 @@ export function dialogKit(style: StyleName): BlockDef {
           slot: {},
           style: { base: footerBase(), phone: { direction: 'column' } },
           // DialogFooter's `showCloseButton` (false at first): a third button, the outline Close, last in the footer, so first on a phone (`flex-col-reverse`).
-          children: [closeButton('cancel', 'Cancel', 'Cancel', 'outline', 2), closeButton('save', 'Save changes', 'Save changes', 'default', 1), closeButton('dismiss', 'Close button', 'Close', 'outline', 0, true)],
+          children: [closeButton('cancel', 'Cancel', 'Cancel', 'outline', 2), closeButton('save', 'Save changes', 'Save changes', 'default', 1), closeButton('dismiss', 'Close button', 'Close', 'outline', 0)],
         },
         closeX(),
       ], 'any'),
@@ -164,8 +164,9 @@ export function dialogKit(style: StyleName): BlockDef {
     name: 'Dialog',
     category: 'containers',
     guide:
-      'A button that opens a modal dialog: dimmed backdrop, title, description, Cancel and Save changes, and a close X. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, saveLabel, showClose (the X), footerClose (outline Close), footerCloseLabel and fields (Name, Username; hidden); the footer buttons close it and take no link. Its text size of 13 only sets the width: text you add must set its own size. Escape, the buttons and the X close it.',
-    looks: [{ id: 'default', name: 'Default', tree }],
+      'A button that opens a modal dialog: dimmed backdrop, title, description, Cancel and Save changes, and a close X. Site only: a surface refuses a layer. Settings: label, title, description, cancelLabel, saveLabel, showClose (the X), footerClose (outline Close, absent until shown; footerCloseLabel works once it is), fields (Name, Username, absent until shown). Its text size of 13 only sets the width: text you add must set its own size. Escape, the buttons and the X close it.',
+    // the demo's fields and the third footer button are optional parts (core's `looks[].optional` and a `choose` option's `parts`): a page that does not show them does not carry their css (2.4 to 2.7 KB)
+    looks: [{ id: 'default', name: 'Default', tree, optional: ['body', 'dismiss'] }],
     settings: [
       text1('label', 'Trigger label', 'trigger.props.label'),
       text1('title', 'Title', 'title.props.runs'),
@@ -174,9 +175,9 @@ export function dialogKit(style: StyleName): BlockDef {
       text1('saveLabel', 'Save label', 'save.props.label'),
       // DialogContent's `showCloseButton` (the X, shown at first) and DialogFooter's (the outline Close button, hidden at first).
       { key: 'showClose', label: 'Close X', type: 'select', options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: '' }], actions: [{ do: 'show', nodes: ['close'] }] },
-      { key: 'footerClose', label: 'Footer close button', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['dismiss'] }] },
+      { key: 'footerClose', label: 'Footer close button', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'choose', options: { '': { parts: [] }, show: { parts: ['dismiss'] } }, default: '' }] },
       // the demo's Name and Username fields, between the header and the footer
-      { key: 'fields', label: 'Name and Username fields', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['body'] }] },
+      { key: 'fields', label: 'Name and Username fields', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'choose', options: { '': { parts: [] }, show: { parts: ['body'] } }, default: '' }] },
       text1('footerCloseLabel', 'Footer close label', 'dismiss.props.label'),
     ],
   }

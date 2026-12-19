@@ -54,6 +54,8 @@ const MENUS: Record<string, Row[]> = {
 const NAMES: Record<string, string> = { default: 'Default', checkboxes: 'Checkboxes', radio: 'Radio group' }
 
 const px = (n: number) => ({ n, unit: 'px' as const })
+/** the right padding of every item of the fixed-width menu: room for the longest shortcut, so one padding (and one rule) serves them all */
+const SHORTCUT_PAD = 44
 const pct = (n: number) => ({ n, unit: '%' as const })
 export function dropdownMenuKit(style: StyleName): BlockDef {
   const v = menuValues[style]
@@ -61,7 +63,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
   // a row's parts are named by the row's words (`tprofile`, `kprofile`), so changing one row never renumbers another; 1 to 20 letters and digits
   const id = (p: string, key = '') => `${p}${key.toLowerCase().replace(/[^a-z0-9]/g, '')}`.slice(0, 20)
   const body = { size: 14, lineHeight: 20 / 14 }
-  /** a row's height: the line and the padding, at least the style's minimum (the button over it has no height of its own) */
+  /** a row's height: the line and the padding, at least the style's minimum (the item's button, in the flow, gives the row its height) */
   const rowH = Math.max(v.item.minH, 20 + 2 * v.item.py)
   const stateOf = (r: Row & { t: 'check' | 'radio' }) => (r.t === 'check' ? id('c', r.text) : 'position')
   /** the indicator of a check or radio item: a 16 px check (nova and rhea draw a check for both), or new-york's 8 px dot for a radio, 8 px in from the item's edge. Shown by the state of its item: hidden in base. */
@@ -103,10 +105,10 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
         } as Decl,
         open,
       },
-      children: rows.map((r, i) => row(r, rows[i + 1])),
+      children: rows.map((r, i) => row(r, rows[i + 1], main)),
     }
   }
-  const row = (r: Row, next?: Row): Node => {
+  const row = (r: Row, next: Row | undefined, main: boolean): Node => {
     switch (r.t) {
       case 'label':
         return { id: id('lab', (r as { text: string }).text), kind: 'text', name: 'Label', slot: {}, props: { level: 'p', runs: [{ text: r.text }] }, style: { base: { margin: 0, padding: [v.label.py, v.label.px, v.label.py, v.label.px], size: v.label.size, lineHeight: v.label.line / v.label.size, weight: v.label.weight, ...(v.label.muted ? { color: c('muted-foreground') } : {}) } } }
@@ -114,7 +116,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
         return { id: id('sep', next && 'text' in next ? next.text : 'end'), kind: 'column', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, -4, 4, -4], bg: v.separator.alpha === 1 ? c('border') : { style: 'shadcn-border', alpha: v.separator.alpha } } } }
       case 'item':
         return itemRow(id('i', r.text), r.text, r.disabled, [
-          hit(id('t', r.text), r.text, { command: 'hide-popover', opens: 'panel' }, [0, v.item.px + (r.shortcut ? 44 : 0), 0, v.item.px], r.disabled),
+          hit(id('t', r.text), r.text, { command: 'hide-popover', opens: 'panel' }, [0, main ? SHORTCUT_PAD : v.item.px, 0, v.item.px], r.disabled),
           ...(r.shortcut ? [shortcut(id('k', r.text), r.shortcut)] : []),
         ])
       case 'check':
@@ -139,7 +141,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
             itemRow(id('st', r.text), 'Sub trigger', false, [
               { id: id('c', r.text), kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-right' }, style: { base: { position: 'absolute', inset: { right: px(v.item.px), top: pct(50) }, margin: [-8, 0, 0, 0], size: 16, width: px(16), ...(style === 'new-york' ? { color: c('muted-foreground') } : {}) } } },
               hit(id('t', r.text), r.text, { command: 'toggle-popover', opens: 'subpanel' }, [0, v.item.px + 24, 0, v.item.px]),
-            ], undefined, true),
+            ]),
             panel(r.items, { ...at.base, ...(v.subTop ? { move: { x: at.base.move!.x, y: px(0) } } : {}) }, { ...at.open, ...(v.subTop ? { move: { x: px(0), y: px(v.subTop) } } : {}) }, false, []),
           ],
         }

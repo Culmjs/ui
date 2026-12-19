@@ -42,7 +42,7 @@ export function alertKit(style: StyleName): BlockDef {
     },
   }
 
-  // AlertAction (Nova and Rhea): `absolute top-2 right-2` (top-2.5 right-3), holding a Button (the example's is `size="xs"`). Hidden until the `showAction` setting shows it; the alert then has `has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18`,
+  // AlertAction (Nova and Rhea): `absolute top-2 right-2` (top-2.5 right-3), holding a Button (the example's is `size="xs"`). An optional part (core's `looks[].optional`: absent until the `showAction` setting puts it in, so a page without it carries none of its css, 1.5 KB); the alert then has `has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18`,
   // a `has` layer on the action's kind (a column: no other direct child of the alert is one). New York has none (STYLE_ONLY in styles.spec.ts).
   const action: Node[] = v.action
     ? [
@@ -51,7 +51,7 @@ export function alertKit(style: StyleName): BlockDef {
           kind: 'column',
           name: 'Action',
           slot: {},
-          style: { base: { hidden: true, position: 'absolute', inset: { top: px(v.action.top), right: px(v.action.right) } } },
+          style: { base: { position: 'absolute', inset: { top: px(v.action.top), right: px(v.action.right) } } },
           children: [{ id: 'actionbutton', kind: 'button', name: 'Action button', slot: {}, props: { label: 'Undo', link: { page: '/' } }, style: buttonKit(style).styleOf('default', 'xs') }],
         },
       ]
@@ -92,8 +92,8 @@ export function alertKit(style: StyleName): BlockDef {
     guide:
       'A notice box with a title and a description. Variants: default, destructive (red text). Looks: default (column and text kinds) and with-icon (adds row and icon). Safe in a surface: the profile needs those kinds and shadcn.alert in blocks. It is an aside with no alert role, so screen readers do not announce it.',
     looks: [
-      { id: 'default', name: 'Default', tree: alert([structuredClone(title), structuredClone(body)]) },
-      { id: 'with-icon', name: 'With icon', tree: alert([withIcon]) },
+      { id: 'default', name: 'Default', tree: alert([structuredClone(title), structuredClone(body)]), ...(action.length ? { optional: ['action'] } : {}) },
+      { id: 'with-icon', name: 'With icon', tree: alert([withIcon]), ...(action.length ? { optional: ['action'] } : {}) },
     ],
     settings: [
       { key: 'title', label: 'Title', type: 'text', actions: [{ do: 'set', path: 'title.props.runs' }] },
@@ -103,7 +103,7 @@ export function alertKit(style: StyleName): BlockDef {
       // Nova and Rhea only (STYLE_ONLY): the AlertAction
       ...(action.length
         ? [
-            { key: 'showAction', label: 'Action', type: 'select' as const, options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: '' }], actions: [{ do: 'show' as const, nodes: ['action'] }] },
+            { key: 'showAction', label: 'Action', type: 'select' as const, options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: '' }], actions: [{ do: 'choose' as const, options: { '': { parts: [] as string[] }, show: { parts: ['action'] } }, default: '' }] },
             { key: 'actionLabel', label: 'Action label', type: 'text' as const, actions: [{ do: 'set' as const, path: 'actionbutton.props.label' }] },
           ]
         : []),
