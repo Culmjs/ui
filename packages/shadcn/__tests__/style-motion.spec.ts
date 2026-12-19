@@ -22,7 +22,7 @@ const bare = (tok: string) => {
 }
 
 /** Does the block's JSON hold what the class asks for? `undefined`: this table does not know the class, which fails like an answer that is missing. `cell` is the cell's classes (a transition's duration is the cell's `duration-*`). */
-function answers(cls: string, cell: string[], trees: string): boolean | undefined {
+function answers(cls: string, cell: string[], trees: string, writes = ''): boolean | undefined {
   const c = bare(cls)
   const duration = Number(cell.map(bare).find((x) => /^duration-\d+$/.test(x))?.slice(9) ?? 150) // Tailwind's default
   // the curve is Tailwind's default (cubic-bezier(0.4, 0, 0.2, 1), core's `smooth`) unless the cell names one: `ease-*` classes are unknown here and fail
@@ -45,7 +45,8 @@ function answers(cls: string, cell: string[], trees: string): boolean | undefine
   // the accordion chevron (transition-transform duration-200): core's `turn` on the summary icon, `markerMs` ms (its curve is CSS ease, shadcn's cubic-bezier(0.4,0,0.2,1): gap accordion-trigger-motion)
   if (c === 'transition-transform') return transition('transform') || (trees.includes('"turn":true') && trees.includes(`"markerMs":${duration}`))
   if (/^duration-\d+$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
-  if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`)
+  // in a tree (`"animate":"spin"`) or written by a setting (`writes`: the attachment's spinner turns only in the uploading state, `"spinner.style.base.animate":"spin"`)
+  if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`) || writes.includes(`.animate":"${c.slice(8)}"`)
   // the accordion's panel slides open and closed: `transition.opening` on the item (src/blocks/accordion.ts), 200 ms ease-out like the keyframes themselves (checked by opening.spec.ts in the browser)
   if (/^(animate-(in|out|accordion-(down|up))|fade-(in|out)|zoom-(in|out)|slide-(in|out))/.test(c)) return trees.includes('"opening":true')
   return undefined
@@ -53,6 +54,8 @@ function answers(cls: string, cell: string[], trees: string): boolean | undefine
 
 /** block -> class -> the gap's name. A class a block does not answer and that is not here fails. */
 const GAPS: Record<string, Record<string, string>> = {}
+/** block -> class -> why it does not apply (not a gap: nothing is missing). The message holds shadcn's bubble, whose content is `[button,a]:transition-colors` when it is a link; a message's bubble is never a link (shadcn.bubble's link look is the one that is). */
+const NOT_APPLICABLE: Record<string, Record<string, string>> = { 'shadcn.message': { '[button,a]:transition-colors': 'a message bubble is not a link' } }
 
 for (const style of STYLES) {
   const plugin = makePlugin(style)
@@ -61,15 +64,17 @@ for (const style of STYLES) {
     test(`${id} in ${style}: every motion class of its reference page is answered, or its gap is named`, () => {
       const cells = sheet[id.replace('shadcn.', '')]
       assert.ok(cells, `${dirOf(style)}/motion.json has no cells for ${id}`)
-      const trees = JSON.stringify(plugin.blocks!.find((b) => b.id === id)!.looks.map((l) => l.tree))
+      const def = plugin.blocks!.find((b) => b.id === id)!
+      const trees = JSON.stringify(def.looks.map((l) => l.tree))
+      const writes = JSON.stringify(def.settings ?? [])
       const unanswered = new Set<string>()
       const seen = new Set<string>()
       for (const cell of cells)
         for (const cls of cell) {
           seen.add(cls)
-          if (answers(cls, cell, trees) !== true) unanswered.add(cls)
+          if (answers(cls, cell, trees, writes) !== true) unanswered.add(cls)
         }
-      const named = GAPS[id] ?? {}
+      const named = { ...GAPS[id], ...NOT_APPLICABLE[id] }
       assert.deepEqual([...unanswered].filter((c) => !named[c]).sort(), [], `${id} in ${style}: the block does not answer these motion classes of the reference page (or this table does not know them: add an answer to answers() or a GAPS entry with the gap's name)`)
       for (const c of Object.keys(named)) assert.ok(unanswered.has(c), `${id} in ${style}: GAPS names ${c}, which is answered or not on the page: remove the entry`)
     })

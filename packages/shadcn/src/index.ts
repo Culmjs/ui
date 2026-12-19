@@ -5,10 +5,10 @@ import { aspectRatioBlock } from './blocks/aspect-ratio.ts'
 import { emptyBlock } from './blocks/empty.ts'
 import { avatarBlock, avatarGroupBlock } from './blocks/avatar.ts'
 import { badge } from './blocks/badge.ts'
-import { bubbleBlock } from './blocks/bubble.ts'
-import { attachmentBlock } from './blocks/attachment.ts'
-import { attachmentGroupBlock } from './blocks/attachment-group.ts'
-import { messageBlock } from './blocks/message.ts'
+import { bubbleBlock, bubbleKit } from './blocks/bubble.ts'
+import { attachmentBlock, attachmentKit } from './blocks/attachment.ts'
+import { attachmentGroupBlock, attachmentGroupKit } from './blocks/attachment-group.ts'
+import { messageBlock, messageKit } from './blocks/message.ts'
 import { breadcrumbBlock } from './blocks/breadcrumb.ts'
 import { button, buttonKit } from './blocks/button.ts'
 import { paginationBlock } from './blocks/pagination.ts'
@@ -57,6 +57,9 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
     ? {}
     : {
         'shadcn.accordion': accordionKit(style),
+        'shadcn.attachment': attachmentKit(style).block,
+        'shadcn.attachment-group': attachmentGroupKit(style),
+        'shadcn.bubble': bubbleKit(style).block,
         'shadcn.button': buttonKit(style).block,
         'shadcn.card': cardKit(style),
         'shadcn.carousel': carouselKit(style),
@@ -68,6 +71,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.input': inputKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
+        'shadcn.message': messageKit(style),
         'shadcn.native-select': nativeSelectKit(style),
         'shadcn.table': tableKit(style),
         'shadcn.typography': typographyKit(style),

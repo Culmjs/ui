@@ -13,6 +13,12 @@ const NO_SETTINGS = ['shadcn.field-separator line']
 const sample = (s: Setting): unknown[] =>
   s.type === 'select' ? (s.options ?? []).map((o) => o.value) : s.type === 'link' ? [{ page: '/about' }] : s.type === 'text' ? ['Sample'] : []
 
+// What cannot be read back from an inserted look, and why (a limit of the look, not of a style):
+// - shadcn.attachment-group: its one setting, the picture address, is unset until it is written (`unsetWhenEmpty`), so an inserted look reads no setting. It is written first, then read back.
+// - shadcn.attachment, look image: `uploading` and `processing` differ only in the icon and the spinner, which a picture look does not hold, so both write the same paths and `processing` reads back as `uploading` (New York has the same ambiguity; the other four states round-trip).
+const UNSET = new Set(['shadcn.attachment-group'])
+const SAME_WRITES: Record<string, Record<string, string[]>> = { 'shadcn.attachment:image': { state: ['processing'] } }
+
 for (const style of STYLES) {
   const registry = createRegistry()
   registry.use(makePlugin(style))
@@ -24,11 +30,12 @@ for (const style of STYLES) {
         assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
         const present = Object.keys(readSettings(registry, r.root))
         if (NO_SETTINGS.includes(`${id} ${look.id}`)) return assert.equal(present.length, 0, `${id} ${look.id} is listed as having no setting`)
-        assert.ok(present.length > 0, `${id} ${look.id} reads no setting at all`)
+        assert.ok(present.length > 0 || UNSET.has(id), `${id} ${look.id} reads no setting at all`)
         for (const setting of def.settings ?? []) {
           // a `show` has no read-back (the card's showFooter), and a setting the look lacks is not read
-          if (!present.includes(setting.key) || !setting.actions?.length || setting.actions.every((a) => a.do === 'show')) continue
+          if ((!present.includes(setting.key) && !UNSET.has(id)) || !setting.actions?.length || setting.actions.every((a) => a.do === 'show')) continue
           for (const value of sample(setting)) {
+            if (SAME_WRITES[`${id}:${look.id}`]?.[setting.key]?.includes(value as string)) continue
             const s = applySetting(registry, r.root as Node, setting.key, value as string)
             assert.ok(s.ok, `${id} ${look.id}: ${setting.key} = ${JSON.stringify(value)}: ${s.ok ? '' : JSON.stringify(s.problems)}`)
             assert.deepEqual((readSettings(registry, s.root) as Record<string, unknown>)[setting.key], value, `${id} in ${style}, ${look.id}: ${setting.key} = ${JSON.stringify(value)}`)

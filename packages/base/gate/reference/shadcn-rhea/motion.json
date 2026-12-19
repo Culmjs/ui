@@ -4,6 +4,79 @@
   ["data-closed:animate-accordion-up","data-open:animate-accordion-down","transition-all"],
   ["data-closed:animate-accordion-up","data-open:animate-accordion-down","transition-all"]
  ],
+ "attachment": [
+  ["transition-all","transition-colors"],
+  ["animate-spin","transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"]
+ ],
+ "attachment-group": [
+  ["transition-all","transition-colors"],
+  ["transition-colors"]
+ ],
+ "attachment-sizes": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["animate-spin","transition-colors"],
+  ["animate-spin","transition-colors"]
+ ],
+ "attachment-trigger": [
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"]
+ ],
+ "attachment-vertical": [
+  ["transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["animate-spin","transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
+ "bubble": [
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"]
+ ],
+ "bubble-group": [
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors","transition-all"]
+ ],
+ "bubble-link": [
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"]
+ ],
+ "bubble-reactions": [
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"]
+ ],
  "button": [
   ["transition-all"],
   ["transition-all"],
@@ -67,6 +140,20 @@
   [],
   [],
   []
+ ],
+ "message": [
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"]
+ ],
+ "message-more": [
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors","transition-all"]
  ],
  "native-select": [
   ["duration-200","transition-[color,box-shadow]"],
