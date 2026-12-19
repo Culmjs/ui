@@ -41,14 +41,14 @@ const PLUGIN_NAMES = { 'new-york': '@culmjs/ui-shadcn', nova: '@culmjs/ui-shadcn
 const kitBlocks = new Map((ui.blocks ?? []).map((b) => [b.id, b as typeof b & { guide?: string }]))
 const rows = names.rows
 const frames = new Map<string, Group>() // name -> what it draws
-// A closed dialog draws only its trigger, so two dialogs with other settings would look the same. Its frame is opened on load (core has no static open dialog), as gallery-all.sh does. The drawer and the two menus are opened the same way: a menu's panel is positioned out of its box, so a closed-size frame would cut it off.
-const hasDialog = (p: Part): boolean => ('block' in p ? ['shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.menubar', 'shadcn.navigation-menu'].includes(p.block) : 'group' in p ? p.parts.some(hasDialog) : false)
+// A closed dialog draws only its trigger, so two dialogs with other settings would look the same. Its frame is opened on load (core has no static open dialog), as gallery-all.sh does. The drawer is opened the same way.
+const hasDialog = (p: Part): boolean => ('block' in p ? ['shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer'].includes(p.block) : 'group' in p ? p.parts.some(hasDialog) : false)
 const opened = new Set<string>()
 // An open popover, menu, hover card or tooltip draws outside its trigger's box, which a frame sized to its body does not grow: a menu's or popover's frame is opened on load by a click on its trigger, a hover card and a tooltip (a click does not open them) start open by their own setting, and each has a floor height, and its page room above and to the left (a tooltip above or to the left of its trigger). core has no anchor yet, so a panel is not moved into view: a trigger at the left of a 390 px frame keeps a 288 px popover, a 224 px menu and a start-aligned 320 px hover card whole.
-const POPUPS = ['shadcn.popover', 'shadcn.dropdown-menu', 'shadcn.hover-card', 'shadcn.tooltip']
+const POPUPS = ['shadcn.popover', 'shadcn.dropdown-menu', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.menubar', 'shadcn.navigation-menu']
 const popupOf = (p: Part): string | undefined => ('block' in p ? (POPUPS.includes(p.block) ? p.block : undefined) : 'group' in p ? p.parts.map(popupOf).find(Boolean) : undefined)
 const HOVERED = ['shadcn.hover-card', 'shadcn.tooltip']
-const HEIGHT: Record<string, number> = { 'shadcn.dropdown-menu': 600, 'shadcn.popover': 380, 'shadcn.hover-card': 380, 'shadcn.tooltip': 260 }
+const HEIGHT: Record<string, number> = { 'shadcn.dropdown-menu': 600, 'shadcn.popover': 380, 'shadcn.hover-card': 380, 'shadcn.tooltip': 260, 'shadcn.menubar': 300, 'shadcn.navigation-menu': 320 }
 const heights = new Map<string, number>()
 const wide = new Set<string>() // popups side by side: the cell takes the whole row
 const rooms = new Map<string, [number, number]>() // frame -> [top, left] padding of its page
