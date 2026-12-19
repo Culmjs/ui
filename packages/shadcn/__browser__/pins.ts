@@ -21,3 +21,6 @@ export const figures = (cells: Cell[], expected: number[], pick: (c: Cell) => bo
   assert.equal(got.length, expected.length, `${got.length} cells, ${expected.length} figures`)
   got.forEach((n, i) => assert.ok(Math.abs(n - expected[i]) <= Math.max(2, expected[i] * 0.02), `cell ${i}: ${n} px over, recorded ${expected[i]}`))
 }
+
+/** In-page source: the ring a computed `box-shadow` draws, as `rgba(r, g, b, a) <spread>px` (the layers with no spread dropped, the colour through a canvas so `oklab()` and `rgba()` of one colour compare equal), or `none`. */
+export const RING_OF = `((shadow) => { const m = [...shadow.matchAll(/(oklab\\([^)]*\\)|oklch\\([^)]*\\)|rgba?\\([^)]*\\)) (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/g)].filter((x) => Number(x[5]) > 0); if (!m.length) return 'none'; const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); return m.map((x) => { g.clearRect(0, 0, 1, 1); g.fillStyle = x[1]; g.fillRect(0, 0, 1, 1); const [r, gr, b, a] = g.getImageData(0, 0, 1, 1).data; return 'rgba(' + [r, gr, b, +(a / 255).toFixed(2)].join(', ') + ') ' + x[5] + 'px' }).join(', ') })`

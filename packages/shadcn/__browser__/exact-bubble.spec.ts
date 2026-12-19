@@ -5,8 +5,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock } fro
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { buildReference, gate } from '@culmjs/ui-base'
-import { figures, line, pinned, withCss, NONE, fails } from './pins.ts'
-import type { Cell } from '@culmjs/ui-base'
+import { line, pinned, withCss, NONE, fails } from './pins.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -59,22 +58,16 @@ for (const [i, name] of NAMES.entries()) {
 }
 
 // bubble-link.html: 1 to 7 the variants as a link at align start, 8 default at align end. The browser's focus outline is taken off both pages: a node has no outline decl (SOURCE.md, Gaps: outline-none).
-// The destructive hover in dark is the one cell core cannot write (SOURCE.md, Gaps: dark-after-state): shadcn's hover is destructive/20 over /10 in light and /30 over /20 in dark, a veil of one alpha cannot be both, and a dark layer cannot change a hover.
+// The destructive hover in dark has its own layer (core's `darkHover`): shadcn's hover is destructive/20 over /10 in light and /30 over /20 in dark, a veil of 11.1% in the hover layer and one of 12.5% in the darkHover layer.
 const LINKS: Part[] = [...VARIANTS.map((variant) => ({ look: 'link', set: { variant } })), { look: 'link', set: { align: 'end' } }]
-const DEST_DARK_HOVER = (c: Cell) => c.scheme === 'dark' && c.state === 'hover'
-const gapOf = (variant: string) => (variant === 'destructive' ? DEST_DARK_HOVER : NONE)
 for (const [i, name] of [...VARIANTS.map((v) => `${v}, align start`), 'default, align end'].entries()) {
   test(`shadcn.bubble link ${name} matches shadcn at rest, hover and focus-visible`, { timeout: 240_000 }, async (t) => {
     const cells = await gate({ reference: withCss(refs['bubble-link']), culm: withCss(culmPage(LINKS)), selector: linkOf(i + 1), states: ['rest', 'hover', 'focus-visible'] })
     assert.equal(cells.length, 18)
     t.diagnostic(line(cells))
-    pinned(cells, gapOf(VARIANTS[i] ?? ''))
-    if (VARIANTS[i] === 'destructive') figures(cells, DEST_HOVER, DEST_DARK_HOVER)
+    pinned(cells, NONE)
   })
 }
-// Pixels over in the destructive link's dark hover cell at 1280, 834 and 390 px (the same at every width: one element).
-const DEST_HOVER = [8574, 8574, 8574]
-test.todo(`gap dark-after-state: the destructive bubble link's hover in dark is destructive/30 over destructive/20 in shadcn; Culm's hover is one veil (destructive at 11.1%), exact in light (destructive/20 over /10) and a dark layer cannot change a hover. Pixels over in dark hover, 1280, 834 and 390 px: ${DEST_HOVER.join(', ')} (a mean of 2.6 levels too dim in red)`)
 
 // bubble-reactions.html: 1 top start, 2 top end, 3 bottom start, 4 bottom end (bubble align start), 5 bottom end on a bubble at align end
 const SIDES: Part[] = [

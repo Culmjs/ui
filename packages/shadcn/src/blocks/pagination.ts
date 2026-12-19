@@ -58,7 +58,9 @@ export function paginationKit(style: StyleName): PaginationKit {
     style.phone = { hidden: true }
     // the chevron sits `near` from its edge; Next's is after the word, from the start edge
     const x = side === 'left' ? near : far + NEXT_WORD + gap
-    const y = (heightOf(style) - 16) / 2
+    // a placement is measured from inside the button's border (nova and rhea draw a 1 px transparent one), so the height the chevron is centred in is the height less the border's two sides
+    const edge = (style.base!.border as { width: number } | undefined)?.width ?? 0
+    const y = (heightOf(style) - 16) / 2 - edge
     return {
       id,
       kind: 'button',

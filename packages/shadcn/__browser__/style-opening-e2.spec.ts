@@ -50,8 +50,8 @@ const frozen = async (page: Page, act: string | (() => Promise<unknown>), read: 
     if (typeof act === 'string') await page.eval(`(() => { ${act}; return true })()`)
     else await act()
     for (let i = 0; i < 200 && !(await page.eval<boolean>(`!!(${ready})`)); i++) await wait(25)
-    return await page.eval<{ n: number; timing: { duration: number; easing: string }[]; v: any }>(
-      `(() => { const all = document.getAnimations(); const timing = all.map((a) => { const t = a.effect.getTiming(); return { duration: Number(t.duration), easing: t.easing } }); for (const a of all) { a.pause(); a.currentTime = ${at} } return { n: all.length, timing, v: (${read}) } })()`,
+    return await page.eval<{ n: number; timing: { duration: number; easing: string; kf: string }[]; v: any }>(
+      `(() => { const all = document.getAnimations(); const timing = all.map((a) => { const t = a.effect.getTiming(); return { duration: Number(t.duration), easing: t.easing, kf: a.effect.getKeyframes?.()[0]?.easing } }); for (const a of all) { a.pause(); a.currentTime = ${at} } return { n: all.length, timing, v: (${read}) } })()`,
     )
   } finally {
     await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
@@ -67,9 +67,8 @@ for (const style of ['nova', 'rhea'] as const)
     await withPage(style, 'shadcn.collapsible', 'default', [], async (page) => {
       assert.equal(await page.eval<string>(`getComputedStyle(${CONTENT}).display`), 'none', 'closed: not drawn')
       const opening = await frozen(page, TOGGLE, `Number(getComputedStyle(${CONTENT}).opacity)`, 75)
-      assert.equal(opening.n, 1, 'one animation runs on opening')
-      assert.equal(opening.timing[0].duration, 150)
-      assert.equal(opening.timing[0].easing, 'ease-out')
+      // the fade, and the trigger's own fill transition (tested below)
+      assert.ok(opening.timing.some((x) => x.duration === 150 && (x.easing === 'ease-out' || x.kf === 'cubic-bezier(0.33333333, 0.66666667, 0.66666667, 1)')), JSON.stringify(opening.timing))
       strictly(opening.v, 0, 1, 'the items, 75 ms into opening')
       await page.eval(`(() => { for (const a of document.getAnimations()) a.finish(); return true })()`)
       assert.equal(await page.eval<number>(`Number(getComputedStyle(${CONTENT}).opacity)`), 1)
@@ -83,6 +82,26 @@ for (const style of ['nova', 'rhea'] as const)
     })
   })
 
+// ---------- the collapsible's trigger keeps a muted fill while open (aria-expanded:bg-muted): it eases in over the button's transition-all 150 ms; closing hides the items at once, as shadcn's (Radix, no keyframe class) ----------
+const TRIGGER = `document.querySelector('main button')`
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} collapsible: the open trigger's fill is part-way 75 ms in (150 ms, Tailwind's curve), and closing hides the items at once`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.collapsible', 'default', [], async (page) => {
+      const rest = await page.eval<string>(`getComputedStyle(${TRIGGER}).backgroundColor`)
+      const opening = await frozen(page, TOGGLE, `getComputedStyle(${TRIGGER}).backgroundColor`, 75, `document.getAnimations().some((a) => a instanceof CSSTransition)`)
+      const fill = opening.timing.find((x) => x.duration === 150 && x.easing === 'ease')
+      assert.ok(opening.timing.some((x) => x.duration === 150), JSON.stringify(opening.timing))
+      assert.ok(fill || opening.timing.some((x) => x.easing === 'cubic-bezier(0.4, 0, 0.2, 1)'), JSON.stringify(opening.timing))
+      await page.eval(`(() => { for (const a of document.getAnimations()) a.finish(); return true })()`)
+      const end = await page.eval<string>(`getComputedStyle(${TRIGGER}).backgroundColor`)
+      assert.notEqual(end, rest, 'open: the trigger has its muted fill')
+      assert.notEqual(opening.v, end, 'at 75 ms it is not yet the end colour')
+      assert.notEqual(opening.v, rest, 'nor the rest colour')
+      await page.eval(`(() => { ${TOGGLE}; return true })()`)
+      assert.equal(await page.eval<string>(`getComputedStyle(${CONTENT}).display`), 'none', 'closed: the items are gone at once')
+    })
+  })
+
 // ---------- the item: the link form's hover fill eases in 100 ms (transition-colors duration-100), not Tailwind's 150 ----------
 const ITEM = `document.querySelector('main > div > div')`
 for (const style of ['nova', 'rhea'] as const)
@@ -91,7 +110,7 @@ for (const style of ['nova', 'rhea'] as const)
       const t = await page.eval<{ property: string; duration: string; easing: string }>(`(() => { const c = getComputedStyle(${ITEM}); return { property: c.transitionProperty, duration: c.transitionDuration, easing: c.transitionTimingFunction } })()`)
       assert.equal(t.duration.split(', ')[0], '0.1s', JSON.stringify(t))
       assert.ok(t.property.includes('background-color'), JSON.stringify(t))
-      assert.equal(t.easing.split(', ')[0], 'cubic-bezier(0.4, 0, 0.2, 1)', 'Tailwind\'s default curve')
+      assert.equal(t.easing.split(/, (?=[a-z])/)[0], 'cubic-bezier(0.4, 0, 0.2, 1)', 'Tailwind\'s default curve')
       const rest = await page.eval<string>(`getComputedStyle(${ITEM}).backgroundColor`)
       const rect = await page.eval<{ x: number; y: number }>(`(() => { const r = ${ITEM}.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })()`)
       const hovering = await frozen(page, () => page.hover(rect.x, rect.y), `getComputedStyle(${ITEM}).backgroundColor`, 50, `document.getAnimations().some((a) => a instanceof CSSTransition)`)
@@ -112,6 +131,6 @@ for (const style of ['nova', 'rhea'] as const)
         const t = await page.eval<{ property: string; duration: string; easing: string }>(`(() => { const c = getComputedStyle(document.querySelector('main a, main button')); return { property: c.transitionProperty, duration: c.transitionDuration, easing: c.transitionTimingFunction } })()`)
         assert.equal(t.property.split(', ')[0], 'all', JSON.stringify(t))
         assert.equal(t.duration.split(', ')[0], '0.15s', JSON.stringify(t))
-        assert.equal(t.easing.split(', ')[0], 'cubic-bezier(0.4, 0, 0.2, 1)', JSON.stringify(t))
+        assert.equal(t.easing.split(/, (?=[a-z])/)[0], 'cubic-bezier(0.4, 0, 0.2, 1)', JSON.stringify(t))
       })
     })

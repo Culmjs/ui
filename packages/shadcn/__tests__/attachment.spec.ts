@@ -144,11 +144,12 @@ test('the actions are shadcn.button as a ghost icon-xs button (a 24 px square), 
   assert.deepEqual(find(set(inserted(), 'a1Label', 'Copy'), 'a1').props!.label, 'Copy')
 })
 
-test('the trigger is a transparent link over the whole card that draws the 1 px ring outside the card on focus; showing it gives the card the muted hover fill', () => {
+test('the trigger is a transparent link over the whole card (the card draws the 1 px ring outside itself while anything in it has focus); showing it gives the card the muted hover fill', () => {
   const root = inserted()
   const t = find(root, 'trigger')
   assert.deepEqual([t.kind, t.style!.base!.hidden, t.style!.base!.position, t.style!.base!.color, t.style!.base!.inset], ['button', true, 'absolute', TRANSPARENT, { top: px(0), right: px(0), bottom: px(0), left: px(0) }])
-  assert.deepEqual((t.style!.focus!.shadow as { spread: number; color: unknown }[]).map((l) => [l.spread, l.color]), [[1, c('border')], [1, c('card')], [2, c('ring-50')]])
+  assert.equal(t.style!.focus, undefined)
+  assert.deepEqual((root.style!.focusWithin!.shadow as { spread: number; color: unknown }[]).map((l) => [l.spread, l.color]), [[1, c('ring-50')]])
   assert.deepEqual([t.props!.icon, t.props!.iconOnly], ['chevron-right', true])
   const shown = set(set(root, 'trigger', 'show'), 'triggerLabel', 'Open report')
   assert.equal(find(shown, 'trigger').style!.base!.hidden, undefined)
@@ -160,14 +161,10 @@ test('the trigger is a transparent link over the whole card that draws the 1 px 
   assert.deepEqual(find(set(root, 'triggerLink', { page: '/doc' }), 'trigger').props!.link, { page: '/doc' })
 })
 
-test('the trigger\'s radius follows the card (13, 13 and 9 px: the card\'s radius less its border) and its focus ring redraws the border in the state\'s colour (error: destructive/30)', () => {
+test('the trigger\'s radius follows the card (13, 13 and 9 px: the card\'s radius less its border); the card\'s focus ring is the same in every state, error included', () => {
   const root = inserted()
   assert.deepEqual(['default', 'sm', 'xs'].map((z) => find(set(root, 'size', z), 'trigger').style!.base!.radius), [13, 13, 9])
-  const first = (r: Node) => (find(r, 'trigger').style!.focus!.shadow as { spread: number; color: unknown }[]).map((l) => [l.spread, l.color])
-  assert.deepEqual(first(root), [[1, c('border')], [1, c('card')], [2, c('ring-50')]])
-  for (const st of ['idle', 'uploading', 'processing', 'done']) assert.deepEqual(first(set(root, 'state', st))[0], [1, c('border')], st)
-  assert.deepEqual(first(set(root, 'state', 'error')), [[1, DESTRUCTIVE_TINT[30].light], [1, c('card')], [2, c('ring-50')]])
-  assert.deepEqual(first(set(set(root, 'state', 'error'), 'state', 'done')), first(root))
+  for (const st of ['idle', 'uploading', 'processing', 'error', 'done']) assert.deepEqual(set(root, 'state', st).style!.focusWithin, root.style!.focusWithin, st)
 })
 
 test('the uploading icon spins with core\'s CSS loop (animate spin on both spinners); every other state draws it hidden and still, and no state loads a script', () => {
