@@ -8,7 +8,7 @@ import { alertDialogValues } from '../styles/dialog.ts'
 import type { StyleName } from '../styles/index.ts'
 
 // shadcn.alert-dialog: shadcn v4 (new-york) alert-dialog.tsx at c666d3cf, with the docs demo's content (alert-dialog-demo: "Are you absolutely sure?", Cancel and Continue), size default.
-// It is the dialog's panel (see dialog.ts `layer`: the dialog IS the content, core's backdrop, the 13 px font size that gives the width) with an alert dialog's header and footer, and no close X. Radix's AlertDialog closes on Escape and not on a click outside: the block sets NO `closedby`, because a modal dialog's default (`closerequest`) is exactly that, and a browser that does not know `closedby` behaves the same (the dialog, shared `layer`, is `any`):
+// It is the dialog's panel (see dialog.ts `layer`: the dialog IS the content, core's backdrop, the 13 px font size that gives the width) with an alert dialog's header and footer, and no close X. Radix's AlertDialog closes on Escape and not on a click outside: the block sets NO `closedBy`, because a modal dialog's default (`closerequest`) is exactly that, and a browser that does not know `closedBy` behaves the same (the dialog, shared `layer`, is `any`):
 // header `grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center` (left aligned from 640 px), title `text-lg font-semibold` (28 px line), description `text-sm text-muted-foreground`,
 // footer `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end` of AlertDialogCancel (the outline button) and AlertDialogAction (the default button): both exact shadcn buttons (R6, `styleOf`).
 // Cancel closes the dialog (a command, so it has no link setting: core allows both for a close command since 25052801, gap dialog-close-link). Continue is a link (default: the home page): a native dialog has no handler to run, and a click that goes nowhere would be a dead button.
@@ -48,7 +48,7 @@ export function alertDialogKit(style: StyleName): BlockDef {
               kind: 'row',
               name: 'Media',
               slot: {},
-              style: { base: { hidden: true, width: px(a.media.size), minWidth: px(a.media.size), height: px(a.media.size), margin: [0, 0, 8, 0], radius: a.media.radius, bg: c('muted'), color: c('foreground'), justify: 'center', align: 'center' }, phone: { direction: 'row' } },
+              style: { base: { width: px(a.media.size), minWidth: px(a.media.size), height: px(a.media.size), margin: [0, 0, 8, 0], radius: a.media.radius, bg: c('muted'), color: c('foreground'), justify: 'center', align: 'center' }, phone: { direction: 'row' } },
               children: [{ id: 'icon', kind: 'icon', name: 'Icon', slot: {}, props: { name: 'bell' }, style: { base: { size: a.media.icon } } }],
             },
             {
@@ -117,8 +117,9 @@ export function alertDialogKit(style: StyleName): BlockDef {
     name: 'Alert dialog',
     category: 'containers',
     guide:
-      'A modal alert: dimmed backdrop, title, description, Cancel and Continue. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, actionLabel, actionLink (home at first), cancelVariant, actionVariant (any button variant; sm fits the pair), size (default or sm), media (icon square, hidden) and icon (its name). Cancel closes it and takes no link. Its text size of 13 only sets the width: text you add must set its own size. Escape and Cancel close it.',
-    looks: [{ id: 'default', name: 'Default', tree }],
+      'A modal alert: dimmed backdrop, title, description, Cancel and Continue. Site only: a surface refuses a layer. Settings: label (the trigger), title, description, cancelLabel, actionLabel, actionLink (home at first), cancelVariant, actionVariant (any button variant; sm fits the pair), size (default or sm), media (icon square, absent until shown), icon. Cancel closes it and takes no link. Its text size of 13 only sets the width: text you add must set its own size.',
+    // the media square is an optional part (core's `looks[].optional` and a `choose` option's `parts`): a page that does not show it does not carry its css (about 450 B). `icon` names its icon once it is shown.
+    looks: [{ id: 'default', name: 'Default', tree, optional: ['media'] }],
     settings: [
       text1('label', 'Trigger label', 'trigger.props.label'),
       text1('title', 'Title', 'title.props.runs'),
@@ -126,7 +127,7 @@ export function alertDialogKit(style: StyleName): BlockDef {
       text1('cancelLabel', 'Cancel label', 'cancel.props.label'),
       text1('actionLabel', 'Action label', 'action.props.label'),
       { key: 'size', label: 'Size', type: 'select', options: [{ label: 'Default', value: 'default' }, { label: 'Small', value: 'sm' }], actions: [{ do: 'choose', options: chooseOf(SIZES), default: 'default' }] },
-      { key: 'media', label: 'Media', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['media'] }] },
+      { key: 'media', label: 'Media', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'choose', options: { '': { parts: [] }, show: { parts: ['media'] } }, default: '' }] },
       text1('icon', 'Media icon', 'icon.props.name'),
       variantOf('cancel', 'cancelVariant', 'Cancel variant', 'outline'),
       variantOf('action', 'actionVariant', 'Action variant', 'default'),

@@ -89,7 +89,7 @@ test('parity site: the pages are shadcn\'s routes, every row has one cell on its
       assert.ok(routes(r).includes(f), `row ${n} "${r.shadcn}" is a cell on ${f}, not on ${routes(r).join(' or ')}`)
       const cell = html.slice(html.indexOf(m[0]), html.indexOf('</article>', html.indexOf(m[0])))
       // a built cell draws a frame; a missing one holds a placeholder and no frame
-      if (r.status === 'have') assert.ok(cell.includes('<iframe data-src="'), `row ${n} "${r.shadcn}" is built and draws no frame`)
+      if (r.status === 'have' && r.kind !== 'theme') assert.ok(cell.includes('<iframe data-src="'), `row ${n} "${r.shadcn}" is built and draws no frame`)
       if (r.status === 'missing') {
         assert.ok(cell.includes('class=ph') && !cell.includes('<iframe'), `row ${n} "${r.shadcn}" is not built and draws a frame`)
         assert.ok(cell.includes('Not built. '), `row ${n} "${r.shadcn}" does not say not built`)
@@ -234,7 +234,7 @@ test('parity site: the Installation page teaches only what core accepts today, a
 })
 
 test('parity site: every frame of a built row is built in all three styles, and the picker lists the styles and every Look', async () => {
-  const built = new Set(names.rows.filter((r) => r.status === 'have').map((r) => (r.kind === 'component' ? names.rows.filter((x) => x.kind === 'preview' && x.section === r.section && x.page === r.page).sort((a, b) => a.order - b.order)[0].shadcn : r.shadcn)))
+  const built = new Set(names.rows.filter((r) => r.status === 'have' && r.kind !== 'theme').map((r) => (r.kind === 'component' ? names.rows.filter((x) => x.kind === 'preview' && x.section === r.section && x.page === r.page).sort((a, b) => a.order - b.order)[0].shadcn : r.shadcn)))
   for (const style of STYLES) for (const name of built) {
     const html = await readFile(join(dist, 'view', style, name, 'index.html'), 'utf8').catch(() => assert.fail(`/view/${style}/${name}/ was not built`))
     assert.ok(html.includes('<main'), `/view/${style}/${name}/ is not a Culm page`)

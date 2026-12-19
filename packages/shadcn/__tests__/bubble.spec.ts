@@ -6,7 +6,7 @@ import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
 import { oklchToHex } from '@culmjs/ui-base'
-import { c, DESTRUCTIVE_TINT, TRANSPARENT, VALUES } from '../src/palette.ts'
+import { ALPHA_NAMES, c, DESTRUCTIVE_TINT, TRANSPARENT, VALUES } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -222,7 +222,14 @@ test('on the other four bases the hover fits are off by the recorded levels (neu
     let worst = 0
     for (const [si, mode] of (['light', 'dark'] as const).entries()) {
       const v = p[mode]
-      const tok = (k: string) => V[k][si]
+      // an opacity modifier is a ref now: the base colour at the alpha, as the old 8-bit hex entry was
+      const tok = (k: string) => {
+        const m = /^(.+)-(\d+)$/.exec(k)
+        if (!m || !(ALPHA_NAMES as readonly string[]).includes(k)) return V[k][si]
+        const base = V[m[1]][si]
+        const a = (base.length > 7 ? parseInt(base.slice(7, 9), 16) : 255) * (Number(m[2]) / 100)
+        return `${base.slice(0, 7)}${Math.round(a).toString(16).padStart(2, '0')}`
+      }
       const bg = rgb(oklchToHex(`oklch(${v.background.join(' ')})`))
       const t = (k: string) => over(rgb(tok(k)), alphaOf(tok(k)), bg)
       const sec80 = t('secondary-80')

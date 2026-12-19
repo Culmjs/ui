@@ -17,8 +17,6 @@ const text = (id: string, name: string, words: string, base: Record<string, unkn
 export function toastKit(style: StyleName): BlockDef {
   const v = toastValues[style]
   const { styleOf } = buttonKit(style)
-  const keep = (s: ReturnType<typeof styleOf>, extra: Record<string, unknown>) => ({ ...s, base: { ...s.base, ...extra } })
-
   const card: Node = {
     id: 'card',
     kind: 'row',
@@ -55,7 +53,7 @@ export function toastKit(style: StyleName): BlockDef {
           text('description', 'Description', 'Sunday, December 3 at 9:00 AM', { size: 14, lineHeight: 20 / 14, weight: 400, color: c('muted-foreground') }),
         ],
       },
-      { id: 'action', kind: 'button', name: 'Action', slot: {}, props: { label: 'Undo', command: 'hide-popover', opens: 'panel' }, style: keep(styleOf('outline', 'sm'), { hidden: true }) },
+      { id: 'action', kind: 'button', name: 'Action', slot: {}, props: { label: 'Undo', command: 'hide-popover', opens: 'panel' }, style: styleOf('outline', 'sm') },
       {
         id: 'close',
         kind: 'button',
@@ -107,13 +105,14 @@ export function toastKit(style: StyleName): BlockDef {
     category: 'containers',
     guide:
       "shadcn's Base UI toast: a button that slides a toast up from the bottom-right corner (500 ms), with an optional status icon, title, description, Undo action and close X. The action and the X slide it away. Site only: a surface refuses a layer. Settings: label, title, description, actionLabel, showAction, showClose, type (none, success, info, warning, error, loading), open (shown at load). One toast, no stack, no timer.",
-    looks: [{ id: 'default', name: 'Default', tree }],
+    // the Undo action is an optional part (core's `looks[].optional`): a page without it carries none of its css (about 700 B); `actionLabel` works once it is shown
+    looks: [{ id: 'default', name: 'Default', tree, optional: ['action'] }],
     settings: [
       text1('label', 'Trigger label', 'trigger.props.label'),
       text1('title', 'Title', 'title.props.runs'),
       text1('description', 'Description', 'description.props.runs'),
+      { key: 'showAction', label: 'Action button', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'choose', options: { '': { parts: [] }, show: { parts: ['action'] } }, default: '' }] },
       text1('actionLabel', 'Action label', 'action.props.label'),
-      { key: 'showAction', label: 'Action button', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['action'] }] },
       { key: 'showClose', label: 'Close X', type: 'select', options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: '' }], actions: [{ do: 'show', nodes: ['close'] }] },
       { key: 'type', label: 'Status icon', type: 'select', options: TYPES.map((t) => ({ label: t, value: t })), actions: [{ do: 'choose', options: choose, default: 'none' }] },
       { key: 'open', label: 'Shown at load', type: 'switch', actions: [{ do: 'set', path: 'panel.props.open' }] },

@@ -4,6 +4,7 @@ import { tooltipValues } from '../styles/tooltip.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
 import { place, placementId, type Side } from './popup.ts'
+const px = (n: number) => ({ n, unit: 'px' as const })
 
 // shadcn.tooltip: shadcn v4 tooltip.tsx at c666d3cf in the style's numbers (styles/tooltip.ts), with the docs demo's trigger (an outline button) and its text. A state panel (see popup.ts): a `hover` trigger on the wrapper shows the tooltip while the pointer or focus is on the trigger, and hides it when both leave (core's states runtime, no delay: shadcn's provider has delay 0).
 // The arrow is a 10 px square rotated 45 degrees with 2 px corners (`size-2.5 rotate-45 rounded-[2px]`), 2 px inside the tooltip's edge, as core's `rotate` draws it. A tooltip is always centred on its trigger.
@@ -38,13 +39,14 @@ export function tooltipKit(style: StyleName): BlockDef {
       children: [
         { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Hover' }, style: styleOf('outline') },
         {
-          // one line (`nowrap`): an absolutely placed panel is shrink-to-fit against its trigger's narrow box, so without it every word would wrap (gap tooltip-wrap: shadcn wraps at max-w-xs, 320 px); the placed box is transparent, the gap to the trigger is its padding (the pointer crosses it over the hovered panel), and it carries the opening
+          // the placed box is transparent, the gap to the trigger is its padding (the pointer crosses it over the hovered panel), and it carries the opening
           id: 'panel',
           kind: 'column',
           name: 'Content',
           slot: {},
           style: {
-            base: { ...at.base, width: 'fit', transition: { what: 'all', ms: v.ms, ease: 'out', opening: true } },
+            // the shrink-to-fit width needs room (an absolute box is measured against the space its insets leave, and at 100% of a trigger's narrow box that is none): a second inset (`right: -400px`) opposite the first, or on the left side, which hangs from `right: 100%`, a margin of -400 px on its start (it does not move a box placed by its right edge). The box is still as big as its text, so it blocks no pointer, and the bubble wraps at 320 px (`max-w-xs`)
+            base: { ...at.base, ...(side === 'left' ? { margin: [0, 0, 0, -400] as [number, number, number, number] } : { inset: { ...at.base.inset, right: px(-400) } }), width: 'fit', transition: { what: 'all', ms: v.ms, ease: 'out', opening: true } },
             when: [{ state: 'shown', is: 'on', decl: at.shown }],
           },
           children: [
@@ -53,9 +55,9 @@ export function tooltipKit(style: StyleName): BlockDef {
               kind: 'row',
               name: 'Bubble',
               slot: {},
-              style: { base: { position: 'relative', width: 'fit', padding: [6, 12, 6, 12], radius: v.radius, bg: c('foreground'), color: c('background'), size: 12, lineHeight: 16 / 12 } },
+              style: { base: { position: 'relative', width: 'fit', maxWidth: px(320), padding: [6, 12, 6, 12], radius: v.radius, bg: c('foreground'), color: c('background'), size: 12, lineHeight: 16 / 12 } },
               children: [
-                { id: 'text', kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: 'Add to library' }] }, style: { base: { margin: 0, nowrap: true } } },
+                { id: 'text', kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: 'Add to library' }] }, style: { base: { margin: 0 } } },
                 {
                   id: 'arrow',
                   kind: 'column',

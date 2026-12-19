@@ -4,10 +4,9 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { checkLook } from '@culmjs/core'
 import { oklchToHex } from '@culmjs/ui-base'
 import { LOOK_ORDER, looks, THEME_PICKER } from '../src/looks.ts'
-import { NAMES, VALUES, type LookName } from '../src/palette.ts'
+import { ALPHA_NAMES, c, NAMES, VALUES, ringOf, type LookName } from '../src/palette.ts'
+import { makePlugin } from '../src/index.ts'
 import { THEME_BRAND_FROM, THEME_BRANDS, THEME_VALUES } from '../src/theme-values.ts'
-import { EXTRA } from '../src/styles/theme-extra.ts'
-import { paletteOf } from '../src/styles/palette.ts'
 import { loadThemesTs, mergedThemes, parseVars, sourceMdVars } from '../../../scripts/parity/themes-lib.mts'
 
 // The 24 themes (7 base colours, 17 colour themes on the neutral base) and the 2 legacy base colours as Looks.
@@ -29,9 +28,10 @@ const expected = (name: string) => {
   }
   return Object.fromEntries(
     NAMES.map((k) => {
-      const m = /^(.+)-(\d+)$/.exec(k)
       if (k === 'tinted') return [k, [tinted(light.primary, 0.93), tinted(dark.primary, 0.3)]]
-      return m ? [k, [oklchToHex(light[m[1]], Number(m[2])), oklchToHex(dark[m[1]], Number(m[2]))]] : [k, [oklchToHex(light[k]), oklchToHex(dark[k])]]
+      // shadcn-sidebar-primary-foreground is one character over core's id limit: the palette calls it sidebar-primary-fg
+      const v = k === 'sidebar-primary-fg' ? 'sidebar-primary-foreground' : k
+      return [k, [oklchToHex(light[v]), oklchToHex(dark[v])]]
     }),
   )
 }
@@ -55,11 +55,12 @@ test('a colour theme is neutral with only primary, primary-foreground, secondary
     const v = vars(name)
     for (const mode of ['light', 'dark'] as const) {
       const changed = Object.keys(v[mode]).filter((k) => v[mode][k] !== neutral[mode][k])
-      // themes.ts also sets chart-1..5, sidebar-primary and sidebar-primary-foreground (rose dark, sidebar): no palette colour holds those (the gap theme-chart-sidebar)
+      // themes.ts also sets chart-1..5, sidebar-primary and sidebar-primary-foreground (rose dark, sidebar): palette colours since the opacity entries became refs
       for (const k of changed) assert.ok([...OVERRIDES, 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'sidebar-primary', 'sidebar-primary-foreground', 'sidebar'].includes(k), `${name} ${mode} changes ${k}`)
     }
     // every palette entry not derived from an override equals neutral's
-    const own = Object.entries(VALUES[name as LookName]).filter(([k]) => !/^(primary|secondary)(-|$)/.test(k) && k !== 'tinted')
+    const set = new Set([...Object.keys(v.light), ...Object.keys(v.dark)].filter((k) => v.light[k] !== neutral.light[k] || v.dark[k] !== neutral.dark[k]).map((k) => (k === 'sidebar-primary-foreground' ? 'sidebar-primary-fg' : k)))
+    const own = Object.entries(VALUES[name as LookName]).filter(([k]) => !/^(primary|secondary)(-|$)/.test(k) && k !== 'tinted' && !set.has(k))
     for (const [k, pair] of own) assert.deepEqual(pair, (VALUES.neutral as Record<string, unknown>)[k], `${name} ${k}`)
     assert.notDeepEqual(VALUES[name as LookName].primary, VALUES.neutral.primary, `${name} primary`)
   }
@@ -97,27 +98,31 @@ test('the theme picker lists the 26 Looks in shadcn\'s order with their names an
   assert.deepEqual(THEME_PICKER.filter((p) => p.group === 'colour theme').map((p) => p.look), COLOUR_THEMES.map((n) => `shadcn-${n}`))
   assert.deepEqual(THEME_PICKER.filter((p) => p.group === 'legacy base colour').map((p) => p.look), ['shadcn-gray', 'shadcn-slate'])
   assert.equal(new Set(THEME_PICKER.map((p) => p.name)).size, 26, 'names are unique')
-  assert.deepEqual(Object.keys(THEME_VALUES).sort(), [...BASE_COLOURS.slice(3), ...COLOUR_THEMES].sort())
+  assert.deepEqual(Object.keys(THEME_VALUES).sort(), [...LOOK_ORDER].sort())
 })
 
-test('every style carries all 26 Looks, each setting all 32 of the style\'s colours; the extra colours of Nova and Rhea are the Look\'s own foreground and ring at their alpha', () => {
+test('every style carries all 26 Looks, each setting all 32 colours: the 18 variables, tinted, chart-1..5 and the 8 sidebar colours, and no opacity entry', () => {
+  assert.equal(NAMES.length, 32)
+  assert.ok(ALPHA_NAMES.every((n) => !(NAMES as readonly string[]).includes(n)), 'no `<var>-<n>` entry: an opacity modifier is a ref')
   for (const style of ['new-york', 'nova', 'rhea'] as const) {
-    const p = paletteOf(style)
-    assert.equal(p.looks.length, 26, style)
-    assert.equal(p.names.length, 32, style)
-    assert.deepEqual(p.styles.colors!.map((c) => c.id), p.names.map((n) => `shadcn-${n}`))
-    for (const l of p.looks) assert.deepEqual(l.styles!.colors!.map((c) => c.id), p.names.map((n) => `shadcn-${n}`), `${style} ${l.id}`)
+    const p = makePlugin(style)
+    assert.deepEqual(p.styles!.colors!.map((x) => x.id), NAMES.map((n) => `shadcn-${n}`), style)
+    assert.equal(p.looks!.length, 26, style)
+    for (const l of p.looks!) assert.deepEqual(l.styles!.colors!.map((x) => x.id), NAMES.map((n) => `shadcn-${n}`), `${style} ${l.id}`)
   }
-  const alpha = (hex: string, pct: number) => `${hex}${Math.round((pct / 100) * 255).toString(16).padStart(2, '0')}`
-  for (const name of LOOK_ORDER) {
-    const v = VALUES[name]
-    const fg = [v.foreground[0], v.foreground[1]]
-    assert.deepEqual(EXTRA.nova['card-ring'][name], [alpha(fg[0], 10), alpha(fg[1], 10)], `nova card-ring ${name}`)
-    assert.deepEqual(EXTRA.rhea['card-ring'][name], [alpha(fg[0], 5), alpha(fg[1], 10)], `rhea card-ring ${name}`)
-    assert.deepEqual(EXTRA.rhea['ring-30'][name], [alpha(v.ring[0], 30), alpha(v.ring[1], 30)], `rhea ring-30 ${name}`)
-    assert.deepEqual(EXTRA.nova['secondary-mix'][name], EXTRA.rhea['secondary-mix'][name])
-    for (const pair of EXTRA.nova['secondary-mix'][name]) assert.match(pair, /^#[0-9a-f]{6}$/)
-  }
+})
+
+test('an opacity modifier is a ref to the base colour at its alpha, and Nova\'s and Rhea\'s own colours are an alpha ref and a mix', () => {
+  assert.deepEqual(c('muted-50'), { style: 'shadcn-muted', alpha: 0.5 })
+  assert.deepEqual(c('ring-30'), { style: 'shadcn-ring', alpha: 0.3 })
+  assert.deepEqual(c('primary-5'), { style: 'shadcn-primary', alpha: 0.05 })
+  assert.deepEqual(c('muted'), { style: 'shadcn-muted' })
+  assert.deepEqual(c('sidebar-primary-foreground'), { style: 'shadcn-sidebar-primary-fg' })
+  // card-ring: the Look's foreground at 10% (Nova); 5% and, in dark, 10% (Rhea)
+  assert.deepEqual(ringOf('card-ring'), { light: { style: 'shadcn-foreground', alpha: 0.1 } })
+  assert.deepEqual(ringOf('card-ring-rhea'), { light: { style: 'shadcn-foreground', alpha: 0.05 }, dark: { style: 'shadcn-foreground', alpha: 0.1 } })
+  // secondary-mix: color-mix(in oklch, secondary, foreground 5%) in shadcn; core's mix is in oklab
+  assert.deepEqual(c('secondary-mix'), { mix: [{ style: 'shadcn-secondary' }, { style: 'shadcn-foreground' }, 5] })
 })
 
 // With the pinned checkout at hand, the committed theme.css files are themes.ts's values, merged the way the create page merges them.
@@ -132,6 +137,5 @@ test('the committed theme.css of each of the 24 themes is themes.ts at the pin, 
   }
 })
 
-test.todo('gap theme-chart-sidebar: shadcn\'s themes set chart-1..5 and sidebar* (8) variables (a colour theme: chart-1..5, sidebar-primary and its foreground) that no palette colour holds: the palette is at core\'s cap of 32 and every slot is read by a block. The Looks set the 32 the kit reads and nothing else; the chart and sidebar blocks need core 1.11 (colour opacity drops the 13 opacity entries) before they can take their 13 colours')
 test.todo('gap theme-brand-contrast: core paints a plain link and a button\'s 2 px focus outline in the Look\'s brand; shadcn paints a link in the foreground colour and a focused button has no outline (its ring only). That is so in all 26 Looks (under shadcn-blue the kit\'s link is #1447e6 and its focused button has a 2 px #1447e6 outline over the 3 px ring). The outline half is gap outline-none. Besides, core\'s checkLook refuses a brand under 4.5:1 against the Look\'s background, and shadcn\'s primary is under it in dark for 15 colour themes and in light for lime and yellow, so those 17 Looks set the brand to the first colour of the theme that passes (THEME_BRANDS, THEME_BRAND_FROM; not the nearest) while shadcn-primary stays shadcn\'s: a button, a badge, a checkbox and a switch are exact, a core link and the focus outline are not shadcn\'s. Closes when core lets a Look set the link colour and the focus outline apart from brand')
 test.todo('gap theme-base-colour: shadcn\'s create page lets each of the 17 colour themes sit on any of the 7 base colours (getThemesForBaseColor and buildRegistryTheme in registry/config.ts: { ...base, ...theme }, 119 combinations). The kit has the 17 on neutral only, and the 7 base colours alone; a theme on another base is 102 Looks more in a plug-in, or a Look the site composes from a base and a theme, which core does not have. shadcn\'s menuAccent bold and chartColor options are not Looks either')

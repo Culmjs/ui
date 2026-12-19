@@ -72,7 +72,7 @@ test('at 390 px a click opens the dialog, Escape closes it and focus returns to 
   assert.ok(closed.scroll <= closed.client, `horizontal scroll with the dialog closed: ${closed.scroll} > ${closed.client}`)
 })
 
-// shadcn's Radix dialog closes on a click outside it: core beta.10's `closedby: 'any'` on the dialog (a trusted click on the ::backdrop; a synthetic click() never light-dismisses).
+// shadcn's Radix dialog closes on a click outside it: core beta.10's `closedBy: 'any'` on the dialog (a trusted click on the ::backdrop; a synthetic click() never light-dismisses).
 test('a click outside the open dialog closes it and focus returns to the trigger', async () => {
   const b = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('button').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
   await page.click(b.x, b.y)

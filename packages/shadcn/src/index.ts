@@ -60,7 +60,8 @@ import { toast, toastKit } from './blocks/toast.ts'
 import { traceBlock, traceKit } from './blocks/trace.ts'
 import { typography, typographyKit } from './blocks/typography.ts'
 import type { StyleName } from './styles/index.ts'
-import { paletteOf } from './styles/palette.ts'
+import { palette } from './palette.ts'
+import { looks } from './looks.ts'
 
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
@@ -141,7 +142,6 @@ export const NOT_YET: readonly string[] = BLOCKS.map((b) => b.id).filter((id) =>
 /** The Culm UI kit in one shadcn style: components as blocks. Data only, no functions. A site registers one style; block ids stay `shadcn.<name>`. */
 export function makePlugin(style: StyleName = 'new-york'): Plugin {
   const own = inStyle(style)
-  const colours = paletteOf(style)
   return {
     name: '@culmjs/ui-shadcn',
     version: 1,
@@ -149,8 +149,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     runs: ['load', 'edit', 'build'],
     trust: 'declarative',
     settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style), ...chartSettingFns() },
-    styles: colours.styles,
-    looks: colours.looks,
+    styles: palette,
+    looks,
     allow: [
       { rule: 'tap-target', block: 'shadcn.button', part: '$root' },
       // no entry for the badge's link (22 px), the marker's link (20 px) and the breadcrumb's links (20 px): shadcn's own sizes, under the 24 px floor (FLOOR.tapSide) an allow cannot lower, so culm check reports them (gap tap-floor)
@@ -241,7 +241,6 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('overflow', 'shadcn.hover-card', 'panel'),
       ...allowParts('overflow', 'shadcn.tooltip', 'panel', 'arrow'),
       ...allowParts('off-screen', 'shadcn.hover-card', 'panel'),
-      ...allowParts('off-screen', 'shadcn.tooltip', 'panel'), // a right or left tooltip near the phone's edge (85 px past it): a state panel has no flip (gap popup-anchor); measured on core 25052801
       ...allowParts('overlap', 'shadcn.tooltip', 'arrow', 'text'),
       // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
       ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),

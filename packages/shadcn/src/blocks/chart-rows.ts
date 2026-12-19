@@ -1,10 +1,9 @@
 import type { BlockDef, Node, Setting, SettingFn } from '@culmjs/core'
-import { CHART_COLOURS } from '../palette.ts'
 import { cartesian, grid5Of, SWAP, WIDE, type Cart, type Margin } from './chart-cartesian.ts'
 import { DATA_RULE, LIMITS, parseData, type ChartData, type ChartType } from './chart-data.ts'
 import { area, bars, lineDots, niceMax, type Cartesian } from './chart-geometry.ts'
 import { centreText, pie, radarChart, radialChart } from './chart-polar.ts'
-import { body, card, dataNode, dataOf, dataTable, describe, fromRuns, frame, has, named, tableSetting, type CardText } from './chart-parts.ts'
+import { CHART, body, card, dataNode, dataOf, dataTable, describe, fromRuns, frame, has, named, tableSetting, type CardText } from './chart-parts.ts'
 import { hoverLayer, type Place, type Tip } from './chart-tooltip.ts'
 
 // shadcn's charts, one block per demo with shadcn's name (`shadcn.chart-area-default`), from one table of rows and one `chartBlock(row)` (round 3). A demo is a row, a capture of the live site and a spec line. The `data` setting is a settings function of the same block, so a stacked or horizontal demo is never redrawn as a grouped one.
@@ -69,7 +68,7 @@ const tips = (row: Row, d: ChartData): Tip[] =>
   d.labels.map((l, i) => ({
     ...(row.opts?.hideLabel ? {} : { label: row.opts?.label === 'date-long' ? dateLong(l) : row.opts?.label ?? l }),
     indicator: row.opts?.hideIndicator ? 'none' : row.opts?.indicator ?? 'dot',
-    rows: d.values.map((v, k) => ({ colour: CHART_COLOURS[k % CHART_COLOURS.length], name: row.names[k] ?? `Series ${k + 1}`, value: fmt(v[i]) })),
+    rows: d.values.map((v, k) => ({ colour: CHART[k % CHART.length], name: row.names[k] ?? `Series ${k + 1}`, value: fmt(v[i]) })),
   }))
 
 /** The chart node(s) of a row drawn from `d`. */

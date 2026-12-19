@@ -46,10 +46,10 @@ const SEL = {
   header: '[data-slot=dialog-header], dialog > :nth-child(1)',
   title: '[data-slot=dialog-title], dialog h2',
   description: '[data-slot=dialog-description], dialog h2 + p',
-  footer: '[data-slot=dialog-footer], dialog > :nth-child(3)',
-  cancel: '[data-slot=dialog-footer] > :nth-child(1), dialog > :nth-child(3) > :nth-child(1)',
-  save: '[data-slot=dialog-footer] > :nth-child(2), dialog > :nth-child(3) > :nth-child(2)',
-  close: '[data-slot=dialog-content] > [data-slot=dialog-close], dialog > :nth-child(4)',
+  footer: '[data-slot=dialog-footer], dialog > :nth-last-child(2)',
+  cancel: '[data-slot=dialog-footer] > :nth-child(1), dialog > :nth-last-child(2) > :nth-child(1)',
+  save: '[data-slot=dialog-footer] > :nth-child(2), dialog > :nth-last-child(2) > :nth-child(2)',
+  close: '[data-slot=dialog-content] > [data-slot=dialog-close], dialog > :nth-last-child(1)',
 }
 const run = (reference: string, culm: string, selector: string, states: State[], opts: { click?: string[]; focus?: string } = {}) => gate({ reference, culm, selector, states, ...opts })
 
@@ -137,7 +137,7 @@ test('the content is 512 px at most and the header and footer change at 600 px h
         await p.click(b.x, b.y)
         await new Promise((r) => setTimeout(r, 400)) // the dialog zooms from 95% for 200 ms: read it settled
       }
-      return await p.eval<string>(`(() => { const c = document.querySelector(${culm ? "'dialog'" : "'[data-slot=dialog-content]'"}); const h = c.children[0]; const f = c.children[${culm ? 2 : 1}]; const a = f.children[0].getBoundingClientRect(), b = f.children[1].getBoundingClientRect(); return [Math.round(c.getBoundingClientRect().width), getComputedStyle(h).textAlign.replace('start', 'left'), a.top < b.top - 1 ? 'a above b' : b.top < a.top - 1 ? 'b above a' : 'row'].join(' ') })()`)
+      return await p.eval<string>(`(() => { const c = document.querySelector(${culm ? "'dialog'" : "'[data-slot=dialog-content]'"}); const h = c.children[0]; const f = c.children[1]; /* the footer follows the header (the body is an optional part, absent here) */ const a = f.children[0].getBoundingClientRect(), b = f.children[1].getBoundingClientRect(); return [Math.round(c.getBoundingClientRect().width), getComputedStyle(h).textAlign.replace('start', 'left'), a.top < b.top - 1 ? 'a above b' : b.top < a.top - 1 ? 'b above a' : 'row'].join(' ') })()`)
     } finally {
       await p.close()
     }
@@ -152,7 +152,7 @@ test('the content is 512 px at most and the header and footer change at 600 px h
 test.todo('gap outline-none: the close X of the dialog (`focus:outline-hidden`) and the trigger draw the browser\'s own focus outline over the ring (a node has no outline decl): 184 px over at the X and 692 at the trigger; the cells above are measured with the outline removed on both pages')
 test.todo('gap dark-after-state: the trigger is the outline button, whose dark hover (dark:hover:bg-input/50, dark:bg-input/30) is written after the hover layer: 3,726 px over in dark hover at 1280, 834 and 390 px')
 test.todo('gap dialog-sm-breakpoint: shadcn\'s content is calc(100% - 2rem) wide to 639 px and sm:max-w-lg (512 px) from 640; its header is centred and its footer stacked (Save first) below 640 px, left aligned and a row from it; core\'s layers end at 600 px (phone) and 1024 px (tablet), so the content is 512 px at most from 545 px: 568 px in shadcn and 512 here at 600 px, 607 and 512 at 639 px, and from 601 to 639 px the header is left aligned and the footer a row; the gate\'s widths 1280, 834 and 390 px are exact')
-test.todo('gap dialog-close-link: Cancel and Save changes have a label setting and no link setting. Core allows a link on a button that closes a dialog since pack 25052801 (the button is written as the link and shuts the dialog on the click), so a link setting can be added; the kit has not. A click outside closes the dialog (`closedby: any`). Not a pixel gap.')
+test.todo('gap dialog-close-link: Cancel and Save changes have a label setting and no link setting. Core allows a link on a button that closes a dialog since pack 25052801 (the button is written as the link and shuts the dialog on the click), so a link setting can be added; the kit has not. A click outside closes the dialog (`closedBy: any`). Not a pixel gap.')
 test.todo('gap tap-floor: the close X is a 16 px square button (shadcn\'s `[&_svg]:size-4` over no padding), under the 24 px floor of a tap-target allow, so culm check would report it; it does not while the dialog is closed (kit.spec.ts, the overlays page measures the trigger only), and an open dialog is not a page state check reaches')
 
 // DialogFooter's showCloseButton (setting `footerClose`: dialog-footer-close-open.html) and DialogContent's (setting `showClose`: dialog-no-x-open.html). On a phone the footer's third button is first (`flex-col-reverse`).
@@ -169,7 +169,7 @@ const settingsPage = (settings: Record<string, string>): string =>
 const referenceOf = async (file: string) => buildReference(readFileSync(new URL(file, REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
 const FIGS_DISMISS = [516, 2362, 516, 516, 2362, 516, 1464, 10884, 1464]
 const FIGS_DISMISS_DARK = [2362, 2362, 10884]
-const DISMISS = '[data-slot=dialog-footer] > :nth-child(3), dialog > :nth-child(3) > :nth-child(3)'
+const DISMISS = '[data-slot=dialog-footer] > :nth-child(3), dialog > :nth-last-child(2) > :nth-child(3)'
 for (const name of ['content', 'footer', 'cancel', 'save'] as const)
   test(`open dialog with the footer close button: ${name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
     const cells = await run(await referenceOf('dialog-footer-close-open.html'), settingsPage({ footerClose: 'show' }), SEL[name], REST, { click: OPEN })
@@ -219,7 +219,7 @@ const FORM_SEL = {
   username: '[data-slot=dialog-content] > .gap-4 > :nth-child(2), dialog > form > label:nth-last-child(1)',
   nameInput: '[data-slot=dialog-content] > .gap-4 > :nth-child(1) > input, dialog > form > label:nth-last-child(2) > input',
   usernameInput: '[data-slot=dialog-content] > .gap-4 > :nth-child(2) > input, dialog > form > label:nth-last-child(1) > input',
-  footer: '[data-slot=dialog-footer], dialog > :nth-child(3)',
+  footer: '[data-slot=dialog-footer], dialog > :nth-last-child(2)',
 }
 for (const name of ['content', 'header', 'body', 'name', 'username', 'footer'] as const)
   test(`open dialog with the demo's body: ${name} matches shadcn at rest in every cell (the rows' label gap at 4 px)`, { timeout: 180_000 }, async (t) => {

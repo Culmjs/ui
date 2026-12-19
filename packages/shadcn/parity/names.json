@@ -14,8 +14,8 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 167,
-   "partial": 419,
+   "have": 191,
+   "partial": 395,
    "missing": 313,
    "not-applicable": 36
   },
@@ -44,7 +44,7 @@
     "partial": 6
    },
    "theme": {
-    "partial": 24
+    "have": 24
    },
    "palette": {
     "not-applicable": 26
@@ -21056,11 +21056,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-neutral",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-neutral",
    "settings": null,
-   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "the Look sets the 32 palette colours (the 18 variables, tinted, chart-1..5 and the 8 sidebar colours) from this base colour, light and dark",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "stone",
@@ -21073,11 +21078,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-stone",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-stone",
    "settings": null,
-   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "the Look sets the 32 palette colours (the 18 variables, tinted, chart-1..5 and the 8 sidebar colours) from this base colour, light and dark",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "zinc",
@@ -21090,11 +21100,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-zinc",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-zinc",
    "settings": null,
-   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "the Look sets the 32 palette colours (the 18 variables, tinted, chart-1..5 and the 8 sidebar colours) from this base colour, light and dark",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "mauve",
@@ -21107,11 +21122,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-mauve",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-mauve",
    "settings": null,
-   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "the Look sets the 32 palette colours (the 18 variables, tinted, chart-1..5 and the 8 sidebar colours) from this base colour, light and dark",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "olive",
@@ -21124,11 +21144,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-olive",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-olive",
    "settings": null,
-   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "the Look sets the 32 palette colours (the 18 variables, tinted, chart-1..5 and the 8 sidebar colours) from this base colour, light and dark",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "mist",
@@ -21141,11 +21166,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-mist",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-mist",
    "settings": null,
-   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "the Look sets the 32 palette colours (the 18 variables, tinted, chart-1..5 and the 8 sidebar colours) from this base colour, light and dark",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "taupe",
@@ -21158,11 +21188,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-taupe",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-taupe",
    "settings": null,
-   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "the Look sets the 32 palette colours (the 18 variables, tinted, chart-1..5 and the 8 sidebar colours) from this base colour, light and dark",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "amber",
@@ -21175,11 +21210,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-amber",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-amber",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "blue",
@@ -21192,11 +21232,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-blue",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-blue",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "cyan",
@@ -21209,11 +21254,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-cyan",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-cyan",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "emerald",
@@ -21226,11 +21276,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-emerald",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-emerald",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "fuchsia",
@@ -21243,11 +21298,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-fuchsia",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-fuchsia",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "green",
@@ -21260,11 +21320,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-green",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-green",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "indigo",
@@ -21277,11 +21342,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-indigo",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-indigo",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "lime",
@@ -21294,11 +21364,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-lime",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-lime",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "orange",
@@ -21311,11 +21386,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-orange",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-orange",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "pink",
@@ -21328,11 +21408,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-pink",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-pink",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "purple",
@@ -21345,11 +21430,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-purple",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-purple",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "red",
@@ -21362,11 +21452,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-red",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-red",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "rose",
@@ -21379,11 +21474,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-rose",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-rose",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 12 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 12 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "sky",
@@ -21396,11 +21496,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-sky",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-sky",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "teal",
@@ -21413,11 +21518,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-teal",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-teal",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "violet",
@@ -21430,11 +21540,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-violet",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-violet",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "yellow",
@@ -21447,11 +21562,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-yellow",
-   "status": "partial",
+   "status": "have",
    "look": "shadcn-yellow",
    "settings": null,
-   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
-   "style": null
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included",
+   "style": null,
+   "builtIn": [
+    "new-york",
+    "nova",
+    "rhea"
+   ]
   },
   {
    "shadcn": "neutral",

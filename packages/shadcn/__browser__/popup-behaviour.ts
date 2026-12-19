@@ -83,4 +83,3 @@ export const drawn = (page: Page, sel: string) => page.eval<boolean>(`(() => { c
 
 /** The style's behaviour: Radix (New York) closes a menu on a check or radio item, Base (Nova, Rhea) keeps it open. */
 export const closesOnChoice = (style: StyleName) => style === 'new-york'
-export const bgOf = (page: Page, sel: string) => page.eval<string>(`getComputedStyle(document.querySelector(${q(sel)})).backgroundColor`)

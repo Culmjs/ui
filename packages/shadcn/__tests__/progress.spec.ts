@@ -184,7 +184,7 @@ test('every colour is a shadcn palette colour, and no hex', () => {
     const root = inserted(look)
     assert.ok(!/#[0-9a-fA-F]{3,8}"/.test(JSON.stringify(root)), `${look} has a literal colour`)
     assert.ok(!JSON.stringify(root).replace(/"style":"shadcn-[a-z0-9-]+"/g, '').includes('"style":"'), `${look} names a site style`)
-    assert.ok(palette.colors!.some((x) => x.id === 'shadcn-primary-20'))
+    assert.ok(palette.colors!.some((x) => x.id === 'shadcn-primary'))
   }
 })
 

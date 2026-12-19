@@ -1,5 +1,5 @@
 import type { Color, Decl, Node, SceneMark, Setting } from '@culmjs/core'
-import { c, CHART_AXIS, CHART_COLOURS, CHART_GREY } from '../palette.ts'
+import { c, CHART_AXIS, CHART_GREY } from '../palette.ts'
 import { cardValues } from '../styles/card.ts'
 import type { Ink, Prim } from './chart-geometry.ts'
 import type { ChartData } from './chart-data.ts'
@@ -7,8 +7,8 @@ import type { ChartData } from './chart-data.ts'
 // shadcn charts (new-york-v4/charts/*.tsx + ui/chart.tsx at c666d3cf): recharts drawn at build and edit time. The geometry is chart-geometry.ts (checked number by number against the svg the live site draws); this file is the card, the shape marks and the `data` setting that re-runs the geometry (a SettingFn: the block's shape is computed from the data, not stored as a picture).
 // Pilot (task-w3-charts-pilot.md). Colours: the five chart colours are palette-less here (the palette is full and is not changed by the pilot): the site's own blue ramp as hex, which is the same in light and dark on the site. `CHART` is what themes.ts's chart-1..5 become when the palette holds them (SOURCE.md gap theme-chart-sidebar).
 
-/** chart-1..5 of the site as read live (the blue ramp, one value for light and dark): oklch(0.809 0.105 251.813), (0.623 0.214 259.815), (0.546 0.245 262.881), (0.488 0.243 264.376), (0.424 0.199 265.638). */
-export const CHART: readonly Color[] = CHART_COLOURS
+/** The palette's chart-1..5 (`shadcn-chart-1`..`5`): each Look's own, so a chart follows the Look (the site's blue ramp is the blue Look's). */
+export const CHART: readonly Color[] = [1, 2, 3, 4, 5].map((i) => c(`chart-${i}`))
 
 export const px = (n: number) => ({ n, unit: 'px' as const })
 

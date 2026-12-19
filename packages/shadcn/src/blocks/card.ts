@@ -1,5 +1,5 @@
-import type { BlockDef, Node } from '@culmjs/core'
-import { c } from '../palette.ts'
+import type { BlockDef, Color, Node } from '@culmjs/core'
+import { c, ringOf } from '../palette.ts'
 import { cardValues } from '../styles/card.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
@@ -73,7 +73,8 @@ export function cardKit(style: StyleName): BlockDef {
   const action = footerOf({ id: 'action', kind: 'button', name: 'Action', slot: {}, props: { label: 'Continue', link: { page: '/' } }, style: structuredClone(buttonStyle) })
 
   // ring-1, then shadow-sm where the style has it (Tailwind lists the ring before the shadow)
-  const ringShadow = [{ x: 0, y: 0, blur: 0, spread: 1, color: c(v.ring) }, ...(v.shadow ? [{ style: 'shadcn-shadow-sm' }] : [])]
+  const ring = v.edge === 'ring' ? ringOf(v.ring as 'card-ring') : undefined
+  const ringShadow = (color: Color) => [{ x: 0, y: 0, blur: 0, spread: 1, color }, ...(v.shadow ? [{ style: 'shadcn-shadow-sm' }] : [])]
 
   const root = (children: Node[]): Node => ({
     id: 'root',
@@ -84,7 +85,8 @@ export function cardKit(style: StyleName): BlockDef {
       base:
         v.edge === 'border'
           ? { padding: v.pad, gap: v.gap, radius: v.radius, border: { width: 1, color: c('border') }, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' } }
-          : { padding: [v.pad, 0, v.pad, 0] as [number, number, number, number], gap: v.gap, radius: v.radius, bg: c('card'), color: c('card-foreground'), shadow: ringShadow },
+          : { padding: [v.pad, 0, v.pad, 0] as [number, number, number, number], gap: v.gap, radius: v.radius, bg: c('card'), color: c('card-foreground'), shadow: ringShadow(ring!.light) },
+      ...(ring?.dark ? { dark: { shadow: ringShadow(ring.dark) } } : {}),
     },
     children,
   })

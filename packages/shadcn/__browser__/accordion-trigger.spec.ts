@@ -121,7 +121,7 @@ test('accordion trigger: the pointer on the question underlines the question and
 test('accordion trigger: Tab draws a 3 px ring on the summary and no outline; a mouse click draws none', { timeout: 120_000 }, async () => {
   await withPage({}, async (page) => {
     const style = () => page.eval<{ shadow: string; outline: string; focus: boolean }>(`(() => { const s = getComputedStyle(${SUMMARY}); return { shadow: s.boxShadow, outline: s.outlineStyle, focus: ${SUMMARY}.matches(':focus-visible') } })()`)
-    const ring = await page.eval<string>(`(() => { const p = document.createElement('div'); p.style.boxShadow = '0 0 0 3px var(--s-c-shadcn-ring-50)'; document.querySelector('.s-site').append(p); const v = getComputedStyle(p).boxShadow; p.remove(); return v })()`)
+    const ring = await page.eval<string>(`(() => { const p = document.createElement('div'); p.style.boxShadow = '0 0 0 3px color-mix(in oklab,var(--s-c-shadcn-ring) 50%,transparent)'; document.querySelector('.s-site').append(p); const v = getComputedStyle(p).boxShadow; p.remove(); return v })()`)
     assert.match(ring, /3px/)
     assert.deepEqual(await style(), { shadow: 'none', outline: 'none', focus: false }, 'at rest')
     await page.focusVisible('summary')

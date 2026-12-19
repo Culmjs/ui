@@ -63,7 +63,7 @@ const rhea: CardValues = {
   headGap: 6,
   padOn: 'parts',
   edge: 'ring',
-  ring: 'card-ring',
+  ring: 'card-ring-rhea',
   shadow: true,
   footer: 'plain',
   title: { size: 16, weight: 500, lineHeight: 1.5 },

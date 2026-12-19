@@ -7,7 +7,7 @@ import type { StyleName } from '../styles/index.ts'
 import { drawerValues } from '../styles/drawer.ts'
 
 // shadcn.drawer: shadcn's drawer in each style (the numbers are src/styles/drawer.ts): new-york-v4 drawer.tsx (vaul) with the docs demo's content (drawer-demo.tsx: Move Goal, a stepper, a bar chart, Submit and Cancel); nova is radix drawer.tsx (vaul) with style-nova.css; rhea is base drawer.tsx (Base UI) with style-rhea.css. The pages are packages/base/gate/reference/shadcn[-style]/drawer.html and drawer-open.html.
-// The drawer is a modal <dialog> (core's `dialog` layer) pinned to the bottom edge (`pin: 'bottom'`: fixed, full width, flush with the edge), so the browser gives the focus trap, Escape and the return of focus with no script, and a click outside closes it (`closedby: 'any'`, as vaul does).
+// The drawer is a modal <dialog> (core's `dialog` layer) pinned to the bottom edge (`pin: 'bottom'`: fixed, full width, flush with the edge), so the browser gives the focus trap, Escape and the return of focus with no script, and a click outside closes it (`closedBy: 'any'`, as vaul does).
 // It slides: a transition with `opening` on the layer, from `move` y 100% to 0 (`compile/opening.ts`), 500 ms as vaul's stylesheet says (`[data-vaul-drawer]{transition:transform .5s cubic-bezier(.32,.72,0,1)}`, vaul 1.1.2) and 450 ms in rhea (`duration-450` on Base UI's popup), on core's `out` curve (gap drawer-ease-curve). The backdrop is core's `::backdrop` and fades with the same timing.
 // The layer is a transparent frame and the visible card is the `sheet` inside it: in rhea the card floats 8 px in from the edges (`--drawer-inset`), and a pinned layer's margin is core's own 0, so the frame's padding is the inset. In new-york and nova the frame has no padding and the sheet fills it. Same node ids in every style.
 // The demo's `mx-auto w-full max-w-sm` is `inner` (384 px at most, centred); the header is `flex flex-col gap-0.5 p-4 text-center md:gap-1.5` (the group's text-center wins over md:text-left, so the title is centred at every width); the stepper is two `h-8 w-8 rounded-full` outline icon buttons round a `flex-1 text-center` count (`text-7xl font-bold tracking-tighter`) and its unit (`text-[0.70rem] uppercase`); the chart is recharts' BarChart, worked out by hand into one path (DRAWER_GOALS in build-style-reference.ts; the fill is `hsl(var(--foreground))`, which is invalid over the v4 oklch variables, so it falls back to black at opacity .9, as on shadcn's own page).
@@ -161,7 +161,7 @@ export function drawerKit(style: StyleName): BlockDef {
         kind: 'column',
         name: 'Drawer',
         slot: {},
-        props: { layer: 'dialog', closedby: 'any' },
+        props: { layer: 'dialog', closedBy: 'any' },
         style: {
           base: {
             pin: 'bottom',

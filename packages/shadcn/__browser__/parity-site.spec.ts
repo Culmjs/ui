@@ -108,7 +108,7 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
       }
     }
     // a frame is its own page in every style: each built example loads in New York, Nova and Rhea with no error
-    const names2 = [...new Set(names.rows.filter((r) => r.status === 'have').map(frameName))]
+    const names2 = [...new Set(names.rows.filter((r) => r.status === 'have' && r.kind !== 'theme').map(frameName))]
     for (const st of STYLES) for (const n of names2) {
       await go(`view/${st}/${n}/`)
       assert.ok(await cdp.eval<boolean>(`!!document.querySelector('main')`), `/view/${st}/${n}/ is not a Culm page`)
