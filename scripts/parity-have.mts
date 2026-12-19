@@ -42,6 +42,10 @@ const control = (set: Record<string, Value>) => b('shadcn.input', 'default', set
 
 /** Keyed by the example's name in names.json. */
 export const HAVE: Record<string, Group> = {
+  'popover-basic': one('shadcn.popover', 'default', { label: 'Open Popover', title: 'Dimensions', description: 'Set the dimensions for the layer.' }),
+  'tooltip-demo': one('shadcn.tooltip', 'default', { label: 'Hover', text: 'Add to library' }),
+  // docs: `flex flex-wrap gap-2`, the four triggers capitalised
+  'tooltip-sides': { group: 'row', gap: 8, parts: [['left', 'Left'], ['default', 'Top'], ['bottom', 'Bottom'], ['right', 'Right']].map(([look, label]) => b('shadcn.tooltip', look, { label, text: 'Add to library' })) },
   'accordion-demo': one('shadcn.accordion', 'faq', ACCORDION),
   'accordion-basic': one('shadcn.accordion', 'faq', ACCORDION),
   'accordion-multiple': one('shadcn.accordion', 'faq', { open: '1', group: '' }), // an empty group lets several stay open

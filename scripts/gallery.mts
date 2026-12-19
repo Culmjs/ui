@@ -131,6 +131,22 @@ for (const lk of ['default', 'still']) {
   root.state[0].initial = 'on'
   add({ c, words: `sample: open (${lk})`, tree: root })
 }
+// State panels (popover, hover-card, tooltip, dropdown-menu) draw their panel outside the trigger's box, so an open cell gets room around it: [top, right, bottom, left].
+// `state=on` cells are already among the compositions; the dropdown's submenu has no setting, so one sample opens both states in its tree.
+const PANEL_ROOM: Record<string, [number, number, number, number]> = {
+  'shadcn.popover': [150, 0, 150, 300],
+  'shadcn.hover-card': [170, 0, 170, 330],
+  'shadcn.tooltip': [44, 0, 44, 130],
+  'shadcn.dropdown-menu': [0, 260, 400, 0],
+}
+{
+  n++
+  const c = { block: 'shadcn.dropdown-menu', look: 'default', id: `s${n}` }
+  const root = inserted(c) as Node & { state: { initial: string }[] }
+  root.state[0].initial = 'on'
+  walk(root, (nd) => { const st = (nd as { state?: { name: string; initial: string }[] }).state; if (st?.[0]?.name === 'sub') st[0].initial = 'on' })
+  add({ c: { ...c, state: 'on' }, words: 'sample: open, submenu open (default)', tree: root })
+}
 const NOTE = 'opened by the gallery: core has no static open dialog'
 const OVERLAYS = ['shadcn.dialog', 'shadcn.alert-dialog']
 const overlays: [string, Comp, string][] = [] // block, composition, label
@@ -192,7 +208,7 @@ for (const b of [...cells.keys()].sort()) {
     const cellNodes = chunk.map(({ c, words: w, before, tree }) => ({
       kind: 'column',
       id: `w${c.id}`,
-      style: { base: { gap: 8, width: 'fill', ...(WIDE.has(b) ? {} : { maxWidth: { n: 420, unit: 'px' } }) } },
+      style: { base: { gap: 8, width: 'fill', ...(WIDE.has(b) ? {} : { maxWidth: { n: 420 + (c.state === 'on' && PANEL_ROOM[b] ? PANEL_ROOM[b][1] + PANEL_ROOM[b][3] : 0), unit: 'px' } }), ...(c.state === 'on' && PANEL_ROOM[b] ? { padding: PANEL_ROOM[b] } : {}) } },
       children: [label(`l${c.id}`, w), ...(before ? [withForm(before)] : []), tree ?? withForm(c)],
     }))
     const head = text(`${pid}${i}h`, 'h1', [{ text: b + (chunks.length > 1 ? ` (${i + 1}/${chunks.length})` : '') }])

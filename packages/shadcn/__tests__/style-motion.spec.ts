@@ -24,10 +24,15 @@ const bare = (tok: string) => {
 /** Does the block's JSON hold what the class asks for? `undefined`: this table does not know the class, which fails like an answer that is missing. `cell` is the cell's classes (a transition's duration is the cell's `duration-*`). */
 function answers(cls: string, cell: string[], trees: string): boolean | undefined {
   const c = bare(cls)
-  const duration = Number(cell.map(bare).find((x) => /^duration-\d+$/.test(x))?.slice(9) ?? 150) // Tailwind's default
+  // a popup's cell (tw-animate's `animate-in`): its `duration-N` is the popup's opening, not the trigger's transition-all, which keeps Tailwind's 150 ms
+  const popup = cell.some((x) => bare(x) === 'animate-in')
+  const named = Number(cell.map(bare).find((x) => /^duration-\d+$/.test(x))?.slice(9) ?? 150) // Tailwind's default
+  const duration = popup ? 150 : named
   // the curve is Tailwind's default (cubic-bezier(0.4, 0, 0.2, 1), core's `smooth`) unless the cell names one: `ease-*` classes are unknown here and fail
   const transition = (what: string) => !cell.some((x) => /^ease-/.test(bare(x))) && trees.includes(`"transition":{"what":"${what}","ms":${duration},"ease":"smooth"`)
   if (c === 'transition-none') return true // nothing moves
+  // `animate-none!` (a translucent menu, cn-menu-translucent): the opening classes of the same cell are switched off, so the block must have no opening
+  if (cell.some((x) => bare(x) === 'animate-none!') && /^(animate-|fade-|zoom-|slide-|duration-)/.test(c)) return !trees.includes('"opening":true')
   // the accordion's trigger is transition-all (150 ms) beside the panel's animate-accordion-*: the kit has one transition on the item, `all` 200 ms ease-out with `opening` (a summary takes no transition of its own: gap accordion-trigger-motion)
   if (c === 'transition-all' && cell.some((x) => /^(data-\S+:)?animate-accordion-/.test(x))) return /"transition":\{"what":"all","ms":\d+,"ease":"out","opening":true\}/.test(trees)
   if (c === 'transition-all') return transition('all')
@@ -37,15 +42,23 @@ function answers(cls: string, cell: string[], trees: string): boolean | undefine
   if (c === 'transition-opacity') return transition('opacity')
   // the accordion chevron (transition-transform duration-200): core's `turn` on the summary icon, `markerMs` ms (its curve is CSS ease, shadcn's cubic-bezier(0.4,0,0.2,1): gap accordion-trigger-motion)
   if (c === 'transition-transform') return transition('transform') || (trees.includes('"turn":true') && trees.includes(`"markerMs":${duration}`))
-  if (/^duration-\d+$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
+  if (/^duration-\d+$/.test(c)) return popup ? trees.includes(`"ms":${named},"ease":"out","opening":true`) : cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks; a popup's is its opening's
   if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`)
   // the accordion's panel slides open and closed: `transition.opening` on the item (src/blocks/accordion.ts), 200 ms ease-out like the keyframes themselves (checked by opening.spec.ts in the browser)
+  // a popup's panel: `transition.opening` for the length its cell names (src/blocks/popup.ts), and a slide of 8 px from the side its `slide-in-from-*-2` says (top: -8 on y; bottom: +8 on y; left: -8 on x; right: +8 on x)
+  const slide = /^slide-in-from-(top|bottom|left|right)-2$/.exec(c)
+  if (slide) return trees.includes(`"ms":${named},"ease":"out","opening":true`) && trees.includes({ top: '"y":{"n":-8,"unit":"px"}', bottom: '"y":{"n":8,"unit":"px"}', left: '"x":{"n":-8,"unit":"px"}', right: '"x":{"n":8,"unit":"px"}' }[slide[1]]!)
+  if (popup && /^(animate-(in|out)|fade-(in|out)-0|zoom-(in|out)-95)$/.test(c)) return trees.includes(`"ms":${named},"ease":"out","opening":true`)
   if (/^(animate-(in|out|accordion-(down|up))|fade-(in|out)|zoom-(in|out)|slide-(in|out))/.test(c)) return trees.includes('"opening":true')
   return undefined
 }
 
-/** block -> class -> the gap's name. A class a block does not answer and that is not here fails. */
-const GAPS: Record<string, Record<string, string>> = {}
+/** block (or `block@style`) -> class -> the gap's name. A class a block does not answer and that is not here fails. */
+const GAPS: Record<string, Record<string, string>> = {
+  // the menu opens below its trigger (bottom, start) and its submenu to the right: the slides of the other sides are not drawn
+  // (nova's and rhea's menu is animate-none!: nothing opens there, so every slide is answered by having no opening)
+  'shadcn.dropdown-menu@new-york': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides' },
+}
 
 for (const style of STYLES) {
   const plugin = makePlugin(style)
@@ -62,7 +75,7 @@ for (const style of STYLES) {
           seen.add(cls)
           if (answers(cls, cell, trees) !== true) unanswered.add(cls)
         }
-      const named = GAPS[id] ?? {}
+      const named = GAPS[`${id}@${style}`] ?? GAPS[id] ?? {}
       assert.deepEqual([...unanswered].filter((c) => !named[c]).sort(), [], `${id} in ${style}: the block does not answer these motion classes of the reference page (or this table does not know them: add an answer to answers() or a GAPS entry with the gap's name)`)
       for (const c of Object.keys(named)) assert.ok(unanswered.has(c), `${id} in ${style}: GAPS names ${c}, which is answered or not on the page: remove the entry`)
     })
@@ -84,5 +97,14 @@ test('the check is not vacuous: a block with no transition does not answer trans
   assert.equal(answers('transition-transform', ['transition-transform', 'duration-200'], '{"props":{"markerMs":150,"summaryIcon":{"turn":true}}}'), false)
   assert.equal(answers('transition-all', ['transition-all', 'data-open:animate-accordion-down'], '{"transition":{"what":"all","ms":200,"ease":"out","opening":true}}'), true)
   assert.equal(answers('transition-all', ['transition-all', 'data-open:animate-accordion-down'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), false)
+  // a popup's opening: its own length (the cell's duration-N, tw-animate's 150 ms without one), a slide from the named side, and the trigger's transition-all stays Tailwind's 150 ms beside it
+  const open100 = '{"transition":{"what":"all","ms":100,"ease":"out","opening":true},"move":{"x":{"n":0,"unit":"px"},"y":{"n":-8,"unit":"px"}}}'
+  const cell100 = ['transition-all', 'duration-100', 'data-open:animate-in', 'data-[side=bottom]:slide-in-from-top-2']
+  assert.equal(answers('data-open:animate-in', cell100, open100), true)
+  assert.equal(answers('data-open:animate-in', cell100, open100.replace('"ms":100', '"ms":150')), false)
+  assert.equal(answers('duration-100', cell100, open100), true)
+  assert.equal(answers('data-[side=bottom]:slide-in-from-top-2', cell100, open100), true)
+  assert.equal(answers('data-[side=top]:slide-in-from-bottom-2', cell100, open100), false)
+  assert.equal(answers('transition-all', cell100, open100 + '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), true)
   assert.equal(answers('motion-banana', [], '{}'), undefined)
 })

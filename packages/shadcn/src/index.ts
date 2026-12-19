@@ -12,6 +12,10 @@ import { messageBlock } from './blocks/message.ts'
 import { breadcrumbBlock } from './blocks/breadcrumb.ts'
 import { button, buttonKit } from './blocks/button.ts'
 import { paginationBlock } from './blocks/pagination.ts'
+import { dropdownMenuBlock, dropdownMenuKit } from './blocks/dropdown-menu.ts'
+import { hoverCardBlock, hoverCardKit } from './blocks/hover-card.ts'
+import { tooltipBlock, tooltipKit } from './blocks/tooltip.ts'
+import { popoverBlock, popoverKit } from './blocks/popover.ts'
 import { buttonGroup } from './blocks/button-group.ts'
 import { cardBlock, cardKit } from './blocks/card.ts'
 import { alertDialog } from './blocks/alert-dialog.ts'
@@ -46,7 +50,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, dropdownMenuBlock, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, hoverCardBlock, paginationBlock, popoverBlock, switchBlock, table, textareaBlock, tooltipBlock, typography]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -61,6 +65,10 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
         'shadcn.native-select': nativeSelectKit(style),
+        'shadcn.dropdown-menu': dropdownMenuKit(style),
+        'shadcn.hover-card': hoverCardKit(style),
+        'shadcn.popover': popoverKit(style),
+        'shadcn.tooltip': tooltipKit(style),
         'shadcn.textarea': textareaKit(style),
       }
 

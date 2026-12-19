@@ -64,6 +64,25 @@ Browser specs: one file at a time, always through the shared slot (`chrome-slot.
 
 12. **A gap lives in four places:** a `test.todo` (named `gap <name> ...`), a bullet in `SOURCE.md` Gaps, a README mark (the Gaps list and the block's status row), a bullet in the stable plan. The README and `SOURCE.md` are hot files: put their text in your report.
 
+## A component the kit does not have yet (popover, tooltip, ...)
+
+The steps above convert a block; a new component is the same work in New York first.
+
+- **New York reference page by hand** (`reference/shadcn/<name>.html`, from `registry/new-york-v4/ui/<name>.tsx`); `PAGES` writes Nova's and Rhea's. A page that must hold two states or two trigger sets can be split: `PAGES['<name>-sets']` with `source: '<name>'` reads the same component (`build()` uses `entry.source ?? component`) so each page stays under the gate's 900 px viewport.
+- **Block** `src/blocks/<name>.ts` and table `src/styles/<name>.ts`; register the block in `BLOCKS` and `<name>Kit(style)` in `inStyle` (`src/index.ts`), and add the id to the lists in `plugin.spec.ts` and `callers.spec.ts` (`callers.spec.ts` is in registration order). Version 1, one digest per style.
+- **A colour or shadow the style needs** goes in `src/palette.ts` as a palette style (`shadcn-shadow-md`): the colours spec allows only core colours, `shadcn-*` styles, white, TRANSPARENT, OVERLAY and DESTRUCTIVE_TINT, so a literal `#0000001a` fails. A new shadow also moves `looks.spec.ts` (the shadow list and its layer test) and wants its `--shadow-*` line in `SOURCE.md`.
+- **Digests:** every style's `DEFINITIONS` entry (New York too) and, for Nova and Rhea, a `TREES` entry; `PLUGINS` of all three move. `versions.spec.ts` wants the new block's version and digest.
+- **Parity:** add the component to `KIT_FOR` and its examples to `PREVIEWS` in `scripts/parity/rules.mjs` (and a stale "no block" note on another component's example), arrangements to `scripts/parity-have.mts`; run `build-map.mjs`, then set `NAMES_SHA256`, `BY_STATUS`, `HAVE_MATCHING` and `HAVE_BY_STYLE` in `parity.spec.ts` and say why the hash moved. `docs/shadcn-inventory.md` has the component's row.
+- **Gallery** (`scripts/gallery.mts`): an open state panel draws outside its trigger, so its cell gets room (`PANEL_ROOM`).
+
+### Popups (state panels)
+
+- The gate reads the element's box before it waits, so a block that starts open is measured part-way through its opening. Draw it **closed** and `click` its trigger (the gate waits `SETTLE_MS` after a click only when the click list is not empty). A hover panel closes when the gate hovers away, so a hover-card and a tooltip start open (`At first: open`) and cell 1 gets a harmless click on its trigger to force the wait.
+- Nova's and Rhea's button insets its box by the 1 px border (`margin`), so a trigger cell shoots the wrapper (`nth(1)`, `nth(2)`), not the button.
+- Rhea's and Nova's menu is `cn-menu-translucent`: `animate-none!`, so it has **no** opening; `style-motion.spec.ts` answers the cell's `animate-*`, `fade-*`, `zoom-*`, `slide-*` classes by the block having none, and `popup-motion.spec.ts` asserts it appears at once.
+- `themeOf` writes the `tw-animate-css` keyframe rules (`TW_ANIMATE_CSS`) for every style: another lane that edits `themeOf` conflicts there; take both.
+- The kit's panels move with core's `out` curve and slide back on exit, where shadcn uses CSS `ease` and fades and zooms only (gaps `dialog-ease-curve`, `popup-exit-slide`).
+
 ## Check before you hand over
 
 - Root **`npm run typecheck`**: clean. It runs tsc at the root and in each workspace; the root `tsc --noEmit` alone reads only `scripts`, never `__tests__` or `__browser__`, and misses an unused import there.

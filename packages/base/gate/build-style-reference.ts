@@ -315,7 +315,7 @@ type Page = (of: (component: string) => Classes, head: string) => string
 const buttonOf = (of: (c: string) => Classes, variant: string, size: string, label: string) =>
   `<button data-slot="button" class="${of('button').variant(variant, size)}">${label}</button>`
 
-export const PAGES: Record<string, { note: string; page: Page }> = {
+export const PAGES: Record<string, { note: string; page: Page; /** the component whose source the header names, when the page is a second page of it (`dropdown-menu-sets`) */ source?: string }> = {
   button: {
     note: 'Children 1-6 are the variants at size default, 7-14 the sizes at variant default.',
     page: (of, head) => `${head}
@@ -516,6 +516,141 @@ const ACCORDION_CSS = `
   }
 }
 `
+// ---------- popups: the content of a popover, hover card, tooltip or menu beside its trigger (Base UI: data-open, data-side, data-align; a Positioner holds the popup) ----------
+/** The static place of a popup: Base UI's Positioner puts it `sideOffset` px off the trigger on `side`; here `absolute` against a `relative w-fit` wrapper (no script). Also written by hand in the new-york pages. */
+export const POSITIONER: Record<string, string> = {
+  'bottom-start': 'absolute top-full left-0 mt-1 isolate z-50',
+  'bottom-center': 'absolute top-full left-1/2 mt-1 -translate-x-1/2 isolate z-50',
+  'top-center': 'absolute bottom-full left-1/2 mb-1 -translate-x-1/2 isolate z-50',
+}
+PAGES.popover = {
+  note: `Children of a flex flex-col items-start gap-4 p-6 column: 1 a \`relative w-fit\` wrapper holding the closed trigger; 2 the same with the trigger open and the popup (the docs' Basic example: align start, sideOffset 4, a header of a title and a description).
+     The popup is Base UI's: data-open, data-side="bottom", data-align="start"; its Positioner (\`isolate z-50\`) is the absolute wrapper that puts it \`mt-1\` under the trigger, the static equal of the position the popper computes. The tw-animate classes draw nothing here (the theme gives them custom properties only).`,
+  page: (of, head) => {
+    const p = of('popover')
+    const trigger = (open: boolean) => `<button type="button" data-slot="popover-trigger" aria-haspopup="dialog" aria-expanded="${open}"${open ? ' data-popup-open' : ''} class="${of('button').variant('outline', 'default')}">Open Popover</button>`
+    const popup = `<div class="${POSITIONER['bottom-start']}"><div data-slot="popover-content" role="dialog" data-open data-side="bottom" data-align="start" class="${p.slot('popover-content')}"><div data-slot="popover-header" class="${p.slot('popover-header')}"><h2 data-slot="popover-title" class="${p.slot('popover-title')}">Dimensions</h2><p data-slot="popover-description" class="${p.slot('popover-description')}">Set the dimensions for the layer.</p></div></div></div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <div class="relative w-fit">${trigger(false)}</div>
+    <div class="relative w-fit">${trigger(true)}${popup}</div>
+  </div>
+</main>
+`
+  },
+}
+
+PAGES['hover-card'] = {
+  note: `Children of a flex flex-col items-center gap-4 p-6 column: 1 a \`relative w-fit\` wrapper holding the link trigger "@nextjs"; 2 the same with the card open below it, centred (the docs' demo: HoverCard, side bottom, align center, sideOffset 4), its text a name, a line and a muted date (the demo's avatar is an image of github.com and is left out).
+     The card is Base UI's preview card popup (data-open, data-side="bottom"); its Positioner is the absolute wrapper that puts it \`mt-1\` under the trigger, centred.`,
+  page: (of, head) => {
+    const h = of('hover-card')
+    const trigger = `<a data-slot="hover-card-trigger" href="#" class="${of('button').variant('link', 'default')}">@nextjs</a>`
+    const card = `<div class="${POSITIONER['bottom-center']}"><div data-slot="hover-card-content" data-open data-side="bottom" data-align="center" class="${h.slot('hover-card-content')}"><div class="space-y-1"><h4 class="text-sm font-semibold">@nextjs</h4><p class="text-sm">The React Framework – created and maintained by @vercel.</p><div class="text-xs text-muted-foreground">Joined December 2021</div></div></div></div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-center gap-4 p-6">
+    <div class="relative w-fit">${trigger}</div>
+    <div class="relative w-fit">${trigger}${card}</div>
+  </div>
+</main>
+`
+  },
+}
+// the four sides of a tooltip: where the Positioner puts it and which way the arrow points (the arrow classes are `cn-tooltip-arrow` and the Arrow's own, copied from tooltip.tsx)
+const TIP_SIDES: Record<string, { at: string; arrow: string }> = {
+  top: { at: 'absolute w-max bottom-full left-1/2 mb-1 -translate-x-1/2 isolate z-50', arrow: 'data-[side=top]:-bottom-2.5 left-1/2 -translate-x-1/2' },
+  bottom: { at: 'absolute w-max top-full left-1/2 mt-1 -translate-x-1/2 isolate z-50', arrow: 'data-[side=bottom]:top-1 left-1/2 -translate-x-1/2' },
+  left: { at: 'absolute w-max right-full top-1/2 mr-1 -translate-y-1/2 isolate z-50', arrow: 'data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2' },
+  right: { at: 'absolute w-max left-full top-1/2 ml-1 -translate-y-1/2 isolate z-50', arrow: 'data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2' },
+}
+PAGES.tooltip = {
+  note: `Children of a flex flex-col items-center gap-4 p-6 column, each wrapper \`relative w-fit my-10\` (room for the tooltip above and below): 1 the outline trigger "Hover"; 2 to 5 the same with the tooltip open on top, bottom, left and right (the docs' demo and its sides example: sideOffset 4, centred, the arrow).
+     The popup is Base UI's (data-open, data-side); its Positioner is the absolute wrapper that puts it \`m*-1\` off the trigger, centred. Base's Arrow is a separate element, absolute, \`left-1/2 -translate-x-1/2\` here for the middle where the popper writes \`left\` in px.`,
+  page: (of, head) => {
+    const tip = of('tooltip')
+    const trigger = `<button type="button" data-slot="tooltip-trigger" class="${of('button').variant('outline', 'default')}">Hover</button>`
+    const arrowBase = tip.expand('cn-tooltip-arrow cn-tooltip-arrow-logical z-50 bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5')
+    const open = (side: string) => `<div class="${TIP_SIDES[side].at}"><div data-slot="tooltip-content" data-open data-side="${side}" data-align="center" class="${tip.slot('tooltip-content')}">Add to library<div data-side="${side}" data-align="center" class="${arrowBase} absolute ${side === 'top' || side === 'bottom' ? 'left-1/2 -translate-x-1/2' : ''}"></div></div></div>`
+    const cell = (inner: string) => `    <div class="relative w-fit my-10">${trigger}${inner}</div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-center gap-4 p-6">
+${cell('')}
+${['top', 'bottom', 'left', 'right'].map((side) => cell(open(side))).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+// the menus of dropdown-menu.tsx: the demos' rows (examples/dropdown-menu-demo.tsx, -checkboxes.tsx, -radio-group.tsx) in Base UI's markup (data-slot, data-checked on a checked item; the indicator is mounted only while checked)
+const MENU_CHECK = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check"><path d="M20 6 9 17l-5-5"></path></svg>'
+const MENU_CHEVRON = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right ml-auto"><path d="m9 18 6-6-6-6"></path></svg>'
+function menuRows(of: (name: string) => Classes) {
+  const m = of('dropdown-menu')
+  const item = (t: string, k?: string, dis = false) => `<div role="menuitem" data-slot="dropdown-menu-item"${dis ? ' data-disabled aria-disabled="true"' : ''} tabindex="-1" class="${m.slot('dropdown-menu-item')}">${t}${k ? `<span data-slot="dropdown-menu-shortcut" class="${m.slot('dropdown-menu-shortcut')}">${k}</span>` : ''}</div>`
+  const label = (t: string) => `<div data-slot="dropdown-menu-label" class="${m.slot('dropdown-menu-label')}">${t}</div>`
+  const sep = `<div role="separator" data-slot="dropdown-menu-separator" class="${m.slot('dropdown-menu-separator')}"></div>`
+  const indicator = (kind: 'checkbox' | 'radio', on: boolean) => `<span class="${m.expand('cn-dropdown-menu-item-indicator pointer-events-none')}" data-slot="dropdown-menu-${kind}-item-indicator">${on ? MENU_CHECK : ''}</span>`
+  const check = (t: string, on = false, dis = false) => `<div role="menuitemcheckbox" aria-checked="${on}"${on ? ' data-checked' : ' data-unchecked'}${dis ? ' data-disabled aria-disabled="true"' : ''} data-slot="dropdown-menu-checkbox-item" tabindex="-1" class="${m.slot('dropdown-menu-checkbox-item')}">${indicator('checkbox', on)}${t}</div>`
+  const radio = (t: string, on = false) => `<div role="menuitemradio" aria-checked="${on}"${on ? ' data-checked' : ' data-unchecked'} data-slot="dropdown-menu-radio-item" tabindex="-1" class="${m.slot('dropdown-menu-radio-item')}">${indicator('radio', on)}${t}</div>`
+  const sub = `<div role="menuitem" aria-haspopup="menu" aria-expanded="false" data-slot="dropdown-menu-sub-trigger" tabindex="-1" class="${m.slot('dropdown-menu-sub-trigger')}">Invite users${MENU_CHEVRON}</div>`
+  // the popup: min-w-56 in the page's own class (Base's `w-(--anchor-width)` is the trigger's width, which the popper sets; a static page has no anchor), so the merged string drops w-(--anchor-width) for min-w-56 as the examples' `className="min-w-56"` does
+  const menu = (rows: string[]) => `<div class="${POSITIONER['bottom-start']}"><div role="menu" data-slot="dropdown-menu-content" data-open data-side="bottom" data-align="start" tabindex="-1" class="${m.merge(m.slot('dropdown-menu-content'), 'min-w-56')}">${rows.join('')}</div></div>`
+  const trigger = (open: boolean) => `<button type="button" data-slot="dropdown-menu-trigger" aria-haspopup="menu" aria-expanded="${open}"${open ? ' data-popup-open' : ''} class="${of('button').variant('outline', 'default')}">Open</button>`
+  return { item, label, sep, check, radio, sub, menu, trigger }
+}
+PAGES['dropdown-menu'] = {
+  note: `Children of a flex flex-col items-start gap-4 p-6 column: 1 a \`relative w-fit\` wrapper holding the closed outline trigger "Open"; 2 the same with the trigger open and the demo menu (examples/dropdown-menu-demo.tsx: align start, sideOffset 4, \`min-w-56\`), whose submenu trigger is closed.
+     The popup is Base UI's (data-open, data-side="bottom"); its Positioner is the absolute wrapper that puts it \`mt-1\` under the trigger, the static equal of the popper's position.`,
+  page: (of, head) => {
+    const r = menuRows(of)
+    const rows = [r.label('My Account'), r.item('Profile', '⇧⌘P'), r.item('Billing', '⌘B'), r.item('Settings', '⌘S'), r.item('Keyboard shortcuts', '⌘K'), r.sep, r.item('Team'), r.sub, r.item('New Team', '⌘+T'), r.sep, r.item('GitHub'), r.item('Support'), r.item('API', undefined, true), r.sep, r.item('Log out', '⇧⌘Q')]
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <div class="relative w-fit">${r.trigger(false)}</div>
+    <div class="relative w-fit">${r.trigger(true)}${r.menu(rows)}</div>
+  </div>
+</main>
+`
+  },
+}
+PAGES['dropdown-menu-sets'] = {
+  source: 'dropdown-menu',
+  note: `Children of a flex flex-col items-start gap-4 p-6 column, each wrapper \`relative w-fit mb-40\` (room for its menu): 1 the open trigger and the checkboxes menu (examples/dropdown-menu-checkboxes.tsx); 2 the open trigger and the radio group menu (-radio-group.tsx). The menus are two pages' worth of rows: the 900 px viewport of the gate does not hold them with the demo menu.`,
+  page: (of, head) => {
+    const r = menuRows(of)
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <div class="relative w-fit mb-40">${r.trigger(true)}${r.menu([r.label('Appearance'), r.sep, r.check('Status Bar', true), r.check('Activity Bar', false, true), r.check('Panel')])}</div>
+    <div class="relative w-fit mb-40">${r.trigger(true)}${r.menu([r.label('Panel Position'), r.sep, r.radio('Top'), r.radio('Bottom', true), r.radio('Right')])}</div>
+  </div>
+</main>
+`
+  },
+}
+
+/**
+ * tw-animate-css's classes (`animate-in`, `fade-in-0`, `zoom-in-95`, `slide-in-from-top-2`, the same for `out`), which every popup of a style uses (`data-open:animate-in ...`): the pin holds no tw-animate-css, and the generator wants every class to have a rule.
+ * They are defined here as the custom properties tw-animate sets and nothing else: no `animation` is written, so the reference page does not play them at load (the accordion's keyframes above do, which is why its suite switches them off). They are for the generator's "has a rule" check; the motion check (`style-motion.spec.ts`) and the browser checks read the class names, not these rules.
+ */
+const TW_ANIMATE_CSS = `
+@utility animate-in { --tw-animate: enter; }
+@utility animate-out { --tw-animate: exit; }
+@utility fade-in-* { --tw-enter-opacity: calc(--value(integer) / 100); }
+@utility fade-out-* { --tw-exit-opacity: calc(--value(integer) / 100); }
+@utility zoom-in-* { --tw-enter-scale: calc(--value(integer) / 100); }
+@utility zoom-out-* { --tw-exit-scale: calc(--value(integer) / 100); }
+@utility slide-in-from-top-* { --tw-enter-translate-y: calc(var(--spacing) * -1 * --value(integer)); }
+@utility slide-in-from-bottom-* { --tw-enter-translate-y: calc(var(--spacing) * --value(integer)); }
+@utility slide-in-from-left-* { --tw-enter-translate-x: calc(var(--spacing) * -1 * --value(integer)); }
+@utility slide-in-from-right-* { --tw-enter-translate-x: calc(var(--spacing) * --value(integer)); }
+`
+
 /** The theme of a style: the new-york theme (neutral colours, radius default) with the radius scale above `xl` and a note on the font. */
 export function themeOf(newYorkTheme: string, style: RefStyle): string {
   const xl = '  --radius-xl: calc(var(--radius) * 1.4);\n'
@@ -524,7 +659,7 @@ export function themeOf(newYorkTheme: string, style: RefStyle): string {
   return newYorkTheme.replace(
     xl,
     `${xl}  --radius-2xl: calc(var(--radius) * 1.8);\n  --radius-3xl: calc(var(--radius) * 2.2);\n  --radius-4xl: calc(var(--radius) * 2.6);\n`,
-  ).concat(ACCORDION_CSS).replace(
+  ).concat(ACCORDION_CSS, TW_ANIMATE_CSS).replace(
     ' */\n@custom-variant',
     `\n   ${style} adds: --radius-2xl, -3xl, -4xl (SOURCE.md, "Reference pages of nova and rhea": the pin has no globals.css; 18, 22 and 26 px at --radius 0.625rem).
    Font: the preset names ${font}; the gate draws both sides in the system stack below, because a page naming it would draw differently on a machine that has it (core's font list has ${style === 'rhea' ? 'Inter' : 'no Geist'}). */
@@ -539,7 +674,7 @@ export async function build(style: RefStyle, component: string, opts: { src: str
   if (!entry) throw new Error(`no page recipe for ${component}: add one to PAGES`)
   const rules = parseStyle(readFileSync(join(registry, `styles/style-${style}.css`), 'utf8'))
   const tools: Tools = { rules, merge: await twMergeOf(), dropped: new Set() }
-  const source = `bases/${flavour}/ui/${component}.tsx`
+  const source = `bases/${flavour}/ui/${entry.source ?? component}.tsx`
   const head = `<!-- shadcn-ui/ui apps/v4/registry/${source} at ${PIN}: each class string with every cn-* name replaced by its @apply list from registry/styles/style-${style}.css, merged as cn() merges (tailwind-merge).
      ${entry.note}
      Made by gate/build-style-reference.ts; do not edit by hand. -->`

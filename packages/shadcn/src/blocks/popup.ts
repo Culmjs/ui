@@ -1,0 +1,50 @@
+import type { Node } from '@culmjs/core'
+import { c } from '../palette.ts'
+import type { StyleName } from '../styles/index.ts'
+
+// The placement and opening shared by shadcn.popover, shadcn.hover-card, shadcn.tooltip and shadcn.dropdown-menu: a panel that a state shows beside its trigger.
+// It is a state panel, not a popover layer (core has no anchor, plan 1.34): the wrapper is `position: relative`, the panel `position: absolute` against it. No flip, no shift, no clip escape, no outside-click close (SOURCE.md, gaps popup-anchor, popup-outside-click).
+// shadcn's popper puts the content `sideOffset` px off the trigger on `side`, aligned at `align`; tw-animate-css (`slide-in-from-*-2`, `zoom-in-95`, `fade-in-0`) plays it from 8 px back, 95 % and clear, over 150 ms (`duration-100` in nova and rhea) on CSS `ease`.
+
+export type Side = 'bottom' | 'top' | 'right' | 'left'
+export type Align = 'start' | 'center' | 'end'
+export const SIDES: readonly Side[] = ['bottom', 'top', 'right', 'left']
+export const ALIGNS: readonly Align[] = ['start', 'center', 'end']
+export type Decl = NonNullable<NonNullable<Node['style']>['base']>
+const px = (n: number) => ({ n, unit: 'px' as const })
+const pct = (n: number) => ({ n, unit: '%' as const })
+const ORIGIN: Record<Side, Record<Align, NonNullable<Decl['origin']>>> = {
+  bottom: { start: 'top-left', center: 'top', end: 'top-right' },
+  top: { start: 'bottom-left', center: 'bottom', end: 'bottom-right' },
+  right: { start: 'top-left', center: 'left', end: 'bottom-left' },
+  left: { start: 'top-right', center: 'right', end: 'bottom-right' },
+}
+/** How far back the panel starts: 8 px (`slide-in-from-*-2`), on the side it comes from. */
+const SLIDE = 8
+/** The id of a look: the default is `default`, the others are named `<side>-<align>`. */
+export const placementId = (side: Side, align: Align, dflt: readonly [Side, Align] = ['bottom', 'start']) => (side === dflt[0] && align === dflt[1] ? 'default' : `${side}-${align}`)
+
+/** `base`: the closed panel (the opening's start: moved back, small, clear). `shown`: what the state writes. Both set `move`, so the opening restates the whole transform. */
+export function place(side: Side, align: Align, offset: number): { base: Decl; shown: Decl } {
+  const across = side === 'bottom' || side === 'top'
+  // the edge the panel hangs from, and the corner it aligns to
+  const inset: NonNullable<Decl['inset']> = across
+    ? { [side === 'bottom' ? 'top' : 'bottom']: pct(100), ...(align === 'start' ? { left: px(0) } : align === 'end' ? { right: px(0) } : { left: pct(50) }) }
+    : { [side === 'right' ? 'left' : 'right']: pct(100), ...(align === 'start' ? { top: px(0) } : align === 'end' ? { bottom: px(0) } : { top: pct(50) }) }
+  const margin: [number, number, number, number] = side === 'bottom' ? [offset, 0, 0, 0] : side === 'top' ? [0, 0, offset, 0] : side === 'right' ? [0, 0, 0, offset] : [0, offset, 0, 0]
+  const centre = align === 'center' ? pct(-50) : px(0)
+  const rest = { x: across ? centre : px(0), y: across ? px(0) : centre }
+  const back = { bottom: { x: 0, y: -SLIDE }, top: { x: 0, y: SLIDE }, right: { x: -SLIDE, y: 0 }, left: { x: SLIDE, y: 0 } }[side]
+  const from = { x: back.x ? px(back.x) : rest.x, y: back.y ? px(back.y) : rest.y }
+  return {
+    base: { hidden: true, position: 'absolute', z: 50, inset, margin, move: from, scale: 0.95, opacity: 0, origin: ORIGIN[side][align] },
+    shown: { hidden: false, move: rest, scale: 1, opacity: 1 },
+  }
+}
+
+/** Tailwind's shadow-md and shadow-lg, the palette's styles. */
+export const shadowOf = (which: 'md' | 'lg') => [{ style: `shadcn-shadow-${which}` }]
+
+/** Nova's and rhea's button takes `aria-expanded:bg-muted aria-expanded:text-foreground`: the trigger of an open popup is filled. New York's has no such class. A state layer of the wrapper's state, applied to the trigger's own style. */
+export const expandedTrigger = (style: StyleName, state: string, base: NonNullable<Node['style']>): NonNullable<Node['style']> =>
+  style === 'new-york' ? base : { ...base, when: [...(base.when ?? []), { state, is: 'on', decl: { bg: c('muted'), color: c('foreground') } }] }

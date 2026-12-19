@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 93,
-   "partial": 295,
-   "missing": 511,
+   "have": 97,
+   "partial": 323,
+   "missing": 479,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 80,
-    "partial": 248,
-    "missing": 324
+    "have": 83,
+    "partial": 273,
+    "missing": 296
    },
    "component": {
-    "have": 13,
-    "partial": 22,
-    "missing": 31,
+    "have": 14,
+    "partial": 25,
+    "missing": 27,
     "not-applicable": 1
    },
    "ai-element": {
@@ -1725,7 +1725,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu (no kit block) beside shadcn.avatar, shadcn.avatar-group",
+   "note": "a composition of shadcn.avatar, shadcn.avatar-group, shadcn.button, shadcn.dropdown-menu. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -2001,7 +2001,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the ellipsis is a DropdownMenu trigger button: no dropdown-menu block",
+   "note": "the ellipsis is a DropdownMenu trigger button: shadcn.dropdown-menu exists, but a breadcrumb cannot hold another block",
    "style": "nova"
   },
   {
@@ -2079,7 +2079,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a DropdownMenu opens from the middle crumb: no dropdown-menu block",
+   "note": "a DropdownMenu opens from the middle crumb: shadcn.dropdown-menu exists, but a breadcrumb cannot hold another block",
    "style": "nova"
   },
   {
@@ -2384,7 +2384,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Tooltip on a reaction button: no tooltip block",
+   "note": "a Tooltip on a reaction button: shadcn.tooltip exists, but a bubble cannot hold another block",
    "style": "rhea"
   },
   {
@@ -2409,7 +2409,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Popover on a reaction button: no popover block",
+   "note": "a Popover on a reaction button: shadcn.popover exists, but a bubble cannot hold another block",
    "style": "rhea"
   },
   {
@@ -2785,7 +2785,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the button-group example button-group-demo, which the button page also shows. needs dropdown-menu (no kit block) beside shadcn.button-group",
+   "note": "This is the button-group example button-group-demo, which the button page also shows. a composition of shadcn.button-group, shadcn.button, shadcn.dropdown-menu. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -2905,7 +2905,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu (no kit block) beside shadcn.button-group",
+   "note": "a composition of shadcn.button-group, shadcn.button, shadcn.dropdown-menu. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -2980,7 +2980,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs tooltip (no kit block) beside shadcn.button-group",
+   "note": "a composition of shadcn.button-group, shadcn.button, shadcn.input, shadcn.input-group, shadcn.tooltip. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -3080,7 +3080,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs tooltip (no kit block) beside shadcn.button-group",
+   "note": "a composition of shadcn.button-group, shadcn.button, shadcn.input-group, shadcn.tooltip. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -3105,7 +3105,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu (no kit block) beside shadcn.button-group",
+   "note": "a composition of shadcn.button-group, shadcn.button, shadcn.dropdown-menu. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -3155,7 +3155,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs popover (no kit block) beside shadcn.button-group",
+   "note": "a composition of shadcn.button-group, shadcn.button, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.popover, shadcn.textarea. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -5912,7 +5912,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, checkbox, input, table; parts the kit lacks: dropdown-menu",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, checkbox, dropdown-menu, input, table",
    "style": "nova"
   },
   {
@@ -5983,7 +5983,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button; parts the kit lacks: calendar, popover",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, popover; parts the kit lacks: calendar",
    "style": "nova"
   },
   {
@@ -6008,7 +6008,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, field; parts the kit lacks: calendar, popover",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, field, popover; parts the kit lacks: calendar",
    "style": "nova"
   },
   {
@@ -6033,7 +6033,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, field; parts the kit lacks: calendar, popover",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, field, popover; parts the kit lacks: calendar",
    "style": "nova"
   },
   {
@@ -6058,7 +6058,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, field; parts the kit lacks: calendar, popover",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, field, popover; parts the kit lacks: calendar",
    "style": "nova"
   },
   {
@@ -6083,7 +6083,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: field, input-group; parts the kit lacks: calendar, popover",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: field, input-group, popover; parts the kit lacks: calendar",
    "style": "nova"
   },
   {
@@ -6108,7 +6108,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, field, input; parts the kit lacks: calendar, popover",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, field, input, popover; parts the kit lacks: calendar",
    "style": "nova"
   },
   {
@@ -6133,7 +6133,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: field, input-group; parts the kit lacks: calendar, popover",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: field, input-group, popover; parts the kit lacks: calendar",
    "style": "nova"
   },
   {
@@ -6648,10 +6648,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "the preview is a 160 px menu of Profile, Billing, Settings (with shortcuts), Team, a submenu and more; the kit default look is the new-york demo (224 px, Keyboard shortcuts, New Team, GitHub, Support, API, Log out): the rows and the width differ",
    "style": "nova"
   },
   {
@@ -6673,10 +6673,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "the preview is Profile, Billing, Settings, a separator, GitHub, Support and a disabled API; the kit has these rows inside its default look with more beside them (no setting removes rows)",
    "style": "nova"
   },
   {
@@ -6698,10 +6698,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "the submenu rows differ from the default look's one (Email, Message, More...) and its place is not read against a reference (gap dropdown-menu-sub-place)",
    "style": "nova"
   },
   {
@@ -6723,10 +6723,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "Profile, Billing, Settings, Log out with shortcuts: the default look has these among other rows (no setting removes rows)",
    "style": "nova"
   },
   {
@@ -6748,10 +6748,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "every item has a leading icon: the kit menu items hold text and a shortcut only (gap dropdown-menu-item-icon)",
    "style": "nova"
   },
   {
@@ -6773,10 +6773,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "look checkboxes draws the same three rows (Status Bar on, Activity Bar disabled, Panel) in a 224 px menu with a separator under the label; the preview is 160 px with no separator",
    "style": "nova"
   },
   {
@@ -6798,10 +6798,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "check items with leading icons: the kit menu items hold text only (gap dropdown-menu-item-icon)",
    "style": "nova"
   },
   {
@@ -6823,10 +6823,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "look radio draws the same three rows (Bottom on) in a 224 px menu with a separator under the label; the preview is 128 px with no separator",
    "style": "nova"
   },
   {
@@ -6848,10 +6848,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "radio items with leading icons: the kit menu items hold text only (gap dropdown-menu-item-icon)",
    "style": "nova"
   },
   {
@@ -6873,10 +6873,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "a destructive item with leading icons (Edit, Share, Delete): the kit has no destructive item or item icons (gap dropdown-menu-item-icon)",
    "style": "nova"
   },
   {
@@ -6898,10 +6898,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: avatar, button",
+   "note": "an avatar as the trigger and an account menu with icons: the kit trigger is an outline button",
    "style": "nova"
   },
   {
@@ -6923,10 +6923,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "a large menu with icons, submenus with check and radio items and a destructive item: the kit menu has none of those parts together",
    "style": "nova"
   },
   {
@@ -6948,10 +6948,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "right-to-left text and placement: the kit has no direction setting",
    "style": "nova"
   },
   {
@@ -6969,10 +6969,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.dropdown-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.dropdown-menu; 0 of 13 previews drawn today; first preview dropdown-menu-demo is partial",
    "style": "nova"
   },
   {
@@ -7546,10 +7546,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.hover-card",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "the card matches in words (label, title, description, joined) but not in numbers: the example has gap 0.5 and w-64 in nova (the kit card has a 4 px gap), and a delay of 10 ms and 100 ms that the kit has no setting for (gap hover-card-delay) The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
    "style": "nova"
   },
   {
@@ -7571,10 +7571,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.hover-card",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "the card matches in words (label, title, description, joined) but not in numbers: the example has gap 0.5 and w-64 in nova (the kit card has a 4 px gap), and a delay of 10 ms and 100 ms that the kit has no setting for (gap hover-card-delay) The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
    "style": "nova"
   },
   {
@@ -7596,10 +7596,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.hover-card",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "four cards on the four sides (looks left-center, top-center, default, right-center) with a title and a sentence: the kit card always draws its \"Joined\" line too (gap hover-card-joined)",
    "style": "nova"
   },
   {
@@ -7621,10 +7621,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.hover-card",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "right-to-left text and placement: the kit has no direction setting",
    "style": "nova"
   },
   {
@@ -7642,10 +7642,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.hover-card",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.hover-card; 0 of 4 previews drawn today; first preview hover-card-demo is partial",
    "style": "nova"
   },
   {
@@ -8299,7 +8299,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs popover (no kit block) beside shadcn.input-group",
+   "note": "a composition of shadcn.input-group, shadcn.popover. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -8349,7 +8349,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu (no kit block) beside shadcn.input-group",
+   "note": "a composition of shadcn.input-group, shadcn.dropdown-menu. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -8991,7 +8991,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu (no kit block) beside shadcn.item, shadcn.item-group",
+   "note": "a composition of shadcn.item, shadcn.item-group, shadcn.avatar, shadcn.avatar-group, shadcn.button, shadcn.dropdown-menu. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -9147,7 +9147,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs tooltip (no kit block) beside shadcn.kbd",
+   "note": "a composition of shadcn.kbd, shadcn.button, shadcn.button-group, shadcn.tooltip. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -9908,7 +9908,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty, input-group; parts the kit lacks: dropdown-menu, tooltip",
+   "note": "no block; kit inventory tier: island; parts the kit has: button, card, dropdown-menu, empty, input-group, tooltip",
    "style": "rhea"
   },
   {
@@ -9958,7 +9958,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, marker, message; parts the kit lacks: tooltip",
+   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, marker, message, tooltip",
    "style": "rhea"
   },
   {
@@ -9983,7 +9983,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, input-group; parts the kit lacks: dropdown-menu, slider, tooltip",
+   "note": "no block; kit inventory tier: island; parts the kit has: button, card, dropdown-menu, input-group, tooltip; parts the kit lacks: slider",
    "style": "rhea"
   },
   {
@@ -10008,7 +10008,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty, input-group; parts the kit lacks: dropdown-menu, tooltip",
+   "note": "no block; kit inventory tier: island; parts the kit has: button, card, dropdown-menu, empty, input-group, tooltip",
    "style": "rhea"
   },
   {
@@ -10058,7 +10058,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, marker, message; parts the kit lacks: tooltip",
+   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, marker, message, tooltip",
    "style": "rhea"
   },
   {
@@ -10108,7 +10108,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, message; parts the kit lacks: dropdown-menu",
+   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, dropdown-menu, message",
    "style": "rhea"
   },
   {
@@ -10133,7 +10133,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, card, message; parts the kit lacks: hover-card",
+   "note": "no block; kit inventory tier: island; parts the kit has: bubble, card, hover-card, message",
    "style": "rhea"
   },
   {
@@ -10560,10 +10560,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.popover",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, input, label",
+   "note": "four Label and Input rows in the content (a width, a max width and two heights): the kit popover holds a header only (gap popover-field-row)",
    "style": "nova"
   },
   {
@@ -10585,11 +10585,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.popover",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Open Popover\"; title=\"Dimensions\"; description=\"Set the dimensions for the layer.\"; state=off (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "popover-alignments",
@@ -10610,10 +10615,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.popover",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "three popovers with small triggers and one line of text in a 160 px content: the kit popover has a fixed 288 px content with a title and a description, no text-only form (looks start, center and end exist as top/bottom-start/center/end)",
    "style": "nova"
   },
   {
@@ -10635,10 +10640,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.popover",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, field, input",
+   "note": "a form (fields, inputs) in the content: the kit popover holds a header only (gap popover-field-row)",
    "style": "nova"
   },
   {
@@ -10660,10 +10665,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.popover",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "right-to-left text and placement: the kit has no direction setting",
    "style": "nova"
   },
   {
@@ -10681,10 +10686,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.popover",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.popover; 1 of 5 previews drawn today; first preview popover-demo is partial",
    "style": "nova"
   },
   {
@@ -12114,7 +12119,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: avatar, collapsible; parts the kit lacks: dropdown-menu",
+   "note": "no block; kit inventory tier: island; parts the kit has: avatar, collapsible, dropdown-menu",
    "style": "nova"
   },
   {
@@ -13149,7 +13154,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu (no kit block) beside shadcn.table",
+   "note": "a composition of shadcn.table, shadcn.button, shadcn.dropdown-menu. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -14060,11 +14065,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.tooltip",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Hover\"; text=\"Add to library\"; state=off (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "tooltip-sides",
@@ -14085,11 +14095,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.tooltip",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "four blocks: looks left, default (top), bottom and right, label \"Left\", \"Top\", \"Bottom\", \"Right\"; text=\"Add to library\"",
+   "note": "scripts/parity-have.mts holds the arrangement (a row, 8 px apart)",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "tooltip-keyboard",
@@ -14110,10 +14125,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.tooltip",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, kbd",
+   "note": "a Kbd inside the tooltip text: the kit tooltip holds one line of text (gap tooltip-kbd)",
    "style": "nova"
   },
   {
@@ -14135,10 +14150,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.tooltip",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "a tooltip on a disabled button wrapped in a span: the kit trigger is its own button, with no disabled setting beside the tooltip",
    "style": "nova"
   },
   {
@@ -14160,10 +14175,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.tooltip",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "right-to-left text and placement: the kit has no direction setting",
    "style": "nova"
   },
   {
@@ -14181,11 +14196,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.tooltip",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.tooltip; 2 of 5 previews drawn today; first preview tooltip-demo is have",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "trace-demo",
@@ -15111,7 +15131,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, empty, input-group, message; parts the kit lacks: code-block, dropdown-menu, message-scroller, tooltip, trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, dropdown-menu, empty, input-group, message, tooltip; parts the kit lacks: code-block, message-scroller, trace",
    "style": "rhea"
   },
   {
@@ -15132,7 +15152,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, dropdown-menu, empty, input-group, message, message-scroller, tooltip, trace. The kit has: bubble, button, empty, input-group, message; it lacks: code-block, dropdown-menu, message-scroller, tooltip, trace",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, dropdown-menu, empty, input-group, message, message-scroller, tooltip, trace. The kit has: bubble, button, dropdown-menu, empty, input-group, message, tooltip; it lacks: code-block, message-scroller, trace",
    "style": "rhea"
   },
   {
@@ -15249,7 +15269,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, progress; parts the kit lacks: hover-card",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, hover-card, progress",
    "style": "rhea"
   },
   {
@@ -15270,7 +15290,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: button, hover-card, progress. The kit has: button, progress; it lacks: hover-card",
+   "note": "an AI Element is a composition; no block. Built from: button, hover-card, progress. The kit has: button, hover-card, progress; it lacks: none",
    "style": "rhea"
   },
   {
@@ -15341,7 +15361,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button; parts the kit lacks: hover-card",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, hover-card",
    "style": "rhea"
   },
   {
@@ -15362,7 +15382,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: button, hover-card. The kit has: button; it lacks: hover-card",
+   "note": "an AI Element is a composition; no block. Built from: button, hover-card. The kit has: button, hover-card; it lacks: none",
    "style": "rhea"
   },
   {
@@ -15387,7 +15407,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: script-free; parts the kit has: bubble, button; parts the kit lacks: tooltip",
+   "note": "no block; kit inventory tier: script-free; parts the kit has: bubble, button, tooltip",
    "style": "rhea"
   },
   {
@@ -15408,7 +15428,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, tooltip. The kit has: bubble, button, message; it lacks: tooltip",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, tooltip. The kit has: bubble, button, message, tooltip; it lacks: none",
    "style": "rhea"
   },
   {
@@ -15433,7 +15453,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: input-group; parts the kit lacks: dropdown-menu",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: dropdown-menu, input-group",
    "style": "rhea"
   },
   {
@@ -15454,7 +15474,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: dropdown-menu, input-group. The kit has: input-group; it lacks: dropdown-menu",
+   "note": "an AI Element is a composition; no block. Built from: dropdown-menu, input-group. The kit has: dropdown-menu, input-group; it lacks: none",
    "style": "rhea"
   },
   {
@@ -15550,7 +15570,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: attachment, input-group; parts the kit lacks: dropdown-menu",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: attachment, dropdown-menu, input-group",
    "style": "rhea"
   },
   {
@@ -15571,7 +15591,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: attachment, dropdown-menu, input-group. The kit has: attachment, input-group; it lacks: dropdown-menu",
+   "note": "an AI Element is a composition; no block. Built from: attachment, dropdown-menu, input-group. The kit has: attachment, dropdown-menu, input-group; it lacks: none",
    "style": "rhea"
   },
   {
@@ -16455,7 +16475,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the breadcrumb example breadcrumb-demo, which this page also shows. the ellipsis is a DropdownMenu trigger button: no dropdown-menu block",
+   "note": "This is the breadcrumb example breadcrumb-demo, which this page also shows. the ellipsis is a DropdownMenu trigger button: shadcn.dropdown-menu exists, but a breadcrumb cannot hold another block",
    "style": "new-york"
   },
   {
@@ -16577,7 +16597,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the button-group example button-group-demo, which this page also shows. needs dropdown-menu (no kit block) beside shadcn.button-group",
+   "note": "This is the button-group example button-group-demo, which this page also shows. a composition of shadcn.button-group, shadcn.button, shadcn.dropdown-menu. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "new-york"
   },
   {
@@ -16596,7 +16616,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the button-group example button-group-dropdown, which this page also shows. needs dropdown-menu (no kit block) beside shadcn.button-group",
+   "note": "This is the button-group example button-group-dropdown, which this page also shows. a composition of shadcn.button-group, shadcn.button, shadcn.dropdown-menu. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "new-york"
   },
   {
@@ -16653,7 +16673,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the input-group example input-group-button, which this page also shows. needs popover (no kit block) beside shadcn.input-group",
+   "note": "This is the input-group example input-group-button, which this page also shows. a composition of shadcn.input-group, shadcn.popover. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "new-york"
   },
   {
@@ -17043,7 +17063,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "This is the message-scroller example message-scroller-demo, which this page also shows. no block; kit inventory tier: island; parts the kit has: button, card, empty, input-group; parts the kit lacks: dropdown-menu, tooltip",
+   "note": "This is the message-scroller example message-scroller-demo, which this page also shows. no block; kit inventory tier: island; parts the kit has: button, card, dropdown-menu, empty, input-group, tooltip",
    "style": "rhea"
   },
   {
@@ -17176,7 +17196,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "This is the chat example chat-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, empty, input-group, message; parts the kit lacks: code-block, dropdown-menu, message-scroller, tooltip, trace",
+   "note": "This is the chat example chat-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, dropdown-menu, empty, input-group, message, tooltip; parts the kit lacks: code-block, message-scroller, trace",
    "style": "rhea"
   },
   {
@@ -17192,12 +17212,13 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu (no kit block); the kit has button. Rendered from apps/v4/registry/new-york-v4/examples/mode-toggle.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/mode-toggle.tsx (styleName new-york-v4).",
    "needs": [
-    "shadcn.button"
+    "shadcn.button",
+    "shadcn.dropdown-menu"
    ],
    "style": "new-york"
   },
@@ -18040,12 +18061,14 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu, message-scroller, tooltip (no kit block); the kit has button, card, empty, input-group. Rendered from apps/v4/examples/base/ai-sdk-helper-demo.tsx (styleName base-rhea).",
+   "note": "needs message-scroller (no kit block); the kit has button, card, dropdown-menu, empty, input-group, tooltip. Rendered from apps/v4/examples/base/ai-sdk-helper-demo.tsx (styleName base-rhea).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
+    "shadcn.dropdown-menu",
     "shadcn.empty",
-    "shadcn.input-group"
+    "shadcn.input-group",
+    "shadcn.tooltip"
    ],
    "style": "rhea"
   },
@@ -18065,12 +18088,14 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "needs dropdown-menu, message-scroller, tooltip (no kit block); the kit has button, card, empty, input-group. Rendered from apps/v4/examples/base/tanstack-ai-helper-demo.tsx (styleName base-rhea).",
+   "note": "needs message-scroller (no kit block); the kit has button, card, dropdown-menu, empty, input-group, tooltip. Rendered from apps/v4/examples/base/tanstack-ai-helper-demo.tsx (styleName base-rhea).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
+    "shadcn.dropdown-menu",
     "shadcn.empty",
-    "shadcn.input-group"
+    "shadcn.input-group",
+    "shadcn.tooltip"
    ],
    "style": "rhea"
   },
@@ -18687,7 +18712,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, input, label, separator, table; it lacks: chart, drawer, dropdown-menu, select, sidebar, tabs, toggle-group; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
+   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, dropdown-menu, input, label, separator, table; it lacks: chart, drawer, select, sidebar, tabs, toggle-group; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
    "style": null
   },
   {
@@ -18708,7 +18733,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, dropdown-menu, label, separator, sidebar. The kit has: breadcrumb, label, separator; it lacks: dropdown-menu, sidebar; packages: lucide-react",
+   "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, dropdown-menu, label, separator, sidebar. The kit has: breadcrumb, dropdown-menu, label, separator; it lacks: sidebar; packages: lucide-react",
    "style": null
   },
   {
@@ -18729,7 +18754,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, collapsible, dropdown-menu, label, separator, sidebar. The kit has: breadcrumb, collapsible, label, separator; it lacks: dropdown-menu, sidebar; packages: lucide-react",
+   "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, collapsible, dropdown-menu, label, separator, sidebar. The kit has: breadcrumb, collapsible, dropdown-menu, label, separator; it lacks: sidebar; packages: lucide-react",
    "style": null
   },
   {
@@ -18813,7 +18838,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, button, card, dropdown-menu, separator, sidebar. The kit has: breadcrumb, button, card, separator; it lacks: dropdown-menu, sidebar; packages: lucide-react",
+   "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, button, card, dropdown-menu, separator, sidebar. The kit has: breadcrumb, button, card, dropdown-menu, separator; it lacks: sidebar; packages: lucide-react",
    "style": null
   },
   {
@@ -18834,7 +18859,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 6 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, separator; it lacks: dropdown-menu, sidebar; packages: lucide-react",
+   "note": "a page block of 6 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator; it lacks: sidebar; packages: lucide-react",
    "style": null
   },
   {
@@ -18855,7 +18880,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 6 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, separator; it lacks: dropdown-menu, sidebar; packages: lucide-react",
+   "note": "a page block of 6 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator; it lacks: sidebar; packages: lucide-react",
    "style": null
   },
   {
@@ -18876,7 +18901,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 3 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, dropdown-menu, label, separator, sidebar, switch. The kit has: avatar, breadcrumb, label, separator, switch; it lacks: dropdown-menu, sidebar; packages: lucide-react",
+   "note": "a page block of 3 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, dropdown-menu, label, separator, sidebar, switch. The kit has: avatar, breadcrumb, dropdown-menu, label, separator, switch; it lacks: sidebar; packages: lucide-react",
    "style": null
   },
   {
@@ -18897,7 +18922,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 8 file(s), categories sidebar/dashboard; uses breadcrumb, button, collapsible, dropdown-menu, popover, separator, sidebar. The kit has: breadcrumb, button, collapsible, separator; it lacks: dropdown-menu, popover, sidebar; packages: lucide-react",
+   "note": "a page block of 8 file(s), categories sidebar/dashboard; uses breadcrumb, button, collapsible, dropdown-menu, popover, separator, sidebar. The kit has: breadcrumb, button, collapsible, dropdown-menu, popover, separator; it lacks: sidebar; packages: lucide-react",
    "style": null
   },
   {
@@ -18939,7 +18964,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 5 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, separator; it lacks: calendar, dropdown-menu, sidebar; packages: lucide-react",
+   "note": "a page block of 5 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator; it lacks: calendar, sidebar; packages: lucide-react",
    "style": null
   },
   {
@@ -19002,7 +19027,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, separator; it lacks: calendar, dropdown-menu, sidebar; packages: lucide-react",
+   "note": "a page block of 11 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator; it lacks: calendar, sidebar; packages: lucide-react",
    "style": null
   },
   {
@@ -19023,7 +19048,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 8 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, button, collapsible, dropdown-menu, label, separator, sidebar. The kit has: avatar, breadcrumb, button, collapsible, label, separator; it lacks: dropdown-menu, sidebar; packages: lucide-react",
+   "note": "a page block of 8 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, button, collapsible, dropdown-menu, label, separator, sidebar. The kit has: avatar, breadcrumb, button, collapsible, dropdown-menu, label, separator; it lacks: sidebar; packages: lucide-react",
    "style": null
   },
   {

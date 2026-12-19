@@ -214,13 +214,14 @@ export const NAME = (k: string) => {
   return `${s[0].toUpperCase()}${s.slice(1)}${m[2] ? ` ${m[2]}%` : ''}`
 }
 
-/** The kit's colours (the neutral base) and Tailwind v4's three shadows (xs, sm and lg). A Look sets every colour. */
+/** The kit's colours (the neutral base) and Tailwind v4's shadows (xs, sm, md and lg). A Look sets every colour. */
 export const palette: PluginStyles = {
   namespace: 'shadcn',
   colors: NAMES.map((k) => ({ id: `shadcn-${k}`, name: NAME(k), value: VALUES.neutral[k][0], darkValue: VALUES.neutral[k][1] })),
   shadows: [
     { id: 'shadcn-shadow-xs', name: 'Shadow xs', value: [{ x: 0, y: 1, blur: 2, spread: 0, color: '#0000000d' }] },
     { id: 'shadcn-shadow-sm', name: 'Shadow sm', value: [{ x: 0, y: 1, blur: 3, spread: 0, color: '#0000001a' }, { x: 0, y: 1, blur: 2, spread: -1, color: '#0000001a' }] },
+    { id: 'shadcn-shadow-md', name: 'Shadow md', value: [{ x: 0, y: 4, blur: 6, spread: -1, color: '#0000001a' }, { x: 0, y: 2, blur: 4, spread: -2, color: '#0000001a' }] },
     { id: 'shadcn-shadow-lg', name: 'Shadow lg', value: [{ x: 0, y: 10, blur: 15, spread: -3, color: '#0000001a' }, { x: 0, y: 4, blur: 6, spread: -4, color: '#0000001a' }] },
   ],
 }
