@@ -23,7 +23,7 @@ export function skeletonKit(style: StyleName): BlockDef {
     name: 'Skeleton',
     category: 'content',
     guide:
-      'A placeholder box in the accent colour that pulses (opacity 1 to 0.5 to 1 over 2 s) in css: animate pulse, no script, held still under reduced motion. Looks: line (250 x 16), circle (48 x 48), card (250 x 125) and still (a line with no pulse); settings width and height in px. Safe in a surface: the profile needs the box kind and shadcn.skeleton in blocks.',
+      `A placeholder box in the ${v.fillName} colour that pulses (opacity 1 to 0.5 to 1 over 2 s) in css: animate pulse, no script, held still under reduced motion. Looks: line (250 x 16), circle (48 x 48), card (250 x 125) and still (a line with no pulse); settings width and height in px. Safe in a surface: the profile needs the box kind and shadcn.skeleton in blocks.`,
     looks: [
       { id: 'line', name: 'Line', tree: skeleton('root', 'Skeleton', 250, 16, v.radius) },
       { id: 'circle', name: 'Circle', tree: skeleton('root', 'Skeleton', 48, 48, 999) },

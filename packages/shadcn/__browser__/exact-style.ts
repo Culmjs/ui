@@ -620,7 +620,7 @@ export function contentSuite(
   }
   for (const [i, item] of o.items.entries()) {
     const states = item.states ?? (['rest'] as State[])
-    test(`${style} ${o.block} ${item.name} matches shadcn in ${states.length === 1 ? 'its rest cell' : 'every cell'}`, { timeout: 180_000 }, async (t) => {
+    test(`${style} ${o.block} ${item.name} matches shadcn in ${states.length === 1 ? `its ${states[0]} cell` : 'every cell'}`, { timeout: 180_000 }, async (t) => {
       const cells = await gate({ reference, culm: culmPage(), selector: item.selector ?? nth(i + 1), states, pause: item.pause })
       assert.equal(cells.length, 6 * states.length) // 3 widths x 2 schemes x states
       t.diagnostic(cells.map((x) => `${x.width} ${x.scheme} ${x.state}: ${x.over}`).join(', '))
@@ -644,6 +644,9 @@ function atPauses(style: StyleName, label: string, s: ReturnType<typeof contentS
     })
 }
 
+/** Nova's and Rhea's ProgressValue is `tabular-nums`, which core cannot say (gap progress-tabular-nums): the labelled form's digits are spaced differently, 37 px over in light and 38 in dark at every width (measured on both styles). */
+export const PROGRESS_GAP = pinsOf({ 'labelled form at 70': { rest: { light: 37, dark: 38 } } })
+
 export function progressSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
   // progress.html: children 1-3 are value 0, 33 and 100 (Base's indicator is `width: N%`), 4 is the labelled form at 70 (ProgressLabel, ProgressValue, the track wrapped under them)
   // The default look grows on load (500 ms of wait, then 150 ms) and the gate shoots about 400 ms after the load, before the motion ends: `pause: 650` seeks every animation to its end on the Culm page (the reference has none).
@@ -660,6 +663,12 @@ export function progressSuite(style: StyleName, opts: { gap?: Gap; todos?: strin
       t.diagnostic(cells.map((x) => `${x.width} ${x.scheme}: ${x.over}`).join(', '))
       assert.deepEqual(fails(cells, (x) => s.gap(`value ${v}`, x), `${style} progress still ${v}`), [])
     })
+  // the proof that the whole gap is the digits: with `tabular-nums` switched off on the reference's value the labelled form is exact
+  test(`${style} shadcn.progress labelled form with tabular-nums off on the reference matches shadcn in every cell`, { timeout: 180_000 }, async () => {
+    const plain = s.reference().replace('</head>', '<style>[data-slot=progress-value]{font-variant-numeric:normal!important}</style></head>')
+    const cells = await gate({ reference: plain, culm: s.culmPage(), selector: nth(4), states: ['rest'] })
+    assert.deepEqual(fails(cells), [])
+  })
   // a guard that the motion is really there: seeked to its first frame (pause 0) the fill shows 13/66 of its width, so the 100 bar is far over the gate
   test(`${style} shadcn.progress default at its first frame is over the gate: the fill starts at 13/66`, { timeout: 180_000 }, async () => {
     const cells = await gate({ reference: s.reference(), culm: s.culmPage(), selector: nth(3), states: ['rest'], pause: 0 })
@@ -713,6 +722,10 @@ export function spinnerSuite(style: StyleName, opts: { gap?: Gap; todos?: string
     assert.ok(quarter.every((x) => x.over > MAX_OVER), `the quarter-turn frame equals the first frame: ${quarter.map((x) => x.over)}`)
   })
 }
+
+/** The marker's link focus ring, as rendered (gap marker-focus-outline): the pixels over per width, light and dark, the same in New York, Nova and Rhea. */
+const MARKER_FOCUS: Record<number, { light: number; dark: number }> = { 1280: { light: 5032, dark: 7556 }, 834: { light: 3248, dark: 4880 }, 390: { light: 1472, dark: 2216 } }
+export const MARKER_GAP: Gap = (name, c) => (name === 'link form focus' ? MARKER_FOCUS[c.width]?.[c.scheme] : undefined)
 
 export function markerSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
   // marker.html: children 1-4 are the default, the default with an icon, the separator and the border variants; 5 is the default as an <a href> (the render form)

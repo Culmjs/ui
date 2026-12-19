@@ -6,12 +6,14 @@ import type { StyleName } from './index.ts'
 // rounded-md is 8 and rounded-2xl is 18 here. The circle (rounded-full) and the card (rounded-xl, 14) are the docs demo's className, which wins over the style's radius in every style.
 export type SkeletonValues = {
   fill: Color
+  /** the fill's palette name, for the guide */
+  fillName: string
   /** the radius of the line look (what the style's rule gives, before a className) */
   radius: number
 }
 
 export const skeletonValues: Record<StyleName, SkeletonValues> = {
-  'new-york': { fill: c('accent'), radius: 8 },
-  nova: { fill: c('muted'), radius: 8 },
-  rhea: { fill: c('muted'), radius: 18 },
+  'new-york': { fill: c('accent'), fillName: 'accent', radius: 8 },
+  nova: { fill: c('muted'), fillName: 'muted', radius: 8 },
+  rhea: { fill: c('muted'), fillName: 'muted', radius: 18 },
 }

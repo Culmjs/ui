@@ -150,11 +150,13 @@ for (const style of ['nova', 'rhea'] as const) {
   test(`${style} progress: the bar grows on load (13/66 of the fill, 500 ms wait, then 150 ms ease-out), part-way 75 ms into the slide`, { timeout: 120_000 }, async () => {
     await withPage(style, 'shadcn.progress', 'default', async (page) => {
       for (let i = 0; i < 100 && !(await page.eval<number>('document.getAnimations().length')); i++) await wait(50)
-      const tm = await page.eval<{ css: boolean; delay: number; duration: number; easing: string; fill: string; iterations: string }>(timingOf(`document.querySelector('main > div > div > div')`))
+      const FILL = `document.querySelector('main > div > div > div')`
+      const tm = await page.eval<{ css: boolean; delay: number; duration: number; fill: string; iterations: string }>(timingOf(FILL))
       assert.deepEqual({ css: tm.css, delay: tm.delay, duration: tm.duration, fill: tm.fill, iterations: tm.iterations }, { css: true, delay: 500, duration: 150, fill: 'both', iterations: '1' })
-      // core's ease-out: cubic-bezier(.333, .667, .667, 1)
-      const bez = /^cubic-bezier\(([^)]+)\)$/.exec(tm.easing)?.[1].split(',').map(Number)
-      assert.ok(bez && [0.333, 0.667, 0.667, 1].every((n, i) => Math.abs(bez[i] - n) < 0.001), tm.easing)
+      // a CSS animation's curve is its `animation-timing-function` (the effect's own easing reads linear): core's ease-out, cubic-bezier(.333, .667, .667, 1)
+      const easing = await page.eval<string>(`getComputedStyle(${FILL}).animationTimingFunction`)
+      const bez = /^cubic-bezier\(([^)]+)\)$/.exec(easing)?.[1].split(',').map(Number)
+      assert.ok(bez && [0.333, 0.667, 0.667, 1].every((n, i) => Math.abs(bez[i] - n) < 0.001), easing)
       const wait500 = await frozen(page, '', SHARE, 400)
       assert.ok(Math.abs(wait500.v - 13 / 66) < 0.01, `still in the wait at 400 ms: ${wait500.v}`)
       const sliding = await frozen(page, '', SHARE, 575)
