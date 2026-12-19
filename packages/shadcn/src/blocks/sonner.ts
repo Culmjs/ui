@@ -103,6 +103,19 @@ export function sonnerKit(style: StyleName): BlockDef {
 
   const stateWrites = (t: (typeof TYPES)[number]) => Object.fromEntries(STATUS_TYPES.filter((s) => s !== 'loading').map((s) => [`ic${s}.style.base.hidden`, s !== t]))
   const choose = Object.fromEntries(TYPES.map((t) => [t, { write: stateWrites(t), remove: [] as string[] }]))
+  // sonner's `position`: the toaster's edge (pin), its offset (24 px, 16 px under 600) and where the toast enters from (translateY(100%) at the bottom, -100% at the top), and the card's side
+  const POSITIONS = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'] as const
+  const positionWrites = (pos: (typeof POSITIONS)[number]) => {
+    const top = pos.startsWith('top')
+    const side = pos.endsWith('left') ? 'start' : pos.endsWith('center') ? 'center' : 'end'
+    return {
+      'panel.style.base.pin': top ? 'top' : 'bottom',
+      'panel.style.base.padding': top ? [24, 24, 0, 24] : [0, 24, 24, 24],
+      'panel.style.phone.padding': top ? [16, 16, 0, 16] : [0, 16, 16, 16],
+      'panel.style.base.move': { x: px(0), y: pct(top ? -100 : 100) },
+      'card.style.base.place': side,
+    }
+  }
   const text1 = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
 
   return {
@@ -111,7 +124,7 @@ export function sonnerKit(style: StyleName): BlockDef {
     name: 'Sonner',
     category: 'containers',
     guide:
-      "shadcn's Sonner toast: a button that fades a toast in from the bottom-right corner (400 ms) with an optional status icon, title, description and Undo action; the action closes it. Site only: a surface refuses a layer. Settings: label, title, description, actionLabel, showDescription, showAction, type (none, success, info, warning, error), open (shown at load). One toast, no stack, no timer.",
+      "shadcn's Sonner toast: a button that fades a toast in from the bottom-right corner (400 ms) with an optional status icon, title, description and Undo action; the action closes it. Site only: a surface refuses a layer. Settings: label, title, description, actionLabel, showDescription, showAction, type (none, success, info, warning, error), position (six corners and centres), open (shown at load). One toast, no stack, no timer.",
     looks: [{ id: 'default', name: 'Default', tree }],
     settings: [
       text1('label', 'Trigger label', 'trigger.props.label'),
@@ -121,6 +134,7 @@ export function sonnerKit(style: StyleName): BlockDef {
       { key: 'showDescription', label: 'Description', type: 'select', options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: '' }], actions: [{ do: 'show', nodes: ['description'] }] },
       { key: 'showAction', label: 'Action button', type: 'select', options: [{ label: 'Show', value: 'show' }, { label: 'Hide', value: '' }], actions: [{ do: 'show', nodes: ['action'] }] },
       { key: 'type', label: 'Status icon', type: 'select', options: TYPES.map((t) => ({ label: t, value: t })), actions: [{ do: 'choose', options: choose, default: 'none' }] },
+      { key: 'position', label: 'Position', type: 'select', options: POSITIONS.map((t) => ({ label: t, value: t })), actions: [{ do: 'choose', options: Object.fromEntries(POSITIONS.map((t) => [t, { write: positionWrites(t), remove: [] as string[] }])), default: 'bottom-right' }] },
       { key: 'open', label: 'Shown at load', type: 'switch', actions: [{ do: 'set', path: 'panel.props.open' }] },
     ],
   }

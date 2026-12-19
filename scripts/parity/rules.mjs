@@ -72,7 +72,7 @@ export const PREVIEWS = {
   'sonner-demo': have('shadcn.sonner', 'default', 'label="Show Toast", title="Event has been created", description="Sunday, December 03, 2023 at 9:00 AM", actionLabel="Undo"'),
   'sonner-description': have('shadcn.sonner', 'default', 'label="Show Toast", title="Event has been created", description="Monday, January 3rd at 6:00pm", showAction="" (no Undo)'),
   'sonner-types': partial('shadcn.sonner', 'six buttons: Default, Success, Info, Warning, Error and Promise. The kit draws the first five (type=success, info, warning, error, none; one sonner each); Promise shows a loading toast that turns into a success toast two seconds later, and the kit has no timer'),
-  'sonner-position': partial('shadcn.sonner', 'six buttons put the toast at top-left, top-center, top-right, bottom-left, bottom-center and bottom-right: the kit draws the toast at the bottom right only (a manual popover pinned to the bottom edge, no position setting)'),
+  'sonner-position': have('shadcn.sonner', 'default', 'six sonners, one per place (position=top-left, top-center, top-right, bottom-left, bottom-center, bottom-right), each with its label and the title only'),
   'toast-demo': have('shadcn.toast', 'default', 'label="Show Toast", title="Event created", description="Sunday, December 3 at 9:00 AM"'),
   'toast-types': have('shadcn.toast', 'default', 'one toast per type (type=success, info, warning, error, loading), each with its own label and title'),
   'toast-promise': partial('shadcn.toast', 'toast.promise moves one toast from loading to success two seconds later: the kit draws the loading toast and the success toast, and has no timer to move from one to the other'),

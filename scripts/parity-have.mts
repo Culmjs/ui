@@ -51,6 +51,7 @@ export const HAVE: Record<string, Group> = {
   'carousel-orientation': one('shadcn.carousel', 'vertical'),
   'sonner-demo': one('shadcn.sonner', 'default', { label: 'Show Toast', title: 'Event has been created', description: 'Sunday, December 03, 2023 at 9:00 AM', actionLabel: 'Undo' }),
   'sonner-description': one('shadcn.sonner', 'default', { label: 'Show Toast', title: 'Event has been created', description: 'Monday, January 3rd at 6:00pm', showAction: '' }),
+  'sonner-position': rowOf(...[['top-left', 'Top Left'], ['top-center', 'Top Center'], ['top-right', 'Top Right'], ['bottom-left', 'Bottom Left'], ['bottom-center', 'Bottom Center'], ['bottom-right', 'Bottom Right']].map(([position, label]) => b('shadcn.sonner', 'default', { position, label, title: 'Event has been created', showDescription: '', showAction: '' }))),
   'toast-demo': one('shadcn.toast', 'default', { label: 'Show Toast', title: 'Event created', description: 'Sunday, December 3 at 9:00 AM' }),
   'toast-types': rowOf(...[['success', 'Success', 'Event created'], ['info', 'Info', 'Be at the area 10 minutes before the event time'], ['warning', 'Warning', 'Event start time cannot be earlier than 8am'], ['error', 'Error', 'Event has not been created'], ['loading', 'Loading', 'Creating the event']].map(([type, label, title]) => b('shadcn.toast', 'default', { type, label, title, description: '' }))),
   'alert-destructive': one('shadcn.alert', 'with-icon', { variant: 'destructive', icon: 'alert-circle', title: 'Payment failed', description: 'Check the card details and try again.' }),

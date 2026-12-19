@@ -14,15 +14,15 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 107,
-   "partial": 301,
+   "have": 108,
+   "partial": 300,
    "missing": 491,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 91,
-    "partial": 254,
+    "have": 92,
+    "partial": 253,
     "missing": 307
    },
    "component": {
@@ -12669,11 +12669,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sonner",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "six buttons put the toast at top-left, top-center, top-right, bottom-left, bottom-center and bottom-right: the kit draws the toast at the bottom right only (a manual popover pinned to the bottom edge, no position setting)",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "six sonners, one per place (position=top-left, top-center, top-right, bottom-left, bottom-center, bottom-right), each with its label and the title only",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sonner",
@@ -12692,7 +12697,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.sonner; 2 of 4 previews drawn today; first preview sonner-demo is have",
+   "note": "shadcn.sonner; 3 of 4 previews drawn today; first preview sonner-demo is have",
    "style": "nova",
    "builtIn": [
     "nova",

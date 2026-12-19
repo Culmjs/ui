@@ -137,6 +137,30 @@ test('carousel: Previous and Next step the state and are hidden at their end, wh
   }
 })
 
+test('sonner: the position setting moves the toaster to the six places sonner has (edge, offset, side, and the side it enters from)', () => {
+  const WANT: Record<string, { pin: string; side: string; from: number; pad: number[] }> = {
+    'top-left': { pin: 'top', side: 'start', from: -100, pad: [24, 24, 0, 24] },
+    'top-center': { pin: 'top', side: 'center', from: -100, pad: [24, 24, 0, 24] },
+    'top-right': { pin: 'top', side: 'end', from: -100, pad: [24, 24, 0, 24] },
+    'bottom-left': { pin: 'bottom', side: 'start', from: 100, pad: [0, 24, 24, 24] },
+    'bottom-center': { pin: 'bottom', side: 'center', from: 100, pad: [0, 24, 24, 24] },
+    'bottom-right': { pin: 'bottom', side: 'end', from: 100, pad: [0, 24, 24, 24] },
+  }
+  for (const [position, w] of Object.entries(WANT)) {
+    const root = make('shadcn.sonner', 'default', 'x1', { position })
+    const panel = find(root, 'panel').style!
+    assert.equal(panel.base?.pin, w.pin, position)
+    assert.deepEqual(panel.base?.padding, w.pad, position)
+    assert.deepEqual((panel.base?.move as { y: { n: number } }).y.n, w.from, position)
+    assert.deepEqual(panel.open?.move, { x: { n: 0, unit: 'px' }, y: { n: 0, unit: 'px' } }, `${position}: it rests at 0`)
+    assert.equal(find(root, 'card').style?.base?.place, w.side, position)
+  }
+  // the default is the corner the exact specs draw
+  const rest = make('shadcn.sonner', 'default', 'x1')
+  assert.equal(find(rest, 'panel').style?.base?.pin, 'bottom')
+  assert.equal(find(rest, 'card').style?.base?.place, 'end')
+})
+
 // a surface cannot hold a layer (surface.overlay): the toast and the sonner are manual popovers
 test('a surface refuses the toast and the sonner for their layer (surface.overlay)', () => {
   const profile = { kinds: ['column', 'row', 'text', 'button', 'shape'], blocks: ['shadcn.toast', 'shadcn.sonner'], layout: 'desktop' as const, elements: 160, depth: 8 }
@@ -149,7 +173,7 @@ test('a surface refuses the toast and the sonner for their layer (surface.overla
 })
 
 // Gaps of lane n4 (each also in SOURCE.md, the README and the stable plan: text in task-w2-n4-report.md)
-test.todo('gap carousel-surface-depth: the carousel is 8 levels deep (the clip, two moving wrappers, the strip, the card, its content, the number) and a page root makes 9: a surface profile stops at depth 8, so no surface can insert it (every other block is 7 or less)')
+test.todo('gap carousel-surface-depth: the carousel is 8 levels deep (the clip, two moving wrappers, the strip, the card, its content, the number) and a page root makes 9: a surface profile stops at depth 8, so no surface can insert it (every other block is 7 or less). Checked against core 1ef1d153: placement.from end (1.15), optional parts (1.16) and the scroll decls (1.17) change none of the three limits that make the depth (a move or inset of at most 100%, one transform per layer, a clip that cannot hold the outside buttons); merging the card and its content breaks the card\'s aspect-square')
 test.todo('gap carousel-drag: no mouse drag, no touch swipe, no wheel and no arrow keys. A native `overflow: scroll-x` + `snap` strip would give swipe, wheel and keys, but its Previous and Next need core\'s `scrollTo`, which calls `scrollIntoView` with the default `block: "start"` and moves the PAGE (measured in Chrome: a strip below the fold, page at 600 px, scrollTo 700 px); the core ask is `scrollTo` with `block: "nearest"` (or a `scrollBy`), `snap` on y, and a trigger for the scroll position; mouse drag stays a gap (embla; native scrolling has none)')
 test.todo('gap carousel-disabled: the end button is a faded box, not a `disabled` button: it is not focusable and does not press (as shadcn\'s disabled button), but a screen reader does not read it as a disabled button (core has no `disabled` prop on a button and a state cannot set a prop)')
 test.todo('gap carousel-responsive-basis: the docs md:basis-1/2 lg:basis-1/3 change the slides in view with the width; the size, spacing and vertical looks draw the lg value at every width. The tablet and phone layers fall where md and lg do, but the stops and the end buttons depend on how many slides are in view and a state\'s values are fixed (cells asserted at 1280 only)')
@@ -157,7 +181,7 @@ test.todo('gap carousel-ease: embla scrolls with a friction model of about 600 m
 test.todo('gap carousel-api-plugin: setApi (a "Slide 1 of 5" line that follows the state), opts (loop, align) and the autoplay plugin need a script and a timer')
 test.todo('gap toast-ease: Base UI\'s toast slides on cubic-bezier(0.22,1,0.36,1); core\'s `transition.ease` takes only smooth, out, in-out, spring, linear and sine, so the kit uses `out`, cubic-bezier(0,0,0.2,1), over the same 500 ms')
 test.todo('gap sonner-ease: sonner slides 400 ms on CSS `ease`, cubic-bezier(0.25,0.1,0.25,1); core has no `ease`, so the kit uses `smooth`, cubic-bezier(0.4,0,0.2,1) over the same 400 ms (the same root as dialog-ease-curve)')
-test.todo('gap toast-stack: toasts behind the front one peek 12 px and shrink 10% each, and a hover expands them; the kit shows one toast per block')
-test.todo('gap toast-timer: no auto-dismiss after 5 s, no swipe to dismiss and no pause on hover (core has no timer or pointer drag); the X and the action hide it')
-test.todo('gap toast-promise: toast.promise moves one toast from loading to success; the kit draws either, and nothing moves it from one to the other')
-test.todo('gap sonner-position: the toast is drawn at the bottom right only (six positions in shadcn); and no stack, expand on hover, swipe, rich colours or theme prop')
+test.todo('gap toast-stack: toasts behind the front one peek 12 px and shrink 10% each, and a hover expands them; the kit shows one toast per block. Checked against core 1ef1d153: optional parts (1.16) could draw one to three static copies behind the front and a hover motion could expand them, but the stack only exists when several toasts are fired, no docs example fires more than one per click, and each copy is a full toast, and a page holds 16,000 B of css (the toast alone is 8.6 KB)')
+test.todo('gap toast-timer: no auto-dismiss after 5 s (4 s in sonner), no swipe to dismiss and no pause on hover. Checked against core 1ef1d153: a trigger\'s event is click, hover, enter-view, leave-view, submit or scroll (no time), and a layer is closed only by a native command that a click gives (nativeCommand in compile/elementsBase.js), so a motion that slides the card out after 5 s (delayMs) would leave the popover open and its pinned bar over the page; the X and the action hide it')
+test.todo('gap toast-promise: toast.promise moves one toast from loading to success two seconds later; the kit draws either. Checked against core 1ef1d153: moving it needs a time event or a state a timer sets (neither exists), and a motion can fade one pair of nodes out and the other in at a delay, but not hide a node, so both texts would hold their room (core\'s optional parts, 1.16, are set by a setting, not by time)')
+test.todo('gap sonner-stack: sonner stacks up to three toasts (the ones behind peek and shrink), expands them on hover, swipes one away, and has rich colours and a theme prop; the kit draws one toast per block (the stack only exists when several are fired)')
