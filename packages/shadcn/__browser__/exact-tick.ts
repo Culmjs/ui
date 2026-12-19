@@ -44,6 +44,8 @@ export function tickSuite(
     props?: (id: string) => Record<string, unknown>
     refCss?: string
     culmCss?: string
+    /** leave the kit's own focus outline on the Culm page (the switch's focus edge) */
+    keepOutline?: boolean
     gap?: TickGap
     todos?: string[]
   },
@@ -86,10 +88,11 @@ export function tickSuite(
     assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
     return compiled.html
   }
-  const withCss = (html: string, css = '') => html.replace('</head>', `<style>${TICK_CSS}${css}</style></head>`)
+  // the switch keeps the kit's own focus outline on the Culm page (its focus edge is an outline): only the reference's is stripped
+  const withCss = (html: string, css = '', keep = false) => html.replace('</head>', `<style>${keep ? TICK_CSS.replace('*:focus-visible{outline:none!important}', '') : TICK_CSS}${css}</style></head>`)
   for (const c of o.cells)
     test(`${style} ${o.block} ${c.name} matches shadcn in ${c.states.length === 1 ? 'its rest cell' : 'every cell'}`, { timeout: 300_000 }, async (t) => {
-      const cells = await gate({ reference: withCss(reference, o.refCss), culm: withCss(culmPage(), (o.culmCss ?? '') + (c.culmCss ?? '')), selector: `${(c.refSel ?? o.ref)(c.n)}, ${(c.culmSel ?? o.culm)(c.n)}`, states: c.states })
+      const cells = await gate({ reference: withCss(reference, o.refCss), culm: withCss(culmPage(), (o.culmCss ?? '') + (c.culmCss ?? ''), o.keepOutline), selector: `${(c.refSel ?? o.ref)(c.n)}, ${(c.culmSel ?? o.culm)(c.n)}`, states: c.states })
       assert.equal(cells.length, 6 * c.states.length) // 3 widths x 2 schemes x states
       t.diagnostic(cells.map((x) => `${x.width} ${x.scheme} ${x.state}: ${x.over}`).join(', '))
       assert.deepEqual(fails(cells, (x) => gap(c.name, x), `${style} ${o.block} ${c.name}`), [])
@@ -152,6 +155,7 @@ export const switchSuite = (style: StyleName, o: Opts = {}) =>
     ],
     ref: (n) => `main > div > button:nth-child(${n})`,
     culm: (n) => `main form > label:nth-child(${n + 2}) > input`,
+    keepOutline: style !== 'rhea',
     ...o,
   })
 

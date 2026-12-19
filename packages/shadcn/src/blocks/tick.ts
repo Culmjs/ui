@@ -145,7 +145,8 @@ export function switchKit(style: StyleName): BlockDef {
   }
   const layers: TickLayers = {
     base,
-    focus: { input: { border: c('ring') }, shadow: [ring(v.ring), ...(v.xs ? [xs] : [])] },
+    // shadcn's focus-visible `border-ring` is a 1 px edge in the border's place: drawn as an inset outline, since a border would move the thumb (core's padding comes on top of it; gap switch-focus-edge)
+    focus: { ...(v.noBorder ? { outline: { color: c('ring'), width: 1, offset: -1 } } : { input: { border: c('ring') } }), shadow: [ring(v.ring), ...(v.xs ? [xs] : [])] },
     checked: { input: { bg: c('primary'), ...(v.borderWidth > 1 ? { border: c('primary') } : {}) } },
     disabled: { opacity: 0.5 },
   }
@@ -153,7 +154,8 @@ export function switchKit(style: StyleName): BlockDef {
   const invalid: TickLayers = v.invalidControl
     ? {
         base: { color: c('destructive'), input: { border: c('destructive') }, ...(v.noBorder ? { borderWidth: 1 } : {}), ...(v.invalidRing === 'rest' ? { shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] } : {}) },
-        focus: { input: { border: c('destructive') }, shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
+        // aria-invalid:border-destructive beats focus-visible:border-ring: the destructive border is already drawn, so the ring outline turns destructive (core refuses 'none', a transparent colour and a width of 0: a focus layer needs a mark), which draws one pixel inside the border, where shadcn draws none (Nova invalid focus, gap switch-focus-edge)
+        focus: { input: { border: c('destructive') }, ...(v.noBorder ? { outline: { color: c('destructive'), width: 1, offset: -1 } } : {}), shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
         ...(v.invalidDark ? { dark: { input: { border: DESTRUCTIVE_50_DARK }, shadow: [ring(tintOf(40, 'dark'))] } } : {}),
       }
     : { base: { color: c('destructive') } }

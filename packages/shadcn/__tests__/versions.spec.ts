@@ -64,7 +64,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.native-select': [2, '1c87b5f94fa0'],
   'shadcn.pagination': [2, '0528525fedef'],
   'shadcn.slider': [1, 'b3333fb442ce'],
-  'shadcn.switch': [2, 'c8859bbfefbd'],
+  'shadcn.switch': [2, 'e8033a36e972'],
   'shadcn.sonner': [1, '5ff374a7f5c9'],
   'shadcn.table': [2, '87c6324fb6c8'],
   'shadcn.textarea': [2, '5176127ecd4c'],
