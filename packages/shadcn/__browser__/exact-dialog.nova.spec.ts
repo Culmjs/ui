@@ -1,7 +1,7 @@
 import { dialogSuite } from './exact-style.ts'
 
 // Nova's dialog against packages/base/gate/reference/shadcn-nova/dialog*.html (bases/base/ui/dialog.tsx with style-nova.css). Every button, the trigger and the close X are exact (g1's bgClip). The cells over the limit are PINNED: the pixels over measured when the gap was recorded (CULM_PINS=1 prints them; a cell above `pin + 10` fails). What is in them:
-//   centre-half-pixel: Nova's content is an odd 161 px tall (its centre lands on a half pixel). shadcn's `fixed top-1/2 -translate-y-1/2` paints that on fractional pixels (a blurred edge) and the browser's own centring of a modal dialog snaps it, so the content's top and bottom edge rows, the footer's border row, the buttons' edge rows and the text's baseline differ (measured on the content: the edge rows and nothing else)
+//   centre-half-pixel: Nova's content is an odd 161 px tall (its centre lands on a half pixel). shadcn's `fixed top-1/2 -translate-y-1/2` paints that on fractional pixels (a blurred edge) and the browser's own centring of a modal dialog snaps it, so the content's top and bottom edge rows, the footer's border row, the buttons' edge rows and the text's baseline differ (PROVEN in a scratch run: with `padding-bottom: 17px` on both pages, the content is an even 162 px and content, header, footer and cancel are 0 to 3 px over in every cell)
 //   focus-visible of a button: a few hundred px (the button's focus ring; g1's follow-up `outline: none` may close it)
 //   body *: the demo's body of fields (the input's own gaps: field-font-floor, placeholder-colour), not the dialog
 const PINS: Record<string, number> = {

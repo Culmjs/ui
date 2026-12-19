@@ -1,7 +1,8 @@
 import { alertDialogSuite } from './exact-style.ts'
 
 // Nova's alert dialog against packages/base/gate/reference/shadcn-nova/alert-dialog*.html (bases/base/ui/alert-dialog.tsx with style-nova.css). Every button, the trigger and the close X are exact (g1's bgClip). The cells over the limit are PINNED: the pixels over measured when the gap was recorded (CULM_PINS=1 prints them; a cell above `pin + 10` fails). What is in them:
-//   centre-half-pixel: Nova's content is an odd 161 px tall (its centre lands on a half pixel). shadcn's `fixed top-1/2 -translate-y-1/2` paints that on fractional pixels (a blurred edge) and the browser's own centring of a modal dialog snaps it, so the content's top and bottom edge rows, the footer's border row, the buttons' edge rows and the text's baseline differ (measured on the content: the edge rows and nothing else)
+//   centre-half-pixel: Nova's content is an odd 161 px tall (its centre lands on a half pixel). shadcn's `fixed top-1/2 -translate-y-1/2` paints that on fractional pixels (a blurred edge) and the browser's own centring of a modal dialog snaps it, so the content's top and bottom edge rows, the footer's border row, the buttons' edge rows and the text's baseline differ (PROVEN in a scratch run: with `padding-bottom: 17px` on both pages, footer and cancel are 0 to 3 px over in every cell)
+//   text-pretty: shadcn's description is `text-balance md:text-pretty`; core has no text-wrap, so from 768 px the description wraps differently (header, description and content cells at 1280 and 834 px, 600 px). PROVEN: with the content made even and `text-wrap: wrap` on the reference description, content, header, footer and cancel are 0 to 3 px over
 //   focus-visible of a button: a few hundred px (the button's focus ring; g1's follow-up `outline: none` may close it)
 const PINS: Record<string, number> = {
   'alert-dialog-media-open content|1280|dark|rest': 2660,
@@ -162,6 +163,7 @@ alertDialogSuite('nova', {
   width: 384, backdrop: 'rgba(0, 0, 0, 0.1)',
   gap: (name, c) => PINS[`${name}|${c.width}|${c.scheme}|${c.state}`],
   todos: [
+    'gap description-text-pretty (nova alert-dialog): shadcn\'s description is `md:text-pretty` and core has no text-wrap, so from 768 px its last line breaks differently (600 px over in the header, description and content cells at 1280 and 834 px; exact at 390 px); pinned in PINS',
     'gap centre-half-pixel (nova alert-dialog): an odd-height content centred by the browser is snapped where shadcn\'s translate paints fractional pixels; the content, header, footer, text and button cells are pinned in PINS',
     'gap backdrop-blur (nova alert-dialog): shadcn\'s overlay is `supports-backdrop-filter:backdrop-blur-xs` and core has no ::backdrop blur; the backdrop colour is asserted, the blur is not drawn',
     'gap ease-curve (nova alert-dialog): shadcn\'s tw-animate fade and zoom ease against core\'s `out` curve at 100 ms; the duration and the part-way values are asserted in style-opening.spec.ts',
