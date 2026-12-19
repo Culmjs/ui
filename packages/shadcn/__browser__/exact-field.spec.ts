@@ -110,16 +110,15 @@ test('shadcn.field as rendered (reference gap-3): the whole field is over the ga
   assert.ok(cells.every((c) => c.over > MAX_OVER))
 })
 
-// Without centreMaxWidth the height and padding go to the label and the control keeps core's 44 px minimum (9.6 px and 12.8 px padding): the field grows to hold it, as no-centre.spec.ts asserts, and the control is not shadcn's 36 px (centre-sizing).
-test('shadcn.field on a site without centreMaxWidth: the control is 44 px, not 36, and is over the gate in every cell', { timeout: 180_000 }, async (t) => {
+// Core 25052801 puts a field's size keys on the control with or without centreMaxWidth (CHANGELOG: "A field's size keys reach its control"), so a site without it is as exact as one with it (the old gap centre-sizing is closed).
+test('shadcn.field on a site without centreMaxWidth: the control is shadcn\'s 36 px and matches in every cell', { timeout: 180_000 }, async (t) => {
   const p = pages()
   const cells = await gate({ reference: p.reference, culm: culmPage(false).replace('</head>', `<style>${TEST_CSS}</style></head>`), selector: nth(1), states: ['rest'] })
   t.diagnostic(`no centre: ${cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', ')}`)
   assert.equal(cells.length, 6)
-  assert.ok(cells.every((c) => c.over > MAX_OVER))
+  assert.ok(cells.every((c) => c.over <= MAX_OVER))
 })
 
-test.todo('gap centre-sizing: core moves a field\'s height and padding from the label to the control only under centreMaxWidth (emptySite and any site without it do not have it); without it the control keeps core\'s 44 px minimum and .6em .8em padding inside a label that grows to hold it (nothing overlaps): the control is over the gate in every cell (see SOURCE.md)')
 test.todo('gap field-label-gap: core puts a fixed 4 px between a field\'s label and its control (no gap decl); shadcn\'s Field is flex-col gap-3, 12 px; the whole field is over the gate in every cell as rendered (see SOURCE.md)')
 test.todo('note field-parts (not a gap): the Field parts are built as shadcn.field-text, shadcn.field-separator and shadcn.field-layout and gated in exact-field-parts.spec.ts; only the container query is a gap (container-query, there)')
 test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest')

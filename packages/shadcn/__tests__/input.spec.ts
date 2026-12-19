@@ -104,5 +104,5 @@ test('tier: surface-safe with the form and field kinds; a bound makes it site-on
 test('the guide is at most 500 characters and says the disabled and invalid settings draw the look only', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.input')!.guide!
   assert.ok(g.length <= 500, String(g.length))
-  assert.ok(/disabled and invalid/.test(g) && /centreMaxWidth/.test(g))
+  assert.ok(/disabled and invalid/.test(g) && !/centreMaxWidth/.test(g))
 })

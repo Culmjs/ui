@@ -1,5 +1,5 @@
 import type { Node } from '@culmjs/core'
-import { c } from '../palette.ts'
+import { c, TRANSPARENT } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
 
 // The placement and opening shared by shadcn.popover, shadcn.hover-card, shadcn.tooltip and shadcn.dropdown-menu.
@@ -60,6 +60,34 @@ export function anchoredPlace(side: Side, align: Align, offset: number): { base:
 /** Tailwind's shadow-md and shadow-lg, the palette's styles. */
 export const shadowOf = (which: 'md' | 'lg') => [{ style: `shadcn-shadow-${which}` }]
 
-/** Nova's and rhea's button takes `aria-expanded:bg-muted aria-expanded:text-foreground`: the trigger of an open popup is filled. New York's has no such class. A state layer of the wrapper's state, applied to the trigger's own style. */
-export const expandedTrigger = (style: StyleName, state: string, base: NonNullable<Node['style']>): NonNullable<Node['style']> =>
-  style === 'new-york' ? base : { ...base, when: [...(base.when ?? []), { state, is: 'on', decl: { bg: c('muted'), color: c('foreground') } }] }
+/**
+ * Nova's and rhea's trigger is filled while its popup is open (`aria-expanded:bg-muted`, and `dark:aria-expanded:bg-input/30` in nova, clear in rhea). A popover layer's trigger has no open layer in core and the browser writes no aria-expanded, so the panel reports its own opening: its `enter-view` and `leave-view`
+ * (a closed popover is `display: none`, so it leaves view however it closes: Escape, a click outside, a second click, another popup opening) write the state `<trigger>-open` on `host`, the column that holds the trigger and the panel.
+ * The fill is a node before the trigger (`<trigger>fill`: hidden in base, shown by the state, with its own dark value, because a state layer has no scheme), laid over the button's box (the panel is in the top layer, so the host is as big as the trigger) and under the button, whose own fill goes clear while the state is on.
+ * New York has no open fill and is left as it is. `host` is changed in place; the trigger and the panel keep their ids, and the fill is a style-only node of Nova and Rhea (styles.spec STYLE_ONLY).
+ */
+export function openFill(style: StyleName, host: Node, triggerId: string, panelId: string): Node {
+  if (style === 'new-york') return host
+  const i = host.children!.findIndex((x) => x.id === triggerId)
+  const t = host.children![i]
+  const panel = host.children!.find((x) => x.id === panelId)!
+  const radius = Number((t.style!.base as { radius?: number }).radius ?? 0)
+  const state = `${triggerId}-open`
+  host.state = [...(host.state ?? []), { name: state, values: 'on-off', initial: 'off' }]
+  host.style = { ...host.style, base: { ...host.style!.base, position: 'relative' } }
+  panel.on = [...(panel.on ?? []), { on: 'enter-view', do: { set: state, to: 'on' } }, { on: 'leave-view', do: { set: state, to: 'off' } }]
+  t.style = { ...t.style, base: { ...t.style!.base, position: 'relative' }, when: [...(t.style!.when ?? []), { state, is: 'on', decl: { bg: TRANSPARENT } }] }
+  const fill: Node = {
+    id: `${triggerId}fill`,
+    kind: 'column',
+    name: 'Open fill',
+    slot: {},
+    style: {
+      base: { hidden: true, position: 'absolute', inset: { left: px(1), top: px(1), right: px(1), bottom: px(1) }, radius: Math.max(0, radius - 1), bg: c('muted') },
+      dark: { bg: style === 'nova' ? c('input-30') : TRANSPARENT },
+      when: [{ state, is: 'on', decl: { hidden: false } }],
+    },
+  }
+  host.children!.splice(i, 0, fill)
+  return host
+}

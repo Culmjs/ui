@@ -64,6 +64,9 @@ const STYLE_ONLY: Record<string, Partial<Record<StyleName, { ids: string[]; sett
   'shadcn.avatar-group': { nova: { ids: ['r1', 'r2', 'r3'] }, rhea: { ids: ['r1', 'r2', 'r3'] } },
   // ring2 is the second message of the group look only (avatar2 is there in New York too)
   'shadcn.message': { nova: { ids: ['ring', 'ring2'], some: ['ring2'] }, rhea: { ids: ['ring', 'ring2'], some: ['ring2'] } },
+  // the open fill of the trigger (popup.ts openFill): Nova and Rhea fill a trigger while its popup is open, New York does not
+  'shadcn.popover': { nova: { ids: ['triggerfill'] }, rhea: { ids: ['triggerfill'] } },
+  'shadcn.dropdown-menu': { nova: { ids: ['triggerfill'] }, rhea: { ids: ['triggerfill'] } },
   'shadcn.alert': { nova: { ids: ['action', 'actionbutton'], settings: ['showAction', 'actionLabel'] }, rhea: { ids: ['action', 'actionbutton'], settings: ['showAction', 'actionLabel'] } },
 }
 const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]

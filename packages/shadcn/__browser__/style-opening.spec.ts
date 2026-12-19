@@ -199,10 +199,11 @@ for (const style of ['new-york', 'nova', 'rhea'] as const)
   })
 
 // ---------- the menubar and the navigation menu: state panels that open on a click ----------
-const OUT = 'cubic-bezier(0, 0, 0.2, 1)'
 const SMOOTH = 'cubic-bezier(0.4, 0, 0.2, 1)'
-const MENU_PANEL = `document.querySelector('main > div > :nth-child(1) > :nth-child(1) > :nth-child(2)')`
-const NAV_PANEL = `document.querySelector('main > div > :nth-child(1) > :nth-child(2)')`
+// the anchored panels of the menubar and the navigation menu play on core's `ease` (CSS ease, what tw-animate-css runs)
+const EASE = 'cubic-bezier(0.25, 0.1, 0.25, 1)'
+const MENU_PANEL = `document.querySelector('main > div > :nth-child(1) > :nth-child(1) > [popover]')`
+const NAV_PANEL = `document.querySelector('main > div > :nth-child(1) > [popover]')`
 const CLICK_FIRST = `document.querySelector('main button').click()`
 /** what a panel is at this moment: shown, its opacity, scale and vertical offset, and the transitions running on it (property, length, curve) */
 const PANEL = (panel: string) => `(() => { const p = ${panel}; const c = getComputedStyle(p); const m = new DOMMatrix(c.transform === 'none' ? undefined : c.transform); return { shown: c.display !== 'none', opacity: Number(c.opacity), scale: m.a, ty: m.m42, anims: [...document.getAnimations()].filter((a) => a.effect.target === p).map((a) => ({ prop: a.transitionProperty, ms: a.effect.getTiming().duration, ease: a.effect.getTiming().easing })) } })()`
@@ -211,14 +212,14 @@ const ANIMATING = `document.getAnimations().length > 0`
 // every style's menubar content is `animate-in fade-in-0 zoom-in-95 slide-in-from-top-2` and closes with `animate-out fade-out-0 zoom-out-95` (150 ms in New York, `duration-100` in Nova and Rhea): it fades, scales from 95% and rises 8 px. (Nova's and Rhea's `animate-none!` belongs to the opt-in translucent menu, which the CLI strips by default.)
 const MENU_MS: Record<StyleName, number> = { 'new-york': 150, nova: 100, rhea: 100 }
 for (const style of ['new-york', 'nova', 'rhea'] as const)
-  test(`${style} menubar: the File menu fades, zooms from 95% and slides 8 px in ${MENU_MS[style]} ms on core's out curve, and back; at once under reduced motion`, { timeout: 120_000 }, async () => {
+  test(`${style} menubar: the File menu fades, zooms from 95% and slides 8 px in ${MENU_MS[style]} ms on core's ease curve, and back; at once under reduced motion`, { timeout: 120_000 }, async () => {
     await withPage(style, 'shadcn.menubar', 'default', async (page) => {
       const ms = MENU_MS[style]
       const at = Math.round(ms / 3)
       const opening = await frozen(page, CLICK_FIRST, PANEL(MENU_PANEL), at, ANIMATING)
       const v = opening.v
       assert.ok(v.shown, 'the menu is shown')
-      assert.ok(v.anims.length > 0 && v.anims.every((a: { ms: number; ease: string }) => a.ms === ms && a.ease === OUT), JSON.stringify(v.anims))
+      assert.ok(v.anims.length > 0 && v.anims.every((a: { ms: number; ease: string }) => a.ms === ms && a.ease === EASE), JSON.stringify(v.anims))
       strictly(v.opacity, 0, 1, `opening, ${at} ms in: the opacity`)
       strictly(v.scale, 0.95, 1, `opening, ${at} ms in: the scale`)
       strictly(v.ty, -8, 0, `opening, ${at} ms in: the offset`)
@@ -241,16 +242,16 @@ for (const style of ['new-york', 'nova', 'rhea'] as const)
 const NAV: Record<StyleName, { ms: number; fade: boolean }> = { 'new-york': { ms: 150, fade: false }, nova: { ms: 350, fade: true }, rhea: { ms: 350, fade: true } }
 const CHEVRON = `(() => { const s = document.querySelector('main button svg'); const m = new DOMMatrix(getComputedStyle(s).transform); return { angle: Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI), anims: [...document.getAnimations()].filter((a) => a.effect.target === s).map((a) => ({ ms: a.effect.getTiming().duration, ease: a.effect.getTiming().easing })) } })()`
 for (const style of ['new-york', 'nova', 'rhea'] as const)
-  test(`${style} navigation menu: the panel zooms from 90%${NAV[style].fade ? ' and fades' : ''} in ${NAV[style].ms} ms on the out curve, the chevron turns 180 degrees in 300 ms; at once under reduced motion`, { timeout: 120_000 }, async () => {
+  test(`${style} navigation menu: the panel zooms from 90%${NAV[style].fade ? ' and fades' : ''} in ${NAV[style].ms} ms on the ease curve, the chevron turns 180 degrees in 300 ms; at once under reduced motion`, { timeout: 120_000 }, async () => {
     await withPage(style, 'shadcn.navigation-menu', 'default', async (page) => {
       const { ms, fade } = NAV[style]
       const read = `({ panel: ${PANEL(NAV_PANEL)}, chevron: ${CHEVRON} })`
       // the length of the panel's own transition is its `ms`; a time 100 ms in is part-way only inside it (rhea's 350 ms; new-york's 150 and nova's 100 are read at a third of their length)
       const at = Math.round(ms / 3)
-      const opening = await frozen(page, CLICK_FIRST, read, at, ANIMATING)
+      const opening = await frozen(page, CLICK_FIRST, read, at, `document.getAnimations().some((a) => a.effect.target === ${NAV_PANEL})`)
       const { panel, chevron } = opening.v
       assert.ok(panel.shown)
-      assert.ok(panel.anims.length > 0 && panel.anims.every((a: { ms: number; ease: string }) => a.ms === ms && a.ease === OUT), JSON.stringify(panel.anims))
+      assert.ok(panel.anims.length > 0 && panel.anims.every((a: { ms: number; ease: string }) => a.ms === ms && a.ease === EASE), JSON.stringify(panel.anims))
       strictly(panel.scale, 0.9, 1, `opening, ${at} ms in: the panel's scale`)
       if (fade) strictly(panel.opacity, 0, 1, `opening, ${at} ms in: the panel's opacity`)
       else assert.equal(panel.opacity, 1, 'new-york and nova zoom without a fade')
@@ -260,7 +261,7 @@ for (const style of ['new-york', 'nova', 'rhea'] as const)
       assert.deepEqual([end.panel.scale, end.panel.opacity], [1, 1])
       assert.ok(Math.abs(end.chevron.angle - 180) < 0.5, 'the chevron is at 180 degrees when open')
       // the chevron alone, 100 ms into its 300
-      const turning = await frozen(page, CLICK_FIRST, CHEVRON, 100, ANIMATING)
+      const turning = await frozen(page, CLICK_FIRST, CHEVRON, 100, `document.getAnimations().some((a) => a.effect.target === document.querySelector('main button svg'))`)
       strictly(turning.v.angle, 0, 180, 'closing, 100 ms in: the chevron')
       await settle(page)
       assert.equal((await page.eval<{ panel: { shown: boolean } }>(read)).panel.shown, false, 'closed again')

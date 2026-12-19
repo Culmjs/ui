@@ -8,6 +8,6 @@ popupSuite('new-york', {
   cells: [
     { name: 'closed trigger', selector: nth(1) },
     { name: 'open trigger', selector: nth(2), click: [`${nth(2)} button`] },
-    { name: 'open content', selector: `[data-slot=popover-content], ${nth(2)} > :nth-child(2)`, click: [`${nth(2)} button`] },
+    { name: 'open content', selector: `[data-slot=popover-content], ${nth(2)} > :nth-child(n+2):not(button)`, click: [`${nth(2)} button`] },
   ],
 })

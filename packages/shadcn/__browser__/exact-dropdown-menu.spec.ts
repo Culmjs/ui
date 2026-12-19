@@ -9,7 +9,7 @@ popupSuite('new-york', {
   cells: [
     { name: 'closed trigger', selector: nth(1) },
     { name: 'open trigger', selector: nth(2), click: [`${nth(2)} button`] },
-    { name: 'open menu', selector: `${nth(2)} > :nth-child(2)`, click: [`${nth(2)} button`] },
+    { name: 'open menu', selector: `${nth(2)} > :nth-child(n+2):not(button)`, click: [`${nth(2)} button`] },
   ],
 })
 popupSuite('new-york', {
@@ -20,7 +20,7 @@ popupSuite('new-york', {
   margin: [0, 160],
   blocks: [{ look: 'checkboxes' }, { look: 'radio' }],
   cells: [
-    { name: 'checkboxes menu', selector: `${nth(1)} > :nth-child(2)`, click: [`${nth(1)} button`] },
-    { name: 'radio group menu', selector: `${nth(2)} > :nth-child(2)`, click: [`${nth(2)} button`] },
+    { name: 'checkboxes menu', selector: `${nth(1)} > :nth-child(n+2):not(button)`, click: [`${nth(1)} button`] },
+    { name: 'radio group menu', selector: `${nth(2)} > :nth-child(n+2):not(button)`, click: [`${nth(2)} button`] },
   ],
 })

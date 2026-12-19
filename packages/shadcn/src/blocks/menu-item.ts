@@ -1,0 +1,43 @@
+import type { Color, Node } from '@culmjs/core'
+import { c, TRANSPARENT } from '../palette.ts'
+import type { Decl } from './popup.ts'
+
+// The item of a menu on core's anchored popover layer (shadcn.dropdown-menu, shadcn.menubar): a row that holds the item's button in the flow, so a long label grows the row, and the shortcut or chevron placed absolutely after it (the button is above it, so a click over the shortcut acts, and a screen reader reads the item, then the shortcut).
+// The row takes the fill under the pointer (`hover`) and under keyboard focus (`focusWithin`); the button keeps core's focus mark off and draws a 1 px ring of the row's own colour, because core refuses `outline: none` on a button that leaves no mark.
+export type MenuItemLook = { gap: number; px: number; py: number; radius: number }
+const px = (n: number) => ({ n, unit: 'px' as const })
+const pct = (n: number) => ({ n, unit: '%' as const })
+
+export function menuItemParts(item: MenuItemLook, rowH: number, body: Decl, highlight: { bg: Color; fg?: Color }) {
+  const hover = { bg: highlight.bg, ...(highlight.fg ? { color: highlight.fg } : {}) }
+  const text = (nid: string, name: string, words: string, base: Decl): Node => ({ id: nid, kind: 'text', name, slot: {}, props: { level: 'p', runs: [{ text: words }] }, style: { base: { margin: 0, ...base } } })
+  /** the button of a row: the whole row is the click, Enter and arrow-key target. `pad` is its [top, right, bottom, left] padding; its top and bottom are the item's own. */
+  const hit = (nid: string, label: string, extra: Record<string, unknown>, pad: [number, number, number, number], disabled?: boolean, on?: Node['on']): Node => ({
+    id: nid,
+    kind: 'button',
+    name: 'Item',
+    slot: {},
+    props: { label, ...extra, ...(disabled ? { disabled: true } : {}) },
+    ...(on ? { on } : {}),
+    style: {
+      base: { position: 'relative', z: 1, width: 'fill', minHeight: px(rowH), justify: 'start', align: 'center', textAlign: 'start', padding: [item.py, pad[1], item.py, pad[3]], radius: item.radius, bg: TRANSPARENT, color: c('popover-foreground'), cursor: 'default', ...body, weight: 400 } as Decl,
+      ...(disabled ? {} : { hover: highlight.fg ? { color: highlight.fg } : {}, focus: { ...(highlight.fg ? { color: highlight.fg } : {}), outline: 'none', shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: highlight.bg }] } }),
+    } as never,
+  })
+  /** a row's own style: the fill under the pointer and under keyboard focus; `end` puts a lone child (a chevron) at the end */
+  const itemRow = (nid: string, name: string, disabled: boolean | undefined, children: Node[], on?: Node['on'], end?: boolean): Node => ({
+    id: nid,
+    kind: 'row',
+    name,
+    slot: {},
+    style: {
+      base: { position: 'relative', direction: 'row', align: 'center', ...(end ? { justify: 'end' } : {}), gap: item.gap, padding: 0, radius: item.radius, cursor: 'default', ...body, ...(disabled ? { opacity: 0.5 } : {}) } as Decl,
+      phone: { direction: 'row' as const },
+      ...(disabled ? {} : { hover, focusWithin: hover }),
+    } as never,
+    ...(on ? { on } : {}),
+    children,
+  })
+  const shortcut = (nid: string, words: string): Node => ({ ...text(nid, 'Shortcut', words, { size: 12, lineHeight: 16 / 12, letterSpacing: 0.1, nowrap: true, color: c('muted-foreground') }), slot: {}, style: { base: { position: 'absolute', inset: { right: px(item.px), top: pct(50) }, margin: [-8, 0, 0, 0], size: 12, lineHeight: 16 / 12, letterSpacing: 0.1, nowrap: true, color: c('muted-foreground'), textAlign: 'end' } } as never })
+  return { hit, itemRow, shortcut, text }
+}

@@ -23,7 +23,7 @@ function block(id: string, blockId: string, blockLook: string, settings: [string
   return own(root)
 }
 
-// Every text control (and tick box) of the kit in one form, on a site with no `centreMaxWidth` (what emptySite and every surface without a document give). There core puts a field's height and padding on its <label>, not its control, which keeps core's own 44 px minimum: no size key may leave the control outside its label, or one field on top of the next.
+// Every text control (and tick box) of the kit in one form, on a site with no `centreMaxWidth` (what emptySite and every surface without a document give). (Core before 25052801 put a field's height and padding on its <label> there and the control kept its own 44 px minimum; now the size keys reach the control either way.) No size key may leave the control outside its label, or one field on top of the next.
 const CONTROLS = [
   ['shadcn.input', 'default', []],
   ['shadcn.input', 'default', [['type', 'number']]],

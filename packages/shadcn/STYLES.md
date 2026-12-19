@@ -191,3 +191,13 @@ A theme is a Look, not a style: it changes colours only, in every style (Nova an
 | unit | `__tests__/looks.spec.ts` (the five original Looks from SOURCE.md), `__tests__/themes.spec.ts` (all 26 from the theme.css files) |
 
 A gap in a theme is pinned the way a style's is: `themeSuite(name, { gap: { 'button-default': { hover: { light: n, dark: n } } } })`, `CULM_PINS=1` prints the counts.
+
+## Popups on core's anchored popover layer (the swap, core 25052801)
+
+The popover, dropdown menu, menubar and navigation menu are `popover-auto` layers with `anchor`; hover card and tooltip stay state panels (nothing opens a popover layer on hover or focus). What the four share, and what a new one must copy:
+- The trigger is a button with `command: 'toggle-popover', opens: '<panel id>'`; the panel has `props.layer`, `style.base.anchor`, its closed look in `base` (opacity, scale, `move` 8 px back), its open look in `open`, and `transition: { opening: true, ease: 'ease' }` (core's `ease` is the CSS ease tw-animate-css plays on). No `hidden`, `position`, `z` or `inset`: core refuses them beside `anchor`.
+- `keys: 'arrows'` goes on the panel, never on a bar or list that holds the triggers (ArrowDown on a trigger would then move along the bar instead of into its menu).
+- A menu item is a row that holds its button in the flow, with the shortcut or chevron absolutely after it (`blocks/menu-item.ts`); the row takes the hover and `focusWithin` fill. A check or radio item toggles a state (`step` over `['off','on']`, so no false `aria-expanded`), closes the menu in New York (Radix) and keeps it open in Nova and Rhea (Base).
+- A trigger that must show it is open (Nova and Rhea fill, the navigation menu's chevron, the menubar's lit trigger) reads a state the panel writes with `on: [enter-view, leave-view]` (`openFill` in `blocks/popup.ts`). A closed popover leaves view however it closes. The state clears after the closing has played.
+- Browser behaviour specs run in the three styles with a real mouse and keyboard (`__browser__/popup-behaviour.ts`), part-way motion in `anchored-motion.spec.ts` and `style-opening.spec.ts`. A gate selector for the panel must not use `:nth-child(2)`: Nova and Rhea put the open fill before the trigger (`> :nth-child(n+2):not(button)`).
+- Safari (WebKit): the opening plays, the closing is gone at once (core hides a closed popover with `display: none !important`), and after a mouse opening the arrow keys do nothing (WebKit does not focus a clicked button).

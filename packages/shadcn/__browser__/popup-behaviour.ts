@@ -12,7 +12,7 @@ import type { StyleName } from '../src/styles/index.ts'
 // What a visitor does to a popup (a real mouse and keyboard in a real Chrome): the helpers the behaviour specs of the popup blocks share.
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-export type Spec = { block: string; look?: string; set?: Record<string, string>; id: string }
+export type Spec = { block: string; look?: string; set?: Record<string, string>; id: string; edit?: (root: Node) => void }
 export type Where = { width?: number; height?: number; align?: 'start' | 'center' | 'end'; top?: number; padding?: number; row?: boolean }
 
 /** A page of the given blocks (each in its own wrapper, ids `b1`, `b2`...) at the given window; `run` gets the open page. */
@@ -32,6 +32,7 @@ export async function withBlocks(style: StyleName, specs: Spec[], where: Where, 
       assert.ok(a.ok, a.ok ? '' : JSON.stringify(a.problems))
       node = a.root as Node
     }
+    s.edit?.(node)
     return node
   })
   const compiled = compilePage(site, 'home', { registry })
@@ -79,3 +80,7 @@ export async function pick(page: Page, within: string, tag: string, words: strin
 }
 /** Is the element drawn (its display is not none, and an svg has a box)? */
 export const drawn = (page: Page, sel: string) => page.eval<boolean>(`(() => { const e = document.querySelector(${q(sel)}); if (!e) return false; const r = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && r.width > 0 })()`)
+
+/** The style's behaviour: Radix (New York) closes a menu on a check or radio item, Base (Nova, Rhea) keeps it open. */
+export const closesOnChoice = (style: StyleName) => style === 'new-york'
+export const bgOf = (page: Page, sel: string) => page.eval<string>(`getComputedStyle(document.querySelector(${q(sel)})).backgroundColor`)

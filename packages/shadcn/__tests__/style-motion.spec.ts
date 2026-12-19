@@ -39,7 +39,7 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   const curved = cell.some((x) => /^ease-\[cubic-bezier/.test(bare(x))) // an arbitrary curve: the class itself is a gap (dialog-ease-curve), what it eases is checked below
   const transition = (what: string) => !cell.some((x) => /^ease-/.test(bare(x)) && !/^ease-\[cubic-bezier/.test(bare(x))) && (several ? [...durations, 150] : [duration]).some((ms) => trees.includes(`"transition":{"what":"${what}","ms":${ms},"ease":"smooth"`))
   // a drawer slides in on core's opening transition: `all`, `out`, the cell's duration (vaul's .5 s and Base UI's 450 ms: the curve is a gap, `out` stands in for it)
-  const slides = durations.some((ms) => trees.includes(`"transition":{"what":"all","ms":${ms},"ease":"out","opening":true`))
+  const slides = durations.some((ms) => ['out', 'ease'].some((e) => trees.includes(`"transition":{"what":"all","ms":${ms},"ease":"${e}","opening":true`)))
   if (curved && slides && /^transition(-all|-opacity|-\[.*\])$/.test(c)) return true
   if (c === 'transition-none') return true // nothing moves
   // the toast (Base UI): its card slides in and out in 500 ms, `[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),...]` (the kit: `transform` 500 ms `out` with `opening` on the layer; core's curves have no 0.22,1,0.36,1: gap toast-ease)

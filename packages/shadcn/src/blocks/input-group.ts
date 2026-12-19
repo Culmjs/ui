@@ -143,7 +143,7 @@ export function inputGroupKit(style: StyleName): BlockDef {
     name: 'Input group',
     category: 'forms',
     guide:
-      `An input with an addon, as shadcn draws them, in a form. Looks: start (text then input), end (input then button), icon, block-start and block-end (text over or under the input), textarea. Settings: placeholder, required, posts, addon text, button label, disabled, invalid (they draw the look only). ${v.focus ? 'The group takes its ring while anything in it has focus' : 'No focus ring on the group (core cannot style a parent by its child)'} and a click on the addon does not focus the input. The button submits the form. Sized on a site with centreMaxWidth.`,
+      `An input with an addon, as shadcn draws them, in a form. Looks: start (text then input), end (input then button), icon, block-start and block-end (text over or under the input), textarea. Settings: placeholder, required, posts, addon text, button label, disabled, invalid (they draw the look only). ${v.focus ? 'The group takes its ring while anything in it has focus' : 'No focus ring on the group (core cannot style a parent by its child)'} and a click on the addon does not focus the input. The button submits the form.`,
     looks: [
       { id: 'start', name: 'Text at the start', tree: row([addon(), input([ipy, ipx, ipy, near], 'example.com')]) },
       { id: 'end', name: 'Button at the end', tree: row([input([ipy, near, ipy, ipx], 'Search...'), action()]) },

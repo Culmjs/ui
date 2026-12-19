@@ -3,7 +3,7 @@ import { c } from '../palette.ts'
 import { popoverValues } from '../styles/popover.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
-import { ALIGNS, anchoredPlace, placementId, shadowOf, SIDES, type Align, type Side } from './popup.ts'
+import { ALIGNS, anchoredPlace, openFill, placementId, shadowOf, SIDES, type Align, type Side } from './popup.ts'
 
 // shadcn.popover: shadcn v4 popover.tsx at c666d3cf in the style's numbers (styles/popover.ts), with the docs demo's trigger (an outline button) and the content's header (title and description).
 // The panel is core's anchored popover layer (beta10 Task 1.34: `layer: 'popover-auto'` and `anchor`): the browser opens it against the trigger (a toggle-popover command), flips it at the window's edge, and closes it on Escape, on a click outside and on a second click, returning focus to the trigger. Opening another popover closes this one.
@@ -18,7 +18,7 @@ export function popoverKit(style: StyleName): BlockDef {
     const at = anchoredPlace(side, align, 4)
     const ring = { x: 0, y: 0, blur: 0, spread: 1, color: c('card-ring') }
     const shadow = shadowOf(v.shadow)
-    return {
+    return openFill(style, {
       id: 'root',
       kind: 'column',
       name: 'Popover',
@@ -61,7 +61,7 @@ export function popoverKit(style: StyleName): BlockDef {
           ],
         },
       ],
-    }
+    }, 'trigger', 'panel')
   }
   const t = (id: string, label: string, path: string): Setting => ({ key: id, label, type: 'text', actions: [{ do: 'set', path }] })
   return {
@@ -70,7 +70,7 @@ export function popoverKit(style: StyleName): BlockDef {
     name: 'Popover',
     category: 'containers',
     guide:
-      "An outline button that opens a panel with a title and a description: core's anchored popover. It opens at the button, flips at the window's edge, and closes on Escape, a click outside or a second click, with focus back on the button; opening another closes it. Nothing moves focus into it and it has no dialog role; Nova and Rhea do not fill the button while open. Looks: default (below, start) and <side>-<align>. Settings: label, title, description. Site only.",
+      "An outline button that opens a panel with a title and a description: core's anchored popover. It opens at the button, flips at the window's edge, and closes on Escape, a click outside or a second click, with focus back on the button; opening another closes it. Nothing moves focus into it and it has no dialog role. Nova and Rhea fill the button while it is open. Looks: default (below, start) and <side>-<align>. Settings: label, title, description. Site only.",
     looks: SIDES.flatMap((side) => ALIGNS.map((align) => ({ id: placementId(side, align), name: placementId(side, align) === 'default' ? 'Default' : `${side[0].toUpperCase()}${side.slice(1)} ${align}`, tree: tree(side, align) }))),
     settings: [
       t('label', 'Trigger label', 'trigger.props.label'),

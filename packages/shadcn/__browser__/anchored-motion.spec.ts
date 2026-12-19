@@ -42,20 +42,24 @@ async function withPage(style: StyleName, block: string, look: string, settings:
     await page.eval('document.fonts.ready.then(() => true)')
     await run(page)
   } finally {
+    ;({ TRIGGER, PANEL } = DEFAULT)
     await page.close()
     await rm(dir, { recursive: true, force: true })
   }
 }
 
 const ROOT = 'main > div > :nth-child(1)'
-const TRIGGER = `${ROOT} > button, ${ROOT} > a`
-const PANEL = `${ROOT} > :nth-child(2)`
+// the panel is the popover layer, or the block's second child (a state panel); Nova and Rhea put the open fill before the trigger, so the second child is the trigger there (a button)
+let TRIGGER = `${ROOT} > button, ${ROOT} > a`
+let PANEL = `${ROOT} > :is([popover], :nth-child(2):not(button))`
+const DEFAULT = { TRIGGER, PANEL }
+const MENUBAR = { TRIGGER: `${ROOT} > :nth-child(1) > button`, PANEL: `${ROOT} > :nth-child(1) > [popover]` }
 const centre = (page: Page, sel: string) => page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })()`)
 const shown = (page: Page) => page.eval<string | null>(`document.querySelector(${JSON.stringify(ROOT)}).getAttribute('data-s-shown')`)
 const display = (page: Page) => page.eval<string>(`getComputedStyle(document.querySelector(${JSON.stringify(PANEL)})).display`)
 
 /** What the panel looks like now: opacity, its scale (the `scale` property times the transform's) and its animations (property, length, curve). */
-const READ = `(() => {
+const READ = () => `(() => {
   const p = document.querySelector(${JSON.stringify(PANEL)}), cs = getComputedStyle(p)
   const s = cs.scale === 'none' ? 1 : Number(cs.scale.split(' ')[0])
   const m = cs.transform === 'none' ? 1 : new DOMMatrix(cs.transform).a
@@ -70,7 +74,7 @@ async function frozen(page: Page, act: () => Promise<void>, at: number): Promise
   try {
     await act()
     for (let i = 0; i < 200 && !(await page.eval<boolean>(`document.getAnimations().length > 0`)); i++) await wait(25)
-    return await page.eval<Seen>(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = ${at} } return ${READ} })()`)
+    return await page.eval<Seen>(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = ${at} } return ${READ()} })()`)
   } finally {
     await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
   }
@@ -98,28 +102,30 @@ const BLOCKS: [block: string, way: Way, ms: Record<StyleName, number | 0>][] = [
   ['shadcn.tooltip', hover, { 'new-york': 150, nova: 150, rhea: 150 }],
   // the menu and its submenu open like a popover: `duration-100` in nova and rhea (their translucent `animate-none!` menu is the opt-in menuColor, not the default)
   ['shadcn.dropdown-menu', click, { 'new-york': 150, nova: 100, rhea: 100 }],
+  ['shadcn.menubar', click, { 'new-york': 150, nova: 100, rhea: 100 }],
 ]
 
 for (const style of STYLES)
   for (const [block, way, lengths] of BLOCKS) {
     const ms = lengths[style]
     test(`${style} ${block}: opens part-way ${Math.round(ms / 2)} ms into ${ms} ms on its curve (ease for the popover and the menu, out for the others), closes the same way, and under reduced motion at once`, { timeout: 180_000 }, async () => {
+      ;({ TRIGGER, PANEL } = block === 'shadcn.menubar' ? MENUBAR : DEFAULT)
       await withPage(style, block, 'default', {}, async (page) => {
         assert.equal(await display(page), 'none', 'closed at first')
         const at = Math.round(ms / 2)
         const opening = await frozen(page, () => way.open(page), at)
-        assert.ok(opening.anims.length > 0, 'the opening animates')
+        assert.ok(opening.anims.length > 0, `the opening animates: ${JSON.stringify(opening)}`)
         part(opening.opacity, 0, 1, `opacity, ${at} ms into opening`)
         part(opening.scale, 0.95, 1, `scale, ${at} ms into opening`)
         // an anchored layer (popover, dropdown-menu) slides 8 px down from its trigger and plays on `ease`; the others are not moved yet
-        const anchored = block === 'shadcn.popover' || block === 'shadcn.dropdown-menu'
+        const anchored = ['shadcn.popover', 'shadcn.dropdown-menu', 'shadcn.menubar'].includes(block)
         if (anchored) part(opening.y, -8, 0, `slide, ${at} ms into opening`)
         for (const a of opening.anims) {
           assert.equal(a.ms, ms, `${a.prop}: length`)
           assert.equal(a.ease, anchored ? EASE : OUT, `${a.prop}: curve`)
         }
         await settle(page)
-        const open = await page.eval<Seen>(READ)
+        const open = await page.eval<Seen>(READ())
         assert.equal(open.opacity, 1)
         assert.ok(Math.abs(open.scale - 1) < 0.001, `scale ${open.scale}`)
         const closing = await frozen(page, () => way.close(page), at)
@@ -132,7 +138,7 @@ for (const style of STYLES)
         await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
         await way.open(page)
         await wait(50)
-        const quick = await page.eval<Seen>(READ)
+        const quick = await page.eval<Seen>(READ())
         assert.equal(quick.opacity, 1, 'reduced motion: whole at once')
         assert.deepEqual(quick.anims, [], 'reduced motion: nothing animates')
       })

@@ -17,7 +17,7 @@ export function inputKit(style: StyleName): BlockDef {
     name: 'Input',
     category: 'forms',
     guide:
-      `A one-line text control as shadcn draws it: at least ${v.input.minHeight} px tall. It goes inside a shadcn.form (core refuses a field outside one). Settings: type (text, email, password, search, number, date), placeholder (also its name for a screen reader when it has no label), label, required, posts, disabled and invalid (they draw the look only: the control stays editable). Exact on a site with centreMaxWidth (every culm init site has it); without it core keeps its 44 px control and the field grows to hold it.`,
+      `A one-line text control as shadcn draws it: at least ${v.input.minHeight} px tall. It goes inside a shadcn.form (core refuses a field outside one). Settings: type (text, email, password, search, number, date), placeholder (also its name for a screen reader when it has no label), label, required, posts, disabled and invalid (they draw the look only: the control stays editable).`,
     looks: [
       {
         id: 'default',

@@ -243,15 +243,17 @@ test('css bytes per page: every pair of blocks stays under the ceiling, but the 
   assert.deepEqual(over, OVER_PAIRS)
   assert.deepEqual(worst, HEAVIEST_PAIR)
 })
-test.todo('gap page-css-ceiling: shadcn.questionnaire + shadcn.dropdown-menu on one page is 18621 B, 2621 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.menubar on one page is 16667 B, 667 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed (each menu item is a button with its own hover and focus rules)')
+test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.dropdown-menu on one page is 16699 B, 699 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed (the menu\'s open-trigger state and the states script came with the swap)')
+test.todo('gap page-css-ceiling: shadcn.questionnaire + shadcn.dropdown-menu on one page is 19390 B, 3390 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
 test.todo('gap page-css-ceiling: shadcn.drawer and shadcn.questionnaire on one page is 18747 B, 2747 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
-test.todo('gap page-css-ceiling: shadcn.menubar and shadcn.questionnaire on one page is 17340 B, 1340 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
-test.todo('gap page-css-ceiling: shadcn.navigation-menu and shadcn.questionnaire on one page is 17641 B, 1641 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.menubar and shadcn.questionnaire on one page is 19272 B, 3272 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.navigation-menu and shadcn.questionnaire on one page is 18024 B, 2024 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
 
 // Task 12 pins, re-measured on beta.9: the three over-ceiling pages above did not move since Task 10's fix round 1 (19,112, 43,327 and 21,115 B). The empty page, the heaviest pair and each block alone are pinned here for the first time. The README quotes only the pins of this file.
 const EMPTY_PAGE = 2_430
 // Two pairs are over the ceiling since the dialog's fade and its demo fields' transition (task M2): core refuses a page that holds them together. Pinned as the over-ceiling pages are, with a todo each; the heaviest pair under it is below.
-const OVER_PAIRS: Record<string, number> = { 'shadcn.dialog + shadcn.questionnaire': 18886, 'shadcn.alert-dialog + shadcn.questionnaire': 16597, 'shadcn.pagination + shadcn.questionnaire': 16917, 'shadcn.accordion + shadcn.questionnaire': 16766, 'shadcn.navigation-menu + shadcn.questionnaire': 17641, 'shadcn.menubar + shadcn.questionnaire': 17340, 'shadcn.drawer + shadcn.questionnaire': 18747, 'shadcn.attachment + shadcn.questionnaire': 16303, 'shadcn.attachment-group + shadcn.questionnaire': 18208, 'shadcn.carousel + shadcn.questionnaire': 17512, 'shadcn.toast + shadcn.questionnaire': 17514, 'shadcn.sonner + shadcn.questionnaire': 16318, 'shadcn.tabs + shadcn.questionnaire': 17396, 'shadcn.code-block + shadcn.questionnaire': 16942, 'shadcn.questionnaire + shadcn.dropdown-menu': 18621 }
+const OVER_PAIRS: Record<string, number> = { 'shadcn.dialog + shadcn.questionnaire': 18886, 'shadcn.alert-dialog + shadcn.questionnaire': 16597, 'shadcn.pagination + shadcn.questionnaire': 16917, 'shadcn.accordion + shadcn.questionnaire': 16766, 'shadcn.navigation-menu + shadcn.questionnaire': 18024, 'shadcn.menubar + shadcn.questionnaire': 19272, 'shadcn.dialog + shadcn.menubar': 16667, 'shadcn.drawer + shadcn.questionnaire': 18747, 'shadcn.attachment + shadcn.questionnaire': 16303, 'shadcn.attachment-group + shadcn.questionnaire': 18208, 'shadcn.carousel + shadcn.questionnaire': 17512, 'shadcn.toast + shadcn.questionnaire': 17514, 'shadcn.sonner + shadcn.questionnaire': 16318, 'shadcn.tabs + shadcn.questionnaire': 17396, 'shadcn.code-block + shadcn.questionnaire': 16942, 'shadcn.questionnaire + shadcn.dropdown-menu': 19390, 'shadcn.dialog + shadcn.dropdown-menu': 16699 }
 const HEAVIEST_PAIR: [string, number] = ['shadcn.dialog + shadcn.attachment-group', 15_939] // core beta10 25052801 shares selectors (was shadcn.dialog + shadcn.dropdown-menu at 15,869)
 // each block's page from `pageOf([id])`: its plain look, or the look `PLAIN` and `CONTROLS` name (a control in the form `pageOf` builds), css bytes
 // task M3: the dialog 12,000 to 11,871 and the alert dialog 9,278 to 9,149 (-129 each: the dialog is the panel itself, no full-screen layer and no overlay node)
@@ -263,8 +265,8 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.card': 3461,
   'shadcn.dialog': 11025,
   'shadcn.drawer': 9882,
-  'shadcn.menubar': 7356,
-  'shadcn.navigation-menu': 7700,
+  'shadcn.menubar': 9263,
+  'shadcn.navigation-menu': 8070,
   'shadcn.alert-dialog': 8785,
   'shadcn.badge': 3437,
   'shadcn.alert': 3379,
@@ -311,7 +313,7 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.popover': 6628,
   'shadcn.hover-card': 5276,
   'shadcn.tooltip': 5910,
-  'shadcn.dropdown-menu': 9917,
+  'shadcn.dropdown-menu': 10678,
   'shadcn.tabs': 7666,
   'shadcn.toggle': 4614,
   'shadcn.toggle-group': 5907,

@@ -143,5 +143,5 @@ test('tier: surface-safe with the form, field, row, text and button kinds (the i
 test('the guide is at most 500 characters and says the group has no focus ring and the addon does not focus the input', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.input-group')!.guide!
   assert.ok(g.length <= 500, String(g.length))
-  assert.ok(/No focus ring/.test(g) && /does not focus the input/.test(g) && /centreMaxWidth/.test(g))
+  assert.ok(/No focus ring/.test(g) && /does not focus the input/.test(g) && !/centreMaxWidth/.test(g))
 })

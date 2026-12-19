@@ -55,11 +55,37 @@ test('the dropdown menu: arrow keys on the panel, every item a button that close
     page(root)
   }
   const checks = make('shadcn.dropdown-menu', 'checkboxes')
-  const toggles = all(checks).filter((n) => JSON.stringify(n.on ?? []).includes('"toggle"'))
+  const toggles = all(checks).filter((n) => JSON.stringify(n.on ?? []).includes('"step"'))
   assert.deepEqual(toggles.map((n) => n.props?.label), ['Status Bar', 'Panel'], 'the disabled Activity Bar has no toggle')
   const radios = make('shadcn.dropdown-menu', 'radio')
   assert.deepEqual(all(radios).filter((n) => JSON.stringify(n.on ?? []).includes('"set":"position"')).map((n) => n.props?.label), ['Top', 'Bottom', 'Right'])
   const def = all(make('shadcn.dropdown-menu', 'default'))
   assert.equal(def.find((n) => n.id === 'x1.subpanel')?.style?.base?.anchor?.side, 'end', 'the submenu opens at the end of its row')
   assert.equal(def.find((n) => n.props?.label === 'API')?.props?.disabled, true)
+})
+
+import { makePlugin } from '../src/index.ts'
+const inStyle = (style: 'nova' | 'rhea' | 'new-york', id: string, look: string): Node => {
+  const reg = createRegistry()
+  reg.use(makePlugin(style))
+  const r = insertBlock(reg, id, look, 'x1')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+test('Nova and Rhea keep the menu open on a check or radio item (Base) and fill an open trigger from a state the panel writes; New York does neither', () => {
+  for (const style of ['nova', 'rhea'] as const) {
+    const root = inStyle(style, 'shadcn.dropdown-menu', 'checkboxes')
+    const items = all(root).filter((n) => n.kind === 'button' && n.name === 'Item')
+    assert.ok(items.length >= 3 && items.every((b) => b.props?.command === undefined), `${style}: a check item closes nothing`)
+    const panel = all(root).find((n) => n.id === 'x1.panel')!
+    assert.deepEqual(panel.on?.map((t) => t.on), ['enter-view', 'leave-view'], style)
+    assert.deepEqual(root.state, [{ name: 'trigger-open', values: 'on-off', initial: 'off' }], `${style}: not set on load`)
+    assert.ok(all(root).find((n) => n.id === 'x1.triggerfill'), style)
+    const pop = inStyle(style, 'shadcn.popover', 'default')
+    assert.ok(all(pop).find((n) => n.id === 'x1.triggerfill'), `${style} popover`)
+  }
+  const ny = inStyle('new-york', 'shadcn.dropdown-menu', 'checkboxes')
+  assert.equal(all(ny).find((n) => n.id === 'x1.triggerfill'), undefined)
+  assert.equal(ny.state, undefined)
+  assert.ok(all(ny).filter((n) => n.kind === 'button' && n.name === 'Item').every((b) => b.props?.command), 'New York closes on every item')
 })

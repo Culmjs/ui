@@ -46,16 +46,17 @@ for (const style of STYLES) {
     assert.deepEqual(valid(next), [])
   })
 
-  test(`${style} shadcn.menubar: File and Edit are state panels; a trigger opens its own menu and closes the other`, () => {
+  test(`${style} shadcn.menubar: File and Edit are anchored popover layers; a trigger opens its own menu, and the panel's own opening and closing write the state`, () => {
     const root = insert('shadcn.menubar')
     assert.deepEqual(valid(root), [])
     assert.deepEqual(root.state!.map((x) => [x.name, x.initial]), [['file', 'off'], ['edit', 'off']])
     assert.deepEqual(registry.blocks().find((b) => b.id === 'shadcn.menubar')!.looks.map((l) => l.id), ['default'], 'one look: a layer open at load cannot take core\'s anchor')
     const file = find(root, 'b1.filetrigger')!
-    assert.deepEqual(file.on!.map((t) => t.do), [{ toggle: 'file' }, { set: 'edit', to: 'off' }])
+    assert.deepEqual([file.props?.command, file.props?.opens, file.on], ['toggle-popover', 'b1.filepanel', undefined])
     const panel = find(root, 'b1.filepanel')!
-    assert.equal(panel.style!.base!.hidden, true)
-    assert.deepEqual(panel.style!.when!.map((w) => [w.state, w.is, w.decl.hidden]), [['file', 'on', false]])
+    assert.deepEqual([panel.props?.layer, panel.props?.keys, panel.style!.base!.anchor], ['popover-auto', 'arrows', { side: 'bottom', align: 'start', gap: 8 }])
+    assert.equal(root.props?.keys, undefined, 'no arrow keys on the bar itself: ArrowDown on a trigger enters its menu')
+    assert.deepEqual(panel.on!.map((t) => [t.on, t.do]), [['enter-view', { set: 'file', to: 'on' }], ['leave-view', { set: 'file', to: 'off' }]])
     // every style's content fades, zooms and slides in and out (the opaque default menu: `cn-menu-translucent` is stripped), 150 ms in new-york and 100 ms in nova and rhea
     assert.deepEqual([panel.style!.base!.transition!.opening, panel.style!.base!.transition!.ms, panel.style!.base!.bg], [true, style === 'new-york' ? 150 : 100, { style: 'shadcn-popover' }])
     assert.equal(panel.style!.base!.backdropBlur, undefined)
@@ -80,15 +81,18 @@ for (const style of STYLES) {
     }
     assert.equal(root.props?.as, 'nav')
     assert.equal(find(root, 'b1.chevron')!.props?.label, undefined, 'the trigger is named by its words, not Chevron')
-    assert.deepEqual(find(root, 'b1.trigger')!.on!.map((t) => t.do), [{ toggle: 'menu' }])
+    const tr = find(root, 'b1.trigger')!
+    assert.deepEqual([tr.props?.command, tr.props?.opens, tr.on!.map((t) => t.do)], ['toggle-popover', 'b1.panel', [{ toggle: 'menu' }]], 'a second click turns the chevron back at once; the panel corrects the state')
     const chevron = find(root, 'b1.chevron')!
     assert.deepEqual(chevron.style!.base!.transition, { what: 'transform', ms: 300, ease: 'smooth' })
     assert.deepEqual(chevron.style!.when!.map((w) => [w.state, w.is, w.decl.rotate]), [['menu', 'on', 180]])
     const panel = find(root, 'b1.panel')!
-    assert.equal(panel.style!.base!.hidden, true)
+    assert.deepEqual([panel.props?.layer, panel.props?.keys], ['popover-auto', 'arrows'])
+    assert.deepEqual(panel.on!.map((t) => t.on), ['enter-view', 'leave-view'])
     assert.equal(panel.style!.base!.transition!.opening, true)
     assert.equal(panel.style!.base!.scale, 0.9)
-    assert.equal(panel.style!.when![0].decl.scale, 1)
+    assert.equal(panel.style!.open!.scale, 1)
+    assert.equal(find(root, 'b1.list')!.props?.keys, undefined, 'no arrow keys on the list')
     const next = set(set(root, 'triggerLabel', 'Start'), 'linkLabel', 'Docs')
     assert.deepEqual([readSettings(registry, next).triggerLabel, readSettings(registry, next).linkLabel], ['Start', 'Docs'])
   })

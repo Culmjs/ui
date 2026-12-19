@@ -15,7 +15,7 @@ export function textareaKit(style: StyleName): BlockDef {
     name: 'Textarea',
     category: 'forms',
     guide:
-      'A multi-line text control as shadcn draws it: at least 64 px tall; core gives it three rows, so it is 90 px with no text. It goes inside a shadcn.form. It posts as message (a second one may share the name, and each posts its own value). Settings: label, placeholder (also its name for a screen reader when it has no label), required, disabled and invalid (they draw the look only: the control stays editable). Sized on a site with centreMaxWidth (every culm init site has it).',
+      'A multi-line text control as shadcn draws it: at least 64 px tall; core gives it three rows, so it is 90 px with no text. It goes inside a shadcn.form. It posts as message (a second one may share the name, and each posts its own value). Settings: label, placeholder (also its name for a screen reader when it has no label), required, disabled and invalid (they draw the look only: the control stays editable).',
     looks: [
       {
         id: 'default',

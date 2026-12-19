@@ -33,7 +33,7 @@ export function fieldKit(style: StyleName): { textarea: Layers; fieldTree: (id: 
     name: 'Field',
     category: 'forms',
     guide:
-      'A label and a text, email or message control, as shadcn\'s Field draws them (a number or date: shadcn.input). It goes inside a shadcn.form. Tier: surface-safe when the profile lists form and field; a min, max or step on it makes it site-only (surface.control). Posts as: text posts as name, email as email, message as message. Fields left as named may share a posted name; a Posts as choice or a tick box needs a free one, and a Posts as choice is site-only. Sized on a site with centreMaxWidth.',
+      'A label and a text, email or message control, as shadcn\'s Field draws them (a number or date: shadcn.input). It goes inside a shadcn.form. Tier: surface-safe when the profile lists form and field; a min, max or step on it makes it site-only (surface.control). Posts as: text posts as name, email as email, message as message. Fields left as named may share a posted name; a Posts as choice or a tick box needs a free one, and a Posts as choice is site-only.',
     looks: [
       look('text', 'Text', { name: 'name', label: 'Name' }),
       look('email', 'Email', { name: 'email', input: 'email', label: 'Email', placeholder: 'you@example.com' }),
