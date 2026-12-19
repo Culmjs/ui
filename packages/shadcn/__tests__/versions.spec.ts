@@ -63,7 +63,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.popover': [1, '81c1a2d159c6'],
   'shadcn.hover-card': [1, 'eefb16c39bd8'],
   'shadcn.tooltip': [1, '29bf8e0a7ab8'],
-  'shadcn.dropdown-menu': [1, '7d3ebef413df'],
+  'shadcn.dropdown-menu': [1, 'a4afa3273ffd'],
   'shadcn.radio-group': [2, '20113e8fdcd4'],
   'shadcn.native-select': [2, '1c87b5f94fa0'],
   'shadcn.pagination': [2, '0528525fedef'],

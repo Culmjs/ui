@@ -548,6 +548,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 
 - `contrast` over 3:1: `text-muted-foreground` on its fills (the attachment's description, the item's and the item group's description on a muted item, the kbd's keys, the avatar and message initials on `muted`: 4.1 to 4.4:1), `text-destructive` on a destructive tint (the bubble and message contents, 3.8:1), and the 50% opacity of a disabled control (3.3:1). Each colour is the pinned shadcn value; a darker one fails the gate.
 - `overflow` and `off-screen` on the carousel's Previous and Next (W2 n4): shadcn places them outside the carousel (`-left-12`, `-right-12`), so their wrappers reach 48 px past it and, on a phone, Next's 32 px past the screen, as shadcn's own do (parts `nxw`, `pvoff`).
+- `overflow`, `off-screen` and `overlap` on the popover, hover card, tooltip and dropdown menu (W2 n2): each panel is placed beside its trigger by fixed offsets and is no part of the block's flow box (shadcn's panel is a popper-placed `fixed` element), so it reaches past the block, and on a phone past the screen where core has no anchor to flip or shift it (gap popup-anchor); the tooltip's arrow is a 10 px square turned 45 degrees and half out of its bubble, so it overlaps the text and reaches 5 px past it (parts `arrow`, `text`, `panel`); the dropdown menu's shortcut text is `text-muted-foreground` on the popover fill, 3.6:1 (parts `t8`, `t39`). The demo triggers are 36 px outline buttons, allowed as the dialog's are.
 - `emoji-icon` on the bubble's reactions: shadcn's reaction is an emoji character in a ghost button (`shadcn.bubble`, parts `r1`, `r2`).
 - `overflow` on the typography list's bullet: `list-disc` in a `ul` with `ml-6`, the bullet is a 5 px dot placed 17 px left of its item, in the list's own padding (`typography.ts`, parts `i1d` to `i3d`).
 - `overlap`, each by design in shadcn: the attachment's `AttachmentTrigger` is `absolute inset-0 z-10` over the card (parts `trigger`, `hbox`, `content`, `actions`, `vbox`); the item's cover link is the kit's own device for gap item-link-focus, not shadcn's structure (shadcn's Item is itself the `a`, so nothing overlaps; core's containers take no link, and three designs were tried), laid over its media, header, content and footer; the avatar group is `-space-x-2` (8 px) and the avatar's badge is `absolute right-0 bottom-0`; the bubble's reactions are `absolute bottom-0 ... translate-y-3/4` under the bubble (6 px of the content); the typography's inline code sits in a paragraph's line.
@@ -561,6 +562,22 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overflow | shadcn.carousel | nxw | allowed | 48 px past the carousel |
 | overflow | shadcn.carousel | pvoff | allowed | 48 px past the carousel |
 | tap-target | shadcn.carousel | nx | allowed | 32 x 32 |
+| contrast | shadcn.dropdown-menu | t39 | allowed | 3.6:1 |
+| contrast | shadcn.dropdown-menu | t8 | allowed | 3.6:1 |
+| off-screen | shadcn.dropdown-menu | panel1 | allowed | 107 px past the screen (phone) |
+| off-screen | shadcn.hover-card | panel | allowed | 208 px past the screen (phone) |
+| off-screen | shadcn.popover | panel | allowed | 276 px past the screen (phone) |
+| overflow | shadcn.dropdown-menu | panel1 | allowed | 155 px past the block |
+| overflow | shadcn.hover-card | panel | allowed | 118 to 324 px past the block |
+| overflow | shadcn.popover | panel | allowed | 80 to 292 px past the block |
+| overflow | shadcn.tooltip | arrow | allowed | 5 px past the bubble |
+| overflow | shadcn.tooltip | panel | allowed | 14 to 100 px past the block |
+| overlap | shadcn.tooltip | arrow | allowed | 14 x 3 |
+| overlap | shadcn.tooltip | text | allowed | 14 x 3 |
+| tap-target | shadcn.dropdown-menu | trigger | allowed | 70 x 36 |
+| tap-target | shadcn.hover-card | trigger | allowed | 84 x 36 |
+| tap-target | shadcn.popover | trigger | allowed | 128 x 36 |
+| tap-target | shadcn.tooltip | trigger | allowed | 73 x 36 |
 | tap-target | shadcn.sonner | action | allowed | 47 x 24 |
 | tap-target | shadcn.sonner | trigger | allowed | 110 x 36 |
 | tap-target | shadcn.toast | close | allowed | 32 x 32 |

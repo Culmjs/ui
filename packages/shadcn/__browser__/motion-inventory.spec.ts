@@ -44,11 +44,14 @@ const KIT: Record<string, Kit> = {
   collapsible: ['shadcn.collapsible'],
   dialog: ['shadcn.dialog'],
   // the -open pages (dialog-open, alert-dialog-sm-media-open ...) are the open markup of a dialog: the kit dialog keeps its content in the page, closed
+  'dropdown-menu': ['shadcn.dropdown-menu'],
+  'dropdown-menu-sets': ['shadcn.dropdown-menu'],
   empty: ['shadcn.empty'],
   field: ['shadcn.field'],
   'field-orientations': ['shadcn.field-layout'],
   'form-error': ['shadcn.form'],
   input: ['shadcn.input'],
+  'hover-card': ['shadcn.hover-card'],
   'input-group': ['shadcn.input-group'],
   'input-group-blocks': ['shadcn.input-group'],
   item: ['shadcn.item'],
@@ -57,6 +60,7 @@ const KIT: Record<string, Kit> = {
   'message-more': ['shadcn.message'],
   'native-select': ['shadcn.native-select'],
   pagination: ['shadcn.pagination'],
+  popover: ['shadcn.popover'],
   progress: ['shadcn.progress'],
   'radio-group': ['shadcn.radio-group'],
   skeleton: ['shadcn.skeleton'],
@@ -66,6 +70,7 @@ const KIT: Record<string, Kit> = {
   switch: ['shadcn.switch'],
   table: ['shadcn.table'],
   textarea: ['shadcn.textarea'],
+  tooltip: ['shadcn.tooltip'],
   // the loading toast, open at load: its spinner turns (the reference's animate-spin)
   toast: ['shadcn.toast', { type: 'loading', open: true }],
 }
@@ -81,7 +86,8 @@ const GAPS: Record<string, [name: string, missing: string]> = {
 
 // pages whose markup has animate-in/out or animate-accordion-*: the reference never plays them (theme.css has no tw-animate-css), so the gap is named here, and a page of that kind with no name fails
 // the accordion's slide and the dialogs' fade, zoom and backdrop fade are drawn (core beta10's opening transition, a dialog's backdrop, opening.spec.ts), so those pages have no unseen gap left; a new page of this kind is named in unseenGap until it is drawn
-const DRAWN = (name: string) => name === 'accordion' || /^(alert-)?dialog/.test(name)
+// the popover, hover card, tooltip and dropdown menu open with a fade, a zoom and a slide of 8 px (anchored-motion.spec.ts measures duration and curve part-way)
+const DRAWN = (name: string) => name === 'accordion' || /^(alert-)?dialog/.test(name) || /^(popover|hover-card|tooltip|dropdown-menu)/.test(name)
 const unseenGap = (_name: string): string | undefined => undefined
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))

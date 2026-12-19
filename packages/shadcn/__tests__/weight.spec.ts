@@ -282,7 +282,7 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.popover': 6273,
   'shadcn.hover-card': 5226,
   'shadcn.tooltip': 5816,
-  'shadcn.dropdown-menu': 8758,
+  'shadcn.dropdown-menu': 8749,
 }
 test('css bytes per page: the empty page and each block alone are pinned', () => {
   assert.equal(cssBytes(), EMPTY_PAGE)

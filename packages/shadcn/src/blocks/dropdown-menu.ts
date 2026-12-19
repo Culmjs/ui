@@ -72,6 +72,8 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
       ? { id: id('ind'), kind: 'column', name: 'Indicator', slot: {}, style: { base: { ...common, width: px(size), height: px(size), radius: size / 2, bg: c('popover-foreground') } } }
       : { id: id('ind'), kind: 'icon', name: 'Indicator', slot: {}, props: { name: 'check' }, style: { base: { ...common, size, width: px(size) } } }
   }
+  // a row folds to a column on a phone unless its phone layer says row: shadcn's item never folds (the shortcut stays at the end)
+  const phoneRow = { phone: { direction: 'row' as const } }
   const itemBase = (extra: Decl = {}): Decl =>
     ({
       position: 'relative',
@@ -124,7 +126,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
           kind: 'row',
           name: r.text,
           slot: {},
-          style: { base: itemBase(r.disabled ? { opacity: 0.5 } : {}), ...(r.disabled ? {} : { hover }) },
+          style: { base: itemBase(r.disabled ? { opacity: 0.5 } : {}), ...phoneRow, ...(r.disabled ? {} : { hover }) },
           children: [text(id('t'), 'Text', r.text, { width: 'fill' }), ...(r.shortcut ? [text(id('k'), 'Shortcut', r.shortcut, { size: 12, lineHeight: 16 / 12, letterSpacing: 0.1, nowrap: true, color: c('muted-foreground') })] : [])],
         }
       case 'check':
@@ -137,7 +139,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
           kind: 'row',
           name: r.text,
           slot: {},
-          style: { base: itemBase({ padding: pad as never, ...(off ? { opacity: 0.5 } : {}) }), ...(off ? {} : { hover }) },
+          style: { base: itemBase({ padding: pad as never, ...(off ? { opacity: 0.5 } : {}) }), ...phoneRow, ...(off ? {} : { hover }) },
           children: [text(id('t'), 'Text', r.text, { width: 'fill' }), ...(tick ? [tick] : [])],
         }
       }
@@ -157,7 +159,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
               kind: 'row',
               name: 'Sub trigger',
               slot: {},
-              style: { base: itemBase(), hover, when: [{ state: 'sub', is: 'on', decl: hover }] },
+              style: { base: itemBase(), ...phoneRow, hover, when: [{ state: 'sub', is: 'on', decl: hover }] },
               children: [text(id('t'), 'Text', r.text, { width: 'fill' }), { id: id('chev'), kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-right' }, style: { base: { size: 16, width: px(16), ...(style === 'new-york' ? { color: c('muted-foreground') } : {}) } } }],
             },
             panel(r.items, 'sub', { ...at.base, margin: [-5, 0, 0, 0] }, at.shown, false),
