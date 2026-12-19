@@ -1526,7 +1526,7 @@ export function compositionSuite(
 export type ScreenPins = Record<string, Record<number, { light: number; dark: number }>>
 /** The parts a screen shoots in their states. `sel` is the Culm page's, `ref` the reference's where the element is not the same (a provider with a mark is a link here and a button there). Every selector is below the screen. */
 export const SCREEN_PARTS = {
-  name: { name: 'the name input', sel: 'input[type=text]:not([tabindex])', states: ['focus-visible'] },
+  name: { name: 'the name input', sel: 'input:not([type]):not([tabindex])', ref: 'input[type=text]', states: ['focus-visible'] },
   email: { name: 'the email input', sel: 'input[type=email]', states: ['hover', 'focus-visible'] },
   password: { name: 'the password input', sel: 'input[type=password]', states: ['focus-visible'] },
   submit: { name: 'the submit button', sel: 'form button:first-of-type', ref: 'button[type=submit]', states: ['hover', 'focus-visible'] },
