@@ -78,19 +78,19 @@ export function screenParts(style: StyleName) {
     // the fill under the pointer is the row's (`hover` of the item), so the second line, placed behind the transparent button, stays visible and the whole control is the button's click; the button keeps the ring and the label
     const { hover: _h, pressed: _p, expanded: _e, ...rest } = b.style as Record<string, unknown>
     const { color: _c, ...base } = b.style!.base as Record<string, unknown>
-    b.style = { ...rest, base: { ...base, align: 'start', padding: [o.tight ? 7.25 : 9, 8, 0, 48], lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500, size: 14 } } as never
-    const box = (id: string, fill: ReturnType<typeof c>): Node => ({ id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: 8, y: 8 }, props: { geometry: { type: 'path', d: 'M10 0H22A10 10 0 0 1 32 10V22A10 10 0 0 1 22 32H10A10 10 0 0 1 0 22V10A10 10 0 0 1 10 0Z', view: [32, 32] }, fill }, style: { base: { width: px(32), height: px(32) } } })
+    b.style = { ...rest, base: { ...base, align: 'start', padding: [o.tight ? 7.25 : 9, v.button.px, 0, v.button.px + 40], lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500, size: 14 } } as never
+    const box = (id: string, fill: ReturnType<typeof c>): Node => ({ id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'path', d: 'M10 0H22A10 10 0 0 1 32 10V22A10 10 0 0 1 22 32H10A10 10 0 0 1 0 22V10A10 10 0 0 1 10 0Z', view: [32, 32] }, fill }, style: { base: { width: px(32), height: px(32) } } })
     const kids: Node[] = [box(`${pre}${o.id}bx`, o.letters ? c('muted') : c('sidebar-primary'))]
     if (o.logo) {
-      const ic = lucideShape(`${pre}${o.id}lg`, o.logo, 16, 16)
+      const ic = lucideShape(`${pre}${o.id}lg`, o.logo, v.button.px + 8, 16)
       ic.props = { ...ic.props, stroke: { color: c('sidebar-primary-foreground'), width: 2 } } as never
       kids.push(ic)
     }
-    if (o.chevrons) kids.push({ ...lucideShape(`${pre}${o.id}cv`, 'chevrons-up-down', 8, 16), placement: { mode: 'behind', from: 'end', x: 8, y: 16 } } as Node)
+    if (o.chevrons) kids.push({ ...lucideShape(`${pre}${o.id}cv`, 'chevrons-up-down', 8, 16), placement: { mode: 'behind', from: 'end', x: v.button.px, y: 16 } } as Node)
     b.children = kids
     const closed = o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { hidden: true } }] } : {}
-    const second: Node = { id: `${pre}${o.id}t2`, kind: 'text', name: 'Second line', slot: {}, placement: { mode: 'behind', x: 48, y: o.tight ? 24.75 : 25 }, props: { level: 'span', runs: [{ text: o.sub }] }, style: { base: { size: o.small ? 12 : 14, lineHeight: o.tight ? 1.25 : 1, weight: 400, margin: 0 }, ...closed } } as Node
-    const letters: Node[] = o.letters ? [{ id: `${pre}${o.id}ab`, kind: 'text', name: 'Initials', slot: {}, placement: { mode: 'behind', x: 8, y: 17 }, props: { level: 'span', runs: [{ text: o.letters }] }, style: { base: { size: 14, lineHeight: 1, width: px(32), margin: [0, 0, 0, 0], textAlign: 'center' } } } as Node] : []
+    const second: Node = { id: `${pre}${o.id}t2`, kind: 'text', name: 'Second line', slot: {}, placement: { mode: 'behind', x: v.button.px + 40, y: o.tight ? 24.75 : 25 }, props: { level: 'span', runs: [{ text: o.sub }] }, style: { base: { size: o.small ? 12 : 14, lineHeight: o.tight ? 1.25 : 1, weight: 400, margin: 0 }, ...closed } } as Node
+    const letters: Node[] = o.letters ? [{ id: `${pre}${o.id}ab`, kind: 'text', name: 'Initials', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 17 }, props: { level: 'span', runs: [{ text: o.letters }] }, style: { base: { size: 14, lineHeight: 1, width: px(32), margin: [0, 0, 0, 0], textAlign: 'center' } } } as Node] : []
     // the item: the row the lg button fills, with the sidebar's text colour and the accent fill under the pointer; while an icon sidebar is closed it is the 32 px square
     return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { radius: v.button.radius, color: c('sidebar-foreground') }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') } } as never, children: [...letters, second, b] }
   }

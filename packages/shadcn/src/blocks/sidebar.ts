@@ -74,7 +74,7 @@ export function sidebarParts(style: StyleName) {
     const h = { default: 32, sm: 28, lg: 48 }[o.size ?? 'default']
     const lg = o.size === 'lg'
     const left = o.icon ? v.button.iconPad + 16 + 8 : v.button.px
-    const closedBox: Decl = lg ? { width: px(32), height: px(32), padding: [0, 0, 0, 48] } : { width: px(32), height: px(32), padding: [0, 0, 0, left] }
+    const closedBox: Decl = lg ? { width: px(32), height: px(32), padding: [0, 0, 0, v.button.px + 40] } : { width: px(32), height: px(32), padding: [0, 0, 0, left] }
     const base: Decl = {
       width: pct(100),
       height: px(h),
@@ -149,7 +149,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       // the chevron turns 90 degrees while the item is open (`transition-transform duration-200`): a shape at the end of the button, after the label
       btn.children = [
         ...(btn.children ?? []),
-        { id: `${id}ch`, kind: 'shape', name: 'Chevron', slot: {}, placement: { mode: 'behind', from: 'end', x: v.button.px, y: 8 }, props: { geometry: { type: 'path', d: 'M9 18L15 12L9 6', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } as never }, style: { base: { width: px(16), height: px(16), transition: { what: 'transform', ms: 200, ease: 'smooth' } }, when: [{ state: fold!, is: 'on', decl: { rotate: 90 } }] } } as Node,
+        { id: `${id}ch`, kind: 'shape', name: 'Chevron', slot: {}, placement: { mode: 'behind', from: 'end', x: v.button.iconPad, y: 8 }, props: { geometry: { type: 'path', d: 'M9 18L15 12L9 6', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } as never }, style: { base: { width: px(16), height: px(16), transition: { what: 'transform', ms: 200, ease: 'smooth' } }, when: [{ state: fold!, is: 'on', decl: { rotate: 90 } }] } } as Node,
       ]
     }
     if (it.sub) {
@@ -160,7 +160,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
         slot: {},
         props: { marker: 'none' },
         style: {
-          base: { margin: [0, 14, 0, 14], move: { x: px(1), y: px(0) }, padding: [2, 10, 2, 10], gap: v.menuGap, borderLeft: { width: 1, color: c('sidebar-border') }, ...(it.folds ? { hidden: true } : {}) },
+          base: { margin: [0, 14, 0, 14], move: { x: px(1), y: px(0) }, padding: [2, 10, 2, 10], gap: 4, borderLeft: { width: 1, color: c('sidebar-border') }, ...(it.folds ? { hidden: true } : {}) },
           ...(it.folds ? { when: [{ state: fold!, is: 'on', decl: { hidden: false } }] } : {}),
         },
         children: it.sub.map((s, si) => ({
@@ -271,6 +271,8 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     on: [{ on: 'click', do: { toggle: SHOWN } }],
     style: {
       base: { width: px(16), height: pct(100), z: 20, padding: 0, cursor: 'pointer', transition: { what: 'all', ms: 200, ease: 'linear' } },
+      // while an offcanvas sidebar is closed the rail is a strip at the screen's edge that takes the sidebar's colour under the pointer (`hover:group-data-[collapsible=offcanvas]:bg-sidebar`)
+      ...(offcanvas ? { when: [{ ...off[0], decl: {}, hover: { bg: c('sidebar') } }] } : {}),
       hover: { gradient: { angle: 90, stops: [{ color: clear, at: 43.75 }, { color: c('sidebar-border'), at: 43.75 }, { color: c('sidebar-border'), at: 56.25 }, { color: clear, at: 56.25 }] } },
     } as never,
     children: [{ id: 'railic', kind: 'shape', name: 'Toggle Sidebar', slot: {}, placement: { mode: 'behind', x: 0, y: 0 }, props: { geometry: { type: 'path', d: 'M0 0H1V1H0Z', view: [1, 1] }, fill: clear, label: 'Toggle Sidebar' }, style: { base: { width: px(1), height: px(1) } } }],
@@ -360,11 +362,13 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
             maxHeight: 'none',
             bg: c('sidebar'),
             color: c('sidebar-foreground'),
-            border: { width: 0, color: c('border') },
+            borderRight: { width: 1, color: c('border') },
+            shadow: [{ style: 'shadcn-shadow-lg' }],
             overflow: 'clip',
             backdrop: '#00000080',
             move: { x: pct(-100), y: px(0) },
-            transition: { what: 'all', ms: 500, ease: 'out', opening: true },
+            // shadcn's Sheet: `transition ease-in-out`, open 500 ms and close 300 ms (core has one length: gap sheet-close-duration); Tailwind's ease-in-out is core's `smooth`
+            transition: { what: 'all', ms: 500, ease: 'smooth', opening: true },
           },
           open: { move: { x: px(0), y: px(0) } },
         } as never,
