@@ -104,7 +104,7 @@ test('accordion trigger: the chevron turns part-way 100 ms after a click, to 180
 test('accordion trigger: the pointer on the question underlines the question and not the answer; on the answer nothing is underlined', { timeout: 120_000 }, async () => {
   await withPage({ open: '1' }, async (page) => {
     const line = (el: string) => page.eval<string>(`getComputedStyle(${el}).textDecorationLine`)
-    const ANSWER = `document.querySelector('details > p')`
+    const ANSWER = `document.querySelector('details p')`
     assert.equal(await line(SUMMARY), 'none', 'at rest')
     const q = await rect(page, SUMMARY)
     await page.hover(q.x, q.y)
