@@ -42,6 +42,13 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   const slides = durations.some((ms) => ['out', 'ease'].some((e) => trees.includes(`"transition":{"what":"all","ms":${ms},"ease":"${e}","opening":true`)))
   if (curved && slides && /^transition(-all|-opacity|-\[.*\])$/.test(c)) return true
   if (c === 'transition-none') return true // nothing moves
+  // the sidebar (src/blocks/sidebar.ts): the gap and the container move in 200 ms linear (`size` on the sidebar's column, whose width is what pushes the content), the group label's margin and opacity (`all`, 200 ms linear), the menu button's width, height and padding in 150 ms (`size`, smooth), the rail's hover line (`all`, 200 ms linear)
+  if (c === 'ease-linear') return trees.includes('"ease":"linear"')
+  if (c === 'transition-[width]' || c === 'transition-[left,right,width]') return trees.includes('"transition":{"what":"size","ms":200,"ease":"linear"}')
+  if (c === 'transition-[width,height,padding]') return trees.includes('"transition":{"what":"size","ms":150,"ease":"smooth"}')
+  if (c === 'transition-[margin,opacity]') return trees.includes('"transition":{"what":"all","ms":200,"ease":"linear"}')
+  if (c === 'transition-[width,height]') return trees.includes('"transition":{"what":"size","ms":150,"ease":"linear"}')
+  if (c === 'transition-all' && cell.includes('ease-linear')) return trees.includes('"transition":{"what":"all","ms":200,"ease":"linear"}')
   // the toast (Base UI): its card slides in and out in 500 ms, `[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),...]` (the kit: `transform` 500 ms `out` with `opening` on the layer; core's curves have no 0.22,1,0.36,1: gap toast-ease)
   const toastSlides = cell.some((x) => x.startsWith('[transition:transform_500ms'))
   if (toastSlides && (c.startsWith('[transition:transform_500ms') || c.startsWith('ease-[cubic-bezier(0.22,1,0.36,1)]'))) return trees.includes('"transition":{"what":"transform","ms":500,"ease":"out","opening":true}')

@@ -78,7 +78,7 @@ export function screenParts(style: StyleName) {
     // the fill under the pointer is the row's (`hover` of the item), so the second line, placed behind the transparent button, stays visible and the whole control is the button's click; the button keeps the ring and the label
     const { hover: _h, pressed: _p, expanded: _e, ...rest } = b.style as Record<string, unknown>
     const { color: _c, ...base } = b.style!.base as Record<string, unknown>
-    b.style = { ...rest, base: { ...base, align: 'start', padding: [o.tight ? 7.75 : 9, 8, 0, 48], lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500, size: 14 } } as never
+    b.style = { ...rest, base: { ...base, align: 'start', padding: [o.tight ? 7.25 : 9, 8, 0, 48], lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500, size: 14 } } as never
     const box = (id: string, fill: ReturnType<typeof c>): Node => ({ id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: 8, y: 8 }, props: { geometry: { type: 'path', d: 'M10 0H22A10 10 0 0 1 32 10V22A10 10 0 0 1 22 32H10A10 10 0 0 1 0 22V10A10 10 0 0 1 10 0Z', view: [32, 32] }, fill }, style: { base: { width: px(32), height: px(32) } } })
     const kids: Node[] = [box(`${pre}${o.id}bx`, o.letters ? c('muted') : c('sidebar-primary'))]
     if (o.logo) {
@@ -89,7 +89,7 @@ export function screenParts(style: StyleName) {
     if (o.chevrons) kids.push({ ...lucideShape(`${pre}${o.id}cv`, 'chevrons-up-down', 8, 16), placement: { mode: 'behind', from: 'end', x: 8, y: 16 } } as Node)
     b.children = kids
     const closed = o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { hidden: true } }] } : {}
-    const second: Node = { id: `${pre}${o.id}t2`, kind: 'text', name: 'Second line', slot: {}, placement: { mode: 'behind', x: 48, y: o.tight ? 25.25 : 25 }, props: { level: 'span', runs: [{ text: o.sub }] }, style: { base: { size: o.small ? 12 : 14, lineHeight: o.tight ? 1.25 : 1, weight: 400, margin: 0 }, ...closed } } as Node
+    const second: Node = { id: `${pre}${o.id}t2`, kind: 'text', name: 'Second line', slot: {}, placement: { mode: 'behind', x: 48, y: o.tight ? 24.75 : 25 }, props: { level: 'span', runs: [{ text: o.sub }] }, style: { base: { size: o.small ? 12 : 14, lineHeight: o.tight ? 1.25 : 1, weight: 400, margin: 0 }, ...closed } } as Node
     const letters: Node[] = o.letters ? [{ id: `${pre}${o.id}ab`, kind: 'text', name: 'Initials', slot: {}, placement: { mode: 'behind', x: 8, y: 17 }, props: { level: 'span', runs: [{ text: o.letters }] }, style: { base: { size: 14, lineHeight: 1, width: px(32), margin: [0, 0, 0, 0], textAlign: 'center' } } } as Node] : []
     // the item: the row the lg button fills, with the sidebar's text colour and the accent fill under the pointer; while an icon sidebar is closed it is the 32 px square
     return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { radius: v.button.radius, color: c('sidebar-foreground') }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') } } as never, children: [...letters, second, b] }
@@ -116,7 +116,8 @@ export function sidebar01Kit(style: StyleName): BlockDef {
     f.props = { ...f.props, input: 'text', placeholder: 'Search the docs...' } as never
     const base = f.style!.base!
     const { shadow: _shadow, ...rest } = base as Record<string, unknown>
-    f.style = { ...f.style, base: { ...rest, minHeight: px(32), padding: [4, 12, 4, 32], bg: style === 'rhea' ? c('input-50') : c('background') } } as never
+    // text-base md:text-sm: 14 px from 768 px, 16 px below it (core's `md` layer is up to 767 px)
+    f.style = { ...f.style, base: { ...rest, minHeight: px(32), padding: [4, 12, 4, 32], input: { size: 14 }, bg: style === 'rhea' ? c('input-50') : c('background') }, md: { input: { size: 16 } } } as never
     return { id: `${pre}sform`, kind: 'form', name: 'Search form', slot: {}, required: false, style: { base: { padding: [0, 8, 0, 8] } }, children: [{ id: `${pre}swrap`, kind: 'column', name: 'Search', slot: {}, style: { base: { position: 'relative' } }, children: [f, { id: `${pre}sicon`, kind: 'icon', name: 'Search icon', slot: {}, props: { name: 'search' }, style: { base: { position: 'absolute', inset: { left: px(8), top: pct(50) }, margin: [-8, 0, 0, 0], size: 16, width: px(16), opacity: 0.5 } } } as Node] }] } as Node
   }
   const versions = ['1.0.1', '1.1.0-alpha', '2.0.0-beta1']
@@ -203,7 +204,6 @@ function screen(style: StyleName, spec: Spec, guide: string, tips = false): Bloc
     category: 'screens',
     guide,
     looks: [{ id: 'default', name: 'Default', tree: sidebarTree(style, spec) }, ...(tips ? [{ id: 'tooltips', name: 'With tooltips', tree: sidebarTree(style, { ...spec, tips: true }) }] : [])],
-    settings: spec.settings ?? [],
+    settings: [...(spec.settings ?? []), text('crumb', 'Breadcrumb parent', 'bcl1a.props.label'), text('page', 'Open page', 'bcpga.props.runs')],
   }
 }
-void text
