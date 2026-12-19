@@ -94,7 +94,7 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.table` | `simple`, `full` | site and surface: `column`, `table`, `table-row`, `table-cell`, `text`. A surface holds 160 elements in all: 2 + rows x (1 + 2 x cols) is at most 156 (a site allows 2,000 nodes) | exact |
 | `shadcn.textarea` | `default` | site and surface: `form` and `field`. At least 64 px tall (core's three rows make it 90). Exact under `centreMaxWidth` | not exact yet: `centre-sizing`, `dark-after-state`, `field-font-floor`, `placeholder-colour`, `textarea-rows`, `disabled-attribute`, `outline-none`; in Rhea also `textarea-resize` |
 | `shadcn.typography` | `h1`, `h2`, `h3`, `h4`, `p`, `blockquote`, `list`, `code`, `p-with-code`, `lead`, `large`, `small`, `muted`, `table` | site and surface: `box`, `text`, plus `list`, `table`, `table-row`, `table-cell` for those looks | exact |
-| `shadcn.slider` | not built | | not exact yet: `range-input` (core has no `range` input type) |
+| `shadcn.slider` | not built | | not exact yet: `range-input` (core takes a `range` input since beta10 1.7; the block is not built yet) |
 
 The list is every script-free component of shadcn at the pinned commit except the slider. A status names the gaps that `SOURCE.md` or the block's own gate test records for it. The gate runs in the repository (`packages/base`); its reference pages and measurements are in `packages/base/gate/reference/SOURCE.md`.
 
@@ -202,7 +202,7 @@ Core (beta10 952ca886) cannot express the cells below. Each block keeps its clos
 - **page-css-ceiling.** core refuses a page whose css is over 16,000 B (`RESOURCE_LIMIT_EXCEEDED`). Not a pixel gap; see Weight. Two pairs of blocks (`shadcn.dialog` with `shadcn.pagination` or `shadcn.attachment-group`) are over it as well; they stay pinned by ruling and wait for core's rule dedupe (core beta.10 Task 1.33).
 - **native-appearance.** core's checkbox, radio and switch are the browser's native boxes (no `appearance` decl), so the browser paints the box, its edge and its mark; a switch is a tick box, not a track with a thumb. `invalid=true` turns the label destructive, a stopgap until core draws the controls (audit C2); it is not gated against shadcn. It is also why the tick boxes have no transition: there is no drawn border, ring or thumb to fade (shadcn's checkbox is `transition-shadow`, its switch's thumb `transition-transform`).
 - **checked-attribute.** core's field has no `checked` prop, so a block cannot start checked.
-- **range-input.** core has no `range` input type, so there is no `shadcn.slider`.
+- **range-input.** core takes a `range` input since beta10 Task 1.7, but there is no `shadcn.slider` yet.
 - **container-query.** shadcn's responsive Field turns to a row when its group is 448 px wide (a container query); core has only the viewport, so it is a row from 601 px.
 - **empty-md-breakpoint.** shadcn's `md:p-12` starts at 768 px and core's layers are 600 px and 1024 px, so `shadcn.empty` is 24 px to 600 px and 48 px above, so from 601 to 767 px its padding is 24 px more on each side than shadcn's.
 - **item-link-focus.** core's containers take no link, so the link form lays a transparent link over the item and its focus ring differs at the corners.

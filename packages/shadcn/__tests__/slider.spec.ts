@@ -7,7 +7,7 @@ const registry = createRegistry()
 registry.use(ui)
 const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
 
-// shadcn's Slider is a Radix range input of a 6 px track, a range and a 16 px thumb (slider.html). Core's field takes no `range` input, so the kit has no shadcn.slider: a number field is a different control (a typed box with spinner arrows, no track or thumb), not a nearer slider.
+// shadcn's Slider is a Radix range input of a 6 px track, a range and a 16 px thumb (slider.html). Core takes a `range` input since beta10 Task 1.7 (pack cea19704); the kit has no shadcn.slider yet (Wave 2 lane t1 builds it and drops this file's gap).
 function site(input: string) {
   const s = emptySite('Ada', look)
   const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
@@ -19,12 +19,10 @@ function site(input: string) {
   return s
 }
 
-test('the kit has no slider block, because core refuses a range input (gap range-input)', () => {
+test('core takes a range input, and the kit has no slider block yet (gap range-input)', () => {
   assert.ok(!registry.blocks().some((b) => /slider|range/.test(b.id)))
   assert.deepEqual(validateSite(site('number'), registry), [])
-  const problems = validateSite(site('range'), registry)
-  assert.equal(problems.length, 1)
-  assert.match(JSON.stringify(problems[0]), /not one of the choices/)
+  assert.deepEqual(validateSite(site('range'), registry), [])
 })
 
-test.todo('gap range-input: core\'s field input types have no range, so there is no slider: a number field is a typed box with spinner arrows, not shadcn\'s 6 px track, range and 16 px thumb, so the kit ships no shadcn.slider (see SOURCE.md)')
+test.todo('gap range-input: core takes a range input since beta10 1.7, but the kit ships no shadcn.slider yet (shadcn\'s 6 px track, range and 16 px thumb; Wave 2 lane t1, see SOURCE.md)')
