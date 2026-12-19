@@ -366,6 +366,21 @@
   [],
   []
  ],
+ "login-01": [
+  ["transition-all","transition-colors"]
+ ],
+ "login-02": [
+  ["transition-all","transition-colors"]
+ ],
+ "login-03": [
+  ["transition-all","transition-colors"]
+ ],
+ "login-04": [
+  ["transition-all","transition-colors"]
+ ],
+ "login-05": [
+  ["transition-all","transition-colors"]
+ ],
  "marker": [
   [],
   [],
@@ -466,6 +481,21 @@
  ],
  "sidebar-collapsed": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all"]
+ ],
+ "signup-01": [
+  ["transition-all","transition-colors"]
+ ],
+ "signup-02": [
+  ["transition-all","transition-colors"]
+ ],
+ "signup-03": [
+  ["transition-all","transition-colors"]
+ ],
+ "signup-04": [
+  ["transition-all","transition-colors"]
+ ],
+ "signup-05": [
+  ["transition-all","transition-colors"]
  ],
  "skeleton": [
   ["animate-pulse"],

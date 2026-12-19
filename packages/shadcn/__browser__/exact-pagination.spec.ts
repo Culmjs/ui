@@ -61,7 +61,7 @@ for (const [i, c] of COMPOSITIONS.entries()) {
 }
 
 // Rest, hover and focus-visible go to one link each: Previous, the ghost 2 numbers, the active (outline) one and Next, and the first number of the numbers look.
-// The dark hover of a ghost link is the gap dark-after-state (SOURCE.md, Gaps): shadcn's `dark:hover:bg-accent/50` over the light value, and no change here; the outline link's is `dark:hover:bg-input/50`. Previous and Next also
+// The dark hover of a ghost link is the gap dark-after-state (SOURCE.md, Gaps): shadcn's `dark:hover:bg-accent/50` over the light value, and no change here; the outline link's is exact now. Previous and Next also
 // have the light hover of the chevron (gap pagination-chevron-hover): a shape has no hover layer, so the chevron keeps `foreground` where the word turns `accent-foreground`; the 390 px button has an icon, which turns. Pinned both ways:
 // these cells are over the gate and nothing else is. Cells in gate order (width, scheme, state): the figures are the cells the gap picks.
 const DARK_HOVER = (c: { width: number; scheme: string; state: string }) => c.scheme === 'dark' && c.state === 'hover'
@@ -72,7 +72,8 @@ const NONE_OVER = Array(15).fill(0)
 const ITEMS: { c: number; li: number; name: string; gap: typeof DARK_HOVER; over: number[]; rest: number[] }[] = [
   { c: 1, li: 1, name: 'Previous', gap: CHEVRON, over: [28, 3412, 28, 3412, 1392], rest: PN_REST },
   { c: 1, li: 2, name: 'number 1 (ghost)', gap: DARK_HOVER, over: [1233, 1233, 1233], rest: NONE_OVER },
-  { c: 1, li: 3, name: 'number 2 (active, outline)', gap: DARK_HOVER, over: [1217, 1217, 1218], rest: NONE_OVER },
+  // the outline link's dark hover (`dark:hover:bg-input/50`) is core's `darkHover` on New York's outline button now: no gap cell
+  { c: 1, li: 3, name: 'number 2 (active, outline)', gap: () => false, over: [], rest: Array(18).fill(0) },
   { c: 1, li: 6, name: 'Next', gap: CHEVRON, over: [28, 2550, 28, 2550, 1392], rest: PN_REST },
   { c: 2, li: 1, name: 'number 1 of the numbers look', gap: DARK_HOVER, over: [1233, 1233, 1233], rest: NONE_OVER },
 ]
@@ -128,7 +129,7 @@ test('a pagination whose Previous and Next keep their word button on a phone is 
   assert.ok(cells.filter((c) => c.width === 390).every((c) => c.over > 10), line(cells))
 })
 
-test.todo('gap dark-after-state: a ghost link of the pagination (Previous, Next, a number) in dark shows no hover change (dark:hover:bg-accent/50) and the active outline link none (dark:hover:bg-input/50 over dark:bg-input/30): 1,217 to 3,412 px over at 1280 and 834 px (Next 2,550), 1,218 to 1,392 at 390 px, light exact for the numbers; a per-scheme palette fill would need two more slots and the palette is at the cap of 32')
+test.todo('gap dark-after-state: a ghost link of the pagination (Previous, Next, a number) in dark shows no hover change (dark:hover:bg-accent/50) (the active outline link\'s dark hover is exact now): 1,233 to 3,412 px over at 1280 and 834 px (Next 2,550), 1,233 to 1,392 at 390 px, light exact for the numbers; a per-scheme palette fill would need two more slots and the palette is at the cap of 32')
 test.todo('gap outline-none: a pagination link draws the browser\'s own focus outline over its ring (a node has no outline decl): 462 to 856 px over per item; the cells above are measured with the outline removed on both pages')
 test.todo('gap pagination-sm-breakpoint: shadcn hides the words of Previous and Next below 640 px (hidden sm:block); core\'s layers end at 600 px (phone) and 1024 px (tablet), so 601 to 639 px shows them: Previous is 101 px wide and Next 75 px at 620 px where shadcn\'s are 40 px; the gate\'s widths 1280, 834 and 390 px are exact')
 test.todo('gap pagination-chevron-hover: the chevron of Previous and Next is a shape behind the word (a button\'s icon is 1em, 14 px beside a 14 px word, where shadcn draws 16 px); a shape has no hover layer and no currentColor paint, so on a light hover the word turns accent-foreground and the chevron keeps foreground: 28 px over at 1280 and 834 px (the 390 px icon button, which turns with its button, is exact)')

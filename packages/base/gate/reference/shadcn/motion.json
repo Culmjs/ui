@@ -324,6 +324,21 @@
   [],
   []
  ],
+ "login-01": [
+  ["transition-[color,box-shadow]","transition-all"]
+ ],
+ "login-02": [
+  ["transition-[color,box-shadow]","transition-all"]
+ ],
+ "login-03": [
+  ["transition-[color,box-shadow]","transition-all"]
+ ],
+ "login-04": [
+  ["transition-[color,box-shadow]","transition-all"]
+ ],
+ "login-05": [
+  ["transition-[color,box-shadow]","transition-all"]
+ ],
  "marker": [
   [],
   [],
@@ -415,6 +430,21 @@
  ],
  "sidebar-collapsed": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all"]
+ ],
+ "signup-01": [
+  ["transition-[color,box-shadow]","transition-all"]
+ ],
+ "signup-02": [
+  ["transition-[color,box-shadow]","transition-all"]
+ ],
+ "signup-03": [
+  ["transition-[color,box-shadow]","transition-all"]
+ ],
+ "signup-04": [
+  ["transition-[color,box-shadow]","transition-all"]
+ ],
+ "signup-05": [
+  ["transition-[color,box-shadow]","transition-all"]
  ],
  "skeleton": [
   ["animate-pulse"],

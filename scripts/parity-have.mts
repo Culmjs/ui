@@ -48,6 +48,17 @@ export const HAVE: Record<string, Group> = {
   'sidebar-01': one('shadcn.sidebar-01', 'default'),
   'sidebar-03': one('shadcn.sidebar-03', 'default'),
   'sidebar-07': one('shadcn.sidebar-07', 'default'),
+  // screens (blocks of shadcn's /blocks): the whole screen, as the block draws it
+  'login-01': one('shadcn.login-01', 'default'),
+  'login-02': one('shadcn.login-02', 'default'),
+  'login-03': one('shadcn.login-03', 'default'),
+  'login-04': one('shadcn.login-04', 'default'),
+  'login-05': one('shadcn.login-05', 'default'),
+  'signup-01': one('shadcn.signup-01', 'default'),
+  'signup-02': one('shadcn.signup-02', 'default'),
+  'signup-03': one('shadcn.signup-03', 'default'),
+  'signup-04': one('shadcn.signup-04', 'default'),
+  'signup-05': one('shadcn.signup-05', 'default'),
   'popover-basic': one('shadcn.popover', 'default', { label: 'Open Popover', title: 'Dimensions', description: 'Set the dimensions for the layer.' }),
   'tooltip-demo': one('shadcn.tooltip', 'default', { label: 'Hover', text: 'Add to library' }),
   // docs: `flex flex-wrap gap-2`, the four triggers capitalised

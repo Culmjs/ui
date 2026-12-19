@@ -80,7 +80,7 @@ export function tooltipKit(style: StyleName): BlockDef {
     name: 'Tooltip',
     category: 'containers',
     guide:
-      "An outline button that shows a small dark tooltip with an arrow: core's anchored manual popover opened on hover. It opens when the pointer has rested on the button for 150 ms or the keyboard focus comes to it, closes 300 ms after both have left and at Escape, flips at the window's edge (the arrow stays where it was drawn) and wraps at 320 px; a screen reader gets its words as the button's description. Looks: default (above), bottom, left, right. Settings: label, text. Site only.",
+      "An outline button with a small dark tooltip: core's anchored manual popover opened on hover (a 150 ms rest or focus; closes 300 ms after leaving or on Escape; a click does not close it). The button cannot also be a link or open a dialog or menu. Wraps at 320 px. In a header use the look bottom (above flips there and the arrow then points away); in a row of buttons use above or below, side looks cover the next button. Looks: default (above), bottom, left, right. Settings: label, text. Site only.",
     looks: SIDE_LOOKS.map((side) => ({ id: placementId(side, 'center', ['top', 'center']) === 'default' ? 'default' : side, name: side === 'top' ? 'Default' : side[0].toUpperCase() + side.slice(1), tree: tree(side) })),
     settings: [
       t('label', 'Trigger label', 'trigger.props.label'),

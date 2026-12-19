@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url'
 import { buildReference } from './build-reference.ts'
 import { N5_HOOKS, N5_PAGES } from './pages-n5.ts'
 import { SIDEBAR_PAGES } from './pages-sidebar.ts'
+import { SCREEN_PAGES } from './pages-screens.ts'
 import { CHAT_PAGES } from './chat-pages.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -176,7 +177,9 @@ export function readSource(file: string, opts: { strict?: boolean } = {}): Sourc
       table.variants[group] = {}
       for (const v of g.initializer.properties) {
         const value = ts.isPropertyAssignment(v) ? key(v.name) : undefined
-        const classes = ts.isPropertyAssignment(v) ? str(v.initializer) : undefined
+        // an array of string literals is cva's own form for a long value (new-york-v4 field.tsx): its strings joined by a space
+        const arr = ts.isPropertyAssignment(v) && ts.isArrayLiteralExpression(v.initializer) && v.initializer.elements.every((e: any) => str(e) !== undefined) ? v.initializer.elements.map((e: any) => str(e)).join(' ') : undefined
+        const classes = ts.isPropertyAssignment(v) ? (str(v.initializer) ?? arr) : undefined
         if (value === undefined || classes === undefined) return problem(`cva ${name}`, `${group}: a value is not a string literal`, `cva:${name}`)
         table.variants[group][value] = classes
       }
@@ -418,6 +421,7 @@ ${card(true)}
 
 Object.assign(PAGES, N5_PAGES) // trace, code-block, questionnaire: gate/pages-n5.ts
 Object.assign(PAGES, SIDEBAR_PAGES) // sidebar and sidebar-01, -03, -07: gate/pages-sidebar.ts
+Object.assign(PAGES, SCREEN_PAGES) // login-01 to signup-05: gate/pages-screens.ts
 
 PAGES.kbd = {
   note: 'Children of the column: a single key, a wider single key, a KbdGroup of three keys.',

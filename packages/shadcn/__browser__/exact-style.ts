@@ -1450,7 +1450,10 @@ export type Composition = {
   /** the gate's view is 900 px tall: a cell that ends below it at 390 px (a tall cell after two tall ones) is shot on pages that hold only that cell, on both sides */
   alone?: boolean
   /** parts inside the cell shot alone, in the states named (a button's hover and focus); the selector is below the cell */
-  parts?: { name: string; sel: string; states: State[] }[]
+  parts?: { name: string; sel: string; ref?: string; states: State[] }[]
+  /** the cell is the whole page of a screen, flush with the viewport (the gate's `edge`); `widths` are the widths it runs at (default 1280, 834, 390: the responsive screens add 700) */
+  edge?: boolean
+  widths?: number[]
 }
 /** The cells of `<page>.html` in the style, in the page's order, each one inserted in `look` with `set` applied, in a column of padding 24 and gap 16 (`column` adds to it). Every cell is shot at rest; `parts` are shot alone in their states.
  * `gap(label, cell)` is the pinned count of a cell core cannot draw (a gap, with its test.todo): the label is the cell's name, or `<cell> <part>`. `visibleOnly` is for pagination (STYLES.md): a part that is hidden at some widths is removed. */
@@ -1504,16 +1507,57 @@ export function compositionSuite(
 
   for (const [i, c] of o.cells.entries()) {
     test(`${style} ${o.block} ${c.name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async () => {
-      const cells = await gate({ reference: c.alone ? aloneReference(i) : reference, culm: c.alone ? culmPage(i) : page, selector: nth(c.alone ? 1 : i + 1), states: ['rest'], click: c.click })
-      assert.equal(cells.length, 6) // 3 widths x 2 schemes
+      const cells = await gate({ reference: c.alone ? aloneReference(i) : reference, culm: c.alone ? culmPage(i) : page, selector: nth(c.alone ? 1 : i + 1), states: ['rest'], click: c.click, edge: c.edge, widths: c.widths })
+      assert.equal(cells.length, 2 * (c.widths ?? [1280, 834, 390]).length) // widths x 2 schemes
       assert.deepEqual(fails(cells, (cell) => gap(c.name, cell), `${style} ${o.block} ${c.name}`), [])
     })
     for (const part of c.parts ?? [])
       test(`${style} ${o.block} ${c.name}: ${part.name} matches shadcn on ${part.states.join(', ')}`, { timeout: 240_000 }, async () => {
-        const cells = await gate({ reference: noOutline(only(reference)), culm: noOutline(only(page)), selector: `${nth(i + 1)} ${part.sel}`, states: part.states, click: c.click })
-        assert.equal(cells.length, 6 * part.states.length)
+        const cells = await gate({ reference: noOutline(only(reference)), culm: noOutline(only(page)), selector: `${nth(i + 1)} ${part.sel}`, referenceSelector: part.ref ? `${nth(i + 1)} ${part.ref}` : undefined, states: part.states, click: c.click, widths: c.widths })
+        assert.equal(cells.length, 2 * (c.widths ?? [1280, 834, 390]).length * part.states.length)
         assert.deepEqual(fails(cells, (cell) => gap(`${c.name} ${part.name}`, cell), `${style} ${o.block} ${c.name} ${part.name}`), [])
       })
   }
   return { culmPage, registry, pages: () => ({ reference, page }) }
+}
+
+// ---------- the screens (login-01 to signup-05): the whole page of the screen against the style's page ----------
+/** The pins of a screen by cell label ("the screen" or "the screen <part>"), width and scheme: measured per width, so a regression at one width is not hidden by a looser one (CULM_PINS=1 prints them). */
+export type ScreenPins = Record<string, Record<number, { light: number; dark: number }>>
+/** The parts a screen shoots in their states. `sel` is the Culm page's, `ref` the reference's where the element is not the same (a provider with a mark is a link here and a button there). Every selector is below the screen. */
+export const SCREEN_PARTS = {
+  name: { name: 'the name input', sel: 'input:not([type]):not([tabindex])', ref: 'input[type=text]', states: ['focus-visible'] },
+  email: { name: 'the email input', sel: 'input[type=email]', states: ['hover', 'focus-visible'] },
+  password: { name: 'the password input', sel: 'input[type=password]', states: ['focus-visible'] },
+  submit: { name: 'the submit button', sel: 'form button:first-of-type', ref: 'button[type=submit]', states: ['hover', 'focus-visible'] },
+  // login-01 and signup-01: the provider is a button on both pages
+  button: { name: 'the provider button', sel: 'form button:last-of-type', ref: 'button[type=button]', states: ['hover', 'focus-visible'] },
+  // the others: a link with the mark here, a button there
+  provider: { name: 'the provider button', sel: 'a:has(> svg)', ref: 'button:has(> svg)', states: ['hover', 'focus-visible'] },
+  // login-05 and signup-05: the logo is a link with an svg too
+  provider5: { name: 'the provider button', sel: 'a:has(> svg):not(:has(> svg[aria-label="Acme Inc."]))', ref: 'button:has(> svg)', states: ['hover', 'focus-visible'] },
+  forgot: { name: 'the forgot link', sel: 'a[href="/"]:not(:has(svg)):not(:has(div))', ref: 'a.ml-auto', states: ['hover', 'focus-visible'] },
+  prompt: { name: 'the sign up link', sel: 'p a', states: ['hover', 'focus-visible'] },
+} as const
+export const SCREEN_TODOS = [
+  "gap field-control-weight: the control inherits the label's weight (500), so a placeholder or typed text is 500 where shadcn's is 400 (`font-medium` is on the label only); the cells that show a placeholder are pinned",
+  "gap run-link-hover: a link run in a text has no hover style (core's run style is weight, italic, underline, colour and a few more, no state), so the link under the buttons stays muted on hover where shadcn's FieldDescription turns its `a` to `text-primary`; the hover cells of the link are pinned",
+  "gap min-height-svh: shadcn's screen is `min-h-svh`; core's `minHeight` takes px, %, ch, vh and vw, so the kit writes 100vh, which on a phone is the page with its address bar hidden: the screen can scroll by the bar's height. The gate's viewport has no bars, so no cell sees it",
+]
+export const TODO_FIELD_LABEL_END = "gap field-label-end: the password's label is a row of the word and the link (so the two wrap and never overlap, as shadcn's flex row), and the field under it has no label of its own, its placeholder is its name (core writes aria-label): a click on the word does not focus the field, a screen reader reads the word twice, and the transparent placeholder may show in forced-colours mode. Ask: an end slot on a field's label"
+export const TODO_PROVIDER_LINK = "gap provider-link: a provider with a mark is a link (a row with an address: core's button takes no mark in flow, so the row is drawn beside it), where shadcn's is a `button type=button`: it needs an address (`{page: '/'}` until the author sets one), Space does not activate it, and a row takes no `pressed` layer, so Nova's and Rhea's press (`active:translate-y-px`) is not drawn (the gate has no pressed state: unmeasured)"
+export const TODO_NEW_PASSWORD = "gap signup-new-password: core writes autocomplete=\"current-password\" on every password field and has no way to write new-password, so a password manager offers the old password on both fields of a sign-up. Ask: an `autocomplete` on a field"
+/** One screen of the style against `<name>.html`: the whole page flush with the viewport at 1280, 834, 700 and 390 px, then its parts in their states. */
+export function screenSuite(style: StyleName, name: string, o: { parts: (keyof typeof SCREEN_PARTS)[]; pins?: ScreenPins; todos?: string[]; photo?: boolean; widths?: number[]; set?: [string, string][] }) {
+  for (const t of [...SCREEN_TODOS, ...(o.todos ?? [])]) test.todo(t)
+  const pins = o.pins ?? {}
+  const widths = o.widths ?? [1280, 834, 700, 390]
+  return compositionSuite(style, {
+    block: `shadcn.${name}`,
+    page: name,
+    column: { padding: 0, gap: 0 },
+    photo: o.photo,
+    cells: [{ name: 'the screen', look: 'default', set: o.set, parts: o.parts.map((k) => ({ ...SCREEN_PARTS[k], states: [...SCREEN_PARTS[k].states] }) as never), edge: true, widths }],
+    gap: (label, c) => pins[label]?.[c.width]?.[c.scheme],
+  })
 }

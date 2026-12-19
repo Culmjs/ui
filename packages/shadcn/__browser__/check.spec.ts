@@ -15,7 +15,7 @@ const ALLOWED = / \(allowed by @culmjs\/ui-shadcn\)$/
 // The findings no allow can cover, each a gap (packages/base/gate/reference/SOURCE.md, Gaps). Core's floors: a tap target's smaller side 24 px (checks.ts:79, :84-100), a contrast of 3:1.
 // A line that is not allowed must be one of these: the recorded gap, still true. `test.todo` below names each.
 const GAPS = [
-  { name: 'tap-floor', line: /tap-target Button "(Badge link|Link|Marker link|Trigger)" is [\d.]+ x (20|22) px on phone/ },
+  { name: 'tap-floor', line: /tap-target Button "(Badge link|Link|Marker link|Trigger|Forgot link)" is [\d.]+ x (20|22) px on phone/ },
   // The lines core's allow-has-layer bug leaves unallowed (their entries are in src/index.ts and start working with the fix). The raw-colour line is New York's blue-500 icon fill (shadcn.toggle icf). Tabs: only the icons look's two tabs (Tab 1 92 x 29, Tab 2 75 x 29 px), so a default-look tab whose entry stopped working still fails test one. shortcut: told by size, not node id, until check prints node ids.
   { name: 'allow-has-layer', line: /(tap-target Button "(Toggle|Item [123])" is [\d.]+ x [\d.]+ px on phone|tap-target Button "Tab 1" is 92 x 29 px on phone|tap-target Button "Tab 2" is 75 x 29 px on phone|contrast Button "Toggle" has text at 3\.6:1 in the (light|dark) scheme|raw-colour Shape "Icon" is painted with a # colour)/ },
   // shadcn's disabled tab is `text-foreground/60` at `disabled:opacity-50`: 2:1 light, 2.5:1 dark, under the 3:1 floor no allow goes below (core has no exemption for a disabled control, WCAG 1.4.3 has one)
