@@ -77,7 +77,7 @@ export function tooltipKit(style: StyleName): BlockDef {
     name: 'Tooltip',
     category: 'containers',
     guide:
-      "An outline button that shows a small dark tooltip with an arrow while the pointer or focus is on it. A state panel: core's hover trigger shows it and hides it again, with no delay, flip or shift. Looks: default (above) and bottom, left, right. Settings: label, text, state (closed or open). Site only: the opening transition.",
+      "An outline button that shows a small dark tooltip with an arrow while the pointer or focus is on it. A state panel: core's hover trigger shows it and hides it again, with no delay, flip or shift; Escape does not close it, and a screen reader is not given the text as the trigger's description. Looks: default (above) and bottom, left, right. Settings: label, text, state (closed or open). Site only: the opening transition.",
     looks: SIDE_LOOKS.map((side) => ({ id: placementId(side, 'center', ['top', 'center']) === 'default' ? 'default' : side, name: side === 'top' ? 'Default' : side[0].toUpperCase() + side.slice(1), tree: tree(side) })),
     settings: [
       t('label', 'Trigger label', 'trigger.props.label'),

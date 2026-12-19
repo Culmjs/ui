@@ -1,0 +1,85 @@
+import { c } from '../palette.ts'
+import type { Node } from '@culmjs/core'
+
+// The lucide icons the toggle, the toggle group and the tabs draw, as a `shape` stroked with currentColor (core 1.14): the shape follows the button's text colour as shadcn's svg does, in every state.
+// Core's icon table has home, search, settings and code (compile/icons.ts, lucide's own paths); the others are lucide's current markup (bold, italic, underline, bookmark, app-window). A button's own icon is 1em (14 px beside a 14 px word), shadcn's svg is size-4 (16 px), so the icon is a shape.
+// Where a line has round caps in lucide (italic, underline, code, app-window) the shape is the filled outline of the stroke instead (`filled`): a shape's stroke has butt caps. `svg` is the markup inside lucide's <svg> (the reference pages use it as it is), `d` the same geometry as one path for the shape. A shape's stroke has butt caps and miter joins where lucide's are round (a shape has no cap or join setting; a stroked point at each open end is dropped by Chrome, and a filled disc there leaves 13 px over where round caps leave 6: measured on the italic): gap icon-caps.
+/** The outline of a line `(x1, y1)` to `(x2, y2)` stroked 2 wide with round caps, as a path to fill: a stadium. */
+const stadium = (x1: number, y1: number, x2: number, y2: number) => {
+  const l = Math.hypot(x2 - x1, y2 - y1)
+  const nx = -(y2 - y1) / l
+  const ny = (x2 - x1) / l
+  const f = (n: number) => String(+n.toFixed(4))
+  return `M${f(x1 + nx)} ${f(y1 + ny)}L${f(x2 + nx)} ${f(y2 + ny)}A1 1 0 0 0 ${f(x2 - nx)} ${f(y2 - ny)}L${f(x1 - nx)} ${f(y1 - ny)}A1 1 0 0 0 ${f(x1 + nx)} ${f(y1 + ny)}Z`
+}
+export const LUCIDE = {
+  bold: { svg: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>', d: 'M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8' },
+  italic: { svg: '<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>', d: [stadium(19, 4, 10, 4), stadium(14, 20, 5, 20), stadium(15, 4, 9, 20)].join(''), filled: true },
+  underline: { svg: '<path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/>', d: `M5 4V10A7 7 0 0 0 19 10V4A1 1 0 0 0 17 4V10A5 5 0 0 1 7 10V4A1 1 0 0 0 5 4Z${stadium(4, 20, 20, 20)}`, filled: true },
+  bookmark: { svg: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>', d: 'm19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z' },
+  'app-window': {
+    svg: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>',
+    // the rounded rectangle's stroke as a ring (outer radius 3, inner 1, wound as the stadiums are, so the lines add to it) and the three lines as stadiums
+    d: `M20 3H4A3 3 0 0 0 1 6V18A3 3 0 0 0 4 21H20A3 3 0 0 0 23 18V6A3 3 0 0 0 20 3ZM4 5H20A1 1 0 0 1 21 6V18A1 1 0 0 1 20 19H4A1 1 0 0 1 3 18V6A1 1 0 0 1 4 5Z${stadium(10, 4, 10, 8)}${stadium(2, 8, 22, 8)}${stadium(6, 4, 6, 8)}`,
+    filled: true,
+  },
+  code: {
+    svg: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+    d: [stadium(16, 18, 22, 12), stadium(22, 12, 16, 6), stadium(8, 6, 2, 12), stadium(2, 12, 8, 18)].join(''),
+    filled: true,
+  },
+  home: {
+    svg: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    d: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  },
+  search: { svg: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>', d: 'm21 21-4.34-4.34M3 11a8 8 0 1 0 16 0 8 8 0 1 0-16 0z' },
+  settings: {
+    svg: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+    d: 'M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0z',
+  },
+} as const
+export type IconName = keyof typeof LUCIDE
+export const ICON_CHOICES = ['none', 'bookmark', 'bold', 'italic', 'underline', 'app-window', 'code', 'home', 'search', 'settings'] as const
+
+/** lucide's own <svg> around its markup, sized by the class the page gives it (size-4 is 16 px). */
+export const svgOf = (name: IconName, cls: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true">${LUCIDE[name].svg}</svg>`
+
+const px = (n: number) => ({ n, unit: 'px' as const })
+
+/** The icon as a shape behind a button's label, `size` px square at `x`, `y` from the padding box. Hidden (a hidden node does not count for a `has` layer) when `name` is absent. */
+/** How the shape is painted: the outline of a stroke is filled, any other icon is stroked. */
+const paint = (name: IconName): Record<string, string | { color: string; width: number }> => ('filled' in LUCIDE[name] ? { fill: 'currentColor' } : { fill: 'none', stroke: { color: 'currentColor', width: 2 } })
+
+export const iconShape = (id: string, name: IconName | undefined, x: number, y: number, size = 16): Node => ({
+  id,
+  kind: 'shape',
+  name: 'Icon',
+  slot: {},
+  placement: { mode: 'behind', x, y },
+  props: { geometry: { type: 'path', d: LUCIDE[name ?? 'bold'].d, view: [24, 24] }, ...paint(name ?? 'bold'), label: name ?? 'icon' },
+  style: { base: { width: px(size), height: px(size), ...(name ? {} : { hidden: true }) } },
+})
+
+/** What choosing an icon writes on the shape `id`: its path and whether it shows. `none` hides the shape and keeps a path (a shape with no geometry is refused). */
+export const iconWrites = (id: string, name: (typeof ICON_CHOICES)[number]): Record<string, unknown> => ({
+  [`${id}.style.base.hidden`]: name === 'none',
+  [`${id}.props.geometry`]: { type: 'path', d: LUCIDE[name === 'none' ? 'bold' : name].d, view: [24, 24] },
+  [`${id}.props.label`]: name === 'none' ? 'icon' : name,
+  ...Object.fromEntries(Object.entries(paint(name === 'none' ? 'bold' : name)).map(([k, v]) => [`${id}.props.${k}`, v])),
+})
+
+/** The same icon filled and stroked, hidden: what a pressed toggle shows over its icon (shadcn's `group-aria-pressed/toggle:fill-foreground`). */
+export const fillShape = (id: string, name: IconName, x: number, y: number, size = 16, blue = false): Node => {
+  const n = iconShape(id, name, x, y, size)
+  n.props = { ...n.props, ...fillPaint(name, blue) }
+  n.style!.base!.hidden = true
+  return n
+}
+/** New York's docs fill the pressed bookmark with Tailwind v4's blue-500, `oklch(62.3% 0.214 259.815)`, which is #2b7fff in sRGB (the blue channel clips): fill and stroke both (`data-[state=on]:*:[svg]:fill-blue-500 stroke-blue-500`). */
+export const BLUE_500 = '#2b7fff'
+/** The pressed icon fills with accent-foreground (Nova's and Rhea's fill-accent-foreground) or, in New York, blue-500; a filled outline with the fill alone, any other icon keeping a stroke. */
+export const fillPaint = (name: IconName, blue = false): Record<string, never> => {
+  const fill = (blue ? BLUE_500 : c('accent-foreground')) as never
+  return 'filled' in LUCIDE[name] ? { fill } : { fill, stroke: { color: blue ? BLUE_500 : 'currentColor', width: 2 } as never }
+}

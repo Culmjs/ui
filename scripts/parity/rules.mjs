@@ -43,7 +43,13 @@ export const KIT_FOR = {
   slider: ['shadcn.slider'],
   switch: ['shadcn.switch'],
   table: ['shadcn.table'],
+  tabs: ['shadcn.tabs'],
   textarea: ['shadcn.textarea'],
+  questionnaire: ['shadcn.questionnaire'],
+  trace: ['shadcn.trace'],
+  'code-block': ['shadcn.code-block'],
+  toggle: ['shadcn.toggle'],
+  'toggle-group': ['shadcn.toggle-group'],
   tooltip: ['shadcn.tooltip'],
   toast: ['shadcn.toast'],
   typography: ['shadcn.typography'],
@@ -207,6 +213,29 @@ export const PREVIEWS = {
   'checkbox-disabled': have('shadcn.checkbox', 'default', 'label="Enable notifications"; disabled=true', `${FORM}; ${TICK}`),
   'checkbox-description': partial('shadcn.checkbox', 'a description under the label: the kit checkbox has label only (shadcn.field-text description beside it is an unmeasured composition)'),
 
+  // tabs: three tabs and their panels (the kit holds exactly three), looks default, line, vertical, vertical-line and icons; the panel text is the setting text1..3, empty here where the example draws only the list
+  'tabs-demo': partial('shadcn.tabs', 'four tabs (Overview, Analytics, Reports, Settings), each panel a Card with a title, a description and a line of text: the kit has three tabs and a panel holds one line of text, and a card cannot be nested in it'),
+  'tabs-line': have('shadcn.tabs', 'line', 'label1..3 = Overview, Analytics, Reports; text1..3 empty (the example draws the list only)'),
+  'tabs-vertical': have('shadcn.tabs', 'vertical', 'label1..3 = Account, Password, Notifications; text1..3 empty (the example draws the list only)'),
+  'tabs-disabled': have('shadcn.tabs', 'disabled', 'the disabled look draws Home and a disabled tab (half opaque, no click, no focus) as a row with a text, with the first panel; the tab has no role or aria-disabled (gap tabs-attribute-names)'),
+  'tabs-icons': have('shadcn.tabs', 'icons', 'the icons look draws the two tabs, Preview with an app-window icon and Code with a code icon; label1 = Preview, label2 = Code'),
+
+  // toggle
+  'toggle-demo': have('shadcn.toggle', 'default', 'variant=outline; size=sm; icon=bookmark; label=Bookmark; fill=true (the icon fills with the pressed text colour: Nova and Rhea\'s fill-accent-foreground; New York\'s docs fill it blue-500, drawn as the hex #2b7fff with a transparent pressed pill)'),
+  'toggle-outline': have('shadcn.toggle', 'default', 'variant=outline; icon=italic label=Italic, and icon=bold label=Bold (two toggles side by side)', 'arrangement: scripts/parity-have.mts'),
+  'toggle-text': have('shadcn.toggle', 'default', 'icon=italic; label=Italic'),
+  'toggle-sizes': have('shadcn.toggle', 'default', 'variant=outline; icon=none; size=sm, default and lg with label Small, Default and Large (three toggles)', 'arrangement: scripts/parity-have.mts'),
+  'toggle-disabled': have('shadcn.toggle', 'default', 'icon=none; label=Disabled; disabled=true; and the same with variant=outline (two toggles)', 'arrangement: scripts/parity-have.mts'),
+
+  // toggle-group: three items; each holds an icon or a label
+  'toggle-group-demo': have('shadcn.toggle-group', 'multiple', 'variant=outline; the three icons (bold, italic, underline)'),
+  'toggle-group-outline': partial('shadcn.toggle-group', 'an outline group of two items, All (on) and Missed: the kit group has three items; the example also starts with All on, and the kit group starts all off'),
+  'toggle-group-sizes': partial('shadcn.toggle-group', 'two outline groups of four items (Top, Bottom, Left, Right), the first size sm, with Top on: the kit group has three items and starts all off'),
+  'toggle-group-spacing': partial('shadcn.toggle-group', 'an outline sm group of four items, Top on, with spacing 2: the kit has the spaced look with three items and starts all off'),
+  'toggle-group-vertical': have('shadcn.toggle-group', 'vertical', 'variant=outline; size=sm; the three icons (Base\'s orientation="vertical"; New York\'s toggle-group has no orientation, so New York draws the same column with no page to match)'),
+  'toggle-group-disabled': have('shadcn.toggle-group', 'disabled', 'the three icons (bold, italic, underline), disabled'),
+  'toggle-group-font-weight-selector': partial('shadcn.toggle-group', "four 64 px squares in a Field, each holding two lines (Aa in its own weight at 24 px, and the weight's name at 12 px), a label above and a description with code below: the kit's weights look has three outline large items, two apart, each in its own weight with the words Aa; a button holds one line in one size, so the two lines, the 64 px square and the Field are not drawn (gap toggle-group-font-weight-selector)"),
+
   // collapsible
   'collapsible-demo': partial('shadcn.collapsible', 'the kit draws the old demo (a heading, a chevrons button, an always-visible first item and two more); this preview has a heading, a bordered Status row and two bordered two-line panels'),
 
@@ -330,6 +359,67 @@ export const PREVIEWS = {
   'table-demo': partial('shadcn.table', 'look full draws header, three rows, a total row and a caption; this preview has seven invoice rows: four rows must be added on <id>.tbl and every cell set'),
   'table-footer': partial('shadcn.table', 'look full draws header, three rows, a total row and a caption; this preview has seven invoice rows: four rows must be added on <id>.tbl and every cell set'),
 
+  // trace: the kit's trace has the five looks of the docs' first examples (line, with-description, collapsible, group, link) and a `status` setting; the other examples compose other AI Elements the kit does not have
+  'trace-static': have('shadcn.trace', 'line', 'title="Searched for minimumReleaseAge"; icon=search'),
+  'trace-status': have('shadcn.trace', 'line', 'four lines in a column (gap 8): status=none (title="Searched for minimumReleaseAge"), status=running (title="Running pnpm build", icon=terminal), status=error (title="Failed to run pnpm lint", icon=terminal), status=pending (title="Run pnpm test", icon=terminal)', ARRANGED),
+  'trace-description': have('shadcn.trace', 'with-description', 'title="Edited trace.tsx"; description="+12 -3"; icon=file'),
+  'trace-collapsible': have('shadcn.trace', 'collapsible', 'summary="Ran node --version"; detail="v24.18.0"; icon=terminal'),
+  'trace-open': partial('shadcn.trace', 'defaultOpen / open: the kit row starts closed (the state\'s initial is off) and has no setting that starts it open'),
+  'trace-link': have('shadcn.trace', 'link', 'summary="Install Astro"; link=https://docs.astro.build', 'the arrow is an icon after the title; the "(opens in a new tab)" sr-only text and target=_blank are not written (a button link opens in the same tab)'),
+  'trace-group': have('shadcn.trace', 'group', 'title="Searched for minimumReleaseAge"; title2="Read package.json"; title3="Ran pnpm install"'),
+  'trace-demo': partial('shadcn.trace', 'the docs demo composes a whole turn (lines, a collapsible and other AI Elements); the kit has trace lines and the collapsible row, not the other parts'),
+  'trace-dialog': partial('shadcn.trace', 'a trace line opens a Dialog: no nesting of shadcn.trace in shadcn.dialog'),
+  'trace-sheet': partial('shadcn.trace', 'a trace line opens a Sheet: the kit has no sheet'),
+  'trace-sources': partial('shadcn.trace', 'a trace of sources composed with other AI Elements the kit does not have'),
+  'trace-steps': partial('shadcn.trace', 'a chain of thought composed with a component the kit does not have'),
+  'trace-commit': partial('shadcn.trace', 'a commit trace composed with a component the kit does not have'),
+  'trace-turn': partial('shadcn.trace', 'a whole agent turn composed with chat components the kit does not have'),
+  'trace-thinking': partial('shadcn.trace', 'a reasoning trace that streams: the kit has no streaming text'),
+  'trace-tool-calls': partial('shadcn.trace', 'a tool call composed with a component the kit does not have'),
+
+  // code-block: the kit draws the examples with plain text in one colour (shadcn highlights with shiki, the app's), and its copy button puts the code on the clipboard without the check icon
+  'code-block-basic': have('shadcn.code-block', 'default', 'code = the build output of the example'),
+  'code-block-header': have('shadcn.code-block', 'header', 'title="Terminal"; icon=terminal; code = the install output of the example'),
+  'code-block-floating-actions': have('shadcn.code-block', 'actions', 'code = the build output of the example', 'the actions are always shown: shadcn reveals them on hover and focus-within'),
+  'code-block-line-numbers': have('shadcn.code-block', 'line-numbers', 'line1..line3 = the first lines of the source of the example'),
+  'code-block-highlighted-lines': have('shadcn.code-block', 'highlighted', 'line1..line3 = the first lines of the source of the example'),
+  'code-block-diff': have('shadcn.code-block', 'diff', 'title="components/greeting.tsx"'),
+  'code-block-size': have('shadcn.code-block', 'small', 'title="Terminal"; icon=terminal; code = the install output of the example'),
+  'code-block-destructive': have('shadcn.code-block', 'destructive', 'title="Error"; code = the error output of the example'),
+  'code-block-demo': partial('shadcn.code-block', 'the docs demo is syntax-highlighted code with actions: the kit draws the same box with plain text (no highlighter)'),
+  'code-block-actions': partial('shadcn.code-block', 'several actions in the header (copy and others): the kit header holds one copy button'),
+  'code-block-start-line': partial('shadcn.code-block', 'startLine: the kit numbers from 1'),
+  'code-block-wrap': partial('shadcn.code-block', 'wrap: a core code text is a pre and never wraps'),
+  'code-block-height': partial('shadcn.code-block', 'max-h with scroll-fade-y: the kit content grows with its lines'),
+  'code-block-show-more': partial('shadcn.code-block', 'a show-more control around the block: the kit has none'),
+  'code-block-show-more-scroll': partial('shadcn.code-block', 'a show-more control around the block: the kit has none'),
+  'code-block-trace': partial('shadcn.code-block', 'a code block inside a trace row: no nesting of shadcn.code-block in shadcn.trace'),
+  'code-block-tabs': partial('shadcn.code-block', 'code blocks in tabs: no nesting of shadcn.code-block in tabs'),
+  'code-block-chat': partial('shadcn.code-block', 'a code block inside a chat message: no nesting in shadcn.message'),
+  'code-block-typeset': partial('shadcn.code-block', 'the typeset (prose) variant of a code block: the kit has none'),
+  'code-block-rtl': partial('shadcn.code-block', 'RTL preview: core sets direction per site language, not per block'),
+  'code-block-highlighting': partial('shadcn.code-block', 'syntax highlighting is the app\'s (shiki): the kit draws plain text'),
+  'code-block-languages': partial('shadcn.code-block', 'syntax highlighting is the app\'s (shiki): the kit draws plain text'),
+  'code-block-ansi': partial('shadcn.code-block', 'ANSI colours in terminal output: the kit draws plain text'),
+  'code-block-streaming': partial('shadcn.code-block', 'streaming code: the kit has no streaming text'),
+  'code-block-markdown': partial('shadcn.code-block', 'a code block inside rendered markdown: the kit has no markdown renderer for it'),
+
+  // questionnaire: the kit has two looks, `steps` and `animated`, the three questions of the docs example (single, multiple, single) with Previous, Next and Submit
+  'questionnaire-demo': partial('shadcn.questionnaire', 'the docs demo has a freeform input and answer shortcuts: the kit flow has choices, Previous, Next and Submit only'),
+  'questionnaire-multiple': partial('shadcn.questionnaire', 'a multiple-selection question on its own: the kit holds it as the second step of its flow'),
+  'questionnaire-freeform': partial('shadcn.questionnaire', 'a freeform input among the choices: the kit has none'),
+  'questionnaire-skip': partial('shadcn.questionnaire', 'a Skip button for an optional question: the kit has none'),
+  'questionnaire-shortcuts': partial('shadcn.questionnaire', 'answer shortcuts (letters or numbers) on the choices: the kit has none'),
+  'questionnaire-validation': partial('shadcn.questionnaire', 'custom validation and the error text: the kit has none'),
+  'questionnaire-controlled': partial('shadcn.questionnaire', 'controlled navigation (an outside state drives the item): the kit steps by its own state'),
+  'questionnaire-resume': partial('shadcn.questionnaire', 'defaults that resume a half-answered flow: the kit starts empty'),
+  'questionnaire-conditional': partial('shadcn.questionnaire', 'conditional items that appear after an answer: the kit has a fixed flow'),
+  'questionnaire-navigation-state': partial('shadcn.questionnaire', 'the navigation state read out beside the questionnaire: the kit has no readout'),
+  'questionnaire-progress': partial('shadcn.questionnaire', 'a custom progress text: the kit draws "Question N of 3"'),
+  'questionnaire-animated': have('shadcn.questionnaire', 'animated', undefined, 'the new question fades in and rises 8 px over 300 ms, entry only (core\'s ease-out, the closest curve); the default look `steps` switches at once, as shadcn\'s default does'),
+  'questionnaire-card': partial('shadcn.questionnaire', 'the questionnaire inside a Card: the kit card has no content slot for a block'),
+  'questionnaire-dialog': partial('shadcn.questionnaire', 'the questionnaire inside a Dialog: no nesting of shadcn.questionnaire in shadcn.dialog'),
+
   // textarea
   'textarea-demo': have('shadcn.textarea', 'default', 'placeholder="Type your message here."', FORM),
   'textarea-field': have('shadcn.textarea', 'default', 'a column of shadcn.field-text looks title ("Message") and description-above-control, and shadcn.textarea (placeholder="Type your message here.")', ARRANGED),
@@ -427,6 +517,7 @@ export const PREVIEWS = {
 
 // Kit-only blocks and looks: no shadcn page or name of their own, with the shadcn name each should map to or be renamed to
 export const KIT_ONLY = [
+  { kitId: 'shadcn.questionnaire', looks: ['steps', 'animated'], why: 'the three questions of the docs example as one flow (single, multiple, single choice), and the same with the entry animation', shadcnNames: { steps: 'questionnaire-demo (without its freeform input and shortcuts)', animated: 'questionnaire-animated' }, rename: 'none' },
   { kitId: 'shadcn.field-layout', looks: ['set', 'group', 'content', 'errors', 'vertical', 'horizontal', 'responsive'], why: 'the containers of shadcn\'s Field: not a page of their own', shadcnNames: { set: 'FieldSet', group: 'FieldGroup', content: 'FieldContent', errors: 'FieldError', vertical: 'Field orientation="vertical"', horizontal: 'Field orientation="horizontal"', responsive: 'Field orientation="responsive"' }, rename: 'none: the parts are on the `field` page (components/field), as exports; keep one block' },
   { kitId: 'shadcn.field-separator', looks: ['line', 'with-content'], why: 'FieldSeparator, an export of the `field` page', shadcnNames: { line: 'FieldSeparator', 'with-content': 'FieldSeparator with children' }, rename: 'none: maps to FieldSeparator on components/field' },
   { kitId: 'shadcn.field-text', looks: ['legend', 'legend-label', 'title', 'description', 'description-above-control', 'description-after-legend', 'error'], why: 'the text parts of a Field', shadcnNames: { legend: 'FieldLegend', 'legend-label': 'FieldLegend variant="label"', title: 'FieldTitle', description: 'FieldDescription', error: 'FieldError' }, rename: 'none: maps to FieldLegend, FieldTitle, FieldDescription, FieldError on components/field' },

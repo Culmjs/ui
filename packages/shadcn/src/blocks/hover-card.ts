@@ -72,7 +72,7 @@ export function hoverCardKit(style: StyleName): BlockDef {
     name: 'Hover card',
     category: 'containers',
     guide:
-      "A link button that shows a card while the pointer or focus is on it or on the card. A state panel: core's hover trigger shows it under the link and hides it when both are left. No delay, flip or shift. Looks: default (below, centred) and <side>-<align>. Settings: label, title, description, joined, state (closed or open). Site only: the opening transition.",
+      "A link button that shows a card while the pointer or focus is on it or on the card. A state panel: core's hover trigger shows it under the link and hides it when both are left. No delay, flip or shift; Escape does not close it. A 4 px frame between the link and the card is part of the hovered panel, so the pointer can cross. Looks: default (below, centred) and <side>-<align>. Settings: label, title, description, joined, state (closed or open). Site only: the opening transition.",
     looks: SIDES.flatMap((side) => ALIGNS.map((align) => ({ id: placementId(side, align, DEFAULT), name: placementId(side, align, DEFAULT) === 'default' ? 'Default' : `${side[0].toUpperCase()}${side.slice(1)} ${align}`, tree: tree(side, align) }))),
     settings: [
       t('label', 'Trigger label', 'trigger.props.label'),

@@ -192,7 +192,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
     name: 'Dropdown menu',
     category: 'containers',
     guide:
-      "An outline button that opens a menu: a state panel, shown under the button; Escape closes it. Rows are items (hover fill), labels, separators, check or radio items and a submenu that opens on hover. No outside-click close, arrow keys, flip or shift. Looks: default (account menu with shortcuts, a disabled item and a submenu), checkboxes, radio. Settings: label.",
+      "An outline button that opens a menu: a state panel under the button; Escape closes it. Rows are items (hover fill), labels, separators, check or radio items and a submenu that opens on hover. Choosing a row does nothing: no item closes the menu, no check or radio row changes, no row takes the keyboard, and a screen reader reads paragraphs, not a menu. No outside-click close, flip or shift. Looks: default (account menu), checkboxes, radio. Settings: label.",
     looks: Object.keys(MENUS).map((menu) => ({ id: menu, name: NAMES[menu], tree: tree(menu) })),
     settings: [
       t('label', 'Trigger label', 'trigger.props.label'),

@@ -25,8 +25,8 @@ for (const s of STYLES)
     assert.equal(node(s, 'shadcn.field-text', 'title').style!.base!.lineHeight, WANT[s].titleLine)
   })
 
-// field-layout is not converted: in Nova it draws New York's 12 px under a legend (Nova's is 6). Pinned, so the test fails when field-layout converts and the entry must go (STYLES.md, "Check before you hand over").
-test('nova: field-layout still draws New York\'s legend gap (it waits for its own conversion)', () => {
-  assert.equal((byId(node('nova', 'shadcn.field-layout', 'set'), 'legend').style!.base!.margin as number[])[2], -12) // New York's, whatever Nova's legend gap is
-})
-test.todo("gap embedded-control-style (field-layout): in Nova field-layout draws New York's 12 px under a legend (Nova's `.cn-field-legend` is mb-1.5, 6 px); form's error text is the same in every style. They wait for field-layout's conversion")
+// field-layout takes the style's legend gap: the legend carries margin-bottom (legend gap - set gap) in the column that stands for the fieldset.
+for (const [s, want] of [['new-york', -12], ['nova', -10], ['rhea', -12]] as const)
+  test(`${s}: field-layout's legend margin is ${want}`, () => {
+    assert.equal((byId(node(s, 'shadcn.field-layout', 'set'), 'legend').style!.base!.margin as number[])[2], want)
+  })

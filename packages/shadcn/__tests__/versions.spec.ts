@@ -61,9 +61,9 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.spinner': [3, '33e32f383dc8'],
   'shadcn.progress': [2, '7893b8a86d25'],
   'shadcn.popover': [1, '81c1a2d159c6'],
-  'shadcn.hover-card': [1, 'eefb16c39bd8'],
-  'shadcn.tooltip': [1, '29bf8e0a7ab8'],
-  'shadcn.dropdown-menu': [1, 'a4afa3273ffd'],
+  'shadcn.hover-card': [1, '68415981e3e8'],
+  'shadcn.tooltip': [1, '2816378f59e1'],
+  'shadcn.dropdown-menu': [1, 'f433cd33d999'],
   'shadcn.radio-group': [2, '20113e8fdcd4'],
   'shadcn.native-select': [2, '1c87b5f94fa0'],
   'shadcn.pagination': [2, '0528525fedef'],
@@ -73,7 +73,13 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.table': [2, '87c6324fb6c8'],
   'shadcn.textarea': [2, '5176127ecd4c'],
   'shadcn.toast': [1, '2faee8ac66dd'],
+  'shadcn.trace': [1, '18c13011c83c'],
+  'shadcn.code-block': [1, '2184136a77aa'],
+  'shadcn.questionnaire': [1, 'c16b118156db'],
   'shadcn.typography': [1, 'cd5548e76ad4'],
+  'shadcn.tabs': [1, 'e005b7826d34'],
+  'shadcn.toggle': [1, 'f1b54caf8c97'],
+  'shadcn.toggle-group': [1, '6b98bab6aa18'],
 }
 
 test('every block has a recorded version and digest, and no recorded block is gone', () => {

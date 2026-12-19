@@ -71,10 +71,10 @@ Source: `shadcn-ui/ui` at `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`, directory 
 | spinner.tsx | `shadcn.spinner` | motion-runtime (script-free for the `still` looks) | shape | rest (animation at t = 0); no sizes | Task 6 | Not a sized block: `spinner.tsx` at the pinned commit has `size-4` plus the caller's `className`, so there is one size (16 px). An SVG with `animate-spin`. Task 6 adds `pauseAnimations()`. |
 | switch.tsx | `shadcn.switch` | script-free | field, row | rest, hover, focus-visible; unchecked, checked, disabled, `aria-invalid`; sizes default, sm | Task 7 | Radix Switch, here a native checkbox. Same native-look question as `checkbox`. |
 | table.tsx | `shadcn.table` | script-free | table, table-row, table-cell | rest, hover (row); header, body, footer, caption; selected row | Task 8 | `"use client"` but no Radix. Kept by Task 2. |
-| tabs.tsx | `shadcn.tabs` | island | island, row, column, button | plan 4 | plan 4 | Radix Tabs: roving focus, arrow-key selection. |
+| tabs.tsx | `shadcn.tabs` | states-script | column, row, text, button, shape | rest, hover, focus-visible on the tabs; default, line, vertical, vertical-line, icons; the selected tab and its panel | Wave 2, lane n1 | Radix Tabs. A column holding the state `tab`, a list of buttons that set it (core writes role, aria-selected and the roving tabindex) and a panel per tab shown by a `when` layer: core's states script, so a page with one carries that script. Arrow-key selection is not core's yet (1.35). |
 | textarea.tsx | `shadcn.textarea` | script-free | field | rest, hover, focus-visible; disabled, `aria-invalid` | Task 7 | No Radix. |
-| toggle-group.tsx | `shadcn.toggle-group` | island | island, row, button | plan 4 | plan 4 | Radix ToggleGroup: roving focus, single and multiple selection. |
-| toggle.tsx | `shadcn.toggle` | island | island, button | plan 4 | plan 4 | Radix Toggle: pressed state. Listed as an island by the spec. |
+| toggle-group.tsx | `shadcn.toggle-group` | states-script | row, button, shape | rest, hover, focus-visible; multiple, single, spaced, disabled; outline and default; sizes default, sm, lg | Wave 2, lane n1 | Radix ToggleGroup. A row of three icon toggles whose states the row holds (an item's trigger may set only a state of its own or of a node above it); single turns the clicked item on and the others off. |
+| toggle.tsx | `shadcn.toggle` | states-script | button, shape | rest, hover, focus-visible; off, on, disabled; default and outline; sizes default, sm, lg, icon, icon-sm, icon-lg | Wave 2, lane n1 | Radix Toggle. A button holding the state `pressed` (on/off) that a click toggles, with a lucide icon as a shape and a `when` layer for the pressed look. Core writes aria-expanded for the state, not aria-pressed (gap toggle-pressed). |
 | tooltip.tsx | `shadcn.tooltip` | states-script | column, row, text, button, shape | rest, hover, focus-visible on the trigger; closed, open | W2 n2 | Radix Tooltip. A state panel opened by hover and focus; the arrow is a rotated square. No delay, no anchor (gap `popup-anchor`). |
 | typography (docs page) | `shadcn.typography` | script-free | text, list, table, table-row, table-cell, box | rest; h1, h2, h3, h4, p, blockquote, list, inline code, lead, large, small, muted, table | Task 8 | Not a registry file. The page is `apps/v4/content/docs/components/radix/typography.mdx` (identical pages exist under `aria/` and `base/`). The page holds only `ComponentPreview` tags; the class strings are in `apps/v4/registry/new-york-v4/examples/typography-*.tsx` (14 files). Task 8 takes them from there. The brief's path `content/docs/components/typography.mdx` does not exist at this SHA. |
 
@@ -83,7 +83,7 @@ Source: `shadcn-ui/ui` at `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`, directory 
 - Rows: 62 (61 files in `ui/`, excluding `_registry.ts`, plus typography).
 - Script-free: 34 (30 from R1's list including typography and form (31 before the `collapsible` moved to `states-script`), plus the four new `attachment`, `bubble`, `marker`, `message`; the `attachment` is motion-runtime in its `uploading` state only).
 - Motion-runtime: 2 (`skeleton` and `spinner`, which are script-free in their `still` looks).
-- States script: 1 (`collapsible`).
-- Island: 24 (the spec's 23, plus the new `message-scroller`).
+- States script: 4 (`collapsible`, `tabs`, `toggle`, `toggle-group`).
+- Island: 21 (the spec's 23, plus the new `message-scroller`, less `tabs`, `toggle` and `toggle-group`, which are `states-script`).
 - No block: 1 (`direction`).
-- Check: 34 + 1 + 2 + 24 + 1 = 62.
+- Check: 34 + 1 + 2 + 21 + 4 = 62.

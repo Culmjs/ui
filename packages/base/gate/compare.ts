@@ -33,7 +33,9 @@ export async function compare(page: Page, a: string, b: string): Promise<{ over:
   })()`)
 }
 
-const VIEWPORT_H = 900
+const DEFAULT_H = 900
+// module state, set by each `gate()` call from `opts.height`: two gates must not run at once in one process (node:test runs the cells of a file in sequence, so a file is safe)
+let VIEWPORT_H = DEFAULT_H
 
 async function load(page: Page, url: string, width: number, pause?: number) {
   await page.send('Emulation.setDeviceMetricsOverride', { width, height: VIEWPORT_H, deviceScaleFactor: 1, mobile: false })
@@ -52,7 +54,7 @@ async function load(page: Page, url: string, width: number, pause?: number) {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** One page's shots of `selector`, every scheme and state, at the width in force. */
-async function shoot(page: Page, selector: string, states: State[], width: number, focus = selector) {
+async function shoot(page: Page, selector: string, states: State[], width: number, focus = selector, hoverOn = selector) {
   const out = new Map<string, string>()
   for (const scheme of SCHEMES) {
     await page.setScheme(scheme)
@@ -66,7 +68,11 @@ async function shoot(page: Page, selector: string, states: State[], width: numbe
       // A clip outside the viewport shoots blank on both pages and two blank clips read 0 (and a hover there misses): refuse it.
       if (Math.ceil(r.y + r.h) + PAD > VIEWPORT_H || Math.ceil(r.x + r.w) + PAD > width)
         throw new Error(`gate: ${selector} (${scheme}, ${state}, ${width} px) ends at ${Math.ceil(r.x + r.w) + PAD} x ${Math.ceil(r.y + r.h) + PAD} with its ${PAD} px of padding, outside the ${width} x ${VIEWPORT_H} viewport: the shot would be blank`)
-      if (state === 'hover') await page.hover(r.x + r.w / 2, r.y + r.h / 2)
+      if (state === 'hover') {
+        // the pointer goes to `hoverOn` (a part inside the clipped box, as a row's trigger) when it is not the clipped element itself
+        const h = hoverOn === selector ? r : await page.eval<{ x: number; y: number; w: number; h: number }>(`(() => { const b = document.querySelector(${JSON.stringify(hoverOn)}).getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height } })()`)
+        await page.hover(h.x + h.w / 2, h.y + h.h / 2)
+      }
       await wait(SETTLE_MS)
       const x = Math.max(0, Math.floor(r.x) - PAD)
       const y = Math.max(0, Math.floor(r.y) - PAD)
@@ -91,7 +97,12 @@ export async function gate(opts: {
   click?: string[]
   /** Opt in: the selector the focus-visible state tabs to, when the element that takes focus is not the clipped one (a trigger button or a `summary` inside the item that is shot). Default: `selector`. */
   focus?: string
+  /** Opt in: the selector the hover state moves the pointer to, when the clipped element is wider than the part that answers a hover (a row whose trigger is `w-fit`). Default: `selector`. */
+  hover?: string
+  /** Opt in: the viewport's height (default 900), for a cell that sits lower on a page of tall cells. */
+  height?: number
 }): Promise<Cell[]> {
+  VIEWPORT_H = opts.height ?? DEFAULT_H
   const dir = await mkdtemp(join(tmpdir(), 'culm-gate-'))
   await writeFile(join(dir, 'reference.html'), opts.reference)
   await writeFile(join(dir, 'culm.html'), opts.culm)
@@ -101,7 +112,7 @@ export async function gate(opts: {
     const shots: { width: number; ref: Map<string, string>; culm: Map<string, string> }[] = []
     for (const width of WIDTHS) {
       await load(page, url('reference.html'), width, opts.pause)
-      const ref = await shoot(page, opts.selector, opts.states, width, opts.focus)
+      const ref = await shoot(page, opts.selector, opts.states, width, opts.focus, opts.hover)
       await load(page, url('culm.html'), width, opts.pause)
       for (const s of opts.click ?? []) {
         const r = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector(${JSON.stringify(s)}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
@@ -109,7 +120,7 @@ export async function gate(opts: {
       }
       // An open state that slides (a details with core's opening transition) has the clip's box read mid-slide otherwise: the shot's size is the box's size at that moment.
       if (opts.click?.length) await wait(SETTLE_MS)
-      shots.push({ width, ref, culm: await shoot(page, opts.selector, opts.states, width, opts.focus) })
+      shots.push({ width, ref, culm: await shoot(page, opts.selector, opts.states, width, opts.focus, opts.hover) })
     }
     await load(page, 'about:blank', WIDTHS[0])
     const cells: Cell[] = []

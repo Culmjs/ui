@@ -97,7 +97,8 @@ type Insetted = { radius: number; ring: 'ring-50' | 'ring-30'; outlineDark: 'inp
 
 /** The variants of nova and rhea: the same, but for the ring's strength (ring-ring/50, ring-ring/30) and the outline variant's dark fill. */
 const inset = ({ radius, ring, outlineDark, sizes }: Insetted): ButtonValues => {
-  const focused = { borderColor: c('ring'), shadow: [ring3(c(ring))] }
+  // outline-none: core draws its own 2 px outline on a focused button unless told not to
+  const focused = { borderColor: c('ring'), outline: 'none' as const, shadow: [ring3(c(ring))] }
   const clear = edge(TRANSPARENT)
   return {
     radius,
@@ -142,11 +143,11 @@ const inset = ({ radius, ring, outlineDark, sizes }: Insetted): ButtonValues => 
         base: { bg: tint[10].light, color: c('destructive'), ...clear },
         hover: { bg: tint[20].light },
         // focus-visible:border-destructive/40 focus-visible:ring-destructive/20
-        focus: { borderColor: tint[40].light, shadow: [ring3(tint[20].light)] },
+        focus: { borderColor: tint[40].light, outline: 'none' as const, shadow: [ring3(tint[20].light)] },
         dark: { bg: tint[20].dark },
         darkHover: { bg: tint[30].dark },
         // dark: border and ring are both destructive/40
-        darkFocus: { borderColor: tint[40].dark, shadow: [ring3(tint[40].dark)] },
+        darkFocus: { borderColor: tint[40].dark, outline: 'none' as const, shadow: [ring3(tint[40].dark)] },
       },
       link: {
         base: { color: c('primary'), underlineOffset: 4, ...clear },
