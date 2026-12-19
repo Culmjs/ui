@@ -92,10 +92,10 @@ export function inputGroupKit(style: StyleName): BlockDef {
       name: 'Action',
       slot: {},
       props: { label: 'Search' },
-      // a button in a form submits, and core's `form button[type=submit]` rule gives it a 44 px minimum, a currentColor border and a tinted fill: minHeight 0 and borderWidth 0 cancel the first two (as the form's submit does), and the fill is cleared (the ghost has none). The ghost takes its colour from the addon: text-muted-foreground.
+      // a button in a form submits, and core's `form button[type=submit]` rule gives it a 44 px minimum, a currentColor border and a tinted fill: minHeight 0 and borderWidth 0 cancel the first two (as the form's submit does; nova and rhea keep their own 1 px transparent border), and the fill is cleared (the ghost has none). The ghost takes its colour from the addon: text-muted-foreground.
       style: {
         ...s,
-        base: { ...s.base, color: c('muted-foreground'), bg: TRANSPARENT, size: 14, lineHeight: LINE_20, radius: v.button.radius, padding: [v.button.py, v.button.px, v.button.py, v.button.px], margin: [0, v.buttonEdge, 0, 0], minHeight: px(0), borderWidth: 0 },
+        base: { ...s.base, color: c('muted-foreground'), bg: TRANSPARENT, size: 14, lineHeight: LINE_20, radius: v.button.radius, padding: [v.button.py, v.button.px, v.button.py, v.button.px], margin: [0, v.buttonEdge, 0, 0], minHeight: px(0), ...(style === 'new-york' ? { borderWidth: 0 } : {}) },
       },
     }
   }

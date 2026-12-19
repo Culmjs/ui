@@ -4,6 +4,7 @@ import { c } from '../palette.ts'
 import { fieldKit } from './field.ts'
 import { errorBase } from './field-text.ts'
 import { controlKit } from './text-control.ts'
+import { buttonValues } from '../styles/button.ts'
 import { fieldLayoutValues } from '../styles/field-layout.ts'
 import type { StyleName } from '../styles/index.ts'
 
@@ -21,8 +22,8 @@ export function formKit(style: StyleName): BlockDef {
     name: 'Submit',
     slot: {},
     props: { label: 'Send' },
-    // core's rule for a form's submit sets min-height 44px and a currentColor border, which the class does not unset by itself
-    style: { ...structuredClone(buttonStyle), base: { ...structuredClone(buttonStyle.base), minHeight: { n: 0, unit: 'px' }, borderWidth: 0 } },
+    // core's rule for a form's submit sets min-height 44px and a currentColor border, which the class does not unset by itself (nova and rhea draw their own 1 px transparent border, and keep it)
+    style: { ...structuredClone(buttonStyle), base: { ...structuredClone(buttonStyle.base), minHeight: { n: 0, unit: 'px' }, ...(buttonValues[style].clip ? {} : { borderWidth: 0 }) } },
   })
 
   const form = (formId: string, name: string, children: Node[]): Node => ({
