@@ -46,7 +46,7 @@ export function marks(prims: Prim[]): SceneMark[] {
     flush()
     if (p.t === 'line') out.push({ line: [p.x1, p.y1, p.x2, p.y2], stroke: { color: inkColour(p.ink), width: 1 } })
     else if (p.t === 'text') out.push({ label: p.s, at: [p.x, p.y], anchor: p.anchor, size: p.size, fill: inkColour(p.ink), ...(p.weight ? { weight: p.weight } : {}) })
-    else if (p.t === 'path') out.push({ path: p.d, fill: p.fill ? paint(p as { fill: Ink; gradient?: boolean }) : 'none', ...(p.stroke ? { stroke: { color: inkColour(p.stroke), width: p.sw ?? 1 } } : {}), ...(p.fillOpacity !== undefined ? { opacity: p.fillOpacity } : {}) })
+    else if (p.t === 'path') out.push({ path: p.d, fill: p.fill ? paint(p as { fill: Ink; gradient?: boolean }) : 'none', ...(p.stroke ? { stroke: { color: inkColour(p.stroke), width: p.sw ?? 1, ...(p.dash ? { dash: [p.dash, p.dash] as [number, number] } : {}) } } : {}), ...(p.fillOpacity !== undefined ? { opacity: p.fillOpacity } : {}) })
   }
   flush()
   return out

@@ -28,7 +28,7 @@ export const serialise = (d: ChartData): string => d.labels.map((l, i) => [l, ..
 /** What the guide says of the setting, one sentence for every chart. */
 export const DATA_RULE = 'One row per line: label, then a number per series, separated by commas (no thousands separator: `1,200` is two values). A value that is not a number, or is negative, counts as 0; a line with no number is skipped; rows and series over what the chart can draw are cut and missing ones padded with 0. The setting reads back what was understood.'
 
-export function parseData(text: string, type: ChartType, fallback: ChartData): { data: ChartData; text: string; notes: string[] } {
+export function parseData(text: string, type: ChartType, fallback: ChartData, signed = false): { data: ChartData; text: string; notes: string[] } {
   const lim = LIMITS[type]
   const notes: string[] = []
   const rows: { label: string; cells: number[]; numeric: number }[] = []
@@ -42,7 +42,7 @@ export function parseData(text: string, type: ChartType, fallback: ChartData): {
       const v = c === '' ? NaN : Number(c)
       if (!Number.isFinite(v)) return 0
       numeric++
-      return v < 0 ? 0 : Math.min(v, MAX_VALUE)
+      return v < 0 ? (signed ? Math.max(v, -MAX_VALUE) : 0) : Math.min(v, MAX_VALUE)
     })
     rows.push({ label, cells: vals, numeric })
   }

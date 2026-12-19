@@ -570,6 +570,13 @@ export const KIT_ONLY = [
 
 // The chart demos the kit draws (round 3): each is a block of its own name, `shadcn.<demo>`, look `default`, with the settings title, description, data (one `label,value` row per line) and table. A cartesian chart is `have`: drawn at any card width, drawn in on load, the hover tooltip up to 30 points. A round chart (pie, radar, radial) is `partial` until its hover tooltip is drawn (its hit areas are wedges, gap chart-hover-polar). The gaps every chart has (the arrow keys, the literal colours) are the README's, not each row's.
 export const CHART_BUILT = {
+  'chart-bar-active': { status: 'have' },
+  'chart-bar-negative': { status: 'have' },
+  'chart-line-dots-colors': { status: 'have' },
+  'chart-bar-horizontal': { status: 'partial', note: 'drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)' },
+  'chart-bar-mixed': { status: 'partial', note: 'drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)' },
+  'chart-bar-label-custom': { status: 'partial', note: 'drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)' },
+  'chart-area-axes': { status: 'have' },
   'chart-pie-legend': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
   'chart-pie-label': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
   'chart-pie-label-custom': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },

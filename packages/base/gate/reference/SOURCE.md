@@ -743,6 +743,27 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.menubar | filetrigger | allowed | 39 x 28 px |
 | tap-target | shadcn.navigation-menu | docs | allowed | 133 x 36 px |
 | tap-target | shadcn.navigation-menu | trigger | allowed | 148 x 36 px |
+| contrast | shadcn.chart-area-axes | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-axes | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-axes | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-axes | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-axes | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-axes | plott5 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-axes | plotyt0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-axes | plotyt1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-axes | plotyt2 | allowed | 3.1:1 (dark) |
+| overflow | shadcn.chart-area-axes | hrw | allowed | 22 px past the chart |
+| overflow | shadcn.chart-area-axes | plott0 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-area-axes | plott1 | allowed | 11 px past the chart |
+| overflow | shadcn.chart-area-axes | plott2 | allowed | 11 px past the chart |
+| overflow | shadcn.chart-area-axes | plott3 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-area-axes | plott4 | allowed | 12 px past the chart |
+| overflow | shadcn.chart-area-axes | plott5 | allowed | 10 px past the chart |
+| overlap | shadcn.chart-area-axes | plotf | allowed | 224 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-area-axes | plotgr | allowed | 224 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-area-axes | plotk0 | allowed | 224 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-area-axes | plotov | allowed | 224 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-area-axes | plotpl | allowed | 224 x 125 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-area-default | plott0 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-area-default | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-area-default | plott2 | allowed | 3.1:1 (dark) |
@@ -871,6 +892,12 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-area-step | plotk0 | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-step | plotov | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-step | plotpl | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| contrast | shadcn.chart-bar-active | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-active | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-active | plott4 | allowed | 3.1:1 (dark) |
+| overlap | shadcn.chart-bar-active | plotgr | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-active | plotov | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-active | plotpl | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-bar-default | plott0 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-default | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-default | plott2 | allowed | 3.1:1 (dark) |
@@ -880,6 +907,12 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-bar-default | plotgr | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-default | plotov | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-default | plotpl | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
+| contrast | shadcn.chart-bar-horizontal | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-horizontal | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-horizontal | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-horizontal | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-horizontal | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-horizontal | plott5 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-label | plott0 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-label | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-label | plott2 | allowed | 3.1:1 (dark) |
@@ -890,6 +923,20 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-bar-label | plotov | allowed | 276 x 105 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-label | plotpl | allowed | 276 x 105 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-label | plotvl | allowed | 276 x 105 px covered (layers drawn in one box on purpose) |
+| contrast | shadcn.chart-bar-label-custom | plotn0 | allowed | 4.1:1 (dark) |
+| contrast | shadcn.chart-bar-label-custom | plotn1 | allowed | 4.1:1 (dark) |
+| contrast | shadcn.chart-bar-label-custom | plotn2 | allowed | 4.1:1 (dark) |
+| contrast | shadcn.chart-bar-label-custom | plotn3 | allowed | 4.1:1 (dark) |
+| contrast | shadcn.chart-bar-label-custom | plotn4 | allowed | 4.1:1 (dark) |
+| contrast | shadcn.chart-bar-label-custom | plotn5 | allowed | 4.1:1 (dark) |
+| overflow | shadcn.chart-bar-label-custom | plotq1 | allowed | 18 px past the chart |
+| overlap | shadcn.chart-bar-label-custom | plotpl | allowed | 260 x 155 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-label-custom | plottx | allowed | 260 x 155 px covered (layers drawn in one box on purpose) |
+| contrast | shadcn.chart-bar-mixed | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-mixed | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-mixed | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-mixed | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-mixed | plott4 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-multiple | plott0 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-multiple | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-multiple | plott2 | allowed | 3.1:1 (dark) |
@@ -899,6 +946,18 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-bar-multiple | plotgr | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-multiple | plotov | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-multiple | plotpl | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
+| contrast | shadcn.chart-bar-negative | plotu0 | gap contrast-chart-grid | 1.4:1 (dark, over a grid line) |
+| contrast | shadcn.chart-bar-negative | plotu1 | gap contrast-chart-grid | 1.4:1 (dark, over a grid line) |
+| contrast | shadcn.chart-bar-negative | plotu2 | allowed | 3.7:1 (dark) |
+| contrast | shadcn.chart-bar-negative | plotu3 | gap contrast-chart-grid | 1.4:1 (dark, over a grid line) |
+| contrast | shadcn.chart-bar-negative | plotu4 | allowed | 3.7:1 (dark) |
+| contrast | shadcn.chart-bar-negative | plotu5 | gap contrast-chart-grid | 1.4:1 (dark, over a grid line) |
+| overlap | shadcn.chart-bar-negative | plotgr | allowed | 266 x 145 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-negative | plotov | allowed | 266 x 145 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-negative | plotpl | allowed | 266 x 145 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-negative | plotv0 | allowed | 3 x 10 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-negative | plotv1 | allowed | 3 x 10 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-negative | plotvl | allowed | 266 x 145 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-bar-stacked | plott0 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-stacked | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-stacked | plott2 | allowed | 3.1:1 (dark) |
@@ -948,14 +1007,23 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-line-dots | plotgr | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-line-dots | plotov | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-line-dots | plotpl | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| overflow | shadcn.chart-line-dots-colors | hrw | allowed | 29 px past the chart |
+| overflow | shadcn.chart-line-dots-colors | plote0 | allowed | 6 px past the chart |
+| overflow | shadcn.chart-line-dots-colors | plote1 | allowed | 6 px past the chart |
+| overflow | shadcn.chart-line-dots-colors | plote2 | allowed | 6 px past the chart |
+| overflow | shadcn.chart-line-dots-colors | plote3 | allowed | 6 px past the chart |
+| overflow | shadcn.chart-line-dots-colors | plote4 | allowed | 6 px past the chart |
+| overlap | shadcn.chart-line-dots-colors | plotgr | allowed | 228 x 131 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-dots-colors | plotov | allowed | 228 x 131 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-dots-colors | plotpl | allowed | 228 x 131 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-line-label | plott0 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-label | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-label | plott2 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-label | plott3 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-label | plott4 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-label | plott5 | allowed | 3.1:1 (dark) |
-| contrast | shadcn.chart-line-label | plotu0 | gap contrast-chart-grid | 1.4:1, 2.3:1 (dark, over a grid line) |
-| contrast | shadcn.chart-line-label | plotu2 | gap contrast-chart-grid | 1.4:1, 3.2:1 (dark, over a grid line) |
+| contrast | shadcn.chart-line-label | plotu0 | gap contrast-chart-grid | 2.3:1, 1.4:1, 2:1 (dark, over a grid line) |
+| contrast | shadcn.chart-line-label | plotu2 | gap contrast-chart-grid | 3.2:1, 1.4:1 (dark, over a grid line) |
 | overflow | shadcn.chart-line-label | hrw | allowed | 25 px past the chart |
 | overflow | shadcn.chart-line-label | plote0 | allowed | 4 px past the chart |
 | overflow | shadcn.chart-line-label | plote1 | allowed | 4 px past the chart |
@@ -1186,7 +1254,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | contrast | shadcn.chart-tooltip-indicator-none | plott5 | allowed | 3.1:1 (dark) |
 | overflow | shadcn.chart-tooltip-indicator-none | hd | allowed | 21 px past the chart |
 | overlap | shadcn.chart-tooltip-indicator-none | hd | allowed | 102 x 46 px covered (layers drawn in one box on purpose) |
-| overlap | shadcn.chart-tooltip-indicator-none | plotlb | allowed | 102 x 7 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-indicator-none | plotlb | allowed | 102 x 8 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-tooltip-indicator-none | plotov | allowed | 150 x 50 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-tooltip-indicator-none | plotpl | allowed | 102 x 46 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-tooltip-label-custom | plott0 | allowed | 3.1:1 (dark) |
@@ -1421,4 +1489,5 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **chart-icon-caps.** The trending-up icon is a filled outline of lucide's round-capped stroke (core has no such icon and a shape's stroke has butt caps): 12 to 18 px over in each chart's footer.
 - **chart-tooltip-position.** recharts places a tooltip from the pointer and keeps it inside the chart; the kit reads its place at the two widths the references were captured at (a tooltip with a label 38.5 and 8.5 px down, one without 124.5 and 30.5), draws it 10 px right of the active column at every width (exact below 345 px of content and at 398, within about a pixel between) and does not move it back inside the card: in a card under about 260 px the last tooltips leave its edge.
 - **chart-stroke-stretch.** A shape that stretches thickens its strokes (core has no non-scaling stroke): a curve is drawn at four widths and shown by `atWidth`, within about 20% of its 2 px from 250 to 900 px; the bars' 4 px corners stretch to about 9 px in a 900 px card. Core ask: `nonScalingStroke` on a shape. The dots of a line are circles of the same drawings, so a dot is an ellipse a little off a circle away from 398 px (about 16% at 340 px).
-- **chart-label-contrast.** `check` finds the value labels of bar-label and line-label (the 186 and 237 over the grid line behind them) at 1.7:1 and 2.8:1 in dark, under the 3:1 floor no allow goes below: it samples the grid line behind the text as a picture. shadcn draws the same labels over the same lines (fill-foreground). A fix is a hole in the grid behind each label, or a core allow below 3:1 with a named floor. The legend of `chart-pie-legend` (over the square its pie is drawn in, 2.5:1 on a white card: `check` samples the svg as a picture) and the names inside the sectors of `chart-pie-label-list` (shadcn's own `fill-background` text on the light chart colours, 1.4:1) are read the same way.
+- **chart-hover-horizontal.** The horizontal bar charts (`bar-horizontal`, `bar-mixed`, `bar-label-custom`) draw no hover tooltip: the hover layer is a row of columns over a vertical plot, and these have rows; recharts places the tooltip at the pointer. The row-wise layer is the same function turned.
+- **chart-label-contrast.** `check` finds the value labels of bar-label and line-label (the 186 and 237 over the grid line behind them) at 1.7:1 and 2.8:1 in dark, under the 3:1 floor no allow goes below: it samples the grid line behind the text as a picture. shadcn draws the same labels over the same lines (fill-foreground). A fix is a hole in the grid behind each label, or a core allow below 3:1 with a named floor. The legend of `chart-pie-legend` (over the square its pie is drawn in, 2.5:1 on a white card: `check` samples the svg as a picture) and the names inside the sectors of `chart-pie-label-list` (shadcn's own `fill-background` text on the light chart colours, 1.4:1) are read the same way. The month names over `chart-bar-negative`'s bars are the bar's own light colour on the card (1.4:1, shadcn's `fill` of the label), read the same way.

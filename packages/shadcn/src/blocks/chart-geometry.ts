@@ -3,7 +3,7 @@
 
 export type Prim =
   | { t: 'line'; x1: number; y1: number; x2: number; y2: number; ink: Ink }
-  | { t: 'path'; d: string; fill?: Ink; fillOpacity?: number; gradient?: boolean; stroke?: Ink; sw?: number }
+  | { t: 'path'; d: string; fill?: Ink; fillOpacity?: number; gradient?: boolean; stroke?: Ink; sw?: number; dash?: number }
   | { t: 'circle'; cx: number; cy: number; r: number; fill: Ink; stroke: Ink; sw: number }
   | { t: 'text'; x: number; y: number; s: string; anchor: 'start' | 'middle' | 'end'; size: number; ink: Ink; weight?: number }
 /** What a primitive is painted with: a series (0 based), the grid's border at 50% (`stroke-border/50`, a cartesian grid) or at full strength (`stroke-border`, a polar one), the axis text, the radar's grey, the muted fill of a radial track, or the page's foreground. */
@@ -86,12 +86,14 @@ export type Cartesian = { w: number; h: number; margin: { t: number; r: number; 
 const plot = (c: Cartesian) => ({ x0: c.margin.l, x1: c.w - c.margin.r, y0: c.margin.t, y1: c.h - c.margin.b - 30 })
 
 /** The horizontal grid: one line per y tick (5, from the top), and recharts drops the tick second from the top when the plot is under 150 px high (two widths measured: 134 and 124 drop it, 194 and 184 do not; the rule between is not read, `shortcut`). */
-export function grid(c: Cartesian): Prim[] {
+/** The ticks recharts keeps for a plot of this height and top margin (see gridCuts in chart-cartesian.ts): 5, or 4 without the one next to the last, or 3. */
+export const keptTicks = (h: number, top: number): number[] => (h < 4 * 29 ? [0, 2, 4] : h < 4 * Math.max(29, 41 - top) ? [0, 1, 2, 4] : [0, 1, 2, 3, 4])
+
+export function grid(c: Cartesian, keep?: number[]): Prim[] {
   const { x0, x1, y0, y1 } = plot(c)
-  const dropped = y1 - y0 < 150
+  keep ??= keptTicks(y1 - y0, c.margin.t)
   const out: Prim[] = []
-  for (let k = 0; k < 5; k++) {
-    if (dropped && k === 3) continue
+  for (const k of keep) {
     const y = y1 - (k * (y1 - y0)) / 4
     out.push({ t: 'line', x1: x0, y1: n3(y), x2: x1, y2: n3(y), ink: 'grid' })
   }
@@ -151,7 +153,7 @@ export function lineDots(c: Cartesian, d: SeriesData, tickMargin = 8, o: { curve
   return [...out, ...axisText(d.labels, xs, y1 + tickMargin + 6)]
 }
 
-const roundRect = (x: number, y: number, w: number, h: number, corners: [number, number, number, number]): string => {
+export const roundRect = (x: number, y: number, w: number, h: number, corners: [number, number, number, number]): string => {
   const lim = Math.max(0, Math.min(w, h) / 2) // a corner is at most half the bar: a short bar is a pill, a bar of 0 is nothing
   const [tl, tr, br, bl] = corners.map((r) => Math.min(r, lim)) as [number, number, number, number]
   const a = (r: number, ex: number, ey: number) => (r ? `A${r},${r},0,0,1,${f(ex)},${f(ey)}` : '')
@@ -159,12 +161,22 @@ const roundRect = (x: number, y: number, w: number, h: number, corners: [number,
 }
 
 /** BarChart: one band per label, a 10% category gap on each side of it, bars of floor((band - 2 gap - (n - 1) 4) / n) px, 4 px apart. `stacked` puts the series on top of each other (one bar the width of the band less the gaps), the first with its bottom corners rounded and the last its top corners (radius [0,0,4,4] and [4,4,0,0] in chart-tooltip-default). `margin` 5 all round as recharts defaults. */
-export function bars(c: Cartesian, d: SeriesData, o: { stacked?: boolean; radius?: number; grid?: boolean; tickMargin?: number } = {}): Prim[] {
+/** The ticks recharts' nice scale gives data that crosses zero (5 ticks: bar-negative's -300 to 300 for -209 to 214): a step of the range over 4 rounded up to 50, from the tick under the minimum to the one over the maximum. */
+export function signedDomain(min: number, max: number): [number, number] {
+  const step = Math.max(1, Math.ceil((max - min) / 4 / 50) * 50)
+  const lo = Math.floor(min / step) * step
+  const hi = Math.ceil(max / step) * step
+  return [lo, hi > lo ? hi : lo + step]
+}
+
+export function bars(c: Cartesian, d: SeriesData, o: { stacked?: boolean; radius?: number; grid?: boolean; tickMargin?: number; /** the series of each point's bar (a single series: bar-active, bar-negative, bar-mixed) */ pointSeries?: number[]; /** the bar drawn dashed and at 0.8 (bar-active) */ active?: number; /** bars on both sides of zero */ signed?: boolean; noAxis?: boolean } = {}): Prim[] {
   const { x0, x1, y0, y1 } = plot(c)
   const r = o.radius ?? 4
   const nSeries = d.values.length
   const totals = d.labels.map((_, i) => (o.stacked ? d.values.reduce((a, v) => a + v[i], 0) : Math.max(...d.values.map((v) => v[i]))))
-  const max = niceMax(Math.max(...totals))
+  const [lo, hi] = o.signed ? signedDomain(Math.min(0, ...d.values.flat()), Math.max(0, ...d.values.flat())) : [0, niceMax(Math.max(...totals))]
+  const scale = (y1 - y0) / (hi - lo)
+  const zero = y1 + lo * scale
   const band = (x1 - x0) / d.labels.length
   const gap = band * 0.1
   const per = o.stacked ? 1 : nSeries
@@ -174,18 +186,20 @@ export function bars(c: Cartesian, d: SeriesData, o: { stacked?: boolean; radius
   if (size < 1) size = Math.max(1, Math.floor(band / per))
   const out: Prim[] = o.grid === false ? [] : grid(c)
   // series by series (the live svg's order, and one run of one ink for the merge into a single path mark)
-  const base = d.labels.map(() => y1)
+  const base = d.labels.map(() => zero)
   d.values.forEach((vs, s) => {
     d.labels.forEach((_, i) => {
-      const h = (vs[i] / max) * (y1 - y0)
+      const v = vs[i] * scale
       const x = x0 + band * i + (size >= 1 && inner ? gap : Math.max(0, (band - size * per) / 2)) + (o.stacked ? 0 : s * (size + inner))
       const corners: [number, number, number, number] = o.stacked ? (s === 0 ? [0, 0, r, r] : s === nSeries - 1 ? [r, r, 0, 0] : [0, 0, 0, 0]) : [r, r, r, r]
-      if (h > 0.01) out.push({ t: 'path', d: roundRect(n3(x), n3(base[i] - h), size, n3(h), corners), fill: { series: s } })
-      if (o.stacked) base[i] -= h
+      const ink = { series: o.signed && nSeries === 1 ? (vs[i] < 0 ? 1 : 0) : o.pointSeries ? o.pointSeries[i] ?? s : s }
+      const act = o.active === i
+      if (Math.abs(v) > 0.01) out.push({ t: 'path', d: v > 0 ? roundRect(n3(x), n3(base[i] - v), size, n3(v), corners) : `M${f(x)},${f(base[i])}h${size}v${f(-v)}h${-size}Z`, fill: ink, ...(act ? { fillOpacity: 0.8, stroke: ink, sw: 2, dash: 4 } : {}) })
+      if (o.stacked) base[i] -= v
     })
   })
   const centres = d.labels.map((_, i) => x0 + band * (i + 0.5))
-  return [...out, ...axisText(d.labels, centres, y1 + (o.tickMargin ?? 10) + 6)]
+  return [...out, ...(o.noAxis ? [] : axisText(d.labels, centres, y1 + (o.tickMargin ?? 10) + 6))]
 }
 
 const pt = (cx: number, cy: number, r: number, deg: number): [number, number] => [cx + r * Math.cos((deg * Math.PI) / 180), cy - r * Math.sin((deg * Math.PI) / 180)]

@@ -68,3 +68,25 @@ test('a chart of 20 points (a state per point) and of 30 points hovers; 31 has n
     })
   }
 })
+
+// one new chart of each kind that has a hover (round 5): each opens the tooltip of the point under the pointer and closes it on leaving
+test('new charts: a stacked area, a legend bar, a bar of colours, a curve and a negative bar open their point\'s tooltip', { timeout: 300_000 }, async () => {
+  const cases: [string, number, number, number, 'points' | 'bands', RegExp][] = [
+    ['shadcn.chart-area-stacked', 6, 12, 2, 'points', /Mobile.*120.*Desktop.*237/],
+    ['shadcn.chart-bar-stacked', 6, 5, 3, 'bands', /Desktop.*73.*Mobile.*190/],
+    ['shadcn.chart-bar-active', 5, 5, 2, 'bands', /275/],
+    ['shadcn.chart-line-multiple', 6, 12, 4, 'points', /May.*Desktop.*209.*Mobile.*130/],
+    ['shadcn.chart-bar-negative', 6, 5, 2, 'bands', /-207/],
+    ['shadcn.chart-line-dots-colors', 5, 24, 1, 'points', /200/],
+  ]
+  for (const [block, n, margin, i, mode, re] of cases) {
+    await withChart(block, undefined, async (hover, showing, away) => {
+      await hover(i, n, margin, mode)
+      const s = await showing()
+      assert.equal(s.length, 1, `${block}: one tooltip`)
+      assert.match(s[0], re, block)
+      await away()
+      assert.deepEqual(await showing(), [], `${block}: closed`)
+    })
+  }
+})

@@ -171,6 +171,11 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
   try {
     for (const file of readdirSync(REF).filter((f) => f.endsWith('.html')).sort()) {
       const name = file.slice(0, -5)
+      // a chart demo the kit has not built yet: its reference page is there (the live capture), the block is not
+      if (name.startsWith('chart-') && !ROWS.some((r) => r.name === name)) {
+        rows.push(`${name} | not built yet`)
+        continue
+      }
       if (UNPAIRED.includes(name)) {
         rows.push(`${name} | not paired (no kit block)`)
         continue
