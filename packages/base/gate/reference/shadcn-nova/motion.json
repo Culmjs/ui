@@ -24,6 +24,16 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "code-block": [
+  [],
+  ["[[data-slot=code-block]>&]:transition-opacity","transition-all"],
+  ["[[data-slot=code-block]>&]:transition-opacity","transition-all"],
+  [],
+  [],
+  [],
+  ["[[data-slot=code-block]>&]:transition-opacity","transition-all"],
+  ["[[data-slot=code-block]>&]:transition-opacity","transition-all"]
+ ],
  "field": [
   ["transition-colors"],
   ["transition-colors"],
@@ -54,9 +64,26 @@
   ["transition-colors"],
   ["transition-colors"]
  ],
+ "questionnaire": [
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"]
+ ],
  "textarea": [
   ["transition-colors"],
   ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
+ "trace": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["duration-200","transition-[height]","transition-colors","transition-transform"],
+  ["duration-200","transition-[height]","transition-colors","transition-transform"],
   ["transition-colors"],
   ["transition-colors"]
  ]

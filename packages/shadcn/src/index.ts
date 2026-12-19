@@ -39,6 +39,9 @@ import { spinnerBlock } from './blocks/spinner.ts'
 import { progress } from './blocks/progress.ts'
 import { table } from './blocks/table.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
+import { codeBlockBlock, codeBlockKit } from './blocks/code-block.ts'
+import { questionnaireBlock, questionnaireKit } from './blocks/questionnaire.ts'
+import { traceBlock, traceKit } from './blocks/trace.ts'
 import { typography } from './blocks/typography.ts'
 import type { StyleName } from './styles/index.ts'
 import { paletteOf } from './styles/palette.ts'
@@ -46,7 +49,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, traceBlock, codeBlockBlock, questionnaireBlock, typography]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -62,6 +65,9 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.label': labelKit(style),
         'shadcn.native-select': nativeSelectKit(style),
         'shadcn.textarea': textareaKit(style),
+        'shadcn.trace': traceKit(style),
+  'shadcn.code-block': codeBlockKit(style),
+  'shadcn.questionnaire': questionnaireKit(style),
       }
 
 /** The blocks converted to style tables (src/styles/): each is built per style, and has a reference page, an exact spec and a digest in every style but New York (`__tests__/styles.spec.ts` checks the files). */

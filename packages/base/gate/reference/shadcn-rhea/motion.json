@@ -24,6 +24,16 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "code-block": [
+  [],
+  ["[[data-slot=code-block]>&]:transition-opacity","transition-all"],
+  ["[[data-slot=code-block]>&]:transition-opacity","transition-all"],
+  [],
+  [],
+  [],
+  ["[[data-slot=code-block]>&]:transition-opacity","transition-all"],
+  ["[[data-slot=code-block]>&]:transition-opacity","transition-all"]
+ ],
  "field": [
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"],
@@ -54,10 +64,27 @@
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"]
  ],
+ "questionnaire": [
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"]
+ ],
  "textarea": [
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"]
+ ],
+ "trace": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["duration-200","transition-[height]","transition-colors","transition-transform"],
+  ["duration-200","transition-[height]","transition-colors","transition-transform"],
+  ["transition-colors"],
+  ["transition-colors"]
  ]
 }

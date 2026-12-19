@@ -65,6 +65,9 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.switch': [1, '583854f95b61'],
   'shadcn.table': [2, '87c6324fb6c8'],
   'shadcn.textarea': [2, '5176127ecd4c'],
+  'shadcn.trace': [1, '2d3ef403fa1b'],
+  'shadcn.code-block': [1, '94922080fb7e'],
+  'shadcn.questionnaire': [1, 'fb614c5fca29'],
   'shadcn.typography': [1, 'cd5548e76ad4'],
 }
 

@@ -1,0 +1,144 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import { openPage, type Page } from '@culmjs/ui-base'
+import { makePlugin } from '../src/index.ts'
+import type { StyleName } from '../src/styles/index.ts'
+
+// The browser side of the motion of trace, questionnaire and code-block in Nova and Rhea (style-opening.spec.ts holds the accordion's and the text controls'; the helpers below are its own), measured on the rendered boxes of a real Chrome.
+// A part-way value is read at a fixed time (the page's clock crawls, every animation is paused 100 ms into its cycle), never by catching a frame, as opening.spec.ts does.
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+async function withPage(style: StyleName, block: string, look: string, run: (page: Page) => Promise<void>, inForm = false) {
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const site = emptySite('Ada', plugin.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  site.centreMaxWidth = true
+  const r = insertBlock(registry, block, look, 'b1')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  let root = r.root
+  if (inForm) {
+    const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
+    assert.ok(f.ok, f.ok ? '' : JSON.stringify(f.problems))
+    f.root.children = [root]
+    root = f.root
+  }
+  site.pages[0].root.children = [root]
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled.problems))
+  const dir = await mkdtemp(join(tmpdir(), 'culm-style-opening-'))
+  await writeFile(join(dir, 'page.html'), compiled.html)
+  const page = await openPage(pathToFileURL(join(dir, 'page.html')).href, 800, 600)
+  try {
+    await page.eval('document.fonts.ready.then(() => true)')
+    await run(page)
+  } finally {
+    await page.close()
+    await rm(dir, { recursive: true, force: true })
+  }
+}
+const reduce = (page: Page) => page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+/** Start a change with `act` while the page's clock crawls, wait for `ready`, put every animation `at` ms into its cycle and read `read` once (the way opening.spec.ts does). */
+const frozen = async (page: Page, act: string, read: string, at = 100, ready = 'document.getAnimations().length > 0') => {
+  await page.send('Animation.enable')
+  await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
+  try {
+    await page.eval(`(() => { ${act}; return true })()`)
+    for (let i = 0; i < 200 && !(await page.eval<boolean>(`!!(${ready})`)); i++) await wait(25)
+    return await page.eval<{ n: number; v: any }>(`(() => { const all = document.getAnimations(); for (const a of all) { a.pause(); a.currentTime = ${at} } return { n: all.length, v: (${read}) } })()`)
+  } finally {
+    await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
+  }
+}
+const settle = async (page: Page) => {
+  await page.eval(`(() => { for (const a of document.getAnimations()) a.play(); return true })()`)
+  for (let i = 0; i < 400 && (await page.eval<number>('document.getAnimations().length')) > 0; i++) await wait(25)
+}
+const strictly = (v: number, lo: number, hi: number, what: string) => assert.ok(v > lo + 0.02 * Math.abs(hi - lo) && v < hi - 0.02 * Math.abs(hi - lo), `${what}: ${v} is not part-way between ${lo} and ${hi}`)
+
+// ---------- the trace's collapsible row: the chevron turns 90 degrees (150 ms, Tailwind's curve), the detail fades in (200 ms), the trigger's colour eases (150 ms) ----------
+const CHEVRON = `[...document.querySelectorAll('*')].find((e) => getComputedStyle(e).transitionProperty.includes('transform'))`
+const TURN = `(() => { const m = new DOMMatrix(getComputedStyle(${CHEVRON}).transform); return Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI) })()`
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} trace: the chevron turns to 90 degrees in 150 ms (Tailwind's curve) and is part-way at 75 ms; the row's colour eases in 150 ms`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.trace', 'collapsible', async (page) => {
+      const t = await page.eval<{ d: string; f: string; head: string; headMs: string }>(`(() => { const c = getComputedStyle(${CHEVRON}); const h = getComputedStyle(document.querySelector('button').parentElement); return { d: c.transitionDuration, f: c.transitionTimingFunction, head: h.transitionProperty, headMs: h.transitionDuration } })()`)
+      assert.equal(t.d, '0.15s')
+      assert.equal(t.f, 'cubic-bezier(0.4, 0, 0.2, 1)', "Tailwind's default curve")
+      assert.ok(t.head.split(', ').includes('color') || t.head === 'all', t.head)
+      assert.equal(t.headMs, '0.15s')
+      assert.ok((await page.eval<number>(TURN)) < 0.5, 'closed: the chevron points right')
+      const turning = await frozen(page, `document.querySelector('button').click()`, TURN, 75)
+      strictly(turning.v, 0, 90, 'the chevron, 75 ms into opening')
+      await settle(page)
+      assert.ok(Math.abs((await page.eval<number>(TURN)) - 90) < 0.5, 'open: the chevron points down')
+      await page.eval(`(() => { window.__chevron = ${CHEVRON}; return true })()`) // reduced motion removes the transition, which is how CHEVRON finds it
+      await reduce(page)
+      await page.eval(`(() => { document.querySelector('button').click(); return true })()`)
+      assert.ok((await page.eval<number>(`(() => { const m = new DOMMatrix(getComputedStyle(window.__chevron).transform); return Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI) })()`)) < 0.5, 'reduced motion closes at once')
+    })
+  })
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} trace: the detail is part-way faded in 100 ms into opening, over 200 ms`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.trace', 'collapsible', async (page) => {
+      const fade = `(() => { const a = document.getAnimations().find((x) => x.animationName); return a ? { ms: a.effect.getTiming().duration, o: Number(getComputedStyle(a.effect.target).opacity) } : null })()`
+      const opening = await frozen(page, `document.querySelector('button').click()`, fade, 100, `document.getAnimations().some((x) => x.animationName)`)
+      assert.ok(opening.v, 'the detail animates')
+      assert.equal(opening.v.ms, 200)
+      strictly(opening.v.o, 0, 1, 'the detail, 100 ms into opening')
+    })
+  })
+
+// ---------- the questionnaire's choice: its fill and border ease in 150 ms when a choice is picked ----------
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} questionnaire: a picked choice's fill and border ease in 150 ms (ease), part-way at 75 ms`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.questionnaire', 'single', async (page) => {
+      const ROW = `document.querySelector('button[data-s-on="click:set:q:delegation"]').parentElement`
+      const t = await page.eval<{ p: string; d: string; f: string }>(`(() => { const c = getComputedStyle(${ROW}); return { p: c.transitionProperty, d: c.transitionDuration, f: c.transitionTimingFunction } })()`)
+      assert.ok(t.p.split(', ').includes('background-color') && t.p.split(', ').includes('border-color'), t.p)
+      assert.equal(t.d, '0.15s')
+      assert.equal(t.f, 'cubic-bezier(0.4, 0, 0.2, 1)', "Tailwind's default curve")
+      const READ = `(() => { const c = getComputedStyle(${ROW}); return c.backgroundColor + ' ' + c.borderTopColor })()`
+      const start = await page.eval<string>(READ)
+      const mid = await frozen(page, `document.querySelector('button[data-s-on="click:set:q:delegation"]').click()`, READ, 75)
+      await settle(page)
+      const end = await page.eval<string>(READ)
+      assert.notEqual(start, end, 'picking changes the row')
+      assert.ok(mid.v !== start && mid.v !== end, `75 ms in the row is ${mid.v}, between ${start} and ${end}`)
+      await reduce(page)
+      await page.eval(`(() => { document.querySelector('button[data-s-on="click:set:q:questions"]').click(); return true })()`)
+      assert.equal(await page.eval<string>(READ), start, 'reduced motion: the first choice is unpicked at once')
+    })
+  })
+
+// ---------- the code-block's copy button: its fill eases in 150 ms on hover ----------
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} code-block: the copy button's fill eases in 150 ms (ease) on hover, part-way at 75 ms`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.code-block', 'header', async (page) => {
+      const BTN = `document.querySelector('button')`
+      const t = await page.eval<{ p: string; d: string; f: string }>(`(() => { const c = getComputedStyle(${BTN}); return { p: c.transitionProperty, d: c.transitionDuration, f: c.transitionTimingFunction } })()`)
+      assert.ok(t.p === 'all' || t.p.split(', ').includes('background-color'), t.p)
+      assert.equal(t.d, '0.15s')
+      assert.equal(t.f, 'cubic-bezier(0.4, 0, 0.2, 1)', "Tailwind's default curve")
+      const box = await page.eval<{ x: number; y: number }>(`(() => { const b = ${BTN}.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+      const READ = `getComputedStyle(${BTN}).backgroundColor`
+      await page.hover(1, 1)
+      await settle(page)
+      const start = await page.eval<string>(READ)
+      await page.send('Animation.enable')
+      await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
+      await page.hover(box.x, box.y)
+      for (let i = 0; i < 200 && !(await page.eval<boolean>('document.getAnimations().length > 0')); i++) await wait(25)
+      const mid = await page.eval<string>(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 75 } return ${READ} })()`)
+      await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
+      await settle(page)
+      const end = await page.eval<string>(READ)
+      assert.notEqual(start, end, 'hover changes the fill')
+      assert.ok(mid !== start && mid !== end, `75 ms in the fill is ${mid}, between ${start} and ${end}`)
+    })
+  })

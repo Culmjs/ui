@@ -13,6 +13,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildReference } from './build-reference.ts'
+import { N5_HOOKS, N5_PAGES } from './pages-n5.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const REFERENCE = join(here, 'reference')
@@ -28,6 +29,7 @@ const HOOKS = new Set([
   // no rule in nova or rhea (read style-nova.css and style-rhea.css): the native select's wrapper and the Field's three orientations are layout hooks, their classes are in the component
   'cn-native-select-wrapper', 'cn-field-orientation-vertical', 'cn-field-orientation-horizontal', 'cn-field-orientation-responsive',
 ])
+for (const h of N5_HOOKS) HOOKS.add(h) // trace, code-block, questionnaire: gate/pages-n5.ts says why
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
 const MARKERS = /^(group|peer|@container)(\/|$)/
@@ -315,7 +317,7 @@ type Page = (of: (component: string) => Classes, head: string) => string
 const buttonOf = (of: (c: string) => Classes, variant: string, size: string, label: string) =>
   `<button data-slot="button" class="${of('button').variant(variant, size)}">${label}</button>`
 
-export const PAGES: Record<string, { note: string; page: Page }> = {
+export const PAGES: Record<string, { note: string; page: Page; css?: string[] }> = {
   button: {
     note: 'Children 1-6 are the variants at size default, 7-14 the sizes at variant default.',
     page: (of, head) => `${head}
@@ -354,6 +356,8 @@ ${card(true)}
     },
   },
 }
+
+Object.assign(PAGES, N5_PAGES) // trace, code-block, questionnaire: gate/pages-n5.ts
 
 PAGES.kbd = {
   note: 'Children of the column: a single key, a wider single key, a KbdGroup of three keys.',
@@ -546,9 +550,11 @@ export async function build(style: RefStyle, component: string, opts: { src: str
   const html = entry.page((name) => classesOf(readSource(join(registry, `bases/${flavour}/ui/${name}.tsx`)), tools), head)
   if (/\bcn-[\w-]+/.test(html.replace(/<!--[\s\S]*?-->/, ''))) throw new Error(`${component}: a cn-* name is left in the page`)
   // every class of the page must have a rule in the css Tailwind builds from it
-  const theme = themeOf(readFileSync(join(REFERENCE, 'shadcn/theme.css'), 'utf8'), style)
+  // a page that uses utilities the pin has no css for (shimmer, scroll-fade) names the file that holds them (reference/shadcn/): it goes after the theme, as the specs do
+  const theme = [themeOf(readFileSync(join(REFERENCE, 'shadcn/theme.css'), 'utf8'), style), ...(entry.css ?? []).map((f) => readFileSync(join(REFERENCE, 'shadcn', f), 'utf8'))].join('\n')
   const built = await buildReference(html, theme)
-  const esc = (t: string) => t.replace(/[^a-zA-Z0-9_-]/g, (ch) => '\\' + ch)
+  // a non-ASCII character (the removed line's `−`) is a CSS identifier character: Tailwind leaves it unescaped
+  const esc = (t: string) => t.replace(/[^a-zA-Z0-9_\u0080-\uffff-]/g, (ch) => '\\' + ch)
   const tokens = new Set([...html.replace(/<!--[\s\S]*?-->/, '').matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/).filter(Boolean)))
   const missing = [...tokens].filter((tok) => !MARKERS.test(tok) && !built.includes(esc(tok)))
   return { html, missing, dropped: [...tools.dropped] }

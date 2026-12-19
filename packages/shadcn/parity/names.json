@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 93,
-   "partial": 295,
-   "missing": 511,
+   "have": 107,
+   "partial": 356,
+   "missing": 436,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 80,
-    "partial": 248,
-    "missing": 324
+    "have": 94,
+    "partial": 306,
+    "missing": 252
    },
    "component": {
     "have": 13,
-    "partial": 22,
-    "missing": 31,
+    "partial": 25,
+    "missing": 28,
     "not-applicable": 1
    },
    "ai-element": {
@@ -4335,10 +4335,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button",
+   "note": "the docs demo is syntax-highlighted code with actions: the kit draws the same box with plain text (no highlighter)",
    "style": "rhea"
   },
   {
@@ -4360,11 +4360,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "default",
+   "settings": "code = the build output of the example",
+   "note": "",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "code-block-header",
@@ -4385,11 +4390,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "header",
+   "settings": "title=\"Terminal\"; icon=terminal; code = the install output of the example",
+   "note": "",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "code-block-actions",
@@ -4410,10 +4420,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button",
+   "note": "several actions in the header (copy and others): the kit header holds one copy button",
    "style": "rhea"
   },
   {
@@ -4435,11 +4445,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "actions",
+   "settings": "code = the build output of the example",
+   "note": "the actions are always shown: shadcn reveals them on hover and focus-within",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "code-block-line-numbers",
@@ -4460,11 +4475,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "line-numbers",
+   "settings": "line1..line3 = the first lines of the source of the example",
+   "note": "",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "code-block-start-line",
@@ -4485,10 +4505,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "startLine: the kit numbers from 1",
    "style": "rhea"
   },
   {
@@ -4510,10 +4530,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "wrap: a core code text is a pre and never wraps",
    "style": "rhea"
   },
   {
@@ -4535,11 +4555,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "highlighted",
+   "settings": "line1..line3 = the first lines of the source of the example",
+   "note": "",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "code-block-diff",
@@ -4560,11 +4585,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "diff",
+   "settings": "title=\"components/greeting.tsx\"",
+   "note": "",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "code-block-height",
@@ -4585,10 +4615,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "max-h with scroll-fade-y: the kit content grows with its lines",
    "style": "rhea"
   },
   {
@@ -4610,10 +4640,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button",
+   "note": "a show-more control around the block: the kit has none",
    "style": "rhea"
   },
   {
@@ -4635,10 +4665,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button",
+   "note": "a show-more control around the block: the kit has none",
    "style": "rhea"
   },
   {
@@ -4660,11 +4690,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "small",
+   "settings": "title=\"Terminal\"; icon=terminal; code = the install output of the example",
+   "note": "",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "code-block-destructive",
@@ -4685,11 +4720,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "destructive",
+   "settings": "title=\"Error\"; code = the error output of the example",
+   "note": "",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "code-block-trace",
@@ -4710,10 +4750,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: trace",
+   "note": "a code block inside a trace row: no nesting of shadcn.code-block in shadcn.trace",
    "style": "rhea"
   },
   {
@@ -4735,10 +4775,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: tabs",
+   "note": "code blocks in tabs: no nesting of shadcn.code-block in tabs",
    "style": "rhea"
   },
   {
@@ -4760,10 +4800,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, message",
+   "note": "a code block inside a chat message: no nesting in shadcn.message",
    "style": "rhea"
   },
   {
@@ -4785,10 +4825,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "the typeset (prose) variant of a code block: the kit has none",
    "style": "rhea"
   },
   {
@@ -4810,10 +4850,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "RTL preview: core sets direction per site language, not per block",
    "style": "nova"
   },
   {
@@ -4835,10 +4875,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "syntax highlighting is the app's (shiki): the kit draws plain text",
    "style": "rhea"
   },
   {
@@ -4860,10 +4900,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "syntax highlighting is the app's (shiki): the kit draws plain text",
    "style": "rhea"
   },
   {
@@ -4885,10 +4925,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "ANSI colours in terminal output: the kit draws plain text",
    "style": "rhea"
   },
   {
@@ -4910,10 +4950,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button",
+   "note": "streaming code: the kit has no streaming text",
    "style": "rhea"
   },
   {
@@ -4935,10 +4975,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message",
+   "note": "a code block inside rendered markdown: the kit has no markdown renderer for it",
    "style": "rhea"
   },
   {
@@ -4956,10 +4996,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "shadcn.code-block; 8 of 25 previews drawn today; first preview code-block-demo is partial",
    "style": "rhea"
   },
   {
@@ -10833,10 +10873,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "the docs demo has a freeform input and answer shortcuts: the kit has choices, Previous, Next and Submit only, and no step from one question to the next",
    "style": "nova"
   },
   {
@@ -10858,10 +10898,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "multiple",
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "a multiple-selection question on its own: the kit has it as its `multiple` look",
    "style": "nova"
   },
   {
@@ -10883,10 +10923,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "a freeform input among the choices: the kit has none",
    "style": "nova"
   },
   {
@@ -10908,10 +10948,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "a Skip button for an optional question: the kit has none",
    "style": "nova"
   },
   {
@@ -10933,10 +10973,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: native-select",
+   "note": "answer shortcuts (letters or numbers) on the choices: the kit has none",
    "style": "nova"
   },
   {
@@ -10958,10 +10998,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: card",
+   "note": "custom validation and the error text: the kit has none",
    "style": "nova"
   },
   {
@@ -10983,10 +11023,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "controlled navigation (an outside state drives the item): the kit has no steps, a look is one question",
    "style": "nova"
   },
   {
@@ -11008,10 +11048,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button",
+   "note": "defaults that resume a half-answered flow: the kit starts empty",
    "style": "nova"
   },
   {
@@ -11033,10 +11073,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "conditional items that appear after an answer: the kit has a fixed flow",
    "style": "nova"
   },
   {
@@ -11058,10 +11098,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "the navigation state read out beside the questionnaire: the kit has no readout",
    "style": "nova"
   },
   {
@@ -11083,10 +11123,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "a custom progress text: the kit draws \"Question N of 3\"",
    "style": "nova"
   },
   {
@@ -11108,10 +11148,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "animated items between questions: the kit switches at once",
    "style": "nova"
   },
   {
@@ -11133,10 +11173,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: card",
+   "note": "the questionnaire inside a Card: the kit card has no content slot for a block",
    "style": "nova"
   },
   {
@@ -11158,10 +11198,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, dialog",
+   "note": "the questionnaire inside a Dialog: no nesting of shadcn.questionnaire in shadcn.dialog",
    "style": "nova"
   },
   {
@@ -11179,10 +11219,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "shadcn.questionnaire; 0 of 14 previews drawn today; first preview questionnaire-demo is partial",
    "style": "nova"
   },
   {
@@ -14206,10 +14246,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: code-block",
+   "note": "the docs demo composes a whole turn (lines, a collapsible and other AI Elements); the kit has trace lines and the collapsible row, not the other parts",
    "style": "rhea"
   },
   {
@@ -14231,11 +14271,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "line",
+   "settings": "title=\"Searched for minimumReleaseAge\"; icon=search",
+   "note": "",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "trace-status",
@@ -14256,11 +14301,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "line",
+   "settings": "four lines in a column (gap 8): status=none (title=\"Searched for minimumReleaseAge\"), status=running (title=\"Running pnpm build\", icon=terminal), status=error (title=\"Failed to run pnpm lint\", icon=terminal), status=pending (title=\"Run pnpm test\", icon=terminal)",
+   "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "trace-description",
@@ -14281,11 +14331,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "with-description",
+   "settings": "title=\"Edited trace.tsx\"; description=\"+12 -3\"; icon=file",
+   "note": "",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "trace-collapsible",
@@ -14306,11 +14361,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: code-block",
-   "style": "rhea"
+   "status": "have",
+   "look": "collapsible",
+   "settings": "summary=\"Ran node --version\"; detail=\"v24.18.0\"; icon=terminal",
+   "note": "",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "trace-open",
@@ -14331,10 +14391,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button; parts the kit lacks: code-block",
+   "note": "defaultOpen / open: the kit row starts closed (the state's initial is off) and has no setting that starts it open",
    "style": "rhea"
   },
   {
@@ -14356,11 +14416,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "link",
+   "settings": "summary=\"Install Astro\"; link=https://docs.astro.build",
+   "note": "the arrow is an icon after the title; the \"(opens in a new tab)\" sr-only text and target=_blank are not written (a button link opens in the same tab)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "trace-dialog",
@@ -14381,10 +14446,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: dialog",
+   "note": "a trace line opens a Dialog: no nesting of shadcn.trace in shadcn.dialog",
    "style": "rhea"
   },
   {
@@ -14406,10 +14471,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: sheet",
+   "note": "a trace line opens a Sheet: the kit has no sheet",
    "style": "rhea"
   },
   {
@@ -14431,11 +14496,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "rhea"
+   "status": "have",
+   "look": "group",
+   "settings": "title=\"Searched for minimumReleaseAge\"; title2=\"Read package.json\"; title3=\"Ran pnpm install\"",
+   "note": "",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "trace-sources",
@@ -14456,10 +14526,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "a trace of sources composed with other AI Elements the kit does not have",
    "style": "rhea"
   },
   {
@@ -14481,10 +14551,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: badge; parts the kit lacks: code-block",
+   "note": "a chain of thought composed with a component the kit does not have",
    "style": "rhea"
   },
   {
@@ -14506,10 +14576,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: code-block, sheet",
+   "note": "a commit trace composed with a component the kit does not have",
    "style": "rhea"
   },
   {
@@ -14531,10 +14601,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: code-block",
+   "note": "a whole agent turn composed with chat components the kit does not have",
    "style": "rhea"
   },
   {
@@ -14556,10 +14626,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message",
+   "note": "a reasoning trace that streams: the kit has no streaming text",
    "style": "rhea"
   },
   {
@@ -14581,10 +14651,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: code-block",
+   "note": "a tool call composed with a component the kit does not have",
    "style": "rhea"
   },
   {
@@ -14602,10 +14672,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.trace",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "shadcn.trace; 6 of 16 previews drawn today; first preview trace-demo is partial",
    "style": "rhea"
   },
   {
@@ -15065,7 +15135,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: badge, bubble, button, message; parts the kit lacks: code-block, trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: badge, bubble, button, code-block, message, trace",
    "style": "rhea"
   },
   {
@@ -15086,7 +15156,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: badge, bubble, button, code-block, message, trace. The kit has: badge, bubble, button, message; it lacks: code-block, trace",
+   "note": "an AI Element is a composition; no block. Built from: badge, bubble, button, code-block, message, trace. The kit has: badge, bubble, button, code-block, message, trace; it lacks: none",
    "style": "rhea"
   },
   {
@@ -15111,7 +15181,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, empty, input-group, message; parts the kit lacks: code-block, dropdown-menu, message-scroller, tooltip, trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, empty, input-group, message, trace; parts the kit lacks: dropdown-menu, message-scroller, tooltip",
    "style": "rhea"
   },
   {
@@ -15132,7 +15202,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, dropdown-menu, empty, input-group, message, message-scroller, tooltip, trace. The kit has: bubble, button, empty, input-group, message; it lacks: code-block, dropdown-menu, message-scroller, tooltip, trace",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, dropdown-menu, empty, input-group, message, message-scroller, tooltip, trace. The kit has: bubble, button, code-block, empty, input-group, message, trace; it lacks: dropdown-menu, message-scroller, tooltip",
    "style": "rhea"
   },
   {
@@ -15203,7 +15273,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, item, message; parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, item, message, trace",
    "style": "rhea"
   },
   {
@@ -15224,7 +15294,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, item, message, trace. The kit has: bubble, button, item, message; it lacks: trace",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, item, message, trace. The kit has: bubble, button, item, message, trace; it lacks: none",
    "style": "rhea"
   },
   {
@@ -15479,7 +15549,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message, trace",
    "style": "rhea"
   },
   {
@@ -15504,7 +15574,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: trace",
    "style": "rhea"
   },
   {
@@ -15525,7 +15595,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message; it lacks: trace",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message, trace; it lacks: none",
    "style": "rhea"
   },
   {
@@ -15596,7 +15666,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message, trace",
    "style": "rhea"
   },
   {
@@ -15621,7 +15691,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: trace",
    "style": "rhea"
   },
   {
@@ -15642,7 +15712,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message; it lacks: trace",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message, trace; it lacks: none",
    "style": "rhea"
   },
   {
@@ -15667,7 +15737,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message, trace",
    "style": "rhea"
   },
   {
@@ -15692,7 +15762,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: trace",
    "style": "rhea"
   },
   {
@@ -15713,7 +15783,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message; it lacks: trace",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message, trace; it lacks: none",
    "style": "rhea"
   },
   {
@@ -15738,7 +15808,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message, trace",
    "style": "rhea"
   },
   {
@@ -15759,7 +15829,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message; it lacks: trace",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message, trace; it lacks: none",
    "style": "rhea"
   },
   {
@@ -15784,7 +15854,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: code-block, trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace",
    "style": "rhea"
   },
   {
@@ -15809,7 +15879,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: trace",
    "style": "rhea"
   },
   {
@@ -15830,7 +15900,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace. The kit has: bubble, button, message; it lacks: code-block, trace",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace. The kit has: bubble, button, code-block, message, trace; it lacks: none",
    "style": "rhea"
   },
   {
@@ -15855,7 +15925,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: code-block, trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace",
    "style": "rhea"
   },
   {
@@ -15880,7 +15950,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: trace",
    "style": "rhea"
   },
   {
@@ -15905,7 +15975,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: badge; parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: badge, trace",
    "style": "rhea"
   },
   {
@@ -15926,7 +15996,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace, badge. The kit has: bubble, button, message, badge; it lacks: code-block, trace",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace, badge. The kit has: bubble, button, code-block, message, trace, badge; it lacks: none",
    "style": "rhea"
   },
   {
@@ -15997,7 +16067,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message, trace",
    "style": "rhea"
   },
   {
@@ -16018,7 +16088,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message; it lacks: trace",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message, trace; it lacks: none",
    "style": "rhea"
   },
   {
@@ -16043,7 +16113,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: code-block, trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace",
    "style": "rhea"
   },
   {
@@ -16068,7 +16138,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: code-block, trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: code-block, trace",
    "style": "rhea"
   },
   {
@@ -16089,7 +16159,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace. The kit has: bubble, button, message; it lacks: code-block, trace",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace. The kit has: bubble, button, code-block, message, trace; it lacks: none",
    "style": "rhea"
   },
   {
@@ -16114,7 +16184,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: code-block, trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace",
    "style": "rhea"
   },
   {
@@ -16139,7 +16209,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: code-block, trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: code-block, trace",
    "style": "rhea"
   },
   {
@@ -16160,7 +16230,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace. The kit has: bubble, button, message; it lacks: code-block, trace",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace. The kit has: bubble, button, code-block, message, trace; it lacks: none",
    "style": "rhea"
   },
   {
@@ -16185,7 +16255,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: code-block, trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace",
    "style": "rhea"
   },
   {
@@ -16210,7 +16280,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit lacks: code-block, trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: code-block, trace",
    "style": "rhea"
   },
   {
@@ -16235,7 +16305,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: code-block, sheet, trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace; parts the kit lacks: sheet",
    "style": "rhea"
   },
   {
@@ -16260,7 +16330,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, item, message; parts the kit lacks: trace",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, item, message, trace",
    "style": "rhea"
   },
   {
@@ -16281,7 +16351,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace, sheet, item. The kit has: bubble, button, message, item; it lacks: code-block, trace, sheet",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace, sheet, item. The kit has: bubble, button, code-block, message, trace, item; it lacks: sheet",
    "style": "rhea"
   },
   {
@@ -17116,10 +17186,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "This is the questionnaire example questionnaire-demo, which this page also shows. the docs demo has a freeform input and answer shortcuts: the kit has choices, Previous, Next and Submit only, and no step from one question to the next",
    "style": "nova"
   },
   {
@@ -17135,10 +17205,10 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.trace",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the trace example trace-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message; parts the kit lacks: code-block",
+   "note": "This is the trace example trace-demo, which this page also shows. the docs demo composes a whole turn (lines, a collapsible and other AI Elements); the kit has trace lines and the collapsible row, not the other parts",
    "style": "rhea"
   },
   {
@@ -17154,10 +17224,10 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.code-block",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the code-block example code-block-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button",
+   "note": "This is the code-block example code-block-demo, which this page also shows. the docs demo is syntax-highlighted code with actions: the kit draws the same box with plain text (no highlighter)",
    "style": "rhea"
   },
   {
@@ -17176,7 +17246,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "This is the chat example chat-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, empty, input-group, message; parts the kit lacks: code-block, dropdown-menu, message-scroller, tooltip, trace",
+   "note": "This is the chat example chat-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, empty, input-group, message, trace; parts the kit lacks: dropdown-menu, message-scroller, tooltip",
    "style": "rhea"
   },
   {
@@ -18087,10 +18157,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "This is the questionnaire example questionnaire-demo, which this page also shows. the docs demo has a freeform input and answer shortcuts: the kit has choices, Previous, Next and Submit only, and no step from one question to the next",
    "style": "nova"
   },
   {
@@ -18106,10 +18176,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "multiple",
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-multiple, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "This is the questionnaire example questionnaire-multiple, which this page also shows. a multiple-selection question on its own: the kit has it as its `multiple` look",
    "style": "nova"
   },
   {
@@ -18125,10 +18195,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-freeform, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "This is the questionnaire example questionnaire-freeform, which this page also shows. a freeform input among the choices: the kit has none",
    "style": "nova"
   },
   {
@@ -18144,10 +18214,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-skip, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "This is the questionnaire example questionnaire-skip, which this page also shows. a Skip button for an optional question: the kit has none",
    "style": "nova"
   },
   {
@@ -18163,10 +18233,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-shortcuts, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: native-select",
+   "note": "This is the questionnaire example questionnaire-shortcuts, which this page also shows. answer shortcuts (letters or numbers) on the choices: the kit has none",
    "style": "nova"
   },
   {
@@ -18182,10 +18252,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-validation, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: card",
+   "note": "This is the questionnaire example questionnaire-validation, which this page also shows. custom validation and the error text: the kit has none",
    "style": "nova"
   },
   {
@@ -18201,10 +18271,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-controlled, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "This is the questionnaire example questionnaire-controlled, which this page also shows. controlled navigation (an outside state drives the item): the kit has no steps, a look is one question",
    "style": "nova"
   },
   {
@@ -18220,10 +18290,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-resume, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button",
+   "note": "This is the questionnaire example questionnaire-resume, which this page also shows. defaults that resume a half-answered flow: the kit starts empty",
    "style": "nova"
   },
   {
@@ -18239,10 +18309,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-conditional, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "This is the questionnaire example questionnaire-conditional, which this page also shows. conditional items that appear after an answer: the kit has a fixed flow",
    "style": "nova"
   },
   {
@@ -18258,10 +18328,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-navigation-state, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "This is the questionnaire example questionnaire-navigation-state, which this page also shows. the navigation state read out beside the questionnaire: the kit has no readout",
    "style": "nova"
   },
   {
@@ -18277,10 +18347,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-progress, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "This is the questionnaire example questionnaire-progress, which this page also shows. a custom progress text: the kit draws \"Question N of 3\"",
    "style": "nova"
   },
   {
@@ -18296,10 +18366,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-animated, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "This is the questionnaire example questionnaire-animated, which this page also shows. animated items between questions: the kit switches at once",
    "style": "nova"
   },
   {
@@ -18315,10 +18385,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-card, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: card",
+   "note": "This is the questionnaire example questionnaire-card, which this page also shows. the questionnaire inside a Card: the kit card has no content slot for a block",
    "style": "nova"
   },
   {
@@ -18334,10 +18404,10 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-dialog, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, dialog",
+   "note": "This is the questionnaire example questionnaire-dialog, which this page also shows. the questionnaire inside a Dialog: no nesting of shadcn.questionnaire in shadcn.dialog",
    "style": "nova"
   },
   {
