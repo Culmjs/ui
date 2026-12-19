@@ -39,6 +39,7 @@ const KIT: Record<string, Kit> = {
   button: ['shadcn.button'],
   'button-group': ['shadcn.button-group'],
   card: ['shadcn.card'],
+  carousel: ['shadcn.carousel'],
   checkbox: ['shadcn.checkbox'],
   collapsible: ['shadcn.collapsible'],
   dialog: ['shadcn.dialog'],
@@ -59,22 +60,26 @@ const KIT: Record<string, Kit> = {
   progress: ['shadcn.progress'],
   'radio-group': ['shadcn.radio-group'],
   skeleton: ['shadcn.skeleton'],
+  slider: ['shadcn.slider'],
+  sonner: ['shadcn.sonner'],
   spinner: ['shadcn.spinner'],
   switch: ['shadcn.switch'],
   table: ['shadcn.table'],
+  tabs: ['shadcn.tabs'],
   textarea: ['shadcn.textarea'],
+  toggle: ['shadcn.toggle'],
+  'toggle-group': ['shadcn.toggle-group'],
+  // the loading toast, open at load: its spinner turns (the reference's animate-spin)
+  toast: ['shadcn.toast', { type: 'loading', open: true }],
 }
-// no kit block, so no kit page: the page is not paired (gap range-input, __tests__/slider.spec.ts)
-const UNPAIRED = ['slider']
-const FORM_BLOCKS = ['shadcn.checkbox', 'shadcn.field', 'shadcn.input', 'shadcn.input-group', 'shadcn.native-select', 'shadcn.radio-group', 'shadcn.switch', 'shadcn.textarea']
+// a reference page with no kit block: none since the slider (W2 t1)
+const UNPAIRED: string[] = []
+const FORM_BLOCKS = ['shadcn.slider', 'shadcn.checkbox', 'shadcn.field', 'shadcn.input', 'shadcn.input-group', 'shadcn.native-select', 'shadcn.radio-group', 'shadcn.switch', 'shadcn.textarea']
 
 // page -> [gap name, what is missing]. A gap has its todo (here or in the spec that names it), a SOURCE.md bullet, a README mark and a bullet in the stable plan (R1).
-// the tick boxes are the browser's own boxes: there is no border or ring of shadcn's to fade, and the switch has no thumb to slide
-const tick: [string, string] = ['native-appearance', 'the native box has no drawn border or ring to fade (shadcn: checkbox transition-shadow, radio transition-[color,box-shadow])']
+// the tick controls are drawn since W2 t1 (core 1.5): their fade and the switch's slide are measured, so no gap is left here
 const GAPS: Record<string, [name: string, missing: string]> = {
-  checkbox: tick,
-  'radio-group': tick,
-  switch: ['native-appearance', 'the thumb slides (shadcn: transition-transform on the thumb, transition-all on the track); the kit has a native tick box with no thumb'],
+  slider: ['slider-thumb', "the thumb's ring fades in on hover and focus (transition-[color,box-shadow]); core's range thumb has a fixed ring and no hover or focus layer"],
 }
 
 // pages whose markup has animate-in/out or animate-accordion-*: the reference never plays them (theme.css has no tw-animate-css), so the gap is named here, and a page of that kind with no name fails

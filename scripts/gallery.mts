@@ -131,8 +131,9 @@ for (const lk of ['default', 'still']) {
   root.state[0].initial = 'on'
   add({ c, words: `sample: open (${lk})`, tree: root })
 }
-const NOTE = 'opened by the gallery: core has no static open dialog'
-const OVERLAYS = ['shadcn.dialog', 'shadcn.alert-dialog']
+const NOTE = 'opened by the gallery: core has no static open dialog; a toast has its open switch on'
+const POPUPS = ['shadcn.toast', 'shadcn.sonner'] // a manual popover: its `open` switch shows it at load, so an open page needs no click (the click on its trigger is then a no-op)
+const OVERLAYS = ['shadcn.dialog', 'shadcn.alert-dialog', ...POPUPS]
 const overlays: [string, Comp, string][] = [] // block, composition, label
 const opened = (block: string) => {
   n++
@@ -140,6 +141,10 @@ const opened = (block: string) => {
 }
 opened('shadcn.dialog')
 opened('shadcn.alert-dialog')
+for (const b of POPUPS) {
+  n++
+  overlays.push([b, { block: b, look: 'default', id: `s${n}`, open: true }, `sample: open (default) · ${NOTE}`])
+}
 // (the variant settings only show on the buttons inside the open dialog: every value of each is one of the compositions, drawn open by the rule below)
 // A closed dialog draws only its trigger. So a cell whose settings do not change the trigger would look the same as the plain one: it is drawn open instead, on a page of its own;
 // a cell that changes the trigger stays on the closed page (and a cell that changes both is on both).
@@ -160,7 +165,9 @@ for (const block of OVERLAYS) {
     if (Object.keys(own).length === 0 || triggerChanged(own)) closed.push(cell)
     // node ids are unique across the site: a cell on both pages gets another id on the open one
     const both = closed.includes(cell)
-    if (Object.keys(own).length) overlays.push([block, both ? { ...cell.c, id: `${cell.c.id}o` } : cell.c, `${cell.words} · open · ${NOTE}`])
+    // a popup's text settings change words, not what it looks like: they stay a sample of the one closed page; the select and switch settings each get an open page
+    const textOnly = POPUPS.includes(block) && Object.keys(own).every((k) => ['label', 'title', 'description', 'actionLabel'].includes(k))
+    if (Object.keys(own).length && !textOnly) overlays.push([block, { ...(both ? { ...cell.c, id: `${cell.c.id}o` } : cell.c), ...(POPUPS.includes(block) ? { open: true } : {}) }, `${cell.words} · open · ${NOTE}`])
   }
   cells.set(block, closed)
 }

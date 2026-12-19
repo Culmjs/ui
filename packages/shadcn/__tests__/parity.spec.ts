@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import ui from '../src/index.ts'
+import ui, { makePlugin } from '../src/index.ts'
 import { previewNames } from '../../../scripts/parity/base-order.mjs'
 import { stylesBuilt } from '../../../scripts/parity/styles-built.mjs'
 
@@ -48,9 +48,10 @@ test('parity: no two rows are the same cell', () => {
 
 test('parity: a `have` row names a registered block and, when it names a look, a look that block has', () => {
   for (const r of names.rows.filter((x) => x.status === 'have')) {
-    const b = blocks.get(r.kitId ?? '')
-    assert.ok(b, `${who(r)} is have, but the plug-in registers no block "${r.kitId}"`)
-    if (r.look) assert.ok(b.looks.some((l) => l.id === r.look), `${who(r)} is have with look "${r.look}", but ${r.kitId} has only ${b.looks.map((l) => l.id).join(', ')}`)
+    assert.ok(blocks.get(r.kitId ?? ''), `${who(r)} is have, but the plug-in registers no block "${r.kitId}"`)
+    // the look is the one the block has in the style shadcn shows the row in (the toggle group's vertical look is Nova's and Rhea's: New York's toggle-group has no orientation)
+    const b = (r.style === 'nova' || r.style === 'rhea' ? makePlugin(r.style).blocks! : ui.blocks!).find((x) => x.id === r.kitId)!
+    if (r.look) assert.ok(b.looks.some((l) => l.id === r.look), `${who(r)} is have with look "${r.look}", but ${r.kitId} has only ${b.looks.map((l) => l.id).join(', ')} in ${r.style ?? 'new-york'}`)
   }
 })
 
@@ -99,7 +100,8 @@ test('parity: one example name has one status and one kitId on every page it is 
 
 // The names themselves, not only how many: a name that is renamed, dropped, duplicated at another order or moved to another page changes this.
 // To see what moved, regenerate (scripts/parity/README.md) and read `git diff packages/shadcn/parity/names.json`. Change the hash on purpose only.
-const NAMES_SHA256 = '04856b38712e6692a262fc2ce512c709d2c9df9070c63277f8f07b7358be81f7'
+// Wave 2 t1: moved because the status of the slider's 8 rows (the page, demo and disabled to have, the other five to partial) and of the radio group's and the switch's 7 rows (partial to have) moved, on top of s3's and n4's rows
+const NAMES_SHA256 = '87508bf63af3e7f22c8949d56fe31ce9b3db259d55aa6cdb7c6809c5af1474c3'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -107,11 +109,11 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 93, partial: 295, missing: 511, 'not-applicable': 36 }
+const BY_STATUS = { have: 132, partial: 307, missing: 460, 'not-applicable': 36 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
-  preview: { have: 80, partial: 248, missing: 324 },
-  component: { have: 13, partial: 22, missing: 31, 'not-applicable': 1 },
+  preview: { have: 111, partial: 261, missing: 280 },
+  component: { have: 21, partial: 21, missing: 24, 'not-applicable': 1 },
   'ai-element': { missing: 21 },
   block: { missing: 27, 'not-applicable': 9 },
   chart: { missing: 70 },
@@ -145,9 +147,9 @@ test('parity: every row has a place in nav (its section and page), and every pag
 
 // The style shadcn shows a row in (nova, rhea, new-york) against the styles the kit draws its block in (scripts/parity/styles-built.mjs).
 // A built example counts as built only when the kit draws it in the style shadcn shows. These numbers move on purpose: when a block gains a style, or a page changes its style.
-const HAVE_BY_STYLE = { preview: { nova: 71, rhea: 4, 'new-york': 5 }, component: { nova: 13 } }
-const HAVE_MATCHING = 42 // the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card), plus the New York rows
-const HAVE_OTHER_STYLE = 51
+const HAVE_BY_STYLE = { preview: { nova: 100, rhea: 4, 'new-york': 7 }, component: { nova: 21 } }
+const HAVE_MATCHING = 100 // the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card; W2 s3: typography, whose 13 examples are the same classes in every style; W2 n4: carousel, sonner and toast (15 rows); W3 e3: attachment, attachment-group, bubble, message; W2 t1: checkbox, radio-group, switch, slider), plus the New York rows
+const HAVE_OTHER_STYLE = 32
 const have = names.rows.filter((r) => r.status === 'have')
 const matches = (r: Row) => r.style === null || (r.builtIn ?? []).includes(r.style)
 test('parity: every row has a style, and a built row lists the styles the kit draws it in', () => {

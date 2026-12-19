@@ -13,11 +13,14 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildReference } from './build-reference.ts'
+import { CHAT_PAGES } from './chat-pages.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const REFERENCE = join(here, 'reference')
 export const STYLES = ['nova', 'rhea'] as const
 export type RefStyle = (typeof STYLES)[number]
+/** A page can also be made for New York, from `registry/new-york-v4/ui/<component>.tsx` with no style css (a component shadcn's new-york-v4 has, such as the carousel and sonner): it goes beside the hand-written New York pages in `reference/shadcn/`. */
+export type PageStyle = RefStyle | 'new-york'
 type Flavour = 'base' | 'radix'
 
 /** `cn-*` names that have no rule in a style on purpose: hooks with no classes, and markers the shadcn CLI rewrites. A name with no rule that is not listed here is a typo, and the generator refuses it. */
@@ -27,6 +30,10 @@ const HOOKS = new Set([
   'cn-accordion', 'cn-accordion-trigger-icon',
   // no rule in nova or rhea (read style-nova.css and style-rhea.css): the native select's wrapper and the Field's three orientations are layout hooks, their classes are in the component
   'cn-native-select-wrapper', 'cn-field-orientation-vertical', 'cn-field-orientation-horizontal', 'cn-field-orientation-responsive',
+  // tabs: the list's two variants name a hook for the CLI; the classes (bg-muted, gap-1 bg-transparent) are in tabs.tsx itself
+  'cn-tabs-list-variant-default', 'cn-tabs-list-variant-line',
+  // the attachment's icon media and its action (a Button with its own classes) have no rule in nova or rhea
+  'cn-attachment-media-variant-icon', 'cn-attachment-action',
 ])
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
@@ -87,16 +94,20 @@ function loadTs(): any {
 }
 
 export type CvaTable = { base: string; variants: Record<string, Record<string, string>> }
+/** A ternary of two strings inside `cn()`: `orientation === "horizontal" ? "pl-4" : "pt-4"`. `test` is the condition's source text. */
+export type Cond = { test: string; yes: string; no: string }
 export type Slot = {
-  /** the class strings of its cn() (or of a plain `className="..."`), in source order */
+  /** the class strings of its cn() (or of a plain `className="..."`), in source order; a ternary's strings are not in it */
   classes: string
+  /** the arguments of its cn() in order, where one of them is a ternary of two strings: asking for the slot then needs `when` (`slot(name, nth, { [test]: true })`) */
+  conds?: (string | Cond)[]
   attrs: Record<string, string>
   /** the name of the cva whose result the part takes (`cn(itemVariants({ ... }), className)`); its classes depend on the arguments, so `slot()` refuses it */
   via?: string
   /** the part has no className at all (a Root, a Portal, a Trigger): it adds no class */
   bare?: boolean
 }
-type Got = { classes: string; via?: string; bare?: boolean }
+type Got = { classes: string; via?: string; bare?: boolean; conds?: (string | Cond)[] }
 export type Source = {
   file: string
   /** by data-slot: one part, or more where the same slot is on several elements (the Close button and the X of a dialog) */
@@ -152,19 +163,21 @@ export function readSource(file: string, opts: { strict?: boolean } = {}): Sourc
 
   // cn(...): strings and `className` only. Another cva's call is a `via`; anything else (a condition, an object, a template) is a problem.
   const readCn = (call: any, slot: string): Got | undefined => {
-    const parts: string[] = []
+    const parts: (string | Cond)[] = []
     let via: string | undefined
     for (const a of call.arguments) {
       const s = str(a)
       if (s !== undefined) parts.push(s)
       else if (ts.isIdentifier(a) && a.text === 'className') continue
       else if (ts.isCallExpression(a) && callee(a)?.endsWith('Variants')) via = callee(a)
+      else if (ts.isConditionalExpression(a) && str(a.whenTrue) !== undefined && str(a.whenFalse) !== undefined) parts.push({ test: a.condition.getText(sf), yes: str(a.whenTrue)!, no: str(a.whenFalse)! })
       else {
         const cond = ts.isConditionalExpression(a) || (ts.isBinaryExpression(a) && /&&|\|\||\?\?/.test(a.operatorToken.getText(sf)))
         return void problem(`slot "${slot}"`, `cn() holds ${cond ? 'a condition' : `a ${ts.SyntaxKind[a.kind]}`}: ${a.getText(sf).slice(0, 60)}`, `slot:${slot}`)
       }
     }
-    return { classes: parts.join(' '), via }
+    const strings = parts.filter((p): p is string => typeof p === 'string')
+    return { classes: strings.join(' '), via, ...(strings.length === parts.length ? {} : { conds: parts }) }
   }
   const classOf = (expr: any, slot: string): Got | undefined => {
     const s = str(expr)
@@ -193,7 +206,10 @@ export function readSource(file: string, opts: { strict?: boolean } = {}): Sourc
         const init = ds.initializer
         const slot = str(init) ?? (init && ts.isJsxExpression(init) ? str(init.expression) : undefined)
         // a part drawn through another element's `render` prop (Base UI): its classes sit on the render prop's element or on its parent, which the reader does not follow
-        let drawn = !!attr('render')
+        // `render={render}` hands the part's own className to the element a default parameter names (Base UI merges it onto that element): the classes are read as any part's, and the recipe adds the rendered element's own (`of('button').variant(...)`)
+        const renderAttr = attr('render')
+        const passed = renderAttr?.initializer && ts.isJsxExpression(renderAttr.initializer) && renderAttr.initializer.expression && ts.isIdentifier(renderAttr.initializer.expression) && renderAttr.initializer.expression.text === 'render'
+        let drawn = !!renderAttr && !passed
         for (let p = n.parent; p && !drawn; p = p.parent) drawn = ts.isJsxAttribute(p) && p.name.getText(sf) === 'render'
         if (slot === undefined) problem('a data-slot', `is not a string literal: ${ds.getText(sf)}`, 'slot:?')
         else if (drawn) problem(`slot "${slot}"`, 'is drawn through a render prop, so its classes are on another element', `slot:${slot}`)
@@ -229,12 +245,20 @@ export function readSource(file: string, opts: { strict?: boolean } = {}): Sourc
 
 // ---------- expansion ----------
 type Tools = { rules: Map<string, string>; merge: (s: string) => string; dropped: Set<string> }
+/** Where cn() and the site's css differ: the site applies a style rule as css, where `leading-snug text-sm` keeps the 1.375 line (text-sm's own line height defers to --tw-leading), but tailwind-merge lets the later `text-sm` drop `leading-snug`. A bare `leading-*` written before a bare text size in one rule is moved last, so the merge keeps it (today only `.cn-field-title`, nova and rhea). The site wins: the reference is what shadcn's site draws. */
+const SIZE = /^text-(xs|sm|base|lg|xl|\d+xl)$/
+function siteOrder(rule: string): string {
+  const toks = rule.split(/\s+/).filter(Boolean)
+  const lead = toks.findIndex((x) => /^leading-/.test(x))
+  if (lead < 0 || !toks.some((x, i) => i > lead && SIZE.test(x))) return rule // only a leading-* written before a text size conflicts
+  return [...toks.filter((x) => !/^leading-/.test(x)), ...toks.filter((x) => /^leading-/.test(x))].join(' ')
+}
 /** Replace each `cn-*` name by its @apply list. A name with no rule is dropped when it is a known hook and refused otherwise. */
 export function expand(classes: string, t: Tools): string {
   const out: string[] = []
   for (const tok of classes.split(/\s+/).filter(Boolean)) {
     if (!tok.startsWith('cn-')) out.push(tok)
-    else if (t.rules.has(tok)) out.push(t.rules.get(tok)!)
+    else if (t.rules.has(tok)) out.push(siteOrder(t.rules.get(tok)!))
     else if (HOOKS.has(tok)) t.dropped.add(tok)
     else throw new Error(`${tok} has no rule in the style and is not a known hook`)
   }
@@ -247,8 +271,8 @@ export type Classes = {
   variant(variant: string, size: string, cvaName?: string): string
   /** a cva table by its const name (the only one when the file has one): `picks` is `{ group: value }` */
   cva(cvaName: string | undefined, picks: Record<string, string>): string
-  /** the classes of a part; `nth` picks one where several parts share the data-slot and differ */
-  slot(slot: string, nth?: number): string
+  /** the classes of a part; `nth` picks one where several parts share the data-slot and differ; `when` says which way each ternary of its cn() goes (`{ 'orientation === "horizontal"': true }`) */
+  slot(slot: string, nth?: number, when?: Record<string, boolean>): string
   attrs(slot: string, nth?: number): string
   /** A part that is not a data-slot (a wrapper `<div className="cn-x ...">`): its hand-copied class string with the `cn-*` names replaced and merged, as a slot's would be. */
   expand(classes: string): string
@@ -288,10 +312,18 @@ export function classesOf(src: Source, t: Tools): Classes {
       })
       return expand([c.base, ...parts].join(' '), t)
     },
-    slot(slot, nth) {
+    slot(slot, nth, when) {
       const s = slotOf(slot, nth)
       if (s.via) throw new Error(`${here}: slot "${slot}" takes the classes of ${s.via}(...): ask for them with cva()`)
-      return expand(s.classes, t)
+      if (!s.conds) return expand(s.classes, t)
+      const picked = s.conds.map((p) => {
+        if (typeof p === 'string') return p
+        const way = when?.[p.test]
+        if (way === undefined) throw new Error(`${here}: slot "${slot}": cn() holds a condition (${p.test}): say which way it goes with slot("${slot}", ${nth ?? 'undefined'}, { ${JSON.stringify(p.test)}: true })`)
+        return way ? p.yes : p.no
+      })
+      for (const k of Object.keys(when ?? {})) if (!s.conds.some((p) => typeof p !== 'string' && p.test === k)) throw new Error(`${here}: slot "${slot}" has no condition ${JSON.stringify(k)} (has: ${s.conds.filter((p) => typeof p !== 'string').map((p) => (p as Cond).test).join(', ')})`)
+      return expand(picked.join(' '), t)
     },
     attrs(slot, nth) {
       return Object.entries(slotOf(slot, nth).attrs).map(([k, v]) => ` ${k}="${v}"`).join('')
@@ -311,11 +343,13 @@ const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'li
 const SIZES = ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg']
 
 /** `of(name)` reads the class strings of another component of the same flavour (a card's footer holds a button). */
-type Page = (of: (component: string) => Classes, head: string) => string
+export type Page = (of: (component: string) => Classes, head: string, style: PageStyle, nyOf: (component: string) => Classes) => string
 const buttonOf = (of: (c: string) => Classes, variant: string, size: string, label: string) =>
   `<button data-slot="button" class="${of('button').variant(variant, size)}">${label}</button>`
 
-export const PAGES: Record<string, { note: string; page: Page }> = {
+/** `source`: the component whose source the page reads, when the kit block is a part of it or the page's name is not its own (field-text and field-separator are parts of field; attachment-sizes is attachment.tsx). `from`: the first line of the head comment, for a page that is not read from a Base source (typography: the examples' classes, verbatim, in every style). `css`: a file of `reference/shadcn/` added to the theme the page's css is built from. `nyRules`: New York only, the `cn-*` rules of a component new-york-v4 has no file for (the toast): what the page draws for them, with no source behind it. */
+export type PageEntry = { note: string; page: Page; source?: string; from?: string; css?: string; nyRules?: Record<string, string> }
+export const PAGES: Record<string, PageEntry> = {
   button: {
     note: 'Children 1-6 are the variants at size default, 7-14 the sizes at variant default.',
     page: (of, head) => `${head}
@@ -472,6 +506,98 @@ ${cell(3, ' data-invalid="true"', ' aria-invalid="true"')}
 }
 
 
+// ---------- the table, and the text parts of a Field (field-text, field-separator): the cells are the new-york pages' (table.html, field-parts.html) ----------
+const INVOICES: [string, string, string, string][] = [['INV001', 'Paid', 'Credit Card', '$250.00'], ['INV002', 'Pending', 'PayPal', '$150.00'], ['INV003', 'Unpaid', 'Bank Transfer', '$350.00']]
+PAGES.table = {
+  note: `table-demo.tsx with its first three invoices (the demo's \`w-[100px]\` on the first head, \`text-right\` on the last head and cell of a row, \`font-medium\` on the first cell).
+     Children of the column, in order: 1 header and three rows; 2 the same with a caption and a footer (Total, colSpan 3, and $750.00); 3 the first with its second row data-state="selected". The hover cell of the gate is the second row of child 1.`,
+  page: (of, head) => {
+    const t = of('table')
+    const part = (tag: string, slot: string, inner: string, extra = '', merged?: string) => `<${tag} data-slot="${slot}"${extra} class="${merged ?? t.slot(slot)}">${inner}</${tag}>`
+    const row = (inner: string, selected = false) => part('tr', 'table-row', inner, selected ? ' data-state="selected"' : '')
+    const th = (words: string, extra = '') => part('th', 'table-head', words, '', extra ? t.merge(t.slot('table-head'), extra) : undefined)
+    const td = (words: string, extra = '', attrs = '') => part('td', 'table-cell', words, attrs, extra ? t.merge(t.slot('table-cell'), extra) : undefined)
+    const header = part('thead', 'table-header', row(`${th('Invoice', 'w-[100px]')}${th('Status')}${th('Method')}${th('Amount', 'text-right')}`))
+    const body = (selected: boolean) =>
+      part('tbody', 'table-body', INVOICES.map(([a, b, m, n], i) => row(`${td(a, 'font-medium')}${td(b)}${td(m)}${td(n, 'text-right')}`, selected && i === 1)).join(''))
+    const footer = part('tfoot', 'table-footer', row(`${td('Total', '', ' colspan="3"')}${td('$750.00', 'text-right')}`))
+    const caption = part('caption', 'table-caption', 'A list of your recent invoices.')
+    const table = (inner: string) => part('div', 'table-container', `<table data-slot="table" class="${t.slot('table')}">${inner}</table>`)
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    ${table(header + body(false))}
+    ${table(caption + header + body(false) + footer)}
+    ${table(header + body(true))}
+  </div>
+</main>
+`
+  },
+}
+
+
+const SEP = (of: (c: string) => Classes, f: Classes, content: boolean) => {
+  // FieldSeparator: the Separator inside it takes `absolute inset-0 top-1/2` over its own classes (separator.tsx, Base UI: data-horizontal)
+  const line = `<div data-slot="separator" role="none" data-orientation="horizontal" data-horizontal class="${f.merge(of('separator').slot('separator'), 'absolute inset-0 top-1/2')}"></div>`
+  const label = content ? `<span class="${f.slot('field-separator-content')}" data-slot="field-separator-content">Or continue with</span>` : ''
+  return `<div data-slot="field-separator" data-content="${content}" class="${f.slot('field-separator')}">${line}${label}</div>`
+}
+PAGES['field-text'] = {
+  source: 'field',
+  note: `The text parts of field.tsx, each in a flex-col wrapper with what the part's margin reads from its siblings (the legend's mb, the description's -mt-1.5 after a legend and -mt-1 as the second to last child).
+     Children of the column: 1 a legend (variant legend) and a title; 2 a legend (variant label) and a title; 3 a title; 4 a description; 5 a legend and a description; 6 a description and a title; 7 a FieldError. Two parts share data-slot="field-label": FieldLabel, then FieldTitle (the second).`,
+  page: (of, head) => {
+    const f = of('field')
+    const legend = (variant: string) => `<legend data-slot="field-legend" data-variant="${variant}" class="${f.slot('field-legend')}">Address</legend>`
+    const title = (words: string) => `<div data-slot="field-label" class="${f.slot('field-label', 1)}">${words}</div>`
+    const description = `<p data-slot="field-description" class="${f.slot('field-description')}">Choose how we reach you.</p>`
+    const wrap = (...parts: string[]) => `    <div class="flex flex-col">${parts.join('')}</div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${wrap(legend('legend'), title('Street'))}
+${wrap(legend('label'), title('Street'))}
+${wrap(title('Notifications'))}
+${wrap(description)}
+${wrap(legend('legend'), description)}
+${wrap(description, title('Notifications'))}
+    <div role="alert" data-slot="field-error" class="${f.slot('field-error')}">Name is required.</div>
+  </div>
+</main>
+`
+  },
+}
+PAGES['field-separator'] = {
+  source: 'field',
+  note: `FieldSeparator of field.tsx (with its Separator) between two titles in a FieldGroup, whose gap is the style's (the separator pulls 8 px off each neighbour's gap).
+     Children of the column: 1 a group with a plain separator; 2 a group with a separator holding "Or continue with". Two parts share data-slot="field-label": FieldLabel, then FieldTitle (the second).`,
+  page: (of, head) => {
+    const f = of('field')
+    const title = (words: string) => `<div data-slot="field-label" class="${f.slot('field-label', 1)}">${words}</div>`
+    const group = (content: boolean) => `    <div data-slot="field-group" class="${f.slot('field-group')}">${title('First')}${SEP(of, f, content)}${title('Second')}</div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-6 p-6">
+${group(false)}
+${group(true)}
+  </div>
+</main>
+`
+  },
+}
+
+
+// ---------- typography: the examples' classes, verbatim in every style ----------
+// apps/v4/registry/new-york-v4/examples/typography-*.tsx is the only place shadcn's typography lives (the docs of the Base, Radix and Aria flavours preview the same examples under base-nova, radix-nova, aria-nova, and `__index__.tsx` lists them under new-york-v4 only):
+// no `cn-*` name, no style rule rewrites them, so a style's page is New York's page. The cells are New York's four pages.
+const TYPOGRAPHY_NOTE = 'The same cells as the new-york page of this name (the examples have no cn-* name: no style rewrites their classes).'
+for (const name of ['typography', 'typography-body', 'typography-text', 'typography-run'])
+  PAGES[name] = {
+    from: `shadcn-ui/ui apps/v4/registry/new-york-v4/examples/typography-*.tsx at ${PIN}: the class strings of the examples, verbatim, copied from gate/reference/shadcn/${name}.html (the one place they live).`,
+    note: TYPOGRAPHY_NOTE,
+    page: (_of, head) => `${head}\n${readFileSync(join(REFERENCE, 'shadcn', `${name}.html`), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '')}`,
+  }
+
 // ---------- the accordion (Base UI: data-open / data-closed, two chevrons swapped by aria-expanded) ----------
 const ACC_ITEMS = [
   ['What is included?', 'Everything on the plan, with no extra fees.'],
@@ -500,6 +626,160 @@ ${cell([1, 3])}
 `
   },
 }
+
+// ---------- the toggle (the cells are the new-york page's: gate/reference/shadcn/toggle.html) ----------
+const lucide = (inner: string) => `<svg ${LUCIDE} class="lucide" aria-hidden="true">${inner}</svg>`
+const TOGGLE_ICONS: Record<string, string> = {
+  italic: lucide('<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>'),
+  bold: lucide('<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>'),
+  underline: lucide('<path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/>'),
+  // the docs' toggle example fills its bookmark when pressed; its class reads data-state, which Base UI's toggle does not set, so the page uses the aria-pressed form, which it does
+  'bookmark-fill': `<svg ${LUCIDE} class="lucide group-aria-pressed/toggle:fill-accent-foreground" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`,
+}
+/** The eleven cells of toggle.html: [variant, size, pressed, icon, text, disabled, aria-label]. */
+export const TOGGLE_CELLS: [string, string, boolean, string, string, boolean, string][] = [
+  ['default', 'default', false, 'italic', 'Italic', false, ''],
+  ['default', 'default', true, 'italic', 'Italic', false, ''],
+  ['outline', 'default', false, 'bold', 'Bold', false, ''],
+  ['outline', 'default', true, 'bold', 'Bold', false, ''],
+  ['outline', 'sm', false, '', 'Small', false, ''],
+  ['outline', 'default', false, '', 'Default', false, ''],
+  ['outline', 'lg', false, '', 'Large', false, ''],
+  ['outline', 'default', false, 'underline', '', false, 'Toggle underline'],
+  ['default', 'default', false, '', 'Disabled', true, ''],
+  ['outline', 'default', false, '', 'Disabled', true, ''],
+  ['outline', 'sm', true, 'bookmark-fill', 'Bookmark', false, ''],
+]
+PAGES.toggle = {
+  note: `The markup is Base UI's toggle: aria-pressed and data-pressed on a pressed toggle, disabled and data-disabled when disabled. The icons are lucide's own markup, sized by the style's [&_svg:not([class*='size-'])]:size-4.
+     Children of the column: 1 default with an icon, off; 2 the same, on; 3 outline with an icon, off; 4 the same, on; 5 outline sm, text; 6 outline default, text; 7 outline lg, text; 8 outline, icon only; 9 default disabled; 10 outline disabled; 11 outline sm, pressed, a bookmark that fills when pressed, with the word Bookmark.`,
+  page: (of, head) => {
+    const t = of('toggle')
+    const cell = ([variant, size, on, icon, text, disabled, label]: (typeof TOGGLE_CELLS)[number]) =>
+      `    <button type="button"${label ? ` aria-label="${label}"` : ''} aria-pressed="${on}"${on ? ' data-pressed' : ''}${disabled ? ' disabled data-disabled=""' : ''} data-slot="toggle" class="${t.cva('toggleVariants', { variant, size })}">${icon ? TOGGLE_ICONS[icon] : ''}${text}</button>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${TOGGLE_CELLS.map(cell).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- tabs (the cells are the new-york page's: gate/reference/shadcn/tabs.html) ----------
+const TABS_TEXT = [['Account', 'Make changes to your account here.'], ['Password', 'Change your password here.'], ['Team', 'Invite the people you work with.']]
+const TABS_ICON_TEXT = [['Preview', 'Preview what you have made here.'], ['Code', 'The code of what you have made is here.']]
+const TABS_DISABLED_TEXT = [['Home', 'Make changes to your account here.'], ['Disabled', '']]
+const TABS_ICONS = [lucide('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>'), lucide('<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>')]
+PAGES.tabs = {
+  note: `The markup is Base UI's tabs: the selected tab carries data-active and aria-selected, and the root and list data-horizontal or data-vertical (the shadcn classes read group-data-vertical/tabs and data-horizontal: Base UI sets them from its orientation). Only the selected panel is in the page.
+     Children of the column: 1 default list, three tabs, the first selected; 2 the line variant; 3 vertical; 4 vertical with the line variant; 5 the default list of two tabs, Preview and Code, each with an icon (the docs' tabs-icons); 6 the default list of Home and a disabled tab (Base UI's disabled and data-disabled), with the first panel (the docs' tabs-disabled draws the list alone).`,
+  page: (of, head) => {
+    const t = of('tabs')
+    const cell = (variant: string, orientation: string, icons: boolean, TEXT = icons ? TABS_ICON_TEXT : TABS_TEXT, disabledAt = -1) =>
+      `    <div data-slot="tabs" data-orientation="${orientation}" data-${orientation} class="${t.slot('tabs')}">
+      <div role="tablist" aria-orientation="${orientation}" data-slot="tabs-list" data-variant="${variant}" data-${orientation} class="${t.cva('tabsListVariants', { variant })}">
+${TEXT.map(([l], i) => `        <button type="button" role="tab"${i === disabledAt ? ' disabled data-disabled' : ''} aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"${i === 0 ? ' data-active' : ''} data-slot="tabs-trigger" class="${t.slot('tabs-trigger')}">${icons && i < 2 ? TABS_ICONS[i] : ''}${l}</button>`).join('\n')}
+      </div>
+      <div role="tabpanel" data-active data-slot="tabs-content" class="${t.slot('tabs-content')}"><p>${TEXT[0][1]}</p></div>
+    </div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${[cell('default', 'horizontal', false), cell('line', 'horizontal', false), cell('default', 'vertical', false), cell('line', 'vertical', false), cell('default', 'horizontal', true), cell('default', 'horizontal', false, TABS_DISABLED_TEXT, 1)].join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- toggle-group (the cells are the new-york page's: gate/reference/shadcn/toggle-group.html) ----------
+/** The seven cells of toggle-group.html: [variant, size, spacing, disabled, text]. */
+const GROUP_CELLS: [string, string, number, boolean, boolean | 'both', ('horizontal' | 'vertical')?][] = [['outline', 'default', 0, false, false], ['default', 'default', 0, false, false], ['default', 'sm', 0, false, false], ['default', 'lg', 0, false, false], ['outline', 'sm', 2, false, false], ['default', 'default', 0, true, false], ['outline', 'sm', 0, false, true], ['outline', 'sm', 0, false, 'both'], ['outline', 'sm', 0, false, false, 'vertical']]
+// ToggleGroupItem's own classes (the string before toggleVariants in its cn()), copied from bases/base/ui/toggle-group.tsx
+const GROUP_ITEM = 'cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t'
+PAGES['toggle-group'] = {
+  note: `The markup is Base UI's toggle group: data-horizontal on the group, aria-pressed on an item. The group's \`style="--gap:N"\` is the component's own (gap-[--spacing(var(--gap))] is N x 4 px). Every cell sets its spacing, as the new-york page does (Base's default is 2, new-york's 0).
+     Children of the column: 1 outline, spacing 0; 2 default variant; 3 default, size sm; 4 default, size lg; 5 outline, size sm, spacing 2; 6 default, disabled; 7 outline, size sm, spacing 0, with the words Top, Bottom and Left; 8 the same with an icon before each word; 9 outline, size sm, vertical (data-vertical), the three icons.`,
+  page: (of, head) => {
+    const g = of('toggle-group')
+    const t = of('toggle')
+    const cell = ([variant, size, spacing, disabled, text, orientation = 'horizontal']: (typeof GROUP_CELLS)[number]) =>
+      `    <div data-slot="toggle-group" role="group" data-variant="${variant}" data-size="${size}" data-spacing="${spacing}" data-orientation="${orientation}" data-${orientation} style="--gap:${spacing}" class="${g.slot('toggle-group')}"${disabled ? ' data-disabled=""' : ''}>
+${['bold', 'italic', 'underline'].map((n, i) => `      <button type="button" aria-label="Toggle ${n}" aria-pressed="false"${disabled ? ' disabled data-disabled=""' : ''} data-slot="toggle-group-item" data-variant="${variant}" data-size="${size}" data-spacing="${spacing}" class="${g.merge(g.expand(GROUP_ITEM), t.cva('toggleVariants', { variant, size }))}">${text === 'both' ? TOGGLE_ICONS[n] + ['Top', 'Bottom', 'Left'][i] : text ? ['Top', 'Bottom', 'Left'][i] : TOGGLE_ICONS[n]}</button>`).join('\n')}
+    </div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${GROUP_CELLS.map(cell).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- the tick controls and the slider (Base UI: data-checked / data-unchecked, role=checkbox on a button; the cells are the new-york pages') ----------
+const CHECK = `<svg ${LUCIDE} class="lucide lucide-check"><path d="M20 6 9 17l-5-5"/></svg>`
+/** The state attributes of a Base UI tick control: `checked` writes aria-checked and data-checked (data-unchecked otherwise), a disabled one `disabled data-disabled`, an invalid one aria-invalid. */
+const tickAttrs = (checked: boolean, disabled = false, invalid = false) =>
+  ` aria-checked="${checked}" data-${checked ? 'checked' : 'unchecked'}=""${disabled ? ' disabled data-disabled=""' : ''}${invalid ? ' aria-invalid="true"' : ''}`
+const TICK_PAGE = `<main>
+  <div class="flex flex-col items-start gap-4 p-6">`
+PAGES.checkbox = {
+  note: 'Base UI renders the root as a <button role="checkbox"> with data-checked or data-unchecked, and the checked one holds the indicator span and the check. Hidden form inputs are left out.\n     Children of the column: 1 unchecked, 2 checked, 3 disabled, 4 aria-invalid, 5 checked and aria-invalid, 6 checked and disabled.',
+  page: (of, head) => {
+    const k = of('checkbox')
+    const cell = (checked: boolean, disabled = false, invalid = false) =>
+      `    <button type="button" role="checkbox" data-slot="checkbox"${tickAttrs(checked, disabled, invalid)} class="${k.slot('checkbox')}">${checked ? `<span data-slot="checkbox-indicator" data-checked="" class="${k.slot('checkbox-indicator')}">${CHECK}</span>` : ''}</button>`
+    return `${head}\n${TICK_PAGE}\n${[cell(false), cell(true), cell(false, true), cell(false, false, true), cell(true, false, true), cell(true, true)].join('\n')}\n  </div>\n</main>\n`
+  },
+}
+PAGES['radio-group'] = {
+  note: 'Base UI renders a <div role="radiogroup"> of <button role="radio"> items with data-checked or data-unchecked; the checked item holds the indicator span and its dot (a span with the class of cn-radio-group-indicator-icon). The first item (or the checked one) has tabindex 0.\n     Children of the column: 1 two items, none checked; 2 the first checked; 3 disabled; 4 aria-invalid; 5 the first checked and aria-invalid.',
+  page: (of, head) => {
+    const g = of('radio-group')
+    const dot = g.expand('cn-radio-group-indicator-icon')
+    const item = (value: string, checked: boolean, first: boolean, disabled: boolean, invalid: boolean) =>
+      `      <button type="button" role="radio" data-slot="radio-group-item" value="${value}" tabindex="${first ? 0 : -1}"${tickAttrs(checked, disabled, invalid)} class="${g.slot('radio-group-item')}">${checked ? `<span data-slot="radio-group-indicator" data-checked="" class="${g.slot('radio-group-indicator')}"><span class="${dot}"></span></span>` : ''}</button>`
+    const group = (checked: boolean, disabled = false, invalid = false) =>
+      `    <div role="radiogroup" data-slot="radio-group" class="${g.slot('radio-group')}">\n${item('a', checked, true, disabled, invalid)}\n${item('b', false, false, disabled, invalid)}\n    </div>`
+    return `${head}\n${TICK_PAGE}\n${[group(false), group(true), group(false, true), group(false, false, true), group(true, false, true)].join('\n')}\n  </div>\n</main>\n`
+  },
+}
+PAGES.switch = {
+  note: 'Base UI renders the root as a <button role="switch"> with data-checked or data-unchecked and data-size, holding the thumb span (the same state attributes). Hidden form inputs are left out.\n     Children of the column: 1 unchecked, 2 checked, 3 disabled, 4 aria-invalid, 5 size sm, 6 size sm checked.',
+  page: (of, head) => {
+    const w = of('switch')
+    const cell = (size: string, checked: boolean, disabled = false, invalid = false) =>
+      `    <button type="button" role="switch" data-slot="switch" data-size="${size}"${tickAttrs(checked, disabled, invalid)} class="${w.slot('switch')}"><span data-slot="switch-thumb" data-size="${size}" data-${checked ? 'checked' : 'unchecked'}=""${disabled ? ' data-disabled=""' : ''} class="${w.slot('switch-thumb')}"></span></button>`
+    return `${head}\n${TICK_PAGE}\n${[cell('default', false), cell('default', true), cell('default', false, true), cell('default', false, false, true), cell('sm', false), cell('sm', true)].join('\n')}\n  </div>\n</main>\n`
+  },
+}
+PAGES.slider = {
+  note: 'Base UI renders the root div (data-horizontal) over a Control div, the track, the indicator (the range) and a thumb with thumbAlignment="edge" (the thumb stays inside the track: `left: calc(v% + (half - v * half / 50) px)`, as Radix\'s page has it). The Control has no data-slot: its classes are copied from slider.tsx. Hidden form inputs are left out.\n     Children of the column: 1 value 50, 2 value 25, 3 value 100, 4 disabled at 50.',
+  page: (of, head) => {
+    const s = of('slider')
+    const control = s.expand('cn-slider relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:w-auto data-vertical:flex-col')
+    const thumbClass = s.slot('slider-thumb')
+    // the size of the thumb (size-3 or size-4) sets the offset of the edge alignment
+    const half = /(^|\s)size-(\d+)(\s|$)/.exec(thumbClass)![2] === '3' ? 6 : 8
+    const cell = (v: number, disabled = false) => {
+      const off = half - (v * half) / 50
+      const d = disabled ? ' data-disabled=""' : ''
+      return `    <div data-slot="slider" data-horizontal=""${d} class="${s.slot('slider')}">
+      <div data-horizontal=""${d} class="${control}">
+        <div data-slot="slider-track" data-horizontal=""${d} class="${s.slot('slider-track')}"><div data-slot="slider-range" data-horizontal=""${d} class="${s.slot('slider-range')}" style="position:absolute;left:0%;right:${100 - v}%"></div></div>
+        <div data-slot="slider-thumb" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuenow="${v}" aria-valuemax="100" aria-orientation="horizontal" data-horizontal=""${d} tabindex="${disabled ? -1 : 0}" class="${thumbClass}" style="position:absolute;left:calc(${v}% + ${off}px);transform:translateX(-50%)"></div>
+      </div>
+    </div>`
+    }
+    return `${head}\n<main>\n  <div class="flex flex-col gap-4 p-6">\n${[cell(50), cell(25), cell(100), cell(50, true)].join('\n')}\n  </div>\n</main>\n`
+  },
+}
+
+// the pages made from the New York pages (gate/chat-pages.ts)
+Object.assign(PAGES, CHAT_PAGES)
 
 /** What the Nova and Rhea accordion's `data-open:animate-accordion-down data-closed:animate-accordion-up` need. The pin holds no tailwind.css: the keyframes are the ones `shadcn eject` writes (apps/v4/content/docs/(root)/cli.mdx), the 0.2s ease-out is SOURCE.md's accordion note (tw-animate-css). The pages are static, so nothing plays: this only gives the classes a rule, as the generator requires. */
 const ACCORDION_CSS = `
@@ -532,22 +812,27 @@ export function themeOf(newYorkTheme: string, style: RefStyle): string {
   )
 }
 
-export async function build(style: RefStyle, component: string, opts: { src: string; flavour?: Flavour }): Promise<{ html: string; missing: string[]; dropped: string[] }> {
+export async function build(style: PageStyle, component: string, opts: { src: string; flavour?: Flavour }): Promise<{ html: string; missing: string[]; dropped: string[] }> {
   const flavour = opts.flavour ?? 'base'
   const registry = join(opts.src, 'apps/v4/registry')
   const entry = PAGES[component]
   if (!entry) throw new Error(`no page recipe for ${component}: add one to PAGES`)
-  const rules = parseStyle(readFileSync(join(registry, `styles/style-${style}.css`), 'utf8'))
+  const ny = style === 'new-york'
+  const rules = ny ? new Map<string, string>(Object.entries(entry.nyRules ?? {})) : parseStyle(readFileSync(join(registry, `styles/style-${style}.css`), 'utf8'))
   const tools: Tools = { rules, merge: await twMergeOf(), dropped: new Set() }
-  const source = `bases/${flavour}/ui/${component}.tsx`
-  const head = `<!-- shadcn-ui/ui apps/v4/registry/${source} at ${PIN}: each class string with every cn-* name replaced by its @apply list from registry/styles/style-${style}.css, merged as cn() merges (tailwind-merge).
-     ${entry.note}
+  const dirOf = ny ? 'new-york-v4/ui' : `bases/${flavour}/ui`
+  // a component new-york-v4 has no file for (the toast) is read from the Base file, with `nyRules` for its `cn-*` names
+  const dirFor = (name: string) => (ny && !existsSync(join(registry, `${dirOf}/${name}.tsx`)) ? `bases/${flavour}/ui` : dirOf)
+  const source = `${dirFor(entry.source ?? component)}/${entry.source ?? component}.tsx`
+  const noNy = ny && source.startsWith('bases/') ? `\n     new-york-v4 has no ${component}.tsx (a deliberate choice, not a gap): this is the Base file, with ${Object.entries(entry.nyRules ?? {}).map(([k, v]) => `${k} = ${v}`).join(', ') || 'no style rules'} where a style would put its own (the numbers are a choice, not shadcn's).` : ''
+  const head = `<!-- ${entry.from ?? `shadcn-ui/ui apps/v4/registry/${source} at ${PIN}: each class string ${ny ? '' : `with every cn-* name replaced by its @apply list from registry/styles/style-${style}.css, `}merged as cn() merges (tailwind-merge).`}
+     ${entry.note}${noNy}
      Made by gate/build-style-reference.ts; do not edit by hand. -->`
-  const html = entry.page((name) => classesOf(readSource(join(registry, `bases/${flavour}/ui/${name}.tsx`)), tools), head)
+  const html = entry.page((name) => classesOf(readSource(join(registry, `${dirFor(name)}/${name}.tsx`)), tools), head, style, (name) => classesOf(readSource(join(registry, `new-york-v4/ui/${name}.tsx`)), { ...tools, merge: (x) => x })) // unmerged: a New York page keeps a class tailwind-merge would drop (min-w-0 beside min-w-40), and the page's own additions are what is left over
   if (/\bcn-[\w-]+/.test(html.replace(/<!--[\s\S]*?-->/, ''))) throw new Error(`${component}: a cn-* name is left in the page`)
   // every class of the page must have a rule in the css Tailwind builds from it
-  const theme = themeOf(readFileSync(join(REFERENCE, 'shadcn/theme.css'), 'utf8'), style)
-  const built = await buildReference(html, theme)
+  const theme = ny ? readFileSync(join(REFERENCE, 'shadcn/theme.css'), 'utf8') : themeOf(readFileSync(join(REFERENCE, 'shadcn/theme.css'), 'utf8'), style)
+  const built = await buildReference(html, entry.css ? theme + '\n' + readFileSync(join(REFERENCE, 'shadcn', entry.css), 'utf8') : theme)
   const esc = (t: string) => t.replace(/[^a-zA-Z0-9_-]/g, (ch) => '\\' + ch)
   const tokens = new Set([...html.replace(/<!--[\s\S]*?-->/, '').matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/).filter(Boolean)))
   const missing = [...tokens].filter((tok) => !MARKERS.test(tok) && !built.includes(esc(tok)))
@@ -555,10 +840,152 @@ export async function build(style: RefStyle, component: string, opts: { src: str
 }
 
 
+// ---------- the toast (Base UI: the toast is a fixed card in a viewport; the page draws each variation as a card in a 120 px box, which holds the card's `absolute right-0 bottom-0 w-full` the way the viewport does) ----------
+const X24 = `<svg ${'xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'} class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>`
+const TOAST_ICONS: Record<string, { body: string; cls?: string }> = {
+  success: { body: '<circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path>' },
+  info: { body: '<circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path>' },
+  warning: { body: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path>' },
+  error: { body: '<path d="m15 9-6 6"></path><path d="m9 9 6 6"></path><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"></path>', cls: 'text-destructive' },
+  loading: { body: '<path d="M21 12a9 9 0 1 1-6.219-8.56"></path>', cls: 'animate-spin' },
+}
+const TOAST_CELLS = [
+  { name: 'basic (toast-demo): title, description and the close button', action: false, type: '' },
+  { name: 'with an action (Undo)', action: true, type: '' },
+  { name: 'success (toast-types)', action: false, type: 'success' },
+  { name: 'info', action: false, type: 'info' },
+  { name: 'warning', action: false, type: 'warning' },
+  { name: 'error', action: false, type: 'error' },
+  { name: 'loading (the spinner is held at its first frame by the gate)', action: false, type: 'loading' },
+]
+PAGES.toast = {
+  note: `Each child of the column is one toast at rest (its box is the card's, \`data-cell\`), in a 120 px box with the margins of the viewport (\`mx-4 max-w-sm sm:ml-auto sm:mr-4 sm:w-full\`); the viewport's own \`fixed\` is the box and the toast's \`absolute right-0 bottom-0 w-full\` stays. The toast's transform, height and z-index are set by Base UI from variables the page does not have, so they read as none and auto.
+     Children: ${TOAST_CELLS.map((c, i) => `${i + 1} ${c.name}`).join('; ')}. The status icons are lucide's, the paths written from memory (the pin has no lucide).`,
+  nyRules: { 'cn-toast': 'rounded-2xl' },
+  page: (of, head) => {
+    const t = of('toast')
+    const b = of('button')
+    const cell = (c: (typeof TOAST_CELLS)[number], i: number) => {
+      const ic = c.type
+        ? `<span data-slot="toast-icon" class="${t.slot('toast-icon')}"><svg ${LUCIDE24} class="lucide${TOAST_ICONS[c.type].cls ? ' ' + TOAST_ICONS[c.type].cls : ''}" aria-hidden="true">${TOAST_ICONS[c.type].body}</svg></span>`
+        : ''
+      const action = c.action ? `<button data-slot="toast-action" class="${b.merge(b.variant('outline', 'sm'), t.slot('toast-action'))}">Undo</button>` : ''
+      const close = `<button data-slot="toast-close" aria-label="Close toast" class="${b.merge(b.variant('ghost', 'icon-sm'), t.slot('toast-close'))}">${X24}</button>`
+      return `    <div class="relative mx-4 h-[120px] max-w-sm sm:mr-4 sm:ml-auto sm:w-full">
+      <div data-slot="toast" data-cell="${i + 1}" class="${t.slot('toast')}"><div data-slot="toast-content" class="${t.slot('toast-content')}">${ic}<div class="flex min-w-0 flex-1 flex-col gap-1"><div data-slot="toast-title" class="${t.slot('toast-title')}">Event created</div><div data-slot="toast-description" class="${t.slot('toast-description')}">Sunday, December 3 at 9:00 AM</div></div>${action}${close}</div></div>
+    </div>`
+    }
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4">
+${TOAST_CELLS.map(cell).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- sonner (not a shadcn file: shadcn's Toaster wraps the `sonner` package, so the page draws sonner's own DOM with sonner's own css, vendored beside the pages) ----------
+const SONNER_CSS = () => readFileSync(join(REFERENCE, 'vendor/sonner-2.0.7.css'), 'utf8')
+const SONNER_CELLS = [
+  { name: 'demo (sonner-demo): title, description and the Undo action', type: '', description: 'Sunday, December 03, 2023 at 9:00 AM', action: true, title: 'Event has been created' },
+  { name: 'default (sonner-types)', type: '', description: '', action: false, title: 'Event has been created' },
+  { name: 'success', type: 'success', description: '', action: false, title: 'Event has been created' },
+  { name: 'info', type: 'info', description: '', action: false, title: 'Be at the area 10 minutes before the event time' },
+  { name: 'warning', type: 'warning', description: '', action: false, title: 'Event start time cannot be earlier than 8am' },
+  { name: 'error', type: 'error', description: '', action: false, title: 'Event has not been created' },
+]
+PAGES.sonner = {
+  note: `shadcn's Sonner wraps the \`sonner\` package, which is not in the pin: this page is the DOM sonner 2.0.7 renders for one toast of each cell (section, ol, li), with its own css (gate/reference/vendor/sonner-2.0.7.css, unchanged) and the props shadcn passes (the \`--normal-*\` and \`--border-radius\` variables, \`toastOptions.classNames.toast: "cn-toast"\` in Base, the lucide icons at size-4). The css's \`position: fixed\` on the list is \`absolute\` here (each cell is a 120 px box that stands for the viewport), and sonner's \`theme\` attribute, which it sets from the system theme in script, is set by a script that follows prefers-color-scheme. A toast is drawn mounted, at rest: sonner's \`--y\`/opacity entry is over.
+     Children: ${SONNER_CELLS.map((c, i) => `${i + 1} ${c.name}`).join('; ')}.`,
+  page: (of, head, style) => {
+    const cls = style === 'new-york' ? '' : ` class="${of('sonner').expand('cn-toast')}"`
+    const iconOf = (t: string) => (t ? `<div data-icon=""><svg ${LUCIDE24} class="lucide size-4" aria-hidden="true">${TOAST_ICONS[t].body}</svg></div>` : '')
+    const cell = (c: (typeof SONNER_CELLS)[number], i: number) => `    <div class="cell">
+      <section aria-label="Notifications alt+T" tabindex="-1" aria-live="polite" aria-relevant="additions text" aria-atomic="false"><ol dir="ltr" tabindex="-1" class="toaster group" data-sonner-toaster="true" data-sonner-theme="light" data-y-position="bottom" data-x-position="right" style="--front-toast-height:0px;--width:356px;--gap:14px;--normal-bg:var(--popover);--normal-text:var(--popover-foreground);--normal-border:var(--border);--border-radius:var(--radius);--offset-top:24px;--offset-right:24px;--offset-bottom:24px;--offset-left:24px;--mobile-offset-top:16px;--mobile-offset-right:16px;--mobile-offset-bottom:16px;--mobile-offset-left:16px"><li tabindex="0"${cls} data-sonner-toast="" data-cell="${i + 1}" data-rich-colors="false" data-styled="true" data-mounted="true" data-promise="false" data-swiped="false" data-removed="false" data-visible="true" data-y-position="bottom" data-x-position="right" data-index="0" data-front="true" data-swiping="false" data-dismissible="true" data-type="${c.type || 'normal'}" data-invert="false" data-swipe-out="false" data-swipe-direction="right" data-expanded="false" style="--index:0;--toasts-before:0;--z-index:1;--offset:0px;--initial-height:0px">${iconOf(c.type)}<div data-content=""><div data-title="">${c.title}</div>${c.description ? `<div data-description="">${c.description}</div>` : ''}</div>${c.action ? '<button data-button="true" data-action="true" data-styled="true">Undo</button>' : ''}</li></ol></section>
+    </div>`
+    return `${head}
+<style>
+${SONNER_CSS()}
+/* the page's own: a cell stands for the viewport */
+.cell { position: relative; height: 120px; }
+[data-sonner-toaster] { position: absolute !important; }
+</style>
+<script>
+  const dark = matchMedia('(prefers-color-scheme: dark)')
+  const theme = () => document.querySelectorAll('[data-sonner-toaster]').forEach((e) => e.setAttribute('data-sonner-theme', dark.matches ? 'dark' : 'light'))
+  theme()
+  dark.addEventListener('change', theme)
+</script>
+<main>
+  <div class="flex flex-col gap-4">
+${SONNER_CELLS.map(cell).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- the carousel (embla: a strip moved by a transform; the page shows its end states) ----------
+const LUCIDE24 = 'xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+type CarouselCell = { name: string; orientation: 'horizontal' | 'vertical'; root: string; strip?: string; item?: string; text: string; content?: string; slide: number; count: number; nopad?: boolean }
+const CAROUSEL_CELLS: CarouselCell[] = [
+  { name: 'demo, slide 1 (carousel-demo)', orientation: 'horizontal', root: 'w-full max-w-xs', text: 'text-4xl', slide: 1, count: 5 },
+  { name: 'demo, slide 2: Previous is on', orientation: 'horizontal', root: 'w-full max-w-xs', text: 'text-4xl', slide: 2, count: 5 },
+  { name: 'demo, slide 5: Next is disabled', orientation: 'horizontal', root: 'w-full max-w-xs', text: 'text-4xl', slide: 5, count: 5 },
+  { name: 'size (carousel-size)', orientation: 'horizontal', root: 'w-full max-w-sm', item: 'md:basis-1/2 lg:basis-1/3', text: 'text-3xl', slide: 1, count: 5 },
+  { name: 'spacing (carousel-spacing)', orientation: 'horizontal', root: 'w-full max-w-sm', strip: '-ml-1', item: 'pl-1 md:basis-1/2 lg:basis-1/3', text: 'text-2xl', slide: 1, count: 5 },
+  { name: 'orientation (carousel-orientation)', orientation: 'vertical', root: 'w-full max-w-xs', strip: '-mt-1 h-[200px]', item: 'pt-1 md:basis-1/2', text: 'text-3xl', slide: 1, count: 5, nopad: true },
+]
+PAGES.carousel = {
+  note: `The page shows the carousel at rest, which is all a still page can show: embla writes a px transform on the strip, here the same shift in % of the strip (the strip is one slide wide). A button the carousel disables is \`disabled\`. The docs examples' md and lg basis classes are kept as they are; a Base page's items are Card with CardContent (the examples directory of the pin has the Base demos only as carousel-example.tsx, so the New York demo's markup is used in every style).
+     Each cell is a wrapper (px-12, py-12 for the vertical one) that holds the carousel and its Previous and Next buttons, which sit outside the carousel's own box (-left-12, -right-12, -top-12, -bottom-12).
+     Children of the column: ${CAROUSEL_CELLS.map((c, i) => `${i + 1} ${c.name}`).join('; ')}.`,
+  page: (of, head, style) => {
+    const k = of('carousel')
+    const card = of('card')
+    const button = of('button')
+    const size = style === 'new-york' ? 'icon' : 'icon-sm'
+    const arrow = (dir: 'left' | 'right') =>
+      style === 'new-york'
+        ? `<svg ${LUCIDE24} class="lucide lucide-arrow-${dir}" aria-hidden="true">${dir === 'left' ? '<path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path>' : '<path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path>'}</svg>`
+        : `<svg ${LUCIDE24} class="lucide lucide-chevron-${dir}" aria-hidden="true">${dir === 'left' ? '<path d="m15 18-6-6 6-6"></path>' : '<path d="m9 18 6-6-6-6"></path>'}</svg>`
+    const cell = (c: CarouselCell) => {
+      const h = c.orientation === 'horizontal'
+      const when = { 'orientation === "horizontal"': h }
+      const move = (c.slide - 1) * 100
+      const stripClass = k.merge('flex', h ? '-ml-4' : '-mt-4 flex-col', c.strip ?? '')
+      const item = k.merge(k.slot('carousel-item', undefined, when), c.item ?? '')
+      const slide = (n: number) => `<div role="group" aria-roledescription="slide" data-slot="carousel-item" class="${item}"><div class="p-1"><div data-slot="card"${card.attrs('card')} class="${card.slot('card')}"><div data-slot="card-content" class="${card.merge(card.slot('card-content'), `flex ${c.nopad ? '' : 'aspect-square '}items-center justify-center p-6`)}"><span class="${c.text} font-semibold">${n}</span></div></div></div></div>`
+      const nav = (dir: 'previous' | 'next', disabled: boolean) =>
+        `<button type="button" data-slot="carousel-${dir}" class="${button.merge(button.variant('outline', size), k.slot(`carousel-${dir}`, undefined, when))}"${disabled ? ' disabled' : ''}>${arrow(dir === 'previous' ? 'left' : 'right')}<span class="sr-only">${dir === 'previous' ? 'Previous slide' : 'Next slide'}</span></button>`
+      const axis = h ? 'X' : 'Y'
+      return `    <div class="${h ? 'px-12' : 'py-12'}">
+      <div role="region" aria-roledescription="carousel" data-slot="carousel" class="${k.merge(k.slot('carousel'), c.root)}">
+        <div class="overflow-hidden" data-slot="carousel-content">
+          <div class="${stripClass}"${move ? ` style="transform:translate${axis}(-${move}%)"` : ''}>
+${Array.from({ length: c.count }, (_, i) => `            ${slide(i + 1)}`).join('\n')}
+          </div>
+        </div>
+        ${nav('previous', c.slide === 1)}
+        ${nav('next', c.slide === c.count)}
+      </div>
+    </div>`
+    }
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${CAROUSEL_CELLS.map(cell).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
 // ---------- motion: what moves on a reference page ----------
 // The static pixel gate cannot see a transition or an animation. Per reference cell (a child of the page's column, in the order of the page's cells) the generator writes the motion classes of that cell
 // to `motion.json` beside the pages, so a spec can ask whether the kit answers each of them (`packages/shadcn/__tests__/style-motion.spec.ts`).
-const MOTION = /^(transition|duration-|ease-|delay-|animate-|fade-(in|out)|zoom-(in|out)|slide-(in|out))/
+const MOTION = /^(transition|\[transition:|duration-|ease-|delay-|animate-|fade-(in|out)|zoom-(in|out)|slide-(in|out))/
 /** The class without its variants: `data-[state=open]:animate-in` is `animate-in` (a colon inside brackets belongs to the variant). */
 const bare = (tok: string) => {
   let depth = 0, cut = -1
@@ -612,11 +1039,11 @@ async function main() {
       for (const style of STYLES) console.log(`${style} ${c}: ${(await diffFlavours(style, c, src)).length / 2} cells differ between Base and Radix`)
     return
   }
-  const [style, ...components] = args as [RefStyle, ...string[]]
-  if (!STYLES.includes(style) || !components.length) throw new Error(`usage: build-style-reference.ts <${STYLES.join('|')}> <component>...`)
-  const dir = join(REFERENCE, `shadcn-${style}`)
+  const [style, ...components] = args as [PageStyle, ...string[]]
+  if (!(['new-york', ...STYLES] as string[]).includes(style) || !components.length) throw new Error(`usage: build-style-reference.ts <new-york|${STYLES.join('|')}> <component>...`)
+  const dir = join(REFERENCE, style === 'new-york' ? 'shadcn' : `shadcn-${style}`)
   mkdirSync(dir, { recursive: true })
-  writeFileSync(join(dir, 'theme.css'), themeOf(readFileSync(join(REFERENCE, 'shadcn/theme.css'), 'utf8'), style))
+  if (style !== 'new-york') writeFileSync(join(dir, 'theme.css'), themeOf(readFileSync(join(REFERENCE, 'shadcn/theme.css'), 'utf8'), style))
   for (const c of components) {
     const { html, missing, dropped } = await build(style, c, { src })
     if (missing.length) throw new Error(`${style} ${c}: classes with no css rule: ${missing.join(' ')}`)

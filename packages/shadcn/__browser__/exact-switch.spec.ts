@@ -1,93 +1,19 @@
-import test, { before } from 'node:test'
-import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
-import type { Node } from '@culmjs/core'
-import ui from '../src/index.ts'
-import { buildReference, gate, openPage, type State } from '@culmjs/ui-base'
-import { ALL, line, pinned, withCss } from './pins.ts'
+import { pinTable, switchSuite } from './exact-tick.ts'
 
-const registry = createRegistry()
-registry.use(ui)
-const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
-
-const REF = new URL('../../base/gate/reference/shadcn/', import.meta.url)
-// switch.html: children 1 unchecked, 2 checked, 3 disabled, 4 aria-invalid (no class reacts to it), 5 size sm, 6 size sm checked. The element is Radix's <button role="switch">; on the Culm side it is the native <input type="checkbox">.
-const nth = (n: number) => `main > div > button:nth-child(${n}), main form > label:nth-child(${n + 2}) > input`
-const STATES: State[] = ['rest', 'hover', 'focus-visible']
-
-let reference: string
-before(async () => {
-  reference = await buildReference(readFileSync(new URL('switch.html', REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
+// The rest cells are exact in light; what remains is the focus-visible edge, drawn as an outline (switch-focus-edge) and, in dark, the thumb's colour (switch-thumb-dark, dark-after-state). The pins are the largest over the widths and runs; the numbers do not move with the width.
+switchSuite('new-york', {
+  gap: pinTable({
+    'unchecked': { 'focus-visible': { light: 57, dark: 475 }, 'rest': { dark: 501 }, 'hover': { dark: 501 } },
+    'checked': { 'focus-visible': { light: 91, dark: 290 }, 'rest': { dark: 218 }, 'hover': { dark: 218 } },
+    'disabled': { 'rest': { dark: 479 } },
+    'aria-invalid': { 'focus-visible': { light: 54, dark: 512 }, 'rest': { dark: 523 }, 'hover': { dark: 523 } },
+    'size sm': { 'focus-visible': { light: 46, dark: 278 }, 'rest': { dark: 294 }, 'hover': { dark: 294 } },
+    'size sm checked': { 'focus-visible': { light: 72, dark: 174 }, 'rest': { dark: 120 }, 'hover': { dark: 120 } },
+  }),
+  todos: [
+    'gap switch-label-size: the exact cells blank the label, so they cannot see it: the row is 16 px (core\'s 1.15em track is 18.4 px only at a 16 px row, and a field takes no fractional height) where shadcn\'s Label is text-sm, 14 px',
+    'gap switch-focus-edge: shadcn\'s focus-visible track has a 1 px `border-ring` edge in the border\'s place (border-transparent turns ring-coloured). A border drawn on focus would move the thumb (core\'s 1 px padding comes on top of it), so the kit draws the edge as an inset outline (`focus.outline` 1 px, offset -1): it lands one pixel inside the border-box edge, where shadcn\'s edge is on it, so the focus cells stay about 46 to 91 px over in light (New York 57 unchecked, 91 checked, 54 invalid, 46 sm, 72 sm checked) and the thumb does not move. Nova\'s invalid focus keeps its destructive 1 px border, and core refuses to take the ring outline off ("none", a transparent colour and a width of 0 are all refused: a focus layer needs a mark), so the outline turns destructive there and draws one pixel inside the border where shadcn draws none: 149 px over; its invalid cell at rest also has the thumb 2 px in (73 px over: the destructive border is drawn and core\'s padding comes on top)',
+    'gap switch-thumb-dark: shadcn\'s dark unchecked thumb is `foreground` (dark:data-[state=unchecked]:bg-foreground) and its checked thumb `primary-foreground`; the kit has `background` for both (the checked thumb differs by a few levels in the neutral bases and by a lot in the 17 colour looks, whose primary-foreground is a light tint); a dark layer would also repaint the checked thumb (dark-after-state) and the palette is at its 32 cap, so no slot can carry the unchecked thumb\'s own pair',
+    'gap outline-none: a node has no outline decl; the browser outline is removed from both pages in the spec',
+  ],
 })
-
-function sw(id: string, settings: [string, string | boolean][]): Node {
-  const r = insertBlock(registry, 'shadcn.switch', 'default', id)
-  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
-  let root = r.root
-  for (const [k, v] of settings) {
-    const s = applySetting(registry, root, k, v)
-    assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
-    root = s.root
-  }
-  // test setup: no words (a bare field: the placeholder names it) and a posted name of its own
-  root.props = { ...root.props, label: '', placeholder: 'Airplane mode', post: id }
-  return root
-}
-
-// Core's field has no checked prop (gap checked-attribute): the checked switches add `checked` to the compiled page, a test-only change. The block has no sm size, so the sm compositions are the same node.
-const CHECKED = [2, 6]
-function culmPage(): string {
-  const site = emptySite('Ada', look)
-  site.centreMaxWidth = true
-  const root = site.pages[0].root
-  root.style = { base: { padding: 24 } }
-  const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
-  assert.ok(f.ok)
-  f.root.style = { base: { gap: 16 } }
-  f.root.children = [sw('a1', []), sw('a2', []), sw('a3', [['disabled', true]]), sw('a4', [['invalid', true]]), sw('a5', []), sw('a6', [])]
-  root.children = [f.root]
-  const compiled = compilePage(site, 'home', { registry })
-  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
-  let html = compiled.html
-  for (const n of CHECKED) html = html.replace(`name="a${n}"`, `name="a${n}" checked`)
-  assert.equal(html.match(/ checked /g)?.length, CHECKED.length)
-  return html
-}
-
-const run = (n: number, states: State[]) => gate({ reference: withCss(reference), culm: withCss(culmPage()), selector: nth(n), states })
-
-// A switch is a 32 x 18.4 px track (24 x 14 at sm) and the Culm control a 16 px tick box, so the clips differ in size and every pixel of every cell counts: every cell is over the gate (gap native-appearance).
-const COMPOSITIONS: [string, number, State[]][] = [
-  ['unchecked', 1, STATES],
-  ['checked', 2, STATES],
-  ['disabled', 3, ['rest']],
-  ['aria-invalid', 4, STATES],
-  ['size sm', 5, STATES],
-  ['size sm checked', 6, STATES],
-]
-for (const [name, n, states] of COMPOSITIONS)
-  test(`shadcn.switch ${name} as rendered: every cell is over the gate (native-appearance)`, { timeout: 180_000 }, async (t) => {
-    const cells = await run(n, states)
-    assert.equal(cells.length, 6 * states.length)
-    t.diagnostic(line(cells))
-    pinned(cells, ALL)
-  })
-
-test('shadcn.switch is a 16 px tick box where shadcn\'s is 32 x 18.4 (24 x 14 at sm)', { timeout: 60_000 }, async () => {
-  const size = async (html: string, sel: string) => {
-    const page = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, 1280, 900)
-    try {
-      return await page.eval<number[][]>(`[...document.querySelectorAll(${JSON.stringify(sel)})].map((e) => { const r = e.getBoundingClientRect(); return [r.width, +r.height.toFixed(1)] })`)
-    } finally {
-      await page.close()
-    }
-  }
-  assert.deepEqual(await size(reference, 'main > div > button'), [[32, 18.4], [32, 18.4], [32, 18.4], [32, 18.4], [24, 14], [24, 14]])
-  assert.deepEqual(await size(culmPage(), 'form input[type=checkbox]'), Array(6).fill([16, 16]))
-})
-
-test.todo('gap native-appearance: core has no switch input type and no appearance decl, so a switch is the browser\'s own tick box, 16 px square, not a 32 x 18.4 px track with a 16 px thumb (24 x 14 and a 12 px thumb at sm): every cell of every composition is over the gate (it also leaves no thumb to slide: shadcn\'s thumb says transition-transform) (see SOURCE.md)')
-test.todo('gap checked-attribute: core\'s field has no checked prop, so a block cannot make a switch that starts on; the checked compositions add the attribute to the compiled page (see SOURCE.md)')
-test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays clickable and focusable')
-test.todo('gap outline-none: the browser draws its focus outline over the ring (a node has no outline decl)')

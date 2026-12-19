@@ -32,36 +32,45 @@ const siteWith = (n: Node) => {
   return site
 }
 
-test('the default is a core tick box: 12.8 px on its row so the box is size-4 (16 px), FieldLabel type, primary as its accent', () => {
+test('the default is a drawn box: appearance none, 16 px, the check in primary-foreground at 14 px, the words FieldLabel type', () => {
   const n = inserted()
   assert.deepEqual([n.kind, n.name, n.slot, n.props?.input, n.props?.label], ['field', 'Checkbox', {}, 'checkbox', 'I agree'])
-  assert.deepEqual(n.style, { base: { size: 12.8, lineHeight: 1.375, weight: 500, input: { color: c('primary') } } })
+  const b = n.style!.base!
+  assert.deepEqual([b.appearance, b.size, b.lineHeight, b.weight], ['none', 14, 1, 500])
+  assert.deepEqual(b.input, { radius: 4, border: c('input'), width: 16, height: 16, bg: '#00000000' })
+  assert.deepEqual(b.mark, { color: c('primary-foreground'), size: 14 })
+  assert.deepEqual(n.style!.checked!.input, { bg: c('primary'), border: c('primary') })
+  assert.equal(n.style!.disabled!.opacity, 0.5)
 })
 
-test('disabled is the 50% opacity of shadcn\'s disabled:opacity-50, and reads back; invalid writes a destructive edge and the accent, and undoes both', () => {
+test('disabled and checked are the field\'s own props (core 1.x), and read back; invalid writes a destructive edge and undoes it', () => {
   let n = set(inserted(), 'disabled', true)
-  assert.equal(n.style!.base!.opacity, 0.5)
+  assert.equal(n.props!.disabled, true)
   assert.equal(readSettings(registry, n).disabled, true)
   n = set(n, 'disabled', false)
-  assert.equal(n.style!.base!.opacity, undefined)
   assert.ok(isAsInserted(registry, n))
+  n = set(inserted(), 'checked', true)
+  assert.equal(readSettings(registry, n).checked, true)
   n = set(inserted(), 'invalid', true)
-  assert.deepEqual(n.style!.base!.input, { color: c('primary'), border: c('destructive') })
+  assert.deepEqual(n.style!.base!.input!.border, c('destructive'))
+  assert.deepEqual(n.style!.focus!.input!.border, c('destructive'))
   assert.equal(readSettings(registry, n).invalid, true)
   n = set(n, 'invalid', false)
-  assert.deepEqual(n.style!.base!.input, { color: c('primary') })
   assert.ok(isAsInserted(registry, n))
 })
 
-test('it validates in a form, compiles to a checkbox input of 1.25em with the accent colour, and takes the row\'s font size', () => {
-  const n = set(set(inserted(), 'required', true), 'label', 'Accept')
+test('it validates in a form and compiles to a drawn checkbox input of 16 px that starts checked and disabled when the props say so', () => {
+  const n = set(set(set(set(inserted(), 'required', true), 'label', 'Accept'), 'checked', true), 'disabled', true)
   assert.deepEqual(validateSite(siteWith(inForm(n)), registry), [])
   const page = compilePage(siteWith(inForm(n)), 'home', { registry })
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
   assert.match(page.html, /<input[^>]*type="checkbox"/)
-  assert.match(page.css, /width:1\.25em;height:1\.25em/)
-  assert.match(page.css, /accent-color:var\(--s-c-shadcn-primary\)/)
-  assert.match(page.css, /font-size:12\.8px/)
+  assert.match(page.html, /<input[^>]*checked=""/)
+  assert.match(page.html, /<input[^>]*disabled=""/)
+  assert.match(page.css, /appearance:none/)
+  assert.match(page.css, /width:16px;height:16px/)
+  assert.match(page.css, /--s-mk:14px/)
+  assert.match(page.css, /:where\(:has\(:disabled\)\)\{opacity:0\.5\}/)
 })
 
 test('Tier: site only: a surface with form and field refuses it (surface.control)', () => {

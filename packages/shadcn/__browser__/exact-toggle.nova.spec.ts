@@ -1,0 +1,10 @@
+import { toggleSuite, pinsOf } from './exact-n1.ts'
+
+// shadcn.toggle in nova against its reference page (packages/base/gate/reference/shadcn-nova/toggle.html). Pins: the pixels over measured when a gap was recorded, the largest of 3 runs (STYLES.md).
+toggleSuite('nova', {
+  gap: pinsOf({}),
+  todos: [
+    'gap toggle-pressed: Culm writes aria-expanded on a toggle, shadcn aria-pressed (data-state on Radix)',
+    'gap disabled-attribute: a disabled toggle is half opaque and has no trigger; it has no disabled attribute',
+  ],
+})
