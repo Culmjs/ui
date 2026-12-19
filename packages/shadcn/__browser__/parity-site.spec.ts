@@ -141,8 +141,11 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
     await loadFrames()
     const cellOf = await cdp.eval<{ picked: string | null; text: string; src: string }>(`(() => { const c = document.querySelector('article[data-frame="alert-dialog-demo"]'); return { picked: c.dataset.picked ?? null, text: c.querySelector('.pickcap').textContent, src: c.querySelector('iframe').src } })()`)
     assert.ok(cellOf.src.endsWith('/view/nova/alert-dialog-demo/'))
-    assert.equal(cellOf.picked, 'other', 'an alert dialog not drawn in Nova looks like a built one')
-    assert.match(cellOf.text, /Not built in Nova yet/)
+    assert.equal(cellOf.picked + '|' + cellOf.text, '|Built in Nova.')
+    // every block is built in every style today, so mark one as New York's only: the picker must not pass it off as built
+    const unbuilt = await cdp.eval<{ picked: string | null; text: string }>(`(() => { const c = document.querySelector('article[data-frame="alert-dialog-demo"]'); c.dataset.builtIn = c.dataset.drawn = 'new-york'; document.getElementById('pick-style').dispatchEvent(new Event('change')); return { picked: c.dataset.picked ?? null, text: c.querySelector('.pickcap').textContent } })()`)
+    assert.equal(unbuilt.picked, 'other', 'a block not drawn in Nova looks like a built one')
+    assert.match(unbuilt.text, /Not built in Nova yet/)
     await cdp.eval(`localStorage.removeItem('culm-parity-pick')`)
 
     const haveCells = names.rows.filter((r) => r.status === 'have').length
