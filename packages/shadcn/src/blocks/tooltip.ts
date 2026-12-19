@@ -38,13 +38,13 @@ export function tooltipKit(style: StyleName): BlockDef {
       children: [
         { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Hover' }, style: styleOf('outline') },
         {
-          // the placed box: transparent, the gap to the trigger is its padding (the pointer crosses it over the hovered panel), and it carries the opening
+          // one line (`nowrap`): an absolutely placed panel is shrink-to-fit against its trigger's narrow box, so without it every word would wrap (gap tooltip-wrap: shadcn wraps at max-w-xs, 320 px); the placed box is transparent, the gap to the trigger is its padding (the pointer crosses it over the hovered panel), and it carries the opening
           id: 'panel',
           kind: 'column',
           name: 'Content',
           slot: {},
           style: {
-            base: { ...at.base, width: 'fit', ...(v.maxWidth ? { maxWidth: { n: v.maxWidth, unit: 'px' as const } } : {}), transition: { what: 'all', ms: v.ms, ease: 'out', opening: true } },
+            base: { ...at.base, width: 'fit', transition: { what: 'all', ms: v.ms, ease: 'out', opening: true } },
             when: [{ state: 'shown', is: 'on', decl: at.shown }],
           },
           children: [
@@ -55,7 +55,7 @@ export function tooltipKit(style: StyleName): BlockDef {
               slot: {},
               style: { base: { position: 'relative', width: 'fit', padding: [6, 12, 6, 12], radius: v.radius, bg: c('foreground'), color: c('background'), size: 12, lineHeight: 16 / 12 } },
               children: [
-                { id: 'text', kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: 'Add to library' }] }, style: { base: { margin: 0 } } },
+                { id: 'text', kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: 'Add to library' }] }, style: { base: { margin: 0, nowrap: true } } },
                 {
                   id: 'arrow',
                   kind: 'column',
