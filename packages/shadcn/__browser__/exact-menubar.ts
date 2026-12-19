@@ -34,3 +34,9 @@ export const PARTS = (style: StyleName): { open: Record<string, Part>; closed: R
 export function menubarSuite(style: StyleName, opts: { gap?: PanelGap; todos?: string[] } = {}) {
   return panelSuite('menubar', style, { ...PARTS(style), click: ['main button'], ...opts })
 }
+
+/** The File and Edit triggers at keyboard focus: shadcn shows no outline (`outline-none`), core keeps the browser's on a focused button, so the kit shows it. Deliberate (gap menubar-focus-outline); pinned at the measured counts of the widest width. */
+export const menubarFocusPins = (p: { file: number; edit: number }): { gap: PanelGap; todos: string[] } => ({
+  gap: (part, cell) => (cell.state === 'focus-visible' ? (/edit$/.test(part) ? p.edit : /file$/.test(part) ? p.file : undefined) : undefined),
+  todos: ['gap menubar-focus-outline: shadcn\'s menubar triggers show no outline at keyboard focus (`outline-none`); core keeps the browser\'s outline on a focused button unless another mark replaces it, so the kit\'s File and Edit triggers show core\'s outline. Deliberate, not an oversight: the focus-visible cells are pinned at the measured counts, hover and rest are exact'],
+})

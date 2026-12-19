@@ -1,4 +1,4 @@
-import { menubarSuite } from './exact-menubar.ts'
+import { menubarFocusPins, menubarSuite } from './exact-menubar.ts'
 
-// New York's menubar against packages/base/gate/reference/shadcn/menubar-open.html and menubar.html (new-york-v4 menubar.tsx, the docs' Basic example).
-menubarSuite('new-york')
+// New York's menubar against packages/base/gate/reference/shadcn/menubar-open.html and menubar.html.
+menubarSuite('new-york', menubarFocusPins({ file: 338, edit: 348 }))

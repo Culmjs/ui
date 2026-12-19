@@ -169,12 +169,6 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       { rule: 'tap-target', block: 'shadcn.drawer', part: 'trigger' },
       // the drawer demo's bar chart is painted #000000 in both schemes: shadcn's own `hsl(var(--foreground))` is invalid over the v4 oklch variables, so its page draws it black (the drawer's exact spec compares both schemes)
       { rule: 'raw-colour', block: 'shadcn.drawer', part: 'chart' },
-      // the open menubar's disabled item is `opacity-50` on popover-foreground: 3.6:1 in the light scheme, shadcn's own look (a disabled control has no contrast requirement of its own)
-      ...allowParts('contrast', 'shadcn.menubar', 'file2t'),
-      // the menus' popups are state panels positioned under their triggers by hand (gap menu-anchor), so the File menu (192 px, minWidth) reaches past its trigger's column and the navigation menu's panel (396 to 402 px) past the 390 px phone, as shadcn's own do (no popper flips them: gaps menu-anchor and navigation-menu-phone)
-      ...allowParts('overflow', 'shadcn.menubar', 'filepanel'),
-      ...allowParts('off-screen', 'shadcn.navigation-menu', 'panel'),
-      ...allowParts('overflow', 'shadcn.navigation-menu', 'panel'),
       // the menubar's triggers are shadcn's own: py-1 around text-sm in new-york (28 px), py-[2px] in nova and rhea (24 px, at the 24 px floor)
       { rule: 'tap-target', block: 'shadcn.menubar', part: 'filetrigger' },
       { rule: 'tap-target', block: 'shadcn.menubar', part: 'edittrigger' },
