@@ -37,7 +37,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.bubble': [2, '9296e9bacee3'],
   'shadcn.button': [3, 'c484a4e7e602'],
   'shadcn.button-group': [2, 'ae62b79bb37c'],
-  'shadcn.carousel': [1, '8c677f4fea47'],
+  'shadcn.carousel': [1, '397b304b4367'],
   'shadcn.card': [3, 'fd89de72666b'],
   'shadcn.checkbox': [1, 'e19a07703891'],
   'shadcn.collapsible': [2, '261ace1181e1'],

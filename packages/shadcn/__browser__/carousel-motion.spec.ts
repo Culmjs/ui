@@ -64,6 +64,8 @@ const SLIDE = `${ROOT}.getAttribute('data-s-slide')`
 const NUMBER_X = (n: number) => `(() => { const s = [...${ROOT}.querySelectorAll('span')].find((e) => e.textContent === '${n}'); const r = s.getBoundingClientRect(); return Math.round((r.left + r.width / 2 - ${ROOT}.getBoundingClientRect().left) * 10) / 10 })()`
 const NEXT = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Next slide' && b.offsetParent).click()`
 const PREV = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Previous slide' && b.offsetParent).click()`
+// at the end the live button is gone and its faded box stands there: not a button, and a click on it changes nothing
+const DEAD_END = `(() => { const e = [...${ROOT}.children].find((c) => getComputedStyle(c).opacity === '0.5' && c.offsetParent); e.click(); return !e.querySelector('button') && e.tabIndex < 0 })()`
 const HAS_BUTTON = (label: string) => `[...document.querySelectorAll('button')].filter((b) => b.textContent.trim() === '${label}' && b.offsetParent).length`
 const TIMING = `(() => { const c = getComputedStyle(${LEVEL}); return { property: c.transitionProperty, duration: c.transitionDuration, ease: c.transitionTimingFunction } })()`
 
@@ -88,7 +90,8 @@ for (const style of STYLES)
       assert.ok(timing.property.split(', ').some((x) => x === 'transform' || x === 'all'), `the strip transitions its transform (and its offsets: all): ${timing.property}`)
       assert.equal(timing.duration.split(', ')[0], '0.5s')
       assert.equal(timing.ease, 'cubic-bezier(0, 0, 0.2, 1)')
-      assert.equal(await page.eval(HAS_BUTTON('Previous slide')), 1)
+      assert.equal(await page.eval(HAS_BUTTON('Previous slide')), 0, 'at slide 1 Previous is a faded box, not a button')
+      assert.equal(await page.eval(HAS_BUTTON('Next slide')), 1)
       const x0 = await page.eval<number>(NUMBER_X(1))
       // the first position: Previous is faded and does nothing, Next is a button that moves
       const pitch = await page.eval<number>(`${ROOT}.firstElementChild.getBoundingClientRect().width`)
@@ -123,7 +126,8 @@ for (const style of STYLES)
         const at = await page.eval<number>(NUMBER_X(i))
         assert.ok(Math.abs(at - x0) < 1, `slide ${i} is in view: its number is at ${at}, slide 1's was at ${x0}`)
       }
-      await page.eval(NEXT)
+      assert.equal(await page.eval(HAS_BUTTON('Next slide')), 0, 'no live Next button at the end')
+      assert.equal(await page.eval(DEAD_END), true, 'the faded copy is no button and a click does nothing')
       await settle(page)
       assert.equal(await page.eval(SLIDE), 's5', 'Next at the last position stays')
       assert.equal(await page.eval<number>('document.getAnimations().length'), 0)
@@ -161,7 +165,7 @@ test('carousel (vertical look): the strip slides on y, 146 px (one card) a stop,
     const last = await page.eval<number>(NUMBER_Y(5))
     const boxH = await page.eval<number>(`${ROOT}.firstElementChild.getBoundingClientRect().height`)
     assert.ok(last > 0 && last < boxH, `slide 5 is in the box: ${last} of ${boxH}`)
-    await page.eval(NEXT)
+    assert.equal(await page.eval(DEAD_END), true, 'the faded copy is no button and a click does nothing')
     await settle(page)
     assert.equal(await page.eval(SLIDE), 's5', 'Next at the last position stays')
   })
@@ -177,9 +181,31 @@ test('carousel (size look, 3 up): the strip moves a third of its width per slide
       const at = await page.eval<number>(NUMBER_X(i))
       assert.ok(Math.abs(at - x0) < 1, `slide ${i} is first in view: its number is at ${at}, slide 1's was at ${x0}`)
     }
-    // the last position shows slides 3 to 5: Next is faded and does nothing
-    await page.eval(NEXT)
+    // the last position shows slides 3 to 5: Next is a faded box and does nothing
+    assert.equal(await page.eval(DEAD_END), true)
     await settle(page)
     assert.equal(await page.eval(SLIDE), 's3')
   })
 })
+
+// A pressed button shifts 1 px down in Nova and Rhea (`active:translate-y-px`) and nowhere else: the placement (-16 px up, or a quarter turn) is on a wrapper, so the shift does not replace it.
+for (const [style, look] of [['new-york', 'default'], ['nova', 'default'], ['rhea', 'default'], ['nova', 'vertical']] as const)
+  test(`${style} carousel (${look}): a pressed Next button stays where it is (1 px down at most)`, { timeout: 120_000 }, async () => {
+    await withPage(style, look, async (page) => {
+      const BOX = `(() => { const r = document.querySelector('[data-n4]').getBoundingClientRect(); return { x: r.left, y: r.top } })()`
+      await page.eval(`(() => { [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Next slide' && b.offsetParent).setAttribute('data-n4', ''); return true })()`)
+      const rest = await page.eval<{ x: number; y: number }>(BOX)
+      await page.send('DOM.enable')
+      await page.send('CSS.enable')
+      const { root } = (await page.send('DOM.getDocument', {})) as { root: { nodeId: number } }
+      const { nodeId } = (await page.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-n4]' })) as { nodeId: number }
+      await page.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['active'] })
+      await wait(300)
+      const down = await page.eval<{ x: number; y: number }>(BOX)
+      const dx = down.x - rest.x
+      const dy = down.y - rest.y
+      // the vertical look turns the wrapper a quarter, so the shift goes sideways there (shadcn's `translate` is applied before the button's own rotation, a pixel down): 1 px either way, not 14
+      if (look === 'vertical') assert.ok(Math.abs(dx) < 1.5 && Math.abs(dy) < 1.5, `at most 1 px: (${dx}, ${dy})`)
+      else assert.ok(Math.abs(dx) < 1 && dy > -1 && dy < 2, `1 px down at most, no sideways jump: (${dx}, ${dy})`)
+    })
+  })

@@ -33,7 +33,7 @@ const fails = (cells: Cell[], pin: (c: Cell) => number | undefined = () => undef
 /** `pins`: the pixels over of a cell (by its index in CELLS, the same at every width), measured when it was recorded: the outline buttons' circle (gap bg-clip-padding). */
 export function carouselSuite(style: StyleName, opts: { pins?: Record<number, number>; todos?: string[] } = {}) {
   for (const t of opts.todos ?? []) test.todo(t)
-  test.todo('gap carousel-responsive-basis: the size, spacing and orientation cells are asserted at 1280 px only; shadcn draws 2 slides at 834 px (md:basis-1/2) and 1 at 390, the kit 3 (core\'s atWidth asks a container, not the viewport)')
+  test.todo('gap carousel-responsive-basis: the size, spacing and orientation cells are asserted at 1280 px only; shadcn draws 2 slides at 834 px (md:basis-1/2) and 1 at 390, the kit 3 (the tablet and phone layers fall where md and lg do, but the stops and the end buttons depend on the number in view and a state\'s values are fixed)')
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)

@@ -216,14 +216,13 @@ test('css bytes per page: every pair of blocks stays under the ceiling, but the 
 })
 test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.pagination on one page is 16459 B, 459 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
 test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.attachment-group on one page is 16500 B, 500 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
-test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.carousel on one page is 19030 B, 3030 over core\'s 16,000 B per-page css ceiling; pinned, nothing trimmed (the carousel alone is 10,775 B: four buttons and the strip\'s shift rules); the answer is core rule dedupe, core beta.10 Task 1.33')
-test.todo('gap page-css-ceiling: shadcn.alert-dialog and shadcn.carousel on one page is 16308 B, 308 over core\'s 16,000 B per-page css ceiling; pinned, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.carousel on one page is 16924 B, 924 over core\'s 16,000 B per-page css ceiling; pinned, nothing trimmed (the carousel alone is 8,669 B (was 10,775 before the buttons shared one class); what is left is the strip\'s 12 shift rules, the two faded boxes and the slides); the answer is core rule dedupe, core beta.10 Task 1.33')
 
 // Task 12 pins, re-measured on beta.9: the three over-ceiling pages above did not move since Task 10's fix round 1 (19,112, 43,327 and 21,115 B). The empty page, the heaviest pair and each block alone are pinned here for the first time. The README quotes only the pins of this file.
 const EMPTY_PAGE = 2_430
 // Two pairs are over the ceiling since the dialog's fade and its demo fields' transition (task M2): core refuses a page that holds them together. Pinned as the over-ceiling pages are, with a todo each; the heaviest pair under it is below.
-const OVER_PAIRS: Record<string, number> = { 'shadcn.dialog + shadcn.pagination': 16_459, 'shadcn.dialog + shadcn.attachment-group': 16_500, 'shadcn.dialog + shadcn.carousel': 19_030, 'shadcn.alert-dialog + shadcn.carousel': 16_308 }
-const HEAVIEST_PAIR: [string, number] = ['shadcn.carousel + shadcn.toast', 15_813] // was shadcn.dialog + shadcn.message at 15,157 until the carousel and the toast (n4)
+const OVER_PAIRS: Record<string, number> = { 'shadcn.dialog + shadcn.pagination': 16_459, 'shadcn.dialog + shadcn.attachment-group': 16_500, 'shadcn.dialog + shadcn.carousel': 16_924 }
+const HEAVIEST_PAIR: [string, number] = ['shadcn.dialog + shadcn.toast', 15_303] // was shadcn.dialog + shadcn.message at 15,157 until the toast (n4)
 // each block's page from `pageOf([id])`: its plain look, or the look `PLAIN` and `CONTROLS` name (a control in the form `pageOf` builds), css bytes
 // task M3: the dialog 12,000 to 11,871 and the alert dialog 9,278 to 9,149 (-129 each: the dialog is the panel itself, no full-screen layer and no overlay node)
 const BLOCK_BYTES: Record<string, number> = {
@@ -269,7 +268,7 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.checkbox': 3_326,
   'shadcn.radio-group': 3_413,
   'shadcn.switch': 3_326,
-  'shadcn.carousel': 10_775,
+  'shadcn.carousel': 8_669,
   'shadcn.toast': 8_654,
   'shadcn.sonner': 6_898,
 }

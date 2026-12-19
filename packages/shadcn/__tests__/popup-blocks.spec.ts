@@ -118,13 +118,22 @@ test('carousel: Previous and Next step the state and are hidden at their end, wh
   const values = ['s1', 's2', 's3', 's4', 's5']
   assert.deepEqual(find(root, 'pv').on, [{ on: 'click', do: { step: 'slide', by: -1, over: values } }])
   assert.deepEqual(find(root, 'nx').on, [{ on: 'click', do: { step: 'slide', by: 1, over: values } }])
-  assert.deepEqual(find(root, 'pv').style?.when, [{ state: 'slide', is: 's1', decl: { hidden: true } }])
-  assert.deepEqual(find(root, 'nx').style?.when, [{ state: 'slide', is: 's5', decl: { hidden: true } }])
+  // the placement, the hiding and the fade are on a wrapper: the two buttons share one style (one class), and a button's pressed shift (its own `transform`) cannot replace a placement it does not hold
+  assert.deepEqual(find(root, 'pvw').style?.when, [{ state: 'slide', is: 's1', decl: { hidden: true } }])
+  assert.deepEqual(find(root, 'nxw').style?.when, [{ state: 'slide', is: 's5', decl: { hidden: true } }])
+  assert.deepEqual(find(root, 'pv').style, find(root, 'nx').style)
+  assert.equal(find(root, 'pv').style?.base?.move, undefined)
+  assert.equal(find(root, 'pv').style?.base?.position, undefined)
+  // the faded copy is a box with a glyph, not a button: not focusable, does not press
   for (const [id, at] of [['pvoff', 's1'], ['nxoff', 's5']]) {
     const b = find(root, id)
     assert.equal(b.on, undefined, id)
     assert.equal(b.style?.base?.opacity, 0.5, id)
     assert.deepEqual([b.style?.base?.hidden, b.style?.when], [true, [{ state: 'slide', is: at, decl: { hidden: false } }]], id)
+    const kinds: string[] = []
+    const walk = (n: { kind: string; children?: unknown[] }) => { kinds.push(n.kind); for (const k of n.children ?? []) walk(k as never) }
+    walk(b as never)
+    assert.ok(!kinds.includes('button'), `${id} holds no button: ${kinds}`)
   }
 })
 
@@ -141,11 +150,13 @@ test('a surface refuses the toast and the sonner for their layer (surface.overla
 
 // Gaps of lane n4 (each also in SOURCE.md, the README and the stable plan: text in task-w2-n4-report.md)
 test.todo('gap carousel-surface-depth: the carousel is 8 levels deep (the clip, two moving wrappers, the strip, the card, its content, the number) and a page root makes 9: a surface profile stops at depth 8, so no surface can insert it (every other block is 7 or less)')
-test.todo('gap carousel-drag: no drag or swipe and no arrow keys (core 1.35 is not on this pack); Previous and Next are the only way to move the strip')
-test.todo('gap carousel-disabled: the end button is a faded copy that does nothing, not a `disabled` button: it stays focusable and a screen reader reads it as a button')
-test.todo('gap carousel-responsive-basis: the docs md:basis-1/2 lg:basis-1/3 change the slides in view with the width; the size, spacing and vertical looks draw the lg value at every width')
-test.todo('gap carousel-ease: embla scrolls with a spring of about 600 ms; core has no spring, so the strip eases out in 500 ms')
+test.todo('gap carousel-drag: no mouse drag, no touch swipe, no wheel and no arrow keys. A native `overflow: scroll-x` + `snap` strip would give swipe, wheel and keys, but its Previous and Next need core\'s `scrollTo`, which calls `scrollIntoView` with the default `block: "start"` and moves the PAGE (measured in Chrome: a strip below the fold, page at 600 px, scrollTo 700 px); the core ask is `scrollTo` with `block: "nearest"` (or a `scrollBy`), `snap` on y, and a trigger for the scroll position; mouse drag stays a gap (embla; native scrolling has none)')
+test.todo('gap carousel-disabled: the end button is a faded box, not a `disabled` button: it is not focusable and does not press (as shadcn\'s disabled button), but a screen reader does not read it as a disabled button (core has no `disabled` prop on a button and a state cannot set a prop)')
+test.todo('gap carousel-responsive-basis: the docs md:basis-1/2 lg:basis-1/3 change the slides in view with the width; the size, spacing and vertical looks draw the lg value at every width. The tablet and phone layers fall where md and lg do, but the stops and the end buttons depend on how many slides are in view and a state\'s values are fixed (cells asserted at 1280 only)')
+test.todo('gap carousel-ease: embla scrolls with a friction model of about 600 ms; core has no such curve (its `out` is a 500 ms ease), so the strip eases out in 500 ms')
 test.todo('gap carousel-api-plugin: setApi (a "Slide 1 of 5" line that follows the state), opts (loop, align) and the autoplay plugin need a script and a timer')
+test.todo('gap toast-ease: Base UI\'s toast slides on cubic-bezier(0.22,1,0.36,1); core\'s `transition.ease` takes only smooth, out, in-out, spring, linear and sine, so the kit uses `out`, cubic-bezier(0,0,0.2,1), over the same 500 ms')
+test.todo('gap sonner-ease: sonner slides 400 ms on CSS `ease`, cubic-bezier(0.25,0.1,0.25,1); core has no `ease`, so the kit uses `smooth`, cubic-bezier(0.4,0,0.2,1) over the same 400 ms (the same root as dialog-ease-curve)')
 test.todo('gap toast-stack: toasts behind the front one peek 12 px and shrink 10% each, and a hover expands them; the kit shows one toast per block')
 test.todo('gap toast-timer: no auto-dismiss after 5 s, no swipe to dismiss and no pause on hover (core has no timer or pointer drag); the X and the action hide it')
 test.todo('gap toast-promise: toast.promise moves one toast from loading to success; the kit draws either, and nothing moves it from one to the other')

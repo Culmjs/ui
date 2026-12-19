@@ -4,13 +4,12 @@ import { cardValues } from '../styles/card.ts'
 import { carouselValues } from '../styles/carousel.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
-import { buttonValues } from '../styles/button.ts'
 
 // shadcn.carousel: shadcn v4 carousel.tsx at c666d3cf (new-york-v4/ui and bases/base/ui), arranged as the docs examples (carousel-demo, -size, -spacing, -orientation) in the style's own buttons and card.
 // shadcn's is embla: a flex strip moved by a transform, dragged or stepped by Previous and Next, which stop at the ends and are `disabled` there. The kit has no script and no drag: the carousel holds one state (`slide`, a list of the positions embla can rest on) that its buttons set, and the strip slides to it.
 // A `move` is at most 100% of the box it moves, and a grid takes none: the strip is a grid of five tracks inside one wrapper, and a shift of up to four slides' worth is the wrapper's `move` and `inset left` plus the grid's `margin-left` and `inset left`, all under `transition: transform 500 ms out` (embla's own scroll is a spring of about 600 ms; core has no spring: gap carousel-ease).
 // The slides are the cells of a grid whose tracks are % of the strip (a flex row would shrink them: core writes `flex-shrink: 0` for px widths only). Four buttons, not one per position (every distinct button rule is about 600 B of a page's 16,000): Previous and Next `step` the state, and each is hidden at its end, where a copy that does nothing and is half faded (shadcn's `disabled:opacity-50`) stands in.
-// Not drawn (their gaps): drag and swipe, the arrow keys (`onKeyDownCapture` of the root), `disabled` on the end buttons (a plain button is still focusable and still presses), `opts` (loop, align), the autoplay plugin, the api (setApi), a `md:basis-1/2 lg:basis-1/3` that changes with the width (the size and spacing looks draw the lg value at every width), and the rtl flip.
+// Not drawn (their gaps): drag and swipe, the arrow keys (`onKeyDownCapture` of the root), `disabled` on the end buttons (the faded copy is a box, not focusable and not pressable, but not a disabled button to a screen reader), `opts` (loop, align), the autoplay plugin, the api (setApi), a `md:basis-1/2 lg:basis-1/3` that changes with the width (the size and spacing looks draw the lg value at every width), and the rtl flip.
 const px = (n: number) => ({ n, unit: 'px' as const })
 const pct = (n: number) => ({ n, unit: '%' as const })
 const COUNT = 5
@@ -30,8 +29,7 @@ export function carouselKit(style: StyleName): BlockDef {
   const v = carouselValues[style]
   const card = cardValues[style]
   const { styleOf, sizes } = buttonKit(style)
-  const edge = buttonValues[style].edge
-  const box = (sizes[v.button].base as { width: { n: number } }).width.n + 2 * edge // the margin box: shadcn's border box
+  const box = (sizes[v.button].base as { width: { n: number } }).width.n // the button's border box (the clip draws its border inside it)
 
   const tree = (spec: Spec): Node => {
     // A vertical carousel's slides are as tall as their cards (`basis-1/2` of 200 px is 100 px, and a flex item does not shrink below its content: the card, its p-6 content and the item's padding, 146 px in New York): its stops are
@@ -142,29 +140,51 @@ export function carouselKit(style: StyleName): BlockDef {
       children: [spec.vertical ? strip : lv2],
     }
 
-    // Previous and Next: a button that steps the state one position (`step` wraps round at the ends, so each is hidden where it would wrap) and, drawn over it there, its faded copy that does nothing: shadcn's `disabled` end buttons.
-    // Their box is the style's icon-sm button at shadcn's offsets (-left-12 and top-1/2, or -top-12 and left-1/2 turned a quarter). Four buttons, not one per position: every distinct button rule costs about 600 B of the page's 16,000.
+    // Previous and Next: a button that steps the state one position (`step` wraps round at the ends, so each is hidden where it would wrap) and, drawn where it is hidden, its faded copy: shadcn's `disabled` end buttons. The copy is a box
+    // drawn like the button with the glyph as an icon node, not a second `button`: it is not focusable and does not press (shadcn's disabled button is neither). Placement, hiding and the fade are on a wrapper of each, so the two buttons share one
+    // class and the button's pressed shift (a `transform` of its own) does not replace the placement (a button's `move` of -14 px would have been dropped while pressed). Their box is the style's icon-sm at shadcn's offsets (-left-12 and
+    // top-1/2, or -top-12 and left-1/2 turned a quarter).
     const last = positions
-    const button = (id: string, dir: 'prev' | 'next', off: boolean): Node => {
+    const wrap = (id: string, dir: 'prev' | 'next', off: boolean, child: Node): Node => {
       const left = dir === 'prev'
       const place: Decl = spec.vertical
         ? { position: 'absolute', inset: left ? { top: px(-48), left: pct(50) } : { bottom: px(-48), left: pct(50) }, move: { x: px(-box / 2), y: px(0) }, rotate: 90 }
         : { position: 'absolute', inset: left ? { top: pct(50), left: px(-48) } : { top: pct(50), right: px(-48) }, move: { x: px(0), y: px(-box / 2) } }
-      const base = styleOf('outline', v.button)
-      const icon = v.glyph === 'arrow' ? 'arrow-right' : left ? 'chevron-left' : 'chevron-right'
       const edgeAt = `s${left ? 1 : last}`
       return {
         id,
-        kind: 'button',
+        kind: 'column',
         name: `${left ? 'Previous' : 'Next'} slide${off ? ' (disabled)' : ''}`,
         slot: {},
-        props: { label: left ? 'Previous slide' : 'Next slide', icon, iconOnly: true },
-        ...(off ? {} : { on: [{ on: 'click', do: { step: 'slide', by: left ? -1 : 1, over: values } }] }),
         style: {
-          ...base,
-          base: { ...base.base, radius: Math.min(v.radius, box / 2) - edge, ...place, ...(off ? { hidden: true, opacity: 0.5 } : {}), ...(v.glyph === 'arrow' && left ? { flip: { x: true } } : {}) },
+          base: { ...place, ...(off ? { hidden: true, opacity: 0.5 } : {}), ...(v.glyph === 'arrow' && left ? { flip: { x: true } } : {}) },
           when: [{ state: 'slide', is: edgeAt, decl: { hidden: !off } }],
         },
+        children: [child],
+      }
+    }
+    const live = (id: string, left: boolean): Node => {
+      const base = styleOf('outline', v.button)
+      return {
+        id,
+        kind: 'button',
+        name: left ? 'Previous slide' : 'Next slide',
+        slot: {},
+        props: { label: left ? 'Previous slide' : 'Next slide', icon: v.glyph === 'arrow' ? 'arrow-right' : left ? 'chevron-left' : 'chevron-right', iconOnly: true },
+        on: [{ on: 'click', do: { step: 'slide', by: left ? -1 : 1, over: values } }],
+        style: { ...base, base: { ...base.base, radius: Math.min(v.radius, box / 2) } },
+      }
+    }
+    const faded = (id: string, left: boolean): Node => {
+      const base = styleOf('outline', v.button)
+      const { transition: _t, ...rest } = base.base as Record<string, unknown>
+      return {
+        id,
+        kind: 'column',
+        name: 'Disabled button',
+        slot: {},
+        style: { base: { ...rest, radius: Math.min(v.radius, box / 2) } as never, ...(base.dark ? { dark: base.dark } : {}) },
+        children: [{ id: `${id}g`, kind: 'icon', name: 'Glyph', slot: {}, props: { name: v.glyph === 'arrow' ? 'arrow-right' : left ? 'chevron-left' : 'chevron-right' }, style: { base: { size: 16 } } }],
       }
     }
 
@@ -177,10 +197,10 @@ export function carouselKit(style: StyleName): BlockDef {
       style: { base: { position: 'relative', width: 'fill', maxWidth: px(spec.max) } },
       children: [
         { id: 'view', kind: 'column', name: 'Viewport', slot: {}, style: { base: { overflow: 'clip' } }, children: [inner] },
-        button('pv', 'prev', false),
-        button('nx', 'next', false),
-        button('pvoff', 'prev', true),
-        button('nxoff', 'next', true),
+        wrap('pvw', 'prev', false, live('pv', true)),
+        wrap('nxw', 'next', false, live('nx', false)),
+        wrap('pvoff', 'prev', true, faded('pvd', true)),
+        wrap('nxoff', 'next', true, faded('nxd', false)),
       ],
     }
   }
