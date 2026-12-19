@@ -21,7 +21,7 @@ for (const style of STYLES) {
         const r = insertBlock(registry, id, look.id, 'x')
         assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
         const present = Object.keys(readSettings(registry, r.root))
-        assert.ok(present.length > 0, `${id} ${look.id} reads no setting at all`)
+        assert.ok(present.length > 0 || !(def.settings ?? []).length, `${id} ${look.id} reads no setting at all`)
         for (const setting of def.settings ?? []) {
           // a `show` has no read-back (the card's showFooter), and a setting the look lacks is not read
           if (!present.includes(setting.key) || !setting.actions?.length || setting.actions.every((a) => a.do === 'show')) continue

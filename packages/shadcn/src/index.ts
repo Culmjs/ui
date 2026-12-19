@@ -14,19 +14,19 @@ import { button, buttonKit } from './blocks/button.ts'
 import { paginationBlock } from './blocks/pagination.ts'
 import { buttonGroup } from './blocks/button-group.ts'
 import { cardBlock, cardKit } from './blocks/card.ts'
-import { alertDialog } from './blocks/alert-dialog.ts'
+import { alertDialog, alertDialogKit } from './blocks/alert-dialog.ts'
 import { collapsible } from './blocks/collapsible.ts'
-import { dialog } from './blocks/dialog.ts'
+import { dialog, dialogKit } from './blocks/dialog.ts'
 import { checkboxBlock } from './blocks/checkbox.ts'
 import { radioGroupBlock } from './blocks/radio-group.ts'
 import { nativeSelectBlock, nativeSelectKit } from './blocks/native-select.ts'
 import { fieldBlock, fieldKit } from './blocks/field.ts'
-import { fieldLayout } from './blocks/field-layout.ts'
+import { fieldLayout, fieldLayoutKit } from './blocks/field-layout.ts'
 import { fieldSeparator } from './blocks/field-separator.ts'
 import { fieldText } from './blocks/field-text.ts'
-import { formBlock } from './blocks/form.ts'
+import { formBlock, formKit } from './blocks/form.ts'
 import { inputBlock, inputKit } from './blocks/input.ts'
-import { inputGroupBlock } from './blocks/input-group.ts'
+import { inputGroupBlock, inputGroupKit } from './blocks/input-group.ts'
 import { itemBlock } from './blocks/item.ts'
 import { itemGroupBlock } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
@@ -57,7 +57,12 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.button': buttonKit(style).block,
         'shadcn.card': cardKit(style),
         'shadcn.field': fieldKit(style).block,
+        'shadcn.alert-dialog': alertDialogKit(style),
+        'shadcn.dialog': dialogKit(style),
+        'shadcn.field-layout': fieldLayoutKit(style),
+        'shadcn.form': formKit(style),
         'shadcn.input': inputKit(style),
+        'shadcn.input-group': inputGroupKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
         'shadcn.native-select': nativeSelectKit(style),

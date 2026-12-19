@@ -4,6 +4,22 @@
   ["data-[state=closed]:animate-accordion-up","data-[state=open]:animate-accordion-down","duration-200","transition-all","transition-transform"],
   ["data-[state=closed]:animate-accordion-up","data-[state=open]:animate-accordion-down","duration-200","transition-all","transition-transform"]
  ],
+ "alert-dialog": [
+  ["transition-all"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all"]
+ ],
+ "alert-dialog-media-open": [
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all"]
+ ],
+ "alert-dialog-open": [
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all"]
+ ],
+ "alert-dialog-sm-media-open": [
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all"]
+ ],
+ "alert-dialog-sm-open": [
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all"]
+ ],
  "button": [
   ["transition-all"],
   ["transition-all"],
@@ -24,14 +40,59 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "dialog": [
+  ["transition-all"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all","transition-opacity"]
+ ],
+ "dialog-footer-close-open": [
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all","transition-opacity"]
+ ],
+ "dialog-form-open": [
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-[color,box-shadow]","transition-all","transition-opacity"]
+ ],
+ "dialog-no-x-open": [
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all"]
+ ],
+ "dialog-open": [
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all","transition-opacity"]
+ ],
  "field": [
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
  ],
+ "field-layout": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
+ "form": [
+  ["transition-[color,box-shadow]"]
+ ],
  "input": [
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"]
+ ],
+ "input-group": [
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]","transition-all"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"]
+ ],
+ "input-group-blocks": [
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
