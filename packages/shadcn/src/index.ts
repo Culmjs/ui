@@ -178,6 +178,14 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('stretched-button', 'shadcn.attachment', 'trigger'),
       ...allowParts('stretched-button', 'shadcn.item', 'cover'),
       ...allowParts('stretched-button', 'shadcn.marker', 'link'),
+      // n5: trace, code-block and questionnaire. Contrast: the code block's text and line numbers are muted-foreground and its highlighted fill (3.6 to 4.3:1, shadcn's own colours); the trace's title and description are under 3:1 when pending (opacity-60) and have no entry (gap contrast-pending-step); the trace's trigger and link are 20 px tall, shadcn's own, under the 24 px floor (gap tap-floor)
+      ...allowParts('contrast', 'shadcn.code-block', 'code', 'label', 'mark2', 'mark3', ...Array.from({ length: 12 }, (_, i) => `num${i + 1}`)),
+      ...allowParts('tap-target', 'shadcn.code-block', 'copy'),
+      // the code block's floating actions lie over its content; the trace's trigger and link, and the questionnaire's choice button, are transparent hit areas over their row (shadcn's `absolute inset-0` button and link), so they overlap what they cover and the choice is as wide as its parent
+      ...allowParts('overlap', 'shadcn.code-block', 'actions', 'content'),
+      ...allowParts('overlap', 'shadcn.trace', 'chevron', 'icon', 'line', 'link', 'title', 'trigger'),
+      ...[1, 2, 3].flatMap((k) => allowParts('overlap', 'shadcn.questionnaire', `c1${k}b`, `c1${k}i`, `c1${k}l`)),
+      ...[1, 2, 3].flatMap((k) => allowParts('stretched-button', 'shadcn.questionnaire', `c1${k}b`)),
     ],
     blocks: BLOCKS.map((b) => own[b.id] ?? b),
   }
