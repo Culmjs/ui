@@ -56,15 +56,11 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
       await writeFile(join(shots, name), Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
       await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
     }
-    /** Scroll the whole page so every lazy frame is asked for, then wait until each has loaded. */
+    /** Scroll to every lazy frame until each has loaded. */
     const loadFrames = async () => {
-      const h = await cdp.eval<number>('document.documentElement.scrollHeight')
-      for (let y = 0; y < h; y += 500) {
-        await cdp.eval(`window.scrollTo(0, ${y})`)
-        await wait(80)
-      }
       for (let i = 0; i < 300; i++) {
-        if (await cdp.eval<boolean>(`[...document.querySelectorAll('iframe[data-src]')].every((f) => f.dataset.loaded)`)) return
+        // to the first frame still missing, each time: a frame that loads grows the page and pushes the later ones down
+        if (await cdp.eval<boolean>(`(() => { const f = [...document.querySelectorAll('iframe[data-src]')].find((x) => !x.dataset.loaded); f?.scrollIntoView(); return !f })()`)) return
         await wait(50)
       }
     }
