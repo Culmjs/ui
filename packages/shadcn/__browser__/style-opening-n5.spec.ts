@@ -202,13 +202,17 @@ for (const style of ['nova', 'rhea'] as const)
 for (const style of ['nova', 'rhea'] as const)
   test(`${style} questionnaire: the animated look's new question is part-way faded in and risen at 150 ms of 300; the plain look has none`, { timeout: 120_000 }, async () => {
     const NEXT = `document.querySelector('button[data-s-on="click:step:step:1.1.2.3"]')`
-    const read = `(() => { const a = A().find((x) => x.animationName); if (!a) return null; const t = a.effect.target; return { ms: a.effect.getTiming().duration, o: Number(getComputedStyle(t).opacity), y: parseFloat(getComputedStyle(t).translate.split(' ')[1] || '0'), f: getComputedStyle(t).animationTimingFunction, shown: getComputedStyle(t).display !== 'none', title: t.textContent.includes('Which') || t.textContent.includes('Question 2 of 3') } })()`
+    const read = `(() => { const a = A().find((x) => x.animationName); if (!a) return null; const t = a.effect.target; return { ms: a.effect.getTiming().duration, o: Number(getComputedStyle(t).opacity), y: parseFloat(getComputedStyle(t).translate.split(' ')[1] || '0'), f: getComputedStyle(t).animationTimingFunction, shown: getComputedStyle(t).display !== 'none', title: t.textContent.includes('Which'), prog: (() => { const p = [...document.querySelectorAll('span, p')].find((e) => e.textContent === 'Question 2 of 3'); return { inside: t.contains(p), o: Number(getComputedStyle(p).opacity), ancestors: (() => { let m = 1; for (let e = p.parentElement; e; e = e.parentElement) m *= Number(getComputedStyle(e).opacity); return m })(), y: parseFloat((getComputedStyle(p).translate || '0 0').split(' ')[1] || '0') } })() } })()`
     await withPage(style, 'shadcn.questionnaire', 'animated', async (page) => {
       const r = await frozen(page, `${NEXT}.click()`, read, 150, `A().some((x) => x.animationName)`)
       assert.ok(r.v, 'the new question animates')
       assert.equal(r.v.ms, 300)
-      assert.ok(r.v.title, 'the animated node is the second question')
-      assert.equal(r.v.f, 'cubic-bezier(0.333333, 0.666667, 0.666667, 1)', "core's ease-out, the closest curve (shadcn's is Tailwind's animate-in)")
+      assert.ok(r.v.title, 'the animated node is the second question\'s item')
+      // shadcn's docs: "Animate the active item while keeping progress and navigation stationary"
+      assert.equal(r.v.prog.inside, false, 'the progress text is outside the moving node')
+      assert.equal(r.v.prog.ancestors, 1, 'no ancestor of the progress text is faded at 150 ms')
+      assert.equal(r.v.prog.y, 0, 'the progress text is at its place at 150 ms')
+      assert.equal(r.v.f, 'cubic-bezier(0.333333, 0.666667, 0.666667, 1)', "core's ease-out, the closest curve (shadcn's animate-in runs on var(--tw-ease, ease), about 0.80 at half time; gap dialog-ease-curve)")
       strictly(r.v.o, 0, 1, 'the new question, 150 ms in')
       strictly(r.v.y, 0, 8, 'the new question, 150 ms in, is still part of the 8 px below its place')
       assert.ok(Math.abs(r.v.y - 2) < 0.3, `quadratic-out leaves a quarter of 8 px at half the time, got ${r.v.y}`)

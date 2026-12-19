@@ -98,6 +98,6 @@ for (const style of STYLES) {
   test(`${style} questionnaire: the animated look enters each question on its step, and the default look has no motion`, () => {
     const motions = (look: string) => walk(insert('shadcn.questionnaire', look)).filter((n) => n.motion).map((n) => [n.id, n.motion])
     assert.deepEqual(motions('steps'), [])
-    assert.deepEqual(motions('animated'), [1, 2, 3].map((n) => [`b1.panel${n}`, { trigger: { state: 'step', is: String(n) }, steps: [{ target: 'self', from: { opacity: 0, yPx: 8 }, to: { opacity: 1, yPx: 0 }, durationMs: 300, ease: 'ease-out' }] }]))
+    assert.deepEqual(motions('animated'), [1, 2, 3].map((n) => [`b1.item${n}`, { trigger: { state: 'step', is: String(n) }, steps: [{ target: 'self', from: { opacity: 0, yPx: 8 }, to: { opacity: 1, yPx: 0 }, durationMs: 300, ease: 'ease-out' }] }]))
   })
 }

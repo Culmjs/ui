@@ -177,8 +177,6 @@ export function questionnaireKit(style: StyleName): BlockDef {
       name: `Question ${n}`,
       slot: {},
       style: { base: { gap: v.gap, ...(q ? { hidden: true } : {}) }, when: [1, 2, 3].map((s) => ({ state: 'step', is: String(s), decl: { hidden: s !== n } })) },
-      // shadcn's docs example `questionnaire-animated`: the new question fades in and rises 8 px over 300 ms (`data-active:animate-in fade-in-0 slide-in-from-bottom-2 duration-300`), entry only; core's ease-out is the closest curve
-      ...(animated ? { motion: { trigger: { state: 'step', is: String(n) }, steps: [{ target: 'self' as const, from: { opacity: 0, yPx: 8 }, to: { opacity: 1, yPx: 0 }, durationMs: 300, ease: 'ease-out' as const }] } } : {}),
       children: [
         text(`progress${n}`, 'Progress', `Question ${n} of ${QUESTIONS.length}`, { size: 12, lineHeight: 16 / 12, weight: 500, color: c('muted-foreground'), minWidth: { n: 14, unit: 'ch' } }),
         {
@@ -187,6 +185,8 @@ export function questionnaireKit(style: StyleName): BlockDef {
           name: 'Item',
           slot: {},
           style: { base: { gap: v.itemGap } },
+      // shadcn's docs example `questionnaire-animated`: the active item fades in and rises 8 px over 300 ms (`data-active:animate-in fade-in-0 slide-in-from-bottom-2 duration-300`), entry only; the progress text and the buttons stay still (the classes are on Questionnaire.Item). shadcn's animate-in runs on var(--tw-ease, ease); core's ease-out is the closest curve (gap dialog-ease-curve)
+          ...(animated ? { motion: { trigger: { state: 'step', is: String(n) }, steps: [{ target: 'self' as const, from: { opacity: 0, yPx: 8 }, to: { opacity: 1, yPx: 0 }, durationMs: 300, ease: 'ease-out' as const }] } } : {}),
           children: [
             text(`title${n}`, 'Title', spec.title, { size: 16, lineHeight: v.titleLine / 16, weight: v.titleWeight, color: c('foreground') }, 'h3'),
             text(`description${n}`, 'Description', spec.description, { size: 14, lineHeight: 20 / 14, color: c('muted-foreground') }, 'p'),
@@ -235,7 +235,7 @@ export function questionnaireKit(style: StyleName): BlockDef {
     name: 'Questionnaire',
     category: 'forms',
     guide:
-      'A three-question flow, one at a time: a single choice, a multiple choice, a single choice, with Previous, Next and Submit. A page script keeps the step and answers: site only. Settings: title, description (first question), next, previous, submit, submitLink. Not drawn: freeform input, skip, shortcuts, validation.',
+      'Three questions, one at a time (single, multiple, single choice) with Previous, Next and Submit; look animated fades each in. Site only. Settings: title, description (first question), next, previous, submit, submitLink. Not drawn: freeform input, skip, shortcuts, validation. Submit is a link: it does not validate or send the answers. Answers are page states, not exposed to a screen reader as checked.',
     looks: [{ id: 'steps', name: 'Three questions', tree: treeOf(false) }, { id: 'animated', name: 'Three questions, animated', tree: treeOf(true) }],
     settings: [
       set('title', 'First question', 'title1.props.runs'),
