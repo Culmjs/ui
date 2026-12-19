@@ -4,5 +4,9 @@ import { screenSuite, TODO_NEW_PASSWORD } from './exact-style.ts'
 screenSuite('rhea', 'signup-01', {
   parts: ['name', 'email', 'password', 'submit', 'button', 'prompt'],
   todos: [TODO_NEW_PASSWORD],
-  pins: {},
+  pins: {
+    'the screen': { 1280: { light: 1118, dark: 1113 }, 834: { light: 1118, dark: 1113 }, 700: { light: 1420, dark: 1411 }, 390: { light: 1420, dark: 1411 } },
+    'the screen the email input': { 1280: { light: 784, dark: 779 }, 834: { light: 784, dark: 779 }, 700: { light: 990, dark: 977 }, 390: { light: 990, dark: 977 } },
+    'the screen the sign up link': { 1280: { light: 290, dark: 298 }, 834: { light: 290, dark: 298 }, 700: { light: 290, dark: 298 }, 390: { light: 290, dark: 298 } },
+  },
 })

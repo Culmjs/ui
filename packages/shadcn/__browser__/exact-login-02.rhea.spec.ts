@@ -7,5 +7,9 @@ screenSuite('rhea', 'login-02', {
   photo: true,
   set: [['src', PLACEHOLDER]],
   todos: [TODO_FIELD_LABEL_END, TODO_PROVIDER_LINK, TODO_LG_EDGE],
-  pins: {},
+  pins: {
+    'the screen': { 1280: { light: 796, dark: 795 }, 834: { light: 796, dark: 795 }, 700: { light: 1002, dark: 997 }, 390: { light: 1002, dark: 997 } },
+    'the screen the email input': { 1280: { light: 784, dark: 783 }, 834: { light: 784, dark: 783 }, 700: { light: 990, dark: 985 }, 390: { light: 990, dark: 985 } },
+    'the screen the sign up link': { 1280: { light: 335, dark: 342 }, 834: { light: 335, dark: 342 }, 700: { light: 335, dark: 342 }, 390: { light: 335, dark: 342 } },
+  },
 })

@@ -7,5 +7,10 @@ screenSuite('new-york', 'signup-02', {
   photo: true,
   set: [['src', PLACEHOLDER]],
   todos: [TODO_NEW_PASSWORD, TODO_PROVIDER_LINK, TODO_LG_EDGE],
-  pins: {},
+  pins: {
+    'the screen': { 1280: { light: 1130, dark: 1132 }, 834: { light: 1130, dark: 1132 }, 700: { light: 1434, dark: 1429 }, 390: { light: 1434, dark: 1429 } },
+    'the screen the email input': { 1280: { light: 784, dark: 786 }, 834: { light: 784, dark: 786 }, 700: { light: 990, dark: 983 }, 390: { light: 990, dark: 983 } },
+    'the screen the provider button': { 1280: { light: 0, dark: 10837 }, 834: { light: 0, dark: 10836 }, 700: { light: 0, dark: 10836 }, 390: { light: 0, dark: 10836 } },
+    'the screen the sign up link': { 1280: { light: 290, dark: 298 }, 834: { light: 290, dark: 298 }, 700: { light: 290, dark: 298 }, 390: { light: 290, dark: 298 } },
+  },
 })

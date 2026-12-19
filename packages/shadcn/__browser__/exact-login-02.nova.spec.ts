@@ -7,5 +7,9 @@ screenSuite('nova', 'login-02', {
   photo: true,
   set: [['src', PLACEHOLDER]],
   todos: [TODO_FIELD_LABEL_END, TODO_PROVIDER_LINK, TODO_LG_EDGE],
-  pins: {},
+  pins: {
+    'the screen': { 1280: { light: 796, dark: 799 }, 834: { light: 796, dark: 799 }, 700: { light: 1002, dark: 998 }, 390: { light: 1002, dark: 998 } },
+    'the screen the email input': { 1280: { light: 784, dark: 786 }, 834: { light: 784, dark: 786 }, 700: { light: 990, dark: 983 }, 390: { light: 990, dark: 983 } },
+    'the screen the sign up link': { 1280: { light: 335, dark: 342 }, 834: { light: 335, dark: 342 }, 700: { light: 335, dark: 342 }, 390: { light: 335, dark: 342 } },
+  },
 })
