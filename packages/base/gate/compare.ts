@@ -53,12 +53,12 @@ async function load(page: Page, url: string, width: number, pause?: number) {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** SETTLE_MS is wall-clock time: on a busy machine a fade can still be running after it. Wait for the page's own clock: two frames, then the end of every finite running animation and transition. */
+/** SETTLE_MS is wall-clock time: on a busy machine a fade can still be running after it. Wait for the page's own clock: two frames, then the end of every finite running animation and transition (one a scroll drives, as an edge fade is, ends only when somebody scrolls). */
 const settled = (page: Page) =>
   page.eval(`(async () => {
     const frame = () => new Promise((r) => requestAnimationFrame(r))
     await frame(); await frame()
-    await Promise.all(document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})))
+    await Promise.all(document.getAnimations().filter((a) => a.playState === 'running' && a.timeline === document.timeline && a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})))
     await frame()
     return true
   })()`)
