@@ -14,18 +14,18 @@ import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 
 export const TREES: Record<Exclude<StyleName, 'new-york'>, Record<string, Record<number, string>>> = {
-  nova: { 'shadcn.button': { 2: 'b8507358a1d3' }, 'shadcn.card': { 2: '5cbcba1830d5' }, 'shadcn.kbd': { 1: '6dc70e270a31' }, 'shadcn.field': { 2: '7f446f2d8afb' }, 'shadcn.input': { 2: '2f80f0a13826' }, 'shadcn.label': { 1: 'd13f58dbd2a4' }, 'shadcn.native-select': { 2: '7724cf406025' }, 'shadcn.textarea': { 2: '33510ff73df6' }, 'shadcn.accordion': { 4: '8237dff972cf' } },
-  rhea: { 'shadcn.button': { 2: '998031453a2a' }, 'shadcn.card': { 2: '68f22cdece83' }, 'shadcn.kbd': { 1: 'c7a168a565d0' }, 'shadcn.field': { 2: '2f676cf642d8' }, 'shadcn.input': { 2: 'a472fe9830ea' }, 'shadcn.label': { 1: 'd13f58dbd2a4' }, 'shadcn.native-select': { 2: 'cd117e74b9fc' }, 'shadcn.textarea': { 2: '1d458a937260' }, 'shadcn.accordion': { 4: '48099483d167' } },
+  nova: { 'shadcn.button': { 2: 'b8507358a1d3' }, 'shadcn.card': { 2: '5cbcba1830d5' }, 'shadcn.kbd': { 1: '6dc70e270a31' }, 'shadcn.field': { 2: '7f446f2d8afb' }, 'shadcn.input': { 2: '2f80f0a13826' }, 'shadcn.label': { 1: 'd13f58dbd2a4' }, 'shadcn.native-select': { 2: '7724cf406025' }, 'shadcn.textarea': { 2: '33510ff73df6' }, 'shadcn.accordion': { 4: '8237dff972cf' }, 'shadcn.tabs': { 1: '7536a1bb1495' }, 'shadcn.toggle': { 1: '8d77016b1786' }, 'shadcn.toggle-group': { 1: 'd88834ce5bdb' } },
+  rhea: { 'shadcn.button': { 2: '998031453a2a' }, 'shadcn.card': { 2: '68f22cdece83' }, 'shadcn.kbd': { 1: 'c7a168a565d0' }, 'shadcn.field': { 2: '2f676cf642d8' }, 'shadcn.input': { 2: 'a472fe9830ea' }, 'shadcn.label': { 1: 'd13f58dbd2a4' }, 'shadcn.native-select': { 2: 'cd117e74b9fc' }, 'shadcn.textarea': { 2: '1d458a937260' }, 'shadcn.accordion': { 4: '48099483d167' }, 'shadcn.tabs': { 1: 'e3606a63bc8b' }, 'shadcn.toggle': { 1: '9eb67a42bedb' }, 'shadcn.toggle-group': { 1: '2580b63e46cd' } },
 }
 
 export const DEFINITIONS: Record<StyleName, Record<string, string>> = {
-  'new-york': { 'shadcn.accordion': 'fe3297b50771', 'shadcn.button': 'd5de5b9dbc77', 'shadcn.card': '53ff7ea4852f', 'shadcn.field': '77447316e553', 'shadcn.input': '88514ecb79d9', 'shadcn.kbd': 'fecc98b8ac3d', 'shadcn.label': '9233db9d48c7', 'shadcn.native-select': 'c9addc0c63d6', 'shadcn.textarea': '1af3d8a6bcc6' },
-  nova: { 'shadcn.accordion': 'bcb3aa483d48', 'shadcn.button': '3506d810f148', 'shadcn.card': 'eb11330295e7', 'shadcn.field': '37b19c2955d5', 'shadcn.input': '112adc481fb2', 'shadcn.kbd': 'fecc98b8ac3d', 'shadcn.label': '9233db9d48c7', 'shadcn.native-select': '3fa3d963e162', 'shadcn.textarea': '27054552b502' },
-  rhea: { 'shadcn.accordion': 'df7eaf4c7a8a', 'shadcn.button': 'a673a632d55d', 'shadcn.card': 'a6c8e3070689', 'shadcn.field': '18b072618e74', 'shadcn.input': 'c0b73ca5ab8d', 'shadcn.kbd': 'baffe8789445', 'shadcn.label': '9233db9d48c7', 'shadcn.native-select': 'a7ad3ea0308f', 'shadcn.textarea': '6a93b6582fff' },
+  'new-york': { 'shadcn.accordion': 'fe3297b50771', 'shadcn.button': 'd5de5b9dbc77', 'shadcn.card': '53ff7ea4852f', 'shadcn.field': '77447316e553', 'shadcn.input': '88514ecb79d9', 'shadcn.kbd': 'fecc98b8ac3d', 'shadcn.label': '9233db9d48c7', 'shadcn.native-select': 'c9addc0c63d6', 'shadcn.textarea': '1af3d8a6bcc6', 'shadcn.tabs': '1e0398b4cb82', 'shadcn.toggle': '5f7ce3fb559f', 'shadcn.toggle-group': 'd5267dd04c71' },
+  nova: { 'shadcn.accordion': 'bcb3aa483d48', 'shadcn.button': '3506d810f148', 'shadcn.card': 'eb11330295e7', 'shadcn.field': '37b19c2955d5', 'shadcn.input': '112adc481fb2', 'shadcn.kbd': 'fecc98b8ac3d', 'shadcn.label': '9233db9d48c7', 'shadcn.native-select': '3fa3d963e162', 'shadcn.textarea': '27054552b502', 'shadcn.tabs': 'a94134683570', 'shadcn.toggle': '136e81c0154f', 'shadcn.toggle-group': 'a9372c3d9cc8' },
+  rhea: { 'shadcn.accordion': 'df7eaf4c7a8a', 'shadcn.button': 'a673a632d55d', 'shadcn.card': 'a6c8e3070689', 'shadcn.field': '18b072618e74', 'shadcn.input': 'c0b73ca5ab8d', 'shadcn.kbd': 'baffe8789445', 'shadcn.label': '9233db9d48c7', 'shadcn.native-select': 'a7ad3ea0308f', 'shadcn.textarea': '6a93b6582fff', 'shadcn.tabs': 'fd11598713ed', 'shadcn.toggle': '0df0ce927c19', 'shadcn.toggle-group': '9dc01f9014f0' },
 }
 
 // W1.B: 26 Looks (was 5) and Nova's and Rhea's colours per Look: every plug-in moves, New York's with no block version bump (the blocks and their trees are untouched; a site keeps the Look it stored, so no site changes).
-export const PLUGINS: Record<StyleName, string> = { 'new-york': '4a05e3e01eb1', nova: '22b0e6d11f89', rhea: 'eb0c1a79461a' }
+export const PLUGINS: Record<StyleName, string> = { 'new-york': '59b3812dc350', nova: 'ca165a1e55b9', rhea: '97c46d06a112' }
 
 export const sha = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 12)
 

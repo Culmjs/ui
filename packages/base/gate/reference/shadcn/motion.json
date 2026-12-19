@@ -54,7 +54,35 @@
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
  ],
+ "tabs": [
+  ["after:transition-opacity","transition-all"],
+  ["after:transition-opacity","transition-all"],
+  ["after:transition-opacity","transition-all"],
+  ["after:transition-opacity","transition-all"],
+  ["after:transition-opacity","transition-all"]
+ ],
  "textarea": [
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"]
+ ],
+ "toggle": [
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"]
+ ],
+ "toggle-group": [
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],

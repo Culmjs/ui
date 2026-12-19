@@ -62,7 +62,10 @@ const KIT: Record<string, Kit> = {
   spinner: ['shadcn.spinner'],
   switch: ['shadcn.switch'],
   table: ['shadcn.table'],
+  tabs: ['shadcn.tabs'],
   textarea: ['shadcn.textarea'],
+  toggle: ['shadcn.toggle'],
+  'toggle-group': ['shadcn.toggle-group'],
 }
 // no kit block, so no kit page: the page is not paired (gap range-input, __tests__/slider.spec.ts)
 const UNPAIRED = ['slider']

@@ -54,10 +54,38 @@
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"]
  ],
+ "tabs": [
+  ["after:transition-opacity","transition-all"],
+  ["after:transition-opacity","transition-all"],
+  ["after:transition-opacity","transition-all"],
+  ["after:transition-opacity","transition-all"],
+  ["after:transition-opacity","transition-all"]
+ ],
  "textarea": [
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"]
+ ],
+ "toggle": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
+ "toggle-group": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
  ]
 }

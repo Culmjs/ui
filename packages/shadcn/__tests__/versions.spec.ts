@@ -66,6 +66,9 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.table': [2, '87c6324fb6c8'],
   'shadcn.textarea': [2, '5176127ecd4c'],
   'shadcn.typography': [1, 'cd5548e76ad4'],
+  'shadcn.tabs': [1, 'ebd765590e6a'],
+  'shadcn.toggle': [1, '7cbac451c3b4'],
+  'shadcn.toggle-group': [1, 'fe634374d598'],
 }
 
 test('every block has a recorded version and digest, and no recorded block is gone', () => {

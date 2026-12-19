@@ -27,6 +27,8 @@ const HOOKS = new Set([
   'cn-accordion', 'cn-accordion-trigger-icon',
   // no rule in nova or rhea (read style-nova.css and style-rhea.css): the native select's wrapper and the Field's three orientations are layout hooks, their classes are in the component
   'cn-native-select-wrapper', 'cn-field-orientation-vertical', 'cn-field-orientation-horizontal', 'cn-field-orientation-responsive',
+  // tabs: the list's two variants name a hook for the CLI; the classes (bg-muted, gap-1 bg-transparent) are in tabs.tsx itself
+  'cn-tabs-list-variant-default', 'cn-tabs-list-variant-line',
 ])
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
@@ -495,6 +497,93 @@ PAGES.accordion = {
 ${cell([])}
 ${cell([2])}
 ${cell([1, 3])}
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- the toggle (the cells are the new-york page's: gate/reference/shadcn/toggle.html) ----------
+const lucide = (inner: string) => `<svg ${LUCIDE} class="lucide" aria-hidden="true">${inner}</svg>`
+const TOGGLE_ICONS: Record<string, string> = {
+  italic: lucide('<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>'),
+  bold: lucide('<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>'),
+  underline: lucide('<path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/>'),
+}
+/** The ten cells of toggle.html: [variant, size, pressed, icon, text, disabled, aria-label]. */
+export const TOGGLE_CELLS: [string, string, boolean, string, string, boolean, string][] = [
+  ['default', 'default', false, 'italic', 'Italic', false, ''],
+  ['default', 'default', true, 'italic', 'Italic', false, ''],
+  ['outline', 'default', false, 'bold', 'Bold', false, ''],
+  ['outline', 'default', true, 'bold', 'Bold', false, ''],
+  ['outline', 'sm', false, '', 'Small', false, ''],
+  ['outline', 'default', false, '', 'Default', false, ''],
+  ['outline', 'lg', false, '', 'Large', false, ''],
+  ['outline', 'default', false, 'underline', '', false, 'Toggle underline'],
+  ['default', 'default', false, '', 'Disabled', true, ''],
+  ['outline', 'default', false, '', 'Disabled', true, ''],
+]
+PAGES.toggle = {
+  note: `The markup is Base UI's toggle: aria-pressed and data-pressed on a pressed toggle, disabled and data-disabled when disabled. The icons are lucide's own markup, sized by the style's [&_svg:not([class*='size-'])]:size-4.
+     Children of the column: 1 default with an icon, off; 2 the same, on; 3 outline with an icon, off; 4 the same, on; 5 outline sm, text; 6 outline default, text; 7 outline lg, text; 8 outline, icon only; 9 default disabled; 10 outline disabled.`,
+  page: (of, head) => {
+    const t = of('toggle')
+    const cell = ([variant, size, on, icon, text, disabled, label]: (typeof TOGGLE_CELLS)[number]) =>
+      `    <button type="button"${label ? ` aria-label="${label}"` : ''} aria-pressed="${on}"${on ? ' data-pressed' : ''}${disabled ? ' disabled data-disabled=""' : ''} data-slot="toggle" class="${t.cva('toggleVariants', { variant, size })}">${icon ? TOGGLE_ICONS[icon] : ''}${text}</button>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${TOGGLE_CELLS.map(cell).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- tabs (the cells are the new-york page's: gate/reference/shadcn/tabs.html) ----------
+const TABS_TEXT = [['Account', 'Make changes to your account here.'], ['Password', 'Change your password here.'], ['Team', 'Invite the people you work with.']]
+const TABS_ICONS = [lucide('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>'), lucide('<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>')]
+PAGES.tabs = {
+  note: `The markup is Base UI's tabs: the selected tab carries data-active and aria-selected, and the root and list data-horizontal or data-vertical (the shadcn classes read group-data-vertical/tabs and data-horizontal: Base UI sets them from its orientation). Only the selected panel is in the page.
+     Children of the column: 1 default list, three tabs, the first selected; 2 the line variant; 3 vertical; 4 vertical with the line variant; 5 the default list with an icon in the first two tabs.`,
+  page: (of, head) => {
+    const t = of('tabs')
+    const cell = (variant: string, orientation: string, icons: boolean) =>
+      `    <div data-slot="tabs" data-orientation="${orientation}" data-${orientation} class="${t.slot('tabs')}">
+      <div role="tablist" aria-orientation="${orientation}" data-slot="tabs-list" data-variant="${variant}" data-${orientation} class="${t.cva('tabsListVariants', { variant })}">
+${TABS_TEXT.map(([l], i) => `        <button type="button" role="tab" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"${i === 0 ? ' data-active' : ''} data-slot="tabs-trigger" class="${t.slot('tabs-trigger')}">${icons && i < 2 ? TABS_ICONS[i] : ''}${l}</button>`).join('\n')}
+      </div>
+      <div role="tabpanel" data-active data-slot="tabs-content" class="${t.slot('tabs-content')}"><p>${TABS_TEXT[0][1]}</p></div>
+    </div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${[cell('default', 'horizontal', false), cell('line', 'horizontal', false), cell('default', 'vertical', false), cell('line', 'vertical', false), cell('default', 'horizontal', true)].join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- toggle-group (the cells are the new-york page's: gate/reference/shadcn/toggle-group.html) ----------
+/** The seven cells of toggle-group.html: [variant, size, spacing, disabled, text]. */
+const GROUP_CELLS: [string, string, number, boolean, boolean][] = [['outline', 'default', 0, false, false], ['default', 'default', 0, false, false], ['default', 'sm', 0, false, false], ['default', 'lg', 0, false, false], ['outline', 'sm', 2, false, false], ['default', 'default', 0, true, false], ['outline', 'sm', 0, false, true]]
+// ToggleGroupItem's own classes (the string before toggleVariants in its cn()), copied from bases/base/ui/toggle-group.tsx
+const GROUP_ITEM = 'cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t'
+PAGES['toggle-group'] = {
+  note: `The markup is Base UI's toggle group: data-horizontal on the group, aria-pressed on an item. The group's \`style="--gap:N"\` is the component's own (gap-[--spacing(var(--gap))] is N x 4 px). Every cell sets its spacing, as the new-york page does (Base's default is 2, new-york's 0).
+     Children of the column: 1 outline, spacing 0; 2 default variant; 3 default, size sm; 4 default, size lg; 5 outline, size sm, spacing 2; 6 default, disabled; 7 outline, size sm, spacing 0, with the words Top, Bottom and Left.`,
+  page: (of, head) => {
+    const g = of('toggle-group')
+    const t = of('toggle')
+    const cell = ([variant, size, spacing, disabled, text]: (typeof GROUP_CELLS)[number]) =>
+      `    <div data-slot="toggle-group" role="group" data-variant="${variant}" data-size="${size}" data-spacing="${spacing}" data-orientation="horizontal" data-horizontal style="--gap:${spacing}" class="${g.slot('toggle-group')}"${disabled ? ' data-disabled=""' : ''}>
+${['bold', 'italic', 'underline'].map((n, i) => `      <button type="button" aria-label="Toggle ${n}" aria-pressed="false"${disabled ? ' disabled data-disabled=""' : ''} data-slot="toggle-group-item" data-variant="${variant}" data-size="${size}" data-spacing="${spacing}" class="${g.merge(g.expand(GROUP_ITEM), t.cva('toggleVariants', { variant, size }))}">${text ? ['Top', 'Bottom', 'Left'][i] : TOGGLE_ICONS[n]}</button>`).join('\n')}
+    </div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${GROUP_CELLS.map(cell).join('\n')}
   </div>
 </main>
 `
