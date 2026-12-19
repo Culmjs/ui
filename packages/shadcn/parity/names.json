@@ -10709,7 +10709,7 @@
    "kitId": "shadcn.popover",
    "status": "have",
    "look": "default",
-   "settings": "label=\"Open Popover\"; title=\"Dimensions\"; description=\"Set the dimensions for the layer.\"; state=off (the preview is closed)",
+   "settings": "label=\"Open Popover\"; title=\"Dimensions\"; description=\"Set the dimensions for the layer.\"; closed (the preview is closed)",
    "note": "",
    "style": "nova",
    "builtIn": [
@@ -14378,7 +14378,7 @@
    "kitId": "shadcn.tooltip",
    "status": "have",
    "look": "default",
-   "settings": "label=\"Hover\"; text=\"Add to library\"; state=off (the preview is closed)",
+   "settings": "label=\"Hover\"; text=\"Add to library\"; closed (the preview is closed)",
    "note": "",
    "style": "nova",
    "builtIn": [

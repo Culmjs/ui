@@ -9,13 +9,12 @@ import { openPage, type Page } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import { STYLES, type StyleName } from '../src/styles/index.ts'
 
-// How the four popup blocks (popover, hover-card, tooltip, dropdown-menu) move and behave, measured in a real Chrome in every style.
+// How the popup blocks (popover, hover-card, tooltip, dropdown-menu, menubar) move, measured in a real Chrome in every style; the hover card and the tooltip (core's anchored layers opened on hover, beta.10) also behave here.
 // Motion: the panel fades, scales from 95 % and slides 8 px in; a value part-way is read at a fixed time (the page's clock crawls, every animation is paused `at` ms into its cycle: never a caught frame), and the length and the curve
-// are read off the browser's own animations (`getAnimations()`), not off the style text. The kit's curve is core's `out`, cubic-bezier(0, 0, 0.2, 1); shadcn's is tw-animate-css's CSS `ease` (gap dialog-ease-curve).
+// are read off the browser's own animations (`getAnimations()`), not off the style text. Every popup's curve is core's `ease`, the CSS ease tw-animate-css plays shadcn's on (gap dialog-ease-curve is closed).
 // Behaviour: what shows and hides the panel (a click, a hover, a focus, Escape), with a real mouse and keyboard.
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
-const OUT = 'cubic-bezier(0, 0, 0.2, 1)'
-// core's `ease` (beta10 25052801), CSS ease: what tw-animate-css plays shadcn's popovers on
+// core's `ease`, CSS ease: what tw-animate-css plays shadcn's popups on
 const EASE = 'cubic-bezier(0.25, 0.1, 0.25, 1)'
 
 async function withPage(style: StyleName, block: string, look: string, settings: Record<string, string>, run: (page: Page) => Promise<void>) {
@@ -49,13 +48,13 @@ async function withPage(style: StyleName, block: string, look: string, settings:
 }
 
 const ROOT = 'main > div > :nth-child(1)'
-// the panel is the popover layer, or the block's second child (a state panel); Nova and Rhea put the open fill before the trigger, so the second child is the trigger there (a button)
+// the panel is the popover layer, the trigger the button that opens it
 let TRIGGER = `${ROOT} > button, ${ROOT} > a`
-let PANEL = `${ROOT} > :is([popover], :nth-child(2):not(button))`
+let PANEL = `${ROOT} > [popover]`
 const DEFAULT = { TRIGGER, PANEL }
 const MENUBAR = { TRIGGER: `${ROOT} > :nth-child(1) > button`, PANEL: `${ROOT} > :nth-child(1) > [popover]` }
 const centre = (page: Page, sel: string) => page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })()`)
-const shown = (page: Page) => page.eval<string | null>(`document.querySelector(${JSON.stringify(ROOT)}).getAttribute('data-s-shown')`)
+const shown = async (page: Page) => ((await page.eval<boolean>(`document.querySelector(${JSON.stringify(PANEL)}).matches(':popover-open')`)) ? 'on' : 'off')
 const display = (page: Page) => page.eval<string>(`getComputedStyle(document.querySelector(${JSON.stringify(PANEL)})).display`)
 
 /** What the panel looks like now: opacity, its scale (the `scale` property times the transform's) and its animations (property, length, curve). */
@@ -73,7 +72,8 @@ async function frozen(page: Page, act: () => Promise<void>, at: number): Promise
   await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
   try {
     await act()
-    for (let i = 0; i < 200 && !(await page.eval<boolean>(`document.getAnimations().length > 0`)); i++) await wait(25)
+    // the panel's own animation: a hover on the trigger also starts the button's colour transition, which is not it
+    for (let i = 0; i < 400 && !(await page.eval<boolean>(`document.getAnimations().some((a) => a.effect && a.effect.target === document.querySelector(${JSON.stringify(PANEL)}))`)); i++) await wait(25)
     return await page.eval<Seen>(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = ${at} } return ${READ()} })()`)
   } finally {
     await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
@@ -108,7 +108,7 @@ const BLOCKS: [block: string, way: Way, ms: Record<StyleName, number | 0>][] = [
 for (const style of STYLES)
   for (const [block, way, lengths] of BLOCKS) {
     const ms = lengths[style]
-    test(`${style} ${block}: opens part-way ${Math.round(ms / 2)} ms into ${ms} ms on its curve (ease for the popover and the menu, out for the others), closes the same way, and under reduced motion at once`, { timeout: 180_000 }, async () => {
+    test(`${style} ${block}: opens part-way ${Math.round(ms / 2)} ms into ${ms} ms on core's ease, closes the same way, and under reduced motion at once`, { timeout: 180_000 }, async () => {
       ;({ TRIGGER, PANEL } = block === 'shadcn.menubar' ? MENUBAR : DEFAULT)
       await withPage(style, block, 'default', {}, async (page) => {
         assert.equal(await display(page), 'none', 'closed at first')
@@ -117,12 +117,11 @@ for (const style of STYLES)
         assert.ok(opening.anims.length > 0, `the opening animates: ${JSON.stringify(opening)}`)
         part(opening.opacity, 0, 1, `opacity, ${at} ms into opening`)
         part(opening.scale, 0.95, 1, `scale, ${at} ms into opening`)
-        // an anchored layer (popover, dropdown-menu) slides 8 px down from its trigger and plays on `ease`; the others are not moved yet
-        const anchored = ['shadcn.popover', 'shadcn.dropdown-menu', 'shadcn.menubar'].includes(block)
-        if (anchored) part(opening.y, -8, 0, `slide, ${at} ms into opening`)
+        // the panel slides 8 px in from the side it hangs from (down from above a bottom panel, up from below a tooltip on top) and plays on `ease`
+        part(opening.y, block === 'shadcn.tooltip' ? 8 : -8, 0, `slide, ${at} ms into opening`)
         for (const a of opening.anims) {
           assert.equal(a.ms, ms, `${a.prop}: length`)
-          assert.equal(a.ease, anchored ? EASE : OUT, `${a.prop}: curve`)
+          assert.equal(a.ease, EASE, `${a.prop}: curve`)
         }
         await settle(page)
         const open = await page.eval<Seen>(READ())
@@ -137,6 +136,7 @@ for (const style of STYLES)
         // reduced motion: the panel is whole at once, with no animation
         await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
         await way.open(page)
+        for (let i = 0; i < 60 && (await display(page)) === 'none'; i++) await wait(25)
         await wait(50)
         const quick = await page.eval<Seen>(READ())
         assert.equal(quick.opacity, 1, 'reduced motion: whole at once')
@@ -162,7 +162,7 @@ const lookIds = (style: StyleName, block: string) => {
   return plugin.blocks!.find((b) => b.id === block)!.looks.map((l) => l.id)
 }
 
-// the pointer crosses from the trigger into the card or the bubble along a stepped path (1 to 4 px per event), in every placement: the gap between them is inside the hovered panel (a margin is in neither box and closes it)
+// the pointer crosses from the trigger into the card or the bubble along a stepped path (1 to 4 px per event), in every placement: core keeps the layer open while the pointer moves from one towards the other
 for (const style of STYLES)
   for (const block of ['shadcn.hover-card', 'shadcn.tooltip'])
     test(`${style} ${block}: a stepped pointer path from the trigger into the panel keeps it open, in every placement`, { timeout: 600_000 }, async () => {
@@ -170,39 +170,49 @@ for (const style of STYLES)
         await withPage(style, block, look, {}, async (page) => {
           const t = await centre(page, TRIGGER)
           await page.hover(t.x, t.y)
+          for (let k = 0; k < 40 && (await shown(page)) !== 'on'; k++) await wait(25)
+          assert.equal(await shown(page), 'on', `${look}: resting on the trigger shows it`)
           await wait(300)
-          assert.equal(await shown(page), 'on', `${look}: hover shows`)
-          const card = await centre(page, `${PANEL} > :first-child`)
+          const card = await centre(page, PANEL)
           const step = (i % 4) + 1
           await walk(page, t, card, step)
-          await wait(300)
-          assert.equal(await shown(page), 'on', `${look}: still open on the card after a ${step} px path`)
+          await wait(450)
+          assert.equal(await shown(page), 'on', `${look}: still open on the panel after a ${step} px path`)
           await page.hover(2, 2)
-          await wait(300)
+          for (let k = 0; k < 40 && (await shown(page)) !== 'off'; k++) await wait(25)
           assert.equal(await shown(page), 'off', `${look}: off both: closed`)
         })
     })
 
 // ---------- behaviour ----------
 for (const style of STYLES) {
-  // popover and dropdown-menu are anchored popover layers now: their behaviour is in popover-behaviour.spec.ts and dropdown-menu-behaviour.spec.ts
+  // popover and dropdown-menu are anchored popover layers: their behaviour is in popover-behaviour.spec.ts and dropdown-menu-behaviour.spec.ts
   for (const block of ['shadcn.hover-card', 'shadcn.tooltip'])
-    test(`${style} ${block}: the pointer or focus on the trigger shows it, leaving hides it, and the pointer can cross from the trigger into the panel`, { timeout: 120_000 }, async () => {
+    test(`${style} ${block}: the pointer resting on the trigger (150 ms) or focus shows it, leaving hides it (300 ms), Escape closes it at once and keeps the focus on the trigger`, { timeout: 120_000 }, async () => {
+      const closed = async (what: string) => { for (let k = 0; k < 60 && (await shown(page_)) !== 'off'; k++) await wait(25); assert.equal(await shown(page_), 'off', what) }
+      let page_!: Page
       await withPage(style, block, 'default', {}, async (page) => {
+        page_ = page
         assert.equal(await shown(page), 'off')
+        const t0 = Date.now()
         await hover.open(page)
-        await wait(300)
-        assert.equal(await shown(page), 'on', 'hover shows')
+        for (let k = 0; k < 40 && (await shown(page)) !== 'on'; k++) await wait(10)
+        const opened = Date.now() - t0
+        assert.equal(await shown(page), 'on', 'resting on the trigger shows it')
+        assert.ok(opened >= 120 && opened < 450, `it opens after about 150 ms (${opened} ms)`)
+        const t1 = Date.now()
         await hover.close(page)
-        await wait(300)
-        assert.equal(await shown(page), 'off', 'leaving hides')
-        // keyboard: Tab onto the trigger shows it, blur hides it
+        for (let k = 0; k < 80 && (await shown(page)) !== 'off'; k++) await wait(10)
+        const shut = Date.now() - t1
+        assert.equal(await shown(page), 'off', 'leaving hides it')
+        assert.ok(shut >= 250 && shut < 700, `it closes about 300 ms after the pointer left (${shut} ms)`)
+        // keyboard: Tab onto the trigger shows it, Escape closes it with the focus on the trigger
         await page.focusVisible(TRIGGER)
-        await wait(300)
-        assert.equal(await shown(page), 'on', 'focus shows')
-        await page.eval('document.activeElement.blur()')
-        await wait(300)
-        assert.equal(await shown(page), 'off', 'blur hides')
+        for (let k = 0; k < 40 && (await shown(page)) !== 'on'; k++) await wait(25)
+        assert.equal(await shown(page), 'on', 'focus shows it')
+        await page.key('Escape', 'Escape', 27)
+        await closed('Escape closes it')
+        assert.ok(await page.eval<boolean>(`document.activeElement === document.querySelector(${JSON.stringify(TRIGGER)})`), 'the focus stays on the trigger')
       })
     })
 }

@@ -44,10 +44,9 @@ const frames = new Map<string, Group>() // name -> what it draws
 // A closed dialog draws only its trigger, so two dialogs with other settings would look the same. Its frame is opened on load (core has no static open dialog), as gallery-all.sh does. The drawer is opened the same way.
 const hasDialog = (p: Part): boolean => ('block' in p ? ['shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer'].includes(p.block) : 'group' in p ? p.parts.some(hasDialog) : false)
 const opened = new Set<string>()
-// An open popover, menu, hover card or tooltip draws outside its trigger's box, which a frame sized to its body does not grow: a menu's or popover's frame is opened on load by a click on its trigger, a hover card and a tooltip (a click does not open them) start open by their own setting, and each has a floor height, and its page room above and to the left (a tooltip above or to the left of its trigger). core has no anchor yet, so a panel is not moved into view: a trigger at the left of a 390 px frame keeps a 288 px popover, a 224 px menu and a start-aligned 320 px hover card whole.
+// An open popover, menu, hover card or tooltip draws outside its trigger's box, which a frame sized to its body does not grow: a menu's or popover's frame is opened on load by a click on its trigger, a hover card and a tooltip are opened by a click too (a hover card is a popover that toggles, a tooltip a manual one that stays open while the button keeps the focus), and each has a floor height, and its page room above and to the left (a tooltip above or to the left of its trigger). core has no anchor yet, so a panel is not moved into view: a trigger at the left of a 390 px frame keeps a 288 px popover, a 224 px menu and a start-aligned 320 px hover card whole.
 const POPUPS = ['shadcn.popover', 'shadcn.dropdown-menu', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.menubar', 'shadcn.navigation-menu']
 const popupOf = (p: Part): string | undefined => ('block' in p ? (POPUPS.includes(p.block) ? p.block : undefined) : 'group' in p ? p.parts.map(popupOf).find(Boolean) : undefined)
-const HOVERED = ['shadcn.hover-card', 'shadcn.tooltip']
 const HEIGHT: Record<string, number> = { 'shadcn.dropdown-menu': 600, 'shadcn.popover': 380, 'shadcn.hover-card': 380, 'shadcn.tooltip': 260, 'shadcn.menubar': 300, 'shadcn.navigation-menu': 320 }
 const heights = new Map<string, number>()
 const wide = new Set<string>() // popups side by side: the cell takes the whole row
@@ -57,7 +56,7 @@ const frameFor = (name: string, group: Group) => {
   if (hasDialog(group)) opened.add(name)
   const pop = popupOf(group)
   if (pop) {
-    if (!HOVERED.includes(pop)) opened.add(name)
+    opened.add(name)
     heights.set(name, HEIGHT[pop])
     if (group.group === 'row') wide.add(name)
     rooms.set(name, [56, pop === 'shadcn.tooltip' ? 128 : 16])
@@ -93,7 +92,7 @@ const inserted = (registry: ReturnType<typeof createRegistry>, id: string, p: Bl
   const r = insertBlock(registry, p.block, p.look, id)
   if (!r.ok) throw new Error(`${p.block} ${p.look}: ${JSON.stringify(r.problems)}`)
   let root = r.root
-  for (const [k, v] of Object.entries({ ...p.set, ...(HOVERED.includes(p.block) ? { state: 'on' } : {}) })) {
+  for (const [k, v] of Object.entries(p.set ?? {})) {
     const s = applySetting(registry, root, k, v as never)
     if (!s.ok && STYLE_ONLY_SETTINGS.has(`${p.block} ${k}`) && s.problems.some((x) => /has no setting/.test(x.message))) continue
     if (!s.ok) throw new Error(`${p.block} ${p.look} ${k}: ${JSON.stringify(s.problems)}`)

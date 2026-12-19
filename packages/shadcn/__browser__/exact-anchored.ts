@@ -19,7 +19,7 @@ export const refPage = (style: StyleName, name: string) => buildReference(readFi
 export const nth = (n: number) => `main > div > :nth-child(${n})`
 
 /** The card inside the placed box of a hover card or a tooltip (the kit's panel is a transparent frame with the card as its first child; the reference's content has a `-content` slot): one selector for both pages. */
-export const card = (n: number) => `${nth(n)} > [data-slot$=-content], ${nth(n)} > :nth-child(2) > :first-child`
+export const card = (n: number) => `${nth(n)} > [data-slot$=-content], ${nth(n)} > :nth-child(2)`
 
 export type PopupCell = {
   name: string
@@ -29,6 +29,8 @@ export type PopupCell = {
   focus?: string
   /** selectors of the Culm page clicked with a real mouse click, in order, before the shots */
   click?: string[]
+  /** the selector the hover state moves the pointer to (a tooltip is held open by the pointer on its trigger) */
+  hover?: string
 }
 export type PopupSuite = {
   /** `shadcn.popover` */
@@ -96,7 +98,7 @@ export function popupSuite(style: StyleName, suite: PopupSuite): { page: () => s
   for (const cell of suite.cells)
     test(`${style} ${suite.page}: ${cell.name} matches shadcn in every cell`, { timeout: 240_000 }, async () => {
       const states = cell.states ?? ['rest']
-      const cells = await gate({ reference, culm: page, selector: cell.selector, states, ...(cell.focus ? { focus: cell.focus } : {}), ...(cell.click ? { click: cell.click } : {}) })
+      const cells = await gate({ reference, culm: page, selector: cell.selector, states, ...(cell.focus ? { focus: cell.focus } : {}), ...(cell.click ? { click: cell.click } : {}), ...(cell.hover ? { hover: cell.hover } : {}) })
       assert.equal(cells.length, 6 * states.length)
       assert.deepEqual(failures(cells, (c) => gap(cell.name, c), `${style} ${cell.name}`), [])
     })
