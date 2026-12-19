@@ -16,6 +16,7 @@ const ALLOWED = / \(allowed by @culmjs\/ui-shadcn\)$/
 // A line that is not allowed must be one of these: the recorded gap, still true. `test.todo` below names each.
 const GAPS = [
   { name: 'tap-floor', line: /tap-target Button "(Badge link|Link|Marker link)" is [\d.]+ x (20|22) px on phone/ },
+  { name: 'allow-has-layer', line: /(tap-target Button "(Toggle|Item [123]|Tab [123])" is [\d.]+ x [\d.]+ px on phone|contrast Button "Toggle" has text at 3\.6:1 in the (light|dark) scheme)/ },
   { name: 'contrast-disabled-addon', line: /contrast (Text "Addon"|Button "Action") has text at (1\.9|2\.6):1 in the (light|dark) scheme; body text/ },
 ]
 const findingLines = (stderr: string) => stderr.split('\n').filter((l) => l.startsWith('pages/'))
@@ -50,6 +51,7 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
 })
 
 test.todo('gap tap-floor: the badge as an <a> (22 px), the marker as an <a> (20 px), the breadcrumb links (20 px) and the dialog close X (16 px, not drawn while the dialog is closed) are under the 24 px floor of a tap-target allow (core measure/checks.ts:79, :84-100), so culm check reports them (the todo of the same name in kit.spec.ts, exact-marker.spec.ts, exact-breadcrumb.spec.ts and exact-dialog.spec.ts)')
+test.todo('gap allow-has-layer: check marks a finding allowed only when the block root is as inserted, and it reads the trees after `resolveHas` (core measure/unrolled.js:11, which merges a `has` layer into the base) against a fresh expansion that still holds the layer (registry/block.js:217), so no block with a `has` layer is ever as inserted: the toggle, the group items and the icons look of the tabs (shadcn.toggle, shadcn.toggle-group, shadcn.tabs icons) have findings their allow entries cannot cover; the fix is core resolving `has` on both sides')
 test.todo('gap contrast-disabled-addon: the disabled input group draws shadcn\'s 50% opacity on its addon text and button (1.9:1 light, 2.6:1 dark); check leaves out only a :disabled control (tools measure/contrast.ts:171-172) and core has no disabled prop on a text or a field (gap disabled-attribute)')
 
 test('after the owner sets an inserted button\'s base bg, its tap-target finding fails', { timeout: 300_000 }, async () => {

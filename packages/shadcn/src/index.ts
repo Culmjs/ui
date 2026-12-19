@@ -123,6 +123,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       { rule: 'tap-target', block: 'shadcn.field-layout', part: 'action' },
       // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
       { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
+      // a tab is 29 px tall (the list's h-9 less its 3 px padding and 1 px). No entry for the toggle (32, 36, 40 px), the group's items or the icons look's tabs: a block with a `has` layer is never as inserted to check (gap allow-has-layer)
+      ...allowParts('tap-target', 'shadcn.tabs', 't1', 't2', 't3'),
       // the dialog's trigger is shadcn's outline button, 36 px. The closed dialog's other buttons (Cancel, Save changes, Close, Continue: 36 px) are not drawn, so check never reads them and they have no entry; the close X is a 16 px square, under the 24 px floor (gap tap-floor)
       { rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' },
       // the alert dialog's trigger is the outline button, 36 px
@@ -140,6 +142,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('contrast', 'shadcn.message', 'content', 'content2', 'initials', 'initials2'),
       // the bubble's reactions are the emoji shadcn's reaction buttons hold
       ...allowParts('emoji-icon', 'shadcn.bubble', 'r1', 'r2'),
+      // the line tab's underline (shadcn's `after:bottom-[-5px]`, a 2 px bar) is drawn 5 px below its tab
+      ...allowParts('overflow', 'shadcn.tabs', 'ul1', 'ul2', 'ul3'),
       // a list's bullet is a 5 px dot placed 17 px left of its item, in the list's padding (shadcn's `ul` is `ml-6 list-disc`)
       ...allowParts('overflow', 'shadcn.typography', 'i1d', 'i2d', 'i3d'),
       // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
