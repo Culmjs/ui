@@ -36,8 +36,8 @@ if (existsSync(out) && !existsSync(join(out, MARK)) && (await readdir(out).catch
 // ---------------------------------------------------------------- what each cell shows
 // A frame is a group of parts, a page of the Culm site of each style under /view/<style>/<name>/. A built cell's frame is named after its example; a part cell shows the nearest block, so many share one frame.
 const PLUGINS = { 'new-york': ui, nova, rhea }
-// culm.json takes a package name only (this core refuses `@culmjs/ui-shadcn/nova`), and loads the entry from inside the package's folder: nova and rhea are two small shim packages that re-export the kit's entries
-const PLUGIN_NAMES = { 'new-york': '@culmjs/ui-shadcn', nova: '@culmjs/ui-shadcn-nova', rhea: '@culmjs/ui-shadcn-rhea' }
+// culm.json names each style by the kit's subpath export (core beta10 Task 1.37), as a user's site does
+const PLUGIN_NAMES = { 'new-york': '@culmjs/ui-shadcn', nova: '@culmjs/ui-shadcn/nova', rhea: '@culmjs/ui-shadcn/rhea' }
 const kitBlocks = new Map((ui.blocks ?? []).map((b) => [b.id, b as typeof b & { guide?: string }]))
 const rows = names.rows
 const frames = new Map<string, Group>() // name -> what it draws
@@ -126,12 +126,6 @@ for (const style of STYLES) {
   await writeFile(join(dir, 'culm.json'), JSON.stringify({ plugins: [PLUGIN_NAMES[style]], out: 'dist', limits: { css: false } }))
   await mkdir(join(dir, 'node_modules/@culmjs'), { recursive: true })
   await symlink(REPO, join(dir, 'node_modules/@culmjs/ui-shadcn'))
-  if (style !== 'new-york') {
-    const shim = join(dir, 'node_modules', PLUGIN_NAMES[style])
-    await mkdir(shim, { recursive: true })
-    await writeFile(join(shim, 'package.json'), JSON.stringify({ name: PLUGIN_NAMES[style], version: '0.0.0', type: 'module', exports: './index.js' }))
-    await writeFile(join(shim, 'index.js'), `export { default } from '@culmjs/ui-shadcn/${style}'\n`)
-  }
   await mkdir(join(dir, 'assets'), { recursive: true })
   await writeFile(join(dir, PICTURE.slice(1)), Buffer.from(PHOTO.split(',')[1], 'base64'))
   await mkdir(join(dir, 'pages'), { recursive: true })

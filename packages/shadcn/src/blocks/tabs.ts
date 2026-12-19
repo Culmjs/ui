@@ -18,6 +18,11 @@ const SAMPLE: [string, string][] = [
   ['Password', 'Change your password here.'],
   ['Team', 'Invite the people you work with.'],
 ]
+// shadcn's tabs-icons draws two tabs, Preview and Code, each with its icon
+const ICON_SAMPLE: [string, string][] = [
+  ['Preview', 'Preview what you have made here.'],
+  ['Code', 'The code of what you have made is here.'],
+]
 const ICONS: IconName[] = ['app-window', 'code']
 const shadowSm = { style: 'shadcn-shadow-sm' }
 const foreground60: Color = { style: 'shadcn-foreground', alpha: 0.6 }
@@ -29,7 +34,8 @@ const tree = (style: StyleName, look: TabsLook): Node => {
   const vertical = look === 'vertical' || look === 'vertical-line'
   const icons = look === 'icons'
   const tabH = vertical ? undefined : v.list.h - 2 * v.list.pad - 1
-  const ids = [1, 2, 3]
+  const ids = icons ? [1, 2] : [1, 2, 3]
+  const sample = icons ? ICON_SAMPLE : SAMPLE
   const tab = (i: number): Node => {
     const own = `t${i}`
     const others = ids.filter((j) => j !== i).map((j) => `t${j}`)
@@ -50,7 +56,7 @@ const tree = (style: StyleName, look: TabsLook): Node => {
       kind: 'button',
       name: `Tab ${i}`,
       slot: {},
-      props: { label: SAMPLE[i - 1][0], tabs: 'tab' },
+      props: { label: sample[i - 1][0], tabs: 'tab' },
       on: [{ on: 'click', do: { set: 'tab', to: own } }],
       style: {
         base: {
@@ -91,7 +97,7 @@ const tree = (style: StyleName, look: TabsLook): Node => {
     slot: vertical ? { grow: 1 } : {},
     props: { tabs: 'panel' },
     style: { base: { hidden: true }, when: [{ state: 'tab', is: `t${i}`, decl: { hidden: false } }] },
-    children: [{ id: `x${i}`, kind: 'text', name: `Text ${i}`, slot: {}, props: { level: 'p', runs: [{ text: SAMPLE[i - 1][1] }] }, style: { base: { size: 14, lineHeight: 20 / 14 } } } as Node],
+    children: [{ id: `x${i}`, kind: 'text', name: `Text ${i}`, slot: {}, props: { level: 'p', runs: [{ text: sample[i - 1][1] }] }, style: { base: { size: 14, lineHeight: 20 / 14 } } } as Node],
   })
   return {
     id: 'root',

@@ -80,7 +80,7 @@ for (const style of STYLES) {
   test(`${style} shadcn.tabs: every look compiles, and a tab's click sets the state to its own value`, () => {
     for (const look of ['default', 'line', 'vertical', 'vertical-line', 'icons']) {
       const html = page(style, (r) => [made(r, 'shadcn.tabs', look, 'tb')])
-      for (const i of [1, 2, 3]) assert.ok(html.includes(`data-s-on="click:set:tab:t${i}"`), `${look}: tab ${i}`)
+      for (const i of look === 'icons' ? [1, 2] : [1, 2, 3]) assert.ok(html.includes(`data-s-on="click:set:tab:t${i}"`), `${look}: tab ${i}`)
     }
   })
 
@@ -133,5 +133,65 @@ for (const style of STYLES) {
     assert.ok(u.ok)
     assert.equal(u.root.children![0].props?.fill, 'none')
     assert.ok(u.root.children![0].props?.stroke)
+  })
+}
+
+for (const style of STYLES) {
+  test(`${style} shadcn.toggle: the fill setting shows a filled copy of the icon only while pressed, and follows the icon`, () => {
+    const html = (settings: [string, string | boolean][]) => page(style, (r) => [made(r, 'shadcn.toggle', 'default', 't', settings)])
+    const filled = (h: string) => (h.match(/<svg/g) ?? []).length
+    // the filled copy is in every toggle, shown by the pressed state when fill is on; the rest are hidden by the page's own css
+    const off = html([['icon', 'bookmark']])
+    const on = html([['icon', 'bookmark'], ['fill', true]])
+    assert.equal(filled(off), filled(on), 'the same shapes with and without fill')
+    assert.ok(on.length > off.length, 'fill adds the pressed rule')
+    assert.match(on, /<path[^>]*d="m19 21-7-4-7 4V5/)
+  })
+
+  test(`${style} shadcn.toggle-group: an item holds the icon, the words or both; both is as wide as the icon, the gap and the words`, () => {
+    const first = (mode: string) => {
+      const registry = createRegistry()
+      registry.use(makePlugin(style))
+      const root = made(registry, 'shadcn.toggle-group', 'multiple', 'g', [['icons', mode], ['label1', 'Top']])
+      return root.children![0]
+    }
+    const pad = (n: Node) => (n.style!.has![0].decl as { padding: number[] }).padding
+    const show = pad(first('show'))
+    const both = pad(first('both'))
+    assert.equal(both[3] - show[3], style === 'new-york' ? 8 : 4, 'the toggle\'s gap')
+    assert.ok(both[3] > show[3])
+    assert.equal(first('hide').children![0].style!.base!.hidden, true)
+  })
+
+  test(`${style} shadcn.toggle-group: vertical is a column of items with the first's top and the last's bottom corners round`, () => {
+    const registry = createRegistry()
+    registry.use(makePlugin(style))
+    const r = insertBlock(registry, 'shadcn.toggle-group', 'vertical', 'g')
+    assert.ok(r.ok)
+    const root = r.root as Node
+    assert.equal(root.kind, 'column')
+    const radius = (i: number) => root.children![i].style!.base!.radius as number[]
+    assert.equal(radius(0)[0], radius(0)[1])
+    assert.ok(radius(0)[0] > 0 && radius(0)[2] === 0)
+    assert.ok(radius(2)[2] > 0 && radius(2)[0] === 0)
+    assert.deepEqual(radius(1), [0, 0, 0, 0])
+  })
+
+  test(`${style} shadcn.toggle-group weights: three outline large items, spaced, each in its own font weight with the words Aa`, () => {
+    const registry = createRegistry()
+    registry.use(makePlugin(style))
+    const root = made(registry, 'shadcn.toggle-group', 'weights', 'g')
+    assert.deepEqual(root.children!.map((c) => c.style!.base!.weight), [300, 400, 700])
+    assert.deepEqual(root.children!.map((c) => c.props!.label), ['Aa', 'Aa', 'Aa'])
+    assert.equal(root.style!.base!.gap, 8)
+  })
+
+  test(`${style} shadcn.tabs icons: two tabs, Preview with the app-window icon and Code with the code icon`, () => {
+    const registry = createRegistry()
+    registry.use(makePlugin(style))
+    const root = made(registry, 'shadcn.tabs', 'icons', 'b')
+    const tabs = JSON.stringify(root).match(/"label":"(Preview|Code)"/g)
+    assert.deepEqual(tabs, ['"label":"Preview"', '"label":"Code"'])
+    assert.equal(JSON.stringify(root).includes('"label":"Team"'), false, 'no third tab')
   })
 }

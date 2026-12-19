@@ -19,31 +19,27 @@ export type ButtonKit = {
 }
 export function buttonKit(style: StyleName): ButtonKit {
   const v = buttonValues[style]
-  const { variants, edge } = v
-  // With an edge the box is the fill (the padding box): 2 px smaller than shadcn's border box, and a margin of the edge puts it where the border box sat.
-  const inset = (n: number) => n - 2 * edge
+  const { variants } = v
   const tall = (s: TextSize): Layers => ({
     base: {
       width: 'fit',
-      height: { n: inset(s.h), unit: 'px' },
+      height: { n: s.h, unit: 'px' },
       padding: [s.py ?? 0, s.px, s.py ?? 0, s.px],
       gap: s.gap,
       size: s.font,
       lineHeight: s.line / s.font,
-      ...(edge ? { margin: edge } : {}),
-      ...(s.radius ? { radius: s.radius - edge } : {}),
+      ...(s.radius ? { radius: s.radius } : {}),
     },
   })
   const square = (s: IconSize): Layers => ({
     base: {
-      width: { n: inset(s.n), unit: 'px' },
-      height: { n: inset(s.n), unit: 'px' },
+      width: { n: s.n, unit: 'px' },
+      height: { n: s.n, unit: 'px' },
       padding: 0,
       gap: 8,
       size: s.font,
       lineHeight: s.line / s.font,
-      ...(edge ? { margin: edge } : {}),
-      ...(s.radius ? { radius: s.radius - edge } : {}),
+      ...(s.radius ? { radius: s.radius } : {}),
     },
   })
   const sizes = Object.fromEntries(BUTTON_SIZES.map((k) => [k, 'n' in v.sizes[k] ? square(v.sizes[k] as IconSize) : tall(v.sizes[k] as TextSize)])) as Record<ButtonSize, Layers>
@@ -51,7 +47,7 @@ export function buttonKit(style: StyleName): ButtonKit {
   /** The style of a button: the style's corners, a centred row, the variant, then the size. Shared with the buttons of other blocks. */
   // `dark` is always present, empty where the variant sets nothing there: choosing a variant clears paths but leaves the layer, so the tree must start with it.
   const styleOf = (variant: ButtonVariant = 'default', size: ButtonSize = 'default'): NonNullable<Node['style']> =>
-    structuredClone(merged({ base: { weight: 500, radius: v.radius - edge, justify: 'center', align: 'center', nowrap: true, transition }, ...v.start }, variants[variant], sizes[size]))
+    structuredClone(merged({ base: { weight: 500, radius: v.radius, justify: 'center', align: 'center', nowrap: true, transition, ...(v.clip ? { bgClip: 'padding' as const } : {}) }, ...v.start }, variants[variant], sizes[size]))
   const buttonStyle = styleOf()
 
   const options = (o: Record<string, Layers>) => chooseOf(Object.fromEntries(Object.entries(o).map(([k, l]) => [k, paths(l)])))
@@ -64,7 +60,7 @@ export function buttonKit(style: StyleName): ButtonKit {
 
   const block: BlockDef = {
     id: 'shadcn.button',
-    version: 2,
+    version: 3,
     name: 'Button',
     category: 'actions',
     // the numbers in a guide come from the style's table: an agent reads it, and Nova's default button is 32 px

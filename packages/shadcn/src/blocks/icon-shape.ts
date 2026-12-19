@@ -1,8 +1,9 @@
+import { c } from '../palette.ts'
 import type { Node } from '@culmjs/core'
 
 // The lucide icons the toggle, the toggle group and the tabs draw, as a `shape` stroked with currentColor (core 1.14): the shape follows the button's text colour as shadcn's svg does, in every state.
 // Core's icon table has home, search, settings and code (compile/icons.ts, lucide's own paths); the others are lucide's current markup (bold, italic, underline, bookmark, app-window). A button's own icon is 1em (14 px beside a 14 px word), shadcn's svg is size-4 (16 px), so the icon is a shape.
-// Where a line has round caps in lucide (italic, underline) the shape is the filled outline of the stroke instead (`filled`): a shape's stroke has butt caps. `svg` is the markup inside lucide's <svg> (the reference pages use it as it is), `d` the same geometry as one path for the shape. A shape's stroke has butt caps and miter joins where lucide's are round (a shape has no cap or join setting; a stroked point at each open end is dropped by Chrome, and a filled disc there leaves 13 px over where round caps leave 6: measured on the italic): gap icon-caps.
+// Where a line has round caps in lucide (italic, underline, code, app-window) the shape is the filled outline of the stroke instead (`filled`): a shape's stroke has butt caps. `svg` is the markup inside lucide's <svg> (the reference pages use it as it is), `d` the same geometry as one path for the shape. A shape's stroke has butt caps and miter joins where lucide's are round (a shape has no cap or join setting; a stroked point at each open end is dropped by Chrome, and a filled disc there leaves 13 px over where round caps leave 6: measured on the italic): gap icon-caps.
 /** The outline of a line `(x1, y1)` to `(x2, y2)` stroked 2 wide with round caps, as a path to fill: a stadium. */
 const stadium = (x1: number, y1: number, x2: number, y2: number) => {
   const l = Math.hypot(x2 - x1, y2 - y1)
@@ -18,9 +19,15 @@ export const LUCIDE = {
   bookmark: { svg: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>', d: 'm19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z' },
   'app-window': {
     svg: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>',
-    d: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM10 4v4M2 8h20M6 4v4',
+    // the rounded rectangle's stroke as a ring (outer radius 3, inner 1, wound as the stadiums are, so the lines add to it) and the three lines as stadiums
+    d: `M20 3H4A3 3 0 0 0 1 6V18A3 3 0 0 0 4 21H20A3 3 0 0 0 23 18V6A3 3 0 0 0 20 3ZM4 5H20A1 1 0 0 1 21 6V18A1 1 0 0 1 20 19H4A1 1 0 0 1 3 18V6A1 1 0 0 1 4 5Z${stadium(10, 4, 10, 8)}${stadium(2, 8, 22, 8)}${stadium(6, 4, 6, 8)}`,
+    filled: true,
   },
-  code: { svg: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>', d: 'm16 18 6-6-6-6M8 6l-6 6 6 6' },
+  code: {
+    svg: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+    d: [stadium(16, 18, 22, 12), stadium(22, 12, 16, 6), stadium(8, 6, 2, 12), stadium(2, 12, 8, 18)].join(''),
+    filled: true,
+  },
   home: {
     svg: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     d: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
@@ -61,3 +68,13 @@ export const iconWrites = (id: string, name: (typeof ICON_CHOICES)[number]): Rec
   [`${id}.props.label`]: name === 'none' ? 'icon' : name,
   ...Object.fromEntries(Object.entries(paint(name === 'none' ? 'bold' : name)).map(([k, v]) => [`${id}.props.${k}`, v])),
 })
+
+/** The same icon filled and stroked, hidden: what a pressed toggle shows over its icon (shadcn's `group-aria-pressed/toggle:fill-foreground`). */
+export const fillShape = (id: string, name: IconName, x: number, y: number, size = 16): Node => {
+  const n = iconShape(id, name, x, y, size)
+  n.props = { ...n.props, ...fillPaint(name) }
+  n.style!.base!.hidden = true
+  return n
+}
+/** The pressed icon fills with accent-foreground (shadcn's fill-accent-foreground), a filled outline with the fill alone, any other icon keeping its currentColor stroke. */
+export const fillPaint = (name: IconName): Record<string, never> => ('filled' in LUCIDE[name] ? { fill: c('accent-foreground') as never } : { fill: c('accent-foreground') as never, stroke: { color: 'currentColor', width: 2 } as never })

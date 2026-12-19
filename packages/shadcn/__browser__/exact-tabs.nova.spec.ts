@@ -1,12 +1,11 @@
-import { tabsSuite, pinsOf } from './exact-n1.ts'
+import { tabsSuite } from './exact-n1.ts'
 
-// shadcn.tabs in nova against its reference page (packages/base/gate/reference/shadcn-nova/tabs.html). Pins: the pixels over measured when a gap was recorded, the largest of 3 runs (STYLES.md).
+// shadcn.tabs in nova against its reference page (packages/base/gate/reference/shadcn-nova/tabs.html). Every cell is within the gate's 10 px (no pins: the icons cell drew the stroked app-window and code icons 22 and 20 px over until they became filled round-capped outlines).
 tabsSuite('nova', {
-  gap: pinsOf({ icons: { rest: { light: 22, dark: 20 } } }),
   todos: [
-    'gap icon-caps (tabs): a stroked lucide icon (app-window, code, ...) has butt caps and miter joins in Culm (a shape has no cap setting), shadcn\'s round caps and joins: a few antialiased pixels differ',
     'gap tabs-inactive-ring: only the first tab\'s focus ring is checked; the arrow keys that move focus between tabs are task 1.35, not in this pack',
     'gap tabs-demo-card-panels: shadcn\'s tabs-demo panels are Cards holding a form; the kit\'s panel is a text',
+    'gap tabs-disabled: shadcn\'s tabs-example disables one tab (`<TabsTrigger disabled>`: half opaque, no click); core\'s tabs runtime has no per-tab disabled and a tab here has no disabled attribute (gap disabled-attribute), so the kit has no disabled tab',
     'gap tabs-attribute-names: Radix writes data-state, Base UI data-active; Culm writes aria-selected and a roving tabindex for both',
   ],
 })

@@ -92,23 +92,23 @@ test('a button table needs every variant and every size', () => {
 // A block that draws a button takes the style's button (`buttonKit(style).styleOf`), not New York's. A kit button is a `button` node with the button's base (weight 500, centred, no wrap, a height). In another style it must carry
 // every layer the style's table starts a button with (`start`: Nova and Rhea have `pressed`, `darkHover` and `darkFocus`, New York only `dark`) and not one of New York's own heights: the layers tell the buttons apart
 // whatever the numbers are (a style whose button is as tall as New York's still fails), the heights catch a button built by hand from New York's numbers.
-// 15 blocks still draw New York's button in Nova and Rhea (they wait for core's `bgClip`, which the button needs: gap embedded-button-style), so the test pins them: the list is exact, a block that joins it fails, and a block that leaves it must be removed.
+// 11 blocks still draw New York's button in Nova and Rhea (they wait for core's `bgClip`, which the button needs: gap embedded-button-style), so the test pins them: the list is exact, a block that joins it fails, and a block that leaves it must be removed.
 const px = (v: unknown) => (v as { n: number } | undefined)?.n
 const heightsOf = (s: StyleName) => new Set(Object.values(buttonKit(s).sizes).map((l) => px(l.base!.height) ?? px(l.base!.width)))
-// A button that holds a state or has `when` layers is a toggle, a tab or a toggle-group item: shadcn draws those as their own components (toggle.tsx, tabs.tsx), not as Button, so they are not this check's subject (W2 n1).
-const isOwnControl = (n: Node) => n.state !== undefined || ((n.style as { when?: unknown[] } | undefined)?.when?.length ?? 0) > 0
-const kitButtons = (n: Node): Node[] => [
-  ...(n.kind === 'button' && !isOwnControl(n) && n.style?.base?.height && n.style.base.weight === 500 && n.style.base.justify === 'center' && n.style.base.align === 'center' && n.style.base.nowrap === true ? [n] : []),
-  ...(n.children ?? []).flatMap(kitButtons),
+// A button of shadcn.toggle, shadcn.toggle-group or shadcn.tabs is shadcn's own component (toggle.tsx, tabs.tsx), not Button, so it is not this check's subject (W2 n1). Keyed on the block, so another block's Button with a state or a `when` layer is still checked.
+const OWN_CONTROLS = new Set(['shadcn.toggle', 'shadcn.toggle-group', 'shadcn.tabs'])
+const kitButtons = (n: Node, own = false): Node[] => [
+  ...(n.kind === 'button' && !own && n.style?.base?.height && n.style.base.weight === 500 && n.style.base.justify === 'center' && n.style.base.align === 'center' && n.style.base.nowrap === true ? [n] : []),
+  ...(n.children ?? []).flatMap((c) => kitButtons(c, own)),
 ]
-const EMBED_NEW_YORK = ['shadcn.alert-dialog', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.bubble', 'shadcn.button-group', 'shadcn.collapsible', 'shadcn.dialog', 'shadcn.empty', 'shadcn.field-layout', 'shadcn.form', 'shadcn.input-group', 'shadcn.item', 'shadcn.item-group', 'shadcn.message', 'shadcn.pagination']
+const EMBED_NEW_YORK = ['shadcn.alert-dialog', 'shadcn.button-group', 'shadcn.collapsible', 'shadcn.dialog', 'shadcn.empty', 'shadcn.field-layout', 'shadcn.form', 'shadcn.input-group', 'shadcn.item', 'shadcn.item-group', 'shadcn.pagination']
 for (const s of others) {
   const embedding = (ui.blocks ?? [])
     .filter((b) => {
       const own = [...heightsOf(s)]
       const nyOnly = [...heightsOf('new-york')].filter((h) => !own.includes(h))
       return makePlugin(s).blocks!.find((x) => x.id === b.id)!.looks.some((l) =>
-        kitButtons(l.tree).some((n) => Object.keys(buttonValues[s].start).some((k) => !(k in n.style!)) || nyOnly.includes(px(n.style!.base!.height))),
+        kitButtons(l.tree, OWN_CONTROLS.has(b.id)).some((n) => Object.keys(buttonValues[s].start).some((k) => !(k in n.style!)) || nyOnly.includes(px(n.style!.base!.height))),
       )
     })
     .map((b) => b.id)

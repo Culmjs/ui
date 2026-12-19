@@ -113,6 +113,7 @@ for (const style of ['new-york', 'nova', 'rhea'] as const) {
     })
   })
 
+  // New York: shadcn's group item is `transition-[color,box-shadow]`, so its fill changes at once there; Culm's `transition: all` eases it (gap toggle-transition-property, which names the toggle and the group). This asserts what Culm draws.
   test(`${style} toggle-group: pressing an item eases its fill in 150 ms`, { timeout: 120_000 }, async () => {
     await withPage(style, 'shadcn.toggle-group', 'multiple', [], async (page) => {
       const sel = 'button'
@@ -120,6 +121,31 @@ for (const style of ['new-york', 'nova', 'rhea'] as const) {
       assert.equal(t.duration.split(', ')[0], '0.15s', JSON.stringify(t))
       assert.ok(t.ease.startsWith(SMOOTH), JSON.stringify(t))
       await pressAndLeave(page, sel)
+    })
+  })
+
+  test(`${style} tabs default: the chosen tab's pill fills in and its text darkens part-way, the old tab's pill empties and its text fades, in 150 ms`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.tabs', 'default', [], async (page) => {
+      const TAB = (n: number) => `[role=tab]:nth-of-type(${n})`
+      const timing = await page.eval<{ property: string; duration: string; ease: string }>(TIMING(TAB(2)))
+      assert.equal(timing.duration.split(', ')[0], '0.15s', JSON.stringify(timing))
+      assert.ok(timing.ease.startsWith(SMOOTH), JSON.stringify(timing))
+      // the fill's alpha and the text colour's channels, and, where the style draws one, the shadow's alpha (what the tab's own `shadow-sm` is)
+      const ALPHA = (n: number) => `(() => { const c = getComputedStyle(document.querySelector('${TAB(n)}')).backgroundColor; const m = c.match(/[\\d.]+/g).map(Number); return m.length === 4 ? m[3] : 1 })()`
+      const TEXT = (n: number) => `(() => { const m = getComputedStyle(document.querySelector('${TAB(n)}')).color.match(/[\\d.]+/g).map(Number); return m[0] + m[1] + m[2] })()`
+      const SHADOW = (n: number) => `(() => { const b = getComputedStyle(document.querySelector('${TAB(n)}')).boxShadow; return (b.match(/rgba?\\([^)]*\\)/g) || []).reduce((a, c) => { const m = c.match(/[\\d.]+/g).map(Number); return a + (m.length === 4 ? m[3] : 1) }, 0) })()`
+      const reads = { ['fill 2']: ALPHA(2), ['text 2']: TEXT(2), ['fill 1']: ALPHA(1), ['text 1']: TEXT(1), ['shadow 2']: SHADOW(2) }
+      const before = Object.fromEntries(await Promise.all(Object.entries(reads).map(async ([k, r]) => [k, await page.eval<number>(r)])))
+      assert.equal(before['fill 2'], 0, 'the second tab has no fill yet')
+      assert.ok(before['fill 1'] > 0, 'the first tab is filled')
+      const part = await clickFrozen(page, TAB(2), `({ ${Object.entries(reads).map(([k, r]) => `'${k}': ${r}`).join(', ')} })`, 75)
+      assert.ok(part.n > 0, 'choosing a tab animates')
+      await settle(page)
+      const after = Object.fromEntries(await Promise.all(Object.entries(reads).map(async ([k, r]) => [k, await page.eval<number>(r)])))
+      for (const k of ['fill 2', 'text 2', 'fill 1', 'text 1', ...(style === 'rhea' ? [] : ['shadow 2'])]) {
+        assert.notEqual(after[k], before[k], `${k} changes when the tab is chosen`)
+        strictly(part.v[k], before[k], after[k], `${style} ${k}, 75 ms in`)
+      }
     })
   })
 
@@ -138,6 +164,12 @@ for (const style of ['new-york', 'nova', 'rhea'] as const) {
       await settle(page)
       assert.equal(await page.eval<number>(UL(1)), 1)
       assert.equal(await page.eval<number>(UL(0)), 0, 'the first tab lost its underline')
+      // and back: the underline of the tab left fades out, part-way too
+      const leaving = await clickFrozen(page, `${TAB}:nth-of-type(1)`, UL(1), 75)
+      assert.ok(leaving.n > 0, 'choosing the first tab again animates')
+      strictly(leaving.v, 1, 0, 'the underline of the tab left, 75 ms in')
+      await settle(page)
+      assert.equal(await page.eval<number>(UL(1)), 0)
     })
   })
 }

@@ -59,10 +59,10 @@ const nth = (n: number) => `main > div > :nth-child(${n})`
 const STATES: State[] = ['rest', 'hover', 'focus-visible']
 
 // ---------- toggle ----------
-type ToggleCell = { name: string; settings: [string, string | boolean][]; states: State[] }
+type ToggleCell = { name: string; settings: [string, string | boolean][]; states: State[]; baseOnly?: boolean }
 const ICONED = (icon: string, label: string): [string, string | boolean][] => [['icon', icon], ['label', label]]
 const TEXT = (label: string): [string, string | boolean][] => [['icon', 'none'], ['label', label]]
-/** toggle.html: 1 default with an icon, off; 2 the same, on; 3 outline with an icon, off; 4 the same, on; 5 outline sm; 6 outline default; 7 outline lg; 8 outline icon only; 9 default disabled; 10 outline disabled. */
+/** toggle.html: 1 default with an icon, off; 2 the same, on; 3 outline with an icon, off; 4 the same, on; 5 outline sm; 6 outline default; 7 outline lg; 8 outline icon only; 9 default disabled; 10 outline disabled; 11 outline sm, pressed, a bookmark that fills when pressed (Nova and Rhea: New York's docs fill it blue-500, a colour the palette has no token for: gap toggle-icon-fill-colour). */
 export const TOGGLE_CELLS: ToggleCell[] = [
   { name: 'default off', settings: ICONED('italic', 'Italic'), states: STATES },
   { name: 'default on', settings: [...ICONED('italic', 'Italic'), ['pressed', true]], states: STATES },
@@ -74,6 +74,7 @@ export const TOGGLE_CELLS: ToggleCell[] = [
   { name: 'outline icon only', settings: [['variant', 'outline'], ['size', 'icon'], ['icon', 'underline'], ['label', '']], states: STATES },
   { name: 'default disabled', settings: [...TEXT('Disabled'), ['disabled', true]], states: ['rest'] },
   { name: 'outline disabled', settings: [['variant', 'outline'], ...TEXT('Disabled'), ['disabled', true]], states: ['rest'] },
+  { name: 'outline sm filled bookmark on', settings: [['variant', 'outline'], ['size', 'sm'], ...ICONED('bookmark', 'Bookmark'), ['pressed', true], ['fill', true]], states: STATES, baseOnly: true },
 ]
 
 export function toggleSuite(style: StyleName, opts: { gap?: GapOf; todos?: string[] } = {}) {
@@ -86,6 +87,7 @@ export function toggleSuite(style: StyleName, opts: { gap?: GapOf; todos?: strin
     page = columnPage(style, (registry) => TOGGLE_CELLS.map((c, i) => made(registry, 'shadcn.toggle', 'default', `t${i + 1}`, c.settings))).html
   })
   for (const [i, c] of TOGGLE_CELLS.entries())
+    if (!(c.baseOnly && style === 'new-york'))
     test(`${style} shadcn.toggle ${c.name}: ${c.states.join(', ')} match shadcn`, { timeout: 240_000 }, async () => {
         const cells = await gate({ reference, culm: page, selector: nth(i + 1), states: c.states })
         assert.equal(cells.length, 6 * c.states.length)
@@ -94,8 +96,8 @@ export function toggleSuite(style: StyleName, opts: { gap?: GapOf; todos?: strin
 }
 
 // ---------- toggle-group ----------
-/** toggle-group.html: 1 outline, spacing 0; 2 default; 3 default sm; 4 default lg; 5 outline sm, spacing 2; 6 default, disabled; 7 outline sm with the words Top, Bottom, Left. */
-export const GROUP_CELLS: { name: string; look: string; settings: [string, string | boolean][]; states: State[] }[] = [
+/** toggle-group.html: 1 outline, spacing 0; 2 default; 3 default sm; 4 default lg; 5 outline sm, spacing 2; 6 default, disabled; 7 outline sm with the words Top, Bottom, Left; 8 the same with an icon before each word; 9 outline sm vertical (Nova and Rhea: New York's toggle-group has no orientation). */
+export const GROUP_CELLS: { name: string; look: string; settings: [string, string | boolean][]; states: State[]; baseOnly?: boolean }[] = [
   { name: 'outline joined', look: 'multiple', settings: [['variant', 'outline']], states: STATES },
   { name: 'default joined', look: 'multiple', settings: [], states: STATES },
   { name: 'default sm', look: 'multiple', settings: [['size', 'sm']], states: ['rest'] },
@@ -103,6 +105,8 @@ export const GROUP_CELLS: { name: string; look: string; settings: [string, strin
   { name: 'outline sm spaced', look: 'spaced', settings: [['variant', 'outline'], ['size', 'sm']], states: STATES },
   { name: 'default disabled', look: 'disabled', settings: [], states: ['rest'] },
   { name: 'outline sm words', look: 'multiple', settings: [['variant', 'outline'], ['size', 'sm'], ['icons', 'hide'], ['label1', 'Top'], ['label2', 'Bottom'], ['label3', 'Left']], states: ['rest'] },
+  { name: 'outline sm icons and words', look: 'multiple', settings: [['variant', 'outline'], ['size', 'sm'], ['icons', 'both'], ['label1', 'Top'], ['label2', 'Bottom'], ['label3', 'Left']], states: ['rest'] },
+  { name: 'outline sm vertical', look: 'vertical', settings: [['variant', 'outline'], ['size', 'sm']], states: STATES, baseOnly: true },
 ]
 export function toggleGroupSuite(style: StyleName, opts: { gap?: GapOf; todos?: string[] } = {}) {
   for (const t of opts.todos ?? []) test.todo(t)
@@ -114,6 +118,7 @@ export function toggleGroupSuite(style: StyleName, opts: { gap?: GapOf; todos?: 
     page = columnPage(style, (registry) => GROUP_CELLS.map((c, i) => made(registry, 'shadcn.toggle-group', c.look, `g${i + 1}`, c.settings))).html
   })
   for (const [i, c] of GROUP_CELLS.entries())
+    if (!(c.baseOnly && style === 'new-york'))
     test(`${style} shadcn.toggle-group ${c.name}: ${c.states.join(', ')} match shadcn`, { timeout: 240_000 }, async () => {
         const cells = await gate({ reference, culm: page, selector: nth(i + 1), focus: `${nth(i + 1)} > :nth-child(1)`, states: c.states })
         assert.equal(cells.length, 6 * c.states.length)
