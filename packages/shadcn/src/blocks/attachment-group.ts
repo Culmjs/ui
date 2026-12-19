@@ -1,5 +1,6 @@
 import type { BlockDef, Node } from '@culmjs/core'
-import { orientationWrites, phoneRow, px, root, sizeWrites } from './attachment.ts'
+import type { StyleName } from '../styles/index.ts'
+import { attachmentKit, orientationWrites, phoneRow, px } from './attachment.ts'
 
 // shadcn.attachment-group: shadcn's AttachmentGroup holding attachments (the pattern of shadcn.item-group beside shadcn.item). Its cards are shadcn.attachment's trees with their ids numbered, so a setting of the single card
 // (state, size, orientation, width) would write the row, not a card: this block has no such settings. The one setting is `src`, the picture of every card.
@@ -14,31 +15,36 @@ const write = (n: Node, k: number, path: string, value: unknown): void => {
   if (value === undefined) delete (o as Record<string, unknown>)[keys[keys.length - 1]]
   else (o as Record<string, unknown>)[keys[keys.length - 1]] = value
 }
-const item = (k: number, kind: 'icon' | 'image', title: string, description: string, vertical: boolean): Node => {
-  const n = numbered(root(kind, title, description), k)
-  if (vertical) {
-    // the size's media writes and the orientation's: the settings' own, as a choose leaves them
-    for (const [path, v] of Object.entries({ ...sizeWrites('default'), ...orientationWrites('vertical') })) if (!/^(\$root\.style\.base\.(size|lineHeight|gap|padding|radius)|title|media|photo|icon|spinner)\./.test(path)) write(n, k, path, v)
-    for (const path of Object.keys(orientationWrites('horizontal'))) if (!(path in orientationWrites('vertical'))) write(n, k, path, undefined)
-    write(n, k, 'actions.style.base.hidden', true)
-  } else Object.assign(n.style!.base!, { width: px(256), minWidth: px(256) })
-  return n
-}
-// AttachmentGroup: `flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto py-1`, its attachments `flex-none snap-start` (a fixed width: w-64).
-const group = (items: Node[]): Node => ({ id: 'root', kind: 'row', name: 'Attachment group', slot: {}, style: { base: { minWidth: px(0), gap: 12, padding: [4, 0, 4, 0], overflow: 'scroll-x', snap: true }, ...phoneRow() }, children: items })
+export function attachmentGroupKit(style: StyleName): BlockDef {
+  const { root, sizeWrites } = attachmentKit(style)
+  const item = (k: number, kind: 'icon' | 'image', title: string, description: string, vertical: boolean): Node => {
+    const n = numbered(root(kind, title, description), k)
+    if (vertical) {
+      // the size's media writes and the orientation's: the settings' own, as a choose leaves them
+      for (const [path, v] of Object.entries({ ...sizeWrites('default'), ...orientationWrites('vertical') })) if (!/^(\$root\.style\.base\.(size|lineHeight|gap|padding|radius)|title|media|photo|icon|spinner)\./.test(path)) write(n, k, path, v)
+      for (const path of Object.keys(orientationWrites('horizontal'))) if (!(path in orientationWrites('vertical'))) write(n, k, path, undefined)
+      write(n, k, 'actions.style.base.hidden', true)
+    } else Object.assign(n.style!.base!, { width: px(256), minWidth: px(256) })
+    return n
+  }
+  // AttachmentGroup: `flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto py-1`, its attachments `flex-none snap-start` (a fixed width: w-64).
+  const group = (items: Node[]): Node => ({ id: 'root', kind: 'row', name: 'Attachment group', slot: {}, style: { base: { minWidth: px(0), gap: 12, padding: [4, 0, 4, 0], overflow: 'scroll-x', snap: true }, ...phoneRow() }, children: items })
 
-export const attachmentGroupBlock: BlockDef = {
-  id: 'shadcn.attachment-group',
-  version: 2,
-  name: 'Attachment group',
-  category: 'content',
-  guide:
-    'A scrolling row of attachment cards. Looks: group (three cards of 256 px) and gallery (five vertical pictures of 120 px). One setting: src, the image address of every picture. A card is not edited here: use shadcn.attachment for one card. Safe in a surface: row, column, box, text, icon, image, shape, button and shadcn.attachment-group.',
-  looks: [
-    { id: 'group', name: 'Group', tree: group([item(1, 'icon', 'research-summary.pdf', 'PDF \u00b7 1.1 MB', false), item(2, 'image', 'workspace.jpg', 'JPEG \u00b7 1.2 MB', false), item(3, 'icon', 'notes.md', 'Markdown \u00b7 4 KB', false)]) },
-    { id: 'gallery', name: 'Gallery', tree: group(['one', 'two', 'three', 'four', 'five'].map((t, i) => item(i + 1, 'image', `${t}.jpg`, 'JPEG \u00b7 1.2 MB', true))) },
-  ],
-  settings: [
-    { key: 'src', label: 'Image address', type: 'text', actions: [{ do: 'set', path: [1, 2, 3, 4, 5].flatMap((k) => [`image${k}.props.src`, `vimage${k}.props.src`]), unsetWhenEmpty: true }] },
-  ],
+  return {
+    id: 'shadcn.attachment-group',
+    version: 2,
+    name: 'Attachment group',
+    category: 'content',
+    guide:
+      'A scrolling row of attachment cards. Looks: group (three cards of 256 px) and gallery (five vertical pictures of 120 px). One setting: src, the image address of every picture. A card is not edited here: use shadcn.attachment for one card. Safe in a surface: row, column, box, text, icon, image, shape, button and shadcn.attachment-group.',
+    looks: [
+      { id: 'group', name: 'Group', tree: group([item(1, 'icon', 'research-summary.pdf', 'PDF \u00b7 1.1 MB', false), item(2, 'image', 'workspace.jpg', 'JPEG \u00b7 1.2 MB', false), item(3, 'icon', 'notes.md', 'Markdown \u00b7 4 KB', false)]) },
+      { id: 'gallery', name: 'Gallery', tree: group(['one', 'two', 'three', 'four', 'five'].map((t, i) => item(i + 1, 'image', `${t}.jpg`, 'JPEG \u00b7 1.2 MB', true))) },
+    ],
+    settings: [
+      { key: 'src', label: 'Image address', type: 'text', actions: [{ do: 'set', path: [1, 2, 3, 4, 5].flatMap((k) => [`image${k}.props.src`, `vimage${k}.props.src`]), unsetWhenEmpty: true }] },
+    ],
+  }
 }
+
+export const attachmentGroupBlock: BlockDef = attachmentGroupKit('new-york')

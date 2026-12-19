@@ -13,6 +13,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildReference } from './build-reference.ts'
+import { CHAT_PAGES } from './chat-pages.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const REFERENCE = join(here, 'reference')
@@ -27,6 +28,8 @@ const HOOKS = new Set([
   'cn-accordion', 'cn-accordion-trigger-icon',
   // no rule in nova or rhea (read style-nova.css and style-rhea.css): the native select's wrapper and the Field's three orientations are layout hooks, their classes are in the component
   'cn-native-select-wrapper', 'cn-field-orientation-vertical', 'cn-field-orientation-horizontal', 'cn-field-orientation-responsive',
+  // the attachment's icon media and its action (a Button with its own classes) have no rule in nova or rhea
+  'cn-attachment-media-variant-icon', 'cn-attachment-action',
 ])
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
@@ -311,11 +314,13 @@ const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'li
 const SIZES = ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg']
 
 /** `of(name)` reads the class strings of another component of the same flavour (a card's footer holds a button). */
-type Page = (of: (component: string) => Classes, head: string) => string
+export type Page = (of: (component: string) => Classes, head: string, nyOf: (component: string) => Classes) => string
 const buttonOf = (of: (c: string) => Classes, variant: string, size: string, label: string) =>
   `<button data-slot="button" class="${of('button').variant(variant, size)}">${label}</button>`
 
-export const PAGES: Record<string, { note: string; page: Page }> = {
+/** `file`: the component whose source the head names, when the page's name is not its own (attachment-sizes is attachment.tsx). `css`: a file of reference/shadcn with utilities the page's classes need (shimmer), added to the check only. */
+export type PageEntry = { note: string; page: Page; file?: string; css?: string }
+export const PAGES: Record<string, PageEntry> = {
   button: {
     note: 'Children 1-6 are the variants at size default, 7-14 the sizes at variant default.',
     page: (of, head) => `${head}
@@ -501,6 +506,9 @@ ${cell([1, 3])}
   },
 }
 
+// the pages made from the New York pages (gate/chat-pages.ts)
+Object.assign(PAGES, CHAT_PAGES)
+
 /** What the Nova and Rhea accordion's `data-open:animate-accordion-down data-closed:animate-accordion-up` need. The pin holds no tailwind.css: the keyframes are the ones `shadcn eject` writes (apps/v4/content/docs/(root)/cli.mdx), the 0.2s ease-out is SOURCE.md's accordion note (tw-animate-css). The pages are static, so nothing plays: this only gives the classes a rule, as the generator requires. */
 const ACCORDION_CSS = `
 @theme inline {
@@ -539,15 +547,15 @@ export async function build(style: RefStyle, component: string, opts: { src: str
   if (!entry) throw new Error(`no page recipe for ${component}: add one to PAGES`)
   const rules = parseStyle(readFileSync(join(registry, `styles/style-${style}.css`), 'utf8'))
   const tools: Tools = { rules, merge: await twMergeOf(), dropped: new Set() }
-  const source = `bases/${flavour}/ui/${component}.tsx`
+  const source = `bases/${flavour}/ui/${entry.file ?? component}.tsx`
   const head = `<!-- shadcn-ui/ui apps/v4/registry/${source} at ${PIN}: each class string with every cn-* name replaced by its @apply list from registry/styles/style-${style}.css, merged as cn() merges (tailwind-merge).
      ${entry.note}
      Made by gate/build-style-reference.ts; do not edit by hand. -->`
-  const html = entry.page((name) => classesOf(readSource(join(registry, `bases/${flavour}/ui/${name}.tsx`)), tools), head)
+  const html = entry.page((name) => classesOf(readSource(join(registry, `bases/${flavour}/ui/${name}.tsx`)), tools), head, (name) => classesOf(readSource(join(registry, `new-york-v4/ui/${name}.tsx`)), { ...tools, merge: (x) => x })) // unmerged: a New York page keeps a class tailwind-merge would drop (min-w-0 beside min-w-40), and the page's own additions are what is left over
   if (/\bcn-[\w-]+/.test(html.replace(/<!--[\s\S]*?-->/, ''))) throw new Error(`${component}: a cn-* name is left in the page`)
   // every class of the page must have a rule in the css Tailwind builds from it
   const theme = themeOf(readFileSync(join(REFERENCE, 'shadcn/theme.css'), 'utf8'), style)
-  const built = await buildReference(html, theme)
+  const built = await buildReference(html, entry.css ? theme + '\n' + readFileSync(join(REFERENCE, 'shadcn', entry.css), 'utf8') : theme)
   const esc = (t: string) => t.replace(/[^a-zA-Z0-9_-]/g, (ch) => '\\' + ch)
   const tokens = new Set([...html.replace(/<!--[\s\S]*?-->/, '').matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/).filter(Boolean)))
   const missing = [...tokens].filter((tok) => !MARKERS.test(tok) && !built.includes(esc(tok)))
