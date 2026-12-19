@@ -369,6 +369,18 @@
  "login-01": [
   ["duration-200","transition-[color,box-shadow]","transition-all"]
  ],
+ "login-02": [
+  ["duration-200","transition-[color,box-shadow]","transition-all"]
+ ],
+ "login-03": [
+  ["duration-200","transition-[color,box-shadow]","transition-all"]
+ ],
+ "login-04": [
+  ["duration-200","transition-[color,box-shadow]","transition-all"]
+ ],
+ "login-05": [
+  ["duration-200","transition-[color,box-shadow]","transition-all"]
+ ],
  "marker": [
   [],
   [],
@@ -445,6 +457,21 @@
  "separator": [
   [],
   []
+ ],
+ "signup-01": [
+  ["duration-200","transition-[color,box-shadow]","transition-all"]
+ ],
+ "signup-02": [
+  ["duration-200","transition-[color,box-shadow]","transition-all"]
+ ],
+ "signup-03": [
+  ["duration-200","transition-[color,box-shadow]","transition-all"]
+ ],
+ "signup-04": [
+  ["duration-200","transition-[color,box-shadow]","transition-all"]
+ ],
+ "signup-05": [
+  ["duration-200","transition-[color,box-shadow]","transition-all"]
  ],
  "skeleton": [
   ["animate-pulse"],

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import type { Look, Node } from '@culmjs/core'
 import { buildSite, openProject } from '@culmjs/tools'
-import ui from '../src/index.ts'
+import ui, { makePlugin } from '../src/index.ts'
 import { kitSite, removeSite } from './fixture.ts'
 
 const LOOK: Look = {
@@ -324,13 +324,25 @@ test('css bytes per page: the empty page and each block alone are pinned', () =>
   assert.ok(Math.max(...Object.values(BLOCK_BYTES)) < CEILING)
 })
 
-// The screens (login-01 to signup-05) are whole pages: each is measured alone, not paired with the other blocks (a pair with a screen is not a page anyone builds), and so is not in IDS.
-const SCREEN_BYTES: Record<string, number> = {
-  'shadcn.login-01': 9485,
+// The screens (login-01 to signup-05) are whole pages: each is measured alone in each style, not paired with the other blocks (a pair with a screen is not a page anyone builds), and so is not in IDS.
+// The method is cssBytes' (the plain look, the style's own plug-in): New York, Nova, Rhea.
+const SCREEN_BYTES: Record<string, [number, number, number]> = {
+  'shadcn.login-01': [0, 0, 0],
 }
-test('css bytes per page: each screen alone is pinned and under the ceiling', () => {
-  assert.deepEqual(Object.fromEntries(Object.keys(SCREEN_BYTES).map((id) => [id, cssBytes(block(id, 'default', 'sc1'))])), SCREEN_BYTES)
-  assert.ok(Math.max(...Object.values(SCREEN_BYTES)) < CEILING)
+test('css bytes per page: each screen alone, in each style, is pinned and under the ceiling', () => {
+  const by = (style: 'new-york' | 'nova' | 'rhea', id: string): number => {
+    const reg = createRegistry()
+    reg.use(makePlugin(style))
+    const r = insertBlock(reg, id, 'default', 'sc1')
+    assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+    const site = emptySite('Ada', LOOK)
+    site.pages[0].root.children = [r.root]
+    const page = compilePage(site, 'home', { registry: reg })
+    assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+    return page.css.length
+  }
+  assert.deepEqual(Object.fromEntries(Object.keys(SCREEN_BYTES).map((id) => [id, (['new-york', 'nova', 'rhea'] as const).map((st) => by(st, id))])), SCREEN_BYTES)
+  assert.ok(Math.max(...Object.values(SCREEN_BYTES).flat()) < CEILING)
 })
 
 // One page holding every block is over the ceiling again once the three Field blocks are in (43,327 B after Task 10's fix round 1 (+2,816: the dialog's footer Close button, +944 on the page; the alert dialog's media and size, +650; the dialog and the alert dialog are on it once each, the rest is the shared header and button rules the new nodes add); 40,511 B once the dialog's content is fixed and moved (+9); 40,502 B after Task 10's alert dialog (+199: the dialog's styles, one outline and one default button, repeat byte for byte and are not written twice); 40,303 B after Task 10's dialog (+2,446: the dialog's trigger, Cancel and Save changes are the exact shadcn buttons, with the overlay node and the close X); 37,857 B after Task 10's collapsible (+359: the heading, the content column and two bordered items); 37,498 B after Task 10's accordion rebuild (+475: the palette colours, the 16 px padding, the float and the border of each item); 37,023 B after the pagination's fix round 1 (+1,327: Previous and Next are two buttons each, with a chevron shape; the page's pagination is +3,646 in all); 35,696 B after the pagination (+2,319: its default look, Previous, three numbers, an ellipsis and Next); 33,377 B after the breadcrumb (+969: its ellipsis look, a nav of items, links, chevrons and a dots shape); 32,408 B after the button group's rebuild (+1,185: outline buttons with their border, shadow and dark fill, six looks' worth of corners: its default look is three of them, and the page has the default look only); 31,223 B after the attachment and its group block (+5,417: the attachment's error image look with the trigger and the copy action, and the group look); 25,806 B after the message (+1,603: its actions look); 24,203 B after the bubble (+1,500: its link look, tinted); 22,703 B after the typography (+533: its table look); 22,170 B after Round 0 (+195: the item's hidden header and footer, +191 per item, and the item group, +2,467 for its separated look); 21,975 B after the item (+1,233: its icon look, the action button and the hidden link); 20,742 B after the empty state (+1,039: its icon look and the action button); 19,703 B after the table rebuild (+493: a four-column table with the line, the hover and the 40 px head); 19,210 B after the avatar (+1,315: its fallback with a badge and the group); 17,895 B after the aspect ratio (+412: its 16-9 look with a picture); 17,483 B after the progress rebuild (task 8a: the identity move, the palette colours); 17,289 B after the Field parts; 15,955 B with the checkbox, radio group and switch alone; 16,051 B after the checkbox, 16,061 B after Fix round 2, 16,057 after round 1, 16,310 B before it). The horizontal and responsive Field carry a shadcn.button (about 1,100 B of it): core refuses to build it. Pinned so growth shows.

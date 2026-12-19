@@ -576,13 +576,49 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | off-screen | shadcn.hover-card | panel | allowed | 208 px past the screen (phone) |
 | off-screen | shadcn.tooltip | panel | allowed | 85 px past the screen (phone) |
 | overflow | shadcn.hover-card | panel | allowed | 118 to 324 px past the block |
+| overflow | shadcn.login-05 | google | allowed | 2 px past its half of a 384 px column (as shadcn's) |
+| overflow | shadcn.signup-05 | google | allowed | 2 px past its half of a 384 px column (as shadcn's) |
 | overflow | shadcn.tooltip | arrow | allowed | 5 px past the bubble |
 | overflow | shadcn.tooltip | panel | allowed | 14 to 100 px past the block |
 | overlap | shadcn.tooltip | arrow | allowed | 14 x 3 |
 | overlap | shadcn.tooltip | text | allowed | 14 x 3 |
 | tap-target | shadcn.dropdown-menu | trigger | allowed | 70 x 36 |
 | tap-target | shadcn.hover-card | trigger | allowed | 84 x 36 |
+| tap-target | shadcn.login-01 | forgot | gap tap-floor | 148 x 20 px |
+| tap-target | shadcn.login-01 | provider | allowed | 334 x 36 px |
+| tap-target | shadcn.login-01 | submit | allowed | 334 x 36 px |
+| tap-target | shadcn.login-02 | forgot | gap tap-floor | 148 x 20 px |
+| tap-target | shadcn.login-02 | github | allowed | 320 x 36 px |
+| tap-target | shadcn.login-02 | logo | allowed | 98 x 24 px |
+| tap-target | shadcn.login-02 | submit | allowed | 320 x 36 px |
+| tap-target | shadcn.login-03 | apple | allowed | 334 x 36 px |
+| tap-target | shadcn.login-03 | forgot | gap tap-floor | 148 x 20 px |
+| tap-target | shadcn.login-03 | google | allowed | 334 x 36 px |
+| tap-target | shadcn.login-03 | logo | allowed | 98 x 24 px |
+| tap-target | shadcn.login-03 | submit | allowed | 334 x 36 px |
+| tap-target | shadcn.login-04 | apple | allowed | 117 x 36 px |
+| tap-target | shadcn.login-04 | forgot | gap tap-floor | 148 x 20 px |
+| tap-target | shadcn.login-04 | google | allowed | 117 x 36 px |
+| tap-target | shadcn.login-04 | meta | allowed | 117 x 36 px |
+| tap-target | shadcn.login-04 | submit | allowed | 384 x 36 px |
+| tap-target | shadcn.login-05 | apple | allowed | 184 x 36 px |
+| tap-target | shadcn.login-05 | google | allowed | 184 x 36 px |
+| tap-target | shadcn.login-05 | submit | allowed | 384 x 36 px |
 | tap-target | shadcn.popover | trigger | allowed | 128 x 36 |
+| tap-target | shadcn.signup-01 | provider | allowed | 334 x 36 px |
+| tap-target | shadcn.signup-01 | submit | allowed | 334 x 36 px |
+| tap-target | shadcn.signup-02 | github | allowed | 320 x 36 px |
+| tap-target | shadcn.signup-02 | logo | allowed | 98 x 24 px |
+| tap-target | shadcn.signup-02 | submit | allowed | 320 x 36 px |
+| tap-target | shadcn.signup-03 | logo | allowed | 98 x 24 px |
+| tap-target | shadcn.signup-03 | submit | allowed | 334 x 36 px |
+| tap-target | shadcn.signup-04 | apple | allowed | 117 x 36 px |
+| tap-target | shadcn.signup-04 | google | allowed | 117 x 36 px |
+| tap-target | shadcn.signup-04 | meta | allowed | 117 x 36 px |
+| tap-target | shadcn.signup-04 | submit | allowed | 384 x 36 px |
+| tap-target | shadcn.signup-05 | apple | allowed | 184 x 36 px |
+| tap-target | shadcn.signup-05 | google | allowed | 184 x 36 px |
+| tap-target | shadcn.signup-05 | submit | allowed | 384 x 36 px |
 | tap-target | shadcn.tooltip | trigger | allowed | 73 x 36 |
 | tap-target | shadcn.sonner | action | allowed | 47 x 24 |
 | tap-target | shadcn.sonner | trigger | allowed | 110 x 36 |
@@ -604,6 +640,10 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | contrast | shadcn.code-block | num10 | allowed | 4.3:1 |
 | contrast | shadcn.code-block | num11 | allowed | 4.3:1 |
 | contrast | shadcn.code-block | num12 | allowed | 4.3:1 |
+| contrast | shadcn.login-03 | terms | allowed | 4.3:1 (muted-foreground on bg-muted) |
+| contrast | shadcn.login-04 | terms | allowed | 4.3:1 (muted-foreground on bg-muted) |
+| contrast | shadcn.signup-03 | terms | allowed | 4.3:1 (muted-foreground on bg-muted) |
+| contrast | shadcn.signup-04 | terms | allowed | 4.3:1 (muted-foreground on bg-muted) |
 | contrast | shadcn.trace | title | gap contrast-pending-step | 2.2 to 3.3:1 |
 | contrast | shadcn.trace | title2 | gap contrast-pending-step | 2.2 to 3.3:1 |
 | contrast | shadcn.trace | title3 | gap contrast-pending-step | 2.2 to 3.3:1 |
@@ -731,9 +771,6 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.item-group | i1action | allowed | 68 x 36 px |
 | tap-target | shadcn.item-group | i2action | allowed | 68 x 36 px |
 | tap-target | shadcn.item-group | i3action | allowed | 68 x 36 px |
-| tap-target | shadcn.login-01 | forgot | gap tap-floor | 148 x 20 px |
-| tap-target | shadcn.login-01 | provider | allowed | 334 x 36 px |
-| tap-target | shadcn.login-01 | submit | allowed | 334 x 36 px |
 | tap-target | shadcn.marker | link | gap tap-floor | 358 x 20 px |
 | tap-target | shadcn.message | a1 | allowed | 36 x 36 px |
 | tap-target | shadcn.message | a2 | allowed | 36 x 36 px |

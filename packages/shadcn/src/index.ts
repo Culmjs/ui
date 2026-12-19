@@ -39,7 +39,7 @@ import { itemBlock, itemKit } from './blocks/item.ts'
 import { itemGroupBlock, itemGroupKit } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
-import { login01Block, login01Kit } from './blocks/screens.ts'
+import { SCREEN_BLOCKS, SCREEN_KITS } from './blocks/screens.ts'
 import { markerBlock, markerKit } from './blocks/marker.ts'
 import { separator, separatorKit } from './blocks/separator.ts'
 import { switchBlock, switchKit } from './blocks/switch.ts'
@@ -64,7 +64,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, login01Block, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, ...SCREEN_BLOCKS, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -104,7 +104,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.input-group': inputGroupKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
-        'shadcn.login-01': login01Kit(style),
+        ...Object.fromEntries(Object.entries(SCREEN_KITS).map(([id, kit]) => [`shadcn.${id}`, kit(style)])),
         'shadcn.menubar': menubarKit(style),
         'shadcn.marker': markerKit(style),
         'shadcn.message': messageKit(style),
@@ -182,8 +182,21 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       { rule: 'tap-target', block: 'shadcn.item-group', part: 'i2action' },
       { rule: 'tap-target', block: 'shadcn.item-group', part: 'i3action' },
       { rule: 'tap-target', block: 'shadcn.form', part: 'submit' },
-      // login-01: the Login and the provider button are shadcn's default size (36 px); "Forgot your password?" is a 20 px line, under the 24 px floor (gap tap-floor)
+      // the screens (login-01 to signup-05): the submit and the provider buttons are shadcn's default size (36 px); the logo link is a 24 px mark; "Forgot your password?" is a 20 px line, under the 24 px floor (gap tap-floor)
       ...allowParts('tap-target', 'shadcn.login-01', 'submit', 'provider'),
+      ...allowParts('tap-target', 'shadcn.login-02', 'submit', 'github', 'logo'),
+      ...allowParts('tap-target', 'shadcn.login-03', 'submit', 'apple', 'google', 'logo'),
+      ...allowParts('tap-target', 'shadcn.login-04', 'submit', 'apple', 'google', 'meta'),
+      ...allowParts('tap-target', 'shadcn.login-05', 'submit', 'apple', 'google'),
+      ...allowParts('tap-target', 'shadcn.signup-01', 'submit', 'provider'),
+      ...allowParts('tap-target', 'shadcn.signup-02', 'submit', 'github', 'logo'),
+      ...allowParts('tap-target', 'shadcn.signup-03', 'submit', 'logo'),
+      ...allowParts('tap-target', 'shadcn.signup-04', 'submit', 'apple', 'google', 'meta'),
+      ...allowParts('tap-target', 'shadcn.signup-05', 'submit', 'apple', 'google'),
+      // the terms line is muted-foreground on the page's bg-muted (4.3:1, shadcn's own colours); the two provider buttons of login-05 and signup-05 are 2 px wider than their half of a 384 px column, as shadcn's are (sm:grid-cols-2)
+      ...['login-03', 'login-04', 'signup-03', 'signup-04'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, 'terms')),
+      ...allowParts('overflow', 'shadcn.login-05', 'google'),
+      ...allowParts('overflow', 'shadcn.signup-05', 'google'),
       // the horizontal and responsive Field's button is shadcn's default (36 px)
       { rule: 'tap-target', block: 'shadcn.field-layout', part: 'action' },
       // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception

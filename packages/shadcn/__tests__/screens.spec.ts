@@ -1,64 +1,117 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, walk } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import { makePlugin } from '../src/index.ts'
-import { STYLES } from '../src/styles/index.ts'
+import { CONNECT, SCREEN_KITS } from '../src/blocks/screens.ts'
+import { STYLES, type StyleName } from '../src/styles/index.ts'
 
-// The screens (login-01 to signup-05): the form is a real one, and what a Culm form does with a password is pinned (README, Notes).
-const page = (style: (typeof STYLES)[number], set: [string, unknown][] = [], links?: { form: () => string }) => {
+// The screens (login-01 to signup-05): the form is a real one, nothing it holds is posted as inserted, and what a Culm form does with a password is pinned (README, Notes).
+const NAMES = Object.keys(SCREEN_KITS)
+const insert = (style: StyleName, name: string, set: [string, unknown][] = []) => {
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
-  const site = emptySite('Ada', plugin.looks!.find((l) => l.id === 'shadcn-neutral')!)
-  const r = insertBlock(registry, 'shadcn.login-01', 'default', 'x1')
-  assert.ok(r.ok)
+  const r = insertBlock(registry, `shadcn.${name}`, 'default', 'x1')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   let root: Node = r.root
   for (const [k, v] of set) {
     const s = applySetting(registry, root, k, v as never)
-    assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+    assert.ok(s.ok, `${name} ${k}: ${s.ok ? '' : JSON.stringify(s.problems)}`)
     root = s.root
   }
+  return { registry, plugin, root }
+}
+const page = (style: StyleName, name: string, set: [string, unknown][] = [], links?: { form: () => string }, edit?: (root: Node) => void) => {
+  const { registry, plugin, root } = insert(style, name, set)
+  edit?.(root)
+  const site = emptySite('Ada', plugin.looks!.find((l) => l.id === 'shadcn-neutral')!)
   site.pages[0].root.children = [root]
   const c = compilePage(site, 'home', { registry, ...(links ? { links: { page: (s: string) => s, file: () => undefined, ...links } } : {}) })
-  assert.ok(c.ok, c.ok ? '' : JSON.stringify(c))
+  assert.ok(c.ok, `${name}: ${c.ok ? '' : JSON.stringify(c.problems)}`)
   return c.html
 }
-
-for (const style of STYLES) {
-  test(`login-01 in ${style}: labels tied to their controls, the right types, hints and required, a submit and a button that submits nothing`, () => {
-    const html = page(style)
-    // core's field is a <label> that holds its words and its control: the label is tied to the input by containing it
-    assert.match(html, /<label class="[^"]*">Email<input name="email" class="[^"]*" placeholder="m@example\.com" required="" type="email" autocomplete="email"><\/label>/)
-    assert.match(html, /<label class="[^"]*">Password<input name="password" class="[^"]*" required="" type="password" autocomplete="current-password"><\/label>/)
-    assert.match(html, /<button class="[^"]*" type="submit">Login<\/button>/)
-    assert.match(html, /<button class="[^"]*" type="button">Login with Google<\/button>/)
-    assert.match(html, /<a class="[^"]*" href="\/">Forgot your password\?<\/a>/)
-    assert.match(html, /Don&#39;t have an account\? <a class="[^"]*" href="\/">Sign up<\/a>/)
-  })
+const nodes = (root: Node): Node[] => {
+  const out: Node[] = []
+  walk(root, (n) => out.push(n))
+  return out
 }
 
-test('login-01: the addresses are settings', () => {
-  const html = page('new-york', [['forgot', { url: 'https://example.com/reset' }], ['signup', { url: 'https://example.com/signup' }], ['submit', 'Sign in'], ['provider', 'Continue with GitHub']])
-  assert.match(html, /href="https:\/\/example\.com\/reset">Forgot your password\?/)
+for (const style of STYLES)
+  for (const name of NAMES) {
+    test(`${name} in ${style}: real fields (required, typed, keyed, hinted), no submit that submits, one h1, a guide of at most 500 characters`, () => {
+      const { root, plugin } = insert(style, name)
+      const all = nodes(root)
+      const fields = all.filter((n) => n.kind === 'field')
+      assert.ok(fields.length >= 1)
+      for (const f of fields) {
+        // the key is the name a live form's `send` reads the field by; `post` is refused in a live form
+        assert.equal((f.props as { key?: string }).key, f.id.replace(/^x1\./, ''), `${f.id}: key`)
+        assert.equal((f.props as { post?: string }).post, undefined, `${f.id}: no post`)
+        assert.equal((f.props as { required?: boolean }).required, true, `${f.id}: required`)
+      }
+      assert.equal(all.filter((n) => n.kind === 'form').length, 1)
+      const submit = all.find((n) => n.id === 'x1.submit')!
+      assert.equal((submit.props as { type?: string }).type, 'button', 'the submit sends nothing as inserted')
+      assert.equal(all.filter((n) => n.kind === 'text' && (n.props as { level?: string }).level === 'h1').length, 1, 'one h1')
+      const guide = plugin.blocks!.find((b) => b.id === `shadcn.${name}`)!.guide!
+      assert.ok(guide.length <= 500, `${guide.length} characters`)
+      assert.ok(guide.includes('Login sends nothing until you connect it') && guide.includes('Never post it without live'))
+      const html = page(style, name)
+      assert.ok(!html.includes('type="submit"'), 'no submit button')
+      assert.ok(!/<form[^>]* action=/.test(html), 'no action')
+      assert.match(html, /<input[^>]*type="email"[^>]*autocomplete="email"|<input[^>]*autocomplete="email"[^>]*type="email"/)
+    })
+  }
+
+test('the password hints: current-password on a login, and core writes the same on a sign-up (gap new-password: pinned)', () => {
+  assert.match(page('new-york', 'login-01'), /type="password" autocomplete="current-password"/)
+  // core writes current-password on every password field: a sign-up's two fields get the wrong hint. Core cannot write new-password: the README and the gap say so. If core does, this test fails and the gap goes.
+  const html = page('new-york', 'signup-01')
+  assert.equal([...html.matchAll(/type="password" autocomplete="current-password"/g)].length, 2)
+  assert.ok(!html.includes('new-password'))
+})
+
+test('login-01: the password row is a label word and a link in a row, and a field named by aria-label', () => {
+  const html = page('new-york', 'login-01')
+  assert.match(html, /aria-label="Password"/)
+  assert.match(html, /<span class="[^"]*">Password<\/span><a class="[^"]*" href="\/">Forgot your password\?<\/a>/)
+})
+
+test('the addresses, words and the image are settings', () => {
+  const html = page('new-york', 'login-02', [['forgot', { url: 'https://example.com/reset' }], ['signup', { url: 'https://example.com/signup' }], ['submit', 'Sign in'], ['githubLabel', 'Continue with GitHub'], ['githubLink', { url: 'https://example.com/github' }], ['passwordLabel', 'Mot de passe'], ['passwordName', 'Mot de passe'], ['forgotLabel', 'Oublié ?'], ['signupPrompt', 'Pas de compte ?'], ['image', 'https://example.com/p.png'], ['imageAlt', 'Une image']])
+  assert.match(html, /href="https:\/\/example\.com\/reset">Oublié \?/)
   assert.match(html, /href="https:\/\/example\.com\/signup">Sign up/)
   assert.match(html, />Sign in<\/button>/)
-  assert.match(html, />Continue with GitHub<\/button>/)
+  assert.match(html, /href="https:\/\/example\.com\/github"[^>]*>.*Continue with GitHub/)
+  assert.match(html, />Mot de passe<\/span>/)
+  assert.match(html, /aria-label="Mot de passe"/)
+  assert.match(html, /Pas de compte \? <a/)
+  assert.match(html, /src="https:\/\/example\.com\/p\.png"/)
+  assert.match(html, /alt="Une image"/)
+  const four = page('new-york', 'login-04', [['appleLabel', 'Apple en'], ['terms', { url: 'https://example.com/t' }], ['privacy', { url: 'https://example.com/p' }]])
+  assert.match(four, /aria-label="Apple en"/)
+  assert.match(four, /href="https:\/\/example\.com\/t">Terms of Service<\/a> and <a class="[^"]*" href="https:\/\/example\.com\/p">Privacy Policy/)
+  const button = page('new-york', 'login-01', [['providerLink', { url: 'https://example.com/google' }]])
+  assert.match(button, /<a class="[^"]*" href="https:\/\/example\.com\/google">Login with Google<\/a>/)
 })
 
 // The password question. Core accepts a password field in a static form and posts it like any other field: to the form address of the build when there is one, else to the page itself.
-// Nothing in core masks or refuses it there, so a screen's guide says never to publish it with form mail. If core starts to refuse or protect it, this test fails: update the README Notes and the guide.
-test('a static form posts its password field, to the form address when the build has one: core does not protect it', () => {
-  assert.match(page('new-york'), /<form class="[^"]*" method="post">/)
-  const mailed = page('new-york', [], { form: () => 'https://forms.example/post' })
+// Nothing in core masks or refuses it there. If core starts to refuse or protect it, this test fails: update the README Notes, the guide and the gap.
+test('a static form posts its password field, to the form address when the build has one: core does not protect it; the screen sends nothing as inserted', () => {
+  const edit = (root: Node) => {
+    const s = nodes(root).find((n) => n.id === 'x1.submit')!
+    ;(s.props as { type?: string }).type = 'submit'
+  }
+  const mailed = page('new-york', 'login-01', [], { form: () => 'https://forms.example/post' }, edit)
   assert.match(mailed, /<form class="[^"]*" action="https:\/\/forms\.example\/post" method="post">/)
   assert.match(mailed, /type="password"/)
-  assert.match(mailed, /form-action https:\/\/forms\.example/)
+  assert.match(mailed, /type="submit"/)
+  // as inserted: the same form has no submit button
+  assert.ok(!page('new-york', 'login-01', [], { form: () => 'https://forms.example/post' }).includes('type="submit"'))
 })
 
-test('login-01: the guide says plainly what a form does with a password', () => {
-  const guide = makePlugin('new-york').blocks!.find((b) => b.id === 'shadcn.login-01')!.guide!
-  assert.match(guide, /password field is posted like any field/)
-  assert.match(guide, /Never publish this with form mail/)
-  assert.ok(guide.length <= 500)
+test('the guide carries the connection, in at most 500 characters with the screen\'s own words', () => {
+  assert.equal(CONNECT.length, 279)
+  for (const name of NAMES) assert.ok(makePlugin('new-york').blocks!.find((b) => b.id === `shadcn.${name}`)!.guide!.length <= 500, name)
 })
