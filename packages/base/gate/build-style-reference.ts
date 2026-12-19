@@ -501,6 +501,66 @@ ${cell([1, 3])}
   },
 }
 
+
+// ---------- the tick controls and the slider (Base UI: data-checked / data-unchecked, role=checkbox on a button; the cells are the new-york pages') ----------
+const CHECK = `<svg ${LUCIDE} class="lucide lucide-check"><path d="M20 6 9 17l-5-5"/></svg>`
+/** The state attributes of a Base UI tick control: `checked` writes aria-checked and data-checked (data-unchecked otherwise), a disabled one `disabled data-disabled`, an invalid one aria-invalid. */
+const tickAttrs = (checked: boolean, disabled = false, invalid = false) =>
+  ` aria-checked="${checked}" data-${checked ? 'checked' : 'unchecked'}=""${disabled ? ' disabled data-disabled=""' : ''}${invalid ? ' aria-invalid="true"' : ''}`
+const TICK_PAGE = `<main>
+  <div class="flex flex-col items-start gap-4 p-6">`
+PAGES.checkbox = {
+  note: 'Base UI renders the root as a <button role="checkbox"> with data-checked or data-unchecked, and the checked one holds the indicator span and the check. Hidden form inputs are left out.\n     Children of the column: 1 unchecked, 2 checked, 3 disabled, 4 aria-invalid, 5 checked and aria-invalid, 6 checked and disabled.',
+  page: (of, head) => {
+    const k = of('checkbox')
+    const cell = (checked: boolean, disabled = false, invalid = false) =>
+      `    <button type="button" role="checkbox" data-slot="checkbox"${tickAttrs(checked, disabled, invalid)} class="${k.slot('checkbox')}">${checked ? `<span data-slot="checkbox-indicator" data-checked="" class="${k.slot('checkbox-indicator')}">${CHECK}</span>` : ''}</button>`
+    return `${head}\n${TICK_PAGE}\n${[cell(false), cell(true), cell(false, true), cell(false, false, true), cell(true, false, true), cell(true, true)].join('\n')}\n  </div>\n</main>\n`
+  },
+}
+PAGES['radio-group'] = {
+  note: 'Base UI renders a <div role="radiogroup"> of <button role="radio"> items with data-checked or data-unchecked; the checked item holds the indicator span and its dot (a span with the class of cn-radio-group-indicator-icon). The first item (or the checked one) has tabindex 0.\n     Children of the column: 1 two items, none checked; 2 the first checked; 3 disabled; 4 aria-invalid; 5 the first checked and aria-invalid.',
+  page: (of, head) => {
+    const g = of('radio-group')
+    const dot = g.expand('cn-radio-group-indicator-icon')
+    const item = (value: string, checked: boolean, first: boolean, disabled: boolean, invalid: boolean) =>
+      `      <button type="button" role="radio" data-slot="radio-group-item" value="${value}" tabindex="${first ? 0 : -1}"${tickAttrs(checked, disabled, invalid)} class="${g.slot('radio-group-item')}">${checked ? `<span data-slot="radio-group-indicator" data-checked="" class="${g.slot('radio-group-indicator')}"><span class="${dot}"></span></span>` : ''}</button>`
+    const group = (checked: boolean, disabled = false, invalid = false) =>
+      `    <div role="radiogroup" data-slot="radio-group" class="${g.slot('radio-group')}">\n${item('a', checked, true, disabled, invalid)}\n${item('b', false, false, disabled, invalid)}\n    </div>`
+    return `${head}\n${TICK_PAGE}\n${[group(false), group(true), group(false, true), group(false, false, true), group(true, false, true)].join('\n')}\n  </div>\n</main>\n`
+  },
+}
+PAGES.switch = {
+  note: 'Base UI renders the root as a <button role="switch"> with data-checked or data-unchecked and data-size, holding the thumb span (the same state attributes). Hidden form inputs are left out.\n     Children of the column: 1 unchecked, 2 checked, 3 disabled, 4 aria-invalid, 5 size sm, 6 size sm checked.',
+  page: (of, head) => {
+    const w = of('switch')
+    const cell = (size: string, checked: boolean, disabled = false, invalid = false) =>
+      `    <button type="button" role="switch" data-slot="switch" data-size="${size}"${tickAttrs(checked, disabled, invalid)} class="${w.slot('switch')}"><span data-slot="switch-thumb" data-size="${size}" data-${checked ? 'checked' : 'unchecked'}=""${disabled ? ' data-disabled=""' : ''} class="${w.slot('switch-thumb')}"></span></button>`
+    return `${head}\n${TICK_PAGE}\n${[cell('default', false), cell('default', true), cell('default', false, true), cell('default', false, false, true), cell('sm', false), cell('sm', true)].join('\n')}\n  </div>\n</main>\n`
+  },
+}
+PAGES.slider = {
+  note: 'Base UI renders the root div (data-horizontal) over a Control div, the track, the indicator (the range) and a thumb with thumbAlignment="edge" (the thumb stays inside the track: `left: calc(v% + (half - v * half / 50) px)`, as Radix\'s page has it). The Control has no data-slot: its classes are copied from slider.tsx. Hidden form inputs are left out.\n     Children of the column: 1 value 50, 2 value 25, 3 value 100, 4 disabled at 50.',
+  page: (of, head) => {
+    const s = of('slider')
+    const control = s.expand('cn-slider relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:w-auto data-vertical:flex-col')
+    const thumbClass = s.slot('slider-thumb')
+    // the size of the thumb (size-3 or size-4) sets the offset of the edge alignment
+    const half = /(^|\s)size-(\d+)(\s|$)/.exec(thumbClass)![2] === '3' ? 6 : 8
+    const cell = (v: number, disabled = false) => {
+      const off = half - (v * half) / 50
+      const d = disabled ? ' data-disabled=""' : ''
+      return `    <div data-slot="slider" data-horizontal=""${d} class="${s.slot('slider')}">
+      <div data-horizontal=""${d} class="${control}">
+        <div data-slot="slider-track" data-horizontal=""${d} class="${s.slot('slider-track')}"><div data-slot="slider-range" data-horizontal=""${d} class="${s.slot('slider-range')}" style="position:absolute;left:0%;right:${100 - v}%"></div></div>
+        <div data-slot="slider-thumb" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuenow="${v}" aria-valuemax="100" aria-orientation="horizontal" data-horizontal=""${d} tabindex="${disabled ? -1 : 0}" class="${thumbClass}" style="position:absolute;left:calc(${v}% + ${off}px);transform:translateX(-50%)"></div>
+      </div>
+    </div>`
+    }
+    return `${head}\n<main>\n  <div class="flex flex-col gap-4 p-6">\n${[cell(50), cell(25), cell(100), cell(50, true)].join('\n')}\n  </div>\n</main>\n`
+  },
+}
+
 /** What the Nova and Rhea accordion's `data-open:animate-accordion-down data-closed:animate-accordion-up` need. The pin holds no tailwind.css: the keyframes are the ones `shadcn eject` writes (apps/v4/content/docs/(root)/cli.mdx), the 0.2s ease-out is SOURCE.md's accordion note (tw-animate-css). The pages are static, so nothing plays: this only gives the classes a rule, as the generator requires. */
 const ACCORDION_CSS = `
 @theme inline {

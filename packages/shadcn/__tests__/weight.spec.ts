@@ -145,6 +145,7 @@ const CONTROLS: Record<string, () => Node> = {
   'shadcn.native-select': () => block('shadcn.native-select', 'default', 'sl'),
   'shadcn.checkbox': () => posted(block('shadcn.checkbox', 'default', 'cb'), 'pcb'),
   'shadcn.radio-group': () => posted(block('shadcn.radio-group', 'default', 'rg'), 'prg'),
+  'shadcn.slider': () => posted(block('shadcn.slider', 'default', 'sl2'), 'psl'),
   'shadcn.switch': () => block('shadcn.switch', 'default', 'sw'), // its name is chosen in pageOf: the four names are each some other control's
 }
 const PLAIN: Record<string, () => Node> = {
@@ -261,9 +262,10 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.input-group': 4_472,
   'shadcn.input': 4_802,
   'shadcn.native-select': 4_811,
-  'shadcn.checkbox': 3_326,
-  'shadcn.radio-group': 3_413,
-  'shadcn.switch': 3_326,
+  'shadcn.checkbox': 5_967,
+  'shadcn.radio-group': 5_367,
+  'shadcn.switch': 5_294,
+  'shadcn.slider': 4_129,
 }
 test('css bytes per page: the empty page and each block alone are pinned', () => {
   assert.equal(cssBytes(), EMPTY_PAGE)
@@ -287,7 +289,8 @@ test('css bytes per page: the empty page and each block alone are pinned', () =>
 // 53,540 B on core beta10 952ca886 (+383 over 53,157: the ::backdrop rules of the dialog layer, once for the dialog and the alert dialog).
 // 53,402 B after task M3 (-138: the dialog and the alert dialog are the panel itself, no full-screen layer and no overlay node).
 // 54,097 B after task M4 (+695 over 53,402). M4a +317: the spinner's and the skeleton's loops are css now, a keyframe rule and an animation rule each (the spinner +142 and the skeleton +162 alone); the page loses the motion script, which was never counted here. M4b +378: the accordion's summary rules and its chevron (the accordion alone is 6,130 B against 5,549).
-const ALL_BLOCKS_PAGE = 54_097
+// 59,004 B after the drawn tick controls (W2 t1: +4,907 over 54,097: the checkbox, radio group and switch draw their own control; alone they are +2,641, +1,954 and +1,968)
+const ALL_BLOCKS_PAGE = 59_004
 test('css bytes per page: one page holding every block is over the ceiling, pinned at its measured size', (t) => {
   // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -301,7 +304,7 @@ test('css bytes per page: one page holding every block is over the ceiling, pinn
   assert.equal(bytes, ALL_BLOCKS_PAGE)
   assert.ok(bytes > CEILING)
 })
-test.todo('gap page-css-ceiling: one page holding every block is 54097 B, 38097 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: one page holding every block is 59004 B, 43004 over core\'s 16,000 B per-page css ceiling')
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).

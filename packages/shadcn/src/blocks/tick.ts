@@ -1,38 +1,181 @@
-import type { BlockDef, Node } from '@culmjs/core'
-import { c } from '../palette.ts'
+import type { BlockDef, Color, Node } from '@culmjs/core'
+import { c, DESTRUCTIVE_TINT } from '../palette.ts'
+import { DESTRUCTIVE_50_DARK, checkboxValues, radioValues, switchValues, type BoxValues } from '../styles/tick.ts'
+import type { StyleName } from '../styles/index.ts'
 import { postsSetting } from './control.ts'
-import { merged, type Layers } from './style.ts'
-import { disabledLayers, toggle } from './text-control.ts'
+import { chooseOf, type Decl } from './style.ts'
 
-// The tick controls (checkbox, radio group, switch) of shadcn v4 (new-york): Radix draws a button; here the native input of core's field, which is the one a form can post.
-// A tick box is 1.25em square (core's field-check rule), so 16 px (size-4) is a 12.8 px font on its row, and the row's words are that size too. Core fixes the gap between the box and its words at .6em and takes no `gap` on a field.
-// Colour: `input.color` is the accent-color the browser tints a checked box with (primary); the box's own edge, corners and check mark are the browser's (SOURCE.md, Gaps: native-appearance).
-const accent = { color: c('primary') }
-export const tickLayers: Layers = { base: { size: 12.8, lineHeight: 1.375, weight: 500, input: accent } }
-// aria-invalid:border-destructive: the browser draws a native box's edge itself, so the border reaches only a browser that paints it from border-color. The label text goes destructive (Field's data-[invalid=true]:text-destructive), the change every browser shows: a stopgap until core draws the controls (SOURCE.md, Gaps: native-appearance).
-export const tickInvalid: Layers = { base: { color: c('destructive'), input: { ...accent, border: c('destructive') } } }
+// The tick controls of shadcn (checkbox, radio group, switch): Radix and Base UI draw a button; here the native input of core's field, which is the one a form can post, drawn from the node's own style
+// (`appearance: none`, the `input` paint, the `mark` of its check, dot or thumb: core 1.5). The layers a tick control uses are wider than `style.ts`'s `Layers` (checked, invalid, disabled), so this file has its own.
+export type TickLayers = Partial<Record<'base' | 'hover' | 'focus' | 'checked' | 'invalid' | 'dark' | 'darkFocus' | 'disabled', Decl>>
+
+const ring = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 3, color })
+const xs = { style: 'shadcn-shadow-xs' }
+const tintOf = (n: 20 | 40, scheme: 'light' | 'dark') => DESTRUCTIVE_TINT[n][scheme]
+
+/** The `choose` write paths of a node's layers: `$root.style.base.input`, … (a decl key is written whole). */
+// `base.input` and `base.mark` are written key by key: invalid writes the border, size the width and height, and neither may lose the other's.
+const pathsOf = (l: TickLayers, node = '$root'): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(l).flatMap(([layer, decl]) =>
+      Object.entries(decl).flatMap(([k, v]) =>
+        layer === 'base' && (k === 'input' || k === 'mark') ? Object.entries(v as object).map(([sub, x]) => [`${node}.style.${layer}.${k}.${sub}`, x]) : [[`${node}.style.${layer}.${k}`, v]],
+      ),
+    ),
+  )
+export const mergedLayers = (...ls: TickLayers[]): NonNullable<Node['style']> => {
+  const out: Record<string, Decl> = {}
+  for (const l of ls) for (const [layer, decl] of Object.entries(l)) out[layer] = { ...out[layer], ...decl }
+  return out as NonNullable<Node['style']>
+}
+/** A `switch` setting whose true writes `on` and whose false writes `off`. */
+export const tickToggle = (key: string, label: string, on: TickLayers, off: TickLayers = {}): NonNullable<BlockDef['settings']>[number] => ({
+  key,
+  label,
+  type: 'switch',
+  actions: [{ do: 'choose' as const, options: chooseOf({ true: pathsOf(on), false: pathsOf(off) }), default: 'false' }],
+})
 
 export const OPTIONS = 'Its choices are not a setting: edit props.options on the node ({ value, label }, 1 to 50).'
 export const TIER = 'It goes inside a shadcn.form (core refuses it elsewhere). Tier: site-only, a surface refuses it (surface.control).'
 export const TICK = 'A static form holds one tick box or radio group per free posted name. It posts as subject by default; contact uses name, email and message.'
-export const INVALID = 'Invalid tints the label: a stopgap until core draws the controls.'
 
-export const tickStyle = (layers: Layers = tickLayers): NonNullable<Node['style']> => structuredClone(merged(layers))
+/** What the box controls (checkbox, radio) share: the layers of a control at rest, and the ones that invalid and checked add. */
+export function boxLayers(v: BoxValues, input: 'checkbox' | 'radio'): { rest: TickLayers; invalid: TickLayers; valid: TickLayers; input: 'checkbox' | 'radio' } {
+  const edge = { radius: v.radius, border: v.border, width: 16, height: 16, bg: v.fill.light }
+  const transition = v.transition ? { transition: { what: v.transition.what, ms: v.transition.ms, ease: 'smooth' as const } } : {}
+  const rest: TickLayers = {
+    // the row's words are a FieldLabel: text-sm leading-none font-medium
+    base: { size: 14, lineHeight: 1, weight: 500, appearance: 'none', input: edge, mark: { color: v.checked.mark, size: v.mark }, ...(v.xs ? { shadow: xs } : {}), ...transition },
+    focus: { input: { border: c('ring') }, shadow: [ring(v.ring), ...(v.xs ? [xs] : [])] },
+    // the checked layer is written after the focus and invalid ones: an edge it only repeats (new-york's radio, rhea's) would win over their border, so it is left out
+    ...(v.checked.bg || JSON.stringify(v.checked.border) !== JSON.stringify(v.border) ? { checked: { input: { ...(v.checked.bg ? { bg: v.checked.bg } : {}), ...(JSON.stringify(v.checked.border) !== JSON.stringify(v.border) ? { border: v.checked.border } : {}) } } } : {}),
+    disabled: { opacity: 0.5 },
+    // dark:bg-input/30. A dark layer is written after the checked one (gap dark-after-state), so a dark `bg` would paint over a checked box's fill: the faint fill is an image (a one-colour gradient) over the background colour instead,
+    // which a checked fill does not replace and which, at 4% white, leaves a checked primary fill within the gate's noise (core's `bg` is the colour, `gradient` the image).
+    // rhea's dark dot is bigger (size-2.5)
+    ...(v.fill.dark || v.markDark
+      ? {
+          dark: {
+            ...(v.fill.dark ? { gradient: { angle: 0, stops: [{ color: v.fill.dark, at: 0 }, { color: v.fill.dark, at: 100 }] } } : {}),
+            ...(v.markDark ? { mark: { color: v.checked.mark, size: v.markDark } } : {}),
+          },
+        }
+      : {}),
+  }
+  // aria-invalid:border-destructive, ring-destructive/20. New York draws the ring only while focused (focus-visible:ring-[3px] carries it); nova and rhea draw it at rest (aria-invalid:ring-3).
+  const invalidRing = [ring(DESTRUCTIVE_TINT[20].light)]
+  const invalid: TickLayers = {
+    base: { color: c('destructive'), input: { border: c('destructive') }, ...(v.invalidRing === 'rest' ? { shadow: [...invalidRing, ...(v.xs ? [xs] : [])] } : {}) },
+    focus: { input: { border: c('destructive') }, shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
+    ...(v.invalidDark ? { dark: { input: { border: DESTRUCTIVE_50_DARK }, shadow: [ring(tintOf(40, 'dark'))] } } : {}),
+  }
+  // what `invalid: false` writes back: the border, and the focus layer's own edge and ring
+  const valid: TickLayers = { base: { input: { border: v.border } }, focus: rest.focus }
+  return { rest, invalid, valid, input }
+}
 
-/** A tick control: a core field with the tick style, its label and the settings every tick control shares. */
-export const tickBlock = (id: string, name: string, guide: string, props: Record<string, unknown>, extra: NonNullable<BlockDef['settings']> = []): BlockDef => ({
-  id,
-  version: 1,
-  name,
-  category: 'forms',
-  guide,
-  looks: [{ id: 'default', name: 'Default', tree: { id: 'root', kind: 'field', name, slot: {}, props: { name: 'subject', ...props } as Node['props'], style: tickStyle() } }],
-  settings: [
-    { key: 'label', label: 'Label', type: 'text', actions: [{ do: 'set', path: '$root.props.label' }] },
-    { key: 'required', label: 'Required', type: 'switch', actions: [{ do: 'set', path: '$root.props.required' }] },
-    postsSetting(),
-    toggle('disabled', 'Disabled', disabledLayers),
-    toggle('invalid', 'Invalid', tickInvalid, { base: { input: accent } }),
-    ...extra,
-  ],
+export const tickSettings = (extra: NonNullable<BlockDef['settings']> = []): NonNullable<BlockDef['settings']> => [
+  { key: 'label', label: 'Label', type: 'text', actions: [{ do: 'set', path: '$root.props.label' }] },
+  { key: 'required', label: 'Required', type: 'switch', actions: [{ do: 'set', path: '$root.props.required' }] },
+  postsSetting(),
+  // core 1.x: a field's `disabled` leaves the control out of the form and the browser disables it; the 50% opacity (disabled:opacity-50) is the node's `disabled` layer
+  { key: 'disabled', label: 'Disabled', type: 'switch', actions: [{ do: 'set', path: '$root.props.disabled' }] },
+  ...extra,
+]
+
+/** A tick control: a core field drawn from its own style. */
+export const tickTree = (id: string, name: string, props: Record<string, unknown>, style: NonNullable<Node['style']>): BlockDef['looks'][number] => ({
+  id: 'default',
+  name: 'Default',
+  tree: { id: 'root', kind: 'field', name, slot: {}, props: { name: 'subject', ...props } as Node['props'], style },
 })
+
+const checkedSetting: NonNullable<BlockDef['settings']>[number] = { key: 'checked', label: 'Checked', type: 'switch', actions: [{ do: 'set', path: '$root.props.checked' }] }
+
+/** shadcn.checkbox in a style. */
+export function checkboxKit(style: StyleName): BlockDef {
+  const { rest, invalid, valid } = boxLayers(checkboxValues[style], 'checkbox')
+  return {
+    id: 'shadcn.checkbox',
+    version: 2,
+    name: 'Checkbox',
+    category: 'forms',
+    guide: `A single tick box, e.g. "I agree": a 16 px box drawn from its own style with a check mark, as shadcn draws it. ${TIER} ${TICK}`,
+    looks: [tickTree('default', 'Checkbox', { input: 'checkbox', label: 'I agree' }, mergedLayers(rest))],
+    settings: [
+      ...tickSettings([checkedSetting, tickToggle('invalid', 'Invalid', invalid, valid)]),
+    ],
+  }
+}
+
+const options = ['one', 'two', 'three'].map((value) => ({ value, label: `Option ${value}` }))
+
+/** shadcn.radio-group in a style. */
+export function radioGroupKit(style: StyleName): BlockDef {
+  const v = radioValues[style]
+  const { rest, invalid, valid } = boxLayers(v, 'radio')
+  return {
+    id: 'shadcn.radio-group',
+    version: 2,
+    name: 'Radio group',
+    category: 'forms',
+    guide: `A group of radio buttons, one choice: 16 px circles drawn from their own style with a dot, as shadcn draws them. ${TIER} ${OPTIONS} ${TICK}`,
+    looks: [tickTree('default', 'Radio group', { input: 'radio', label: 'Choose one', options }, { ...mergedLayers(rest), base: { ...rest.base, gap: v.gap } } as NonNullable<Node['style']>)],
+    settings: [
+      ...tickSettings([{ key: 'value', label: 'Starts on', type: 'select', options: [{ label: 'None', value: '' }, ...options.map((o) => ({ label: o.label, value: o.value }))], actions: [{ do: 'set', path: '$root.props.value', unsetWhenEmpty: true }] }, tickToggle('invalid', 'Invalid', invalid, valid)]),
+    ],
+  }
+}
+
+/** shadcn.switch in a style. */
+export function switchKit(style: StyleName): BlockDef {
+  const v = switchValues[style]
+  const off = { bg: v.off.light, border: v.borderOff, radius: 999, ...v.track }
+  const base: Decl = {
+    // 16 px so that core's `1.15em` track is shadcn's 18.4 px and its `2em` 32 (a whole-number height cannot say 18.4)
+    size: 16,
+    lineHeight: 1,
+    weight: 500,
+    input: off,
+    mark: { color: c('background'), size: v.thumb },
+    ...(v.xs ? { shadow: xs } : {}),
+    transition: { what: v.transition.what, ms: v.transition.ms, ease: 'smooth' },
+  }
+  const layers: TickLayers = {
+    base,
+    focus: { input: { border: c('ring') }, shadow: [ring(v.ring), ...(v.xs ? [xs] : [])] },
+    checked: { input: { bg: c('primary'), ...(v.borderWidth > 1 ? { border: c('primary') } : {}) } },
+    disabled: { opacity: 0.5 },
+  }
+  // new-york's switch has no aria-invalid classes: invalid only turns the label destructive there (the Field's data-invalid)
+  const invalid: TickLayers = v.invalidControl
+    ? {
+        base: { color: c('destructive'), input: { border: c('destructive') }, ...(v.invalidRing === 'rest' ? { shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] } : {}) },
+        focus: { input: { border: c('destructive') }, shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
+        ...(v.invalidDark ? { dark: { input: { border: DESTRUCTIVE_50_DARK }, shadow: [ring(tintOf(40, 'dark'))] } } : {}),
+      }
+    : { base: { color: c('destructive') } }
+  const sizeWrite = (w?: number, h?: number) => ({ ...(w ? { '$root.style.base.input.width': w } : {}), ...(h ? { '$root.style.base.input.height': h } : {}) })
+  return {
+    id: 'shadcn.switch',
+    version: 2,
+    name: 'Switch',
+    category: 'forms',
+    guide: `An on/off setting that posts like a tick box: a 32 px track with a sliding thumb, as shadcn draws it. Settings: label, required, posts, disabled, checked (starts on), invalid and size (default, sm). ${TIER} ${TICK}`,
+    looks: [tickTree('default', 'Switch', { input: 'switch', label: 'Airplane mode' }, mergedLayers(layers))],
+    settings: [
+      ...tickSettings([
+        checkedSetting,
+        tickToggle('invalid', 'Invalid', invalid, v.invalidControl ? { base: { input: { border: v.borderOff } }, focus: layers.focus } : {}),
+        {
+          key: 'size',
+          label: 'Size',
+          type: 'select',
+          options: [{ label: 'default', value: 'default' }, { label: 'sm', value: 'sm' }],
+          actions: [{ do: 'choose', options: chooseOf({ default: { ...sizeWrite(v.track.width, v.track.height), '$root.style.base.mark.size': v.thumb }, sm: { ...sizeWrite(v.sm.width, v.sm.height), '$root.style.base.mark.size': v.sm.thumb } }), default: 'default' }],
+        },
+      ]),
+    ],
+  }
+}

@@ -35,6 +35,7 @@ export const KIT_FOR = {
   separator: ['shadcn.separator'],
   skeleton: ['shadcn.skeleton'],
   spinner: ['shadcn.spinner'],
+  slider: ['shadcn.slider'],
   switch: ['shadcn.switch'],
   table: ['shadcn.table'],
   textarea: ['shadcn.textarea'],
@@ -48,7 +49,7 @@ const partial = (kitId, note) => ({ status: 'partial', kitId, note })
 const FORM = 'a control goes inside a form (core refuses one outside it)'
 // an example that is several kit blocks side by side: the blocks keep their own settings, scripts/parity-have.mts holds the arrangement (container gaps are the kit's own shadcn.field-layout values, new-york)
 const ARRANGED = 'an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit\'s field-layout values (Field 12, FieldGroup 28, FieldSet 24)'
-const NATIVE = "the kit draws the browser's own control (gap native-appearance), not shadcn's drawn one"
+const TICK = "the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)"
 
 export const PREVIEWS = {
   // accordion: the kit has one look, `faq`, three question/answer pairs; `open` and `group` set single or multiple
@@ -151,9 +152,9 @@ export const PREVIEWS = {
   'card-image': partial('shadcn.card', 'an image, a Badge and a footer button: the kit card has no image or badge slot'),
 
   // checkbox
-  'checkbox-basic': have('shadcn.checkbox', 'default', 'label="Accept terms and conditions"', `${FORM}; ${NATIVE}`),
-  'checkbox-invalid': have('shadcn.checkbox', 'default', 'label="Accept terms and conditions"; invalid=true', `${FORM}; ${NATIVE}`),
-  'checkbox-disabled': have('shadcn.checkbox', 'default', 'label="Enable notifications"; disabled=true', `${FORM}; ${NATIVE}`),
+  'checkbox-basic': have('shadcn.checkbox', 'default', 'label="Accept terms and conditions"', `${FORM}; ${TICK}`),
+  'checkbox-invalid': have('shadcn.checkbox', 'default', 'label="Accept terms and conditions"; invalid=true', `${FORM}; ${TICK}`),
+  'checkbox-disabled': have('shadcn.checkbox', 'default', 'label="Enable notifications"; disabled=true', `${FORM}; ${TICK}`),
   'checkbox-description': partial('shadcn.checkbox', 'a description under the label: the kit checkbox has label only (shadcn.field-text description beside it is an unmeasured composition)'),
 
   // collapsible
@@ -209,7 +210,7 @@ export const PREVIEWS = {
   'kbd-group': have('shadcn.kbd', 'key', 'a centred column holding a row (4 px) of page text "Use", two shadcn.kbd look key (label="Ctrl + B", "Ctrl + K") and page text "to open the command palette"', 'the sentence is laid out as a row, so it does not wrap inside a narrow frame as a paragraph does'),
 
   // label
-  'label-demo': have('shadcn.checkbox', 'default', 'label="Accept terms and conditions"', `the Label page's preview is a checkbox with its label; ${FORM}; ${NATIVE}`),
+  'label-demo': have('shadcn.checkbox', 'default', 'label="Accept terms and conditions"', `the Label page's preview is a checkbox with its label; ${FORM}; ${TICK}`),
 
   // marker
   'marker-variants': have('shadcn.marker', 'default', 'three blocks: look default label="A default marker for inline notes."; look separator label="A separator marker"; look border label="A border marker for row boundaries."'),
@@ -239,8 +240,8 @@ export const PREVIEWS = {
   'progress-label': partial('shadcn.progress', 'look static draws a label and N% over the bar (label="Upload progress", valueText="66%", value=66), but static is Culm\'s own look, not measured against a Field label row'),
 
   // radio-group
-  'radio-group-demo': partial('shadcn.radio-group', 'the "Comfortable" radio starts checked: the kit has no checked state (gap checked-attribute)'),
-  'radio-group-disabled': partial('shadcn.radio-group', 'the second radio starts checked and the group is disabled by item: no checked state (gap checked-attribute)'),
+  'radio-group-demo': have('shadcn.radio-group', 'default', 'label=""; value=two; the options are Default, Comfortable and Compact', `${FORM}; ${TICK}`),
+  'radio-group-disabled': have('shadcn.radio-group', 'default', 'label=""; value=two; disabled=true; the options are Default, Comfortable and Compact', `${FORM}; ${TICK}`),
 
   // separator: text and rows around the block are page-level core kinds
   'separator-demo': have('shadcn.separator', 'default', 'orientation=horizontal between two page text blocks (a title with a muted line, and a paragraph)', 'the text around the separator is core text, not a kit block'),
@@ -256,16 +257,24 @@ export const PREVIEWS = {
   'skeleton-table': have('shadcn.skeleton', 'line', 'a column (8 px, 384 px at most) of five rows (16 px): a look line height=16 that grows, then widths 96 and 80', 'flex-1 is the arrangement\'s (the block\'s own width setting is a px number)'),
   'skeleton-card': partial('shadcn.skeleton', 'skeletons inside a Card header and content: no nesting of shadcn.skeleton in shadcn.card'),
 
+  // slider: core 1.7 draws a range input as a track and one thumb; shadcn's has a filled range, one or more thumbs and a vertical form
+  'slider-demo': have('shadcn.slider', 'default', 'value=50; min=0; max=100; step=1; the track draws no filled range (gap range-input) and the label is the block\'s own'),
+  'slider-range': partial('shadcn.slider', 'two thumbs, 25 and 50, with the range between them filled: a range input has one thumb and draws no filled range (gap range-input)'),
+  'slider-multiple': partial('shadcn.slider', 'three thumbs at 10, 20 and 70: a range input has one thumb (gap range-input)'),
+  'slider-vertical': partial('shadcn.slider', 'two vertical sliders, 40 high: core draws a range input horizontally only (gap range-input)'),
+  'slider-controlled': partial('shadcn.slider', 'two thumbs from 0.3 to 0.7 in steps of 0.1 and the value read out beside the label: one thumb, and the readout is page script (gap range-input)'),
+  'slider-disabled': have('shadcn.slider', 'default', 'value=50; max=100; step=1; disabled=true; the track draws no filled range (gap range-input)'),
+
   // spinner: one size (16 px) only
   'spinner-basic': have('shadcn.spinner', 'default', 'the default look, centred', 'the preview is on the changelog page only'),
   'spinner-size': partial('shadcn.spinner', 'four sizes (size-3, 4, 6, 8): the kit spinner is 16 px only'),
   'spinner-custom': partial('shadcn.spinner', 'a custom icon (lucide loader) in place of the ring: the kit draws loader-circle only'),
   'spinner-demo': partial('shadcn.spinner', 'a spinner as an Item\'s media: no nesting of shadcn.spinner in shadcn.item'),
 
-  // switch: core has no switch; the kit draws a tick box
-  'switch-demo': partial('shadcn.switch', 'the kit switch is a browser tick box, not shadcn\'s track and thumb (core has no switch); label="Airplane Mode" exists'),
-  'switch-disabled': partial('shadcn.switch', 'disabled=true exists, but the kit draws a tick box, not a track and thumb'),
-  'switch-sizes': partial('shadcn.switch', 'the kit has no sm size and draws a tick box'),
+  // switch: core's tick box takes a switch input (core 1.5): a track and a sliding thumb
+  'switch-demo': have('shadcn.switch', 'default', 'label="Airplane Mode"', `${FORM}; ${TICK}`),
+  'switch-disabled': have('shadcn.switch', 'default', 'label="Airplane Mode"; disabled=true', `${FORM}; ${TICK}`),
+  'switch-sizes': have('shadcn.switch', 'default', 'two switches side by side: size=default and size=sm', `${FORM}; ${TICK}`),
 
   // table
   'table-demo': partial('shadcn.table', 'look full draws header, three rows, a total row and a caption; this preview has seven invoice rows: four rows must be added on <id>.tbl and every cell set'),
@@ -297,17 +306,17 @@ export const PREVIEWS = {
   // arrangements the kit cannot draw yet: each reason names the block setting or the missing block that stops it (the work list of the block lanes)
   'button-group-input': partial('shadcn.button-group', 'the group holds an Input beside an icon-only outline button (search); the kit button-group holds buttons only, so the input cannot join it'),
   'card-demo': partial('shadcn.card', 'the card holds an email field, a password field with a \'Forgot your password?\' link on the label row, and two full-width buttons: the kit card has no content slot, and no width setting on its footer buttons'),
-  'checkbox-demo': partial('shadcn.checkbox', 'four rows: the second starts checked (no checked setting, gap checked-attribute), two have a description under the label, and the last sits in a bordered choice card'),
-  'checkbox-group': partial('shadcn.checkbox', 'four checkboxes under a label legend; the first two start checked: the kit checkbox has no checked setting (gap checked-attribute)'),
-  'checkbox-table': partial('shadcn.checkbox', 'a checkbox in each header and row cell of a table, the first row selected and checked: the kit table cells hold text only, and the checkbox has no checked setting (gap checked-attribute)'),
+  'checkbox-demo': partial('shadcn.checkbox', 'four rows: the second starts checked (checked=true), two have a description under the label, and the last sits in a bordered choice card'),
+  'checkbox-group': partial('shadcn.checkbox', 'four checkboxes under a label legend; the first two start checked (checked=true); the kit draws each box as its own field, not under a legend'),
+  'checkbox-table': partial('shadcn.checkbox', 'a checkbox in each header and row cell of a table, the first row selected and checked: the kit table cells hold text only'),
   'collapsible-basic': partial('shadcn.collapsible', 'a Collapsible inside a Card: a full-width ghost trigger with a chevron that turns, and a panel holding text and an extra-small Learn More button; the kit collapsible has one fixed trigger and list and the card has no content slot'),
   'collapsible-settings': partial('shadcn.collapsible', 'a Collapsible of Field and Input settings inside a Card: the kit card has no content slot and the collapsible holds no controls'),
   'field-textarea': partial('shadcn.field', 'the textarea has rows=4 (about 98 px tall) and the kit textarea draws 90 px: it has no rows setting (gap textarea-rows)'),
-  'field-checkbox': partial('shadcn.field', 'checkboxes that start checked (no checked setting, gap checked-attribute), horizontal Fields with a description beside a checkbox, and a FieldSeparator between the two sets'),
-  'field-radio': partial('shadcn.field', 'a radio group whose \'Monthly\' item starts checked: the kit radio group has no checked state (gap checked-attribute) and draws one label, not three items'),
-  'field-switch': partial('shadcn.field', 'a Switch beside its label: the kit switch is a browser tick box, not a track and thumb (core has no switch)'),
-  'field-choice-card': partial('shadcn.field', 'radio items inside bordered label cards, the first checked: no checked state (gap checked-attribute) and no bordered choice card'),
-  'field-group': partial('shadcn.field', 'a checkbox that starts checked and disabled, a description holding a link, and a FieldSeparator: no checked setting (gap checked-attribute), and the kit description holds text only'),
+  'field-checkbox': partial('shadcn.field', 'checkboxes that start checked (checked=true), horizontal Fields with a description beside a checkbox, and a FieldSeparator between the two sets'),
+  'field-radio': partial('shadcn.field', 'a radio group whose \'Monthly\' item starts checked (value=): the kit radio group draws one label, not three items'),
+  'field-switch': partial('shadcn.field', 'a Switch beside its label inside a Field: the switch is shadcn.switch, the arrangement is field-layout\'s'),
+  'field-choice-card': partial('shadcn.field', 'radio items inside bordered label cards, the first checked (value=): no bordered choice card'),
+  'field-group': partial('shadcn.field', 'a checkbox that starts checked and disabled (checked=true, disabled=true), a description holding a link, and a FieldSeparator: the kit description holds text only'),
   'field-responsive': partial('shadcn.field', 'a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting and core has no container query (gap container-query)'),
   'input-file': partial('shadcn.input', 'type=file: the kit input type is text, email, password, search, number or date'),
   'input-input-group': partial('shadcn.input', 'an input group with \'https://\' at the start and an info icon at the end: the kit input-group looks hold one addon each'),
@@ -329,40 +338,40 @@ export const PREVIEWS = {
   'message-group': partial('shadcn.message', 'a MessageGroup of two messages whose first avatar is empty and second is a picture: the kit group look draws two initials avatars and sets text for the first message only'),
   'message-attachment': partial('shadcn.message', 'an image attachment and a PDF attachment inside messages: no nesting of shadcn.attachment in shadcn.message'),
   'message-actions': partial('shadcn.message', 'the first message draws with look actions (copy, thumbs-up, thumbs-down); the second has a destructive \'Failed to send\' text and a retry icon button (refresh-cw, not in core\'s icon table) in its footer, which no setting draws'),
-  'radio-group-description': partial('shadcn.radio-group', 'three items each with a description, the second checked: the kit radio group draws one label and has no checked state (gap checked-attribute)'),
-  'radio-group-choice-card': partial('shadcn.radio-group', 'three radio items inside bordered cards with a title and a description, the first checked: no checked state (gap checked-attribute) and no choice card'),
-  'radio-group-fieldset': partial('shadcn.radio-group', 'a legend, a description and three items, the first checked: the kit radio group draws one label and has no checked state (gap checked-attribute)'),
-  'radio-group-invalid': partial('shadcn.radio-group', 'three invalid items, the first checked: the kit radio group draws one label and has no checked state (gap checked-attribute)'),
+  'radio-group-description': partial('shadcn.radio-group', 'three items each with a description, the second checked (value=): the kit radio group draws one label, not an item each with a description'),
+  'radio-group-choice-card': partial('shadcn.radio-group', 'three radio items inside bordered cards with a title and a description, the first checked (value=): no bordered choice card'),
+  'radio-group-fieldset': partial('shadcn.radio-group', 'a legend, a description and three items, the first checked (value=): the kit radio group draws one label, not a legend and a description'),
+  'radio-group-invalid': partial('shadcn.radio-group', 'three invalid items, the first checked (value=; invalid=true): the kit radio group draws one label, not a legend'),
   'spinner-button': partial('shadcn.spinner', 'a spinner inside each of three disabled buttons: the kit button holds one named icon, not a spinner block'),
   'spinner-badge': partial('shadcn.spinner', 'a spinner inside each of three badges: the kit badge holds one named icon, not a spinner block'),
   'spinner-input-group': partial('shadcn.spinner', 'a spinner as an addon of two disabled input groups, one with a footer and a send button: no nesting of shadcn.spinner in shadcn.input-group'),
   'spinner-empty': partial('shadcn.spinner', 'a spinner as the media of an Empty: the kit empty media is an icon, and no nesting of shadcn.spinner in shadcn.empty'),
-  'switch-description': partial('shadcn.switch', 'a Switch beside a title and a description: the kit switch is a browser tick box, not a track and thumb (core has no switch)'),
-  'switch-choice-card': partial('shadcn.switch', 'two Switch rows in bordered cards, the second on: the kit switch is a browser tick box (core has no switch), has no checked state and no card'),
-  'switch-invalid': partial('shadcn.switch', 'an invalid Switch beside a title and description: the kit switch is a browser tick box, not a track and thumb (core has no switch)'),
+  'switch-description': partial('shadcn.switch', 'a Switch beside a title and a description: the kit switch has one label, not a title and a description'),
+  'switch-choice-card': partial('shadcn.switch', 'two Switch rows in bordered cards, the second on (checked=true): no bordered choice card'),
+  'switch-invalid': partial('shadcn.switch', 'an invalid Switch beside a title and description (invalid=true): the kit switch has one label, not a title and a description'),
   'shimmer-marker': partial('shadcn.shimmer', 'a Marker whose icon is a Spinner and whose label shimmers (a moving gradient), and a separator Marker that shimmers: the kit marker has neither'),
   'shimmer-once': partial('shadcn.shimmer', 'a line of text that shimmers once, and a Replay button that restarts it: a one-shot shimmer is core\'s motion, not a block, and the replay needs script'),
   'form-formisch-demo': partial(null, 'a Card of fields and buttons, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block)'),
   'form-formisch-input': partial(null, 'a Card with one text field, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block)'),
   'form-formisch-textarea': partial(null, 'a Card with one textarea, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block)'),
-  'form-formisch-checkbox': partial(null, 'a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block)'),
-  'form-formisch-radiogroup': partial(null, 'a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block)'),
-  'form-formisch-switch': partial(null, 'a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is a browser tick box (core has no switch); the page also shows the submitted values in a toast (no toast block)'),
+  'form-formisch-checkbox': partial(null, 'a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the first boxes start checked (checked=true); the page also shows the submitted values in a toast (no toast block)'),
+  'form-formisch-radiogroup': partial(null, 'a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the first boxes start checked (checked=true); the page also shows the submitted values in a toast (no toast block)'),
+  'form-formisch-switch': partial(null, 'a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is the drawn one (shadcn.switch); the page also shows the submitted values in a toast (no toast block)'),
   'form-formisch-array': partial(null, 'a Card with an array of input groups the page adds and removes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; adding and removing rows needs script; the page also shows the submitted values in a toast (no toast block)'),
   'form-next-demo': partial(null, 'a Card of fields and buttons, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block)'),
   'form-rhf-demo': partial(null, 'a Card of fields and buttons, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block)'),
   'form-rhf-input': partial(null, 'a Card with one text field, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block)'),
   'form-rhf-textarea': partial(null, 'a Card with one textarea, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block)'),
-  'form-rhf-checkbox': partial(null, 'a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block)'),
-  'form-rhf-radiogroup': partial(null, 'a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block)'),
-  'form-rhf-switch': partial(null, 'a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is a browser tick box (core has no switch); the page also shows the submitted values in a toast (no toast block)'),
+  'form-rhf-checkbox': partial(null, 'a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the first boxes start checked (checked=true); the page also shows the submitted values in a toast (no toast block)'),
+  'form-rhf-radiogroup': partial(null, 'a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the first boxes start checked (checked=true); the page also shows the submitted values in a toast (no toast block)'),
+  'form-rhf-switch': partial(null, 'a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is the drawn one (shadcn.switch); the page also shows the submitted values in a toast (no toast block)'),
   'form-rhf-array': partial(null, 'a Card with an array of input groups the page adds and removes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; adding and removing rows needs script; the page also shows the submitted values in a toast (no toast block)'),
   'form-tanstack-demo': partial(null, 'a Card of fields and buttons, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block)'),
   'form-tanstack-input': partial(null, 'a Card with one text field, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block)'),
   'form-tanstack-textarea': partial(null, 'a Card with one textarea, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the page also shows the submitted values in a toast (no toast block)'),
-  'form-tanstack-checkbox': partial(null, 'a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block)'),
-  'form-tanstack-radiogroup': partial(null, 'a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block)'),
-  'form-tanstack-switch': partial(null, 'a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is a browser tick box (core has no switch); the page also shows the submitted values in a toast (no toast block)'),
+  'form-tanstack-checkbox': partial(null, 'a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the first boxes start checked (checked=true); the page also shows the submitted values in a toast (no toast block)'),
+  'form-tanstack-radiogroup': partial(null, 'a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the first boxes start checked (checked=true); the page also shows the submitted values in a toast (no toast block)'),
+  'form-tanstack-switch': partial(null, 'a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is the drawn one (shadcn.switch); the page also shows the submitted values in a toast (no toast block)'),
   'form-tanstack-array': partial(null, 'a Card with an array of input groups the page adds and removes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; adding and removing rows needs script; the page also shows the submitted values in a toast (no toast block)'),
 }
 

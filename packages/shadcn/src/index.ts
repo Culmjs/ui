@@ -17,8 +17,8 @@ import { cardBlock, cardKit } from './blocks/card.ts'
 import { alertDialog } from './blocks/alert-dialog.ts'
 import { collapsible } from './blocks/collapsible.ts'
 import { dialog } from './blocks/dialog.ts'
-import { checkboxBlock } from './blocks/checkbox.ts'
-import { radioGroupBlock } from './blocks/radio-group.ts'
+import { checkboxBlock, checkboxKit } from './blocks/checkbox.ts'
+import { radioGroupBlock, radioGroupKit } from './blocks/radio-group.ts'
 import { nativeSelectBlock, nativeSelectKit } from './blocks/native-select.ts'
 import { fieldBlock, fieldKit } from './blocks/field.ts'
 import { fieldLayout } from './blocks/field-layout.ts'
@@ -33,7 +33,8 @@ import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
 import { markerBlock } from './blocks/marker.ts'
 import { separator } from './blocks/separator.ts'
-import { switchBlock } from './blocks/switch.ts'
+import { switchBlock, switchKit } from './blocks/switch.ts'
+import { sliderBlock, sliderKit } from './blocks/slider.ts'
 import { skeletonBlock } from './blocks/skeleton.ts'
 import { spinnerBlock } from './blocks/spinner.ts'
 import { progress } from './blocks/progress.ts'
@@ -46,7 +47,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, sliderBlock, switchBlock, table, textareaBlock, typography]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -56,11 +57,15 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.accordion': accordionKit(style),
         'shadcn.button': buttonKit(style).block,
         'shadcn.card': cardKit(style),
+        'shadcn.checkbox': checkboxKit(style),
         'shadcn.field': fieldKit(style).block,
         'shadcn.input': inputKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
         'shadcn.native-select': nativeSelectKit(style),
+        'shadcn.radio-group': radioGroupKit(style),
+        'shadcn.slider': sliderKit(style),
+        'shadcn.switch': switchKit(style),
         'shadcn.textarea': textareaKit(style),
       }
 

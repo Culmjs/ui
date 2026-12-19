@@ -99,7 +99,8 @@ test('parity: one example name has one status and one kitId on every page it is 
 
 // The names themselves, not only how many: a name that is renamed, dropped, duplicated at another order or moved to another page changes this.
 // To see what moved, regenerate (scripts/parity/README.md) and read `git diff packages/shadcn/parity/names.json`. Change the hash on purpose only.
-const NAMES_SHA256 = '04856b38712e6692a262fc2ce512c709d2c9df9070c63277f8f07b7358be81f7'
+// Wave 2 t1: moved because the status of 15 rows moved: the slider's 8 rows from missing (the page, demo and disabled to have, the other five to partial), and the radio group's and the switch's page, demo and disabled rows (and switch-sizes) from partial to have
+const NAMES_SHA256 = '5eed589d722993935129c2fd7dea43148de66bdb91ef1d9edba031eb74174068'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -107,11 +108,11 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 93, partial: 295, missing: 511, 'not-applicable': 36 }
+const BY_STATUS = { have: 103, partial: 293, missing: 503, 'not-applicable': 36 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
-  preview: { have: 80, partial: 248, missing: 324 },
-  component: { have: 13, partial: 22, missing: 31, 'not-applicable': 1 },
+  preview: { have: 87, partial: 248, missing: 317 },
+  component: { have: 16, partial: 20, missing: 30, 'not-applicable': 1 },
   'ai-element': { missing: 21 },
   block: { missing: 27, 'not-applicable': 9 },
   chart: { missing: 70 },
@@ -145,9 +146,9 @@ test('parity: every row has a place in nav (its section and page), and every pag
 
 // The style shadcn shows a row in (nova, rhea, new-york) against the styles the kit draws its block in (scripts/parity/styles-built.mjs).
 // A built example counts as built only when the kit draws it in the style shadcn shows. These numbers move on purpose: when a block gains a style, or a page changes its style.
-const HAVE_BY_STYLE = { preview: { nova: 71, rhea: 4, 'new-york': 5 }, component: { nova: 13 } }
-const HAVE_MATCHING = 42 // the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card), plus the New York rows
-const HAVE_OTHER_STYLE = 51
+const HAVE_BY_STYLE = { preview: { nova: 78, rhea: 4, 'new-york': 5 }, component: { nova: 16 } }
+const HAVE_MATCHING = 56 // the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card; W2.t1: checkbox, radio-group, switch, slider), plus the New York rows
+const HAVE_OTHER_STYLE = 47
 const have = names.rows.filter((r) => r.status === 'have')
 const matches = (r: Row) => r.style === null || (r.builtIn ?? []).includes(r.style)
 test('parity: every row has a style, and a built row lists the styles the kit draws it in', () => {

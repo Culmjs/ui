@@ -1,28 +1,67 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createRegistry, emptySite, insertBlock, validateSite } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
+import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
+import { c } from '../src/palette.ts'
+import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
 registry.use(ui)
-const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
 
-// shadcn's Slider is a Radix range input of a 6 px track, a range and a 16 px thumb (slider.html). Core takes a `range` input since beta10 Task 1.7 (pack cea19704); the kit has no shadcn.slider yet (Wave 2 lane t1 builds it and drops this file's gap).
-function site(input: string) {
-  const s = emptySite('Ada', look)
+const inserted = (): Node => {
+  const r = insertBlock(registry, 'shadcn.slider', 'default', 'sl1')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const set = (root: Node, key: string, value: boolean | string | number) => {
+  const r = applySetting(registry, root, key, value as string)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const siteWith = (n: Node) => {
+  const site = emptySite('Ada', LOOK)
   const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
-  const i = insertBlock(registry, 'shadcn.input', 'default', 'in1')
-  assert.ok(f.ok && i.ok)
-  i.root.props = { ...i.root.props, input }
-  f.root.children = [i.root]
-  s.pages[0].root.children = [f.root]
-  return s
+  assert.ok(f.ok)
+  f.root.children = [n]
+  site.pages[0].root.children = [f.root]
+  return site
 }
 
-test('core takes a range input, and the kit has no slider block yet (gap range-input)', () => {
-  assert.ok(!registry.blocks().some((b) => /slider|range/.test(b.id)))
-  assert.deepEqual(validateSite(site('number'), registry), [])
-  assert.deepEqual(validateSite(site('range'), registry), [])
+// shadcn's Slider is a Radix range input of a 6 px track, a range and a 16 px thumb (slider.html). Core takes a `range` input since beta10 Task 1.7 (pack cea19704): shadcn.slider is that field, drawn from its own style.
+test('the default is a range field: a 6 px muted track, a white 16 px thumb, 50 of 0 to 100', () => {
+  const n = inserted()
+  assert.deepEqual([n.kind, n.name, n.props?.input, n.props?.min, n.props?.max, n.props?.step, n.props?.value], ['field', 'Slider', 'range', 0, 100, 1, 50])
+  const b = n.style!.base!
+  assert.equal(b.appearance, 'none')
+  assert.deepEqual(b.input, { bg: c('muted'), height: 6, radius: 999 })
+  assert.deepEqual(b.mark, { color: '#ffffff', size: 16 })
 })
 
-test.todo('gap range-input: core takes a range input since beta10 1.7, but the kit ships no shadcn.slider yet (shadcn\'s 6 px track, range and 16 px thumb; Wave 2 lane t1, see SOURCE.md)')
+test('value, min, max, step, disabled and label round trip', () => {
+  let n = set(inserted(), 'value', 25)
+  assert.equal(readSettings(registry, n).value, 25)
+  n = set(set(n, 'min', 10), 'max', 40)
+  assert.deepEqual([n.props!.min, n.props!.max], [10, 40])
+  n = set(n, 'step', 5)
+  assert.equal(n.props!.step, 5)
+  n = set(inserted(), 'disabled', true)
+  assert.equal(n.props!.disabled, true)
+  n = set(n, 'disabled', false)
+  assert.ok(isAsInserted(registry, n))
+})
+
+test('it validates in a form and compiles to a drawn range input with a thumb of 16 px', () => {
+  const n = set(inserted(), 'value', 25)
+  assert.deepEqual(validateSite(siteWith(n), registry), [])
+  const page = compilePage(siteWith(n), 'home', { registry })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  assert.match(page.html, /<input[^>]*type="range"/)
+  assert.match(page.html, /value="25"/)
+  assert.match(page.css, /::-webkit-slider-thumb\{[^}]*--s-mk:16px/)
+  assert.match(page.css, /::-moz-range-thumb\{[^}]*--s-mk:16px/)
+  assert.match(page.css, /height:6px/)
+})
+
+test.todo('gap range-fill: core draws a range as a track and a thumb with no filled part, where shadcn\'s slider draws a primary range from the start to the thumb (SOURCE.md)')
+test.todo('gap slider-thumb: core\'s thumb has a 2 px brand ring, where shadcn\'s has a 1 px border (primary, ring in nova), shadow-sm (shadow-md in rhea) and a 4 px ring on hover and focus (3 px in nova; rhea a 1 px ring-black/10); `mark` takes only a colour and a size (SOURCE.md)')

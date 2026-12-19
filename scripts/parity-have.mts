@@ -26,6 +26,7 @@ const ALERT_DIALOG = { label: 'Show Dialog', title: 'Delete this file?', descrip
 const FRUIT: [string, string][] = [['apple', 'Apple'], ['banana', 'Banana'], ['blueberry', 'Blueberry']]
 const crumbs = { label1: 'Home', link1: link('/'), label2: 'Components', link2: link('/docs/components'), page: 'Breadcrumb' }
 const check = { label: 'Accept terms and conditions' }
+const DENSITY: [string, string][] = [['one', 'Default'], ['two', 'Comfortable'], ['three', 'Compact']]
 const typo = (look: string) => one('shadcn.typography', look)
 
 // Field's containers, as the kit's own shadcn.field-layout draws them: a Field is 12 px between its parts, a FieldGroup 28, a FieldSet 24 (new-york; the styles lanes move these).
@@ -76,6 +77,13 @@ export const HAVE: Record<string, Group> = {
   'checkbox-invalid': one('shadcn.checkbox', 'default', { ...check, invalid: true }),
   'checkbox-basic': one('shadcn.checkbox', 'default', check),
   'checkbox-disabled': one('shadcn.checkbox', 'default', { label: 'Enable notifications', disabled: true }),
+  'radio-group-demo': one('shadcn.radio-group', 'default', { label: '', value: 'two' }, DENSITY),
+  'radio-group-disabled': one('shadcn.radio-group', 'default', { label: '', value: 'two', disabled: true }, DENSITY),
+  'switch-demo': one('shadcn.switch', 'default', { label: 'Airplane Mode' }),
+  'switch-disabled': one('shadcn.switch', 'default', { label: 'Airplane Mode', disabled: true }),
+  'switch-sizes': rowOf(b('shadcn.switch', 'default', { label: 'Default' }), b('shadcn.switch', 'default', { label: 'Small', size: 'sm' })),
+  'slider-demo': one('shadcn.slider', 'default', { value: 50, min: 0, max: 100, step: 1 }),
+  'slider-disabled': one('shadcn.slider', 'default', { value: 50, min: 0, max: 100, step: 1, disabled: true }),
   'input-basic': one('shadcn.input', 'default', { placeholder: 'Enter text' }),
   'input-demo': field(control({ label: 'API Key', type: 'password', placeholder: 'sk-...' }), description('Your API key is encrypted and stored securely.')),
   'input-field': field(control({ label: 'Username', placeholder: 'Enter your username' }), description('Choose a unique username for your account.')),
