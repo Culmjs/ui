@@ -1,17 +1,17 @@
 import { pinTable, sliderSuite } from './exact-tick.ts'
 
-// The cells are over the gate by the two gaps below, which grow with the track's width (the pins are the largest of the widths, at 1280 px): core draws no filled range, so the part of the track
-// up to the thumb is the muted track where shadcn draws primary (`range-input`); and the thumb's border, shadow and ring are core's own (`slider-thumb`). The focus-visible cell of the first slider is not measured: shadcn's track is not focusable.
+// The track's filled part is a hard-stop gradient bound to the Value setting (primary up to the value); what is left is the thumb: core's thumb has a fixed 2 px brand ring where shadcn's has a 1 px border, a shadow and a ring on hover and focus (`slider-thumb`).
+// The focus-visible cell of the first slider is not measured: shadcn's track is not focusable. The fill does not follow a drag and is right for min 0 and max 100 only (`slider-live-fill`).
 sliderSuite('rhea', {
   gap: pinTable({
-    'value 50': { 'rest': { light: 2623, dark: 2571 }, 'hover': { light: 2695, dark: 2685 } },
-    'value 25': { 'rest': { light: 1427, dark: 1355 } },
-    'value 100': { 'rest': { light: 5075, dark: 5003 } },
-    'disabled': { 'rest': { light: 2621, dark: 2550 } },
+    'value 50': { 'rest': { light: 201, dark: 151 }, 'hover': { light: 285, dark: 275 } },
+    'value 25': { 'rest': { light: 220, dark: 151 } },
+    'value 100': { 'rest': { light: 221, dark: 151 } },
+    'disabled': { 'rest': { light: 191, dark: 127 } },
   }),
   todos: [
-    'gap range-input: core draws a range input as a track and a thumb with no filled part, where shadcn draws a primary range from the start to the thumb',
-    'gap slider-thumb: core\'s thumb has a fixed 2 px brand ring where shadcn\'s has a 1 px border, a shadow and a ring on hover and focus; a range input has no vertical form and one thumb',
+    'gap slider-live-fill: the fill is a gradient the Value setting moves: it does not follow a drag, and it is right only for min 0 and max 100 (the stops are percentages of the track); core would need a css-only fill on a drawn range (a `fill` colour, written as ::-moz-range-progress and a thumb box-shadow)',
+    'gap slider-thumb: core\'s thumb has a fixed 2 px brand ring where shadcn\'s has a 1 px border, a shadow and a ring on hover and focus; a range input has no vertical form and one thumb (gap range-input)',
     'gap outline-none: a node has no outline decl; the browser outline is removed from both pages in the spec',
   ],
 })

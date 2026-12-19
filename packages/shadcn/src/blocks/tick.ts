@@ -133,11 +133,12 @@ export function switchKit(style: StyleName): BlockDef {
   const v = switchValues[style]
   const off = { bg: v.off.light, border: v.borderOff, radius: 999, ...v.track }
   const base: Decl = {
-    // 16 px so that core's `1.15em` track is shadcn's 18.4 px and its `2em` 32 (a whole-number height cannot say 18.4)
+    // 16 px so that core's `1.15em` track is shadcn's 18.4 px and its `2em` 32 (a whole-number height cannot say 18.4); the words beside it are then 16 px where shadcn's Label is 14 (gap switch-label-size)
     size: 16,
     lineHeight: 1,
     weight: 500,
     input: off,
+    ...(v.noBorder ? { borderWidth: 0 } : {}),
     mark: { color: c('background'), size: v.thumb },
     ...(v.xs ? { shadow: xs } : {}),
     transition: { what: v.transition.what, ms: v.transition.ms, ease: 'smooth' },
@@ -151,7 +152,7 @@ export function switchKit(style: StyleName): BlockDef {
   // new-york's switch has no aria-invalid classes: invalid only turns the label destructive there (the Field's data-invalid)
   const invalid: TickLayers = v.invalidControl
     ? {
-        base: { color: c('destructive'), input: { border: c('destructive') }, ...(v.invalidRing === 'rest' ? { shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] } : {}) },
+        base: { color: c('destructive'), input: { border: c('destructive') }, ...(v.noBorder ? { borderWidth: 1 } : {}), ...(v.invalidRing === 'rest' ? { shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] } : {}) },
         focus: { input: { border: c('destructive') }, shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
         ...(v.invalidDark ? { dark: { input: { border: DESTRUCTIVE_50_DARK }, shadow: [ring(tintOf(40, 'dark'))] } } : {}),
       }
@@ -167,7 +168,7 @@ export function switchKit(style: StyleName): BlockDef {
     settings: [
       ...tickSettings([
         checkedSetting,
-        tickToggle('invalid', 'Invalid', invalid, v.invalidControl ? { base: { input: { border: v.borderOff } }, focus: layers.focus } : {}),
+        tickToggle('invalid', 'Invalid', invalid, v.invalidControl ? { base: { input: { border: v.borderOff }, ...(v.noBorder ? { borderWidth: 0 } : {}) }, focus: layers.focus } : {}),
         {
           key: 'size',
           label: 'Size',

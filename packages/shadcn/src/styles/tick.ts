@@ -61,7 +61,7 @@ export const checkboxValues: Record<StyleName, BoxValues> = {
 // radio-group-item (new-york): aspect-square size-4 rounded-full border border-input text-primary shadow-xs transition-[color,box-shadow]; the dot is a lucide circle at size-2 fill-primary, and a checked item keeps its edge.
 // nova: data-checked:bg-primary border-primary, the dot `bg-primary-foreground size-2`, no transition class. rhea: bg-input/90 border-transparent, checked bg-primary, the dot size-2 (size-2.5 in dark), no transition class.
 export const radioValues: Record<StyleName, BoxValues & { gap: number }> = {
-  'new-york': { ...nyBox, radius: 999, gap: 12, checked: { border: c('input'), mark: c('primary') }, mark: 8 }, // CircleIcon size-2 draws a 7.33 px circle, anti-aliased; a css box is pixel-snapped, so 7.33 draws the same 8 px (gap radio-dot-snap)
+  'new-york': { ...nyBox, radius: 999, gap: 12, checked: { border: c('input'), mark: c('primary') }, mark: 8 }, // CircleIcon size-2 draws a 7.33 px circle, anti-aliased; a css box is painted at a pixel-snapped size, so the dot draws about 8 px with anti-aliased edges (7.33 gives the same box) where the svg disc is about 7.2 px (gap radio-dot-snap)
   nova: { ...nyBox, radius: 999, gap: 8, xs: false, invalidRing: 'rest', invalidDark: true, transition: undefined, checked: { bg: c('primary'), border: c('primary'), mark: c('primary-foreground') }, mark: 8 },
   rhea: { ...nyBox, radius: 999, gap: 12, border: TRANSPARENT, fill: { light: alpha('input', 0.9) }, xs: false, ring: c('ring-30'), invalidRing: 'rest', invalidDark: true, transition: undefined, checked: { bg: c('primary'), border: TRANSPARENT, mark: c('primary-foreground') }, mark: 8, markDark: 10 },
 }
@@ -77,8 +77,10 @@ export type SwitchValues = {
   xs: boolean
   /** `shadow-sm` on the thumb (rhea) */
   thumbShadow: boolean
-  /** `border-2` (rhea) against `border` (core draws 1 px): the border's width is not a number core takes (gap switch-border) */
+  /** `border-2` (rhea) against `border border-transparent` (new-york, nova) */
   borderWidth: number
+  /** core's tick track has `padding: 1px` on top of its border: with no border drawn, that padding is shadcn's transparent 1 px border (new-york, nova); rhea's `border-2` is core's 1 px border plus that padding (gap switch-border) */
+  noBorder: boolean
   /** unchecked fill `bg-input` (new-york, nova) or `bg-input/90` (rhea); dark `dark:bg-input/80` (new-york, nova) */
   off: { light: Color; dark?: Color }
   borderOff: Color
@@ -91,9 +93,9 @@ export type SwitchValues = {
 }
 
 export const switchValues: Record<StyleName, SwitchValues> = {
-  'new-york': { track: {}, sm: { width: 24, height: 14, thumb: 12 }, thumb: 16, xs: true, thumbShadow: false, borderWidth: 1, off: { light: c('input'), dark: c('input-80') }, borderOff: TRANSPARENT, ring: c('ring-50'), invalidRing: 'focus', invalidDark: false, invalidControl: false, transition: { what: 'all', ms: 150 } },
-  nova: { track: {}, sm: { width: 24, height: 14, thumb: 12 }, thumb: 16, xs: false, thumbShadow: false, borderWidth: 1, off: { light: c('input'), dark: c('input-80') }, borderOff: TRANSPARENT, ring: c('ring-50'), invalidRing: 'rest', invalidDark: true, invalidControl: true, transition: { what: 'all', ms: 150 } },
-  rhea: { track: { width: 32, height: 20 }, sm: { width: 24, height: 16, thumb: 12 }, thumb: 16, xs: false, thumbShadow: true, borderWidth: 2, off: { light: alpha('input', 0.9) }, borderOff: TRANSPARENT, ring: c('ring-30'), invalidRing: 'rest', invalidDark: true, invalidControl: true, transition: { what: 'all', ms: 150 } },
+  'new-york': { track: {}, sm: { width: 24, height: 14, thumb: 12 }, thumb: 16, xs: true, thumbShadow: false, borderWidth: 1, noBorder: true, off: { light: c('input'), dark: c('input-80') }, borderOff: TRANSPARENT, ring: c('ring-50'), invalidRing: 'focus', invalidDark: false, invalidControl: false, transition: { what: 'all', ms: 150 } },
+  nova: { track: {}, sm: { width: 24, height: 14, thumb: 12 }, thumb: 16, xs: false, thumbShadow: false, borderWidth: 1, noBorder: true, off: { light: c('input'), dark: c('input-80') }, borderOff: TRANSPARENT, ring: c('ring-50'), invalidRing: 'rest', invalidDark: true, invalidControl: true, transition: { what: 'all', ms: 150 } },
+  rhea: { track: { width: 32, height: 20 }, sm: { width: 24, height: 16, thumb: 12 }, thumb: 16, xs: false, thumbShadow: true, borderWidth: 2, noBorder: false, off: { light: alpha('input', 0.9) }, borderOff: TRANSPARENT, ring: c('ring-30'), invalidRing: 'rest', invalidDark: true, invalidControl: true, transition: { what: 'all', ms: 150 } },
 }
 
 export type SliderValues = {

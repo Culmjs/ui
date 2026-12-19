@@ -24,6 +24,14 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "carousel": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
  "checkbox": [
   ["transition-colors"],
   ["transition-colors","transition-none"],
@@ -36,6 +44,19 @@
   ["transition-colors"],
   ["transition-colors"],
   ["transition-colors"]
+ ],
+ "field-separator": [
+  [],
+  []
+ ],
+ "field-text": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
  ],
  "input": [
   ["transition-colors"],
@@ -75,6 +96,14 @@
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
  ],
+ "sonner": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
  "switch": [
   ["transition-all","transition-transform"],
   ["transition-all","transition-transform"],
@@ -83,10 +112,47 @@
   ["transition-all","transition-transform"],
   ["transition-all","transition-transform"]
  ],
+ "table": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
  "textarea": [
   ["transition-colors"],
   ["transition-colors"],
   ["transition-colors"],
   ["transition-colors"]
+ ],
+ "toast": [
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"],
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"],
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"],
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"],
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"],
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"],
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","animate-spin","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"]
+ ],
+ "typography": [
+  [],
+  [],
+  [],
+  []
+ ],
+ "typography-body": [
+  [],
+  [],
+  [],
+  []
+ ],
+ "typography-run": [
+  []
+ ],
+ "typography-text": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
  ]
 }

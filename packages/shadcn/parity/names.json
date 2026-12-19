@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 103,
-   "partial": 293,
-   "missing": 503,
+   "have": 118,
+   "partial": 298,
+   "missing": 483,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 87,
-    "partial": 248,
-    "missing": 317
+    "have": 99,
+    "partial": 253,
+    "missing": 300
    },
    "component": {
-    "have": 16,
+    "have": 19,
     "partial": 20,
-    "missing": 30,
+    "missing": 27,
     "not-applicable": 1
    },
    "ai-element": {
@@ -3688,11 +3688,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.carousel",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "slide1..5 = the five numbers",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "carousel-size",
@@ -3713,11 +3718,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.carousel",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
-   "style": "nova"
+   "status": "have",
+   "look": "size",
+   "settings": "slide1..5 = the five numbers; three slides in view (the lg basis-1/3)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "carousel-spacing",
@@ -3738,11 +3748,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.carousel",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
-   "style": "nova"
+   "status": "have",
+   "look": "spacing",
+   "settings": "slide1..5 = the five numbers; three slides in view, 4 px apart",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "carousel-orientation",
@@ -3763,11 +3778,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.carousel",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
-   "style": "nova"
+   "status": "have",
+   "look": "vertical",
+   "settings": "slide1..5 = the five numbers; two slides in view in a 200 px column",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "carousel-api",
@@ -3788,10 +3808,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.carousel",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
+   "note": "a \"Slide 1 of 5\" line under the carousel that the carousel api (setApi, api.on(\"select\")) keeps up to date: the kit draws the carousel, but a text that follows its state needs a script",
    "style": "nova"
   },
   {
@@ -3813,10 +3833,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.carousel",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
+   "note": "the autoplay plugin moves the strip every 2 s and stops on mouse enter: the kit has no timer",
    "style": "nova"
   },
   {
@@ -3838,10 +3858,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.carousel",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -3859,11 +3879,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.carousel",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.carousel; 4 of 7 previews drawn today; first preview carousel-demo is have",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-demo",
@@ -12603,11 +12628,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sonner",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the radix and aria pages, not on base.",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Show Toast\", title=\"Event has been created\", description=\"Sunday, December 03, 2023 at 9:00 AM\", actionLabel=\"Undo\"",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sonner-types",
@@ -12626,10 +12656,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sonner",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the radix and aria pages, not on base.",
+   "note": "six buttons: Default, Success, Info, Warning, Error and Promise. The kit draws the first five (type=success, info, warning, error, none; one sonner each); Promise shows a loading toast that turns into a success toast two seconds later, and the kit has no timer",
    "style": "nova"
   },
   {
@@ -12649,11 +12679,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sonner",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the radix and aria pages, not on base.",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Show Toast\", title=\"Event has been created\", description=\"Monday, January 3rd at 6:00pm\", showAction=\"\" (no Undo)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sonner-position",
@@ -12672,11 +12707,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sonner",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the radix and aria pages, not on base.",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "six sonners, one per place (position=top-left, top-center, top-right, bottom-left, bottom-center, bottom-right), each with its label and the title only",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sonner",
@@ -12692,11 +12732,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.sonner",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.sonner; 3 of 4 previews drawn today; first preview sonner-demo is have",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "spinner-demo",
@@ -13638,11 +13683,16 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.toast",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button Only the base page has this preview.",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Show Toast\", title=\"Event created\", description=\"Sunday, December 3 at 9:00 AM\"",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toast-types",
@@ -13659,11 +13709,16 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.toast",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button Only the base page has this preview.",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "one toast per type (type=success, info, warning, error, loading), each with its own label and title",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toast-promise",
@@ -13680,10 +13735,10 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.toast",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button Only the base page has this preview.",
+   "note": "toast.promise moves one toast from loading to success two seconds later: the kit draws the loading toast and the success toast, and has no timer to move from one to the other",
    "style": "nova"
   },
   {
@@ -13701,11 +13756,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.toast",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
-   "style": "nova"
+   "note": "shadcn.toast; 2 of 3 previews drawn today; first preview toast-demo is have",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toggle-demo",
@@ -14716,6 +14776,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -14744,6 +14806,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -14772,6 +14836,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -14800,6 +14866,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -14828,6 +14896,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -14856,6 +14926,8 @@
    "note": "no blockquote element in core: a paragraph stands in",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -14884,6 +14956,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -14912,6 +14986,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -14940,6 +15016,8 @@
    "note": "the kit look is called `code`; shadcn's example is \"Inline code\"",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -14968,6 +15046,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -14996,6 +15076,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -15024,6 +15106,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -15052,6 +15136,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -16412,11 +16498,16 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.carousel",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "This is the carousel example carousel-demo, which this page also shows. no block; kit inventory tier: island; parts the kit has: card",
-   "style": "new-york"
+   "status": "have",
+   "look": "default",
+   "settings": "slide1..5 = the five numbers",
+   "note": "This is the carousel example carousel-demo, which this page also shows.",
+   "style": "new-york",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "drawer-demo",
@@ -16491,11 +16582,16 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.sonner",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "This is the sonner example sonner-demo, which this page also shows. no block; kit inventory tier: island; parts the kit has: button",
-   "style": "new-york"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Show Toast\", title=\"Event has been created\", description=\"Sunday, December 03, 2023 at 9:00 AM\", actionLabel=\"Undo\"",
+   "note": "This is the sonner example sonner-demo, which this page also shows.",
+   "style": "new-york",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "breadcrumb-demo",
@@ -17155,11 +17251,16 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.toast",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "This is the toast example toast-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Show Toast\", title=\"Event created\", description=\"Sunday, December 3 at 9:00 AM\"",
+   "note": "This is the toast example toast-demo, which this page also shows.",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "questionnaire-demo",

@@ -11,9 +11,9 @@ switchSuite('rhea', {
     'size sm checked': { 'rest': { light: 65, dark: 211 }, 'hover': { light: 65, dark: 211 }, 'focus-visible': { light: 62, dark: 210 } },
   }),
   todos: [
-    'gap switch-thumb-inset: core\'s tick track has `padding: 1px` and a 1 px border, so the thumb sits 2 px from the track\'s edge where shadcn\'s sits 1 px (rhea\'s `border-2` leaves it 2 px as well, but the track is 1 px wider each side)',
-    'gap switch-border: rhea\'s track has `border-2` and its thumb `shadow-sm`; core draws a 1 px border (a width is not a number the kit can set) and a mark has no shadow',
-    'gap dark-after-state: rhea\'s dark thumb colours (dark:data-unchecked:bg-foreground, dark:data-checked:bg-primary-foreground) are dark layers that core writes after the checked layer: the dark thumb is background in both states',
+    'gap switch-label-size: the exact cells blank the label, so they cannot see it: the row is 16 px (core\'s 1.15em track is 18.4 px only at a 16 px row, and a field takes no fractional height) where shadcn\'s Label is text-sm, 14 px',
+    'gap switch-border: rhea\'s thumb has `shadow-sm`, which a mark cannot take; and the track\'s `border-2` is core\'s 1 px border plus its 1 px padding (core adds the padding on top of any border, so a `borderWidth: 2` would inset the thumb 3 px): the thumb\'s inset is right (2 px)',
+    'gap switch-thumb-dark: shadcn\'s dark unchecked thumb is `foreground` (dark:data-[state=unchecked]:bg-foreground) and its checked thumb `primary-foreground`; the kit has `background` for both (the checked thumb differs by a few levels in the neutral bases and by a lot in the 17 colour looks, whose primary-foreground is a light tint); a dark layer would also repaint the checked thumb (dark-after-state) and the palette is at its 32 cap, so no slot can carry the unchecked thumb\'s own pair',
     'gap outline-none: a node has no outline decl; the browser outline is removed from both pages in the spec',
   ],
 })

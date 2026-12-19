@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
-import { c } from '../src/palette.ts'
+import { c, TRANSPARENT } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -34,8 +34,17 @@ test('the default is a range field: a 6 px muted track, a white 16 px thumb, 50 
   assert.deepEqual([n.kind, n.name, n.props?.input, n.props?.min, n.props?.max, n.props?.step, n.props?.value], ['field', 'Slider', 'range', 0, 100, 1, 50])
   const b = n.style!.base!
   assert.equal(b.appearance, 'none')
-  assert.deepEqual(b.input, { bg: c('muted'), height: 6, radius: 999 })
+  assert.deepEqual(b.input, { bg: TRANSPARENT, height: 6, radius: 999 })
   assert.deepEqual(b.mark, { color: '#ffffff', size: 16 })
+  // the filled part: primary up to the value, the muted track after it
+  assert.deepEqual(b.gradient!.stops.map((s) => [s.color, s.at]), [[c('primary'), 0], [c('primary'), 50], [c('muted'), 50], [c('muted'), 100]])
+})
+
+test('the Value setting moves the fill with the thumb (and only for min 0 and max 100: gap slider-live-fill), and reads back', () => {
+  const n = set(inserted(), 'value', 25)
+  assert.deepEqual(n.style!.base!.gradient!.stops.map((s) => s.at), [0, 25, 25, 100])
+  assert.equal(readSettings(registry, n).value, 25)
+  assert.ok(isAsInserted(registry, set(n, 'value', 50)))
 })
 
 test('value, min, max, step, disabled and label round trip', () => {
