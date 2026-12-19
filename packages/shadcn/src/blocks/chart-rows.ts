@@ -117,7 +117,7 @@ function chart(row: Row, d: ChartData): Node[] {
   let cart: Cart | undefined
   if (row.type === 'area') {
     const prims = flat((cc) => area(cc, sd, 8, { ...(o.curve ? { curve: o.curve } : {}), ...(o.stack ? { stack: o.stack } : {}), ...(o.gradient ? { gradient: true } : {}), ...(o.areaOrder ? { order: order(o.areaOrder, d.values.length) } : {}), ...(o.areaOpacity ? { opacity: o.areaOpacity } : {}) }))
-    cart = { ...base, margin, mode: 'points', tickMargin: 8, how: 'reveal', gridCuts: o.yAxis ? [2000, 2000] : gridCuts(margin), ...(o.yAxis ? { yAxis: { texts: yTexts(o.yAxis, d, !!o.stack), fracs: [], gap: 8 } } : {}), ...(o.legend ? { legend: legend(row.names, CHART, { gap: 16, edge: 0, sides: 12 }) } : {}), fill: (w, h) => prims(w, h).filter((p) => p.t === 'path' && p.fill), strokes: (w, h) => prims(w, h).filter((p) => p.t === 'path' && p.stroke) }
+    cart = { ...base, margin, mode: 'points', tickMargin: 8, how: 'reveal', gridCuts: o.yAxis ? [2000, 2000] : gridCuts(margin), ...(o.yAxis ? { yAxis: { texts: yTexts(o.yAxis, d, !!o.stack), fracs: [], gap: 14 } } : {}), ...(o.legend ? { legend: legend(row.names, CHART, { gap: 16, edge: 0, sides: 12 }) } : {}), fill: (w, h) => prims(w, h).filter((p) => p.t === 'path' && p.fill), strokes: (w, h) => prims(w, h).filter((p) => p.t === 'path' && p.stroke) }
   } else if (row.type === 'line') {
     let dotN = 0
     const shift = (ps: ReturnType<typeof lineDots>) => (o.colour ? ps.map((p) => ({ ...p, ...('fill' in p && p.fill && typeof p.fill === 'object' ? { fill: { series: p.fill.series + o.colour! } } : {}), ...('stroke' in p && p.stroke && typeof p.stroke === 'object' ? { stroke: { series: p.stroke.series + o.colour! } } : {}) })) as ReturnType<typeof lineDots> : ps)
