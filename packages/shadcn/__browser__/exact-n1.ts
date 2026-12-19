@@ -59,10 +59,10 @@ const nth = (n: number) => `main > div > :nth-child(${n})`
 const STATES: State[] = ['rest', 'hover', 'focus-visible']
 
 // ---------- toggle ----------
-type ToggleCell = { name: string; settings: [string, string | boolean][]; states: State[]; baseOnly?: boolean }
+type ToggleCell = { name: string; settings: [string, string | boolean][]; states: State[] }
 const ICONED = (icon: string, label: string): [string, string | boolean][] => [['icon', icon], ['label', label]]
 const TEXT = (label: string): [string, string | boolean][] => [['icon', 'none'], ['label', label]]
-/** toggle.html: 1 default with an icon, off; 2 the same, on; 3 outline with an icon, off; 4 the same, on; 5 outline sm; 6 outline default; 7 outline lg; 8 outline icon only; 9 default disabled; 10 outline disabled; 11 outline sm, pressed, a bookmark that fills when pressed (Nova and Rhea: New York's docs fill it blue-500, a colour the palette has no token for: gap toggle-icon-fill-colour). */
+/** toggle.html: 1 default with an icon, off; 2 the same, on; 3 outline with an icon, off; 4 the same, on; 5 outline sm; 6 outline default; 7 outline lg; 8 outline icon only; 9 default disabled; 10 outline disabled; 11 outline sm, pressed, a bookmark that fills when pressed (New York's docs fill it blue-500, Nova's and Rhea's accent-foreground). */
 export const TOGGLE_CELLS: ToggleCell[] = [
   { name: 'default off', settings: ICONED('italic', 'Italic'), states: STATES },
   { name: 'default on', settings: [...ICONED('italic', 'Italic'), ['pressed', true]], states: STATES },
@@ -74,7 +74,7 @@ export const TOGGLE_CELLS: ToggleCell[] = [
   { name: 'outline icon only', settings: [['variant', 'outline'], ['size', 'icon'], ['icon', 'underline'], ['label', '']], states: STATES },
   { name: 'default disabled', settings: [...TEXT('Disabled'), ['disabled', true]], states: ['rest'] },
   { name: 'outline disabled', settings: [['variant', 'outline'], ...TEXT('Disabled'), ['disabled', true]], states: ['rest'] },
-  { name: 'outline sm filled bookmark on', settings: [['variant', 'outline'], ['size', 'sm'], ...ICONED('bookmark', 'Bookmark'), ['pressed', true], ['fill', true]], states: STATES, baseOnly: true },
+  { name: 'outline sm filled bookmark on', settings: [['variant', 'outline'], ['size', 'sm'], ...ICONED('bookmark', 'Bookmark'), ['pressed', true], ['fill', true]], states: STATES },
 ]
 
 export function toggleSuite(style: StyleName, opts: { gap?: GapOf; todos?: string[] } = {}) {
@@ -87,7 +87,6 @@ export function toggleSuite(style: StyleName, opts: { gap?: GapOf; todos?: strin
     page = columnPage(style, (registry) => TOGGLE_CELLS.map((c, i) => made(registry, 'shadcn.toggle', 'default', `t${i + 1}`, c.settings))).html
   })
   for (const [i, c] of TOGGLE_CELLS.entries())
-    if (!(c.baseOnly && style === 'new-york'))
     test(`${style} shadcn.toggle ${c.name}: ${c.states.join(', ')} match shadcn`, { timeout: 240_000 }, async () => {
         const cells = await gate({ reference, culm: page, selector: nth(i + 1), states: c.states })
         assert.equal(cells.length, 6 * c.states.length)
@@ -127,13 +126,14 @@ export function toggleGroupSuite(style: StyleName, opts: { gap?: GapOf; todos?: 
 }
 
 // ---------- tabs ----------
-/** tabs.html: 1 default list; 2 line; 3 vertical; 4 vertical line; 5 default with icons in the first two tabs. */
+/** tabs.html: 1 default list; 2 line; 3 vertical; 4 vertical line; 5 default with icons in the first two tabs; 6 default, Home and a disabled tab, with the first panel. */
 export const TABS_CELLS: { name: string; look: string; states: State[] }[] = [
   { name: 'default', look: 'default', states: STATES },
   { name: 'line', look: 'line', states: STATES },
   { name: 'vertical', look: 'vertical', states: ['rest'] },
   { name: 'vertical line', look: 'vertical-line', states: ['rest'] },
   { name: 'icons', look: 'icons', states: ['rest'] },
+  { name: 'disabled', look: 'disabled', states: ['rest'] },
 ]
 export function tabsSuite(style: StyleName, opts: { gap?: GapOf; todos?: string[] } = {}) {
   for (const t of opts.todos ?? []) test.todo(t)

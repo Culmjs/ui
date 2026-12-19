@@ -70,11 +70,16 @@ export const iconWrites = (id: string, name: (typeof ICON_CHOICES)[number]): Rec
 })
 
 /** The same icon filled and stroked, hidden: what a pressed toggle shows over its icon (shadcn's `group-aria-pressed/toggle:fill-foreground`). */
-export const fillShape = (id: string, name: IconName, x: number, y: number, size = 16): Node => {
+export const fillShape = (id: string, name: IconName, x: number, y: number, size = 16, blue = false): Node => {
   const n = iconShape(id, name, x, y, size)
-  n.props = { ...n.props, ...fillPaint(name) }
+  n.props = { ...n.props, ...fillPaint(name, blue) }
   n.style!.base!.hidden = true
   return n
 }
-/** The pressed icon fills with accent-foreground (shadcn's fill-accent-foreground), a filled outline with the fill alone, any other icon keeping its currentColor stroke. */
-export const fillPaint = (name: IconName): Record<string, never> => ('filled' in LUCIDE[name] ? { fill: c('accent-foreground') as never } : { fill: c('accent-foreground') as never, stroke: { color: 'currentColor', width: 2 } as never })
+/** New York's docs fill the pressed bookmark with Tailwind v4's blue-500, `oklch(62.3% 0.214 259.815)`, which is #2b7fff in sRGB (the blue channel clips): fill and stroke both (`data-[state=on]:*:[svg]:fill-blue-500 stroke-blue-500`). */
+export const BLUE_500 = '#2b7fff'
+/** The pressed icon fills with accent-foreground (Nova's and Rhea's fill-accent-foreground) or, in New York, blue-500; a filled outline with the fill alone, any other icon keeping a stroke. */
+export const fillPaint = (name: IconName, blue = false): Record<string, never> => {
+  const fill = (blue ? BLUE_500 : c('accent-foreground')) as never
+  return 'filled' in LUCIDE[name] ? { fill } : { fill, stroke: { color: blue ? BLUE_500 : 'currentColor', width: 2 } as never }
+}

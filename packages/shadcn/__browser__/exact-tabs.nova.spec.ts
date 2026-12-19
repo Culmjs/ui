@@ -5,7 +5,6 @@ tabsSuite('nova', {
   todos: [
     'gap tabs-inactive-ring: only the first tab\'s focus ring is checked; the arrow keys that move focus between tabs are task 1.35, not in this pack',
     'gap tabs-demo-card-panels: shadcn\'s tabs-demo panels are Cards holding a form; the kit\'s panel is a text',
-    'gap tabs-disabled: shadcn\'s tabs-example disables one tab (`<TabsTrigger disabled>`: half opaque, no click); core\'s tabs runtime has no per-tab disabled and a tab here has no disabled attribute (gap disabled-attribute), so the kit has no disabled tab',
-    'gap tabs-attribute-names: Radix writes data-state, Base UI data-active; Culm writes aria-selected and a roving tabindex for both',
+    'gap tabs-attribute-names: Radix writes data-state, Base UI data-active; Culm writes aria-selected and a roving tabindex for both. The disabled look\'s tab is a row with a text (core refuses a button that sets nothing): it has no role=tab and no aria-disabled or disabled attribute',
   ],
 })

@@ -1,5 +1,5 @@
 import type { BlockDef, Node, Setting, SettingFn, StateDecl } from '@culmjs/core'
-import { c } from '../palette.ts'
+import { c, TRANSPARENT } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
 import { baseSize, isIconSize, TOGGLE_SIZES, TOGGLE_VARIANTS, toggleValues, type ToggleSize, type ToggleVariant } from '../styles/toggle.ts'
 import { fillPaint, fillShape, ICON_CHOICES, iconShape, iconWrites, LUCIDE, type IconName } from './icon-shape.ts'
@@ -72,7 +72,7 @@ export const toggleIcon = (style: StyleName, variant: ToggleVariant, size: Toggl
 const fillShapeOf = (style: StyleName, variant: ToggleVariant, size: ToggleSize, name: IconName | undefined): Node => {
   const s = toggleValues[style].sizes[baseSize(size)]
   const at = iconPlace(style, variant, size)
-  return fillShape('icf', name ?? 'bold', at.x, at.y, s.icon)
+  return fillShape('icf', name ?? 'bold', at.x, at.y, s.icon, style === 'new-york')
 }
 
 /** A toggle's variant and size as its tree holds them now: the border says the variant, the height and the padding of the icon the size. */
@@ -99,6 +99,7 @@ const restyle = (style: StyleName, root: Node, variant: ToggleVariant, size: Tog
     shape.style!.base!.width = px(s.icon)
     shape.style!.base!.height = px(s.icon)
   }
+  pillBg(style, root)
   return root
 }
 const fn = (pick: 'variant' | 'size', style: StyleName): SettingFn => ({
@@ -109,13 +110,21 @@ const fn = (pick: 'variant' | 'size', style: StyleName): SettingFn => ({
   },
 })
 /** The two settings that rebuild the toggle (`fn` settings): registered by the plug-in under these names. */
-export const toggleSettingFns = (style: StyleName): Record<string, SettingFn> => ({ 'shadcn.toggle.variant': fn('variant', style), 'shadcn.toggle.size': fn('size', style), 'shadcn.toggle.fill': fillFn })
+export const toggleSettingFns = (style: StyleName): Record<string, SettingFn> => ({ 'shadcn.toggle.variant': fn('variant', style), 'shadcn.toggle.size': fn('size', style), 'shadcn.toggle.fill': fillFn(style) })
 
 /** The filled icon a pressed toggle shows over its icon (shadcn's `group-aria-pressed/toggle:fill-foreground`): a shape's fill is a prop a state layer cannot change, so a second, filled shape is shown by the `pressed` state. */
 export const FILL_WHEN = [{ state: 'pressed', is: 'on', decl: { hidden: false } }]
 // the stroked icon gives way to the filled copy while pressed (two strokes over each other would darken the edge pixels)
 const ICON_WHEN = [{ state: 'pressed', is: 'on', decl: { hidden: true } }]
-const fillFn: SettingFn = {
+// shortcut: a `choose` cannot write the pressed layer (it would clear it for the other options), so with fill on in New York, choosing the icon `none` leaves the pill transparent: turn fill off first; upgrade when the icon setting is an `fn`.
+/** New York's pressed pill is transparent while the icon is filled (shadcn's `data-[state=on]:bg-transparent`): the `when` layer's bg, which a rebuild of the style puts back. */
+const pillBg = (style: StyleName, root: Node) => {
+  if (style !== 'new-york') return
+  const filled = !!root.children?.find((n) => n.id.endsWith('.icf'))?.style?.when?.length
+  const decl = root.style!.when![0].decl as Record<string, unknown>
+  if (filled) decl.bg = TRANSPARENT
+}
+const fillFn = (style: StyleName): SettingFn => ({
   read: (root) => !!root.children?.find((n) => n.id.endsWith('.icf'))?.style?.when?.length,
   apply: (root, value) => {
     const fill = root.children!.find((n) => n.id.endsWith('.icf'))!
@@ -124,9 +133,12 @@ const fillFn: SettingFn = {
     const on = !!value && !icon.style?.base?.hidden
     fill.style!.when = on ? structuredClone(FILL_WHEN) : []
     icon.style!.when = on ? structuredClone(ICON_WHEN) : []
+    const { variant } = configOf(style, root)
+    root.style!.when![0].decl = structuredClone(toggleValues[style].variants[variant].on) as never
+    pillBg(style, root)
     return root
   },
-}
+})
 
 export const stateDecl = (name: string, initial: 'on' | 'off'): StateDecl => ({ name, values: 'on-off', initial })
 
@@ -145,7 +157,7 @@ export function toggleKit(style: StyleName): { block: BlockDef; node: (o: { id: 
   // the filled copy follows the icon; with no icon there is nothing to fill
   const copyWrites = (k: (typeof ICON_CHOICES)[number]): Record<string, unknown> => {
     const name = k === 'none' ? 'bold' : k
-    return { 'icf.props.geometry': { type: 'path', d: LUCIDE[name].d, view: [24, 24] }, 'icf.props.label': k === 'none' ? 'icon' : k, ...Object.fromEntries(Object.entries(fillPaint(name)).map(([a, b]) => [`icf.props.${a}`, b])), ...(k === 'none' ? { 'icf.style.when': [] } : {}) }
+    return { 'icf.props.geometry': { type: 'path', d: LUCIDE[name].d, view: [24, 24] }, 'icf.props.label': k === 'none' ? 'icon' : k, ...Object.fromEntries(Object.entries(fillPaint(name, style === 'new-york')).map(([a, b]) => [`icf.props.${a}`, b])), ...(k === 'none' ? { 'icf.style.when': [] } : {}) }
   }
   const iconOptions = chooseOf(Object.fromEntries(ICON_CHOICES.map((k) => [k, { ...iconWrites('icon', k), ...copyWrites(k), ...(k === 'none' ? { 'icon.style.when': [] } : {}) }])))
   const sw = (key: string, label: string, on: Record<string, unknown>, off: Record<string, unknown>): Setting => ({

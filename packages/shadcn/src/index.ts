@@ -18,8 +18,8 @@ import { carousel, carouselKit } from './blocks/carousel.ts'
 import { alertDialog } from './blocks/alert-dialog.ts'
 import { collapsible } from './blocks/collapsible.ts'
 import { dialog } from './blocks/dialog.ts'
-import { checkboxBlock } from './blocks/checkbox.ts'
-import { radioGroupBlock } from './blocks/radio-group.ts'
+import { checkboxBlock, checkboxKit } from './blocks/checkbox.ts'
+import { radioGroupBlock, radioGroupKit } from './blocks/radio-group.ts'
 import { nativeSelectBlock, nativeSelectKit } from './blocks/native-select.ts'
 import { fieldBlock, fieldKit } from './blocks/field.ts'
 import { fieldLayout } from './blocks/field-layout.ts'
@@ -34,7 +34,8 @@ import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
 import { markerBlock } from './blocks/marker.ts'
 import { separator } from './blocks/separator.ts'
-import { switchBlock } from './blocks/switch.ts'
+import { switchBlock, switchKit } from './blocks/switch.ts'
+import { sliderBlock, sliderKit } from './blocks/slider.ts'
 import { skeletonBlock } from './blocks/skeleton.ts'
 import { spinnerBlock } from './blocks/spinner.ts'
 import { progress } from './blocks/progress.ts'
@@ -52,7 +53,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, sonner, table, tabs, textareaBlock, toast, toggle, toggleGroup, typography]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -66,6 +67,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.button': buttonKit(style).block,
         'shadcn.card': cardKit(style),
         'shadcn.carousel': carouselKit(style),
+        'shadcn.checkbox': checkboxKit(style),
         'shadcn.sonner': sonnerKit(style),
         'shadcn.toast': toastKit(style),
         'shadcn.field': fieldKit(style).block,
@@ -76,6 +78,9 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.label': labelKit(style),
         'shadcn.message': messageKit(style),
         'shadcn.native-select': nativeSelectKit(style),
+        'shadcn.radio-group': radioGroupKit(style),
+        'shadcn.slider': sliderKit(style),
+        'shadcn.switch': switchKit(style),
         'shadcn.table': tableKit(style),
         'shadcn.typography': typographyKit(style),
         'shadcn.textarea': textareaKit(style),
@@ -151,9 +156,11 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('contrast', 'shadcn.avatar', 'initials', 'plateinitials'),
       ...allowParts('contrast', 'shadcn.avatar-group', 'a1t', 'a2t', 'a3t', 'countt'),
       ...allowParts('contrast', 'shadcn.bubble', 'content', 'content2', 'content3', 'link'),
-      ...['checkbox', 'field', 'label', 'native-select', 'radio-group', 'switch'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),
+      ...['field', 'label', 'native-select'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),
       // the pressed toggle's text, muted-foreground on its pill, is 3.6:1 (takes effect when core fixes allow-has-layer)
       { rule: 'contrast', block: 'shadcn.toggle', part: '$root' },
+      // New York's filled icon is Tailwind's blue-500 as a hex (docs: `fill-blue-500 stroke-blue-500`), the same in light and dark: the palette has no blue token (takes effect when core fixes allow-has-layer)
+      { rule: 'raw-colour', block: 'shadcn.toggle', part: 'icf' },
       ...allowParts('contrast', 'shadcn.item', 'description'),
       ...allowParts('contrast', 'shadcn.item-group', 'i1description', 'i2description', 'i3description'),
       ...allowParts('contrast', 'shadcn.kbd', 'label', 'label2', 'label3'),
@@ -164,6 +171,13 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('overflow', 'shadcn.tabs', 'ul1', 'ul2', 'ul3'),
       // a list's bullet is a 5 px dot placed 17 px left of its item, in the list's padding (shadcn's `ul` is `ml-6 list-disc`)
       ...allowParts('overflow', 'shadcn.typography', 'i1d', 'i2d', 'i3d'),
+      // carousel (W2 n4): shadcn's Previous and Next sit outside the carousel (-left-12, -right-12), so on a phone the wrapper of Next reaches past the screen, as shadcn's does; the buttons are icon-sm (32 px)
+      ...allowParts('overflow', 'shadcn.carousel', 'nxw', 'pvoff'),
+      ...allowParts('off-screen', 'shadcn.carousel', 'nxw'),
+      ...allowParts('tap-target', 'shadcn.carousel', 'nx'),
+      // toast and sonner (W2 n4): shadcn's close X is icon-sm (32 px), the Undo action and the demo trigger are sm (32 px tall)
+      ...allowParts('tap-target', 'shadcn.toast', 'close', 'trigger'),
+      ...allowParts('tap-target', 'shadcn.sonner', 'action', 'trigger'),
       // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
       ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),
       ...allowParts('overlap', 'shadcn.avatar', 'badge', 'circle'),

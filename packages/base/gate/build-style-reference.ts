@@ -670,23 +670,24 @@ ${TOGGLE_CELLS.map(cell).join('\n')}
 // ---------- tabs (the cells are the new-york page's: gate/reference/shadcn/tabs.html) ----------
 const TABS_TEXT = [['Account', 'Make changes to your account here.'], ['Password', 'Change your password here.'], ['Team', 'Invite the people you work with.']]
 const TABS_ICON_TEXT = [['Preview', 'Preview what you have made here.'], ['Code', 'The code of what you have made is here.']]
+const TABS_DISABLED_TEXT = [['Home', 'Make changes to your account here.'], ['Disabled', '']]
 const TABS_ICONS = [lucide('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>'), lucide('<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>')]
 PAGES.tabs = {
   note: `The markup is Base UI's tabs: the selected tab carries data-active and aria-selected, and the root and list data-horizontal or data-vertical (the shadcn classes read group-data-vertical/tabs and data-horizontal: Base UI sets them from its orientation). Only the selected panel is in the page.
-     Children of the column: 1 default list, three tabs, the first selected; 2 the line variant; 3 vertical; 4 vertical with the line variant; 5 the default list of two tabs, Preview and Code, each with an icon (the docs' tabs-icons).`,
+     Children of the column: 1 default list, three tabs, the first selected; 2 the line variant; 3 vertical; 4 vertical with the line variant; 5 the default list of two tabs, Preview and Code, each with an icon (the docs' tabs-icons); 6 the default list of Home and a disabled tab (Base UI's disabled and data-disabled), with the first panel (the docs' tabs-disabled draws the list alone).`,
   page: (of, head) => {
     const t = of('tabs')
-    const cell = (variant: string, orientation: string, icons: boolean, TEXT = icons ? TABS_ICON_TEXT : TABS_TEXT) =>
+    const cell = (variant: string, orientation: string, icons: boolean, TEXT = icons ? TABS_ICON_TEXT : TABS_TEXT, disabledAt = -1) =>
       `    <div data-slot="tabs" data-orientation="${orientation}" data-${orientation} class="${t.slot('tabs')}">
       <div role="tablist" aria-orientation="${orientation}" data-slot="tabs-list" data-variant="${variant}" data-${orientation} class="${t.cva('tabsListVariants', { variant })}">
-${TEXT.map(([l], i) => `        <button type="button" role="tab" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"${i === 0 ? ' data-active' : ''} data-slot="tabs-trigger" class="${t.slot('tabs-trigger')}">${icons && i < 2 ? TABS_ICONS[i] : ''}${l}</button>`).join('\n')}
+${TEXT.map(([l], i) => `        <button type="button" role="tab"${i === disabledAt ? ' disabled data-disabled' : ''} aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"${i === 0 ? ' data-active' : ''} data-slot="tabs-trigger" class="${t.slot('tabs-trigger')}">${icons && i < 2 ? TABS_ICONS[i] : ''}${l}</button>`).join('\n')}
       </div>
       <div role="tabpanel" data-active data-slot="tabs-content" class="${t.slot('tabs-content')}"><p>${TEXT[0][1]}</p></div>
     </div>`
     return `${head}
 <main>
   <div class="flex flex-col items-start gap-4 p-6">
-${[cell('default', 'horizontal', false), cell('line', 'horizontal', false), cell('default', 'vertical', false), cell('line', 'vertical', false), cell('default', 'horizontal', true)].join('\n')}
+${[cell('default', 'horizontal', false), cell('line', 'horizontal', false), cell('default', 'vertical', false), cell('line', 'vertical', false), cell('default', 'horizontal', true), cell('default', 'horizontal', false, TABS_DISABLED_TEXT, 1)].join('\n')}
   </div>
 </main>
 `
@@ -695,7 +696,7 @@ ${[cell('default', 'horizontal', false), cell('line', 'horizontal', false), cell
 
 // ---------- toggle-group (the cells are the new-york page's: gate/reference/shadcn/toggle-group.html) ----------
 /** The seven cells of toggle-group.html: [variant, size, spacing, disabled, text]. */
-const GROUP_CELLS: [string, string, number, boolean, boolean | 'both', 'horizontal' | 'vertical'?][] = [['outline', 'default', 0, false, false], ['default', 'default', 0, false, false], ['default', 'sm', 0, false, false], ['default', 'lg', 0, false, false], ['outline', 'sm', 2, false, false], ['default', 'default', 0, true, false], ['outline', 'sm', 0, false, true], ['outline', 'sm', 0, false, 'both'], ['outline', 'sm', 0, false, false, 'vertical']]
+const GROUP_CELLS: [string, string, number, boolean, boolean | 'both', ('horizontal' | 'vertical')?][] = [['outline', 'default', 0, false, false], ['default', 'default', 0, false, false], ['default', 'sm', 0, false, false], ['default', 'lg', 0, false, false], ['outline', 'sm', 2, false, false], ['default', 'default', 0, true, false], ['outline', 'sm', 0, false, true], ['outline', 'sm', 0, false, 'both'], ['outline', 'sm', 0, false, false, 'vertical']]
 // ToggleGroupItem's own classes (the string before toggleVariants in its cn()), copied from bases/base/ui/toggle-group.tsx
 const GROUP_ITEM = 'cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t'
 PAGES['toggle-group'] = {
@@ -717,6 +718,66 @@ ${GROUP_CELLS.map(cell).join('\n')}
 `
   },
 }
+
+// ---------- the tick controls and the slider (Base UI: data-checked / data-unchecked, role=checkbox on a button; the cells are the new-york pages') ----------
+const CHECK = `<svg ${LUCIDE} class="lucide lucide-check"><path d="M20 6 9 17l-5-5"/></svg>`
+/** The state attributes of a Base UI tick control: `checked` writes aria-checked and data-checked (data-unchecked otherwise), a disabled one `disabled data-disabled`, an invalid one aria-invalid. */
+const tickAttrs = (checked: boolean, disabled = false, invalid = false) =>
+  ` aria-checked="${checked}" data-${checked ? 'checked' : 'unchecked'}=""${disabled ? ' disabled data-disabled=""' : ''}${invalid ? ' aria-invalid="true"' : ''}`
+const TICK_PAGE = `<main>
+  <div class="flex flex-col items-start gap-4 p-6">`
+PAGES.checkbox = {
+  note: 'Base UI renders the root as a <button role="checkbox"> with data-checked or data-unchecked, and the checked one holds the indicator span and the check. Hidden form inputs are left out.\n     Children of the column: 1 unchecked, 2 checked, 3 disabled, 4 aria-invalid, 5 checked and aria-invalid, 6 checked and disabled.',
+  page: (of, head) => {
+    const k = of('checkbox')
+    const cell = (checked: boolean, disabled = false, invalid = false) =>
+      `    <button type="button" role="checkbox" data-slot="checkbox"${tickAttrs(checked, disabled, invalid)} class="${k.slot('checkbox')}">${checked ? `<span data-slot="checkbox-indicator" data-checked="" class="${k.slot('checkbox-indicator')}">${CHECK}</span>` : ''}</button>`
+    return `${head}\n${TICK_PAGE}\n${[cell(false), cell(true), cell(false, true), cell(false, false, true), cell(true, false, true), cell(true, true)].join('\n')}\n  </div>\n</main>\n`
+  },
+}
+PAGES['radio-group'] = {
+  note: 'Base UI renders a <div role="radiogroup"> of <button role="radio"> items with data-checked or data-unchecked; the checked item holds the indicator span and its dot (a span with the class of cn-radio-group-indicator-icon). The first item (or the checked one) has tabindex 0.\n     Children of the column: 1 two items, none checked; 2 the first checked; 3 disabled; 4 aria-invalid; 5 the first checked and aria-invalid.',
+  page: (of, head) => {
+    const g = of('radio-group')
+    const dot = g.expand('cn-radio-group-indicator-icon')
+    const item = (value: string, checked: boolean, first: boolean, disabled: boolean, invalid: boolean) =>
+      `      <button type="button" role="radio" data-slot="radio-group-item" value="${value}" tabindex="${first ? 0 : -1}"${tickAttrs(checked, disabled, invalid)} class="${g.slot('radio-group-item')}">${checked ? `<span data-slot="radio-group-indicator" data-checked="" class="${g.slot('radio-group-indicator')}"><span class="${dot}"></span></span>` : ''}</button>`
+    const group = (checked: boolean, disabled = false, invalid = false) =>
+      `    <div role="radiogroup" data-slot="radio-group" class="${g.slot('radio-group')}">\n${item('a', checked, true, disabled, invalid)}\n${item('b', false, false, disabled, invalid)}\n    </div>`
+    return `${head}\n${TICK_PAGE}\n${[group(false), group(true), group(false, true), group(false, false, true), group(true, false, true)].join('\n')}\n  </div>\n</main>\n`
+  },
+}
+PAGES.switch = {
+  note: 'Base UI renders the root as a <button role="switch"> with data-checked or data-unchecked and data-size, holding the thumb span (the same state attributes). Hidden form inputs are left out.\n     Children of the column: 1 unchecked, 2 checked, 3 disabled, 4 aria-invalid, 5 size sm, 6 size sm checked.',
+  page: (of, head) => {
+    const w = of('switch')
+    const cell = (size: string, checked: boolean, disabled = false, invalid = false) =>
+      `    <button type="button" role="switch" data-slot="switch" data-size="${size}"${tickAttrs(checked, disabled, invalid)} class="${w.slot('switch')}"><span data-slot="switch-thumb" data-size="${size}" data-${checked ? 'checked' : 'unchecked'}=""${disabled ? ' data-disabled=""' : ''} class="${w.slot('switch-thumb')}"></span></button>`
+    return `${head}\n${TICK_PAGE}\n${[cell('default', false), cell('default', true), cell('default', false, true), cell('default', false, false, true), cell('sm', false), cell('sm', true)].join('\n')}\n  </div>\n</main>\n`
+  },
+}
+PAGES.slider = {
+  note: 'Base UI renders the root div (data-horizontal) over a Control div, the track, the indicator (the range) and a thumb with thumbAlignment="edge" (the thumb stays inside the track: `left: calc(v% + (half - v * half / 50) px)`, as Radix\'s page has it). The Control has no data-slot: its classes are copied from slider.tsx. Hidden form inputs are left out.\n     Children of the column: 1 value 50, 2 value 25, 3 value 100, 4 disabled at 50.',
+  page: (of, head) => {
+    const s = of('slider')
+    const control = s.expand('cn-slider relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:w-auto data-vertical:flex-col')
+    const thumbClass = s.slot('slider-thumb')
+    // the size of the thumb (size-3 or size-4) sets the offset of the edge alignment
+    const half = /(^|\s)size-(\d+)(\s|$)/.exec(thumbClass)![2] === '3' ? 6 : 8
+    const cell = (v: number, disabled = false) => {
+      const off = half - (v * half) / 50
+      const d = disabled ? ' data-disabled=""' : ''
+      return `    <div data-slot="slider" data-horizontal=""${d} class="${s.slot('slider')}">
+      <div data-horizontal=""${d} class="${control}">
+        <div data-slot="slider-track" data-horizontal=""${d} class="${s.slot('slider-track')}"><div data-slot="slider-range" data-horizontal=""${d} class="${s.slot('slider-range')}" style="position:absolute;left:0%;right:${100 - v}%"></div></div>
+        <div data-slot="slider-thumb" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuenow="${v}" aria-valuemax="100" aria-orientation="horizontal" data-horizontal=""${d} tabindex="${disabled ? -1 : 0}" class="${thumbClass}" style="position:absolute;left:calc(${v}% + ${off}px);transform:translateX(-50%)"></div>
+      </div>
+    </div>`
+    }
+    return `${head}\n<main>\n  <div class="flex flex-col gap-4 p-6">\n${[cell(50), cell(25), cell(100), cell(50, true)].join('\n')}\n  </div>\n</main>\n`
+  },
+}
+
 // the pages made from the New York pages (gate/chat-pages.ts)
 Object.assign(PAGES, CHAT_PAGES)
 

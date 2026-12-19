@@ -26,6 +26,7 @@ const ALERT_DIALOG = { label: 'Show Dialog', title: 'Delete this file?', descrip
 const FRUIT: [string, string][] = [['apple', 'Apple'], ['banana', 'Banana'], ['blueberry', 'Blueberry']]
 const crumbs = { label1: 'Home', link1: link('/'), label2: 'Components', link2: link('/docs/components'), page: 'Breadcrumb' }
 const check = { label: 'Accept terms and conditions' }
+const DENSITY: [string, string][] = [['one', 'Default'], ['two', 'Comfortable'], ['three', 'Compact']]
 const typo = (look: string) => one('shadcn.typography', look)
 
 // Field's containers, as the kit's own shadcn.field-layout draws them: a Field is 12 px between its parts, a FieldGroup 28, a FieldSet 24 (new-york; the styles lanes move these).
@@ -85,6 +86,13 @@ export const HAVE: Record<string, Group> = {
   'checkbox-invalid': one('shadcn.checkbox', 'default', { ...check, invalid: true }),
   'checkbox-basic': one('shadcn.checkbox', 'default', check),
   'checkbox-disabled': one('shadcn.checkbox', 'default', { label: 'Enable notifications', disabled: true }),
+  'radio-group-demo': one('shadcn.radio-group', 'default', { label: '', value: 'two' }, DENSITY),
+  'radio-group-disabled': one('shadcn.radio-group', 'default', { label: '', value: 'two', disabled: true }, DENSITY),
+  'switch-demo': one('shadcn.switch', 'default', { label: 'Airplane Mode' }),
+  'switch-disabled': one('shadcn.switch', 'default', { label: 'Airplane Mode', disabled: true }),
+  'switch-sizes': rowOf(b('shadcn.switch', 'default', { label: 'Default' }), b('shadcn.switch', 'default', { label: 'Small', size: 'sm' })),
+  'slider-demo': one('shadcn.slider', 'default', { value: 50, min: 0, max: 100, step: 1 }),
+  'slider-disabled': one('shadcn.slider', 'default', { value: 50, min: 0, max: 100, step: 1, disabled: true }),
   'input-basic': one('shadcn.input', 'default', { placeholder: 'Enter text' }),
   'input-demo': field(control({ label: 'API Key', type: 'password', placeholder: 'sk-...' }), description('Your API key is encrypted and stored securely.')),
   'input-field': field(control({ label: 'Username', placeholder: 'Enter your username' }), description('Choose a unique username for your account.')),
@@ -107,6 +115,7 @@ export const HAVE: Record<string, Group> = {
   // toggle and tabs (lane n1)
   'tabs-line': one('shadcn.tabs', 'line', { label1: 'Overview', label2: 'Analytics', label3: 'Reports', text1: '', text2: '', text3: '' }),
   'tabs-vertical': one('shadcn.tabs', 'vertical', { label1: 'Account', label2: 'Password', label3: 'Notifications', text1: '', text2: '', text3: '' }),
+  'tabs-disabled': one('shadcn.tabs', 'disabled', { text1: '' }),
   'tabs-icons': one('shadcn.tabs', 'icons', { label1: 'Preview', label2: 'Code', text1: '', text2: '' }),
   'toggle-demo': one('shadcn.toggle', 'default', { variant: 'outline', size: 'sm', icon: 'bookmark', label: 'Bookmark', fill: true }),
   'toggle-outline': { group: 'row', gap: 8, parts: [b('shadcn.toggle', 'default', { variant: 'outline', icon: 'italic', label: 'Italic' }), b('shadcn.toggle', 'default', { variant: 'outline', icon: 'bold', label: 'Bold' })] },
