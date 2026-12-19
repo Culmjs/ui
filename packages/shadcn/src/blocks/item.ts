@@ -195,6 +195,6 @@ export function itemKit(style: StyleName): ItemKit {
 const newYork = itemKit('new-york')
 export const media = newYork.media
 export const item = newYork.item
-export const variants = newYork.variants
-export const sizes = newYork.sizes
+export const variants: Record<string, Layers> = newYork.variants
+export const sizes: Record<string, Layers> = newYork.sizes
 export const itemBlock: BlockDef = newYork.block

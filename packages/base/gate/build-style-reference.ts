@@ -427,6 +427,29 @@ ${cell('outline', 'default', icon, { action: false, tag: 'a' })}
   },
 }
 
+PAGES['item-group'] = {
+  note: `ItemGroup is \`cn-item-group group/item-group flex w-full flex-col\` (gap-4, gap-2.5 when an item is size sm) and ItemSeparator the Separator with \`cn-item-separator\` (my-2), both from the style's css; the items are item.html's default variant, size default, icon media, with an action.
+     Children of a flex flex-col gap-4 p-6 column: 1 a group of three items; 2 the same with a separator between each two; 3 a group of three items at size sm with the outline variant.`,
+  page: (of, head) => {
+    const i = of('item')
+    const icon = `<div data-slot="item-media" data-variant="icon" class="${i.cva('itemMediaVariants', { variant: 'icon' })}">${ICON(MAIL)}</div>`
+    const body = `<div data-slot="item-content" class="${i.slot('item-content')}"><div data-slot="item-title" class="${i.slot('item-title')}">Project update</div><p data-slot="item-description" class="${i.slot('item-description')}">A short note about the project, long enough to take a second line on a narrow screen.</p></div><div data-slot="item-actions" class="${i.slot('item-actions')}">${buttonOf(of, 'default', 'default', 'Open')}</div>`
+    const item = (variant: string, size: string) => `<div data-slot="item" data-variant="${variant}" data-size="${size}" class="${i.cva('itemVariants', { variant, size })}">${icon}${body}</div>`
+    const sep = `<div data-slot="item-separator" role="none" data-orientation="horizontal" data-horizontal class="${i.merge(of('separator').slot('separator'), i.expand('cn-item-separator'))}"></div>`
+    const group = (items: string[]) => `    <div role="list" data-slot="item-group" class="${i.expand('cn-item-group group/item-group flex w-full flex-col')}">${items.join('')}</div>`
+    const three = (variant: string, size: string) => [item(variant, size), item(variant, size), item(variant, size)]
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${group(three('default', 'default'))}
+${group([item('default', 'default'), sep, item('default', 'default'), sep, item('default', 'default')])}
+${group(three('outline', 'sm'))}
+  </div>
+</main>
+`
+  },
+}
+
 PAGES.collapsible = {
   note: `Collapsible, its trigger and its content are Base UI's with a data-slot and no class string, so the classes are the usage's: the docs demo (collapsible-demo.tsx), as collapsible.html draws it, with the style's button for the trigger (a ghost icon Button with className size-8).
      Children of a flex flex-col gap-4 p-6 column: 1 closed; 2 open.`,

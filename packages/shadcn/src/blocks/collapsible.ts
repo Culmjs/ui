@@ -31,7 +31,8 @@ const fade = (): Motion => ({ trigger: { state: 'expanded', is: 'on' }, steps: [
 
 // The trigger is the style's ghost icon button at size-8 (styles/collapsible.ts); everything else is the same classes in every style. The 16 px icon is centred in the button's own box.
 const tree = (style: StyleName, still = false): Node => {
-  const trigger = buttonKit(style).styleOf('ghost', collapsibleValues[style].trigger)
+  const v = collapsibleValues[style]
+  const trigger = buttonKit(style).styleOf('ghost', v.trigger)
   const at = ((trigger.base!.width as { n: number }).n - 16) / 2
   return {
   id: 'root',
@@ -63,7 +64,7 @@ const tree = (style: StyleName, still = false): Node => {
           name: 'Toggle',
           slot: {},
           props: { label: '' },
-          style: trigger,
+          style: v.expandedFill ? { ...trigger, when: [{ state: 'expanded', is: 'on', decl: { bg: c('muted'), color: c('foreground') } }] } : trigger,
           on: [{ on: 'click', do: { toggle: 'expanded' } }],
           children: [{ id: 'chevrons', kind: 'shape', name: 'Chevrons', slot: {}, placement: { mode: 'behind', x: at, y: at }, props: { geometry: { type: 'path', d: CHEVRONS, view: [24, 24] }, fill: c('foreground'), label: 'Toggle' }, style: { base: { width: px(16), height: px(16) } } }],
         },

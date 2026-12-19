@@ -576,8 +576,8 @@ export type Composition = {
   set?: [string, string][]
   /** selectors below the page's column that a real click opens first (the collapsible's trigger), on both pages */
   click?: string[]
-  /** the gate's view is 900 px tall: a cell that ends below it at 390 px (a tall cell after two tall ones) is shot on pages whose column has no padding and no gap, on both sides */
-  tight?: boolean
+  /** the gate's view is 900 px tall: a cell that ends below it at 390 px (a tall cell after two tall ones) is shot on pages that hold only that cell, on both sides */
+  alone?: boolean
   /** parts inside the cell shot alone, in the states named (a button's hover and focus); the selector is below the cell */
   parts?: { name: string; sel: string; states: State[] }[]
 }
@@ -598,22 +598,23 @@ export function compositionSuite(
     o.visibleOnly ? html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '').replace('</body>', '<script>document.querySelectorAll("a").forEach((a) => { if (getComputedStyle(a).display === "none") a.remove() })</script></body>') : html
   let reference: string
   let page: string
-  let tightReference: string
-  let tightPage: string
   before(async () => {
     reference = await refPage(style, o.page)
     if (o.reference) reference = o.reference(reference)
     page = culmPage()
-    // the column of every page recipe is `flex flex-col gap-4 p-6` (or `... items-start gap-4 p-6`)
-    tightReference = reference.replace(/ gap-4 p-6"/, ' px-6"')
-    tightPage = culmPage(true)
   })
 
-  function culmPage(tight = false): string {
+  // the pages with one cell: every recipe writes one cell per line, each indented by four spaces
+  const aloneReference = (i: number) => {
+    let n = -1
+    return reference.split('\n').filter((l) => !/^    </.test(l) || ++n === i).join('\n')
+  }
+
+  function culmPage(only?: number): string {
     const site = emptySite('Ada', look)
     const root = site.pages[0].root
-    root.style = { base: { padding: tight ? [0, 24, 0, 24] : 24, gap: tight ? 0 : 16, ...o.column } } as never
-    root.children = o.cells.map((c, i) => {
+    root.style = { base: { padding: 24, gap: 16, ...o.column } } as never
+    root.children = o.cells.flatMap((c, i) => (only === undefined || only === i ? [[c, i] as const] : [])).map(([c, i]) => {
       const r = insertBlock(registry, o.block, c.look, `x${i + 1}`)
       assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
       let n: Node = r.root
@@ -631,7 +632,7 @@ export function compositionSuite(
 
   for (const [i, c] of o.cells.entries()) {
     test(`${style} ${o.block} ${c.name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async () => {
-      const cells = await gate({ reference: c.tight ? tightReference : reference, culm: c.tight ? tightPage : page, selector: nth(i + 1), states: ['rest'], click: c.click })
+      const cells = await gate({ reference: c.alone ? aloneReference(i) : reference, culm: c.alone ? culmPage(i) : page, selector: nth(c.alone ? 1 : i + 1), states: ['rest'], click: c.click })
       assert.equal(cells.length, 6) // 3 widths x 2 schemes
       assert.deepEqual(fails(cells, (cell) => gap(c.name, cell), `${style} ${o.block} ${c.name}`), [])
     })

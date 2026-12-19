@@ -7,6 +7,6 @@ compositionSuite('rhea', {
   cells: [
     { name: 'default media with the action', look: 'default' },
     { name: 'icon media with the action', look: 'icon' },
-    { name: 'icon media without the action', look: 'icon', set: [['showAction', '']], tight: true },
+    { name: 'icon media without the action', look: 'icon', set: [['showAction', '']], alone: true },
   ],
 })

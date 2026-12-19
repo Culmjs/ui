@@ -28,7 +28,7 @@ import { formBlock } from './blocks/form.ts'
 import { inputBlock, inputKit } from './blocks/input.ts'
 import { inputGroupBlock } from './blocks/input-group.ts'
 import { itemBlock, itemKit } from './blocks/item.ts'
-import { itemGroupBlock } from './blocks/item-group.ts'
+import { itemGroupBlock, itemGroupKit } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
 import { markerBlock } from './blocks/marker.ts'
@@ -62,6 +62,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.field': fieldKit(style).block,
         'shadcn.input': inputKit(style),
         'shadcn.item': itemKit(style).block,
+        'shadcn.item-group': itemGroupKit(style).block,
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
         'shadcn.native-select': nativeSelectKit(style),
