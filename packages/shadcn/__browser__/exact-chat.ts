@@ -271,3 +271,25 @@ export function messageSuite(style: StyleName, opts: Opts = {}) {
       assert.deepEqual(over(cells, (c) => gap(`footer ${name} hover`, c), `${style} footer ${name} hover`), [])
     })
 }
+
+/** gap embedded-avatar-style: the message draws shadcn.avatar's fallback in New York's classes, which Nova and Rhea restyle (the `after:` border in the border colour, `mix-blend-darken`; avatar is not converted yet). Pixels over, the same at 1280, 834 and 390 px in both styles, by cell name then scheme. */
+const AVATAR = { light: 137, dark: 147 }
+const AVATAR_FOOTER = { light: 136, dark: 150 }
+const AVATAR_PAIR = { light: 274, dark: 294 }
+const AVATAR_CELLS: Record<string, { light: number; dark: number }> = {
+  'start with an avatar': AVATAR,
+  'end with an avatar': AVATAR,
+  'start with two bubbles': AVATAR,
+  'start with an avatar and a footer': AVATAR_FOOTER,
+  'end with an avatar and a footer': AVATAR_FOOTER,
+  'a group of two messages': AVATAR_PAIR,
+}
+export const AVATAR_GAP: Gap = (name, c) => (c.state === 'rest' ? AVATAR_CELLS[name]?.[c.scheme] : undefined)
+export const AVATAR_TODO = `gap embedded-avatar-style: shadcn.message draws the avatar of New York (a 32 px fallback circle with no \`after:\` border), and Nova's and Rhea's avatar has \`after:absolute after:inset-0 after:rounded-full after:border after:border-border after:mix-blend-darken\` (dark: lighten). Pixels over (light, dark) at 1280, 834 and 390 px: ${Object.entries(AVATAR_CELLS).map(([n, p]) => `${n} ${p.light}, ${p.dark}`).join('; ')}. Closes when shadcn.avatar converts: the message takes avatarKit(style).`
+
+/** gap shimmer-dark-highlight: in dark, shadcn's shimmer highlight is white at full opacity and core's is currentColor at 20%: the same cells and numbers as New York's (exact-attachment.spec.ts), in Nova and Rhea. Pixels over, dark only, the same at every width unless a row says the three widths. */
+const UPLOADING: Record<string, number> = { uploading: 16, processing: 11, 'image media, uploading (opacity 0.6)': 12, 'sm uploading': 17, 'xs uploading': 21, 'vertical uploading': 15 }
+/** `shimmer <ms> <uploading|processing>` at 1280, 834 and 390 px (dark). */
+const SHIMMER: Record<string, number[]> = { 'shimmer 500 uploading': [5, 317, 603], 'shimmer 500 processing': [0, 419, 565], 'shimmer 1000 uploading': [5, 5, 428], 'shimmer 1000 processing': [0, 0, 517], 'shimmer 1500 uploading': [5, 5, 5], 'shimmer 1500 processing': [0, 0, 0] }
+export const SHIMMER_GAP: Gap = (name, c) => (c.scheme !== 'dark' ? undefined : (UPLOADING[name] ?? SHIMMER[name]?.[[1280, 834, 390].indexOf(c.width)]))
+export const SHIMMER_TODO = `gap shimmer-dark-highlight: in dark the title of an uploading or processing attachment shimmers with core's one highlight (currentColor at 20%) where shadcn's is white at full opacity: the numbers of New York's exact-attachment.spec.ts. Pixels over, dark: ${Object.entries(UPLOADING).map(([n, v]) => `${n} ${v}`).join('; ')}; mid-sweep at 1280, 834 and 390 px: ${Object.entries(SHIMMER).map(([n, v]) => `${n} ${v.join(', ')}`).join('; ')}.`
