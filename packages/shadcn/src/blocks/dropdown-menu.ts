@@ -4,7 +4,7 @@ import { menuValues } from '../styles/dropdown-menu.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
 import { menuItemParts } from './menu-item.ts'
-import { anchoredPlace, openFill, shadowOf, type Decl } from './popup.ts'
+import { anchoredPlace, expandedFill, shadowOf, type Decl } from './popup.ts'
 
 // shadcn.dropdown-menu: shadcn v4 dropdown-menu.tsx at c666d3cf in the style's numbers (styles/dropdown-menu.ts), with the docs demos' trigger (an outline button "Open") and three menus: `default` (the demo: a label, items with shortcuts, a disabled item, a submenu), `checkboxes` and `radio`.
 // The menu is core's anchored popover layer (`layer: 'popover-auto'`, `anchor`, `keys: 'arrows'`): it opens against its trigger, flips at the window's edge, closes on Escape and on a click outside, and the arrow keys, Home and End move between the items (the browser's own focus, no roles).
@@ -159,17 +159,17 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
     )
     const radios = rows.filter((r): r is Row & { t: 'radio' } => r.t === 'radio')
     if (radios.length) states.push({ name: 'position', values: radios.map((r) => id('', r.text)), initial: id('', (radios.find((r) => r.on) ?? radios[0]).text) })
-    return openFill(style, {
+    return {
       id: 'root',
       kind: 'column',
       name: 'Dropdown menu',
       slot: {},
       style: { base: { width: 'fit' } },
       children: [
-        { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Open', command: 'toggle-popover', opens: 'panel' }, style: styleOf('outline') },
+        { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Open', command: 'toggle-popover', opens: 'panel' }, style: { ...styleOf('outline'), ...expandedFill(style) } },
         panel(rows, at.base, at.open, true, states),
       ],
-    }, 'trigger', 'panel')
+    }
   }
   const t = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
   return {

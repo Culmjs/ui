@@ -12,12 +12,11 @@ const bar = [{ block: 'shadcn.menubar', id: 'b1' }]
 const longer = (root: Node) => walk(root, (n: Node) => { if (n.id.endsWith('.filenewincognitowindow') ) return; if (n.id.endsWith('.filenewtabt')) n.props!.label = 'New tab in a new window of the browser' })
 const open = async (page: Parameters<typeof clickOn>[0], m: string) => { await clickOn(page, trigger(m)); await until(() => isOpen(page, panel(m)), `${m} opens`); await wait(300) }
 const shut = (page: Parameters<typeof clickOn>[0], m: string, what: string) => until(async () => !(await isOpen(page, panel(m))), what)
-/** the trigger is lit by the menu being open: the root's state is on, and with the pointer away and focus off it the trigger still has its open fill; a hover or a focus fill is not counted */
+/** the trigger is lit by the menu being open (core's `expanded` layer): with the pointer away and focus off it the trigger still has its open fill; a hover or a focus fill is not counted */
 const lit = async (page: Parameters<typeof clickOn>[0], m: string) => {
-  const on = await page.eval<boolean>(`document.querySelector('main > div > :nth-child(1)').getAttribute('data-s-${m}') === 'on'`)
   await page.hover(2, 2)
   const bg = await page.eval<string>(`(() => { const t = document.querySelector(${JSON.stringify(trigger(m))}); const f = document.activeElement; const keep = f === t; if (keep) t.blur(); const v = getComputedStyle(t).backgroundColor; if (keep) t.focus(); return v })()`)
-  return on && bg !== 'rgba(0, 0, 0, 0)'
+  return bg !== 'rgba(0, 0, 0, 0)'
 }
 
 for (const style of STYLES) {

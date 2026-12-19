@@ -74,7 +74,7 @@ export function navigationMenuKit(style: StyleName): BlockDef {
     name: 'Getting started trigger',
     slot: {},
     props: { label: 'Getting started', command: 'toggle-popover', opens: 'panel' },
-    style: { base: { ...triggerBase, padding: [v.trigger.py, v.trigger.px + 16, v.trigger.py, v.trigger.px] as [number, number, number, number] }, hover, focus, when: [{ state: 'menu', is: 'on', decl: open }] },
+    style: { base: { ...triggerBase, padding: [v.trigger.py, v.trigger.px + 16, v.trigger.py, v.trigger.px] as [number, number, number, number] }, hover, focus, expanded: open },
     children: [chevron],
   }
   const docs: Node = {

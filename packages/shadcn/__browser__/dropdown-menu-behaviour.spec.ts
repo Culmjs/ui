@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { walk } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import { STYLES, type StyleName } from '../src/styles/index.ts'
-import { activeText, clickOn, closesOnChoice, focusIs, isOpen, pick, press, rect, until, wait, withBlocks } from './popup-behaviour.ts'
+import { openFilled, activeText, clickOn, closesOnChoice, focusIs, isOpen, pick, press, rect, until, wait, withBlocks } from './popup-behaviour.ts'
 
 // shadcn.dropdown-menu on core's anchored popover layer with `keys: "arrows"` (beta10 25052801), in every style: a real mouse and keyboard.
 const panel = (n = 1) => `[id$="b${n}.panel"]`
@@ -12,7 +12,7 @@ const sub = `[id$="b1.subpanel"]`
 const menu = (look = 'default', id = 'b1', edit?: (root: Node) => void) => ({ block: 'shadcn.dropdown-menu', look, id, ...(edit ? { edit } : {}) })
 const open = async (page: Parameters<typeof clickOn>[0], n = 1) => { await clickOn(page, trigger(n)); await until(() => isOpen(page, panel(n)), 'the menu opens'); await wait(300) }
 const shut = (page: Parameters<typeof clickOn>[0], n: number, what: string) => until(async () => !(await isOpen(page, panel(n))), what)
-const filled = (page: Parameters<typeof clickOn>[0], n: number) => page.eval<boolean>(`(() => { const f = document.querySelector(${JSON.stringify(trigger(n))}).previousElementSibling; return !!f && getComputedStyle(f).display !== 'none' && f.getBoundingClientRect().width > 0 })()`)
+const filled = (page: Parameters<typeof clickOn>[0], n: number) => openFilled(page, trigger(n))
 /** the indicator of a check or radio item is the button's earlier sibling in its row */
 const ind = (page: Parameters<typeof clickOn>[0], id: number, words: string) => page.eval<boolean>(`(() => { const b = [...document.querySelector(${JSON.stringify(panel(id))}).querySelectorAll('button')].find((x) => x.textContent.trim() === ${JSON.stringify(words)}); const i = b.previousElementSibling; const r = i.getBoundingClientRect(); return getComputedStyle(i).display !== 'none' && r.width > 0 })()`)
 const longer = (root: Node) => walk(root, (n: Node) => {

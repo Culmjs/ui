@@ -8,7 +8,7 @@ import { menubarValues } from '../styles/menubar.ts'
 // shadcn.menubar: shadcn's menubar in each style (the numbers are src/styles/menubar.ts), as the docs' "Basic" example: File (New Tab, New Window, a disabled New Incognito Window, a separator, Print...) and Edit (Undo, Redo, a separator, Cut, Copy, Paste).
 // Each menu is a column holding its trigger and its panel, and the panel is core's anchored popover layer (`popover-auto`, `anchor` bottom start, gap 8 = sideOffset, and a `move` of -4 px = alignOffset): it flips at the window's edge, closes on Escape and on a click outside, and opening one menu closes the other (a popover layer is light dismissed by another).
 // `keys: arrows` is on each panel and not on the bar: ArrowDown on a trigger then enters its own menu (on the bar it would move along the bar). The items are buttons that close the menu (`hide-popover`).
-// The root holds one on-off state per menu; the panel's `enter-view` and `leave-view` write it (a closed popover is not in view however it closes), and the trigger's open look reads it. Hovering the other trigger does not switch menus, a menu does not open on hover (gap menubar-hover-switch), a row does nothing when chosen, and the rows are buttons with no menu roles (gap menu-roles).
+// The trigger's open look is core's `expanded` layer (beta.10): it holds while the menu its button opens is open, however it closes, so there is no state and no script. Hovering the other trigger does not switch menus, a menu does not open on hover (gap menubar-hover-switch), a row does nothing when chosen, and the rows are buttons with no menu roles (gap menu-roles).
 // Every style's content opens with fade-in, zoom-in-95 and slide-in-from-top-2 (150 ms in new-york, `duration-100` in nova and rhea) on core's `ease`, and closes the way it opened (shadcn's exit only fades and zooms: gap popup-exit-slide). Nova's and rhea's content is opaque (`bg-popover`): the translucent `cn-menu-translucent` is shadcn's opt-in `menuColor`, which the CLI's default strips.
 
 // each row has its own id (the menu's id and the row's), so adding an item does not renumber the others
@@ -49,7 +49,6 @@ export function menubarKit(style: StyleName): BlockDef {
     name: `${m.label} menu`,
     slot: {},
     props: { layer: 'popover-auto', keys: 'arrows' },
-    on: [{ on: 'enter-view', do: { set: m.id, to: 'on' } }, { on: 'leave-view', do: { set: m.id, to: 'off' } }],
     style: {
       base: {
         anchor: { side: 'bottom', align: 'start', gap: 8 },
@@ -93,7 +92,7 @@ export function menubarKit(style: StyleName): BlockDef {
         },
         ...(v.trigger.hover ? { hover: { bg: c('muted') } } : {}),
         ...(v.trigger.open === 'accent' ? { focus: openLook } : {}),
-        when: [{ state: m.id, is: 'on', decl: openLook }],
+        expanded: openLook,
       },
     }
   }
@@ -103,7 +102,6 @@ export function menubarKit(style: StyleName): BlockDef {
     kind: 'row',
     name: 'Menubar',
     slot: {},
-    state: MENUS.map((m) => ({ name: m.id, values: 'on-off' as const, initial: 'off' })),
     style: {
       base: {
         width: 'fit',
