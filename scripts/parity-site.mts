@@ -86,12 +86,15 @@ for (const name of Object.keys(HAVE)) if (name.startsWith('near-')) throw new Er
 
 // ---------------------------------------------------------------- the Culm site of frames, one per style
 const css = (s: object) => ({ base: s })
+// A setting only Nova and Rhea have (the AlertAction: New York's alert has none): New York's frame leaves it out. Any other missing setting is still an error.
+const STYLE_ONLY_SETTINGS = new Set(['shadcn.alert showAction', 'shadcn.alert actionLabel'])
 const inserted = (registry: ReturnType<typeof createRegistry>, id: string, p: Block): Node => {
   const r = insertBlock(registry, p.block, p.look, id)
   if (!r.ok) throw new Error(`${p.block} ${p.look}: ${JSON.stringify(r.problems)}`)
   let root = r.root
   for (const [k, v] of Object.entries({ ...p.set, ...(HOVERED.includes(p.block) ? { state: 'on' } : {}) })) {
     const s = applySetting(registry, root, k, v as never)
+    if (!s.ok && STYLE_ONLY_SETTINGS.has(`${p.block} ${k}`) && s.problems.some((x) => /has no setting/.test(x.message))) continue
     if (!s.ok) throw new Error(`${p.block} ${p.look} ${k}: ${JSON.stringify(s.problems)}`)
     root = s.root
   }

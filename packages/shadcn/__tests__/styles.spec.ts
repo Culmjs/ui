@@ -57,24 +57,63 @@ for (const s of STYLES) {
 
 // The tree rule: a converted block has the same node ids in every look and the same settings (key, type, action kind, and the paths a `set` or `show` writes) in every style, so a setting made in one style
 // is the same setting in another. A `choose` has the same option keys; what an option writes is the style's own.
+// The one exception: a node a style adds because its markup has an element New York's does not (the avatar's `after:` ring, which the message and the group draw too; Base's AlertAction). New York's tree must not change, so these ids (and the settings that show them)
+// exist only in the styles named here, listed per block and per style; every other id and setting path is still the same everywhere. The list is held to what the exception means (the tests after the shape rule).
+const STYLE_ONLY: Record<string, Partial<Record<StyleName, { ids: string[]; settings?: string[]; some?: string[] }>>> = {
+  'shadcn.avatar': { nova: { ids: ['ring'] }, rhea: { ids: ['ring'] } },
+  'shadcn.avatar-group': { nova: { ids: ['r1', 'r2', 'r3'] }, rhea: { ids: ['r1', 'r2', 'r3'] } },
+  // ring2 is the second message of the group look only (avatar2 is there in New York too)
+  'shadcn.message': { nova: { ids: ['ring', 'ring2'], some: ['ring2'] }, rhea: { ids: ['ring', 'ring2'], some: ['ring2'] } },
+  'shadcn.alert': { nova: { ids: ['action', 'actionbutton'], settings: ['showAction', 'actionLabel'] }, rhea: { ids: ['action', 'actionbutton'], settings: ['showAction', 'actionLabel'] } },
+}
 const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]
 // Nova's and Rhea's responsive Field look carries a FieldGroup above the Field (`root`), because an `atWidth` follows the `queryWidth` block above it: the Field there is `field`, an id New York's tree (where the Field is the root) does not hold.
 // The one exception: Nova and Rhea have an `xs` item size (`cn-item-size-xs`) that New York's item.tsx does not have, so the size select of shadcn.item and shadcn.item-group has one more option there.
 const NO_XS = new Set(['shadcn.item', 'shadcn.item-group'])
-const shape = (b: BlockDef) => ({
-  looks: b.looks.map((l) => [l.id, ids(l.tree).filter((i) => !(b.id === 'shadcn.field-layout' && l.id === 'responsive' && i === 'field'))]),
-  settings: (b.settings ?? []).map((st) => [
-    st.key,
-    st.type,
-    (st.options ?? []).map((o) => o.value).filter((v) => !(NO_XS.has(b.id) && st.key === 'size' && v === 'xs')),
-    (st.actions ?? []).map((a) => (a.do === 'choose' ? ['choose', Object.keys(a.options).filter((k) => !(NO_XS.has(b.id) && st.key === 'size' && k === 'xs'))] : [a.do, 'path' in a ? a.path : undefined, 'nodes' in a ? a.nodes : undefined])),
-  ]),
-})
+const shape = (b: BlockDef, st: StyleName) => {
+  const only = STYLE_ONLY[b.id]?.[st]
+  return {
+    looks: b.looks.map((l) => [l.id, ids(l.tree).filter((i) => !only?.ids.includes(i) && !(b.id === 'shadcn.field-layout' && l.id === 'responsive' && i === 'field'))]),
+    settings: (b.settings ?? [])
+      .filter((x) => !only?.settings?.includes(x.key))
+      .map((x) => [
+        x.key,
+        x.type,
+        (x.options ?? []).map((o) => o.value).filter((v) => !(NO_XS.has(b.id) && x.key === 'size' && v === 'xs')),
+        (x.actions ?? []).map((a) => (a.do === 'choose' ? ['choose', Object.keys(a.options).filter((k) => !(NO_XS.has(b.id) && x.key === 'size' && k === 'xs'))] : [a.do, 'path' in a ? a.path : undefined, 'nodes' in a ? a.nodes : undefined])),
+      ]),
+  }
+}
 for (const id of CONVERTED)
   for (const s of others)
     test(`${id}: ${s} has New York's node ids and setting paths`, () => {
       const find = (st: StyleName) => makePlugin(st).blocks!.find((b) => b.id === id)!
-      assert.deepEqual(shape(find(s)), shape(find('new-york')))
+      assert.deepEqual(shape(find(s), s), shape(find('new-york'), 'new-york'))
+    })
+
+// What the node ids of STYLE_ONLY promise: they are absent from New York in every look; present in every look of the style that lists them; their descendants are listed too; and no setting writes them, except the settings the entry lists, which write nothing else.
+const nodeOf = (path: string) => path.split('.')[0]
+const writtenIds = (st: NonNullable<BlockDef['settings']>[number]): string[] =>
+  (st.actions ?? []).flatMap((a) => (a.do === 'choose' ? Object.values(a.options).flatMap((o) => Object.keys(o.write ?? {}).map((x) => nodeOf(x))) : a.do === 'show' ? ([a.nodes].flat() as string[]) : 'path' in a ? ([a.path].flat() as string[]).map((x) => nodeOf(x)) : []))
+for (const [id, byStyle] of Object.entries(STYLE_ONLY))
+  for (const [s, only] of Object.entries(byStyle) as [StyleName, { ids: string[]; settings?: string[]; some?: string[] }][])
+    test(`${id}: the style-only nodes of ${s} are leaves of the exception, in every look, and absent from New York`, () => {
+      const here = makePlugin(s).blocks!.find((b) => b.id === id)!
+      const ny = makePlugin('new-york').blocks!.find((b) => b.id === id)!
+      for (const l of ny.looks) assert.deepEqual(ids(l.tree).filter((i) => only.ids.includes(i)), [], `${id} ${l.id}: New York holds a style-only id`)
+      for (const l of here.looks) {
+        const all = ids(l.tree)
+        for (const i of only.ids.filter((x) => !only.some?.includes(x))) assert.ok(all.includes(i), `${id} ${l.id} in ${s} lacks ${i}`)
+        const hold = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(hold)]
+        for (const n of hold(l.tree).filter((x) => only.ids.includes(x.id))) for (const k of (n.children ?? []).flatMap(ids)) assert.ok(only.ids.includes(k), `${id} ${l.id}: ${k} is under style-only ${n.id} and is not listed`)
+      }
+      for (const i of only.some ?? []) assert.ok(here.looks.some((l) => ids(l.tree).includes(i)), `${id} in ${s}: no look holds ${i}`)
+      for (const st of here.settings ?? []) {
+        const writes = writtenIds(st)
+        if (only.settings?.includes(st.key)) assert.deepEqual(writes.filter((w) => !only.ids.includes(w)), [], `${id}: the style-only setting ${st.key} writes a node New York has`)
+        else assert.deepEqual(writes.filter((w) => only.ids.includes(w)), [], `${id}: the setting ${st.key} writes a style-only node and is not listed`)
+      }
+      for (const k of only.settings ?? []) assert.ok(!(ny.settings ?? []).some((x) => x.key === k), `New York has the style-only setting ${k}`)
     })
 
 // A table is typed by its keys: a style without a variant or a size does not compile (the @ts-expect-error lines fail `tsc` when the table type stops asking for every key), and each table holds exactly the keys.
@@ -127,6 +166,20 @@ test('the embedded-button check tells New York\'s button from Nova\'s by its lay
   assert.ok(Object.keys(buttonValues.nova.start).some((k) => !(k in ny)), 'New York\'s button lacks a layer Nova\'s starts with')
   assert.ok(Object.keys(buttonValues.nova.start).every((k) => k in buttonKit('nova').styleOf()), "Nova's button has every one")
 })
+
+// A block that draws an avatar takes the style's (`avatarKit(style)`), not New York's `avatarBlock`. In Nova and Rhea a style's avatar is a Fallback with its 1 px ring (`Edge`) beside it: a Fallback with no Edge next to it is New York's.
+// (This replaces a list of blocks that import avatar.ts: message.ts still imports it, for avatarKit.)
+for (const s of others)
+  test(`${s}: every avatar fallback of every block has its ring`, () => {
+    const bad: string[] = []
+    // the ring is a sibling of the Fallback (the group, the message) or of the Fallback's circle (the avatar)
+    const walk = (id: string, look: string, n: Node, up: Node[]) => {
+      if (n.name === 'Fallback' && ![up[0], up[1]].some((p) => (p?.children ?? []).some((k) => k.name === 'Edge'))) bad.push(`${id} ${look}: ${n.id}`)
+      for (const k of n.children ?? []) walk(id, look, k, [n, ...up])
+    }
+    for (const b of makePlugin(s).blocks ?? []) for (const l of b.looks) walk(b.id, l.id, l.tree, [])
+    assert.deepEqual(bad, [], "a block draws New York's avatar in this style (take avatarKit(style).avatar)")
+  })
 
 test('every style has a table for every converted block', () => {
   for (const s of STYLES) {

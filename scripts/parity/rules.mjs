@@ -120,7 +120,7 @@ export const PREVIEWS = {
   'alert-destructive': have('shadcn.alert', 'with-icon', 'variant=destructive; icon=alert-circle; title; description'),
   'alert-demo': partial('shadcn.alert', 'two alerts (look with-icon, icon=info for one); the other draws lucide circle-check, which core\'s icon table does not hold (nearest: check)'),
   'alert-basic': partial('shadcn.alert', 'draws lucide circle-check (CheckCircle2Icon); core\'s icon table has check, not circle-check'),
-  'alert-action': partial('shadcn.alert', 'an AlertAction button sits at the alert\'s top right: the kit alert has no action slot'),
+  'alert-action': have('shadcn.alert', 'with-icon', 'variant=default; icon=alert-circle; title; description; showAction=show; actionLabel="Undo"', `Nova and Rhea only: the AlertAction (Base's alert-example.tsx: a Button size xs in an absolute div at the top right, the alert's right padding 72); New York's alert has none, so its page and a New York site do not show the action`),
   'alert-colors': partial('shadcn.alert', 'custom amber colours by class (border, bg, text) and lucide triangle-alert: neither is a setting'),
 
   // alert-dialog
@@ -316,7 +316,7 @@ export const PREVIEWS = {
 
   // progress
   'progress-demo': have('shadcn.progress', 'default', 'value=66 (the look grows from 13 on load as the docs demo does); the 60% width is the page container\'s'),
-  'progress-label': partial('shadcn.progress', 'look static draws a label and N% over the bar (label="Upload progress", valueText="66%", value=66), but static is Culm\'s own look, not measured against a Field label row'),
+  'progress-label': have('shadcn.progress', 'static', 'label="Upload progress", valueText="66%", value=66', `the Nova and Rhea static look is Base's ProgressLabel and ProgressValue, measured in exact-progress.<style> (gap progress-tabular-nums: the value's digits are not tabular)`),
 
   // radio-group
   'radio-group-demo': have('shadcn.radio-group', 'default', 'label=""; value=two; the options are Default, Comfortable and Compact', `${FORM}; ${TICK}`),

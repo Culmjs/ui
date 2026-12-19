@@ -4,6 +4,12 @@
   ["data-[state=closed]:animate-accordion-up","data-[state=open]:animate-accordion-down","duration-200","transition-all","transition-transform"],
   ["data-[state=closed]:animate-accordion-up","data-[state=open]:animate-accordion-down","duration-200","transition-all","transition-transform"]
  ],
+ "alert": [
+  [],
+  [],
+  [],
+  []
+ ],
  "alert-dialog": [
   ["transition-all"],
   ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all"]
@@ -19,6 +25,10 @@
  ],
  "alert-dialog-sm-open": [
   ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all"]
+ ],
+ "aspect-ratio": [
+  [],
+  []
  ],
  "attachment": [
   ["transition-all","transition-colors"],
@@ -56,6 +66,56 @@
   ["transition-colors"],
   ["transition-colors"],
   ["animate-spin","transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
+ "avatar": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "badge": [
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"]
+ ],
+ "badge-icon": [
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"]
+ ],
+ "breadcrumb": [
   ["transition-colors"],
   ["transition-colors"],
   ["transition-colors"]
@@ -253,6 +313,13 @@
   [],
   []
  ],
+ "marker": [
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
  "message": [
   ["[button,a]:transition-colors"],
   ["[button,a]:transition-colors"],
@@ -282,12 +349,26 @@
   ["transition-all"],
   ["data-[side=bottom]:slide-in-from-top-2","data-[side=left]:slide-in-from-right-2","data-[side=right]:slide-in-from-left-2","data-[side=top]:slide-in-from-bottom-2","data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","transition-all"]
  ],
+ "progress": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
  "radio-group": [
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
+ ],
+ "separator": [
+  [],
+  []
+ ],
+ "skeleton": [
+  ["animate-pulse"],
+  ["animate-pulse"],
+  ["animate-pulse"]
  ],
  "slider": [
   ["transition-[color,box-shadow]"],
@@ -302,6 +383,10 @@
   [],
   [],
   []
+ ],
+ "spinner": [
+  ["animate-spin"],
+  ["animate-spin"]
  ],
  "switch": [
   ["transition-all","transition-transform"],

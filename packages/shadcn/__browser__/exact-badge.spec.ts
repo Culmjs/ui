@@ -105,3 +105,5 @@ test('shadcn.badge with an icon: the span and the <a> match shadcn at rest and o
   }
   t.diagnostic(out.join(' | '))
 })
+
+test.todo(`gap badge-ring-transition: new-york's badge <a> has transition-[color,box-shadow]; the kit's is core's colour (colour, fill and border), so the focus ring appears at once instead of fading in 150 ms. Nova and Rhea write transition-all, which core's all answers`)

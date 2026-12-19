@@ -72,7 +72,9 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
 }
 
 /** block (or `block@style`) -> class -> the gap's name. A class a block does not answer and that is not here fails. */
+// A key `<block>@<style>` is that style's gap only (the same class is answered in the others).
 const GAPS: Record<string, Record<string, string>> = {
+  'shadcn.badge@new-york': { 'transition-[color,box-shadow]': 'badge-ring-transition' },
   // the menu opens below its trigger (bottom, start) and its submenu to the right: the slides of the other sides are not drawn
   'shadcn.dropdown-menu@nova': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
   'shadcn.dropdown-menu@rhea': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
@@ -92,8 +94,9 @@ for (const style of STYLES) {
   const sheet = motion(style)
   for (const id of CONVERTED) {
     test(`${id} in ${style}: every motion class of its reference page is answered, or its gap is named`, () => {
+      // new-york's avatar-group has no page of its own (v4 has no AvatarGroup): it moves like the avatar
       // a block with no new-york-v4 source has no New York page: its New York table is a copy of the style it names (trace and code-block: Rhea's; questionnaire: Nova's), so that style's cells are the ones it answers
-      const cells = sheet[id.replace('shadcn.', '')] ?? (style === 'new-york' ? motion(NY_COPY_OF[id] ?? 'rhea')[id.replace('shadcn.', '')] : undefined)
+      const cells = sheet[id.replace('shadcn.', '')] ?? (style !== 'new-york' ? undefined : id === 'shadcn.avatar-group' ? sheet.avatar : motion(NY_COPY_OF[id] ?? 'rhea')[id.replace('shadcn.', '')])
       assert.ok(cells, `${dirOf(style)}/motion.json has no cells for ${id}`)
       const def = plugin.blocks!.find((b) => b.id === id)!
       const trees = JSON.stringify(def.looks.map((l) => l.tree))

@@ -1,15 +1,15 @@
 import type { BlockDef, Plugin } from '@culmjs/core'
 import { accordion, accordionKit } from './blocks/accordion.ts'
-import { alertBlock } from './blocks/alert.ts'
-import { aspectRatioBlock } from './blocks/aspect-ratio.ts'
+import { alertBlock, alertKit } from './blocks/alert.ts'
+import { aspectRatioBlock, aspectRatioKit } from './blocks/aspect-ratio.ts'
 import { emptyBlock, emptyKit } from './blocks/empty.ts'
-import { avatarBlock, avatarGroupBlock } from './blocks/avatar.ts'
-import { badge } from './blocks/badge.ts'
+import { avatarBlock, avatarGroupBlock, avatarKit } from './blocks/avatar.ts'
+import { badge, badgeKit } from './blocks/badge.ts'
 import { bubbleBlock, bubbleKit } from './blocks/bubble.ts'
 import { attachmentBlock, attachmentKit } from './blocks/attachment.ts'
 import { attachmentGroupBlock, attachmentGroupKit } from './blocks/attachment-group.ts'
 import { messageBlock, messageKit } from './blocks/message.ts'
-import { breadcrumbBlock } from './blocks/breadcrumb.ts'
+import { breadcrumbBlock, breadcrumbKit } from './blocks/breadcrumb.ts'
 import { button, buttonKit } from './blocks/button.ts'
 import { dropdownMenuBlock, dropdownMenuKit } from './blocks/dropdown-menu.ts'
 import { hoverCardBlock, hoverCardKit } from './blocks/hover-card.ts'
@@ -36,13 +36,13 @@ import { itemBlock, itemKit } from './blocks/item.ts'
 import { itemGroupBlock, itemGroupKit } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
-import { markerBlock } from './blocks/marker.ts'
-import { separator } from './blocks/separator.ts'
+import { markerBlock, markerKit } from './blocks/marker.ts'
+import { separator, separatorKit } from './blocks/separator.ts'
 import { switchBlock, switchKit } from './blocks/switch.ts'
 import { sliderBlock, sliderKit } from './blocks/slider.ts'
-import { skeletonBlock } from './blocks/skeleton.ts'
-import { spinnerBlock } from './blocks/spinner.ts'
-import { progress } from './blocks/progress.ts'
+import { skeletonBlock, skeletonKit } from './blocks/skeleton.ts'
+import { spinnerBlock, spinnerKit } from './blocks/spinner.ts'
+import { progress, progressKit } from './blocks/progress.ts'
 import { table, tableKit } from './blocks/table.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
 import { codeBlockBlock, codeBlockKit } from './blocks/code-block.ts'
@@ -68,9 +68,15 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
     ? {}
     : {
         'shadcn.accordion': accordionKit(style),
+        'shadcn.alert': alertKit(style),
+        'shadcn.aspect-ratio': aspectRatioKit(style),
+        'shadcn.avatar': avatarKit(style).avatar,
+        'shadcn.avatar-group': avatarKit(style).group,
         'shadcn.attachment': attachmentKit(style).block,
         'shadcn.attachment-group': attachmentGroupKit(style),
         'shadcn.bubble': bubbleKit(style).block,
+        'shadcn.badge': badgeKit(style),
+        'shadcn.breadcrumb': breadcrumbKit(style),
         'shadcn.button': buttonKit(style).block,
         'shadcn.button-group': buttonGroupKit(style).block,
         'shadcn.card': cardKit(style),
@@ -93,15 +99,20 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.input-group': inputGroupKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
+        'shadcn.marker': markerKit(style),
         'shadcn.message': messageKit(style),
         'shadcn.native-select': nativeSelectKit(style),
         'shadcn.dropdown-menu': dropdownMenuKit(style),
         'shadcn.hover-card': hoverCardKit(style),
         'shadcn.popover': popoverKit(style),
         'shadcn.tooltip': tooltipKit(style),
+        'shadcn.progress': progressKit(style),
         'shadcn.pagination': paginationKit(style).block,
         'shadcn.radio-group': radioGroupKit(style),
+        'shadcn.separator': separatorKit(style),
+        'shadcn.skeleton': skeletonKit(style),
         'shadcn.slider': sliderKit(style),
+        'shadcn.spinner': spinnerKit(style),
         'shadcn.switch': switchKit(style),
         'shadcn.table': tableKit(style),
         'shadcn.trace': traceKit(style),

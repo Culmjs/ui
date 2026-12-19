@@ -136,12 +136,12 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
     assert.notEqual(zinc?.bg, nova.bg, 'a theme did not repaint the frame')
     await pickSet('scheme', 'dark')
     assert.equal(await until(() => cdp.eval<string>(`${frame('button-default')}.contentDocument.querySelector('.s-site').className`), (c) => c.includes('s-scheme-dark')).then((c) => c.includes('s-scheme-dark')), true, 'the mode did not switch the frame to dark')
-    await go('docs/components/alert/') // another page: the pick is kept
+    await go('docs/components/alert-dialog/') // another page: the pick is kept
     assert.equal(await cdp.eval<string>(`document.getElementById('pick-style').value + '/' + document.getElementById('pick-theme').value + '/' + document.getElementById('pick-scheme').value`), 'nova/shadcn-zinc/dark')
     await loadFrames()
-    const cellOf = await cdp.eval<{ picked: string | null; text: string; src: string }>(`(() => { const c = document.querySelector('article[data-frame="alert-destructive"]'); return { picked: c.dataset.picked ?? null, text: c.querySelector('.pickcap').textContent, src: c.querySelector('iframe').src } })()`)
-    assert.ok(cellOf.src.endsWith('/view/nova/alert-destructive/'))
-    assert.equal(cellOf.picked, 'other', 'an alert not drawn in Nova looks like a built one')
+    const cellOf = await cdp.eval<{ picked: string | null; text: string; src: string }>(`(() => { const c = document.querySelector('article[data-frame="alert-dialog-demo"]'); return { picked: c.dataset.picked ?? null, text: c.querySelector('.pickcap').textContent, src: c.querySelector('iframe').src } })()`)
+    assert.ok(cellOf.src.endsWith('/view/nova/alert-dialog-demo/'))
+    assert.equal(cellOf.picked, 'other', 'an alert dialog not drawn in Nova looks like a built one')
     assert.match(cellOf.text, /Not built in Nova yet/)
     await cdp.eval(`localStorage.removeItem('culm-parity-pick')`)
 

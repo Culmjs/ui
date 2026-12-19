@@ -1,0 +1,11 @@
+<!-- shadcn-ui/ui apps/v4/registry/bases/base/ui/skeleton.tsx at c666d3cf934de461faf5ebfb24717cf06ab3bbd5: each class string with every cn-* name replaced by its @apply list from registry/styles/style-nova.css, merged as cn() merges (tailwind-merge).
+     Skeleton with the size classes the shadcn docs demo gives it (cn() = tailwind-merge: rounded-full and rounded-xl replace the style's radius).
+     Children of the column: 1 line (h-4 w-[250px]); 2 circle (size-12 rounded-full); 3 card (h-[125px] w-[250px] rounded-xl). animate-pulse is the Tailwind utility (the page is shot twice: paused at the first frame and 1000 ms in).
+     Made by gate/build-style-reference.ts; do not edit by hand. -->
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <div data-slot="skeleton" class="bg-muted rounded-md animate-pulse h-4 w-[250px]"></div>
+    <div data-slot="skeleton" class="bg-muted animate-pulse size-12 rounded-full"></div>
+    <div data-slot="skeleton" class="bg-muted animate-pulse h-[125px] w-[250px] rounded-xl"></div>
+  </div>
+</main>
