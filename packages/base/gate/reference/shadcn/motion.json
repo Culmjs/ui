@@ -105,6 +105,14 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "checkbox": [
+  ["transition-shadow"],
+  ["transition-none","transition-shadow"],
+  ["transition-shadow"],
+  ["transition-shadow"],
+  ["transition-none","transition-shadow"],
+  ["transition-none","transition-shadow"]
+ ],
  "field": [
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
@@ -162,6 +170,19 @@
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
  ],
+ "radio-group": [
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"]
+ ],
+ "slider": [
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"]
+ ],
  "sonner": [
   [],
   [],
@@ -169,6 +190,14 @@
   [],
   [],
   []
+ ],
+ "switch": [
+  ["transition-all","transition-transform"],
+  ["transition-all","transition-transform"],
+  ["transition-all","transition-transform"],
+  ["transition-all","transition-transform"],
+  ["transition-all","transition-transform"],
+  ["transition-all","transition-transform"]
  ],
  "table": [
   ["transition-colors"],

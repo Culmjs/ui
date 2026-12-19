@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 124,
-   "partial": 359,
-   "missing": 416,
+   "have": 134,
+   "partial": 357,
+   "missing": 408,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 108,
+    "have": 115,
     "partial": 309,
-    "missing": 235
+    "missing": 228
    },
    "component": {
-    "have": 16,
-    "partial": 25,
-    "missing": 25,
+    "have": 19,
+    "partial": 23,
+    "missing": 24,
     "not-applicable": 1
    },
    "ai-element": {
@@ -4137,7 +4137,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "four rows: the second starts checked (no checked setting, gap checked-attribute), two have a description under the label, and the last sits in a bordered choice card",
+   "note": "four rows: the second starts checked (checked=true), two have a description under the label, and the last sits in a bordered choice card",
    "style": "nova"
   },
   {
@@ -4162,9 +4162,11 @@
    "status": "have",
    "look": "default",
    "settings": "label=\"Accept terms and conditions\"; invalid=true",
-   "note": "a control goes inside a form (core refuses one outside it); the kit draws the browser's own control (gap native-appearance), not shadcn's drawn one",
+   "note": "a control goes inside a form (core refuses one outside it); the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -4190,9 +4192,11 @@
    "status": "have",
    "look": "default",
    "settings": "label=\"Accept terms and conditions\"",
-   "note": "a control goes inside a form (core refuses one outside it); the kit draws the browser's own control (gap native-appearance), not shadcn's drawn one",
+   "note": "a control goes inside a form (core refuses one outside it); the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -4243,9 +4247,11 @@
    "status": "have",
    "look": "default",
    "settings": "label=\"Enable notifications\"; disabled=true",
-   "note": "a control goes inside a form (core refuses one outside it); the kit draws the browser's own control (gap native-appearance), not shadcn's drawn one",
+   "note": "a control goes inside a form (core refuses one outside it); the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -4271,7 +4277,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "four checkboxes under a label legend; the first two start checked: the kit checkbox has no checked setting (gap checked-attribute)",
+   "note": "four checkboxes under a label legend; the first two start checked (checked=true); the kit draws each box as its own field, not under a legend",
    "style": "nova"
   },
   {
@@ -4296,7 +4302,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a checkbox in each header and row cell of a table, the first row selected and checked: the kit table cells hold text only, and the checkbox has no checked setting (gap checked-attribute)",
+   "note": "a checkbox in each header and row cell of a table, the first row selected and checked: the kit table cells hold text only",
    "style": "nova"
   },
   {
@@ -7367,7 +7373,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs slider (no kit block) beside shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator",
+   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.slider. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -7422,7 +7428,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "checkboxes that start checked (no checked setting, gap checked-attribute), horizontal Fields with a description beside a checkbox, and a FieldSeparator between the two sets",
+   "note": "checkboxes that start checked (checked=true), horizontal Fields with a description beside a checkbox, and a FieldSeparator between the two sets",
    "style": "nova"
   },
   {
@@ -7447,7 +7453,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a radio group whose 'Monthly' item starts checked: the kit radio group has no checked state (gap checked-attribute) and draws one label, not three items",
+   "note": "a radio group whose 'Monthly' item starts checked (value=): the kit radio group draws one label, not three items",
    "style": "nova"
   },
   {
@@ -7472,7 +7478,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Switch beside its label: the kit switch is a browser tick box, not a track and thumb (core has no switch)",
+   "note": "a Switch beside its label inside a Field: the switch is shadcn.switch, the arrangement is field-layout's",
    "style": "nova"
   },
   {
@@ -7497,7 +7503,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "radio items inside bordered label cards, the first checked: no checked state (gap checked-attribute) and no bordered choice card",
+   "note": "radio items inside bordered label cards, the first checked (value=): no bordered choice card",
    "style": "nova"
   },
   {
@@ -7522,7 +7528,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a checkbox that starts checked and disabled, a description holding a link, and a FieldSeparator: no checked setting (gap checked-attribute), and the kit description holds text only",
+   "note": "a checkbox that starts checked and disabled (checked=true, disabled=true), a description holding a link, and a FieldSeparator: the kit description holds text only",
    "style": "nova"
   },
   {
@@ -9317,9 +9323,11 @@
    "status": "have",
    "look": "default",
    "settings": "label=\"Accept terms and conditions\"",
-   "note": "the Label page's preview is a checkbox with its label; a control goes inside a form (core refuses one outside it); the kit draws the browser's own control (gap native-appearance), not shadcn's drawn one",
+   "note": "the Label page's preview is a checkbox with its label; a control goes inside a form (core refuses one outside it); the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -10052,7 +10060,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, input-group; parts the kit lacks: dropdown-menu, slider, tooltip",
+   "note": "no block; kit inventory tier: island; parts the kit has: button, card, input-group, slider; parts the kit lacks: dropdown-menu, tooltip",
    "style": "rhea"
   },
   {
@@ -10831,7 +10839,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs slider (no kit block) beside shadcn.progress",
+   "note": "a composition of shadcn.progress, shadcn.slider. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -11278,11 +11286,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.radio-group",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the \"Comfortable\" radio starts checked: the kit has no checked state (gap checked-attribute)",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"\"; value=two; the options are Default, Comfortable and Compact",
+   "note": "a control goes inside a form (core refuses one outside it); the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "radio-group-description",
@@ -11306,7 +11319,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "three items each with a description, the second checked: the kit radio group draws one label and has no checked state (gap checked-attribute)",
+   "note": "three items each with a description, the second checked (value=): the kit radio group draws one label, not an item each with a description",
    "style": "nova"
   },
   {
@@ -11331,7 +11344,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "three radio items inside bordered cards with a title and a description, the first checked: no checked state (gap checked-attribute) and no choice card",
+   "note": "three radio items inside bordered cards with a title and a description, the first checked (value=): no bordered choice card",
    "style": "nova"
   },
   {
@@ -11356,7 +11369,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a legend, a description and three items, the first checked: the kit radio group draws one label and has no checked state (gap checked-attribute)",
+   "note": "a legend, a description and three items, the first checked (value=): the kit radio group draws one label, not a legend and a description",
    "style": "nova"
   },
   {
@@ -11378,11 +11391,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.radio-group",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the second radio starts checked and the group is disabled by item: no checked state (gap checked-attribute)",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"\"; value=two; disabled=true; the options are Default, Comfortable and Compact",
+   "note": "a control goes inside a form (core refuses one outside it); the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "radio-group-invalid",
@@ -11406,7 +11424,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "three invalid items, the first checked: the kit radio group draws one label and has no checked state (gap checked-attribute)",
+   "note": "three invalid items, the first checked (value=; invalid=true): the kit radio group draws one label, not a legend",
    "style": "nova"
   },
   {
@@ -11449,11 +11467,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.radio-group",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.radio-group; 0 of 7 previews drawn today; first preview radio-group-demo is partial",
-   "style": "nova"
+   "note": "shadcn.radio-group; 2 of 7 previews drawn today; first preview radio-group-demo is have",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "resizable-demo",
@@ -12445,11 +12468,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.slider",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: script-free",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "value=50; min=0; max=100; step=1; the track draws no filled range (gap range-input) and the label is the block's own",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "slider-range",
@@ -12470,10 +12498,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.slider",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: script-free",
+   "note": "two thumbs, 25 and 50, with the range between them filled: a range input has one thumb and draws no filled range (gap range-input)",
    "style": "nova"
   },
   {
@@ -12495,10 +12523,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.slider",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: script-free",
+   "note": "three thumbs at 10, 20 and 70: a range input has one thumb (gap range-input)",
    "style": "nova"
   },
   {
@@ -12520,10 +12548,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.slider",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: script-free",
+   "note": "two vertical sliders, 40 high: core draws a range input horizontally only (gap range-input)",
    "style": "nova"
   },
   {
@@ -12545,10 +12573,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.slider",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: script-free; parts the kit has: label",
+   "note": "two thumbs from 0.3 to 0.7 in steps of 0.1 and the value read out beside the label: one thumb, and the readout is page script (gap range-input)",
    "style": "nova"
   },
   {
@@ -12570,11 +12598,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.slider",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: script-free",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "value=50; max=100; step=1; disabled=true; the track draws no filled range (gap range-input)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "slider-rtl",
@@ -12595,10 +12628,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.slider",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: script-free",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -12616,11 +12649,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.slider",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: script-free",
-   "style": "nova"
+   "note": "shadcn.slider; 2 of 7 previews drawn today; first preview slider-demo is have",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sonner-demo",
@@ -12994,11 +13032,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.switch",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the kit switch is a browser tick box, not shadcn's track and thumb (core has no switch); label=\"Airplane Mode\" exists",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Airplane Mode\"",
+   "note": "a control goes inside a form (core refuses one outside it); the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "switch-description",
@@ -13022,7 +13065,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Switch beside a title and a description: the kit switch is a browser tick box, not a track and thumb (core has no switch)",
+   "note": "a Switch beside a title and a description: the kit switch has one label, not a title and a description",
    "style": "nova"
   },
   {
@@ -13047,7 +13090,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "two Switch rows in bordered cards, the second on: the kit switch is a browser tick box (core has no switch), has no checked state and no card",
+   "note": "two Switch rows in bordered cards, the second on (checked=true): no bordered choice card",
    "style": "nova"
   },
   {
@@ -13069,11 +13112,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.switch",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "disabled=true exists, but the kit draws a tick box, not a track and thumb",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Airplane Mode\"; disabled=true",
+   "note": "a control goes inside a form (core refuses one outside it); the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "switch-invalid",
@@ -13097,7 +13145,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an invalid Switch beside a title and description: the kit switch is a browser tick box, not a track and thumb (core has no switch)",
+   "note": "an invalid Switch beside a title and description (invalid=true): the kit switch has one label, not a title and a description",
    "style": "nova"
   },
   {
@@ -13119,11 +13167,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.switch",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the kit has no sm size and draws a tick box",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "two switches side by side: size=default and size=sm",
+   "note": "a control goes inside a form (core refuses one outside it); the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "switch-rtl",
@@ -13165,11 +13218,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.switch",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.switch; 0 of 7 previews drawn today; first preview switch-demo is partial",
-   "style": "nova"
+   "note": "shadcn.switch; 3 of 7 previews drawn today; first preview switch-demo is have",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "table-demo",
@@ -16947,7 +17005,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the field example field-checkbox, which this page also shows. checkboxes that start checked (no checked setting, gap checked-attribute), horizontal Fields with a description beside a checkbox, and a FieldSeparator between the two sets",
+   "note": "This is the field example field-checkbox, which this page also shows. checkboxes that start checked (checked=true), horizontal Fields with a description beside a checkbox, and a FieldSeparator between the two sets",
    "style": "new-york"
   },
   {
@@ -17009,7 +17067,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the field example field-choice-card, which this page also shows. radio items inside bordered label cards, the first checked: no checked state (gap checked-attribute) and no bordered choice card",
+   "note": "This is the field example field-choice-card, which this page also shows. radio items inside bordered label cards, the first checked (value=): no bordered choice card",
    "style": "new-york"
   },
   {
@@ -17509,7 +17567,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-checkbox.tsx (styleName new-york-v4).",
+   "note": "a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the first boxes start checked (checked=true); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-checkbox.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17537,7 +17595,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-radiogroup.tsx (styleName new-york-v4).",
+   "note": "a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the first boxes start checked (checked=true); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-radiogroup.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17565,7 +17623,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is a browser tick box (core has no switch); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-switch.tsx (styleName new-york-v4).",
+   "note": "a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is the drawn one (shadcn.switch); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-switch.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17824,7 +17882,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-checkbox.tsx (styleName new-york-v4).",
+   "note": "a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the first boxes start checked (checked=true); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-checkbox.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17852,7 +17910,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-radiogroup.tsx (styleName new-york-v4).",
+   "note": "a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the first boxes start checked (checked=true); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-radiogroup.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -17880,7 +17938,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is a browser tick box (core has no switch); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-switch.tsx (styleName new-york-v4).",
+   "note": "a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is the drawn one (shadcn.switch); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-switch.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -18078,7 +18136,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-checkbox.tsx (styleName new-york-v4).",
+   "note": "a Card with a group of checkboxes, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the first boxes start checked (checked=true); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-checkbox.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -18106,7 +18164,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; checked state is missing (gap checked-attribute); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-radiogroup.tsx (styleName new-york-v4).",
+   "note": "a Card with a radio group, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the first boxes start checked (checked=true); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-radiogroup.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -18134,7 +18192,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is a browser tick box (core has no switch); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-switch.tsx (styleName new-york-v4).",
+   "note": "a Card with a switch, a header, and Reset and Submit buttons in its footer: the kit card has no content slot, so the fields cannot sit inside it; the kit switch is the drawn one (shadcn.switch); the page also shows the submitted values in a toast (no toast block) Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-switch.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",

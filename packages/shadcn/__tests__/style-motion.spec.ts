@@ -45,6 +45,10 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   if (c === 'transition-opacity') return transition('opacity')
   // the code-block's floating actions: an opacity transition on the actions, shown by the block's `hover` trigger (pointer or focus inside)
   if (c === '[[data-slot=code-block]>&]:transition-opacity') return transition('opacity') && trees.includes('"on":"hover"')
+  // transition-shadow (the checkbox of new-york and rhea): the kit writes `all` 150 ms on the control (core's `colour` has no box-shadow), so the border and the fill ease too, where shadcn's change at once
+  if (c === 'transition-shadow') return transition('all')
+  // the switch's thumb (transition-transform): core slides it as the `margin-inline-start` of the thumb with the node's own transition (`all`), so it is the switch's `transition-all`, same duration
+  if (c === 'transition-transform' && trees.includes('"input":"switch"')) return transition('all')
   // the accordion chevron (transition-transform duration-200): core's `turn` on the summary icon, `markerMs` ms (its curve is CSS ease, shadcn's cubic-bezier(0.4,0,0.2,1): gap accordion-trigger-motion)
   if (c === 'transition-transform') return transition('transform') || (trees.includes('"turn":true') && trees.includes(`"markerMs":${duration}`))
   if (/^duration-\d+$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
@@ -59,6 +63,8 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
 const GAPS: Record<string, Record<string, string>> = {
   // the panel's height slide: core has no height transition on a hidden node (the detail fades in instead, 200 ms)
   'shadcn.trace': { 'transition-[height]': 'trace-content-slide' },
+  // the slider's thumb ring that fades in on hover and focus (transition-[color,box-shadow]): core's thumb has a fixed 2 px ring and no hover or focus layer
+  'shadcn.slider': { 'transition-[color,box-shadow]': 'slider-thumb' },
 }
 /** block -> class -> why it does not apply (not a gap: nothing is missing). The message holds shadcn's bubble, whose content is `[button,a]:transition-colors` when it is a link; a message's bubble is never a link (shadcn.bubble's link look is the one that is). */
 const NOT_APPLICABLE: Record<string, Record<string, string>> = { 'shadcn.message': { '[button,a]:transition-colors': 'a message bubble is not a link' } }
