@@ -1062,7 +1062,7 @@ export async function build(style: PageStyle, component: string, opts: { src: st
   const dirOf = ny ? 'new-york-v4/ui' : `bases/${flavour}/ui`
   // a component new-york-v4 has no file for (the toast) is read from the Base file, with `nyRules` for its `cn-*` names
   const dirFor = (name: string) => (ny && !existsSync(join(registry, `${dirOf}/${name}.tsx`)) ? `bases/${flavour}/ui` : dirOf)
-  const source = `${dirFor(entry.source ?? component.replace(/-open$/, ''))}/${entry.source ?? component.replace(/-open$/, '')}.tsx`
+  const source = `${dirFor(entry.source ?? component)}/${entry.source ?? component}.tsx`
   const noNy = ny && source.startsWith('bases/') ? `\n     new-york-v4 has no ${component}.tsx (a deliberate choice, not a gap): this is the Base file, with ${Object.entries(entry.nyRules ?? {}).map(([k, v]) => `${k} = ${v}`).join(', ') || 'no style rules'} where a style would put its own (the numbers are a choice, not shadcn's).` : ''
   const head = `<!-- ${entry.from ?? `shadcn-ui/ui apps/v4/registry/${source} at ${PIN}: each class string ${ny ? '' : `with every cn-* name replaced by its @apply list from registry/styles/style-${style}.css, `}merged as cn() merges (tailwind-merge).`}
      ${entry.note}${noNy}
@@ -1134,6 +1134,7 @@ PAGES.drawer = {
 }
 PAGES['drawer-open'] = {
   note: `The open drawer, the docs demo's content (drawer-demo.tsx: Move Goal, a stepper, the chart below, Submit and Cancel). R7 (owner-accepted): static markup with the open attributes; the tw-animate-css classes and vaul's slide come from stylesheets the page does not have, so it shows the end state. The markup is vaul's (New York, Nova) or Base UI's (Rhea) at rest; the two portal parts sit in the column, as fixed boxes, so each is a cell. The chart is recharts' output worked out by hand (DRAWER_GOALS, drawerBars). Children of the column: 1 the trigger, 2 the overlay, 3 the content (Rhea: the viewport that holds the popup).`,
+  source: 'drawer',
   flavour: { nova: 'radix', rhea: 'base' },
   page: drawerPage(true),
 }
@@ -1172,6 +1173,7 @@ PAGES.menubar = {
 }
 PAGES['menubar-open'] = {
   note: 'The menubar with File open: children 1 the menubar (File expanded), 2 the content in the wrapper Radix or Base UI portals it into (fixed, translated to the trigger less 4 px across and 8 px below its bottom). R7: static markup with the open attributes; the animation classes draw nothing here.',
+  source: 'menubar',
   flavour: { nova: 'base', rhea: 'base' },
   page: menubarPage(true),
 }
@@ -1219,6 +1221,7 @@ PAGES['navigation-menu'] = {
 }
 PAGES['navigation-menu-open'] = {
   note: "The navigation menu with Getting started open: children 1 the navigation menu (its viewport, in Radix, is inside the root under the list; Base UI's positioner is a fixed sibling cell). R7: static markup with the open attributes; the animation classes draw nothing here.",
+  source: 'navigation-menu',
   flavour: { nova: 'base', rhea: 'base' },
   page: navPage(true),
 }
