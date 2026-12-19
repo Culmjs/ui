@@ -31,8 +31,6 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   // the curve is Tailwind's default (cubic-bezier(0.4, 0, 0.2, 1), core's `smooth`) unless the cell names one: `ease-*` classes are unknown here and fail
   const transition = (what: string) => !cell.some((x) => /^ease-/.test(bare(x))) && trees.includes(`"transition":{"what":"${what}","ms":${duration},"ease":"smooth"`)
   if (c === 'transition-none') return true // nothing moves
-  // `animate-none!` (a translucent menu, cn-menu-translucent): the opening classes of the same cell are switched off, so the block must have no opening
-  if (cell.some((x) => bare(x) === 'animate-none!') && /^(animate-|fade-|zoom-|slide-|duration-)/.test(c)) return !trees.includes('"opening":true')
   // the toast (Base UI): its card slides in and out in 500 ms, `[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),...]` (the kit: `transform` 500 ms `out` with `opening` on the layer; core's curves have no 0.22,1,0.36,1: gap toast-ease)
   const slides = cell.some((x) => x.startsWith('[transition:transform_500ms'))
   if (slides && (c.startsWith('[transition:transform_500ms') || c.startsWith('ease-[cubic-bezier(0.22,1,0.36,1)]'))) return trees.includes('"transition":{"what":"transform","ms":500,"ease":"out","opening":true}')
@@ -68,8 +66,9 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
 /** block (or `block@style`) -> class -> the gap's name. A class a block does not answer and that is not here fails. */
 const GAPS: Record<string, Record<string, string>> = {
   // the menu opens below its trigger (bottom, start) and its submenu to the right: the slides of the other sides are not drawn
-  // (nova's and rhea's menu is animate-none!: nothing opens there, so every slide is answered by having no opening)
-  'shadcn.dropdown-menu@new-york': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides' },
+  'shadcn.dropdown-menu@nova': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
+  'shadcn.dropdown-menu@rhea': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
+  'shadcn.dropdown-menu': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides' },
   // the slider's thumb ring that fades in on hover and focus (transition-[color,box-shadow]): core's thumb has a fixed 2 px ring and no hover or focus layer
   'shadcn.slider': { 'transition-[color,box-shadow]': 'slider-thumb' },
 }
@@ -93,7 +92,7 @@ for (const style of STYLES) {
           seen.add(cls)
           if (answers(cls, cell, trees, writes) !== true) unanswered.add(cls)
         }
-      const named = { ...(GAPS[`${id}@${style}`] ?? GAPS[id]), ...NOT_APPLICABLE[id] }
+      const named = { ...GAPS[id], ...GAPS[`${id}@${style}`], ...NOT_APPLICABLE[id] }
       assert.deepEqual([...unanswered].filter((c) => !named[c]).sort(), [], `${id} in ${style}: the block does not answer these motion classes of the reference page (or this table does not know them: add an answer to answers() or a GAPS entry with the gap's name)`)
       for (const c of Object.keys(named)) assert.ok(unanswered.has(c), `${id} in ${style}: GAPS names ${c}, which is answered or not on the page: remove the entry`)
     })

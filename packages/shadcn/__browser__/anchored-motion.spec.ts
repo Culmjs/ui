@@ -94,28 +94,16 @@ const BLOCKS: [block: string, way: Way, ms: Record<StyleName, number | 0>][] = [
   ['shadcn.popover', click, { 'new-york': 150, nova: 100, rhea: 100 }],
   ['shadcn.hover-card', hover, { 'new-york': 150, nova: 100, rhea: 100 }],
   ['shadcn.tooltip', hover, { 'new-york': 150, nova: 150, rhea: 150 }],
-  // nova's and rhea's menu is `animate-none!` (cn-menu-translucent): it appears and goes at once
-  ['shadcn.dropdown-menu', click, { 'new-york': 150, nova: 0, rhea: 0 }],
+  // the menu and its submenu open like a popover: `duration-100` in nova and rhea (their translucent `animate-none!` menu is the opt-in menuColor, not the default)
+  ['shadcn.dropdown-menu', click, { 'new-york': 150, nova: 100, rhea: 100 }],
 ]
 
 for (const style of STYLES)
   for (const [block, way, lengths] of BLOCKS) {
     const ms = lengths[style]
-    test(`${style} ${block}: opens ${ms ? `part-way ${Math.round(ms / 2)} ms into ${ms} ms on core's out curve` : 'at once (the menu is animate-none!)'}, closes the same way, and under reduced motion at once`, { timeout: 180_000 }, async () => {
+    test(`${style} ${block}: opens part-way ${Math.round(ms / 2)} ms into ${ms} ms on core's out curve, closes the same way, and under reduced motion at once`, { timeout: 180_000 }, async () => {
       await withPage(style, block, 'default', {}, async (page) => {
         assert.equal(await display(page), 'none', 'closed at first')
-        if (!ms) {
-          await way.open(page)
-          await wait(50)
-          const open = await page.eval<Seen>(READ)
-          assert.equal(open.display === 'none', false, 'shown at once')
-          assert.deepEqual(open.anims, [], 'nothing animates')
-          assert.equal(open.opacity, 1)
-          await way.close(page)
-          await wait(50)
-          assert.equal(await display(page), 'none', 'hidden at once')
-          return
-        }
         const at = Math.round(ms / 2)
         const opening = await frozen(page, () => way.open(page), at)
         assert.ok(opening.anims.length > 0, 'the opening animates')
@@ -145,6 +133,44 @@ for (const style of STYLES)
       })
     })
   }
+
+
+/** A pointer path of real mouse moves, `step` px at a time (1 to 4), from one point to another. */
+async function walk(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, step: number) {
+  const d = Math.hypot(to.x - from.x, to.y - from.y)
+  const n = Math.max(1, Math.ceil(d / step))
+  for (let i = 1; i <= n; i++) {
+    await page.hover(from.x + ((to.x - from.x) * i) / n, from.y + ((to.y - from.y) * i) / n)
+    await wait(6)
+  }
+}
+const lookIds = (style: StyleName, block: string) => {
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  return plugin.blocks!.find((b) => b.id === block)!.looks.map((l) => l.id)
+}
+
+// the pointer crosses from the trigger into the card or the bubble along a stepped path (1 to 4 px per event), in every placement: the gap between them is inside the hovered panel (a margin is in neither box and closes it)
+for (const style of STYLES)
+  for (const block of ['shadcn.hover-card', 'shadcn.tooltip'])
+    test(`${style} ${block}: a stepped pointer path from the trigger into the panel keeps it open, in every placement`, { timeout: 600_000 }, async () => {
+      for (const [i, look] of lookIds(style, block).entries())
+        await withPage(style, block, look, {}, async (page) => {
+          const t = await centre(page, TRIGGER)
+          await page.hover(t.x, t.y)
+          await wait(300)
+          assert.equal(await shown(page), 'on', `${look}: hover shows`)
+          const card = await centre(page, `${PANEL} > :first-child`)
+          const step = (i % 4) + 1
+          await walk(page, t, card, step)
+          await wait(300)
+          assert.equal(await shown(page), 'on', `${look}: still open on the card after a ${step} px path`)
+          await page.hover(2, 2)
+          await wait(300)
+          assert.equal(await shown(page), 'off', `${look}: off both: closed`)
+        })
+    })
 
 // ---------- behaviour ----------
 for (const style of STYLES) {
@@ -187,19 +213,6 @@ for (const style of STYLES) {
         await page.eval('document.activeElement.blur()')
         await wait(300)
         assert.equal(await shown(page), 'off', 'blur hides')
-        if (block === 'shadcn.hover-card') {
-          // from the trigger into the card, across the 4 px between them: it stays open, and closes once the pointer is off both
-          await hover.open(page)
-          await wait(300)
-          const card = await centre(page, PANEL)
-          await page.hover(card.x, card.y)
-          await wait(400)
-          assert.equal(await shown(page), 'on', 'the pointer on the card keeps it open')
-          assert.notEqual(await display(page), 'none')
-          await page.hover(2, 2)
-          await wait(400)
-          assert.equal(await shown(page), 'off', 'off both: closed')
-        }
       })
     })
 
@@ -225,9 +238,9 @@ for (const style of STYLES) {
       await wait(400)
       assert.notEqual(await subDisplay(), 'none', 'hovering the sub-trigger opens the submenu')
       const q = await centre(page, `${subPanel} > :nth-child(1)`)
-      await page.hover(q.x, q.y)
+      await walk(page, s, q, 2)
       await wait(400)
-      assert.notEqual(await subDisplay(), 'none', 'the pointer on the submenu keeps it open')
+      assert.notEqual(await subDisplay(), 'none', 'the pointer on the submenu keeps it open (a 2 px path from its row)')
       await page.hover(p.x, p.y)
       await wait(400)
       assert.equal(await subDisplay(), 'none', 'back on another item: the submenu closes')

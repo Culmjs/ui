@@ -33,6 +33,8 @@ const HOOKS = new Set([
   // the attachment's icon media and its action (a Button with its own classes) have no rule in nova or rhea
   'cn-attachment-media-variant-icon', 'cn-attachment-action',
 ])
+/** Markers the shadcn CLI removes for the default `menuColor` ("default", registry/config.ts: the default of every preset): `cn-menu-translucent` (and its aria twin) is the opt-in translucent menu, with `animate-none!`; the default menu is opaque and animated. Every component that carries it (dropdown-menu, select, combobox, context-menu, menubar) is read as the default. */
+const REMOVED = new Set(['cn-menu-translucent', 'cn-menu-translucent-aria'])
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
 const MARKERS = /^(group|peer|@container)(\/|$)/
@@ -256,6 +258,7 @@ export function expand(classes: string, t: Tools): string {
   const out: string[] = []
   for (const tok of classes.split(/\s+/).filter(Boolean)) {
     if (!tok.startsWith('cn-')) out.push(tok)
+    else if (REMOVED.has(tok)) continue
     else if (t.rules.has(tok)) out.push(siteOrder(t.rules.get(tok)!))
     else if (HOOKS.has(tok)) t.dropped.add(tok)
     else throw new Error(`${tok} has no rule in the style and is not a known hook`)

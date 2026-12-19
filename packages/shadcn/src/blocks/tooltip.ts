@@ -13,9 +13,11 @@ export function tooltipKit(style: StyleName): BlockDef {
   const v = tooltipValues[style]
   const { styleOf } = buttonKit(style)
   const tree = (side: Side): Node => {
-    const at = place(side, 'center', v.offset)
+    const at = place(side, 'center', v.offset, true)
     // the arrow's centre is 2 px inside the edge that faces the trigger, on the tooltip's middle; its 10 px box is centred there by the margin
-    const inside = 2
+    const inside = side === 'left' || side === 'right' ? v.inside : 2
+    // rhea's `translate-x-[-1.5px]`: a half pixel is not a margin (snapped), so it is a move towards the bubble
+    const nudge = v.nudge && (side === 'left' || side === 'right') ? { x: { n: side === 'left' ? -v.nudge : v.nudge, unit: 'px' as const }, y: { n: 0, unit: 'px' as const } } : undefined
     const at50 = { n: 50, unit: '%' as const }
     const pct = (n: number) => ({ n, unit: '%' as const })
     const zero = { n: 0, unit: 'px' as const }
@@ -36,32 +38,32 @@ export function tooltipKit(style: StyleName): BlockDef {
       children: [
         { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Hover' }, style: styleOf('outline') },
         {
+          // the placed box: transparent, the gap to the trigger is its padding (the pointer crosses it over the hovered panel), and it carries the opening
           id: 'panel',
-          kind: 'row',
+          kind: 'column',
           name: 'Content',
           slot: {},
           style: {
-            base: {
-              ...at.base,
-              width: 'fit',
-              padding: [6, 12, 6, 12],
-              radius: v.radius,
-              bg: c('foreground'),
-              color: c('background'),
-              size: 12,
-              lineHeight: 16 / 12,
-              transition: { what: 'all', ms: v.ms, ease: 'out', opening: true },
-            },
+            base: { ...at.base, width: 'fit', ...(v.maxWidth ? { maxWidth: { n: v.maxWidth, unit: 'px' as const } } : {}), transition: { what: 'all', ms: v.ms, ease: 'out', opening: true } },
             when: [{ state: 'shown', is: 'on', decl: at.shown }],
           },
           children: [
-            { id: 'text', kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: 'Add to library' }] }, style: { base: { margin: 0, nowrap: true } } },
             {
-              id: 'arrow',
-              kind: 'column',
-              name: 'Arrow',
+              id: 'bubble',
+              kind: 'row',
+              name: 'Bubble',
               slot: {},
-              style: { base: { position: 'absolute', z: 50, inset: edge.inset, margin: edge.margin, width: { n: 10, unit: 'px' }, height: { n: 10, unit: 'px' }, radius: 2, bg: c('foreground'), rotate: 45 } },
+              style: { base: { position: 'relative', width: 'fit', padding: [6, 12, 6, 12], radius: v.radius, bg: c('foreground'), color: c('background'), size: 12, lineHeight: 16 / 12 } },
+              children: [
+                { id: 'text', kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: 'Add to library' }] }, style: { base: { margin: 0 } } },
+                {
+                  id: 'arrow',
+                  kind: 'column',
+                  name: 'Arrow',
+                  slot: {},
+                  style: { base: { position: 'absolute', z: 50, inset: edge.inset, margin: edge.margin, width: { n: 10, unit: 'px' }, height: { n: 10, unit: 'px' }, radius: 2, bg: c('foreground'), rotate: 45, ...(nudge ? { move: nudge } : {}) } },
+                },
+              ],
             },
           ],
         },

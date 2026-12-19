@@ -18,6 +18,9 @@ export const refPage = (style: StyleName, name: string) => buildReference(readFi
 /** `main > div > :nth-child(n)`: the n-th cell of the page's column (the reference's wrapper, the kit's block). */
 export const nth = (n: number) => `main > div > :nth-child(${n})`
 
+/** The card inside the placed box of a hover card or a tooltip (the kit's panel is a transparent frame with the card as its first child; the reference's content has a `-content` slot): one selector for both pages. */
+export const card = (n: number) => `${nth(n)} > [data-slot$=-content], ${nth(n)} > :nth-child(2) > :first-child`
+
 export type PopupCell = {
   name: string
   /** one selector for both pages: `reference, culm` (only one of them matches on a page) */

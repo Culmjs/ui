@@ -170,7 +170,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.toast', 'close', 'trigger'),
       ...allowParts('tap-target', 'shadcn.sonner', 'action', 'trigger'),
       // popover, hover-card, tooltip and dropdown-menu (W2 n2): the demo triggers are 36 px outline buttons (shadcn's own size). Each panel is drawn beside its trigger, as shadcn's `absolute` panel is (no flow box of its own), so it reaches
-      // past the block's box and, on a phone, past the screen (core has no anchor to flip or shift it: gap popup-anchor); the tooltip's arrow is a 10 px rotated square half out of the bubble, and the muted shortcut text is 3.6:1
+      // past the block's box and, on a phone, past the screen (core has no anchor to flip or shift it: gap popup-anchor); the tooltip's arrow is a 10 px rotated square half out of the bubble; the disabled rows of the menu ("Activity Bar", "API") are drawn at 50 % opacity, 3.6:1
       ...allowParts('tap-target', 'shadcn.popover', 'trigger'),
       ...allowParts('tap-target', 'shadcn.hover-card', 'trigger'),
       ...allowParts('tap-target', 'shadcn.tooltip', 'trigger'),
@@ -178,12 +178,12 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('overflow', 'shadcn.popover', 'panel'),
       ...allowParts('overflow', 'shadcn.hover-card', 'panel'),
       ...allowParts('overflow', 'shadcn.tooltip', 'panel', 'arrow'),
-      ...allowParts('overflow', 'shadcn.dropdown-menu', 'panel1'),
+      ...allowParts('overflow', 'shadcn.dropdown-menu', 'panel'),
       ...allowParts('off-screen', 'shadcn.popover', 'panel'),
       ...allowParts('off-screen', 'shadcn.hover-card', 'panel'),
-      ...allowParts('off-screen', 'shadcn.dropdown-menu', 'panel1'),
+      ...allowParts('off-screen', 'shadcn.dropdown-menu', 'panel'),
       ...allowParts('overlap', 'shadcn.tooltip', 'arrow', 'text'),
-      ...allowParts('contrast', 'shadcn.dropdown-menu', 't8', 't39'),
+      ...allowParts('contrast', 'shadcn.dropdown-menu', 'tactivitybar', 'tapi'),
       // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
       ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),
       ...allowParts('overlap', 'shadcn.avatar', 'badge', 'circle'),

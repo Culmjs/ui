@@ -70,13 +70,12 @@ export function popoverKit(style: StyleName): BlockDef {
     name: 'Popover',
     category: 'containers',
     guide:
-      "An outline button that opens a panel with a title and a description. A state panel: core's states runtime shows it under the button, and Escape closes it from inside. It has no outside-click close, flip or shift. Looks: default (below, start-aligned) and <side>-<align> (bottom, top, right or left; start, center or end). Settings: label, title, description, state (closed or open). Site only: the opening transition (surface.motion).",
+      "An outline button that opens a panel with a title and a description. A state panel: core's states runtime shows it under the button, and Escape closes it from inside. It has no outside-click close, flip or shift. Looks: default (below, start-aligned) and <side>-<align> (bottom, top, right or left; start, center or end). Settings: label, title, description. Site only: the opening transition (surface.motion).",
     looks: SIDES.flatMap((side) => ALIGNS.map((align) => ({ id: placementId(side, align), name: placementId(side, align) === 'default' ? 'Default' : `${side[0].toUpperCase()}${side.slice(1)} ${align}`, tree: tree(side, align) }))),
     settings: [
       t('label', 'Trigger label', 'trigger.props.label'),
       t('title', 'Title', 'title.props.runs'),
       t('description', 'Description', 'description.props.runs'),
-      { key: 'state', label: 'At first', type: 'select', options: [{ label: 'Closed', value: 'off' }, { label: 'Open', value: 'on' }], actions: [{ do: 'set', path: '$root.state.0.initial' }] },
     ],
   }
 }

@@ -55,9 +55,11 @@ const px = (n: number) => ({ n, unit: 'px' as const })
 export function dropdownMenuKit(style: StyleName): BlockDef {
   const v = menuValues[style]
   const { styleOf } = buttonKit(style)
-  let n = 0
-  const id = (p: string) => `${p}${++n}`
+  // a row's parts are named by the row's words (`tprofile`, `kprofile`), so changing one row never renumbers another; 1 to 20 letters and digits
+  const id = (p: string, key = '') => `${p}${key.toLowerCase().replace(/[^a-z0-9]/g, '')}`.slice(0, 20)
   const text = (nid: string, name: string, words: string, base: Decl): Node => ({ id: nid, kind: 'text', name, slot: {}, props: { level: 'p', runs: [{ text: words }] }, style: { base: { margin: 0, ...base } } })
+  // `flex: 1` on the label (a `width: fill` shrinks the shortcut's box, so its text hangs into the item's padding)
+  const grow = (node: Node): Node => ({ ...node, slot: { grow: 1 } })
   const body = { size: 14, lineHeight: 20 / 14 }
   const hover = { bg: c('accent'), color: c('accent-foreground') }
   /** the indicator of a check or radio item that is on: a 16 px check (nova and rhea draw a check for both), or new-york's 8 px dot for a radio, 8 px in from the item's edge */
@@ -69,8 +71,8 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
     const x = v.check.side === 'left' ? { left: px(v.check.offset + (14 - size) / 2) } : { right: px(v.check.offset) }
     const common = { position: 'absolute' as const, inset: { ...x, top: { n: 50, unit: '%' as const } }, margin: [-size / 2, 0, 0, 0] as [number, number, number, number] }
     return dot
-      ? { id: id('ind'), kind: 'column', name: 'Indicator', slot: {}, style: { base: { ...common, width: px(size), height: px(size), radius: size / 2, bg: c('popover-foreground') } } }
-      : { id: id('ind'), kind: 'icon', name: 'Indicator', slot: {}, props: { name: 'check' }, style: { base: { ...common, size, width: px(size) } } }
+      ? { id: id('x', row.text), kind: 'column', name: 'Indicator', slot: {}, style: { base: { ...common, width: px(size), height: px(size), radius: size / 2, bg: c('popover-foreground') } } }
+      : { id: id('x', row.text), kind: 'icon', name: 'Indicator', slot: {}, props: { name: 'check' }, style: { base: { ...common, size, width: px(size) } } }
   }
   // a row folds to a column on a phone unless its phone layer says row: shadcn's item never folds (the shortcut stays at the end)
   const phoneRow = { phone: { direction: 'row' as const } }
@@ -83,6 +85,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
       padding: [v.item.py, v.item.px, v.item.py, v.item.px],
       radius: v.item.radius,
       ...(v.item.minH ? { minHeight: px(v.item.minH) } : {}),
+      cursor: 'default',
       ...body,
       ...extra,
     }) as Decl
@@ -92,7 +95,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
     const lg = !main || v.shadow === 'lg'
     const shadow = shadowOf(lg ? 'lg' : 'md')
     return {
-      id: id('panel'),
+      id: main ? 'panel' : 'subpanel',
       kind: 'column',
       name: main ? 'Content' : 'Submenu',
       slot: {},
@@ -103,31 +106,30 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
           ...(main ? {} : { minWidth: px(96) }),
           padding: 4,
           radius: v.radius,
-          bg: v.translucent ? { style: 'shadcn-popover', alpha: 0.7 } : c('popover'),
-          ...(v.translucent ? { backdropBlur: 40 } : {}),
+          bg: c('popover'),
           color: c('popover-foreground'),
           ...(v.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow: [ring, ...shadow] }),
-          ...(v.translucent ? {} : { transition: { what: 'all', ms: v.ms, ease: 'out', opening: true } }),
+          transition: { what: 'all', ms: v.ms, ease: 'out', opening: true },
         } as Decl,
         when: [{ state, is: 'on', decl: shown }],
       },
-      children: rows.map(row),
+      children: rows.map((r, i) => row(r, rows[i + 1])),
     }
   }
-  const row = (r: Row): Node => {
+  const row = (r: Row, next?: Row): Node => {
     switch (r.t) {
       case 'label':
-        return { id: id('lab'), kind: 'text', name: 'Label', slot: {}, props: { level: 'p', runs: [{ text: r.text }] }, style: { base: { margin: 0, padding: [v.label.py, v.label.px, v.label.py, v.label.px], size: v.label.size, lineHeight: v.label.line / v.label.size, weight: v.label.weight, ...(v.label.muted ? { color: c('muted-foreground') } : {}) } } }
+        return { id: id('lab', (r as { text: string }).text), kind: 'text', name: 'Label', slot: {}, props: { level: 'p', runs: [{ text: r.text }] }, style: { base: { margin: 0, padding: [v.label.py, v.label.px, v.label.py, v.label.px], size: v.label.size, lineHeight: v.label.line / v.label.size, weight: v.label.weight, ...(v.label.muted ? { color: c('muted-foreground') } : {}) } } }
       case 'sep':
-        return { id: id('sep'), kind: 'column', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, -4, 4, -4], bg: v.separator.alpha === 1 ? c('border') : { style: 'shadcn-border', alpha: v.separator.alpha } } } }
+        return { id: id('sep', next && 'text' in next ? next.text : 'end'), kind: 'column', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, -4, 4, -4], bg: v.separator.alpha === 1 ? c('border') : { style: 'shadcn-border', alpha: v.separator.alpha } } } }
       case 'item':
         return {
-          id: id('item'),
+          id: id('i', r.text),
           kind: 'row',
           name: r.text,
           slot: {},
           style: { base: itemBase(r.disabled ? { opacity: 0.5 } : {}), ...phoneRow, ...(r.disabled ? {} : { hover }) },
-          children: [text(id('t'), 'Text', r.text, { width: 'fill' }), ...(r.shortcut ? [text(id('k'), 'Shortcut', r.shortcut, { size: 12, lineHeight: 16 / 12, letterSpacing: 0.1, nowrap: true, color: c('muted-foreground') })] : [])],
+          children: [grow(text(id('t', r.text), 'Text', r.text, {})), ...(r.shortcut ? [text(id('k', r.text), 'Shortcut', r.shortcut, { size: 12, lineHeight: 16 / 12, letterSpacing: 0.1, nowrap: true, color: c('muted-foreground') })] : [])],
         }
       case 'check':
       case 'radio': {
@@ -135,18 +137,18 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
         const off = r.t === 'check' && r.disabled
         const tick = indicator(r)
         return {
-          id: id('item'),
+          id: id('i', r.text),
           kind: 'row',
           name: r.text,
           slot: {},
           style: { base: itemBase({ padding: pad as never, ...(off ? { opacity: 0.5 } : {}) }), ...phoneRow, ...(off ? {} : { hover }) },
-          children: [text(id('t'), 'Text', r.text, { width: 'fill' }), ...(tick ? [tick] : [])],
+          children: [grow(text(id('t', r.text), 'Text', r.text, {})), ...(tick ? [tick] : [])],
         }
       }
       case 'sub': {
         const at = place('right', 'start', 0)
         return {
-          id: id('sub'),
+          id: id('s', r.text),
           kind: 'column',
           name: r.text,
           slot: {},
@@ -155,21 +157,20 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
           on: [{ on: 'hover', do: { set: 'sub', to: 'on' } }],
           children: [
             {
-              id: id('trig'),
+              id: id('st', r.text),
               kind: 'row',
               name: 'Sub trigger',
               slot: {},
               style: { base: itemBase(), ...phoneRow, hover, when: [{ state: 'sub', is: 'on', decl: hover }] },
-              children: [text(id('t'), 'Text', r.text, { width: 'fill' }), { id: id('chev'), kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-right' }, style: { base: { size: 16, width: px(16), ...(style === 'new-york' ? { color: c('muted-foreground') } : {}) } } }],
+              children: [grow(text(id('t', r.text), 'Text', r.text, {})), { id: id('c', r.text), kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-right' }, style: { base: { size: 16, width: px(16), ...(style === 'new-york' ? { color: c('muted-foreground') } : {}) } } }],
             },
-            panel(r.items, 'sub', { ...at.base, margin: [-5, 0, 0, 0] }, at.shown, false),
+            panel(r.items, 'sub', { ...at.base, margin: [v.subTop, 0, 0, 0] }, at.shown, false),
           ],
         }
       }
     }
   }
   const tree = (menu: string): Node => {
-    n = 0
     const at = place('bottom', 'start', 4)
     return {
       id: 'root',
@@ -191,11 +192,10 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
     name: 'Dropdown menu',
     category: 'containers',
     guide:
-      "An outline button that opens a menu: a state panel, shown under the button; Escape closes it. Rows are items (hover fill), labels, separators, check or radio items and a submenu that opens on hover. No outside-click close, arrow keys, flip or shift. Looks: default (account menu with shortcuts, a disabled item and a submenu), checkboxes, radio. Settings: label, state (closed or open).",
+      "An outline button that opens a menu: a state panel, shown under the button; Escape closes it. Rows are items (hover fill), labels, separators, check or radio items and a submenu that opens on hover. No outside-click close, arrow keys, flip or shift. Looks: default (account menu with shortcuts, a disabled item and a submenu), checkboxes, radio. Settings: label.",
     looks: Object.keys(MENUS).map((menu) => ({ id: menu, name: NAMES[menu], tree: tree(menu) })),
     settings: [
       t('label', 'Trigger label', 'trigger.props.label'),
-      { key: 'state', label: 'At first', type: 'select', options: [{ label: 'Closed', value: 'off' }, { label: 'Open', value: 'on' }], actions: [{ do: 'set', path: '$root.state.0.initial' }] },
     ],
   }
 }

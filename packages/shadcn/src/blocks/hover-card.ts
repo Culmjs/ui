@@ -14,7 +14,7 @@ export function hoverCardKit(style: StyleName): BlockDef {
   const { styleOf } = buttonKit(style)
   const text = (id: string, name: string, level: string, words: string, base: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base } })
   const tree = (side: Side, align: Align): Node => {
-    const at = place(side, align, 4)
+    const at = place(side, align, 4, true)
     const ring = { x: 0, y: 0, blur: 0, spread: 1, color: c('card-ring') }
     const shadow = shadowOf(v.shadow)
     return {
@@ -28,28 +28,38 @@ export function hoverCardKit(style: StyleName): BlockDef {
       children: [
         { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: '@nextjs' }, style: styleOf('link') },
         {
+          // the placed box: transparent, with the 4 px gap as its padding (so the pointer stays over the hovered panel on its way to the card), and it carries the opening
           id: 'panel',
           kind: 'column',
           name: 'Content',
           slot: {},
           style: {
-            base: {
-              ...at.base,
-              width: { n: v.width, unit: 'px' },
-              padding: v.pad,
-              gap: v.gap,
-              radius: v.radius,
-              bg: c('popover'),
-              color: c('popover-foreground'),
-              ...(v.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow: [ring, ...shadow] }),
-              transition: { what: 'all', ms: v.ms, ease: 'out', opening: true },
-            },
+            base: { ...at.base, width: 'fit', transition: { what: 'all', ms: v.ms, ease: 'out', opening: true } },
             when: [{ state: 'shown', is: 'on', decl: at.shown }],
           },
           children: [
-            text('title', 'Name', 'h4', '@nextjs', { size: 14, lineHeight: 20 / 14, weight: 600, margin: 0 }),
-            text('description', 'Description', 'p', 'The React Framework – created and maintained by @vercel.', { size: 14, lineHeight: 20 / 14, margin: 0 }),
-            text('joined', 'Joined', 'p', 'Joined December 2021', { size: 12, lineHeight: 16 / 12, color: c('muted-foreground'), margin: 0 }),
+            {
+              id: 'card',
+              kind: 'column',
+              name: 'Card',
+              slot: {},
+              style: {
+                base: {
+                  width: { n: v.width, unit: 'px' },
+                  padding: v.pad,
+                  gap: v.gap,
+                  radius: v.radius,
+                  bg: c('popover'),
+                  color: c('popover-foreground'),
+                  ...(v.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow: [ring, ...shadow] }),
+                },
+              },
+              children: [
+                text('title', 'Name', 'h4', '@nextjs', { size: 14, lineHeight: 20 / 14, weight: 600, margin: 0 }),
+                text('description', 'Description', 'p', 'The React Framework – created and maintained by @vercel.', { size: 14, lineHeight: 20 / 14, margin: 0 }),
+                text('joined', 'Joined', 'p', 'Joined December 2021', { size: 12, lineHeight: 16 / 12, color: c('muted-foreground'), margin: 0 }),
+              ],
+            },
           ],
         },
       ],

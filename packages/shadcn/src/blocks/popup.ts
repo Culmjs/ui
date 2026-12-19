@@ -25,19 +25,21 @@ const SLIDE = 8
 export const placementId = (side: Side, align: Align, dflt: readonly [Side, Align] = ['bottom', 'start']) => (side === dflt[0] && align === dflt[1] ? 'default' : `${side}-${align}`)
 
 /** `base`: the closed panel (the opening's start: moved back, small, clear). `shown`: what the state writes. Both set `move`, so the opening restates the whole transform. */
-export function place(side: Side, align: Align, offset: number): { base: Decl; shown: Decl } {
+export function place(side: Side, align: Align, offset: number, bridge = false): { base: Decl; shown: Decl } {
   const across = side === 'bottom' || side === 'top'
   // the edge the panel hangs from, and the corner it aligns to
   const inset: NonNullable<Decl['inset']> = across
     ? { [side === 'bottom' ? 'top' : 'bottom']: pct(100), ...(align === 'start' ? { left: px(0) } : align === 'end' ? { right: px(0) } : { left: pct(50) }) }
     : { [side === 'right' ? 'left' : 'right']: pct(100), ...(align === 'start' ? { top: px(0) } : align === 'end' ? { bottom: px(0) } : { top: pct(50) }) }
-  const margin: [number, number, number, number] = side === 'bottom' ? [offset, 0, 0, 0] : side === 'top' ? [0, 0, offset, 0] : side === 'right' ? [0, 0, 0, offset] : [0, offset, 0, 0]
+  const gap: [number, number, number, number] = side === 'bottom' ? [offset, 0, 0, 0] : side === 'top' ? [0, 0, offset, 0] : side === 'right' ? [0, 0, 0, offset] : [0, offset, 0, 0]
+  // `bridge`: the gap is padding of the placed box (a transparent frame around the card), not margin, so the pointer is over the hovered panel while it crosses it
+  const margin = bridge ? ([0, 0, 0, 0] as [number, number, number, number]) : gap
   const centre = align === 'center' ? pct(-50) : px(0)
   const rest = { x: across ? centre : px(0), y: across ? px(0) : centre }
   const back = { bottom: { x: 0, y: -SLIDE }, top: { x: 0, y: SLIDE }, right: { x: -SLIDE, y: 0 }, left: { x: SLIDE, y: 0 } }[side]
   const from = { x: back.x ? px(back.x) : rest.x, y: back.y ? px(back.y) : rest.y }
   return {
-    base: { hidden: true, position: 'absolute', z: 50, inset, margin, move: from, scale: 0.95, opacity: 0, origin: ORIGIN[side][align] },
+    base: { hidden: true, position: 'absolute', z: 50, inset, margin, ...(bridge ? { padding: gap } : {}), move: from, scale: 0.95, opacity: 0, origin: ORIGIN[side][align] },
     shown: { hidden: false, move: rest, scale: 1, opacity: 1 },
   }
 }
