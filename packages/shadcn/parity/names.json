@@ -10905,7 +10905,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs demo has a freeform input and answer shortcuts: the kit has choices, Previous, Next and Submit only, and no step from one question to the next",
+   "note": "the docs demo has a freeform input and answer shortcuts: the kit flow has choices, Previous, Next and Submit only",
    "style": "nova"
   },
   {
@@ -10928,9 +10928,9 @@
    },
    "kitId": "shadcn.questionnaire",
    "status": "partial",
-   "look": "multiple",
+   "look": null,
    "settings": null,
-   "note": "a multiple-selection question on its own: the kit has it as its `multiple` look",
+   "note": "a multiple-selection question on its own: the kit holds it as the second step of its flow",
    "style": "nova"
   },
   {
@@ -11055,7 +11055,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "controlled navigation (an outside state drives the item): the kit has no steps, a look is one question",
+   "note": "controlled navigation (an outside state drives the item): the kit steps by its own state",
    "style": "nova"
   },
   {
@@ -17294,7 +17294,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-demo, which this page also shows. the docs demo has a freeform input and answer shortcuts: the kit has choices, Previous, Next and Submit only, and no step from one question to the next",
+   "note": "This is the questionnaire example questionnaire-demo, which this page also shows. the docs demo has a freeform input and answer shortcuts: the kit flow has choices, Previous, Next and Submit only",
    "style": "nova"
   },
   {
@@ -18265,7 +18265,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-demo, which this page also shows. the docs demo has a freeform input and answer shortcuts: the kit has choices, Previous, Next and Submit only, and no step from one question to the next",
+   "note": "This is the questionnaire example questionnaire-demo, which this page also shows. the docs demo has a freeform input and answer shortcuts: the kit flow has choices, Previous, Next and Submit only",
    "style": "nova"
   },
   {
@@ -18282,9 +18282,9 @@
    },
    "kitId": "shadcn.questionnaire",
    "status": "partial",
-   "look": "multiple",
+   "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-multiple, which this page also shows. a multiple-selection question on its own: the kit has it as its `multiple` look",
+   "note": "This is the questionnaire example questionnaire-multiple, which this page also shows. a multiple-selection question on its own: the kit holds it as the second step of its flow",
    "style": "nova"
   },
   {
@@ -18379,7 +18379,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-controlled, which this page also shows. controlled navigation (an outside state drives the item): the kit has no steps, a look is one question",
+   "note": "This is the questionnaire example questionnaire-controlled, which this page also shows. controlled navigation (an outside state drives the item): the kit steps by its own state",
    "style": "nova"
   },
   {

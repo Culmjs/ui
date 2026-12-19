@@ -6,11 +6,10 @@ import { buttonKit } from './button.ts'
 import { merged } from './style.ts'
 
 // shadcn.questionnaire: bases/base/ui/questionnaire.tsx at c666d3cf with registry/styles/style-<style>.css (.cn-questionnaire*); every number is in styles/questionnaire.ts.
-// A questionnaire is a column of one question: a progress text, an item (title, description, choices) and the actions (Previous, Next, Submit). The primitive (@shadcn/react/questionnaire) is not in the pin: its states and
-// text are the kit's own (core's states runtime, a script: `q` holds the choice of a single-choice question, `m1` to `m3` the choices of the multiple one).
-// One look a question (`single`, `multiple`, `last`), not one look holding all three: the three questions on one page were 26,021 B of css, over core's 16,000 B per-page ceiling (core refuses that page); a question is about 8 KB. The step from one question to the next is not drawn (gap questionnaire-steps).
+// A questionnaire is a column of one question at a time: a progress text, an item (title, description, choices) and the actions (Previous, Next, Submit). The primitive (@shadcn/react/questionnaire) is not in the pin: its states and
+// text are the kit's own (core's states runtime, a script: `step` holds the question shown, `q1` and `q3` the choice of a single-choice question, `m1` to `m3` the choices of the multiple one).
 // A choice is shadcn's: a bordered row holding an indicator (a round dot, or a check in a square), the label and its description, and a transparent button over the whole row (`absolute inset-0 opacity-0`, shadcn's input).
-// Not drawn (gaps): the steps between the questions, the freeform input, the skip, the answer shortcuts, validation and its error, a disabled choice, and the dialog and card compositions.
+// Not drawn (gaps): the freeform input, the skip, the answer shortcuts, validation and its error, a disabled choice, and the dialog and card compositions; Next always goes on, and a pick flips at once where shadcn eases it over 150 ms (gap questionnaire-pick-ease).
 const px = (n: number) => ({ n, unit: 'px' as const })
 const TRANSPARENT = '#00000000'
 
@@ -56,27 +55,53 @@ export function questionnaireKit(style: StyleName): BlockDef {
   const ring = { x: 0, y: 0, blur: 0, spread: 3, color: { style: 'shadcn-ring', alpha: 0.5 } }
   const text = (id: string, name: string, words: string, base: NonNullable<Node['style']>['base'], level: 'span' | 'h3' | 'p' = 'span'): Node => ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base } })
 
-  const choice = (k: number, ch: Choice, multiple: boolean): Node => {
-    const state = multiple ? `m${k + 1}` : 'q'
+  // One `when` node a choice (the checked layer) carries the whole checked look, so the row, the indicator and the label share their classes across the nine choices: css per node is what the page ceiling counts.
+  // The layer lies over the row's fill and border (inset -1, drawn above the non-positioned indicator) and holds the filled indicator disc and its dot or check; the label is positioned so it paints over the layer.
+  // Picking flips the layer on at once: `hidden` is display: none, which cannot ease (shadcn's `transition-colors` eases the pick over 150 ms: gap questionnaire-pick-ease); hover still eases.
+  const choice = (q: number, k: number, ch: Choice, multiple: boolean): Node => {
+    const state = multiple ? `m${k + 1}` : `q${q + 1}`
     const is = multiple ? 'on' : ch.value
-    const id = `c${k + 1}`
-    const when = (decl: NonNullable<Node['style']>['base']) => [{ state, is, decl: decl! }]
+    const id = `c${q + 1}${k + 1}`
+    const discRadius = multiple ? v.indicator.radius : 999
+    const mark: Node = multiple
+      ? { id: `${id}k`, kind: 'icon', name: 'Check', slot: {}, props: { name: 'check' }, style: { base: { size: 14, width: px(14), minWidth: px(14), color: c('primary-foreground') } } }
+      : { id: `${id}d`, kind: 'row', name: 'Dot', slot: {}, style: { base: { width: px(v.indicator.dot), height: px(v.indicator.dot), radius: 999, bg: c('primary-foreground') }, ...(v.indicator.darkDot ? { dark: { width: px(v.indicator.darkDot), height: px(v.indicator.darkDot) } } : {}), phone: { direction: 'row' } } }
+    const checked: Node = {
+      id: `${id}o`,
+      kind: 'row',
+      name: 'Checked',
+      slot: {},
+      style: {
+        // a translucent fill (Rhea) stops at the border (bgClip padding): the layer's border lies over the row's own border and not over its own fill too. The row's border still shows through it, which the reference's fill hides: light is within 2 levels, dark is 10 darker (gap questionnaire-checked-border)
+        base: { position: 'absolute', inset: { top: px(-1), right: px(-1), bottom: px(-1), left: px(-1) }, radius: v.choice.radius, hidden: true, ...(v.choice.clipChecked ? { bgClip: 'padding' as const } : {}) },
+        when: [{ state, is, decl: { hidden: false, bg: v.choice.checkedBg, border: { width: 1, color: v.choice.checkedBorder } } }],
+        phone: { direction: 'row' },
+      },
+      // the disc is where the indicator is: the row's padding, and the indicator's 2 px top margin (the layer's border puts its padding box at the row's)
+      children: [
+        {
+          id: `${id}f`,
+          kind: 'row',
+          name: 'Filled indicator',
+          slot: {},
+          style: {
+            base: { position: 'absolute', inset: { top: px(v.choice.py + 2), left: px(v.choice.px) }, width: px(16), height: px(16), align: 'center', justify: 'center', radius: discRadius, bg: c('primary'), border: { width: 1, color: c('primary') } },
+            phone: { direction: 'row' },
+          },
+          children: [mark],
+        },
+      ],
+    }
     const indicator: Node = {
       id: `${id}i`,
       kind: 'row',
       name: 'Indicator',
       slot: {},
       style: {
-        base: { width: px(16), height: px(16), minWidth: px(16), align: 'center', justify: 'center', margin: [2, 0, 0, 0], radius: multiple ? v.indicator.radius : 999, border: { width: 1, color: v.indicator.border }, ...(v.indicator.bg ? { bg: v.indicator.bg } : {}) },
+        base: { width: px(16), height: px(16), minWidth: px(16), margin: [2, 0, 0, 0], radius: discRadius, border: { width: 1, color: v.indicator.border }, ...(v.indicator.bg ? { bg: v.indicator.bg } : {}) },
         dark: v.indicator.darkBg ? { bg: v.indicator.darkBg } : {},
-        when: when({ bg: c('primary'), border: { width: 1, color: c('primary') } }),
         phone: { direction: 'row' },
       },
-      children: [
-        multiple
-          ? { id: `${id}k`, kind: 'icon', name: 'Check', slot: {}, props: { name: 'check' }, style: { base: { size: 14, width: px(14), minWidth: px(14), hidden: true, color: c('primary-foreground') }, when: when({ hidden: false }) } }
-          : { id: `${id}d`, kind: 'row', name: 'Dot', slot: {}, style: { base: { width: px(v.indicator.dot), height: px(v.indicator.dot), radius: 999, bg: c('primary-foreground'), hidden: true }, ...(v.indicator.darkDot ? { dark: { width: px(v.indicator.darkDot), height: px(v.indicator.darkDot) } } : {}), when: when({ hidden: false }), phone: { direction: 'row' } } },
-      ],
     }
     return {
       id,
@@ -101,17 +126,17 @@ export function questionnaireKit(style: StyleName): BlockDef {
         dark: { ...(v.choice.darkBg ? { bg: v.choice.darkBg } : {}) },
         // `dark:bg-input/20` is declared after `hover:bg-muted/50` at the same specificity, so in dark the hover paints nothing new where the dark fill is set
         darkHover: { bg: v.choice.darkBg ?? v.choice.hover },
-        when: when({ bg: v.choice.checkedBg, border: { width: 1, color: v.choice.checkedBorder } }),
         phone: { direction: 'row' },
       },
       children: [
+        checked,
         indicator,
         {
           id: `${id}l`,
           kind: 'column',
           name: 'Label',
           slot: { grow: 1 },
-          style: { base: { minWidth: px(0), gap: v.contentGap } },
+          style: { base: { position: 'relative', minWidth: px(0), gap: v.contentGap } },
           children: [text(`${id}t`, 'Title', ch.title, { weight: 500, size: 14, lineHeight: 1.375, color: c('foreground') }), text(`${id}d2`, 'Description', ch.description, { size: 14, lineHeight: 1.375, color: c('muted-foreground') })],
         },
         {
@@ -129,47 +154,65 @@ export function questionnaireKit(style: StyleName): BlockDef {
 
   const edgeOf = (m: unknown): number => (typeof m === 'number' ? m : Array.isArray(m) && typeof m[0] === 'number' ? m[0] : 0)
   const withMinHeight = <S extends { base?: { margin?: unknown } }>(b: S) => ({ ...b, sm: { minHeight: px(44 - 2 * edgeOf(b.base?.margin)) } })
-  const button = (id: string, label: string, variant: 'default' | 'outline', extra: Record<string, unknown> = {}): Node => ({
+  const button = (id: string, label: string, variant: 'default' | 'outline', on: Node['on'], extra: Record<string, unknown> = {}): Node => ({
     id,
     kind: 'button',
     name: label,
     slot: {},
     props: { label, ...extra },
+    ...(on ? { on } : {}),
     // min-h-11 sm:min-h-0: 44 px tall under 640 px, the button's margin (an edge, where its fill is the box) inside that
     style: withMinHeight(merged(styleOf(variant, 'default'))),
   })
 
-  const look = (q: number): Node => {
+  const panel = (q: number): Node => {
     const spec = QUESTIONS[q]
     const n = q + 1
     const last = q === QUESTIONS.length - 1
-    const actions: Node[] = [...(q ? [button('prev', 'Previous', 'outline')] : []), last ? button('submit', 'Submit', 'default', { link: { page: '/' } }) : button('next', 'Next', 'default')]
+    const actions: Node[] = [
+      ...(q ? [button(`prev${n}`, 'Previous', 'outline', [{ on: 'click', do: { set: 'step', to: String(n - 1) } }])] : []),
+      last ? button('submit', 'Submit', 'default', undefined, { link: { page: '/' } }) : button(`next${n}`, 'Next', 'default', [{ on: 'click', do: { set: 'step', to: String(n + 1) } }]),
+    ]
     return {
-      id: 'root',
+      id: `panel${n}`,
       kind: 'column',
-      name: 'Questionnaire',
+      name: `Question ${n}`,
       slot: {},
-      state: spec.multiple
-        ? [1, 2, 3].map((k) => ({ name: `m${k}`, values: 'on-off' as const, initial: 'off' }))
-        : [{ name: 'q', values: ['none', ...spec.choices.map((ch) => ch.value)], initial: 'none' }],
-      style: { base: { width: 'fill', maxWidth: px(512), gap: v.gap } },
+      style: { base: { gap: v.gap, ...(q ? { hidden: true } : {}) }, when: [1, 2, 3].map((s) => ({ state: 'step', is: String(s), decl: { hidden: s !== n } })) },
       children: [
-        text('progress', 'Progress', `Question ${n} of ${QUESTIONS.length}`, { size: 12, lineHeight: 16 / 12, weight: 500, color: c('muted-foreground'), minWidth: { n: 14, unit: 'ch' } }),
+        text(`progress${n}`, 'Progress', `Question ${n} of ${QUESTIONS.length}`, { size: 12, lineHeight: 16 / 12, weight: 500, color: c('muted-foreground'), minWidth: { n: 14, unit: 'ch' } }),
         {
-          id: 'item',
+          id: `item${n}`,
           kind: 'column',
           name: 'Item',
           slot: {},
           style: { base: { gap: v.itemGap } },
           children: [
-            text('title', 'Title', spec.title, { size: 16, lineHeight: v.titleLine / 16, weight: v.titleWeight, color: c('foreground') }, 'h3'),
-            text('description', 'Description', spec.description, { size: 14, lineHeight: 20 / 14, color: c('muted-foreground') }, 'p'),
-            { id: 'choices', kind: 'column', name: 'Choices', slot: {}, style: { base: { gap: v.choicesGap } }, children: spec.choices.map((ch, k) => choice(k, ch, spec.multiple)) },
+            text(`title${n}`, 'Title', spec.title, { size: 16, lineHeight: v.titleLine / 16, weight: v.titleWeight, color: c('foreground') }, 'h3'),
+            text(`description${n}`, 'Description', spec.description, { size: 14, lineHeight: 20 / 14, color: c('muted-foreground') }, 'p'),
+            { id: `choices${n}`, kind: 'column', name: 'Choices', slot: {}, style: { base: { gap: v.choicesGap } }, children: spec.choices.map((ch, k) => choice(q, k, ch, spec.multiple)) },
           ],
         },
-        { id: 'actions', kind: 'row', name: 'Actions', slot: {}, style: { base: { width: 'fill', align: 'center', justify: q ? 'between' : 'end', gap: 8, minHeight: px(32) }, sm: { minHeight: px(44) }, phone: { direction: 'row' } }, children: actions },
+        { id: `actions${n}`, kind: 'row', name: 'Actions', slot: {}, style: { base: { width: 'fill', align: 'center', justify: q ? 'between' : 'end', gap: 8, minHeight: px(32) }, sm: { minHeight: px(44) }, phone: { direction: 'row' } }, children: actions },
       ],
     }
+  }
+
+  const tree: Node = {
+    id: 'root',
+    kind: 'column',
+    name: 'Questionnaire',
+    slot: {},
+    state: [
+      { name: 'step', values: ['1', '2', '3'], initial: '1' },
+      { name: 'q1', values: ['none', 'delegation', 'questions', 'both'], initial: 'none' },
+      { name: 'm1', values: 'on-off', initial: 'off' },
+      { name: 'm2', values: 'on-off', initial: 'off' },
+      { name: 'm3', values: 'on-off', initial: 'off' },
+      { name: 'q3', values: ['none', 'week', 'cycle', 'later'], initial: 'none' },
+    ],
+    style: { base: { width: 'fill', maxWidth: px(512) } },
+    children: [0, 1, 2].map(panel),
   }
 
   return {
@@ -178,17 +221,13 @@ export function questionnaireKit(style: StyleName): BlockDef {
     name: 'Questionnaire',
     category: 'forms',
     guide:
-      'One question of a questionnaire, a look each: a single choice (Next), a multiple choice (Previous, Next) and the last question (Previous, Submit). A page script keeps the answer: site only. Settings: title, description, next, previous, submit, submitLink. Not drawn: the steps between the questions, freeform input, skip, shortcuts, validation.',
-    looks: [
-      { id: 'single', name: 'Single choice', tree: look(0) },
-      { id: 'multiple', name: 'Multiple choice', tree: look(1) },
-      { id: 'last', name: 'Last question', tree: look(2) },
-    ],
+      'A three-question flow, one at a time: a single choice, a multiple choice, a single choice, with Previous, Next and Submit. A page script keeps the step and answers: site only. Settings: title, description (first question), next, previous, submit, submitLink. Not drawn: freeform input, skip, shortcuts, validation.',
+    looks: [{ id: 'steps', name: 'Three questions', tree }],
     settings: [
-      set('title', 'Question', 'title.props.runs'),
-      set('description', 'Question description', 'description.props.runs'),
-      set('next', 'Next label', 'next.props.label'),
-      set('previous', 'Previous label', 'prev.props.label'),
+      set('title', 'First question', 'title1.props.runs'),
+      set('description', 'First question description', 'description1.props.runs'),
+      set('next', 'Next label', ['next1.props.label', 'next2.props.label']),
+      set('previous', 'Previous label', ['prev2.props.label', 'prev3.props.label']),
       set('submit', 'Submit label', 'submit.props.label'),
       { key: 'submitLink', label: 'Submit link', type: 'link', actions: [{ do: 'set', path: 'submit.props.link' }] },
     ],

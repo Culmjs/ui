@@ -97,25 +97,39 @@ for (const style of ['nova', 'rhea'] as const)
     })
   })
 
-// ---------- the questionnaire's choice: its fill and border ease in 150 ms when a choice is picked ----------
+// ---------- the questionnaire's choice: its fill eases in 150 ms on hover (a pick flips at once: gap questionnaire-pick-ease) ----------
 for (const style of ['nova', 'rhea'] as const)
-  test(`${style} questionnaire: a picked choice's fill and border ease in 150 ms (ease), part-way at 75 ms`, { timeout: 120_000 }, async () => {
-    await withPage(style, 'shadcn.questionnaire', 'single', async (page) => {
-      const ROW = `document.querySelector('button[data-s-on="click:set:q:delegation"]').parentElement`
+  test(`${style} questionnaire: a hovered choice's fill eases in 150 ms (ease), part-way at 75 ms; a pick shows its checked layer at once`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.questionnaire', 'steps', async (page) => {
+      // light: in Nova's dark scheme the hover fill is the resting fill (`dark:bg-input/20` wins over `hover:bg-muted/50`), so there is nothing to ease
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
+      const BTN = `document.querySelector('button[data-s-on="click:set:q1:delegation"]')`
+      const ROW = `${BTN}.parentElement`
       const t = await page.eval<{ p: string; d: string; f: string }>(`(() => { const c = getComputedStyle(${ROW}); return { p: c.transitionProperty, d: c.transitionDuration, f: c.transitionTimingFunction } })()`)
-      assert.ok(t.p.split(', ').includes('background-color') && t.p.split(', ').includes('border-color'), t.p)
+      assert.ok(t.p.split(', ').includes('background-color'), t.p)
       assert.equal(t.d, '0.15s')
       assert.equal(t.f, 'cubic-bezier(0.4, 0, 0.2, 1)', "Tailwind's default curve")
-      const READ = `(() => { const c = getComputedStyle(${ROW}); return c.backgroundColor + ' ' + c.borderTopColor })()`
+      const box = await page.eval<{ x: number; y: number }>(`(() => { const b = ${BTN}.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+      const READ = `getComputedStyle(${ROW}).backgroundColor`
+      await page.hover(1, 1)
+      await settle(page)
       const start = await page.eval<string>(READ)
-      const mid = await frozen(page, `document.querySelector('button[data-s-on="click:set:q:delegation"]').click()`, READ, 75)
+      await page.send('Animation.enable')
+      await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
+      await page.hover(box.x, box.y)
+      for (let i = 0; i < 200 && !(await page.eval<boolean>('document.getAnimations().length > 0')); i++) await wait(25)
+      const mid = await page.eval<string>(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 75 } return ${READ} })()`)
+      await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
       await settle(page)
       const end = await page.eval<string>(READ)
-      assert.notEqual(start, end, 'picking changes the row')
-      assert.ok(mid.v !== start && mid.v !== end, `75 ms in the row is ${mid.v}, between ${start} and ${end}`)
-      await reduce(page)
-      await page.eval(`(() => { document.querySelector('button[data-s-on="click:set:q:questions"]').click(); return true })()`)
-      assert.equal(await page.eval<string>(READ), start, 'reduced motion: the first choice is unpicked at once')
+      assert.notEqual(start, end, 'hover changes the row')
+      assert.ok(mid !== start && mid !== end, `75 ms in the row is ${mid}, between ${start} and ${end}`)
+      // a pick: the checked layer is display: none, then shown in the same frame, with no animation running
+      const layer = `${ROW}.firstElementChild`
+      assert.equal(await page.eval<string>(`getComputedStyle(${layer}).display`), 'none')
+      await page.eval(`(() => { ${BTN}.click(); return true })()`)
+      assert.notEqual(await page.eval<string>(`getComputedStyle(${layer}).display`), 'none')
+      assert.equal(await page.eval<number>(`${layer}.getAnimations().length`), 0)
     })
   })
 

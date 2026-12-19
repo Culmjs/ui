@@ -216,19 +216,19 @@ export function codeBlockSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
 // questionnaire.html: 1 the first question (nothing chosen), 2 the same with its first choice chosen, 3 the second (multiple) question with the first and third chosen, 4 the third question with Submit.
 // The kit's page shows the first question; a click on its buttons (their `data-s-on` is the action they run) reaches the others, as a visitor does.
 const on = (action: string) => `[data-s-on="click:${action}"]`
-// pinned (CULM_PINS=1 prints the numbers): the whole residual is the progress text "Question N of 3", `tabular-nums` on shadcn's page, where core has no `font-variant-numeric` (gap tabular-nums); with the reference's `tabular-nums` switched off the cells are 0 px (lane n5 review probe, Rhea and Nova, 1280 and 390). The same at every width.
+// pinned (CULM_PINS=1 prints the numbers). Causes: (1) the progress text "Question N of 3", `tabular-nums` on shadcn's page, where core has no `font-variant-numeric` (gap tabular-nums): 216 px in every cell with the text. (2) a checked Rhea row: the reference's border and its translucent fill are one box, the kit's checked layer lies over the row's own border, so its edge is a few levels off (light within 2, dark 10 lighter) along the edge (gap questionnaire-pick-ease, the one-layer pick). (3) the last question at 390 only: its three rows pitch 80.5 px, and the cell's top is y 1413.5 in the reference page and 1452.0 in the kit page (measured), so the rows land on opposite half pixels and the text of rows 2 and 3 rounds one px apart: 7,121 px in Nova with no other cause, 7,132 in Rhea.
 const QUESTIONNAIRE_PINS: Partial<Record<StyleName, Pins>> = {
   nova: {
     'the first question': everywhere(216),
-    'the first choice chosen': everywhere(216),
-    'the multiple question with two chosen': everywhere(148),
-    'the last question with Submit': everywhere(56),
+    'the first choice chosen': everywhere(273),
+    'the multiple question with two chosen': everywhere(262),
+    'the last question with Submit': { 1280: 56, 834: 56, 390: 7121 },
   },
   rhea: {
     'the first question': everywhere(216),
-    'the first choice chosen': everywhere(216),
-    'the multiple question with two chosen': everywhere(144),
-    'the last question with Submit': everywhere(52),
+    'the first choice chosen': { 1280: 1406, 834: 1406, 390: 1106 },
+    'the multiple question with two chosen': { 1280: 2490, 834: 2490, 390: 1807 },
+    'the last question with Submit': { 1280: 52, 834: 52, 390: 7132 },
   },
 }
 export function questionnaireSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
@@ -241,16 +241,16 @@ export function questionnaireSuite(style: StyleName, opts: { gap?: Gap; todos?: 
     gap: pinned(QUESTIONNAIRE_PINS[style], opts.gap),
     todos: [
       'gap tabular-nums: the questionnaire\'s progress text is `tabular-nums`; core has no `font-variant-numeric` declaration (the same gap as shadcn.trace\'s description)',
-      'gap questionnaire-steps: shadcn.questionnaire flows from one question to the next (Next and Previous change the question shown, the progress text counts them); the kit has a look a question and no step between them, because the three questions on one page were 26,021 B of css, over core\'s 16,000 B per-page ceiling (gap page-css-ceiling; core rule dedupe would let one look hold them)',
+      'gap questionnaire-pick-ease: shadcn\'s choice has `transition-colors`, so a pick eases the row\'s fill and border and the indicator over 150 ms; the kit flips one `when` layer per choice (display: none to shown, which cannot ease) so the nine choices share their css and the flow fits core\'s 16,000 B page ceiling (14.6 to 14.8 KB). Hover still eases 150 ms. Returns with core rule dedupe (beta.10 Task 1.33)',
       'gap questionnaire-freeform: shadcn.questionnaire has a freeform input among the choices, a skip, answer shortcuts, validation with an error and a disabled choice; the kit draws the choices, Previous, Next and Submit only',
       'gap questionnaire-compositions: shadcn.questionnaire inside a Card or a Dialog (the docs\' last two examples) is not drawn: no block takes a questionnaire as content',
       ...(opts.todos ?? []),
     ],
     cells: [
-      { name: 'the first question', block: Q, look: 'single', states: ['rest', 'hover'], part: `:is(label:nth-of-type(2), ${on('set:q:questions')})` },
-      { name: 'the first choice chosen', block: Q, look: 'single', click: [on('set:q:delegation')] },
-      { name: 'the multiple question with two chosen', block: Q, look: 'multiple', click: [on('toggle:m1'), on('toggle:m3')] },
-      { name: 'the last question with Submit', block: Q, look: 'last' },
+      { name: 'the first question', block: Q, look: 'steps', states: ['rest', 'hover'], part: `:is(label:nth-of-type(2), ${on('set:q1:questions')})` },
+      { name: 'the first choice chosen', block: Q, look: 'steps', click: [on('set:q1:delegation')] },
+      { name: 'the multiple question with two chosen', block: Q, look: 'steps', click: [on('set:step:2'), on('toggle:m1'), on('toggle:m3')] },
+      { name: 'the last question with Submit', block: Q, look: 'steps', click: [on('set:step:2'), on('set:step:3')] },
     ],
   })
 }

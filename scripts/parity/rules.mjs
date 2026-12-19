@@ -337,14 +337,14 @@ export const PREVIEWS = {
   'code-block-streaming': partial('shadcn.code-block', 'streaming code: the kit has no streaming text'),
   'code-block-markdown': partial('shadcn.code-block', 'a code block inside rendered markdown: the kit has no markdown renderer for it'),
 
-  // questionnaire: the kit has a look a question, `single`, `multiple` and `last`, the three questions of the docs example, with Previous, Next and Submit; the step between them is not drawn (the three on one page are over core's css ceiling)
-  'questionnaire-demo': partial('shadcn.questionnaire', 'the docs demo has a freeform input and answer shortcuts: the kit has choices, Previous, Next and Submit only, and no step from one question to the next'),
-  'questionnaire-multiple': { ...partial('shadcn.questionnaire', 'a multiple-selection question on its own: the kit has it as its `multiple` look'), look: 'multiple' },
+  // questionnaire: the kit has one look, `steps`, the three questions of the docs example (single, multiple, single) with Previous, Next and Submit
+  'questionnaire-demo': partial('shadcn.questionnaire', 'the docs demo has a freeform input and answer shortcuts: the kit flow has choices, Previous, Next and Submit only'),
+  'questionnaire-multiple': partial('shadcn.questionnaire', 'a multiple-selection question on its own: the kit holds it as the second step of its flow'),
   'questionnaire-freeform': partial('shadcn.questionnaire', 'a freeform input among the choices: the kit has none'),
   'questionnaire-skip': partial('shadcn.questionnaire', 'a Skip button for an optional question: the kit has none'),
   'questionnaire-shortcuts': partial('shadcn.questionnaire', 'answer shortcuts (letters or numbers) on the choices: the kit has none'),
   'questionnaire-validation': partial('shadcn.questionnaire', 'custom validation and the error text: the kit has none'),
-  'questionnaire-controlled': partial('shadcn.questionnaire', 'controlled navigation (an outside state drives the item): the kit has no steps, a look is one question'),
+  'questionnaire-controlled': partial('shadcn.questionnaire', 'controlled navigation (an outside state drives the item): the kit steps by its own state'),
   'questionnaire-resume': partial('shadcn.questionnaire', 'defaults that resume a half-answered flow: the kit starts empty'),
   'questionnaire-conditional': partial('shadcn.questionnaire', 'conditional items that appear after an answer: the kit has a fixed flow'),
   'questionnaire-navigation-state': partial('shadcn.questionnaire', 'the navigation state read out beside the questionnaire: the kit has no readout'),
@@ -450,7 +450,7 @@ export const PREVIEWS = {
 
 // Kit-only blocks and looks: no shadcn page or name of their own, with the shadcn name each should map to or be renamed to
 export const KIT_ONLY = [
-  { kitId: 'shadcn.questionnaire', looks: ['single', 'multiple', 'last'], why: 'the three questions of the docs example, a look each (single, multiple, single choice)', shadcnNames: { single: 'questionnaire-demo, first question (without its freeform input and shortcuts)', multiple: 'questionnaire-multiple', last: 'questionnaire-demo, last question with Submit' }, rename: 'none' },
+  { kitId: 'shadcn.questionnaire', looks: ['steps'], why: 'the three questions of the docs example as one flow (single, multiple, single choice)', shadcnNames: { steps: 'questionnaire-demo (without its freeform input and shortcuts)' }, rename: 'none' },
   { kitId: 'shadcn.field-layout', looks: ['set', 'group', 'content', 'errors', 'vertical', 'horizontal', 'responsive'], why: 'the containers of shadcn\'s Field: not a page of their own', shadcnNames: { set: 'FieldSet', group: 'FieldGroup', content: 'FieldContent', errors: 'FieldError', vertical: 'Field orientation="vertical"', horizontal: 'Field orientation="horizontal"', responsive: 'Field orientation="responsive"' }, rename: 'none: the parts are on the `field` page (components/field), as exports; keep one block' },
   { kitId: 'shadcn.field-separator', looks: ['line', 'with-content'], why: 'FieldSeparator, an export of the `field` page', shadcnNames: { line: 'FieldSeparator', 'with-content': 'FieldSeparator with children' }, rename: 'none: maps to FieldSeparator on components/field' },
   { kitId: 'shadcn.field-text', looks: ['legend', 'legend-label', 'title', 'description', 'description-above-control', 'description-after-legend', 'error'], why: 'the text parts of a Field', shadcnNames: { legend: 'FieldLegend', 'legend-label': 'FieldLegend variant="label"', title: 'FieldTitle', description: 'FieldDescription', error: 'FieldError' }, rename: 'none: maps to FieldLegend, FieldTitle, FieldDescription, FieldError on components/field' },

@@ -31,6 +31,8 @@ export type QuestionnaireValues = {
     hover: Color
     checkedBorder: Color
     checkedBg: Color
+    /** a translucent checked fill (rhea's primary/10) stops at the border, so the checked border lies over the row's own border once and not over its own fill too */
+    clipChecked?: true
     /** `dark:data-checked:bg-muted` (nova) */
   }
   indicator: {
@@ -62,7 +64,7 @@ const rhea: QuestionnaireValues = {
   titleWeight: 600,
   titleLine: 24,
   choicesGap: 12,
-  choice: { radius: 18, px: 16, py: 12, gap: 12, border: c('input'), hover: input(0.4), checkedBorder: primary(0.4), checkedBg: primary(0.1) },
+  choice: { radius: 18, px: 16, py: 12, gap: 12, border: c('input'), hover: input(0.4), checkedBorder: primary(0.4), checkedBg: primary(0.1), clipChecked: true },
   indicator: { radius: 5, bg: input(0.9), border: { style: 'shadcn-input', alpha: 0 }, dot: 8, darkDot: 10 },
   contentGap: 4,
 }

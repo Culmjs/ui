@@ -69,16 +69,19 @@ for (const style of STYLES) {
     assert.deepEqual(all.filter((n) => /\.mark\d$/.test(n.id)).map((n) => (n.props as { runs: { text: string }[] }).runs[0].text).sort(), ['+', '−'])
     assert.equal(all.filter((n) => /\.num\d+$/.test(n.id)).length, 4)
   })
-  test(`${style} questionnaire: a single choice sets its state, a multiple one toggles, the last has Submit and a link`, () => {
-    const by = (root: Node, id: string) => walk(root).find((n) => n.id === 'b1.' + id)!
-    const single = insert('shadcn.questionnaire', 'single')
-    assert.deepEqual(by(single, 'c1b').on, [{ on: 'click', do: { set: 'q', to: 'delegation' } }])
-    assert.equal(by(single, 'prev'), undefined)
-    const multiple = insert('shadcn.questionnaire', 'multiple')
-    assert.deepEqual(by(multiple, 'c1b').on, [{ on: 'click', do: { toggle: 'm1' } }])
-    assert.ok(by(multiple, 'prev') && by(multiple, 'next'))
-    const last = insert('shadcn.questionnaire', 'last')
-    assert.equal(by(last, 'submit').props?.link !== undefined, true)
-    assert.equal(by(last, 'next'), undefined)
+  test(`${style} questionnaire: Next and Previous set \`step\`, a single choice sets its state, a multiple one toggles, one when node a choice`, () => {
+    const root = insert('shadcn.questionnaire', 'steps')
+    const by = (id: string) => walk(root).find((n) => n.id === 'b1.' + id)!
+    assert.deepEqual(by('next1').on, [{ on: 'click', do: { set: 'step', to: '2' } }])
+    assert.deepEqual(by('prev3').on, [{ on: 'click', do: { set: 'step', to: '2' } }])
+    assert.deepEqual(by('c11b').on, [{ on: 'click', do: { set: 'q1', to: 'delegation' } }])
+    assert.deepEqual(by('c21b').on, [{ on: 'click', do: { toggle: 'm1' } }])
+    assert.equal(by('submit').props?.link !== undefined, true)
+    assert.equal(by('panel2').style?.base?.hidden, true)
+    // the checked look is one layer a choice: nothing else in the row names the choice's state
+    for (const id of ['c11', 'c12', 'c13', 'c21', 'c22', 'c23', 'c31', 'c32', 'c33']) {
+      const withWhen = walk(by(id)).filter((n) => n.style?.when?.length)
+      assert.deepEqual(withWhen.map((n) => n.id), ['b1.' + id + 'o'], id)
+    }
   })
 }
