@@ -576,8 +576,6 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | off-screen | shadcn.hover-card | panel | allowed | 208 px past the screen (phone) |
 | off-screen | shadcn.tooltip | panel | allowed | 85 px past the screen (phone) |
 | overflow | shadcn.hover-card | panel | allowed | 118 to 324 px past the block |
-| overflow | shadcn.login-05 | google | allowed | 2 px past its half of a 384 px column (as shadcn's) |
-| overflow | shadcn.signup-05 | google | allowed | 2 px past its half of a 384 px column (as shadcn's) |
 | overflow | shadcn.tooltip | arrow | allowed | 5 px past the bubble |
 | overflow | shadcn.tooltip | panel | allowed | 14 to 100 px past the block |
 | overlap | shadcn.tooltip | arrow | allowed | 14 x 3 |

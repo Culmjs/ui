@@ -64,7 +64,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, ...SCREEN_BLOCKS, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -193,10 +193,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.signup-03', 'submit', 'logo'),
       ...allowParts('tap-target', 'shadcn.signup-04', 'submit', 'apple', 'google', 'meta'),
       ...allowParts('tap-target', 'shadcn.signup-05', 'submit', 'apple', 'google'),
-      // the terms line is muted-foreground on the page's bg-muted (4.3:1, shadcn's own colours); the two provider buttons of login-05 and signup-05 are 2 px wider than their half of a 384 px column, as shadcn's are (sm:grid-cols-2)
+      // the terms line is muted-foreground on the page's bg-muted (4.3:1, shadcn's own colours)
       ...['login-03', 'login-04', 'signup-03', 'signup-04'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, 'terms')),
-      ...allowParts('overflow', 'shadcn.login-05', 'google'),
-      ...allowParts('overflow', 'shadcn.signup-05', 'google'),
       // the horizontal and responsive Field's button is shadcn's default (36 px)
       { rule: 'tap-target', block: 'shadcn.field-layout', part: 'action' },
       // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception

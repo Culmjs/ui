@@ -5,6 +5,8 @@ import type { AddressInfo } from 'node:net'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, walk } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import { openPage, type Page } from '@culmjs/ui-base'
+// core's live script is a file of a build, not an export of its index: read it where core keeps it
+import { LIVE_PATH, LIVE_SCRIPT } from '../../../node_modules/@culmjs/core/dist/scripts/scriptsMin.js'
 import { makePlugin } from '../src/index.ts'
 import { SCREEN_KITS } from '../src/blocks/screens.ts'
 import { STYLES, type StyleName } from '../src/styles/index.ts'
@@ -94,7 +96,8 @@ for (const style of STYLES)
         ;(site as unknown as { liveSources: unknown[] }).liveSources = [{ name: 'login', backend: 'auth', path: '/login', method: 'POST' }]
       },
     })
-    const site = await listen(async () => ({ text: html }))
+    // the page's live script is a file of the build (`_culm/live.js`): the test serves core's own text of it
+    const site = await listen(async (req) => (req.url === `/${LIVE_PATH}` ? { type: 'text/javascript', text: LIVE_SCRIPT } : { text: html }))
     const page = await openPage(`http://127.0.0.1:${site.port}/`, 1280, 900)
     try {
       await type(page, 'input[type=email]', 'a@b.co')
@@ -105,7 +108,7 @@ for (const style of STYLES)
       assert.equal(posts.length, 1, JSON.stringify(api.hits))
       assert.equal(posts[0].url, '/login')
       assert.deepEqual(JSON.parse(posts[0].body), { email: 'a@b.co', password: 'hunter2' })
-      assert.deepEqual(site.hits.map((h) => `${h.method} ${h.url}`), ['GET /'], 'nothing was posted to the page')
+      assert.deepEqual(site.hits.map((h) => `${h.method} ${h.url}`), ['GET /', `GET /${LIVE_PATH}`], 'the page and its live script were asked for, nothing was posted to the page')
       assert.ok(!api.hits.some((h) => h.url === '/mail'), 'nothing went to the form address')
       assert.equal(await page.eval('location.href'), `http://127.0.0.1:${site.port}/`, 'the page address did not change')
       assert.equal(await page.eval(`document.querySelector('input[type=password]').value`), '', 'the password field is emptied')
