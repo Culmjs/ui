@@ -185,8 +185,11 @@ const PLAIN: Record<string, () => Node> = {
   'shadcn.carousel': () => block('shadcn.carousel', 'default', 'cr1'),
   'shadcn.toast': () => block('shadcn.toast', 'default', 'ts1'),
   'shadcn.sonner': () => block('shadcn.sonner', 'default', 'sr1'),
+  'shadcn.tabs': () => block('shadcn.tabs', 'default', 'tbs1'),
+  'shadcn.toggle': () => block('shadcn.toggle', 'default', 'tg1'),
+  'shadcn.toggle-group': () => block('shadcn.toggle-group', 'multiple', 'tgg1'),
 }
-const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', ...Object.keys(CONTROLS), 'shadcn.carousel', 'shadcn.toast', 'shadcn.sonner']
+const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', ...Object.keys(CONTROLS), 'shadcn.carousel', 'shadcn.toast', 'shadcn.sonner', 'shadcn.tabs', 'shadcn.toggle', 'shadcn.toggle-group']
 
 // The page for a set of blocks: a control sits in a form (core refuses it elsewhere), so the form's own children give way to the controls.
 const pageOf = (ids: string[]): Node[] => {
@@ -216,14 +219,15 @@ test('css bytes per page: every pair of blocks stays under the ceiling, but the 
   assert.deepEqual(worst, HEAVIEST_PAIR)
 })
 test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.pagination on one page is 16459 B, 459 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.tabs on one page is 18440 B, 2440 over core\'s 16,000 B per-page css ceiling (the tabs alone are 9,960 B: each of the three tabs carries its own hover, focus, dark and state layers; three classes whose base, hover, focus, dark and phone rules are byte for byte the same, only the `when` list differs); pinned, nothing trimmed. Core rule dedupe, core beta.10 Task 1.33, saves 2,578 B of the tabs alone (to about 7,382) and 3,963 B of the pair (to about 14,477 B, under the ceiling). A per-tab wrapper in the kit would save 1,074 B (the pair still 1,366 B over) and is not built: the wrapper would carry the focus border through `focusWithin`, which a mouse click on a tab also sets, where shadcn\'s focus-visible does not; a core tab state layer on `aria-selected` would remove the three classes without that cost')
 test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.attachment-group on one page is 17231 B, 1231 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed (the +731 B over the earlier 16500 B is the scroll fade, scrollbar and overscroll rules of attachment-group, which closed gap attachment-group-scroll); the answer is core rule dedupe, core beta.10 Task 1.33')
 test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.carousel on one page is 16593 B, 593 over core\'s 16,000 B per-page css ceiling; pinned, nothing trimmed (the carousel alone is 8,338 B (was 10,775 before the buttons shared one class); what is left is the strip\'s 8 shift rules, the two faded boxes and the slides); the answer is core rule dedupe, core beta.10 Task 1.33')
 
 // Task 12 pins, re-measured on beta.9: the three over-ceiling pages above did not move since Task 10's fix round 1 (19,112, 43,327 and 21,115 B). The empty page, the heaviest pair and each block alone are pinned here for the first time. The README quotes only the pins of this file.
 const EMPTY_PAGE = 2_430
 // Two pairs are over the ceiling since the dialog's fade and its demo fields' transition (task M2): core refuses a page that holds them together. Pinned as the over-ceiling pages are, with a todo each; the heaviest pair under it is below.
-const OVER_PAIRS: Record<string, number> = { 'shadcn.dialog + shadcn.pagination': 16_459, 'shadcn.dialog + shadcn.attachment-group': 17_231, 'shadcn.dialog + shadcn.carousel': 16_593 }
-const HEAVIEST_PAIR: [string, number] = ['shadcn.dialog + shadcn.toast', 15_303] // was shadcn.dialog + shadcn.message at 15,157 until the toast (n4)
+const OVER_PAIRS: Record<string, number> = { 'shadcn.dialog + shadcn.pagination': 16_459, 'shadcn.dialog + shadcn.attachment-group': 17_231, 'shadcn.dialog + shadcn.carousel': 16_593, 'shadcn.dialog + shadcn.tabs': 18_440 }
+const HEAVIEST_PAIR: [string, number] = ['shadcn.alert-dialog + shadcn.tabs', 15_637] // was shadcn.dialog + shadcn.toast at 15,303 until the tabs (n1); the lead recomputes it at the merge
 // each block's page from `pageOf([id])`: its plain look, or the look `PLAIN` and `CONTROLS` name (a control in the form `pageOf` builds), css bytes
 // task M3: the dialog 12,000 to 11,871 and the alert dialog 9,278 to 9,149 (-129 each: the dialog is the panel itself, no full-screen layer and no overlay node)
 const BLOCK_BYTES: Record<string, number> = {
@@ -273,6 +277,9 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.carousel': 8_338,
   'shadcn.toast': 8_654,
   'shadcn.sonner': 6_898,
+  'shadcn.tabs': 9_960,
+  'shadcn.toggle': 4_614,
+  'shadcn.toggle-group': 6_275,
 }
 test('css bytes per page: the empty page and each block alone are pinned', () => {
   assert.equal(cssBytes(), EMPTY_PAGE)

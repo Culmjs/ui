@@ -40,7 +40,10 @@ export const KIT_FOR = {
   slider: ['shadcn.slider'],
   switch: ['shadcn.switch'],
   table: ['shadcn.table'],
+  tabs: ['shadcn.tabs'],
   textarea: ['shadcn.textarea'],
+  toggle: ['shadcn.toggle'],
+  'toggle-group': ['shadcn.toggle-group'],
   toast: ['shadcn.toast'],
   typography: ['shadcn.typography'],
 }
@@ -174,6 +177,29 @@ export const PREVIEWS = {
   'checkbox-invalid': have('shadcn.checkbox', 'default', 'label="Accept terms and conditions"; invalid=true', `${FORM}; ${TICK}`),
   'checkbox-disabled': have('shadcn.checkbox', 'default', 'label="Enable notifications"; disabled=true', `${FORM}; ${TICK}`),
   'checkbox-description': partial('shadcn.checkbox', 'a description under the label: the kit checkbox has label only (shadcn.field-text description beside it is an unmeasured composition)'),
+
+  // tabs: three tabs and their panels (the kit holds exactly three), looks default, line, vertical, vertical-line and icons; the panel text is the setting text1..3, empty here where the example draws only the list
+  'tabs-demo': partial('shadcn.tabs', 'four tabs (Overview, Analytics, Reports, Settings), each panel a Card with a title, a description and a line of text: the kit has three tabs and a panel holds one line of text, and a card cannot be nested in it'),
+  'tabs-line': have('shadcn.tabs', 'line', 'label1..3 = Overview, Analytics, Reports; text1..3 empty (the example draws the list only)'),
+  'tabs-vertical': have('shadcn.tabs', 'vertical', 'label1..3 = Account, Password, Notifications; text1..3 empty (the example draws the list only)'),
+  'tabs-disabled': have('shadcn.tabs', 'disabled', 'the disabled look draws Home and a disabled tab (half opaque, no click, no focus) as a row with a text, with the first panel; the tab has no role or aria-disabled (gap tabs-attribute-names)'),
+  'tabs-icons': have('shadcn.tabs', 'icons', 'the icons look draws the two tabs, Preview with an app-window icon and Code with a code icon; label1 = Preview, label2 = Code'),
+
+  // toggle
+  'toggle-demo': have('shadcn.toggle', 'default', 'variant=outline; size=sm; icon=bookmark; label=Bookmark; fill=true (the icon fills with the pressed text colour: Nova and Rhea\'s fill-accent-foreground; New York\'s docs fill it blue-500, drawn as the hex #2b7fff with a transparent pressed pill)'),
+  'toggle-outline': have('shadcn.toggle', 'default', 'variant=outline; icon=italic label=Italic, and icon=bold label=Bold (two toggles side by side)', 'arrangement: scripts/parity-have.mts'),
+  'toggle-text': have('shadcn.toggle', 'default', 'icon=italic; label=Italic'),
+  'toggle-sizes': have('shadcn.toggle', 'default', 'variant=outline; icon=none; size=sm, default and lg with label Small, Default and Large (three toggles)', 'arrangement: scripts/parity-have.mts'),
+  'toggle-disabled': have('shadcn.toggle', 'default', 'icon=none; label=Disabled; disabled=true; and the same with variant=outline (two toggles)', 'arrangement: scripts/parity-have.mts'),
+
+  // toggle-group: three items; each holds an icon or a label
+  'toggle-group-demo': have('shadcn.toggle-group', 'multiple', 'variant=outline; the three icons (bold, italic, underline)'),
+  'toggle-group-outline': partial('shadcn.toggle-group', 'an outline group of two items, All (on) and Missed: the kit group has three items; the example also starts with All on, and the kit group starts all off'),
+  'toggle-group-sizes': partial('shadcn.toggle-group', 'two outline groups of four items (Top, Bottom, Left, Right), the first size sm, with Top on: the kit group has three items and starts all off'),
+  'toggle-group-spacing': partial('shadcn.toggle-group', 'an outline sm group of four items, Top on, with spacing 2: the kit has the spaced look with three items and starts all off'),
+  'toggle-group-vertical': have('shadcn.toggle-group', 'vertical', 'variant=outline; size=sm; the three icons (Base\'s orientation="vertical"; New York\'s toggle-group has no orientation, so New York draws the same column with no page to match)'),
+  'toggle-group-disabled': have('shadcn.toggle-group', 'disabled', 'the three icons (bold, italic, underline), disabled'),
+  'toggle-group-font-weight-selector': partial('shadcn.toggle-group', "four 64 px squares in a Field, each holding two lines (Aa in its own weight at 24 px, and the weight's name at 12 px), a label above and a description with code below: the kit's weights look has three outline large items, two apart, each in its own weight with the words Aa; a button holds one line in one size, so the two lines, the 64 px square and the Field are not drawn (gap toggle-group-font-weight-selector)"),
 
   // collapsible
   'collapsible-demo': partial('shadcn.collapsible', 'the kit draws the old demo (a heading, a chevrons button, an always-visible first item and two more); this preview has a heading, a bordered Status row and two bordered two-line panels'),

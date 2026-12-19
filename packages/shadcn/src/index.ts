@@ -41,6 +41,9 @@ import { spinnerBlock } from './blocks/spinner.ts'
 import { progress } from './blocks/progress.ts'
 import { table, tableKit } from './blocks/table.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
+import { tabsKit, tabs } from './blocks/tabs.ts'
+import { toggle, toggleKit, toggleSettingFns } from './blocks/toggle.ts'
+import { groupSettingFns, toggleGroup, toggleGroupKit } from './blocks/toggle-group.ts'
 import { sonner, sonnerKit } from './blocks/sonner.ts'
 import { toast, toastKit } from './blocks/toast.ts'
 import { typography, typographyKit } from './blocks/typography.ts'
@@ -50,7 +53,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -86,6 +89,9 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.table': tableKit(style),
         'shadcn.typography': typographyKit(style),
         'shadcn.textarea': textareaKit(style),
+        'shadcn.tabs': tabsKit(style),
+        'shadcn.toggle': toggleKit(style).block,
+        'shadcn.toggle-group': toggleGroupKit(style),
       }
 
 /** The blocks converted to style tables (src/styles/): each is built per style, and has a reference page, an exact spec and a digest in every style but New York (`__tests__/styles.spec.ts` checks the files). */
@@ -103,6 +109,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     api: [2],
     runs: ['load', 'edit', 'build'],
     trust: 'declarative',
+    settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style) },
     styles: colours.styles,
     looks: colours.looks,
     allow: [
@@ -140,6 +147,10 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       { rule: 'tap-target', block: 'shadcn.field-layout', part: 'action' },
       // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
       { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
+      // a tab is 29 px tall (the list's h-9 less its 3 px padding and 1 px). The toggle (32, 36 and 40 px tall) and the group's items (24 to 42 px wide, 36 px tall) are shadcn's own sizes too. The toggle's and the group's entries, and the tabs' in the icons look, take effect when core fixes allow-has-layer: a block with a `has` layer is never as inserted to check (core ask allow-has-layer)
+      ...allowParts('tap-target', 'shadcn.tabs', 't1', 't2', 't3'),
+      { rule: 'tap-target', block: 'shadcn.toggle', part: '$root' },
+      ...allowParts('tap-target', 'shadcn.toggle-group', 'i1', 'i2', 'i3'),
       // the dialog's trigger is shadcn's outline button, 36 px. The closed dialog's other buttons (Cancel, Save changes, Close, Continue: 36 px) are not drawn, so check never reads them and they have no entry; the close X is a 16 px square, under the 24 px floor (gap tap-floor)
       { rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' },
       // the alert dialog's trigger is the outline button, 36 px
@@ -151,12 +162,18 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('contrast', 'shadcn.avatar-group', 'a1t', 'a2t', 'a3t', 'countt'),
       ...allowParts('contrast', 'shadcn.bubble', 'content', 'content2', 'content3', 'link'),
       ...['field', 'label', 'native-select'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),
+      // the pressed toggle's text, muted-foreground on its pill, is 3.6:1 (takes effect when core fixes allow-has-layer)
+      { rule: 'contrast', block: 'shadcn.toggle', part: '$root' },
+      // New York's filled icon is Tailwind's blue-500 as a hex (docs: `fill-blue-500 stroke-blue-500`), the same in light and dark: the palette has no blue token (takes effect when core fixes allow-has-layer)
+      { rule: 'raw-colour', block: 'shadcn.toggle', part: 'icf' },
       ...allowParts('contrast', 'shadcn.item', 'description'),
       ...allowParts('contrast', 'shadcn.item-group', 'i1description', 'i2description', 'i3description'),
       ...allowParts('contrast', 'shadcn.kbd', 'label', 'label2', 'label3'),
       ...allowParts('contrast', 'shadcn.message', 'content', 'content2', 'initials', 'initials2'),
       // the bubble's reactions are the emoji shadcn's reaction buttons hold
       ...allowParts('emoji-icon', 'shadcn.bubble', 'r1', 'r2'),
+      // the vertical looks' indicator (shadcn's `after:-right-1`, a 2 px bar) is 3 px past its tab, where it is invisible too; the line look's, 5 px below the tab, is inside the tab's 29 px and its list's padding
+      ...allowParts('overflow', 'shadcn.tabs', 'ul1', 'ul2', 'ul3'),
       // a list's bullet is a 5 px dot placed 17 px left of its item, in the list's padding (shadcn's `ul` is `ml-6 list-disc`)
       ...allowParts('overflow', 'shadcn.typography', 'i1d', 'i2d', 'i3d'),
       // carousel (W2 n4): shadcn's Previous and Next sit outside the carousel (-left-12, -right-12), so on a phone the wrapper of Next reaches past the screen, as shadcn's does; the buttons are icon-sm (32 px)
