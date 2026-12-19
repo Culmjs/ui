@@ -552,7 +552,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 
 - `contrast` over 3:1: `text-muted-foreground` on its fills (the attachment's description, the item's and the item group's description on a muted item, the kbd's keys, the avatar and message initials on `muted`: 4.1 to 4.4:1), `text-destructive` on a destructive tint (the bubble and message contents, 3.8:1), and the 50% opacity of a disabled control (3.3:1). Each colour is the pinned shadcn value; a darker one fails the gate.
 - `overflow` and `off-screen` on the carousel's Previous and Next (W2 n4): shadcn places them outside the carousel (`-left-12`, `-right-12`), so their wrappers reach 48 px past it and, on a phone, Next's 32 px past the screen, as shadcn's own do (parts `nxw`, `pvoff`).
-- `overflow`, `off-screen` and `overlap` on the popover, hover card, tooltip and dropdown menu (W2 n2): each panel is placed beside its trigger by fixed offsets and is no part of the block's flow box (shadcn's panel is a popper-placed `fixed` element), so it reaches past the block, and on a phone past the screen where core has no anchor to flip or shift it (gap popup-anchor); the tooltip's arrow is a 10 px square turned 45 degrees and half out of its bubble, so it overlaps the text and reaches 5 px past it (parts `arrow`, `text`, `panel`); the dropdown menu's disabled rows ("Activity Bar", "API") are drawn at 50 % opacity, 3.6:1 (parts `tactivitybar`, `tapi`). The demo triggers are 36 px outline buttons, allowed as the dialog's are.
+- `overflow`, `off-screen` and `overlap` on the hover card and tooltip (W2 n2; the popover's and the menu's panels are closed as inserted and not read): each panel is placed beside its trigger by fixed offsets and is no part of the block's flow box (shadcn's panel is a popper-placed `fixed` element), so it reaches past the block, and on a phone past the screen where core has no anchor to flip or shift it (gap popup-anchor); the tooltip's arrow is a 10 px square turned 45 degrees and half out of its bubble, so it overlaps the text and reaches 5 px past it (parts `arrow`, `text`, `panel`); the popover's and the menu's panels are closed as inserted (no `At first` setting since W2 n2), so check reads only the hover card's and the tooltip's open panels, and a panel that is open on a page (a site that sets the state in the tree) draws the same overflow and off-screen findings, which are not allowed. The demo triggers are 36 px outline buttons, allowed as the dialog's are.
 - `overflow` on the vertical tabs' indicators (parts `ul1` to `ul3`): shadcn's `after:-right-1` puts the 2 px bar 3 px past its tab.
 - `contrast` and `raw-colour` on the toggle: a pressed toggle's muted text on its pill is 3.6:1, shadcn's own; New York's docs fill the pressed bookmark with Tailwind's blue-500 (`#2b7fff`, part `icf`), which no palette slot holds. The toggle's and the group's entries take effect only once core fixes `allow-has-layer` (a block with a `has` layer is never read as inserted).
 - `emoji-icon` on the bubble's reactions: shadcn's reaction is an emoji character in a ghost button (`shadcn.bubble`, parts `r1`, `r2`).
@@ -568,14 +568,8 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overflow | shadcn.carousel | nxw | allowed | 48 px past the carousel |
 | overflow | shadcn.carousel | pvoff | allowed | 48 px past the carousel |
 | tap-target | shadcn.carousel | nx | allowed | 32 x 32 |
-| contrast | shadcn.dropdown-menu | tapi | allowed | 3.6:1 |
-| contrast | shadcn.dropdown-menu | tactivitybar | allowed | 3.6:1 |
-| off-screen | shadcn.dropdown-menu | panel | allowed | 107 px past the screen (phone) |
 | off-screen | shadcn.hover-card | panel | allowed | 208 px past the screen (phone) |
-| off-screen | shadcn.popover | panel | allowed | 276 px past the screen (phone) |
-| overflow | shadcn.dropdown-menu | panel | allowed | 155 px past the block |
 | overflow | shadcn.hover-card | panel | allowed | 118 to 324 px past the block |
-| overflow | shadcn.popover | panel | allowed | 80 to 292 px past the block |
 | overflow | shadcn.tooltip | arrow | allowed | 5 px past the bubble |
 | overflow | shadcn.tooltip | panel | allowed | 14 to 100 px past the block |
 | overlap | shadcn.tooltip | arrow | allowed | 14 x 3 |
