@@ -570,6 +570,10 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | off-screen | shadcn.carousel | nxw | allowed | 32 px past the screen (phone) |
 | overflow | shadcn.carousel | nxw | allowed | 48 px past the carousel |
 | overflow | shadcn.carousel | pvoff | allowed | 48 px past the carousel |
+| overflow | shadcn.sidebar | rail | allowed | 8 px past the sidebar's edge (a 16 px strip centred on it) |
+| overflow | shadcn.sidebar-01 | rail | allowed | 8 px past the sidebar's edge (a 16 px strip centred on it) |
+| overflow | shadcn.sidebar-03 | rail | allowed | 8 px past the sidebar's edge (a 16 px strip centred on it) |
+| overflow | shadcn.sidebar-07 | rail | allowed | 8 px past the sidebar's edge (a 16 px strip centred on it) |
 | tap-target | shadcn.carousel | nx | allowed | 32 x 32 |
 | tap-target | shadcn.dropdown-menu | trigger | allowed | 70 x 36 |
 | tap-target | shadcn.hover-card | trigger | allowed | 84 x 36 |
@@ -616,6 +620,8 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.questionnaire | c13b | allowed | with the choice's dot and label: 16 x 16 to 460 x 41 px |
 | overlap | shadcn.questionnaire | c13i | allowed | with the choice button: 16 x 16 px |
 | overlap | shadcn.questionnaire | c13l | allowed | with the choice button: 306 x 41 to 460 x 41 px |
+| overlap | shadcn.sidebar-01 | search | allowed | with the search icon laid over its left padding: 16 x 16 px |
+| overlap | shadcn.sidebar-01 | sicon | allowed | with the search input it sits on: 16 x 16 px |
 | stretched-button | shadcn.questionnaire | c11b | allowed | 510 px wide |
 | stretched-button | shadcn.questionnaire | c12b | allowed | 510 px wide |
 | stretched-button | shadcn.questionnaire | c13b | allowed | 510 px wide |
@@ -937,5 +943,5 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **sidebar-lg-text.** A `size="lg"` menu button (the version, team and user switchers) holds a box, two lines of text and a chevron. Core's button has one label and shapes only, so the first line is the label, the box and chevrons are shapes, and the second line is a text placed behind the button. The fill under the pointer is the row's, so there is no fill while its menu is open (`data-[state=open]:bg-sidebar-accent`).
 - **sidebar-svh.** shadcn's page is `min-h-svh` and its sidebar `h-svh`; core takes `vh`, which on a phone is the page with the address bar hidden (the screens' `min-height-svh`).
 - **sidebar-tab-offcanvas.** A closed offcanvas sidebar is moved off the screen and its links stay in the tab order, as shadcn's do (`left: -16rem`).
-- **sidebar-css-ceiling.** A page of core holds 16,000 B of css. The sidebar (11.0 KB in New York), sidebar-03 (14.5 KB) fit; sidebar-01 (21.7 KB) and sidebar-07 (40.3 KB; 49.9 KB with the tooltips) do not, in any style. The breakdown is in `task-w3-sidebar-pilot.md`; a site that builds one sets `limits.css`.
+- **sidebar-css-ceiling.** A page of core holds 16,000 B of css. The sidebar (11.1 KB in New York), sidebar-03 (14.6 KB) fit; sidebar-01 (21.8 KB) and sidebar-07 (40.4 KB; 49.9 KB with the tooltips) do not, in any style. The breakdown is in `task-w3-sidebar-pilot.md`; a site that builds one sets `limits.css`.
 - **sidebar-dark-scrollbar.** The reference pages of the sidebar set no `color-scheme`, so New York's content scrollbar (`overflow-auto`) stays light in dark where the kit's follows the scheme: sidebar-01 and sidebar-03 pin about 12.6 and 13.1 thousand pixels in the dark open cells for it. A reference page limit, not a kit one.

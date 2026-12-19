@@ -12,8 +12,10 @@ import { openPage, serveDir, type Page } from '@culmjs/ui-base'
 const ROOT = join(import.meta.dirname, '../../..')
 const names = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/names.json'), 'utf8')) as { counts: { byStatus: Record<string, number> }; rows: { shadcn: string; kind: string; section: string; page: string; heading: string; order: number; status: string }[] }
 const slug = (s: string) => s.replace(/\s+/g, '-')
-type R = (typeof names.rows)[number]
-const file = (r: R) => (r.section === 'components' ? `docs/components/${r.page}/` : r.section === 'ai-elements' ? `docs/ai-elements/${r.page}/` : r.section === 'other-docs' ? `docs/${r.page}/` : r.section === 'blocks' ? 'blocks/' : /* blocks are on many pages and none is built: the browser spec never asks */ r.section === 'charts' ? `charts/${slug(r.heading)}/` : r.section === 'themes' ? 'themes/' : `create/${r.page}/`)
+type R = (typeof names.rows)[number] & { categories?: string[] }
+/** The pages a row's cell is on: a block is on every category it has (the screens lane: login-01 is built, on blocks/authentication/ and blocks/login/), any other row on one page. */
+const files = (r: R): string[] => (r.section === 'blocks' ? (r.categories?.length ? r.categories.map((c) => `blocks/${c}/`) : ['blocks/']) : [file(r)])
+const file = (r: R) => (r.section === 'components' ? `docs/components/${r.page}/` : r.section === 'ai-elements' ? `docs/ai-elements/${r.page}/` : r.section === 'other-docs' ? `docs/${r.page}/` : r.section === 'blocks' ? 'blocks/' : /* a block is on every category it has: `files` */ r.section === 'charts' ? `charts/${slug(r.heading)}/` : r.section === 'themes' ? 'themes/' : `create/${r.page}/`)
 const STYLES = ['new-york', 'nova', 'rhea']
 /** The example a built row draws (a component's page draws its first example). */
 const frameName = (r: R) => (r.kind === 'component' ? names.rows.filter((x) => x.kind === 'preview' && x.section === r.section && x.page === r.page).sort((a, b) => a.order - b.order)[0].shadcn : r.shadcn)
@@ -74,7 +76,7 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
     await shoot('index.png', 2300)
 
     // every page with a built cell: its frames
-    const pages = [...new Set(names.rows.filter((r) => r.status === 'have').map(file))]
+    const pages = [...new Set(names.rows.filter((r) => r.status === 'have').flatMap(files))]
     let frames = 0
     for (const p of pages) {
       await go(p)
@@ -94,7 +96,7 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
       }
       // the cells on the page are the map's rows of that page
       const onPage = await cdp.eval<number>(`document.querySelectorAll('article.cell').length`)
-      assert.equal(onPage, names.rows.filter((r) => file(r) === p).length, `${p}: its cell count`)
+      assert.equal(onPage, names.rows.filter((r) => files(r).includes(p)).length, `${p}: its cell count`)
       assert.deepEqual(await cdp.eval('window.__errs'), [], `${p}: the page itself logged errors`)
       if (p === 'docs/components/accordion/') await shoot('accordion.png', 1500)
       if (p === 'docs/components/alert-dialog/') await shoot('alert-dialog.png', 2300)

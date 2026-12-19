@@ -28,7 +28,7 @@ export const SIDEBAR_TODOS = [
   "gap sidebar-lg-text: a size-lg menu button (version, team, user) holds two lines of text; core's button has one label and shapes, so the second line is a text placed behind the button and the fill under the pointer is the row's; there is no fill while the menu is open (data-[state=open]:bg-sidebar-accent)",
   "gap sidebar-svh: shadcn's page is min-h-svh and the sidebar h-svh; core takes vh (the page with a phone's address bar hidden)",
   "gap sidebar-tab-offcanvas: a closed offcanvas sidebar is off the screen and its links stay in the tab order, as shadcn's do",
-  "gap sidebar-css-ceiling: sidebar-01 (21.7 KB in New York) and sidebar-07 (39.9 KB) are over core's 16,000 B per page; the demo (11.0 KB) and sidebar-03 (14.5 KB) fit",
+  "gap sidebar-css-ceiling: sidebar-01 (21.8 KB in New York) and sidebar-07 (40.4 KB) are over core's 16,000 B per page; the demo (11.1 KB) and sidebar-03 (14.6 KB) fit",
   "gap sidebar-dark-scrollbar: the reference pages have no color-scheme, so their content scrollbar stays light in dark; the kit's follows the scheme (New York's sidebar-01 and -03 pin 12.6 and 13.1 thousand pixels in dark for it)",
 ]
 export type Pins = Record<string, Record<number, { light?: number; dark?: number }>>

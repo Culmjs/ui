@@ -44,6 +44,15 @@ const KIT: Record<string, Kit> = {
   collapsible: ['shadcn.collapsible'],
   dialog: ['shadcn.dialog'],
   drawer: ['shadcn.drawer'],
+  // the sidebar and its screens: the width, the label and the button transitions (the -collapsed pages are the same markup closed)
+  sidebar: ['shadcn.sidebar'],
+  'sidebar-collapsed': ['shadcn.sidebar'],
+  'sidebar-01': ['shadcn.sidebar-01'],
+  'sidebar-01-collapsed': ['shadcn.sidebar-01'],
+  'sidebar-03': ['shadcn.sidebar-03'],
+  'sidebar-03-collapsed': ['shadcn.sidebar-03'],
+  'sidebar-07': ['shadcn.sidebar-07'],
+  'sidebar-07-collapsed': ['shadcn.sidebar-07'],
   menubar: ['shadcn.menubar'],
   'navigation-menu': ['shadcn.navigation-menu'],
   // the -open pages (dialog-open, alert-dialog-sm-media-open ...) are the open markup of a dialog: the kit dialog keeps its content in the page, closed

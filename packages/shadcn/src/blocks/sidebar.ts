@@ -278,7 +278,8 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     children: floating && spec.variant === 'floating' ? [floatingCard(deskInside)] : deskInside,
   }
   // SidebarRail: a 16 px strip centred on the sidebar's edge that shows a 2 px line on hover and toggles the sidebar (`absolute inset-y-0 z-20 w-4 -translate-x-1/2 transition-all ease-linear after:w-[2px] hover:after:bg-sidebar-border`). The line is a hard-stop gradient in the strip's hover layer. Core has no `w-resize` cursor (pointer stands in) and no tabindex (shadcn's is -1).
-  const clear = '#00000000'
+  // a clear colour is the palette's at alpha 0 (a `#` colour is a finding of `culm check`: raw-colour)
+  const clear = { style: 'shadcn-sidebar', alpha: 0 }
   const rail: Node = {
     id: 'rail',
     kind: 'button',
@@ -291,7 +292,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       base: { width: px(16), height: pct(100), z: 20, padding: 0, cursor: 'pointer', transition: { what: 'all', ms: 200, ease: 'linear' } },
       // while an offcanvas sidebar is closed the rail is a strip at the screen's edge that takes the sidebar's colour under the pointer (`hover:group-data-[collapsible=offcanvas]:bg-sidebar`)
       ...(offcanvas ? { when: [{ ...off[0], decl: {}, hover: { bg: c('sidebar') } }] } : {}),
-      hover: { gradient: { angle: 90, stops: [{ color: clear, at: 43.75 }, { color: c('sidebar-border'), at: 43.75 }, { color: c('sidebar-border'), at: 56.25 }, { color: clear, at: 56.25 }] } },
+      hover: { gradient: { angle: 90, stops: [{ color: c('sidebar-border'), alpha: 0, at: 43.75 }, { color: c('sidebar-border'), at: 43.75 }, { color: c('sidebar-border'), at: 56.25 }, { color: c('sidebar-border'), alpha: 0, at: 56.25 }] } },
     } as never,
     children: [{ id: 'railic', kind: 'shape', name: 'Toggle Sidebar', slot: {}, placement: { mode: 'behind', x: 0, y: 0 }, props: { geometry: { type: 'path', d: 'M0 0H1V1H0Z', view: [1, 1] }, fill: clear, label: 'Toggle Sidebar' }, style: { base: { width: px(1), height: px(1) } } }],
   }

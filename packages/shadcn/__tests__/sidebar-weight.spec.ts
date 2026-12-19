@@ -26,10 +26,10 @@ const measure = (style: StyleName, id: string, look = 'default') => {
 
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
-  'shadcn.sidebar': [11012, 11552, 11562],
-  'shadcn.sidebar-01': [21688, 22224, 21920],
-  'shadcn.sidebar-03': [14465, 14896, 14967],
-  'shadcn.sidebar-07': [40274, 40398, 40665],
+  'shadcn.sidebar': [11126, 11666, 11676],
+  'shadcn.sidebar-01': [21802, 22338, 22034],
+  'shadcn.sidebar-03': [14579, 15010, 15081],
+  'shadcn.sidebar-07': [40388, 40512, 40779],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
   'shadcn.sidebar': { elements: 71, depth: 10 },
