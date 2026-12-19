@@ -234,6 +234,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // the sidebar's rail is a 16 px strip centred on the sidebar's edge (`-right-4 -translate-x-1/2`), so 8 px of it is past the sidebar, as shadcn's is; sidebar-01's search icon sits over the input's left padding (`absolute left-2`)
       ...['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-03', 'shadcn.sidebar-07'].flatMap((b) => allowParts('overflow', b, 'rail')),
       ...allowParts('overlap', 'shadcn.sidebar-01', 'search', 'sicon'),
+      // the phone's trigger of the sheet is shadcn's size-7 (28 px); the desktop trigger is not drawn on a phone
+      ...['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-03', 'shadcn.sidebar-07'].flatMap((b) => allowParts('tap-target', b, 'mtrig')),
       ...allowParts('off-screen', 'shadcn.carousel', 'nxw'),
       ...allowParts('tap-target', 'shadcn.carousel', 'nx'),
       // toast and sonner (W2 n4): shadcn's close X is icon-sm (32 px), the Undo action and the demo trigger are sm (32 px tall)

@@ -578,6 +578,10 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.dropdown-menu | trigger | allowed | 70 x 36 |
 | tap-target | shadcn.hover-card | trigger | allowed | 84 x 36 |
 | tap-target | shadcn.popover | trigger | allowed | 128 x 36 |
+| tap-target | shadcn.sidebar | mtrig | allowed | 28 x 28 px on a phone (shadcn's `size-7` trigger; it opens the sheet) |
+| tap-target | shadcn.sidebar-01 | mtrig | allowed | 28 x 28 px on a phone (shadcn's `size-7` trigger; it opens the sheet) |
+| tap-target | shadcn.sidebar-03 | mtrig | allowed | 28 x 28 px on a phone (shadcn's `size-7` trigger; it opens the sheet) |
+| tap-target | shadcn.sidebar-07 | mtrig | allowed | 28 x 28 px on a phone (shadcn's `size-7` trigger; it opens the sheet) |
 | tap-target | shadcn.tooltip | trigger | allowed | 73 x 36 |
 | tap-target | shadcn.sonner | action | allowed | 47 x 24 |
 | tap-target | shadcn.sonner | trigger | allowed | 110 x 36 |
