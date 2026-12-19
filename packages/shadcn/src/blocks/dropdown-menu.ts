@@ -7,9 +7,9 @@ import { menuItemParts } from './menu-item.ts'
 import { anchoredPlace, expandedFill, shadowOf, type Decl } from './popup.ts'
 
 // shadcn.dropdown-menu: shadcn v4 dropdown-menu.tsx at c666d3cf in the style's numbers (styles/dropdown-menu.ts), with the docs demos' trigger (an outline button "Open") and three menus: `default` (the demo: a label, items with shortcuts, a disabled item, a submenu), `checkboxes` and `radio`.
-// The menu is core's anchored popover layer (`layer: 'popover-auto'`, `anchor`, `keys: 'arrows'`): it opens against its trigger, flips at the window's edge, closes on Escape and on a click outside, and the arrow keys, Home and End move between the items (the browser's own focus, no roles).
-// An item is a row (the fill: shadcn's `focus:bg-accent`, here the pointer's hover and the keyboard's focus-within) holding its button in the flow, so a long label grows the row, and the shortcut or the chevron placed absolutely after it (the button is above it, so a click over the shortcut acts, and a screen reader reads the item, then the shortcut). A click or Enter acts and closes the menu (`hide-popover`).
-// A check item toggles its own on-off state and a radio item sets the group's, and the indicator is shown by that state; a check or radio item closes the menu in New York (Radix) and keeps it open in Nova and Rhea (Base). The submenu is a second anchored layer opened by its sub-trigger's click or Enter (not by hover or the arrow keys: gap dropdown-menu-sub-hover).
+// The menu is core's anchored popover layer (`layer: 'popover-auto'`, `anchor`, `keys: 'arrows'`): it opens against its trigger, flips at the window's edge, closes on Escape and on a click outside, and the arrow keys, Home and End move between the items (the browser's own focus, no roles). In an open menu the pointer moves the focus too (core beta.10), so the row under the pointer is the focused row and one fill is all.
+// An item is a row (the fill: shadcn's `focus:bg-accent`, here the row's `focusWithin`) holding its button in the flow, so a long label grows the row, and the shortcut or the chevron placed absolutely after it (the button is above it, so a click over the shortcut acts, and a screen reader reads the item, then the shortcut). A click or Enter acts and closes the menu (`hide-popover`).
+// A check item toggles its own on-off state and a radio item sets the group's, and the indicator is shown by that state; a check or radio item closes the menu in New York (Radix) and keeps it open in Nova and Rhea (Base). The submenu is a second anchored layer opened by its sub-trigger (`openOn: 'hover'`: the pointer resting on it for 150 ms, a click, Enter or ArrowRight; ArrowLeft and Escape close it and give the focus back to the sub-trigger, which stays lit while it is open: core's `expanded` layer).
 type Row =
   | { t: 'label'; text: string }
   | { t: 'item'; text: string; shortcut?: string; disabled?: boolean }
@@ -79,6 +79,8 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
       : { id: id('x', row.text), kind: 'icon', name: 'Indicator', slot: {}, props: { name: 'check' }, style: { base: { ...common, size, width: px(size) }, when } }
   }
   const { hit, itemRow, shortcut } = menuItemParts(v.item, rowH, body, { bg: c('accent'), fg: c('accent-foreground') })
+  /** shadcn keeps the sub-trigger lit while its submenu is open (`data-open:bg-accent`): core's `expanded` layer of the button that opens it, whoever has the focus */
+  const subTrigger = (b: Node): Node => ({ ...b, style: { ...b.style, expanded: { bg: c('accent'), color: c('accent-foreground') } } as never })
   const rg = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
   const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
   const darkOf = (shadow: any[]) => (rg.dark ? { dark: { shadow: [{ ...ring, color: rg.dark }, ...shadow] } } : {})
@@ -143,7 +145,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
           children: [
             itemRow(id('st', r.text), 'Sub trigger', false, [
               { id: id('c', r.text), kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-right' }, style: { base: { position: 'absolute', inset: { right: px(v.item.px), top: pct(50) }, margin: [-8, 0, 0, 0], size: 16, width: px(16), ...(style === 'new-york' ? { color: c('muted-foreground') } : {}) } } },
-              hit(id('t', r.text), r.text, { command: 'toggle-popover', opens: 'subpanel' }, [0, v.item.px + 24, 0, v.item.px]),
+              subTrigger(hit(id('t', r.text), r.text, { command: 'toggle-popover', opens: 'subpanel', openOn: 'hover' }, [0, v.item.px + 24, 0, v.item.px])),
             ]),
             panel(r.items, { ...at.base, ...(v.subTop ? { move: { x: at.base.move!.x, y: px(0) } } : {}) }, { ...at.open, ...(v.subTop ? { move: { x: px(0), y: px(v.subTop) } } : {}) }, false, []),
           ],
@@ -178,7 +180,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
     name: 'Dropdown menu',
     category: 'containers',
     guide:
-      "An outline button that opens a menu: an anchored popover that flips at the window's edge and closes on Escape or a click outside. The arrow keys, Home and End move between items; a click or Enter on one closes it; a check item toggles and a radio item chooses (Nova and Rhea keep the menu open, as Base does). A submenu opens on click or Enter. Items are buttons: no menu roles, typeahead or hover-open. Looks: default, checkboxes, radio. Setting: label. Site only.",
+      "An outline button that opens a menu: an anchored popover that flips at the window's edge, closes on Escape or a click outside. The arrow keys, Home and End move between items and the pointer moves the focus; a click or Enter on one closes it; a check item toggles and a radio item chooses (Nova and Rhea keep it open, as Base does). A submenu opens on hover, click, Enter or ArrowRight. Items are buttons: no menu roles, no typeahead. Looks: default, checkboxes, radio. Setting: label. Site only.",
     looks: Object.keys(MENUS).map((menu) => ({ id: menu, name: NAMES[menu], tree: tree(menu) })),
     settings: [
       t('label', 'Trigger label', 'trigger.props.label'),

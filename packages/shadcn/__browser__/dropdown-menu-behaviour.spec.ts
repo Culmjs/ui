@@ -15,6 +15,8 @@ const shut = (page: Parameters<typeof clickOn>[0], n: number, what: string) => u
 const filled = (page: Parameters<typeof clickOn>[0], n: number) => openFilled(page, trigger(n))
 /** the indicator of a check or radio item is the button's earlier sibling in its row */
 const ind = (page: Parameters<typeof clickOn>[0], id: number, words: string) => page.eval<boolean>(`(() => { const b = [...document.querySelector(${JSON.stringify(panel(id))}).querySelectorAll('button')].find((x) => x.textContent.trim() === ${JSON.stringify(words)}); const i = b.previousElementSibling; const r = i.getBoundingClientRect(); return getComputedStyle(i).display !== 'none' && r.width > 0 })()`)
+/** the buttons of the open menu and submenu whose row or own box is filled: the lit rows */
+const lit = (page: Parameters<typeof clickOn>[0]) => page.eval<string[]>(`[...document.querySelectorAll(${JSON.stringify(panel() + ' button, ' + sub + ' button')})].filter((b) => getComputedStyle(b.parentElement).backgroundColor !== 'rgba(0, 0, 0, 0)' || getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)').map((b) => b.textContent.trim())`)
 const longer = (root: Node) => walk(root, (n: Node) => {
   if (n.id.endsWith('.tkeyboardshortcuts')) n.props!.label = 'Keyboard shortcuts and more commands'
   if (n.id.endsWith('.temail')) n.props!.label = 'Send an invitation by email message'
@@ -172,6 +174,74 @@ for (const style of STYLES as readonly StyleName[]) {
       await wait(300)
       await clickOn(page, await pick(page, sub, 'button', 'Email'))
       await until(async () => !(await isOpen(page, panel())) && !(await isOpen(page, sub)), 'an item of the submenu closes both')
+    })
+  })
+
+  test(`${style}: the submenu opens when the pointer rests on its trigger, stays open on the way in (a diagonal path), keeps its trigger lit and has one lit row of its own; leaving for another row closes it`, { timeout: 180_000 }, async () => {
+    await withBlocks(style, [menu()], { align: 'start', top: 40 }, async (page) => {
+      await open(page)
+      const st = await pick(page, panel(), 'button', 'Invite users')
+      const r = await rect(page, st)
+      for (let y = r.y - 60; y <= r.y + r.h / 2; y += 8) { await page.hover(r.x + 40, y); await wait(16) }
+      await until(() => isOpen(page, sub), 'resting on the sub-trigger opens the submenu')
+      assert.deepEqual(await lit(page), ['Invite users'], 'the sub-trigger is lit')
+      const s = await rect(page, sub)
+      for (let i = 1; i <= 12; i++) { await page.hover(r.x + 40 + (s.x + 20 - (r.x + 40)) * i / 12, r.y + r.h / 2 + (10 * i) / 12); await wait(16) }
+      await wait(450)
+      assert.ok(await isOpen(page, sub), 'the submenu stays open while the pointer crosses into it')
+      const msg = await rect(page, await pick(page, sub, 'button', 'Message', 'm'))
+      await page.hover(msg.x + 10, msg.y + msg.h / 2)
+      await wait(250)
+      assert.deepEqual(await lit(page), ['Invite users', 'Message'], 'the sub-trigger stays lit and one submenu row is lit')
+      const team = await rect(page, await pick(page, panel(), 'button', 'Team', 't'))
+      await page.hover(team.x + 10, team.y + team.h / 2)
+      await until(async () => !(await isOpen(page, sub)), 'moving to another row closes the submenu')
+      assert.deepEqual(await lit(page), ['Team'], 'one row is lit')
+    })
+  })
+
+  test(`${style}: ArrowRight on the sub-trigger opens the submenu and goes to its first item; ArrowLeft and Escape give the focus back to the sub-trigger and the menu stays open`, { timeout: 120_000 }, async () => {
+    await withBlocks(style, [menu()], { align: 'start', top: 40 }, async (page) => {
+      await open(page)
+      await page.hover(2, 2)
+      for (let i = 0; i < 6; i++) await press(page, 'ArrowDown')
+      assert.equal(await activeText(page), 'Invite users')
+      await press(page, 'ArrowRight')
+      await until(() => isOpen(page, sub), 'ArrowRight opens the submenu')
+      assert.equal(await activeText(page), 'Email', 'and goes to its first item')
+      await press(page, 'ArrowDown')
+      assert.equal(await activeText(page), 'Message')
+      await press(page, 'ArrowLeft')
+      await until(async () => !(await isOpen(page, sub)), 'ArrowLeft closes it')
+      await wait(150)
+      assert.equal(await activeText(page), 'Invite users', 'and returns to the sub-trigger')
+      assert.ok(await isOpen(page, panel()))
+      await press(page, 'ArrowRight')
+      await until(() => isOpen(page, sub), 'opens again')
+      await press(page, 'Escape')
+      await until(async () => !(await isOpen(page, sub)), 'Escape closes the submenu first')
+      await wait(150)
+      assert.equal(await activeText(page), 'Invite users', 'focus is back on the sub-trigger, not on the page')
+      assert.ok(await isOpen(page, panel()), 'and the menu is still open')
+    })
+  })
+
+  test(`${style}: one row is lit: the pointer moves the focus, so the pointer's row and the keyboard's row are the same, and an arrow key moves the lit row from where the pointer rests`, { timeout: 120_000 }, async () => {
+    await withBlocks(style, [menu()], { align: 'start', top: 40 }, async (page) => {
+      await open(page)
+      const billing = await rect(page, await pick(page, panel(), 'button', 'Billing', 'b'))
+      await page.hover(billing.x + 30, billing.y + billing.h / 2)
+      await wait(250)
+      assert.deepEqual(await lit(page), ['Billing'], 'the pointer lights its row (and focuses it)')
+      assert.equal(await activeText(page), 'Billing')
+      await press(page, 'ArrowDown')
+      await wait(250)
+      assert.equal(await activeText(page), 'Settings')
+      assert.deepEqual(await lit(page), ['Settings'], 'one row is lit, not the resting pointer\'s row as well')
+      const api = await rect(page, await pick(page, panel(), 'button', 'API', 'a'))
+      await page.hover(api.x + 30, api.y + api.h / 2)
+      await wait(250)
+      assert.deepEqual(await lit(page), ['Settings'], 'a disabled row takes neither the focus nor the fill')
     })
   })
 

@@ -36,7 +36,8 @@ export function menuItemParts(item: MenuItemLook, rowH: number, body: Decl, high
     slot: {},
     style: {
       base: { position: 'relative', radius: item.radius, cursor: 'default', color: c('popover-foreground'), weight: 400, ...body, ...(disabled ? { opacity: 0.5 } : {}) } as Decl,
-      ...(disabled ? {} : { hover, focusWithin: hover }),
+      // the pointer moves the focus inside a `keys` layer (core beta.10), so the row under the pointer is the focused row and one fill (`focusWithin`) is all: a `hover` fill as well would light the resting pointer's row beside the row the arrow keys moved to
+      ...(disabled ? {} : { focusWithin: hover }),
     } as never,
     ...(on ? { on } : {}),
     children,
