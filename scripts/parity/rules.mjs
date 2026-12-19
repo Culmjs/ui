@@ -20,9 +20,11 @@ export const KIT_FOR = {
   collapsible: ['shadcn.collapsible'],
   dialog: ['shadcn.dialog'],
   drawer: ['shadcn.drawer'],
+  'dropdown-menu': ['shadcn.dropdown-menu'],
   empty: ['shadcn.empty'],
   field: ['shadcn.field', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator'],
   form: ['shadcn.form'],
+  'hover-card': ['shadcn.hover-card'],
   input: ['shadcn.input'],
   'input-group': ['shadcn.input-group'],
   item: ['shadcn.item', 'shadcn.item-group'],
@@ -34,6 +36,7 @@ export const KIT_FOR = {
   'native-select': ['shadcn.native-select'],
   'navigation-menu': ['shadcn.navigation-menu'],
   pagination: ['shadcn.pagination'],
+  popover: ['shadcn.popover'],
   progress: ['shadcn.progress'],
   'radio-group': ['shadcn.radio-group'],
   separator: ['shadcn.separator'],
@@ -50,6 +53,7 @@ export const KIT_FOR = {
   'code-block': ['shadcn.code-block'],
   toggle: ['shadcn.toggle'],
   'toggle-group': ['shadcn.toggle-group'],
+  tooltip: ['shadcn.tooltip'],
   toast: ['shadcn.toast'],
   typography: ['shadcn.typography'],
 }
@@ -64,6 +68,34 @@ const ARRANGED = 'an arrangement of kit blocks (scripts/parity-have.mts); contai
 const TICK = "the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)"
 
 export const PREVIEWS = {
+  // popover, hover-card, tooltip, dropdown-menu (wave 2, lane n2): state panels (no anchor, flip, shift or outside click), so every example is judged against what the panel is, closed as the docs previews show them
+  'popover-basic': have('shadcn.popover', 'default', 'label="Open Popover"; title="Dimensions"; description="Set the dimensions for the layer."; state=off (the preview is closed)'),
+  'popover-demo': partial('shadcn.popover', 'four Label and Input rows in the content (a width, a max width and two heights): the kit popover holds a header only (gap popover-field-row)'),
+  'popover-alignments': partial('shadcn.popover', 'three popovers with small triggers and one line of text in a 160 px content: the kit popover has a fixed 288 px content with a title and a description, no text-only form (looks start, center and end exist as top/bottom-start/center/end)'),
+  'popover-form': partial('shadcn.popover', 'a form (fields, inputs) in the content: the kit popover holds a header only (gap popover-field-row)'),
+  'popover-rtl': partial('shadcn.popover', 'right-to-left text and placement: the kit has no direction setting'),
+  'hover-card-demo': partial('shadcn.hover-card', 'the card matches in words (label, title, description, joined) but not in numbers: the example has gap 0.5 and w-64 in nova (the kit card has a 4 px gap), and a delay of 10 ms and 100 ms that the kit has no setting for (gap hover-card-delay)'),
+  'hover-card-sides': partial('shadcn.hover-card', 'four cards on the four sides (looks left-center, top-center, default, right-center) with a title and a sentence: the kit card always draws its "Joined" line too (gap hover-card-joined)'),
+  'hover-card-rtl': partial('shadcn.hover-card', 'right-to-left text and placement: the kit has no direction setting'),
+  'tooltip-demo': have('shadcn.tooltip', 'default', 'label="Hover"; text="Add to library"; state=off (the preview is closed)'),
+  'tooltip-sides': have('shadcn.tooltip', 'default', 'four blocks: looks left, default (top), bottom and right, label "Left", "Top", "Bottom", "Right"; text="Add to library"', 'scripts/parity-have.mts holds the arrangement (a row, 8 px apart)'),
+  'tooltip-keyboard': partial('shadcn.tooltip', 'a Kbd inside the tooltip text: the kit tooltip holds one line of text (gap tooltip-kbd)'),
+  'tooltip-disabled': partial('shadcn.tooltip', 'a tooltip on a disabled button wrapped in a span: the kit trigger is its own button, with no disabled setting beside the tooltip'),
+  'tooltip-rtl': partial('shadcn.tooltip', 'right-to-left text and placement: the kit has no direction setting'),
+  'dropdown-menu-demo': partial('shadcn.dropdown-menu', 'the preview is a 160 px menu of Profile, Billing, Settings (with shortcuts), Team, a submenu and more; the kit default look is the new-york demo (224 px, Keyboard shortcuts, New Team, GitHub, Support, API, Log out): the rows and the width differ'),
+  'dropdown-menu-basic': partial('shadcn.dropdown-menu', 'the preview is Profile, Billing, Settings, a separator, GitHub, Support and a disabled API; the kit has these rows inside its default look with more beside them (no setting removes rows)'),
+  'dropdown-menu-submenu': partial('shadcn.dropdown-menu', 'the submenu rows differ from the default look\'s one (Email, Message, More...) and its place is not read against a reference (gap dropdown-menu-sub-place)'),
+  'dropdown-menu-shortcuts': partial('shadcn.dropdown-menu', 'Profile, Billing, Settings, Log out with shortcuts: the default look has these among other rows (no setting removes rows)'),
+  'dropdown-menu-icons': partial('shadcn.dropdown-menu', 'every item has a leading icon: the kit menu items hold text and a shortcut only (gap dropdown-menu-item-icon)'),
+  'dropdown-menu-checkboxes': partial('shadcn.dropdown-menu', 'look checkboxes draws the same three rows (Status Bar on, Activity Bar disabled, Panel) in a 224 px menu with a separator under the label; the preview is 160 px with no separator'),
+  'dropdown-menu-checkboxes-icons': partial('shadcn.dropdown-menu', 'check items with leading icons: the kit menu items hold text only (gap dropdown-menu-item-icon)'),
+  'dropdown-menu-radio-group': partial('shadcn.dropdown-menu', 'look radio draws the same three rows (Bottom on) in a 224 px menu with a separator under the label; the preview is 128 px with no separator'),
+  'dropdown-menu-radio-icons': partial('shadcn.dropdown-menu', 'radio items with leading icons: the kit menu items hold text only (gap dropdown-menu-item-icon)'),
+  'dropdown-menu-destructive': partial('shadcn.dropdown-menu', 'a destructive item with leading icons (Edit, Share, Delete): the kit has no destructive item or item icons (gap dropdown-menu-item-icon)'),
+  'dropdown-menu-avatar': partial('shadcn.dropdown-menu', 'an avatar as the trigger and an account menu with icons: the kit trigger is an outline button'),
+  'dropdown-menu-complex': partial('shadcn.dropdown-menu', 'a large menu with icons, submenus with check and radio items and a destructive item: the kit menu has none of those parts together'),
+  'dropdown-menu-rtl': partial('shadcn.dropdown-menu', 'right-to-left text and placement: the kit has no direction setting'),
+
   // accordion: the kit has one look, `faq`, three question/answer pairs; `open` and `group` set single or multiple
   'accordion-demo': have('shadcn.accordion', 'faq', 'question1..3 and answer1..3 = the three pairs; open=1; group=a name of its own'),
   'accordion-basic': have('shadcn.accordion', 'faq', 'question1..3 and answer1..3 = the three pairs; open=1; group=a name of its own'),
@@ -91,7 +123,7 @@ export const PREVIEWS = {
   'alert-destructive': have('shadcn.alert', 'with-icon', 'variant=destructive; icon=alert-circle; title; description'),
   'alert-demo': partial('shadcn.alert', 'two alerts (look with-icon, icon=info for one); the other draws lucide circle-check, which core\'s icon table does not hold (nearest: check)'),
   'alert-basic': partial('shadcn.alert', 'draws lucide circle-check (CheckCircle2Icon); core\'s icon table has check, not circle-check'),
-  'alert-action': partial('shadcn.alert', 'an AlertAction button sits at the alert\'s top right: the kit alert has no action slot'),
+  'alert-action': have('shadcn.alert', 'with-icon', 'variant=default; icon=alert-circle; title; description; showAction=show; actionLabel="Undo"', `Nova and Rhea only: the AlertAction (Base's alert-example.tsx: a Button size xs in an absolute div at the top right, the alert's right padding 72); New York's alert has none, so its page and a New York site do not show the action`),
   'alert-colors': partial('shadcn.alert', 'custom amber colours by class (border, bg, text) and lucide triangle-alert: neither is a setting'),
 
   // alert-dialog
@@ -138,8 +170,8 @@ export const PREVIEWS = {
   'breadcrumb-link': have('shadcn.breadcrumb', 'default', 'label1="Home"; link1={url:"/"}; label2="Components"; link2={url:"/docs/components"}; page="Breadcrumb"', 'the preview wraps the links in next/link; the block draws a plain link'),
   'breadcrumb-ellipsis': have('shadcn.breadcrumb', 'ellipsis', 'label1="Home"; link1={url:"/"}; label2="Components"; link2={url:"/docs/components"}; page="Breadcrumb"'),
   'breadcrumb-separator': partial('shadcn.breadcrumb', 'the separator setting takes an icon name, but lucide dot is not in core\'s icon table'),
-  'breadcrumb-dropdown': partial('shadcn.breadcrumb', 'a DropdownMenu opens from the middle crumb: no dropdown-menu block'),
-  'breadcrumb-demo': partial('shadcn.breadcrumb', 'the ellipsis is a DropdownMenu trigger button: no dropdown-menu block'),
+  'breadcrumb-dropdown': partial('shadcn.breadcrumb', 'a DropdownMenu opens from the middle crumb: shadcn.dropdown-menu exists, but a breadcrumb cannot hold another block'),
+  'breadcrumb-demo': partial('shadcn.breadcrumb', 'the ellipsis is a DropdownMenu trigger button: shadcn.dropdown-menu exists, but a breadcrumb cannot hold another block'),
 
   // bubble
   'bubble-alignment': have('shadcn.bubble', 'default', 'two blocks: variant=muted align=start; variant=default align=end; text per bubble'),
@@ -149,8 +181,8 @@ export const PREVIEWS = {
   'bubble-link-button': partial('shadcn.bubble', 'look link makes one bubble a button; the preview mixes four bubbles with two button bubbles in one group'),
   'bubble-reactions': partial('shadcn.bubble', 'look confirm draws a reaction button; the preview has four bubbles with different reaction sets and sides'),
   'bubble-collapsible': partial('shadcn.bubble', 'a Collapsible inside a bubble: no nesting of shadcn.collapsible in shadcn.bubble'),
-  'bubble-tooltip': partial('shadcn.bubble', 'a Tooltip on a reaction button: no tooltip block'),
-  'bubble-popover': partial('shadcn.bubble', 'a Popover on a reaction button: no popover block'),
+  'bubble-tooltip': partial('shadcn.bubble', 'a Tooltip on a reaction button: shadcn.tooltip exists, but a bubble cannot hold another block'),
+  'bubble-popover': partial('shadcn.bubble', 'a Popover on a reaction button: shadcn.popover exists, but a bubble cannot hold another block'),
 
   // button
   'button-default': have('shadcn.button', 'default', 'variant=default; label="Button"'),
@@ -308,7 +340,7 @@ export const PREVIEWS = {
 
   // progress
   'progress-demo': have('shadcn.progress', 'default', 'value=66 (the look grows from 13 on load as the docs demo does); the 60% width is the page container\'s'),
-  'progress-label': partial('shadcn.progress', 'look static draws a label and N% over the bar (label="Upload progress", valueText="66%", value=66), but static is Culm\'s own look, not measured against a Field label row'),
+  'progress-label': have('shadcn.progress', 'static', 'label="Upload progress", valueText="66%", value=66', `the Nova and Rhea static look is Base's ProgressLabel and ProgressValue, measured in exact-progress.<style> (gap progress-tabular-nums: the value's digits are not tabular)`),
 
   // radio-group
   'radio-group-demo': have('shadcn.radio-group', 'default', 'label=""; value=two; the options are Default, Comfortable and Compact', `${FORM}; ${TICK}`),

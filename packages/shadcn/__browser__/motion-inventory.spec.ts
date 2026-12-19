@@ -47,11 +47,14 @@ const KIT: Record<string, Kit> = {
   menubar: ['shadcn.menubar'],
   'navigation-menu': ['shadcn.navigation-menu'],
   // the -open pages (dialog-open, alert-dialog-sm-media-open ...) are the open markup of a dialog: the kit dialog keeps its content in the page, closed
+  'dropdown-menu': ['shadcn.dropdown-menu'],
+  'dropdown-menu-sets': ['shadcn.dropdown-menu'],
   empty: ['shadcn.empty'],
   field: ['shadcn.field'],
   'field-orientations': ['shadcn.field-layout'],
   'form-error': ['shadcn.form'],
   input: ['shadcn.input'],
+  'hover-card': ['shadcn.hover-card'],
   'input-group': ['shadcn.input-group'],
   'input-group-blocks': ['shadcn.input-group'],
   item: ['shadcn.item'],
@@ -60,6 +63,7 @@ const KIT: Record<string, Kit> = {
   'message-more': ['shadcn.message'],
   'native-select': ['shadcn.native-select'],
   pagination: ['shadcn.pagination'],
+  popover: ['shadcn.popover'],
   progress: ['shadcn.progress'],
   'radio-group': ['shadcn.radio-group'],
   skeleton: ['shadcn.skeleton'],
@@ -70,6 +74,7 @@ const KIT: Record<string, Kit> = {
   table: ['shadcn.table'],
   tabs: ['shadcn.tabs'],
   textarea: ['shadcn.textarea'],
+  tooltip: ['shadcn.tooltip'],
   toggle: ['shadcn.toggle'],
   'toggle-group': ['shadcn.toggle-group'],
   // the loading toast, open at load: its spinner turns (the reference's animate-spin)
@@ -87,7 +92,7 @@ const GAPS: Record<string, [name: string, missing: string]> = {
 
 // pages whose markup has animate-in/out or animate-accordion-*: the reference never plays them (theme.css has no tw-animate-css), so the gap is named here, and a page of that kind with no name fails
 // the accordion's slide and the dialogs' fade, zoom and backdrop fade are drawn (core beta10's opening transition, a dialog's backdrop, opening.spec.ts), so those pages have no unseen gap left; a new page of this kind is named in unseenGap until it is drawn
-const DRAWN = (name: string) => name === 'accordion' || /^(alert-)?dialog/.test(name) || /^(drawer|menubar|navigation-menu)/.test(name) // the drawer slides (core's opening transition on the dialog layer, style-opening.spec.ts)
+const DRAWN = (name: string) => name === 'accordion' || /^(alert-)?dialog/.test(name) || /^(drawer|menubar|navigation-menu|popover|hover-card|tooltip|dropdown-menu)/.test(name) // the drawer slides, the menus and panels fade, zoom and slide 8 px (style-opening.spec.ts and anchored-motion.spec.ts measure duration and curve part-way)
 const unseenGap = (_name: string): string | undefined => undefined
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))

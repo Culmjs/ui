@@ -32,6 +32,7 @@ const HOOKS = new Set([
   // the accordion's root and its trigger icon carry a cn-* name for the CLI and no rule in any style (style-nova.css has .cn-accordion-item, -trigger, -content and -content-inner)
   'cn-accordion', 'cn-accordion-trigger-icon',
   // no rule in nova or rhea (read style-nova.css and style-rhea.css): the native select's wrapper and the Field's three orientations are layout hooks, their classes are in the component
+  'cn-pagination', 'cn-pagination-link', 'cn-pagination-previous-text', 'cn-pagination-next-text',
   'cn-native-select-wrapper', 'cn-field-orientation-vertical', 'cn-field-orientation-horizontal', 'cn-field-orientation-responsive',
   // Base UI's drawer content wrapper: style-nova.css and style-rhea.css have .cn-drawer-header-base and .cn-drawer-footer-base but no .cn-drawer-content-base
   'cn-drawer-content-base', 'cn-navigation-menu-item', 'cn-navigation-menu-viewport-wrapper',
@@ -41,11 +42,19 @@ const HOOKS = new Set([
   'cn-tabs-list-variant-default', 'cn-tabs-list-variant-line',
   // the attachment's icon media and its action (a Button with its own classes) have no rule in nova or rhea
   'cn-attachment-media-variant-icon', 'cn-attachment-action',
+  // no rule in nova or rhea (read the two css files): the breadcrumb's nav carries the hook alone, as in new-york (no class)
+  'cn-breadcrumb',
+  // no rule in nova or rhea: the avatar group's own classes are in the component (flex -space-x-2 ...); style-nova.css and style-rhea.css have .cn-avatar-group-count only
+  'cn-avatar-group',
+  // the Progress root: style-nova.css and style-rhea.css have .cn-progress, -track, -indicator, -label and -value, and no .cn-progress-root (the root's classes are `flex flex-wrap gap-3` in the component)
+  'cn-progress-root',
+  // the Marker's default variant: style-nova.css and style-rhea.css have .cn-marker, -variant-separator, -variant-border, -icon and -content, and no .cn-marker-variant-default
+  'cn-marker-variant-default',
 ])
+/** Markers the shadcn CLI removes for the default `menuColor` ("default", registry/config.ts: the default of every preset): `cn-menu-translucent` (and its aria twin) is the opt-in translucent menu, with `animate-none!`; the default menu is opaque and animated. Every component that carries it (dropdown-menu, select, combobox, context-menu, menubar) is read as the default. */
+const REMOVED = new Set(['cn-menu-translucent', 'cn-menu-translucent-aria'])
 for (const h of N5_HOOKS) HOOKS.add(h) // trace, code-block, questionnaire: gate/pages-n5.ts says why
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
-/** Markers the shadcn CLI removes for the default `menuColor` ("default", registry/config.ts: the default of every preset): `cn-menu-translucent` (and its aria twin) is the opt-in translucent menu, with `animate-none!`; the default menu is opaque and animated (transform-menu.ts). */
-const REMOVED = new Set(['cn-menu-translucent', 'cn-menu-translucent-aria'])
 /** Class tokens that name a group or container and have no css of their own. */
 // Base's navigation-menu.tsx also carries classes Tailwind has no rule for, as shadcn wrote them: `data-[ending-style]:easing-[ease]` (no easing utility), `xs:w-(--popup-width)` (no xs breakpoint) and four `data-...-activation-direction=left:` variants (a value without its brackets). They draw nothing on the site either.
 const MARKERS = /^(group|peer|@container)(\/|$)|^(data-\[ending-style\]:easing-\[ease\]|xs:w-\(--popup-width\)|data-(ending|starting)-style:data-activation-direction=(left|right):translate-x-\[-?50%\])$/
@@ -421,6 +430,162 @@ ${key('Ctrl')}
     <kbd data-slot="kbd-group" class="${k.slot('kbd-group')}">
 ${['Ctrl', 'Shift', 'K'].map((w) => key(w, '      ')).join('\n')}
     </kbd>
+  </div>
+</main>
+`
+  },
+}
+
+
+
+// ---------- empty, item, collapsible, pagination, button-group (the cells are the new-york pages', in their order) ----------
+const ICON = (d: string, cls = '', extra = '') => `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${cls ? ` class="${cls}"` : ''}${extra}>${d}</svg>`
+const MAIL = '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect>'
+PAGES.empty = {
+  note: 'Children of the column, in order: 1 default media with the action; 2 icon media with the action; 3 icon media without the action. The icon is the svg Culm draws for `mail` (1em), `size-6` in the default media.',
+  page: (of, head) => {
+    const e = of('empty')
+    const cell = (variant: 'default' | 'icon', action: boolean) =>
+      `    <div data-slot="empty" class="${e.slot('empty')}"><div data-slot="empty-header" class="${e.slot('empty-header')}"><div data-slot="empty-icon" data-variant="${variant}" class="${e.cva('emptyMediaVariants', { variant })}">${ICON(MAIL, variant === 'default' ? 'size-6' : '')}</div><div data-slot="empty-title" class="${e.slot('empty-title')}">No messages</div><div data-slot="empty-description" class="${e.slot('empty-description')}">You have no new messages. Check back later, or send one to get the conversation started.</div></div>${action ? `<div data-slot="empty-content" class="${e.slot('empty-content')}">${buttonOf(of, 'default', 'default', 'Send message')}</div>` : ''}</div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell('default', true)}
+${cell('icon', true)}
+${cell('icon', false)}
+  </div>
+</main>
+`
+  },
+}
+
+const PHOTO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgNDAwIDIwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNlMTFkNDgiLz48cmVjdCB4PSIxMDAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMTZhMzRhIi8+PHJlY3QgeD0iMjAwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzI1NjNlYiIvPjxyZWN0IHg9IjMwMCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNlYWIzMDgiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxMDAiIHI9IjYwIiBmaWxsPSIjZmZmZmZmIi8+PC9zdmc+'
+const LONG_TITLE = 'A very long project update title that goes on and on until it has to wrap onto a second line'
+PAGES.item = {
+  note: `The icon is the svg Culm draws for \`mail\` (1em): \`size-5\` in the default media (that variant sets no size), the style's own size in the icon media. The picture is aspect-ratio.html's 400 x 200 SVG data URI. The action is button.html's default variant as a <button>.
+     Children of a flex flex-col gap-4 p-6 column, in order: 1 default variant; 2 outline; 3 muted (all at size default with the icon media); 4 outline at size sm; 5 outline with the default media; 6 outline with the image media; 7 the link form (an <a>, outline, no action);
+     8 outline at size sm with the image media; 9 outline with a long title (a 92-character one: ItemTitle is \`flex\`, so the clamp of the style's css never applies and the title wraps); 10 outline at size xs with the icon media; 11 outline at size xs with the image media.`,
+  page: (of, head) => {
+    const i = of('item')
+    const media = (variant: string, inner: string) => `<div data-slot="item-media" data-variant="${variant}" class="${i.cva('itemMediaVariants', { variant })}">${inner}</div>`
+    const body = (title = 'Project update') => `<div data-slot="item-content" class="${i.slot('item-content')}"><div data-slot="item-title" class="${i.slot('item-title')}">${title}</div><p data-slot="item-description" class="${i.slot('item-description')}">A short note about the project, long enough to take a second line on a narrow screen.</p></div>`
+    const cell = (variant: string, size: string, m: string, o: { action?: boolean; tag?: 'div' | 'a'; title?: string } = {}) => {
+      const tag = o.tag ?? 'div'
+      return `    <${tag}${tag === 'a' ? ' href="#"' : ''} data-slot="item" data-variant="${variant}" data-size="${size}" class="${i.cva('itemVariants', { variant, size })}">${m}${body(o.title)}${o.action === false ? '' : `<div data-slot="item-actions" class="${i.slot('item-actions')}">${buttonOf(of, 'default', 'default', 'Open')}</div>`}</${tag}>`
+    }
+    const icon = media('icon', ICON(MAIL))
+    const image = media('image', `<img alt="Photo" src="${PHOTO}">`)
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell('default', 'default', icon)}
+${cell('outline', 'default', icon)}
+${cell('muted', 'default', icon)}
+${cell('outline', 'sm', icon)}
+${cell('outline', 'default', media('default', ICON(MAIL, 'size-5')))}
+${cell('outline', 'default', image)}
+${cell('outline', 'default', icon, { action: false, tag: 'a' })}
+${cell('outline', 'sm', image)}
+${cell('outline', 'default', icon, { title: LONG_TITLE })}
+${cell('outline', 'xs', icon)}
+${cell('outline', 'xs', image)}
+  </div>
+</main>
+`
+  },
+}
+
+PAGES['item-group'] = {
+  note: `ItemGroup is \`cn-item-group group/item-group flex w-full flex-col\` (gap-4, gap-2.5 when an item is size sm) and ItemSeparator the Separator with \`cn-item-separator\` (my-2), both from the style's css; the items are item.html's default variant, size default, icon media, with an action.
+     Children of a flex flex-col gap-4 p-6 column: 1 a group of three items; 2 the same with a separator between each two; 3 a group of three items at size sm with the outline variant; 4 a group of three whose first title is long; 5 three outline items at size xs (the group's gap is 8 then).`,
+  page: (of, head) => {
+    const i = of('item')
+    const icon = `<div data-slot="item-media" data-variant="icon" class="${i.cva('itemMediaVariants', { variant: 'icon' })}">${ICON(MAIL)}</div>`
+    const body = `<div data-slot="item-content" class="${i.slot('item-content')}"><div data-slot="item-title" class="${i.slot('item-title')}">Project update</div><p data-slot="item-description" class="${i.slot('item-description')}">A short note about the project, long enough to take a second line on a narrow screen.</p></div><div data-slot="item-actions" class="${i.slot('item-actions')}">${buttonOf(of, 'default', 'default', 'Open')}</div>`
+    const item = (variant: string, size: string, long = false) => `<div data-slot="item" data-variant="${variant}" data-size="${size}" class="${i.cva('itemVariants', { variant, size })}">${icon}${long ? body.replace('>Project update<', `>${LONG_TITLE}<`) : body}</div>`
+    const sep = `<div data-slot="item-separator" role="none" data-orientation="horizontal" data-horizontal class="${i.merge(of('separator').slot('separator'), i.expand('cn-item-separator'))}"></div>`
+    const group = (items: string[]) => `    <div role="list" data-slot="item-group" class="${i.expand('cn-item-group group/item-group flex w-full flex-col')}">${items.join('')}</div>`
+    const three = (variant: string, size: string) => [item(variant, size), item(variant, size), item(variant, size)]
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${group(three('default', 'default'))}
+${group([item('default', 'default'), sep, item('default', 'default'), sep, item('default', 'default')])}
+${group(three('outline', 'sm'))}
+${group([item('default', 'default', true), item('default', 'default'), item('default', 'default')])}
+${group(three('outline', 'xs'))}
+  </div>
+</main>
+`
+  },
+}
+
+PAGES.collapsible = {
+  note: `Collapsible, its trigger and its content are Base UI's with a data-slot and no class string, so the classes are the usage's: the docs demo (collapsible-demo.tsx), as collapsible.html draws it, with the style's button for the trigger (a ghost icon Button with className size-8).
+     Children of a flex flex-col gap-4 p-6 column: 1 closed; 2 open.`,
+  page: (of, head) => {
+    const b = of('button')
+    const ITEM = 'rounded-md border px-4 py-2 font-mono text-sm'
+    const trigger = (id: string, open: boolean) => `<button type="button" aria-controls="${id}" aria-expanded="${open}" data-state="${open ? 'open' : 'closed'}" data-slot="collapsible-trigger" class="${b.merge(b.variant('ghost', 'icon'), 'size-8')}">${ICON('<path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path>', 'size-4')}<span class="sr-only">Toggle</span></button>`
+    const cell = (id: string, open: boolean) =>
+      `    <div data-state="${open ? 'open' : 'closed'}" data-slot="collapsible" class="flex w-full max-w-[350px] flex-col gap-2"><div class="flex items-center justify-between gap-4 px-4"><h4 class="text-sm font-semibold">@peduarte starred 3 repositories</h4>${trigger(id, open)}</div><div class="${ITEM}">@radix-ui/primitives</div><div data-state="${open ? 'open' : 'closed'}" id="${id}" data-slot="collapsible-content" class="flex flex-col gap-2"${open ? `><div class="${ITEM}">@radix-ui/colors</div><div class="${ITEM}">@stitches/react</div>` : ' hidden>'}</div></div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell('ca', false)}
+${cell('cb', true)}
+  </div>
+</main>
+`
+  },
+}
+
+PAGES.pagination = {
+  note: `PaginationLink is a Button drawn through a render prop (an <a>), so its classes are the button's (variant ghost, or outline when active; size icon, or default for Previous and Next) merged with its className (cn-pagination-link, cn-pagination-previous / -next), as cn() merges them; the reader does not follow a render prop, so they are composed here.
+     The chevrons and the dots are the svgs Culm draws (1em). Children of a flex flex-col gap-4 p-6 column: 1 Previous, 1, 2 (active), 3, ellipsis, Next; 2 the numbers 1, 2 (active), 3 only.`,
+  page: (of, head) => {
+    const p = of('pagination')
+    const b = of('button')
+    const link = (active: boolean, size: string, extra: string, inner: string, attrs = '') =>
+      `<li data-slot="pagination-item"><a${attrs}${active ? ' aria-current="page"' : ''} data-slot="pagination-link" data-active="${active}" class="${p.merge(b.variant(active ? 'outline' : 'ghost', size), p.expand(`cn-pagination-link ${extra}`))}" href="#">${inner}</a></li>`
+    const num = (n: number, active: boolean) => link(active, 'icon', '', String(n))
+    const SM = (word: string, side: 'previous' | 'next') => `<span class="${p.expand(`cn-pagination-${side}-text hidden sm:block`)}">${word}</span>`
+    const prev = link(false, 'default', 'cn-pagination-previous', `${ICON('<path d="m15 18-6-6 6-6"></path>', '', ' data-icon="inline-start"')}${SM('Previous', 'previous')}`, ' aria-label="Go to previous page"')
+    const next = link(false, 'default', 'cn-pagination-next', `${SM('Next', 'next')}${ICON('<path d="m9 18 6-6-6-6"></path>', '', ' data-icon="inline-end"')}`, ' aria-label="Go to next page"')
+    const dots = `<li data-slot="pagination-item"><span aria-hidden="true" data-slot="pagination-ellipsis" class="${p.slot('pagination-ellipsis')}">${ICON('<circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle>')}<span class="sr-only">More pages</span></span></li>`
+    const nav = (items: string[]) => `    <nav role="navigation" aria-label="pagination" data-slot="pagination" class="${p.expand('cn-pagination mx-auto flex w-full justify-center')}"><ul data-slot="pagination-content" class="${p.slot('pagination-content')}">${items.join('')}</ul></nav>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${nav([prev, num(1, false), num(2, true), num(3, false), dots, next])}
+${nav([num(1, false), num(2, true), num(3, false)])}
+  </div>
+</main>
+`
+  },
+}
+
+PAGES['button-group'] = {
+  note: `Children of a flex flex-col items-start gap-4 p-6 column: 1 horizontal, three outline buttons; 2 vertical, the same; 3 horizontal, two secondary buttons with a separator; 4 vertical, the same; 5 horizontal, a ButtonGroupText then an outline button; 6 vertical, the same; 7 horizontal, three default buttons.
+     ButtonGroupSeparator is the Separator's string merged with its own (a Separator drawn through the component, so the two strings are merged here as cn() merges them); the Base UI separator carries data-orientation and data-horizontal / data-vertical.`,
+  page: (of, head) => {
+    const g = of('button-group')
+    const b = of('button')
+    const btn = (variant: string, label: string) => `<button data-slot="button" class="${b.variant(variant, 'default')}">${label}</button>`
+    const sep = (o: 'horizontal' | 'vertical') => `<div data-slot="button-group-separator" data-orientation="${o}" data-${o} role="none" class="${g.merge(of('separator').slot('separator'), g.slot('button-group-separator'))}"></div>`
+    const text = `<div data-slot="button-group-text" class="${g.slot('button-group-text')}">Page</div>`
+    const group = (o: 'horizontal' | 'vertical', kids: string[]) => `    <div role="group" data-slot="button-group" data-orientation="${o}" class="${g.cva('buttonGroupVariants', { orientation: o })}">${kids.join('')}</div>`
+    const three = (v: string) => ['Archive', 'Report', 'Snooze'].map((l) => btn(v, l))
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${group('horizontal', three('outline'))}
+${group('vertical', three('outline'))}
+${group('horizontal', [btn('secondary', 'Copy'), sep('vertical'), btn('secondary', 'Paste')])}
+${group('vertical', [btn('secondary', 'Copy'), sep('horizontal'), btn('secondary', 'Paste')])}
+${group('horizontal', [text, btn('outline', 'Next')])}
+${group('vertical', [text, btn('outline', 'Next')])}
+${group('horizontal', three('default'))}
   </div>
 </main>
 `
@@ -1020,6 +1185,235 @@ PAGES.slider = {
 // the pages made from the New York pages (gate/chat-pages.ts)
 Object.assign(PAGES, CHAT_PAGES)
 
+
+// ---------- s1: aspect-ratio, badge, breadcrumb, alert, avatar (the cells are the new-york pages') ----------
+/** The 400 x 200 photo the new-york pages draw (a data URI, shared by aspect-ratio.html and avatar.html): read from the new-york page, so there is one copy. */
+const photoOf = (): string => readFileSync(join(REFERENCE, 'shadcn/aspect-ratio.html'), 'utf8').match(/src="(data:image\/svg\+xml;base64,[^"]+)"/)![1]
+PAGES['aspect-ratio'] = {
+  note: `Base's AspectRatio is one div (\`relative aspect-(--ratio)\`, the ratio in a --ratio variable), not Radix's wrapper and absolute root; the demo's classes are copied from apps/v4/registry/bases/base/examples/aspect-ratio-example.tsx (rounded-lg bg-muted on the box; h-full w-full rounded-lg object-cover grayscale dark:brightness-20 on the image: the picture is grey in light too, where new-york's is dark:grayscale). \`style-luma:\` classes are another style's and are left out. (\`--diff\`: Radix's AspectRatio has no class at all, it is a wrapper of padding-bottom with the root absolute inside, so the two flavours differ in both cells by design.) The photo is the new-york page's (a 400 x 200 SVG as a data URI; next/image with fill is position absolute, inset 0).
+     Each is in a 320 px wrapper (w-80), as in the new-york page. Children of the column, in order: 1 ratio 16/9, 2 ratio 1/1.`,
+  page: (of, head) => {
+    const a = of('aspect-ratio')
+    const box = a.merge(a.slot('aspect-ratio'), 'rounded-lg bg-muted')
+    const img = 'h-full w-full rounded-lg object-cover grayscale dark:brightness-20'
+    const cell = (ratio: number) => `    <div class="w-80"><div data-slot="aspect-ratio" style="--ratio:${ratio}" class="${box}"><img alt="Photo" src="${photoOf()}" class="${img}" style="position:absolute;height:100%;width:100%;inset:0;color:transparent"></div></div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell(16 / 9)}
+${cell(1)}
+  </div>
+</main>
+`
+  },
+}
+
+PAGES.breadcrumb = {
+  note: `The cells are the new-york page's: the markup is the same (the aria and role attributes are copied from breadcrumb.tsx: the reader keeps only data-size; the separator is the svg Culm draws for chevron-right, 1em, which \`[&>svg]:size-3.5\` makes 14 px; the ellipsis is lucide's ellipsis at size-4 inside an item). Only the classes are the style's: bases/base/ui/breadcrumb.tsx with .cn-breadcrumb-* (the list drops new-york's break-words for wrap-break-word; nova has no \`sm:gap-2.5\`; the ellipsis is size-5).
+     Children of a flex flex-col gap-4 p-6 column: 1 Home / Components / the page; 2 Home / ellipsis / Components / the page; 3 the first with long labels, which wrap on a phone.`,
+  page: (of, head) => {
+    const b = of('breadcrumb')
+    const item = b.slot('breadcrumb-item')
+    const sep = `<li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" class="${b.slot('breadcrumb-separator')}"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></li>`
+    const link = (words: string) => `<li data-slot="breadcrumb-item" class="${item}"><a data-slot="breadcrumb-link" class="${b.slot('breadcrumb-link')}" href="#">${words}</a></li>`
+    const current = (words: string) => `<li data-slot="breadcrumb-item" class="${item}"><span data-slot="breadcrumb-page" role="link" aria-disabled="true" aria-current="page" class="${b.slot('breadcrumb-page')}">${words}</span></li>`
+    const dots = `<li data-slot="breadcrumb-item" class="${item}"><span aria-hidden="true" data-slot="breadcrumb-ellipsis" role="presentation" class="${b.slot('breadcrumb-ellipsis')}"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span class="sr-only">More</span></span></li>`
+    const trail = (...parts: string[]) => `    <nav aria-label="breadcrumb" data-slot="breadcrumb"><ol data-slot="breadcrumb-list" class="${b.slot('breadcrumb-list')}">${parts.join('')}</ol></nav>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${trail(link('Home'), sep, link('Components'), sep, current('Breadcrumb'))}
+${trail(link('Home'), sep, dots, sep, link('Components'), sep, current('Breadcrumb'))}
+${trail(link('Home'), sep, link('A section with a rather long name'), sep, current('A page whose name is long enough to wrap onto a second line'))}
+  </div>
+</main>
+`
+  },
+}
+
+const AVATAR_SIZES = ['default', 'sm', 'lg'] as const
+PAGES.avatar = {
+  note: `Base UI's Avatar is one span (\`relative flex shrink-0 select-none\`, no overflow-hidden, \`after:\` draws a 1 px ring in the border colour, mix-blend darken, lighten in dark) holding the image or the fallback, each \`rounded-full\`, and the AvatarBadge as its child: the badge is not clipped. So the page is shadcn's own markup, and the new-york page's departure (an unclipped wrapper round the clipped circle, SOURCE.md "avatar badge") is not needed here: it draws the same pixels. data-size is on the root (the reader keeps it); AvatarImage has object-cover (new-york's stretches the photo). The photo is the new-york page's.
+     Children of the column, in order: 1-3 image default, sm, lg; 4-6 fallback "CN" default, sm, lg; 7-9 fallback with a badge default, sm, lg; 10-12 image with a badge default, sm, lg. (new-york's avatar.html has the three groups as children 13-15: here they are the page avatar-group.html.)`,
+  page: (of, head) => {
+    const a = of('avatar')
+    const photo = photoOf()
+    const image = `<img data-slot="avatar-image" class="${a.slot('avatar-image')}" alt="Photo" src="${photo}">`
+    const fallback = `<span data-slot="avatar-fallback" class="${a.slot('avatar-fallback')}">CN</span>`
+    const badge = `<span data-slot="avatar-badge" class="${a.slot('avatar-badge')}"></span>`
+    const cell = (size: string, inner: string, withBadge: boolean) => `    <span data-slot="avatar" data-size="${size}" class="${a.slot('avatar')}">${inner}${withBadge ? badge : ''}</span>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${AVATAR_SIZES.map((s) => cell(s, image, false)).join('\n')}
+${AVATAR_SIZES.map((s) => cell(s, fallback, false)).join('\n')}
+${AVATAR_SIZES.map((s) => cell(s, fallback, true)).join('\n')}
+${AVATAR_SIZES.map((s) => cell(s, image, true)).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+PAGES['avatar-group'] = {
+  note: `An AvatarGroup of three fallback avatars and an AvatarGroupCount "+3" (shadcn's markup: each avatar is Base UI's span with its fallback inside). Children of the column, in order: 1-3 the group at size default, lg, sm (the sizes of the avatars; the count follows through \`group-has-data-[size=...]/avatar-group\`).`,
+  page: (of, head) => {
+    const a = of('avatar')
+    const member = (size: string, words: string) => `<span data-slot="avatar" data-size="${size}" class="${a.slot('avatar')}"><span data-slot="avatar-fallback" class="${a.slot('avatar-fallback')}">${words}</span></span>`
+    const cell = (size: string) => `    <div data-slot="avatar-group" class="${a.slot('avatar-group')}">${['CN', 'LR', 'ER'].map((w) => member(size, w)).join('')}<div data-slot="avatar-group-count" class="${a.slot('avatar-group-count')}">+3</div></div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${(['default', 'lg', 'sm'] as const).map(cell).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+PAGES.alert = {
+  note: `The markup is the new-york page's (the icon is the svg Culm draws for \`alert-circle\`, lucide's circle-alert, with no size of its own: the style's \`*:[svg:not([class*='size-'])]:size-4\` makes it 16 px). Children of the column, in order: default without icon, destructive without icon, default with icon, destructive with icon, and a fifth: default with icon and an AlertAction (a div with data-slot alert-action holding a Button of size xs, as Base's alert-example.tsx draws it; the new-york alert has no AlertAction, so this cell has no new-york counterpart).`,
+  page: (of, head) => {
+    const a = of('alert')
+    const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>'
+    const cell = (variant: string, icon: boolean, action = false) => `    <div data-slot="alert" role="alert" class="${a.cva('alertVariants', { variant })}">
+      ${icon ? ICON : ''}
+      <div data-slot="alert-title" class="${a.slot('alert-title')}">Heads up!</div>
+      <div data-slot="alert-description" class="${a.slot('alert-description')}">You can add components and dependencies to your app using the cli.</div>${action ? `\n      <div data-slot="alert-action" class="${a.slot('alert-action')}">${buttonOf(of, 'default', 'xs', 'Undo')}</div>` : ''}
+    </div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell('default', false)}
+${cell('destructive', false)}
+${cell('default', true)}
+${cell('destructive', true)}
+${cell('default', true, true)}
+  </div>
+</main>
+`
+  },
+}
+
+const BADGE_VARIANTS = ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link']
+const badgeCells = (of: (c: string) => Classes, svg: string) => {
+  const b = of('badge')
+  const cell = (tag: 'span' | 'a', variant: string) => `    <${tag}${tag === 'a' ? ' href="#"' : ''} data-slot="badge" data-variant="${variant}" class="${b.cva('badgeVariants', { variant })}">${svg}Badge</${tag}>`
+  return [...BADGE_VARIANTS.map((v) => cell('span', v)), ...BADGE_VARIANTS.map((v) => cell('a', v))].join('\n')
+}
+PAGES.badge = {
+  note: `The cells are the new-york page's: children 1-6 are the six variants as a <span> (the hover of ghost and link is not \`[a]:\` in this style, so those two hover too), children 7-12 are the same six as an <a href> (asChild with a link), which hovers. The classes are badgeVariants(variant) with every cn-* name replaced and merged (outline drops border-transparent, destructive keeps focus-visible:ring-destructive/20).`,
+  page: (of, head) => `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${badgeCells(of, '')}
+  </div>
+</main>
+`,
+}
+PAGES['badge-icon'] = {
+  note: `badge.html with shadcn's icon-left form \`<Badge><BadgeCheckIcon data-icon="inline-start" /> Verified</Badge>\` (the svg child, which \`[&>svg]:size-3!\` draws at 12 px before the label, and \`has-data-[icon=inline-start]:pl-1.5\` pulls 2 px of the left padding in). The icon is lucide's check (core's \`check\` is the same path), standing in for BadgeCheck, which core has no glyph for.
+     Children 1-6 are the six variants as a <span>, 7-12 the same six as an <a href>.`,
+  page: (of, head) => `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${badgeCells(of, '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" data-icon="inline-start"><path d="M20 6 9 17l-5-5"></path></svg>')}
+  </div>
+</main>
+`,
+}
+
+// ---------- the content blocks: progress, separator, skeleton, spinner, marker ----------
+PAGES.progress = {
+  note: `Base UI's Progress: Root (role=progressbar), Track and Indicator (the width is the value; no translate), and for the labelled form ProgressLabel and ProgressValue. The generator drops cn-progress-root (no rule in either style).
+     Children of the column: 1 value 0, 2 value 33, 3 value 100, 4 the labelled form at 70 (a label and its value over the bar: Culm's \`static\` look).`,
+  page: (of, head) => {
+    const p = of('progress')
+    const cell = (value: number, head = '') => `    <div role="progressbar" aria-valuenow="${value}" data-slot="progress" class="${p.slot('progress')}">${head}<div data-slot="progress-track" class="${p.slot('progress-track')}"><div data-slot="progress-indicator" class="${p.slot('progress-indicator')}" style="width: ${value}%"></div></div></div>`
+    const labelled = `<span data-slot="progress-label" class="${p.slot('progress-label')}">Progress</span><span data-slot="progress-value" class="${p.slot('progress-value')}">70%</span>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell(0)}
+${cell(33)}
+${cell(100)}
+${cell(70, labelled)}
+  </div>
+</main>
+`
+  },
+}
+PAGES.separator = {
+  note: `Base UI's Separator: role=separator with data-horizontal or data-vertical (the classes key on them). The class string has no cn-* name, so it is the same in every style.
+     Children of the column: 1 horizontal; 2 a h-5 flex row holding text, a vertical separator and text.`,
+  page: (of, head) => {
+    const sep = of('separator').slot('separator')
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    <div data-slot="separator" role="separator" data-horizontal aria-orientation="horizontal" class="${sep}"></div>
+    <div class="flex h-5 items-center gap-4 text-sm"><span>Blog</span><div data-slot="separator" role="separator" data-vertical aria-orientation="vertical" class="${sep}"></div><span>Docs</span></div>
+  </div>
+</main>
+`
+  },
+}
+PAGES.skeleton = {
+  note: `Skeleton with the size classes the shadcn docs demo gives it (cn() = tailwind-merge: rounded-full and rounded-xl replace the style's radius).
+     Children of the column: 1 line (h-4 w-[250px]); 2 circle (size-12 rounded-full); 3 card (h-[125px] w-[250px] rounded-xl). animate-pulse is the Tailwind utility (the page is shot twice: paused at the first frame and 1000 ms in).`,
+  page: (of, head) => {
+    const k = of('skeleton')
+    const cell = (size: string) => `    <div data-slot="skeleton" class="${k.merge(k.slot('skeleton'), size)}"></div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${cell('h-4 w-[250px]')}
+${cell('size-12 rounded-full')}
+${cell('h-[125px] w-[250px] rounded-xl')}
+  </div>
+</main>
+`
+  },
+}
+PAGES.spinner = {
+  note: `Spinner on lucide's Loader2Icon (loader-circle), role="status" aria-label="Loading": lucide's own attributes, 24 x 24 viewBox, stroke currentColor, width 2, round caps and joins. animate-spin is the Tailwind utility (the page is shot paused at the first frame and 250 ms in).
+     Children of the column: 1 the spinner (in the page's text colour), 2 the same in muted-foreground (text-muted-foreground, the way shadcn's docs colour one).`,
+  page: (of, head) => {
+    const s = of('spinner')
+    const svg = (extra = '') => `    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="status" aria-label="Loading" data-slot="spinner" class="${s.merge(s.slot('spinner'), extra)}"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${svg()}
+${svg('text-muted-foreground')}
+  </div>
+</main>
+`
+  },
+}
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'
+PAGES.marker = {
+  note: `Base's Marker (useRender: data-slot="marker" and data-variant come from the state): markerVariants (the cva), MarkerIcon and MarkerContent. The icon is the svg Culm draws for \`clock\`.
+     Children of the column: default, default with an icon, separator, border, and the default as an <a href> (the render form, which underlines and hovers).`,
+  page: (of, head) => {
+    const m = of('marker')
+    const root = (variant: string, inner: string, tag = 'div') => `    <${tag}${tag === 'a' ? ' href="#"' : ''} data-slot="marker" data-variant="${variant}" class="${m.cva('markerVariants', { variant })}">${inner}</${tag}>`
+    const content = (words: string) => `<span data-slot="marker-content" class="${m.slot('marker-content')}">${words}</span>`
+    const icon = `<span data-slot="marker-icon" aria-hidden="true" class="${m.slot('marker-icon')}">${CLOCK}</span>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${root('default', content('Today'))}
+${root('default', icon + content('Today at 9:41'))}
+${root('separator', content('New messages'))}
+${root('border', content('Yesterday'))}
+${root('default', content('Jump to latest'), 'a')}
+  </div>
+</main>
+`
+  },
+}
+
+
 /** What the Nova and Rhea accordion's `data-open:animate-accordion-down data-closed:animate-accordion-up` need. The pin holds no tailwind.css: the keyframes are the ones `shadcn eject` writes (apps/v4/content/docs/(root)/cli.mdx), the 0.2s ease-out is SOURCE.md's accordion note (tw-animate-css). The pages are static, so nothing plays: this only gives the classes a rule, as the generator requires. */
 const ACCORDION_CSS = `
 @theme inline {
@@ -1035,6 +1429,141 @@ const ACCORDION_CSS = `
   }
 }
 `
+// ---------- popups: the content of a popover, hover card, tooltip or menu beside its trigger (Base UI: data-open, data-side, data-align; a Positioner holds the popup) ----------
+/** The static place of a popup: Base UI's Positioner puts it `sideOffset` px off the trigger on `side`; here `absolute` against a `relative w-fit` wrapper (no script). Also written by hand in the new-york pages. */
+export const POSITIONER: Record<string, string> = {
+  'bottom-start': 'absolute top-full left-0 mt-1 isolate z-50',
+  'bottom-center': 'absolute top-full left-1/2 mt-1 -translate-x-1/2 isolate z-50',
+  'top-center': 'absolute bottom-full left-1/2 mb-1 -translate-x-1/2 isolate z-50',
+}
+PAGES.popover = {
+  note: `Children of a flex flex-col items-start gap-4 p-6 column: 1 a \`relative w-fit\` wrapper holding the closed trigger; 2 the same with the trigger open and the popup (the docs' Basic example: align start, sideOffset 4, a header of a title and a description).
+     The popup is Base UI's: data-open, data-side="bottom", data-align="start"; its Positioner (\`isolate z-50\`) is the absolute wrapper that puts it \`mt-1\` under the trigger, the static equal of the position the popper computes. The tw-animate classes draw nothing here (the theme gives them custom properties only).`,
+  page: (of, head) => {
+    const p = of('popover')
+    const trigger = (open: boolean) => `<button type="button" data-slot="popover-trigger" aria-haspopup="dialog" aria-expanded="${open}"${open ? ' data-popup-open' : ''} class="${of('button').variant('outline', 'default')}">Open Popover</button>`
+    const popup = `<div class="${POSITIONER['bottom-start']}"><div data-slot="popover-content" role="dialog" data-open data-side="bottom" data-align="start" class="${p.slot('popover-content')}"><div data-slot="popover-header" class="${p.slot('popover-header')}"><h2 data-slot="popover-title" class="${p.slot('popover-title')}">Dimensions</h2><p data-slot="popover-description" class="${p.slot('popover-description')}">Set the dimensions for the layer.</p></div></div></div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <div class="relative w-fit">${trigger(false)}</div>
+    <div class="relative w-fit">${trigger(true)}${popup}</div>
+  </div>
+</main>
+`
+  },
+}
+
+PAGES['hover-card'] = {
+  note: `Children of a flex flex-col items-center gap-4 p-6 column: 1 a \`relative w-fit\` wrapper holding the link trigger "@nextjs"; 2 the same with the card open below it, centred (the docs' demo: HoverCard, side bottom, align center, sideOffset 4), its text a name, a line and a muted date (the demo's avatar is an image of github.com and is left out).
+     The card is Base UI's preview card popup (data-open, data-side="bottom"); its Positioner is the absolute wrapper that puts it \`mt-1\` under the trigger, centred.`,
+  page: (of, head) => {
+    const h = of('hover-card')
+    const trigger = `<a data-slot="hover-card-trigger" href="#" class="${of('button').variant('link', 'default')}">@nextjs</a>`
+    const card = `<div class="${POSITIONER['bottom-center']}"><div data-slot="hover-card-content" data-open data-side="bottom" data-align="center" class="${h.slot('hover-card-content')}"><div class="space-y-1"><h4 class="text-sm font-semibold">@nextjs</h4><p class="text-sm">The React Framework – created and maintained by @vercel.</p><div class="text-xs text-muted-foreground">Joined December 2021</div></div></div></div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-center gap-4 p-6">
+    <div class="relative w-fit">${trigger}</div>
+    <div class="relative w-fit">${trigger}${card}</div>
+  </div>
+</main>
+`
+  },
+}
+// the four sides of a tooltip: where the Positioner puts it and which way the arrow points (the arrow classes are `cn-tooltip-arrow` and the Arrow's own, copied from tooltip.tsx)
+const TIP_SIDES: Record<string, { at: string; arrow: string }> = {
+  top: { at: 'absolute w-max bottom-full left-1/2 mb-1 -translate-x-1/2 isolate z-50', arrow: 'data-[side=top]:-bottom-2.5 left-1/2 -translate-x-1/2' },
+  bottom: { at: 'absolute w-max top-full left-1/2 mt-1 -translate-x-1/2 isolate z-50', arrow: 'data-[side=bottom]:top-1 left-1/2 -translate-x-1/2' },
+  left: { at: 'absolute w-max right-full top-1/2 mr-1 -translate-y-1/2 isolate z-50', arrow: 'data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2' },
+  right: { at: 'absolute w-max left-full top-1/2 ml-1 -translate-y-1/2 isolate z-50', arrow: 'data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2' },
+}
+PAGES.tooltip = {
+  note: `Children of a flex flex-col items-center gap-4 p-6 column, each wrapper \`relative w-fit my-10\` (room for the tooltip above and below): 1 the outline trigger "Hover"; 2 to 5 the same with the tooltip open on top, bottom, left and right (the docs' demo and its sides example: sideOffset 4, centred, the arrow).
+     The popup is Base UI's (data-open, data-side); its Positioner is the absolute wrapper that puts it \`m*-1\` off the trigger, centred. Base's Arrow is a separate element, absolute, \`left-1/2 -translate-x-1/2\` here for the middle where the popper writes \`left\` in px.`,
+  page: (of, head) => {
+    const tip = of('tooltip')
+    const trigger = `<button type="button" data-slot="tooltip-trigger" class="${of('button').variant('outline', 'default')}">Hover</button>`
+    const arrowBase = tip.expand('cn-tooltip-arrow cn-tooltip-arrow-logical z-50 bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5')
+    const open = (side: string) => `<div class="${TIP_SIDES[side].at}"><div data-slot="tooltip-content" data-open data-side="${side}" data-align="center" class="${tip.slot('tooltip-content')}">Add to library<div data-side="${side}" data-align="center" class="${arrowBase} absolute ${side === 'top' || side === 'bottom' ? 'left-1/2 -translate-x-1/2' : ''}"></div></div></div>`
+    const cell = (inner: string) => `    <div class="relative w-fit my-10">${trigger}${inner}</div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-center gap-4 p-6">
+${cell('')}
+${['top', 'bottom', 'left', 'right'].map((side) => cell(open(side))).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+// the menus of dropdown-menu.tsx: the demos' rows (examples/dropdown-menu-demo.tsx, -checkboxes.tsx, -radio-group.tsx) in Base UI's markup (data-slot, data-checked on a checked item; the indicator is mounted only while checked)
+const MENU_CHECK = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check"><path d="M20 6 9 17l-5-5"></path></svg>'
+const MENU_CHEVRON = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right ml-auto"><path d="m9 18 6-6-6-6"></path></svg>'
+function menuRows(of: (name: string) => Classes) {
+  const m = of('dropdown-menu')
+  const item = (t: string, k?: string, dis = false) => `<div role="menuitem" data-slot="dropdown-menu-item"${dis ? ' data-disabled aria-disabled="true"' : ''} tabindex="-1" class="${m.slot('dropdown-menu-item')}">${t}${k ? `<span data-slot="dropdown-menu-shortcut" class="${m.slot('dropdown-menu-shortcut')}">${k}</span>` : ''}</div>`
+  const label = (t: string) => `<div data-slot="dropdown-menu-label" class="${m.slot('dropdown-menu-label')}">${t}</div>`
+  const sep = `<div role="separator" data-slot="dropdown-menu-separator" class="${m.slot('dropdown-menu-separator')}"></div>`
+  const indicator = (kind: 'checkbox' | 'radio', on: boolean) => `<span class="${m.expand('cn-dropdown-menu-item-indicator pointer-events-none')}" data-slot="dropdown-menu-${kind}-item-indicator">${on ? MENU_CHECK : ''}</span>`
+  const check = (t: string, on = false, dis = false) => `<div role="menuitemcheckbox" aria-checked="${on}"${on ? ' data-checked' : ' data-unchecked'}${dis ? ' data-disabled aria-disabled="true"' : ''} data-slot="dropdown-menu-checkbox-item" tabindex="-1" class="${m.slot('dropdown-menu-checkbox-item')}">${indicator('checkbox', on)}${t}</div>`
+  const radio = (t: string, on = false) => `<div role="menuitemradio" aria-checked="${on}"${on ? ' data-checked' : ' data-unchecked'} data-slot="dropdown-menu-radio-item" tabindex="-1" class="${m.slot('dropdown-menu-radio-item')}">${indicator('radio', on)}${t}</div>`
+  const sub = `<div role="menuitem" aria-haspopup="menu" aria-expanded="false" data-slot="dropdown-menu-sub-trigger" tabindex="-1" class="${m.slot('dropdown-menu-sub-trigger')}">Invite users${MENU_CHEVRON}</div>`
+  // the popup: min-w-56 in the page's own class (Base's `w-(--anchor-width)` is the trigger's width, which the popper sets; a static page has no anchor), so the merged string drops w-(--anchor-width) for min-w-56 as the examples' `className="min-w-56"` does
+  const menu = (rows: string[]) => `<div class="${POSITIONER['bottom-start']}"><div role="menu" data-slot="dropdown-menu-content" data-open data-side="bottom" data-align="start" tabindex="-1" class="${m.merge(m.slot('dropdown-menu-content'), 'min-w-56')}">${rows.join('')}</div></div>`
+  const trigger = (open: boolean) => `<button type="button" data-slot="dropdown-menu-trigger" aria-haspopup="menu" aria-expanded="${open}"${open ? ' data-popup-open' : ''} class="${of('button').variant('outline', 'default')}">Open</button>`
+  return { item, label, sep, check, radio, sub, menu, trigger }
+}
+PAGES['dropdown-menu'] = {
+  note: `Children of a flex flex-col items-start gap-4 p-6 column: 1 a \`relative w-fit\` wrapper holding the closed outline trigger "Open"; 2 the same with the trigger open and the demo menu (examples/dropdown-menu-demo.tsx: align start, sideOffset 4, \`min-w-56\`), whose submenu trigger is closed.
+     The popup is Base UI's (data-open, data-side="bottom"); its Positioner is the absolute wrapper that puts it \`mt-1\` under the trigger, the static equal of the popper's position.`,
+  page: (of, head) => {
+    const r = menuRows(of)
+    const rows = [r.label('My Account'), r.item('Profile', '⇧⌘P'), r.item('Billing', '⌘B'), r.item('Settings', '⌘S'), r.item('Keyboard shortcuts', '⌘K'), r.sep, r.item('Team'), r.sub, r.item('New Team', '⌘+T'), r.sep, r.item('GitHub'), r.item('Support'), r.item('API', undefined, true), r.sep, r.item('Log out', '⇧⌘Q')]
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <div class="relative w-fit">${r.trigger(false)}</div>
+    <div class="relative w-fit">${r.trigger(true)}${r.menu(rows)}</div>
+  </div>
+</main>
+`
+  },
+}
+PAGES['dropdown-menu-sets'] = {
+  source: 'dropdown-menu',
+  note: `Children of a flex flex-col items-start gap-4 p-6 column, each wrapper \`relative w-fit mb-40\` (room for its menu): 1 the open trigger and the checkboxes menu (examples/dropdown-menu-checkboxes.tsx); 2 the open trigger and the radio group menu (-radio-group.tsx). The menus are two pages' worth of rows: the 900 px viewport of the gate does not hold them with the demo menu.`,
+  page: (of, head) => {
+    const r = menuRows(of)
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <div class="relative w-fit mb-40">${r.trigger(true)}${r.menu([r.label('Appearance'), r.sep, r.check('Status Bar', true), r.check('Activity Bar', false, true), r.check('Panel')])}</div>
+    <div class="relative w-fit mb-40">${r.trigger(true)}${r.menu([r.label('Panel Position'), r.sep, r.radio('Top'), r.radio('Bottom', true), r.radio('Right')])}</div>
+  </div>
+</main>
+`
+  },
+}
+
+/**
+ * tw-animate-css's classes (`animate-in`, `fade-in-0`, `zoom-in-95`, `slide-in-from-top-2`, the same for `out`), which every popup of a style uses (`data-open:animate-in ...`): the pin holds no tw-animate-css, and the generator wants every class to have a rule.
+ * They are defined here as the custom properties tw-animate sets and nothing else: no `animation` is written, so the reference page does not play them at load (the accordion's keyframes above do, which is why its suite switches them off). They are for the generator's "has a rule" check; the motion check (`style-motion.spec.ts`) and the browser checks read the class names, not these rules.
+ */
+const TW_ANIMATE_CSS = `
+@utility animate-in { --tw-animate: enter; }
+@utility animate-out { --tw-animate: exit; }
+@utility fade-in-* { --tw-enter-opacity: calc(--value(integer) / 100); }
+@utility fade-out-* { --tw-exit-opacity: calc(--value(integer) / 100); }
+@utility zoom-in-* { --tw-enter-scale: calc(--value(integer) / 100); }
+@utility zoom-out-* { --tw-exit-scale: calc(--value(integer) / 100); }
+@utility slide-in-from-top-* { --tw-enter-translate-y: calc(var(--spacing) * -1 * --value(integer)); }
+@utility slide-in-from-bottom-* { --tw-enter-translate-y: calc(var(--spacing) * --value(integer)); }
+@utility slide-in-from-left-* { --tw-enter-translate-x: calc(var(--spacing) * -1 * --value(integer)); }
+@utility slide-in-from-right-* { --tw-enter-translate-x: calc(var(--spacing) * --value(integer)); }
+`
+
 /** The theme of a style: the new-york theme (neutral colours, radius default) with the radius scale above `xl` and a note on the font. */
 export function themeOf(newYorkTheme: string, style: RefStyle): string {
   const xl = '  --radius-xl: calc(var(--radius) * 1.4);\n'
@@ -1043,7 +1572,7 @@ export function themeOf(newYorkTheme: string, style: RefStyle): string {
   return newYorkTheme.replace(
     xl,
     `${xl}  --radius-2xl: calc(var(--radius) * 1.8);\n  --radius-3xl: calc(var(--radius) * 2.2);\n  --radius-4xl: calc(var(--radius) * 2.6);\n`,
-  ).concat(ACCORDION_CSS).replace(
+  ).concat(ACCORDION_CSS, TW_ANIMATE_CSS).replace(
     ' */\n@custom-variant',
     `\n   ${style} adds: --radius-2xl, -3xl, -4xl (SOURCE.md, "Reference pages of nova and rhea": the pin has no globals.css; 18, 22 and 26 px at --radius 0.625rem).
    Font: the preset names ${font}; the gate draws both sides in the system stack below, because a page naming it would draw differently on a machine that has it (core's font list has ${style === 'rhea' ? 'Inter' : 'no Geist'}). */

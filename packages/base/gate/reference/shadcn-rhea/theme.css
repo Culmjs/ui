@@ -129,3 +129,14 @@
     to { height: 0; }
   }
 }
+
+@utility animate-in { --tw-animate: enter; }
+@utility animate-out { --tw-animate: exit; }
+@utility fade-in-* { --tw-enter-opacity: calc(--value(integer) / 100); }
+@utility fade-out-* { --tw-exit-opacity: calc(--value(integer) / 100); }
+@utility zoom-in-* { --tw-enter-scale: calc(--value(integer) / 100); }
+@utility zoom-out-* { --tw-exit-scale: calc(--value(integer) / 100); }
+@utility slide-in-from-top-* { --tw-enter-translate-y: calc(var(--spacing) * -1 * --value(integer)); }
+@utility slide-in-from-bottom-* { --tw-enter-translate-y: calc(var(--spacing) * --value(integer)); }
+@utility slide-in-from-left-* { --tw-enter-translate-x: calc(var(--spacing) * -1 * --value(integer)); }
+@utility slide-in-from-right-* { --tw-enter-translate-x: calc(var(--spacing) * --value(integer)); }

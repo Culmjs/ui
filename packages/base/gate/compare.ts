@@ -53,6 +53,16 @@ async function load(page: Page, url: string, width: number, pause?: number) {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+/** SETTLE_MS is wall-clock time: on a busy machine a fade can still be running after it. Wait for the page's own clock: two frames, then the end of every finite running animation and transition. */
+const settled = (page: Page) =>
+  page.eval(`(async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(r))
+    await frame(); await frame()
+    await Promise.all(document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})))
+    await frame()
+    return true
+  })()`)
+
 /** One page's shots of `selector`, every scheme and state, at the width in force. */
 async function shoot(page: Page, selector: string, states: State[], width: number, focus = selector, hoverOn = selector, edge = false) {
   const out = new Map<string, string>()
@@ -75,6 +85,7 @@ async function shoot(page: Page, selector: string, states: State[], width: numbe
         await page.hover(h.x + h.w / 2, h.y + h.h / 2)
       }
       await wait(SETTLE_MS)
+      await settled(page)
       const x = Math.max(0, Math.floor(r.x) - PAD)
       const y = Math.max(0, Math.floor(r.y) - PAD)
       const right = edge ? Math.min(width, Math.ceil(r.x + r.w) + PAD) : Math.ceil(r.x + r.w) + PAD

@@ -56,15 +56,11 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
       await writeFile(join(shots, name), Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
       await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
     }
-    /** Scroll the whole page so every lazy frame is asked for, then wait until each has loaded. */
+    /** Scroll to every lazy frame until each has loaded. */
     const loadFrames = async () => {
-      const h = await cdp.eval<number>('document.documentElement.scrollHeight')
-      for (let y = 0; y < h; y += 500) {
-        await cdp.eval(`window.scrollTo(0, ${y})`)
-        await wait(80)
-      }
       for (let i = 0; i < 300; i++) {
-        if (await cdp.eval<boolean>(`[...document.querySelectorAll('iframe[data-src]')].every((f) => f.dataset.loaded)`)) return
+        // to the first frame still missing, each time: a frame that loads grows the page and pushes the later ones down
+        if (await cdp.eval<boolean>(`(() => { const f = [...document.querySelectorAll('iframe[data-src]')].find((x) => !x.dataset.loaded); f?.scrollIntoView(); return !f })()`)) return
         await wait(50)
       }
     }
@@ -84,15 +80,16 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
       await go(p)
       await loadFrames()
       await wait(300) // a dialog frame is opened by a click after its load
-      const cells = await cdp.eval<{ row: number; status: string; loaded: boolean; main: boolean; open: boolean | null; errors: string[]; title: string }[]>(`[...document.querySelectorAll('article.cell')].filter((c) => c.querySelector('iframe')).map((c) => {
+      const cells = await cdp.eval<{ row: number; status: string; loaded: boolean; main: boolean; open: boolean | null; cut: number; errors: string[]; title: string }[]>(`[...document.querySelectorAll('article.cell')].filter((c) => c.querySelector('iframe')).map((c) => {
         const f = c.querySelector('iframe'); const d = f.contentDocument
-        return { row: Number(c.dataset.row), status: c.dataset.status, loaded: !!f.dataset.loaded, main: !!d?.querySelector('main'), open: f.hasAttribute('data-open') ? !!d?.querySelector('dialog[open]') : null, errors: f.contentWindow.__errs ?? ['no collector in the frame'], title: f.title }
+        return { row: Number(c.dataset.row), status: c.dataset.status, loaded: !!f.dataset.loaded, main: !!d?.querySelector('main'), open: f.hasAttribute('data-popup') ? [...d.querySelectorAll('main *')].some((e) => getComputedStyle(e).position === 'absolute' && e.checkVisibility() && e.getBoundingClientRect().height > 20) : f.hasAttribute('data-open') ? !!d?.querySelector('dialog[open]') : null, cut: f.hasAttribute('data-popup') ? [...d.querySelectorAll('main *')].filter((e) => e.checkVisibility() && e.textContent.trim()).map((e) => e.getBoundingClientRect()).filter((b) => b.left < 0 || b.top < 0 || b.right > f.clientWidth || b.bottom > f.clientHeight).length : 0, errors: f.contentWindow.__errs ?? ['no collector in the frame'], title: f.title }
       })`)
       for (const c of cells) {
         frames++
         assert.ok(c.loaded, `${p}: the frame of "${c.title}" (${c.status}) did not load`)
         assert.ok(c.main, `${p}: the frame of "${c.title}" is not a Culm page (no <main>)`)
-        assert.notEqual(c.open, false, `${p}: the dialog of "${c.title}" did not open on load`)
+        assert.notEqual(c.open, false, `${p}: the dialog or popup of "${c.title}" is not open`)
+        assert.equal(c.cut, 0, `${p}: the popup of "${c.title}" is cut off by its frame`)
         assert.deepEqual(c.errors, [], `${p}: the frame of "${c.title}" logged errors`)
       }
       // the cells on the page are the map's rows of that page
@@ -139,13 +136,16 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
     assert.notEqual(zinc?.bg, nova.bg, 'a theme did not repaint the frame')
     await pickSet('scheme', 'dark')
     assert.equal(await until(() => cdp.eval<string>(`${frame('button-default')}.contentDocument.querySelector('.s-site').className`), (c) => c.includes('s-scheme-dark')).then((c) => c.includes('s-scheme-dark')), true, 'the mode did not switch the frame to dark')
-    await go('docs/components/alert/') // another page: the pick is kept
+    await go('docs/components/alert-dialog/') // another page: the pick is kept
     assert.equal(await cdp.eval<string>(`document.getElementById('pick-style').value + '/' + document.getElementById('pick-theme').value + '/' + document.getElementById('pick-scheme').value`), 'nova/shadcn-zinc/dark')
     await loadFrames()
-    const cellOf = await cdp.eval<{ picked: string | null; text: string; src: string }>(`(() => { const c = document.querySelector('article[data-frame="alert-destructive"]'); return { picked: c.dataset.picked ?? null, text: c.querySelector('.pickcap').textContent, src: c.querySelector('iframe').src } })()`)
-    assert.ok(cellOf.src.endsWith('/view/nova/alert-destructive/'))
-    assert.equal(cellOf.picked, 'other', 'an alert not drawn in Nova looks like a built one')
-    assert.match(cellOf.text, /Not built in Nova yet/)
+    const cellOf = await cdp.eval<{ picked: string | null; text: string; src: string }>(`(() => { const c = document.querySelector('article[data-frame="alert-dialog-demo"]'); return { picked: c.dataset.picked ?? null, text: c.querySelector('.pickcap').textContent, src: c.querySelector('iframe').src } })()`)
+    assert.ok(cellOf.src.endsWith('/view/nova/alert-dialog-demo/'))
+    assert.equal(cellOf.picked + '|' + cellOf.text, '|Built in Nova.')
+    // every block is built in every style today, so mark one as New York's only: the picker must not pass it off as built
+    const unbuilt = await cdp.eval<{ picked: string | null; text: string }>(`(() => { const c = document.querySelector('article[data-frame="alert-dialog-demo"]'); c.dataset.builtIn = c.dataset.drawn = 'new-york'; document.getElementById('pick-style').dispatchEvent(new Event('change')); return { picked: c.dataset.picked ?? null, text: c.querySelector('.pickcap').textContent } })()`)
+    assert.equal(unbuilt.picked, 'other', 'a block not drawn in Nova looks like a built one')
+    assert.match(unbuilt.text, /Not built in Nova yet/)
     await cdp.eval(`localStorage.removeItem('culm-parity-pick')`)
 
     const haveCells = names.rows.filter((r) => r.status === 'have').length

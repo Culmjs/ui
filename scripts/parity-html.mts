@@ -17,6 +17,10 @@ export type Ctx = {
   nearest: Map<Row, string>
   /** frames a click opens on load (a closed dialog draws only its trigger) */
   opened: Set<string>
+  /** the floor height of an opened popup frame, by frame name (a dialog's is 640) */
+  heights?: Map<string, number>
+  /** the popup frames whose cell takes the whole row, by frame name */
+  wide?: Set<string>
   /** the styles a built or part row's frame really draws in (the style's own block), by frame name: New York always, Nova and Rhea only where a block of the frame is converted */
   drawn: Map<string, string[]>
   /** a block's one-line guide, by id */
@@ -54,6 +58,7 @@ main{min-width:0;padding:24px 28px 48px}
 h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}h2{font-size:16px;margin:28px 0 10px;padding-bottom:4px;border-bottom:1px solid #e0dcd2}
 .crumbs,.sum,.intro{color:#58534b;margin:4px 0}.intro{margin-bottom:18px;max-width:78ch}.sum b{color:#23201c}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
+.grid:has([data-popup]){grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}.cell:has([data-popup=wide]){grid-column:1/-1}
 .cell{background:#fff;border:1px solid #e0dcd2;border-left:4px solid #c9c4b8;border-radius:8px;padding:10px;min-width:0}
 .cell[data-status=have]{border-left-color:#16a34a}.cell[data-status=partial]{border-left-color:#d97706}.cell[data-status=missing]{border-left-color:#9a958a}.cell[data-status=not-applicable]{border-left-color:#d6d2c8}
 .cell[data-picked=other]{border-left-style:dashed;border-left-color:#4f46e5}
@@ -164,7 +169,7 @@ export async function writeDocs(ctx: Ctx): Promise<{ pages: number; cells: numbe
     const frame = ctx.frameOf.get(r as Row)
     const shows = r.style ?? 'new-york'
     let body: string, cap = ''
-    const iframe = frame && `<div class=frame><iframe data-src="${r0}view/${shows}/${frame}/" title="${esc(r.shadcn)}"${ctx.opened.has(frame) ? ' data-open style="min-height:640px"' : ''}></iframe></div>`
+    const iframe = frame && `<div class=frame><iframe data-src="${r0}view/${shows}/${frame}/" title="${esc(r.shadcn)}"${ctx.opened.has(frame) ? ' data-open' : ''}${ctx.heights?.has(frame) ? ` data-popup${ctx.wide?.has(frame) ? '=wide' : ''}` : ''}${ctx.opened.has(frame) || ctx.heights?.has(frame) ? ` style="min-height:${ctx.heights?.get(frame) ?? 640}px"` : ''}></iframe></div>`
     if (frame && r.status === 'have') {
       body = iframe!
       cap = `<p class=cap><code>${esc(r.kitId)}${r.look ? ` · ${esc(r.look)}` : ''}</code>${r.settings ? `<br>${esc(r.settings)}` : ''}</p>`
@@ -186,7 +191,8 @@ export async function writeDocs(ctx: Ctx): Promise<{ pages: number; cells: numbe
     } else {
       body = `<div class=ph>${r.status === 'not-applicable' ? 'Nothing to draw. ' : r.status === 'partial' ? (r.needs?.length ? 'Part: the kit has every block this uses, not this arrangement. ' : 'Part. ') : 'Not built. '}${esc(r.note.charAt(0).toUpperCase() + r.note.slice(1))}${r.needs?.length ? ` <br>uses: ${r.needs.map((id) => `<code>${esc(id)}</code>`).join(', ')}` : ''}</div>`
     }
-    if (frame && ctx.opened.has(frame)) cap += '<p class=cap>Opened by this page: core has no static open dialog.</p>'
+    if (frame && ctx.heights?.has(frame) && !ctx.opened.has(frame)) cap += '<p class=cap>Shown open; on a site the pointer or the keyboard opens it.</p>'
+    if (frame && ctx.opened.has(frame)) cap += ctx.heights?.has(frame) ? '<p class=cap>Opened by this page: a click on its trigger (the panel is placed beside it; core has no anchor yet).</p>' : '<p class=cap>Opened by this page: core has no static open dialog.</p>'
     const note = r.note && (frame || (r.kind === 'theme' && r.look)) ? `<p class=note>${esc(r.note)}</p>` : ''
     const attrs = extra ? `data-extra="${esc(r.shadcn)}"` : `id="r${idOf(r as Row)}" data-row="${idOf(r as Row)}"`
     const fr = frame ? `${/navigation-menu/.test(frame) ? ' data-wide' : ''} data-frame="${esc(frame)}" data-shows="${shows}" data-built-in="${esc((r.builtIn ?? []).join(' '))}" data-drawn="${(ctx.drawn.get(frame) ?? []).join(' ')}"` : ''

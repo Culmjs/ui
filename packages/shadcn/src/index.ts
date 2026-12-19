@@ -1,22 +1,26 @@
 import type { BlockDef, Plugin } from '@culmjs/core'
 import { accordion, accordionKit } from './blocks/accordion.ts'
-import { alertBlock } from './blocks/alert.ts'
-import { aspectRatioBlock } from './blocks/aspect-ratio.ts'
-import { emptyBlock } from './blocks/empty.ts'
-import { avatarBlock, avatarGroupBlock } from './blocks/avatar.ts'
-import { badge } from './blocks/badge.ts'
+import { alertBlock, alertKit } from './blocks/alert.ts'
+import { aspectRatioBlock, aspectRatioKit } from './blocks/aspect-ratio.ts'
+import { emptyBlock, emptyKit } from './blocks/empty.ts'
+import { avatarBlock, avatarGroupBlock, avatarKit } from './blocks/avatar.ts'
+import { badge, badgeKit } from './blocks/badge.ts'
 import { bubbleBlock, bubbleKit } from './blocks/bubble.ts'
 import { attachmentBlock, attachmentKit } from './blocks/attachment.ts'
 import { attachmentGroupBlock, attachmentGroupKit } from './blocks/attachment-group.ts'
 import { messageBlock, messageKit } from './blocks/message.ts'
-import { breadcrumbBlock } from './blocks/breadcrumb.ts'
+import { breadcrumbBlock, breadcrumbKit } from './blocks/breadcrumb.ts'
 import { button, buttonKit } from './blocks/button.ts'
-import { paginationBlock } from './blocks/pagination.ts'
-import { buttonGroup } from './blocks/button-group.ts'
+import { dropdownMenuBlock, dropdownMenuKit } from './blocks/dropdown-menu.ts'
+import { hoverCardBlock, hoverCardKit } from './blocks/hover-card.ts'
+import { tooltipBlock, tooltipKit } from './blocks/tooltip.ts'
+import { popoverBlock, popoverKit } from './blocks/popover.ts'
+import { paginationBlock, paginationKit } from './blocks/pagination.ts'
+import { buttonGroup, buttonGroupKit } from './blocks/button-group.ts'
 import { cardBlock, cardKit } from './blocks/card.ts'
 import { carousel, carouselKit } from './blocks/carousel.ts'
 import { alertDialog, alertDialogKit } from './blocks/alert-dialog.ts'
-import { collapsible } from './blocks/collapsible.ts'
+import { collapsible, collapsibleKit } from './blocks/collapsible.ts'
 import { dialog, dialogKit } from './blocks/dialog.ts'
 import { drawer, drawerKit } from './blocks/drawer.ts'
 import { menubar, menubarKit } from './blocks/menubar.ts'
@@ -31,17 +35,17 @@ import { fieldText, fieldTextKit } from './blocks/field-text.ts'
 import { formBlock, formKit } from './blocks/form.ts'
 import { inputBlock, inputKit } from './blocks/input.ts'
 import { inputGroupBlock, inputGroupKit } from './blocks/input-group.ts'
-import { itemBlock } from './blocks/item.ts'
-import { itemGroupBlock } from './blocks/item-group.ts'
+import { itemBlock, itemKit } from './blocks/item.ts'
+import { itemGroupBlock, itemGroupKit } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
-import { markerBlock } from './blocks/marker.ts'
-import { separator } from './blocks/separator.ts'
+import { markerBlock, markerKit } from './blocks/marker.ts'
+import { separator, separatorKit } from './blocks/separator.ts'
 import { switchBlock, switchKit } from './blocks/switch.ts'
 import { sliderBlock, sliderKit } from './blocks/slider.ts'
-import { skeletonBlock } from './blocks/skeleton.ts'
-import { spinnerBlock } from './blocks/spinner.ts'
-import { progress } from './blocks/progress.ts'
+import { skeletonBlock, skeletonKit } from './blocks/skeleton.ts'
+import { spinnerBlock, spinnerKit } from './blocks/spinner.ts'
+import { progress, progressKit } from './blocks/progress.ts'
 import { table, tableKit } from './blocks/table.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
 import { codeBlockBlock, codeBlockKit } from './blocks/code-block.ts'
@@ -59,7 +63,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -67,12 +71,21 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
     ? {}
     : {
         'shadcn.accordion': accordionKit(style),
+        'shadcn.alert': alertKit(style),
+        'shadcn.aspect-ratio': aspectRatioKit(style),
+        'shadcn.avatar': avatarKit(style).avatar,
+        'shadcn.avatar-group': avatarKit(style).group,
         'shadcn.attachment': attachmentKit(style).block,
         'shadcn.attachment-group': attachmentGroupKit(style),
         'shadcn.bubble': bubbleKit(style).block,
+        'shadcn.badge': badgeKit(style),
+        'shadcn.breadcrumb': breadcrumbKit(style),
         'shadcn.button': buttonKit(style).block,
+        'shadcn.button-group': buttonGroupKit(style).block,
         'shadcn.card': cardKit(style),
         'shadcn.drawer': drawerKit(style),
+        'shadcn.collapsible': collapsibleKit(style),
+        'shadcn.empty': emptyKit(style),
         'shadcn.carousel': carouselKit(style),
         'shadcn.checkbox': checkboxKit(style),
         'shadcn.sonner': sonnerKit(style),
@@ -85,15 +98,27 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.field-separator': fieldSeparatorKit(style),
         'shadcn.field-text': fieldTextKit(style),
         'shadcn.input': inputKit(style),
+        'shadcn.item': itemKit(style).block,
+        'shadcn.item-group': itemGroupKit(style).block,
         'shadcn.input-group': inputGroupKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
         'shadcn.menubar': menubarKit(style),
+        'shadcn.marker': markerKit(style),
         'shadcn.message': messageKit(style),
         'shadcn.native-select': nativeSelectKit(style),
         'shadcn.navigation-menu': navigationMenuKit(style),
+        'shadcn.dropdown-menu': dropdownMenuKit(style),
+        'shadcn.hover-card': hoverCardKit(style),
+        'shadcn.popover': popoverKit(style),
+        'shadcn.tooltip': tooltipKit(style),
+        'shadcn.progress': progressKit(style),
+        'shadcn.pagination': paginationKit(style).block,
         'shadcn.radio-group': radioGroupKit(style),
+        'shadcn.separator': separatorKit(style),
+        'shadcn.skeleton': skeletonKit(style),
         'shadcn.slider': sliderKit(style),
+        'shadcn.spinner': spinnerKit(style),
         'shadcn.switch': switchKit(style),
         'shadcn.table': tableKit(style),
         'shadcn.trace': traceKit(style),
@@ -205,6 +230,16 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // toast and sonner (W2 n4): shadcn's close X is icon-sm (32 px), the Undo action and the demo trigger are sm (32 px tall)
       ...allowParts('tap-target', 'shadcn.toast', 'close', 'trigger'),
       ...allowParts('tap-target', 'shadcn.sonner', 'action', 'trigger'),
+      // popover, hover-card, tooltip and dropdown-menu (W2 n2): the demo triggers are 36 px outline buttons (shadcn's own size). The popover's and the menu's panels are closed as inserted (they have no `At first` setting), so check does not read them; the hover card's and the tooltip's open ones are read. Each panel is drawn beside its trigger, as shadcn's `absolute` panel is (no flow box of its own), so it reaches
+      // past the block's box and, on a phone, past the screen (core has no anchor to flip or shift it: gap popup-anchor); the tooltip's arrow is a 10 px rotated square half out of the bubble
+      ...allowParts('tap-target', 'shadcn.popover', 'trigger'),
+      ...allowParts('tap-target', 'shadcn.hover-card', 'trigger'),
+      ...allowParts('tap-target', 'shadcn.tooltip', 'trigger'),
+      ...allowParts('tap-target', 'shadcn.dropdown-menu', 'trigger'),
+      ...allowParts('overflow', 'shadcn.hover-card', 'panel'),
+      ...allowParts('overflow', 'shadcn.tooltip', 'panel', 'arrow'),
+      ...allowParts('off-screen', 'shadcn.hover-card', 'panel'),
+      ...allowParts('overlap', 'shadcn.tooltip', 'arrow', 'text'),
       // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
       ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),
       ...allowParts('overlap', 'shadcn.avatar', 'badge', 'circle'),

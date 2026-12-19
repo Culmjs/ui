@@ -1,6 +1,6 @@
 import type { BlockDef, Node } from '@culmjs/core'
 import { c } from '../palette.ts'
-import { avatarBlock } from './avatar.ts'
+import { avatarKit } from './avatar.ts'
 import type { StyleName } from '../styles/index.ts'
 import { bubbleId, bubbleKit, contentId } from './bubble.ts'
 import { buttonKit } from './button.ts'
@@ -33,16 +33,19 @@ const edge = (id: string, name: string, words: string): Node => ({
   children: [text(`${id}text`, `${name} text`, words)],
 })
 
-const avatarTree = (n: number): Node => {
-  const look = avatarBlock.looks!.find((l) => l.id === 'fallback')!
-  const rename: Record<string, string> = { root: `avatar${sfx(n)}`, fb: `fb${sfx(n)}`, initials: `initials${sfx(n)}` }
+const avatarTree = (avatar: BlockDef, n: number): Node => {
+  const look = avatar.looks!.find((l) => l.id === 'fallback')!
+  const rename: Record<string, string> = { root: `avatar${sfx(n)}`, fb: `fb${sfx(n)}`, initials: `initials${sfx(n)}`, ring: `ring${sfx(n)}` }
   const walk = (x: Node): Node => ({ ...x, id: rename[x.id] ?? x.id, children: x.children?.map(walk) })
   // the avatar is an unclipped wrapper of a clipped circle and a badge (avatar.ts); here there is no badge and the box clips, so the wrapper is the clipped circle holding the fallback
   const root = structuredClone(look.tree) as Node
   const circle = root.children!.find((k) => k.id === 'circle')!
-  return walk({ ...root, style: { ...root.style, base: { ...root.style!.base, radius: 999, overflow: 'clip' } }, children: circle.children })
+  // Nova and Rhea: Base's Avatar has no clip and draws the 1 px ring (`ring`, a sibling of the circle) over the fill; the message's box clips as shadcn's does (overflow-hidden), a second clip on a rounded fill would antialias the edge twice (STYLES.md, step 13)
+  const ring = root.children!.find((k) => k.id === 'ring')
+  const base = ring ? { ...root.style!.base, radius: 999 } : { ...root.style!.base, radius: 999, overflow: 'clip' as const }
+  return walk({ ...root, style: { ...root.style, base }, children: [...circle.children!, ...(ring ? [ring] : [])] })
 }
-const avatarOf = (n: number, shown: boolean): Node => ({
+const avatarOf = (avatar: BlockDef, n: number, shown: boolean): Node => ({
   id: `avatarcol${sfx(n)}`,
   kind: 'column',
   name: 'Avatar',
@@ -56,7 +59,7 @@ const avatarOf = (n: number, shown: boolean): Node => ({
       slot: {},
       // w-fit min-w-8 overflow-hidden rounded-full bg-muted; the 32 px circle of the avatar fills it
       style: { base: { width: 'fit', minWidth: px(32), align: 'center', justify: 'center', overflow: 'clip', radius: 999, bg: c('muted') }, ...phoneRow },
-      children: [avatarTree(n)],
+      children: [avatarTree(avatar, n)],
     },
   ],
 })
@@ -81,6 +84,7 @@ const choose = (writes: Record<string, Record<string, unknown>>, dflt: string) =
 export function messageKit(style: StyleName): BlockDef {
   const { VARIANTS, writesOf, content, bubbleOf } = bubbleKit(style)
   const { styleOf } = buttonKit(style)
+  const avatar = avatarKit(style).avatar
   // the muted variant of a bubble node from shadcn.bubble (its default look is the default variant)
   const muted = (b: Node): Node => {
     const v = VARIANTS.muted
@@ -112,7 +116,7 @@ export function messageKit(style: StyleName): BlockDef {
       slot: {},
       style: { base: { minWidth: px(0), gap: 8, size: 14, lineHeight: 20 / 14 }, ...phoneRow },
       children: [
-        avatarOf(n, p.avatar !== false),
+        avatarOf(avatar, n, p.avatar !== false),
         {
           id: `body${sfx(n)}`,
           kind: 'column',
@@ -133,7 +137,7 @@ export function messageKit(style: StyleName): BlockDef {
 
   const block: BlockDef = {
     id: 'shadcn.message',
-    version: 3,
+    version: 4,
     name: 'Message',
     category: 'content',
     guide:

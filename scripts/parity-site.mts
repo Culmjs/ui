@@ -44,9 +44,24 @@ const frames = new Map<string, Group>() // name -> what it draws
 // A closed dialog draws only its trigger, so two dialogs with other settings would look the same. Its frame is opened on load (core has no static open dialog), as gallery-all.sh does. The drawer and the two menus are opened the same way: a menu's panel is positioned out of its box, so a closed-size frame would cut it off.
 const hasDialog = (p: Part): boolean => ('block' in p ? ['shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.menubar', 'shadcn.navigation-menu'].includes(p.block) : 'group' in p ? p.parts.some(hasDialog) : false)
 const opened = new Set<string>()
+// An open popover, menu, hover card or tooltip draws outside its trigger's box, which a frame sized to its body does not grow: a menu's or popover's frame is opened on load by a click on its trigger, a hover card and a tooltip (a click does not open them) start open by their own setting, and each has a floor height, and its page room above and to the left (a tooltip above or to the left of its trigger). core has no anchor yet, so a panel is not moved into view: a trigger at the left of a 390 px frame keeps a 288 px popover, a 224 px menu and a start-aligned 320 px hover card whole.
+const POPUPS = ['shadcn.popover', 'shadcn.dropdown-menu', 'shadcn.hover-card', 'shadcn.tooltip']
+const popupOf = (p: Part): string | undefined => ('block' in p ? (POPUPS.includes(p.block) ? p.block : undefined) : 'group' in p ? p.parts.map(popupOf).find(Boolean) : undefined)
+const HOVERED = ['shadcn.hover-card', 'shadcn.tooltip']
+const HEIGHT: Record<string, number> = { 'shadcn.dropdown-menu': 600, 'shadcn.popover': 380, 'shadcn.hover-card': 380, 'shadcn.tooltip': 260 }
+const heights = new Map<string, number>()
+const wide = new Set<string>() // popups side by side: the cell takes the whole row
+const rooms = new Map<string, [number, number]>() // frame -> [top, left] padding of its page
 const frameFor = (name: string, group: Group) => {
   frames.set(name, group)
   if (hasDialog(group)) opened.add(name)
+  const pop = popupOf(group)
+  if (pop) {
+    if (!HOVERED.includes(pop)) opened.add(name)
+    heights.set(name, HEIGHT[pop])
+    if (group.group === 'row') wide.add(name)
+    rooms.set(name, [56, pop === 'shadcn.tooltip' ? 128 : 16])
+  }
   return name
 }
 const firstPreview = (r: Row) => rows.filter((x) => x.kind === 'preview' && x.section === r.section && x.page === r.page).sort((a, b) => a.order - b.order)[0]
@@ -61,7 +76,7 @@ for (const r of rows) {
   } else if (r.status === 'partial') {
     const block = r.kitId ? kitBlocks.get(r.kitId) : undefined
     if (!r.kitId || !block) continue // a theme or an icon library: no block to show
-    const look = block.looks.find((l) => l.id === r.look)?.id ?? block.looks[0].id
+    const look = block.looks.find((l) => l.id === r.look)?.id ?? (r.kitId === 'shadcn.hover-card' && block.looks.some((l) => l.id === 'bottom-start') ? 'bottom-start' : block.looks[0].id)
     nearest.set(r, r.look ? `${r.kitId} · ${look}` : r.kitId)
     frameOf.set(r, frameFor(`near-${r.kitId.replace('shadcn.', '')}-${look}`, { group: 'column', parts: [{ block: r.kitId, look }] }))
   }
@@ -71,12 +86,15 @@ for (const name of Object.keys(HAVE)) if (name.startsWith('near-')) throw new Er
 
 // ---------------------------------------------------------------- the Culm site of frames, one per style
 const css = (s: object) => ({ base: s })
+// A setting only Nova and Rhea have (the AlertAction: New York's alert has none): New York's frame leaves it out. Any other missing setting is still an error.
+const STYLE_ONLY_SETTINGS = new Set(['shadcn.alert showAction', 'shadcn.alert actionLabel'])
 const inserted = (registry: ReturnType<typeof createRegistry>, id: string, p: Block): Node => {
   const r = insertBlock(registry, p.block, p.look, id)
   if (!r.ok) throw new Error(`${p.block} ${p.look}: ${JSON.stringify(r.problems)}`)
   let root = r.root
-  for (const [k, v] of Object.entries(p.set ?? {})) {
+  for (const [k, v] of Object.entries({ ...p.set, ...(HOVERED.includes(p.block) ? { state: 'on' } : {}) })) {
     const s = applySetting(registry, root, k, v as never)
+    if (!s.ok && STYLE_ONLY_SETTINGS.has(`${p.block} ${k}`) && s.problems.some((x) => /has no setting/.test(x.message))) continue
     if (!s.ok) throw new Error(`${p.block} ${p.look} ${k}: ${JSON.stringify(s.problems)}`)
     root = s.root
   }
@@ -103,10 +121,10 @@ const partNode = (registry: ReturnType<typeof createRegistry>, id: string, p: Pa
     children: p.parts.map((q, i) => partNode(registry, `${id}p${i}`, q)),
   } as Node, p)
 }
-const page = (id: string, title: string, slug: string, children: unknown[]) => ({
+const page = (id: string, title: string, slug: string, children: unknown[], room?: [number, number]) => ({
   id, title, slug, on: true, inMenu: false, inFooter: false, icon: '',
   // 56 px at the sides on a wide window (the gutter culm check asks for); a frame in a docs cell is narrower than the tablet layer and keeps 16
-  root: { id: `${id}root`, kind: 'column', name: 'Page', style: { base: { padding: [16, 56, 16, 56], gap: 12 }, tablet: { padding: [16, 16, 16, 16] } }, children },
+  root: { id: `${id}root`, kind: 'column', name: 'Page', style: { base: room ? { padding: [room[0], 16, 16, room[1]], gap: 12 } : { padding: [16, 56, 16, 56], gap: 12 }, tablet: { padding: room ? [room[0], 16, 16, room[1]] : [16, 16, 16, 16] } }, children },
 })
 
 buildKit() // the sites import the kit from dist/
@@ -134,7 +152,7 @@ for (const style of STYLES) {
   let n = 0
   for (const [name, group] of frames) {
     n++
-    await writeFile(join(dir, 'pages', `${name}.json`), JSON.stringify(page(`pg${n}`, name, `/${name}`, [partNode(registry, `q${n}x`, group)]), null, 1))
+    await writeFile(join(dir, 'pages', `${name}.json`), JSON.stringify(page(`pg${n}`, name, `/${name}`, [partNode(registry, `q${n}x`, group)], rooms.get(name)), null, 1))
     pageFiles.push(`${name}.json`)
   }
   const sitePath = join(dir, 'site.json')
@@ -148,6 +166,8 @@ for (const style of STYLES) {
   await writeFile(sitePath, JSON.stringify(site, null, 1))
   execFileSync('node', [CULM, 'build'], { cwd: dir, stdio: 'pipe' }) // throws on a non-zero exit
   for (const name of frames.keys()) await cp(join(dir, 'dist', name), join(dist, 'view', style, name), { recursive: true })
+  // core's own scripts (the copy button's): a frame asks for them at the root, and every style has the same ones
+  await cp(join(dir, 'dist', '_culm'), join(dist, '_culm'), { recursive: true })
 }
 
 // ---------------------------------------------------------------- the docs and gallery pages around the frames
@@ -156,6 +176,6 @@ const blocksOf = (p: Part): string[] => ('block' in p ? [p.block] : 'group' in p
 const drawn = new Map([...frames].map(([name, group]) => [name, ['new-york', ...(blocksOf(group).some((id) => !NOT_YET.includes(id)) ? ['nova', 'rhea'] : [])]]))
 await cp(join(REPO, 'THIRD_PARTY_NOTICES'), join(dist, 'THIRD_PARTY_NOTICES.txt'))
 const guides = new Map([...kitBlocks].filter(([, b]) => b.guide).map(([id, b]) => [id, b.guide!]))
-const done = await writeDocs({ dist, names, order: loadOrder(REPO), looks: ui.looks ?? [], frameOf, nearest, opened, drawn, guides, firstPreview })
+const done = await writeDocs({ dist, names, order: loadOrder(REPO), looks: ui.looks ?? [], frameOf, nearest, opened, heights, wide, drawn, guides, firstPreview })
 console.log(`${done.pages} pages, ${done.cells} cells, ${frames.size} frames in ${STYLES.length} styles (${frameOf.size} cells show one), source ${names.source.slice(0, 8)}`)
 console.log(`serve it:  cd "${dist}" && python3 -m http.server 8765 --bind 127.0.0.1`)

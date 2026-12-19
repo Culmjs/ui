@@ -24,6 +24,8 @@ const bare = (tok: string) => {
 /** Does the block's JSON hold what the class asks for? `undefined`: this table does not know the class, which fails like an answer that is missing. `cell` is the cell's classes (a transition's duration is the cell's `duration-*`). */
 function answers(cls: string, cell: string[], trees: string, writes = ''): boolean | undefined {
   const c = bare(cls)
+  const popup = cell.some((x) => bare(x) === 'animate-in')
+  const named = Number(cell.map(bare).find((x) => /^duration-\d+$/.test(x))?.slice(9) ?? 150) // Tailwind's default
   // a cell with `transition-[height]` is a collapsible panel: its `duration-200` is the panel's own, and the trigger's colour and the chevron's turn keep Tailwind's 150
   // in a cell that animates (a dialog's content: animate-in, duration-100) the duration-* is the animation's, and the transitions of the buttons and fields inside it keep Tailwind's 150 ms
   const animated = cell.some((x) => /^animate-(in|out)$/.test(bare(x)))
@@ -76,11 +78,20 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   // in a tree (`"animate":"spin"`) or written by a setting (`writes`: the attachment's spinner turns only in the uploading state, `"spinner.style.base.animate":"spin"`)
   if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`) || writes.includes(`.animate":"${c.slice(8)}"`)
   // the accordion's panel slides open and closed: `transition.opening` on the item (src/blocks/accordion.ts), 200 ms ease-out like the keyframes themselves (checked by opening.spec.ts in the browser)
+  // a popup's panel: `transition.opening` for the length its cell names (src/blocks/popup.ts), and a slide of 8 px from the side its `slide-in-from-*-2` says (top: -8 on y; bottom: +8 on y; left: -8 on x; right: +8 on x)
+  // (a cell that holds several parts, each with its duration, as the drawer's and the navigation menu's do, is answered by an opening of any length it names)
+  const opens = (several ? [...durations, 150] : [named]).some((ms) => trees.includes(`"ms":${ms},"ease":"out","opening":true`))
+  const slide = /^slide-in-from-(top|bottom|left|right)-2$/.exec(c)
+  if (slide) return opens && trees.includes({ top: '"y":{"n":-8,"unit":"px"}', bottom: '"y":{"n":8,"unit":"px"}', left: '"x":{"n":-8,"unit":"px"}', right: '"x":{"n":8,"unit":"px"}' }[slide[1]]!)
+  // vaul's own stylesheet runs the drawer and its overlay for .5 s whatever the class says (an overlay's `animate-in` names no duration)
+  if (popup && /^data-\[state=(open|closed)\]:(animate-(in|out)|fade-(in|out)-0)$/.test(cls) && trees.includes('"ms":500,"ease":"out","opening":true')) return true
+  if (popup && /^(animate-(in|out)|fade-(in|out)-0|zoom-(in|out)-95)$/.test(c)) return opens
   if (/^(animate-(in|out|accordion-(down|up))|fade-(in|out)|zoom-(in|out)|slide-(in|out))/.test(c)) return trees.includes('"opening":true')
   return undefined
 }
 
-/** block -> class -> the gap's name. A class a block does not answer and that is not here fails. */
+/** block (or `block@style`) -> class -> the gap's name. A class a block does not answer and that is not here fails. */
+// A key `<block>@<style>` is that style's gap only (the same class is answered in the others).
 const GAPS: Record<string, Record<string, string>> = {
   // the drawer: the curves of vaul's slide and Base UI's are cubic-beziers (core has six names); Base UI's swipe, its release and a nested drawer's fade are states the kit's drawer does not have
   'shadcn.drawer': {
@@ -98,7 +109,12 @@ const GAPS: Record<string, Record<string, string>> = {
     'ease-[cubic-bezier(0.22,1,0.36,1)]': 'dialog-ease-curve',
     'data-ending-style:duration-150': 'navigation-menu-close-ms',
   },
-  // the panel's height slide: core has no height transition on a hidden node (the detail fades in instead, 200 ms)
+  'shadcn.badge@new-york': { 'transition-[color,box-shadow]': 'badge-ring-transition' },
+  // the menu opens below its trigger (bottom, start) and its submenu to the right: the slides of the other sides are not drawn
+  'shadcn.dropdown-menu@nova': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
+  'shadcn.dropdown-menu@rhea': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
+  'shadcn.menubar': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=right]:slide-in-from-left-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides', 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=inline-end]:slide-in-from-left-2': 'dropdown-menu-sides' },
+  'shadcn.dropdown-menu': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides' },
   'shadcn.trace': { 'transition-[height]': 'trace-content-slide' },
   // the slider's thumb ring that fades in on hover and focus (transition-[color,box-shadow]): core's thumb has a fixed 2 px ring and no hover or focus layer
   'shadcn.slider': { 'transition-[color,box-shadow]': 'slider-thumb' },
@@ -118,8 +134,9 @@ for (const style of STYLES) {
   const sheet = motion(style)
   for (const id of CONVERTED) {
     test(`${id} in ${style}: every motion class of its reference page is answered, or its gap is named`, () => {
+      // new-york's avatar-group has no page of its own (v4 has no AvatarGroup): it moves like the avatar
       // a block with no new-york-v4 source has no New York page: its New York table is a copy of the style it names (trace and code-block: Rhea's; questionnaire: Nova's), so that style's cells are the ones it answers
-      const cells = sheet[id.replace('shadcn.', '')] ?? (style === 'new-york' ? motion(NY_COPY_OF[id] ?? 'rhea')[id.replace('shadcn.', '')] : undefined)
+      const cells = sheet[id.replace('shadcn.', '')] ?? (style !== 'new-york' ? undefined : id === 'shadcn.avatar-group' ? sheet.avatar : motion(NY_COPY_OF[id] ?? 'rhea')[id.replace('shadcn.', '')])
       assert.ok(cells, `${dirOf(style)}/motion.json has no cells for ${id}`)
       // a block that opens has the open page too (`<name>-open`): its cells (the overlay, the content) are answered as well
       cells.push(...(sheet[`${id.replace('shadcn.', '')}-open`] ?? []))
@@ -133,7 +150,7 @@ for (const style of STYLES) {
           seen.add(cls)
           if (answers(cls, cell, trees, writes) !== true) unanswered.add(cls)
         }
-      const named = { ...GAPS[id], ...NOT_APPLICABLE[id] }
+      const named = { ...GAPS[id], ...GAPS[`${id}@${style}`], ...NOT_APPLICABLE[id] }
       assert.deepEqual([...unanswered].filter((c) => !named[c]).sort(), [], `${id} in ${style}: the block does not answer these motion classes of the reference page (or this table does not know them: add an answer to answers() or a GAPS entry with the gap's name)`)
       // a class of another style's page is not on this one: the entry is kept for it (every entry is seen in one style, below)
       for (const c of Object.keys(named).filter((k) => seen.has(k))) assert.ok(unanswered.has(c), `${id} in ${style}: GAPS names ${c}, which is answered or not on the page: remove the entry`)
@@ -167,5 +184,17 @@ test('the check is not vacuous: a block with no transition does not answer trans
   assert.equal(answers('transition-[transform,height,opacity,filter]', ['transition-[transform,height,opacity,filter]', 'duration-450', 'ease-[cubic-bezier(0.22,1,0.36,1)]'], slide(500)), false)
   assert.equal(answers('transition-[transform,height,opacity,filter]', ['transition-[transform,height,opacity,filter]', 'duration-450', 'ease-[cubic-bezier(0.22,1,0.36,1)]'], '{}'), false)
   assert.equal(answers('data-swiping:duration-0', ['data-swiping:duration-0', 'transition-opacity'], slide(450)), undefined)
+  // a popup's opening: its own length (the cell's duration-N, tw-animate's 150 ms without one), a slide from the named side, and the trigger's transition-all stays Tailwind's 150 ms beside it
+  const open100 = '{"transition":{"what":"all","ms":100,"ease":"out","opening":true},"move":{"x":{"n":0,"unit":"px"},"y":{"n":-8,"unit":"px"}}}'
+  const cell100 = ['transition-all', 'duration-100', 'data-open:animate-in', 'data-[side=bottom]:slide-in-from-top-2']
+  assert.equal(answers('data-open:animate-in', cell100, open100), true)
+  assert.equal(answers('data-open:animate-in', cell100, open100.replace('"ms":100', '"ms":150')), false)
+  assert.equal(answers('duration-100', cell100, open100), true)
+  assert.equal(answers('data-[side=bottom]:slide-in-from-top-2', cell100, open100), true)
+  assert.equal(answers('data-[side=top]:slide-in-from-bottom-2', cell100, open100), false)
+  assert.equal(answers('transition-all', cell100, open100 + '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), true)
+  // two elements in one cell: the item's own 100 ms colour transition and its button's 150 ms `all`
+  assert.equal(answers('transition-all', ['transition-all', 'transition-colors', 'duration-100'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), true)
+  assert.equal(answers('transition-all', ['transition-all', 'duration-100'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), false)
   assert.equal(answers('motion-banana', [], '{}'), undefined)
 })

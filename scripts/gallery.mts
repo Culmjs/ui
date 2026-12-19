@@ -131,6 +131,30 @@ for (const lk of ['default', 'still']) {
   root.state[0].initial = 'on'
   add({ c, words: `sample: open (${lk})`, tree: root })
 }
+// State panels (popover, hover-card, tooltip, dropdown-menu) draw their panel outside the trigger's box, so an open cell gets room around it: [top, right, bottom, left].
+// The hover card and the tooltip have an `At first` setting, so their open cells are among the compositions. The popover and the menu have none (core's anchor will not take a panel that is open at load), so an open sample is their tree with the state on; the menu's opens its submenu too.
+const PANEL_ROOM: Record<string, [number, number, number, number]> = {
+  'shadcn.popover': [150, 0, 150, 300],
+  'shadcn.hover-card': [170, 0, 170, 330],
+  'shadcn.tooltip': [44, 0, 44, 130],
+  'shadcn.dropdown-menu': [0, 260, 400, 0],
+}
+{
+  n++
+  const c = { block: 'shadcn.dropdown-menu', look: 'default', id: `s${n}` }
+  const root = inserted(c) as Node & { state: { initial: string }[] }
+  root.state[0].initial = 'on'
+  walk(root, (nd) => { const st = (nd as { state?: { name: string; initial: string }[] }).state; if (st?.[0]?.name === 'sub') st[0].initial = 'on' })
+  add({ c: { ...c, state: 'on' }, words: 'sample: open, submenu open (default)', tree: root })
+}
+for (const [block, looks] of [['shadcn.dropdown-menu', ['checkboxes', 'radio']], ['shadcn.popover', registry.block('shadcn.popover')!.looks.map((l) => l.id)]] as [string, string[]][])
+  for (const look of looks) {
+    n++
+    const c = { block, look, id: `s${n}` }
+    const root = inserted(c) as Node & { state: { initial: string }[] }
+    root.state[0].initial = 'on'
+    add({ c: { ...c, state: 'on' }, words: `sample: open (${look})`, tree: root })
+  }
 const NOTE = 'opened by the gallery: core has no static open dialog; a toast has its open switch on'
 const POPUPS = ['shadcn.toast', 'shadcn.sonner'] // a manual popover: its `open` switch shows it at load, so an open page needs no click (the click on its trigger is then a no-op)
 const OVERLAYS = ['shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.menubar', 'shadcn.navigation-menu', ...POPUPS]
@@ -182,6 +206,8 @@ const page = (id: string, title: string, slug: string, children: unknown[]) => (
   id, title, slug, on: true, inMenu: false, inFooter: false, icon: '',
   root: { id: `${id}root`, kind: 'column', name: 'Page', style: { base: { padding: [32, 16, 32, 16], gap: 24 } }, children },
 })
+// at 390 px a centred hover card (320) and tooltip stay whole only when their trigger is in the middle; a popover and a menu hang from the trigger's start, so it is at the left (no anchor yet: the other placements are cut by the screen, gap popup-anchor)
+const CENTRED = new Set(['shadcn.hover-card', 'shadcn.tooltip'])
 const WIDE = new Set(['shadcn.table', 'shadcn.typography', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.pagination'])
 await mkdir(join(out, 'pages'), { recursive: true })
 const pageFiles: string[] = []
@@ -202,7 +228,7 @@ for (const b of [...cells.keys()].sort()) {
     const cellNodes = chunk.map(({ c, words: w, before, tree }) => ({
       kind: 'column',
       id: `w${c.id}`,
-      style: { base: { gap: 8, width: 'fill', ...(WIDE.has(b) ? {} : { maxWidth: { n: 420, unit: 'px' } }) } },
+      style: { base: { gap: 8, width: 'fill', ...(WIDE.has(b) ? {} : { maxWidth: { n: 420 + (c.state === 'on' && PANEL_ROOM[b] ? PANEL_ROOM[b][1] + PANEL_ROOM[b][3] : 0), unit: 'px' } }), ...(c.state === 'on' && PANEL_ROOM[b] ? { padding: PANEL_ROOM[b] } : {}) }, ...(c.state === 'on' && PANEL_ROOM[b] ? { phone: { padding: [PANEL_ROOM[b][0], 0, PANEL_ROOM[b][2], 16], align: CENTRED.has(b) ? 'center' : 'start' } } : {}) },
       children: [label(`l${c.id}`, w), ...(before ? [withForm(before)] : []), tree ?? withForm(c)],
     }))
     const head = text(`${pid}${i}h`, 'h1', [{ text: b + (chunks.length > 1 ? ` (${i + 1}/${chunks.length})` : '') }])
