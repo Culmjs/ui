@@ -546,6 +546,7 @@ What `culm check` finds on shadcn's own blocks as inserted, and which findings t
 Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries because its cover link was ours and a kit design without it existed; the item's cover below has none, see item-link-focus):
 
 - `contrast` over 3:1: `text-muted-foreground` on its fills (the attachment's description, the item's and the item group's description on a muted item, the kbd's keys, the avatar and message initials on `muted`: 4.1 to 4.4:1), `text-destructive` on a destructive tint (the bubble and message contents, 3.8:1), and the 50% opacity of a disabled control (3.3:1). Each colour is the pinned shadcn value; a darker one fails the gate.
+- `overflow` and `off-screen` on the carousel's Previous and Next (W2 n4): shadcn places them outside the carousel (`-left-12`, `-right-12`), so their wrappers reach 48 px past it and, on a phone, Next's 32 px past the screen, as shadcn's own do (parts `nxw`, `pvoff`).
 - `emoji-icon` on the bubble's reactions: shadcn's reaction is an emoji character in a ghost button (`shadcn.bubble`, parts `r1`, `r2`).
 - `overflow` on the typography list's bullet: `list-disc` in a `ul` with `ml-6`, the bullet is a 5 px dot placed 17 px left of its item, in the list's own padding (`typography.ts`, parts `i1d` to `i3d`).
 - `overlap`, each by design in shadcn: the attachment's `AttachmentTrigger` is `absolute inset-0 z-10` over the card (parts `trigger`, `hbox`, `content`, `actions`, `vbox`); the item's cover link is the kit's own device for gap item-link-focus, not shadcn's structure (shadcn's Item is itself the `a`, so nothing overlaps; core's containers take no link, and three designs were tried), laid over its media, header, content and footer; the avatar group is `-space-x-2` (8 px) and the avatar's badge is `absolute right-0 bottom-0`; the bubble's reactions are `absolute bottom-0 ... translate-y-3/4` under the bubble (6 px of the content); the typography's inline code sits in a paragraph's line.
@@ -555,6 +556,14 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 
 | rule | block | part | status | measured |
 | --- | --- | --- | --- | --- |
+| off-screen | shadcn.carousel | nxw | allowed | 32 px past the screen (phone) |
+| overflow | shadcn.carousel | nxw | allowed | 48 px past the carousel |
+| overflow | shadcn.carousel | pvoff | allowed | 48 px past the carousel |
+| tap-target | shadcn.carousel | nx | allowed | 32 x 32 |
+| tap-target | shadcn.sonner | action | allowed | 47 x 24 |
+| tap-target | shadcn.sonner | trigger | allowed | 110 x 36 |
+| tap-target | shadcn.toast | close | allowed | 32 x 32 |
+| tap-target | shadcn.toast | trigger | allowed | 110 x 36 |
 | contrast | shadcn.attachment | description | allowed | 4.1 to 4.3:1 |
 | contrast | shadcn.avatar | initials | allowed | 4.3:1 |
 | contrast | shadcn.avatar | plateinitials | allowed | 4.3:1 |
@@ -566,7 +575,6 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | contrast | shadcn.bubble | content2 | allowed | 3.8:1 |
 | contrast | shadcn.bubble | content3 | allowed | 3.8:1 |
 | contrast | shadcn.bubble | link | allowed | 3.8:1 |
-| contrast | shadcn.checkbox | $root | allowed | 3.3:1 |
 | contrast | shadcn.field | $root | allowed | 3.3:1 |
 | contrast | shadcn.input-group | action | gap contrast-disabled-addon | 1.9 to 2.6:1 |
 | contrast | shadcn.input-group | addon | gap contrast-disabled-addon | 1.9 to 2.6:1 |
@@ -583,8 +591,6 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | contrast | shadcn.message | initials | allowed | 4.3:1 |
 | contrast | shadcn.message | initials2 | allowed | 4.3:1 |
 | contrast | shadcn.native-select | $root | allowed | 3.3:1 |
-| contrast | shadcn.radio-group | $root | allowed | 3.3:1 |
-| contrast | shadcn.switch | $root | allowed | 3.3:1 |
 | emoji-icon | shadcn.bubble | r1 | allowed | emoji 👍 |
 | emoji-icon | shadcn.bubble | r2 | allowed | emoji 😮 |
 | overflow | shadcn.typography | i1d | allowed | 17 px past its item |

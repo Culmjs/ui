@@ -145,7 +145,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('contrast', 'shadcn.avatar', 'initials', 'plateinitials'),
       ...allowParts('contrast', 'shadcn.avatar-group', 'a1t', 'a2t', 'a3t', 'countt'),
       ...allowParts('contrast', 'shadcn.bubble', 'content', 'content2', 'content3', 'link'),
-      ...['checkbox', 'field', 'label', 'native-select', 'radio-group', 'switch'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),
+      ...['field', 'label', 'native-select'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),
       ...allowParts('contrast', 'shadcn.item', 'description'),
       ...allowParts('contrast', 'shadcn.item-group', 'i1description', 'i2description', 'i3description'),
       ...allowParts('contrast', 'shadcn.kbd', 'label', 'label2', 'label3'),
@@ -154,6 +154,13 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('emoji-icon', 'shadcn.bubble', 'r1', 'r2'),
       // a list's bullet is a 5 px dot placed 17 px left of its item, in the list's padding (shadcn's `ul` is `ml-6 list-disc`)
       ...allowParts('overflow', 'shadcn.typography', 'i1d', 'i2d', 'i3d'),
+      // carousel (W2 n4): shadcn's Previous and Next sit outside the carousel (-left-12, -right-12), so on a phone the wrapper of Next reaches past the screen, as shadcn's does; the buttons are icon-sm (32 px)
+      ...allowParts('overflow', 'shadcn.carousel', 'nxw', 'pvoff'),
+      ...allowParts('off-screen', 'shadcn.carousel', 'nxw'),
+      ...allowParts('tap-target', 'shadcn.carousel', 'nx'),
+      // toast and sonner (W2 n4): shadcn's close X is icon-sm (32 px), the Undo action and the demo trigger are sm (32 px tall)
+      ...allowParts('tap-target', 'shadcn.toast', 'close', 'trigger'),
+      ...allowParts('tap-target', 'shadcn.sonner', 'action', 'trigger'),
       // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
       ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),
       ...allowParts('overlap', 'shadcn.avatar', 'badge', 'circle'),
