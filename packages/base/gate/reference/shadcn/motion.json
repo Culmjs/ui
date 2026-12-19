@@ -324,6 +324,9 @@
   [],
   []
  ],
+ "login-01": [
+  ["transition-[color,box-shadow]","transition-all"]
+ ],
  "marker": [
   [],
   [],

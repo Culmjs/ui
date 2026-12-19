@@ -55,6 +55,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.item-group': [2, '1159340edd24'],
   'shadcn.label': [1, 'd13f58dbd2a4'],
   'shadcn.kbd': [1, '6dc70e270a31'],
+  'shadcn.login-01': [1, '37f578ae831d'],
   'shadcn.marker': [1, '7287437bab42'],
   'shadcn.menubar': [1, '968383a85e96'],
   'shadcn.message': [4, '5df2d643d2b1'],

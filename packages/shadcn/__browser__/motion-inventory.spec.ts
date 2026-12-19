@@ -60,6 +60,7 @@ const KIT: Record<string, Kit> = {
   item: ['shadcn.item'],
   'item-group': ['shadcn.item-group'],
   'item-parts': ['shadcn.item'],
+  'login-01': ['shadcn.login-01'], // the screen: the motion of its controls and buttons
   'message-more': ['shadcn.message'],
   'native-select': ['shadcn.native-select'],
   pagination: ['shadcn.pagination'],

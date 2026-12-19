@@ -14,9 +14,9 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 154,
+   "have": 155,
    "partial": 413,
-   "missing": 332,
+   "missing": 331,
    "not-applicable": 36
   },
   "byKindStatus": {
@@ -35,7 +35,8 @@
     "missing": 21
    },
    "block": {
-    "missing": 27,
+    "missing": 26,
+    "have": 1,
     "not-applicable": 9
    },
    "chart": {
@@ -19456,12 +19457,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.login-01",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.login-01",
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, submit, provider, forgot, signup",
    "note": "a page block of 2 file(s), categories authentication/login; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none; packages: cn",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "login-02",

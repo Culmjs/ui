@@ -43,6 +43,8 @@ const control = (set: Record<string, Value>) => b('shadcn.input', 'default', set
 
 /** Keyed by the example's name in names.json. */
 export const HAVE: Record<string, Group> = {
+  // screens (blocks of shadcn's /blocks): the whole screen, as the block draws it
+  'login-01': one('shadcn.login-01', 'default'),
   'popover-basic': one('shadcn.popover', 'default', { label: 'Open Popover', title: 'Dimensions', description: 'Set the dimensions for the layer.' }),
   'tooltip-demo': one('shadcn.tooltip', 'default', { label: 'Hover', text: 'Add to library' }),
   // docs: `flex flex-wrap gap-2`, the four triggers capitalised

@@ -366,6 +366,9 @@
   [],
   []
  ],
+ "login-01": [
+  ["duration-200","transition-[color,box-shadow]","transition-all"]
+ ],
  "marker": [
   [],
   [],
