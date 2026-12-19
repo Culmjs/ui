@@ -1,0 +1,375 @@
+import type { BlockDef, Node, Setting, StateDecl } from '@culmjs/core'
+import { c } from '../palette.ts'
+import { SIDEBAR_ICON, SIDEBAR_MOBILE, SIDEBAR_WIDTH, sidebarValues } from '../styles/sidebar.ts'
+import type { StyleName } from '../styles/index.ts'
+import { breadcrumbKit } from './breadcrumb.ts'
+import { buttonKit } from './button.ts'
+import { lucideShape, type LucideName } from './lucide.ts'
+import type { Decl } from './popup.ts'
+
+// shadcn.sidebar and the screens built on it (sidebar-01, -03, -07): shadcn's SidebarProvider, Sidebar, SidebarInset and the parts inside them, from new-york-v4 ui/sidebar.tsx at c666d3cf (Nova and Rhea: Base's, numbers in styles/sidebar.ts).
+// The block is the whole page body: `root` (the provider: a row) holds the sidebar (`side`, the gap and the container of shadcn in one column that is as wide as the sidebar and as tall as the screen, sticky), the inset (`inset`) and, for a phone, the sheet (`sheet`, a dialog layer).
+//
+// The trigger and the width. The root holds the state `shown` (on, off; core's states runtime, a script). The trigger toggles it; `side` has the width of the sidebar in its base and the closed width in a `when` entry (0 for offcanvas, 48 for icon), with `transition: size` over 200 ms linear (shadcn's `transition-[width] duration-200 ease-linear`),
+// so the inset is pushed as the width moves. An offcanvas sidebar's `panel` slides out by `move` (the container's `left-[calc(var(--sidebar-width)*-1)]`, 200 ms linear). `none` has neither.
+// The phone. Below 768 px (core's `md` layer) the desktop sidebar and its trigger are hidden and a second trigger opens `sheet`, a modal <dialog> placed on the left edge by its own style (position fixed, inset, move), which gives the focus trap, Escape and the return of focus with no script.
+// The sheet holds a second copy of the sidebar's content (ids start with `m`): a node cannot be a column on a desktop and a dialog layer on a phone.
+const px = (n: number) => ({ n, unit: 'px' as const })
+const pct = (n: number) => ({ n, unit: '%' as const })
+const vh = (n: number) => ({ n, unit: 'vh' as const })
+export type Variant = 'sidebar' | 'floating' | 'inset'
+export type Collapsible = 'offcanvas' | 'icon' | 'none'
+const SHOWN = 'shown'
+const off = [{ state: SHOWN, is: 'off' }]
+
+/** One row of a menu: a link or a button, with a lucide icon, an optional sub-menu and a state of its own when it folds. */
+export type Item = {
+  key: string
+  label: string
+  icon?: LucideName
+  current?: boolean
+  bold?: boolean
+  /** the sub-menu's links (sidebar-03, -07) */
+  sub?: { key: string; label: string; current?: boolean }[]
+  /** a folding item (sidebar-07): the sub-menu is shown by the item's own state */
+  folds?: boolean
+  open?: boolean
+}
+export type Group = { key: string; label?: string; items: Item[]; hideWhenIcon?: boolean }
+export type Spec = {
+  variant: Variant
+  collapsible: Collapsible
+  /** the nodes of the sidebar's header, content groups and footer, built by `parts` for a copy (`pre` is '' for the desktop and 'm' for the sheet) */
+  header: (pre: string) => Node[]
+  groups: Group[]
+  footer?: (pre: string) => Node[]
+  /** the inset's header and body */
+  inset: Node[]
+  /** the height of the inset's header: 64, and 48 while an icon sidebar is closed (sidebar-07's `group-has-data-[collapsible=icon]/sidebar-wrapper:h-12`) */
+  headerH?: { open: number; closed?: number }
+  /** the ids of the settings the screen adds */
+  settings?: Setting[]
+  guide: string
+  name: string
+  id: string
+}
+
+export function sidebarParts(style: StyleName) {
+  const v = sidebarValues[style]
+  const { styleOf } = buttonKit(style)
+  const ring = (n: number) => ({ x: 0, y: 0, blur: 0, spread: n, color: c('sidebar-ring') })
+  const clean = (id: string) => id.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12)
+
+  /** The text of a menu button: the icon is a shape at `x`; the label follows after the padding. */
+  const button = (o: { id: string; label: string; icon?: LucideName; size?: 'default' | 'lg' | 'sm'; current?: boolean; bold?: boolean; link?: boolean; extra?: Record<string, unknown>; fold?: string; opens?: string; kind: Collapsible; shape?: boolean }): Node => {
+    const h = { default: 32, sm: 28, lg: 48 }[o.size ?? 'default']
+    const lg = o.size === 'lg'
+    const left = o.icon ? v.button.iconPad + 16 + 8 : v.button.px
+    const closedBox: Decl = lg ? { width: px(32), height: px(32), padding: 0 } : { width: px(32), height: px(32), padding: [0, 0, 0, left] }
+    const base: Decl = {
+      width: pct(100),
+      height: px(h),
+      padding: [0, v.button.px, 0, left],
+      align: 'center',
+      justify: 'start',
+      textAlign: 'start',
+      size: o.size === 'sm' ? 12 : 14,
+      lineHeight: o.size === 'sm' ? 16 / 12 : 20 / 14,
+      weight: o.bold ? 500 : 400,
+      radius: v.button.radius,
+      overflow: 'clip',
+      nowrap: true,
+      color: c('sidebar-foreground'),
+      transition: { what: 'size', ms: 150, ease: 'smooth' },
+    }
+    const props: Record<string, unknown> = { label: o.label, ...(o.link ? { link: { page: '/' } } : {}), ...(o.current ? { current: true } : {}), ...(o.opens ? { command: 'toggle-popover', opens: o.opens } : {}) }
+    const children: Node[] = []
+    if (o.icon) children.push(lucideShape(`${o.id}ic`, o.icon, v.button.iconPad, (h - 16) / 2))
+    return {
+      id: o.id,
+      kind: 'button',
+      name: lg ? 'Large menu button' : 'Menu button',
+      slot: {},
+      props: props as never,
+      style: {
+        base,
+        hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
+        pressed: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), weight: 500 },
+        focus: { outline: 'none', shadow: [ring(v.button.ring)] },
+        ...(o.opens ? { expanded: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') } } : {}),
+        ...(o.kind === 'icon' ? { when: [{ ...off[0], decl: closedBox }] } : {}),
+        ...(o.extra ?? {}),
+      } as never,
+      ...(o.fold ? { on: [{ on: 'click', do: { toggle: o.fold } }] } : {}),
+      ...(children.length ? { children } : {}),
+    }
+  }
+  return { v, button, clean, ring, styleOf }
+}
+
+/** shadcn.sidebar in a style: the tree of a spec (a look is a variant and a collapsible kind), and the block. */
+export function sidebarTree(style: StyleName, spec: Spec): Node {
+  const { v, button, clean, ring } = sidebarParts(style)
+  const icon = spec.collapsible === 'icon'
+  const offcanvas = spec.collapsible === 'offcanvas'
+  const floating = spec.variant !== 'sidebar'
+
+  const item = (pre: string, it: Item, at: string): Node => {
+    const id = `${pre}${at}`
+    const fold = it.folds ? `f${at}` : undefined
+    const btn = button({ id: `${id}b`, label: it.label, icon: it.icon, current: it.current, bold: it.bold, link: !it.folds, fold, kind: spec.collapsible })
+    const children: Node[] = [btn]
+    if (it.folds) {
+      // the chevron turns 90 degrees while the item is open (`transition-transform duration-200`): a shape at the end of the button, after the label
+      btn.children = [
+        ...(btn.children ?? []),
+        { id: `${id}ch`, kind: 'shape', name: 'Chevron', slot: {}, placement: { mode: 'behind', from: 'end', x: v.button.px, y: 8 }, props: { geometry: { type: 'path', d: 'M9 18L15 12L9 6', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } as never, label: 'chevron' }, style: { base: { width: px(16), height: px(16), transition: { what: 'transform', ms: 200, ease: 'smooth' } }, when: [{ state: fold!, is: 'on', decl: { rotate: 90 } }] } } as Node,
+      ]
+    }
+    if (it.sub) {
+      const sub: Node = {
+        id: `${id}s`,
+        kind: 'list',
+        name: 'Sub-menu',
+        slot: {},
+        props: { marker: 'none' },
+        style: {
+          base: { margin: [0, 14, 0, 14], padding: [2, 10, 2, 10], gap: v.menuGap, borderLeft: { width: 1, color: c('sidebar-border') }, ...(it.folds ? { hidden: true } : {}) },
+          ...(it.folds ? { when: [{ state: fold!, is: 'on', decl: { hidden: false } }] } : {}),
+        },
+        children: it.sub.map((s, si) => ({
+          id: `${id}s${si}`,
+          kind: 'column',
+          name: 'Sub-menu item',
+          slot: {},
+          style: { base: {} },
+          children: [{
+            id: `${id}s${si}b`,
+            kind: 'button',
+            name: 'Sub-menu button',
+            slot: {},
+            props: { label: s.label, link: { page: '/' }, ...(s.current ? { current: true } : {}) } as never,
+            style: {
+              base: { width: pct(100), height: px(28), padding: [0, v.sub.px, 0, v.sub.px], align: 'center', justify: 'start', textAlign: 'start', size: 14, lineHeight: 20 / 14, radius: v.sub.radius, overflow: 'clip', nowrap: true, color: c('sidebar-foreground') },
+              hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
+              pressed: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
+              focus: { outline: 'none', shadow: [ring(v.sub.ring)] },
+            } as never,
+          }],
+        })) as Node[],
+      }
+      // the sub-menu is not drawn while an icon sidebar is closed (`group-data-[collapsible=icon]:hidden`)
+      if (icon) sub.style = { ...sub.style, when: [...(sub.style!.when ?? []), { ...off[0], decl: { hidden: true } }] } as never
+      children.push(sub)
+    }
+    return { id: `${id}`, kind: 'column', name: it.label, slot: {}, ...(fold ? { state: [{ name: fold, values: 'on-off', initial: it.open ? 'on' : 'off' } as StateDecl] } : {}), style: { base: {} }, children }
+  }
+
+  const group = (pre: string, g: Group, gi: number): Node => {
+    const id = `${pre}g${gi}`
+    const kids: Node[] = []
+    if (g.label) {
+      kids.push({
+        id: `${id}lb`,
+        kind: 'text',
+        name: 'Group label',
+        slot: {},
+        props: { level: 'p', runs: [{ text: g.label }] },
+        style: {
+          base: { height: px(32), padding: [0, v.label.px, 0, v.label.px], size: 12, lineHeight: 16 / 12, weight: 500, radius: v.label.radius, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 }, margin: 0, transition: { what: 'all', ms: 200, ease: 'linear' } },
+          ...(icon ? { when: [{ ...off[0], decl: { margin: [-32, 0, 0, 0], opacity: 0 } }] } : {}),
+        } as never,
+      })
+    }
+    kids.push({
+      id: `${id}ls`,
+      kind: 'list',
+      name: 'Menu',
+      slot: {},
+      props: { marker: 'none' },
+      style: { base: { gap: v.menuGap } },
+      children: g.items.map((it, ii) => item(pre, it, `g${gi}i${ii}`)),
+    })
+    return { id: `${id}gp`, kind: 'column', name: g.label ?? 'Group', slot: {}, style: { base: { padding: 8, ...(g.hideWhenIcon && icon ? {} : {}) }, ...(g.hideWhenIcon && icon ? { when: [{ ...off[0], decl: { hidden: true } }] } : {}) } as never, children: kids }
+  }
+
+  const sidebarInside = (pre: string): Node[] => [
+    { id: `${pre}ttl`, kind: 'text', name: 'Sidebar title', slot: {}, props: { level: 'p', runs: [{ text: 'Sidebar' }] }, style: { base: { size: 8, lineHeight: 1, margin: [0, 0, -1, 0], height: px(1), width: px(1), overflow: 'clip', opacity: 0 } } },
+    { id: `${pre}hd`, kind: 'column', name: 'Header', slot: {}, style: { base: { padding: 8, gap: 8 } }, children: spec.header(pre) },
+    {
+      id: `${pre}ct`,
+      kind: 'column',
+      name: 'Content',
+      slot: { grow: 1 },
+      style: { base: { minHeight: px(0), gap: v.contentGap, overflow: 'scroll-y', scrollbar: 'none' } },
+      children: spec.groups.map((g, gi) => group(pre, g, gi)),
+    },
+    ...(spec.footer ? [{ id: `${pre}ft`, kind: 'column', name: 'Footer', slot: {}, style: { base: { padding: 8, gap: 8 } }, children: spec.footer(pre) } as Node] : []),
+  ]
+
+  const edge = floating ? { padding: 8 } : { borderRight: { width: 1, color: c('sidebar-border') } }
+  const panelBox: Decl = { width: icon ? 'fill' : px(SIDEBAR_WIDTH), bg: c('sidebar'), color: c('sidebar-foreground'), ...edge, ...(floating ? {} : {}) }
+  const panel: Node = {
+    id: 'panel',
+    kind: 'column',
+    name: 'Sidebar',
+    slot: { grow: 1 },
+    props: { as: 'aside', labelledBy: 'ttl' } as never,
+    style: {
+      base: { ...panelBox, ...(offcanvas ? { transition: { what: 'transform', ms: 200, ease: 'linear' } } : {}) },
+      ...(offcanvas ? { when: [{ ...off[0], decl: { move: { x: pct(-100), y: px(0) } } }] } : {}),
+    } as never,
+    children: sidebarInside(''),
+  }
+  const side: Node = {
+    id: 'side',
+    kind: 'column',
+    name: 'Sidebar gap',
+    slot: { align: 'start' },
+    style: {
+      base: { width: px(SIDEBAR_WIDTH), height: vh(100), sticky: 'top', transition: { what: 'size', ms: 200, ease: 'linear' }, z: 10 },
+      md: { hidden: true },
+      ...(spec.collapsible === 'none' ? {} : { when: [{ ...off[0], decl: { width: px(icon ? SIDEBAR_ICON : 0) } }] }),
+    } as never,
+    children: [panel],
+  }
+
+  const triggerShape = (id: string) => lucideShape(id, 'panel-left', 6, 6)
+  const trigger = (id: string, name: string, on: Node['on'], props: Record<string, unknown>, extra: Decl): Node => {
+    const s = buttonKit(style).styleOf('ghost', 'icon')
+    return { id, kind: 'button', name, slot: {}, props: { label: '', ...props } as never, ...(on ? { on } : {}), style: { ...s, base: { ...s.base, width: px(28), height: px(28), margin: [0, 0, 0, -4], ...extra } } as never, children: [{ ...triggerShape(`${id}ic`), props: { ...triggerShape(`${id}ic`).props, label: 'Toggle Sidebar' } as never }] }
+  }
+  const desk = trigger('trig', 'Toggle Sidebar', spec.collapsible === 'none' ? undefined : [{ on: 'click', do: { toggle: SHOWN } }], {}, {})
+  desk.style!.md = { hidden: true } as never
+  const phone = trigger('mtrig', 'Open Sidebar', undefined, { command: 'show-modal', opens: 'sheet' }, { hidden: true })
+  phone.style!.md = { hidden: false } as never
+
+  // sidebar-01's breadcrumb is the kit's: Build Your Application, a separator and the open page; the first two are `hidden md:block`
+  const crumbs = ((): Node => {
+    const t = structuredClone(breadcrumbKit(style).looks[0].tree) as Node
+    const list = t.children![0]
+    const at = (id: string) => list.children!.find((n) => n.id === id)!
+    list.children = list.children!.filter((n) => !['l2', 's2'].includes(n.id))
+    ;(at('l1').children![0].props as { label: string }).label = 'Build Your Application'
+    for (const id of ['l1', 's1']) at(id).style = { ...at(id).style, md: { hidden: true } } as never
+    ;(at('pg').children![0].props as { runs: unknown }).runs = [{ text: 'Data Fetching' }]
+    const rename = (n: Node): Node => ({ ...n, id: `bc${n.id}`, ...(n.children ? { children: n.children.map(rename) } : {}) })
+    return rename(t)
+  })()
+  void crumbs
+  return {
+    id: 'root',
+    kind: 'row',
+    name: 'Sidebar',
+    slot: {},
+    state: [{ name: SHOWN, values: 'on-off', initial: 'on' }],
+    style: { base: { width: 'fill', minHeight: vh(100), gap: 0, align: 'stretch', ...(spec.variant === 'inset' ? { bg: c('sidebar') } : {}) }, phone: { direction: 'row' } } as never,
+    children: [
+      side,
+      {
+        id: 'inset',
+        kind: 'column',
+        name: 'Inset',
+        slot: { grow: 1 },
+        style: { base: { minWidth: px(0), bg: c('background'), ...(spec.variant === 'inset' ? { margin: [8, 8, 8, 0], radius: v.inset.radius, shadow: [{ style: 'shadcn-shadow-sm' }] } : {}) } } as never,
+        children: [
+          {
+            id: 'bar',
+            kind: 'row',
+            name: 'Header',
+            slot: {},
+            style: { base: { height: px(spec.headerH?.open ?? 64), padding: [0, 16, 0, 16], gap: 8, align: 'center', borderBottom: { width: 1, color: c('border') } }, phone: { direction: 'row' } } as never,
+            children: [desk, phone, { id: 'bsep', kind: 'box', name: 'Separator', slot: {}, style: { base: { width: px(1), height: px(16), bg: c('border'), margin: [0, 8, 0, 0] } } }, crumbs],
+          },
+          ...spec.inset,
+        ],
+      },
+      {
+        id: 'sheet',
+        kind: 'column',
+        name: 'Sidebar sheet',
+        slot: {},
+        props: { layer: 'dialog', closedBy: 'any', labelledBy: 'mttl' } as never,
+        style: {
+          base: {
+            position: 'fixed',
+            inset: { top: px(0), left: px(0) },
+            margin: 0,
+            padding: 0,
+            width: px(SIDEBAR_MOBILE),
+            height: vh(100),
+            maxHeight: 'none',
+            bg: c('sidebar'),
+            color: c('sidebar-foreground'),
+            border: { width: 0, color: c('border') },
+            overflow: 'clip',
+            backdrop: '#00000080',
+            move: { x: pct(-100), y: px(0) },
+            transition: { what: 'all', ms: 500, ease: 'out', opening: true },
+          },
+          open: { move: { x: px(0), y: px(0) } },
+        } as never,
+        children: sidebarInside('m'),
+      },
+    ],
+  }
+}
+void SIDEBAR_ICON
+
+// ---------- the component: shadcn's docs demo (sidebar-demo.tsx): one group "Application" with five links, and an inset with a header that holds the trigger ----------
+const DEMO: Group[] = [
+  {
+    key: 'app',
+    label: 'Application',
+    items: [
+      { key: 'home', label: 'Home', icon: 'home' },
+      { key: 'inbox', label: 'Inbox', icon: 'inbox' },
+      { key: 'calendar', label: 'Calendar', icon: 'calendar' },
+      { key: 'search', label: 'Search', icon: 'search' },
+      { key: 'settings', label: 'Settings', icon: 'settings' },
+    ],
+  },
+]
+export const VARIANTS: Variant[] = ['sidebar', 'floating', 'inset']
+export const COLLAPSIBLES: Collapsible[] = ['offcanvas', 'icon', 'none']
+export const lookId = (variant: Variant, collapsible: Collapsible) => (variant === 'sidebar' && collapsible === 'offcanvas' ? 'default' : `${variant}-${collapsible}`)
+
+export function sidebarKit(style: StyleName): BlockDef {
+  const looks = VARIANTS.flatMap((variant) =>
+    COLLAPSIBLES.map((collapsible) => ({
+      id: lookId(variant, collapsible),
+      name: `${variant[0].toUpperCase()}${variant.slice(1)}, ${collapsible}`,
+      tree: sidebarTree(style, { variant, collapsible, header: () => [], groups: DEMO, inset: [], id: 'shadcn.sidebar', name: 'Sidebar', guide: '' }),
+    })),
+  )
+  return {
+    id: 'shadcn.sidebar',
+    version: 1,
+    name: 'Sidebar',
+    category: 'navigation',
+    guide: "shadcn's sidebar page: a sidebar with a group of links next to the page's content (the inset), and a trigger that closes and opens it, pushing the content. Looks: the variants sidebar, floating and inset, each with the collapsible kinds offcanvas (default), icon and none.",
+    looks,
+    settings: [],
+  }
+}
+export const sidebarBlock: BlockDef = sidebarKit('new-york')
+
+/** The placeholder boxes of the screens' inset: three `aspect-video rounded-xl bg-muted/50` boxes in a grid (three columns from 768 px, one below), and a box that takes the rest (`min-h-[100vh] flex-1 ... md:min-h-min`). `pt0` is sidebar-07's `p-4 pt-0`. */
+export const placeholders = (pt0 = false): Node => ({
+  id: 'body',
+  kind: 'column',
+  name: 'Content',
+  slot: { grow: 1 },
+  style: { base: { padding: [pt0 ? 0 : 16, 16, 16, 16], gap: 16 } },
+  children: [
+    {
+      id: 'cards',
+      kind: 'grid',
+      name: 'Cards',
+      slot: {},
+      style: { base: { columns: [{ fr: 1 }, { fr: 1 }, { fr: 1 }], gap: 16 }, md: { columns: [{ fr: 1 }] } },
+      children: ['c1', 'c2', 'c3'].map((id) => ({ id, kind: 'box', name: 'Card', slot: {}, style: { base: { aspect: 16 / 9, radius: 12, bg: c('muted-50') } } }) as Node),
+    },
+    { id: 'main', kind: 'box', name: 'Main', slot: { grow: 1 }, style: { base: { radius: 12, bg: c('muted-50') }, md: { minHeight: { n: 100, unit: 'vh' } } } },
+  ],
+})

@@ -1,7 +1,7 @@
 import type { StyleName } from './index.ts'
 
 // shadcn.sidebar and its screens: the numbers of each style. new-york is new-york-v4 ui/sidebar.tsx at c666d3cf (every number is one of its Tailwind classes: p-2 is 8, gap-1 is 4, h-8 is 32, mx-3.5 is 14, px-2.5 is 10, w-5 is 20).
-// nova and rhea are Base UI's sidebar.tsx with style-nova.css and style-rhea.css (`.cn-sidebar-*`): the differences are the gaps, the corners (md is 6, xl is 12, 2xl is 16 in the corners the kit takes from `--radius`), the ring width (2, 3), and Rhea's menu button padding (px-3, py-2, 10 px at the icon's side).
+// nova and rhea are Base UI's sidebar.tsx with style-nova.css and style-rhea.css (`.cn-sidebar-*`): the differences are the gaps, the corners (with --radius 0.625rem: md is 8, lg 10, xl 14, 2xl 18), the ring width (2, 3), and Rhea's menu button padding (px-3, py-2, 10 px at the icon's side).
 // The widths are the same in every style: 16rem, 3rem for the icon rail, 18rem for the phone's sheet.
 export type SidebarValues = {
   /** the gap between the groups of the content (`gap-2` in new-york and rhea, `gap-0` in nova) */
@@ -27,7 +27,7 @@ export const SIDEBAR_ICON = 48
 export const SIDEBAR_MOBILE = 288
 
 export const sidebarValues: Record<StyleName, SidebarValues> = {
-  'new-york': { contentGap: 8, menuGap: 4, label: { px: 8, radius: 6, ring: 2 }, button: { radius: 6, px: 8, ring: 2, iconPad: 8 }, sub: { radius: 6, px: 8, ring: 2 }, floating: { radius: 8, edge: 'border' }, inset: { radius: 12 }, input: 'background' },
-  nova: { contentGap: 0, menuGap: 0, label: { px: 8, radius: 6, ring: 2 }, button: { radius: 6, px: 8, ring: 2, iconPad: 8 }, sub: { radius: 6, px: 8, ring: 2 }, floating: { radius: 8, edge: 'ring' }, inset: { radius: 12 }, input: 'background' },
-  rhea: { contentGap: 8, menuGap: 2, label: { px: 12, radius: 12, ring: 3 }, button: { radius: 12, px: 12, ring: 3, iconPad: 10 }, sub: { radius: 12, px: 12, ring: 3 }, floating: { radius: 16, edge: 'ring' }, inset: { radius: 16 }, input: 'input-50' },
+  'new-york': { contentGap: 8, menuGap: 4, label: { px: 8, radius: 8, ring: 2 }, button: { radius: 8, px: 8, ring: 2, iconPad: 8 }, sub: { radius: 8, px: 8, ring: 2 }, floating: { radius: 10, edge: 'border' }, inset: { radius: 14 }, input: 'background' },
+  nova: { contentGap: 0, menuGap: 0, label: { px: 8, radius: 8, ring: 2 }, button: { radius: 8, px: 8, ring: 2, iconPad: 8 }, sub: { radius: 8, px: 8, ring: 2 }, floating: { radius: 10, edge: 'ring' }, inset: { radius: 14 }, input: 'background' },
+  rhea: { contentGap: 8, menuGap: 2, label: { px: 12, radius: 14, ring: 3 }, button: { radius: 14, px: 12, ring: 3, iconPad: 10 }, sub: { radius: 14, px: 12, ring: 3 }, floating: { radius: 18, edge: 'ring' }, inset: { radius: 18 }, input: 'input-50' },
 }
