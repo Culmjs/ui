@@ -42,6 +42,9 @@ const KIT: Record<string, Kit> = {
   checkbox: ['shadcn.checkbox'],
   collapsible: ['shadcn.collapsible'],
   dialog: ['shadcn.dialog'],
+  drawer: ['shadcn.drawer'],
+  menubar: ['shadcn.menubar'],
+  'navigation-menu': ['shadcn.navigation-menu'],
   // the -open pages (dialog-open, alert-dialog-sm-media-open ...) are the open markup of a dialog: the kit dialog keeps its content in the page, closed
   empty: ['shadcn.empty'],
   field: ['shadcn.field'],
@@ -79,7 +82,7 @@ const GAPS: Record<string, [name: string, missing: string]> = {
 
 // pages whose markup has animate-in/out or animate-accordion-*: the reference never plays them (theme.css has no tw-animate-css), so the gap is named here, and a page of that kind with no name fails
 // the accordion's slide and the dialogs' fade, zoom and backdrop fade are drawn (core beta10's opening transition, a dialog's backdrop, opening.spec.ts), so those pages have no unseen gap left; a new page of this kind is named in unseenGap until it is drawn
-const DRAWN = (name: string) => name === 'accordion' || /^(alert-)?dialog/.test(name)
+const DRAWN = (name: string) => name === 'accordion' || /^(alert-)?dialog/.test(name) || /^(drawer|menubar|navigation-menu)/.test(name) // the drawer slides (core's opening transition on the dialog layer, style-opening.spec.ts)
 const unseenGap = (_name: string): string | undefined => undefined
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -170,7 +173,7 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
         rows.push(`${name} | - | | no motion${unseen}`)
         continue
       }
-      const kit = KIT[name] ?? KIT[name.match(/^((?:alert-)?dialog)(-.*)?-open$/)?.[1] ?? '']
+      const kit = KIT[name] ?? KIT[name.match(/^((?:alert-)?dialog|drawer|menubar|navigation-menu)(-.*)?-open$/)?.[1] ?? '']
       if (!kit) {
         bad.push(`${name}: shadcn moves and no kit page is named in KIT`)
         continue

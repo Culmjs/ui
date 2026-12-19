@@ -18,6 +18,8 @@ const here = dirname(fileURLToPath(import.meta.url))
 const REFERENCE = join(here, 'reference')
 export const STYLES = ['nova', 'rhea'] as const
 export type RefStyle = (typeof STYLES)[number]
+/** What a page is built in: the two styles, or New York (the new-york-v4 source: no `cn-*` names, no style css, pages in `reference/shadcn/`). */
+export type BuildStyle = RefStyle | 'new-york'
 type Flavour = 'base' | 'radix'
 
 /** `cn-*` names that have no rule in a style on purpose: hooks with no classes, and markers the shadcn CLI rewrites. A name with no rule that is not listed here is a typo, and the generator refuses it. */
@@ -27,10 +29,15 @@ const HOOKS = new Set([
   'cn-accordion', 'cn-accordion-trigger-icon',
   // no rule in nova or rhea (read style-nova.css and style-rhea.css): the native select's wrapper and the Field's three orientations are layout hooks, their classes are in the component
   'cn-native-select-wrapper', 'cn-field-orientation-vertical', 'cn-field-orientation-horizontal', 'cn-field-orientation-responsive',
+  // Base UI's drawer content wrapper: style-nova.css and style-rhea.css have .cn-drawer-header-base and .cn-drawer-footer-base but no .cn-drawer-content-base
+  'cn-drawer-content-base', 'cn-navigation-menu-item', 'cn-navigation-menu-viewport-wrapper',
 ])
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
-const MARKERS = /^(group|peer|@container)(\/|$)/
+// Base's navigation-menu.tsx also carries classes Tailwind has no rule for, as shadcn wrote them: `data-[ending-style]:easing-[ease]` (no easing utility), `xs:w-(--popup-width)` (no xs breakpoint) and four `data-...-activation-direction=left:` variants (a value without its brackets). They draw nothing on the site either.
+const MARKERS = /^(group|peer|@container)(\/|$)|^(data-\[ending-style\]:easing-\[ease\]|xs:w-\(--popup-width\)|data-(ending|starting)-style:data-activation-direction=(left|right):translate-x-\[-?50%\])$/
+/** tw-animate-css classes. The reference theme defines none of them (as New York's pages: SOURCE.md, "draw nothing here, the end state"), so the page shows the end of the animation and the generator does not look for their css. The kit's answer to each is checked by style-motion.spec.ts and measured in the browser. */
+const TW_ANIMATE = /^(animate-(in|out)|(fade|zoom)-(in|out)(-\d+)?|slide-(in-from|out-to)-[\w-]+)$/
 
 /** The tailwind-merge the pages were made with (SOURCE.md): another version may merge differently, so the generator refuses it. */
 export const TWM_VERSION = '3.7.3'
@@ -158,7 +165,7 @@ export function readSource(file: string, opts: { strict?: boolean } = {}): Sourc
       const s = str(a)
       if (s !== undefined) parts.push(s)
       else if (ts.isIdentifier(a) && a.text === 'className') continue
-      else if (ts.isCallExpression(a) && callee(a)?.endsWith('Variants')) via = callee(a)
+      else if (ts.isCallExpression(a) && /(Variants|TriggerStyle)$/.test(callee(a) ?? '')) via = callee(a)
       else {
         const cond = ts.isConditionalExpression(a) || (ts.isBinaryExpression(a) && /&&|\|\||\?\?/.test(a.operatorToken.getText(sf)))
         return void problem(`slot "${slot}"`, `cn() holds ${cond ? 'a condition' : `a ${ts.SyntaxKind[a.kind]}`}: ${a.getText(sf).slice(0, 60)}`, `slot:${slot}`)
@@ -228,7 +235,9 @@ export function readSource(file: string, opts: { strict?: boolean } = {}): Sourc
 }
 
 // ---------- expansion ----------
-type Tools = { rules: Map<string, string>; merge: (s: string) => string; dropped: Set<string> }
+type Tools = { rules: Map<string, string>; merge: (s: string) => string; dropped: Set<string>; radix?: boolean }
+/** The style css is written for Base UI (`data-open:`, `data-closed:`); the shadcn CLI turns them into Radix's `data-[state=open]:` and `data-[state=closed]:` when it installs a Radix component (the component's own class strings carry the Base UI names too). */
+const radixState = (rules: string) => rules.replace(/(^|\s|:)data-open:/g, '$1data-[state=open]:').replace(/(^|\s|:)data-closed:/g, '$1data-[state=closed]:')
 /** Replace each `cn-*` name by its @apply list. A name with no rule is dropped when it is a known hook and refused otherwise. */
 export function expand(classes: string, t: Tools): string {
   const out: string[] = []
@@ -238,7 +247,7 @@ export function expand(classes: string, t: Tools): string {
     else if (HOOKS.has(tok)) t.dropped.add(tok)
     else throw new Error(`${tok} has no rule in the style and is not a known hook`)
   }
-  return t.merge(out.join(' '))
+  return t.merge(t.radix ? radixState(out.join(' ')) : out.join(' '))
 }
 
 /** What the cells of a component's page are made of: a class string per cell, merged. */
@@ -310,12 +319,13 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cu
 const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link']
 const SIZES = ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg']
 
-/** `of(name)` reads the class strings of another component of the same flavour (a card's footer holds a button). */
-type Page = (of: (component: string) => Classes, head: string) => string
+/** `of(name)` reads the class strings of another component of the same flavour (a card's footer holds a button). `style` is what the page is built for: a recipe whose markup differs by style (vaul's drawer against Base UI's) branches on it. */
+type Page = (of: (component: string) => Classes, head: string, style: BuildStyle) => string
 const buttonOf = (of: (c: string) => Classes, variant: string, size: string, label: string) =>
   `<button data-slot="button" class="${of('button').variant(variant, size)}">${label}</button>`
 
-export const PAGES: Record<string, { note: string; page: Page }> = {
+/** `flavour`: the registry base a style's page reads, where it is not Base (the site shows Nova's drawer on Radix, Rhea's on Base). `newYork`: the page is also built for New York (`reference/shadcn/`, from new-york-v4). */
+export const PAGES: Record<string, { note: string; page: Page; flavour?: Partial<Record<BuildStyle, Flavour>>; newYork?: boolean }> = {
   button: {
     note: 'Children 1-6 are the variants at size default, 7-14 the sizes at variant default.',
     page: (of, head) => `${head}
@@ -532,28 +542,180 @@ export function themeOf(newYorkTheme: string, style: RefStyle): string {
   )
 }
 
-export async function build(style: RefStyle, component: string, opts: { src: string; flavour?: Flavour }): Promise<{ html: string; missing: string[]; dropped: string[] }> {
-  const flavour = opts.flavour ?? 'base'
-  const registry = join(opts.src, 'apps/v4/registry')
+export async function build(style: BuildStyle, component: string, opts: { src: string; flavour?: Flavour }): Promise<{ html: string; missing: string[]; dropped: string[] }> {
   const entry = PAGES[component]
   if (!entry) throw new Error(`no page recipe for ${component}: add one to PAGES`)
-  const rules = parseStyle(readFileSync(join(registry, `styles/style-${style}.css`), 'utf8'))
-  const tools: Tools = { rules, merge: await twMergeOf(), dropped: new Set() }
-  const source = `bases/${flavour}/ui/${component}.tsx`
-  const head = `<!-- shadcn-ui/ui apps/v4/registry/${source} at ${PIN}: each class string with every cn-* name replaced by its @apply list from registry/styles/style-${style}.css, merged as cn() merges (tailwind-merge).
+  if (style === 'new-york' && !entry.newYork) throw new Error(`${component} has no New York page recipe (its entry has no newYork: true)`)
+  const flavour = opts.flavour ?? entry.flavour?.[style] ?? 'base'
+  const registry = join(opts.src, 'apps/v4/registry')
+  const rules = style === 'new-york' ? new Map<string, string>() : parseStyle(readFileSync(join(registry, `styles/style-${style}.css`), 'utf8'))
+  const tools: Tools = { rules, merge: await twMergeOf(), dropped: new Set(), radix: flavour === 'radix' }
+  const dir = style === 'new-york' ? 'new-york-v4/ui' : `bases/${flavour}/ui`
+  const source = `${dir}/${component.replace(/-open$/, '')}.tsx`
+  const head = `<!-- shadcn-ui/ui apps/v4/registry/${source} at ${PIN}: each class string${style === 'new-york' ? ' as cn() merges it (tailwind-merge)' : ` with every cn-* name replaced by its @apply list from registry/styles/style-${style}.css, merged as cn() merges (tailwind-merge)`}.
      ${entry.note}
      Made by gate/build-style-reference.ts; do not edit by hand. -->`
-  const html = entry.page((name) => classesOf(readSource(join(registry, `bases/${flavour}/ui/${name}.tsx`)), tools), head)
+  const html = entry.page((name) => classesOf(readSource(join(registry, `${dir}/${name}.tsx`)), tools), head, style)
   if (/\bcn-[\w-]+/.test(html.replace(/<!--[\s\S]*?-->/, ''))) throw new Error(`${component}: a cn-* name is left in the page`)
   // every class of the page must have a rule in the css Tailwind builds from it
-  const theme = themeOf(readFileSync(join(REFERENCE, 'shadcn/theme.css'), 'utf8'), style)
+  const newYorkTheme = readFileSync(join(REFERENCE, 'shadcn/theme.css'), 'utf8')
+  const theme = style === 'new-york' ? newYorkTheme : themeOf(newYorkTheme, style)
   const built = await buildReference(html, theme)
   const esc = (t: string) => t.replace(/[^a-zA-Z0-9_-]/g, (ch) => '\\' + ch)
   const tokens = new Set([...html.replace(/<!--[\s\S]*?-->/, '').matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/).filter(Boolean)))
-  const missing = [...tokens].filter((tok) => !MARKERS.test(tok) && !built.includes(esc(tok)))
+  const missing = [...tokens].filter((tok) => !MARKERS.test(tok) && !TW_ANIMATE.test(bare(tok)) && !built.includes(esc(tok)))
   return { html, missing, dropped: [...tools.dropped] }
 }
 
+
+// ---------- the drawer (vaul in New York and Nova, Base UI in Rhea) ----------
+/** The docs demo's chart (drawer-demo.tsx at the pin): recharts' BarChart of 13 values in a 352 x 120 box, default margin 5, no axes, barCategoryGap 10%, the value axis 0 to 400. The pin does not hold recharts, so the geometry is worked out by hand: a band is 342/13 wide, a bar 80% of it, centred; a bar is 110 high at 400. */
+export const DRAWER_GOALS = [400, 300, 200, 300, 200, 278, 189, 239, 300, 200, 278, 189, 349]
+export const drawerBars = (): { x: number; y: number; w: number; h: number }[] => {
+  const band = 342 / 13
+  const r = (n: number) => Math.round(n * 1e4) / 1e4
+  return DRAWER_GOALS.map((v, i) => ({ x: r(5 + i * band + band * 0.1), y: r(115 - (v * 110) / 400), w: r(band * 0.8), h: r((v * 110) / 400) }))
+}
+const drawerChart = () =>
+  `<svg width="352" height="120" viewBox="0 0 352 120" style="width:100%;height:100%">${drawerBars().map((b) => `<path d="M ${b.x},${b.y} h ${b.w} v ${b.h} h -${b.w} Z" style="fill: hsl(var(--foreground)); opacity: 0.9;"></path>`).join('')}</svg>`
+const LUCIDE_ICON = (name: string, d: string) => `<svg ${LUCIDE} class="lucide lucide-${name}">${d}</svg>`
+const MINUS = LUCIDE_ICON('minus', '<path d="M5 12h14"></path>')
+const PLUS = LUCIDE_ICON('plus', '<path d="M5 12h14"></path><path d="M12 5v14"></path>')
+
+const drawerPage = (open: boolean): Page => (of, head, style) => {
+  const d = of('drawer')
+  const b = of('button')
+  const base = style === 'rhea'
+  const outline = b.variant('outline', 'default')
+  const roundIcon = b.merge(b.variant('outline', 'icon'), 'h-8 w-8 shrink-0 rounded-full')
+  const trigger = `<button type="button" aria-haspopup="dialog" aria-expanded="${open}" aria-controls="drawer-content" data-slot="drawer-trigger" ${base ? (open ? 'data-popup-open' : '') : `data-state="${open ? 'open' : 'closed'}"`} class="${outline}">Open Drawer</button>`
+  const header = `<div data-slot="drawer-header" class="${d.slot('drawer-header')}"><h2 id="drawer-title" data-slot="drawer-title" class="${d.slot('drawer-title')}">Move Goal</h2><p id="drawer-desc" data-slot="drawer-description" class="${d.slot('drawer-description')}">Set your daily activity goal.</p></div>`
+  const body = `<div class="p-4 pb-0"><div class="flex items-center justify-center space-x-2"><button type="button" class="${roundIcon}">${MINUS}<span class="sr-only">Decrease</span></button><div class="flex-1 text-center"><div class="text-7xl font-bold tracking-tighter">350</div><div class="text-[0.70rem] text-muted-foreground uppercase">Calories/day</div></div><button type="button" class="${roundIcon}">${PLUS}<span class="sr-only">Increase</span></button></div><div class="mt-3 h-[120px]">${drawerChart()}</div></div>`
+  const footer = `<div data-slot="drawer-footer" class="${d.slot('drawer-footer')}"><button type="button" class="${b.variant('default', 'default')}">Submit</button><button type="button" data-slot="drawer-close" class="${outline}">Cancel</button></div>`
+  const inner = `<div class="mx-auto w-full max-w-sm">${header}${body}${footer}</div>`
+  let cells = `    ${trigger}`
+  if (open && !base) {
+    const handle = d.expand(style === 'new-york' ? 'mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block' : 'cn-drawer-handle mx-auto hidden shrink-0 group-data-[vaul-drawer-direction=bottom]/drawer-content:block')
+    cells += `
+    <div data-vaul-overlay="" data-vaul-snap-points="false" data-vaul-snap-points-overlay="false" data-state="open" data-slot="drawer-overlay" aria-hidden="true" class="${d.slot('drawer-overlay')}" style="pointer-events: auto;"></div>
+    <div data-vaul-drawer-direction="bottom" data-vaul-drawer="" data-vaul-delayed-snap-points="false" data-vaul-snap-points="false" data-vaul-custom-container="false" data-vaul-animate="true" role="dialog" id="drawer-content" aria-labelledby="drawer-title" aria-describedby="drawer-desc" data-state="open" data-slot="drawer-content" class="${d.slot('drawer-content')}" tabindex="-1" style="pointer-events: auto; --snap-point-height: 0px;"><div class="${handle}"></div>${inner}</div>`
+  }
+  if (open && base) {
+    // what Base UI writes on a modal drawer at rest: no swipe, no nested drawer, no snap points (the variables are set on the popup, the css reads them)
+    const vars = '--drawer-swipe-progress: 0; --drawer-swipe-movement-x: 0px; --drawer-swipe-movement-y: 0px; --drawer-swipe-strength: 1; --nested-drawers: 0;'
+    cells += `
+    <div data-slot="drawer-overlay" data-open="" class="${d.slot('drawer-overlay')}" style="${vars}"></div>
+    <div data-slot="drawer-viewport" data-modal="true" class="${d.slot('drawer-viewport')}"><div role="dialog" id="drawer-content" aria-labelledby="drawer-title" aria-describedby="drawer-desc" tabindex="-1" data-slot="drawer-popup" data-swipe-axis="y" data-swipe-direction="down" data-open="" class="${d.slot('drawer-popup')}" style="${vars}"><div data-slot="drawer-content" class="${d.slot('drawer-content')}">${inner}</div></div></div>`
+  }
+  return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${cells}
+  </div>
+</main>
+`
+}
+PAGES.drawer = {
+  note: `The closed drawer: the trigger, an outline Button (the docs demo's). Children of a flex flex-col items-start gap-4 p-6 column: 1 the trigger.`,
+  flavour: { nova: 'radix', rhea: 'base' },
+  newYork: true,
+  page: drawerPage(false),
+}
+PAGES['drawer-open'] = {
+  note: `The open drawer, the docs demo's content (drawer-demo.tsx: Move Goal, a stepper, the chart below, Submit and Cancel). R7 (owner-accepted): static markup with the open attributes; the tw-animate-css classes and vaul's slide come from stylesheets the page does not have, so it shows the end state. The markup is vaul's (New York, Nova) or Base UI's (Rhea) at rest; the two portal parts sit in the column, as fixed boxes, so each is a cell. The chart is recharts' output worked out by hand (DRAWER_GOALS, drawerBars). Children of the column: 1 the trigger, 2 the overlay, 3 the content (Rhea: the viewport that holds the popup).`,
+  flavour: { nova: 'radix', rhea: 'base' },
+  newYork: true,
+  page: drawerPage(true),
+}
+
+// ---------- the menubar (Radix in New York and Nova, Base UI in Rhea) ----------
+// The docs' "Basic" example (menubar-example.tsx): File (New Tab, New Window, a disabled New Incognito Window, a separator, Print) and Edit (Undo, Redo, a separator, Cut, Copy, Paste).
+// A Base menubar is the dropdown menu's parts with the menubar's classes over them (menubar.tsx wraps DropdownMenuItem, -Separator, -Shortcut, -Content), so Rhea's classes are the two merged as cn() merges them.
+const menubarPage = (open: boolean): Page => (of, head, style) => {
+  const m = of('menubar')
+  const base = style === 'rhea'
+  const dd = base ? of('dropdown-menu') : undefined
+  // a part's classes: Base's are the dropdown menu's with the menubar's over them
+  const cls = (slot: string) => (dd ? m.merge(dd.slot(`dropdown-${slot.replace(/^menubar-/, 'menu-')}`), m.slot(slot)) : m.slot(slot))
+  const item = (words: string, shortcut?: string, disabled = false) =>
+    `<div role="menuitem" tabindex="-1" data-slot="menubar-item" data-variant="default"${disabled ? ' data-disabled="" aria-disabled="true"' : ''}${base ? ' data-highlighted=""'.replace(' data-highlighted=""', '') : ''} class="${cls('menubar-item')}">${words}${shortcut ? `<span data-slot="menubar-shortcut" class="${cls('menubar-shortcut')}">${shortcut}</span>` : ''}</div>`
+  const sep = `<div role="separator" aria-orientation="horizontal" data-slot="menubar-separator" class="${cls('menubar-separator')}"></div>`
+  const group = (...items: string[]) => `<div role="group" data-slot="menubar-group">${items.join('')}</div>`
+  const trigger = (words: string, isOpen: boolean) =>
+    `<button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="${isOpen}" ${base ? (isOpen ? 'data-popup-open="" ' : '') : `data-state="${isOpen ? 'open' : 'closed'}" `}data-slot="menubar-trigger" class="${m.slot('menubar-trigger')}">${words}</button>`
+  const root = `    <div role="menubar" data-slot="menubar" class="${m.slot('menubar')}">${trigger('File', open)}${trigger('Edit', false)}</div>`
+  if (!open) return `${head}\n<main>\n  <div class="flex flex-col items-start gap-4 p-6">\n${root}\n  </div>\n</main>\n`
+  // the content, where Radix and Base UI put it: a fixed wrapper at the trigger's left less the alignOffset (-4) and its bottom plus the sideOffset (8). The root is at 24 px; the first trigger starts after its border and padding.
+  // the popper wrapper sits `sideOffset` 8 under the trigger's box and `alignOffset` -4 from its left: new-york's trigger is 28 px (py-1) in a 26 px bar, so its box is 28 to 56 (bottom 56 + 8 = 64) and left 29 (- 4 = 25); nova's and rhea's is 24 px in 24 (bottom 52 + 8 = 60), left 28 (- 4 = 24)
+  const at = style === 'new-york' ? [25, 64] : [24, 60]
+  const content = `    <div ${base ? 'role="presentation" class="isolate z-50 outline-none"' : 'data-radix-popper-content-wrapper=""'} style="position: fixed; left: 0px; top: 0px; transform: translate(${at[0]}px, ${at[1]}px); min-width: max-content; z-index: 50;">
+      <div role="menu" aria-orientation="vertical" data-slot="menubar-content" data-side="bottom" data-align="start" ${base ? 'data-open=""' : 'data-state="open"'} tabindex="-1" class="${cls('menubar-content')}">
+        ${group(item('New Tab', '⌘T'), item('New Window', '⌘N'), item('New Incognito Window', undefined, true))}${sep}${group(item('Print...', '⌘P'))}
+      </div>
+    </div>`
+  return `${head}\n<main>\n  <div class="flex flex-col items-start gap-4 p-6">\n${root}\n${content}\n  </div>\n</main>\n`
+}
+PAGES.menubar = {
+  note: 'The closed menubar: the root with its File and Edit triggers (the docs "Basic" example). Children of a flex flex-col items-start gap-4 p-6 column: 1 the menubar.',
+  flavour: { nova: 'radix', rhea: 'base' },
+  newYork: true,
+  page: menubarPage(false),
+}
+PAGES['menubar-open'] = {
+  note: 'The menubar with File open: children 1 the menubar (File expanded), 2 the content in the wrapper Radix or Base UI portals it into (fixed, translated to the trigger less 4 px across and 8 px below its bottom). R7: static markup with the open attributes; the animation classes draw nothing here.',
+  flavour: { nova: 'radix', rhea: 'base' },
+  newYork: true,
+  page: menubarPage(true),
+}
+
+// ---------- the navigation menu (Radix viewport in New York and Nova, Base UI's positioner and popup in Rhea) ----------
+// The docs' "With Viewport" example (navigation-menu-example.tsx) cut to its first two items: Getting started (a w-96 list of three links, open on the open page) and Documentation (a link in the trigger's style). The Components item is left out: its panel is a longer list of the same link.
+const NAV_LINKS: [string, string, string][] = [
+  ['Introduction', '/docs', 'Re-usable components built with Tailwind CSS.'],
+  ['Installation', '/docs/installation', 'How to install dependencies and structure your app.'],
+  ['Typography', '/docs/primitives/typography', 'Styles for headings, paragraphs, lists...etc'],
+]
+// Radix sizes the viewport to the open content (its offsetWidth and offsetHeight, set as the two variables): new-york's content is p-2 pr-2.5 around a w-96 list of three links (8 + 384 + 10 by 8 + 159.75 + 8), nova's p-1 (4 + 384 + 4 by 4 + 162 + 4). The static page has no script, so the sizes are written as measured from the content on the page.
+const VIEWPORT = { 'new-york': [402, 175.75], nova: [392, 170] } as const
+const navPage = (open: boolean): Page => (of, head, style) => {
+  const n = of('navigation-menu')
+  const base = style === 'rhea'
+  const ny = style === 'new-york'
+  const triggerStyle = n.cva('navigationMenuTriggerStyle', {})
+  const trigger = (words: string, isOpen: boolean) =>
+    `<button id="trigger-${words.length}" data-state="${isOpen ? 'open' : 'closed'}" aria-expanded="${isOpen}" aria-controls="content-${words.length}" data-slot="navigation-menu-trigger" class="${n.merge(triggerStyle, 'group')}" data-radix-collection-item="">${words}${' '}<svg ${LUCIDE} class="${ny ? n.expand('relative top-[1px] ml-1 size-3 transition duration-300 group-data-[state=open]:rotate-180') : n.expand('cn-navigation-menu-trigger-icon lucide lucide-chevron-down')}" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>`
+  const link = (words: string, href: string) => `<a data-slot="navigation-menu-link" href="${href}" class="${n.merge(n.slot('navigation-menu-link'), triggerStyle)}" data-radix-collection-item="">${words}</a>`
+  const listItem = ([title, href, text]: [string, string, string]) =>
+    `<li><a data-slot="navigation-menu-link" href="${href}" class="${n.slot('navigation-menu-link')}">${ny ? `<div class="text-sm leading-none font-medium">${title}</div><p class="line-clamp-2 text-sm leading-snug text-muted-foreground">${text}</p>` : `<div class="flex flex-col gap-1 text-sm"><div class="leading-none font-medium">${title}</div><div class="line-clamp-2 text-muted-foreground">${text}</div></div>`}</a></li>`
+  const items = `<li data-slot="navigation-menu-item" class="${n.slot('navigation-menu-item')}">${trigger('Getting started', open)}</li><li data-slot="navigation-menu-item" class="${n.slot('navigation-menu-item')}">${link('Documentation', '/docs')}</li>`
+  const list = `<ul data-orientation="horizontal" data-slot="navigation-menu-list" dir="ltr" class="${n.slot('navigation-menu-list')}">${items}</ul>`
+  const content = `<div data-slot="navigation-menu-content" data-state="open" data-orientation="horizontal" class="${n.slot('navigation-menu-content')}"><ul class="w-96">${NAV_LINKS.map(listItem).join('')}</ul></div>`
+  let root: string
+  if (!base) {
+    const wrapper = ny ? 'absolute top-full left-0 isolate z-50 flex justify-center' : n.expand('cn-navigation-menu-viewport-wrapper absolute top-full left-0 isolate z-50 flex justify-center')
+    const viewport = open ? `<div class="${wrapper}"><div data-orientation="horizontal" data-slot="navigation-menu-viewport" data-state="open" class="${n.slot('navigation-menu-viewport')}" style="--radix-navigation-menu-viewport-width: ${VIEWPORT[style as 'new-york' | 'nova'][0]}px; --radix-navigation-menu-viewport-height: ${VIEWPORT[style as 'new-york' | 'nova'][1]}px">${content}</div></div>` : ''
+    root = `    <nav aria-label="Main" data-orientation="horizontal" dir="ltr" data-slot="navigation-menu" data-viewport="true" class="${n.slot('navigation-menu')}"><div style="position: relative;">${list}</div>${viewport}</nav>`
+  } else {
+    // Base UI portals the positioner and popup out of the root when open; the root draws the list only
+    const popup = open
+      ? `\n    <div role="presentation" class="${n.expand('cn-navigation-menu-positioner isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom] duration-[0.35s] data-instant:transition-none')}" style="position: fixed; left: 24px; top: 68px;"><div data-slot="navigation-menu-popup" data-open="" data-side="bottom" data-align="start" class="${n.expand('cn-navigation-menu-popup data-[ending-style]:easing-[ease] xs:w-(--popup-width) relative h-(--popup-height) w-(--popup-width) origin-(--transform-origin) transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)]')}"><div class="relative size-full overflow-hidden">${content}</div></div></div>`
+      : ''
+    root = `    <nav aria-label="Main" data-slot="navigation-menu" class="${n.slot('navigation-menu')}">${list}</nav>${popup}`
+  }
+  return `${head}\n<main>\n  <div class="flex flex-col items-start gap-4 p-6">\n${root}\n  </div>\n</main>\n`
+}
+PAGES['navigation-menu'] = {
+  note: 'The closed navigation menu: the root, the Getting started trigger and the Documentation link (the docs "With Viewport" example). Children of a flex flex-col items-start gap-4 p-6 column: 1 the navigation menu.',
+  flavour: { nova: 'radix', rhea: 'base' },
+  newYork: true,
+  page: navPage(false),
+}
+PAGES['navigation-menu-open'] = {
+  note: "The navigation menu with Getting started open: children 1 the navigation menu (its viewport, in Radix, is inside the root under the list; Base UI's positioner is a fixed sibling cell). R7: static markup with the open attributes; the animation classes draw nothing here.",
+  flavour: { nova: 'radix', rhea: 'base' },
+  newYork: true,
+  page: navPage(true),
+}
 
 // ---------- motion: what moves on a reference page ----------
 // The static pixel gate cannot see a transition or an animation. Per reference cell (a child of the page's column, in the order of the page's cells) the generator writes the motion classes of that cell
@@ -612,11 +774,11 @@ async function main() {
       for (const style of STYLES) console.log(`${style} ${c}: ${(await diffFlavours(style, c, src)).length / 2} cells differ between Base and Radix`)
     return
   }
-  const [style, ...components] = args as [RefStyle, ...string[]]
-  if (!STYLES.includes(style) || !components.length) throw new Error(`usage: build-style-reference.ts <${STYLES.join('|')}> <component>...`)
-  const dir = join(REFERENCE, `shadcn-${style}`)
+  const [style, ...components] = args as [BuildStyle, ...string[]]
+  if (!['new-york', ...STYLES].includes(style) || !components.length) throw new Error(`usage: build-style-reference.ts <new-york|${STYLES.join('|')}> <component>...`)
+  const dir = join(REFERENCE, style === 'new-york' ? 'shadcn' : `shadcn-${style}`)
   mkdirSync(dir, { recursive: true })
-  writeFileSync(join(dir, 'theme.css'), themeOf(readFileSync(join(REFERENCE, 'shadcn/theme.css'), 'utf8'), style))
+  if (style !== 'new-york') writeFileSync(join(dir, 'theme.css'), themeOf(readFileSync(join(REFERENCE, 'shadcn/theme.css'), 'utf8'), style))
   for (const c of components) {
     const { html, missing, dropped } = await build(style, c, { src })
     if (missing.length) throw new Error(`${style} ${c}: classes with no css rule: ${missing.join(' ')}`)

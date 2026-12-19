@@ -1,0 +1,36 @@
+import { popupSuite, type Part, type PopupGap } from './exact-popup.ts'
+import type { StyleName } from '../src/styles/index.ts'
+
+// The exact spec of shadcn.menubar in a style: the kit's File menu open against reference/<style>/menubar-open.html, and the closed bar against menubar.html (the docs' Basic example).
+// Reference: bar > [trigger File, trigger Edit]; content > group(New Tab, New Window, New Incognito Window) > separator > group(Print...). Culm: block root (the bar) > a column per menu > [trigger, panel]; panel > rows and a separator.
+const BAR = 'main > div > :nth-child(1)'
+const PANEL = `${BAR} > :nth-child(1) > :nth-child(2)`
+const CONTENT = '[data-slot=menubar-content]'
+const trigger = (n: number) => `${BAR} > button:nth-child(${n}), ${BAR} > :nth-child(${n}) > button`
+const row = (ref: string, culm: number) => `${CONTENT} > ${ref}, ${PANEL} > :nth-child(${culm})`
+
+export const PARTS = (style: StyleName): { open: Record<string, Part>; closed: Record<string, Part> } => {
+  const hover = style === 'new-york' ? ['rest' as const] : ['rest' as const, 'hover' as const]
+  return {
+    open: {
+      bar: { selector: BAR },
+      file: { selector: trigger(1), states: hover },
+      edit: { selector: trigger(2) },
+      content: { selector: `${CONTENT}, ${PANEL}` },
+      item: { selector: row(':nth-child(1) > :nth-child(1)', 1) },
+      shortcut: { selector: `${CONTENT} > :nth-child(1) > :nth-child(1) > [data-slot=menubar-shortcut], ${PANEL} > :nth-child(1) > :nth-child(2)` },
+      disabled: { selector: row(':nth-child(1) > :nth-child(3)', 3) },
+      separator: { selector: row(':nth-child(2)', 4) },
+      after: { selector: row(':nth-child(3) > :nth-child(1)', 5) },
+    },
+    closed: {
+      bar: { selector: BAR },
+      file: { selector: trigger(1), states: hover },
+      edit: { selector: trigger(2) },
+    },
+  }
+}
+
+export function menubarSuite(style: StyleName, opts: { gap?: PopupGap; todos?: string[] } = {}) {
+  return popupSuite('menubar', style, { ...PARTS(style), click: ['main button'], ...opts })
+}

@@ -140,3 +140,138 @@ test('nova input: the ring is whole at once on focus, and the border colour is p
     assert.notEqual(gaining.v.border, rest, 'nor the rest colour')
   }, true)
 })
+
+// ---------- the drawer (all three styles): it slides up from the bottom edge and back, and its backdrop fades with it ----------
+// vaul's slide is `.5s cubic-bezier(.32,.72,0,1)` and Base UI's `duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]`: core has six named curves, so the kit's is `out` (cubic-bezier(0,0,.2,1)) at the same length (gap dialog-ease-curve).
+const DRAWER_MS: Record<StyleName, number> = { 'new-york': 500, nova: 500, rhea: 450 }
+const DRAWER_OVERLAY: Record<StyleName, number> = { 'new-york': 0.5, nova: 0.1, rhea: 0.3 }
+const SHEET = `document.querySelector('dialog')`
+const TY = `new DOMMatrix(getComputedStyle(${SHEET}).transform).m42`
+// the backdrop's colour alpha times its opacity: core fades the opacity (compile/opening.ts backdropRules), the colour is the style's own
+const VEIL = `(() => { const b = getComputedStyle(${SHEET}, '::backdrop'); const m = b.backgroundColor.match(/rgba?\\(([^)]+)\\)/); const p = m ? m[1].split(',').map(Number) : []; return (p.length > 3 ? p[3] : p.length === 3 ? 1 : 0) * Number(b.opacity) })()`
+const SLIDING = `({ ty: ${TY}, h: ${SHEET}.offsetHeight, veil: ${VEIL}, slide: [...document.getAnimations()].filter((a) => a.transitionProperty === 'transform').map((a) => ({ ms: a.effect.getTiming().duration, ease: a.effect.getTiming().easing })) })`
+const OPEN_DRAWER = `document.querySelector('main button').click()`
+const CLOSE_DRAWER = `${SHEET}.close()`
+const TRANSFORM_ANIMATES = `[...document.getAnimations()].some((a) => a.transitionProperty === 'transform')`
+/** cubic-bezier(0, 0, .2, 1) (core's `out`): the progress at time fraction x, by bisection on the curve's x. */
+const out = (x: number) => {
+  const at = (t: number, a: number, b: number) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t
+  let lo = 0, hi = 1
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2
+    if (at(mid, 0, 0.2) < x) lo = mid
+    else hi = mid
+  }
+  return at((lo + hi) / 2, 0, 1)
+}
+for (const style of ['new-york', 'nova', 'rhea'] as const)
+  test(`${style} drawer: opening and closing slide ${DRAWER_MS[style]} ms on the out curve, the backdrop fades with it, and reduced motion is at once`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.drawer', 'default', async (page) => {
+      const ms = DRAWER_MS[style]
+      const veilEnd = DRAWER_OVERLAY[style]
+      // opening, 100 ms in: the sheet is part-way up, at the eased place, and the backdrop is part-way to its colour
+      const opening = await frozen(page, OPEN_DRAWER, SLIDING, 100, TRANSFORM_ANIMATES)
+      assert.ok(opening.v.slide.length > 0, 'the transform is transitioning')
+      assert.equal(opening.v.slide[0].ms, ms, 'the slide is the style\'s length')
+      assert.equal(opening.v.slide[0].ease, 'cubic-bezier(0, 0, 0.2, 1)', 'on core\'s out curve')
+      const h = opening.v.h
+      assert.ok(h > 200, `the sheet is ${h} px tall`)
+      strictly(opening.v.ty, 0, h, 'opening, 100 ms in: the sheet\'s offset')
+      assert.ok(Math.abs(opening.v.ty - h * (1 - out(100 / ms))) < 2, `at 100 ms of ${ms} the offset is ${opening.v.ty}, the out curve says ${h * (1 - out(100 / ms))}`)
+      strictly(opening.v.veil, 0, veilEnd, 'opening, 100 ms in: the backdrop')
+      await settle(page)
+      assert.ok(Math.abs(await page.eval<number>(TY)) < 0.5, 'open: the sheet is in place')
+      assert.ok(Math.abs((await page.eval<number>(VEIL)) - veilEnd) < 0.01, 'open: the backdrop is whole')
+      // closing, 100 ms in: the same, the other way
+      const closing = await frozen(page, CLOSE_DRAWER, SLIDING, 100, TRANSFORM_ANIMATES)
+      assert.equal(closing.v.slide[0].ms, ms)
+      strictly(closing.v.ty, 0, h, 'closing, 100 ms in: the sheet\'s offset')
+      assert.ok(Math.abs(closing.v.ty - h * out(100 / ms)) < 2, `closing at 100 ms the offset is ${closing.v.ty}, the out curve says ${h * out(100 / ms)}`)
+      strictly(closing.v.veil, 0, veilEnd, 'closing, 100 ms in: the backdrop')
+      await settle(page)
+      assert.equal(await page.eval<boolean>(`${SHEET}.open`), false, 'closed again')
+      // reduced motion: in place at once, nothing animates
+      await reduce(page)
+      await page.eval(`(() => { ${OPEN_DRAWER}; return true })()`)
+      assert.ok(Math.abs(await page.eval<number>(TY)) < 0.5, 'reduced motion: the sheet is in place at once')
+      assert.equal(await page.eval<boolean>(TRANSFORM_ANIMATES), false, 'and nothing slides')
+    })
+  })
+
+// ---------- the menubar and the navigation menu: state panels that open on a click ----------
+const OUT = 'cubic-bezier(0, 0, 0.2, 1)'
+const SMOOTH = 'cubic-bezier(0.4, 0, 0.2, 1)'
+const MENU_PANEL = `document.querySelector('main > div > :nth-child(1) > :nth-child(1) > :nth-child(2)')`
+const NAV_PANEL = `document.querySelector('main > div > :nth-child(1) > :nth-child(2)')`
+const CLICK_FIRST = `document.querySelector('main button').click()`
+/** what a panel is at this moment: shown, its opacity, scale and vertical offset, and the transitions running on it (property, length, curve) */
+const PANEL = (panel: string) => `(() => { const p = ${panel}; const c = getComputedStyle(p); const m = new DOMMatrix(c.transform === 'none' ? undefined : c.transform); return { shown: c.display !== 'none', opacity: Number(c.opacity), scale: m.a, ty: m.m42, anims: [...document.getAnimations()].filter((a) => a.effect.target === p).map((a) => ({ prop: a.transitionProperty, ms: a.effect.getTiming().duration, ease: a.effect.getTiming().easing })) } })()`
+const ANIMATING = `document.getAnimations().length > 0`
+
+// new-york's menubar content is `animate-in fade-in-0 zoom-in-95 slide-in-from-top-2`, tw-animate-css's 150 ms: it fades, scales from 95% and rises 8 px. Nova's and Rhea's is `animate-none!`: it is there at once.
+test('new-york menubar: the File menu fades, zooms from 95% and slides 8 px in 150 ms on core\'s out curve, and back; at once under reduced motion', { timeout: 120_000 }, async () => {
+  await withPage('new-york', 'shadcn.menubar', 'default', async (page) => {
+    const opening = await frozen(page, CLICK_FIRST, PANEL(MENU_PANEL), 100, ANIMATING)
+    const v = opening.v
+    assert.ok(v.shown, 'the menu is shown')
+    assert.ok(v.anims.length > 0 && v.anims.every((a: { ms: number; ease: string }) => a.ms === 150 && a.ease === OUT), JSON.stringify(v.anims))
+    strictly(v.opacity, 0, 1, 'opening, 100 ms in: the opacity')
+    strictly(v.scale, 0.95, 1, 'opening, 100 ms in: the scale')
+    strictly(v.ty, -8, 0, 'opening, 100 ms in: the offset')
+    await settle(page)
+    const open = await page.eval<{ opacity: number; scale: number; ty: number }>(PANEL(MENU_PANEL))
+    assert.deepEqual([open.opacity, open.scale, open.ty], [1, 1, 0], 'open: whole')
+    const closing = await frozen(page, CLICK_FIRST, PANEL(MENU_PANEL), 100, ANIMATING)
+    strictly(closing.v.opacity, 0, 1, 'closing, 100 ms in: the opacity')
+    strictly(closing.v.scale, 0.95, 1, 'closing, 100 ms in: the scale')
+    await settle(page)
+    assert.equal((await page.eval<{ shown: boolean }>(PANEL(MENU_PANEL))).shown, false, 'closed again')
+    await reduce(page)
+    await page.eval(`(() => { ${CLICK_FIRST}; return true })()`)
+    const at = await page.eval<{ shown: boolean; opacity: number; anims: unknown[] }>(PANEL(MENU_PANEL))
+    assert.deepEqual([at.shown, at.opacity, at.anims.length], [true, 1, 0], 'reduced motion: shown at once, nothing animates')
+  })
+})
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} menubar: the File menu has no entrance (cn-menu-translucent is animate-none!): it is whole at once`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.menubar', 'default', async (page) => {
+      await page.eval(`(() => { ${CLICK_FIRST}; return true })()`)
+      const at = await page.eval<{ shown: boolean; opacity: number; scale: number; anims: unknown[] }>(PANEL(MENU_PANEL))
+      assert.deepEqual([at.shown, at.opacity, at.scale, at.anims.length], [true, 1, 1, 0])
+    })
+  })
+
+// the navigation menu: the panel zooms from 90% (new-york's viewport `zoom-in-90`, tw-animate's 150 ms; nova's `duration-100`), rhea's popup scales from 90% and fades in over 350 ms; the chevron turns 180 degrees in 300 ms
+const NAV: Record<StyleName, { ms: number; fade: boolean }> = { 'new-york': { ms: 150, fade: false }, nova: { ms: 100, fade: false }, rhea: { ms: 350, fade: true } }
+const CHEVRON = `(() => { const s = document.querySelector('main button svg'); const m = new DOMMatrix(getComputedStyle(s).transform); return { angle: Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI), anims: [...document.getAnimations()].filter((a) => a.effect.target === s).map((a) => ({ ms: a.effect.getTiming().duration, ease: a.effect.getTiming().easing })) } })()`
+for (const style of ['new-york', 'nova', 'rhea'] as const)
+  test(`${style} navigation menu: the panel zooms from 90%${NAV[style].fade ? ' and fades' : ''} in ${NAV[style].ms} ms on the out curve, the chevron turns 180 degrees in 300 ms; at once under reduced motion`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.navigation-menu', 'default', async (page) => {
+      const { ms, fade } = NAV[style]
+      const read = `({ panel: ${PANEL(NAV_PANEL)}, chevron: ${CHEVRON} })`
+      // the length of the panel's own transition is its `ms`; a time 100 ms in is part-way only inside it (rhea's 350 ms; new-york's 150 and nova's 100 are read at a third of their length)
+      const at = Math.round(ms / 3)
+      const opening = await frozen(page, CLICK_FIRST, read, at, ANIMATING)
+      const { panel, chevron } = opening.v
+      assert.ok(panel.shown)
+      assert.ok(panel.anims.length > 0 && panel.anims.every((a: { ms: number; ease: string }) => a.ms === ms && a.ease === OUT), JSON.stringify(panel.anims))
+      strictly(panel.scale, 0.9, 1, `opening, ${at} ms in: the panel's scale`)
+      if (fade) strictly(panel.opacity, 0, 1, `opening, ${at} ms in: the panel's opacity`)
+      else assert.equal(panel.opacity, 1, 'new-york and nova zoom without a fade')
+      assert.ok(chevron.anims.length > 0 && chevron.anims.every((a: { ms: number; ease: string }) => a.ms === 300 && a.ease === SMOOTH), JSON.stringify(chevron.anims))
+      await settle(page)
+      const end = await page.eval<{ panel: { scale: number; opacity: number }; chevron: { angle: number } }>(read)
+      assert.deepEqual([end.panel.scale, end.panel.opacity], [1, 1])
+      assert.ok(Math.abs(end.chevron.angle - 180) < 0.5, 'the chevron is at 180 degrees when open')
+      // the chevron alone, 100 ms into its 300
+      const turning = await frozen(page, CLICK_FIRST, CHEVRON, 100, ANIMATING)
+      strictly(turning.v.angle, 0, 180, 'closing, 100 ms in: the chevron')
+      await settle(page)
+      assert.equal((await page.eval<{ panel: { shown: boolean } }>(read)).panel.shown, false, 'closed again')
+      assert.ok((await page.eval<{ chevron: { angle: number } }>(read)).chevron.angle < 0.5, 'the chevron is back')
+      await reduce(page)
+      await page.eval(`(() => { ${CLICK_FIRST}; return true })()`)
+      const none = await page.eval<{ panel: { shown: boolean; scale: number; anims: unknown[] } }>(read)
+      assert.deepEqual([none.panel.shown, none.panel.scale, none.panel.anims.length], [true, 1, 0], 'reduced motion: shown at once, nothing animates')
+    })
+  })

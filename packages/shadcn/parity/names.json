@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 93,
-   "partial": 295,
-   "missing": 511,
+   "have": 96,
+   "partial": 303,
+   "missing": 500,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 80,
-    "partial": 248,
-    "missing": 324
+    "have": 82,
+    "partial": 256,
+    "missing": 314
    },
    "component": {
-    "have": 13,
+    "have": 14,
     "partial": 22,
-    "missing": 31,
+    "missing": 30,
     "not-applicable": 1
    },
    "ai-element": {
@@ -6418,11 +6418,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
-   "style": "rhea"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Open Drawer\", title=\"Move Goal\", description=\"Set your daily activity goal.\", goal=\"350\", unit=\"Calories/day\", submitLabel=\"Submit\", cancelLabel=\"Cancel\"; the stepper buttons draw but do not change the count (gap drawer-stepper-inert), and the bars are one shape of the chart's geometry",
+   "note": " The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "drawer-sides",
@@ -6443,10 +6448,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "four buttons opening a drawer from top, right, bottom and left: direction=bottom or top; core pins a layer to the top or bottom edge only (gap drawer-side-pins)",
    "style": "rhea"
   },
   {
@@ -6466,10 +6471,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the base and aria pages, not on radix.",
+   "note": "a drawer with a swipe handle (Base UI): the kit draws vaul's handle where the style has one and has no swipe (gap drawer-swipe)",
    "style": "rhea"
   },
   {
@@ -6489,10 +6494,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the base and aria pages, not on radix.",
+   "note": "a drawer opened from inside a drawer: no nesting of one shadcn.drawer in another, and no swipe (gap drawer-swipe)",
    "style": "rhea"
   },
   {
@@ -6512,10 +6517,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the base and aria pages, not on radix.",
+   "note": "a non-modal drawer that leaves the page usable: the kit drawer is a modal dialog (gap drawer-non-modal)",
    "style": "rhea"
   },
   {
@@ -6535,10 +6540,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the base and aria pages, not on radix.",
+   "note": "a drawer that rests at several heights by dragging: the kit drawer has one height and no drag (gap drawer-swipe)",
    "style": "rhea"
   },
   {
@@ -6560,10 +6565,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, dialog, input, label",
+   "note": "a dialog on a desktop and a drawer on a phone, from one trigger: the kit has the two as separate blocks (shadcn.dialog, shadcn.drawer) and no media-query switch of the block",
    "style": "rhea"
   },
   {
@@ -6581,10 +6586,10 @@
     "radix": "radix-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Only the radix page has this preview.",
+   "note": "a drawer holding a long scrolling body: the kit drawer holds the Move Goal content (gap drawer-content)",
    "style": "nova"
   },
   {
@@ -6602,10 +6607,10 @@
     "radix": "radix-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island Only the radix page has this preview.",
+   "note": "a drawer in a right-to-left page: the kit has no direction setting (gap rtl)",
    "style": "nova"
   },
   {
@@ -6623,11 +6628,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "rhea"
+   "note": "shadcn.drawer; 1 of 9 previews drawn today; first preview drawer-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "dropdown-menu-demo",
@@ -16373,11 +16383,16 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "This is the drawer example drawer-demo, which this page also shows. no block; kit inventory tier: island; parts the kit has: button",
-   "style": "new-york"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Open Drawer\", title=\"Move Goal\", description=\"Set your daily activity goal.\", goal=\"350\", unit=\"Calories/day\", submitLabel=\"Submit\", cancelLabel=\"Cancel\"; the stepper buttons draw but do not change the count (gap drawer-stepper-inert), and the bars are one shape of the chart's geometry",
+   "note": "This is the drawer example drawer-demo, which this page also shows.  The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
+   "style": "new-york",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "pagination-demo",
@@ -18687,7 +18702,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, input, label, separator, table; it lacks: chart, drawer, dropdown-menu, select, sidebar, tabs, toggle-group; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
+   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, drawer, input, label, separator, table; it lacks: chart, dropdown-menu, select, sidebar, tabs, toggle-group; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
    "style": null
   },
   {

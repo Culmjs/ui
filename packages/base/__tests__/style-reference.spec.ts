@@ -24,6 +24,18 @@ for (const style of ['nova', 'rhea'] as const) {
   }
 }
 
+// A component that names `newYork` has a New York page the generator writes too (from new-york-v4/ui, with vaul where the site draws it so): shadcn/<component>.html
+for (const component of Object.keys(PAGES).filter((c) => PAGES[c].newYork)) {
+  test(`new-york ${component}: the committed page is what the generator writes from the pinned source`, { skip: src ? false : 'SHADCN_SRC or TAILWIND_MERGE_DIR is not set' }, async () => {
+    const { html, missing } = await build('new-york', component, { src: src! })
+    assert.deepEqual(missing, [])
+    assert.equal(read(`shadcn/${component}.html`), html)
+  })
+  test(`new-york ${component}: no cn-* name is left in the committed page`, () => {
+    assert.doesNotMatch(read(`shadcn/${component}.html`).replace(/<!--[\s\S]*?-->/, ''), /\bcn-[\w-]+/)
+  })
+}
+
 // motion.json beside each directory of pages lists, per cell, its motion classes (`style-motion.spec.ts` in the kit reads it). It is written from the pages, and stays what they say.
 for (const dir of ['shadcn', 'shadcn-nova', 'shadcn-rhea']) {
   test(`${dir}/motion.json is what the committed pages say (node --import tsx gate/build-style-reference.ts --motion writes it)`, () => {

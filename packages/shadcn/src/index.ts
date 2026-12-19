@@ -17,6 +17,9 @@ import { cardBlock, cardKit } from './blocks/card.ts'
 import { alertDialog } from './blocks/alert-dialog.ts'
 import { collapsible } from './blocks/collapsible.ts'
 import { dialog } from './blocks/dialog.ts'
+import { drawer, drawerKit } from './blocks/drawer.ts'
+import { menubar, menubarKit } from './blocks/menubar.ts'
+import { navigationMenu, navigationMenuKit } from './blocks/navigation-menu.ts'
 import { checkboxBlock } from './blocks/checkbox.ts'
 import { radioGroupBlock } from './blocks/radio-group.ts'
 import { nativeSelectBlock, nativeSelectKit } from './blocks/native-select.ts'
@@ -46,7 +49,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, navigationMenu, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -56,11 +59,14 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.accordion': accordionKit(style),
         'shadcn.button': buttonKit(style).block,
         'shadcn.card': cardKit(style),
+        'shadcn.drawer': drawerKit(style),
         'shadcn.field': fieldKit(style).block,
         'shadcn.input': inputKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
+        'shadcn.menubar': menubarKit(style),
         'shadcn.native-select': nativeSelectKit(style),
+        'shadcn.navigation-menu': navigationMenuKit(style),
         'shadcn.textarea': textareaKit(style),
       }
 
@@ -118,6 +124,14 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
       // the dialog's trigger is shadcn's outline button, 36 px. The closed dialog's other buttons (Cancel, Save changes, Close, Continue: 36 px) are not drawn, so check never reads them and they have no entry; the close X is a 16 px square, under the 24 px floor (gap tap-floor)
       { rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' },
+      // the drawer's trigger is the outline button, 36 px (the stepper's 32 px buttons and the footer's are in the closed drawer, never read)
+      { rule: 'tap-target', block: 'shadcn.drawer', part: 'trigger' },
+      // the menubar's triggers are shadcn's own: py-1 around text-sm in new-york (28 px), py-[2px] in nova and rhea (24 px, at the 24 px floor)
+      { rule: 'tap-target', block: 'shadcn.menubar', part: 'filetrigger' },
+      { rule: 'tap-target', block: 'shadcn.menubar', part: 'edittrigger' },
+      // the navigation menu's trigger and link are h-9, 36 px
+      { rule: 'tap-target', block: 'shadcn.navigation-menu', part: 'trigger' },
+      { rule: 'tap-target', block: 'shadcn.navigation-menu', part: 'docs' },
       // the alert dialog's trigger is the outline button, 36 px
       { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'trigger' },
       // Task 11: the other rules culm check measured on every composition of every block (packages/base/gate/reference/SOURCE.md, "Check exceptions"). A part under the contrast floor (3:1) has no entry: the disabled input group's addon and button (gap contrast-disabled-addon)

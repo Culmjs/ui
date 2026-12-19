@@ -132,7 +132,7 @@ for (const lk of ['default', 'still']) {
   add({ c, words: `sample: open (${lk})`, tree: root })
 }
 const NOTE = 'opened by the gallery: core has no static open dialog'
-const OVERLAYS = ['shadcn.dialog', 'shadcn.alert-dialog']
+const OVERLAYS = ['shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer']
 const overlays: [string, Comp, string][] = [] // block, composition, label
 const opened = (block: string) => {
   n++
@@ -140,6 +140,7 @@ const opened = (block: string) => {
 }
 opened('shadcn.dialog')
 opened('shadcn.alert-dialog')
+opened('shadcn.drawer') // a drawer is a dialog layer pinned to the bottom edge: open on a page of its own, sliding in
 // (the variant settings only show on the buttons inside the open dialog: every value of each is one of the compositions, drawn open by the rule below)
 // A closed dialog draws only its trigger. So a cell whose settings do not change the trigger would look the same as the plain one: it is drawn open instead, on a page of its own;
 // a cell that changes the trigger stays on the closed page (and a cell that changes both is on both).
@@ -172,7 +173,7 @@ const page = (id: string, title: string, slug: string, children: unknown[]) => (
   id, title, slug, on: true, inMenu: false, inFooter: false, icon: '',
   root: { id: `${id}root`, kind: 'column', name: 'Page', style: { base: { padding: [32, 16, 32, 16], gap: 24 } }, children },
 })
-const WIDE = new Set(['shadcn.table', 'shadcn.typography', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.pagination'])
+const WIDE = new Set(['shadcn.table', 'shadcn.typography', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.pagination'])
 await mkdir(join(out, 'pages'), { recursive: true })
 const pageFiles: string[] = []
 const pageLinks: [string, number][] = []

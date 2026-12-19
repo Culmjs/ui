@@ -109,7 +109,7 @@ test('a data-slot that is not a string, or one the reader missed, is a problem',
 })
 
 // ---------- every Base file the kit draws ----------
-const FILES = 'table dialog alert-dialog accordion native-select progress field item input-group checkbox radio-group switch collapsible card badge input textarea kbd label separator skeleton spinner pagination breadcrumb avatar aspect-ratio button empty alert button-group'.split(' ')
+const FILES = 'table dialog drawer menubar navigation-menu alert-dialog accordion native-select progress field item input-group checkbox radio-group switch collapsible card badge input textarea kbd label separator skeleton spinner pagination breadcrumb avatar aspect-ratio button empty alert button-group'.split(' ')
 
 /** What the reader cannot read in these files, by reason. Each is a part drawn through a `render` prop (Base UI's way to put a Button inside a Close or a link): its classes sit on the render element or on its parent. A recipe that needs one needs the reader taught first. */
 const RECORDED_THROWS: Record<string, string[]> = {
@@ -127,6 +127,7 @@ const NOT_NAMED_BY_SLOT: Record<string, string[]> = {
   'aspect-ratio': ['aspect-ratio'],
   'input-group': ['input-group-control'], // cn-input-group-input and cn-input-group-textarea
   field: ['field-label'], // the second field-label is cn-field-title
+  drawer: ['drawer-viewport', 'drawer-content', 'drawer-header', 'drawer-footer'], // Base UI's viewport holds its own classes (fixed inset-0); content, header and footer are cn-drawer-<part>-base
 }
 
 let sources: Map<string, Source> | undefined

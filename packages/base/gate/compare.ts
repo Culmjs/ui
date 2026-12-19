@@ -52,7 +52,7 @@ async function load(page: Page, url: string, width: number, pause?: number) {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** One page's shots of `selector`, every scheme and state, at the width in force. */
-async function shoot(page: Page, selector: string, states: State[], width: number, focus = selector) {
+async function shoot(page: Page, selector: string, states: State[], width: number, focus = selector, edge = false) {
   const out = new Map<string, string>()
   for (const scheme of SCHEMES) {
     await page.setScheme(scheme)
@@ -64,13 +64,16 @@ async function shoot(page: Page, selector: string, states: State[], width: numbe
         `(() => { const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height } })()`,
       )
       // A clip outside the viewport shoots blank on both pages and two blank clips read 0 (and a hover there misses): refuse it.
-      if (Math.ceil(r.y + r.h) + PAD > VIEWPORT_H || Math.ceil(r.x + r.w) + PAD > width)
+      // `edge`: the element is flush with the viewport (a bottom sheet): the padding stops at the edge, on both pages alike
+      if (!edge && (Math.ceil(r.y + r.h) + PAD > VIEWPORT_H || Math.ceil(r.x + r.w) + PAD > width))
         throw new Error(`gate: ${selector} (${scheme}, ${state}, ${width} px) ends at ${Math.ceil(r.x + r.w) + PAD} x ${Math.ceil(r.y + r.h) + PAD} with its ${PAD} px of padding, outside the ${width} x ${VIEWPORT_H} viewport: the shot would be blank`)
       if (state === 'hover') await page.hover(r.x + r.w / 2, r.y + r.h / 2)
       await wait(SETTLE_MS)
       const x = Math.max(0, Math.floor(r.x) - PAD)
       const y = Math.max(0, Math.floor(r.y) - PAD)
-      out.set(`${scheme}|${state}`, await page.shot({ x, y, width: Math.ceil(r.x + r.w) + PAD - x, height: Math.ceil(r.y + r.h) + PAD - y }))
+      const right = edge ? Math.min(width, Math.ceil(r.x + r.w) + PAD) : Math.ceil(r.x + r.w) + PAD
+      const bottom = edge ? Math.min(VIEWPORT_H, Math.ceil(r.y + r.h) + PAD) : Math.ceil(r.y + r.h) + PAD
+      out.set(`${scheme}|${state}`, await page.shot({ x, y, width: right - x, height: bottom - y }))
     }
   }
   return out
@@ -91,6 +94,10 @@ export async function gate(opts: {
   click?: string[]
   /** Opt in: the selector the focus-visible state tabs to, when the element that takes focus is not the clipped one (a trigger button or a `summary` inside the item that is shot). Default: `selector`. */
   focus?: string
+  /** Opt in: the element is flush with an edge of the viewport (a bottom sheet), so the clip's padding stops at the edge instead of the gate refusing a clip that leaves the viewport. */
+  edge?: boolean
+  /** Opt in: ms to wait after the clicks, for an open state that slides for longer than 400 ms (a drawer's 500 ms): the box is read at the end of the slide. */
+  settle?: number
 }): Promise<Cell[]> {
   const dir = await mkdtemp(join(tmpdir(), 'culm-gate-'))
   await writeFile(join(dir, 'reference.html'), opts.reference)
@@ -101,15 +108,15 @@ export async function gate(opts: {
     const shots: { width: number; ref: Map<string, string>; culm: Map<string, string> }[] = []
     for (const width of WIDTHS) {
       await load(page, url('reference.html'), width, opts.pause)
-      const ref = await shoot(page, opts.selector, opts.states, width, opts.focus)
+      const ref = await shoot(page, opts.selector, opts.states, width, opts.focus, opts.edge)
       await load(page, url('culm.html'), width, opts.pause)
       for (const s of opts.click ?? []) {
         const r = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector(${JSON.stringify(s)}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
         await page.click(r.x, r.y)
       }
       // An open state that slides (a details with core's opening transition) has the clip's box read mid-slide otherwise: the shot's size is the box's size at that moment.
-      if (opts.click?.length) await wait(SETTLE_MS)
-      shots.push({ width, ref, culm: await shoot(page, opts.selector, opts.states, width, opts.focus) })
+      if (opts.click?.length) await wait(opts.settle ?? SETTLE_MS)
+      shots.push({ width, ref, culm: await shoot(page, opts.selector, opts.states, width, opts.focus, opts.edge) })
     }
     await load(page, 'about:blank', WIDTHS[0])
     const cells: Cell[] = []
