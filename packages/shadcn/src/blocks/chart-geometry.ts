@@ -56,7 +56,7 @@ export type Cartesian = { w: number; h: number; margin: { t: number; r: number; 
 const plot = (c: Cartesian) => ({ x0: c.margin.l, x1: c.w - c.margin.r, y0: c.margin.t, y1: c.h - c.margin.b - 30 })
 
 /** The horizontal grid: one line per y tick (5, from the top), and recharts drops the tick second from the top when the plot is under 150 px high (two widths measured: 134 and 124 drop it, 194 and 184 do not; the rule between is not read, `shortcut`). */
-function grid(c: Cartesian): Prim[] {
+export function grid(c: Cartesian): Prim[] {
   const { x0, x1, y0, y1 } = plot(c)
   const dropped = y1 - y0 < 150
   const out: Prim[] = []
@@ -242,4 +242,24 @@ export function radialArcs(size: number, values: number[], inner = 30, outer = 1
   const bar = Math.floor(band - 2 * gap)
   const max = Math.max(...values)
   return values.map((v, i) => { const r0 = inner + band * i + gap; return arc(c, c, r0, r0 + bar, 0, Math.min(359.999, (v / max) * 360), i) })
+}
+
+/** Every k-th label is kept so that the widest (about 6.7 px a character at 12 px) clears its neighbour at the narrowest plot the chart is drawn at (`plotW` px), as recharts' `minTickGap` 5 does at the width it is given. `mode` is how the x axis spaces them: points (first to last edge) or bands. */
+export function thinStep(labels: string[], plotW: number, mode: 'points' | 'bands'): number {
+  const gap = mode === 'points' ? plotW / Math.max(1, labels.length - 1) : plotW / labels.length
+  return Math.max(1, Math.ceil((Math.max(...labels.map((l) => l.length)) * 6.7 + 5) / gap))
+}
+
+/** `radial`'s tracks cut at the bars' ends: the part of each track the bar does not cover (a bar sweeps in over a wipe cover that would hide a whole track, so only what is left of it is drawn above). */
+export function radialRest(size: number, values: number[], inner = 30, outer = 110): Prim[] {
+  const c = size / 2
+  const band = (outer - inner) / values.length
+  const gap = band * 0.1
+  const bar = Math.floor(band - 2 * gap)
+  const max = Math.max(...values)
+  return values.flatMap((v, i): Prim[] => {
+    const r0 = inner + band * i + gap
+    const a = Math.min(359.999, (v / max) * 360)
+    return a >= 359.999 ? [] : [{ t: 'path', d: sector(c, c, r0, r0 + bar, a, 359.999), fill: 'track' }]
+  })
 }

@@ -1,7 +1,7 @@
 import type { BlockDef, Color, Decl, Node, SceneMark, Setting, SettingFn } from '@culmjs/core'
 import { c, CHART_AXIS, CHART_COLOURS, CHART_GREY } from '../palette.ts'
 import { cardValues } from '../styles/card.ts'
-import { area, bars, donutArcs, lineDots, radar, radial, radialArcs, type Arc, type Cartesian, type Ink, type Prim, type SeriesData } from './chart-geometry.ts'
+import { area, bars, donut, grid, lineDots, radar, radial, radialRest, thinStep, type Cartesian, type Ink, type Prim, type SeriesData } from './chart-geometry.ts'
 
 // shadcn charts (new-york-v4/charts/*.tsx + ui/chart.tsx at c666d3cf): recharts drawn at build and edit time. The geometry is chart-geometry.ts (checked number by number against the svg the live site draws); this file is the card, the shape marks and the `data` setting that re-runs the geometry (a SettingFn: the block's shape is computed from the data, not stored as a picture).
 // Pilot (task-w3-charts-pilot.md). Colours: the five chart colours are palette-less here (the palette is full and is not changed by the pilot): the site's own blue ramp as hex, which is the same in light and dark on the site. `CHART` is what themes.ts's chart-1..5 become when the palette holds them (SOURCE.md gap theme-chart-sidebar).
@@ -135,65 +135,88 @@ const shape = (id: string, view: [number, number], prims: Prim[], label: string,
   style: { base: { width: 'fill', ...extra } },
 })
 
-const WIDE = { w: 398, h: 224 }
-const PHONE = { w: 292, h: 164 }
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June']
 const slice3 = (s: string) => s.slice(0, 3)
+const pct = (n: number) => ({ n: +n.toFixed(3), unit: '%' as const })
 
 /** How a cartesian chart draws itself in: recharts clips an area and a line left to right (a clip rect growing over 1.5 s) and grows bars from the axis (about 0.4 s); here a card-coloured cover wipes off to the right (tier 1: a CSS animation, no script), and the bars rise from under the axis inside a clip. `ease-out` is core's curve (cubic-bezier(.333,.667,.667,1)): recharts' is CSS `ease` (.25,.1,.25,1), see task-w3-charts-pilot.md. */
-export type Draw = 'wipe' | 'rise' | 'none'
-const DRAW_MS = { wipe: 1500, rise: 400, none: 0 }
+export type Draw = 'wipe' | 'rise'
+const DRAW_MS = { wipe: 1500, rise: 400 }
+/** A rise is `yPx` only (core's frames have no percent for y): from deeper than the tallest plot a card wide enough to be drawn has (a 700 px card: 380). */
+const RISE_FROM = 400
 
-/** A cartesian chart in its two widths: the 292 shape is shown below a 398 px content column. The axes and grid (lines and text) are one shape that stays still; the series (paths and dots) are another, above it, that draws in. */
-function twoWidths(id: string, draw: (c: Cartesian) => Prim[], margin: Cartesian['margin'], label: string, how: Draw = 'none'): Node[] {
-  const still = (p: Prim) => p.t === 'line' || p.t === 'text'
-  // recharts' container is `aspect-video` (w x 9/16, 223.875 at 398) and its svg is the rounded height (224) overflowing it: the wrapper has the container's height, the shape the svg's
-  const variant = (key: 'phone' | 'wide', s: { w: number; h: number }, box: number): Node => {
-    const prims = draw({ w: s.w, h: s.h, margin })
-    const plotBottom = s.h - margin.b - 30
-    const layer = how === 'none'
-    const axes = prims.filter(still)
-    const series = prims.filter((p) => !still(p))
-    const children: Node[] = layer
-      ? [shape(`${id}${key}s`, [s.w, s.h], prims, label, { height: px(s.h) })]
-      : [
-          shape(`${id}${key}a`, [s.w, s.h], axes, '', { height: px(s.h) }), // the axes are decorative: the series shape names the chart
-          {
-            id: `${id}${key}l`,
-            kind: 'box',
-            name: 'Series',
-            slot: {},
-            // the clip: the whole svg for a wipe, down to the axis for rising bars (a bar sliding up from under it is cut there, as recharts' grows from it)
-            style: { base: { position: 'absolute', inset: { left: px(0), top: px(0) }, width: px(s.w), height: px(how === 'rise' ? plotBottom : s.h), overflow: 'clip' } },
-            children: [
-              {
-                ...shape(`${id}${key}s`, [s.w, s.h], series, label, { height: px(s.h) }),
-                ...(how === 'rise' ? { motion: { trigger: 'load' as const, steps: [{ target: 'self' as const, from: { yPx: plotBottom }, to: { yPx: 0 }, durationMs: DRAW_MS.rise, ease: 'ease-out' as const }] } } : {}),
-              },
-              ...(how === 'wipe'
-                ? [{
-                    id: `${id}${key}c`,
-                    kind: 'box' as const,
-                    name: 'Cover',
-                    slot: {},
-                    style: { base: { position: 'absolute' as const, inset: { left: px(margin.l), top: px(margin.t) }, width: px(s.w - margin.l - margin.r), height: px(plotBottom - margin.t), bg: c('card') } },
-                    motion: { trigger: 'load' as const, steps: [{ target: 'self' as const, from: { xPercent: 0 }, to: { xPercent: 100 }, durationMs: DRAW_MS.wipe, ease: 'ease-out' as const }] },
-                  }]
-                : []),
-            ],
-          },
-        ]
-    return {
-      id: `${id}${key}`,
-      kind: 'box', // a box, not a column: a flex column would shrink the 224 px svg to its 223.875 px parent
-      name: key === 'wide' ? 'Wide chart' : 'Narrow chart',
-      slot: {},
-      style: { base: { width: 'fill', height: px(box), position: 'relative', ...(key === 'wide' ? { hidden: true } : {}) }, atWidth: [{ min: WIDE.w, decl: { hidden: key === 'phone' } }] },
-      children,
-    }
-  }
-  return [variant('phone', PHONE, (PHONE.w * 9) / 16), variant('wide', WIDE, (WIDE.w * 9) / 16)]
+/** What a cartesian chart is drawn from. `margin` is recharts' (px: 12 left and right on an area, 5 all round on bars); the axis is 30 px under the plot. `plot` gives the series' primitives, `grid` its horizontal lines, both in the plot's own coordinates (0,0 at its corner) for a plot of `w` x `h` px. */
+type Fluid = {
+  id: string
+  margin: Cartesian['margin']
+  mode: 'points' | 'bands'
+  labels: string[]
+  /** the content widths (the card less 50 px) the geometry is drawn at: recharts' layout is exact there. [wide, phone] */
+  designs: [{ content: number }, { content: number }]
+  /** draw the series at both (bars: their gap and corner radius are px, so a chart narrower than the midpoint is drawn from the phone's); false: one drawing, stretched (a curve and an area are linear in the plot) */
+  twoSeries: boolean
+  series: (w: number, h: number) => Prim[]
+  how: Draw
+  name: string
+  /** the content width from which the grid has 5 lines (the plot is 150 px high); under it 4 */
+  grid5?: number
+  /** the dots of a line: circles at the geometry's positions, drawn as 8 px boxes at percent positions (a shape's circle would stretch into an oval); a chart of more than 24 dots has none (every dot is its own css class, and recharts' own long-series demos draw none) */
+  dotsOf?: (w: number, h: number) => Prim[]
+  /** a node placed over the plot (the tooltip), in the plot's box */
+  over?: Node[]
 }
+/** recharts draws into an svg of the container's height rounded (223.875 is 224, 164.25 is 164): the plot is that less the margins and the axis. */
+const plotOf = (f: Fluid, content: number) => ({ w: content - f.margin.l - f.margin.r, h: Math.round((content * 9) / 16) - f.margin.t - f.margin.b - 30 })
+/** How far the rounded svg height is from the box's, at a design width: the plot box and the labels sit that much lower or higher, so the plot is exactly the design's size there (a chart of any other width has less than half a pixel of it left). */
+const slack = (content: number) => Math.round((content * 9) / 16) - (content * 9) / 16
+/** The geometry functions lay a chart out in a box with margin and axis; asked for a plot of w x h with no margin (and 30 px of axis, which is dropped) they answer in the plot's own coordinates. */
+const flat = (draw: (c: Cartesian) => Prim[], w: number, h: number): Prim[] => draw({ w, h: h + 30, margin: { t: 0, r: 0, b: 0, l: 0 } })
+const edges = (m: Cartesian['margin'], d = 0) => ({ left: px(m.l), top: px(m.t), right: px(m.r), bottom: px(+(30 + m.b - d).toFixed(3)) })
+const stretch = (id: string, view: [number, number], prims: Prim[], label: string, extra: Decl = {}): Node => ({ ...shape(id, view, prims, label, { height: 'fill', ...extra }), props: { geometry: { type: 'scene', view }, fit: 'stretch', marks: marks(prims), ...(label ? { label } : {}) } })
+
+/** A cartesian chart laid out as recharts does: a 16:9 box the card's width; the plot inside it at fixed px margins, filling the rest; 12 px labels as HTML text at percent positions of the plot (so they stay 12 px and sit on their point or band at any width); the series, and the grid, as shapes that stretch to the plot (`fit: stretch`) with the geometry drawn at a content width recharts is exact at. The grid has 4 or 5 lines by width, as recharts' does. */
+function fluid(f: Fluid): Node[] {
+  const [wide, phone] = f.designs
+  const two = f.twoSeries
+  const at = (d: { content: number }) => plotOf(f, d.content)
+  const pick = (d: { content: number }, key: string, hiddenBase: boolean, swapAt: number): Node => {
+    const p = at(d)
+    const series = f.series(p.w, p.h)
+    const s = stretch(`${f.id}${key}s`, [p.w, p.h], series, f.name, { width: 'fill' })
+    return { ...s, ...(f.how === 'rise' ? { motion: { trigger: 'load' as const, steps: [{ target: 'self' as const, from: { yPx: RISE_FROM }, to: { yPx: 0 }, durationMs: DRAW_MS.rise, ease: 'ease-out' as const }] } } : {}), style: { base: { ...(s.style!.base as Decl), ...(hiddenBase ? { hidden: true } : {}) }, ...(two ? { atWidth: [{ min: swapAt, decl: { hidden: !hiddenBase } }] } : {}) } }
+  }
+  const SWAP = Math.round((wide.content + phone.content) / 2)
+  const series: Node[] = two ? [pick(phone, 'p', false, SWAP), pick(wide, 'w', true, SWAP)] : [pick(wide, 'w', false, 0)]
+  const gridOf = (d: { content: number }, key: string, hiddenBase: boolean): Node => {
+    const p = at(d)
+    const lines = flat(grid, p.w, p.h)
+    return { ...stretch(`${f.id}g${key}`, [p.w, p.h], lines, '', {}), style: { base: { width: 'fill', height: 'fill', ...(hiddenBase ? { hidden: true } : {}) }, atWidth: [{ min: f.grid5!, decl: { hidden: !hiddenBase } }] } }
+  }
+  const grids: Node[] = f.grid5 ? [gridOf(phone, '4', false), gridOf(wide, '5', true)] : []
+  const cover: Node[] = f.how === 'wipe'
+    ? [{ id: `${f.id}cv`, kind: 'box', name: 'Cover', slot: {}, style: { base: { position: 'absolute', inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) }, bg: c('card') } }, motion: { trigger: 'load', steps: [{ target: 'self', from: { xPercent: 0 }, to: { xPercent: 100 }, durationMs: DRAW_MS.wipe, ease: 'ease-out' }] } }]
+    : []
+  const SW = Math.round((wide.content + phone.content) / 2)
+  const plotBox = (id: string, name: string, children: Node[], extra: Decl = {}): Node => ({ id, kind: 'box', name, slot: {}, style: { base: { position: 'absolute', inset: edges(f.margin, slack(phone.content)), ...extra }, atWidth: [{ min: SW, decl: { inset: edges(f.margin, slack(wide.content)) } }] }, children })
+  // 12 px labels, centred on their point or band: percent of the plot's width, pulled back by half their own
+  const step = thinStep(f.labels, 190, f.mode)
+  const n = f.labels.length
+  const labels: Node = {
+    id: `${f.id}lb`,
+    kind: 'box',
+    name: 'Axis labels',
+    slot: {},
+    style: { base: { position: 'absolute', inset: { left: px(f.margin.l), right: px(f.margin.r), bottom: px(-slack(phone.content)) }, height: px(30 + f.margin.b - LABEL_TOP) }, atWidth: [{ min: SW, decl: { inset: { left: px(f.margin.l), right: px(f.margin.r), bottom: px(-slack(wide.content)) } } }] },
+    children: f.labels.flatMap((l, i): Node[] => (i % step ? [] : [{ id: `${f.id}l${i}`, kind: 'text', name: `Label ${l}`, slot: {}, props: { level: 'p', runs: [{ text: l }] }, style: { base: { position: 'absolute', inset: { left: pct(f.mode === 'points' ? (100 * i) / (n - 1) : (100 * (i + 0.5)) / n), top: px(0) }, move: { x: { n: -50, unit: '%' }, y: px(0) }, margin: 0, size: 12, lineHeight: 15 / 12, color: CHART_AXIS, nowrap: true } } }])),
+  }
+  const dots: Node[] = f.dotsOf
+    ? [plotBox(`${f.id}dt`, 'Dots', f.dotsOf(at(wide).w, at(wide).h).filter((p): p is Extract<Prim, { t: 'circle' }> => p.t === 'circle').filter((_, __, all) => all.length <= 24).map((d, i) => ({ id: `${f.id}d${i}`, kind: 'box', name: 'Dot', slot: {}, style: { base: { position: 'absolute', inset: { left: pct((100 * d.cx) / at(wide).w), top: pct((100 * d.cy) / at(wide).h) }, margin: [-(d.r + d.sw / 2), 0, 0, -(d.r + d.sw / 2)], width: px(2 * d.r + d.sw), height: px(2 * d.r + d.sw), radius: d.r + d.sw / 2, bg: inkColour(d.fill) } } })))]
+    : []
+  const layer = plotBox(`${f.id}pl`, 'Series', [...series, ...cover], f.how === 'rise' ? { overflow: 'clip' } : {})
+  return [{ id: `${f.id}ch`, kind: 'box', name: 'Chart', slot: {}, style: { base: { width: 'fill', aspect: 16 / 9, position: 'relative', overflow: 'clip' } }, children: [...(grids.length ? [plotBox(`${f.id}gr`, 'Grid', grids)] : []), layer, labels, ...dots, ...(f.over ? [plotBox(`${f.id}ov`, 'Overlay', f.over)] : [])] }]
+}
+/** The label's text box starts 11.52 px under the axis line: recharts' text is 14 px under it with a 0.71 em baseline shift, and the HTML line box puts the glyphs 1 px higher than the svg text box does; measured on the reference by the rows of ink (identical rows, 1 px apart). */
+const LABEL_TOP = 11.52
 
 /** The shape's name (core: `label`, at most 120 characters): what the chart is and its values as far as they fit. A person who needs every value opens the data table. */
 export const describe = (title: string, names: string[], d: SeriesData): string => {
@@ -239,13 +262,16 @@ const BAR_MARGIN = { t: 5, r: 5, b: 5, l: 5 }
 /** The shapes of a chart drawn from `d`, by kind (each id is the same whatever the data). */
 function plots(kind: ChartKind, d: SeriesData, label: string): Node[] {
   const short: SeriesData = { labels: d.labels.map(slice3), values: d.values }
+  const designs: Fluid['designs'] = [{ content: 398 }, { content: 292 }]
   switch (kind) {
-    case 'area': return twoWidths('plot', (cc) => area(cc, short), AREA_MARGIN, label, 'wipe')
-    case 'line': return twoWidths('plot', (cc) => lineDots(cc, short), AREA_MARGIN, label, 'wipe')
-    case 'bar': return twoWidths('plot', (cc) => bars(cc, short), BAR_MARGIN, label, 'rise')
+    case 'area': return fluid({ id: 'plot', margin: AREA_MARGIN, mode: 'points', labels: short.labels, designs, twoSeries: false, series: (w, h) => flat((cc) => area(cc, short), w, h).filter(plotPrim), how: 'wipe', name: label, grid5: 320 })
+    case 'line': return fluid({ id: 'plot', margin: AREA_MARGIN, mode: 'points', labels: short.labels, designs, twoSeries: false, series: (w, h) => flat((cc) => lineDots(cc, short), w, h).filter((p) => plotPrim(p) && p.t !== 'circle'), how: 'wipe', name: label, grid5: 320, dotsOf: (w, h) => flat((cc) => lineDots(cc, short), w, h).filter((p) => p.t === 'circle') })
+    case 'bar': return fluid({ id: 'plot', margin: BAR_MARGIN, mode: 'bands', labels: short.labels, designs, twoSeries: true, series: (w, h) => flat((cc) => bars(cc, short), w, h).filter(plotPrim), how: 'rise', name: label, grid5: 338 })
     default: throw new Error(`chart kind ${kind}`)
   }
 }
+/** What goes in the stretched series shape: the paths (not the grid's lines, not the text: those are other layers) */
+const plotPrim = (p: Prim): boolean => p.t === 'path'
 
 /** The data the shapes were drawn from, kept as the text it was typed as in a hidden node (core's shape props hold no data, and a path cannot be read back into values). */
 const dataNode = (d: SeriesData): Node => ({ id: 'data', kind: 'text', name: 'Data', slot: {}, props: { level: 'p', runs: [{ text: serialise(d) }] }, style: { base: { hidden: true } } }) // one run with the line breaks inside: a list of 2 x 90 runs is over core's limit
@@ -342,29 +368,41 @@ const pieTexts = (total: number): SceneMark[] => [
   { label: total.toLocaleString('en-US'), at: [125, 125 + middle(30)], anchor: 'middle', size: 30, weight: 700, fill: c('foreground') },
   { label: 'Visitors', at: [125, 149 + middle(12)], anchor: 'middle', size: 12, fill: c('muted-foreground') },
 ]
-/** Rings that sweep in: each arc is its own stroked `path` shape (a motion can draw only a path shape of its own), in a box that draws it (`draw` 0 to 1 over 1.5 s) and, for a donut, inside a box that turns it from its start angle back to 0 over the same 1.5 s. That is recharts' sweep exactly: at progress p the sector is drawn from p x a0 to p x a1. Two boxes because a motion's steps run one after the other and a `rotateDeg` on a path turns it about the svg's corner; two boxes are two motions, and they run together. The motion runs on core's script (tier 2: a `draw` is never CSS alone). */
-const ring = (arcs: Arc[], rotate: boolean): Node[] => {
-  const full = { position: 'absolute' as const, inset: { left: px(0), top: px(0) }, width: px(250), height: px(250) }
-  return arcs.map((a, i) => {
-    const draw: Node = {
-      id: `d${i}`,
-      kind: 'box',
-      name: 'Sector',
-      slot: {},
-      style: { base: { ...(rotate ? { position: 'relative' as const } : full), width: px(250), height: px(250) } },
-      motion: { trigger: 'load', steps: [{ target: { id: `a${i}`, part: 'path' }, from: { draw: 0 }, to: { draw: 1 }, durationMs: 1500, ease: 'ease-out' }] },
-      children: [{ id: `a${i}`, kind: 'shape', name: 'Arc', slot: {}, props: { geometry: { type: 'path', d: a.d, view: [250, 250] }, fill: 'none', stroke: { color: CHART[a.series], width: a.width } }, style: { base: { width: px(250), height: px(250) } } }], // no label: the arcs are decorative, the chart is named once
-    }
-    return rotate
-      ? { id: `r${i}`, kind: 'box', name: 'Turn', slot: {}, style: { base: full }, motion: { trigger: 'load', steps: [{ target: 'self', from: { rotateDeg: Math.min(360, a.start) }, to: { rotateDeg: 0 }, durationMs: 1500, ease: 'ease-out' }] }, children: [draw] }
-      : draw
-  })
-}
 const short120 = (t: string) => (t.length <= 120 ? t : `${t.slice(0, 119)}…`)
+/** A ring that sweeps in, with no script (tier 1, two CSS animations): the finished ring is drawn as it is (exact fills), and two half-disc covers in the card's colour hide it and turn away counter-clockwise from east, as recharts' sweep runs. Cover A (the upper half-disc, in a box that clips to the upper half) turns 180 degrees, uncovering the upper half from east to west; then cover B (the lower half-disc, in a box that clips to the lower half) does, uncovering the lower half. Each cover is clipped to its own half so that, turning, it never covers what the other has uncovered. A turn is linear, 750 ms each: core has one curve per step, so the sweep runs at one speed where recharts' `ease` starts fast (and its sectors grow together where this wipes them in turn): a look-alike, not the same motion; the 1.5 s is. */
+const sweep = (ring: Node, over: Node[] = []): Node => {
+  const half = (id: string, north: boolean): Node => ({
+    id: `${id}c`,
+    kind: 'box',
+    name: north ? 'Upper cover clip' : 'Lower cover clip',
+    slot: {},
+    style: { base: { position: 'absolute', inset: { left: px(0), top: px(north ? 0 : 125) }, width: px(250), height: px(125), overflow: 'clip' } },
+    children: [
+      {
+        id: `${id}t`,
+        kind: 'box',
+        name: north ? 'Upper cover' : 'Lower cover',
+        slot: {},
+        style: { base: { position: 'absolute', inset: { left: px(0), top: px(north ? 0 : -125) }, width: px(250), height: px(250) } },
+        motion: { trigger: 'load', steps: [{ target: 'self', from: { rotateDeg: 0 }, to: { rotateDeg: -180 }, durationMs: 750, ...(north ? {} : { delayMs: 750 }), ease: 'linear' }] },
+        children: [{ id: `${id}s`, kind: 'shape', name: 'Cover', slot: {}, props: { geometry: { type: 'path', d: north ? 'M0,125A125,125,0,0,1,250,125Z' : 'M250,125A125,125,0,0,1,0,125Z', view: [250, 250] }, fill: c('card') }, style: { base: { width: px(250), height: px(250) } } }],
+      },
+    ],
+  })
+  return {
+    id: 'plot',
+    kind: 'box',
+    name: 'Round chart',
+    slot: {},
+    style: { base: { width: px(250), height: px(250), position: 'relative' } },
+    children: [{ id: 'disc', kind: 'box', name: 'Disc', slot: {}, style: { base: { position: 'absolute', inset: { left: px(0), top: px(0) }, width: px(250), height: px(250), radius: 125, overflow: 'clip' } }, children: [{ ...ring, style: { base: { width: px(250), height: px(250) } } }, half('n', true), half('s', false)] }, ...over],
+  }
+}
 const pieShape = (values: number[], names: string[] = BROWSERS): Node => {
-  const texts = shape('text', [250, 250], [], short120(`Donut chart of visitors by browser: ${values.map((v, i) => `${names[i] ?? i + 1} ${v}`).join(', ')}`), { position: 'absolute', inset: { left: px(0), top: px(0) }, width: px(250), height: px(250) })
+  const ring = shape('ring', [250, 250], donut(250, values), short120(`Donut chart of visitors by browser: ${values.map((v, i) => `${names[i] ?? i + 1} ${v}`).join(', ')}`), { width: px(250), height: px(250) })
+  const texts = shape('text', [250, 250], [], '', { position: 'absolute', inset: { left: px(0), top: px(0) }, width: px(250), height: px(250) })
   ;(texts.props as { marks: SceneMark[] }).marks = pieTexts(values.reduce((a, b) => a + b, 0))
-  return { id: 'plot', kind: 'box', name: 'Donut chart', slot: {}, style: { base: { width: px(250), height: px(250), position: 'relative' } }, children: [...ring(donutArcs(250, values), true), texts] }
+  return sweep(ring, [texts])
 }
 const PIE = [275, 200, 287, 173, 190]
 const pieData = (values: number[]): string => values.map((v, i) => `${BROWSERS[i] ?? `item${i + 1}`},${v}`).join('\n')
@@ -400,8 +438,11 @@ export const chartRadar: BlockDef = {
 
 const RADIAL = [275, 200, 187, 173, 90]
 const radialShape = (d: SeriesData): Node => {
-  const tracks = shape('tracks', [250, 250], radial(250, d.values[0]).slice(0, d.values[0].length), short120(`Radial chart of visitors by browser: ${d.values[0].map((v, i) => `${d.labels[i] ?? i + 1} ${v}`).join(', ')}`), { width: px(250), height: px(250) })
-  return { id: 'plot', kind: 'box', name: 'Radial chart', slot: {}, style: { base: { width: px(250), height: px(250), position: 'relative' } }, children: [tracks, ...ring(radialArcs(250, d.values[0]), false)] }
+  const v = d.values[0]
+  // the tracks and bars are the ring that is wiped in (a bar's edge antialiases over its track, as recharts'); what is left of each track (from the bar's end on) is drawn above the covers, so the tracks are there from the start
+  const ring = shape('ring', [250, 250], radial(250, v), short120(`Radial chart of visitors by browser: ${v.map((x, i) => `${d.labels[i] ?? i + 1} ${x}`).join(', ')}`), { width: px(250), height: px(250) })
+  const rest = shape('rest', [250, 250], radialRest(250, v), '', { position: 'absolute', inset: { left: px(0), top: px(0) }, width: px(250), height: px(250) })
+  return sweep(ring, [rest])
 }
 export const chartRadial: BlockDef = {
   id: 'shadcn.chart-radial',
@@ -426,9 +467,9 @@ const roundFn = (build: (d: SeriesData) => Node): SettingFn => ({
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'] // the site's own labels: new Date("2024-07-15").toLocaleDateString("en-US", { weekday: "short" }) in a browser west of UTC (the date is UTC midnight)
 const RUNNING = [450, 380, 520, 140, 600, 480]
 const SWIMMING = [300, 420, 120, 550, 350, 400]
-const stackedPlots = (): Node[] => {
+const stackedPlots = (over: Node[]): Node[] => {
   const d: SeriesData = { labels: DAYS, values: [RUNNING, SWIMMING] }
-  return twoWidths('plot', (cc) => bars(cc, d, { stacked: true, grid: false }), BAR_MARGIN, short120('Stacked bar chart of running and swimming minutes by day: Sun 450 and 300, Mon 380 and 420, Tue 520 and 120, Wed 140 and 550, Thu 600 and 350, Fri 480 and 400'), 'rise')
+  return fluid({ id: 'plot', margin: BAR_MARGIN, mode: 'bands', labels: DAYS, designs: [{ content: 398 }, { content: 292 }], twoSeries: true, series: (w, h) => flat((cc) => bars(cc, d, { stacked: true, grid: false }), w, h).filter(plotPrim), how: 'rise', name: short120('Stacked bar chart of running and swimming minutes by day: Sun 450 and 300, Mon 380 and 420, Tue 520 and 120, Wed 140 and 550, Thu 600 and 350, Fri 480 and 400'), over })
 }
 /** The tooltip as HTML: ChartTooltipContent's `grid min-w-[8rem] gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl`. */
 const tipRow = (id: string, colour: Color, label: string, value: string): Node => ({
@@ -449,17 +490,17 @@ const tipRow = (id: string, colour: Color, label: string, value: string): Node =
     },
   ],
 })
-const tooltip = (key: 'phone' | 'wide', at: { x: number; y: number }, title: string, rows: [Color, string, string][]): Node => ({
-  id: `tip${key}`,
+/** recharts puts the tooltip 10 px right of the active band's centre (the second of six: a quarter of the plot) and 58.5 px above the plot's middle (read at two widths: 38.5 and 8.5 in plots 184 and 124 px high). */
+const tooltip = (title: string, rows: [Color, string, string][]): Node => ({
+  id: 'tip',
   kind: 'column',
   name: 'Tooltip',
   slot: {},
   style: {
     base: {
       position: 'absolute',
-      inset: { left: px(0), top: px(0) },
-      move: { x: px(at.x), y: px(at.y) }, // recharts places the wrapper with transform: translate(x, y): a fractional y stays fractional
-      ...(key === 'wide' ? { hidden: true } : {}),
+      inset: { left: pct(25), top: pct(50) },
+      margin: [-58.5, 0, 0, 10],
       z: 10,
       width: 'fit',
       minWidth: px(128),
@@ -470,9 +511,8 @@ const tooltip = (key: 'phone' | 'wide', at: { x: number; y: number }, title: str
       bg: c('background'),
       shadow: [{ x: 0, y: 20, blur: 25, spread: -5, color: '#0000001a' }, { x: 0, y: 8, blur: 10, spread: -6, color: '#0000001a' }],
     },
-    atWidth: [{ min: WIDE.w, decl: { hidden: key === 'phone' } }],
   },
-  children: [text(`${key}title`, 'p', title, { size: 12, lineHeight: 16 / 12, weight: 500, margin: 0 }), { id: `${key}rows`, kind: 'column', name: 'Rows', slot: {}, style: { base: { gap: 6, width: 'fill' } }, children: rows.map((r, i) => tipRow(`${key}r${i + 1}`, r[0], r[1], r[2])) }],
+  children: [text('tiptitle', 'p', title, { size: 12, lineHeight: 16 / 12, weight: 500, margin: 0 }), { id: 'tiprows', kind: 'column', name: 'Rows', slot: {}, style: { base: { gap: 6, width: 'fill' } }, children: rows.map((r, i) => tipRow(`tr${i + 1}`, r[0], r[1], r[2])) }],
 })
 export const chartTooltip: BlockDef = {
   id: 'shadcn.chart-tooltip',
@@ -484,7 +524,7 @@ export const chartTooltip: BlockDef = {
     {
       id: 'default',
       name: 'Default',
-      tree: card({ title: 'Tooltip - Default', description: 'Default tooltip with ChartTooltipContent.' }, [...stackedPlots(), tooltip('phone', { x: 85.5, y: 8.5 }, '2024-07-16', [[CHART[0], 'Running', '380'], [CHART[1], 'Swimming', '420']]), tooltip('wide', { x: 112, y: 38.5 }, '2024-07-16', [[CHART[0], 'Running', '380'], [CHART[1], 'Swimming', '420']])]),
+      tree: card({ title: 'Tooltip - Default', description: 'Default tooltip with ChartTooltipContent.' }, stackedPlots([tooltip('2024-07-16', [[CHART[0], 'Running', '380'], [CHART[1], 'Swimming', '420']])])),
     },
   ],
   settings: [

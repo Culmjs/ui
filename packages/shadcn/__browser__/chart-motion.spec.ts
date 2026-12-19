@@ -101,20 +101,17 @@ test('chart-bar: the bars rise from under the axis in 0.4 s, inside a clip', { t
   }
 })
 
-test('chart-pie: five sectors sweep in together, 1.5 s, each drawn and turned back from its start angle (recharts\' sweep)', { timeout: 120_000 }, async () => {
-  const a = await sample('shadcn.chart-pie', 'donut-text', 750)
-  const draws = a.filter((x) => x.tag === 'path')
-  const turns = a.filter((x) => x.tag === 'div')
-  assert.equal(draws.length, 5)
-  assert.equal(turns.length, 5)
-  for (const x of [...draws, ...turns]) {
-    assert.equal(x.ms, 1500)
-    assert.equal(x.delay, 0, 'they run together, not one after the other')
-    assert.ok(x.easing.startsWith(EASE), x.easing)
-  }
-  // half-way (750 ms): core's curve is at p; a sector's turn is (1 - p) x its start angle (0, 87.98, 151.2, ...), its dash offset 1 - p
-  const p = ease(0.5)
-  const starts = [0, 88, 152, 243.84, 299.2] // the sectors' start angles: 360 x (cumulative visitors / 1125)
-  turns.forEach((x, i) => assert.ok(Math.abs(Math.abs(x.value) - (1 - p) * starts[i]) < 0.6, `sector ${i} turned ${x.value} deg, expected ${((1 - p) * starts[i]).toFixed(2)}`))
-  draws.forEach((x, i) => assert.ok(Math.abs(x.value - (1 - p)) < 0.01, `sector ${i} dash offset ${x.value}, expected ${(1 - p).toFixed(4)}`))
-})
+for (const [block, look] of [['shadcn.chart-pie', 'donut-text'], ['shadcn.chart-radial', 'simple']] as const) {
+  test(`${block}: the ring is wiped in counter-clockwise from east by two half-disc covers, 1.5 s, no script`, { timeout: 120_000 }, async () => {
+    assert.ok(!chartPage(block, look).includes('data-culm-motion'), 'the wipe needs no motion script')
+    const a = await sample(block, look, 375)
+    const turns = a.filter((x) => x.tag === 'div')
+    assert.equal(turns.length, 2, 'the upper cover and the lower cover')
+    assert.deepEqual(turns.map((x) => [x.ms, x.delay, x.easing]), [[750, 0, 'linear|linear'], [750, 750, 'linear|linear']])
+    // 375 ms is half-way through the first turn (linear): the upper cover has turned 90 degrees, the lower has not started
+    assert.ok(Math.abs(Math.abs(turns[0].value) - 90) < 0.6, `upper cover at ${turns[0].value} deg`)
+    assert.ok(Math.abs(turns[1].value) < 0.5, `lower cover at ${turns[1].value} deg`)
+    const end = await sample(block, look, 1500)
+    assert.ok(Math.abs(Math.abs(end.filter((x) => x.tag === 'div')[1].value) - 180) < 0.6, 'the lower cover has turned 180 at the end')
+  })
+}

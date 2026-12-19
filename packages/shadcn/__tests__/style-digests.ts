@@ -26,7 +26,7 @@ export const DEFINITIONS: Record<StyleName, Record<string, string>> = {
 
 // W1.B: 26 Looks (was 5) and Nova's and Rhea's colours per Look: every plug-in moves, New York's with no block version bump (the blocks and their trees are untouched; a site keeps the Look it stored, so no site changes).
 // charts pilot: the seven shadcn.chart-* blocks join the plug-in in every style (New York's blocks and trees are untouched, no version bump); re-recorded in this lane, the controller re-records at the merge.
-export const PLUGINS: Record<StyleName, string> = { 'new-york': '8256b00ab3a6', nova: '1d2a76322f40', rhea: 'f7cf3c98df41' }
+export const PLUGINS: Record<StyleName, string> = { 'new-york': '0110b4b991ea', nova: '8c987ea73934', rhea: 'd9f8a5c4f587' }
 
 export const sha = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 12)
 
