@@ -38,6 +38,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.button': [2, 'c484a4e7e602'],
   'shadcn.button-group': [2, 'ae62b79bb37c'],
   'shadcn.card': [2, 'fd89de72666b'],
+  'shadcn.carousel': [1, '8c677f4fea47'],
   'shadcn.checkbox': [1, 'e19a07703891'],
   'shadcn.collapsible': [2, '261ace1181e1'],
   'shadcn.dialog': [4, '1ecc0abc9b27'],
@@ -63,8 +64,10 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.native-select': [2, '1c87b5f94fa0'],
   'shadcn.pagination': [2, '0528525fedef'],
   'shadcn.switch': [1, '583854f95b61'],
+  'shadcn.sonner': [1, '5ff374a7f5c9'],
   'shadcn.table': [2, '87c6324fb6c8'],
   'shadcn.textarea': [2, '5176127ecd4c'],
+  'shadcn.toast': [1, '2faee8ac66dd'],
   'shadcn.typography': [1, 'cd5548e76ad4'],
 }
 

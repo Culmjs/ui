@@ -14,6 +14,7 @@ import { button, buttonKit } from './blocks/button.ts'
 import { paginationBlock } from './blocks/pagination.ts'
 import { buttonGroup } from './blocks/button-group.ts'
 import { cardBlock, cardKit } from './blocks/card.ts'
+import { carousel, carouselKit } from './blocks/carousel.ts'
 import { alertDialog } from './blocks/alert-dialog.ts'
 import { collapsible } from './blocks/collapsible.ts'
 import { dialog } from './blocks/dialog.ts'
@@ -39,6 +40,8 @@ import { spinnerBlock } from './blocks/spinner.ts'
 import { progress } from './blocks/progress.ts'
 import { table } from './blocks/table.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
+import { sonner, sonnerKit } from './blocks/sonner.ts'
+import { toast, toastKit } from './blocks/toast.ts'
 import { typography } from './blocks/typography.ts'
 import type { StyleName } from './styles/index.ts'
 import { paletteOf } from './styles/palette.ts'
@@ -46,7 +49,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, sonner, table, textareaBlock, toast, typography]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -56,6 +59,9 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.accordion': accordionKit(style),
         'shadcn.button': buttonKit(style).block,
         'shadcn.card': cardKit(style),
+        'shadcn.carousel': carouselKit(style),
+        'shadcn.sonner': sonnerKit(style),
+        'shadcn.toast': toastKit(style),
         'shadcn.field': fieldKit(style).block,
         'shadcn.input': inputKit(style),
         'shadcn.kbd': kbdKit(style),
