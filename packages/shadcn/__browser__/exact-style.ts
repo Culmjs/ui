@@ -14,17 +14,17 @@ import { buildReference, gate, MAX_OVER, openPage, type Cell, type State } from 
 // The exact specs of a style other than New York: the kit's build for the style against the style's reference page (packages/base/gate/reference/shadcn-<style>/),
 // the same cells, widths and limit as the New York specs (exact-button.spec.ts, exact-card.spec.ts). One thin spec file per style and block calls these.
 const REF = (style: string) => new URL(`../../base/gate/reference/shadcn-${style}/`, import.meta.url)
-const refPage = (style: string, name: string) => buildReference(readFileSync(new URL(`${name}.html`, REF(style)), 'utf8'), readFileSync(new URL('theme.css', REF(style)), 'utf8'))
+export const refPage = (style: string, name: string) => buildReference(readFileSync(new URL(`${name}.html`, REF(style)), 'utf8'), readFileSync(new URL('theme.css', REF(style)), 'utf8'))
 
 const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link']
 const SIZES = ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg']
 // button.html: children 1-6 are the variants at size default, 7-14 the sizes at variant default
-const nth = (n: number) => `main > div > :nth-child(${n})`
+export const nth = (n: number) => `main > div > :nth-child(${n})`
 /** A gap cell is pinned: the pixels over measured when the gap was recorded. It fails above `max(MAX_OVER, pinned + PIN_SLACK)`, so a regression in a gap cell fails and the gap stays recorded. A cell with no pin fails above MAX_OVER. */
 export const PIN_SLACK = 10
 export type Pin = number | undefined
 /** `CULM_PINS=1` prints every cell over the limit as `PIN <label> <state> <scheme> <width> <over>`: how the pins are measured (STYLES.md). */
-const fails = (cells: Cell[], pin: (c: Cell) => Pin = () => undefined, label = '') =>
+export const fails = (cells: Cell[], pin: (c: Cell) => Pin = () => undefined, label = '') =>
   cells.flatMap((c) => {
     if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over}`)
     const pinned = pin(c)
@@ -38,7 +38,7 @@ export type PinTable = Record<string, Partial<Record<State, { light: number; dar
 export const pinsOf = (table: PinTable): Gap => (variant, c) => table[variant]?.[c.state]?.[c.scheme]
 
 // The browser draws its own focus outline on :focus-visible and a node has no outline decl to turn it off (SOURCE.md, gap outline-none): the focus cells are measured with it removed on both pages.
-const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}*{caret-color:transparent!important}</style></head>')
+export const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}*{caret-color:transparent!important}</style></head>')
 
 async function withPage(html: string, width: number, run: (page: Awaited<ReturnType<typeof openPage>>) => Promise<void>) {
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-page-'))

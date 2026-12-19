@@ -45,14 +45,19 @@ function answers(cls: string, cell: string[], trees: string): boolean | undefine
 }
 
 /** block -> class -> the gap's name. A class a block does not answer and that is not here fails. */
-const GAPS: Record<string, Record<string, string>> = {}
+// A key `<block>@<style>` is that style's gap only (the same class is answered in the others).
+const GAPS: Record<string, Record<string, string>> = {
+  // new-york's badge <a> has transition-[color,box-shadow]; the kit's is core's `colour` (colour, fill and border), so the focus ring appears at once. nova and rhea write `transition-all`, which core's `all` answers.
+  'shadcn.badge@new-york': { 'transition-[color,box-shadow]': 'badge-ring-transition' },
+}
 
 for (const style of STYLES) {
   const plugin = makePlugin(style)
   const sheet = motion(style)
   for (const id of CONVERTED) {
     test(`${id} in ${style}: every motion class of its reference page is answered, or its gap is named`, () => {
-      const cells = sheet[id.replace('shadcn.', '')]
+      // new-york's avatar-group has no page of its own (v4 has no AvatarGroup): it moves like the avatar
+      const cells = sheet[id.replace('shadcn.', '')] ?? (style === 'new-york' && id === 'shadcn.avatar-group' ? sheet.avatar : undefined)
       assert.ok(cells, `${dirOf(style)}/motion.json has no cells for ${id}`)
       const trees = JSON.stringify(plugin.blocks!.find((b) => b.id === id)!.looks.map((l) => l.tree))
       const unanswered = new Set<string>()
@@ -62,7 +67,7 @@ for (const style of STYLES) {
           seen.add(cls)
           if (answers(cls, cell, trees) !== true) unanswered.add(cls)
         }
-      const named = GAPS[id] ?? {}
+      const named = GAPS[`${id}@${style}`] ?? GAPS[id] ?? {}
       assert.deepEqual([...unanswered].filter((c) => !named[c]).sort(), [], `${id} in ${style}: the block does not answer these motion classes of the reference page (or this table does not know them: add an answer to answers() or a GAPS entry with the gap's name)`)
       for (const c of Object.keys(named)) assert.ok(unanswered.has(c), `${id} in ${style}: GAPS names ${c}, which is answered or not on the page: remove the entry`)
     })

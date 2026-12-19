@@ -140,3 +140,41 @@ test('nova input: the ring is whole at once on focus, and the border colour is p
     assert.notEqual(gaining.v.border, rest, 'nor the rest colour')
   }, true)
 })
+
+// ---------- the badge's link and the breadcrumb's link: the hover eases 150 ms (nova and rhea: `transition-all` on the badge, `transition-colors` on the breadcrumb link) ----------
+const CENTRE = (sel: string) => `(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })()`
+// red, green, blue and alpha (x 255): a hover that only changes the alpha (bg-primary/80) moves the last
+const channels = (c: string) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return [n[0], n[1], n[2], (n[3] ?? 1) * 255] }
+/** the hover of `sel`, 75 ms in: the colour of `prop` is between the rest colour and the settled hover colour, on a transition of `property` for 150 ms with core's `smooth` curve */
+async function hoverEases(page: Page, sel: string, prop: 'backgroundColor' | 'color', property: string[]) {
+  const read = `getComputedStyle(document.querySelector('${sel}')).${prop}`
+  const t = await page.eval<{ property: string; duration: string; fn: string }>(`(() => { const c = getComputedStyle(document.querySelector('${sel}')); return { property: c.transitionProperty, duration: c.transitionDuration, fn: c.transitionTimingFunction } })()`)
+  assert.equal(t.duration.split(', ')[0], '0.15s', JSON.stringify(t))
+  assert.equal(t.fn.split('), ')[0].replace(/\)$/, ''), 'cubic-bezier(0.4, 0, 0.2, 1', 'core\'s smooth curve')
+  assert.ok(property.some((p) => t.property.split(', ').includes(p)), `${sel} transitions ${property.join(' or ')}: ${JSON.stringify(t)}`)
+  const rest = channels(await page.eval<string>(read))
+  const c = await page.eval<{ x: number; y: number }>(CENTRE(sel))
+  await page.send('Animation.enable')
+  await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
+  let mid: number[]
+  try {
+    await page.hover(c.x, c.y)
+    for (let i = 0; i < 200 && !(await page.eval<boolean>('document.getAnimations().length > 0')); i++) await wait(25)
+    mid = channels(await page.eval<string>(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 75 } return ${read} })()`))
+  } finally {
+    await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
+  }
+  await settle(page)
+  const end = channels(await page.eval<string>(read))
+  const moved = rest.findIndex((v, i) => Math.abs(v - end[i]) > 4)
+  assert.ok(moved >= 0, `the hover changes ${prop} (${rest} to ${end})`)
+  strictly(mid[moved], Math.min(rest[moved], end[moved]), Math.max(rest[moved], end[moved]), `${sel} ${prop}, 75 ms into the hover (smooth is ~80% at the half)`)
+}
+for (const style of ['nova', 'rhea'] as const) {
+  test(`${style} badge link: the hover fill eases part-way, 150 ms, transition-all`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.badge', 'link', (page) => hoverEases(page, 'main a', 'backgroundColor', ['all']))
+  })
+  test(`${style} breadcrumb link: the hover colour eases part-way, 150 ms`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.breadcrumb', 'default', (page) => hoverEases(page, 'main a', 'color', ['all', 'color', 'background-color']))
+  })
+}

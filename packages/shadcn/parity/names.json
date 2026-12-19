@@ -889,6 +889,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -1221,6 +1223,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -1249,6 +1253,8 @@
    "note": "the 12rem width is the page container's",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -1277,6 +1283,8 @@
    "note": "the 10rem width is the page container's",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -1326,6 +1334,8 @@
    "note": "shadcn.aspect-ratio; 3 of 4 previews drawn today; first preview aspect-ratio-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -1799,6 +1809,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -1827,6 +1839,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -1976,6 +1990,8 @@
    "note": "shadcn.badge; 2 of 7 previews drawn today; first preview badge-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -2029,6 +2045,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -2107,6 +2125,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -2135,6 +2155,8 @@
    "note": "the preview wraps the links in next/link; the block draws a plain link",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },

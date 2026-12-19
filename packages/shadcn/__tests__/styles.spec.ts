@@ -1,5 +1,5 @@
 import test from 'node:test'
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { createRegistry } from '@culmjs/core'
 import { existsSync } from 'node:fs'
@@ -57,9 +57,11 @@ for (const s of STYLES) {
 
 // The tree rule: a converted block has the same node ids in every look and the same settings (key, type, action kind, and the paths a `set` or `show` writes) in every style, so a setting made in one style
 // is the same setting in another. A `choose` has the same option keys; what an option writes is the style's own.
+// The one exception: a node a style adds because its markup has an element New York's does not (avatar's `after:` ring, a pseudo-element over the picture, which New York's avatar lacks). New York's tree must not change, so these ids exist only in nova and rhea; every other id and setting path is still New York's.
+const STYLE_ONLY: Record<string, string[]> = { 'shadcn.avatar': ['ring'], 'shadcn.avatar-group': ['r1', 'r2', 'r3'] }
 const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]
 const shape = (b: BlockDef) => ({
-  looks: b.looks.map((l) => [l.id, ids(l.tree)]),
+  looks: b.looks.map((l) => [l.id, ids(l.tree).filter((i) => !STYLE_ONLY[b.id]?.includes(i))]),
   settings: (b.settings ?? []).map((st) => [
     st.key,
     st.type,
@@ -123,6 +125,17 @@ test('the embedded-button check tells New York\'s button from Nova\'s by its lay
   assert.ok(Object.keys(buttonValues.nova.start).every((k) => k in buttonKit('nova').styleOf()), "Nova's button has every one")
 })
 test.todo(`gap embedded-button-style: in Nova and Rhea, ${EMBED_NEW_YORK.length} blocks draw New York's button (${EMBED_NEW_YORK.map((b) => b.replace('shadcn.', '')).join(', ')}): they wait for core's bgClip, which the Nova and Rhea button needs, then each takes buttonKit(style).styleOf`)
+
+// A block that draws an avatar takes the style's (`avatarKit(style)`), not New York's `avatarBlock`. The pinned list is exact: a block that joins it fails, one that leaves it must be removed (gap embedded-avatar-style).
+const EMBED_NEW_YORK_AVATAR = ['message.ts']
+test("the blocks that import New York's avatar are the pinned ones", async () => {
+  const dir = new URL('../src/blocks/', import.meta.url)
+  const files = (await readdir(dir)).filter((f) => f.endsWith('.ts') && f !== 'avatar.ts')
+  const importing: string[] = []
+  for (const f of files) if (/from '\.\/avatar\.ts'/.test(await readFile(new URL(f, dir), 'utf8'))) importing.push(f)
+  assert.deepEqual(importing.sort(), EMBED_NEW_YORK_AVATAR, "a block draws New York's avatar and is not pinned (take avatarKit(style)), or a pinned one no longer does (remove it and the todo)")
+})
+test.todo(`gap embedded-avatar-style: in Nova and Rhea, ${EMBED_NEW_YORK_AVATAR.length} block draws New York's avatar (${EMBED_NEW_YORK_AVATAR.map((b) => b.replace('.ts', '')).join(', ')}): the message's avatar is the fallback look at New York's size, with no 1 px ring; it waits for the message's conversion, then takes avatarKit(style).avatar`)
 
 test('every style has a table for every converted block', () => {
   for (const s of STYLES) {

@@ -1,0 +1,27 @@
+<!-- shadcn-ui/ui apps/v4/registry/bases/base/ui/alert.tsx at c666d3cf934de461faf5ebfb24717cf06ab3bbd5: each class string with every cn-* name replaced by its @apply list from registry/styles/style-rhea.css, merged as cn() merges (tailwind-merge).
+     The markup is the new-york page's (the icon is the svg Culm draws for `alert-circle`, lucide's circle-alert, with no size of its own: the style's `*:[svg:not([class*='size-'])]:size-4` makes it 16 px). Children of the column, in order: default without icon, destructive without icon, default with icon, destructive with icon. AlertAction (an absolute button at the top right) is not in these cells: the new-york alert has none, and the kit alert has no action slot yet (gap alert-action).
+     Made by gate/build-style-reference.ts; do not edit by hand. -->
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    <div data-slot="alert" role="alert" class="grid gap-0.5 rounded-2xl border px-4 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4 group/alert relative w-full bg-card text-card-foreground">
+      
+      <div data-slot="alert-title" class="font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground">Heads up!</div>
+      <div data-slot="alert-description" class="text-muted-foreground text-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-4 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground">You can add components and dependencies to your app using the cli.</div>
+    </div>
+    <div data-slot="alert" role="alert" class="grid gap-0.5 rounded-2xl border px-4 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg:not([class*='size-'])]:size-4 group/alert relative w-full text-destructive bg-card *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current">
+      
+      <div data-slot="alert-title" class="font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground">Heads up!</div>
+      <div data-slot="alert-description" class="text-muted-foreground text-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-4 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground">You can add components and dependencies to your app using the cli.</div>
+    </div>
+    <div data-slot="alert" role="alert" class="grid gap-0.5 rounded-2xl border px-4 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4 group/alert relative w-full bg-card text-card-foreground">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+      <div data-slot="alert-title" class="font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground">Heads up!</div>
+      <div data-slot="alert-description" class="text-muted-foreground text-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-4 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground">You can add components and dependencies to your app using the cli.</div>
+    </div>
+    <div data-slot="alert" role="alert" class="grid gap-0.5 rounded-2xl border px-4 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg:not([class*='size-'])]:size-4 group/alert relative w-full text-destructive bg-card *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+      <div data-slot="alert-title" class="font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground">Heads up!</div>
+      <div data-slot="alert-description" class="text-muted-foreground text-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-4 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground">You can add components and dependencies to your app using the cli.</div>
+    </div>
+  </div>
+</main>

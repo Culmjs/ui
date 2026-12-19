@@ -244,10 +244,10 @@ test('parity site: every frame of a built row is built in all three styles, and 
   assert.notEqual(await readFile(join(dist, 'view/nova/button-default/index.html'), 'utf8'), await readFile(join(dist, 'view/new-york/button-default/index.html'), 'utf8'), 'the Nova frame is the New York one')
   assert.ok((await height('nova')) < (await height('new-york')), 'a Nova button is not shorter than a New York one')
 
-  // a frame says which styles it really draws in: the button is converted, the alert is New York's in every style
+  // a frame says which styles it really draws in: the button is converted, the alert dialog is New York's in every style
   const buttonPage = await readFile(join(dist, 'docs/components/button/index.html'), 'utf8')
   assert.ok(/data-frame="button-default"[^>]*data-drawn="new-york nova rhea"/.test(buttonPage))
-  assert.ok(/data-frame="alert-destructive"[^>]*data-drawn="new-york"/.test(await readFile(join(dist, 'docs/components/alert/index.html'), 'utf8')))
+  assert.ok(/data-frame="alert-dialog-demo"[^>]*data-drawn="new-york"/.test(await readFile(join(dist, 'docs/components/alert-dialog/index.html'), 'utf8')))
   const html = buttonPage
   const options = (id: string) => [...(new RegExp(`<select id=${id}>(.*?)</select>`, 's').exec(html)?.[1] ?? '').matchAll(/<option value="?([^">]+)"?>/g)].map((m) => m[1])
   assert.deepEqual(options('pick-style'), ['shows', ...STYLES])

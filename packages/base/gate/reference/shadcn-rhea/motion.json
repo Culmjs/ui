@@ -4,6 +4,68 @@
   ["data-closed:animate-accordion-up","data-open:animate-accordion-down","transition-all"],
   ["data-closed:animate-accordion-up","data-open:animate-accordion-down","transition-all"]
  ],
+ "alert": [
+  [],
+  [],
+  [],
+  []
+ ],
+ "aspect-ratio": [
+  [],
+  []
+ ],
+ "avatar": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "avatar-group": [
+  [],
+  [],
+  []
+ ],
+ "badge": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
+ "badge-icon": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
+ "breadcrumb": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
  "button": [
   ["transition-all"],
   ["transition-all"],

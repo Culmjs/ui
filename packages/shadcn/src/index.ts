@@ -1,15 +1,15 @@
 import type { BlockDef, Plugin } from '@culmjs/core'
 import { accordion, accordionKit } from './blocks/accordion.ts'
-import { alertBlock } from './blocks/alert.ts'
-import { aspectRatioBlock } from './blocks/aspect-ratio.ts'
+import { alertBlock, alertKit } from './blocks/alert.ts'
+import { aspectRatioBlock, aspectRatioKit } from './blocks/aspect-ratio.ts'
 import { emptyBlock } from './blocks/empty.ts'
-import { avatarBlock, avatarGroupBlock } from './blocks/avatar.ts'
-import { badge } from './blocks/badge.ts'
+import { avatarBlock, avatarGroupBlock, avatarKit } from './blocks/avatar.ts'
+import { badge, badgeKit } from './blocks/badge.ts'
 import { bubbleBlock } from './blocks/bubble.ts'
 import { attachmentBlock } from './blocks/attachment.ts'
 import { attachmentGroupBlock } from './blocks/attachment-group.ts'
 import { messageBlock } from './blocks/message.ts'
-import { breadcrumbBlock } from './blocks/breadcrumb.ts'
+import { breadcrumbBlock, breadcrumbKit } from './blocks/breadcrumb.ts'
 import { button, buttonKit } from './blocks/button.ts'
 import { paginationBlock } from './blocks/pagination.ts'
 import { buttonGroup } from './blocks/button-group.ts'
@@ -54,6 +54,12 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
     ? {}
     : {
         'shadcn.accordion': accordionKit(style),
+        'shadcn.alert': alertKit(style),
+        'shadcn.aspect-ratio': aspectRatioKit(style),
+        'shadcn.avatar': avatarKit(style).avatar,
+        'shadcn.avatar-group': avatarKit(style).group,
+        'shadcn.badge': badgeKit(style),
+        'shadcn.breadcrumb': breadcrumbKit(style),
         'shadcn.button': buttonKit(style).block,
         'shadcn.card': cardKit(style),
         'shadcn.field': fieldKit(style).block,
