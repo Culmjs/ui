@@ -1,6 +1,5 @@
 import type { BlockDef, Color, Node } from '@culmjs/core'
 import { c, DESTRUCTIVE_TINT, TRANSPARENT } from '../palette.ts'
-import { buttonValues } from '../styles/button.ts'
 import { inputGroupValues } from '../styles/input-group.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
@@ -18,7 +17,6 @@ const ring = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 3, color })
 export function inputGroupKit(style: StyleName): BlockDef {
   const v = inputGroupValues[style]
   const { styleOf } = buttonKit(style)
-  const edge = buttonValues[style].edge
 
   // a group is h-9 with one line of controls: a minimum of 36 (a fixed height would let core's 44 px control spill out of the row without centreMaxWidth), with a 34 px control inside it under centreMaxWidth; has-[>[data-align=block-*]]:h-auto:flex-col and has-[>textarea]:h-auto make it as tall as its content
   const rest = (fit?: 'column' | 'textarea'): Layers => ({
@@ -86,7 +84,6 @@ export function inputGroupKit(style: StyleName): BlockDef {
   })
 
   // InputGroupButton: variant ghost, h-6 gap-1 px-2 rounded-[calc(var(--radius)-5px)] text-sm, and the default size's py-2 (new-york; nova and rhea have none); the addon's pr-3 and has-[>button]:mr-[-0.45rem] leave it 4.8 px from the edge (nova and rhea: pr-2 and -0.3rem, 3.2 px)
-  // A style whose button is inset by a transparent border (nova, rhea: `border-transparent bg-clip-padding`) keeps its margin of the edge, and the corner is the group's less the edge.
   const action = (): Node => {
     const s = styleOf('ghost', 'xs')
     return {
@@ -98,7 +95,7 @@ export function inputGroupKit(style: StyleName): BlockDef {
       // a button in a form submits, and core's `form button[type=submit]` rule gives it a 44 px minimum, a currentColor border and a tinted fill: minHeight 0 and borderWidth 0 cancel the first two (as the form's submit does), and the fill is cleared (the ghost has none). The ghost takes its colour from the addon: text-muted-foreground.
       style: {
         ...s,
-        base: { ...s.base, color: c('muted-foreground'), bg: TRANSPARENT, size: 14, lineHeight: LINE_20, radius: v.button.radius - edge, padding: [v.button.py, v.button.px, v.button.py, v.button.px], margin: [edge, edge + v.buttonEdge, edge, edge], minHeight: px(0), borderWidth: 0 },
+        base: { ...s.base, color: c('muted-foreground'), bg: TRANSPARENT, size: 14, lineHeight: LINE_20, radius: v.button.radius, padding: [v.button.py, v.button.px, v.button.py, v.button.px], margin: [0, v.buttonEdge, 0, 0], minHeight: px(0), borderWidth: 0 },
       },
     }
   }

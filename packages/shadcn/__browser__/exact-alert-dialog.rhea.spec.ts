@@ -147,7 +147,6 @@ const PINS: Record<string, number> = {
 
 alertDialogSuite('rhea', {
   width: 448, backdrop: 'rgba(0, 0, 0, 0.3)',
-  keepOutline: true,
   gap: (name, c) => PINS[`${name}|${c.width}|${c.scheme}|${c.state}`],
   todos: [
     'gap bg-clip-padding (rhea alert-dialog): every button of the content is the Rhea button, inset by its transparent border; the cells are pinned in PINS, they close with the button\'s bgClip',
