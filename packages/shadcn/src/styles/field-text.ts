@@ -5,13 +5,13 @@ import type { StyleName } from './index.ts'
 export type FieldTextValues = {
   /** FieldLegend mb-3 (new-york, rhea) or mb-1.5 (nova) */
   legendGap: number
-  /** FieldTitle's line height as a multiple of its 14 px: leading-snug (1.375) in new-york; in nova and rhea `.cn-field-title` writes `leading-snug text-sm`, and cn() lets the later text-sm's 20 px line (1.4286) win over it */
+  /** FieldTitle's line height as a multiple of its 14 px: leading-snug, 1.375, in every style (shadcn's site applies `.cn-field-title` as css, where leading-snug beats text-sm's line; a cn() merge would drop it, which the generator does not follow) */
   titleLine: number
   /** FieldDescription right after a legend: `[[data-variant=legend]+&]:-mt-1.5` (-6) in every style */
   afterLegend: number
 }
 
 const newYork: FieldTextValues = { legendGap: 12, titleLine: 1.375, afterLegend: -6 }
-// nova: `.cn-field-legend` is `mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base`: 6 px under the legend where new-york has 12. Its description and error classes are new-york's; its title line is not (above).
-// rhea: `.cn-field-legend` is `mb-3 ...`: new-york's; only the title's line differs (above). The Base FieldDescription keeps `leading-normal font-normal` in the component, so no style changes it.
-export const fieldTextValues: Record<StyleName, FieldTextValues> = { 'new-york': newYork, nova: { ...newYork, legendGap: 6, titleLine: 20 / 14 }, rhea: { ...newYork, titleLine: 20 / 14 } }
+// nova: `.cn-field-legend` is `mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base`: 6 px under the legend where new-york has 12. Its title, description and error are new-york's.
+// rhea: `.cn-field-legend` is `mb-3 ...`: new-york's. The Base FieldDescription keeps `leading-normal font-normal` in the component, so no style changes it.
+export const fieldTextValues: Record<StyleName, FieldTextValues> = { 'new-york': newYork, nova: { ...newYork, legendGap: 6 }, rhea: { ...newYork } }

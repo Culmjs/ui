@@ -229,12 +229,20 @@ export function readSource(file: string, opts: { strict?: boolean } = {}): Sourc
 
 // ---------- expansion ----------
 type Tools = { rules: Map<string, string>; merge: (s: string) => string; dropped: Set<string> }
+/** Where cn() and the site's css differ: the site applies a style rule as css, where `leading-snug text-sm` keeps the 1.375 line (text-sm's own line height defers to --tw-leading), but tailwind-merge lets the later `text-sm` drop `leading-snug`. A bare `leading-*` written before a bare text size in one rule is moved last, so the merge keeps it (today only `.cn-field-title`, nova and rhea). The site wins: the reference is what shadcn's site draws. */
+const SIZE = /^text-(xs|sm|base|lg|xl|\d+xl)$/
+function siteOrder(rule: string): string {
+  const toks = rule.split(/\s+/).filter(Boolean)
+  const lead = toks.findIndex((x) => /^leading-/.test(x))
+  if (lead < 0 || !toks.some((x, i) => i > lead && SIZE.test(x))) return rule // only a leading-* written before a text size conflicts
+  return [...toks.filter((x) => !/^leading-/.test(x)), ...toks.filter((x) => /^leading-/.test(x))].join(' ')
+}
 /** Replace each `cn-*` name by its @apply list. A name with no rule is dropped when it is a known hook and refused otherwise. */
 export function expand(classes: string, t: Tools): string {
   const out: string[] = []
   for (const tok of classes.split(/\s+/).filter(Boolean)) {
     if (!tok.startsWith('cn-')) out.push(tok)
-    else if (t.rules.has(tok)) out.push(t.rules.get(tok)!)
+    else if (t.rules.has(tok)) out.push(siteOrder(t.rules.get(tok)!))
     else if (HOOKS.has(tok)) t.dropped.add(tok)
     else throw new Error(`${tok} has no rule in the style and is not a known hook`)
   }
