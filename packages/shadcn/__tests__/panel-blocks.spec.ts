@@ -46,17 +46,18 @@ for (const style of STYLES) {
     assert.deepEqual(valid(next), [])
   })
 
-  test(`${style} shadcn.menubar: File and Edit are anchored popover layers; a trigger opens its own menu, and the panel's own opening and closing write the state`, () => {
+  test(`${style} shadcn.menubar: File and Edit are anchored popover layers; a trigger opens its own menu and is lit by core\'s expanded layer, with no state`, () => {
     const root = insert('shadcn.menubar')
     assert.deepEqual(valid(root), [])
-    assert.deepEqual(root.state!.map((x) => [x.name, x.initial]), [['file', 'off'], ['edit', 'off']])
+    assert.equal(root.state, undefined, 'no state: the open trigger is core\'s expanded layer')
     assert.deepEqual(registry.blocks().find((b) => b.id === 'shadcn.menubar')!.looks.map((l) => l.id), ['default'], 'one look: a layer open at load cannot take core\'s anchor')
     const file = find(root, 'b1.filetrigger')!
     assert.deepEqual([file.props?.command, file.props?.opens, file.on], ['toggle-popover', 'b1.filepanel', undefined])
     const panel = find(root, 'b1.filepanel')!
     assert.deepEqual([panel.props?.layer, panel.props?.keys, panel.style!.base!.anchor], ['popover-auto', 'arrows', { side: 'bottom', align: 'start', gap: 8 }])
     assert.equal(root.props?.keys, undefined, 'no arrow keys on the bar itself: ArrowDown on a trigger enters its menu')
-    assert.deepEqual(panel.on!.map((t) => [t.on, t.do]), [['enter-view', { set: 'file', to: 'on' }], ['leave-view', { set: 'file', to: 'off' }]])
+    assert.equal(panel.on, undefined)
+    assert.ok(file.style!.expanded!.bg, 'the open trigger\'s fill')
     // every style's content fades, zooms and slides in and out (the opaque default menu: `cn-menu-translucent` is stripped), 150 ms in new-york and 100 ms in nova and rhea
     assert.deepEqual([panel.style!.base!.transition!.opening, panel.style!.base!.transition!.ms, panel.style!.base!.bg], [true, style === 'new-york' ? 150 : 100, { style: 'shadcn-popover' }])
     assert.equal(panel.style!.base!.backdropBlur, undefined)

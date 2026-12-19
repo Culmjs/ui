@@ -10710,7 +10710,7 @@
    "kitId": "shadcn.popover",
    "status": "have",
    "look": "default",
-   "settings": "label=\"Open Popover\"; title=\"Dimensions\"; description=\"Set the dimensions for the layer.\"; state=off (the preview is closed)",
+   "settings": "label=\"Open Popover\"; title=\"Dimensions\"; description=\"Set the dimensions for the layer.\"; closed (the preview is closed)",
    "note": "",
    "style": "nova",
    "builtIn": [
@@ -14379,7 +14379,7 @@
    "kitId": "shadcn.tooltip",
    "status": "have",
    "look": "default",
-   "settings": "label=\"Hover\"; text=\"Add to library\"; state=off (the preview is closed)",
+   "settings": "label=\"Hover\"; text=\"Add to library\"; closed (the preview is closed)",
    "note": "",
    "style": "nova",
    "builtIn": [
@@ -19460,7 +19460,7 @@
    "kitId": "shadcn.login-01",
    "status": "have",
    "look": "default",
-   "settings": "title, description, emailLabel, passwordLabel, passwordName, forgotLabel, forgot, submit, providerLabel, providerLink, signupPrompt, signupLabel, signup",
+   "settings": "title, description, emailLabel, emailPlaceholder, passwordLabel, forgotLabel, forgotLink, submitLabel, providerLabel, providerLink, signupPrompt, signupLabel, signupLink",
    "note": "a page block of 2 file(s), categories authentication/login; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none; packages: cn",
    "style": null,
    "builtIn": [
@@ -19486,7 +19486,7 @@
    "kitId": "shadcn.login-02",
    "status": "have",
    "look": "default",
-   "settings": "title, description, emailLabel, passwordLabel, passwordName, forgotLabel, forgot, submit, githubLabel, githubLink, signupPrompt, signupLabel, signup, src, alt",
+   "settings": "title, description, emailLabel, emailPlaceholder, passwordLabel, forgotLabel, forgotLink, submitLabel, githubLabel, githubLink, signupPrompt, signupLabel, signupLink, src, alt, logoName, logoLink, separatorLabel",
    "note": "a page block of 2 file(s), categories authentication/login; uses button, field, input. The kit has: button, field, input; it lacks: none; packages: cn, lucide-react",
    "style": null,
    "builtIn": [
@@ -19512,7 +19512,7 @@
    "kitId": "shadcn.login-03",
    "status": "have",
    "look": "default",
-   "settings": "title, description, emailLabel, passwordLabel, passwordName, forgotLabel, forgot, submit, appleLabel, appleLink, googleLabel, googleLink, signupPrompt, signupLabel, signup, terms, privacy",
+   "settings": "title, description, emailLabel, emailPlaceholder, passwordLabel, forgotLabel, forgotLink, submitLabel, appleLabel, appleLink, googleLabel, googleLink, signupPrompt, signupLabel, signupLink, termsPrompt, termsLabel, termsAnd, privacyLabel, termsLink, privacyLink, logoName, logoLink, separatorLabel",
    "note": "a page block of 2 file(s), categories authentication/login; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none; packages: cn, lucide-react",
    "style": null,
    "builtIn": [
@@ -19538,7 +19538,7 @@
    "kitId": "shadcn.login-04",
    "status": "have",
    "look": "default",
-   "settings": "title, description, emailLabel, passwordLabel, passwordName, forgotLabel, forgot, submit, appleLabel, appleLink, googleLabel, googleLink, metaLabel, metaLink, signupPrompt, signupLabel, signup, terms, privacy, src, alt",
+   "settings": "title, description, emailLabel, emailPlaceholder, passwordLabel, forgotLabel, forgotLink, submitLabel, appleLabel, appleLink, googleLabel, googleLink, metaLabel, metaLink, signupPrompt, signupLabel, signupLink, termsPrompt, termsLabel, termsAnd, privacyLabel, termsLink, privacyLink, src, alt, separatorLabel",
    "note": "a page block of 2 file(s), categories authentication/login; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none; packages: cn",
    "style": null,
    "builtIn": [
@@ -19564,7 +19564,7 @@
    "kitId": "shadcn.login-05",
    "status": "have",
    "look": "default",
-   "settings": "title, emailLabel, submit, appleLabel, appleLink, googleLabel, googleLink, signupPrompt, signupLabel, signup, terms, privacy",
+   "settings": "title, emailLabel, submitLabel, appleLabel, appleLink, googleLabel, googleLink, signupPrompt, signupLabel, signupLink, termsPrompt, termsLabel, termsAnd, privacyLabel, termsLink, privacyLink, emailPlaceholder, separatorLabel, logoName, logoLink",
    "note": "a page block of 2 file(s), categories authentication/login; uses button, field, input. The kit has: button, field, input; it lacks: none; packages: cn, lucide-react",
    "style": null,
    "builtIn": [
@@ -19590,7 +19590,7 @@
    "kitId": "shadcn.signup-01",
    "status": "have",
    "look": "default",
-   "settings": "title, description, nameLabel, emailLabel, emailNote, passwordLabel, passwordNote, confirmLabel, confirmNote, submit, providerLabel, providerLink, signinPrompt, signinLabel, signin",
+   "settings": "title, description, nameLabel, namePlaceholder, emailLabel, emailPlaceholder, emailNote, passwordLabel, passwordNote, confirmLabel, confirmNote, submitLabel, providerLabel, providerLink, signinPrompt, signinLabel, signinLink",
    "note": "a page block of 2 file(s), categories authentication/signup; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none",
    "style": null,
    "builtIn": [
@@ -19616,7 +19616,7 @@
    "kitId": "shadcn.signup-02",
    "status": "have",
    "look": "default",
-   "settings": "title, description, nameLabel, emailLabel, emailNote, passwordLabel, passwordNote, confirmLabel, confirmNote, submit, githubLabel, githubLink, signinPrompt, signinLabel, signin, src, alt",
+   "settings": "title, description, nameLabel, namePlaceholder, emailLabel, emailPlaceholder, emailNote, passwordLabel, passwordNote, confirmLabel, confirmNote, submitLabel, githubLabel, githubLink, signinPrompt, signinLabel, signinLink, src, alt, logoName, logoLink, separatorLabel",
    "note": "a page block of 2 file(s), categories authentication/signup; uses button, field, input. The kit has: button, field, input; it lacks: none; packages: cn, lucide-react",
    "style": null,
    "builtIn": [
@@ -19642,7 +19642,7 @@
    "kitId": "shadcn.signup-03",
    "status": "have",
    "look": "default",
-   "settings": "title, description, nameLabel, emailLabel, passwordLabel, confirmLabel, passwordNote, submit, signinPrompt, signinLabel, signin, terms, privacy",
+   "settings": "title, description, nameLabel, emailLabel, passwordLabel, confirmLabel, passwordNote, submitLabel, signinPrompt, signinLabel, signinLink, termsPrompt, termsLabel, termsAnd, privacyLabel, termsLink, privacyLink, logoName, logoLink, namePlaceholder, emailPlaceholder",
    "note": "a page block of 2 file(s), categories authentication/signup; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none; packages: cn, lucide-react",
    "style": null,
    "builtIn": [
@@ -19668,7 +19668,7 @@
    "kitId": "shadcn.signup-04",
    "status": "have",
    "look": "default",
-   "settings": "title, description, emailLabel, emailNote, passwordLabel, confirmLabel, passwordNote, submit, appleLabel, appleLink, googleLabel, googleLink, metaLabel, metaLink, signinPrompt, signinLabel, signin, terms, privacy, src, alt",
+   "settings": "title, description, emailLabel, emailNote, passwordLabel, confirmLabel, passwordNote, submitLabel, appleLabel, appleLink, googleLabel, googleLink, metaLabel, metaLink, signinPrompt, signinLabel, signinLink, termsPrompt, termsLabel, termsAnd, privacyLabel, termsLink, privacyLink, src, alt, emailPlaceholder, separatorLabel",
    "note": "a page block of 2 file(s), categories authentication/signup; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none; packages: cn",
    "style": null,
    "builtIn": [
@@ -19694,7 +19694,7 @@
    "kitId": "shadcn.signup-05",
    "status": "have",
    "look": "default",
-   "settings": "title, emailLabel, submit, appleLabel, appleLink, googleLabel, googleLink, signinPrompt, signinLabel, signin, terms, privacy",
+   "settings": "title, emailLabel, submitLabel, appleLabel, appleLink, googleLabel, googleLink, signinPrompt, signinLabel, signinLink, termsPrompt, termsLabel, termsAnd, privacyLabel, termsLink, privacyLink, emailPlaceholder, separatorLabel, logoName, logoLink",
    "note": "a page block of 2 file(s), categories authentication/signup; uses button, field, input. The kit has: button, field, input; it lacks: none; packages: cn, lucide-react",
    "style": null,
    "builtIn": [

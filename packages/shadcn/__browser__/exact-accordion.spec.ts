@@ -109,10 +109,10 @@ test('shadcn.accordion: a long question wraps; the chevron\'s height and the wor
   assert.notEqual(ref, reference)
   const cells = await gate({ reference: ref, culm: long, selector: it(1, 1), states: ['rest'], click: CLICK })
   t.diagnostic(line(cells))
-  pinned(cells, (c) => c.width !== 1280)
+  pinned(cells, (c) => c.width === 834)
   figures(cells, TWO_LINES)
 })
-const TWO_LINES = [0, 0, 3337, 3303, 56, 56]
+const TWO_LINES = [0, 0, 3337, 3303, 0, 0] // 390 px: 56 before core b7689593's wrapper div in the details (now 0, measured 2026-12-19)
 
 test.todo('gap accordion-chevron-align: shadcn\'s trigger is `items-start` with the chevron `translate-y-0.5` (2 px down, at the middle of the first 20 px line); core lays a summary out with `align-items: center` (compile/stylesRules.ts:308, no setting), so a question of two or more lines puts the chevron at the vertical middle of the trigger: 10 px lower at 834 px for a question of two lines (36 px of height against 20), 30 px lower at 390 px for a question of four lines. One-line questions are exact at every width')
 test.todo('gap accordion-trigger-gap: shadcn\'s trigger is `gap-4` (16 px) between the words and the chevron; core\'s summary has `gap: .5em` (7 px at 14 px, compile/stylesRules.ts:308, no setting). Only seen when the question is wide enough to wrap against the chevron: the text may take 9 px more of a row than shadcn\'s, so the lines break at other words (834 px: the same two lines, 3,337 px over, 3,303 dark; 390 px: 56 px, the chevron alone)')

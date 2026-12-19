@@ -117,7 +117,8 @@ for (const style of ['nova', 'rhea'] as const)
 
 // The ring is a 3 px box-shadow on focus. Rhea: part-way 50 ms in. Nova: whole as soon as the focus lands, while the border colour is part-way.
 const INPUT = `document.querySelector('input:not([type=hidden]):not([name=website])')`
-const RING = `(() => { const m = getComputedStyle(${INPUT}).boxShadow.match(/rgba?\\(([^)]+)\\) (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/); return m ? Number(m[5]) : -1 })()`
+// the shadow colour is rgb, oklab or color-mix text (alpha refs in the palette): any colour function, then offsets, blur and spread
+const RING = `(() => { const m = getComputedStyle(${INPUT}).boxShadow.match(/(?:rgba?|oklab|oklch|color|color-mix)\\([^)]*\\)+ (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/); return m ? Number(m[4]) : -1 })()`
 const BORDER = `getComputedStyle(${INPUT}).borderTopColor`
 test('rhea input: part-way through gaining focus the ring is between none and whole', { timeout: 120_000 }, async () => {
   await withPage('rhea', 'shadcn.input', 'default', async (page) => {
@@ -260,7 +261,7 @@ for (const style of ['new-york', 'nova', 'rhea'] as const)
       const end = await page.eval<{ panel: { scale: number; opacity: number }; chevron: { angle: number } }>(read)
       assert.deepEqual([end.panel.scale, end.panel.opacity], [1, 1])
       assert.ok(Math.abs(end.chevron.angle - 180) < 0.5, 'the chevron is at 180 degrees when open')
-      // the chevron turns back once the panel has closed (the state follows the panel's leave-view: gap popup-expanded-dark), on a normal clock: sampled every 8 ms for 1.5 s, it is seen part-way on a 300 ms transition on `smooth`
+      // the chevron turns back once the panel has closed (the state follows the panel's leave-view: gap popup-chevron-late), on a normal clock: sampled every 8 ms for 1.5 s, it is seen part-way on a 300 ms transition on `smooth`
       const turning = await page.eval<{ angle: number; anims: [number, string][] }[]>(`(async () => { ${CLICK_FIRST}; const s = document.querySelector('main button svg'); const out = []; const t0 = performance.now(); while (performance.now() - t0 < 1500) { const m = new DOMMatrix(getComputedStyle(s).transform); out.push({ angle: Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI), anims: document.getAnimations().filter((a) => a.effect.target === s).map((a) => [a.effect.getTiming().duration, a.effect.getTiming().easing]) }); await new Promise((r) => setTimeout(r, 8)) } return out })()`)
       assert.ok(turning.some((t) => t.angle > 20 && t.angle < 160), 'closing: the chevron is seen part-way between 180 and 0')
       assert.ok(turning.flatMap((t) => t.anims).every(([ms, ease]) => ms === 300 && ease === SMOOTH), JSON.stringify(turning.flatMap((t) => t.anims).slice(0, 3)))
@@ -280,7 +281,8 @@ const CENTRE = (sel: string) => `(() => { const r = document.querySelector('${se
 const channels = (c: string) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return [n[0], n[1], n[2], (n[3] ?? 1) * 255] }
 /** the hover of `sel`, 75 ms in: the colour of `prop` is between the rest colour and the settled hover colour, on a transition of `property` for 150 ms with core's `smooth` curve */
 async function hoverEases(page: Page, sel: string, prop: 'backgroundColor' | 'color', property: string[]) {
-  const read = `getComputedStyle(document.querySelector('${sel}')).${prop}`
+  // any computed colour text (rgb, oklab, color-mix) is read through a canvas as rgba, so a palette alpha ref is compared as numbers
+  const read = `((c) => { const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 1, 1); g.fillStyle = c; g.fillRect(0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + d[3] / 255 + ')' })(getComputedStyle(document.querySelector('${sel}')).${prop})`
   const t = await page.eval<{ property: string; duration: string; fn: string }>(`(() => { const c = getComputedStyle(document.querySelector('${sel}')); return { property: c.transitionProperty, duration: c.transitionDuration, fn: c.transitionTimingFunction } })()`)
   assert.equal(t.duration.split(', ')[0], '0.15s', JSON.stringify(t))
   assert.equal(t.fn.split('), ')[0].replace(/\)$/, ''), 'cubic-bezier(0.4, 0, 0.2, 1', 'core\'s smooth curve')

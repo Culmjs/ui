@@ -14,6 +14,32 @@ const shut = (page: Parameters<typeof clickOn>[0], what: string) => until(async 
 const state = (page: Parameters<typeof clickOn>[0]) => page.eval<{ fill: boolean; turn: number }>(`(() => { const t = document.querySelector(${JSON.stringify(trigger)}); const sv = t.querySelector('svg'); const m = new DOMMatrix(getComputedStyle(sv).transform === 'none' ? undefined : getComputedStyle(sv).transform); return { fill: getComputedStyle(t).backgroundImage !== 'none', turn: Math.round((Math.atan2(m.b, m.a) * 180) / Math.PI) } })()`)
 
 for (const style of STYLES) {
+  test(`${style}: the pointer resting on the trigger opens the panel (150 ms), crossing into it in 2 px steps keeps it open, leaving closes it (300 ms); a click keeps it open with the pointer away`, { timeout: 120_000 }, async () => {
+    await withBlocks(style, one, { align: 'start', top: 100 }, async (page) => {
+      const t = await rect(page, trigger)
+      const t0 = Date.now()
+      await page.hover(t.x + 5, t.y + 5)
+      await until(() => isOpen(page, panel), 'resting on the trigger opens the panel')
+      const took = Date.now() - t0
+      assert.ok(took >= 120 && took < 500, `opened after about 150 ms (${took} ms)`)
+      await wait(400)
+      const p = await rect(page, panel)
+      for (let y = t.b; y < p.y + 20; y += 2) { await page.hover(t.x + 20, y); await wait(10) }
+      await wait(500)
+      assert.ok(await isOpen(page, panel), 'the pointer crossed into the panel')
+      const t1 = Date.now()
+      await page.hover(2, 2)
+      await until(async () => !(await isOpen(page, panel)), 'leaving closes it')
+      const shut = Date.now() - t1
+      assert.ok(shut >= 250 && shut < 700, `closed about 300 ms after leaving (${shut} ms)`)
+      await clickOn(page, trigger)
+      await until(() => isOpen(page, panel), 'a click opens it')
+      await page.hover(2, 2)
+      await wait(600)
+      assert.ok(await isOpen(page, panel), 'a click keeps it open while the pointer is away')
+    })
+  })
+
   test(`${style}: a click opens the panel under its trigger at the style's gap; Escape, a second click and a click outside close it and focus returns`, { timeout: 120_000 }, async () => {
     await withBlocks(style, one, { align: 'start' }, async (page) => {
       await open(page)
