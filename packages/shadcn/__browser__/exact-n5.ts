@@ -156,12 +156,12 @@ const NO_SCROLLBAR = '*{scrollbar-width:none!important}'
 const NO_MOTION = '*{transition:none!important}'
 const CODE_BLOCK_PINS: Partial<Record<StyleName, Pins>> = {
   // 390 px: shadcn fades the overflowing end of the content (`scroll-fade-x`, which also fades a highlighted row's fill: 3,374 and 3,816 px), core has no scroll-driven mask (gap attachment-group-scroll); every line is `overflow: visible`, so no line scrolls on its own and the 1280 and 834 cells of line numbers and highlighted lines are exact.
-  // The floating actions' rest state is the always-shown button (gap code-block-actions-reveal). Rhea's destructive cell in dark is 200 px over at 1280 and 834: the clamped hex of an out-of-gamut oklch under a 10% fill (gap destructive-gamut).
+  // Rhea's destructive cell in dark is 200 px over at 1280 and 834: the clamped hex of an out-of-gamut oklch under a 10% fill (gap destructive-gamut).
   rhea: {
     plain: { 390: 144 },
     'a header with a copy button': { 390: 156 },
     destructive: { 1280: 200, 834: 200, 390: 607 },
-    'floating actions|rest': { 1280: 554, 834: 554, 390: 700 },
+    'floating actions|rest': { 390: 144 },
     'floating actions|hover': { 390: 144 },
     'line numbers': { 390: 878 },
     'highlighted lines': { 390: 3374 },
@@ -171,7 +171,7 @@ const CODE_BLOCK_PINS: Partial<Record<StyleName, Pins>> = {
     plain: { 390: 140 },
     'a header with a copy button': { 390: 168 },
     destructive: { 390: 597 },
-    'floating actions|rest': { 1280: 610, 834: 610, 390: 752 },
+    'floating actions|rest': { 390: 140 },
     'floating actions|hover': { 390: 140 },
     'line numbers': { 390: 899 },
     'highlighted lines': { 390: 3816 },
@@ -189,7 +189,6 @@ export function codeBlockSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
     refCss: NO_SCROLLBAR + NO_MOTION,
     culmCss: NO_SCROLLBAR + NO_MOTION,
     // pinned (CULM_PINS=1 prints the numbers), see CODE_BLOCK_PINS.
-    // The floating actions are hidden at rest on shadcn's page (`opacity-0` until hover or focus-within): the kit draws them always (gap code-block-actions-reveal), so that cell's rest state is pinned and its hover state is the comparison.
     // line numbers and highlighted lines: 14 px, the digits' anti-aliasing. The destructive block's dark ring: 204 px.
     gap: pinned(CODE_BLOCK_PINS[style], opts.gap),
     todos: [
@@ -197,7 +196,6 @@ export function codeBlockSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
       'gap attachment-group-scroll: shadcn.code-block\'s content has `scrollbar-thin` and `scroll-fade-x`; core has no `scrollbar-width` and no scroll-driven fade, so an overflowing block shows the browser\'s 15 px bar (4 px taller) and no fade',
       'gap code-block-copy-check: shadcn.code-block\'s copy button shows a check icon after a copy; core\'s copy shows the button\'s words (`done`), the icon stays',
       'gap code-block-wrap: shadcn.code-block has a `wrap` option (`whitespace-pre-wrap`); a core code text is a `pre`, which never wraps',
-      'gap code-block-actions-reveal: shadcn.code-block\'s floating actions appear on hover and focus-within; the kit shows them always (core has no reveal on an ancestor\'s hover that keeps the button reachable by keyboard)',
       'gap code-block-syntax: shadcn.code-block draws shiki tokens (colours per token), the footer and a scrolling `max-h`; the kit draws plain text in one colour, no footer and no max-height',
       ...(opts.todos ?? []),
     ],

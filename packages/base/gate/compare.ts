@@ -34,6 +34,7 @@ export async function compare(page: Page, a: string, b: string): Promise<{ over:
 }
 
 const DEFAULT_H = 900
+// module state, set by each `gate()` call from `opts.height`: two gates must not run at once in one process (node:test runs the cells of a file in sequence, so a file is safe)
 let VIEWPORT_H = DEFAULT_H
 
 async function load(page: Page, url: string, width: number, pause?: number) {

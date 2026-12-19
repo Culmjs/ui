@@ -8,8 +8,7 @@ import { merged } from './style.ts'
 // shadcn.code-block: bases/base/ui/code-block.tsx at c666d3cf with registry/styles/style-<style>.css (.cn-code-block*); every number is in styles/code-block.ts.
 // A CodeBlock is a `relative flex w-full min-w-0 flex-col overflow-hidden` box; its header is `flex items-center` (the title and the actions), its content a `pre` (`font-mono`, leading-relaxed) of lines, and a line
 // `-mx-4 px-4` so a highlighted line's fill runs to the block's edges. A numbered line is a grid of the number (`min-w-6 text-end text-muted-foreground`, gap-x-3) and its code; an added or removed line has a `+` or `−` at `start-1`.
-// Not drawn (gaps): the copy button's check icon after a copy (core's `copy` shows the button's words, not another icon), `wrap` (a core `code` text is a `pre`, which never wraps), the actions' reveal on hover and
-// focus-within (the floating actions are always shown, as shadcn shows them under `pointer-coarse`: a `hover` motion makes the block focusable and hides the button from a keyboard), the syntax colours (shadcn's own
+// Not drawn (gaps): the copy button's check icon after a copy (core's `copy` shows the button's words, not another icon), `wrap` (a core `code` text is a `pre`, which never wraps), the actions' `pointer-coarse` exception (shadcn shows them always on a touch screen; the kit's reveal needs the pointer or focus to enter the block), the syntax colours (shadcn's own
 // highlighter is the app's), the footer and `max-h` with the scroll fade.
 const px = (n: number) => ({ n, unit: 'px' as const })
 const MONO = 'sys:mono'
@@ -129,7 +128,8 @@ export function codeBlockKit(style: StyleName): BlockDef {
         kind: 'row',
         name: 'Actions',
         slot: {},
-        style: { base: { position: 'absolute', z: 10, inset: { top: px(size.float), right: px(size.float) }, align: 'center', gap: 4 }, phone: { direction: 'row' } },
+        // shadcn: `opacity-0 transition-opacity group-hover/code-block:opacity-100 focus-within:opacity-100`; the block's `hover` trigger (the states script's: pointer or focus inside, set back when both leave) sets `reveal`, and a hidden-by-opacity button stays focusable by keyboard
+        style: { base: { position: 'absolute', z: 10, inset: { top: px(size.float), right: px(size.float) }, align: 'center', gap: 4, opacity: 0, transition: { what: 'opacity', ms: 150, ease: 'smooth' } }, when: [{ state: 'reveal', is: 'on', decl: { opacity: 1 } }], phone: { direction: 'row' } },
         children: [copy('copy')],
       })
     return {
@@ -137,6 +137,7 @@ export function codeBlockKit(style: StyleName): BlockDef {
       kind: 'column',
       name: 'Code block',
       slot: {},
+      ...(o.floating ? { state: [{ name: 'reveal', values: 'on-off' as const, initial: 'off' }], on: [{ on: 'hover' as const, do: { set: 'reveal', to: 'on' } }] } : {}),
       style: merged({ base: { width: 'fill', position: 'relative', overflow: 'clip', radius: size.radius, size: size.font, lineHeight: 20 / 14 } }, v.variants[kind]),
       children,
     }

@@ -63,6 +63,14 @@ for (const style of STYLES) {
     assert.equal(readSettings(registry, r.root).title, 'Shell')
     assert.equal(readSettings(registry, r.root).code, 'echo hi')
   })
+  test(`${style} code-block: the floating actions are shown by the block's hover trigger through the state \`reveal\``, () => {
+    const root = insert('shadcn.code-block', 'actions')
+    assert.deepEqual(root.on, [{ on: 'hover', do: { set: 'reveal', to: 'on' } }])
+    assert.deepEqual(root.state, [{ name: 'reveal', values: 'on-off', initial: 'off' }])
+    const actions = walk(root).find((n) => n.id.endsWith('actions'))!
+    assert.equal(actions.style?.base?.opacity, 0)
+    assert.deepEqual(actions.style?.when, [{ state: 'reveal', is: 'on', decl: { opacity: 1 } }])
+  })
   test(`${style} code-block: a diff marks its added and removed lines and numbers every line`, () => {
     const root = insert('shadcn.code-block', 'diff')
     const all = walk(root)
