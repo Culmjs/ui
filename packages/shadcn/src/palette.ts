@@ -1,4 +1,5 @@
 import type { Color, PluginStyles } from '@culmjs/core'
+import { THEME_VALUES } from './theme-values.ts'
 
 // Values from shadcn-ui/ui at c666d3cf934de461faf5ebfb24717cf06ab3bbd5, converted oklch to hex (see packages/base/gate/reference/SOURCE.md). Literal hex only: nothing here is computed.
 
@@ -9,7 +10,7 @@ export type Hex = `#${string}`
 /** [light, dark] */
 type Pair = readonly [Hex, Hex]
 
-/** Per base colour: the 18 variables, then the 13 opacity entries (`<var>-<n>`), each as [light, dark]. */
+/** Per Look (the 5 base colours here, the other 21 in theme-values.ts): the 18 variables, then the 13 opacity entries (`<var>-<n>`), each as [light, dark]. */
 export const VALUES = {
   neutral: {
     background: ['#ffffff', '#0a0a0a'],
@@ -181,6 +182,8 @@ export const VALUES = {
     'secondary-90': ['#f1f5f9e6', '#1d293de6'],
     tinted: ['#e2e8f4', '#2c2e30'],
   },
+  // the other 21 Looks: mauve, olive, mist, taupe and the 17 colour themes (generated, theme-values.ts)
+  ...THEME_VALUES,
 } as const satisfies Record<string, Record<string, Pair>>
 
 export type LookName = keyof typeof VALUES

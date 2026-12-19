@@ -8,15 +8,16 @@
    "block": 36,
    "chart": 70,
    "theme": 24,
+   "palette": 26,
    "style": 8,
    "font": 26,
    "icon-library": 5
   },
   "byStatus": {
    "have": 93,
-   "partial": 274,
-   "missing": 532,
-   "not-applicable": 10
+   "partial": 295,
+   "missing": 511,
+   "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
@@ -41,8 +42,10 @@
     "missing": 70
    },
    "theme": {
-    "partial": 3,
-    "missing": 21
+    "partial": 24
+   },
+   "palette": {
+    "not-applicable": 26
    },
    "style": {
     "missing": 8
@@ -55,8 +58,35 @@
     "missing": 4
    }
   },
-  "total": 909
+  "total": 935
  },
+ "blockCategories": [
+  {
+   "slug": "sidebar",
+   "name": "Sidebar",
+   "hidden": false
+  },
+  {
+   "slug": "dashboard",
+   "name": "Dashboard",
+   "hidden": true
+  },
+  {
+   "slug": "authentication",
+   "name": "Authentication",
+   "hidden": true
+  },
+  {
+   "slug": "login",
+   "name": "Login",
+   "hidden": false
+  },
+  {
+   "slug": "signup",
+   "name": "Signup",
+   "hidden": false
+  }
+ ],
  "nav": [
   {
    "id": "components",
@@ -453,6 +483,16 @@
    ]
   },
   {
+   "id": "colors",
+   "title": "Colors",
+   "pages": [
+    {
+     "slug": "colors",
+     "title": "Colors"
+    }
+   ]
+  },
+  {
    "id": "styles",
    "title": "Styles",
    "pages": [
@@ -583,6 +623,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -611,6 +653,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -639,6 +683,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -763,6 +809,8 @@
    "note": "shadcn.accordion; 3 of 7 previews drawn today; first preview accordion-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -2741,30 +2789,27 @@
    "style": "nova"
   },
   {
-   "shadcn": "button-aschild",
+   "shadcn": "button-render",
    "kind": "preview",
    "section": "components",
    "page": "button",
    "order": 14,
-   "heading": "As Child",
+   "heading": "As Link",
    "flavours": [
-    "radix"
+    "base",
+    "aria"
    ],
-   "onlyIn": "radix",
+   "onlyIn": null,
    "styleNames": {
-    "radix": "radix-nova"
+    "base": "base-nova",
+    "aria": "aria-nova"
    },
    "kitId": "shadcn.button",
-   "status": "have",
-   "look": "default",
-   "settings": "label=\"Login\"; link={url:\"/login\"} (a link makes it an <a>)",
-   "note": "",
-   "style": "nova",
-   "builtIn": [
-    "nova",
-    "rhea",
-    "new-york"
-   ]
+   "status": "partial",
+   "look": null,
+   "settings": null,
+   "note": "shadcn.button exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name) Shown on the base and aria pages, not on radix.",
+   "style": "nova"
   },
   {
    "shadcn": "button-rtl",
@@ -2792,27 +2837,30 @@
    "style": "nova"
   },
   {
-   "shadcn": "button-render",
+   "shadcn": "button-aschild",
    "kind": "preview",
    "section": "components",
    "page": "button",
-   "order": 1,
-   "heading": "As Link",
+   "order": 16,
+   "heading": "As Child",
    "flavours": [
-    "base",
-    "aria"
+    "radix"
    ],
-   "onlyIn": null,
+   "onlyIn": "radix",
    "styleNames": {
-    "base": "base-nova",
-    "aria": "aria-nova"
+    "radix": "radix-nova"
    },
    "kitId": "shadcn.button",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "shadcn.button exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name) Shown on the base and aria pages, not on radix.",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "label=\"Login\"; link={url:\"/login\"} (a link makes it an <a>)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "button",
@@ -5774,11 +5822,34 @@
    "style": "nova"
   },
   {
-   "shadcn": "context-menu-rtl",
+   "shadcn": "context-menu-sides",
    "kind": "preview",
    "section": "components",
    "page": "context-menu",
    "order": 10,
+   "heading": "Sides",
+   "flavours": [
+    "base",
+    "aria"
+   ],
+   "onlyIn": null,
+   "styleNames": {
+    "base": "base-nova",
+    "aria": "aria-nova"
+   },
+   "kitId": "shadcn.context-menu",
+   "status": "missing",
+   "look": null,
+   "settings": null,
+   "note": "no block; kit inventory tier: island Shown on the base and aria pages, not on radix.",
+   "style": "nova"
+  },
+  {
+   "shadcn": "context-menu-rtl",
+   "kind": "preview",
+   "section": "components",
+   "page": "context-menu",
+   "order": 11,
    "heading": "RTL",
    "flavours": [
     "radix",
@@ -5796,29 +5867,6 @@
    "look": null,
    "settings": null,
    "note": "no block; kit inventory tier: island",
-   "style": "nova"
-  },
-  {
-   "shadcn": "context-menu-sides",
-   "kind": "preview",
-   "section": "components",
-   "page": "context-menu",
-   "order": 1,
-   "heading": "Sides",
-   "flavours": [
-    "base",
-    "aria"
-   ],
-   "onlyIn": null,
-   "styleNames": {
-    "base": "base-nova",
-    "aria": "aria-nova"
-   },
-   "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the base and aria pages, not on radix.",
    "style": "nova"
   },
   {
@@ -6377,33 +6425,12 @@
    "style": "rhea"
   },
   {
-   "shadcn": "drawer-scrollable-content",
-   "kind": "preview",
-   "section": "components",
-   "page": "drawer",
-   "order": 2,
-   "heading": "Scrollable Content",
-   "flavours": [
-    "radix"
-   ],
-   "onlyIn": "radix",
-   "styleNames": {
-    "radix": "radix-nova"
-   },
-   "kitId": "shadcn.drawer",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Only the radix page has this preview.",
-   "style": "nova"
-  },
-  {
    "shadcn": "drawer-sides",
    "kind": "preview",
    "section": "components",
    "page": "drawer",
-   "order": 3,
-   "heading": "Sides",
+   "order": 2,
+   "heading": "Position",
    "flavours": [
     "radix",
     "base",
@@ -6423,57 +6450,11 @@
    "style": "rhea"
   },
   {
-   "shadcn": "drawer-dialog",
-   "kind": "preview",
-   "section": "components",
-   "page": "drawer",
-   "order": 4,
-   "heading": "Responsive Dialog",
-   "flavours": [
-    "radix",
-    "base",
-    "aria"
-   ],
-   "onlyIn": null,
-   "styleNames": {
-    "radix": "radix-nova",
-    "base": "base-rhea",
-    "aria": "aria-nova"
-   },
-   "kitId": "shadcn.drawer",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, dialog, input, label",
-   "style": "rhea"
-  },
-  {
-   "shadcn": "drawer-rtl",
-   "kind": "preview",
-   "section": "components",
-   "page": "drawer",
-   "order": 5,
-   "heading": "RTL",
-   "flavours": [
-    "radix"
-   ],
-   "onlyIn": "radix",
-   "styleNames": {
-    "radix": "radix-nova"
-   },
-   "kitId": "shadcn.drawer",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island Only the radix page has this preview.",
-   "style": "nova"
-  },
-  {
    "shadcn": "drawer-swipe-handle",
    "kind": "preview",
    "section": "components",
    "page": "drawer",
-   "order": 1,
+   "order": 3,
    "heading": "Swipe Handle",
    "flavours": [
     "base",
@@ -6496,7 +6477,7 @@
    "kind": "preview",
    "section": "components",
    "page": "drawer",
-   "order": 2,
+   "order": 4,
    "heading": "Nested",
    "flavours": [
     "base",
@@ -6519,7 +6500,7 @@
    "kind": "preview",
    "section": "components",
    "page": "drawer",
-   "order": 3,
+   "order": 5,
    "heading": "Non Modal",
    "flavours": [
     "base",
@@ -6542,7 +6523,7 @@
    "kind": "preview",
    "section": "components",
    "page": "drawer",
-   "order": 4,
+   "order": 6,
    "heading": "Snap Points",
    "flavours": [
     "base",
@@ -6559,6 +6540,73 @@
    "settings": null,
    "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the base and aria pages, not on radix.",
    "style": "rhea"
+  },
+  {
+   "shadcn": "drawer-dialog",
+   "kind": "preview",
+   "section": "components",
+   "page": "drawer",
+   "order": 7,
+   "heading": "Responsive",
+   "flavours": [
+    "radix",
+    "base",
+    "aria"
+   ],
+   "onlyIn": null,
+   "styleNames": {
+    "radix": "radix-nova",
+    "base": "base-rhea",
+    "aria": "aria-nova"
+   },
+   "kitId": "shadcn.drawer",
+   "status": "missing",
+   "look": null,
+   "settings": null,
+   "note": "no block; kit inventory tier: island; parts the kit has: button, dialog, input, label",
+   "style": "rhea"
+  },
+  {
+   "shadcn": "drawer-scrollable-content",
+   "kind": "preview",
+   "section": "components",
+   "page": "drawer",
+   "order": 8,
+   "heading": "Scrollable Content",
+   "flavours": [
+    "radix"
+   ],
+   "onlyIn": "radix",
+   "styleNames": {
+    "radix": "radix-nova"
+   },
+   "kitId": "shadcn.drawer",
+   "status": "missing",
+   "look": null,
+   "settings": null,
+   "note": "no block; kit inventory tier: island; parts the kit has: button Only the radix page has this preview.",
+   "style": "nova"
+  },
+  {
+   "shadcn": "drawer-rtl",
+   "kind": "preview",
+   "section": "components",
+   "page": "drawer",
+   "order": 9,
+   "heading": "RTL",
+   "flavours": [
+    "radix"
+   ],
+   "onlyIn": "radix",
+   "styleNames": {
+    "radix": "radix-nova"
+   },
+   "kitId": "shadcn.drawer",
+   "status": "missing",
+   "look": null,
+   "settings": null,
+   "note": "no block; kit inventory tier: island Only the radix page has this preview.",
+   "style": "nova"
   },
   {
    "shadcn": "drawer",
@@ -7173,6 +7221,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -7276,6 +7326,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -7621,6 +7673,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -7649,6 +7703,8 @@
    "note": "a control goes inside a form (core refuses one outside it)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -7677,6 +7733,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -7705,6 +7763,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -7733,6 +7793,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -7761,6 +7823,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -7814,6 +7878,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -7842,6 +7908,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -7870,6 +7938,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -7898,6 +7968,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -8022,6 +8094,8 @@
    "note": "shadcn.input; 10 of 15 previews drawn today; first preview input-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -8991,6 +9065,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -9019,6 +9095,8 @@
    "note": "the sentence is laid out as a row, so it does not wrap inside a narrow frame as a paragraph does",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -9143,6 +9221,8 @@
    "note": "shadcn.kbd; 2 of 6 previews drawn today; first preview kbd-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -9245,6 +9325,8 @@
    "note": "shadcn.label; 1 of 3 previews drawn today; first preview label-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -10125,6 +10207,8 @@
    "note": "a control goes inside a form (core refuses one outside it); the kit draws the browser arrow, not shadcn's chevron (gap select-chevron)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -10178,6 +10262,8 @@
    "note": "a control goes inside a form (core refuses one outside it)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -10206,6 +10292,8 @@
    "note": "a control goes inside a form (core refuses one outside it)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -10255,6 +10343,8 @@
    "note": "shadcn.native-select; 3 of 5 previews drawn today; first preview native-select-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -11686,7 +11776,7 @@
    "kind": "preview",
    "section": "components",
    "page": "select",
-   "order": 1,
+   "order": 8,
    "heading": "Searchable",
    "flavours": [
     "aria"
@@ -13304,6 +13394,8 @@
    "note": "a control goes inside a form (core refuses one outside it)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -13332,6 +13424,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -13360,6 +13454,8 @@
    "note": "a control goes inside a form (core refuses one outside it)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -13413,6 +13509,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -13462,6 +13560,8 @@
    "note": "shadcn.textarea; 4 of 6 previews drawn today; first preview textarea-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -16456,6 +16556,8 @@
    "note": "This is the kbd example kbd-demo, which this page also shows. an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "new-york",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -16630,6 +16732,8 @@
    "note": "This is the field example field-input, which this page also shows. an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "new-york",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -16690,6 +16794,8 @@
    "note": "This is the field example field-fieldset, which this page also shows. an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "new-york",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -18571,6 +18677,9 @@
    "page": "blocks",
    "order": 1,
    "heading": "dashboard",
+   "categories": [
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18588,6 +18697,10 @@
    "page": "blocks",
    "order": 2,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18605,6 +18718,10 @@
    "page": "blocks",
    "order": 3,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18622,6 +18739,10 @@
    "page": "blocks",
    "order": 4,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18639,6 +18760,10 @@
    "page": "blocks",
    "order": 5,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18656,6 +18781,10 @@
    "page": "blocks",
    "order": 6,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18673,6 +18802,10 @@
    "page": "blocks",
    "order": 7,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18690,6 +18823,10 @@
    "page": "blocks",
    "order": 8,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18707,6 +18844,10 @@
    "page": "blocks",
    "order": 9,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18724,6 +18865,10 @@
    "page": "blocks",
    "order": 10,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18741,6 +18886,10 @@
    "page": "blocks",
    "order": 11,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18758,6 +18907,10 @@
    "page": "blocks",
    "order": 12,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18775,6 +18928,10 @@
    "page": "blocks",
    "order": 13,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18792,6 +18949,10 @@
    "page": "blocks",
    "order": 14,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18809,6 +18970,10 @@
    "page": "blocks",
    "order": 15,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18826,6 +18991,10 @@
    "page": "blocks",
    "order": 16,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18843,6 +19012,10 @@
    "page": "blocks",
    "order": 17,
    "heading": "sidebar",
+   "categories": [
+    "sidebar",
+    "dashboard"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18860,6 +19033,10 @@
    "page": "blocks",
    "order": 18,
    "heading": "login",
+   "categories": [
+    "authentication",
+    "login"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18877,6 +19054,10 @@
    "page": "blocks",
    "order": 19,
    "heading": "login",
+   "categories": [
+    "authentication",
+    "login"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18894,6 +19075,10 @@
    "page": "blocks",
    "order": 20,
    "heading": "login",
+   "categories": [
+    "authentication",
+    "login"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18911,6 +19096,10 @@
    "page": "blocks",
    "order": 21,
    "heading": "login",
+   "categories": [
+    "authentication",
+    "login"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18928,6 +19117,10 @@
    "page": "blocks",
    "order": 22,
    "heading": "login",
+   "categories": [
+    "authentication",
+    "login"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18945,6 +19138,10 @@
    "page": "blocks",
    "order": 23,
    "heading": "signup",
+   "categories": [
+    "authentication",
+    "signup"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18962,6 +19159,10 @@
    "page": "blocks",
    "order": 24,
    "heading": "signup",
+   "categories": [
+    "authentication",
+    "signup"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18979,6 +19180,10 @@
    "page": "blocks",
    "order": 25,
    "heading": "signup",
+   "categories": [
+    "authentication",
+    "signup"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -18996,6 +19201,10 @@
    "page": "blocks",
    "order": 26,
    "heading": "signup",
+   "categories": [
+    "authentication",
+    "signup"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19013,6 +19222,10 @@
    "page": "blocks",
    "order": 27,
    "heading": "signup",
+   "categories": [
+    "authentication",
+    "signup"
+   ],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19029,7 +19242,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 28,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19046,7 +19260,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 29,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19063,7 +19278,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 30,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19080,7 +19296,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 31,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19097,7 +19314,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 32,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19114,7 +19332,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 33,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19131,7 +19350,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 34,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19148,7 +19368,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 35,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -19165,7 +19386,8 @@
    "section": "blocks",
    "page": "blocks",
    "order": 36,
-   "heading": "base only",
+   "heading": null,
+   "categories": [],
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
@@ -20380,7 +20602,7 @@
    "status": "partial",
    "look": "shadcn-neutral",
    "settings": null,
-   "note": "the Look sets the 18 variables, their opacity entries and radius 0.625rem; themes.ts also sets chart-1..5 (5) and sidebar* (8) variables, which the kit palette does not hold; values not re-verified against themes.ts here",
+   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20397,7 +20619,7 @@
    "status": "partial",
    "look": "shadcn-stone",
    "settings": null,
-   "note": "the Look sets the 18 variables, their opacity entries and radius 0.625rem; themes.ts also sets chart-1..5 (5) and sidebar* (8) variables, which the kit palette does not hold; values not re-verified against themes.ts here",
+   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20414,7 +20636,7 @@
    "status": "partial",
    "look": "shadcn-zinc",
    "settings": null,
-   "note": "the Look sets the 18 variables, their opacity entries and radius 0.625rem; themes.ts also sets chart-1..5 (5) and sidebar* (8) variables, which the kit palette does not hold; values not re-verified against themes.ts here",
+   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20428,10 +20650,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-mauve",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-mauve",
    "settings": null,
-   "note": "no Look",
+   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20445,10 +20667,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-olive",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-olive",
    "settings": null,
-   "note": "no Look",
+   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20462,10 +20684,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-mist",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-mist",
    "settings": null,
-   "note": "no Look",
+   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20479,10 +20701,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-taupe",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-taupe",
    "settings": null,
-   "note": "no Look",
+   "note": "the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20496,10 +20718,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-amber",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-amber",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20513,10 +20735,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-blue",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-blue",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20530,10 +20752,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-cyan",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-cyan",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20547,10 +20769,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-emerald",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-emerald",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20564,10 +20786,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-fuchsia",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-fuchsia",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20581,10 +20803,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-green",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-green",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20598,10 +20820,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-indigo",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-indigo",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20615,10 +20837,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-lime",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-lime",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20632,10 +20854,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-orange",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-orange",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20649,10 +20871,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-pink",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-pink",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20666,10 +20888,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-purple",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-purple",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20683,10 +20905,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-red",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-red",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20700,10 +20922,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-rose",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-rose",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 12 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 12 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20717,10 +20939,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-sky",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-sky",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20734,10 +20956,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-teal",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-teal",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20751,10 +20973,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-violet",
-   "status": "missing",
-   "look": null,
+   "status": "partial",
+   "look": "shadcn-violet",
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
    "style": null
   },
   {
@@ -20768,10 +20990,452 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn-yellow",
-   "status": "missing",
+   "status": "partial",
+   "look": "shadcn-yellow",
+   "settings": null,
+   "note": "a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (11 variables in light, 11 in dark in themes.ts), all 32 palette colours set; chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)",
+   "style": null
+  },
+  {
+   "shadcn": "neutral",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 1,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
    "look": null,
    "settings": null,
-   "note": "a colour theme: sets 11 variables in light and 11 in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; the kit has Looks for base colours only",
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "stone",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 2,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "zinc",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 3,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "slate",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 4,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "gray",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 5,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "mauve",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 6,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "olive",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 7,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "mist",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 8,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "taupe",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 9,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "red",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 10,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "orange",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 11,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "amber",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 12,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "yellow",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 13,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "lime",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 14,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "green",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 15,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "emerald",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 16,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "teal",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 17,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "cyan",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 18,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "sky",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 19,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "blue",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 20,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "indigo",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 21,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "violet",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 22,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "purple",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 23,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "fuchsia",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 24,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "pink",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 25,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
+   "style": null
+  },
+  {
+   "shadcn": "rose",
+   "kind": "palette",
+   "section": "colors",
+   "page": "colors",
+   "order": 26,
+   "heading": null,
+   "flavours": [],
+   "onlyIn": null,
+   "styleNames": {},
+   "kitId": null,
+   "status": "not-applicable",
+   "look": null,
+   "settings": null,
+   "note": "a Tailwind palette on shadcn's /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site's Colors page does, from scripts/parity/tailwind-colors.json",
    "style": null
   },
   {

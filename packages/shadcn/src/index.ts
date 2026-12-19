@@ -158,3 +158,4 @@ export default plugin
 
 export { COLOURS } from './tokens.ts'
 export { DESTRUCTIVE_TINT } from './palette.ts'
+export { THEME_PICKER } from './looks.ts'

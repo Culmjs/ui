@@ -6,8 +6,10 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ui from '../src/index.ts'
+import { previewNames } from '../../../scripts/parity/base-order.mjs'
+import { stylesBuilt } from '../../../scripts/parity/styles-built.mjs'
 
-type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; kitId: string | null; status: string; style: string | null; builtIn?: string[]; look: string | null; settings: string | null; note: string; needs?: string[] }
+type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; flavours: string[]; kitId: string | null; status: string; style: string | null; builtIn?: string[]; look: string | null; settings: string | null; note: string; needs?: string[] }
 const names: { source: string; counts: unknown; nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]; rows: Row[] } = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/names.json'), 'utf8'))
 const REFERENCE = join(import.meta.dirname, '../../base/gate/reference/SOURCE.md')
 
@@ -24,8 +26,8 @@ const KIT_ONLY: Record<string, string> = {
   'shadcn.item-group': 'ItemGroup and ItemSeparator, exports of the `item` page',
 }
 
-test('parity: the map holds 909 rows', () => {
-  assert.equal(names.rows.length, 909)
+test('parity: the map holds 935 rows', () => {
+  assert.equal(names.rows.length, 935)
 })
 
 test('parity: every row has a status, and every row that is not `have` has a note', () => {
@@ -71,6 +73,7 @@ test('parity: a row that names a registered block is at least partial', () => {
 const pageSlugs = names.nav.flatMap((s) => (['components', 'ai-elements'].includes(s.id) ? s.pages.map((p) => p.slug) : s.id === 'other-docs' ? s.pages.filter((p) => p.slug.startsWith('utils/')).map((p) => p.slug.slice('utils/'.length)) : []))
 test('parity: a null kitId is only on an example of another docs page that no component, AI Element or utils page owns, and it lists the registered blocks it needs', () => {
   for (const r of names.rows) {
+    if (r.kitId === null && r.kind === 'palette') continue // a Tailwind palette of /colors: data, not a block
     if (r.kitId === null) {
       assert.equal(r.section, 'other-docs', `${who(r)} has no kitId, but only an example on another docs page may have none`)
       assert.equal(r.kind, 'preview', `${who(r)} has no kitId and is not an example`)
@@ -96,7 +99,7 @@ test('parity: one example name has one status and one kitId on every page it is 
 
 // The names themselves, not only how many: a name that is renamed, dropped, duplicated at another order or moved to another page changes this.
 // To see what moved, regenerate (scripts/parity/README.md) and read `git diff packages/shadcn/parity/names.json`. Change the hash on purpose only.
-const NAMES_SHA256 = '7336a16f97f9e753296f50317ea210eda55bab739c34d33a735a33600cebb1bb'
+const NAMES_SHA256 = '04856b38712e6692a262fc2ce512c709d2c9df9070c63277f8f07b7358be81f7'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -104,15 +107,16 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 93, partial: 274, missing: 532, 'not-applicable': 10 }
-const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, style: 8, font: 26, 'icon-library': 5 }
+const BY_STATUS = { have: 93, partial: 295, missing: 511, 'not-applicable': 36 }
+const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
   preview: { have: 80, partial: 248, missing: 324 },
   component: { have: 13, partial: 22, missing: 31, 'not-applicable': 1 },
   'ai-element': { missing: 21 },
   block: { missing: 27, 'not-applicable': 9 },
   chart: { missing: 70 },
-  theme: { partial: 3, missing: 21 },
+  theme: { partial: 24 }, // the 24 themes are Looks since W1.B; chart and sidebar colours keep each partial (gap theme-chart-sidebar)
+  palette: { 'not-applicable': 26 }, // the Tailwind palettes of /colors: no kit block, the parity site draws them from scripts/parity/tailwind-colors.json
   style: { missing: 8 },
   font: { missing: 26 },
   'icon-library': { partial: 1, missing: 4 },
@@ -142,8 +146,8 @@ test('parity: every row has a place in nav (its section and page), and every pag
 // The style shadcn shows a row in (nova, rhea, new-york) against the styles the kit draws its block in (scripts/parity/styles-built.mjs).
 // A built example counts as built only when the kit draws it in the style shadcn shows. These numbers move on purpose: when a block gains a style, or a page changes its style.
 const HAVE_BY_STYLE = { preview: { nova: 71, rhea: 4, 'new-york': 5 }, component: { nova: 13 } }
-const HAVE_MATCHING = 12 // 7 button examples in Nova since styles merged (W0.4), plus 5 New York rows
-const HAVE_OTHER_STYLE = 81
+const HAVE_MATCHING = 42 // the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card), plus the New York rows
+const HAVE_OTHER_STYLE = 51
 const have = names.rows.filter((r) => r.status === 'have')
 const matches = (r: Row) => r.style === null || (r.builtIn ?? []).includes(r.style)
 test('parity: every row has a style, and a built row lists the styles the kit draws it in', () => {
@@ -153,10 +157,42 @@ test('parity: every row has a style, and a built row lists the styles the kit dr
     else assert.ok(!('builtIn' in r), `${who(r)} is not have and has a builtIn list`)
   }
 })
+// names.json is generated: a block that gains a style leaves its `builtIn` lists stale and nothing else fails. Regenerate with scripts/parity/build-map.mjs (SHADCN_SRC=$S/pinned SHADCN_APP=$S/app-files) after converting a block.
+test('parity: every built row lists the styles the kit draws its block in (a stale map fails here: rerun build-map)', () => {
+  for (const r of have) assert.deepEqual(r.builtIn, stylesBuilt(r.kitId), `${who(r)} (${r.kitId}) lists ${JSON.stringify(r.builtIn)}: run scripts/parity/build-map.mjs and move HAVE_MATCHING and HAVE_OTHER_STYLE`)
+})
 test('parity: the built rows by style, and how many match the style shadcn shows, are pinned', () => {
   const by = (kind: string) => Object.fromEntries([...new Set(have.filter((r) => r.kind === kind).map((r) => String(r.style)))].sort().map((k) => [k, have.filter((r) => r.kind === kind && String(r.style) === k).length]))
   assert.deepEqual(by('preview'), HAVE_BY_STYLE.preview, 'built examples by the style shadcn shows them in; this moves on purpose')
   assert.deepEqual(by('component'), HAVE_BY_STYLE.component, 'built page rows by the style of their first example; this moves on purpose')
   assert.equal(have.filter(matches).length, HAVE_MATCHING, 'built rows the kit draws in the style shadcn shows: this moves on purpose when a block gains a style')
   assert.equal(have.filter((r) => !matches(r)).length, HAVE_OTHER_STYLE, 'built rows the kit draws only in another style: this moves on purpose when a block gains a style')
+})
+
+// Example order (ruling 4: the Base page is the reference). parity/base-order.json is each Base page's ComponentPreview names in page order (scripts/parity/base-order.mjs reads the mdx on its own).
+const baseOrder = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/base-order.json'), 'utf8')) as Record<string, Record<string, string[]>>
+test('parity: the examples of a page are in the Base page\'s order, then what only radix or aria shows', () => {
+  for (const section of ['components', 'ai-elements']) for (const [page, want] of Object.entries(baseOrder[section])) {
+    const rows = names.rows.filter((r) => r.kind === 'preview' && r.section === section && r.page === page).sort((a, b) => a.order - b.order)
+    assert.equal(new Set(rows.map((r) => r.order)).size, rows.length, `${section}/${page}: two examples have the same order`)
+    const first = [...new Set(rows.map((r) => r.shadcn))]
+    assert.deepEqual(first.filter((n) => want.includes(n)), want, `${section}/${page}: its examples are not in the order of the Base page`)
+    const lastBase = Math.max(...want.map((n) => first.indexOf(n)))
+    assert.deepEqual(first.slice(lastBase + 1).filter((n) => want.includes(n)), [], `${section}/${page}: a Base example comes after one only radix or aria show`)
+    assert.ok(rows.slice(want.length).every((r) => !r.flavours.includes('base') || want.includes(r.shadcn)), `${section}/${page}: an example of the Base page is placed after the others`)
+  }
+})
+test('parity: base-order.json is the Base mdx (SHADCN_DOCS: apps/v4/content/docs of the checkout)', { skip: !process.env.SHADCN_DOCS }, () => {
+  for (const section of ['components', 'ai-elements']) for (const [page, want] of Object.entries(baseOrder[section])) assert.deepEqual(previewNames(readFileSync(join(process.env.SHADCN_DOCS!, section, 'base', `${page}.mdx`), 'utf8')), want, `${section}/${page}`)
+})
+
+// Blocks: a block is under every category it has (shadcn's /blocks/<category> lists it so); one with none is a base-registry preview.
+test('parity: blocks carry their categories, as shadcn\'s lib/blocks.ts keeps them', () => {
+  const n = names as unknown as { blockCategories: { slug: string; name: string; hidden: boolean }[] }
+  assert.deepEqual(n.blockCategories.map((c) => c.slug), ['sidebar', 'dashboard', 'authentication', 'login', 'signup'])
+  const blocksRows = names.rows.filter((r) => r.kind === 'block') as (Row & { categories: string[] })[]
+  const under = (c: string) => blocksRows.filter((r) => r.categories.includes(c)).length
+  assert.deepEqual(Object.fromEntries(n.blockCategories.map((c) => [c.slug, under(c.slug)])), { sidebar: 16, dashboard: 17, authentication: 10, login: 5, signup: 5 })
+  assert.deepEqual(blocksRows.filter((r) => !r.categories.length).map((r) => r.status), Array(9).fill('not-applicable'))
+  assert.ok(blocksRows.every((r) => r.categories.length || r.heading === null), 'a block with no category has a heading')
 })

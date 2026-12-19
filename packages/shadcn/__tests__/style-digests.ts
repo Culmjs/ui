@@ -4,7 +4,8 @@
 // - TREES: the digest of the inserted trees of a block in a style, by block version. Add an entry when the version moves; NEVER edit an existing entry. A tree changed without a bump fails the test, and an edited
 //   old entry shows in the diff of this file: that is the only way "re-recorded without a bump" can be seen.
 // - DEFINITIONS: the digest of the whole block definition in a style (looks, settings, guide), so a lost variant option or a changed `choose` path fails a unit test; the trees alone do not cover the settings.
-// - PLUGINS: the digest of `JSON.stringify(makePlugin(style))`. New York's moves only with a version bump of the blocks that changed and a README Migration line saying so (it is the plug-in every site runs today);
+// - PLUGINS: the digest of `JSON.stringify(makePlugin(style))`. New York's moves only with a version bump of the blocks that changed and a README Migration line saying so (it is the plug-in every site runs today),
+//   or, when only the Looks list grows and the Looks it already had are unchanged (looks.spec.ts pins them), with a Migration line and no bump;
 //   Nova's and Rhea's are re-recorded in the commit that changes them. Record them with `node --import tsx __tests__/style-digests.ts` (prints the three tables for the current source).
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -23,7 +24,8 @@ export const DEFINITIONS: Record<StyleName, Record<string, string>> = {
   rhea: { 'shadcn.accordion': 'df7eaf4c7a8a', 'shadcn.button': 'a673a632d55d', 'shadcn.card': 'a6c8e3070689', 'shadcn.field': '18b072618e74', 'shadcn.input': 'c0b73ca5ab8d', 'shadcn.kbd': 'baffe8789445', 'shadcn.label': '9233db9d48c7', 'shadcn.native-select': 'a7ad3ea0308f', 'shadcn.textarea': '6a93b6582fff' },
 }
 
-export const PLUGINS: Record<StyleName, string> = { 'new-york': 'e5b7547e8c25', nova: '768aa2eb55cb', rhea: '13bc09ef33c9' }
+// W1.B: 26 Looks (was 5) and Nova's and Rhea's colours per Look: every plug-in moves, New York's with no block version bump (the blocks and their trees are untouched; a site keeps the Look it stored, so no site changes).
+export const PLUGINS: Record<StyleName, string> = { 'new-york': '4a05e3e01eb1', nova: '22b0e6d11f89', rhea: 'eb0c1a79461a' }
 
 export const sha = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 12)
 

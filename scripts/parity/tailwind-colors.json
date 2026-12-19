@@ -1,0 +1,3281 @@
+{
+ "source": "shadcn-ui/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 apps/v4/lib/colors.ts getColors() over apps/v4/registry/_legacy-colors.ts",
+ "palettes": [
+  {
+   "name": "neutral",
+   "swatches": [
+    {
+     "id": "neutral-50",
+     "className": "neutral-50",
+     "var": "--color-neutral-50",
+     "scale": 50,
+     "hex": "#fafafa",
+     "rgb": "250 250 250",
+     "hsl": "0 0% 98%",
+     "oklch": "oklch(0.99 0.00 0)",
+     "foreground": "#000"
+    },
+    {
+     "id": "neutral-100",
+     "className": "neutral-100",
+     "var": "--color-neutral-100",
+     "scale": 100,
+     "hex": "#f5f5f5",
+     "rgb": "245 245 245",
+     "hsl": "0 0% 96.1%",
+     "oklch": "oklch(0.97 0.00 0)",
+     "foreground": "#000"
+    },
+    {
+     "id": "neutral-200",
+     "className": "neutral-200",
+     "var": "--color-neutral-200",
+     "scale": 200,
+     "hex": "#e5e5e5",
+     "rgb": "229 229 229",
+     "hsl": "0 0% 89.8%",
+     "oklch": "oklch(0.92 0.00 0)",
+     "foreground": "#000"
+    },
+    {
+     "id": "neutral-300",
+     "className": "neutral-300",
+     "var": "--color-neutral-300",
+     "scale": 300,
+     "hex": "#d4d4d4",
+     "rgb": "212 212 212",
+     "hsl": "0 0% 83.1%",
+     "oklch": "oklch(0.87 0.00 0)",
+     "foreground": "#000"
+    },
+    {
+     "id": "neutral-400",
+     "className": "neutral-400",
+     "var": "--color-neutral-400",
+     "scale": 400,
+     "hex": "#a3a3a3",
+     "rgb": "163 163 163",
+     "hsl": "0 0% 63.9%",
+     "oklch": "oklch(0.72 0.00 0)",
+     "foreground": "#000"
+    },
+    {
+     "id": "neutral-500",
+     "className": "neutral-500",
+     "var": "--color-neutral-500",
+     "scale": 500,
+     "hex": "#737373",
+     "rgb": "115 115 115",
+     "hsl": "0 0% 45.1%",
+     "oklch": "oklch(0.56 0.00 0)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "neutral-600",
+     "className": "neutral-600",
+     "var": "--color-neutral-600",
+     "scale": 600,
+     "hex": "#525252",
+     "rgb": "82 82 82",
+     "hsl": "0 0% 32.2%",
+     "oklch": "oklch(0.44 0.00 0)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "neutral-700",
+     "className": "neutral-700",
+     "var": "--color-neutral-700",
+     "scale": 700,
+     "hex": "#404040",
+     "rgb": "64 64 64",
+     "hsl": "0 0% 25.1%",
+     "oklch": "oklch(0.37 0.00 0)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "neutral-800",
+     "className": "neutral-800",
+     "var": "--color-neutral-800",
+     "scale": 800,
+     "hex": "#262626",
+     "rgb": "38 38 38",
+     "hsl": "0 0% 14.9%",
+     "oklch": "oklch(0.27 0.00 0)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "neutral-900",
+     "className": "neutral-900",
+     "var": "--color-neutral-900",
+     "scale": 900,
+     "hex": "#171717",
+     "rgb": "23 23 23",
+     "hsl": "0 0% 9%",
+     "oklch": "oklch(0.20 0.00 0)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "neutral-950",
+     "className": "neutral-950",
+     "var": "--color-neutral-950",
+     "scale": 950,
+     "hex": "#0a0a0a",
+     "rgb": "10 10 10",
+     "hsl": "0 0% 3.9%",
+     "oklch": "oklch(0.14 0.00 0)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "stone",
+   "swatches": [
+    {
+     "id": "stone-50",
+     "className": "stone-50",
+     "var": "--color-stone-50",
+     "scale": 50,
+     "hex": "#fafaf9",
+     "rgb": "250 250 249",
+     "hsl": "60 9.1% 97.8%",
+     "oklch": "oklch(0.98 0.00 106)",
+     "foreground": "#000"
+    },
+    {
+     "id": "stone-100",
+     "className": "stone-100",
+     "var": "--color-stone-100",
+     "scale": 100,
+     "hex": "#f5f5f4",
+     "rgb": "245 245 244",
+     "hsl": "60 4.8% 95.9%",
+     "oklch": "oklch(0.97 0.00 106)",
+     "foreground": "#000"
+    },
+    {
+     "id": "stone-200",
+     "className": "stone-200",
+     "var": "--color-stone-200",
+     "scale": 200,
+     "hex": "#e7e5e4",
+     "rgb": "231 229 228",
+     "hsl": "20 5.9% 90%",
+     "oklch": "oklch(0.92 0.00 49)",
+     "foreground": "#000"
+    },
+    {
+     "id": "stone-300",
+     "className": "stone-300",
+     "var": "--color-stone-300",
+     "scale": 300,
+     "hex": "#d6d3d1",
+     "rgb": "214 211 209",
+     "hsl": "24 5.7% 82.9%",
+     "oklch": "oklch(0.87 0.00 56)",
+     "foreground": "#000"
+    },
+    {
+     "id": "stone-400",
+     "className": "stone-400",
+     "var": "--color-stone-400",
+     "scale": 400,
+     "hex": "#a8a29e",
+     "rgb": "168 162 158",
+     "hsl": "24 5.4% 63.9%",
+     "oklch": "oklch(0.72 0.01 56)",
+     "foreground": "#000"
+    },
+    {
+     "id": "stone-500",
+     "className": "stone-500",
+     "var": "--color-stone-500",
+     "scale": 500,
+     "hex": "#78716c",
+     "rgb": "120 113 108",
+     "hsl": "25 5.3% 44.7%",
+     "oklch": "oklch(0.55 0.01 58)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "stone-600",
+     "className": "stone-600",
+     "var": "--color-stone-600",
+     "scale": 600,
+     "hex": "#57534e",
+     "rgb": "87 83 78",
+     "hsl": "33.3 5.5% 32.4%",
+     "oklch": "oklch(0.44 0.01 74)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "stone-700",
+     "className": "stone-700",
+     "var": "--color-stone-700",
+     "scale": 700,
+     "hex": "#44403c",
+     "rgb": "68 64 60",
+     "hsl": "30 6.3% 25.1%",
+     "oklch": "oklch(0.37 0.01 68)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "stone-800",
+     "className": "stone-800",
+     "var": "--color-stone-800",
+     "scale": 800,
+     "hex": "#292524",
+     "rgb": "41 37 36",
+     "hsl": "12 6.5% 15.1%",
+     "oklch": "oklch(0.27 0.01 34)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "stone-900",
+     "className": "stone-900",
+     "var": "--color-stone-900",
+     "scale": 900,
+     "hex": "#1c1917",
+     "rgb": "28 25 23",
+     "hsl": "24 9.8% 10%",
+     "oklch": "oklch(0.22 0.01 56)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "stone-950",
+     "className": "stone-950",
+     "var": "--color-stone-950",
+     "scale": 950,
+     "hex": "#0c0a09",
+     "rgb": "12 10 9",
+     "hsl": "20 14.3% 4.1%",
+     "oklch": "oklch(0.15 0.00 49)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "zinc",
+   "swatches": [
+    {
+     "id": "zinc-50",
+     "className": "zinc-50",
+     "var": "--color-zinc-50",
+     "scale": 50,
+     "hex": "#fafafa",
+     "rgb": "250 250 250",
+     "hsl": "0 0% 98%",
+     "oklch": "oklch(0.99 0.00 0)",
+     "foreground": "#000"
+    },
+    {
+     "id": "zinc-100",
+     "className": "zinc-100",
+     "var": "--color-zinc-100",
+     "scale": 100,
+     "hex": "#f4f4f5",
+     "rgb": "244 244 245",
+     "hsl": "240 4.8% 95.9%",
+     "oklch": "oklch(0.97 0.00 286)",
+     "foreground": "#000"
+    },
+    {
+     "id": "zinc-200",
+     "className": "zinc-200",
+     "var": "--color-zinc-200",
+     "scale": 200,
+     "hex": "#e4e4e7",
+     "rgb": "228 228 231",
+     "hsl": "240 5.9% 90%",
+     "oklch": "oklch(0.92 0.00 286)",
+     "foreground": "#000"
+    },
+    {
+     "id": "zinc-300",
+     "className": "zinc-300",
+     "var": "--color-zinc-300",
+     "scale": 300,
+     "hex": "#d4d4d8",
+     "rgb": "212 212 216",
+     "hsl": "240 4.9% 83.9%",
+     "oklch": "oklch(0.87 0.01 286)",
+     "foreground": "#000"
+    },
+    {
+     "id": "zinc-400",
+     "className": "zinc-400",
+     "var": "--color-zinc-400",
+     "scale": 400,
+     "hex": "#a1a1aa",
+     "rgb": "161 161 170",
+     "hsl": "240 5% 64.9%",
+     "oklch": "oklch(0.71 0.01 286)",
+     "foreground": "#000"
+    },
+    {
+     "id": "zinc-500",
+     "className": "zinc-500",
+     "var": "--color-zinc-500",
+     "scale": 500,
+     "hex": "#71717a",
+     "rgb": "113 113 122",
+     "hsl": "240 3.8% 46.1%",
+     "oklch": "oklch(0.55 0.01 286)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "zinc-600",
+     "className": "zinc-600",
+     "var": "--color-zinc-600",
+     "scale": 600,
+     "hex": "#52525b",
+     "rgb": "82 82 91",
+     "hsl": "240 5.2% 33.9%",
+     "oklch": "oklch(0.44 0.01 286)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "zinc-700",
+     "className": "zinc-700",
+     "var": "--color-zinc-700",
+     "scale": 700,
+     "hex": "#3f3f46",
+     "rgb": "63 63 70",
+     "hsl": "240 5.3% 26.1%",
+     "oklch": "oklch(0.37 0.01 286)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "zinc-800",
+     "className": "zinc-800",
+     "var": "--color-zinc-800",
+     "scale": 800,
+     "hex": "#27272a",
+     "rgb": "39 39 42",
+     "hsl": "240 3.7% 15.9%",
+     "oklch": "oklch(0.27 0.01 286)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "zinc-900",
+     "className": "zinc-900",
+     "var": "--color-zinc-900",
+     "scale": 900,
+     "hex": "#18181b",
+     "rgb": "24 24 27",
+     "hsl": "240 5.9% 10%",
+     "oklch": "oklch(0.21 0.01 286)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "zinc-950",
+     "className": "zinc-950",
+     "var": "--color-zinc-950",
+     "scale": 950,
+     "hex": "#09090b",
+     "rgb": "9 9 11",
+     "hsl": "240 10% 3.9%",
+     "oklch": "oklch(0.14 0.00 286)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "slate",
+   "swatches": [
+    {
+     "id": "slate-50",
+     "className": "slate-50",
+     "var": "--color-slate-50",
+     "scale": 50,
+     "hex": "#f8fafc",
+     "rgb": "248 250 252",
+     "hsl": "210 40% 98%",
+     "oklch": "oklch(0.98 0.00 248)",
+     "foreground": "#000"
+    },
+    {
+     "id": "slate-100",
+     "className": "slate-100",
+     "var": "--color-slate-100",
+     "scale": 100,
+     "hex": "#f1f5f9",
+     "rgb": "241 245 249",
+     "hsl": "210 40% 96.1%",
+     "oklch": "oklch(0.97 0.01 248)",
+     "foreground": "#000"
+    },
+    {
+     "id": "slate-200",
+     "className": "slate-200",
+     "var": "--color-slate-200",
+     "scale": 200,
+     "hex": "#e2e8f0",
+     "rgb": "226 232 240",
+     "hsl": "214.3 31.8% 91.4%",
+     "oklch": "oklch(0.93 0.01 256)",
+     "foreground": "#000"
+    },
+    {
+     "id": "slate-300",
+     "className": "slate-300",
+     "var": "--color-slate-300",
+     "scale": 300,
+     "hex": "#cbd5e1",
+     "rgb": "203 213 225",
+     "hsl": "212.7 26.8% 83.9%",
+     "oklch": "oklch(0.87 0.02 253)",
+     "foreground": "#000"
+    },
+    {
+     "id": "slate-400",
+     "className": "slate-400",
+     "var": "--color-slate-400",
+     "scale": 400,
+     "hex": "#94a3b8",
+     "rgb": "148 163 184",
+     "hsl": "215 20.2% 65.1%",
+     "oklch": "oklch(0.71 0.04 257)",
+     "foreground": "#000"
+    },
+    {
+     "id": "slate-500",
+     "className": "slate-500",
+     "var": "--color-slate-500",
+     "scale": 500,
+     "hex": "#64748b",
+     "rgb": "100 116 139",
+     "hsl": "215.4 16.3% 46.9%",
+     "oklch": "oklch(0.55 0.04 257)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "slate-600",
+     "className": "slate-600",
+     "var": "--color-slate-600",
+     "scale": 600,
+     "hex": "#475569",
+     "rgb": "71 85 105",
+     "hsl": "215.3 19.3% 34.5%",
+     "oklch": "oklch(0.45 0.04 257)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "slate-700",
+     "className": "slate-700",
+     "var": "--color-slate-700",
+     "scale": 700,
+     "hex": "#334155",
+     "rgb": "51 65 85",
+     "hsl": "215.3 25% 26.7%",
+     "oklch": "oklch(0.37 0.04 257)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "slate-800",
+     "className": "slate-800",
+     "var": "--color-slate-800",
+     "scale": 800,
+     "hex": "#1e293b",
+     "rgb": "30 41 59",
+     "hsl": "217.2 32.6% 17.5%",
+     "oklch": "oklch(0.28 0.04 260)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "slate-900",
+     "className": "slate-900",
+     "var": "--color-slate-900",
+     "scale": 900,
+     "hex": "#0f172a",
+     "rgb": "15 23 42",
+     "hsl": "222.2 47.4% 11.2%",
+     "oklch": "oklch(0.21 0.04 266)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "slate-950",
+     "className": "slate-950",
+     "var": "--color-slate-950",
+     "scale": 950,
+     "hex": "#020617",
+     "rgb": "2 6 23",
+     "hsl": "222.2 84% 4.9%",
+     "oklch": "oklch(0.13 0.04 265)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "gray",
+   "swatches": [
+    {
+     "id": "gray-50",
+     "className": "gray-50",
+     "var": "--color-gray-50",
+     "scale": 50,
+     "hex": "#f9fafb",
+     "rgb": "249 250 251",
+     "hsl": "210 20% 98%",
+     "oklch": "oklch(0.98 0.00 248)",
+     "foreground": "#000"
+    },
+    {
+     "id": "gray-100",
+     "className": "gray-100",
+     "var": "--color-gray-100",
+     "scale": 100,
+     "hex": "#f3f4f6",
+     "rgb": "243 244 246",
+     "hsl": "220 14.3% 95.9%",
+     "oklch": "oklch(0.97 0.00 265)",
+     "foreground": "#000"
+    },
+    {
+     "id": "gray-200",
+     "className": "gray-200",
+     "var": "--color-gray-200",
+     "scale": 200,
+     "hex": "#e5e7eb",
+     "rgb": "229 231 235",
+     "hsl": "220 13% 91%",
+     "oklch": "oklch(0.93 0.01 265)",
+     "foreground": "#000"
+    },
+    {
+     "id": "gray-300",
+     "className": "gray-300",
+     "var": "--color-gray-300",
+     "scale": 300,
+     "hex": "#d1d5db",
+     "rgb": "209 213 219",
+     "hsl": "216 12.2% 83.9%",
+     "oklch": "oklch(0.87 0.01 258)",
+     "foreground": "#000"
+    },
+    {
+     "id": "gray-400",
+     "className": "gray-400",
+     "var": "--color-gray-400",
+     "scale": 400,
+     "hex": "#9ca3af",
+     "rgb": "156 163 175",
+     "hsl": "217.9 10.6% 64.9%",
+     "oklch": "oklch(0.71 0.02 261)",
+     "foreground": "#000"
+    },
+    {
+     "id": "gray-500",
+     "className": "gray-500",
+     "var": "--color-gray-500",
+     "scale": 500,
+     "hex": "#6b7280",
+     "rgb": "107 114 128",
+     "hsl": "220 8.9% 46.1%",
+     "oklch": "oklch(0.55 0.02 264)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "gray-600",
+     "className": "gray-600",
+     "var": "--color-gray-600",
+     "scale": 600,
+     "hex": "#4b5563",
+     "rgb": "75 85 99",
+     "hsl": "215 13.8% 34.1%",
+     "oklch": "oklch(0.45 0.03 257)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "gray-700",
+     "className": "gray-700",
+     "var": "--color-gray-700",
+     "scale": 700,
+     "hex": "#374151",
+     "rgb": "55 65 81",
+     "hsl": "216.9 19.1% 26.7%",
+     "oklch": "oklch(0.37 0.03 260)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "gray-800",
+     "className": "gray-800",
+     "var": "--color-gray-800",
+     "scale": 800,
+     "hex": "#1f2937",
+     "rgb": "31 41 55",
+     "hsl": "215 27.9% 16.9%",
+     "oklch": "oklch(0.28 0.03 257)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "gray-900",
+     "className": "gray-900",
+     "var": "--color-gray-900",
+     "scale": 900,
+     "hex": "#111827",
+     "rgb": "17 24 39",
+     "hsl": "220.9 39.3% 11%",
+     "oklch": "oklch(0.21 0.03 265)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "gray-950",
+     "className": "gray-950",
+     "var": "--color-gray-950",
+     "scale": 950,
+     "hex": "#030712",
+     "rgb": "3 7 18",
+     "hsl": "224 71.4% 4.1%",
+     "oklch": "oklch(0.13 0.03 262)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "mauve",
+   "swatches": [
+    {
+     "id": "mauve-50",
+     "className": "mauve-50",
+     "var": "--color-mauve-50",
+     "scale": 50,
+     "hex": "#fafafb",
+     "rgb": "250 250 251",
+     "hsl": "272.4 15% 98.2%",
+     "oklch": "oklch(0.98 0.00 310)",
+     "foreground": "#000"
+    },
+    {
+     "id": "mauve-100",
+     "className": "mauve-100",
+     "var": "--color-mauve-100",
+     "scale": 100,
+     "hex": "#f4f2f6",
+     "rgb": "244 242 246",
+     "hsl": "272.4 16.1% 95.8%",
+     "oklch": "oklch(0.96 0.01 310)",
+     "foreground": "#000"
+    },
+    {
+     "id": "mauve-200",
+     "className": "mauve-200",
+     "var": "--color-mauve-200",
+     "scale": 200,
+     "hex": "#e5e1e8",
+     "rgb": "229 225 232",
+     "hsl": "272.5 13% 89.6%",
+     "oklch": "oklch(0.92 0.01 310)",
+     "foreground": "#000"
+    },
+    {
+     "id": "mauve-300",
+     "className": "mauve-300",
+     "var": "--color-mauve-300",
+     "scale": 300,
+     "hex": "#d0c9d5",
+     "rgb": "208 201 213",
+     "hsl": "272.6 12.6% 81.2%",
+     "oklch": "oklch(0.84 0.02 310)",
+     "foreground": "#000"
+    },
+    {
+     "id": "mauve-400",
+     "className": "mauve-400",
+     "var": "--color-mauve-400",
+     "scale": 400,
+     "hex": "#a69bae",
+     "rgb": "166 155 174",
+     "hsl": "272.9 10.6% 64.6%",
+     "oklch": "oklch(0.70 0.03 310)",
+     "foreground": "#000"
+    },
+    {
+     "id": "mauve-500",
+     "className": "mauve-500",
+     "var": "--color-mauve-500",
+     "scale": 500,
+     "hex": "#81758b",
+     "rgb": "129 117 139",
+     "hsl": "273.2 8.6% 50.1%",
+     "oklch": "oklch(0.58 0.04 310)",
+     "foreground": "#000"
+    },
+    {
+     "id": "mauve-600",
+     "className": "mauve-600",
+     "var": "--color-mauve-600",
+     "scale": 600,
+     "hex": "#675d70",
+     "rgb": "103 93 112",
+     "hsl": "273.2 9.2% 40.2%",
+     "oklch": "oklch(0.49 0.03 310)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "mauve-700",
+     "className": "mauve-700",
+     "var": "--color-mauve-700",
+     "scale": 700,
+     "hex": "#524959",
+     "rgb": "82 73 89",
+     "hsl": "273.3 9.7% 31.7%",
+     "oklch": "oklch(0.42 0.03 310)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "mauve-800",
+     "className": "mauve-800",
+     "var": "--color-mauve-800",
+     "scale": 800,
+     "hex": "#3d3642",
+     "rgb": "61 54 66",
+     "hsl": "273.3 10.2% 23.6%",
+     "oklch": "oklch(0.34 0.02 310)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "mauve-900",
+     "className": "mauve-900",
+     "var": "--color-mauve-900",
+     "scale": 900,
+     "hex": "#2a252e",
+     "rgb": "42 37 46",
+     "hsl": "273.3 10.9% 16.4%",
+     "oklch": "oklch(0.28 0.02 310)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "mauve-950",
+     "className": "mauve-950",
+     "var": "--color-mauve-950",
+     "scale": 950,
+     "hex": "#161218",
+     "rgb": "22 18 24",
+     "hsl": "273.3 14.1% 8.3%",
+     "oklch": "oklch(0.19 0.01 310)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "olive",
+   "swatches": [
+    {
+     "id": "olive-50",
+     "className": "olive-50",
+     "var": "--color-olive-50",
+     "scale": 50,
+     "hex": "#f9faf9",
+     "rgb": "249 250 249",
+     "hsl": "136.8 13.4% 97.9%",
+     "oklch": "oklch(0.98 0.00 155)",
+     "foreground": "#000"
+    },
+    {
+     "id": "olive-100",
+     "className": "olive-100",
+     "var": "--color-olive-100",
+     "scale": 100,
+     "hex": "#f1f4f2",
+     "rgb": "241 244 242",
+     "hsl": "136.9 14.2% 95.2%",
+     "oklch": "oklch(0.96 0.01 155)",
+     "foreground": "#000"
+    },
+    {
+     "id": "olive-200",
+     "className": "olive-200",
+     "var": "--color-olive-200",
+     "scale": 200,
+     "hex": "#dee5e0",
+     "rgb": "222 229 224",
+     "hsl": "137 10.6% 88.5%",
+     "oklch": "oklch(0.92 0.01 155)",
+     "foreground": "#000"
+    },
+    {
+     "id": "olive-300",
+     "className": "olive-300",
+     "var": "--color-olive-300",
+     "scale": 300,
+     "hex": "#c4cfc8",
+     "rgb": "196 207 200",
+     "hsl": "137.2 10.3% 79.2%",
+     "oklch": "oklch(0.84 0.02 155)",
+     "foreground": "#000"
+    },
+    {
+     "id": "olive-400",
+     "className": "olive-400",
+     "var": "--color-olive-400",
+     "scale": 400,
+     "hex": "#94a599",
+     "rgb": "148 165 153",
+     "hsl": "137.8 8.7% 61.4%",
+     "oklch": "oklch(0.70 0.03 155)",
+     "foreground": "#000"
+    },
+    {
+     "id": "olive-500",
+     "className": "olive-500",
+     "var": "--color-olive-500",
+     "scale": 500,
+     "hex": "#6c8072",
+     "rgb": "108 128 114",
+     "hsl": "138.4 8.6% 46.3%",
+     "oklch": "oklch(0.58 0.03 155)",
+     "foreground": "#000"
+    },
+    {
+     "id": "olive-600",
+     "className": "olive-600",
+     "var": "--color-olive-600",
+     "scale": 600,
+     "hex": "#56675b",
+     "rgb": "86 103 91",
+     "hsl": "138.4 9.1% 37%",
+     "oklch": "oklch(0.49 0.03 155)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "olive-700",
+     "className": "olive-700",
+     "var": "--color-olive-700",
+     "scale": 700,
+     "hex": "#435147",
+     "rgb": "67 81 71",
+     "hsl": "138.4 9.5% 29.1%",
+     "oklch": "oklch(0.42 0.02 155)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "olive-800",
+     "className": "olive-800",
+     "var": "--color-olive-800",
+     "scale": 800,
+     "hex": "#313c35",
+     "rgb": "49 60 53",
+     "hsl": "138.4 10.2% 21.5%",
+     "oklch": "oklch(0.34 0.02 155)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "olive-900",
+     "className": "olive-900",
+     "var": "--color-olive-900",
+     "scale": 900,
+     "hex": "#222a24",
+     "rgb": "34 42 36",
+     "hsl": "138.5 11.2% 14.8%",
+     "oklch": "oklch(0.28 0.02 155)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "olive-950",
+     "className": "olive-950",
+     "var": "--color-olive-950",
+     "scale": 950,
+     "hex": "#101512",
+     "rgb": "16 21 18",
+     "hsl": "138.4 14.2% 7.3%",
+     "oklch": "oklch(0.19 0.01 155)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "mist",
+   "swatches": [
+    {
+     "id": "mist-50",
+     "className": "mist-50",
+     "var": "--color-mist-50",
+     "scale": 50,
+     "hex": "#f9fafb",
+     "rgb": "249 250 251",
+     "hsl": "189.3 20.3% 97.9%",
+     "oklch": "oklch(0.98 0.00 210)",
+     "foreground": "#000"
+    },
+    {
+     "id": "mist-100",
+     "className": "mist-100",
+     "var": "--color-mist-100",
+     "scale": 100,
+     "hex": "#f0f4f5",
+     "rgb": "240 244 245",
+     "hsl": "189.4 21.6% 95.1%",
+     "oklch": "oklch(0.96 0.01 210)",
+     "foreground": "#000"
+    },
+    {
+     "id": "mist-200",
+     "className": "mist-200",
+     "var": "--color-mist-200",
+     "scale": 200,
+     "hex": "#dce5e6",
+     "rgb": "220 229 230",
+     "hsl": "189.4 16.2% 88.4%",
+     "oklch": "oklch(0.92 0.01 210)",
+     "foreground": "#000"
+    },
+    {
+     "id": "mist-300",
+     "className": "mist-300",
+     "var": "--color-mist-300",
+     "scale": 300,
+     "hex": "#c1cfd2",
+     "rgb": "193 207 210",
+     "hsl": "189.4 15.8% 79%",
+     "oklch": "oklch(0.84 0.02 210)",
+     "foreground": "#000"
+    },
+    {
+     "id": "mist-400",
+     "className": "mist-400",
+     "var": "--color-mist-400",
+     "scale": 400,
+     "hex": "#8da5a9",
+     "rgb": "141 165 169",
+     "hsl": "189.3 14% 60.9%",
+     "oklch": "oklch(0.70 0.03 210)",
+     "foreground": "#000"
+    },
+    {
+     "id": "mist-500",
+     "className": "mist-500",
+     "var": "--color-mist-500",
+     "scale": 500,
+     "hex": "#648085",
+     "rgb": "100 128 133",
+     "hsl": "189.3 14.2% 45.7%",
+     "oklch": "oklch(0.58 0.03 210)",
+     "foreground": "#000"
+    },
+    {
+     "id": "mist-600",
+     "className": "mist-600",
+     "var": "--color-mist-600",
+     "scale": 600,
+     "hex": "#4f676b",
+     "rgb": "79 103 107",
+     "hsl": "189.3 15.1% 36.5%",
+     "oklch": "oklch(0.49 0.03 210)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "mist-700",
+     "className": "mist-700",
+     "var": "--color-mist-700",
+     "scale": 700,
+     "hex": "#3d5155",
+     "rgb": "61 81 85",
+     "hsl": "189.3 15.9% 28.6%",
+     "oklch": "oklch(0.42 0.03 210)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "mist-800",
+     "className": "mist-800",
+     "var": "--color-mist-800",
+     "scale": 800,
+     "hex": "#2d3c3f",
+     "rgb": "45 60 63",
+     "hsl": "189.3 17.2% 21.2%",
+     "oklch": "oklch(0.34 0.02 210)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "mist-900",
+     "className": "mist-900",
+     "var": "--color-mist-900",
+     "scale": 900,
+     "hex": "#1e2a2c",
+     "rgb": "30 42 44",
+     "hsl": "189.3 19.2% 14.6%",
+     "oklch": "oklch(0.28 0.02 210)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "mist-950",
+     "className": "mist-950",
+     "var": "--color-mist-950",
+     "scale": 950,
+     "hex": "#0e1517",
+     "rgb": "14 21 23",
+     "hsl": "189.3 25.3% 7.1%",
+     "oklch": "oklch(0.19 0.01 210)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "taupe",
+   "swatches": [
+    {
+     "id": "taupe-50",
+     "className": "taupe-50",
+     "var": "--color-taupe-50",
+     "scale": 50,
+     "hex": "#fbfaf9",
+     "rgb": "251 250 249",
+     "hsl": "34 21.3% 97.9%",
+     "oklch": "oklch(0.98 0.00 75)",
+     "foreground": "#000"
+    },
+    {
+     "id": "taupe-100",
+     "className": "taupe-100",
+     "var": "--color-taupe-100",
+     "scale": 100,
+     "hex": "#f5f3f0",
+     "rgb": "245 243 240",
+     "hsl": "34 22.7% 95.1%",
+     "oklch": "oklch(0.96 0.01 75)",
+     "foreground": "#000"
+    },
+    {
+     "id": "taupe-200",
+     "className": "taupe-200",
+     "var": "--color-taupe-200",
+     "scale": 200,
+     "hex": "#e7e2dc",
+     "rgb": "231 226 220",
+     "hsl": "34.1 18.7% 88.4%",
+     "oklch": "oklch(0.92 0.01 75)",
+     "foreground": "#000"
+    },
+    {
+     "id": "taupe-300",
+     "className": "taupe-300",
+     "var": "--color-taupe-300",
+     "scale": 300,
+     "hex": "#d3cbc0",
+     "rgb": "211 203 192",
+     "hsl": "34.1 18.3% 79%",
+     "oklch": "oklch(0.84 0.02 75)",
+     "foreground": "#000"
+    },
+    {
+     "id": "taupe-400",
+     "className": "taupe-400",
+     "var": "--color-taupe-400",
+     "scale": 400,
+     "hex": "#aa9e8d",
+     "rgb": "170 158 141",
+     "hsl": "34.2 14.8% 61.1%",
+     "oklch": "oklch(0.70 0.03 75)",
+     "foreground": "#000"
+    },
+    {
+     "id": "taupe-500",
+     "className": "taupe-500",
+     "var": "--color-taupe-500",
+     "scale": 500,
+     "hex": "#867865",
+     "rgb": "134 120 101",
+     "hsl": "34.3 14.1% 46.1%",
+     "oklch": "oklch(0.58 0.03 75)",
+     "foreground": "#000"
+    },
+    {
+     "id": "taupe-600",
+     "className": "taupe-600",
+     "var": "--color-taupe-600",
+     "scale": 600,
+     "hex": "#6c6050",
+     "rgb": "108 96 80",
+     "hsl": "34.3 14.9% 36.8%",
+     "oklch": "oklch(0.49 0.03 75)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "taupe-700",
+     "className": "taupe-700",
+     "var": "--color-taupe-700",
+     "scale": 700,
+     "hex": "#554b3e",
+     "rgb": "85 75 62",
+     "hsl": "34.3 15.7% 28.9%",
+     "oklch": "oklch(0.42 0.03 75)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "taupe-800",
+     "className": "taupe-800",
+     "var": "--color-taupe-800",
+     "scale": 800,
+     "hex": "#40382d",
+     "rgb": "64 56 45",
+     "hsl": "34.3 17% 21.4%",
+     "oklch": "oklch(0.34 0.02 75)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "taupe-900",
+     "className": "taupe-900",
+     "var": "--color-taupe-900",
+     "scale": 900,
+     "hex": "#2c271f",
+     "rgb": "44 39 31",
+     "hsl": "34.3 17.7% 14.8%",
+     "oklch": "oklch(0.28 0.02 75)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "taupe-950",
+     "className": "taupe-950",
+     "var": "--color-taupe-950",
+     "scale": 950,
+     "hex": "#17130e",
+     "rgb": "23 19 14",
+     "hsl": "34.4 24.8% 7.2%",
+     "oklch": "oklch(0.19 0.01 75)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "red",
+   "swatches": [
+    {
+     "id": "red-50",
+     "className": "red-50",
+     "var": "--color-red-50",
+     "scale": 50,
+     "hex": "#fef2f2",
+     "rgb": "254 242 242",
+     "hsl": "0 85.7% 97.3%",
+     "oklch": "oklch(0.97 0.01 17)",
+     "foreground": "#000"
+    },
+    {
+     "id": "red-100",
+     "className": "red-100",
+     "var": "--color-red-100",
+     "scale": 100,
+     "hex": "#fee2e2",
+     "rgb": "254 226 226",
+     "hsl": "0 93.3% 94.1%",
+     "oklch": "oklch(0.94 0.03 18)",
+     "foreground": "#000"
+    },
+    {
+     "id": "red-200",
+     "className": "red-200",
+     "var": "--color-red-200",
+     "scale": 200,
+     "hex": "#fecaca",
+     "rgb": "254 202 202",
+     "hsl": "0 96.3% 89.4%",
+     "oklch": "oklch(0.88 0.06 18)",
+     "foreground": "#000"
+    },
+    {
+     "id": "red-300",
+     "className": "red-300",
+     "var": "--color-red-300",
+     "scale": 300,
+     "hex": "#fca5a5",
+     "rgb": "252 165 165",
+     "hsl": "0 93.5% 81.8%",
+     "oklch": "oklch(0.81 0.10 20)",
+     "foreground": "#000"
+    },
+    {
+     "id": "red-400",
+     "className": "red-400",
+     "var": "--color-red-400",
+     "scale": 400,
+     "hex": "#f87171",
+     "rgb": "248 113 113",
+     "hsl": "0 90.6% 70.8%",
+     "oklch": "oklch(0.71 0.17 22)",
+     "foreground": "#000"
+    },
+    {
+     "id": "red-500",
+     "className": "red-500",
+     "var": "--color-red-500",
+     "scale": 500,
+     "hex": "#ef4444",
+     "rgb": "239 68 68",
+     "hsl": "0 84.2% 60.2%",
+     "oklch": "oklch(0.64 0.21 25)",
+     "foreground": "#000"
+    },
+    {
+     "id": "red-600",
+     "className": "red-600",
+     "var": "--color-red-600",
+     "scale": 600,
+     "hex": "#dc2626",
+     "rgb": "220 38 38",
+     "hsl": "0 72.2% 50.6%",
+     "oklch": "oklch(0.58 0.22 27)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "red-700",
+     "className": "red-700",
+     "var": "--color-red-700",
+     "scale": 700,
+     "hex": "#b91c1c",
+     "rgb": "185 28 28",
+     "hsl": "0 73.7% 41.8%",
+     "oklch": "oklch(0.51 0.19 28)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "red-800",
+     "className": "red-800",
+     "var": "--color-red-800",
+     "scale": 800,
+     "hex": "#991b1b",
+     "rgb": "153 27 27",
+     "hsl": "0 70% 35.3%",
+     "oklch": "oklch(0.44 0.16 27)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "red-900",
+     "className": "red-900",
+     "var": "--color-red-900",
+     "scale": 900,
+     "hex": "#7f1d1d",
+     "rgb": "127 29 29",
+     "hsl": "0 62.8% 30.6%",
+     "oklch": "oklch(0.40 0.13 26)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "red-950",
+     "className": "red-950",
+     "var": "--color-red-950",
+     "scale": 950,
+     "hex": "#450a0a",
+     "rgb": "69 10 10",
+     "hsl": "0 74.7% 15.5%",
+     "oklch": "oklch(0.26 0.09 26)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "orange",
+   "swatches": [
+    {
+     "id": "orange-50",
+     "className": "orange-50",
+     "var": "--color-orange-50",
+     "scale": 50,
+     "hex": "#fff7ed",
+     "rgb": "255 247 237",
+     "hsl": "33.3 100% 96.5%",
+     "oklch": "oklch(0.98 0.02 74)",
+     "foreground": "#000"
+    },
+    {
+     "id": "orange-100",
+     "className": "orange-100",
+     "var": "--color-orange-100",
+     "scale": 100,
+     "hex": "#ffedd5",
+     "rgb": "255 237 213",
+     "hsl": "34.3 100% 91.8%",
+     "oklch": "oklch(0.95 0.04 75)",
+     "foreground": "#000"
+    },
+    {
+     "id": "orange-200",
+     "className": "orange-200",
+     "var": "--color-orange-200",
+     "scale": 200,
+     "hex": "#fed7aa",
+     "rgb": "254 215 170",
+     "hsl": "32.1 97.7% 83.1%",
+     "oklch": "oklch(0.90 0.07 71)",
+     "foreground": "#000"
+    },
+    {
+     "id": "orange-300",
+     "className": "orange-300",
+     "var": "--color-orange-300",
+     "scale": 300,
+     "hex": "#fdba74",
+     "rgb": "253 186 116",
+     "hsl": "30.7 97.2% 72.4%",
+     "oklch": "oklch(0.84 0.12 66)",
+     "foreground": "#000"
+    },
+    {
+     "id": "orange-400",
+     "className": "orange-400",
+     "var": "--color-orange-400",
+     "scale": 400,
+     "hex": "#fb923c",
+     "rgb": "251 146 60",
+     "hsl": "27 96% 61%",
+     "oklch": "oklch(0.76 0.16 56)",
+     "foreground": "#000"
+    },
+    {
+     "id": "orange-500",
+     "className": "orange-500",
+     "var": "--color-orange-500",
+     "scale": 500,
+     "hex": "#f97316",
+     "rgb": "249 115 22",
+     "hsl": "24.6 95% 53.1%",
+     "oklch": "oklch(0.70 0.19 48)",
+     "foreground": "#000"
+    },
+    {
+     "id": "orange-600",
+     "className": "orange-600",
+     "var": "--color-orange-600",
+     "scale": 600,
+     "hex": "#ea580c",
+     "rgb": "234 88 12",
+     "hsl": "20.5 90.2% 48.2%",
+     "oklch": "oklch(0.65 0.19 41)",
+     "foreground": "#000"
+    },
+    {
+     "id": "orange-700",
+     "className": "orange-700",
+     "var": "--color-orange-700",
+     "scale": 700,
+     "hex": "#c2410c",
+     "rgb": "194 65 12",
+     "hsl": "17.5 88.3% 40.4%",
+     "oklch": "oklch(0.55 0.17 38)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "orange-800",
+     "className": "orange-800",
+     "var": "--color-orange-800",
+     "scale": 800,
+     "hex": "#9a3412",
+     "rgb": "154 52 18",
+     "hsl": "15 79.1% 33.7%",
+     "oklch": "oklch(0.47 0.14 37)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "orange-900",
+     "className": "orange-900",
+     "var": "--color-orange-900",
+     "scale": 900,
+     "hex": "#7c2d12",
+     "rgb": "124 45 18",
+     "hsl": "15.3 74.6% 27.8%",
+     "oklch": "oklch(0.41 0.12 38)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "orange-950",
+     "className": "orange-950",
+     "var": "--color-orange-950",
+     "scale": 950,
+     "hex": "#431407",
+     "rgb": "67 20 7",
+     "hsl": "13 81.1% 14.5%",
+     "oklch": "oklch(0.27 0.08 36)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "amber",
+   "swatches": [
+    {
+     "id": "amber-50",
+     "className": "amber-50",
+     "var": "--color-amber-50",
+     "scale": 50,
+     "hex": "#fffbeb",
+     "rgb": "255 251 235",
+     "hsl": "48 100% 96.1%",
+     "oklch": "oklch(0.99 0.02 95)",
+     "foreground": "#000"
+    },
+    {
+     "id": "amber-100",
+     "className": "amber-100",
+     "var": "--color-amber-100",
+     "scale": 100,
+     "hex": "#fef3c7",
+     "rgb": "254 243 199",
+     "hsl": "48 96.5% 88.8%",
+     "oklch": "oklch(0.96 0.06 96)",
+     "foreground": "#000"
+    },
+    {
+     "id": "amber-200",
+     "className": "amber-200",
+     "var": "--color-amber-200",
+     "scale": 200,
+     "hex": "#fde68a",
+     "rgb": "253 230 138",
+     "hsl": "48 96.6% 76.7%",
+     "oklch": "oklch(0.92 0.12 96)",
+     "foreground": "#000"
+    },
+    {
+     "id": "amber-300",
+     "className": "amber-300",
+     "var": "--color-amber-300",
+     "scale": 300,
+     "hex": "#fcd34d",
+     "rgb": "252 211 77",
+     "hsl": "45.9 96.7% 64.5%",
+     "oklch": "oklch(0.88 0.15 92)",
+     "foreground": "#000"
+    },
+    {
+     "id": "amber-400",
+     "className": "amber-400",
+     "var": "--color-amber-400",
+     "scale": 400,
+     "hex": "#fbbf24",
+     "rgb": "251 191 36",
+     "hsl": "43.3 96.4% 56.3%",
+     "oklch": "oklch(0.84 0.16 84)",
+     "foreground": "#000"
+    },
+    {
+     "id": "amber-500",
+     "className": "amber-500",
+     "var": "--color-amber-500",
+     "scale": 500,
+     "hex": "#f59e0b",
+     "rgb": "245 158 11",
+     "hsl": "37.7 92.1% 50.2%",
+     "oklch": "oklch(0.77 0.16 70)",
+     "foreground": "#000"
+    },
+    {
+     "id": "amber-600",
+     "className": "amber-600",
+     "var": "--color-amber-600",
+     "scale": 600,
+     "hex": "#d97706",
+     "rgb": "217 119 6",
+     "hsl": "32.1 94.6% 43.7%",
+     "oklch": "oklch(0.67 0.16 58)",
+     "foreground": "#000"
+    },
+    {
+     "id": "amber-700",
+     "className": "amber-700",
+     "var": "--color-amber-700",
+     "scale": 700,
+     "hex": "#b45309",
+     "rgb": "180 83 9",
+     "hsl": "26 90.5% 37.1%",
+     "oklch": "oklch(0.56 0.15 49)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "amber-800",
+     "className": "amber-800",
+     "var": "--color-amber-800",
+     "scale": 800,
+     "hex": "#92400e",
+     "rgb": "146 64 14",
+     "hsl": "22.7 82.5% 31.4%",
+     "oklch": "oklch(0.47 0.12 46)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "amber-900",
+     "className": "amber-900",
+     "var": "--color-amber-900",
+     "scale": 900,
+     "hex": "#78350f",
+     "rgb": "120 53 15",
+     "hsl": "21.7 77.8% 26.5%",
+     "oklch": "oklch(0.41 0.11 46)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "amber-950",
+     "className": "amber-950",
+     "var": "--color-amber-950",
+     "scale": 950,
+     "hex": "#451a03",
+     "rgb": "69 26 3",
+     "hsl": "20.9 91.7% 14.1%",
+     "oklch": "oklch(0.28 0.07 46)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "yellow",
+   "swatches": [
+    {
+     "id": "yellow-50",
+     "className": "yellow-50",
+     "var": "--color-yellow-50",
+     "scale": 50,
+     "hex": "#fefce8",
+     "rgb": "254 252 232",
+     "hsl": "54.5 91.7% 95.3%",
+     "oklch": "oklch(0.99 0.03 102)",
+     "foreground": "#000"
+    },
+    {
+     "id": "yellow-100",
+     "className": "yellow-100",
+     "var": "--color-yellow-100",
+     "scale": 100,
+     "hex": "#fef9c3",
+     "rgb": "254 249 195",
+     "hsl": "54.9 96.7% 88%",
+     "oklch": "oklch(0.97 0.07 103)",
+     "foreground": "#000"
+    },
+    {
+     "id": "yellow-200",
+     "className": "yellow-200",
+     "var": "--color-yellow-200",
+     "scale": 200,
+     "hex": "#fef08a",
+     "rgb": "254 240 138",
+     "hsl": "52.8 98.3% 76.9%",
+     "oklch": "oklch(0.95 0.12 102)",
+     "foreground": "#000"
+    },
+    {
+     "id": "yellow-300",
+     "className": "yellow-300",
+     "var": "--color-yellow-300",
+     "scale": 300,
+     "hex": "#fde047",
+     "rgb": "253 224 71",
+     "hsl": "50.4 97.8% 63.5%",
+     "oklch": "oklch(0.91 0.17 98)",
+     "foreground": "#000"
+    },
+    {
+     "id": "yellow-400",
+     "className": "yellow-400",
+     "var": "--color-yellow-400",
+     "scale": 400,
+     "hex": "#facc15",
+     "rgb": "250 204 21",
+     "hsl": "47.9 95.8% 53.1%",
+     "oklch": "oklch(0.86 0.17 92)",
+     "foreground": "#000"
+    },
+    {
+     "id": "yellow-500",
+     "className": "yellow-500",
+     "var": "--color-yellow-500",
+     "scale": 500,
+     "hex": "#eab308",
+     "rgb": "234 179 8",
+     "hsl": "45.4 93.4% 47.5%",
+     "oklch": "oklch(0.80 0.16 86)",
+     "foreground": "#000"
+    },
+    {
+     "id": "yellow-600",
+     "className": "yellow-600",
+     "var": "--color-yellow-600",
+     "scale": 600,
+     "hex": "#ca8a04",
+     "rgb": "202 138 4",
+     "hsl": "40.6 96.1% 40.4%",
+     "oklch": "oklch(0.68 0.14 76)",
+     "foreground": "#000"
+    },
+    {
+     "id": "yellow-700",
+     "className": "yellow-700",
+     "var": "--color-yellow-700",
+     "scale": 700,
+     "hex": "#a16207",
+     "rgb": "161 98 7",
+     "hsl": "35.5 91.7% 32.9%",
+     "oklch": "oklch(0.55 0.12 66)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "yellow-800",
+     "className": "yellow-800",
+     "var": "--color-yellow-800",
+     "scale": 800,
+     "hex": "#854d0e",
+     "rgb": "133 77 14",
+     "hsl": "31.8 81% 28.8%",
+     "oklch": "oklch(0.48 0.10 62)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "yellow-900",
+     "className": "yellow-900",
+     "var": "--color-yellow-900",
+     "scale": 900,
+     "hex": "#713f12",
+     "rgb": "113 63 18",
+     "hsl": "28.4 72.5% 25.7%",
+     "oklch": "oklch(0.42 0.09 58)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "yellow-950",
+     "className": "yellow-950",
+     "var": "--color-yellow-950",
+     "scale": 950,
+     "hex": "#422006",
+     "rgb": "66 32 6",
+     "hsl": "26 83.3% 14.1%",
+     "oklch": "oklch(0.29 0.06 54)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "lime",
+   "swatches": [
+    {
+     "id": "lime-50",
+     "className": "lime-50",
+     "var": "--color-lime-50",
+     "scale": 50,
+     "hex": "#f7fee7",
+     "rgb": "247 254 231",
+     "hsl": "78.3 92% 95.1%",
+     "oklch": "oklch(0.99 0.03 121)",
+     "foreground": "#000"
+    },
+    {
+     "id": "lime-100",
+     "className": "lime-100",
+     "var": "--color-lime-100",
+     "scale": 100,
+     "hex": "#ecfccb",
+     "rgb": "236 252 203",
+     "hsl": "79.6 89.1% 89.2%",
+     "oklch": "oklch(0.97 0.07 122)",
+     "foreground": "#000"
+    },
+    {
+     "id": "lime-200",
+     "className": "lime-200",
+     "var": "--color-lime-200",
+     "scale": 200,
+     "hex": "#d9f99d",
+     "rgb": "217 249 157",
+     "hsl": "80.9 88.5% 79.6%",
+     "oklch": "oklch(0.94 0.12 124)",
+     "foreground": "#000"
+    },
+    {
+     "id": "lime-300",
+     "className": "lime-300",
+     "var": "--color-lime-300",
+     "scale": 300,
+     "hex": "#bef264",
+     "rgb": "190 242 100",
+     "hsl": "82 84.5% 67.1%",
+     "oklch": "oklch(0.90 0.18 127)",
+     "foreground": "#000"
+    },
+    {
+     "id": "lime-400",
+     "className": "lime-400",
+     "var": "--color-lime-400",
+     "scale": 400,
+     "hex": "#a3e635",
+     "rgb": "163 230 53",
+     "hsl": "82.7 78% 55.5%",
+     "oklch": "oklch(0.85 0.21 129)",
+     "foreground": "#000"
+    },
+    {
+     "id": "lime-500",
+     "className": "lime-500",
+     "var": "--color-lime-500",
+     "scale": 500,
+     "hex": "#84cc16",
+     "rgb": "132 204 22",
+     "hsl": "83.7 80.5% 44.3%",
+     "oklch": "oklch(0.77 0.20 131)",
+     "foreground": "#000"
+    },
+    {
+     "id": "lime-600",
+     "className": "lime-600",
+     "var": "--color-lime-600",
+     "scale": 600,
+     "hex": "#65a30d",
+     "rgb": "101 163 13",
+     "hsl": "84.8 85.2% 34.5%",
+     "oklch": "oklch(0.65 0.18 132)",
+     "foreground": "#000"
+    },
+    {
+     "id": "lime-700",
+     "className": "lime-700",
+     "var": "--color-lime-700",
+     "scale": 700,
+     "hex": "#4d7c0f",
+     "rgb": "77 124 15",
+     "hsl": "85.9 78.4% 27.3%",
+     "oklch": "oklch(0.53 0.14 132)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "lime-800",
+     "className": "lime-800",
+     "var": "--color-lime-800",
+     "scale": 800,
+     "hex": "#3f6212",
+     "rgb": "63 98 18",
+     "hsl": "86.3 69% 22.7%",
+     "oklch": "oklch(0.45 0.11 131)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "lime-900",
+     "className": "lime-900",
+     "var": "--color-lime-900",
+     "scale": 900,
+     "hex": "#365314",
+     "rgb": "54 83 20",
+     "hsl": "87.6 61.2% 20.2%",
+     "oklch": "oklch(0.41 0.10 131)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "lime-950",
+     "className": "lime-950",
+     "var": "--color-lime-950",
+     "scale": 950,
+     "hex": "#1a2e05",
+     "rgb": "26 46 5",
+     "hsl": "89.3 80.4% 10%",
+     "oklch": "oklch(0.27 0.07 132)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "green",
+   "swatches": [
+    {
+     "id": "green-50",
+     "className": "green-50",
+     "var": "--color-green-50",
+     "scale": 50,
+     "hex": "#f0fdf4",
+     "rgb": "240 253 244",
+     "hsl": "138.5 76.5% 96.7%",
+     "oklch": "oklch(0.98 0.02 156)",
+     "foreground": "#000"
+    },
+    {
+     "id": "green-100",
+     "className": "green-100",
+     "var": "--color-green-100",
+     "scale": 100,
+     "hex": "#dcfce7",
+     "rgb": "220 252 231",
+     "hsl": "140.6 84.2% 92.5%",
+     "oklch": "oklch(0.96 0.04 157)",
+     "foreground": "#000"
+    },
+    {
+     "id": "green-200",
+     "className": "green-200",
+     "var": "--color-green-200",
+     "scale": 200,
+     "hex": "#bbf7d0",
+     "rgb": "187 247 208",
+     "hsl": "141 78.9% 85.1%",
+     "oklch": "oklch(0.93 0.08 156)",
+     "foreground": "#000"
+    },
+    {
+     "id": "green-300",
+     "className": "green-300",
+     "var": "--color-green-300",
+     "scale": 300,
+     "hex": "#86efac",
+     "rgb": "134 239 172",
+     "hsl": "141.7 76.6% 73.1%",
+     "oklch": "oklch(0.87 0.14 154)",
+     "foreground": "#000"
+    },
+    {
+     "id": "green-400",
+     "className": "green-400",
+     "var": "--color-green-400",
+     "scale": 400,
+     "hex": "#4ade80",
+     "rgb": "74 222 128",
+     "hsl": "141.9 69.2% 58%",
+     "oklch": "oklch(0.80 0.18 152)",
+     "foreground": "#000"
+    },
+    {
+     "id": "green-500",
+     "className": "green-500",
+     "var": "--color-green-500",
+     "scale": 500,
+     "hex": "#22c55e",
+     "rgb": "34 197 94",
+     "hsl": "142.1 70.6% 45.3%",
+     "oklch": "oklch(0.72 0.19 150)",
+     "foreground": "#000"
+    },
+    {
+     "id": "green-600",
+     "className": "green-600",
+     "var": "--color-green-600",
+     "scale": 600,
+     "hex": "#16a34a",
+     "rgb": "22 163 74",
+     "hsl": "142.1 76.2% 36.3%",
+     "oklch": "oklch(0.63 0.17 149)",
+     "foreground": "#000"
+    },
+    {
+     "id": "green-700",
+     "className": "green-700",
+     "var": "--color-green-700",
+     "scale": 700,
+     "hex": "#15803d",
+     "rgb": "21 128 61",
+     "hsl": "142.4 71.8% 29.2%",
+     "oklch": "oklch(0.53 0.14 150)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "green-800",
+     "className": "green-800",
+     "var": "--color-green-800",
+     "scale": 800,
+     "hex": "#166534",
+     "rgb": "22 101 52",
+     "hsl": "142.8 64.2% 24.1%",
+     "oklch": "oklch(0.45 0.11 151)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "green-900",
+     "className": "green-900",
+     "var": "--color-green-900",
+     "scale": 900,
+     "hex": "#14532d",
+     "rgb": "20 83 45",
+     "hsl": "143.8 61.2% 20.2%",
+     "oklch": "oklch(0.39 0.09 153)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "green-950",
+     "className": "green-950",
+     "var": "--color-green-950",
+     "scale": 950,
+     "hex": "#052e16",
+     "rgb": "5 46 22",
+     "hsl": "144.9 80.4% 10%",
+     "oklch": "oklch(0.27 0.06 153)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "emerald",
+   "swatches": [
+    {
+     "id": "emerald-50",
+     "className": "emerald-50",
+     "var": "--color-emerald-50",
+     "scale": 50,
+     "hex": "#ecfdf5",
+     "rgb": "236 253 245",
+     "hsl": "151.8 81% 95.9%",
+     "oklch": "oklch(0.98 0.02 166)",
+     "foreground": "#000"
+    },
+    {
+     "id": "emerald-100",
+     "className": "emerald-100",
+     "var": "--color-emerald-100",
+     "scale": 100,
+     "hex": "#d1fae5",
+     "rgb": "209 250 229",
+     "hsl": "149.3 80.4% 90%",
+     "oklch": "oklch(0.95 0.05 163)",
+     "foreground": "#000"
+    },
+    {
+     "id": "emerald-200",
+     "className": "emerald-200",
+     "var": "--color-emerald-200",
+     "scale": 200,
+     "hex": "#a7f3d0",
+     "rgb": "167 243 208",
+     "hsl": "152.4 76% 80.4%",
+     "oklch": "oklch(0.90 0.09 164)",
+     "foreground": "#000"
+    },
+    {
+     "id": "emerald-300",
+     "className": "emerald-300",
+     "var": "--color-emerald-300",
+     "scale": 300,
+     "hex": "#6ee7b7",
+     "rgb": "110 231 183",
+     "hsl": "156.2 71.6% 66.9%",
+     "oklch": "oklch(0.85 0.13 165)",
+     "foreground": "#000"
+    },
+    {
+     "id": "emerald-400",
+     "className": "emerald-400",
+     "var": "--color-emerald-400",
+     "scale": 400,
+     "hex": "#34d399",
+     "rgb": "52 211 153",
+     "hsl": "158.1 64.4% 51.6%",
+     "oklch": "oklch(0.77 0.15 163)",
+     "foreground": "#000"
+    },
+    {
+     "id": "emerald-500",
+     "className": "emerald-500",
+     "var": "--color-emerald-500",
+     "scale": 500,
+     "hex": "#10b981",
+     "rgb": "16 185 129",
+     "hsl": "160.1 84.1% 39.4%",
+     "oklch": "oklch(0.70 0.15 162)",
+     "foreground": "#000"
+    },
+    {
+     "id": "emerald-600",
+     "className": "emerald-600",
+     "var": "--color-emerald-600",
+     "scale": 600,
+     "hex": "#059669",
+     "rgb": "5 150 105",
+     "hsl": "161.4 93.5% 30.4%",
+     "oklch": "oklch(0.60 0.13 163)",
+     "foreground": "#000"
+    },
+    {
+     "id": "emerald-700",
+     "className": "emerald-700",
+     "var": "--color-emerald-700",
+     "scale": 700,
+     "hex": "#047857",
+     "rgb": "4 120 87",
+     "hsl": "162.9 93.5% 24.3%",
+     "oklch": "oklch(0.51 0.10 166)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "emerald-800",
+     "className": "emerald-800",
+     "var": "--color-emerald-800",
+     "scale": 800,
+     "hex": "#065f46",
+     "rgb": "6 95 70",
+     "hsl": "163.1 88.1% 19.8%",
+     "oklch": "oklch(0.43 0.09 167)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "emerald-900",
+     "className": "emerald-900",
+     "var": "--color-emerald-900",
+     "scale": 900,
+     "hex": "#064e3b",
+     "rgb": "6 78 59",
+     "hsl": "164.2 85.7% 16.5%",
+     "oklch": "oklch(0.38 0.07 169)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "emerald-950",
+     "className": "emerald-950",
+     "var": "--color-emerald-950",
+     "scale": 950,
+     "hex": "#022c22",
+     "rgb": "2 44 34",
+     "hsl": "165.7 91.3% 9%",
+     "oklch": "oklch(0.26 0.05 173)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "teal",
+   "swatches": [
+    {
+     "id": "teal-50",
+     "className": "teal-50",
+     "var": "--color-teal-50",
+     "scale": 50,
+     "hex": "#f0fdfa",
+     "rgb": "240 253 250",
+     "hsl": "166.2 76.5% 96.7%",
+     "oklch": "oklch(0.98 0.01 181)",
+     "foreground": "#000"
+    },
+    {
+     "id": "teal-100",
+     "className": "teal-100",
+     "var": "--color-teal-100",
+     "scale": 100,
+     "hex": "#ccfbf1",
+     "rgb": "204 251 241",
+     "hsl": "167.2 85.5% 89.2%",
+     "oklch": "oklch(0.95 0.05 181)",
+     "foreground": "#000"
+    },
+    {
+     "id": "teal-200",
+     "className": "teal-200",
+     "var": "--color-teal-200",
+     "scale": 200,
+     "hex": "#99f6e4",
+     "rgb": "153 246 228",
+     "hsl": "168.4 83.8% 78.2%",
+     "oklch": "oklch(0.91 0.09 180)",
+     "foreground": "#000"
+    },
+    {
+     "id": "teal-300",
+     "className": "teal-300",
+     "var": "--color-teal-300",
+     "scale": 300,
+     "hex": "#5eead4",
+     "rgb": "94 234 212",
+     "hsl": "170.6 76.9% 64.3%",
+     "oklch": "oklch(0.85 0.13 181)",
+     "foreground": "#000"
+    },
+    {
+     "id": "teal-400",
+     "className": "teal-400",
+     "var": "--color-teal-400",
+     "scale": 400,
+     "hex": "#2dd4bf",
+     "rgb": "45 212 191",
+     "hsl": "172.5 66% 50.4%",
+     "oklch": "oklch(0.78 0.13 182)",
+     "foreground": "#000"
+    },
+    {
+     "id": "teal-500",
+     "className": "teal-500",
+     "var": "--color-teal-500",
+     "scale": 500,
+     "hex": "#14b8a6",
+     "rgb": "20 184 166",
+     "hsl": "173.4 80.4% 40%",
+     "oklch": "oklch(0.70 0.12 183)",
+     "foreground": "#000"
+    },
+    {
+     "id": "teal-600",
+     "className": "teal-600",
+     "var": "--color-teal-600",
+     "scale": 600,
+     "hex": "#0d9488",
+     "rgb": "13 148 136",
+     "hsl": "174.7 83.9% 31.6%",
+     "oklch": "oklch(0.60 0.10 185)",
+     "foreground": "#000"
+    },
+    {
+     "id": "teal-700",
+     "className": "teal-700",
+     "var": "--color-teal-700",
+     "scale": 700,
+     "hex": "#0f766e",
+     "rgb": "15 118 110",
+     "hsl": "175.3 77.4% 26.1%",
+     "oklch": "oklch(0.51 0.09 186)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "teal-800",
+     "className": "teal-800",
+     "var": "--color-teal-800",
+     "scale": 800,
+     "hex": "#115e59",
+     "rgb": "17 94 89",
+     "hsl": "176.1 69.4% 21.8%",
+     "oklch": "oklch(0.44 0.07 188)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "teal-900",
+     "className": "teal-900",
+     "var": "--color-teal-900",
+     "scale": 900,
+     "hex": "#134e4a",
+     "rgb": "19 78 74",
+     "hsl": "175.9 60.8% 19%",
+     "oklch": "oklch(0.39 0.06 188)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "teal-950",
+     "className": "teal-950",
+     "var": "--color-teal-950",
+     "scale": 950,
+     "hex": "#042f2e",
+     "rgb": "4 47 46",
+     "hsl": "178.6 84.3% 10%",
+     "oklch": "oklch(0.28 0.04 193)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "cyan",
+   "swatches": [
+    {
+     "id": "cyan-50",
+     "className": "cyan-50",
+     "var": "--color-cyan-50",
+     "scale": 50,
+     "hex": "#ecfeff",
+     "rgb": "236 254 255",
+     "hsl": "183.2 100% 96.3%",
+     "oklch": "oklch(0.98 0.02 201)",
+     "foreground": "#000"
+    },
+    {
+     "id": "cyan-100",
+     "className": "cyan-100",
+     "var": "--color-cyan-100",
+     "scale": 100,
+     "hex": "#cffafe",
+     "rgb": "207 250 254",
+     "hsl": "185.1 95.9% 90.4%",
+     "oklch": "oklch(0.96 0.04 203)",
+     "foreground": "#000"
+    },
+    {
+     "id": "cyan-200",
+     "className": "cyan-200",
+     "var": "--color-cyan-200",
+     "scale": 200,
+     "hex": "#a5f3fc",
+     "rgb": "165 243 252",
+     "hsl": "186.2 93.5% 81.8%",
+     "oklch": "oklch(0.92 0.08 205)",
+     "foreground": "#000"
+    },
+    {
+     "id": "cyan-300",
+     "className": "cyan-300",
+     "var": "--color-cyan-300",
+     "scale": 300,
+     "hex": "#67e8f9",
+     "rgb": "103 232 249",
+     "hsl": "187 92.4% 69%",
+     "oklch": "oklch(0.87 0.12 207)",
+     "foreground": "#000"
+    },
+    {
+     "id": "cyan-400",
+     "className": "cyan-400",
+     "var": "--color-cyan-400",
+     "scale": 400,
+     "hex": "#22d3ee",
+     "rgb": "34 211 238",
+     "hsl": "187.9 85.7% 53.3%",
+     "oklch": "oklch(0.80 0.13 212)",
+     "foreground": "#000"
+    },
+    {
+     "id": "cyan-500",
+     "className": "cyan-500",
+     "var": "--color-cyan-500",
+     "scale": 500,
+     "hex": "#06b6d4",
+     "rgb": "6 182 212",
+     "hsl": "188.7 94.5% 42.7%",
+     "oklch": "oklch(0.71 0.13 215)",
+     "foreground": "#000"
+    },
+    {
+     "id": "cyan-600",
+     "className": "cyan-600",
+     "var": "--color-cyan-600",
+     "scale": 600,
+     "hex": "#0891b2",
+     "rgb": "8 145 178",
+     "hsl": "191.6 91.4% 36.5%",
+     "oklch": "oklch(0.61 0.11 222)",
+     "foreground": "#000"
+    },
+    {
+     "id": "cyan-700",
+     "className": "cyan-700",
+     "var": "--color-cyan-700",
+     "scale": 700,
+     "hex": "#0e7490",
+     "rgb": "14 116 144",
+     "hsl": "192.9 82.3% 31%",
+     "oklch": "oklch(0.52 0.09 223)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "cyan-800",
+     "className": "cyan-800",
+     "var": "--color-cyan-800",
+     "scale": 800,
+     "hex": "#155e75",
+     "rgb": "21 94 117",
+     "hsl": "194.4 69.6% 27.1%",
+     "oklch": "oklch(0.45 0.08 224)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "cyan-900",
+     "className": "cyan-900",
+     "var": "--color-cyan-900",
+     "scale": 900,
+     "hex": "#164e63",
+     "rgb": "22 78 99",
+     "hsl": "196.4 63.6% 23.7%",
+     "oklch": "oklch(0.40 0.07 227)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "cyan-950",
+     "className": "cyan-950",
+     "var": "--color-cyan-950",
+     "scale": 950,
+     "hex": "#083344",
+     "rgb": "8 51 68",
+     "hsl": "197 78.9% 14.9%",
+     "oklch": "oklch(0.30 0.05 230)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "sky",
+   "swatches": [
+    {
+     "id": "sky-50",
+     "className": "sky-50",
+     "var": "--color-sky-50",
+     "scale": 50,
+     "hex": "#f0f9ff",
+     "rgb": "240 249 255",
+     "hsl": "204 100% 97.1%",
+     "oklch": "oklch(0.98 0.01 237)",
+     "foreground": "#000"
+    },
+    {
+     "id": "sky-100",
+     "className": "sky-100",
+     "var": "--color-sky-100",
+     "scale": 100,
+     "hex": "#e0f2fe",
+     "rgb": "224 242 254",
+     "hsl": "204 93.8% 93.7%",
+     "oklch": "oklch(0.95 0.03 237)",
+     "foreground": "#000"
+    },
+    {
+     "id": "sky-200",
+     "className": "sky-200",
+     "var": "--color-sky-200",
+     "scale": 200,
+     "hex": "#bae6fd",
+     "rgb": "186 230 253",
+     "hsl": "200.6 94.4% 86.1%",
+     "oklch": "oklch(0.90 0.06 231)",
+     "foreground": "#000"
+    },
+    {
+     "id": "sky-300",
+     "className": "sky-300",
+     "var": "--color-sky-300",
+     "scale": 300,
+     "hex": "#7dd3fc",
+     "rgb": "125 211 252",
+     "hsl": "199.4 95.5% 73.9%",
+     "oklch": "oklch(0.83 0.10 230)",
+     "foreground": "#000"
+    },
+    {
+     "id": "sky-400",
+     "className": "sky-400",
+     "var": "--color-sky-400",
+     "scale": 400,
+     "hex": "#38bdf8",
+     "rgb": "56 189 248",
+     "hsl": "198.4 93.2% 59.6%",
+     "oklch": "oklch(0.75 0.14 233)",
+     "foreground": "#000"
+    },
+    {
+     "id": "sky-500",
+     "className": "sky-500",
+     "var": "--color-sky-500",
+     "scale": 500,
+     "hex": "#0ea5e9",
+     "rgb": "14 165 233",
+     "hsl": "198.6 88.7% 48.4%",
+     "oklch": "oklch(0.68 0.15 237)",
+     "foreground": "#000"
+    },
+    {
+     "id": "sky-600",
+     "className": "sky-600",
+     "var": "--color-sky-600",
+     "scale": 600,
+     "hex": "#0284c7",
+     "rgb": "2 132 199",
+     "hsl": "200.4 98% 39.4%",
+     "oklch": "oklch(0.59 0.14 242)",
+     "foreground": "#000"
+    },
+    {
+     "id": "sky-700",
+     "className": "sky-700",
+     "var": "--color-sky-700",
+     "scale": 700,
+     "hex": "#0369a1",
+     "rgb": "3 105 161",
+     "hsl": "201.3 96.3% 32.2%",
+     "oklch": "oklch(0.50 0.12 243)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "sky-800",
+     "className": "sky-800",
+     "var": "--color-sky-800",
+     "scale": 800,
+     "hex": "#075985",
+     "rgb": "7 89 133",
+     "hsl": "201 90% 27.5%",
+     "oklch": "oklch(0.44 0.10 241)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "sky-900",
+     "className": "sky-900",
+     "var": "--color-sky-900",
+     "scale": 900,
+     "hex": "#0c4a6e",
+     "rgb": "12 74 110",
+     "hsl": "202 80.3% 23.9%",
+     "oklch": "oklch(0.39 0.08 241)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "sky-950",
+     "className": "sky-950",
+     "var": "--color-sky-950",
+     "scale": 950,
+     "hex": "#082f49",
+     "rgb": "8 47 73",
+     "hsl": "204 80.2% 15.9%",
+     "oklch": "oklch(0.29 0.06 243)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "blue",
+   "swatches": [
+    {
+     "id": "blue-50",
+     "className": "blue-50",
+     "var": "--color-blue-50",
+     "scale": 50,
+     "hex": "#eff6ff",
+     "rgb": "239 246 255",
+     "hsl": "213.8 100% 96.9%",
+     "oklch": "oklch(0.97 0.01 255)",
+     "foreground": "#000"
+    },
+    {
+     "id": "blue-100",
+     "className": "blue-100",
+     "var": "--color-blue-100",
+     "scale": 100,
+     "hex": "#dbeafe",
+     "rgb": "219 234 254",
+     "hsl": "214.3 94.6% 92.7%",
+     "oklch": "oklch(0.93 0.03 256)",
+     "foreground": "#000"
+    },
+    {
+     "id": "blue-200",
+     "className": "blue-200",
+     "var": "--color-blue-200",
+     "scale": 200,
+     "hex": "#bfdbfe",
+     "rgb": "191 219 254",
+     "hsl": "213.3 96.9% 87.3%",
+     "oklch": "oklch(0.88 0.06 254)",
+     "foreground": "#000"
+    },
+    {
+     "id": "blue-300",
+     "className": "blue-300",
+     "var": "--color-blue-300",
+     "scale": 300,
+     "hex": "#93c5fd",
+     "rgb": "147 197 253",
+     "hsl": "211.7 96.4% 78.4%",
+     "oklch": "oklch(0.81 0.10 252)",
+     "foreground": "#000"
+    },
+    {
+     "id": "blue-400",
+     "className": "blue-400",
+     "var": "--color-blue-400",
+     "scale": 400,
+     "hex": "#60a5fa",
+     "rgb": "96 165 250",
+     "hsl": "213.1 93.9% 67.8%",
+     "oklch": "oklch(0.71 0.14 255)",
+     "foreground": "#000"
+    },
+    {
+     "id": "blue-500",
+     "className": "blue-500",
+     "var": "--color-blue-500",
+     "scale": 500,
+     "hex": "#3b82f6",
+     "rgb": "59 130 246",
+     "hsl": "217.2 91.2% 59.8%",
+     "oklch": "oklch(0.62 0.19 260)",
+     "foreground": "#000"
+    },
+    {
+     "id": "blue-600",
+     "className": "blue-600",
+     "var": "--color-blue-600",
+     "scale": 600,
+     "hex": "#2563eb",
+     "rgb": "37 99 235",
+     "hsl": "221.2 83.2% 53.3%",
+     "oklch": "oklch(0.55 0.22 263)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "blue-700",
+     "className": "blue-700",
+     "var": "--color-blue-700",
+     "scale": 700,
+     "hex": "#1d4ed8",
+     "rgb": "29 78 216",
+     "hsl": "224.3 76.3% 48%",
+     "oklch": "oklch(0.49 0.22 264)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "blue-800",
+     "className": "blue-800",
+     "var": "--color-blue-800",
+     "scale": 800,
+     "hex": "#1e40af",
+     "rgb": "30 64 175",
+     "hsl": "225.9 70.7% 40.2%",
+     "oklch": "oklch(0.42 0.18 266)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "blue-900",
+     "className": "blue-900",
+     "var": "--color-blue-900",
+     "scale": 900,
+     "hex": "#1e3a8a",
+     "rgb": "30 58 138",
+     "hsl": "224.4 64.3% 32.9%",
+     "oklch": "oklch(0.38 0.14 266)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "blue-950",
+     "className": "blue-950",
+     "var": "--color-blue-950",
+     "scale": 950,
+     "hex": "#172554",
+     "rgb": "23 37 84",
+     "hsl": "226.2 57% 21%",
+     "oklch": "oklch(0.28 0.09 268)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "indigo",
+   "swatches": [
+    {
+     "id": "indigo-50",
+     "className": "indigo-50",
+     "var": "--color-indigo-50",
+     "scale": 50,
+     "hex": "#eef2ff",
+     "rgb": "238 242 255",
+     "hsl": "225.9 100% 96.7%",
+     "oklch": "oklch(0.96 0.02 272)",
+     "foreground": "#000"
+    },
+    {
+     "id": "indigo-100",
+     "className": "indigo-100",
+     "var": "--color-indigo-100",
+     "scale": 100,
+     "hex": "#e0e7ff",
+     "rgb": "224 231 255",
+     "hsl": "226.5 100% 93.9%",
+     "oklch": "oklch(0.93 0.03 273)",
+     "foreground": "#000"
+    },
+    {
+     "id": "indigo-200",
+     "className": "indigo-200",
+     "var": "--color-indigo-200",
+     "scale": 200,
+     "hex": "#c7d2fe",
+     "rgb": "199 210 254",
+     "hsl": "228 96.5% 88.8%",
+     "oklch": "oklch(0.87 0.06 274)",
+     "foreground": "#000"
+    },
+    {
+     "id": "indigo-300",
+     "className": "indigo-300",
+     "var": "--color-indigo-300",
+     "scale": 300,
+     "hex": "#a5b4fc",
+     "rgb": "165 180 252",
+     "hsl": "229.7 93.5% 81.8%",
+     "oklch": "oklch(0.79 0.10 275)",
+     "foreground": "#000"
+    },
+    {
+     "id": "indigo-400",
+     "className": "indigo-400",
+     "var": "--color-indigo-400",
+     "scale": 400,
+     "hex": "#818cf8",
+     "rgb": "129 140 248",
+     "hsl": "234.5 89.5% 73.9%",
+     "oklch": "oklch(0.68 0.16 277)",
+     "foreground": "#000"
+    },
+    {
+     "id": "indigo-500",
+     "className": "indigo-500",
+     "var": "--color-indigo-500",
+     "scale": 500,
+     "hex": "#6366f1",
+     "rgb": "99 102 241",
+     "hsl": "238.7 83.5% 66.7%",
+     "oklch": "oklch(0.59 0.20 277)",
+     "foreground": "#000"
+    },
+    {
+     "id": "indigo-600",
+     "className": "indigo-600",
+     "var": "--color-indigo-600",
+     "scale": 600,
+     "hex": "#4f46e5",
+     "rgb": "79 70 229",
+     "hsl": "243.4 75.4% 58.6%",
+     "oklch": "oklch(0.51 0.23 277)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "indigo-700",
+     "className": "indigo-700",
+     "var": "--color-indigo-700",
+     "scale": 700,
+     "hex": "#4338ca",
+     "rgb": "67 56 202",
+     "hsl": "244.5 57.9% 50.6%",
+     "oklch": "oklch(0.46 0.21 277)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "indigo-800",
+     "className": "indigo-800",
+     "var": "--color-indigo-800",
+     "scale": 800,
+     "hex": "#3730a3",
+     "rgb": "55 48 163",
+     "hsl": "243.7 54.5% 41.4%",
+     "oklch": "oklch(0.40 0.18 277)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "indigo-900",
+     "className": "indigo-900",
+     "var": "--color-indigo-900",
+     "scale": 900,
+     "hex": "#312e81",
+     "rgb": "49 46 129",
+     "hsl": "242.2 47.4% 34.3%",
+     "oklch": "oklch(0.36 0.14 279)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "indigo-950",
+     "className": "indigo-950",
+     "var": "--color-indigo-950",
+     "scale": 950,
+     "hex": "#1e1b4b",
+     "rgb": "30 27 75",
+     "hsl": "243.8 47.1% 20%",
+     "oklch": "oklch(0.26 0.09 281)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "violet",
+   "swatches": [
+    {
+     "id": "violet-50",
+     "className": "violet-50",
+     "var": "--color-violet-50",
+     "scale": 50,
+     "hex": "#f5f3ff",
+     "rgb": "245 243 255",
+     "hsl": "250 100% 97.6%",
+     "oklch": "oklch(0.97 0.02 294)",
+     "foreground": "#000"
+    },
+    {
+     "id": "violet-100",
+     "className": "violet-100",
+     "var": "--color-violet-100",
+     "scale": 100,
+     "hex": "#ede9fe",
+     "rgb": "237 233 254",
+     "hsl": "251.4 91.3% 95.5%",
+     "oklch": "oklch(0.94 0.03 295)",
+     "foreground": "#000"
+    },
+    {
+     "id": "violet-200",
+     "className": "violet-200",
+     "var": "--color-violet-200",
+     "scale": 200,
+     "hex": "#ddd6fe",
+     "rgb": "221 214 254",
+     "hsl": "250.5 95.2% 91.8%",
+     "oklch": "oklch(0.89 0.05 293)",
+     "foreground": "#000"
+    },
+    {
+     "id": "violet-300",
+     "className": "violet-300",
+     "var": "--color-violet-300",
+     "scale": 300,
+     "hex": "#c4b5fd",
+     "rgb": "196 181 253",
+     "hsl": "252.5 94.7% 85.1%",
+     "oklch": "oklch(0.81 0.10 294)",
+     "foreground": "#000"
+    },
+    {
+     "id": "violet-400",
+     "className": "violet-400",
+     "var": "--color-violet-400",
+     "scale": 400,
+     "hex": "#a78bfa",
+     "rgb": "167 139 250",
+     "hsl": "255.1 91.7% 76.3%",
+     "oklch": "oklch(0.71 0.16 294)",
+     "foreground": "#000"
+    },
+    {
+     "id": "violet-500",
+     "className": "violet-500",
+     "var": "--color-violet-500",
+     "scale": 500,
+     "hex": "#8b5cf6",
+     "rgb": "139 92 246",
+     "hsl": "258.3 89.5% 66.3%",
+     "oklch": "oklch(0.61 0.22 293)",
+     "foreground": "#000"
+    },
+    {
+     "id": "violet-600",
+     "className": "violet-600",
+     "var": "--color-violet-600",
+     "scale": 600,
+     "hex": "#7c3aed",
+     "rgb": "124 58 237",
+     "hsl": "262.1 83.3% 57.8%",
+     "oklch": "oklch(0.54 0.25 293)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "violet-700",
+     "className": "violet-700",
+     "var": "--color-violet-700",
+     "scale": 700,
+     "hex": "#6d28d9",
+     "rgb": "109 40 217",
+     "hsl": "263.4 70% 50.4%",
+     "oklch": "oklch(0.49 0.24 293)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "violet-800",
+     "className": "violet-800",
+     "var": "--color-violet-800",
+     "scale": 800,
+     "hex": "#5b21b6",
+     "rgb": "91 33 182",
+     "hsl": "263.4 69.3% 42.2%",
+     "oklch": "oklch(0.43 0.21 293)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "violet-900",
+     "className": "violet-900",
+     "var": "--color-violet-900",
+     "scale": 900,
+     "hex": "#4c1d95",
+     "rgb": "76 29 149",
+     "hsl": "263.5 67.4% 34.9%",
+     "oklch": "oklch(0.38 0.18 294)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "violet-950",
+     "className": "violet-950",
+     "var": "--color-violet-950",
+     "scale": 950,
+     "hex": "#1e1b4b",
+     "rgb": "46 16 101",
+     "hsl": "261.2 72.6% 22.9%",
+     "oklch": "oklch(0.28 0.14 291)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "purple",
+   "swatches": [
+    {
+     "id": "purple-50",
+     "className": "purple-50",
+     "var": "--color-purple-50",
+     "scale": 50,
+     "hex": "#faf5ff",
+     "rgb": "250 245 255",
+     "hsl": "270 100% 98%",
+     "oklch": "oklch(0.98 0.01 308)",
+     "foreground": "#000"
+    },
+    {
+     "id": "purple-100",
+     "className": "purple-100",
+     "var": "--color-purple-100",
+     "scale": 100,
+     "hex": "#f3e8ff",
+     "rgb": "243 232 255",
+     "hsl": "268.7 100% 95.5%",
+     "oklch": "oklch(0.95 0.03 307)",
+     "foreground": "#000"
+    },
+    {
+     "id": "purple-200",
+     "className": "purple-200",
+     "var": "--color-purple-200",
+     "scale": 200,
+     "hex": "#e9d5ff",
+     "rgb": "233 213 255",
+     "hsl": "268.6 100% 91.8%",
+     "oklch": "oklch(0.90 0.06 307)",
+     "foreground": "#000"
+    },
+    {
+     "id": "purple-300",
+     "className": "purple-300",
+     "var": "--color-purple-300",
+     "scale": 300,
+     "hex": "#d8b4fe",
+     "rgb": "216 180 254",
+     "hsl": "269.2 97.4% 85.1%",
+     "oklch": "oklch(0.83 0.11 306)",
+     "foreground": "#000"
+    },
+    {
+     "id": "purple-400",
+     "className": "purple-400",
+     "var": "--color-purple-400",
+     "scale": 400,
+     "hex": "#c084fc",
+     "rgb": "192 132 252",
+     "hsl": "270 95.2% 75.3%",
+     "oklch": "oklch(0.72 0.18 306)",
+     "foreground": "#000"
+    },
+    {
+     "id": "purple-500",
+     "className": "purple-500",
+     "var": "--color-purple-500",
+     "scale": 500,
+     "hex": "#a855f7",
+     "rgb": "168 85 247",
+     "hsl": "270.7 91% 65.1%",
+     "oklch": "oklch(0.63 0.23 304)",
+     "foreground": "#000"
+    },
+    {
+     "id": "purple-600",
+     "className": "purple-600",
+     "var": "--color-purple-600",
+     "scale": 600,
+     "hex": "#9333ea",
+     "rgb": "147 51 234",
+     "hsl": "271.5 81.3% 55.9%",
+     "oklch": "oklch(0.56 0.25 302)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "purple-700",
+     "className": "purple-700",
+     "var": "--color-purple-700",
+     "scale": 700,
+     "hex": "#7e22ce",
+     "rgb": "126 34 206",
+     "hsl": "272.1 71.7% 47.1%",
+     "oklch": "oklch(0.50 0.24 302)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "purple-800",
+     "className": "purple-800",
+     "var": "--color-purple-800",
+     "scale": 800,
+     "hex": "#6b21a8",
+     "rgb": "107 33 168",
+     "hsl": "272.9 67.2% 39.4%",
+     "oklch": "oklch(0.44 0.20 304)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "purple-900",
+     "className": "purple-900",
+     "var": "--color-purple-900",
+     "scale": 900,
+     "hex": "#581c87",
+     "rgb": "88 28 135",
+     "hsl": "273.6 65.6% 32%",
+     "oklch": "oklch(0.38 0.17 305)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "purple-950",
+     "className": "purple-950",
+     "var": "--color-purple-950",
+     "scale": 950,
+     "hex": "#3b0764",
+     "rgb": "59 7 100",
+     "hsl": "273.5 86.9% 21%",
+     "oklch": "oklch(0.29 0.14 303)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "fuchsia",
+   "swatches": [
+    {
+     "id": "fuchsia-50",
+     "className": "fuchsia-50",
+     "var": "--color-fuchsia-50",
+     "scale": 50,
+     "hex": "#fdf4ff",
+     "rgb": "253 244 255",
+     "hsl": "289.1 100% 97.8%",
+     "oklch": "oklch(0.98 0.02 320)",
+     "foreground": "#000"
+    },
+    {
+     "id": "fuchsia-100",
+     "className": "fuchsia-100",
+     "var": "--color-fuchsia-100",
+     "scale": 100,
+     "hex": "#fae8ff",
+     "rgb": "250 232 255",
+     "hsl": "287 100% 95.5%",
+     "oklch": "oklch(0.95 0.04 319)",
+     "foreground": "#000"
+    },
+    {
+     "id": "fuchsia-200",
+     "className": "fuchsia-200",
+     "var": "--color-fuchsia-200",
+     "scale": 200,
+     "hex": "#f5d0fe",
+     "rgb": "245 208 254",
+     "hsl": "288.3 95.8% 90.6%",
+     "oklch": "oklch(0.90 0.07 320)",
+     "foreground": "#000"
+    },
+    {
+     "id": "fuchsia-300",
+     "className": "fuchsia-300",
+     "var": "--color-fuchsia-300",
+     "scale": 300,
+     "hex": "#f0abfc",
+     "rgb": "240 171 252",
+     "hsl": "291.1 93.1% 82.9%",
+     "oklch": "oklch(0.83 0.13 321)",
+     "foreground": "#000"
+    },
+    {
+     "id": "fuchsia-400",
+     "className": "fuchsia-400",
+     "var": "--color-fuchsia-400",
+     "scale": 400,
+     "hex": "#e879f9",
+     "rgb": "232 121 249",
+     "hsl": "292 91.4% 72.5%",
+     "oklch": "oklch(0.75 0.21 322)",
+     "foreground": "#000"
+    },
+    {
+     "id": "fuchsia-500",
+     "className": "fuchsia-500",
+     "var": "--color-fuchsia-500",
+     "scale": 500,
+     "hex": "#d946ef",
+     "rgb": "217 70 239",
+     "hsl": "292.2 84.1% 60.6%",
+     "oklch": "oklch(0.67 0.26 322)",
+     "foreground": "#000"
+    },
+    {
+     "id": "fuchsia-600",
+     "className": "fuchsia-600",
+     "var": "--color-fuchsia-600",
+     "scale": 600,
+     "hex": "#c026d3",
+     "rgb": "192 38 211",
+     "hsl": "293.4 69.5% 48.8%",
+     "oklch": "oklch(0.59 0.26 323)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "fuchsia-700",
+     "className": "fuchsia-700",
+     "var": "--color-fuchsia-700",
+     "scale": 700,
+     "hex": "#a21caf",
+     "rgb": "162 28 175",
+     "hsl": "294.7 72.4% 39.8%",
+     "oklch": "oklch(0.52 0.23 324)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "fuchsia-800",
+     "className": "fuchsia-800",
+     "var": "--color-fuchsia-800",
+     "scale": 800,
+     "hex": "#86198f",
+     "rgb": "134 25 143",
+     "hsl": "295.4 70.2% 32.9%",
+     "oklch": "oklch(0.45 0.19 325)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "fuchsia-900",
+     "className": "fuchsia-900",
+     "var": "--color-fuchsia-900",
+     "scale": 900,
+     "hex": "#701a75",
+     "rgb": "112 26 117",
+     "hsl": "296.7 63.6% 28%",
+     "oklch": "oklch(0.40 0.16 326)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "fuchsia-950",
+     "className": "fuchsia-950",
+     "var": "--color-fuchsia-950",
+     "scale": 950,
+     "hex": "#4a044e",
+     "rgb": "74 4 78",
+     "hsl": "296.8 90.2% 16.1%",
+     "oklch": "oklch(0.29 0.13 326)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "pink",
+   "swatches": [
+    {
+     "id": "pink-50",
+     "className": "pink-50",
+     "var": "--color-pink-50",
+     "scale": 50,
+     "hex": "#fdf2f8",
+     "rgb": "253 242 248",
+     "hsl": "327.3 73.3% 97.1%",
+     "oklch": "oklch(0.97 0.01 343)",
+     "foreground": "#000"
+    },
+    {
+     "id": "pink-100",
+     "className": "pink-100",
+     "var": "--color-pink-100",
+     "scale": 100,
+     "hex": "#fce7f3",
+     "rgb": "252 231 243",
+     "hsl": "325.7 77.8% 94.7%",
+     "oklch": "oklch(0.95 0.03 342)",
+     "foreground": "#000"
+    },
+    {
+     "id": "pink-200",
+     "className": "pink-200",
+     "var": "--color-pink-200",
+     "scale": 200,
+     "hex": "#fbcfe8",
+     "rgb": "251 207 232",
+     "hsl": "325.9 84.6% 89.8%",
+     "oklch": "oklch(0.90 0.06 343)",
+     "foreground": "#000"
+    },
+    {
+     "id": "pink-300",
+     "className": "pink-300",
+     "var": "--color-pink-300",
+     "scale": 300,
+     "hex": "#f9a8d4",
+     "rgb": "249 168 212",
+     "hsl": "327.4 87.1% 81.8%",
+     "oklch": "oklch(0.82 0.11 346)",
+     "foreground": "#000"
+    },
+    {
+     "id": "pink-400",
+     "className": "pink-400",
+     "var": "--color-pink-400",
+     "scale": 400,
+     "hex": "#f472b6",
+     "rgb": "244 114 182",
+     "hsl": "328.6 85.5% 70.2%",
+     "oklch": "oklch(0.73 0.18 350)",
+     "foreground": "#000"
+    },
+    {
+     "id": "pink-500",
+     "className": "pink-500",
+     "var": "--color-pink-500",
+     "scale": 500,
+     "hex": "#ec4899",
+     "rgb": "236 72 153",
+     "hsl": "330.4 81.2% 60.4%",
+     "oklch": "oklch(0.66 0.21 354)",
+     "foreground": "#000"
+    },
+    {
+     "id": "pink-600",
+     "className": "pink-600",
+     "var": "--color-pink-600",
+     "scale": 600,
+     "hex": "#db2777",
+     "rgb": "219 39 119",
+     "hsl": "333.3 71.4% 50.6%",
+     "oklch": "oklch(0.59 0.22 1)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "pink-700",
+     "className": "pink-700",
+     "var": "--color-pink-700",
+     "scale": 700,
+     "hex": "#be185d",
+     "rgb": "190 24 93",
+     "hsl": "335.1 77.6% 42%",
+     "oklch": "oklch(0.52 0.20 4)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "pink-800",
+     "className": "pink-800",
+     "var": "--color-pink-800",
+     "scale": 800,
+     "hex": "#9d174d",
+     "rgb": "157 23 77",
+     "hsl": "335.8 74.4% 35.3%",
+     "oklch": "oklch(0.46 0.17 4)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "pink-900",
+     "className": "pink-900",
+     "var": "--color-pink-900",
+     "scale": 900,
+     "hex": "#831843",
+     "rgb": "131 24 67",
+     "hsl": "335.9 69% 30.4%",
+     "oklch": "oklch(0.41 0.14 2)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "pink-950",
+     "className": "pink-950",
+     "var": "--color-pink-950",
+     "scale": 950,
+     "hex": "#500724",
+     "rgb": "80 7 36",
+     "hsl": "336.2 83.9% 17.1%",
+     "oklch": "oklch(0.28 0.10 4)",
+     "foreground": "#fff"
+    }
+   ]
+  },
+  {
+   "name": "rose",
+   "swatches": [
+    {
+     "id": "rose-50",
+     "className": "rose-50",
+     "var": "--color-rose-50",
+     "scale": 50,
+     "hex": "#fff1f2",
+     "rgb": "255 241 242",
+     "hsl": "355.7 100% 97.3%",
+     "oklch": "oklch(0.97 0.02 12)",
+     "foreground": "#000"
+    },
+    {
+     "id": "rose-100",
+     "className": "rose-100",
+     "var": "--color-rose-100",
+     "scale": 100,
+     "hex": "#ffe4e6",
+     "rgb": "255 228 230",
+     "hsl": "355.6 100% 94.7%",
+     "oklch": "oklch(0.94 0.03 13)",
+     "foreground": "#000"
+    },
+    {
+     "id": "rose-200",
+     "className": "rose-200",
+     "var": "--color-rose-200",
+     "scale": 200,
+     "hex": "#fecdd3",
+     "rgb": "254 205 211",
+     "hsl": "352.7 96.1% 90%",
+     "oklch": "oklch(0.89 0.06 10)",
+     "foreground": "#000"
+    },
+    {
+     "id": "rose-300",
+     "className": "rose-300",
+     "var": "--color-rose-300",
+     "scale": 300,
+     "hex": "#fda4af",
+     "rgb": "253 164 175",
+     "hsl": "352.6 95.7% 81.8%",
+     "oklch": "oklch(0.81 0.11 12)",
+     "foreground": "#000"
+    },
+    {
+     "id": "rose-400",
+     "className": "rose-400",
+     "var": "--color-rose-400",
+     "scale": 400,
+     "hex": "#fb7185",
+     "rgb": "251 113 133",
+     "hsl": "351.3 94.5% 71.4%",
+     "oklch": "oklch(0.72 0.17 13)",
+     "foreground": "#000"
+    },
+    {
+     "id": "rose-500",
+     "className": "rose-500",
+     "var": "--color-rose-500",
+     "scale": 500,
+     "hex": "#f43f5e",
+     "rgb": "244 63 94",
+     "hsl": "349.7 89.2% 60.2%",
+     "oklch": "oklch(0.65 0.22 16)",
+     "foreground": "#000"
+    },
+    {
+     "id": "rose-600",
+     "className": "rose-600",
+     "var": "--color-rose-600",
+     "scale": 600,
+     "hex": "#e11d48",
+     "rgb": "225 29 72",
+     "hsl": "346.8 77.2% 49.8%",
+     "oklch": "oklch(0.59 0.22 18)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "rose-700",
+     "className": "rose-700",
+     "var": "--color-rose-700",
+     "scale": 700,
+     "hex": "#be123c",
+     "rgb": "190 18 60",
+     "hsl": "345.3 82.7% 40.8%",
+     "oklch": "oklch(0.51 0.20 17)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "rose-800",
+     "className": "rose-800",
+     "var": "--color-rose-800",
+     "scale": 800,
+     "hex": "#9f1239",
+     "rgb": "159 18 57",
+     "hsl": "343.4 79.7% 34.7%",
+     "oklch": "oklch(0.45 0.17 14)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "rose-900",
+     "className": "rose-900",
+     "var": "--color-rose-900",
+     "scale": 900,
+     "hex": "#881337",
+     "rgb": "136 19 55",
+     "hsl": "341.5 75.5% 30.4%",
+     "oklch": "oklch(0.41 0.15 10)",
+     "foreground": "#fff"
+    },
+    {
+     "id": "rose-950",
+     "className": "rose-950",
+     "var": "--color-rose-950",
+     "scale": 950,
+     "hex": "#4c0519",
+     "rgb": "76 5 25",
+     "hsl": "343.1 87.7% 15.9%",
+     "oklch": "oklch(0.27 0.10 12)",
+     "foreground": "#fff"
+    }
+   ]
+  }
+ ]
+}

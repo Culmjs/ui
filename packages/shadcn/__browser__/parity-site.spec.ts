@@ -10,8 +10,13 @@ import { join } from 'node:path'
 import { openPage, serveDir, type Page } from '@culmjs/ui-base'
 
 const ROOT = join(import.meta.dirname, '../../..')
-const names = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/names.json'), 'utf8')) as { counts: { byStatus: Record<string, number> }; rows: { shadcn: string; section: string; page: string; status: string }[] }
-const file = (section: string, slug: string) => (section === 'components' ? `components/${slug}.html` : section === 'ai-elements' ? `ai-elements/${slug}.html` : section === 'other-docs' ? `docs/${slug}.html` : `${slug}.html`)
+const names = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/names.json'), 'utf8')) as { counts: { byStatus: Record<string, number> }; rows: { shadcn: string; kind: string; section: string; page: string; heading: string; order: number; status: string }[] }
+const slug = (s: string) => s.replace(/\s+/g, '-')
+type R = (typeof names.rows)[number]
+const file = (r: R) => (r.section === 'components' ? `docs/components/${r.page}/` : r.section === 'ai-elements' ? `docs/ai-elements/${r.page}/` : r.section === 'other-docs' ? `docs/${r.page}/` : r.section === 'blocks' ? 'blocks/' : /* blocks are on many pages and none is built: the browser spec never asks */ r.section === 'charts' ? `charts/${slug(r.heading)}/` : r.section === 'themes' ? 'themes/' : `create/${r.page}/`)
+const STYLES = ['new-york', 'nova', 'rhea']
+/** The example a built row draws (a component's page draws its first example). */
+const frameName = (r: R) => (r.kind === 'component' ? names.rows.filter((x) => x.kind === 'preview' && x.section === r.section && x.page === r.page).sort((a, b) => a.order - b.order)[0].shadcn : r.shadcn)
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 // Installed before the page loads, so it runs in every frame too: console.error calls, uncaught errors and failed loads (img, link, script).
@@ -73,7 +78,7 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
     await shoot('index.png', 2300)
 
     // every page with a built cell: its frames
-    const pages = [...new Set(names.rows.filter((r) => r.status === 'have').map((r) => file(r.section, r.page)))]
+    const pages = [...new Set(names.rows.filter((r) => r.status === 'have').map(file))]
     let frames = 0
     for (const p of pages) {
       await go(p)
@@ -92,19 +97,57 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
       }
       // the cells on the page are the map's rows of that page
       const onPage = await cdp.eval<number>(`document.querySelectorAll('article.cell').length`)
-      assert.equal(onPage, names.rows.filter((r) => file(r.section, r.page) === p).length, `${p}: its cell count`)
+      assert.equal(onPage, names.rows.filter((r) => file(r) === p).length, `${p}: its cell count`)
       assert.deepEqual(await cdp.eval('window.__errs'), [], `${p}: the page itself logged errors`)
-      if (p === 'components/accordion.html') await shoot('accordion.png', 1500)
-      if (p === 'components/alert-dialog.html') await shoot('alert-dialog.png', 2300)
-      if (p === 'components/button.html') await shoot('button.png', 1900)
+      if (p === 'docs/components/accordion/') await shoot('accordion.png', 1500)
+      if (p === 'docs/components/alert-dialog/') await shoot('alert-dialog.png', 2300)
+      if (p === 'docs/components/button/') await shoot('button.png', 1900)
     }
     if (shots) {
-      for (const [p, name] of [['direction.html', 'direction.png'], ['docs/utils/shimmer.html', 'shimmer.png']] as const) {
-        await go(p.startsWith('docs') ? p : `components/${p}`)
+      for (const [p, name] of [['docs/components/direction/', 'direction.png'], ['docs/utils/shimmer/', 'shimmer.png']] as const) {
+        await go(p)
         await loadFrames()
         await shoot(name, 1600)
       }
     }
+    // a frame is its own page in every style: each built example loads in New York, Nova and Rhea with no error
+    const names2 = [...new Set(names.rows.filter((r) => r.status === 'have').map(frameName))]
+    for (const st of STYLES) for (const n of names2) {
+      await go(`view/${st}/${n}/`)
+      assert.ok(await cdp.eval<boolean>(`!!document.querySelector('main')`), `/view/${st}/${n}/ is not a Culm page`)
+      assert.deepEqual(await cdp.eval('window.__errs'), [], `/view/${st}/${n}/ logged errors`)
+    }
+
+    // the picker: Nova draws a shorter button than New York, a theme repaints the frame, a style the kit has not drawn says so, and the pick is kept
+    const frame = (name: string) => `document.querySelector('article[data-frame="${name}"] iframe')`
+    const pickSet = (k: string, v: string) => cdp.eval(`(() => { const s = document.getElementById('pick-${k}'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event('change')) })()`)
+    const buttonOf = (name: string) => cdp.eval<{ src: string; h: number; bg: string } | null>(`(() => { const f = ${frame(name)}; const b = f?.contentDocument?.querySelector('main button, main a'); return b ? { src: f.src, h: Math.round(b.getBoundingClientRect().height), bg: getComputedStyle(b).backgroundColor } : null })()`)
+    const until = async <T,>(read: () => Promise<T>, ok: (v: T) => boolean) => { let v = await read(); for (let i = 0; i < 100 && !ok(v); i++) { await wait(50); v = await read() } return v }
+    await go('docs/components/button/')
+    await loadFrames()
+    const ny = await until(() => buttonOf('button-default'), (v) => !!v)
+    assert.ok(ny?.src.endsWith('/view/nova/button-default/'), 'the default button is shown in Nova, as shadcn shows it')
+    await pickSet('style', 'new-york')
+    const ny2 = await until(() => buttonOf('button-default'), (v) => !!v && v.src.includes('/view/new-york/'))
+    assert.ok(ny2 && ny2.src.endsWith('/view/new-york/button-default/'), 'the picker moved the frame to the New York build')
+    await pickSet('style', 'nova')
+    const nova = await until(() => buttonOf('button-default'), (v) => !!v && v.src.includes('/view/nova/'))
+    assert.ok(nova && ny2 && nova.h < ny2.h, `a Nova button (${nova?.h} px) is not shorter than a New York one (${ny2?.h} px)`)
+    assert.equal(await cdp.eval<string>(`document.querySelector('article[data-frame="button-default"] .pickcap').textContent`), 'Built in Nova.', 'the caption of a converted block (CONVERTED, W0.4) says it is built in Nova')
+    await pickSet('theme', 'shadcn-zinc')
+    const zinc = await until(() => buttonOf('button-default'), (v) => !!v && v.bg !== nova.bg)
+    assert.notEqual(zinc?.bg, nova.bg, 'a theme did not repaint the frame')
+    await pickSet('scheme', 'dark')
+    assert.equal(await until(() => cdp.eval<string>(`${frame('button-default')}.contentDocument.querySelector('.s-site').className`), (c) => c.includes('s-scheme-dark')).then((c) => c.includes('s-scheme-dark')), true, 'the mode did not switch the frame to dark')
+    await go('docs/components/alert/') // another page: the pick is kept
+    assert.equal(await cdp.eval<string>(`document.getElementById('pick-style').value + '/' + document.getElementById('pick-theme').value + '/' + document.getElementById('pick-scheme').value`), 'nova/shadcn-zinc/dark')
+    await loadFrames()
+    const cellOf = await cdp.eval<{ picked: string | null; text: string; src: string }>(`(() => { const c = document.querySelector('article[data-frame="alert-destructive"]'); return { picked: c.dataset.picked ?? null, text: c.querySelector('.pickcap').textContent, src: c.querySelector('iframe').src } })()`)
+    assert.ok(cellOf.src.endsWith('/view/nova/alert-destructive/'))
+    assert.equal(cellOf.picked, 'other', 'an alert not drawn in Nova looks like a built one')
+    assert.match(cellOf.text, /Not built in Nova yet/)
+    await cdp.eval(`localStorage.removeItem('culm-parity-pick')`)
+
     const haveCells = names.rows.filter((r) => r.status === 'have').length
     assert.ok(frames >= haveCells, `${frames} frames seen on the ${pages.length} pages with a built cell; ${haveCells} cells are built`)
     console.log(`parity site: ${pages.length} pages, ${frames} frames loaded with no error, ${haveCells} built cells`)
