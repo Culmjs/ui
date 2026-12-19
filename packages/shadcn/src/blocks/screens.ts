@@ -74,7 +74,8 @@ export function partsOf(style: StyleName) {
     tree.id = 'card'
     tree.name = 'Card'
     tree.style = { ...tree.style, base: { ...tree.style!.base, padding: 0, overflow: 'clip' } }
-    tree.children = [{ id: 'content', kind: 'column', name: 'Content', slot: {}, children: [{ id: 'grid', kind: 'grid', name: 'Grid', slot: {}, style: { base: { columns: [{ fr: 1 }, { fr: 1 }] }, md: { columns: [{ fr: 1 }] }, phone: { columns: [{ fr: 1 }] } }, children }] }]
+    // the grid is the card's only child (shadcn's CardContent is a grid of its own): one level less, a page nests at most 12 deep
+    tree.children = [{ id: 'grid', kind: 'grid', name: 'Grid', slot: {}, style: { base: { columns: [{ fr: 1 }, { fr: 1 }] }, md: { columns: [{ fr: 1 }] }, phone: { columns: [{ fr: 1 }] } }, children }]
     return tree
   }
 
@@ -223,8 +224,8 @@ const providerSettings = (id: string, key: string, label: string, how: 'button' 
   address(`${key}Link`, `${label} address`, `${id}.props.link`),
 ]
 const imageSettings = (): Setting[] => [
-  { key: 'image', label: 'Image address', type: 'text', actions: [{ do: 'set', path: 'image.props.src', unsetWhenEmpty: true }] },
-  word('imageAlt', 'Image description', 'image.props.alt'),
+  { key: 'src', label: 'Image address', type: 'text', actions: [{ do: 'set', path: 'image.props.src', unsetWhenEmpty: true }] },
+  word('alt', 'Image description', 'image.props.alt'),
 ]
 
 const guide = (what: string, settings: string) => `shadcn's ${what} Settings: ${settings}. ${CONNECT}`
@@ -276,7 +277,7 @@ export const login01Kit = make(
 )
 
 export const login02Kit = make(
-  'login-02', 'Login 02', 'login-02: two columns, the form with a logo and GitHub on one, a picture on the other.', 'the words, the links (forgot, signup, github), image and imageAlt',
+  'login-02', 'Login 02', 'login-02: two columns, the form with a logo and GitHub on one, a picture on the other.', 'the words, the links (forgot, signup, github), src and alt',
   (p) =>
     p.split([
       p.column('left', 'Form side', { padding: 40, gap: 16 }, [
@@ -328,11 +329,10 @@ export const login03Kit = make(
 )
 
 export const login04Kit = make(
-  'login-04', 'Login 04', 'login-04: a muted page, a card of the form and a picture, three icon providers, and the terms.', 'the words, the links (forgot, signup, terms, privacy), image and imageAlt',
+  'login-04', 'Login 04', 'login-04: a muted page, a card of the form and a picture, three icon providers, and the terms.', 'the words, the links (forgot, signup, terms, privacy), src and alt',
   (p) =>
     p.frame({ column: true, bg: 'muted' }, [
       p.narrow('column', 384, [
-        p.column('wrap', 'Form', { width: 'fill', gap: 24 }, [
           p.splitCard([
             p.form(
               [
@@ -349,8 +349,7 @@ export const login04Kit = make(
             p.photo('md'),
           ]),
           p.terms(),
-        ]),
-      ], { wide: 896 }),
+      ], { wide: 896, gap: 24 }),
     ]),
   [...account(), ...emailPassword, submitSetting, ...appleGoogleMeta(), ...promptSettings('signup', 'signup', 'Sign up'), ...termsSettings(), ...imageSettings()],
 )
@@ -405,7 +404,7 @@ export const signup01Kit = make(
 )
 
 export const signup02Kit = make(
-  'signup-02', 'Signup 02', 'signup-02: two columns, the sign-up form with a logo and GitHub on one, a picture on the other.', 'the words, the links (signin, github), image and imageAlt',
+  'signup-02', 'Signup 02', 'signup-02: two columns, the sign-up form with a logo and GitHub on one, a picture on the other.', 'the words, the links (signin, github), src and alt',
   (p) =>
     p.split([
       p.column('left', 'Form side', { padding: 40, gap: 16 }, [
@@ -453,11 +452,10 @@ export const signup03Kit = make(
 )
 
 export const signup04Kit = make(
-  'signup-04', 'Signup 04', 'signup-04: a muted page, a card of the sign-up form and a picture, three icon providers, and the terms.', 'the words, the links (signin, terms, privacy), image and imageAlt',
+  'signup-04', 'Signup 04', 'signup-04: a muted page, a card of the sign-up form and a picture, three icon providers, and the terms.', 'the words, the links (signin, terms, privacy), src and alt',
   (p) =>
     p.frame({ column: true, bg: 'muted' }, [
       p.narrow('column', 384, [
-        p.column('wrap', 'Form', { width: 'fill', gap: 24 }, [
           p.splitCard([
             p.form(
               [
@@ -474,8 +472,7 @@ export const signup04Kit = make(
             p.photo('md'),
           ]),
           p.terms(),
-        ]),
-      ], { wide: 896 }),
+      ], { wide: 896, gap: 24 }),
     ]),
   [...account(), word('emailLabel', 'Email label', 'email.props.label'), word('emailNote', 'Email note', 'emailnote.props.runs'), word('passwordLabel', 'Password label', 'password.props.label'), word('confirmLabel', 'Confirm label', 'confirm.props.label'), word('passwordNote', 'Password note', 'passwordnote.props.runs'), submitSetting, ...appleGoogleMeta(), ...promptSettings('signin', 'signin', 'Sign in'), ...termsSettings(), ...imageSettings()],
 )

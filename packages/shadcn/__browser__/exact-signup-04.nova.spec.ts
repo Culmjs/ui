@@ -5,7 +5,7 @@ import { PLACEHOLDER } from './photo.ts'
 screenSuite('nova', 'signup-04', {
   parts: ['email', 'password', 'submit', 'provider', 'prompt'],
   photo: true,
-  set: [['image', PLACEHOLDER]],
+  set: [['src', PLACEHOLDER]],
   todos: [TODO_NEW_PASSWORD, TODO_PROVIDER_LINK],
   pins: {},
 })

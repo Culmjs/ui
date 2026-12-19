@@ -327,7 +327,16 @@ test('css bytes per page: the empty page and each block alone are pinned', () =>
 // The screens (login-01 to signup-05) are whole pages: each is measured alone in each style, not paired with the other blocks (a pair with a screen is not a page anyone builds), and so is not in IDS.
 // The method is cssBytes' (the plain look, the style's own plug-in): New York, Nova, Rhea.
 const SCREEN_BYTES: Record<string, [number, number, number]> = {
-  'shadcn.login-01': [0, 0, 0],
+  'shadcn.login-01': [9200, 9496, 9192],
+  'shadcn.login-02': [10717, 10876, 10468],
+  'shadcn.login-03': [10581, 10773, 10439],
+  'shadcn.login-04': [10950, 11119, 10817],
+  'shadcn.login-05': [9496, 9736, 9296],
+  'shadcn.signup-01': [8870, 9166, 8862],
+  'shadcn.signup-02': [10387, 10565, 10044],
+  'shadcn.signup-03': [8962, 8999, 8705],
+  'shadcn.signup-04': [10994, 11179, 10846],
+  'shadcn.signup-05': [9496, 9736, 9296],
 }
 test('css bytes per page: each screen alone, in each style, is pinned and under the ceiling', () => {
   const by = (style: 'new-york' | 'nova' | 'rhea', id: string): number => {

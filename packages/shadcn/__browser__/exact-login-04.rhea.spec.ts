@@ -5,7 +5,7 @@ import { PLACEHOLDER } from './photo.ts'
 screenSuite('rhea', 'login-04', {
   parts: ['email', 'password', 'submit', 'provider', 'forgot', 'prompt'],
   photo: true,
-  set: [['image', PLACEHOLDER]],
+  set: [['src', PLACEHOLDER]],
   todos: [TODO_FIELD_LABEL_END, TODO_PROVIDER_LINK],
   pins: {},
 })

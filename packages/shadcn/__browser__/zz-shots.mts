@@ -14,7 +14,7 @@ for (const name of Object.keys(SCREEN_KITS)) {
   const reg: any = createRegistry(); const plugin = makePlugin(style as any); reg.use(plugin)
   const site: any = emptySite('Ada', plugin.looks!.find((l: any) => l.id === 'shadcn-neutral')!)
   let root: any = (insertBlock(reg, `shadcn.${name}`, 'default', 'x1') as any).root
-  if (name.match(/-0[24]$/) ) { const s: any = applySetting(reg, root, 'image', 'https://photo.test/p.png'); root = s.root }
+  if (name.match(/-0[24]$/) ) { const s: any = applySetting(reg, root, 'src', 'https://photo.test/p.png'); root = s.root }
   site.pages[0].root.style = { base: {} }; site.pages[0].root.children = [root]
   const html = (compilePage(site, 'home', { registry: reg }) as any).html.replaceAll('https://photo.test/p.png', photo)
   const srv = createServer((_q, r) => r.writeHead(200, { 'content-type': 'text/html' }).end(html))

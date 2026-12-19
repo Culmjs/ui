@@ -79,7 +79,7 @@ test('login-01: the password row is a label word and a link in a row, and a fiel
 })
 
 test('the addresses, words and the image are settings', () => {
-  const html = page('new-york', 'login-02', [['forgot', { url: 'https://example.com/reset' }], ['signup', { url: 'https://example.com/signup' }], ['submit', 'Sign in'], ['githubLabel', 'Continue with GitHub'], ['githubLink', { url: 'https://example.com/github' }], ['passwordLabel', 'Mot de passe'], ['passwordName', 'Mot de passe'], ['forgotLabel', 'Oublié ?'], ['signupPrompt', 'Pas de compte ?'], ['image', 'https://example.com/p.png'], ['imageAlt', 'Une image']])
+  const html = page('new-york', 'login-02', [['forgot', { url: 'https://example.com/reset' }], ['signup', { url: 'https://example.com/signup' }], ['submit', 'Sign in'], ['githubLabel', 'Continue with GitHub'], ['githubLink', { url: 'https://example.com/github' }], ['passwordLabel', 'Mot de passe'], ['passwordName', 'Mot de passe'], ['forgotLabel', 'Oublié ?'], ['signupPrompt', 'Pas de compte ?'], ['src', 'https://example.com/p.png'], ['alt', 'Une image']])
   assert.match(html, /href="https:\/\/example\.com\/reset">Oublié \?/)
   assert.match(html, /href="https:\/\/example\.com\/signup">Sign up/)
   assert.match(html, />Sign in<\/button>/)
