@@ -431,18 +431,21 @@ ${cell('icon', false)}
 }
 
 const PHOTO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgNDAwIDIwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNlMTFkNDgiLz48cmVjdCB4PSIxMDAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMTZhMzRhIi8+PHJlY3QgeD0iMjAwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzI1NjNlYiIvPjxyZWN0IHg9IjMwMCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNlYWIzMDgiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxMDAiIHI9IjYwIiBmaWxsPSIjZmZmZmZmIi8+PC9zdmc+'
+const LONG_TITLE = 'A very long project update title that goes on and on until it has to wrap onto a second line'
 PAGES.item = {
   note: `The icon is the svg Culm draws for \`mail\` (1em): \`size-5\` in the default media (that variant sets no size), the style's own size in the icon media. The picture is aspect-ratio.html's 400 x 200 SVG data URI. The action is button.html's default variant as a <button>.
-     Children of a flex flex-col gap-4 p-6 column, in order: 1 default variant; 2 outline; 3 muted (all at size default with the icon media); 4 outline at size sm; 5 outline with the default media; 6 outline with the image media; 7 the link form (an <a>, outline, no action).`,
+     Children of a flex flex-col gap-4 p-6 column, in order: 1 default variant; 2 outline; 3 muted (all at size default with the icon media); 4 outline at size sm; 5 outline with the default media; 6 outline with the image media; 7 the link form (an <a>, outline, no action);
+     8 outline at size sm with the image media; 9 outline with a long title (a 92-character one: ItemTitle is \`flex\`, so the clamp of the style's css never applies and the title wraps); 10 outline at size xs with the icon media; 11 outline at size xs with the image media.`,
   page: (of, head) => {
     const i = of('item')
     const media = (variant: string, inner: string) => `<div data-slot="item-media" data-variant="${variant}" class="${i.cva('itemMediaVariants', { variant })}">${inner}</div>`
-    const body = `<div data-slot="item-content" class="${i.slot('item-content')}"><div data-slot="item-title" class="${i.slot('item-title')}">Project update</div><p data-slot="item-description" class="${i.slot('item-description')}">A short note about the project, long enough to take a second line on a narrow screen.</p></div>`
-    const cell = (variant: string, size: string, m: string, o: { action?: boolean; tag?: 'div' | 'a' } = {}) => {
+    const body = (title = 'Project update') => `<div data-slot="item-content" class="${i.slot('item-content')}"><div data-slot="item-title" class="${i.slot('item-title')}">${title}</div><p data-slot="item-description" class="${i.slot('item-description')}">A short note about the project, long enough to take a second line on a narrow screen.</p></div>`
+    const cell = (variant: string, size: string, m: string, o: { action?: boolean; tag?: 'div' | 'a'; title?: string } = {}) => {
       const tag = o.tag ?? 'div'
-      return `    <${tag}${tag === 'a' ? ' href="#"' : ''} data-slot="item" data-variant="${variant}" data-size="${size}" class="${i.cva('itemVariants', { variant, size })}">${m}${body}${o.action === false ? '' : `<div data-slot="item-actions" class="${i.slot('item-actions')}">${buttonOf(of, 'default', 'default', 'Open')}</div>`}</${tag}>`
+      return `    <${tag}${tag === 'a' ? ' href="#"' : ''} data-slot="item" data-variant="${variant}" data-size="${size}" class="${i.cva('itemVariants', { variant, size })}">${m}${body(o.title)}${o.action === false ? '' : `<div data-slot="item-actions" class="${i.slot('item-actions')}">${buttonOf(of, 'default', 'default', 'Open')}</div>`}</${tag}>`
     }
     const icon = media('icon', ICON(MAIL))
+    const image = media('image', `<img alt="Photo" src="${PHOTO}">`)
     return `${head}
 <main>
   <div class="flex flex-col gap-4 p-6">
@@ -451,8 +454,12 @@ ${cell('outline', 'default', icon)}
 ${cell('muted', 'default', icon)}
 ${cell('outline', 'sm', icon)}
 ${cell('outline', 'default', media('default', ICON(MAIL, 'size-5')))}
-${cell('outline', 'default', media('image', `<img alt="Photo" src="${PHOTO}">`))}
+${cell('outline', 'default', image)}
 ${cell('outline', 'default', icon, { action: false, tag: 'a' })}
+${cell('outline', 'sm', image)}
+${cell('outline', 'default', icon, { title: LONG_TITLE })}
+${cell('outline', 'xs', icon)}
+${cell('outline', 'xs', image)}
   </div>
 </main>
 `
@@ -461,12 +468,12 @@ ${cell('outline', 'default', icon, { action: false, tag: 'a' })}
 
 PAGES['item-group'] = {
   note: `ItemGroup is \`cn-item-group group/item-group flex w-full flex-col\` (gap-4, gap-2.5 when an item is size sm) and ItemSeparator the Separator with \`cn-item-separator\` (my-2), both from the style's css; the items are item.html's default variant, size default, icon media, with an action.
-     Children of a flex flex-col gap-4 p-6 column: 1 a group of three items; 2 the same with a separator between each two; 3 a group of three items at size sm with the outline variant.`,
+     Children of a flex flex-col gap-4 p-6 column: 1 a group of three items; 2 the same with a separator between each two; 3 a group of three items at size sm with the outline variant; 4 a group of three whose first title is long; 5 three outline items at size xs (the group's gap is 8 then).`,
   page: (of, head) => {
     const i = of('item')
     const icon = `<div data-slot="item-media" data-variant="icon" class="${i.cva('itemMediaVariants', { variant: 'icon' })}">${ICON(MAIL)}</div>`
     const body = `<div data-slot="item-content" class="${i.slot('item-content')}"><div data-slot="item-title" class="${i.slot('item-title')}">Project update</div><p data-slot="item-description" class="${i.slot('item-description')}">A short note about the project, long enough to take a second line on a narrow screen.</p></div><div data-slot="item-actions" class="${i.slot('item-actions')}">${buttonOf(of, 'default', 'default', 'Open')}</div>`
-    const item = (variant: string, size: string) => `<div data-slot="item" data-variant="${variant}" data-size="${size}" class="${i.cva('itemVariants', { variant, size })}">${icon}${body}</div>`
+    const item = (variant: string, size: string, long = false) => `<div data-slot="item" data-variant="${variant}" data-size="${size}" class="${i.cva('itemVariants', { variant, size })}">${icon}${long ? body.replace('>Project update<', `>${LONG_TITLE}<`) : body}</div>`
     const sep = `<div data-slot="item-separator" role="none" data-orientation="horizontal" data-horizontal class="${i.merge(of('separator').slot('separator'), i.expand('cn-item-separator'))}"></div>`
     const group = (items: string[]) => `    <div role="list" data-slot="item-group" class="${i.expand('cn-item-group group/item-group flex w-full flex-col')}">${items.join('')}</div>`
     const three = (variant: string, size: string) => [item(variant, size), item(variant, size), item(variant, size)]
@@ -476,6 +483,8 @@ PAGES['item-group'] = {
 ${group(three('default', 'default'))}
 ${group([item('default', 'default'), sep, item('default', 'default'), sep, item('default', 'default')])}
 ${group(three('outline', 'sm'))}
+${group([item('default', 'default', true), item('default', 'default'), item('default', 'default')])}
+${group(three('outline', 'xs'))}
   </div>
 </main>
 `

@@ -11,7 +11,7 @@ import { chooseOf, labels, paths } from './style.ts'
 const prefixed = (n: Node, p: string): Node => ({ ...n, id: `${p}${n.id}`, children: n.children?.map((k) => prefixed(k, p)) })
 
 export function itemGroupKit(style: StyleName): { block: BlockDef } {
-  const { item, media, sizes, variants } = itemKit(style)
+  const { item, media, sizes, sizeNodes, variants } = itemKit(style)
   const v = itemGroupValues[style]
   const member = (p: string): Node => {
     const root = prefixed(item(media.icon()), p)
@@ -36,10 +36,10 @@ export function itemGroupKit(style: StyleName): { block: BlockDef } {
     children: ['i1', 'i2', 'i3'].flatMap((p, i) => (separated && i < 2 ? [member(p), rule(`sep${i + 1}`)] : [member(p)])),
   })
   const each = (l: Record<string, Record<string, unknown>>) =>
-    Object.fromEntries(Object.entries(l).map(([k, w]) => [k, Object.assign({}, ...['i1', 'i2', 'i3'].map((p) => Object.fromEntries(Object.entries(w).map(([path, x]) => [path.replace('$root', p), x]))))]))
+    Object.fromEntries(Object.entries(l).map(([k, w]) => [k, Object.assign({}, ...['i1', 'i2', 'i3'].map((p) => Object.fromEntries(Object.entries(w).map(([path, x]) => [path.startsWith('$root') ? path.replace('$root', p) : `${p}${path}`, x]))))]))
   // the group's own gap rides on the size options (they choose, and clearing and writing the path is the choose's job)
   const withGap = (o: Record<string, Record<string, unknown>>) =>
-    v.gap ? Object.fromEntries(Object.entries(o).map(([k, w]) => [k, { ...w, '$root.style.base.gap': k === 'sm' ? v.gap!.sm : v.gap!.default }])) : o
+    v.gap ? Object.fromEntries(Object.entries(o).map(([k, w]) => [k, { ...w, '$root.style.base.gap': v.gap![k as 'default' | 'sm' | 'xs'] ?? v.gap!.default }])) : o
 
   const block: BlockDef = {
     id: 'shadcn.item-group',
@@ -53,7 +53,7 @@ export function itemGroupKit(style: StyleName): { block: BlockDef } {
     ],
     settings: [
       { key: 'variant', label: 'Variant', type: 'select', options: labels(variants), actions: [{ do: 'choose', options: chooseOf(each(Object.fromEntries(Object.entries(variants).map(([k, l]) => [k, paths(l)])))), default: 'default' }] },
-      { key: 'size', label: 'Size', type: 'select', options: labels(sizes), actions: [{ do: 'choose', options: chooseOf(withGap(each(Object.fromEntries(Object.entries(sizes).map(([k, l]) => [k, paths(l)]))))), default: 'default' }] },
+      { key: 'size', label: 'Size', type: 'select', options: labels(sizes), actions: [{ do: 'choose', options: chooseOf(withGap(each(Object.fromEntries(Object.entries(sizes).map(([k, l]) => [k, { ...paths(l), ...Object.fromEntries(Object.entries(sizeNodes[k] ?? {}).filter(([path]) => !/^(image|media)\./.test(path))) }]))))), default: 'default' }] },
     ],
   }
   return { block }

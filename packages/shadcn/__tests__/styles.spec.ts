@@ -58,13 +58,15 @@ for (const s of STYLES) {
 // The tree rule: a converted block has the same node ids in every look and the same settings (key, type, action kind, and the paths a `set` or `show` writes) in every style, so a setting made in one style
 // is the same setting in another. A `choose` has the same option keys; what an option writes is the style's own.
 const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]
+// The one exception: Nova and Rhea have an `xs` item size (`cn-item-size-xs`) that New York's item.tsx does not have, so the size select of shadcn.item and shadcn.item-group has one more option there.
+const NO_XS = new Set(['shadcn.item', 'shadcn.item-group'])
 const shape = (b: BlockDef) => ({
   looks: b.looks.map((l) => [l.id, ids(l.tree)]),
   settings: (b.settings ?? []).map((st) => [
     st.key,
     st.type,
-    (st.options ?? []).map((o) => o.value),
-    (st.actions ?? []).map((a) => (a.do === 'choose' ? ['choose', Object.keys(a.options)] : [a.do, 'path' in a ? a.path : undefined, 'nodes' in a ? a.nodes : undefined])),
+    (st.options ?? []).map((o) => o.value).filter((v) => !(NO_XS.has(b.id) && st.key === 'size' && v === 'xs')),
+    (st.actions ?? []).map((a) => (a.do === 'choose' ? ['choose', Object.keys(a.options).filter((k) => !(NO_XS.has(b.id) && st.key === 'size' && k === 'xs'))] : [a.do, 'path' in a ? a.path : undefined, 'nodes' in a ? a.nodes : undefined])),
   ]),
 })
 for (const id of CONVERTED)

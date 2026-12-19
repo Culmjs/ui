@@ -164,9 +164,15 @@
   ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
   ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
   ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
-  ["[a]:transition-colors","duration-100","transition-colors"]
+  ["[a]:transition-colors","duration-100","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"]
  ],
  "item-group": [
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
   ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
   ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
   ["[a]:transition-colors","duration-100","transition-all","transition-colors"]

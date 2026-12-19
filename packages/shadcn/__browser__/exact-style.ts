@@ -765,6 +765,8 @@ export type Composition = {
   name: string
   look: string
   set?: [string, string][]
+  /** a change to the inserted tree after `set` (a node no setting reaches) */
+  edit?: (n: Node) => void
   /** selectors below the page's column that a real click opens first (the collapsible's trigger), on both pages */
   click?: string[]
   /** the gate's view is 900 px tall: a cell that ends below it at 390 px (a tall cell after two tall ones) is shot on pages that hold only that cell, on both sides */
@@ -814,6 +816,7 @@ export function compositionSuite(
         assert.ok(s.ok, `${o.block} ${c.name}: ${k}: ${s.ok ? '' : JSON.stringify(s.problems)}`)
         n = s.root
       }
+      c.edit?.(n)
       return n
     })
     const compiled = compilePage(site, 'home', { registry })

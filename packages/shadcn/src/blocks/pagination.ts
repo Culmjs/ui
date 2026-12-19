@@ -55,7 +55,7 @@ export function paginationKit(style: StyleName): PaginationKit {
     const { near, far, gap } = v.edge
     const chevron = near + 16 + gap
     style.base = { ...style.base, padding: side === 'left' ? [top, far, bottom, chevron] : [top, chevron, bottom, far] }
-    style.phone = { hidden: true }
+    style[v.hideIn] = { hidden: true }
     // the chevron sits `near` from its edge; Next's is after the word, from the start edge
     const x = side === 'left' ? near : far + NEXT_WORD + gap
     // a placement is measured from inside the button's border (nova and rhea draw a 1 px transparent one), so the height the chevron is centred in is the height less the border's two sides
@@ -76,7 +76,7 @@ export function paginationKit(style: StyleName): PaginationKit {
     const style = styleOf('ghost')
     const { near, far } = v.edge
     style.base = { ...style.base, padding: side === 'left' ? [0, far, 0, near] : [0, near, 0, far], size: 16, hidden: true }
-    style.phone = { hidden: false }
+    style[v.hideIn] = { hidden: false }
     return { id, kind: 'button', name: words, slot: {}, props: { label: words, link: { page: '/' }, icon, iconOnly: true }, style }
   }
   const previous = (): Node => li('pv', [wide('pvd', 'Previous', 'left'), narrow('pvm', 'Go to previous page', 'chevron-left', 'left')])
