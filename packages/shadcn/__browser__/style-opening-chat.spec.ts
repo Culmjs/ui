@@ -43,8 +43,10 @@ async function withPage(style: StyleName, block: string, look: string, set: Reco
     await rm(dir, { recursive: true, force: true })
   }
 }
-type Timing = { name: string; target: string; duration: number; easing: string; iterations: number }
+type Timing = { name: string; target: string; duration: number; easing: string; iterations: number | null }
 const TIMINGS = `[...document.getAnimations()].map((a) => { const t = a.effect.getTiming(); return { name: a.animationName ?? a.transitionProperty, target: a.effect.target.tagName.toLowerCase() + ':' + (a.effect.target.getAttribute('data-s-id') ?? a.effect.target.className), duration: Number(t.duration), easing: t.easing, iterations: t.iterations } })`
+// Infinity is null once the page sends it back
+const ENDLESS = (n: number | null) => n === null || n === Infinity
 const timings = (page: Page) => page.eval<Timing[]>(TIMINGS)
 
 for (const style of ['nova', 'rhea'] as const) {
@@ -54,8 +56,8 @@ for (const style of ['nova', 'rhea'] as const) {
       const all = await timings(page)
       const spin = all.filter((a) => a.duration === 1000)
       const shimmer = all.filter((a) => a.duration === 2000)
-      assert.ok(spin.length >= 1 && spin.every((a) => a.easing === 'linear' && a.iterations === Infinity), `the spinner: ${JSON.stringify(all)}`)
-      assert.ok(shimmer.length >= 1 && shimmer.every((a) => a.easing === 'linear' && a.iterations === Infinity), `the title: ${JSON.stringify(all)}`)
+      assert.ok(spin.length >= 1 && spin.every((a) => a.easing === 'linear' && ENDLESS(a.iterations)), `the spinner: ${JSON.stringify(all)}`)
+      assert.ok(shimmer.length >= 1 && shimmer.every((a) => a.easing === 'linear' && ENDLESS(a.iterations)), `the title: ${JSON.stringify(all)}`)
       // a quarter turn at 250 ms: `rotate: 90deg`
       const quarter = await page.eval<number>(`(() => { const a = document.getAnimations().find((x) => Number(x.effect.getTiming().duration) === 1000); a.pause(); a.currentTime = 250; return parseFloat(getComputedStyle(a.effect.target).rotate) })()`)
       assert.ok(Math.abs(quarter - 90) < 1, `the spinner at 250 ms is at ${quarter} degrees`)
