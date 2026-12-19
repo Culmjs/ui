@@ -133,7 +133,7 @@ Written down where the recipe was silent or wrong for these four blocks. `src/st
 - **`checked.mark.color: card` was not used for the dark checked thumb**: `card` dark equals `primary-foreground` dark in the nine neutral bases and differs in the 17 colour looks (`card` is `#171717`, `primary-foreground` a light tint), so the pin stays (gap switch-thumb-dark).
 - **Motion.** `transition-shadow` and `transition-colors` are answered by the kit's `all` (or `color, background-color, border-color`) transition; the switch's `transition-transform` is answered by the thumb's `margin-inline-start` slide. The browser proof is in `style-opening.spec.ts` (read the thumb's `margin-inline-start` 75 ms in, and the `::before`'s duration and easing). A thumb ring that fades on hover (`transition-[color,box-shadow]` on the slider) is a gap, since `mark` has no hover layer.
 
-## State panels: popover, hover-card, tooltip, dropdown-menu (wave 2 lane n2)
+## Popups: popover, hover-card, tooltip, dropdown-menu (wave 2 lane n2, then the hover lane)
 
 The general steps of a new component are in the section above; these are what the anchored panels add. Their exact specs call `__browser__/exact-anchored.ts` (not `exact-popup.ts`, which is the toast and sonner suite) and the motion spec is `anchored-motion.spec.ts`.
 

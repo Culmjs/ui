@@ -34,7 +34,7 @@ const xs = { style: 'shadcn-shadow-xs' }
 const newYork: ButtonValues = {
   radius: 8,
   clip: false,
-  start: { dark: {} },
+  start: { dark: {}, darkHover: {} },
   // Each variant writes every path it owns; a path another variant writes and this one does not is cleared when the variant is chosen.
   // Core's `dark` layer is written after the state layers at the same weight, so a property set there cannot also change on hover or focus: the dark cells of outline, ghost and destructive that need it are gaps (SOURCE.md, Gaps).
   variants: {
@@ -55,6 +55,8 @@ const newYork: ButtonValues = {
       focus: { borderColor: c('ring'), shadow: [ring(c('ring-50')), xs] },
       // in dark, dark:border-input comes after focus-visible:border-ring at the same weight, so the border stays `input` on focus; a dark layer is written after the focus layer, the same
       dark: { bg: c('input-30'), borderColor: c('input') },
+      // dark:hover:bg-input/50 (new-york-v4 button.tsx), after `dark` by core's darkHover layer
+      darkHover: { bg: c('input-50') },
     },
     ghost: {
       base: { color: c('foreground') },
