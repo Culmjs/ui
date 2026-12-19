@@ -52,6 +52,7 @@ export function navigationMenuKit(style: StyleName): BlockDef {
   }
   const hover = { bg: hoverFill, ...(accent ? { color: c('accent-foreground') } : {}) }
   const focus = { ...hover, outline: 'none' as const, shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c(style === 'rhea' ? 'ring-30' : 'ring-50') }] }
+  // the open fill is a flat gradient of the 50% colour, not a `bg`: a `when` layer is written after `hover`, so a `bg` would hide the hover fill, while a gradient lies over the hover layer's solid `bg` and a 50% layer over the same solid is that solid (shadcn's `data-[state=open]:hover:bg-accent`)
   const open = { gradient: { angle: 0, stops: [{ color: openFill, at: 0 }, { color: openFill, at: 100 }] }, ...(accent ? { color: c('accent-foreground') } : {}) }
 
   const chevron: Node = {

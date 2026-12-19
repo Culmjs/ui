@@ -61,6 +61,8 @@ h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}h2{font-size:16px;margin:
 .tag{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid #d4d0c6;color:#58534b}
 .tag.have{background:#dcfce7;border-color:#86efac;color:#166534}.tag.partial{background:#fef3c7;border-color:#fcd34d;color:#854d0e}.tag.have-other{background:#e0e7ff;border-color:#a5b4fc;color:#3730a3}.tag.shows{background:#fff;border-style:dashed}.tag.missing{background:#efece4}.tag.not-applicable{background:#f6f4ef;color:#78736a}
 .frame{border:1px solid #efece4;border-radius:6px;overflow:hidden}.frame iframe{display:block;width:100%;border:0;height:80px}
+/* the navigation menu's open panel is 396 px wide: its cell spans two columns, and a frame narrower than 520 px scrolls sideways (at 390 px the panel is wider than the screen: gap navigation-menu-phone) */
+.cell[data-wide]{grid-column:span 2}.cell[data-wide] .frame{overflow-x:auto}.cell[data-wide] iframe{min-width:520px}
 .ph{min-height:110px;border:1px dashed #b8b3a7;border-radius:6px;padding:8px;font-size:12px;color:#6b665e;background:repeating-linear-gradient(135deg,#faf9f5,#faf9f5 8px,#f3f1ea 8px,#f3f1ea 16px)}
 .cell[data-status=have] .ph{background:#fff}
 .swatch{display:flex;height:64px;border-radius:6px;overflow:hidden;border:1px solid #e0dcd2}.swatch i{flex:1}
@@ -187,7 +189,7 @@ export async function writeDocs(ctx: Ctx): Promise<{ pages: number; cells: numbe
     if (frame && ctx.opened.has(frame)) cap += '<p class=cap>Opened by this page: core has no static open dialog.</p>'
     const note = r.note && (frame || (r.kind === 'theme' && r.look)) ? `<p class=note>${esc(r.note)}</p>` : ''
     const attrs = extra ? `data-extra="${esc(r.shadcn)}"` : `id="r${idOf(r as Row)}" data-row="${idOf(r as Row)}"`
-    const fr = frame ? ` data-frame="${esc(frame)}" data-shows="${shows}" data-built-in="${esc((r.builtIn ?? []).join(' '))}" data-drawn="${(ctx.drawn.get(frame) ?? []).join(' ')}"` : ''
+    const fr = frame ? `${/navigation-menu/.test(frame) ? ' data-wide' : ''} data-frame="${esc(frame)}" data-shows="${shows}" data-built-in="${esc((r.builtIn ?? []).join(' '))}" data-drawn="${(ctx.drawn.get(frame) ?? []).join(' ')}"` : ''
     return `<article class=cell ${attrs} data-status="${r.status}" data-kind="${r.kind}"${fr}><header><h3>${esc(r.shadcn)}</h3>${tags.join('')}</header>${body}${cap}${frame && r.status === 'have' ? '<p class=pickcap></p>' : ''}${note}</article>`
   }
 
