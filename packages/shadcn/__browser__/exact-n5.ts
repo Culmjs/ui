@@ -20,6 +20,8 @@ export type Cell5 = {
   settings?: [string, string | boolean][]
   /** selectors, relative to the cell, clicked on the Culm page before the shot (how an open state is reached) */
   click?: string[]
+  /** selectors for the whole page (not the cell), clicked before `click`: the kit's cells above are in a state of their own where the reference's are static, and a cell's top moves with them */
+  before?: string[]
   states?: State[]
   /** the part inside the cell that takes keyboard focus and the pointer (the same selector on both pages) */
   part?: string
@@ -100,7 +102,7 @@ export function cellSuite(
         selector: sel,
         states,
         pause: c.pause,
-        click: c.click?.map((s) => `${sel} ${s}`),
+        click: [...(c.before ?? []), ...(c.click ?? []).map((s) => `${sel} ${s}`)],
         focus: c.part ? `${sel} ${c.part}` : undefined,
         hover: c.part ? `${sel} ${c.part}` : undefined,
         height: o.height,
@@ -216,19 +218,19 @@ export function codeBlockSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
 // questionnaire.html: 1 the first question (nothing chosen), 2 the same with its first choice chosen, 3 the second (multiple) question with the first and third chosen, 4 the third question with Submit.
 // The kit's page shows the first question; a click on its buttons (their `data-s-on` is the action they run) reaches the others, as a visitor does.
 const on = (action: string) => `[data-s-on="click:${action}"]`
-// pinned (CULM_PINS=1 prints the numbers). Causes: (1) the progress text "Question N of 3", `tabular-nums` on shadcn's page, where core has no `font-variant-numeric` (gap tabular-nums): 216 px in every cell with the text. (2) a checked row's edge (gap questionnaire-checked-border): shadcn draws the border and the fill in one box, the kit's Checked layer lies over the row's own border, so the edge pixels are off (a probe: Rhea light 2 levels, dark 10 levels; Nova light 10 levels darker; the diff box is the row's outline, x 6 to 347): Nova 273 / 262 are the 216 plus about 57 px a checked row, Rhea 1,406 and 2,490 the same per row in dark. (3) the last cell at 390 only (Nova 7,121, Rhea 7,132): the gate measures it with cells 2 and 3 not clicked, so the kit page's cell 3 is the first question (460 px) where the reference's is the second (421.5), and cell 4 sits at y 1452.0 against 1413.5, half a pixel apart; with cells 2 and 3 clicked into the reference's states (a probe) the cell is 52 (Rhea) and 56 (Nova) px at 390, the same as at 1280. A clicked cell cannot reach another cell, so it stays a pin.
+// pinned (CULM_PINS=1 prints the numbers). Causes: (1) the progress text "Question N of 3", `tabular-nums` on shadcn's page, where core has no `font-variant-numeric` (gap tabular-nums): 216 px in every cell with the text. (2) a checked row's edge (gap questionnaire-checked-border): shadcn draws the border and the fill in one box, the kit's Checked layer lies over the row's own border. Nova: only the four rounded corners of each checked row, 3 to 10 levels (a probe's diff has no straight-edge pixel): 273 and 262 are the 216 plus about 57 px a checked row. Rhea: its translucent border over the row's own: light 2 levels, dark 10 levels lighter, along the whole outline: 1,406 and 2,490. The last cell is `before`-clicked (cell 3 to its second question) because the kit's cells above sit in a state of their own: without it cell 4 is half a pixel lower than the reference's (y 1452.0 against 1413.5) and 7,121 / 7,132 px at 390.
 const QUESTIONNAIRE_PINS: Partial<Record<StyleName, Pins>> = {
   nova: {
     'the first question': everywhere(216),
     'the first choice chosen': everywhere(273),
     'the multiple question with two chosen': everywhere(262),
-    'the last question with Submit': { 1280: 56, 834: 56, 390: 7121 },
+    'the last question with Submit': everywhere(56),
   },
   rhea: {
     'the first question': everywhere(216),
     'the first choice chosen': { 1280: 1406, 834: 1406, 390: 1106 },
     'the multiple question with two chosen': { 1280: 2490, 834: 2490, 390: 1807 },
-    'the last question with Submit': { 1280: 52, 834: 52, 390: 7132 },
+    'the last question with Submit': everywhere(52),
   },
 }
 export function questionnaireSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
@@ -251,7 +253,7 @@ export function questionnaireSuite(style: StyleName, opts: { gap?: Gap; todos?: 
       { name: 'the first question', block: Q, look: 'steps', states: ['rest', 'hover'], part: `:is(label:nth-of-type(2), ${on('set:q1:questions')})` },
       { name: 'the first choice chosen', block: Q, look: 'steps', click: [on('set:q1:delegation')] },
       { name: 'the multiple question with two chosen', block: Q, look: 'steps', click: [on('set:step:2'), on('toggle:m1'), on('toggle:m3')] },
-      { name: 'the last question with Submit', block: Q, look: 'steps', click: [on('set:step:2'), on('set:step:3')] },
+      { name: 'the last question with Submit', block: Q, look: 'steps', before: [`main > div > :nth-child(3) ${on('set:step:2')}`], click: [on('set:step:2'), on('set:step:3')] },
     ],
   })
 }

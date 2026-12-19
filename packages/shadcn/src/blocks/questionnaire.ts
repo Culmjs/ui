@@ -72,7 +72,7 @@ export function questionnaireKit(style: StyleName): BlockDef {
       name: 'Checked',
       slot: {},
       style: {
-        // a translucent fill (Rhea) stops at the border (bgClip padding): the layer's border lies over the row's own border and not over its own fill too. The row's border still shows through it, which the reference's fill hides: Rhea light is within 2 levels, dark 10 lighter, Nova light 10 darker (gap questionnaire-checked-border)
+        // a translucent fill (Rhea) stops at the border (bgClip padding): the layer's border lies over the row's own border and not over its own fill too. The row's border still shows through it, which the reference's fill hides: Rhea light is within 2 levels and dark 10 lighter along the outline, Nova is off at the rounded corners only, 3 to 10 levels (gap questionnaire-checked-border)
         base: { position: 'absolute', inset: { top: px(-1), right: px(-1), bottom: px(-1), left: px(-1) }, radius: v.choice.radius, hidden: true, ...(v.choice.clipChecked ? { bgClip: 'padding' as const } : {}) },
         when: [{ state, is, decl: { hidden: false, bg: v.choice.checkedBg, border: { width: 1, color: v.choice.checkedBorder } } }],
         phone: { direction: 'row' },
