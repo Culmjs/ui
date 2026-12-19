@@ -1,4 +1,9 @@
 {
+ "accordion": [
+  ["data-closed:animate-accordion-up","data-open:animate-accordion-down","transition-all"],
+  ["data-closed:animate-accordion-up","data-open:animate-accordion-down","transition-all"],
+  ["data-closed:animate-accordion-up","data-open:animate-accordion-down","transition-all"]
+ ],
  "button": [
   ["transition-all"],
   ["transition-all"],
@@ -19,9 +24,40 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "field": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
+ "input": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
  "kbd": [
   [],
   [],
   []
+ ],
+ "label": [
+  [],
+  [],
+  []
+ ],
+ "native-select": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
+ "textarea": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
  ]
 }

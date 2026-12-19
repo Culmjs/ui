@@ -1,5 +1,5 @@
 import type { BlockDef, Plugin } from '@culmjs/core'
-import { accordion } from './blocks/accordion.ts'
+import { accordion, accordionKit } from './blocks/accordion.ts'
 import { alertBlock } from './blocks/alert.ts'
 import { aspectRatioBlock } from './blocks/aspect-ratio.ts'
 import { emptyBlock } from './blocks/empty.ts'
@@ -19,18 +19,18 @@ import { collapsible } from './blocks/collapsible.ts'
 import { dialog } from './blocks/dialog.ts'
 import { checkboxBlock } from './blocks/checkbox.ts'
 import { radioGroupBlock } from './blocks/radio-group.ts'
-import { nativeSelectBlock } from './blocks/native-select.ts'
-import { fieldBlock } from './blocks/field.ts'
+import { nativeSelectBlock, nativeSelectKit } from './blocks/native-select.ts'
+import { fieldBlock, fieldKit } from './blocks/field.ts'
 import { fieldLayout } from './blocks/field-layout.ts'
 import { fieldSeparator } from './blocks/field-separator.ts'
 import { fieldText } from './blocks/field-text.ts'
 import { formBlock } from './blocks/form.ts'
-import { inputBlock } from './blocks/input.ts'
+import { inputBlock, inputKit } from './blocks/input.ts'
 import { inputGroupBlock } from './blocks/input-group.ts'
 import { itemBlock } from './blocks/item.ts'
 import { itemGroupBlock } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
-import { labelBlock } from './blocks/label.ts'
+import { labelBlock, labelKit } from './blocks/label.ts'
 import { markerBlock } from './blocks/marker.ts'
 import { separator } from './blocks/separator.ts'
 import { switchBlock } from './blocks/switch.ts'
@@ -38,7 +38,7 @@ import { skeletonBlock } from './blocks/skeleton.ts'
 import { spinnerBlock } from './blocks/spinner.ts'
 import { progress } from './blocks/progress.ts'
 import { table } from './blocks/table.ts'
-import { textareaBlock } from './blocks/textarea.ts'
+import { textareaBlock, textareaKit } from './blocks/textarea.ts'
 import { typography } from './blocks/typography.ts'
 import type { StyleName } from './styles/index.ts'
 import { paletteOf } from './styles/palette.ts'
@@ -49,7 +49,20 @@ const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): All
 const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, typography]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
-const inStyle = (style: StyleName): Record<string, BlockDef> => (style === 'new-york' ? {} : { 'shadcn.button': buttonKit(style).block, 'shadcn.card': cardKit(style), 'shadcn.kbd': kbdKit(style) })
+const inStyle = (style: StyleName): Record<string, BlockDef> =>
+  style === 'new-york'
+    ? {}
+    : {
+        'shadcn.accordion': accordionKit(style),
+        'shadcn.button': buttonKit(style).block,
+        'shadcn.card': cardKit(style),
+        'shadcn.field': fieldKit(style).block,
+        'shadcn.input': inputKit(style),
+        'shadcn.kbd': kbdKit(style),
+        'shadcn.label': labelKit(style),
+        'shadcn.native-select': nativeSelectKit(style),
+        'shadcn.textarea': textareaKit(style),
+      }
 
 /** The blocks converted to style tables (src/styles/): each is built per style, and has a reference page, an exact spec and a digest in every style but New York (`__tests__/styles.spec.ts` checks the files). */
 export const CONVERTED: readonly string[] = Object.keys(inStyle('nova'))

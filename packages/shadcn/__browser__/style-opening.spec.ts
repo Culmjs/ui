@@ -1,0 +1,142 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import { openPage, type Page } from '@culmjs/ui-base'
+import { makePlugin } from '../src/index.ts'
+import type { StyleName } from '../src/styles/index.ts'
+
+// The browser side of motion in Nova and Rhea (opening.spec.ts is New York's): the accordion's slide and its chevron's turn, and the text controls' transition, measured on the rendered boxes of a real Chrome.
+// A part-way value is read at a fixed time (the page's clock crawls, every animation is paused 100 ms into its cycle), never by catching a frame, as opening.spec.ts does.
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+async function withPage(style: StyleName, block: string, look: string, run: (page: Page) => Promise<void>, inForm = false) {
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const site = emptySite('Ada', plugin.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  site.centreMaxWidth = true
+  const r = insertBlock(registry, block, look, 'b1')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  let root = r.root
+  if (inForm) {
+    const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
+    assert.ok(f.ok, f.ok ? '' : JSON.stringify(f.problems))
+    f.root.children = [root]
+    root = f.root
+  }
+  site.pages[0].root.children = [root]
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled.problems))
+  const dir = await mkdtemp(join(tmpdir(), 'culm-style-opening-'))
+  await writeFile(join(dir, 'page.html'), compiled.html)
+  const page = await openPage(pathToFileURL(join(dir, 'page.html')).href, 800, 600)
+  try {
+    await page.eval('document.fonts.ready.then(() => true)')
+    await run(page)
+  } finally {
+    await page.close()
+    await rm(dir, { recursive: true, force: true })
+  }
+}
+const reduce = (page: Page) => page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+/** Start a change with `act` while the page's clock crawls, wait for `ready`, put every animation `at` ms into its cycle and read `read` once (the way opening.spec.ts does). */
+const frozen = async (page: Page, act: string, read: string, at = 100, ready = 'document.getAnimations().length > 0') => {
+  await page.send('Animation.enable')
+  await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
+  try {
+    await page.eval(`(() => { ${act}; return true })()`)
+    for (let i = 0; i < 200 && !(await page.eval<boolean>(`!!(${ready})`)); i++) await wait(25)
+    return await page.eval<{ n: number; v: any }>(`(() => { const all = document.getAnimations(); for (const a of all) { a.pause(); a.currentTime = ${at} } return { n: all.length, v: (${read}) } })()`)
+  } finally {
+    await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
+  }
+}
+const settle = async (page: Page) => {
+  await page.eval(`(() => { for (const a of document.getAnimations()) a.play(); return true })()`)
+  for (let i = 0; i < 400 && (await page.eval<number>('document.getAnimations().length')) > 0; i++) await wait(25)
+}
+const strictly = (v: number, lo: number, hi: number, what: string) => assert.ok(v > lo + 0.02 * Math.abs(hi - lo) && v < hi - 0.02 * Math.abs(hi - lo), `${what}: ${v} is not part-way between ${lo} and ${hi}`)
+
+// ---------- the accordion: the answer slides open and closed in 200 ms, the chevron turns ----------
+const HEIGHT = `document.querySelector('details').getBoundingClientRect().height`
+const TOGGLE = `document.querySelector('summary').click()`
+const SLIDE = `document.getAnimations().some((a) => a.effect.pseudoElement === '::details-content')`
+// the chevron's angle: the rotation of the summary's icon (core's `turn`), degrees
+const ANGLE = `(() => { const m = new DOMMatrix(getComputedStyle(document.querySelector('summary .s-si, summary svg')).transform); return Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI) })()`
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} accordion: the answer slides open and closed, 200 ms, and the chevron turns; at once under reduced motion`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.accordion', 'faq', async (page) => {
+      const closed = await page.eval<number>(HEIGHT)
+      const opening = await frozen(page, TOGGLE, `({ h: ${HEIGHT}, a: ${ANGLE} })`, 100, SLIDE)
+      assert.ok(opening.n > 0, 'the opening animates')
+      await settle(page)
+      const full = await page.eval<number>(HEIGHT)
+      assert.ok(full > closed + 10, `open ${full} against closed ${closed}`)
+      strictly(opening.v.h, closed, full, 'opening, 100 ms in')
+      assert.ok(Math.abs((await page.eval<number>(ANGLE)) - 180) < 0.5, 'the chevron is at 180 degrees when open')
+      const closing = await frozen(page, TOGGLE, `({ h: ${HEIGHT}, a: ${ANGLE} })`, 100, SLIDE)
+      strictly(closing.v.h, closed, full, 'closing, 100 ms in')
+      await settle(page)
+      assert.ok(Math.abs((await page.eval<number>(HEIGHT)) - closed) < 0.5, 'closed again')
+      assert.ok((await page.eval<number>(ANGLE)) < 0.5, 'the chevron is back')
+      await reduce(page)
+      await page.eval(`(() => { ${TOGGLE}; return true })()`)
+      assert.ok(Math.abs((await page.eval<number>(HEIGHT)) - full) < 0.5, 'reduced motion opens at once')
+    })
+  })
+
+// the chevron part-way: its own test, so a slide without a turn fails on its own line
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} accordion: the chevron is part-way between 0 and 180 degrees 100 ms into opening`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.accordion', 'faq', async (page) => {
+      const opening = await frozen(page, TOGGLE, ANGLE, 100, SLIDE)
+      strictly(opening.v, 0, 180, 'the chevron, 100 ms into opening')
+    })
+  })
+
+// ---------- the text controls: what shadcn's transition covers ----------
+// new-york and rhea: transition-[color,box-shadow] (150 and 200 ms): the ring fades. nova: transition-colors, 150 ms: the border and the fill ease, and the ring (a box-shadow) is whole at once.
+const PICK = (tag: string) => (tag === 'input' ? `input:not([type=hidden]):not([name=website])` : tag)
+const CONTROLS: [block: string, look: string, tag: string][] = [['shadcn.input', 'default', 'input'], ['shadcn.textarea', 'default', 'textarea'], ['shadcn.native-select', 'default', 'select'], ['shadcn.field', 'text', 'input']]
+const EXPECT: Record<'nova' | 'rhea', { ms: string; shadow: boolean }> = { nova: { ms: '0.15s', shadow: false }, rhea: { ms: '0.2s', shadow: true } }
+for (const style of ['nova', 'rhea'] as const)
+  for (const [block, look, tag] of CONTROLS)
+    test(`${style} ${block} ${look}: the <${tag}> eases its border${EXPECT[style].shadow ? ' and ring' : ' (the ring is whole at once)'}, ${EXPECT[style].ms}`, { timeout: 120_000 }, async () => {
+      await withPage(style, block, look, async (page) => {
+        const t = await page.eval<{ property: string; duration: string }>(`(() => { const c = getComputedStyle(document.querySelector('${PICK(tag)}')); return { property: c.transitionProperty, duration: c.transitionDuration } })()`)
+        const props = t.property.split(', ')
+        assert.ok(props.includes('all') || props.includes('border-color'), JSON.stringify(t))
+        assert.equal(props.includes('all') || props.includes('box-shadow'), EXPECT[style].shadow, `box-shadow in ${JSON.stringify(t)}`)
+        assert.equal(t.duration.split(', ')[0], EXPECT[style].ms)
+      }, true)
+    })
+
+// The ring is a 3 px box-shadow on focus. Rhea: part-way 50 ms in. Nova: whole as soon as the focus lands, while the border colour is part-way.
+const INPUT = `document.querySelector('input:not([type=hidden]):not([name=website])')`
+const RING = `(() => { const m = getComputedStyle(${INPUT}).boxShadow.match(/rgba?\\(([^)]+)\\) (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/); return m ? Number(m[5]) : -1 })()`
+const BORDER = `getComputedStyle(${INPUT}).borderTopColor`
+test('rhea input: part-way through gaining focus the ring is between none and whole', { timeout: 120_000 }, async () => {
+  await withPage('rhea', 'shadcn.input', 'default', async (page) => {
+    assert.equal(await page.eval<number>(RING), -1, 'no ring at rest')
+    const gaining = await frozen(page, `${INPUT}.focus()`, RING, 50)
+    strictly(gaining.v, 0, 3, 'the ring, 50 ms into gaining focus')
+    await settle(page)
+    assert.equal(await page.eval<number>(RING), 3)
+  }, true)
+})
+test('nova input: the ring is whole at once on focus, and the border colour is part-way', { timeout: 120_000 }, async () => {
+  await withPage('nova', 'shadcn.input', 'default', async (page) => {
+    const rest = await page.eval<string>(BORDER)
+    const gaining = await frozen(page, `${INPUT}.focus()`, `({ ring: ${RING}, border: ${BORDER} })`, 50)
+    assert.equal(gaining.v.ring, 3, 'the ring is whole 50 ms in (transition-colors does not move box-shadow)')
+    await settle(page)
+    const end = await page.eval<string>(BORDER)
+    assert.notEqual(end, rest, 'the border colour changes on focus')
+    assert.notEqual(gaining.v.border, end, 'and at 50 ms it is not yet the end colour')
+    assert.notEqual(gaining.v.border, rest, 'nor the rest colour')
+  }, true)
+})

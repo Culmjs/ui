@@ -25,6 +25,8 @@ const HOOKS = new Set([
   'cn-font-heading', 'cn-rtl-flip', 'cn-menu-target', 'cn-card-action',
   // the accordion's root and its trigger icon carry a cn-* name for the CLI and no rule in any style (style-nova.css has .cn-accordion-item, -trigger, -content and -content-inner)
   'cn-accordion', 'cn-accordion-trigger-icon',
+  // no rule in nova or rhea (read style-nova.css and style-rhea.css): the native select's wrapper and the Field's three orientations are layout hooks, their classes are in the component
+  'cn-native-select-wrapper', 'cn-field-orientation-vertical', 'cn-field-orientation-horizontal', 'cn-field-orientation-responsive',
 ])
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
@@ -248,6 +250,10 @@ export type Classes = {
   /** the classes of a part; `nth` picks one where several parts share the data-slot and differ */
   slot(slot: string, nth?: number): string
   attrs(slot: string, nth?: number): string
+  /** A part that is not a data-slot (a wrapper `<div className="cn-x ...">`): its hand-copied class string with the `cn-*` names replaced and merged, as a slot's would be. */
+  expand(classes: string): string
+  /** Merge class strings as cn() does: a part built from two components (a FieldLabel is a Label with its own classes) takes the later string's class over the earlier's. */
+  merge(...parts: string[]): string
 }
 export function classesOf(src: Source, t: Tools): Classes {
   const here = where(src.file)
@@ -289,6 +295,12 @@ export function classesOf(src: Source, t: Tools): Classes {
     },
     attrs(slot, nth) {
       return Object.entries(slotOf(slot, nth).attrs).map(([k, v]) => ` ${k}="${v}"`).join('')
+    },
+    merge(...parts) {
+      return t.merge(parts.join(' '))
+    },
+    expand(classes) {
+      return expand(classes, t)
     },
   }
 }
@@ -356,6 +368,133 @@ ${key('Ctrl')}
     <kbd data-slot="kbd-group" class="${k.slot('kbd-group')}">
 ${['Ctrl', 'Shift', 'K'].map((w) => key(w, '      ')).join('\n')}
     </kbd>
+  </div>
+</main>
+`
+  },
+}
+
+
+// ---------- the text controls: input, textarea, native-select, label, field (the cells are the new-york pages') ----------
+const INPUT_CELLS: [string, string][] = [['', ''], [' disabled', ''], [' aria-invalid="true"', ''], [' type="number"', ''], [' placeholder="Email"', ''], [' type="date"', '']]
+PAGES.input = {
+  note: 'Children 1-6 of the column: 1 rest, 2 disabled, 3 aria-invalid, 4 type=number, 5 placeholder="Email", 6 type=date.',
+  page: (of, head) => {
+    const i = of('input')
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${INPUT_CELLS.map(([attrs]) => `    <input data-slot="input"${attrs} class="${i.slot('input')}">`).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+PAGES.textarea = {
+  note: 'Children 1-4 of the column: 1 rest, 2 disabled, 3 aria-invalid, 4 placeholder="Message".',
+  page: (of, head) => {
+    const t = of('textarea')
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${['', ' disabled', ' aria-invalid="true"', ' placeholder="Message"'].map((a) => `    <textarea data-slot="textarea"${a} class="${t.slot('textarea')}"></textarea>`).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+PAGES.label = {
+  note: 'Children of the column: 1 a label, 2 a disabled input (the `peer`; sr-only, no layout), 3 the label after it, which `peer-disabled:` fades.',
+  page: (of, head) => {
+    const l = of('label')
+    const label = `    <label data-slot="label" class="${l.slot('label')}">Email</label>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${label}
+    <input class="peer sr-only" disabled aria-label="Email">
+${label}
+  </div>
+</main>
+`
+  },
+}
+const CHEVRON = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down'
+PAGES['native-select'] = {
+  note: `One addition: the wrapper has an inline width of 100% (it is \`w-fit\`, so its width follows the longest option; a Culm field fills its form column, and the select has no text of its own in these compositions).
+     Children of the column: 1 rest, 2 data-size=sm, 3 disabled, 4 aria-invalid, 5 rest with the first option reading "Choose one". The first option is blank in 1 to 4, as the first option of a Culm select is its placeholder.`,
+  page: (of, head) => {
+    const n = of('native-select')
+    const cell = (attrs: string, size: string, first: string) => `    <div data-slot="native-select-wrapper" data-size="${size}" class="${n.slot('native-select-wrapper')}" style="width:100%">
+      <select data-slot="native-select" data-size="${size}"${attrs} class="${n.slot('native-select')}">
+        <option data-slot="native-select-option" value="" class="${n.slot('native-select-option')}">${first}</option>
+        <option data-slot="native-select-option" value="one" class="${n.slot('native-select-option')}">Option one</option>
+        <option data-slot="native-select-option" value="two" class="${n.slot('native-select-option')}">Option two</option>
+      </select>
+      ${CHEVRON} ${n.slot('native-select-icon')}" aria-hidden="true" data-slot="native-select-icon"><path d="m6 9 6 6 6-6"></path></svg>
+    </div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell('', 'default', '&nbsp;')}
+${cell('', 'sm', '&nbsp;')}
+${cell(' disabled', 'default', '&nbsp;')}
+${cell(' aria-invalid="true"', 'default', '&nbsp;')}
+${cell('', 'default', 'Choose one')}
+  </div>
+</main>
+`
+  },
+}
+PAGES.field = {
+  note: `Field (vertical) and FieldLabel, with the input of input.html. FieldLabel's string is cn(Label's string, its own).
+     Children of the column: 1 rest, 2 disabled (Field data-disabled="true", the input disabled), 3 invalid (Field data-invalid="true", the input aria-invalid).`,
+  page: (of, head) => {
+    const f = of('field')
+    const cls = f.cva('fieldVariants', { orientation: 'vertical' })
+    // two parts share data-slot="field-label" (FieldLabel, then FieldTitle): FieldLabel is the first. It is a <Label>, so it holds the Label's classes under its own.
+    const label = f.merge(of('label').slot('label'), f.slot('field-label', 0))
+    const input = of('input').slot('input')
+    const cell = (n: number, group: string, attrs: string) => `    <div role="group" data-slot="field" data-orientation="vertical"${group} class="${cls}">
+      <label data-slot="field-label" for="f${n}" class="${label}">Name</label>
+      <input id="f${n}" data-slot="input" type="text"${attrs} class="${input}">
+    </div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell(1, '', '')}
+${cell(2, ' data-disabled="true"', ' disabled')}
+${cell(3, ' data-invalid="true"', ' aria-invalid="true"')}
+  </div>
+</main>
+`
+  },
+}
+
+
+// ---------- the accordion (Base UI: data-open / data-closed, two chevrons swapped by aria-expanded) ----------
+const ACC_ITEMS = [
+  ['What is included?', 'Everything on the plan, with no extra fees.'],
+  ['Can I cancel?', 'Yes, at any time, from your account page.'],
+  ['Where do I get help?', 'Write to us and we reply within a day.'],
+]
+const LUCIDE = 'xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+PAGES.accordion = {
+  note: `The markup is Base UI's: the open item, trigger and panel carry data-open (the closed panel data-closed and hidden), the trigger aria-expanded, and the two chevrons (down, up) are swapped by group-aria-expanded. The pages are static: nothing plays, which is the end state. The header and the panel's inner div have no data-slot: their classes are copied from accordion.tsx.
+     Children of a flex flex-col gap-4 p-6 column: 1 three closed items; 2 the second item open (single mode); 3 the first and third open (multiple mode).`,
+  page: (of, head) => {
+    const a = of('accordion')
+    // the header and the panel's inner div carry no data-slot: copied from accordion.tsx
+    const inner = a.expand('cn-accordion-content-inner h-(--accordion-panel-height) data-ending-style:h-0 data-starting-style:h-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4')
+    const item = (n: number, q: string, answer: string, open: boolean) =>
+      `<div data-slot="accordion-item"${open ? ' data-open' : ''} class="${a.slot('accordion-item')}"><h3 class="flex"><button type="button" data-slot="accordion-trigger" aria-expanded="${open}"${open ? ' data-open' : ''} class="${a.slot('accordion-trigger')}">${q}<svg ${LUCIDE} class="lucide lucide-chevron-down ${a.slot('accordion-trigger-icon', 0)}" aria-hidden="true" data-slot="accordion-trigger-icon"><path d="m6 9 6 6 6-6"></path></svg><svg ${LUCIDE} class="lucide lucide-chevron-up ${a.slot('accordion-trigger-icon', 1)}" aria-hidden="true" data-slot="accordion-trigger-icon"><path d="m18 15-6-6-6 6"></path></svg></button></h3><div data-slot="accordion-content" ${open ? 'data-open' : 'data-closed hidden'} class="${a.slot('accordion-content')}"><div class="${inner}">${answer}</div></div></div>`
+    const cell = (open: number[]) => `    <div data-slot="accordion" class="${a.slot('accordion')}">${ACC_ITEMS.map(([q, ans], i) => item(i + 1, q, ans, open.includes(i + 1))).join('')}</div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell([])}
+${cell([2])}
+${cell([1, 3])}
   </div>
 </main>
 `

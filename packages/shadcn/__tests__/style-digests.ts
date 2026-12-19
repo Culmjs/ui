@@ -13,17 +13,17 @@ import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 
 export const TREES: Record<Exclude<StyleName, 'new-york'>, Record<string, Record<number, string>>> = {
-  nova: { 'shadcn.button': { 2: 'b8507358a1d3' }, 'shadcn.card': { 2: '5cbcba1830d5' }, 'shadcn.kbd': { 1: '6dc70e270a31' } },
-  rhea: { 'shadcn.button': { 2: '998031453a2a' }, 'shadcn.card': { 2: '68f22cdece83' }, 'shadcn.kbd': { 1: 'c7a168a565d0' } },
+  nova: { 'shadcn.button': { 2: 'b8507358a1d3' }, 'shadcn.card': { 2: '5cbcba1830d5' }, 'shadcn.kbd': { 1: '6dc70e270a31' }, 'shadcn.field': { 2: '7f446f2d8afb' }, 'shadcn.input': { 2: '2f80f0a13826' }, 'shadcn.label': { 1: 'd13f58dbd2a4' }, 'shadcn.native-select': { 2: '7724cf406025' }, 'shadcn.textarea': { 2: '33510ff73df6' }, 'shadcn.accordion': { 4: '8237dff972cf' } },
+  rhea: { 'shadcn.button': { 2: '998031453a2a' }, 'shadcn.card': { 2: '68f22cdece83' }, 'shadcn.kbd': { 1: 'c7a168a565d0' }, 'shadcn.field': { 2: '2f676cf642d8' }, 'shadcn.input': { 2: 'a472fe9830ea' }, 'shadcn.label': { 1: 'd13f58dbd2a4' }, 'shadcn.native-select': { 2: 'cd117e74b9fc' }, 'shadcn.textarea': { 2: '1d458a937260' }, 'shadcn.accordion': { 4: '48099483d167' } },
 }
 
 export const DEFINITIONS: Record<StyleName, Record<string, string>> = {
-  'new-york': { 'shadcn.button': 'd5de5b9dbc77', 'shadcn.card': '53ff7ea4852f', 'shadcn.kbd': 'fecc98b8ac3d' },
-  nova: { 'shadcn.button': '3506d810f148', 'shadcn.card': 'eb11330295e7', 'shadcn.kbd': 'fecc98b8ac3d' },
-  rhea: { 'shadcn.button': 'a673a632d55d', 'shadcn.card': 'a6c8e3070689', 'shadcn.kbd': 'baffe8789445' },
+  'new-york': { 'shadcn.accordion': 'fe3297b50771', 'shadcn.button': 'd5de5b9dbc77', 'shadcn.card': '53ff7ea4852f', 'shadcn.field': '77447316e553', 'shadcn.input': '88514ecb79d9', 'shadcn.kbd': 'fecc98b8ac3d', 'shadcn.label': '9233db9d48c7', 'shadcn.native-select': 'c9addc0c63d6', 'shadcn.textarea': '1af3d8a6bcc6' },
+  nova: { 'shadcn.accordion': 'bcb3aa483d48', 'shadcn.button': '3506d810f148', 'shadcn.card': 'eb11330295e7', 'shadcn.field': '37b19c2955d5', 'shadcn.input': '112adc481fb2', 'shadcn.kbd': 'fecc98b8ac3d', 'shadcn.label': '9233db9d48c7', 'shadcn.native-select': '3fa3d963e162', 'shadcn.textarea': '27054552b502' },
+  rhea: { 'shadcn.accordion': 'df7eaf4c7a8a', 'shadcn.button': 'a673a632d55d', 'shadcn.card': 'a6c8e3070689', 'shadcn.field': '18b072618e74', 'shadcn.input': 'c0b73ca5ab8d', 'shadcn.kbd': 'baffe8789445', 'shadcn.label': '9233db9d48c7', 'shadcn.native-select': 'a7ad3ea0308f', 'shadcn.textarea': '6a93b6582fff' },
 }
 
-export const PLUGINS: Record<StyleName, string> = { 'new-york': 'e5b7547e8c25', nova: '337e7b3be9c1', rhea: 'ad036b083201' }
+export const PLUGINS: Record<StyleName, string> = { 'new-york': 'e5b7547e8c25', nova: '768aa2eb55cb', rhea: '13bc09ef33c9' }
 
 export const sha = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 12)
 

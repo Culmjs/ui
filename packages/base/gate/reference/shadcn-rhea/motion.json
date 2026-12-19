@@ -1,4 +1,9 @@
 {
+ "accordion": [
+  ["data-closed:animate-accordion-up","data-open:animate-accordion-down","transition-all"],
+  ["data-closed:animate-accordion-up","data-open:animate-accordion-down","transition-all"],
+  ["data-closed:animate-accordion-up","data-open:animate-accordion-down","transition-all"]
+ ],
  "button": [
   ["transition-all"],
   ["transition-all"],
@@ -19,9 +24,40 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "field": [
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"]
+ ],
+ "input": [
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"]
+ ],
  "kbd": [
   [],
   [],
   []
+ ],
+ "label": [
+  [],
+  [],
+  []
+ ],
+ "native-select": [
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"]
+ ],
+ "textarea": [
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"]
  ]
 }

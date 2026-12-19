@@ -38,7 +38,7 @@ export type PinTable = Record<string, Partial<Record<State, { light: number; dar
 export const pinsOf = (table: PinTable): Gap => (variant, c) => table[variant]?.[c.state]?.[c.scheme]
 
 // The browser draws its own focus outline on :focus-visible and a node has no outline decl to turn it off (SOURCE.md, gap outline-none): the focus cells are measured with it removed on both pages.
-const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}</style></head>')
+const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}*{caret-color:transparent!important}</style></head>')
 
 async function withPage(html: string, width: number, run: (page: Awaited<ReturnType<typeof openPage>>) => Promise<void>) {
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-page-'))
@@ -315,4 +315,255 @@ export function kbdSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] }
       assert.deepEqual(fails(cells, (cell) => gap(c.look, cell), `${style} kbd ${c.name}`), [])
     })
   }
+}
+
+// ---------- the text controls: input, textarea, native-select, field, label ----------
+type ControlCell = { name: string; n: number; settings: [string, string | boolean][]; states: State[]; box?: boolean }
+const ALL3: State[] = ['rest', 'hover', 'focus-visible']
+// the browser outline and the caret are removed from both pages (outline-none: SOURCE.md, Gaps); the caret blink must not decide a cell
+const CONTROL_CSS = '*:focus-visible{outline:none!important}*{caret-color:transparent!important}'
+
+/** The shared body of the text-control suites: the cells of the New York page (same order), a form of the kit's blocks with `centreMaxWidth` on (only then do a field's height and padding reach its control: no-centre.spec.ts),
+ * and the gate on each cell against the style's reference page. `gap(cell.name, c)` is the pinned count of a gap cell. */
+export function controlSuite(
+  style: StyleName,
+  o: {
+    block: string
+    page: string
+    look: string
+    cells: ControlCell[]
+    /** the control a cell measures (and focuses) */
+    selector: (n: number) => string
+    /** for field: the whole field (label and control) */
+    boxSelector?: (n: number) => string
+    refCss?: string
+    culmCss?: string
+    gap?: Gap
+    todos?: string[]
+  },
+) {
+  for (const t of o.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = o.gap ?? (() => undefined)
+  let reference: string
+  before(async () => {
+    reference = await refPage(style, o.page)
+  })
+  function control(id: string, settings: [string, string | boolean][]): Node {
+    const r = insertBlock(registry, o.block, o.look, id)
+    assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+    let root = r.root
+    for (const [k, v] of settings) {
+      const s = applySetting(registry, root, k, v)
+      assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+      root = s.root
+    }
+    return root
+  }
+  /** The cells in a form: a field only compiles inside one. A composition with no text carries a blank placeholder, so the control draws nothing but its box. */
+  function culmPage(): string {
+    const site = emptySite('Ada', look)
+    site.centreMaxWidth = true
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24 } }
+    const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
+    assert.ok(f.ok)
+    f.root.style = { base: { gap: 16 } }
+    // one control per page position: a cell that measures the whole field (`box`) shares its position with the control's cell
+    f.root.children = o.cells.filter((c, i) => o.cells.findIndex((d) => d.n === c.n) === i).map((c) => control(`c${c.n}`, c.settings))
+    root.children = [f.root]
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  const withCss = (html: string, css = '') => html.replace('</head>', `<style>${CONTROL_CSS}${css}</style></head>`)
+  for (const c of o.cells)
+    test(`${style} ${o.block} ${c.name} matches shadcn in ${c.states.length === 1 ? 'its rest cell' : 'every cell'}`, { timeout: 240_000 }, async (t) => {
+      const cells = await gate({ reference: withCss(reference, (o.refCss ?? '') + (c.box ? '[data-slot=field]{gap:4px!important}' : '')), culm: withCss(culmPage(), o.culmCss), selector: (c.box ? o.boxSelector! : o.selector)(c.n), states: c.states })
+      assert.equal(cells.length, 6 * c.states.length) // 3 widths x 2 schemes x states
+      t.diagnostic(cells.map((x) => `${x.width} ${x.scheme} ${x.state}: ${x.over}`).join(', '))
+      assert.deepEqual(fails(cells, (x) => gap(c.name, x), `${style} ${o.block} ${c.name}`), [])
+    })
+}
+
+const BLANK: [string, string][] = [['placeholder', ' ']]
+const inForm = (tag: string, n: number) => `main > div > ${tag}:nth-child(${n}), main form > label:nth-child(${n + 2}) > ${tag}`
+
+export function inputSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  // input.html: children 1 rest, 2 disabled, 3 aria-invalid, 4 type=number, 5 placeholder="Email", 6 type=date
+  controlSuite(style, {
+    block: 'shadcn.input',
+    page: 'input',
+    look: 'default',
+    cells: [
+      { name: 'rest', n: 1, settings: BLANK, states: ALL3 },
+      { name: 'disabled', n: 2, settings: [...BLANK, ['disabled', true]], states: ['rest'] },
+      { name: 'invalid', n: 3, settings: [...BLANK, ['invalid', true]], states: ALL3 },
+      { name: 'number', n: 4, settings: [...BLANK, ['type', 'number']], states: ALL3 },
+      { name: 'placeholder', n: 5, settings: [['placeholder', 'Email']], states: ALL3 },
+      { name: 'date', n: 6, settings: [...BLANK, ['type', 'date']], states: ALL3 },
+    ],
+    selector: (n) => inForm('input', n),
+    ...opts,
+  })
+}
+
+export function textareaSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  // textarea.html: children 1 rest, 2 disabled, 3 aria-invalid, 4 placeholder="Message". A core textarea has rows=3, 90 px at its 24 px line under the 64 px minimum (SOURCE.md, Gaps: textarea-rows): the Culm page pins its height to 64 so the cells measure the box, the fill and the ring.
+  controlSuite(style, {
+    block: 'shadcn.textarea',
+    page: 'textarea',
+    look: 'default',
+    cells: [
+      { name: 'rest', n: 1, settings: BLANK, states: ALL3 },
+      { name: 'disabled', n: 2, settings: [...BLANK, ['disabled', true]], states: ['rest'] },
+      { name: 'invalid', n: 3, settings: [...BLANK, ['invalid', true]], states: ALL3 },
+      { name: 'placeholder', n: 4, settings: [['placeholder', 'Message']], states: ALL3 },
+    ],
+    selector: (n) => inForm('textarea', n),
+    culmCss: 'form textarea{height:64px!important}',
+    ...opts,
+  })
+}
+
+export function nativeSelectSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  // native-select.html: children 1 rest, 2 data-size=sm, 3 disabled, 4 aria-invalid, 5 the first option reads "Choose one". The reference's chevron is hidden and the Culm select's browser arrow removed (gap select-chevron).
+  const BL: [string, string][] = [['placeholder', ' '], ['label', '']] // no label text: its glyphs would fall in the gate's 6 px clip above the control
+  controlSuite(style, {
+    block: 'shadcn.native-select',
+    page: 'native-select',
+    look: 'default',
+    cells: [
+      { name: 'rest', n: 1, settings: BL, states: ALL3 },
+      { name: 'small', n: 2, settings: [...BL, ['size', 'sm']], states: ALL3 },
+      { name: 'disabled', n: 3, settings: [...BL, ['disabled', true]], states: ['rest'] },
+      { name: 'invalid', n: 4, settings: [...BL, ['invalid', true]], states: ALL3 },
+      { name: 'choose-one', n: 5, settings: [['placeholder', 'Choose one'], ['label', '']], states: ALL3 },
+    ],
+    selector: (n) => `main > div > div:nth-child(${n}) > select, main form > label:nth-child(${n + 2}) > select`,
+    refCss: '[data-slot=native-select-icon]{display:none!important}',
+    culmCss: 'select{appearance:none!important}',
+    ...opts,
+  })
+}
+
+export function fieldSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  // field.html: children 1 rest, 2 disabled, 3 invalid. `control` is its input, the element Tab reaches; `whole` is the label and the control, with the reference's gap set to core's fixed 4 px (gap field-label-gap).
+  controlSuite(style, {
+    block: 'shadcn.field',
+    page: 'field',
+    look: 'text',
+    cells: [
+      { name: 'rest', n: 1, settings: BLANK, states: ALL3 },
+      { name: 'rest whole', n: 1, settings: BLANK, states: ['rest'], box: true },
+      { name: 'disabled', n: 2, settings: [...BLANK, ['disabled', true]], states: ['rest'] },
+      { name: 'disabled whole', n: 2, settings: [...BLANK, ['disabled', true]], states: ['rest'], box: true },
+      { name: 'invalid', n: 3, settings: [...BLANK, ['invalid', true]], states: ALL3 },
+      { name: 'invalid whole', n: 3, settings: [...BLANK, ['invalid', true]], states: ['rest'], box: true },
+    ],
+    selector: (n) => `main > div > div:nth-child(${n}) > input, main form > label:nth-child(${n + 2}) > input`,
+    boxSelector: (n) => `main > div > div:nth-child(${n}), main form > label:nth-child(${n + 2})`,
+    ...opts,
+  })
+}
+
+export function labelSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  for (const t of opts.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  let reference: string
+  before(async () => {
+    reference = await refPage(style, 'label')
+  })
+  // label.html: label 1, a disabled sr-only peer, label 2 (faded by peer-disabled)
+  const sel = (n: number) => `main > div > label:nth-of-type(${n}), main > div > p:nth-of-type(${n})`
+  const label = (id: string, disabled: boolean): Node => {
+    const r = insertBlock(registry, 'shadcn.label', 'default', id)
+    assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+    const s = applySetting(registry, r.root, 'disabled', disabled)
+    assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+    return s.root
+  }
+  const culmPage = () => {
+    const site = emptySite('Ada', look)
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24, gap: 16 } }
+    root.children = [label('l1', false), label('l2', true)]
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  for (const [i, name] of [[1, 'rest'], [2, 'disabled (peer-disabled:opacity-50)']] as const)
+    test(`${style} shadcn.label ${name} matches shadcn in every cell`, { timeout: 180_000 }, async () => {
+      const cells = await gate({ reference, culm: culmPage(), selector: sel(i), states: ['rest'] })
+      assert.equal(cells.length, 6)
+      assert.deepEqual(fails(cells, (c) => opts.gap?.(name, c), `${style} label ${name}`), [])
+    })
+}
+
+export function accordionSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  for (const t of opts.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = opts.gap ?? (() => undefined)
+  let reference: string
+  let page: string
+  before(async () => {
+    reference = await refPage(style, 'accordion')
+    page = culmPage()
+  })
+  // accordion.html: 1 three closed items; 2 the second item open (single mode); 3 the first and third open (multiple mode). The Culm accordions take a group each: the first two share nothing, the third has none (items open independently).
+  const GROUPS = ['g1', 'g2', '']
+  const col = (n: number) => `main > div > :nth-child(${n})`
+  const CLICK = [`${col(3)} > details:nth-child(1) > summary`, `${col(3)} > details:nth-child(3) > summary`]
+  function culmPage(): string {
+    const site = emptySite('Ada', look)
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24, gap: 16 } }
+    root.children = GROUPS.map((g, i) => {
+      const r = insertBlock(registry, 'shadcn.accordion', 'faq', `a${i + 1}`)
+      assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+      const s = applySetting(registry, r.root as Node, 'group', g)
+      assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+      const o = applySetting(registry, s.root as Node, 'open', i === 1 ? '2' : 'none')
+      assert.ok(o.ok, o.ok ? '' : JSON.stringify(o.problems))
+      return o.root as Node
+    })
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  // the reference's trigger has `outline-none` and the kit's focus draws no outline of its own where it has a ring: both pages lose the browser's outline (SOURCE.md, Gaps: outline-none)
+  const bare = noOutline
+  // the theme defines the animate-accordion-* keyframes (a class with no rule fails the generator), so the static reference would play the open panel's slide at load and the first shot would catch it mid-way: the page is shot at its end state, which the animation ends in
+  const still = (html: string) => html.replace('</head>', '<style>[data-slot=accordion-content]{animation:none!important}</style></head>')
+  for (const [c, name] of [[1, 'three closed items'], [2, 'single mode: the second item open'], [3, 'multiple mode: the first and third open']] as const)
+    test(`${style} shadcn.accordion ${name}: match shadcn at rest`, { timeout: 180_000 }, async () => {
+      const cells = await gate({ reference: still(reference), culm: page, selector: col(c), states: ['rest'], click: CLICK })
+      assert.equal(cells.length, 6)
+      assert.deepEqual(fails(cells, (x) => gap(name, x), `${style} accordion ${name}`), [])
+    })
+  const it = (c: number, i: number) => `${col(c)} > :nth-child(${i})`
+  const trigger = (c: number, i: number) => `${it(c, i)} :is(summary, button)`
+  const ITEMS: [string, number, number][] = [
+    ['closed item (all three closed)', 1, 1],
+    ['open item (single mode)', 2, 2],
+    ['closed item beside the open one (single mode)', 2, 1],
+    ['open first item (multiple mode)', 3, 1],
+    ['closed middle item (multiple mode)', 3, 2],
+    ['open last item, no border (multiple mode)', 3, 3],
+  ]
+  for (const [name, c, i] of ITEMS)
+    test(`${style} shadcn.accordion ${name}: rest, hover and focus-visible on the trigger`, { timeout: 180_000 }, async () => {
+      const cells = await gate({ reference: bare(still(reference)), culm: bare(page), selector: it(c, i), focus: trigger(c, i), states: ['rest', 'hover', 'focus-visible'], click: CLICK })
+      assert.equal(cells.length, 18)
+      assert.deepEqual(fails(cells, (x) => gap(name, x), `${style} accordion ${name}`), [])
+    })
 }

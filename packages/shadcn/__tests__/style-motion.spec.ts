@@ -28,10 +28,15 @@ function answers(cls: string, cell: string[], trees: string): boolean | undefine
   // the curve is Tailwind's default (cubic-bezier(0.4, 0, 0.2, 1), core's `smooth`) unless the cell names one: `ease-*` classes are unknown here and fail
   const transition = (what: string) => !cell.some((x) => /^ease-/.test(bare(x))) && trees.includes(`"transition":{"what":"${what}","ms":${duration},"ease":"smooth"`)
   if (c === 'transition-none') return true // nothing moves
+  // the accordion's trigger is transition-all (150 ms) beside the panel's animate-accordion-*: the kit has one transition on the item, `all` 200 ms ease-out with `opening` (a summary takes no transition of its own: gap accordion-trigger-motion)
+  if (c === 'transition-all' && cell.some((x) => /^(data-\S+:)?animate-accordion-/.test(x))) return /"transition":\{"what":"all","ms":\d+,"ease":"out","opening":true\}/.test(trees)
   if (c === 'transition-all') return transition('all')
   if (c === 'transition' || c === 'transition-colors') return transition('colour')
+  // transition-[color,box-shadow] (the text controls of new-york and rhea): the kit writes `all`, because core's `colour` has no box-shadow (src/blocks/text-control.ts); the border and fill ease too, where shadcn's change at once
+  if (c === 'transition-[color,box-shadow]') return transition('all')
   if (c === 'transition-opacity') return transition('opacity')
-  if (c === 'transition-transform') return transition('transform')
+  // the accordion chevron (transition-transform duration-200): core's `turn` on the summary icon, `markerMs` ms (its curve is CSS ease, shadcn's cubic-bezier(0.4,0,0.2,1): gap accordion-trigger-motion)
+  if (c === 'transition-transform') return transition('transform') || (trees.includes('"turn":true') && trees.includes(`"markerMs":${duration}`))
   if (/^duration-\d+$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
   if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`)
   // the accordion's panel slides open and closed: `transition.opening` on the item (src/blocks/accordion.ts), 200 ms ease-out like the keyframes themselves (checked by opening.spec.ts in the browser)
@@ -72,5 +77,12 @@ test('the check is not vacuous: a block with no transition does not answer trans
   assert.equal(answers('data-[state=open]:animate-in', [], '{"transition":{}}'), false)
   assert.equal(answers('data-open:animate-accordion-down', [], '{"transition":{"opening":true}}'), true)
   assert.equal(answers('data-closed:animate-accordion-up', [], '{"transition":{}}'), false)
+  assert.equal(answers('transition-[color,box-shadow]', ['transition-[color,box-shadow]', 'duration-200'], '{"transition":{"what":"all","ms":200,"ease":"smooth"}}'), true)
+  assert.equal(answers('transition-[color,box-shadow]', ['transition-[color,box-shadow]', 'duration-200'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), false)
+  assert.equal(answers('transition-[color,box-shadow]', ['transition-[color,box-shadow]'], '{"transition":{"what":"colour","ms":150,"ease":"smooth"}}'), false)
+  assert.equal(answers('transition-transform', ['transition-transform', 'duration-200'], '{"props":{"markerMs":200,"summaryIcon":{"turn":true}}}'), true)
+  assert.equal(answers('transition-transform', ['transition-transform', 'duration-200'], '{"props":{"markerMs":150,"summaryIcon":{"turn":true}}}'), false)
+  assert.equal(answers('transition-all', ['transition-all', 'data-open:animate-accordion-down'], '{"transition":{"what":"all","ms":200,"ease":"out","opening":true}}'), true)
+  assert.equal(answers('transition-all', ['transition-all', 'data-open:animate-accordion-down'], '{"transition":{"what":"all","ms":150,"ease":"smooth"}}'), false)
   assert.equal(answers('motion-banana', [], '{}'), undefined)
 })
