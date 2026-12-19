@@ -5,7 +5,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock } fro
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { buildReference, gate } from '@culmjs/ui-base'
-import { fails, figures, line, pinned, withCss } from './pins.ts'
+import { fails, line, withCss } from './pins.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -66,28 +66,14 @@ for (const [i, c] of COMPOSITIONS.entries()) {
 }
 
 // Hover and focus-visible go to one button each (the gate hovers and focuses the element it clips): the first, a middle and the last button of a group, each with its own corners and shared edge.
-// The dark hover of an outline button is the gap dark-after-state (SOURCE.md, Gaps): shadcn's `dark:hover:bg-input/50` over `dark:bg-input/30` and no change here. It is pinned, both ways: these cells are over the gate and nothing else is.
-const DARK_HOVER = (c: { scheme: string; state: string }) => c.scheme === 'dark' && c.state === 'hover'
-// pixels over at the dark hover cell, at 1280, 834 and 390 px alike: composition 1 (three buttons), 2, 5 (the button after the text), 6
-const DARK_HOVER_OVER: Record<string, number[]> = {
-  '1.1': [2792, 2792, 2792],
-  '1.2': [2578, 2578, 2578],
-  '1.3': [2723, 2723, 2723],
-  '2.1': [2792, 2792, 2792],
-  '2.2': [2831, 2831, 2831],
-  '2.3': [2798, 2798, 2798],
-  '5.2': [2146, 2146, 2146],
-  '6.2': [2246, 2246, 2246],
-}
+// The dark hover of an outline button is `dark:hover:bg-input/50`: core's `darkHover` layer on New York's outline button draws it, so every cell is exact.
 for (const [i, c] of COMPOSITIONS.entries())
   for (const b of c.buttons) {
     test(`shadcn.button-group ${c.name}, button ${b} matches shadcn on hover and focus-visible in every cell`, { timeout: 180_000 }, async (t) => {
       const cells = await gate({ reference: withCss(reference), culm: page, selector: `${nth(i + 1)} > :nth-child(${b})`, states: ['hover', 'focus-visible'] })
       assert.equal(cells.length, 12)
       t.diagnostic(line(cells))
-      if (!c.outline) return assert.deepEqual(fails(cells), [])
-      pinned(cells, DARK_HOVER)
-      figures(cells, DARK_HOVER_OVER[`${i + 1}.${b}`], DARK_HOVER)
+      assert.deepEqual(fails(cells), [])
     })
   }
 
@@ -99,5 +85,4 @@ test('a group whose buttons keep their own corners is over the gate (sensitivity
   assert.ok(cells.every((c) => c.over > 10), line(cells))
 })
 
-test.todo("gap dark-after-state: an outline button of a group in dark shows no hover change (dark:hover:bg-input/50 over dark:bg-input/30): 2,146 to 2,831 px over per button at 1280, 834 and 390 px, light exact; a per-scheme palette fill would need two more slots and the palette is at the cap of 32")
 test.todo('gap outline-none: a button of the group draws the browser\'s own focus outline over its ring (a node has no outline decl), as shadcn.button does; the cells above are measured with the outline removed on both pages')
