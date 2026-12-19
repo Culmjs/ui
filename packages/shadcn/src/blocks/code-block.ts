@@ -37,7 +37,8 @@ export function codeBlockKit(style: StyleName): BlockDef {
     kind: 'text',
     slot: {},
     // core draws a `pre` with its own 16 px padding and the browser's 1em margins: the content box holds the padding here
-    style: { base: { padding: 0, margin: 0, font: MONO, size: size.font, lineHeight: LEADING, weight: 400, ...extra } },
+    // overflow visible: core's `pre` scrolls on its own, and each numbered line would have its own scrollbar; in shadcn the content is the one scroller (it runs under the content's edge, as `overflow-x-auto` on the content does)
+    style: { base: { padding: 0, margin: 0, font: MONO, size: size.font, lineHeight: LEADING, weight: 400, overflow: 'visible', ...extra } },
   })
 
   /** Every look is one tree; `small` and `destructive` are options of it. */

@@ -235,13 +235,13 @@ test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.carousel on one page i
 const EMPTY_PAGE = 2_430
 // Two pairs are over the ceiling since the dialog's fade and its demo fields' transition (task M2): core refuses a page that holds them together. Pinned as the over-ceiling pages are, with a todo each; the heaviest pair under it is below.
 const OVER_PAIRS: Record<string, number> = { 'shadcn.dialog + shadcn.pagination': 16_459, 'shadcn.dialog + shadcn.attachment-group': 17_231, 'shadcn.dialog + shadcn.carousel': 16_593, 'shadcn.accordion + shadcn.questionnaire': 16_115, 'shadcn.alert-dialog + shadcn.questionnaire': 18_001, 'shadcn.attachment + shadcn.questionnaire': 16_100, 'shadcn.attachment-group + shadcn.questionnaire': 18_294, 'shadcn.button-group + shadcn.questionnaire': 16_202, 'shadcn.carousel + shadcn.questionnaire': 17_706, 'shadcn.dialog + shadcn.questionnaire': 20_809, 'shadcn.pagination + shadcn.questionnaire': 17_472, 'shadcn.sonner + shadcn.questionnaire': 16_254, 'shadcn.toast + shadcn.questionnaire': 17_896 }
-const HEAVIEST_PAIR: [string, number] = ['shadcn.code-block + shadcn.questionnaire', 15_916] // was shadcn.dialog + shadcn.toast at 15,303 until the questionnaire (n5; interim: the questionnaire's layout is the owner's choice)
+const HEAVIEST_PAIR: [string, number] = ['shadcn.code-block + shadcn.questionnaire', 15_933] // was shadcn.dialog + shadcn.toast at 15,303 until the questionnaire (n5; interim: the questionnaire's layout is the owner's choice)
 // each block's page from `pageOf([id])`: its plain look, or the look `PLAIN` and `CONTROLS` name (a control in the form `pageOf` builds), css bytes
 // task M3: the dialog 12,000 to 11,871 and the alert dialog 9,278 to 9,149 (-129 each: the dialog is the panel itself, no full-screen layer and no overlay node)
 const BLOCK_BYTES: Record<string, number> = {
   'shadcn.trace': 5_312,
   'shadcn.questionnaire': 12_884,
-  'shadcn.code-block': 6_303,
+  'shadcn.code-block': 6_320,
   'shadcn.button': 3_627,
   'shadcn.card': 3_461,
   'shadcn.dialog': 11_871,

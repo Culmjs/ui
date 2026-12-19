@@ -32,7 +32,6 @@ export type QuestionnaireValues = {
     checkedBorder: Color
     checkedBg: Color
     /** `dark:data-checked:bg-muted` (nova) */
-    darkCheckedBg?: Color
   }
   indicator: {
     radius: number
@@ -53,7 +52,7 @@ const nova: QuestionnaireValues = {
   titleWeight: 500,
   titleLine: 16 * 1.375,
   choicesGap: 8,
-  choice: { radius: 10, px: 12, py: 10, gap: 10, border: c('input'), darkBg: input(0.2), hover: muted(0.5), checkedBorder: primary(0.4), checkedBg: c('muted'), darkCheckedBg: c('muted') },
+  choice: { radius: 10, px: 12, py: 10, gap: 10, border: c('input'), darkBg: input(0.2), hover: muted(0.5), checkedBorder: primary(0.4), checkedBg: c('muted') },
   indicator: { radius: 4, border: c('input'), darkBg: c('input-30'), dot: 8 },
   contentGap: 2,
 }

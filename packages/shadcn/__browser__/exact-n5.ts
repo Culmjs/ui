@@ -131,7 +131,7 @@ export function traceSuite(style: StyleName, opts: { gap?: Gap; todos?: string[]
     todos: [
       'gap shimmer-dark-highlight: shadcn.trace\'s running title shimmers with core\'s one highlight for both schemes, so its dark highlight is not shadcn\'s (17 px over in dark at rest; same bullet as shadcn.attachment)',
       'gap tabular-nums: core has no `font-variant-numeric` declaration, so a trace description\'s digits are proportional (45 px against 42 px for "+12 -3"; 226 and 228 px over)',
-      'gap trace-content-slide: shadcn.trace\'s collapsible content slides its height in 200 ms; core cannot transition a hidden node\'s height, so the detail fades in over 200 ms',
+      'gap trace-content-slide: shadcn.trace\'s collapsible content slides its height in 200 ms on Tailwind\'s default curve cubic-bezier(0.4,0,0.2,1). Core\'s `details` opening slide cannot draw the row (its summary is text with one trailing icon that turns 180 degrees: no leading 16 px icon, no 90 degree chevron, no description, and `open` styles only the details itself), and a state-hidden node is display: none, which never transitions; so the detail fades in over 200 ms, on core\'s ease-out (a motion step takes linear, ease-out or expo-out only, written cubic-bezier(.333,.667,.667,1))',
       ...(opts.todos ?? []),
     ],
     cells: [
@@ -153,26 +153,27 @@ const NO_SCROLLBAR = '*{scrollbar-width:none!important}'
 /** Both pages' transitions are switched off: a shot taken as the pointer leaves a row (after a click, or the hover cell) catches the 150 ms ease half way on one page and not the other. The easing itself is style-opening-n5.spec.ts's. */
 const NO_MOTION = '*{transition:none!important}'
 const CODE_BLOCK_PINS: Partial<Record<StyleName, Pins>> = {
-  // 390 px: shadcn fades the overflowing end of the content (`scroll-fade-x`, gap attachment-group-scroll); a block with highlighted or numbered rows has more of the fade to draw (843 and 3,583 px). 1280 and 834 px: line numbers and highlighted lines 14 px (the text at x 300 to 444, two rows), the destructive block 203 px (rhea only, no cause found: a still shot of the same cell differs by 3 px), the floating actions' rest state is the always-shown button (gap code-block-actions-reveal) and their hover state 137 and 110 px (the ring is one pixel lighter on the top edge, no cause found).
+  // 390 px: shadcn fades the overflowing end of the content (`scroll-fade-x`, which also fades a highlighted row's fill: 3,374 and 3,816 px), core has no scroll-driven mask (gap attachment-group-scroll); every line is `overflow: visible`, so no line scrolls on its own and the 1280 and 834 cells of line numbers and highlighted lines are exact.
+  // The floating actions' rest state is the always-shown button (gap code-block-actions-reveal). Rhea's destructive cell in dark is 200 px over at 1280 and 834: the clamped hex of an out-of-gamut oklch under a 10% fill (gap destructive-gamut).
   rhea: {
-    plain: { 390: 135 },
-    'a header with a copy button': { 390: 155 },
-    destructive: { 1280: 203, 834: 203, 390: 598 },
-    'floating actions|rest': { 1280: 544, 834: 544, 390: 682 },
-    'floating actions|hover': { 1280: 137, 834: 137, 390: 272 },
-    'line numbers': { 1280: 14, 834: 14, 390: 843 },
-    'highlighted lines': { 1280: 14, 834: 14, 390: 3583 },
-    small: { 390: 211 },
+    plain: { 390: 144 },
+    'a header with a copy button': { 390: 156 },
+    destructive: { 1280: 200, 834: 200, 390: 607 },
+    'floating actions|rest': { 1280: 554, 834: 554, 390: 700 },
+    'floating actions|hover': { 390: 144 },
+    'line numbers': { 390: 878 },
+    'highlighted lines': { 390: 3374 },
+    small: { 390: 220 },
   },
   nova: {
-    plain: { 390: 131 },
-    'a header with a copy button': { 390: 165 },
-    destructive: { 390: 574 },
-    'floating actions|rest': { 1280: 610, 834: 610, 390: 745 },
-    'floating actions|hover': { 1280: 110, 834: 110, 390: 241 },
-    'line numbers': { 1280: 14, 834: 14, 390: 878 },
-    'highlighted lines': { 1280: 14, 834: 14, 390: 3794 },
-    small: { 390: 211 },
+    plain: { 390: 140 },
+    'a header with a copy button': { 390: 168 },
+    destructive: { 390: 597 },
+    'floating actions|rest': { 1280: 610, 834: 610, 390: 752 },
+    'floating actions|hover': { 390: 140 },
+    'line numbers': { 390: 899 },
+    'highlighted lines': { 390: 3816 },
+    small: { 390: 220 },
   },
 }
 export function codeBlockSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
@@ -182,14 +183,15 @@ export function codeBlockSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
     page: 'code-block',
     css: ['attachment-utilities.css'],
     height: 3000, // eight cells, a column taller than the 900 px viewport
-    // shadcn's content has `scrollbar-thin` and the kit's the browser's bar (15 px against 11, and classic or overlay by the machine): both pages draw none, so the box and the text are compared (gap attachment-group-scroll)
+    // each line is `overflow: visible` in the kit (core's `pre` would scroll on its own); the content is the one scroller. shadcn's content has `scrollbar-thin` and the kit's the browser's bar (15 px against 11, and classic or overlay by the machine): both pages draw none, so the box and the text are compared (gap attachment-group-scroll)
     refCss: NO_SCROLLBAR + NO_MOTION,
     culmCss: NO_SCROLLBAR + NO_MOTION,
-    // pinned (CULM_PINS=1 prints the numbers). At 390 px the code overflows and shadcn fades the overflowing end (`scroll-fade-x`), which core cannot (gap attachment-group-scroll).
+    // pinned (CULM_PINS=1 prints the numbers), see CODE_BLOCK_PINS.
     // The floating actions are hidden at rest on shadcn's page (`opacity-0` until hover or focus-within): the kit draws them always (gap code-block-actions-reveal), so that cell's rest state is pinned and its hover state is the comparison.
     // line numbers and highlighted lines: 14 px, the digits' anti-aliasing. The destructive block's dark ring: 204 px.
     gap: pinned(CODE_BLOCK_PINS[style], opts.gap),
     todos: [
+      'gap destructive-gamut: shadcn.code-block\'s dark destructive fill is `bg-destructive/10` on oklch(0.704 0.191 22.216), which is out of gamut by 1.42 of 255; the palette holds its per-channel clamp #ff6467 (SOURCE.md, Conversion R4), and core takes hex colours only. Under a 10% fill enough pixels cross the gate\'s floor: Rhea\'s destructive cell is 203 px over in dark at 1280 and 834 (Nova has no fill); the exact oklch as the fill gives 0 px',
       'gap attachment-group-scroll: shadcn.code-block\'s content has `scrollbar-thin` and `scroll-fade-x`; core has no `scrollbar-width` and no scroll-driven fade, so an overflowing block shows the browser\'s 15 px bar (4 px taller) and no fade',
       'gap code-block-copy-check: shadcn.code-block\'s copy button shows a check icon after a copy; core\'s copy shows the button\'s words (`done`), the icon stays',
       'gap code-block-wrap: shadcn.code-block has a `wrap` option (`whitespace-pre-wrap`); a core code text is a `pre`, which never wraps',
@@ -214,19 +216,19 @@ export function codeBlockSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
 // questionnaire.html: 1 the first question (nothing chosen), 2 the same with its first choice chosen, 3 the second (multiple) question with the first and third chosen, 4 the third question with Submit.
 // The kit's page shows the first question; a click on its buttons (their `data-s-on` is the action they run) reaches the others, as a visitor does.
 const on = (action: string) => `[data-s-on="click:${action}"]`
-// pinned (CULM_PINS=1 prints the numbers): the progress text "Question N of 3" is `tabular-nums` on shadcn's page and core has no `font-variant-numeric`, so its digits are proportional (a still shot of the first-choice cell differs only in the "1 of 3" glyphs: x 62 to 94, y 8 to 18, 190 px). Not explained: the multiple question in Rhea (249 px at 1280 and 834, a still shot of it differs by 114 px light and 112 dark) and the last question (100 and 156 px at 1280 and 834, 102 and 135 at 390; no cause found).
+// pinned (CULM_PINS=1 prints the numbers): the whole residual is the progress text "Question N of 3", `tabular-nums` on shadcn's page, where core has no `font-variant-numeric` (gap tabular-nums); with the reference's `tabular-nums` switched off the cells are 0 px (lane n5 review probe, Rhea and Nova, 1280 and 390). The same at every width.
 const QUESTIONNAIRE_PINS: Partial<Record<StyleName, Pins>> = {
   nova: {
     'the first question': everywhere(216),
     'the first choice chosen': everywhere(216),
-    'the multiple question with two chosen': everywhere(192),
-    'the last question with Submit': { 1280: 100, 834: 100, 390: 102 },
+    'the multiple question with two chosen': everywhere(148),
+    'the last question with Submit': everywhere(56),
   },
   rhea: {
     'the first question': everywhere(216),
     'the first choice chosen': everywhere(216),
-    'the multiple question with two chosen': { 1280: 249, 834: 249, 390: 227 },
-    'the last question with Submit': { 1280: 156, 834: 156, 390: 135 },
+    'the multiple question with two chosen': everywhere(144),
+    'the last question with Submit': everywhere(52),
   },
 }
 export function questionnaireSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {

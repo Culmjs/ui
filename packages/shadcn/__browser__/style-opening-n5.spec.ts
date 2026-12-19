@@ -84,13 +84,16 @@ for (const style of ['nova', 'rhea'] as const)
     })
   })
 for (const style of ['nova', 'rhea'] as const)
-  test(`${style} trace: the detail is part-way faded in 100 ms into opening, over 200 ms`, { timeout: 120_000 }, async () => {
+  test(`${style} trace: the detail is part-way faded in 100 ms into opening, over 200 ms (ease-out: core has no other curve in a motion step)`, { timeout: 120_000 }, async () => {
     await withPage(style, 'shadcn.trace', 'collapsible', async (page) => {
-      const fade = `(() => { const a = document.getAnimations().find((x) => x.animationName); return a ? { ms: a.effect.getTiming().duration, o: Number(getComputedStyle(a.effect.target).opacity) } : null })()`
+      const fade = `(() => { const a = document.getAnimations().find((x) => x.animationName); return a ? { ms: a.effect.getTiming().duration, o: Number(getComputedStyle(a.effect.target).opacity), f: getComputedStyle(a.effect.target).animationTimingFunction } : null })()`
       const opening = await frozen(page, `document.querySelector('button').click()`, fade, 100, `document.getAnimations().some((x) => x.animationName)`)
       assert.ok(opening.v, 'the detail animates')
       assert.equal(opening.v.ms, 200)
       strictly(opening.v.o, 0, 1, 'the detail, 100 ms into opening')
+      // core's motion step takes linear, ease-out or expo-out only, and writes ease-out as the quadratic-out bezier; shadcn's `transition-[height]` runs on Tailwind's default cubic-bezier(0.4,0,0.2,1) (gap trace-content-slide): the curve drawn is asserted, not shadcn's
+      assert.equal(opening.v.f, 'cubic-bezier(0.333333, 0.666667, 0.666667, 1)')
+      assert.ok(Math.abs(opening.v.o - 0.75) < 0.03, `quadratic-out is 0.75 at half the time, got ${opening.v.o}`)
     })
   })
 

@@ -85,7 +85,7 @@ export function traceKit(style: StyleName): BlockDef {
         name: 'Content',
         slot: {},
         style: { base: { hidden: true, ...WORD, color: MUTED, margin: [v.inner.top, 0, v.inner.bottom, v.inner.left], padding: [0, v.inner.padRight, 0, v.inner.padLeft], borderLeft: { width: 1, color: c('border') } }, when: [{ state: 'expanded', is: 'on', decl: { hidden: false } }] },
-        // shadcn's panel slides its height in `slideMs`; core has no height transition on a hidden node, so the detail fades in over the same time (gap trace-content-slide), as shadcn.collapsible's items do
+        // shadcn's panel slides its height in `slideMs` on Tailwind's default curve. Core's `details` opening slide cannot draw this row (the summary is text and one trailing icon that turns 180 degrees: no leading icon, no 90 degree chevron, and `open` styles the details alone), and a state-hidden node is display: none, which never transitions: so the detail fades in over the same time, on a motion step's ease-out, the only curve besides linear and expo-out (gap trace-content-slide)
         motion: { trigger: { state: 'expanded', is: 'on' }, steps: [{ target: 'self', from: { opacity: 0 }, to: { opacity: 1 }, durationMs: v.slideMs, ease: 'ease-out' }] },
         children: [text('detail', 'Detail', 'v24.18.0', { size: 16, lineHeight: v.inner.leading })],
       },
