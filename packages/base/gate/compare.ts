@@ -98,6 +98,8 @@ export async function gate(opts: {
   edge?: boolean
   /** Opt in: ms to wait after the clicks, for an open state that slides for longer than 400 ms (a drawer's 500 ms): the box is read at the end of the slide. */
   settle?: number
+  /** Opt in: the widths to run, of 1280, 834 and 390 (default all three). A part wider than the phone (the navigation menu's 396 px panel) has no cell there: the clip would leave the viewport. */
+  widths?: number[]
 }): Promise<Cell[]> {
   const dir = await mkdtemp(join(tmpdir(), 'culm-gate-'))
   await writeFile(join(dir, 'reference.html'), opts.reference)
@@ -106,7 +108,7 @@ export async function gate(opts: {
   const page = await openPage('about:blank', WIDTHS[0], VIEWPORT_H)
   try {
     const shots: { width: number; ref: Map<string, string>; culm: Map<string, string> }[] = []
-    for (const width of WIDTHS) {
+    for (const width of opts.widths ?? WIDTHS) {
       await load(page, url('reference.html'), width, opts.pause)
       const ref = await shoot(page, opts.selector, opts.states, width, opts.focus, opts.edge)
       await load(page, url('culm.html'), width, opts.pause)

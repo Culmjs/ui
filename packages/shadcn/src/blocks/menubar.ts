@@ -8,7 +8,7 @@ import { menubarValues } from '../styles/menubar.ts'
 // The popups are state panels: core 1.34's anchor and 1.35's arrow keys are not in this pack (gaps menubar-align-offset, menubar-keys). Each menu is a relative column holding its trigger and its panel, and the panel is `position: absolute` under the trigger (top 100% + sideOffset 8, left -4 = alignOffset).
 // The root holds one on-off state per menu; a trigger toggles its own and turns the other off, so opening one closes the other, as Radix does. A click outside and Escape do not close a menu (gap menubar-dismiss: no outside-click or key handling on a state panel).
 // new-york's content opens with fade-in, zoom-in-95 and slide-in-from-top-2 over tw-animate-css's 150 ms (a block shown by a state layer plays core's `opening` both ways: the panel fades, scales and slides in and out; the curve is core's `out`, gap dialog-ease-curve); nova's and rhea's content is `cn-menu-translucent`, which sets `animate-none!`, so it appears at once, as shadcn's does.
-// Nova and rhea's content is `bg-popover/70` over a backdrop blur (`before:backdrop-blur-2xl backdrop-saturate-150`): the fill is drawn at 70%, the blur is not (gap menu-translucent-blur, only where something is behind the panel).
+// Nova and rhea's content is `bg-popover/70` over a backdrop blur (`before:backdrop-blur-2xl backdrop-saturate-150`): the fill is drawn at 70% over `backdropBlur` 40 (core has no saturate: gap menu-translucent-saturate, only where something coloured is behind the panel).
 
 const MENUS: { id: string; label: string; rows: ({ words: string; key?: string; disabled?: boolean } | 'sep')[] }[] = [
   { id: 'file', label: 'File', rows: [{ words: 'New Tab', key: '⌘T' }, { words: 'New Window', key: '⌘N' }, { words: 'New Incognito Window', disabled: true }, 'sep', { words: 'Print...', key: '⌘P' }] },
@@ -73,6 +73,8 @@ export function menubarKit(style: StyleName): BlockDef {
         padding: 4,
         radius: v.content.radius,
         bg: tone('popover', v.content.alpha),
+        // `before:backdrop-blur-2xl` (40 px) under the translucent fill: it also fills the antialiased pixels of the rounded corners with the page behind (`backdrop-saturate-150` changes nothing over white)
+        ...(v.content.alpha < 1 ? { backdropBlur: 40 } : {}),
         color: c('popover-foreground'),
         ...(v.content.edge === 'border' ? { border: { width: 1, color: c('border') } } : {}),
         shadow: [...edgeShadow(v.content.ring.light), ...lift],
