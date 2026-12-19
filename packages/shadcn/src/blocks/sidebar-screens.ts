@@ -86,7 +86,8 @@ export function screenParts(style: StyleName) {
       ic.props = { ...ic.props, stroke: { color: c('sidebar-primary-foreground'), width: 2 } } as never
       kids.push(ic)
     }
-    if (o.chevrons) kids.push({ ...lucideShape(`${pre}${o.id}cv`, 'chevrons-up-down', 8, 16), placement: { mode: 'behind', from: 'end', x: v.button.px, y: 16 } } as Node)
+    // the chevrons are at the end of the button: shadcn's `ml-auto` pushes them out of the 32 px square while an icon sidebar is closed
+    if (o.chevrons) kids.push({ ...lucideShape(`${pre}${o.id}cv`, 'chevrons-up-down', 8, 16), placement: { mode: 'behind', from: 'end', x: v.button.px, y: 16 }, ...(o.kind === 'icon' ? { style: { base: { width: px(16), height: px(16) }, when: [{ state: 'shown', is: 'off', decl: { hidden: true } }] } } : {}) } as Node)
     b.children = kids
     const closed = o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { hidden: true } }] } : {}
     const second: Node = { id: `${pre}${o.id}t2`, kind: 'text', name: 'Second line', slot: {}, placement: { mode: 'behind', x: v.button.px + 40, y: o.tight ? 24.75 : 25 }, props: { level: 'span', runs: [{ text: o.sub }] }, style: { base: { size: o.small ? 12 : 14, lineHeight: o.tight ? 1.25 : 1, weight: 400, margin: 0 }, ...closed } } as Node

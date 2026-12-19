@@ -149,7 +149,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       // the chevron turns 90 degrees while the item is open (`transition-transform duration-200`): a shape at the end of the button, after the label
       btn.children = [
         ...(btn.children ?? []),
-        { id: `${id}ch`, kind: 'shape', name: 'Chevron', slot: {}, placement: { mode: 'behind', from: 'end', x: v.button.iconPad, y: 8 }, props: { geometry: { type: 'path', d: 'M9 18L15 12L9 6', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } as never }, style: { base: { width: px(16), height: px(16), transition: { what: 'transform', ms: 200, ease: 'smooth' } }, when: [{ state: fold!, is: 'on', decl: { rotate: 90 } }] } } as Node,
+        { id: `${id}ch`, kind: 'shape', name: 'Chevron', slot: {}, placement: { mode: 'behind', from: 'end', x: v.button.iconPad, y: 8 }, props: { geometry: { type: 'path', d: 'M9 18L15 12L9 6', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } as never }, style: { base: { width: px(16), height: px(16), transition: { what: 'transform', ms: 200, ease: 'smooth' } }, when: [{ state: fold!, is: 'on', decl: { rotate: 90 } }, ...(icon ? [{ ...off[0], decl: { hidden: true } }] : [])] } } as Node,
       ]
     }
     if (it.sub) {

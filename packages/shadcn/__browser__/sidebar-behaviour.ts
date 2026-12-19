@@ -59,7 +59,8 @@ export function sidebarBehaviour(style: StyleName) {
     try {
       await p.eval(`(() => { ${act}; return true })()`)
       for (let i = 0; i < 200 && !(await p.eval<boolean>('document.getAnimations().length > 0')); i++) await wait(25)
-      return await p.eval<any>(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = ${at} } return ${read} })()`)
+      // read at `at` ms, then let every animation run out (they were paused there)
+      return await p.eval<any>(`(() => { const all = document.getAnimations(); for (const a of all) { a.pause(); a.currentTime = ${at} } const v = ${read}; for (const a of all) a.finish(); return v })()`)
     } finally {
       await p.send('Animation.setPlaybackRate', { playbackRate: 1 })
     }
