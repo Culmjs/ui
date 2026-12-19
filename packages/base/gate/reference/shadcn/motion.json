@@ -29,6 +29,19 @@
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
  ],
+ "field-separator": [
+  [],
+  []
+ ],
+ "field-text": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
  "input": [
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
@@ -54,10 +67,38 @@
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
  ],
+ "table": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
  "textarea": [
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
+ ],
+ "typography": [
+  [],
+  [],
+  [],
+  []
+ ],
+ "typography-body": [
+  [],
+  [],
+  [],
+  []
+ ],
+ "typography-run": [
+  []
+ ],
+ "typography-text": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
  ]
 }

@@ -22,8 +22,8 @@ import { radioGroupBlock } from './blocks/radio-group.ts'
 import { nativeSelectBlock, nativeSelectKit } from './blocks/native-select.ts'
 import { fieldBlock, fieldKit } from './blocks/field.ts'
 import { fieldLayout } from './blocks/field-layout.ts'
-import { fieldSeparator } from './blocks/field-separator.ts'
-import { fieldText } from './blocks/field-text.ts'
+import { fieldSeparator, fieldSeparatorKit } from './blocks/field-separator.ts'
+import { fieldText, fieldTextKit } from './blocks/field-text.ts'
 import { formBlock } from './blocks/form.ts'
 import { inputBlock, inputKit } from './blocks/input.ts'
 import { inputGroupBlock } from './blocks/input-group.ts'
@@ -37,9 +37,9 @@ import { switchBlock } from './blocks/switch.ts'
 import { skeletonBlock } from './blocks/skeleton.ts'
 import { spinnerBlock } from './blocks/spinner.ts'
 import { progress } from './blocks/progress.ts'
-import { table } from './blocks/table.ts'
+import { table, tableKit } from './blocks/table.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
-import { typography } from './blocks/typography.ts'
+import { typography, typographyKit } from './blocks/typography.ts'
 import type { StyleName } from './styles/index.ts'
 import { paletteOf } from './styles/palette.ts'
 
@@ -57,10 +57,14 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.button': buttonKit(style).block,
         'shadcn.card': cardKit(style),
         'shadcn.field': fieldKit(style).block,
+        'shadcn.field-separator': fieldSeparatorKit(style),
+        'shadcn.field-text': fieldTextKit(style),
         'shadcn.input': inputKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
         'shadcn.native-select': nativeSelectKit(style),
+        'shadcn.table': tableKit(style),
+        'shadcn.typography': typographyKit(style),
         'shadcn.textarea': textareaKit(style),
       }
 
