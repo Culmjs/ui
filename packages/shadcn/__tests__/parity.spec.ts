@@ -19,13 +19,6 @@ const STATUS = ['have', 'partial', 'missing', 'not-applicable']
 
 // Registered blocks with no row of their own, each with its reason (from the map's kitOnly).
 const KIT_ONLY: Record<string, string> = {
-  'shadcn.chart-area': "charts pilot (task-w3-charts-pilot.md): chart-area-default; the map's chart rows are not wired to it yet",
-  'shadcn.chart-bar': "charts pilot (task-w3-charts-pilot.md): chart-bar-multiple; the map's chart rows are not wired to it yet",
-  'shadcn.chart-line': "charts pilot (task-w3-charts-pilot.md): chart-line-dots; the map's chart rows are not wired to it yet",
-  'shadcn.chart-pie': "charts pilot (task-w3-charts-pilot.md): chart-pie-donut-text; the map's chart rows are not wired to it yet",
-  'shadcn.chart-radar': "charts pilot (task-w3-charts-pilot.md): chart-radar-default; the map's chart rows are not wired to it yet",
-  'shadcn.chart-radial': "charts pilot (task-w3-charts-pilot.md): chart-radial-simple; the map's chart rows are not wired to it yet",
-  'shadcn.chart-tooltip': "charts pilot (task-w3-charts-pilot.md): chart-tooltip-default; the map's chart rows are not wired to it yet",
   'shadcn.field-layout': "the containers of shadcn's Field: not a page of their own",
   'shadcn.field-separator': 'FieldSeparator, an export of the `field` page',
   'shadcn.field-text': 'the text parts of a Field',
@@ -110,7 +103,7 @@ test('parity: one example name has one status and one kitId on every page it is 
 // Wave 2 n3: moved because the status of the drawer's, menubar's and navigation menu's rows moved (3 have, 18 partial: the drawer's six examples, the menubar's, the navigation menu's; missing to built) on top of t1's, s3's and n4's rows
 // Wave 2 t1: moved because the status of the slider's 8 rows (the page, demo and disabled to have, the other five to partial) and of the radio group's and the switch's 7 rows (partial to have) moved, on top of s3's and n4's rows
 // n3: the drawer's, menubar's and navigation menu's rows (missing to partial; the Rhea drawer demo is another drawer, so it is not have), on top of n5's: the trace, code-block and questionnaire rows, and questionnaire-animated, on top of e1's tabs, toggle and toggle-group
-const NAMES_SHA256 = '2675d553dfa6d32640b2940649c823d812e38047041f2268c133d9e7cd4563ec'
+const NAMES_SHA256 = '0ca5dc41117af17aad102463441b1211b0926078effd556090aff7a3ba59b0bb'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -118,14 +111,14 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 154, partial: 413, missing: 332, 'not-applicable': 36 }
+const BY_STATUS = { have: 167, partial: 419, missing: 313, 'not-applicable': 36 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
   preview: { have: 132, partial: 358, missing: 162 },
   component: { have: 22, partial: 30, missing: 14, 'not-applicable': 1 },
   'ai-element': { missing: 21 },
   block: { missing: 27, 'not-applicable': 9 },
-  chart: { missing: 70 },
+  chart: { have: 13, partial: 6, missing: 51 }, // the 19 chart demos built (round 3): the cartesian ones have, the pies, radar and radial are partial until their hover tooltip is drawn (gap chart-hover-polar)
   theme: { partial: 24 }, // the 24 themes are Looks since W1.B; chart and sidebar colours keep each partial (gap theme-chart-sidebar)
   palette: { 'not-applicable': 26 }, // the Tailwind palettes of /colors: no kit block, the parity site draws them from scripts/parity/tailwind-colors.json
   style: { missing: 8 },
@@ -157,7 +150,7 @@ test('parity: every row has a place in nav (its section and page), and every pag
 // The style shadcn shows a row in (nova, rhea, new-york) against the styles the kit draws its block in (scripts/parity/styles-built.mjs).
 // A built example counts as built only when the kit draws it in the style shadcn shows. These numbers move on purpose: when a block gains a style, or a page changes its style.
 const HAVE_BY_STYLE = { preview: { nova: 107, rhea: 18, 'new-york': 7 }, component: { nova: 22 } }
-const HAVE_MATCHING = 154 // the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card; W2 s3: typography, whose 13 examples are the same classes in every style; W2 n4: carousel, sonner and toast (15 rows); W3 e3: attachment, attachment-group, bubble, message; W2 t1: checkbox, radio-group, switch, slider), plus the New York rows
+const HAVE_MATCHING = 167 // (+13: the cartesian chart demos, New York, the only style the site shows charts in)  the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card; W2 s3: typography, whose 13 examples are the same classes in every style; W2 n4: carousel, sonner and toast (15 rows); W3 e3: attachment, attachment-group, bubble, message; W2 t1: checkbox, radio-group, switch, slider), plus the New York rows
 const HAVE_OTHER_STYLE = 0
 const have = names.rows.filter((r) => r.status === 'have')
 const matches = (r: Row) => r.style === null || (r.builtIn ?? []).includes(r.style)

@@ -12,10 +12,14 @@ export const CONTENT_WIDTHS = [250, 292, 320, 342, 370, 398, 448, 520, 640]
 
 export type Kind = { block: string; look: string; labels: string[]; margin: number; mode: 'points' | 'bands'; grid: boolean }
 export const KINDS: Record<string, Kind> = {
-  area: { block: 'shadcn.chart-area', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
-  line: { block: 'shadcn.chart-line', look: 'dots', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
-  bar: { block: 'shadcn.chart-bar', look: 'multiple', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 5, mode: 'bands', grid: true },
-  tooltip: { block: 'shadcn.chart-tooltip', look: 'default', labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'], margin: 5, mode: 'bands', grid: false },
+  area: { block: 'shadcn.chart-area-default', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
+  line: { block: 'shadcn.chart-line-dots', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
+  bar: { block: 'shadcn.chart-bar-multiple', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 5, mode: 'bands', grid: true },
+  'bar-default': { block: 'shadcn.chart-bar-default', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 5, mode: 'bands', grid: true },
+  'line-default': { block: 'shadcn.chart-line-default', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
+  'bar-label': { block: 'shadcn.chart-bar-label', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 0, mode: 'bands', grid: true },
+  'line-label': { block: 'shadcn.chart-line-label', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
+  tooltip: { block: 'shadcn.chart-tooltip-default', look: 'default', labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'], margin: 5, mode: 'bands', grid: false },
 }
 
 /** A page with one chart card `contentWidth + 50` px wide, at the top of the page column (selector `main > div > :nth-child(1)`). */
@@ -57,12 +61,9 @@ export const PROBE = (k: Kind) => `(() => {
   out.cuts = cuts
   // the series: the first drawn curve (area, line) or the bars' extent
   const pts = (p) => { const m = p.getScreenCTM(), n = p.getTotalLength(), a = p.getPointAtLength(0), b = p.getPointAtLength(n); const A = new DOMPoint(a.x, a.y).matrixTransform(m), B = new DOMPoint(b.x, b.y).matrixTransform(m); return { l: A.x, r: B.x } }
-  const series = svgs.find((s) => s.getAttribute('role') === 'img')
-  if (series) {
-    const paths = [...series.querySelectorAll('path')]
-    if (k.mode === 'points') { const curve = paths.find((p) => getComputedStyle(p).fill === 'none' && getComputedStyle(p).stroke !== 'none'); if (curve) out.curve = pts(curve) }
-    else { const r = paths.map(rectOf); out.bars = { l: Math.min(...r.map((x) => x.l)), r: Math.max(...r.map((x) => x.r)) } }
-  }
+  const allPaths = svgs.flatMap((s) => [...s.querySelectorAll('path')])
+  if (k.mode === 'points') { const curve = allPaths.find((p) => getComputedStyle(p).fill === 'none' && getComputedStyle(p).stroke !== 'none'); if (curve) out.curve = pts(curve) }
+  else { const r = svgs.filter((s) => s.getAttribute('role') === 'img').flatMap((s) => [...s.querySelectorAll('path')]).map(rectOf); if (r.length) out.bars = { l: Math.min(...r.map((x) => x.l)), r: Math.max(...r.map((x) => x.r)) } }
   // the grid: every visible <line>
   const lines = [...card.querySelectorAll('svg line')].filter((e) => e.getBoundingClientRect().width > 0).map(rectOf) // a horizontal line has no height
   out.grid = lines.length ? { n: lines.length, l: Math.min(...lines.map((x) => x.l)), r: Math.max(...lines.map((x) => x.r)) } : null

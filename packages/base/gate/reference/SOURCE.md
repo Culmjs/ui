@@ -744,13 +744,308 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.menubar | filetrigger | allowed | 39 x 28 px |
 | tap-target | shadcn.navigation-menu | docs | allowed | 133 x 36 px |
 | tap-target | shadcn.navigation-menu | trigger | allowed | 148 x 36 px |
+| contrast | shadcn.chart-area-default | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-default | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-default | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-default | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-default | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-default | plott5 | allowed | 3.1:1 (dark) |
+| overflow | shadcn.chart-area-default | plotl0 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-area-default | plotl5 | allowed | 10 px past the chart |
+| overlap | shadcn.chart-area-default | plotf | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-area-default | plotgr | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-area-default | plotk0 | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-area-default | plotov | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-area-default | plotpl | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-area-default | plotf | allowed | a literal # colour |
+| raw-colour | shadcn.chart-area-default | plotk0 | allowed | a literal # colour |
+| raw-colour | shadcn.chart-area-default | plotk1 | allowed | a literal # colour |
+| raw-colour | shadcn.chart-area-default | plotk2 | allowed | a literal # colour |
+| raw-colour | shadcn.chart-area-default | plotk3 | allowed | a literal # colour |
+| contrast | shadcn.chart-bar-default | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-default | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-default | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-default | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-default | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-default | plott5 | allowed | 3.1:1 (dark) |
+| overlap | shadcn.chart-bar-default | plotgr | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-default | plotov | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-default | plotpl | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-bar-default | plotpb | allowed | a literal # colour |
+| raw-colour | shadcn.chart-bar-default | plotwb | allowed | a literal # colour |
+| contrast | shadcn.chart-bar-label | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-label | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-label | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-label | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-label | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-label | plott5 | allowed | 3.1:1 (dark) |
+| overlap | shadcn.chart-bar-label | plotgr | allowed | 276 x 105 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-label | plotov | allowed | 276 x 105 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-label | plotpl | allowed | 276 x 105 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-label | plotvl | allowed | 276 x 105 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-bar-label | plotpb | allowed | a literal # colour |
+| raw-colour | shadcn.chart-bar-label | plotwb | allowed | a literal # colour |
+| contrast | shadcn.chart-bar-multiple | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-multiple | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-multiple | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-multiple | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-multiple | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-multiple | plott5 | allowed | 3.1:1 (dark) |
+| overlap | shadcn.chart-bar-multiple | plotgr | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-multiple | plotov | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-multiple | plotpl | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-bar-multiple | plotpb | allowed | a literal # colour |
+| raw-colour | shadcn.chart-bar-multiple | plotwb | allowed | a literal # colour |
+| contrast | shadcn.chart-line-default | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-default | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-default | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-default | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-default | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-default | plott5 | allowed | 3.1:1 (dark) |
+| overflow | shadcn.chart-line-default | plotl0 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-default | plotl5 | allowed | 10 px past the chart |
+| overlap | shadcn.chart-line-default | plotgr | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-default | plotov | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-default | plotpl | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-line-default | plotk0 | allowed | a literal # colour |
+| raw-colour | shadcn.chart-line-default | plotk1 | allowed | a literal # colour |
+| raw-colour | shadcn.chart-line-default | plotk2 | allowed | a literal # colour |
+| raw-colour | shadcn.chart-line-default | plotk3 | allowed | a literal # colour |
+| contrast | shadcn.chart-line-dots | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-dots | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-dots | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-dots | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-dots | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-dots | plott5 | allowed | 3.1:1 (dark) |
+| overflow | shadcn.chart-line-dots | plotd0 | allowed | 4 px past the chart |
+| overflow | shadcn.chart-line-dots | plotd5 | allowed | 4 px past the chart |
+| overflow | shadcn.chart-line-dots | plotl0 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots | plotl5 | allowed | 10 px past the chart |
+| overlap | shadcn.chart-line-dots | plotdt | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-dots | plotgr | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-dots | plotov | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-dots | plotpl | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-line-dots | plotk0 | allowed | a literal # colour |
+| raw-colour | shadcn.chart-line-dots | plotk1 | allowed | a literal # colour |
+| raw-colour | shadcn.chart-line-dots | plotk2 | allowed | a literal # colour |
+| raw-colour | shadcn.chart-line-dots | plotk3 | allowed | a literal # colour |
+| contrast | shadcn.chart-line-label | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-label | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-label | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-label | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-label | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-label | plott5 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-label | plotu0 | gap contrast-chart-grid | 1.7:1, 2.8:1 (dark, over a grid line) |
+| contrast | shadcn.chart-line-label | plotu2 | gap contrast-chart-grid | 1.7:1, 3.8:1 (dark, over a grid line) |
+| overflow | shadcn.chart-line-label | plotd0 | allowed | 4 px past the chart |
+| overflow | shadcn.chart-line-label | plotd5 | allowed | 4 px past the chart |
+| overflow | shadcn.chart-line-label | plotl0 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-label | plotl5 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-label | plotv0 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-label | plotv5 | allowed | 10 px past the chart |
+| overlap | shadcn.chart-line-label | plotdt | allowed | 252 x 105 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-label | plotgr | allowed | 252 x 105 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-label | plotov | allowed | 252 x 105 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-label | plotpl | allowed | 252 x 105 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-label | plotvl | allowed | 252 x 105 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-line-label | plotk0 | allowed | a literal # colour |
+| raw-colour | shadcn.chart-line-label | plotk1 | allowed | a literal # colour |
+| raw-colour | shadcn.chart-line-label | plotk2 | allowed | a literal # colour |
+| raw-colour | shadcn.chart-line-label | plotk3 | allowed | a literal # colour |
+| overlap | shadcn.chart-pie-donut | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut | w0uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut | w1lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut | w1uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut | w2lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut | w2uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut | w3lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut | w3uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut | w4lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-pie-donut | ring | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut | w0us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut | w1ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut | w1us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut | w2ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut | w2us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut | w3ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut | w3us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut | w4ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut | w4us | allowed | a literal # colour |
+| overlap | shadcn.chart-pie-donut-text | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut-text | text | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut-text | w0uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut-text | w1uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut-text | w2lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut-text | w2uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut-text | w3lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut-text | w3uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut-text | w4lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut-text | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-donut-text | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-pie-donut-text | ring | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut-text | w0us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut-text | w1us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut-text | w2ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut-text | w2us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut-text | w3ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut-text | w3us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut-text | w4ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-donut-text | w4us | allowed | a literal # colour |
+| overlap | shadcn.chart-pie-separator-none | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-separator-none | w0uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-separator-none | w1lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-separator-none | w1uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-separator-none | w2lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-separator-none | w2uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-separator-none | w3lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-separator-none | w3uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-separator-none | w4lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-separator-none | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-separator-none | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-pie-separator-none | ring | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-separator-none | w0us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-separator-none | w1ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-separator-none | w1us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-separator-none | w2ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-separator-none | w2us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-separator-none | w3ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-separator-none | w3us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-separator-none | w4ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-separator-none | w4us | allowed | a literal # colour |
+| overlap | shadcn.chart-pie-simple | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-simple | w0uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-simple | w1lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-simple | w1uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-simple | w2lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-simple | w2uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-simple | w3lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-simple | w3uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-simple | w4lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-simple | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-pie-simple | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-pie-simple | ring | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-simple | w0us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-simple | w1ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-simple | w1us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-simple | w2ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-simple | w2us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-simple | w3ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-simple | w3us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-simple | w4ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-pie-simple | w4us | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-default | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-default | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-default | grid | allowed | a literal # colour |
+| raw-colour | shadcn.chart-radar-default | poly | allowed | a literal # colour |
+| overlap | shadcn.chart-radial-simple | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-simple | tracks | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-simple | w0lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-simple | w0uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-simple | w1lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-simple | w1uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-simple | w2lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-simple | w2uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-simple | w3lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-simple | w3uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-simple | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-simple | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radial-simple | ring | allowed | a literal # colour |
+| raw-colour | shadcn.chart-radial-simple | w0ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-radial-simple | w0us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-radial-simple | w1ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-radial-simple | w1us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-radial-simple | w2ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-radial-simple | w2us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-radial-simple | w3ls | allowed | a literal # colour |
+| raw-colour | shadcn.chart-radial-simple | w3us | allowed | a literal # colour |
+| raw-colour | shadcn.chart-radial-simple | w4us | allowed | a literal # colour |
+| contrast | shadcn.chart-tooltip-default | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-default | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-default | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-default | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-default | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-default | plott5 | allowed | 3.1:1 (dark) |
+| overlap | shadcn.chart-tooltip-default | hw1 | allowed | 132 x 66 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-default | plotov | allowed | 251 x 106 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-default | plotpl | allowed | 132 x 66 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-tooltip-default | plotpb | allowed | a literal # colour |
+| raw-colour | shadcn.chart-tooltip-default | plotwb | allowed | a literal # colour |
+| contrast | shadcn.chart-tooltip-indicator-line | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-indicator-line | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-indicator-line | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-indicator-line | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-indicator-line | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-indicator-line | plott5 | allowed | 3.1:1 (dark) |
+| overflow | shadcn.chart-tooltip-indicator-line | hw1 | allowed | 15 px past the chart |
+| overlap | shadcn.chart-tooltip-indicator-line | hw1 | allowed | 112 x 52 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-indicator-line | plotlb | allowed | 112 x 2 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-indicator-line | plotov | allowed | 160 x 56 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-indicator-line | plotpl | allowed | 112 x 52 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-tooltip-indicator-line | plotpb | allowed | a literal # colour |
+| raw-colour | shadcn.chart-tooltip-indicator-line | plotwb | allowed | a literal # colour |
+| contrast | shadcn.chart-tooltip-indicator-none | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-indicator-none | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-indicator-none | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-indicator-none | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-indicator-none | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-indicator-none | plott5 | allowed | 3.1:1 (dark) |
+| overflow | shadcn.chart-tooltip-indicator-none | hw1 | allowed | 23 px past the chart |
+| overlap | shadcn.chart-tooltip-indicator-none | hw1 | allowed | 104 x 46 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-indicator-none | plotlb | allowed | 104 x 7 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-indicator-none | plotov | allowed | 150 x 50 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-indicator-none | plotpl | allowed | 104 x 46 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-tooltip-indicator-none | plotpb | allowed | a literal # colour |
+| raw-colour | shadcn.chart-tooltip-indicator-none | plotwb | allowed | a literal # colour |
+| contrast | shadcn.chart-tooltip-label-custom | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-label-custom | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-label-custom | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-label-custom | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-label-custom | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-label-custom | plott5 | allowed | 3.1:1 (dark) |
+| overlap | shadcn.chart-tooltip-label-custom | hw1 | allowed | 132 x 66 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-label-custom | plotov | allowed | 268 x 116 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-label-custom | plotpl | allowed | 132 x 66 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-tooltip-label-custom | plotpb | allowed | a literal # colour |
+| raw-colour | shadcn.chart-tooltip-label-custom | plotwb | allowed | a literal # colour |
+| contrast | shadcn.chart-tooltip-label-formatter | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-label-formatter | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-label-formatter | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-label-formatter | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-label-formatter | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-label-formatter | plott5 | allowed | 3.1:1 (dark) |
+| overflow | shadcn.chart-tooltip-label-formatter | hw1 | allowed | 2 px past the chart |
+| overlap | shadcn.chart-tooltip-label-formatter | hw1 | allowed | 125 x 62 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-label-formatter | plotov | allowed | 178 x 65 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-label-formatter | plotpl | allowed | 125 x 62 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-tooltip-label-formatter | plotpb | allowed | a literal # colour |
+| raw-colour | shadcn.chart-tooltip-label-formatter | plotwb | allowed | a literal # colour |
+| contrast | shadcn.chart-tooltip-label-none | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-label-none | plott1 | allowed | 3.1:1 (dark) |
+| overflow | shadcn.chart-tooltip-label-none | hw1 | allowed | 43 px past the chart |
+| overlap | shadcn.chart-tooltip-label-none | hw1 | allowed | 84 x 9 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-label-none | plotl0 | allowed | 3 x 15 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-label-none | plotl1 | allowed | 3 x 15 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-label-none | plotl2 | allowed | 2 x 15 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-label-none | plotl3 | allowed | 2 x 15 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-label-none | plotl4 | allowed | 3 x 15 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-label-none | plotlb | allowed | 84 x 22 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-label-none | plotov | allowed | 123 x 35 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-tooltip-label-none | plotpl | allowed | 84 x 9 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-tooltip-label-none | plotpb | allowed | a literal # colour |
+| raw-colour | shadcn.chart-tooltip-label-none | plotwb | allowed | a literal # colour |
 
+
+## Charts
+
+The 70 chart demos (`new-york-v4/charts/*.tsx`), one kit block each of shadcn's name (`shadcn.chart-area-default`), from one table of rows (`src/blocks/chart-rows.ts`). New York only: the site shows charts in no other style. Reference pages: `reference/shadcn/chart-*.html`, generated by `gate/build-chart-reference.ts` from `reference/charts/live-capture.json`, which holds each demo's card as ui.shadcn.com rendered it (Chromium, 2026-12-19, at a 448 and a 342 px viewport, 2.8 s after load, the DOM unedited). recharts is not installed: the geometry is `src/blocks/chart-geometry.ts`, checked number by number against the capture. Colours are the site's blue ramp (`CHART_COLOURS`) over the kit's neutral theme; the axis labels are `#666` in both schemes (read live: ui/chart.tsx's selector finds no text in recharts 3). 19 demos are built; the other 51 are rows to add.
 
 ## Gaps
 
 Core (beta10 952ca886) cannot express the cells below. Each keeps the block at its closest form, has a `test.todo` named `gap <name>` in its `packages/shadcn/__browser__/exact-<component>.spec.ts` (`kit.spec.ts` for tap-floor, `check.spec.ts` for the contrast-* gaps, `weight.spec.ts` for page-css-ceiling), and a line under "Core next steps carried from the UI kit" in the stable plan. Counts are pixels over the noise floor (Δ > 2) at 1280, 834 and 390 px alike, `shadcn.button` at size default.
 
-- **theme-chart-sidebar.** shadcn's themes.ts sets chart-1..5 and the sidebar variables (8; a colour theme sets chart-1..5, sidebar-primary and its foreground). No palette colour holds them: the palette is at core's cap of 32 and every slot is read. Each of the 24 theme rows is partial. Closes with core 1.11 (colour opacity drops the 13 opacity entries). `test.todo` in `__tests__/themes.spec.ts`.
+- **theme-chart-sidebar.** shadcn's themes.ts sets chart-1..5 and the sidebar variables (8; a colour theme sets chart-1..5, sidebar-primary and its foreground). No palette colour holds them: the palette is at core's cap of 32 and every slot is read. Each of the 24 theme rows is partial. Closes with core 1.11 (colour opacity drops the 13 opacity entries). `test.todo` in `__tests__/themes.spec.ts`. Measured by the charts lane: the 13 `-N` entries are exactly their base colour at that alpha in all 26 Looks (676 of 676 value pairs), so core's `{ style, alpha }` frees them: 19 + 5 chart + 8 sidebar = 32, exactly full; chart-1..5 are one value for light and dark in all 23 themes read. Until then the charts use the literal `CHART_COLOURS` (`src/palette.ts`).
 - **theme-brand-contrast.** core paints a plain link and a button's 2 px focus outline in the Look's brand; shadcn paints a link in the foreground colour and a focused button has no outline (its ring only). That is so in all 26 Looks (under shadcn-blue: a `#1447e6` link, and a 2 px `#1447e6` outline over the 3 px ring on a focused button). The outline half is gap `outline-none`. Besides, core's `checkLook` refuses a brand under 4.5:1 on the Look's background; shadcn's primary is under it in dark for 15 colour themes and in light for lime and yellow, so those 17 Looks set the brand to the first colour of the theme that passes (`THEME_BRANDS`, `THEME_BRAND_FROM`; not the nearest) while `shadcn-primary` stays shadcn's: a button, badge, checkbox and switch are exact. Closes when core lets a Look set the link colour and the focus outline apart from brand. `test.todo` in `__tests__/themes.spec.ts`.
 - **theme-base-colour.** shadcn's create page lets each of the 17 colour themes sit on any of the 7 base colours (`getThemesForBaseColor`, `buildRegistryTheme`, `registry/config.ts`; 119 combinations). The kit has the 17 on neutral only. `menuAccent` bold and `chartColor` are not Looks either. `test.todo` in `__tests__/themes.spec.ts`.
 - **carousel-drag.** No mouse drag, no touch swipe, no wheel and no arrow keys. A native `overflow: scroll-x` + `snap` strip would give swipe, wheel and keys, but Previous and Next need core's `scrollTo`, which calls `scrollIntoView` with `block: "start"` and moves the page (measured: a page at 600 px goes to 700 px). Core ask: `scrollTo` with `block: "nearest"` (or `scrollBy`), `snap` on y, a scroll-position trigger. Mouse drag stays a gap.
@@ -935,3 +1230,10 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **popup-flip-slide.** The popover's and the menu's opening slides 8 px from the side the look names (a `bottom` panel slides down from 8 px above). When the browser flips a panel to the other side at the window's edge the slide still runs from the authored side; shadcn's slide follows `data-side`. Core's `opening` takes the starting transform from the base layer, which cannot read the flip.
 - **dropdown-menu-sub-hover.** shadcn opens a submenu when the pointer rests on its trigger and on ArrowRight, and closes it when the pointer leaves; the kit's opens on a click or Enter only. No script opens a popover layer on hover (core), and an arrow key never opens a layer (core 1.35).
 - **tooltip-wrap.** A long tooltip text never wraps: it is one line, 585 px wide for a long sentence, where shadcn's `max-w-xs` wraps it at 320 px. The panel is placed against its trigger's narrow box, where a shrink-to-fit width would wrap every word, so the text is `nowrap`; core has no `min-width: max-content` and no pointer-events switch for a wide transparent frame. Needs the anchored layer, which sizes its own box.
+- **chart-keyboard.** recharts' `accessibilityLayer` (arrow keys step through the points and announce them) has no equivalent: the chart is an image with a name and an optional data table (`table` setting). The hover tooltip is by pointer only; a hover column is a box, not a focusable control.
+- **chart-hover-polar.** A pie, radar or radial chart draws its tooltip on no hover: the sectors are wedges and a hover area is a rectangle. The tooltip of a chart with more than 30 points is drawn on no hover either (`chart-hover-long`, a state per point and 90 panels are over the css ceiling).
+- **chart-hover-long.** The 90-point interactive demos have no hover tooltip: every panel is a css class of its own. Core ask: a hover that picks a value and a bound text, one shared panel.
+- **chart-icon-caps.** The trending-up icon is a filled outline of lucide's round-capped stroke (core has no such icon and a shape's stroke has butt caps): 12 to 18 px over in each chart's footer.
+- **chart-tooltip-position.** recharts places a tooltip from the pointer and keeps it inside the chart; the kit reads its place at the two widths the references were captured at (a tooltip with a label 38.5 and 8.5 px down, one without 124.5 and 30.5), draws it 10 px right of the active column at every width (exact below 345 px of content and at 398, within about a pixel between) and does not move it back inside the card: in a card under about 260 px the last tooltips leave its edge.
+- **chart-stroke-stretch.** A shape that stretches thickens its strokes (core has no non-scaling stroke): a curve is drawn at four widths and shown by `atWidth`, within about 20% of its 2 px from 250 to 900 px; the bars' 4 px corners stretch to about 9 px in a 900 px card. Core ask: `nonScalingStroke` on a shape.
+- **chart-label-contrast.** `check` finds the value labels of bar-label and line-label (the 186 and 237 over the grid line behind them) at 1.7:1 and 2.8:1 in dark, under the 3:1 floor no allow goes below: it samples the grid line behind the text as a picture. shadcn draws the same labels over the same lines (fill-foreground). A fix is a hole in the grid behind each label, or a core allow below 3:1 with a named floor.

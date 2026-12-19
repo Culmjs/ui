@@ -20,7 +20,8 @@ import { buttonGroup, buttonGroupKit } from './blocks/button-group.ts'
 import { cardBlock, cardKit } from './blocks/card.ts'
 import { carousel, carouselKit } from './blocks/carousel.ts'
 import { alertDialog, alertDialogKit } from './blocks/alert-dialog.ts'
-import { chartArea, chartBar, chartLine, chartPie, chartRadar, chartRadial, chartSettingFns, chartTooltip } from './blocks/chart.ts'
+import { chartBlocks, chartSettingFns } from './blocks/chart.ts'
+import { chartAllows } from './blocks/chart-allows.ts'
 import { collapsible, collapsibleKit } from './blocks/collapsible.ts'
 import { dialog, dialogKit } from './blocks/dialog.ts'
 import { drawer, drawerKit } from './blocks/drawer.ts'
@@ -64,7 +65,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, chartArea, chartBar, chartLine, chartPie, chartRadar, chartRadial, chartTooltip, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -261,6 +262,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('overlap', 'shadcn.trace', 'chevron', 'icon', 'line', 'link', 'title', 'trigger'),
       ...[1, 2, 3].flatMap((k) => allowParts('overlap', 'shadcn.questionnaire', `c1${k}b`, `c1${k}i`, `c1${k}l`)),
       ...[1, 2, 3].flatMap((k) => allowParts('stretched-button', 'shadcn.questionnaire', `c1${k}b`)),
+      ...chartAllows(),
     ],
     blocks: BLOCKS.map((b) => own[b.id] ?? b),
   }

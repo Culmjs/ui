@@ -1,5 +1,8 @@
-// The charts draw themselves in, as recharts does on load: duration, curve and a part-way value, asserted (STYLES.md step 11).
-// recharts: Area and Line 1.5 s (a clip rect growing / a stroke-dash draw), Bar about 0.4 s, Pie and RadialBar 1.5 s, all CSS `ease`, read live (task-w3-charts-pilot.md). Core's `ease-out` is cubic-bezier(.333, .667, .667, 1): a different curve (up to 0.098 of the travel away), so the part-way values below are core's.
+// The charts draw themselves in as recharts does on load, with no script and no cover (round 3): duration, the CSS `ease` curve and part-way values, asserted in Chromium (and in WebKit: webkit-chart-motion.mts). recharts, read live: area, line, pie, radar, radial 1.5 s; bar 0.4 s; all `ease`.
+//  area, line: a clip moves in from the left while its content moves out of it (the chart stands still, nothing covers it, the grid is untouched).
+//  bar: the bars rise from the plot's height under the axis, in the plot's clip.
+//  pie, radial: each sector is a wedge from east to its end that turns into view in a half-disc clip (a second piece over half a turn), painted last to first; the exact ring fades in at 1.5 s as the wedges go out.
+//  radar: the polygon scales in from the centre.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync } from 'node:fs'
@@ -8,110 +11,82 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { openPage } from '@culmjs/ui-base'
 import { chartPage } from './exact-chart.ts'
+import { ease } from '../src/blocks/chart-motion.ts'
+import { pieSpans, radialBars } from '../src/blocks/chart-geometry.ts'
 
-const bez = (x1: number, y1: number, x2: number, y2: number) => (t: number) => {
-  let lo = 0
-  let hi = 1
-  let u = t
-  for (let i = 0; i < 60; i++) {
-    const x = 3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u * u * x2 + u ** 3
-    if (x < t) lo = u
-    else hi = u
-    u = (lo + hi) / 2
-  }
-  return 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u * u * y2 + u ** 3
-}
-const ease = bez(1 / 3, 2 / 3, 2 / 3, 1)
-const EASE = 'cubic-bezier(0.33333333, 0.66666667, 0.66666667, 1)'
-
-type Anim = { tag: string; ms: number; delay: number; easing: string; value: number }
-/** Load the page at 1280 px, pause every animation at `at` ms and read each one's own value: a transform's translate x, rotation in degrees, or the stroke-dashoffset share. */
-async function sample(block: string, lookId: string, at: number): Promise<Anim[]> {
+type Sample = { tag: string; translate: string; rotate: string; scale: string; opacity: string; bg: string; id: number }
+/** Load the page at 1280 px, pause every animation at `t` ms and read each animated element once, in document order. */
+async function at(name: string, t: number): Promise<{ html: string; els: Sample[] }> {
   const dir = mkdtempSync(join(tmpdir(), 'chart-motion-'))
-  writeFileSync(join(dir, 'p.html'), chartPage(block, lookId))
-  const page = await openPage('about:blank', 1280, 900)
-  try {
-    await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
-    await new Promise((r) => setTimeout(r, 700))
-    return await page.eval<Anim[]>(`(() => document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.isConnected && a.effect.target.getBoundingClientRect().width > 0 || a.effect.target.tagName === 'path').map((a) => {
-      a.pause(); a.currentTime = ${at}
-      const t = a.effect.target, cs = getComputedStyle(t), tim = a.effect.getTiming()
-      const m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform)
-      const tr = cs.translate === 'none' ? [0, 0] : cs.translate.split(' ').map(parseFloat)
-      const rot = cs.rotate === 'none' ? 0 : parseFloat(cs.rotate)
-      const kf = a.effect.getKeyframes()
-      const draw = kf.some((k) => k.strokeDashoffset !== undefined)
-      const off = draw ? parseFloat(cs.strokeDashoffset) / (parseFloat(cs.strokeDasharray) || 1) : 0
-      return { tag: t.tagName.toLowerCase(), ms: tim.duration, delay: tim.delay, easing: kf.map((k) => k.easing).join('|'), value: draw ? off : (Math.atan2(m.b, m.a) * 180) / Math.PI + rot + (tr[0] || m.m41) * 0 + (m.m41 || tr[0] || 0) * 1000 * 0 }
-    }))()`)
-  } finally {
-    await page.close()
-  }
-}
-
-test('chart-area: a card-coloured cover wipes off to the right in 1.5 s (tier 1, a CSS animation, no script)', { timeout: 120_000 }, async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'chart-motion-'))
-  const html = chartPage('shadcn.chart-area', 'default')
-  assert.ok(!/<script[^>]*>[^<]*culm-motion/.test(html) && !html.includes('data-culm-motion'), 'the wipe needs no motion script')
+  const html = chartPage(`shadcn.${name}`, 'default')
   writeFileSync(join(dir, 'p.html'), html)
   const page = await openPage('about:blank', 1280, 900)
   try {
     await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
     await new Promise((r) => setTimeout(r, 600))
-    const r = await page.eval<{ ms: number; easing: string; fill: string; x0: number; x750: number; x1500: number; w: number }>(`(() => {
-      const a = document.getAnimations().find((a) => a.effect.target.getBoundingClientRect().width > 300 && getComputedStyle(a.effect.target).position === 'absolute')
-      const t = a.effect.target, tim = a.effect.getTiming(); a.pause()
-      const at = (ms) => { a.currentTime = ms; const v = getComputedStyle(t).translate; return v === 'none' ? 0 : parseFloat(v.split(' ')[0]) }
-      return { ms: tim.duration, easing: a.effect.getKeyframes()[0].easing, fill: tim.fill, x0: at(0), x750: at(750), x1500: at(1500), w: t.getBoundingClientRect().width }
-    })()`)
-    assert.equal(r.ms, 1500)
-    assert.equal(r.easing, EASE)
-    assert.equal(r.fill, 'both')
-    assert.ok(Math.abs(r.x0) < 0.5, `starts over the plot: ${r.x0}`)
-    // core animates the `translate` property in percent of the cover's own width
-    assert.ok(Math.abs(r.x750 - ease(0.5) * 100) < 0.5, `half-way (750 ms) it has moved ${(ease(0.5) * 100).toFixed(2)}% of its ${r.w} px: ${r.x750}`)
-    assert.ok(Math.abs(r.x1500 - 100) < 0.5, `ends clear of the plot: ${r.x1500}%`)
+    const els = await page.eval<Sample[]>(`(() => { const an = document.getAnimations(); an.forEach((a) => { a.pause(); a.currentTime = ${t} }); const seen = []; for (const a of an) { const e = a.effect.target; if (!seen.includes(e)) seen.push(e) } return seen.map((e, id) => { const cs = getComputedStyle(e); return { tag: e.tagName.toLowerCase(), translate: cs.translate, rotate: cs.rotate, scale: cs.scale, opacity: cs.opacity, bg: cs.backgroundColor, id } }) })()`)
+    return { html, els }
   } finally {
     await page.close()
   }
-})
+}
+const num = (s: string, k = 0) => (s === 'none' ? 0 : parseFloat(s.split(' ')[k]))
+const near = (a: number, b: number, tol: number, what: string) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b}`)
+const T = [300, 750, 1200]
 
-test('chart-bar: the bars rise from under the axis in 0.4 s, inside a clip', { timeout: 120_000 }, async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'chart-motion-'))
-  writeFileSync(join(dir, 'p.html'), chartPage('shadcn.chart-bar', 'multiple'))
-  const page = await openPage('about:blank', 1280, 900)
-  try {
-    await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
-    await new Promise((r) => setTimeout(r, 600))
-    const r = await page.eval<{ ms: number; easing: string; y0: number; y200: number; y400: number; clip: string }>(`(() => {
-      const a = document.getAnimations().find((a) => a.effect.target.tagName.toLowerCase() === 'svg' && a.effect.target.getBoundingClientRect().width > 300)
-      const t = a.effect.target; a.pause()
-      const at = (ms) => { a.currentTime = ms; const v = getComputedStyle(t).translate; return v === 'none' ? 0 : parseFloat(v.split(' ')[1]) }
-      return { ms: a.effect.getTiming().duration, easing: a.effect.getKeyframes()[0].easing, y0: at(0), y200: at(200), y400: at(400), clip: getComputedStyle(t.parentElement).overflow }
-    })()`)
-    assert.equal(r.ms, 400)
-    assert.equal(r.easing, EASE)
-    assert.equal(r.clip, 'clip')
-    const from = r.y0
-    assert.ok(from > 150, `starts a plot-height (189) below: ${from}`)
-    assert.ok(Math.abs(r.y200 - from * (1 - ease(0.5))) < 1.5, `half-way (200 ms) it is ${(1 - ease(0.5)).toFixed(4)} of the way up still: ${r.y200}`)
-    assert.ok(Math.abs(r.y400) < 0.5, `ends in place: ${r.y400}`)
-  } finally {
-    await page.close()
+test('area and line: the clip moves in, its content moves out (percent), on CSS ease, 1.5 s, nothing covers the chart', { timeout: 180_000 }, async () => {
+  for (const name of ['chart-area-default', 'chart-line-dots']) {
+    for (const t of T) {
+      const { html, els } = await at(name, t)
+      assert.ok(!html.includes('data-culm-motion'), 'no motion script')
+      const [outer, inner] = els
+      const p = ease(t / 1500)
+      near(num(outer.translate), -100 * (1 - p), 2.5, `${name} ${t} ms clip`)
+      near(num(inner.translate), 100 * (1 - p), 2.5, `${name} ${t} ms content`)
+      for (const e of els) assert.equal(e.bg, 'rgba(0, 0, 0, 0)', 'an animated box has no background: no cover colour can show')
+    }
   }
 })
 
-for (const [block, look] of [['shadcn.chart-pie', 'donut-text'], ['shadcn.chart-radial', 'simple']] as const) {
-  test(`${block}: the ring is wiped in counter-clockwise from east by two half-disc covers, 1.5 s, no script`, { timeout: 120_000 }, async () => {
-    assert.ok(!chartPage(block, look).includes('data-culm-motion'), 'the wipe needs no motion script')
-    const a = await sample(block, look, 375)
-    const turns = a.filter((x) => x.tag === 'div')
-    assert.equal(turns.length, 2, 'the upper cover and the lower cover')
-    assert.deepEqual(turns.map((x) => [x.ms, x.delay, x.easing]), [[750, 0, 'linear|linear'], [750, 750, 'linear|linear']])
-    // 375 ms is half-way through the first turn (linear): the upper cover has turned 90 degrees, the lower has not started
-    assert.ok(Math.abs(Math.abs(turns[0].value) - 90) < 0.6, `upper cover at ${turns[0].value} deg`)
-    assert.ok(Math.abs(turns[1].value) < 0.5, `lower cover at ${turns[1].value} deg`)
-    const end = await sample(block, look, 1500)
-    assert.ok(Math.abs(Math.abs(end.filter((x) => x.tag === 'div')[1].value) - 180) < 0.6, 'the lower cover has turned 180 at the end')
+test('bar and tooltip: the bars rise from the plot height under the axis in 0.4 s, on CSS ease', { timeout: 180_000 }, async () => {
+  for (const [name, h] of [['chart-bar-multiple', 184], ['chart-tooltip-default', 184]] as const) {
+    for (const t of [100, 200, 300]) {
+      const { els } = await at(name, t)
+      near(num(els[0].translate, 1), h * (1 - ease(t / 400)), 2, `${name} ${t} ms`) // a plan of linear and ease-out steps: up to 2% of the 184 px, and the rounding of the start
+    }
+  }
+})
+
+test('radar: the polygon scales in from the centre, 1.5 s, on CSS ease', { timeout: 180_000 }, async () => {
+  for (const t of T) near(num((await at('chart-radar-default', t)).els[0].scale), ease(t / 1500), 0.025, `scale at ${t} ms`)
+})
+
+for (const [name, kind] of [['chart-pie-donut-text', 'pie'], ['chart-radial-simple', 'radial']] as const) {
+  test(`${name}: each sector is its own wedge, grown on CSS ease, 1.5 s; no script, no cover`, { timeout: 180_000 }, async () => {
+    // the wedge pieces, in document order: last sector first; an upper piece, then a lower one for a sector over half a turn
+    const ends = kind === 'pie' ? pieSpans([275, 200, 287, 173, 190]).map((s) => s.e) : radialBars([275, 200, 187, 173, 90]).map((b) => b.e)
+    const order = (kind === 'pie' ? [...ends.keys()].reverse() : [...ends.keys()]).flatMap((k) => (ends[k] > 180 ? [[k, 'u'], [k, 'l']] : [[k, 'u']])) as [number, string][]
+    for (const t of T) {
+      const { html, els } = await at(name, t)
+      assert.ok(!html.includes('data-culm-motion'), 'no motion script')
+      const fades = els.filter((e) => e.rotate === 'none' || e.rotate === '0deg' ? e.opacity !== undefined && e.tag !== 'div' : false)
+      void fades
+      const pieces = els.filter((e) => e.tag === 'div' && e.rotate !== 'none').slice(0, order.length)
+      assert.equal(pieces.length, order.length, `${order.length} wedge pieces`)
+      const p = ease(t / 1500)
+      order.forEach(([k, which], i) => {
+        const th = p * ends[k]
+        const want = which === 'u' ? 180 - Math.min(th, 180) : 360 - Math.max(th, 180)
+        near(((parseFloat(pieces[i].rotate) % 360) + 360) % 360, ((want % 360) + 360) % 360, 6, // a plan of 3 or 4 steps: up to 2% of the travel (3.6 degrees), and the rounding
+           `${name} sector ${k} ${which} piece at ${t} ms`)
+      })
+      for (const e of els) assert.equal(e.bg, 'rgba(0, 0, 0, 0)', 'no animated box has a background')
+    }
   })
 }
+
+test('pie: the exact ring fades in as the wedges fade out, at 1.5 s', { timeout: 120_000 }, async () => {
+  const layers = async (t: number) => { const { els } = await at('chart-pie-donut-text', t); return [els.find((e) => e.tag === 'svg')!.opacity, els.find((e) => e.tag === 'div' && e.rotate === 'none')!.opacity] }
+  assert.deepEqual(await layers(1400), ['0', '1'], 'ring hidden, wedges shown')
+  assert.deepEqual(await layers(1650), ['1', '0'], 'ring shown, wedges gone')
+})

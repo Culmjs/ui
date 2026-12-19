@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { buildGallery, unparsed as galleryUnparsed } from './build-gallery.mjs'
 import * as Docs from './build-docs.mjs'
 import * as Reg from './build-registry.mjs'
-import { KIT_FOR, PREVIEWS, KIT_ONLY } from './rules.mjs'
+import { KIT_FOR, PREVIEWS, KIT_ONLY, CHART_BUILT } from './rules.mjs'
 import { stylesBuilt } from './styles-built.mjs'
 
 const NAMES_OUT = path.join(KIT_ROOT, 'packages/shadcn/parity/names.json')
@@ -326,6 +326,8 @@ for (const b of blocks) {
 for (const b of baseBlocks) row({ shadcn: `${b.name} (${b.base} base)`, kind: 'block', kitId: `shadcn.block.${b.name}`, status: 'not-applicable', look: null, settings: null, note: 'an internal preview block of the bases registry that the /create page draws; not a gallery block of /blocks' })
 // ---- charts
 for (const c of charts) {
+  const built = CHART_BUILT[c.name]
+  if (built) { row({ shadcn: c.name, kind: 'chart', kitId: `shadcn.${c.name}`, status: built.status, look: 'default', settings: 'title, description, data (label,value per line), table', note: `${c.category} chart, one block of its own name; ${built.note ?? 'drawn at any card width, drawn in on load, hover tooltip up to 30 points'}`, ...(built.status === 'have' ? { kitStatus: readmeStatus[`shadcn.${c.name}`]?.status ?? null } : {}) }); continue }
   row({ shadcn: c.name, kind: 'chart', kitId: `shadcn.${c.name}`, status: 'missing', look: null, settings: null, note: `${c.category} chart; needs chart (recharts: an island in the kit's plan) and ${c.usesUi.filter((u) => u !== 'chart').join(', ') || 'no other ui'}; the kit has no chart` })
 }
 // ---- themes

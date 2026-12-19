@@ -1,58 +1,70 @@
-// Q4 of the charts pilot: a hover tooltip per data point, as core can draw it: each point is a transparent hover column with a state of its own (a state holds 2 to 16 values, so one state per column and `on-off`), and its panel is the column's child, shown by a `when` layer of that state. The pointer over column 3 shows only its panel, and leaving hides it. The cost is per point (task-w3-charts-pilot.md): 90 points put the page's css at 20,683 B, over core's 16,000 B ceiling.
+// The hover tooltip of the charts (round 3, I10), in the shared code (chart-tooltip.ts `hoverLayer`): a state per chart up to 15 points (one panel open at a time, the `defaultIndex` one at rest), a state per point from 16 to 30, none over that (a named gap: the 90-point demos). Core states, no script of ours; the pointer by `hover`. Keyboard focus is a named gap (`chart-keyboard`).
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { compilePage, createRegistry, emptySite } from '@culmjs/core'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { openPage } from '@culmjs/ui-base'
-import ui from '../src/index.ts'
-import { c } from '../src/palette.ts'
+import { pageAt } from './chart-widths.ts'
 
-const registry = createRegistry(); registry.use(ui)
-const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
-const px = (n: number) => ({ n, unit: 'px' as const })
-const text = (id: string, w: string, base: any = {}) => ({ id, kind: 'text', name: 't', slot: {}, props: { level: 'p', runs: [{ text: w }] }, style: { base: { margin: 0, size: 12, lineHeight: 16 / 12, ...base } } })
-function chart(n: number, series: number, W = 398, H = 194) {
-  const band = W / n
-  const kids: any[] = []
-  for (let i = 0; i < n; i++) {
-    const panel = { id: `t${i}`, kind: 'column', name: 'Tip', slot: {}, style: { base: { position: 'absolute', inset: { left: px(10), top: px(20) }, hidden: true, width: 'fit', minWidth: px(128), padding: [6, 10, 6, 10], gap: 6, radius: 10, border: { width: 1, color: c('border') }, bg: c('background'), z: 10 }, when: [{ state: `s${i}`, is: 'on', decl: { hidden: false } }] },
-      children: [text(`t${i}a`, `Day ${i + 1}`, { weight: 500 }), ...Array.from({ length: series }, (_, k) => text(`t${i}r${k}`, `Series ${k + 1}  ${100 + i + k}`))] }
-    kids.push({ id: `h${i}`, kind: 'column', name: 'Hover', slot: {}, state: [{ name: `s${i}`, values: 'on-off', initial: 'off' }], style: { base: { position: 'absolute', inset: { left: px(i * band), top: px(0) }, width: px(Math.max(1, Math.floor(band))), height: px(H) } }, on: [{ on: 'hover', do: { set: `s${i}`, to: 'on' } }], children: [panel] })
+const rows = (n: number) => Array.from({ length: n }, (_, i) => `D${i + 1},${100 + i * 3}`).join('\n')
+/** The panels showing: elements as wide as a tooltip (min-width 8rem) with a shadow, their words. */
+const SHOWING = `JSON.stringify([...document.querySelectorAll('main div')].filter((e) => getComputedStyle(e).minWidth === '128px' && e.getBoundingClientRect().width > 0).map((e) => e.textContent))`
+
+async function withChart(block: string, data: string | undefined, run: (hover: (i: number, n: number, margin: number, mode: 'points' | 'bands') => Promise<void>, showing: () => Promise<string[]>, away: () => Promise<void>) => Promise<void>) {
+  const dir = mkdtempSync(join(tmpdir(), 'chart-hover-'))
+  writeFileSync(join(dir, 'p.html'), pageAt(block, 'default', 398, data))
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
+    await new Promise((r) => setTimeout(r, 700))
+    const box = await page.eval<{ l: number; w: number; t: number; h: number }>(`(() => { const c = document.querySelector('main > div > :nth-child(1)').getBoundingClientRect(); const s = [...document.querySelectorAll('main svg')].find((s) => s.getBoundingClientRect().width > 100).getBoundingClientRect(); return { l: c.left + 25, w: c.width - 50, t: s.top, h: s.height } })()`)
+    await run(
+      async (i, n, m, mode) => { await page.hover(box.l + m + ((mode === 'points' ? (i / Math.max(1, n - 1)) * 0.98 + 0.01 : (i + 0.5) / n)) * (box.w - 2 * m), box.t + box.h / 2); await new Promise((r) => setTimeout(r, 350)) },
+      async () => JSON.parse(await page.eval<string>(SHOWING)) as string[],
+      async () => { await page.hover(5, 5); await new Promise((r) => setTimeout(r, 350)) },
+    )
+  } finally {
+    await page.close()
   }
-  return { id: 'ch', kind: 'box', name: 'Chart', slot: {}, style: { base: { position: 'relative', width: px(W), height: px(H) } }, children: kids }
 }
-const page = (node: any) => { const site = emptySite('Ada', look); site.pages[0].root.style = { base: { padding: 24 } } as any; site.pages[0].root.children = [node]; const o: any = compilePage(site, 'home', { registry }); return o }
-const empty = page({ id: 'e', kind: 'box', name: 'e', slot: {}, style: { base: { width: px(398), height: px(194) } } }).html.length
-const emptyCss = (page({ id: 'e', kind: 'box', name: 'e', slot: {}, style: { base: { width: px(398), height: px(194) } } }).html.match(/<style[\s\S]*?<\/style>/g) || []).join('').length
-const SIZE: Record<number, { html: number; css: number; page: number }> = {}
-for (const [n, s] of [[6, 2], [30, 2], [90, 2]] as const) {
-  test(`hover tooltips: ${n} points x ${s} series`, { timeout: 120_000 }, async () => {
-  const o = page(chart(n, s))
-  assert.ok(o.ok, o.ok ? '' : JSON.stringify(o.problems).slice(0, 400))
-  const css = (o.html.match(/<style[\s\S]*?<\/style>/g) || []).join('')
-  const scripts = [...o.html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((x: any) => x[1].length)
-  console.log(`HOVER n=${n} series=${s}: html +${o.html.length - empty} B, css +${css.length - emptyCss} B (page css ${css.length} of 16000), scripts ${scripts}`)
-  SIZE[n] = { html: o.html.length - empty, css: css.length - emptyCss, page: css.length }
-  if (n === 6) {
-    const dir = mkdtempSync(join(tmpdir(), 'hover-')); writeFileSync(join(dir, 'p.html'), o.html)
-    const br = await openPage(pathToFileURL(join(dir, 'p.html')).href, 500, 400)
-    await new Promise((r) => setTimeout(r, 800))
-    const vis = () => br.eval<string>(`JSON.stringify([...document.querySelectorAll('[class]')].filter(e => e.children.length === 3 && getComputedStyle(e).position === 'absolute' && getComputedStyle(e).display !== 'none' && e.textContent.startsWith('Day')).map(e => e.textContent.slice(0, 5)))`)
-    assert.equal(await vis(), '[]')
-    const box = await br.eval<any>(`(() => { const b = document.querySelector('main').getBoundingClientRect(); return { x: b.left, y: b.top } })()`)
-    await br.hover(box.x + 24 + 3.5 * (398 / 6), box.y + 24 + 80)
-    await new Promise((r) => setTimeout(r, 400))
-    assert.equal(await vis(), '["Day 4"]', 'the pointer over column 3 shows its panel only')
-    await br.hover(5, 5); await new Promise((r) => setTimeout(r, 400))
-    assert.equal(await vis(), '[]', 'leaving hides it')
-    await br.close()
-  }
+
+test('tooltip-default: the defaultIndex tooltip is open at rest; the pointer moves it; leaving brings it back', { timeout: 120_000 }, async () => {
+  await withChart('shadcn.chart-tooltip-default', undefined, async (hover, showing, away) => {
+    const rest = await showing()
+    assert.equal(rest.length, 1)
+    assert.match(rest[0], /2024-07-16.*Running.*380.*Swimming.*420/, 'Tuesday (index 1) is open')
+    await hover(3, 6, 5, 'bands')
+    const moved = await showing()
+    assert.equal(moved.length, 1, 'one tooltip at a time')
+    assert.match(moved[0], /2024-07-18.*Running.*140.*Swimming.*550/)
+    await away()
+    assert.match((await showing())[0], /2024-07-16/)
   })
-}
-test('hover tooltips: the cost grows with the points, and 90 of them are over the css ceiling', () => {
-  assert.ok(SIZE[6].page < 16_000 && SIZE[30].page < 16_000)
-  assert.ok(SIZE[90].page > 16_000, `90 points: ${SIZE[90].page} B of css`)
+})
+
+test('area: no tooltip at rest, the one of the column under the pointer on hover', { timeout: 120_000 }, async () => {
+  await withChart('shadcn.chart-area-default', undefined, async (hover, showing, away) => {
+    assert.deepEqual(await showing(), [])
+    await hover(4, 6, 12, 'points')
+    const s = await showing()
+    assert.equal(s.length, 1)
+    assert.match(s[0], /May.*Desktop.*209/)
+    await away()
+    assert.deepEqual(await showing(), [])
+  })
+})
+
+test('a chart of 20 points (a state per point) and of 30 points hovers; 31 has no hover (a named gap)', { timeout: 120_000 }, async () => {
+  for (const [n, hovers] of [[20, true], [30, true], [31, false]] as const) {
+    await withChart('shadcn.chart-area-default', rows(n), async (hover, showing, away) => {
+      assert.deepEqual(await showing(), [])
+      await hover(Math.floor(n / 2), n, 12, 'points')
+      const s = await showing()
+      if (hovers) { assert.equal(s.length, 1, `${n} points`); assert.match(s[0], new RegExp(`^D${Math.floor(n / 2) + 1}(?!\\d)`)) } else assert.deepEqual(s, [], `${n} points: no hover`)
+      await away()
+      assert.deepEqual(await showing(), [])
+    })
+  }
 })

@@ -10,7 +10,7 @@ import { chartPage } from './exact-chart.ts'
 
 test('control: without it, the area chart is still wiping at 300 ms', { timeout: 120_000 }, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'chart-rm-'))
-  writeFileSync(join(dir, 'p.html'), chartPage('shadcn.chart-area', 'default'))
+  writeFileSync(join(dir, 'p.html'), chartPage('shadcn.chart-area-default', 'default'))
   const page = await openPage('about:blank', 1280, 900)
   try {
     await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
@@ -21,7 +21,7 @@ test('control: without it, the area chart is still wiping at 300 ms', { timeout:
   }
 })
 
-for (const [block, look] of [['shadcn.chart-area', 'default'], ['shadcn.chart-bar', 'multiple'], ['shadcn.chart-pie', 'donut-text'], ['shadcn.chart-radial', 'simple']] as const) {
+for (const [block, look] of [['shadcn.chart-area-default', 'default'], ['shadcn.chart-bar-multiple', 'default'], ['shadcn.chart-pie-donut-text', 'default'], ['shadcn.chart-radial-simple', 'default']] as const) {
   test(`${block}: reduced motion shows the finished chart at once`, { timeout: 120_000 }, async () => {
     const dir = mkdtempSync(join(tmpdir(), 'chart-rm-'))
     writeFileSync(join(dir, 'p.html'), chartPage(block, look))

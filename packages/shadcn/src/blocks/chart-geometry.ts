@@ -14,6 +14,7 @@ const f = (n: number): string => String(n3(n))
 
 /** The top of recharts' y domain for data from 0 (getNiceTickValues with 5 ticks): the rough step max/4 rounded up to a multiple of 0.05 of its power of ten (0.1 when that is 10^1), and the max rounded up to a step. `shortcut`: recharts adds ticks when that gives fewer than 4 steps (a rough step just above 0.1 x 10^k); not read, no pilot chart does. */
 export function niceMax(max: number, ticks = 5): number {
+  if (!(max > 0) || !Number.isFinite(max)) return 1 // no data above 0: a domain of 0 to 1 (recharts' own is 0 to 0 and draws nothing)
   const rough = max / (ticks - 1)
   const digits = Math.floor(Math.log10(rough)) + 1
   const pow = 10 ** digits
@@ -110,7 +111,9 @@ export function lineDots(c: Cartesian, d: SeriesData, tickMargin = 8): Prim[] {
   return [...out, ...axisText(d.labels, xs, y1 + tickMargin + 6)]
 }
 
-const roundRect = (x: number, y: number, w: number, h: number, [tl, tr, br, bl]: [number, number, number, number]): string => {
+const roundRect = (x: number, y: number, w: number, h: number, corners: [number, number, number, number]): string => {
+  const lim = Math.max(0, Math.min(w, h) / 2) // a corner is at most half the bar: a short bar is a pill, a bar of 0 is nothing
+  const [tl, tr, br, bl] = corners.map((r) => Math.min(r, lim)) as [number, number, number, number]
   const a = (r: number, ex: number, ey: number) => (r ? `A${r},${r},0,0,1,${f(ex)},${f(ey)}` : '')
   return `M${f(x)},${f(y + tl)}${a(tl, x + tl, y)}L${f(x + w - tr)},${f(y)}${a(tr, x + w, y + tr)}L${f(x + w)},${f(y + h - br)}${a(br, x + w - br, y + h)}L${f(x + bl)},${f(y + h)}${a(bl, x, y + h - bl)}Z`
 }
@@ -125,16 +128,19 @@ export function bars(c: Cartesian, d: SeriesData, o: { stacked?: boolean; radius
   const band = (x1 - x0) / d.labels.length
   const gap = band * 0.1
   const per = o.stacked ? 1 : nSeries
-  const size = Math.floor((band - 2 * gap - (per - 1) * 4) / per)
+  // recharts drops the gaps when the bars would not fit (a chart of many groups): at least 1 px a bar
+  let size = Math.floor((band - 2 * gap - (per - 1) * 4) / per)
+  const inner = size >= 1 ? 4 : 0
+  if (size < 1) size = Math.max(1, Math.floor(band / per))
   const out: Prim[] = o.grid === false ? [] : grid(c)
   // series by series (the live svg's order, and one run of one ink for the merge into a single path mark)
   const base = d.labels.map(() => y1)
   d.values.forEach((vs, s) => {
     d.labels.forEach((_, i) => {
       const h = (vs[i] / max) * (y1 - y0)
-      const x = x0 + band * i + gap + (o.stacked ? 0 : s * (size + 4))
+      const x = x0 + band * i + (size >= 1 && inner ? gap : Math.max(0, (band - size * per) / 2)) + (o.stacked ? 0 : s * (size + inner))
       const corners: [number, number, number, number] = o.stacked ? (s === 0 ? [0, 0, r, r] : s === nSeries - 1 ? [r, r, 0, 0] : [0, 0, 0, 0]) : [r, r, r, r]
-      out.push({ t: 'path', d: roundRect(n3(x), n3(base[i] - h), size, n3(h), corners), fill: { series: s } })
+      if (h > 0.01) out.push({ t: 'path', d: roundRect(n3(x), n3(base[i] - h), size, n3(h), corners), fill: { series: s } })
       if (o.stacked) base[i] -= h
     })
   })
@@ -157,11 +163,13 @@ export function sector(cx: number, cy: number, inner: number, outer: number, a0:
 export function donut(size: number, values: number[], inner = 60): Prim[] {
   const c = size / 2
   const outer = ((size - 10) / 2) * 0.8
-  const total = values.reduce((a, b) => a + b, 0)
+  const vs = values.reduce((a, b) => a + b, 0) > 0 ? values : values.map(() => 1) // no data above 0: equal sectors
+  const total = vs.reduce((a, b) => a + b, 0)
   let a = 0
-  return values.map((v, s) => {
+  return vs.map((v, s) => {
     const a1 = a + (v / total) * 360
-    const p: Prim = { t: 'path', d: sector(c, c, inner, outer, a, a1), fill: { series: s } }
+    // a sector of the whole circle is drawn 0.001 degree short, as recharts does (an arc from a point to itself draws nothing)
+    const p: Prim = { t: 'path', d: sector(c, c, inner, outer, a, Math.min(a1, a + 359.999)), fill: { series: s } }
     a = a1
     return p
   })
@@ -200,7 +208,7 @@ export function radial(size: number, values: number[], inner = 30, outer = 110):
   const band = (outer - inner) / n // 16 at 5 bars
   const gap = band * 0.1 // barCategoryGap 10%, as in a bar chart: the bar starts one gap into its band, floor((band - 2 gap)) wide
   const bar = Math.floor(band - 2 * gap)
-  const max = Math.max(...values) // the angle axis domain, 0 to the largest value: it is the full circle
+  const max = Math.max(...values) > 0 ? Math.max(...values) : 1 // the angle axis domain, 0 to the largest value: it is the full circle
   const track: Prim[] = []
   const fill: Prim[] = []
   values.forEach((v, i) => {
@@ -213,53 +221,39 @@ export function radial(size: number, values: number[], inner = 30, outer = 110):
   return [...track, ...fill]
 }
 
-/** A ring segment as a stroked arc, for the draw-in motion: the middle radius, the ring's thickness as the stroke width (butt caps: the same pixels as the filled sector), from `a0` to `a1` degrees counter-clockwise from east. `start` is a0, which the motion rotates back by. */
-export type Arc = { d: string; r: number; width: number; series: number; start: number }
-export function arc(cx: number, cy: number, inner: number, outer: number, a0: number, a1: number, series: number): Arc {
-  const r = (inner + outer) / 2
-  const [x0, y0] = pt(cx, cy, r, a0)
-  const [x1, y1] = pt(cx, cy, r, a1)
-  return { d: `M${f(x0)},${f(y0)}A${r},${r},0,${a1 - a0 > 180 ? 1 : 0},0,${f(x1)},${f(y1)}`, r, width: outer - inner, series, start: a0 }
-}
-/** `donut` as arcs (same angles, same radii). */
-export function donutArcs(size: number, values: number[], inner = 60): Arc[] {
-  const c = size / 2
-  const outer = ((size - 10) / 2) * 0.8
-  const total = values.reduce((a, b) => a + b, 0)
-  let a = 0
-  return values.map((v, s) => {
-    const a1 = a + (v / total) * 360
-    const out = arc(c, c, inner, outer, a, a1, s)
-    a = a1
-    return out
-  })
-}
-/** `radial` as arcs: the filled bars (the tracks stay `radial`'s `track` sectors). */
-export function radialArcs(size: number, values: number[], inner = 30, outer = 110): Arc[] {
-  const c = size / 2
-  const band = (outer - inner) / values.length
-  const gap = band * 0.1
-  const bar = Math.floor(band - 2 * gap)
-  const max = Math.max(...values)
-  return values.map((v, i) => { const r0 = inner + band * i + gap; return arc(c, c, r0, r0 + bar, 0, Math.min(359.999, (v / max) * 360), i) })
-}
-
-/** Every k-th label is kept so that the widest (about 6.7 px a character at 12 px) clears its neighbour at the narrowest plot the chart is drawn at (`plotW` px), as recharts' `minTickGap` 5 does at the width it is given. `mode` is how the x axis spaces them: points (first to last edge) or bands. */
-export function thinStep(labels: string[], plotW: number, mode: 'points' | 'bands'): number {
-  const gap = mode === 'points' ? plotW / Math.max(1, labels.length - 1) : plotW / labels.length
-  return Math.max(1, Math.ceil((Math.max(...labels.map((l) => l.length)) * 6.7 + 5) / gap))
-}
-
 /** `radial`'s tracks cut at the bars' ends: the part of each track the bar does not cover (a bar sweeps in over a wipe cover that would hide a whole track, so only what is left of it is drawn above). */
 export function radialRest(size: number, values: number[], inner = 30, outer = 110): Prim[] {
   const c = size / 2
   const band = (outer - inner) / values.length
   const gap = band * 0.1
   const bar = Math.floor(band - 2 * gap)
-  const max = Math.max(...values)
+  const max = Math.max(...values) > 0 ? Math.max(...values) : 1
   return values.flatMap((v, i): Prim[] => {
     const r0 = inner + band * i + gap
     const a = Math.min(359.999, (v / max) * 360)
     return a >= 359.999 ? [] : [{ t: 'path', d: sector(c, c, r0, r0 + bar, a, 359.999), fill: 'track' }]
   })
+}
+
+/** Every k-th label is kept so that the widest (about 6.7 px a character at 12 px) clears its neighbour at the narrowest plot the chart is drawn at (`plotW` px), as recharts' `minTickGap` 5 does at the width it is given. `mode` is how the x axis spaces them: points (first to last edge) or bands. */
+export function thinStep(labels: string[], plotW: number, mode: 'points' | 'bands'): number {
+  const gap = mode === 'points' ? plotW / Math.max(1, labels.length - 1) : plotW / labels.length
+  return Math.max(1, Math.ceil((Math.max(1, ...labels.map((l) => l.length)) * 6.7 + 5) / gap))
+}
+
+/** The angles (degrees, counter-clockwise from east) each pie sector spans, and the radius of the ring (`outer` is 80% of the half that is left of a `size` square). */
+export function pieSpans(values: number[]): { s: number; e: number }[] {
+  const vs = values.reduce((a, b) => a + b, 0) > 0 ? values : values.map(() => 1)
+  const total = vs.reduce((a, b) => a + b, 0)
+  let a = 0
+  return vs.map((v) => { const s = a; a += (v / total) * 360; return { s, e: Math.min(a, s + 359.999) } })
+}
+export const pieOuter = (size: number): number => ((size - 10) / 2) * 0.8
+/** The ring each radial bar lies in (radii) and the angle it ends at: the largest value is the full circle. */
+export function radialBars(values: number[], inner = 30, outer = 110): { r0: number; r1: number; e: number }[] {
+  const band = (outer - inner) / values.length
+  const gap = band * 0.1
+  const bar = Math.floor(band - 2 * gap)
+  const max = Math.max(...values) > 0 ? Math.max(...values) : 1
+  return values.map((v, i) => ({ r0: inner + band * i + gap, r1: inner + band * i + gap + bar, e: Math.min(359.999, (v / max) * 360) }))
 }

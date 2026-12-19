@@ -199,7 +199,9 @@ const pageFiles: string[] = []
 const pageLinks: [string, number][] = []
 for (const b of [...cells.keys()].sort()) {
   const short = b.replace('shadcn.', '')
-  const pid = `p${short.replace(/[^a-z0-9]/g, '')}`
+  // a page id is at most 20 characters (and `x<n>` is added for a second chunk): a long block name (the 70 chart demos) keeps its first 7 letters and a hash of the whole (its root is `<id>root`, and a second chunk adds `x<n>`: 20 characters at most)
+  const alnum = short.replace(/[^a-z0-9]/g, '')
+  const pid = alnum.length <= 12 ? `p${alnum}` : `p${alnum.slice(0, 7)}${[...short].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7).toString(36).slice(0, 5)}`
   const chunks: Cell[][] = [[]]
   let used = 0
   for (const cell of cells.get(b)!) {

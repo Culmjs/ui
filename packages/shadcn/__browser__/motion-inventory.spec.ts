@@ -92,6 +92,9 @@ const GAPS: Record<string, [name: string, missing: string]> = {
 
 // pages whose markup has animate-in/out or animate-accordion-*: the reference never plays them (theme.css has no tw-animate-css), so the gap is named here, and a page of that kind with no name fails
 // the accordion's slide and the dialogs' fade, zoom and backdrop fade are drawn (core beta10's opening transition, a dialog's backdrop, opening.spec.ts), so those pages have no unseen gap left; a new page of this kind is named in unseenGap until it is drawn
+// the charts (round 3): each demo's reference page is the live site's card, and its kit page the block of the same name
+import { ROWS } from '../src/blocks/chart.ts'
+for (const r of ROWS) KIT[r.name] = [`shadcn.${r.name}`]
 const DRAWN = (name: string) => name === 'accordion' || /^(alert-)?dialog/.test(name) || /^(drawer|menubar|navigation-menu|popover|hover-card|tooltip|dropdown-menu)/.test(name) // the drawer slides, the menus and panels fade, zoom and slide 8 px (style-opening.spec.ts and anchored-motion.spec.ts measure duration and curve part-way)
 const unseenGap = (_name: string): string | undefined => undefined
 

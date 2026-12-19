@@ -11,7 +11,8 @@ const theme = readFileSync(new URL('shadcn/theme.css', here), 'utf8')
 /** The site's chart colours as read live (the same in light and dark). Appended after the kit's neutral theme, which has chart-1..5 greys. */
 const CHART_COLOURS = ':root,.dark{--chart-1:#8ec5ff;--chart-2:#2b7fff;--chart-3:#155dfc;--chart-4:#1447e6;--chart-5:#193cb8}\n'
 
-export const PILOTS = ['chart-area-default', 'chart-bar-multiple', 'chart-line-dots', 'chart-pie-donut-text', 'chart-radar-default', 'chart-radial-simple', 'chart-tooltip-default'] as const
+/** Every demo in the capture (a name with `-448` and `-342`). */
+export const PILOTS = [...new Set(Object.keys(capture.charts).map((k) => k.replace(/-(448|342)$/, '')))]
 
 /** outerHTML writes `&` in a class value as `&amp;` (and `>` as `&gt;`): Tailwind scans the text, so a variant such as `[&_.recharts-layer]:outline-hidden` is only found with the characters the browser reads. */
 const decode = (html: string) => html.replace(/class="([^"]*)"/g, (_, v: string) => `class="${v.replaceAll('&amp;', '&').replaceAll('&gt;', '>')}"`)

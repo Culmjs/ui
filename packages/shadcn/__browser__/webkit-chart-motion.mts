@@ -19,12 +19,13 @@ const anim = `
 const out = { ua: navigator.userAgent.slice(-30), anims: [] };
 for (const a of document.getAnimations()) {
   const t = a.effect.target, tim = a.effect.getTiming(); a.pause();
-  const row = { tag: t.tagName.toLowerCase(), ms: tim.duration, delay: tim.delay, ease: a.effect.getKeyframes()[0].easing };
-  for (const at of [0, tim.duration / 2, tim.duration]) { a.currentTime = at; const cs = getComputedStyle(t); row['t' + Math.round(at)] = [cs.translate, cs.rotate, cs.strokeDashoffset].join(' | ') }
+  const val = (at) => { a.currentTime = at; const cs = getComputedStyle(t); return [cs.translate, cs.scale, cs.rotate, cs.opacity].join(' | ') };
+  const row = { tag: t.tagName.toLowerCase(), ms: tim.duration, bg: getComputedStyle(t).backgroundColor, v0: val(tim.delay), vm: val(tim.delay + tim.duration / 2), v1: val(tim.delay + tim.duration) };
   out.anims.push(row);
 }
 return JSON.stringify(out);`
-const pages: [string, string, string][] = [['area', 'shadcn.chart-area', 'default'], ['bar', 'shadcn.chart-bar', 'multiple'], ['pie', 'shadcn.chart-pie', 'donut-text'], ['radial', 'shadcn.chart-radial', 'simple']]
+
+const pages: [string, string, string][] = [['area', 'shadcn.chart-area-default', 'default'], ['bar', 'shadcn.chart-bar-multiple', 'default'], ['radar', 'shadcn.chart-radar-default', 'default'], ['pie', 'shadcn.chart-pie-donut-text', 'default'], ['radial', 'shadcn.chart-radial-simple', 'default']]
 for (const [n, b, l] of pages) writeFileSync(join(dir, `${n}.html`), chartPage(b, l))
 for (const [name, k] of Object.entries(KINDS)) for (const w of CONTENT_WIDTHS) writeFileSync(join(dir, `${name}-${w}.html`), pageAt(k.block, k.look, w))
 const srv = await serveDir(dir)
@@ -36,7 +37,9 @@ try {
   }
   for (const [n] of pages) {
     const j = JSON.parse(await run(srv, `${n}.html`, anim))
-    console.log('WEBKIT motion', n, j.ua, j.anims.length, 'animations; first:', JSON.stringify(j.anims[0]))
+    const moving = j.anims.filter((x: { v0: string; vm: string; v1: string }) => x.vm !== x.v0 && x.vm !== x.v1)
+    const covers = j.anims.filter((x: { bg: string }) => x.bg !== 'rgba(0, 0, 0, 0)')
+    console.log('WEBKIT motion', n, j.ua.slice(-24), j.anims.length, 'animations,', moving.length, 'part-way at half time,', covers.length, 'with a background (a cover); e.g.', JSON.stringify(moving[0]))
   }
 } finally {
   await srv.close()

@@ -26,19 +26,22 @@ export function chartPage(block: string, lookId: string): string {
   return compiled.html
 }
 
-const fails = (cells: Cell[], gap?: (c: Cell) => number | undefined) => cells.filter((c) => c.over > (gap?.(c) ?? MAX_OVER)).map((c) => `${c.width}px ${c.scheme}: ${c.over} px over`)
+export type Pins = Partial<Record<'light' | 'dark', Record<number, number>>>
+const fails = (cells: Cell[], pins?: Pins) => cells.filter((c) => c.over > (pins?.[c.scheme]?.[c.width] ?? MAX_OVER)).map((c) => `${c.width}px ${c.scheme}: ${c.over} px over (pin ${pins?.[c.scheme]?.[c.width] ?? MAX_OVER})`)
 
-export function chartSuite(name: string, block: string, lookId: string, opts: { pause?: number; pins?: Record<number, number> } = {}) {
+/** `pins`: the pixels over the gate's 2-level noise floor that are left at each width, light and dark apart, and what they are (name the cause beside the call). A pin is the measured count rounded up a little, never a round thousand. */
+export function chartSuite(name: string, o: { pause?: number; pins?: Pins } = {}) {
+  const block = `shadcn.${name}`
   let reference: string
   before(async () => {
-    const page = readFileSync(new URL(`${name}.html`, REF), 'utf8')
-    reference = page // already a built page
+    reference = readFileSync(new URL(`${name}.html`, REF), 'utf8') // already a built page
     void buildReference
   })
-  test(`${block} ${lookId} matches shadcn's ${name} in every cell`, { timeout: 240_000 }, async () => {
-    const cells = await gate({ reference, culm: chartPage(block, lookId), selector: 'main > div > :nth-child(1)', states: ['rest'], ...(opts.pause !== undefined ? { pause: opts.pause } : {}) })
+  test(`${block} matches shadcn's ${name} in every cell`, { timeout: 240_000 }, async () => {
+    // every animation frozen 5 s in: past the 1.5 s of the longest, the end state (the reference page is the finished recharts svg)
+    const cells = await gate({ reference, culm: chartPage(block, 'default'), selector: 'main > div > :nth-child(1)', states: ['rest'], pause: o.pause ?? 5000 })
     assert.equal(cells.length, 6)
     if (process.env.CULM_PINS) for (const c of cells) console.log(`PIN ${name} ${c.scheme} ${c.width} ${c.over}`)
-    assert.deepEqual(fails(cells, (c) => opts.pins?.[c.width]), [])
+    assert.deepEqual(fails(cells, o.pins), [])
   })
 }
