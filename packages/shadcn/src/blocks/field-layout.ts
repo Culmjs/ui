@@ -58,6 +58,16 @@ export function fieldLayoutKit(style: StyleName): BlockDef {
     children: [content(), action(phone === 'column')],
   })
 
+  // nova and rhea: `flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto` in a `@container/field-group` FieldGroup: a column until the group is 448 px wide, then a row. Core's `queryWidth` marks the group and `atWidth` follows it (the viewport is not the test), so the look carries its FieldGroup (an `atWidth` with no `queryWidth` above it is refused).
+  const responsive = (): Node => {
+    const field = row('field', 'Field', 'column')
+    field.style = { base: { width: 'fill', gap: v.field, direction: 'column', align: 'stretch' }, atWidth: [{ min: 448, decl: { direction: 'row', align: 'start' } }] }
+    const save = field.children![1]
+    save.style = { ...save.style, base: { ...save.style!.base, width: 'fill' }, atWidth: [{ min: 448, decl: { width: 'fit' } }] }
+    delete (save.style as { phone?: unknown }).phone
+    return column('root', 'Field group', v.group, [field], { queryWidth: true })
+  }
+
   return {
     id: 'shadcn.field-layout',
     version: 2,
@@ -72,7 +82,7 @@ export function fieldLayoutKit(style: StyleName): BlockDef {
       { id: 'errors', name: 'Errors', tree: errors },
       { id: 'vertical', name: 'Vertical', tree: column('root', 'Field', v.field, [title('title', 'Notifications'), description()]) },
       { id: 'horizontal', name: 'Horizontal', tree: row('root', 'Field', 'row') },
-      { id: 'responsive', name: 'Responsive', tree: row('root', 'Field', 'column') },
+      { id: 'responsive', name: 'Responsive', tree: modern ? responsive() : row('root', 'Field', 'column') },
     ],
     settings: [],
   }

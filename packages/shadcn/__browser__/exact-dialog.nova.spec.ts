@@ -1,8 +1,7 @@
 import { dialogSuite } from './exact-style.ts'
 
-// Nova's dialog against packages/base/gate/reference/shadcn-nova/dialog*.html (bases/base/ui/dialog.tsx with style-nova.css). Every button, the trigger and the close X are exact (g1's bgClip). The cells over the limit are PINNED: the pixels over measured when the gap was recorded (CULM_PINS=1 prints them; a cell above `pin + 10` fails). What is in them:
-//   centre-half-pixel: Nova's content is an odd 161 px tall (its centre lands on a half pixel). shadcn's `fixed top-1/2 -translate-y-1/2` paints that on fractional pixels (a blurred edge) and the browser's own centring of a modal dialog snaps it, so the content's top and bottom edge rows, the footer's border row, the buttons' edge rows and the text's baseline differ (PROVEN in a scratch run: with `padding-bottom: 17px` on both pages, the content is an even 162 px and content, header, footer and cancel are 0 to 3 px over in every cell)
-//   focus-visible of a button: a few hundred px (the button's focus ring; g1's follow-up `outline: none` may close it)
+// Nova's dialog against packages/base/gate/reference/shadcn-nova/dialog*.html (bases/base/ui/dialog.tsx with style-nova.css). The buttons, the trigger and the close X are exact apart from what is named here. The cells over the limit are PINNED: the pixels over measured when the gap was recorded (CULM_PINS=1 prints them; a cell above `pin + 10` fails). What is in them:
+//   centre-half-pixel: Nova's content is an odd 161 px tall, so shadcn's `-translate-y-1/2` is a fractional transform (-80.5 px) that Chrome paints anti-aliased, and core centres the native modal by layout and paints it snapped (both boxes read the same y 369.5). The content's edge rows, the footer's border row, the text and the buttons differ. PROVEN in a scratch run: with the half pixel moved from the reference's transform to its `top` (`translate: -50% calc(-50% + .5px); top: calc(50% - .5px)`: the same final box, a whole-pixel transform) every cell of the content, header, footer, cancel and close, rest, hover and focus-visible, is 0 to 3 px over. It is not the focus ring and not the box position; the kit cannot know the height's parity
 //   body *: the demo's body of fields (the input's own gaps: field-font-floor, placeholder-colour), not the dialog
 const PINS: Record<string, number> = {
   'body body|1280|dark|rest': 3240,
@@ -149,9 +148,9 @@ dialogSuite('nova', {
   width: 384, backdrop: 'rgba(0, 0, 0, 0.1)',
   gap: (name, c) => PINS[`${name}|${c.width}|${c.scheme}|${c.state}`],
   todos: [
-    'gap centre-half-pixel (nova dialog): an odd-height content centred by the browser is snapped where shadcn\'s translate paints fractional pixels; the content, header, footer, text and button cells are pinned in PINS',
+    'gap dialog-centre-half-pixel (nova): shadcn\'s `-translate-y-1/2` of an odd 161 px content is a fractional transform painted anti-aliased, where core\'s native modal centring is laid out and painted snapped; the content, header, footer, text and button cells are pinned in PINS (proven: moving the half pixel to `top` in the reference gives 0 to 3 px in every cell)',
     'gap field-font-floor (nova dialog): the demo body\'s input is a core field at its 16 px floor against shadcn\'s md:text-sm; the body cells are pinned in PINS',
-    'gap backdrop-blur (nova dialog): shadcn\'s overlay is `supports-backdrop-filter:backdrop-blur-xs` and core has no ::backdrop blur; the backdrop colour is asserted, the blur is not drawn',
-    'gap ease-curve (nova dialog): shadcn\'s tw-animate fade and zoom ease against core\'s `out` curve at 100 ms; the duration and the part-way values are asserted in style-opening.spec.ts',
+    'gap dialog-backdrop-blur (nova): shadcn\'s overlay is `supports-backdrop-filter:backdrop-blur-xs`; core\'s `backdropBlur` is written on the node itself, not on `::backdrop`, so the page behind the modal is not blurred (the backdrop colour is asserted, the blur is not drawn)',
+    'gap dialog-ease-curve (nova dialog): shadcn\'s tw-animate fade and zoom ease (`ease`) against core\'s `out` curve at 100 ms; the duration, the part-way values and the curve core draws are asserted in style-opening.spec.ts',
   ],
 })

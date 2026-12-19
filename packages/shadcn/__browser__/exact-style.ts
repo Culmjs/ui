@@ -1030,15 +1030,16 @@ export function fieldLayoutSuite(style: StyleName, opts: { gap?: NamedGap; todos
     ['FieldError', () => text('error')],
     ['FieldError with an errors list', () => layout('errors')],
   ]
+  // the responsive look carries its own FieldGroup (the queryWidth block its atWidth layers follow)
   const narrow = (): Node => {
-    const g = group(layout('responsive'))
+    const g = layout('responsive')
     g.style = { base: { ...g.style!.base, maxWidth: { n: 400, unit: 'px' } } } as Node['style']
     return g
   }
   const ORIENTATIONS: [string, () => Node][] = [
     ['Field vertical', () => layout('vertical')],
     ['Field horizontal', () => layout('horizontal')],
-    ['Field responsive in a FieldGroup', () => group(layout('responsive'))],
+    ['Field responsive in a FieldGroup', () => layout('responsive')],
     ['Field responsive in a FieldGroup 400 px wide', narrow],
   ]
   let parts: string, orientations: string, partsPage: string, orientationsPage: string

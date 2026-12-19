@@ -24,6 +24,9 @@ export function alertDialogKit(style: StyleName): BlockDef {
     if (a.phoneWidth) n.style!.phone = { width: px(a.phoneWidth) }
     return n
   }
+  // nova and rhea: `text-balance md:text-pretty`. Balance below 768 px is core's `md` layer; `pretty` from 768 px has no decl (gap description-text-pretty), so new-york's tree is untouched
+  const description = text('description', 'Description', 'p', 'This action cannot be undone. This will permanently delete your account and remove your data from our servers.', { size: 14, lineHeight: 20 / 14, weight: 400, color: c('muted-foreground') })
+  if (style !== 'new-york') description.style = { ...description.style, md: { balance: true } }
   const tree: Node = {
     id: 'root',
     kind: 'column',
@@ -56,7 +59,7 @@ export function alertDialogKit(style: StyleName): BlockDef {
               style: { base: { width: 'fill', gap: 6 } },
               children: [
                 text('title', 'Title', 'h2', 'Are you absolutely sure?', { size: a.title.size, lineHeight: a.title.lineHeight, weight: a.title.weight, color: c(v.fg), margin: 0 }),
-                text('description', 'Description', 'p', 'This action cannot be undone. This will permanently delete your account and remove your data from our servers.', { size: 14, lineHeight: 20 / 14, weight: 400, color: c('muted-foreground') }),
+                description,
               ],
             },
           ],

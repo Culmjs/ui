@@ -154,6 +154,8 @@ for (const style of ['nova', 'rhea'] as const)
     test(`${style} ${block}: the panel fades and zooms from 95% and the backdrop fades, 100 ms, on opening and closing; at once under reduced motion`, { timeout: 120_000 }, async () => {
       await withPage(style, block, 'default', async (page) => {
         assert.equal(await page.eval<string>(`getComputedStyle(document.querySelector('dialog')).transitionDuration.split(', ')[0]`), '0.1s')
+        // shadcn's tw-animate uses `ease`; core draws its `out` curve (gap dialog-ease-curve): a change of curve is caught here
+        assert.equal(await page.eval<string>(`getComputedStyle(document.querySelector('dialog')).transitionTimingFunction.split(', cubic')[0]`), 'cubic-bezier(0, 0, 0.2, 1)')
         const opening = await frozen(page, OPEN_DIALOG, READ, 50)
         opening.v.slice(0, 3).forEach((o: number, i: number) => strictly(o, FROM[i], 1, `${NAMES[i]} opening, 50 ms in`))
         assert.equal(opening.v[3], BACKDROP[style], 'the backdrop colour while it fades in')
@@ -168,3 +170,53 @@ for (const style of ['nova', 'rhea'] as const)
         assert.deepEqual(await page.eval(READ), [1, 1, 1, BACKDROP[style]], 'reduced motion opens at once')
       })
     })
+
+// ---------- the tick controls (core 1.5): the switch's thumb slides, the checkbox's fill eases ----------
+// The switch thumb is the track's ::before, slid by `margin-inline-start`, with the node's own transition (written under prefers-reduced-motion: no-preference): all, 150 ms, shadcn's ease (cubic-bezier(.4,0,.2,1)).
+// The checkbox eases its fill and border (new-york and rhea: all, nova: color, background-color, border-color; 150 ms). The slider and the radio dot have nothing to prove: shadcn's thumb only fades a ring (gap slider-thumb) and its dot appears at once.
+const TICK_INPUT = `document.querySelector('input[type=checkbox]')`
+const THUMB_X = `parseFloat(getComputedStyle(${TICK_INPUT}, '::before').marginInlineStart)`
+const THUMB_T = `(() => { const c = getComputedStyle(${TICK_INPUT}, '::before'); return { property: c.transitionProperty, duration: c.transitionDuration, easing: c.transitionTimingFunction } })()`
+for (const style of ['new-york', 'nova', 'rhea'] as const)
+  test(`${style} switch: the thumb slides part-way 75 ms in (150 ms, shadcn's ease), whole at the end, back again, and at once under reduced motion`, { timeout: 180_000 }, async () => {
+    await withPage(style, 'shadcn.switch', 'default', async (page) => {
+      const t = await page.eval<{ property: string; duration: string; easing: string }>(THUMB_T)
+      assert.equal(t.duration, '0.15s')
+      assert.equal(t.easing, 'cubic-bezier(0.4, 0, 0.2, 1)')
+      assert.ok(t.property === 'all' || t.property.includes('margin'), JSON.stringify(t))
+      const off = await page.eval<number>(THUMB_X)
+      const sliding = await frozen(page, `${TICK_INPUT}.click()`, THUMB_X, 75)
+      assert.ok(sliding.n > 0, 'the click starts a transition')
+      await settle(page)
+      const on = await page.eval<number>(THUMB_X)
+      assert.ok(on > off + 8, `the thumb moved from ${off} to ${on}`)
+      strictly(sliding.v, off, on, 'the thumb, 75 ms into sliding on')
+      const back = await frozen(page, `${TICK_INPUT}.click()`, THUMB_X, 75)
+      strictly(back.v, off, on, 'the thumb, 75 ms into sliding off')
+      await settle(page)
+      assert.equal(await page.eval<number>(THUMB_X), off)
+      await reduce(page)
+      await page.eval(`(() => { ${TICK_INPUT}.click(); return true })()`)
+      assert.equal(await page.eval<number>(`document.getAnimations().length`), 0, 'no animation under reduced motion')
+      assert.equal(await page.eval<number>(THUMB_X), on, 'the thumb is at its place at once')
+    }, true)
+  })
+const FILL = `getComputedStyle(${TICK_INPUT}).backgroundColor`
+const EDGE = `getComputedStyle(${TICK_INPUT}).borderTopColor`
+for (const style of ['new-york', 'nova', 'rhea'] as const)
+  test(`${style} checkbox: the box eases its fill and border on check, 150 ms`, { timeout: 180_000 }, async () => {
+    await withPage(style, 'shadcn.checkbox', 'default', async (page) => {
+      const t = await page.eval<{ property: string; duration: string; easing: string }>(`(() => { const c = getComputedStyle(${TICK_INPUT}); return { property: c.transitionProperty, duration: c.transitionDuration, easing: c.transitionTimingFunction } })()`)
+      assert.equal(t.duration.split(', ')[0], '0.15s')
+      assert.equal(t.easing.split('), ')[0].replace(/\)?$/, ')'), 'cubic-bezier(0.4, 0, 0.2, 1)')
+      const props = t.property.split(', ')
+      assert.ok(props.includes('all') || (props.includes('background-color') && props.includes('border-color')), JSON.stringify(t))
+      const rest = await page.eval<{ fill: string; edge: string }>(`({ fill: ${FILL}, edge: ${EDGE} })`)
+      const checking = await frozen(page, `${TICK_INPUT}.click()`, `({ fill: ${FILL}, edge: ${EDGE} })`, 75)
+      await settle(page)
+      const end = await page.eval<{ fill: string; edge: string }>(`({ fill: ${FILL}, edge: ${EDGE} })`)
+      assert.notEqual(end.fill, rest.fill, 'checking changes the fill')
+      assert.notEqual(checking.v.fill, rest.fill, 'the fill has left its rest colour 75 ms in')
+      assert.notEqual(checking.v.fill, end.fill, 'and is not yet its end colour')
+    }, true)
+  })

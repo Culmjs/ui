@@ -58,8 +58,9 @@ for (const s of STYLES) {
 // The tree rule: a converted block has the same node ids in every look and the same settings (key, type, action kind, and the paths a `set` or `show` writes) in every style, so a setting made in one style
 // is the same setting in another. A `choose` has the same option keys; what an option writes is the style's own.
 const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]
+// Nova's and Rhea's responsive Field look carries a FieldGroup above the Field (`root`), because an `atWidth` follows the `queryWidth` block above it: the Field there is `field`, an id New York's tree (where the Field is the root) does not hold.
 const shape = (b: BlockDef) => ({
-  looks: b.looks.map((l) => [l.id, ids(l.tree)]),
+  looks: b.looks.map((l) => [l.id, ids(l.tree).filter((i) => !(b.id === 'shadcn.field-layout' && l.id === 'responsive' && i === 'field'))]),
   settings: (b.settings ?? []).map((st) => [
     st.key,
     st.type,
