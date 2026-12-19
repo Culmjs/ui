@@ -14,15 +14,15 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 122,
-   "partial": 361,
+   "have": 124,
+   "partial": 359,
    "missing": 416,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 106,
-    "partial": 311,
+    "have": 108,
+    "partial": 309,
     "missing": 235
    },
    "component": {
@@ -11177,11 +11177,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "partial",
-   "look": null,
+   "status": "have",
+   "look": "animated",
    "settings": null,
-   "note": "animated items between questions: the kit switches at once",
-   "style": "nova"
+   "note": "the new question fades in and rises 8 px over 300 ms, entry only (core's ease-out, the closest curve); the default look `steps` switches at once, as shadcn's default does",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "questionnaire-card",
@@ -11251,7 +11256,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.questionnaire; 0 of 14 previews drawn today; first preview questionnaire-demo is partial",
+   "note": "shadcn.questionnaire; 1 of 14 previews drawn today; first preview questionnaire-demo is partial",
    "style": "nova"
   },
   {
@@ -18471,11 +18476,16 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.questionnaire",
-   "status": "partial",
-   "look": null,
+   "status": "have",
+   "look": "animated",
    "settings": null,
-   "note": "This is the questionnaire example questionnaire-animated, which this page also shows. animated items between questions: the kit switches at once",
-   "style": "nova"
+   "note": "This is the questionnaire example questionnaire-animated, which this page also shows. the new question fades in and rises 8 px over 300 ms, entry only (core's ease-out, the closest curve); the default look `steps` switches at once, as shadcn's default does",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "questionnaire-card",

@@ -117,7 +117,7 @@ export function codeBlockKit(style: StyleName): BlockDef {
       kind: 'column',
       name: 'Content',
       slot: {},
-      style: { base: { padding: [top, o.lines ? 0 : pad, pad, o.lines ? 0 : pad], overflow: 'scroll-x', width: 'fill' } },
+      style: { base: { padding: [top, o.lines ? 0 : pad, pad, o.lines ? 0 : pad], overflow: 'scroll-x', width: 'fill', scrollbar: 'thin', edgeFade: true } },
       children: o.lines
         ? o.lines.map(rowOf)
         : [{ id: 'code', name: 'Code', props: { level: 'code', runs: runs(o.plain ?? []) }, ...codeText('code', size) }],

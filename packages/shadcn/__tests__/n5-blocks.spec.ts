@@ -77,19 +77,27 @@ for (const style of STYLES) {
     assert.deepEqual(all.filter((n) => /\.mark\d$/.test(n.id)).map((n) => (n.props as { runs: { text: string }[] }).runs[0].text).sort(), ['+', '−'])
     assert.equal(all.filter((n) => /\.num\d+$/.test(n.id)).length, 4)
   })
-  test(`${style} questionnaire: Next and Previous set \`step\`, a single choice sets its state, a multiple one toggles, one when node a choice`, () => {
+  test(`${style} questionnaire: one Previous and one Next step by one, a single choice sets its state, a multiple one toggles, one when node a choice`, () => {
     const root = insert('shadcn.questionnaire', 'steps')
     const by = (id: string) => walk(root).find((n) => n.id === 'b1.' + id)!
-    assert.deepEqual(by('next1').on, [{ on: 'click', do: { set: 'step', to: '2' } }])
-    assert.deepEqual(by('prev3').on, [{ on: 'click', do: { set: 'step', to: '2' } }])
+    assert.deepEqual(by('next').on, [{ on: 'click', do: { step: 'step', by: 1, over: ['1', '2', '3'] } }])
+    assert.deepEqual(by('prev').on, [{ on: 'click', do: { step: 'step', by: -1, over: ['1', '2', '3'] } }])
+    // Previous gives way on the first question, Next and Submit swap on the last
+    assert.deepEqual(by('prevw').style?.when, [{ state: 'step', is: '1', decl: { hidden: true } }])
+    assert.deepEqual(by('nextw').style?.when, [{ state: 'step', is: '3', decl: { hidden: true } }])
+    assert.deepEqual(by('submitw').style?.when, [{ state: 'step', is: '3', decl: { hidden: false } }])
     assert.deepEqual(by('c11b').on, [{ on: 'click', do: { set: 'q1', to: 'delegation' } }])
     assert.deepEqual(by('c21b').on, [{ on: 'click', do: { toggle: 'm1' } }])
     assert.equal(by('submit').props?.link !== undefined, true)
     assert.equal(by('panel2').style?.base?.hidden, true)
-    // the checked look is one layer a choice: nothing else in the row names the choice's state
     for (const id of ['c11', 'c12', 'c13', 'c21', 'c22', 'c23', 'c31', 'c32', 'c33']) {
       const withWhen = walk(by(id)).filter((n) => n.style?.when?.length)
       assert.deepEqual(withWhen.map((n) => n.id), ['b1.' + id + 'o'], id)
     }
+  })
+  test(`${style} questionnaire: the animated look enters each question on its step, and the default look has no motion`, () => {
+    const motions = (look: string) => walk(insert('shadcn.questionnaire', look)).filter((n) => n.motion).map((n) => [n.id, n.motion])
+    assert.deepEqual(motions('steps'), [])
+    assert.deepEqual(motions('animated'), [1, 2, 3].map((n) => [`b1.panel${n}`, { trigger: { state: 'step', is: String(n) }, steps: [{ target: 'self', from: { opacity: 0, yPx: 8 }, to: { opacity: 1, yPx: 0 }, durationMs: 300, ease: 'ease-out' }] }]))
   })
 }

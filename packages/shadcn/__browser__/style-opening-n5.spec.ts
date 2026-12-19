@@ -36,6 +36,8 @@ async function withPage(style: StyleName, block: string, look: string, run: (pag
   const page = await openPage(pathToFileURL(join(dir, 'page.html')).href, 800, 600)
   try {
     await page.eval('document.fonts.ready.then(() => true)')
+    // the edge fade of a scroller (core's `edgeFade`) is two scroll-timeline animations that never end: leave them out of every wait
+    await page.eval(`(() => { window.A = () => document.getAnimations().filter((a) => !/^s-ef-/.test(a.animationName || '')); return true })()`)
     await run(page)
   } finally {
     await page.close()
@@ -44,20 +46,20 @@ async function withPage(style: StyleName, block: string, look: string, run: (pag
 }
 const reduce = (page: Page) => page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
 /** Start a change with `act` while the page's clock crawls, wait for `ready`, put every animation `at` ms into its cycle and read `read` once (the way opening.spec.ts does). */
-const frozen = async (page: Page, act: string, read: string, at = 100, ready = 'document.getAnimations().length > 0') => {
+const frozen = async (page: Page, act: string, read: string, at = 100, ready = 'A().length > 0') => {
   await page.send('Animation.enable')
   await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
   try {
     await page.eval(`(() => { ${act}; return true })()`)
     for (let i = 0; i < 200 && !(await page.eval<boolean>(`!!(${ready})`)); i++) await wait(25)
-    return await page.eval<{ n: number; v: any }>(`(() => { const all = document.getAnimations(); for (const a of all) { a.pause(); a.currentTime = ${at} } return { n: all.length, v: (${read}) } })()`)
+    return await page.eval<{ n: number; v: any }>(`(() => { const all = A(); for (const a of all) { a.pause(); a.currentTime = ${at} } return { n: all.length, v: (${read}) } })()`)
   } finally {
     await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
   }
 }
 const settle = async (page: Page) => {
-  await page.eval(`(() => { for (const a of document.getAnimations()) a.play(); return true })()`)
-  for (let i = 0; i < 400 && (await page.eval<number>('document.getAnimations().length')) > 0; i++) await wait(25)
+  await page.eval(`(() => { for (const a of A()) a.play(); return true })()`)
+  for (let i = 0; i < 400 && (await page.eval<number>('A().length')) > 0; i++) await wait(25)
 }
 const strictly = (v: number, lo: number, hi: number, what: string) => assert.ok(v > lo + 0.02 * Math.abs(hi - lo) && v < hi - 0.02 * Math.abs(hi - lo), `${what}: ${v} is not part-way between ${lo} and ${hi}`)
 
@@ -86,8 +88,8 @@ for (const style of ['nova', 'rhea'] as const)
 for (const style of ['nova', 'rhea'] as const)
   test(`${style} trace: the detail is part-way faded in 100 ms into opening, over 200 ms (ease-out: core has no other curve in a motion step)`, { timeout: 120_000 }, async () => {
     await withPage(style, 'shadcn.trace', 'collapsible', async (page) => {
-      const fade = `(() => { const a = document.getAnimations().find((x) => x.animationName); return a ? { ms: a.effect.getTiming().duration, o: Number(getComputedStyle(a.effect.target).opacity), f: getComputedStyle(a.effect.target).animationTimingFunction } : null })()`
-      const opening = await frozen(page, `document.querySelector('button').click()`, fade, 100, `document.getAnimations().some((x) => x.animationName)`)
+      const fade = `(() => { const a = A().find((x) => x.animationName); return a ? { ms: a.effect.getTiming().duration, o: Number(getComputedStyle(a.effect.target).opacity), f: getComputedStyle(a.effect.target).animationTimingFunction } : null })()`
+      const opening = await frozen(page, `document.querySelector('button').click()`, fade, 100, `A().some((x) => x.animationName)`)
       assert.ok(opening.v, 'the detail animates')
       assert.equal(opening.v.ms, 200)
       strictly(opening.v.o, 0, 1, 'the detail, 100 ms into opening')
@@ -117,8 +119,8 @@ for (const style of ['nova', 'rhea'] as const)
       await page.send('Animation.enable')
       await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
       await page.hover(box.x, box.y)
-      for (let i = 0; i < 200 && !(await page.eval<boolean>('document.getAnimations().length > 0')); i++) await wait(25)
-      const mid = await page.eval<string>(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 75 } return ${READ} })()`)
+      for (let i = 0; i < 200 && !(await page.eval<boolean>('A().length > 0')); i++) await wait(25)
+      const mid = await page.eval<string>(`(() => { for (const a of A()) { a.pause(); a.currentTime = 75 } return ${READ} })()`)
       await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
       await settle(page)
       const end = await page.eval<string>(READ)
@@ -150,8 +152,8 @@ for (const style of ['nova', 'rhea'] as const)
       await page.send('Animation.enable')
       await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
       await page.hover(box.x, box.y)
-      for (let i = 0; i < 200 && !(await page.eval<boolean>('document.getAnimations().length > 0')); i++) await wait(25)
-      const mid = await page.eval<string>(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 75 } return ${READ} })()`)
+      for (let i = 0; i < 200 && !(await page.eval<boolean>('A().length > 0')); i++) await wait(25)
+      const mid = await page.eval<string>(`(() => { for (const a of A()) { a.pause(); a.currentTime = 75 } return ${READ} })()`)
       await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
       await settle(page)
       const end = await page.eval<string>(READ)
@@ -184,8 +186,8 @@ for (const style of ['nova', 'rhea'] as const)
       await page.send('Animation.enable')
       await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
       await page.hover(box.x, box.y)
-      for (let i = 0; i < 200 && !(await page.eval<boolean>('document.getAnimations().length > 0')); i++) await wait(25)
-      const mid = await page.eval<number>(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 75 } return +getComputedStyle(${ACT}).opacity })()`)
+      for (let i = 0; i < 200 && !(await page.eval<boolean>('A().length > 0')); i++) await wait(25)
+      const mid = await page.eval<number>(`(() => { for (const a of A()) { a.pause(); a.currentTime = 75 } return +getComputedStyle(${ACT}).opacity })()`)
       await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
       await settle(page)
       assert.equal(await op(), 1, 'shown while the pointer is in the block')
@@ -193,5 +195,45 @@ for (const style of ['nova', 'rhea'] as const)
       await page.hover(1, 1)
       await settle(page)
       assert.equal(await op(), 0, 'hidden again when the pointer leaves')
+    })
+  })
+
+// ---------- the questionnaire's animated look: the new question fades in and rises 8 px over 300 ms (shadcn's `questionnaire-animated`), entry only ----------
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} questionnaire: the animated look's new question is part-way faded in and risen at 150 ms of 300; the plain look has none`, { timeout: 120_000 }, async () => {
+    const NEXT = `document.querySelector('button[data-s-on="click:step:step:1.1.2.3"]')`
+    const read = `(() => { const a = A().find((x) => x.animationName); if (!a) return null; const t = a.effect.target; return { ms: a.effect.getTiming().duration, o: Number(getComputedStyle(t).opacity), y: parseFloat(getComputedStyle(t).translate.split(' ')[1] || '0'), f: getComputedStyle(t).animationTimingFunction, shown: getComputedStyle(t).display !== 'none', title: t.textContent.includes('Which') || t.textContent.includes('Question 2 of 3') } })()`
+    await withPage(style, 'shadcn.questionnaire', 'animated', async (page) => {
+      const r = await frozen(page, `${NEXT}.click()`, read, 150, `A().some((x) => x.animationName)`)
+      assert.ok(r.v, 'the new question animates')
+      assert.equal(r.v.ms, 300)
+      assert.ok(r.v.title, 'the animated node is the second question')
+      assert.equal(r.v.f, 'cubic-bezier(0.333333, 0.666667, 0.666667, 1)', "core's ease-out, the closest curve (shadcn's is Tailwind's animate-in)")
+      strictly(r.v.o, 0, 1, 'the new question, 150 ms in')
+      strictly(r.v.y, 0, 8, 'the new question, 150 ms in, is still part of the 8 px below its place')
+      assert.ok(Math.abs(r.v.y - 2) < 0.3, `quadratic-out leaves a quarter of 8 px at half the time, got ${r.v.y}`)
+      assert.ok(Math.abs(r.v.o - 0.75) < 0.03, `quadratic-out is 0.75 at half the time, got ${r.v.o}`)
+    })
+    await withPage(style, 'shadcn.questionnaire', 'steps', async (page) => {
+      await page.eval(`(() => { ${NEXT}.click(); return true })()`)
+      await wait(100)
+      assert.equal(await page.eval<number>(`A().filter((x) => x.animationName).length`), 0, 'the plain look switches at once')
+    })
+  })
+
+// ---------- the questionnaire's shared Next and Previous keep keyboard focus across a step, except where they give way (gap questionnaire-step-focus) ----------
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} questionnaire: focus stays on Next across the step to question 2, and falls to the page where Next gives way to Submit`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.questionnaire', 'steps', async (page) => {
+      const SEL = (a: string) => `document.querySelector('button[data-s-on="click:step:step:${a}"]')`
+      const pressed = async (a: string) => {
+        await page.eval(`(() => { const b = ${SEL(a)}; b.focus(); b.click(); return true })()`)
+        await wait(100)
+        return page.eval<string>(`(() => { const e = document.activeElement; return e === ${SEL(a)} ? 'button' : e === document.body ? 'body' : e.tagName })()`)
+      }
+      assert.equal(await pressed('1.1.2.3'), 'button', 'Next to question 2: focus stays on Next')
+      assert.equal(await pressed('-1.1.2.3'), 'body', 'Previous back to question 1: Previous gives way, focus falls to the page')
+      await pressed('1.1.2.3')
+      assert.equal(await pressed('1.1.2.3'), 'body', 'Next to question 3: Submit takes its place, focus falls to the page')
     })
   })

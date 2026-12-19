@@ -155,27 +155,19 @@ const NO_SCROLLBAR = '*{scrollbar-width:none!important}'
 /** Both pages' transitions are switched off: a shot taken as the pointer leaves a row (after a click, or the hover cell) catches the 150 ms ease half way on one page and not the other. The easing itself is style-opening-n5.spec.ts's. */
 const NO_MOTION = '*{transition:none!important}'
 const CODE_BLOCK_PINS: Partial<Record<StyleName, Pins>> = {
-  // 390 px: shadcn fades the overflowing end of the content (`scroll-fade-x`, which also fades a highlighted row's fill: 3,374 and 3,816 px), core has no scroll-driven mask (gap attachment-group-scroll); every line is `overflow: visible`, so no line scrolls on its own and the 1280 and 834 cells of line numbers and highlighted lines are exact.
-  // Rhea's destructive cell in dark is 200 px over at 1280 and 834: the clamped hex of an out-of-gamut oklch under a 10% fill (gap destructive-gamut).
+  // Every line is `overflow: visible`, so no line scrolls on its own, and the content has `scrollbar: thin` and `edgeFade` like shadcn's `scrollbar-thin scroll-fade-x`: the cells 2, 4, 6 and 7 are 0 px at every width.
+  // 390 px, plain and floating actions (the one look whose code overflows the box and has no row padding of its own): the end fade is at 0.589 of its length in the kit and 0.836 in shadcn at scroll 0 (measured, `mask-image` of the scroller). Core's fade follows the scroll range, and a flex column scroller's scrollable width leaves out its end padding (scrollWidth 395 against the reference's 411, the `pre`'s 16 px end padding): the last 30 px of the one overflowing line, x 315 to 346, differ by up to 60 levels. Tried and not closed: the padding on the code node, a row with the padding, a 16 px spacer, `width: fit` (none changed scrollWidth). Rhea 118 light, 121 dark; Nova 128.
+  // Rhea's destructive cell in dark is 29 px over at every width: the clamped hex of an out-of-gamut oklch under a 10% fill (gap destructive-gamut).
   rhea: {
-    plain: { 390: 144 },
-    'a header with a copy button': { 390: 156 },
-    destructive: { 1280: 200, 834: 200, 390: 607 },
-    'floating actions|rest': { 390: 144 },
-    'floating actions|hover': { 390: 144 },
-    'line numbers': { 390: 878 },
-    'highlighted lines': { 390: 3374 },
-    small: { 390: 220 },
+    plain: { 390: 121 },
+    'floating actions|rest': { 390: 121 },
+    'floating actions|hover': { 390: 121 },
+    destructive: everywhere(29),
   },
   nova: {
-    plain: { 390: 140 },
-    'a header with a copy button': { 390: 168 },
-    destructive: { 390: 597 },
-    'floating actions|rest': { 390: 140 },
-    'floating actions|hover': { 390: 140 },
-    'line numbers': { 390: 899 },
-    'highlighted lines': { 390: 3816 },
-    small: { 390: 220 },
+    plain: { 390: 128 },
+    'floating actions|rest': { 390: 128 },
+    'floating actions|hover': { 390: 128 },
   },
 }
 export function codeBlockSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
@@ -185,15 +177,14 @@ export function codeBlockSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
     page: 'code-block',
     css: ['attachment-utilities.css'],
     height: 3000, // eight cells, a column taller than the 900 px viewport
-    // each line is `overflow: visible` in the kit (core's `pre` would scroll on its own); the content is the one scroller. shadcn's content has `scrollbar-thin` and the kit's the browser's bar (15 px against 11, and classic or overlay by the machine): both pages draw none, so the box and the text are compared (gap attachment-group-scroll)
+    // each line is `overflow: visible` in the kit (core's `pre` would scroll on its own); the content is the one scroller. both pages' scrollbars are hidden, so the box and the text are compared (the track's colours are not)
     refCss: NO_SCROLLBAR + NO_MOTION,
     culmCss: NO_SCROLLBAR + NO_MOTION,
     // pinned (CULM_PINS=1 prints the numbers), see CODE_BLOCK_PINS.
-    // line numbers and highlighted lines: 14 px, the digits' anti-aliasing. The destructive block's dark ring: 204 px.
     gap: pinned(CODE_BLOCK_PINS[style], opts.gap),
     todos: [
-      'gap destructive-gamut: shadcn.code-block\'s dark destructive fill is `bg-destructive/10` on oklch(0.704 0.191 22.216), which is out of gamut by 1.42 of 255; the palette holds its per-channel clamp #ff6467 (SOURCE.md, Conversion R4), and core takes hex colours only. Under a 10% fill enough pixels cross the gate\'s floor: Rhea\'s destructive cell is 203 px over in dark at 1280 and 834 (Nova has no fill); the exact oklch as the fill gives 0 px',
-      'gap attachment-group-scroll: shadcn.code-block\'s content has `scrollbar-thin` and `scroll-fade-x`; core has no `scrollbar-width` and no scroll-driven fade, so an overflowing block shows the browser\'s 15 px bar (4 px taller) and no fade',
+      'gap destructive-gamut: shadcn.code-block\'s dark destructive fill is `bg-destructive/10` on oklch(0.704 0.191 22.216), which is out of gamut by 1.42 of 255; the palette holds its per-channel clamp #ff6467 (SOURCE.md, Conversion R4), and core takes hex colours only. Under a 10% fill enough pixels cross the gate\'s floor: Rhea\'s destructive cell is 29 px over in dark at every width (Nova has no fill); the exact oklch as the fill gives 0 px',
+      'gap code-block-actions-noscript: shadcn.code-block\'s floating actions are `opacity-0` until the block is hovered or holds focus (`group-hover`, `group-focus-within`, CSS only); the kit reveals them with a states-script trigger (`data-s-reveal`), because core refuses a focusWithin opacity ("a focusWithin layer changes paint only"). Without the states script the actions stay at opacity 0 and the copy button, a script action, does nothing either: a visitor with JS off, and the editor canvas. The canvas (compile mode \'edit\') ships no scripts (compile/page.js: scripts only when mode is \'live\'; "the editor\'s canvas runs none"), writes data-s-reveal="off", and a read of node_modules/@culmjs/core and tools finds no state preview there, so an author cannot see the actions they placed. Settled: the rest state stays hidden (an inverted default shown at rest flashes visible on every load); the fix is a core or editor one (show `when` states in edit mode, or a CSS-only focus-within opacity)',
       'gap code-block-copy-check: shadcn.code-block\'s copy button shows a check icon after a copy; core\'s copy shows the button\'s words (`done`), the icon stays',
       'gap code-block-wrap: shadcn.code-block has a `wrap` option (`whitespace-pre-wrap`); a core code text is a `pre`, which never wraps',
       'gap code-block-syntax: shadcn.code-block draws shiki tokens (colours per token), the footer and a scrolling `max-h`; the kit draws plain text in one colour, no footer and no max-height',
@@ -215,6 +206,8 @@ export function codeBlockSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
 // ---------- questionnaire ----------
 // questionnaire.html: 1 the first question (nothing chosen), 2 the same with its first choice chosen, 3 the second (multiple) question with the first and third chosen, 4 the third question with Submit.
 // The kit's page shows the first question; a click on its buttons (their `data-s-on` is the action they run) reaches the others, as a visitor does.
+/** Next steps by one, over the three steps (the one shared button outside the panels) */
+const NEXT = 'step:step:1.1.2.3'
 const on = (action: string) => `[data-s-on="click:${action}"]`
 // pinned (CULM_PINS=1 prints the numbers). Causes: (1) the progress text "Question N of 3", `tabular-nums` on shadcn's page, where core has no `font-variant-numeric` (gap tabular-nums): 216 px in every cell with the text. (2) a checked row's edge (gap questionnaire-checked-border): shadcn draws the border and the fill in one box, the kit's Checked layer lies over the row's own border. Nova: only the four rounded corners of each checked row, 3 to 10 levels (a probe's diff has no straight-edge pixel): 273 and 262 are the 216 plus about 57 px a checked row. Rhea: its translucent border over the row's own: light 2 levels, dark 10 levels lighter, along the whole outline: 1,406 and 2,490. The last cell is `before`-clicked (cell 3 to its second question) because the kit's cells above sit in a state of their own: without it cell 4 is half a pixel lower than the reference's (y 1452.0 against 1413.5) and 7,121 / 7,132 px at 390.
 const QUESTIONNAIRE_PINS: Partial<Record<StyleName, Pins>> = {
@@ -241,7 +234,8 @@ export function questionnaireSuite(style: StyleName, opts: { gap?: Gap; todos?: 
     gap: pinned(QUESTIONNAIRE_PINS[style], opts.gap),
     todos: [
       'gap tabular-nums: the questionnaire\'s progress text is `tabular-nums`; core has no `font-variant-numeric` declaration (the same gap as shadcn.trace\'s description)',
-      'gap questionnaire-checked-border: shadcn draws a checked choice\'s border and fill as one box (the fill under the border); the kit draws the row\'s own border and a Checked layer above it, so the checked edge is a few levels off (Rhea dark 10 levels). Not owner-ruled. The fix is one box with a border that changes by state, which needs a `when` on the row (nine rule sets more) or core rule dedupe (beta.10 Task 1.33)',
+      'gap questionnaire-checked-border: shadcn draws a checked choice\'s border and fill as one box (the fill under the border); the kit draws the row\'s own border and a Checked layer above it, so the checked edge is a few levels off: Nova at the four corners only (3 to 10 levels), Rhea along the outline (light 2 levels, dark 10 lighter). Fix path (the re-review, measured at 1280 on Rhea\'s first-choice cell): an opaque border colour on the layer, primary/40 over primary/10 over the background composited in sRGB, takes Rhea dark from 1,183 to 196 px a checked row (corners only); Rhea light keeps the translucent border (59 px against 207 px opaque). A hex fit is tied to the neutral base, so the composite is a palette value per base, light and dark, used in the layer\'s dark layer; the palette is at its cap, so it is not built. Or one box with a border that changes by state (a `when` on the row: nine more rule sets) or core rule dedupe (beta.10 Task 1.33)',
+      'gap questionnaire-step-focus: shadcn focuses the newly active question after Next or Previous; core has no focus action. The kit has one Previous and one Next outside the panels (stepping by one), so a keyboard user\'s focus stays on the button they pressed, except where it gives way: Next on stepping to question 3 (Submit takes its place) and Previous on stepping to question 1, where focus falls to the page. Needs a focus action or a `focus` target on a step trigger',
       'gap questionnaire-pick-ease: shadcn\'s choice has `transition-colors`, so a pick eases the row\'s fill and border and the indicator over 150 ms; the kit flips one `when` layer per choice (display: none to shown, which cannot ease) so the nine choices share their css and the flow fits core\'s 16,000 B page ceiling (14.6 to 15.0 KB). Hover still eases 150 ms. Returns with core rule dedupe (beta.10 Task 1.33)',
       'gap questionnaire-freeform: shadcn.questionnaire has a freeform input among the choices, a skip, answer shortcuts, validation with an error and a disabled choice; the kit draws the choices, Previous, Next and Submit only',
       'gap questionnaire-compositions: shadcn.questionnaire inside a Card or a Dialog (the docs\' last two examples) is not drawn: no block takes a questionnaire as content',
@@ -250,8 +244,8 @@ export function questionnaireSuite(style: StyleName, opts: { gap?: Gap; todos?: 
     cells: [
       { name: 'the first question', block: Q, look: 'steps', states: ['rest', 'hover'], part: `:is(label:nth-of-type(2), ${on('set:q1:questions')})` },
       { name: 'the first choice chosen', block: Q, look: 'steps', click: [on('set:q1:delegation')] },
-      { name: 'the multiple question with two chosen', block: Q, look: 'steps', click: [on('set:step:2'), on('toggle:m1'), on('toggle:m3')] },
-      { name: 'the last question with Submit', block: Q, look: 'steps', before: [`main > div > :nth-child(3) ${on('set:step:2')}`], click: [on('set:step:2'), on('set:step:3')] },
+      { name: 'the multiple question with two chosen', block: Q, look: 'steps', click: [on(NEXT), on('toggle:m1'), on('toggle:m3')] },
+      { name: 'the last question with Submit', block: Q, look: 'steps', before: [`main > div > :nth-child(3) ${on(NEXT)}`], click: [on(NEXT), on(NEXT)] },
     ],
   })
 }

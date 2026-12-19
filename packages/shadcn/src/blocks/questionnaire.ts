@@ -165,20 +165,20 @@ export function questionnaireKit(style: StyleName): BlockDef {
     style: withMinHeight(merged(styleOf(variant, 'default'))),
   })
 
-  const panel = (q: number): Node => {
+  /** a wrapper hidden on one step (or shown only on it): one `when`, and the buttons inside keep the one class their style gives them */
+  const hiddenOn = (id: string, step: string, hidden: boolean, child: Node, slot: Node['slot'] = {}): Node => ({ id, kind: 'row', name: child.name, slot, style: { base: hidden ? {} : { hidden: true }, when: [{ state: 'step', is: step, decl: { hidden } }], phone: { direction: 'row' } }, children: [child] })
+
+  const panel = (q: number, animated: boolean): Node => {
     const spec = QUESTIONS[q]
     const n = q + 1
-    const last = q === QUESTIONS.length - 1
-    const actions: Node[] = [
-      ...(q ? [button(`prev${n}`, 'Previous', 'outline', [{ on: 'click', do: { set: 'step', to: String(n - 1) } }])] : []),
-      last ? button('submit', 'Submit', 'default', undefined, { link: { page: '/' } }) : button(`next${n}`, 'Next', 'default', [{ on: 'click', do: { set: 'step', to: String(n + 1) } }]),
-    ]
     return {
       id: `panel${n}`,
       kind: 'column',
       name: `Question ${n}`,
       slot: {},
       style: { base: { gap: v.gap, ...(q ? { hidden: true } : {}) }, when: [1, 2, 3].map((s) => ({ state: 'step', is: String(s), decl: { hidden: s !== n } })) },
+      // shadcn's docs example `questionnaire-animated`: the new question fades in and rises 8 px over 300 ms (`data-active:animate-in fade-in-0 slide-in-from-bottom-2 duration-300`), entry only; core's ease-out is the closest curve
+      ...(animated ? { motion: { trigger: { state: 'step', is: String(n) }, steps: [{ target: 'self' as const, from: { opacity: 0, yPx: 8 }, to: { opacity: 1, yPx: 0 }, durationMs: 300, ease: 'ease-out' as const }] } } : {}),
       children: [
         text(`progress${n}`, 'Progress', `Question ${n} of ${QUESTIONS.length}`, { size: 12, lineHeight: 16 / 12, weight: 500, color: c('muted-foreground'), minWidth: { n: 14, unit: 'ch' } }),
         {
@@ -193,12 +193,11 @@ export function questionnaireKit(style: StyleName): BlockDef {
             { id: `choices${n}`, kind: 'column', name: 'Choices', slot: {}, style: { base: { gap: v.choicesGap } }, children: spec.choices.map((ch, k) => choice(q, k, ch, spec.multiple)) },
           ],
         },
-        { id: `actions${n}`, kind: 'row', name: 'Actions', slot: {}, style: { base: { width: 'fill', align: 'center', justify: q ? 'between' : 'end', gap: 8, minHeight: px(32) }, sm: { minHeight: px(44) }, phone: { direction: 'row' } }, children: actions },
       ],
     }
   }
 
-  const tree: Node = {
+  const treeOf = (animated: boolean): Node => ({
     id: 'root',
     kind: 'column',
     name: 'Questionnaire',
@@ -211,9 +210,24 @@ export function questionnaireKit(style: StyleName): BlockDef {
       { name: 'm3', values: 'on-off', initial: 'off' },
       { name: 'q3', values: ['none', 'week', 'cycle', 'later'], initial: 'none' },
     ],
-    style: { base: { width: 'fill', maxWidth: px(512) } },
-    children: [0, 1, 2].map(panel),
-  }
+    style: { base: { width: 'fill', maxWidth: px(512), gap: v.gap } },
+    children: [
+      ...[0, 1, 2].map((q) => panel(q, animated)),
+      // one Previous, Next and Submit outside the panels, stepping by one: the focused button stays on the page across a step (shadcn moves focus to the new question, core has no focus action: gap questionnaire-step-focus is only for the buttons that give way, Previous on the first question and Next on the last)
+      {
+        id: 'actions',
+        kind: 'row',
+        name: 'Actions',
+        slot: {},
+        style: { base: { width: 'fill', align: 'center', justify: 'end', gap: 8, minHeight: px(32) }, sm: { minHeight: px(44) }, phone: { direction: 'row' } },
+        children: [
+          hiddenOn('prevw', '1', true, button('prev', 'Previous', 'outline', [{ on: 'click', do: { step: 'step', by: -1, over: ['1', '2', '3'] } }]), { grow: 1 }),
+          hiddenOn('nextw', '3', true, button('next', 'Next', 'default', [{ on: 'click', do: { step: 'step', by: 1, over: ['1', '2', '3'] } }])),
+          hiddenOn('submitw', '3', false, button('submit', 'Submit', 'default', undefined, { link: { page: '/' } })),
+        ],
+      },
+    ],
+  })
 
   return {
     id: 'shadcn.questionnaire',
@@ -222,12 +236,12 @@ export function questionnaireKit(style: StyleName): BlockDef {
     category: 'forms',
     guide:
       'A three-question flow, one at a time: a single choice, a multiple choice, a single choice, with Previous, Next and Submit. A page script keeps the step and answers: site only. Settings: title, description (first question), next, previous, submit, submitLink. Not drawn: freeform input, skip, shortcuts, validation.',
-    looks: [{ id: 'steps', name: 'Three questions', tree }],
+    looks: [{ id: 'steps', name: 'Three questions', tree: treeOf(false) }, { id: 'animated', name: 'Three questions, animated', tree: treeOf(true) }],
     settings: [
       set('title', 'First question', 'title1.props.runs'),
       set('description', 'First question description', 'description1.props.runs'),
-      set('next', 'Next label', ['next1.props.label', 'next2.props.label']),
-      set('previous', 'Previous label', ['prev2.props.label', 'prev3.props.label']),
+      set('next', 'Next label', 'next.props.label'),
+      set('previous', 'Previous label', 'prev.props.label'),
       set('submit', 'Submit label', 'submit.props.label'),
       { key: 'submitLink', label: 'Submit link', type: 'link', actions: [{ do: 'set', path: 'submit.props.link' }] },
     ],

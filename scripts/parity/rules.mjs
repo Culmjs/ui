@@ -337,7 +337,7 @@ export const PREVIEWS = {
   'code-block-streaming': partial('shadcn.code-block', 'streaming code: the kit has no streaming text'),
   'code-block-markdown': partial('shadcn.code-block', 'a code block inside rendered markdown: the kit has no markdown renderer for it'),
 
-  // questionnaire: the kit has one look, `steps`, the three questions of the docs example (single, multiple, single) with Previous, Next and Submit
+  // questionnaire: the kit has two looks, `steps` and `animated`, the three questions of the docs example (single, multiple, single) with Previous, Next and Submit
   'questionnaire-demo': partial('shadcn.questionnaire', 'the docs demo has a freeform input and answer shortcuts: the kit flow has choices, Previous, Next and Submit only'),
   'questionnaire-multiple': partial('shadcn.questionnaire', 'a multiple-selection question on its own: the kit holds it as the second step of its flow'),
   'questionnaire-freeform': partial('shadcn.questionnaire', 'a freeform input among the choices: the kit has none'),
@@ -349,7 +349,7 @@ export const PREVIEWS = {
   'questionnaire-conditional': partial('shadcn.questionnaire', 'conditional items that appear after an answer: the kit has a fixed flow'),
   'questionnaire-navigation-state': partial('shadcn.questionnaire', 'the navigation state read out beside the questionnaire: the kit has no readout'),
   'questionnaire-progress': partial('shadcn.questionnaire', 'a custom progress text: the kit draws "Question N of 3"'),
-  'questionnaire-animated': partial('shadcn.questionnaire', 'animated items between questions: the kit switches at once'),
+  'questionnaire-animated': have('shadcn.questionnaire', 'animated', undefined, 'the new question fades in and rises 8 px over 300 ms, entry only (core\'s ease-out, the closest curve); the default look `steps` switches at once, as shadcn\'s default does'),
   'questionnaire-card': partial('shadcn.questionnaire', 'the questionnaire inside a Card: the kit card has no content slot for a block'),
   'questionnaire-dialog': partial('shadcn.questionnaire', 'the questionnaire inside a Dialog: no nesting of shadcn.questionnaire in shadcn.dialog'),
 
@@ -450,7 +450,7 @@ export const PREVIEWS = {
 
 // Kit-only blocks and looks: no shadcn page or name of their own, with the shadcn name each should map to or be renamed to
 export const KIT_ONLY = [
-  { kitId: 'shadcn.questionnaire', looks: ['steps'], why: 'the three questions of the docs example as one flow (single, multiple, single choice)', shadcnNames: { steps: 'questionnaire-demo (without its freeform input and shortcuts)' }, rename: 'none' },
+  { kitId: 'shadcn.questionnaire', looks: ['steps', 'animated'], why: 'the three questions of the docs example as one flow (single, multiple, single choice), and the same with the entry animation', shadcnNames: { steps: 'questionnaire-demo (without its freeform input and shortcuts)', animated: 'questionnaire-animated' }, rename: 'none' },
   { kitId: 'shadcn.field-layout', looks: ['set', 'group', 'content', 'errors', 'vertical', 'horizontal', 'responsive'], why: 'the containers of shadcn\'s Field: not a page of their own', shadcnNames: { set: 'FieldSet', group: 'FieldGroup', content: 'FieldContent', errors: 'FieldError', vertical: 'Field orientation="vertical"', horizontal: 'Field orientation="horizontal"', responsive: 'Field orientation="responsive"' }, rename: 'none: the parts are on the `field` page (components/field), as exports; keep one block' },
   { kitId: 'shadcn.field-separator', looks: ['line', 'with-content'], why: 'FieldSeparator, an export of the `field` page', shadcnNames: { line: 'FieldSeparator', 'with-content': 'FieldSeparator with children' }, rename: 'none: maps to FieldSeparator on components/field' },
   { kitId: 'shadcn.field-text', looks: ['legend', 'legend-label', 'title', 'description', 'description-above-control', 'description-after-legend', 'error'], why: 'the text parts of a Field', shadcnNames: { legend: 'FieldLegend', 'legend-label': 'FieldLegend variant="label"', title: 'FieldTitle', description: 'FieldDescription', error: 'FieldError' }, rename: 'none: maps to FieldLegend, FieldTitle, FieldDescription, FieldError on components/field' },

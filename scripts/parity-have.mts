@@ -145,6 +145,7 @@ export const HAVE: Record<string, Group> = {
   'code-block-diff': one('shadcn.code-block', 'diff'),
   'code-block-size': colOf(b('shadcn.code-block', 'default'), b('shadcn.code-block', 'small')),
   'code-block-destructive': one('shadcn.code-block', 'destructive'),
+  'questionnaire-animated': one('shadcn.questionnaire', 'animated'),
   'trace-static': one('shadcn.trace', 'line'),
   'trace-status': colOf(...['none', 'running', 'error', 'pending'].map((status) => b('shadcn.trace', 'line', { status }))),
   'trace-description': one('shadcn.trace', 'with-description'),
