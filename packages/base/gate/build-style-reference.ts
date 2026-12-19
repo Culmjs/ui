@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildReference } from './build-reference.ts'
 import { N5_HOOKS, N5_PAGES } from './pages-n5.ts'
+import { SIDEBAR_PAGES } from './pages-sidebar.ts'
 import { CHAT_PAGES } from './chat-pages.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -416,6 +417,7 @@ ${card(true)}
 }
 
 Object.assign(PAGES, N5_PAGES) // trace, code-block, questionnaire: gate/pages-n5.ts
+Object.assign(PAGES, SIDEBAR_PAGES) // sidebar and sidebar-01, -03, -07: gate/pages-sidebar.ts
 
 PAGES.kbd = {
   note: 'Children of the column: a single key, a wider single key, a KbdGroup of three keys.',
