@@ -183,8 +183,9 @@ const PLAIN: Record<string, () => Node> = {
   'shadcn.field-separator': () => block('shadcn.field-separator', 'with-content', 'fs1'),
   'shadcn.trace': () => block('shadcn.trace', 'collapsible', 'tr1'),
   'shadcn.code-block': () => block('shadcn.code-block', 'header', 'cb1'),
+  'shadcn.questionnaire': () => block('shadcn.questionnaire', 'last', 'qn1'),
 }
-const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', ...Object.keys(CONTROLS), 'shadcn.trace', 'shadcn.code-block']
+const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', ...Object.keys(CONTROLS), 'shadcn.trace', 'shadcn.code-block', 'shadcn.questionnaire']
 
 // The page for a set of blocks: a control sits in a form (core refuses it elsewhere), so the form's own children give way to the controls.
 const pageOf = (ids: string[]): Node[] => {
@@ -215,12 +216,31 @@ test('css bytes per page: every pair of blocks stays under the ceiling, but the 
 })
 test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.pagination on one page is 16459 B, 459 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
 test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.attachment-group on one page is 16500 B, 500 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.accordion + shadcn.questionnaire on one page is 16115 B, 115 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.alert-dialog + shadcn.questionnaire on one page is 18001 B, 2001 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.attachment + shadcn.questionnaire on one page is 16166 B, 166 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.attachment-group + shadcn.questionnaire on one page is 17563 B, 1563 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.button-group + shadcn.questionnaire on one page is 16202 B, 202 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.dialog + shadcn.questionnaire on one page is 20809 B, 4809 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.pagination + shadcn.questionnaire on one page is 17472 B, 1472 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
 
 // Task 12 pins, re-measured on beta.9: the three over-ceiling pages above did not move since Task 10's fix round 1 (19,112, 43,327 and 21,115 B). The empty page, the heaviest pair and each block alone are pinned here for the first time. The README quotes only the pins of this file.
 const EMPTY_PAGE = 2_430
 // Two pairs are over the ceiling since the dialog's fade and its demo fields' transition (task M2): core refuses a page that holds them together. Pinned as the over-ceiling pages are, with a todo each; the heaviest pair under it is below.
-const OVER_PAIRS: Record<string, number> = { 'shadcn.dialog + shadcn.pagination': 16_459, 'shadcn.dialog + shadcn.attachment-group': 16_500 }
-const HEAVIEST_PAIR: [string, number] = ['shadcn.dialog + shadcn.message', 15_157]
+// shadcn.questionnaire alone is 12,884 B (its `last` look): it is over the ceiling with every block of 3.1 KB or more; the seven below are the pairs it makes with the existing blocks (core rule dedupe, beta.10 Task 1.33, is the answer)
+const OVER_PAIRS: Record<string, number> = {
+  'shadcn.dialog + shadcn.pagination': 16_459,
+  'shadcn.dialog + shadcn.attachment-group': 16_500,
+  'shadcn.accordion + shadcn.questionnaire': 16_115,
+  'shadcn.alert-dialog + shadcn.questionnaire': 18_001,
+  'shadcn.attachment + shadcn.questionnaire': 16_166,
+  'shadcn.attachment-group + shadcn.questionnaire': 17_563,
+  'shadcn.button-group + shadcn.questionnaire': 16_202,
+  'shadcn.dialog + shadcn.questionnaire': 20_809,
+  'shadcn.pagination + shadcn.questionnaire': 17_472,
+}
+// moved by shadcn.questionnaire (lane n5): it is the only existing pin a new block had to move; 15,157 B for shadcn.dialog + shadcn.message before it, 2 B under the ceiling now
+const HEAVIEST_PAIR: [string, number] = ['shadcn.message + shadcn.questionnaire', 15_998]
 // each block's page from `pageOf([id])`: its plain look, or the look `PLAIN` and `CONTROLS` name (a control in the form `pageOf` builds), css bytes
 // task M3: the dialog 12,000 to 11,871 and the alert dialog 9,278 to 9,149 (-129 each: the dialog is the panel itself, no full-screen layer and no overlay node)
 const BLOCK_BYTES: Record<string, number> = {
@@ -246,6 +266,7 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.typography': 3_229,
   'shadcn.trace': 5_312,
   'shadcn.code-block': 6_303,
+  'shadcn.questionnaire': 12_884,
   'shadcn.bubble': 4_959,
   'shadcn.kbd': 3_213,
   'shadcn.label': 2_491,
