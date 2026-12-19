@@ -1,0 +1,32 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createRegistry, insertBlock, type Node } from '@culmjs/core'
+import { makePlugin } from '../src/index.ts'
+import { STYLES, type StyleName } from '../src/styles/index.ts'
+
+// The two numbers of the Field text parts that a style changes (styles/field-text.ts), read from the inserted looks, and the blocks that still draw New York's.
+const node = (style: StyleName, block: string, look: string): Node => {
+  const registry = createRegistry()
+  registry.use(makePlugin(style))
+  const r = insertBlock(registry, block, look, 'x')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.root
+}
+const byId = (n: Node, id: string): Node => (n.id.endsWith(id) ? n : (n.children ?? []).map((c) => byId(c, id)).find(Boolean)!)
+const WANT: Record<StyleName, { legendGap: number; titleLine: number }> = {
+  'new-york': { legendGap: 12, titleLine: 1.375 }, // mb-3, leading-snug
+  nova: { legendGap: 6, titleLine: 1.375 }, // mb-1.5; the site's css keeps leading-snug over text-sm's line
+  rhea: { legendGap: 12, titleLine: 1.375 },
+}
+for (const s of STYLES)
+  test(`${s}: the legend sits ${WANT[s].legendGap} px above what follows it and the title's line is ${WANT[s].titleLine}`, () => {
+    assert.equal((node(s, 'shadcn.field-text', 'legend').style!.base!.margin as number[])[2], WANT[s].legendGap)
+    assert.equal((node(s, 'shadcn.field-text', 'legend-label').style!.base!.margin as number[])[2], WANT[s].legendGap)
+    assert.equal(node(s, 'shadcn.field-text', 'title').style!.base!.lineHeight, WANT[s].titleLine)
+  })
+
+// field-layout takes the style's legend gap: the legend carries margin-bottom (legend gap - set gap) in the column that stands for the fieldset.
+for (const [s, want] of [['new-york', -12], ['nova', -10], ['rhea', -12]] as const)
+  test(`${s}: field-layout's legend margin is ${want}`, () => {
+    assert.equal((byId(node(s, 'shadcn.field-layout', 'set'), 'legend').style!.base!.margin as number[])[2], want)
+  })

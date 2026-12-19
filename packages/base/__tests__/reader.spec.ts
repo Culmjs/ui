@@ -46,7 +46,23 @@ test('a condition inside cn() throws when the slot is used, and is listed as a p
   const src = readSource(fixture('cond', `export const A = ({ on }) => <div data-slot="cond" className={cn("cn-cond", on && "ring-2", className)} />`))
   assert.match(src.problems.join('\n'), /cond\.tsx: slot "cond": cn\(\) holds a condition: on && "ring-2"/)
   assert.throws(() => classesOf(src, tools).slot('cond'), /cond\.tsx: slot "cond": cn\(\) holds a condition/)
-  assert.throws(() => readSource(fixture('cond2', `export const A = ({ on }) => <div data-slot="c2" className={cn(on ? "a" : "b")} />`), { strict: true }), /c2.*a condition/s)
+})
+
+test('a ternary of two strings inside cn() is read: the slot needs `when` to say which way each goes', { skip: needTs }, () => {
+  const src = readSource(fixture('cond2', `export const A = ({ o }) => <div data-slot="c2" className={cn("cn-c2 flex", o === "h" ? "pl-4" : "pt-4", className)} />`), { strict: true })
+  const k = classesOf(src, tools)
+  assert.equal(k.slot('c2', undefined, { 'o === "h"': true }), 'cn-c2 flex pl-4')
+  assert.equal(k.slot('c2', undefined, { 'o === "h"': false }), 'cn-c2 flex pt-4')
+  assert.throws(() => k.slot('c2'), /c2.*o === "h"/s)
+  assert.throws(() => k.slot('c2', undefined, { 'o === "h"': true, 'nope': true }), /no condition "nope"/)
+  // a ternary that holds anything but two strings is still refused
+  assert.throws(() => readSource(fixture('cond3', `export const A = ({ o }) => <div data-slot="c3" className={cn(o ? x : "b")} />`), { strict: true }), /c3.*a condition/s)
+})
+
+test('render={render} passes the caller\'s render through and is not a drawn part', { skip: needTs }, () => {
+  const src = readSource(fixture('rend', `export const A = ({ render }) => <Thing data-slot="rend" render={render} className="cn-rend p-2" />`))
+  assert.equal(classesOf(src, tools).slot('rend'), 'cn-rend p-2')
+  assert.deepEqual(src.problems, [])
 })
 
 test('a cva it cannot name throws; a second cva is read under its own name', { skip: needTs }, () => {
@@ -109,7 +125,7 @@ test('a data-slot that is not a string, or one the reader missed, is a problem',
 })
 
 // ---------- every Base file the kit draws ----------
-const FILES = 'table dialog alert-dialog accordion native-select progress field item input-group checkbox radio-group switch collapsible card badge input textarea kbd label separator skeleton spinner pagination breadcrumb avatar aspect-ratio button empty alert button-group'.split(' ')
+const FILES = 'table dialog alert-dialog accordion native-select progress field item input-group checkbox radio-group switch collapsible card badge input textarea kbd label separator skeleton spinner pagination breadcrumb avatar aspect-ratio button empty alert button-group carousel'.split(' ')
 
 /** What the reader cannot read in these files, by reason. Each is a part drawn through a `render` prop (Base UI's way to put a Button inside a Close or a link): its classes sit on the render element or on its parent. A recipe that needs one needs the reader taught first. */
 const RECORDED_THROWS: Record<string, string[]> = {
@@ -126,6 +142,7 @@ const NOT_NAMED_BY_SLOT: Record<string, string[]> = {
   spinner: ['spinner'],
   'aspect-ratio': ['aspect-ratio'],
   'input-group': ['input-group-control'], // cn-input-group-input and cn-input-group-textarea
+  carousel: ['carousel', 'carousel-content', 'carousel-item'], // none of the three has a cn-* name
   field: ['field-label'], // the second field-label is cn-field-title
 }
 
@@ -188,6 +205,7 @@ const KNOWN: [file: string, slot: string, classes: string, nth?: number][] = [
   ['aspect-ratio', 'aspect-ratio', 'relative aspect-(--ratio)'],
   ['empty', 'empty-header', 'cn-empty-header flex max-w-sm flex-col items-center'],
   ['alert', 'alert-action', 'cn-alert-action'],
+  ['carousel', 'carousel', 'relative'],
   ['button-group', 'button-group-text', 'cn-button-group-text flex items-center [&_svg]:pointer-events-none'],
 ]
 for (const [file, slot, classes, nth] of KNOWN) {
@@ -195,6 +213,13 @@ for (const [file, slot, classes, nth] of KNOWN) {
     assert.equal(classesOf(read(file), tools).slot(slot, nth).replace(/\s+/g, ' '), classes)
   })
 }
+
+test('carousel.tsx: the item and the buttons are read both ways by orientation', { skip: needSrc }, () => {
+  const k = classesOf(read('carousel'), tools)
+  assert.equal(k.slot('carousel-item', undefined, { 'orientation === "horizontal"': true }), 'min-w-0 shrink-0 grow-0 basis-full pl-4')
+  assert.equal(k.slot('carousel-item', undefined, { 'orientation === "horizontal"': false }), 'min-w-0 shrink-0 grow-0 basis-full pt-4')
+  assert.match(k.slot('carousel-previous', undefined, { 'orientation === "horizontal"': false }), /-top-12 left-1\/2 -translate-x-1\/2 rotate-90/)
+})
 
 test('the cva tables of the files that have one: names, groups and their first values', { skip: needSrc }, () => {
   const t = (f: string, name: string) => read(f).cva.get(name)!

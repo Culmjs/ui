@@ -14,9 +14,9 @@ const column = (id: string, name: string, gap: number, children: Node[], extra: 
 export function fieldLayoutKit(style: StyleName): BlockDef {
   const v = fieldLayoutValues[style]
   const { buttonStyle } = buttonKit(style)
-  // nova and rhea: FieldTitle is `text-sm font-medium` with the 20 px line of Tailwind's text-sm, where new-york's is `leading-snug` (19.25 px); FieldContent's `leading-snug` is of a 16 px base, so the content names it
+  const title = (id: string, words: string) => text(id, words, titleBase)
+  // FieldContent's `leading-snug` is of a 16 px base; nova and rhea name it (new-york's tree stays as it was)
   const modern = style !== 'new-york'
-  const title = (id: string, words: string) => text(id, words, modern ? { ...titleBase, lineHeight: 20 / 14 } : titleBase)
   // FieldContent: flex-1 flex-col gap-1.5 leading-snug.
   const content = (): Node => ({ ...column('content', 'Content', v.content, [title('title', 'Notifications'), description()]), slot: { grow: 1 }, style: { base: { gap: v.content, lineHeight: 1.375, ...(modern ? { size: 16 } : {}) } } })
   // the button of shadcn's docs: the default variant at the default size (R6)

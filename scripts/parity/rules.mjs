@@ -13,6 +13,7 @@ export const KIT_FOR = {
   breadcrumb: ['shadcn.breadcrumb'],
   bubble: ['shadcn.bubble'],
   button: ['shadcn.button'],
+  carousel: ['shadcn.carousel'],
   'button-group': ['shadcn.button-group'],
   card: ['shadcn.card'],
   checkbox: ['shadcn.checkbox'],
@@ -34,10 +35,12 @@ export const KIT_FOR = {
   'radio-group': ['shadcn.radio-group'],
   separator: ['shadcn.separator'],
   skeleton: ['shadcn.skeleton'],
+  sonner: ['shadcn.sonner'],
   spinner: ['shadcn.spinner'],
   switch: ['shadcn.switch'],
   table: ['shadcn.table'],
   textarea: ['shadcn.textarea'],
+  toast: ['shadcn.toast'],
   typography: ['shadcn.typography'],
 }
 
@@ -58,6 +61,21 @@ export const PREVIEWS = {
   'accordion-disabled': partial('shadcn.accordion', 'the second item is disabled: the kit has no per-item disabled setting (native details)'),
   'accordion-borders': partial('shadcn.accordion', 'the items sit in a rounded border with px-4: the kit has no bordered form'),
   'accordion-card': partial('shadcn.accordion', 'the accordion is inside a Card: the kit card has no content slot for a block'),
+  // carousel (n4): four looks draw the docs' four examples; the slide is a state the buttons step (500 ms out), no drag and no script
+  'carousel-demo': have('shadcn.carousel', 'default', 'slide1..5 = the five numbers'),
+  'carousel-size': have('shadcn.carousel', 'size', 'slide1..5 = the five numbers; three slides in view (the lg basis-1/3)'),
+  'carousel-spacing': have('shadcn.carousel', 'spacing', 'slide1..5 = the five numbers; three slides in view, 4 px apart'),
+  'carousel-orientation': have('shadcn.carousel', 'vertical', 'slide1..5 = the five numbers; two slides in view in a 200 px column'),
+  'carousel-api': partial('shadcn.carousel', 'a "Slide 1 of 5" line under the carousel that the carousel api (setApi, api.on("select")) keeps up to date: the kit draws the carousel, but a text that follows its state needs a script'),
+  'carousel-plugin': partial('shadcn.carousel', 'the autoplay plugin moves the strip every 2 s and stops on mouse enter: the kit has no timer'),
+  // sonner and toast (n4): one toast the page shows: a trigger button and a manual popover in the corner; the toast slides in from the bottom edge
+  'sonner-demo': have('shadcn.sonner', 'default', 'label="Show Toast", title="Event has been created", description="Sunday, December 03, 2023 at 9:00 AM", actionLabel="Undo"'),
+  'sonner-description': have('shadcn.sonner', 'default', 'label="Show Toast", title="Event has been created", description="Monday, January 3rd at 6:00pm", showAction="" (no Undo)'),
+  'sonner-types': partial('shadcn.sonner', 'six buttons: Default, Success, Info, Warning, Error and Promise. The kit draws the first five (type=success, info, warning, error, none; one sonner each); Promise shows a loading toast that turns into a success toast two seconds later, and the kit has no timer'),
+  'sonner-position': have('shadcn.sonner', 'default', 'six sonners, one per place (position=top-left, top-center, top-right, bottom-left, bottom-center, bottom-right), each with its label and the title only'),
+  'toast-demo': have('shadcn.toast', 'default', 'label="Show Toast", title="Event created", description="Sunday, December 3 at 9:00 AM"'),
+  'toast-types': have('shadcn.toast', 'default', 'one toast per type (type=success, info, warning, error, loading), each with its own label and title'),
+  'toast-promise': partial('shadcn.toast', 'toast.promise moves one toast from loading to success two seconds later: the kit draws the loading toast and the success toast, and has no timer to move from one to the other'),
 
   // alert
   'alert-destructive': have('shadcn.alert', 'with-icon', 'variant=destructive; icon=alert-circle; title; description'),
