@@ -2,7 +2,7 @@ import type { BlockDef, Plugin } from '@culmjs/core'
 import { accordion, accordionKit } from './blocks/accordion.ts'
 import { alertBlock, alertKit } from './blocks/alert.ts'
 import { aspectRatioBlock, aspectRatioKit } from './blocks/aspect-ratio.ts'
-import { emptyBlock } from './blocks/empty.ts'
+import { emptyBlock, emptyKit } from './blocks/empty.ts'
 import { avatarBlock, avatarGroupBlock, avatarKit } from './blocks/avatar.ts'
 import { badge, badgeKit } from './blocks/badge.ts'
 import { bubbleBlock, bubbleKit } from './blocks/bubble.ts'
@@ -11,12 +11,12 @@ import { attachmentGroupBlock, attachmentGroupKit } from './blocks/attachment-gr
 import { messageBlock, messageKit } from './blocks/message.ts'
 import { breadcrumbBlock, breadcrumbKit } from './blocks/breadcrumb.ts'
 import { button, buttonKit } from './blocks/button.ts'
-import { paginationBlock } from './blocks/pagination.ts'
-import { buttonGroup } from './blocks/button-group.ts'
+import { paginationBlock, paginationKit } from './blocks/pagination.ts'
+import { buttonGroup, buttonGroupKit } from './blocks/button-group.ts'
 import { cardBlock, cardKit } from './blocks/card.ts'
 import { carousel, carouselKit } from './blocks/carousel.ts'
 import { alertDialog, alertDialogKit } from './blocks/alert-dialog.ts'
-import { collapsible } from './blocks/collapsible.ts'
+import { collapsible, collapsibleKit } from './blocks/collapsible.ts'
 import { dialog, dialogKit } from './blocks/dialog.ts'
 import { checkboxBlock, checkboxKit } from './blocks/checkbox.ts'
 import { radioGroupBlock, radioGroupKit } from './blocks/radio-group.ts'
@@ -28,8 +28,8 @@ import { fieldText, fieldTextKit } from './blocks/field-text.ts'
 import { formBlock, formKit } from './blocks/form.ts'
 import { inputBlock, inputKit } from './blocks/input.ts'
 import { inputGroupBlock, inputGroupKit } from './blocks/input-group.ts'
-import { itemBlock } from './blocks/item.ts'
-import { itemGroupBlock } from './blocks/item-group.ts'
+import { itemBlock, itemKit } from './blocks/item.ts'
+import { itemGroupBlock, itemGroupKit } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
 import { markerBlock, markerKit } from './blocks/marker.ts'
@@ -41,11 +41,14 @@ import { spinnerBlock, spinnerKit } from './blocks/spinner.ts'
 import { progress, progressKit } from './blocks/progress.ts'
 import { table, tableKit } from './blocks/table.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
+import { codeBlockBlock, codeBlockKit } from './blocks/code-block.ts'
+import { questionnaireBlock, questionnaireKit } from './blocks/questionnaire.ts'
 import { tabsKit, tabs } from './blocks/tabs.ts'
 import { toggle, toggleKit, toggleSettingFns } from './blocks/toggle.ts'
 import { groupSettingFns, toggleGroup, toggleGroupKit } from './blocks/toggle-group.ts'
 import { sonner, sonnerKit } from './blocks/sonner.ts'
 import { toast, toastKit } from './blocks/toast.ts'
+import { traceBlock, traceKit } from './blocks/trace.ts'
 import { typography, typographyKit } from './blocks/typography.ts'
 import type { StyleName } from './styles/index.ts'
 import { paletteOf } from './styles/palette.ts'
@@ -53,7 +56,7 @@ import { paletteOf } from './styles/palette.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -71,7 +74,10 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.badge': badgeKit(style),
         'shadcn.breadcrumb': breadcrumbKit(style),
         'shadcn.button': buttonKit(style).block,
+        'shadcn.button-group': buttonGroupKit(style).block,
         'shadcn.card': cardKit(style),
+        'shadcn.collapsible': collapsibleKit(style),
+        'shadcn.empty': emptyKit(style),
         'shadcn.carousel': carouselKit(style),
         'shadcn.checkbox': checkboxKit(style),
         'shadcn.sonner': sonnerKit(style),
@@ -84,6 +90,8 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.field-separator': fieldSeparatorKit(style),
         'shadcn.field-text': fieldTextKit(style),
         'shadcn.input': inputKit(style),
+        'shadcn.item': itemKit(style).block,
+        'shadcn.item-group': itemGroupKit(style).block,
         'shadcn.input-group': inputGroupKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
@@ -91,6 +99,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.message': messageKit(style),
         'shadcn.native-select': nativeSelectKit(style),
         'shadcn.progress': progressKit(style),
+        'shadcn.pagination': paginationKit(style).block,
         'shadcn.radio-group': radioGroupKit(style),
         'shadcn.separator': separatorKit(style),
         'shadcn.skeleton': skeletonKit(style),
@@ -98,6 +107,9 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.spinner': spinnerKit(style),
         'shadcn.switch': switchKit(style),
         'shadcn.table': tableKit(style),
+        'shadcn.trace': traceKit(style),
+        'shadcn.code-block': codeBlockKit(style),
+        'shadcn.questionnaire': questionnaireKit(style),
         'shadcn.typography': typographyKit(style),
         'shadcn.textarea': textareaKit(style),
         'shadcn.tabs': tabsKit(style),
@@ -205,6 +217,14 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('stretched-button', 'shadcn.attachment', 'trigger'),
       ...allowParts('stretched-button', 'shadcn.item', 'cover'),
       ...allowParts('stretched-button', 'shadcn.marker', 'link'),
+      // n5: trace, code-block and questionnaire. Contrast: the code block's text and line numbers are muted-foreground and its highlighted fill (3.6 to 4.3:1, shadcn's own colours); the trace's title and description are under 3:1 when pending (opacity-60) and have no entry (gap contrast-pending-step); the trace's trigger and link are 20 px tall, shadcn's own, under the 24 px floor (gap tap-floor)
+      ...allowParts('contrast', 'shadcn.code-block', 'code', 'label', 'mark2', 'mark3', ...Array.from({ length: 12 }, (_, i) => `num${i + 1}`)),
+      ...allowParts('tap-target', 'shadcn.code-block', 'copy'),
+      // the code block's floating actions lie over its content; the trace's trigger and link, and the questionnaire's choice button, are transparent hit areas over their row (shadcn's `absolute inset-0` button and link), so they overlap what they cover and the choice is as wide as its parent
+      ...allowParts('overlap', 'shadcn.code-block', 'actions', 'content'),
+      ...allowParts('overlap', 'shadcn.trace', 'chevron', 'icon', 'line', 'link', 'title', 'trigger'),
+      ...[1, 2, 3].flatMap((k) => allowParts('overlap', 'shadcn.questionnaire', `c1${k}b`, `c1${k}i`, `c1${k}l`)),
+      ...[1, 2, 3].flatMap((k) => allowParts('stretched-button', 'shadcn.questionnaire', `c1${k}b`)),
     ],
     blocks: BLOCKS.map((b) => own[b.id] ?? b),
   }

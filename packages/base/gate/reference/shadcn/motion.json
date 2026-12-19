@@ -169,6 +169,15 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "button-group": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
  "card": [
   ["transition-all"],
   ["transition-all"]
@@ -189,6 +198,10 @@
   ["transition-none","transition-shadow"],
   ["transition-none","transition-shadow"]
  ],
+ "collapsible": [
+  ["transition-all"],
+  ["transition-all"]
+ ],
  "dialog": [
   ["transition-all"],
   ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all","transition-opacity"]
@@ -204,6 +217,11 @@
  ],
  "dialog-open": [
   ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=closed]:zoom-out-95","data-[state=open]:animate-in","data-[state=open]:fade-in-0","data-[state=open]:zoom-in-95","duration-200","transition-all","transition-opacity"]
+ ],
+ "empty": [
+  ["transition-all"],
+  ["transition-all"],
+  []
  ],
  "field": [
   ["transition-[color,box-shadow]"],
@@ -260,6 +278,19 @@
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
  ],
+ "item": [
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-colors"]
+ ],
+ "item-group": [
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"]
+ ],
  "kbd": [
   [],
   [],
@@ -297,6 +328,10 @@
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
+ ],
+ "pagination": [
+  ["transition-all"],
+  ["transition-all"]
  ],
  "progress": [
   ["transition-all"],

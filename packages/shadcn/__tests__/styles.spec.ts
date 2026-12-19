@@ -68,6 +68,8 @@ const STYLE_ONLY: Record<string, Partial<Record<StyleName, { ids: string[]; sett
 }
 const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]
 // Nova's and Rhea's responsive Field look carries a FieldGroup above the Field (`root`), because an `atWidth` follows the `queryWidth` block above it: the Field there is `field`, an id New York's tree (where the Field is the root) does not hold.
+// The one exception: Nova and Rhea have an `xs` item size (`cn-item-size-xs`) that New York's item.tsx does not have, so the size select of shadcn.item and shadcn.item-group has one more option there.
+const NO_XS = new Set(['shadcn.item', 'shadcn.item-group'])
 const shape = (b: BlockDef, st: StyleName) => {
   const only = STYLE_ONLY[b.id]?.[st]
   return {
@@ -77,8 +79,8 @@ const shape = (b: BlockDef, st: StyleName) => {
       .map((x) => [
         x.key,
         x.type,
-        (x.options ?? []).map((o) => o.value),
-        (x.actions ?? []).map((a) => (a.do === 'choose' ? ['choose', Object.keys(a.options)] : [a.do, 'path' in a ? a.path : undefined, 'nodes' in a ? a.nodes : undefined])),
+        (x.options ?? []).map((o) => o.value).filter((v) => !(NO_XS.has(b.id) && x.key === 'size' && v === 'xs')),
+        (x.actions ?? []).map((a) => (a.do === 'choose' ? ['choose', Object.keys(a.options).filter((k) => !(NO_XS.has(b.id) && x.key === 'size' && k === 'xs'))] : [a.do, 'path' in a ? a.path : undefined, 'nodes' in a ? a.nodes : undefined])),
       ]),
   }
 }
@@ -132,7 +134,7 @@ test('a button table needs every variant and every size', () => {
 // A block that draws a button takes the style's button (`buttonKit(style).styleOf`), not New York's. A kit button is a `button` node with the button's base (weight 500, centred, no wrap, a height). In another style it must carry
 // every layer the style's table starts a button with (`start`: Nova and Rhea have `pressed`, `darkHover` and `darkFocus`, New York only `dark`) and not one of New York's own heights: the layers tell the buttons apart
 // whatever the numbers are (a style whose button is as tall as New York's still fails), the heights catch a button built by hand from New York's numbers.
-// 6 blocks still draw New York's button in Nova and Rhea (they wait for core's `bgClip`, which the button needs: gap embedded-button-style), so the test pins them: the list is exact, a block that joins it fails, and a block that leaves it must be removed.
+// No block draws New York's button in Nova and Rhea any more (gap embedded-button-style is closed, built; not a gap): the list is empty, a block that joins it fails, so a new block must take buttonKit(style).styleOf.
 const px = (v: unknown) => (v as { n: number } | undefined)?.n
 const heightsOf = (s: StyleName) => new Set(Object.values(buttonKit(s).sizes).map((l) => px(l.base!.height) ?? px(l.base!.width)))
 // A button of shadcn.toggle, shadcn.toggle-group or shadcn.tabs is shadcn's own component (toggle.tsx, tabs.tsx), not Button, so it is not this check's subject (W2 n1). Keyed on the block, so another block's Button with a state or a `when` layer is still checked.
@@ -141,7 +143,7 @@ const kitButtons = (n: Node, own = false): Node[] => [
   ...(n.kind === 'button' && !own && n.style?.base?.height && n.style.base.weight === 500 && n.style.base.justify === 'center' && n.style.base.align === 'center' && n.style.base.nowrap === true ? [n] : []),
   ...(n.children ?? []).flatMap((c) => kitButtons(c, own)),
 ]
-const EMBED_NEW_YORK = ['shadcn.button-group', 'shadcn.collapsible', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.pagination']
+const EMBED_NEW_YORK: string[] = []
 for (const s of others) {
   const embedding = (ui.blocks ?? [])
     .filter((b) => {
@@ -164,7 +166,6 @@ test('the embedded-button check tells New York\'s button from Nova\'s by its lay
   assert.ok(Object.keys(buttonValues.nova.start).some((k) => !(k in ny)), 'New York\'s button lacks a layer Nova\'s starts with')
   assert.ok(Object.keys(buttonValues.nova.start).every((k) => k in buttonKit('nova').styleOf()), "Nova's button has every one")
 })
-test.todo(`gap embedded-button-style: in Nova and Rhea, ${EMBED_NEW_YORK.length} blocks draw New York's button (${EMBED_NEW_YORK.map((b) => b.replace('shadcn.', '')).join(', ')}): they wait for core's bgClip, which the Nova and Rhea button needs, then each takes buttonKit(style).styleOf`)
 
 // A block that draws an avatar takes the style's (`avatarKit(style)`), not New York's `avatarBlock`. In Nova and Rhea a style's avatar is a Fallback with its 1 px ring (`Edge`) beside it: a Fallback with no Edge next to it is New York's.
 // (This replaces a list of blocks that import avatar.ts: message.ts still imports it, for avatarKit.)

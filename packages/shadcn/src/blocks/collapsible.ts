@@ -1,6 +1,8 @@
 import type { BlockDef, Motion, Node, Setting } from '@culmjs/core'
 import { c } from '../palette.ts'
-import { styleOf } from './button.ts'
+import { buttonKit } from './button.ts'
+import { collapsibleValues } from '../styles/collapsible.ts'
+import type { StyleName } from '../styles/index.ts'
 
 // shadcn.collapsible: shadcn v4 (new-york) collapsible.tsx at c666d3cf, arranged as the docs demo (collapsible-demo.tsx). Collapsible, its trigger and its content are Radix's with no class string; the demo's are:
 // a root `flex w-[350px] flex-col gap-2`; a header `flex items-center justify-between gap-4 px-4` of an h4 `text-sm font-semibold` and the trigger, a ghost icon Button `size-8` holding lucide ChevronsUpDown (size-4) and an sr-only "Toggle";
@@ -27,7 +29,13 @@ const item = (id: string, name: string, words: string): Node => ({
 
 const fade = (): Motion => ({ trigger: { state: 'expanded', is: 'on' }, steps: [{ target: 'self', from: { opacity: 0 }, to: { opacity: 1 }, durationMs: 150, ease: 'ease-out' }] })
 
-const tree = (still = false): Node => ({
+// The trigger is the style's ghost icon button at size-8 (styles/collapsible.ts); everything else is the same classes in every style. The 16 px icon is centred in the button's own box.
+const tree = (style: StyleName, still = false): Node => {
+  const v = collapsibleValues[style]
+  const trigger = buttonKit(style).styleOf('ghost', v.trigger)
+  // a placement is measured from inside the button's border (nova and rhea draw a 1 px transparent one)
+  const at = ((trigger.base!.width as { n: number }).n - 16) / 2 - ((trigger.base!.border as { width: number } | undefined)?.width ?? 0)
+  return {
   id: 'root',
   kind: 'column',
   name: 'Collapsible',
@@ -57,9 +65,9 @@ const tree = (still = false): Node => ({
           name: 'Toggle',
           slot: {},
           props: { label: '' },
-          style: styleOf('ghost', 'icon-sm'),
+          style: v.expandedFill ? { ...trigger, when: [{ state: 'expanded', is: 'on', decl: { bg: c('muted'), color: c('foreground') } }] } : trigger,
           on: [{ on: 'click', do: { toggle: 'expanded' } }],
-          children: [{ id: 'chevrons', kind: 'shape', name: 'Chevrons', slot: {}, placement: { mode: 'behind', x: 8, y: 8 }, props: { geometry: { type: 'path', d: CHEVRONS, view: [24, 24] }, fill: c('foreground'), label: 'Toggle' }, style: { base: { width: px(16), height: px(16) } } }],
+          children: [{ id: 'chevrons', kind: 'shape', name: 'Chevrons', slot: {}, placement: { mode: 'behind', x: at, y: at }, props: { geometry: { type: 'path', d: CHEVRONS, view: [24, 24] }, fill: c('foreground'), label: 'Toggle' }, style: { base: { width: px(16), height: px(16) } } }],
         },
       ],
     },
@@ -74,11 +82,12 @@ const tree = (still = false): Node => ({
       children: [item('item1', 'Item 1', '@radix-ui/colors'), item('item2', 'Item 2', '@stitches/react')],
     },
   ],
-})
+  }
+}
 
 const text = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
 
-export const collapsible: BlockDef = {
+export const collapsibleKit = (style: StyleName): BlockDef => ({
   id: 'shadcn.collapsible',
   version: 2,
   name: 'Collapsible',
@@ -86,8 +95,10 @@ export const collapsible: BlockDef = {
   guide:
     "shadcn's demo: a heading with a chevrons icon button that shows or hides two items below an always-visible first one. Core's states runtime (a script) toggles it; it starts closed and the button is Enter and Space too. Looks: default fades the items in over 150 ms (site only: surface.motion), still has no fade (surface-safe). Safe in a surface (still): the column, row, text, button and shape kinds and shadcn.collapsible in blocks. Settings: title, first, item1 and item2.",
   looks: [
-    { id: 'default', name: 'Default', tree: tree() },
-    { id: 'still', name: 'Still', tree: tree(true) },
+    { id: 'default', name: 'Default', tree: tree(style) },
+    { id: 'still', name: 'Still', tree: tree(style, true) },
   ],
   settings: [text('title', 'Title', 'title.props.runs'), text('first', 'First item', 'first.props.runs'), text('item1', 'Item 1', 'item1.props.runs'), text('item2', 'Item 2', 'item2.props.runs')],
-}
+})
+
+export const collapsible: BlockDef = collapsibleKit('new-york')

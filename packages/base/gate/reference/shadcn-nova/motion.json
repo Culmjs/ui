@@ -182,6 +182,15 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "button-group": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
  "card": [
   ["transition-all"],
   ["transition-all"]
@@ -201,6 +210,20 @@
   ["transition-colors"],
   ["transition-colors","transition-none"],
   ["transition-colors","transition-none"]
+ ],
+ "code-block": [
+  [],
+  ["[[data-slot=code-block]>&]:transition-opacity","transition-all"],
+  ["[[data-slot=code-block]>&]:transition-opacity","transition-all"],
+  [],
+  [],
+  [],
+  ["[[data-slot=code-block]>&]:transition-opacity","transition-all"],
+  ["[[data-slot=code-block]>&]:transition-opacity","transition-all"]
+ ],
+ "collapsible": [
+  ["transition-all"],
+  ["transition-all"]
  ],
  "dialog": [
   ["transition-all"],
@@ -227,6 +250,11 @@
   ["transition-all"],
   ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
   ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","transition-all"]
+ ],
+ "empty": [
+  ["transition-all"],
+  ["transition-all"],
+  []
  ],
  "field": [
   ["transition-colors"],
@@ -285,6 +313,26 @@
   ["transition-colors"],
   ["transition-colors"]
  ],
+ "item": [
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"]
+ ],
+ "item-group": [
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
+  ["[a]:transition-colors","duration-100","transition-all","transition-colors"]
+ ],
  "kbd": [
   [],
   [],
@@ -323,11 +371,21 @@
   ["transition-colors"],
   ["transition-colors"]
  ],
+ "pagination": [
+  ["transition-all"],
+  ["transition-all"]
+ ],
  "progress": [
   ["transition-all"],
   ["transition-all"],
   ["transition-all"],
   ["transition-all"]
+ ],
+ "questionnaire": [
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"]
  ],
  "radio-group": [
   [],
@@ -422,6 +480,17 @@
   ["transition-all"],
   ["transition-all"],
   ["transition-all"]
+ ],
+ "trace": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["duration-200","transition-[height]","transition-colors","transition-transform"],
+  ["duration-200","transition-[height]","transition-colors","transition-transform"],
+  ["transition-colors"],
+  ["transition-colors"]
  ],
  "typography": [
   [],
