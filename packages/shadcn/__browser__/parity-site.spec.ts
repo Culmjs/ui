@@ -84,15 +84,16 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
       await go(p)
       await loadFrames()
       await wait(300) // a dialog frame is opened by a click after its load
-      const cells = await cdp.eval<{ row: number; status: string; loaded: boolean; main: boolean; open: boolean | null; errors: string[]; title: string }[]>(`[...document.querySelectorAll('article.cell')].filter((c) => c.querySelector('iframe')).map((c) => {
+      const cells = await cdp.eval<{ row: number; status: string; loaded: boolean; main: boolean; open: boolean | null; cut: number; errors: string[]; title: string }[]>(`[...document.querySelectorAll('article.cell')].filter((c) => c.querySelector('iframe')).map((c) => {
         const f = c.querySelector('iframe'); const d = f.contentDocument
-        return { row: Number(c.dataset.row), status: c.dataset.status, loaded: !!f.dataset.loaded, main: !!d?.querySelector('main'), open: f.hasAttribute('data-open') ? !!d?.querySelector('dialog[open]') : null, errors: f.contentWindow.__errs ?? ['no collector in the frame'], title: f.title }
+        return { row: Number(c.dataset.row), status: c.dataset.status, loaded: !!f.dataset.loaded, main: !!d?.querySelector('main'), open: f.hasAttribute('data-popup') ? [...d.querySelectorAll('main *')].some((e) => getComputedStyle(e).position === 'absolute' && e.checkVisibility() && e.getBoundingClientRect().height > 20) : f.hasAttribute('data-open') ? !!d?.querySelector('dialog[open]') : null, cut: f.hasAttribute('data-popup') ? [...d.querySelectorAll('main *')].filter((e) => e.checkVisibility() && e.textContent.trim()).map((e) => e.getBoundingClientRect()).filter((b) => b.left < 0 || b.top < 0 || b.right > f.clientWidth || b.bottom > f.clientHeight).length : 0, errors: f.contentWindow.__errs ?? ['no collector in the frame'], title: f.title }
       })`)
       for (const c of cells) {
         frames++
         assert.ok(c.loaded, `${p}: the frame of "${c.title}" (${c.status}) did not load`)
         assert.ok(c.main, `${p}: the frame of "${c.title}" is not a Culm page (no <main>)`)
-        assert.notEqual(c.open, false, `${p}: the dialog of "${c.title}" did not open on load`)
+        assert.notEqual(c.open, false, `${p}: the dialog or popup of "${c.title}" is not open`)
+        assert.equal(c.cut, 0, `${p}: the popup of "${c.title}" is cut off by its frame`)
         assert.deepEqual(c.errors, [], `${p}: the frame of "${c.title}" logged errors`)
       }
       // the cells on the page are the map's rows of that page
