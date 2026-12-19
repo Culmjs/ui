@@ -2,7 +2,7 @@ import type { BlockDef, Plugin } from '@culmjs/core'
 import { accordion, accordionKit } from './blocks/accordion.ts'
 import { alertBlock } from './blocks/alert.ts'
 import { aspectRatioBlock } from './blocks/aspect-ratio.ts'
-import { emptyBlock } from './blocks/empty.ts'
+import { emptyBlock, emptyKit } from './blocks/empty.ts'
 import { avatarBlock, avatarGroupBlock } from './blocks/avatar.ts'
 import { badge } from './blocks/badge.ts'
 import { bubbleBlock, bubbleKit } from './blocks/bubble.ts'
@@ -11,16 +11,16 @@ import { attachmentGroupBlock, attachmentGroupKit } from './blocks/attachment-gr
 import { messageBlock, messageKit } from './blocks/message.ts'
 import { breadcrumbBlock } from './blocks/breadcrumb.ts'
 import { button, buttonKit } from './blocks/button.ts'
-import { paginationBlock } from './blocks/pagination.ts'
 import { dropdownMenuBlock, dropdownMenuKit } from './blocks/dropdown-menu.ts'
 import { hoverCardBlock, hoverCardKit } from './blocks/hover-card.ts'
 import { tooltipBlock, tooltipKit } from './blocks/tooltip.ts'
 import { popoverBlock, popoverKit } from './blocks/popover.ts'
-import { buttonGroup } from './blocks/button-group.ts'
+import { paginationBlock, paginationKit } from './blocks/pagination.ts'
+import { buttonGroup, buttonGroupKit } from './blocks/button-group.ts'
 import { cardBlock, cardKit } from './blocks/card.ts'
 import { carousel, carouselKit } from './blocks/carousel.ts'
 import { alertDialog, alertDialogKit } from './blocks/alert-dialog.ts'
-import { collapsible } from './blocks/collapsible.ts'
+import { collapsible, collapsibleKit } from './blocks/collapsible.ts'
 import { dialog, dialogKit } from './blocks/dialog.ts'
 import { checkboxBlock, checkboxKit } from './blocks/checkbox.ts'
 import { radioGroupBlock, radioGroupKit } from './blocks/radio-group.ts'
@@ -32,8 +32,8 @@ import { fieldText, fieldTextKit } from './blocks/field-text.ts'
 import { formBlock, formKit } from './blocks/form.ts'
 import { inputBlock, inputKit } from './blocks/input.ts'
 import { inputGroupBlock, inputGroupKit } from './blocks/input-group.ts'
-import { itemBlock } from './blocks/item.ts'
-import { itemGroupBlock } from './blocks/item-group.ts'
+import { itemBlock, itemKit } from './blocks/item.ts'
+import { itemGroupBlock, itemGroupKit } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
 import { markerBlock } from './blocks/marker.ts'
@@ -72,7 +72,10 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.attachment-group': attachmentGroupKit(style),
         'shadcn.bubble': bubbleKit(style).block,
         'shadcn.button': buttonKit(style).block,
+        'shadcn.button-group': buttonGroupKit(style).block,
         'shadcn.card': cardKit(style),
+        'shadcn.collapsible': collapsibleKit(style),
+        'shadcn.empty': emptyKit(style),
         'shadcn.carousel': carouselKit(style),
         'shadcn.checkbox': checkboxKit(style),
         'shadcn.sonner': sonnerKit(style),
@@ -85,6 +88,8 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.field-separator': fieldSeparatorKit(style),
         'shadcn.field-text': fieldTextKit(style),
         'shadcn.input': inputKit(style),
+        'shadcn.item': itemKit(style).block,
+        'shadcn.item-group': itemGroupKit(style).block,
         'shadcn.input-group': inputGroupKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
@@ -94,6 +99,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.hover-card': hoverCardKit(style),
         'shadcn.popover': popoverKit(style),
         'shadcn.tooltip': tooltipKit(style),
+        'shadcn.pagination': paginationKit(style).block,
         'shadcn.radio-group': radioGroupKit(style),
         'shadcn.slider': sliderKit(style),
         'shadcn.switch': switchKit(style),

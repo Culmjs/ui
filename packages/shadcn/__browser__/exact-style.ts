@@ -10,6 +10,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock } fro
 import type { Node } from '@culmjs/core'
 import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
+import { PHOTO } from './photo.ts'
 import { buildReference, compare, gate, MAX_OVER, openPage, type Cell, type State } from '@culmjs/ui-base'
 
 // The exact specs of a style other than New York: the kit's build for the style against the style's reference page (packages/base/gate/reference/shadcn-<style>/),
@@ -25,7 +26,7 @@ const nth = (n: number) => `main > div > :nth-child(${n})`
 export const PIN_SLACK = 10
 export type Pin = number | undefined
 /** `CULM_PINS=1` prints every cell over the limit as `PIN <label> <state> <scheme> <width> <over>`: how the pins are measured (STYLES.md). */
-const fails = (cells: Cell[], pin: (c: Cell) => Pin = () => undefined, label = '') =>
+export const fails = (cells: Cell[], pin: (c: Cell) => Pin = () => undefined, label = '') =>
   cells.flatMap((c) => {
     if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over}`)
     const pinned = pin(c)
@@ -1256,4 +1257,84 @@ export function alertDialogSuite(
     assert.deepEqual(await dialogBox(culmPage(), 1280), [Math.round((1280 - opts.width) / 2), opts.width, opts.backdrop])
     assert.deepEqual(await dialogBox(culmPage(), 390), [35, 320, opts.backdrop])
   })
+}
+
+// ---------- compositions of one block against the style's page (empty, item, collapsible, pagination, button-group) ----------
+export type Composition = {
+  name: string
+  look: string
+  set?: [string, string][]
+  /** a change to the inserted tree after `set` (a node no setting reaches) */
+  edit?: (n: Node) => void
+  /** selectors below the page's column that a real click opens first (the collapsible's trigger), on both pages */
+  click?: string[]
+  /** the gate's view is 900 px tall: a cell that ends below it at 390 px (a tall cell after two tall ones) is shot on pages that hold only that cell, on both sides */
+  alone?: boolean
+  /** parts inside the cell shot alone, in the states named (a button's hover and focus); the selector is below the cell */
+  parts?: { name: string; sel: string; states: State[] }[]
+}
+/** The cells of `<page>.html` in the style, in the page's order, each one inserted in `look` with `set` applied, in a column of padding 24 and gap 16 (`column` adds to it). Every cell is shot at rest; `parts` are shot alone in their states.
+ * `gap(label, cell)` is the pinned count of a cell core cannot draw (a gap, with its test.todo): the label is the cell's name, or `<cell> <part>`. `visibleOnly` is for pagination (STYLES.md): a part that is hidden at some widths is removed. */
+export function compositionSuite(
+  style: StyleName,
+  o: { block: string; page: string; cells: Composition[]; column?: Record<string, unknown>; gap?: (label: string, cell: Cell) => Pin; todos?: string[]; photo?: boolean; visibleOnly?: boolean; reference?: (html: string) => string },
+) {
+  for (const t of o.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = o.gap ?? (() => undefined)
+  const swap = (html: string) => (o.photo ? html.replaceAll('https://photo.test/p.png', PHOTO) : html)
+  const only = (html: string) =>
+    o.visibleOnly ? html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '').replace('</body>', '<script>document.querySelectorAll("a").forEach((a) => { if (getComputedStyle(a).display === "none") a.remove() })</script></body>') : html
+  let reference: string
+  let page: string
+  before(async () => {
+    reference = await refPage(style, o.page)
+    if (o.reference) reference = o.reference(reference)
+    page = culmPage()
+  })
+
+  // the pages with one cell: every recipe writes one cell per line, each indented by four spaces
+  const aloneReference = (i: number) => {
+    let n = -1
+    return reference.split('\n').filter((l) => !/^    </.test(l) || ++n === i).join('\n')
+  }
+
+  function culmPage(only?: number): string {
+    const site = emptySite('Ada', look)
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24, gap: 16, ...o.column } } as never
+    root.children = o.cells.flatMap((c, i) => (only === undefined || only === i ? [[c, i] as const] : [])).map(([c, i]) => {
+      const r = insertBlock(registry, o.block, c.look, `x${i + 1}`)
+      assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+      let n: Node = r.root
+      for (const [k, v] of c.set ?? []) {
+        const s = applySetting(registry, n, k, v)
+        assert.ok(s.ok, `${o.block} ${c.name}: ${k}: ${s.ok ? '' : JSON.stringify(s.problems)}`)
+        n = s.root
+      }
+      c.edit?.(n)
+      return n
+    })
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return swap(compiled.html)
+  }
+
+  for (const [i, c] of o.cells.entries()) {
+    test(`${style} ${o.block} ${c.name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async () => {
+      const cells = await gate({ reference: c.alone ? aloneReference(i) : reference, culm: c.alone ? culmPage(i) : page, selector: nth(c.alone ? 1 : i + 1), states: ['rest'], click: c.click })
+      assert.equal(cells.length, 6) // 3 widths x 2 schemes
+      assert.deepEqual(fails(cells, (cell) => gap(c.name, cell), `${style} ${o.block} ${c.name}`), [])
+    })
+    for (const part of c.parts ?? [])
+      test(`${style} ${o.block} ${c.name}: ${part.name} matches shadcn on ${part.states.join(', ')}`, { timeout: 240_000 }, async () => {
+        const cells = await gate({ reference: noOutline(only(reference)), culm: noOutline(only(page)), selector: `${nth(i + 1)} ${part.sel}`, states: part.states, click: c.click })
+        assert.equal(cells.length, 6 * part.states.length)
+        assert.deepEqual(fails(cells, (cell) => gap(`${c.name} ${part.name}`, cell), `${style} ${o.block} ${c.name} ${part.name}`), [])
+      })
+  }
+  return { culmPage, registry, pages: () => ({ reference, page }) }
 }

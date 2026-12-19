@@ -30,6 +30,7 @@ const HOOKS = new Set([
   // the accordion's root and its trigger icon carry a cn-* name for the CLI and no rule in any style (style-nova.css has .cn-accordion-item, -trigger, -content and -content-inner)
   'cn-accordion', 'cn-accordion-trigger-icon',
   // no rule in nova or rhea (read style-nova.css and style-rhea.css): the native select's wrapper and the Field's three orientations are layout hooks, their classes are in the component
+  'cn-pagination', 'cn-pagination-link', 'cn-pagination-previous-text', 'cn-pagination-next-text',
   'cn-native-select-wrapper', 'cn-field-orientation-vertical', 'cn-field-orientation-horizontal', 'cn-field-orientation-responsive',
   // rhea's alert dialog footer has no rule (nova's is a band); the cancel and action hooks have none in any style
   'cn-alert-dialog-footer', 'cn-alert-dialog-cancel', 'cn-alert-dialog-action',
@@ -413,6 +414,162 @@ ${key('Ctrl')}
     <kbd data-slot="kbd-group" class="${k.slot('kbd-group')}">
 ${['Ctrl', 'Shift', 'K'].map((w) => key(w, '      ')).join('\n')}
     </kbd>
+  </div>
+</main>
+`
+  },
+}
+
+
+
+// ---------- empty, item, collapsible, pagination, button-group (the cells are the new-york pages', in their order) ----------
+const ICON = (d: string, cls = '', extra = '') => `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${cls ? ` class="${cls}"` : ''}${extra}>${d}</svg>`
+const MAIL = '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect>'
+PAGES.empty = {
+  note: 'Children of the column, in order: 1 default media with the action; 2 icon media with the action; 3 icon media without the action. The icon is the svg Culm draws for `mail` (1em), `size-6` in the default media.',
+  page: (of, head) => {
+    const e = of('empty')
+    const cell = (variant: 'default' | 'icon', action: boolean) =>
+      `    <div data-slot="empty" class="${e.slot('empty')}"><div data-slot="empty-header" class="${e.slot('empty-header')}"><div data-slot="empty-icon" data-variant="${variant}" class="${e.cva('emptyMediaVariants', { variant })}">${ICON(MAIL, variant === 'default' ? 'size-6' : '')}</div><div data-slot="empty-title" class="${e.slot('empty-title')}">No messages</div><div data-slot="empty-description" class="${e.slot('empty-description')}">You have no new messages. Check back later, or send one to get the conversation started.</div></div>${action ? `<div data-slot="empty-content" class="${e.slot('empty-content')}">${buttonOf(of, 'default', 'default', 'Send message')}</div>` : ''}</div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell('default', true)}
+${cell('icon', true)}
+${cell('icon', false)}
+  </div>
+</main>
+`
+  },
+}
+
+const PHOTO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgNDAwIDIwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNlMTFkNDgiLz48cmVjdCB4PSIxMDAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMTZhMzRhIi8+PHJlY3QgeD0iMjAwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzI1NjNlYiIvPjxyZWN0IHg9IjMwMCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNlYWIzMDgiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxMDAiIHI9IjYwIiBmaWxsPSIjZmZmZmZmIi8+PC9zdmc+'
+const LONG_TITLE = 'A very long project update title that goes on and on until it has to wrap onto a second line'
+PAGES.item = {
+  note: `The icon is the svg Culm draws for \`mail\` (1em): \`size-5\` in the default media (that variant sets no size), the style's own size in the icon media. The picture is aspect-ratio.html's 400 x 200 SVG data URI. The action is button.html's default variant as a <button>.
+     Children of a flex flex-col gap-4 p-6 column, in order: 1 default variant; 2 outline; 3 muted (all at size default with the icon media); 4 outline at size sm; 5 outline with the default media; 6 outline with the image media; 7 the link form (an <a>, outline, no action);
+     8 outline at size sm with the image media; 9 outline with a long title (a 92-character one: ItemTitle is \`flex\`, so the clamp of the style's css never applies and the title wraps); 10 outline at size xs with the icon media; 11 outline at size xs with the image media.`,
+  page: (of, head) => {
+    const i = of('item')
+    const media = (variant: string, inner: string) => `<div data-slot="item-media" data-variant="${variant}" class="${i.cva('itemMediaVariants', { variant })}">${inner}</div>`
+    const body = (title = 'Project update') => `<div data-slot="item-content" class="${i.slot('item-content')}"><div data-slot="item-title" class="${i.slot('item-title')}">${title}</div><p data-slot="item-description" class="${i.slot('item-description')}">A short note about the project, long enough to take a second line on a narrow screen.</p></div>`
+    const cell = (variant: string, size: string, m: string, o: { action?: boolean; tag?: 'div' | 'a'; title?: string } = {}) => {
+      const tag = o.tag ?? 'div'
+      return `    <${tag}${tag === 'a' ? ' href="#"' : ''} data-slot="item" data-variant="${variant}" data-size="${size}" class="${i.cva('itemVariants', { variant, size })}">${m}${body(o.title)}${o.action === false ? '' : `<div data-slot="item-actions" class="${i.slot('item-actions')}">${buttonOf(of, 'default', 'default', 'Open')}</div>`}</${tag}>`
+    }
+    const icon = media('icon', ICON(MAIL))
+    const image = media('image', `<img alt="Photo" src="${PHOTO}">`)
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell('default', 'default', icon)}
+${cell('outline', 'default', icon)}
+${cell('muted', 'default', icon)}
+${cell('outline', 'sm', icon)}
+${cell('outline', 'default', media('default', ICON(MAIL, 'size-5')))}
+${cell('outline', 'default', image)}
+${cell('outline', 'default', icon, { action: false, tag: 'a' })}
+${cell('outline', 'sm', image)}
+${cell('outline', 'default', icon, { title: LONG_TITLE })}
+${cell('outline', 'xs', icon)}
+${cell('outline', 'xs', image)}
+  </div>
+</main>
+`
+  },
+}
+
+PAGES['item-group'] = {
+  note: `ItemGroup is \`cn-item-group group/item-group flex w-full flex-col\` (gap-4, gap-2.5 when an item is size sm) and ItemSeparator the Separator with \`cn-item-separator\` (my-2), both from the style's css; the items are item.html's default variant, size default, icon media, with an action.
+     Children of a flex flex-col gap-4 p-6 column: 1 a group of three items; 2 the same with a separator between each two; 3 a group of three items at size sm with the outline variant; 4 a group of three whose first title is long; 5 three outline items at size xs (the group's gap is 8 then).`,
+  page: (of, head) => {
+    const i = of('item')
+    const icon = `<div data-slot="item-media" data-variant="icon" class="${i.cva('itemMediaVariants', { variant: 'icon' })}">${ICON(MAIL)}</div>`
+    const body = `<div data-slot="item-content" class="${i.slot('item-content')}"><div data-slot="item-title" class="${i.slot('item-title')}">Project update</div><p data-slot="item-description" class="${i.slot('item-description')}">A short note about the project, long enough to take a second line on a narrow screen.</p></div><div data-slot="item-actions" class="${i.slot('item-actions')}">${buttonOf(of, 'default', 'default', 'Open')}</div>`
+    const item = (variant: string, size: string, long = false) => `<div data-slot="item" data-variant="${variant}" data-size="${size}" class="${i.cva('itemVariants', { variant, size })}">${icon}${long ? body.replace('>Project update<', `>${LONG_TITLE}<`) : body}</div>`
+    const sep = `<div data-slot="item-separator" role="none" data-orientation="horizontal" data-horizontal class="${i.merge(of('separator').slot('separator'), i.expand('cn-item-separator'))}"></div>`
+    const group = (items: string[]) => `    <div role="list" data-slot="item-group" class="${i.expand('cn-item-group group/item-group flex w-full flex-col')}">${items.join('')}</div>`
+    const three = (variant: string, size: string) => [item(variant, size), item(variant, size), item(variant, size)]
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${group(three('default', 'default'))}
+${group([item('default', 'default'), sep, item('default', 'default'), sep, item('default', 'default')])}
+${group(three('outline', 'sm'))}
+${group([item('default', 'default', true), item('default', 'default'), item('default', 'default')])}
+${group(three('outline', 'xs'))}
+  </div>
+</main>
+`
+  },
+}
+
+PAGES.collapsible = {
+  note: `Collapsible, its trigger and its content are Base UI's with a data-slot and no class string, so the classes are the usage's: the docs demo (collapsible-demo.tsx), as collapsible.html draws it, with the style's button for the trigger (a ghost icon Button with className size-8).
+     Children of a flex flex-col gap-4 p-6 column: 1 closed; 2 open.`,
+  page: (of, head) => {
+    const b = of('button')
+    const ITEM = 'rounded-md border px-4 py-2 font-mono text-sm'
+    const trigger = (id: string, open: boolean) => `<button type="button" aria-controls="${id}" aria-expanded="${open}" data-state="${open ? 'open' : 'closed'}" data-slot="collapsible-trigger" class="${b.merge(b.variant('ghost', 'icon'), 'size-8')}">${ICON('<path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path>', 'size-4')}<span class="sr-only">Toggle</span></button>`
+    const cell = (id: string, open: boolean) =>
+      `    <div data-state="${open ? 'open' : 'closed'}" data-slot="collapsible" class="flex w-full max-w-[350px] flex-col gap-2"><div class="flex items-center justify-between gap-4 px-4"><h4 class="text-sm font-semibold">@peduarte starred 3 repositories</h4>${trigger(id, open)}</div><div class="${ITEM}">@radix-ui/primitives</div><div data-state="${open ? 'open' : 'closed'}" id="${id}" data-slot="collapsible-content" class="flex flex-col gap-2"${open ? `><div class="${ITEM}">@radix-ui/colors</div><div class="${ITEM}">@stitches/react</div>` : ' hidden>'}</div></div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell('ca', false)}
+${cell('cb', true)}
+  </div>
+</main>
+`
+  },
+}
+
+PAGES.pagination = {
+  note: `PaginationLink is a Button drawn through a render prop (an <a>), so its classes are the button's (variant ghost, or outline when active; size icon, or default for Previous and Next) merged with its className (cn-pagination-link, cn-pagination-previous / -next), as cn() merges them; the reader does not follow a render prop, so they are composed here.
+     The chevrons and the dots are the svgs Culm draws (1em). Children of a flex flex-col gap-4 p-6 column: 1 Previous, 1, 2 (active), 3, ellipsis, Next; 2 the numbers 1, 2 (active), 3 only.`,
+  page: (of, head) => {
+    const p = of('pagination')
+    const b = of('button')
+    const link = (active: boolean, size: string, extra: string, inner: string, attrs = '') =>
+      `<li data-slot="pagination-item"><a${attrs}${active ? ' aria-current="page"' : ''} data-slot="pagination-link" data-active="${active}" class="${p.merge(b.variant(active ? 'outline' : 'ghost', size), p.expand(`cn-pagination-link ${extra}`))}" href="#">${inner}</a></li>`
+    const num = (n: number, active: boolean) => link(active, 'icon', '', String(n))
+    const SM = (word: string, side: 'previous' | 'next') => `<span class="${p.expand(`cn-pagination-${side}-text hidden sm:block`)}">${word}</span>`
+    const prev = link(false, 'default', 'cn-pagination-previous', `${ICON('<path d="m15 18-6-6 6-6"></path>', '', ' data-icon="inline-start"')}${SM('Previous', 'previous')}`, ' aria-label="Go to previous page"')
+    const next = link(false, 'default', 'cn-pagination-next', `${SM('Next', 'next')}${ICON('<path d="m9 18 6-6-6-6"></path>', '', ' data-icon="inline-end"')}`, ' aria-label="Go to next page"')
+    const dots = `<li data-slot="pagination-item"><span aria-hidden="true" data-slot="pagination-ellipsis" class="${p.slot('pagination-ellipsis')}">${ICON('<circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle>')}<span class="sr-only">More pages</span></span></li>`
+    const nav = (items: string[]) => `    <nav role="navigation" aria-label="pagination" data-slot="pagination" class="${p.expand('cn-pagination mx-auto flex w-full justify-center')}"><ul data-slot="pagination-content" class="${p.slot('pagination-content')}">${items.join('')}</ul></nav>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${nav([prev, num(1, false), num(2, true), num(3, false), dots, next])}
+${nav([num(1, false), num(2, true), num(3, false)])}
+  </div>
+</main>
+`
+  },
+}
+
+PAGES['button-group'] = {
+  note: `Children of a flex flex-col items-start gap-4 p-6 column: 1 horizontal, three outline buttons; 2 vertical, the same; 3 horizontal, two secondary buttons with a separator; 4 vertical, the same; 5 horizontal, a ButtonGroupText then an outline button; 6 vertical, the same; 7 horizontal, three default buttons.
+     ButtonGroupSeparator is the Separator's string merged with its own (a Separator drawn through the component, so the two strings are merged here as cn() merges them); the Base UI separator carries data-orientation and data-horizontal / data-vertical.`,
+  page: (of, head) => {
+    const g = of('button-group')
+    const b = of('button')
+    const btn = (variant: string, label: string) => `<button data-slot="button" class="${b.variant(variant, 'default')}">${label}</button>`
+    const sep = (o: 'horizontal' | 'vertical') => `<div data-slot="button-group-separator" data-orientation="${o}" data-${o} role="none" class="${g.merge(of('separator').slot('separator'), g.slot('button-group-separator'))}"></div>`
+    const text = `<div data-slot="button-group-text" class="${g.slot('button-group-text')}">Page</div>`
+    const group = (o: 'horizontal' | 'vertical', kids: string[]) => `    <div role="group" data-slot="button-group" data-orientation="${o}" class="${g.cva('buttonGroupVariants', { orientation: o })}">${kids.join('')}</div>`
+    const three = (v: string) => ['Archive', 'Report', 'Snooze'].map((l) => btn(v, l))
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${group('horizontal', three('outline'))}
+${group('vertical', three('outline'))}
+${group('horizontal', [btn('secondary', 'Copy'), sep('vertical'), btn('secondary', 'Paste')])}
+${group('vertical', [btn('secondary', 'Copy'), sep('horizontal'), btn('secondary', 'Paste')])}
+${group('horizontal', [text, btn('outline', 'Next')])}
+${group('vertical', [text, btn('outline', 'Next')])}
+${group('horizontal', three('default'))}
   </div>
 </main>
 `
