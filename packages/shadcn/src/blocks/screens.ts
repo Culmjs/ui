@@ -1,4 +1,4 @@
-import type { BlockDef, Color, Node } from '@culmjs/core'
+import type { BlockDef, Color, Node, SettingFn } from '@culmjs/core'
 import { buttonKit } from './button.ts'
 import { c, TRANSPARENT } from '../palette.ts'
 import { cardKit } from './card.ts'
@@ -19,9 +19,9 @@ const px = (n: number) => ({ n, unit: 'px' as const })
 type Base = NonNullable<NonNullable<Node['style']>['base']>
 const MUTED = 'muted'
 
-/** What a Culm form does with a password. A static form posts every field, a password too, to the build's form address (the deploy host's form mail) or to its own page, and core does not protect it (README, Notes). A screen therefore ships its submit as `type: 'button'`, which submits nothing: Enter and a click do nothing until the author connects the form (`live`). */
+/** What a Culm form does with a password (README, Notes). Core beta.10 does not compile a static form that holds a password when the host gives a form address (`links.form`), unless the host sets `links.passwords: true`, which a host that mails its forms must never do. With no form address a static form posts to its own page. A screen ships its submit and every other button as `type: 'button'`, so nothing is posted as inserted, and it compiles once its form is live. */
 export const CONNECT =
-  'Login sends nothing until you connect it: declare your sign-in service (backends, and a liveSources entry with method POST), give the form live {source, load: "submit", send}, then set submit\'s type to submit. Never post it without live: the password would go out like any field.'
+  'Sends nothing until connected: declare backends and a liveSources entry with method POST, give the form live {source, load: "submit", send}, set submit\'s type to submit. Unconnected, it does not compile on a host with a form address: never set links.passwords to silence that on a host that mails forms.'
 
 /** The pieces the ten screens are made of, in a style. */
 export function partsOf(style: StyleName) {
@@ -41,18 +41,27 @@ export function partsOf(style: StyleName) {
     const base: Base = { width: 'fill', minHeight: { n: 100, unit: 'vh' }, align: 'center', justify: 'center', padding: 40, ...(o.gap ? { gap: o.gap } : {}), ...(o.bg ? { bg: c(o.bg) } : {}) }
     return o.column ? column('root', 'Screen', base, children, { md: { padding: 24 } }) : rowOf('root', 'Screen', base, children, { md: { padding: 24 } })
   }
-  /** The two-column page of login-02 and signup-02: `grid min-h-svh lg:grid-cols-2`. Core's tablet layer (up to 1024 px) is the single column (at exactly 1024 px lg is two columns: gap). */
+  /** The two-column page of login-02 and signup-02: `grid min-h-svh lg:grid-cols-2`. The root asks the width of its own block (`queryWidth`): one column, and two from 1024 px (`atWidth`), as `lg:` is, at exactly 1024 px too. */
   const split = (children: Node[]): Node => ({
     id: 'root',
-    kind: 'grid',
+    kind: 'column',
     name: 'Screen',
     slot: {},
-    style: { base: { width: 'fill', minHeight: { n: 100, unit: 'vh' }, columns: [{ fr: 1 }, { fr: 1 }] }, tablet: { columns: [{ fr: 1 }] }, phone: { columns: [{ fr: 1 }] } },
-    children,
+    style: { base: { width: 'fill', queryWidth: true } },
+    children: [
+      {
+        id: 'grid',
+        kind: 'grid',
+        name: 'Grid',
+        slot: {},
+        style: { base: { width: 'fill', minHeight: { n: 100, unit: 'vh' }, columns: [{ fr: 1 }] }, atWidth: [{ min: 1024, decl: { columns: [{ fr: 1 }, { fr: 1 }] } }] },
+        children,
+      },
+    ],
   })
   /** `w-full max-w-sm` (384), `max-w-xs` (320): the column the form sits in. `wide` is login-04's `md:max-w-4xl`, which is 384 under md. */
-  const narrow = (id: string, maxWidth: number, children: Node[], o: { gap?: number; wide?: number } = {}): Node =>
-    column(id, 'Column', { width: 'fill', maxWidth: px(o.wide ?? maxWidth), ...(o.gap ? { gap: o.gap } : {}) }, children, o.wide ? { md: { maxWidth: px(maxWidth) } } : {})
+  const narrow = (id: string, maxWidth: number, children: Node[], o: { gap?: number; wide?: number; centre?: boolean } = {}): Node =>
+    column(id, 'Column', { width: 'fill', maxWidth: px(o.wide ?? maxWidth), ...(o.gap ? { gap: o.gap } : {}), ...(o.centre ? { align: 'center' as const } : {}) }, children, o.wide ? { md: { maxWidth: px(maxWidth) } } : {})
 
   /** The style's card with its words and children. `centred` is `CardHeader className="text-center"`, `titleSize` `CardTitle className="text-xl"` (which also sets its line height). The title is the page's h1: the card's own is an h3, and shadcn's a div. */
   const card = (o: { title: string; description: string; centred?: boolean; titleSize?: { size: number; line: number } }, children: Node[]): Node => {
@@ -113,7 +122,7 @@ export function partsOf(style: StyleName) {
 
   /** The password with "Forgot your password?" at the end of its label's line: a row of the label's words and the link, which wraps as shadcn's flex row does, and then a field with no label of its own whose placeholder is the word, so core writes `aria-label` (the word is read twice by a screen reader and a click on it does not focus the field: gap field-label-end). */
   const passwordRow = (o: { label: string; forgot: string; underline: number }): Node => {
-    const word: Base = { size: labelBase.size as number, lineHeight: labelBase.lineHeight as number, weight: labelBase.weight as number }
+    const word: Base = { size: labelBase.size as number, lineHeight: labelBase.lineHeight as number, weight: labelBase.weight as number, minWidth: 'fit' }
     const f = field('password', 'Password', { input: 'password', placeholder: o.label, required: true })
     f.style!.base = { ...f.style!.base, placeholder: TRANSPARENT as unknown as Color }
     return column('passwordgroup', 'Password', { width: 'fill', gap: layout.field }, [
@@ -163,9 +172,9 @@ export function partsOf(style: StyleName) {
   const terms = (): Node => note('terms', [{ text: 'By clicking continue, you agree to our ' }, linked('Terms of Service'), { text: ' and ' }, linked('Privacy Policy'), { text: '.' }], { padded: true })
 
   /** The logo of login-02, 03 and signup-02, 03: a link of a 24 px mark and the name (`flex items-center gap-2 font-medium`). */
-  const logo = (o: { center?: boolean } = {}): Node => {
+  const logo = (): Node => {
     const mark = rowOf('logomark', 'Mark', { width: px(24), height: px(24), align: 'center', justify: 'center', radius: 8, bg: c('primary') }, [gallery('logoicon', 16, c('primary-foreground'))])
-    return withLink(rowOf('logo', 'Logo', { align: 'center', gap: 8, weight: 500, color: c('foreground'), ...(o.center ? { justify: 'center' as const } : {}) }, [mark, text('logoname', 'Name', 'span', [{ text: 'Acme Inc.' }], { size: 16, lineHeight: 1.5, weight: 500 })]))
+    return withLink(rowOf('logo', 'Logo', { align: 'center', gap: 8, weight: 500, color: c('foreground') }, [mark, text('logoname', 'Name', 'span', [{ text: 'Acme Inc.' }], { size: 16, lineHeight: 1.5, weight: 500 })]))
   }
   const withLink = (n: Node): Node => ({ ...n, props: { ...n.props, link } })
   /** lucide's GalleryVerticalEnd as a shape, stroked `color`. */
@@ -187,12 +196,12 @@ export function partsOf(style: StyleName) {
     ])
   }
   /** The picture half: `relative hidden bg-muted lg:block` (hidden up to `layer`). The picture covers it and is dimmed and grey in dark. */
-  const photo = (layer: 'tablet' | 'md'): Node => ({
+  const photo = (layer: 'width' | 'md'): Node => ({
     id: 'photo',
     kind: 'box',
     name: 'Picture',
     slot: {},
-    style: { base: { position: 'relative', bg: c(MUTED) }, [layer]: { hidden: true }, ...(layer === 'tablet' ? { phone: { hidden: true } } : {}) },
+    style: layer === 'width' ? { base: { position: 'relative', bg: c(MUTED), hidden: true }, atWidth: [{ min: 1024, decl: { hidden: false } }] } : { base: { position: 'relative', bg: c(MUTED) }, md: { hidden: true } },
     children: [
       {
         id: 'image',
@@ -205,7 +214,7 @@ export function partsOf(style: StyleName) {
     ],
   })
 
-  return { frame, split, narrow, card, splitCard, form, field, described, pair, stack, passwordRow, passwordField, submit, provider, separator, note, prompt, terms, logo, heading, photo, column, rowOf, text, grow: (n: Node): Node => ({ ...n, slot: { grow: 1 } }), fill: values.signup02InputFill }
+  return { link: withLink, frame, split, narrow, card, splitCard, form, field, described, pair, stack, passwordRow, passwordField, submit, provider, separator, note, prompt, terms, logo, heading, photo, column, rowOf, text, grow: (n: Node): Node => ({ ...n, slot: { grow: 1 } }), fill: values.signup02InputFill }
 }
 
 // ---------------------------------------------------------------- the settings
@@ -216,9 +225,16 @@ const address = (key: string, label: string, path: string): Setting => ({ key, l
 const promptSettings = (id: string, key: string, label: string): Setting[] => [
   word(`${key}Prompt`, `${label} prompt`, `${id}.props.runs.0.text`),
   word(`${key}Label`, `${label} link words`, `${id}.props.runs.2.text`),
-  address(key, `${label} link`, `${id}.props.runs.2.link`),
+  address(`${key}Link`, `${label} link`, `${id}.props.runs.2.link`),
 ]
-const termsSettings = (): Setting[] => [address('terms', 'Terms of Service link', 'terms.props.runs.1.link'), address('privacy', 'Privacy Policy link', 'terms.props.runs.3.link')]
+const termsSettings = (): Setting[] => [
+  word('termsPrompt', 'Terms prompt', 'terms.props.runs.0.text'),
+  word('termsLabel', 'Terms of Service words', 'terms.props.runs.1.text'),
+  word('termsAnd', 'Terms joining words', 'terms.props.runs.2.text'),
+  word('privacyLabel', 'Privacy Policy words', 'terms.props.runs.3.text'),
+  address('termsLink', 'Terms of Service link', 'terms.props.runs.1.link'),
+  address('privacyLink', 'Privacy Policy link', 'terms.props.runs.3.link'),
+]
 /** A provider's words and its address: a button with no mark does nothing until it has an address; a mark's row is a link already (`{page: '/'}` until the author sets it). An icon-only mark's words are its name. */
 const providerSettings = (id: string, key: string, label: string, how: 'button' | 'row' | 'icon' = 'row'): Setting[] => [
   word(`${key}Label`, `${label} words`, how === 'button' ? `${id}.props.label` : how === 'icon' ? `${id}mark.props.label` : `${id}label.props.runs`),
@@ -228,31 +244,37 @@ const imageSettings = (): Setting[] => [
   { key: 'src', label: 'Image address', type: 'text', actions: [{ do: 'set', path: 'image.props.src', unsetWhenEmpty: true }] },
   word('alt', 'Image description', 'image.props.alt'),
 ]
+const logoSettings = (icon = false): Setting[] => [word('logoName', 'Logo name', icon ? 'logoicon.props.label' : 'logoname.props.runs'), address('logoLink', 'Logo link', 'logo.props.link')]
+const separatorSetting = word('separatorLabel', 'Separator words', 'seplabel.props.runs')
+const emailPlaceholder = word('emailPlaceholder', 'Email placeholder', 'email.props.placeholder')
+const namePlaceholder = word('namePlaceholder', 'Name placeholder', 'name.props.placeholder')
 
-const guide = (what: string, settings: string) => `shadcn's ${what} Settings: ${settings}. ${CONNECT}`
+const guide = (what: string, settings: Setting[]) => `shadcn's ${what} Addresses are the settings ending in Link${settings.some((x) => x.key === 'src') ? '; src and alt are the picture' : ''}. ${CONNECT}`
 
 type Kit = (style: StyleName) => BlockDef
-const make = (id: string, name: string, what: string, settings: string, tree: (p: ReturnType<typeof partsOf>) => Node, setters: Setting[], version = 1): Kit => (style) => {
+const make = (id: string, name: string, what: string, tree: (p: ReturnType<typeof partsOf>) => Node, setters: Setting[], version = 1): Kit => (style) => {
   const p = partsOf(style)
-  return { id: `shadcn.${id}`, version, name, category: 'screens', guide: guide(what, settings), looks: [{ id: 'default', name: 'Default', tree: tree(p) }], settings: setters }
+  return { id: `shadcn.${id}`, version, name, category: 'screens', guide: guide(what, setters), looks: [{ id: 'default', name: 'Default', tree: tree(p) }], settings: setters }
 }
 
 const account = (): Setting[] => [
   word('title', 'Title', 'title.props.runs'),
   word('description', 'Description', 'description.props.runs'),
 ]
+/** The password's words: the visible word and the field's name for a screen reader (its placeholder, core's aria-label) are one setting: `shadcn.screens.password` writes both. */
 const emailPassword: Setting[] = [
   word('emailLabel', 'Email label', 'email.props.label'),
-  word('passwordLabel', 'Password label', 'passwordlabel.props.runs'),
-  // the field under the label has none of its own: its placeholder (transparent) is its name for a screen reader (core's aria-label), and core's text settings cannot write one value to a run and a placeholder
-  word('passwordName', 'Password name for a screen reader', 'password.props.placeholder'),
+  emailPlaceholder,
+  { key: 'passwordLabel', label: 'Password label', type: 'text', fn: 'shadcn.screens.password' },
   word('forgotLabel', 'Forgot link words', 'forgot.props.label'),
-  address('forgot', 'Forgot link', 'forgot.props.link'),
+  address('forgotLink', 'Forgot link', 'forgot.props.link'),
 ]
-const submitSetting = word('submit', 'Submit words', 'submit.props.label')
+const submitSetting = word('submitLabel', 'Submit words', 'submit.props.label')
 const nameEmailPassword: Setting[] = [
   word('nameLabel', 'Name label', 'name.props.label'),
+  namePlaceholder,
   word('emailLabel', 'Email label', 'email.props.label'),
+  emailPlaceholder,
   word('emailNote', 'Email note', 'emailnote.props.runs'),
   word('passwordLabel', 'Password label', 'password.props.label'),
   word('passwordNote', 'Password note', 'passwordnote.props.runs'),
@@ -261,7 +283,7 @@ const nameEmailPassword: Setting[] = [
 ]
 
 export const login01Kit = make(
-  'login-01', 'Login 01', 'login-01: a card with an email and a password, Login, a provider button and Sign up.', 'the words, the links (forgot, signup, providerLink: a provider with no link does nothing)',
+  'login-01', 'Login 01', 'login-01: a card with an email and a password, Login, a provider button and Sign up.',
   (p) =>
     p.frame({}, [
       p.narrow('column', 384, [
@@ -278,7 +300,7 @@ export const login01Kit = make(
 )
 
 export const login02Kit = make(
-  'login-02', 'Login 02', 'login-02: two columns, the form with a logo and GitHub on one, a picture on the other.', 'the words, the links (forgot, signup, github), src and alt',
+  'login-02', 'Login 02', 'login-02: two columns, the form with a logo and GitHub on one, a picture on the other.',
   (p) =>
     p.split([
       p.column('left', 'Form side', { padding: 40, gap: 16 }, [
@@ -296,9 +318,9 @@ export const login02Kit = make(
           ]),
         ])),
       ], { md: { padding: 24 } }),
-      p.photo('tablet'),
+      p.photo('width'),
     ]),
-  [...account(), ...emailPassword, submitSetting, ...providerSettings('github', 'github', 'GitHub'), ...promptSettings('signup', 'signup', 'Sign up'), ...imageSettings()],
+  [...account(), ...emailPassword, submitSetting, ...providerSettings('github', 'github', 'GitHub'), ...promptSettings('signup', 'signup', 'Sign up'), ...imageSettings(), ...logoSettings(), separatorSetting],
 )
 
 const providers2 = (p: ReturnType<typeof partsOf>, verb: string) => [p.provider('apple', `${verb} with Apple`, 'apple'), p.provider('google', `${verb} with Google`, 'google')]
@@ -307,11 +329,11 @@ const appleGoogle = (): Setting[] => [...providerSettings('apple', 'apple', 'App
 const appleGoogleMeta = (): Setting[] => [...providerSettings('apple', 'apple', 'Apple', 'icon'), ...providerSettings('google', 'google', 'Google', 'icon'), ...providerSettings('meta', 'meta', 'Meta', 'icon')]
 
 export const login03Kit = make(
-  'login-03', 'Login 03', 'login-03: a muted page, a logo, a card with Apple and Google, then email and password, and the terms.', 'the words, the links (forgot, signup, terms, privacy, appleLink, googleLink)',
+  'login-03', 'Login 03', 'login-03: a muted page, a logo, a card with Apple and Google, then email and password, and the terms.',
   (p) =>
     p.frame({ column: true, bg: 'muted', gap: 24 }, [
       p.narrow('column', 384, [
-        p.logo({ center: true }),
+        p.logo(),
         p.column('wrap', 'Form', { width: 'fill', gap: 24 }, [
           p.card({ title: 'Welcome back', description: 'Login with your Apple or Google account', centred: true, titleSize: { size: 20, line: 28 / 20 } }, [
             p.form([
@@ -324,13 +346,13 @@ export const login03Kit = make(
           ]),
           p.terms(),
         ]),
-      ], { gap: 24 }),
+      ], { gap: 24, centre: true }),
     ]),
-  [...account(), ...emailPassword, submitSetting, ...appleGoogle(), ...promptSettings('signup', 'signup', 'Sign up'), ...termsSettings()],
+  [...account(), ...emailPassword, submitSetting, ...appleGoogle(), ...promptSettings('signup', 'signup', 'Sign up'), ...termsSettings(), ...logoSettings(), separatorSetting],
 )
 
 export const login04Kit = make(
-  'login-04', 'Login 04', 'login-04: a muted page, a card of the form and a picture, three icon providers, and the terms.', 'the words, the links (forgot, signup, terms, privacy), src and alt',
+  'login-04', 'Login 04', 'login-04: a muted page, a card of the form and a picture, three icon providers, and the terms.',
   (p) =>
     p.frame({ column: true, bg: 'muted' }, [
       p.narrow('column', 384, [
@@ -352,18 +374,18 @@ export const login04Kit = make(
           p.terms(),
       ], { wide: 896, gap: 24 }),
     ]),
-  [...account(), ...emailPassword, submitSetting, ...appleGoogleMeta(), ...promptSettings('signup', 'signup', 'Sign up'), ...termsSettings(), ...imageSettings()],
+  [...account(), ...emailPassword, submitSetting, ...appleGoogleMeta(), ...promptSettings('signup', 'signup', 'Sign up'), ...termsSettings(), ...imageSettings(), separatorSetting],
 )
 
 export const login05Kit = make(
-  'login-05', 'Login 05', 'login-05: the page with a logo, an email, Login, Or, Apple and Google, and the terms.', 'the words, the links (signup, terms, privacy, appleLink, googleLink)',
+  'login-05', 'Login 05', 'login-05: the page with a logo, an email, Login, Or, Apple and Google, and the terms.',
   (p) =>
     p.frame({ column: true, bg: 'background', gap: 24 }, [
       p.narrow('column', 384, [
         p.column('wrap', 'Form', { width: 'fill', gap: 24 }, [
           p.form([
             p.column('heading', 'Heading', { width: 'fill', align: 'center', gap: 8 }, [
-              p.rowOf('logo', 'Logo', { width: px(32), height: px(32), align: 'center', justify: 'center', color: c('foreground') }, [{ id: 'logoicon', kind: 'shape', name: 'Acme Inc.', slot: {}, props: { geometry: { type: 'path', d: 'M7 2h10M5 6h14M5 10h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z', view: [24, 24] }, fill: 'none', stroke: { color: c('foreground'), width: 2 } as never, label: 'Acme Inc.' }, style: { base: { width: px(24), height: px(24) } } }]),
+              p.link(p.rowOf('logo', 'Logo', { width: px(32), height: px(32), align: 'center', justify: 'center', color: c('foreground') }, [{ id: 'logoicon', kind: 'shape', name: 'Acme Inc.', slot: {}, props: { geometry: { type: 'path', d: 'M7 2h10M5 6h14M5 10h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z', view: [24, 24] }, fill: 'none', stroke: { color: c('foreground'), width: 2 } as never, label: 'Acme Inc.' }, style: { base: { width: px(24), height: px(24) } } }])),
               p.text('title', 'Title', 'h1', [{ text: 'Welcome to Acme Inc.' }], { size: 20, weight: 700, lineHeight: 28 / 20, textAlign: 'center' }),
               p.prompt('signup', "Don't have an account?", 'Sign up'),
             ]),
@@ -376,7 +398,7 @@ export const login05Kit = make(
         ]),
       ]),
     ]),
-  [word('title', 'Title', 'title.props.runs'), word('emailLabel', 'Email label', 'email.props.label'), submitSetting, ...appleGoogle(), ...promptSettings('signup', 'signup', 'Sign up'), ...termsSettings()],
+  [word('title', 'Title', 'title.props.runs'), word('emailLabel', 'Email label', 'email.props.label'), submitSetting, ...appleGoogle(), ...promptSettings('signup', 'signup', 'Sign up'), ...termsSettings(), emailPlaceholder, separatorSetting, ...logoSettings(true)],
 )
 
 const emailField = (p: ReturnType<typeof partsOf>, note: boolean) => {
@@ -386,7 +408,7 @@ const emailField = (p: ReturnType<typeof partsOf>, note: boolean) => {
 const nameField = (p: ReturnType<typeof partsOf>, fill: boolean) => p.field('name', 'Full Name', { label: 'Full Name', placeholder: 'John Doe', required: true }, { fill })
 
 export const signup01Kit = make(
-  'signup-01', 'Signup 01', 'signup-01: a card with a name, an email, a password and its confirmation, Create Account, Google and Sign in.', 'the words, the links (signin, googleLink)',
+  'signup-01', 'Signup 01', 'signup-01: a card with a name, an email, a password and its confirmation, Create Account, Google and Sign in.',
   (p) =>
     p.frame({}, [
       p.narrow('column', 384, [
@@ -405,7 +427,7 @@ export const signup01Kit = make(
 )
 
 export const signup02Kit = make(
-  'signup-02', 'Signup 02', 'signup-02: two columns, the sign-up form with a logo and GitHub on one, a picture on the other.', 'the words, the links (signin, github), src and alt',
+  'signup-02', 'Signup 02', 'signup-02: two columns, the sign-up form with a logo and GitHub on one, a picture on the other.',
   (p) =>
     p.split([
       p.column('left', 'Form side', { padding: 40, gap: 16 }, [
@@ -425,17 +447,17 @@ export const signup02Kit = make(
           ]),
         ])),
       ], { md: { padding: 24 } }),
-      p.photo('tablet'),
+      p.photo('width'),
     ]),
-  [...account(), ...nameEmailPassword, submitSetting, ...providerSettings('github', 'github', 'GitHub'), ...promptSettings('signin', 'signin', 'Sign in'), ...imageSettings()],
+  [...account(), ...nameEmailPassword, submitSetting, ...providerSettings('github', 'github', 'GitHub'), ...promptSettings('signin', 'signin', 'Sign in'), ...imageSettings(), ...logoSettings(), separatorSetting],
 )
 
 export const signup03Kit = make(
-  'signup-03', 'Signup 03', 'signup-03: a muted page, a logo, a card with name, email, password and confirmation side by side, and the terms.', 'the words, the links (signin, terms, privacy)',
+  'signup-03', 'Signup 03', 'signup-03: a muted page, a logo, a card with name, email, password and confirmation side by side, and the terms.',
   (p) =>
     p.frame({ column: true, bg: 'muted', gap: 24 }, [
       p.narrow('column', 384, [
-        p.logo({ center: true }),
+        p.logo(),
         p.column('wrap', 'Form', { width: 'fill', gap: 24 }, [
           p.card({ title: 'Create your account', description: 'Enter your email below to create your account', centred: true, titleSize: { size: 20, line: 28 / 20 } }, [
             p.form([
@@ -447,13 +469,13 @@ export const signup03Kit = make(
           ]),
           p.terms(),
         ]),
-      ], { gap: 24 }),
+      ], { gap: 24, centre: true }),
     ]),
-  [...account(), word('nameLabel', 'Name label', 'name.props.label'), word('emailLabel', 'Email label', 'email.props.label'), word('passwordLabel', 'Password label', 'password.props.label'), word('confirmLabel', 'Confirm label', 'confirm.props.label'), word('passwordNote', 'Password note', 'passwordnote.props.runs'), submitSetting, ...promptSettings('signin', 'signin', 'Sign in'), ...termsSettings()],
+  [...account(), word('nameLabel', 'Name label', 'name.props.label'), word('emailLabel', 'Email label', 'email.props.label'), word('passwordLabel', 'Password label', 'password.props.label'), word('confirmLabel', 'Confirm label', 'confirm.props.label'), word('passwordNote', 'Password note', 'passwordnote.props.runs'), submitSetting, ...promptSettings('signin', 'signin', 'Sign in'), ...termsSettings(), ...logoSettings(), namePlaceholder, emailPlaceholder],
 )
 
 export const signup04Kit = make(
-  'signup-04', 'Signup 04', 'signup-04: a muted page, a card of the sign-up form and a picture, three icon providers, and the terms.', 'the words, the links (signin, terms, privacy), src and alt',
+  'signup-04', 'Signup 04', 'signup-04: a muted page, a card of the sign-up form and a picture, three icon providers, and the terms.',
   (p) =>
     p.frame({ column: true, bg: 'muted' }, [
       p.narrow('column', 384, [
@@ -475,18 +497,18 @@ export const signup04Kit = make(
           p.terms(),
       ], { wide: 896, gap: 24 }),
     ]),
-  [...account(), word('emailLabel', 'Email label', 'email.props.label'), word('emailNote', 'Email note', 'emailnote.props.runs'), word('passwordLabel', 'Password label', 'password.props.label'), word('confirmLabel', 'Confirm label', 'confirm.props.label'), word('passwordNote', 'Password note', 'passwordnote.props.runs'), submitSetting, ...appleGoogleMeta(), ...promptSettings('signin', 'signin', 'Sign in'), ...termsSettings(), ...imageSettings()],
+  [...account(), word('emailLabel', 'Email label', 'email.props.label'), word('emailNote', 'Email note', 'emailnote.props.runs'), word('passwordLabel', 'Password label', 'password.props.label'), word('confirmLabel', 'Confirm label', 'confirm.props.label'), word('passwordNote', 'Password note', 'passwordnote.props.runs'), submitSetting, ...appleGoogleMeta(), ...promptSettings('signin', 'signin', 'Sign in'), ...termsSettings(), ...imageSettings(), emailPlaceholder, separatorSetting],
 )
 
 export const signup05Kit = make(
-  'signup-05', 'Signup 05', 'signup-05: the page with a logo, an email, Create Account, Or, Apple and Google, and the terms.', 'the words, the links (signin, terms, privacy, appleLink, googleLink)',
+  'signup-05', 'Signup 05', 'signup-05: the page with a logo, an email, Create Account, Or, Apple and Google, and the terms.',
   (p) =>
     p.frame({ column: true, bg: 'background', gap: 24 }, [
       p.narrow('column', 384, [
         p.column('wrap', 'Form', { width: 'fill', gap: 24 }, [
           p.form([
             p.column('heading', 'Heading', { width: 'fill', align: 'center', gap: 8 }, [
-              p.rowOf('logo', 'Logo', { width: px(32), height: px(32), align: 'center', justify: 'center', color: c('foreground') }, [{ id: 'logoicon', kind: 'shape', name: 'Acme Inc.', slot: {}, props: { geometry: { type: 'path', d: 'M7 2h10M5 6h14M5 10h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z', view: [24, 24] }, fill: 'none', stroke: { color: c('foreground'), width: 2 } as never, label: 'Acme Inc.' }, style: { base: { width: px(24), height: px(24) } } }]),
+              p.link(p.rowOf('logo', 'Logo', { width: px(32), height: px(32), align: 'center', justify: 'center', color: c('foreground') }, [{ id: 'logoicon', kind: 'shape', name: 'Acme Inc.', slot: {}, props: { geometry: { type: 'path', d: 'M7 2h10M5 6h14M5 10h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z', view: [24, 24] }, fill: 'none', stroke: { color: c('foreground'), width: 2 } as never, label: 'Acme Inc.' }, style: { base: { width: px(24), height: px(24) } } }])),
               p.text('title', 'Title', 'h1', [{ text: 'Welcome to Acme Inc.' }], { size: 20, weight: 700, lineHeight: 28 / 20, textAlign: 'center' }),
               p.prompt('signin', 'Already have an account?', 'Sign in'),
             ]),
@@ -499,7 +521,7 @@ export const signup05Kit = make(
         ]),
       ]),
     ]),
-  [word('title', 'Title', 'title.props.runs'), word('emailLabel', 'Email label', 'email.props.label'), submitSetting, ...appleGoogle(), ...promptSettings('signin', 'signin', 'Sign in'), ...termsSettings()],
+  [word('title', 'Title', 'title.props.runs'), word('emailLabel', 'Email label', 'email.props.label'), submitSetting, ...appleGoogle(), ...promptSettings('signin', 'signin', 'Sign in'), ...termsSettings(), emailPlaceholder, separatorSetting, ...logoSettings(true)],
 )
 
 export const SCREEN_KITS: Record<string, Kit> = {
@@ -508,3 +530,23 @@ export const SCREEN_KITS: Record<string, Kit> = {
 }
 export const SCREEN_BLOCKS: BlockDef[] = Object.values(SCREEN_KITS).map((k) => k('new-york'))
 export const login01Block = SCREEN_BLOCKS[0]
+
+/** `passwordLabel`: the visible word of the password row and the placeholder that names the field for a screen reader, written together (core's text settings write one value to one kind of path). */
+export const screenSettingFns = (): Record<string, SettingFn> => ({
+  'shadcn.screens.password': {
+    read: (root) => {
+      let out: string | undefined
+      walkNodes(root, (n) => { if (n.id.endsWith('.passwordlabel')) out = (n.props as { runs?: { text?: string }[] }).runs?.[0]?.text })
+      return out
+    },
+    apply: (root, value) => {
+      const next = structuredClone(root)
+      walkNodes(next, (n) => {
+        if (n.id.endsWith('.passwordlabel')) (n.props as { runs: unknown }).runs = [{ text: String(value) }]
+        if (n.id.endsWith('.password') && n.kind === 'field') (n.props as { placeholder?: string }).placeholder = String(value)
+      })
+      return next
+    },
+  },
+})
+const walkNodes = (n: Node, f: (n: Node) => void) => { f(n); n.children?.forEach((c) => walkNodes(c, f)) }

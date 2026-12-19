@@ -39,7 +39,7 @@ import { itemBlock, itemKit } from './blocks/item.ts'
 import { itemGroupBlock, itemGroupKit } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
-import { SCREEN_BLOCKS, SCREEN_KITS } from './blocks/screens.ts'
+import { SCREEN_BLOCKS, SCREEN_KITS, screenSettingFns } from './blocks/screens.ts'
 import { markerBlock, markerKit } from './blocks/marker.ts'
 import { separator, separatorKit } from './blocks/separator.ts'
 import { switchBlock, switchKit } from './blocks/switch.ts'
@@ -148,7 +148,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     api: [2],
     runs: ['load', 'edit', 'build'],
     trust: 'declarative',
-    settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style) },
+    settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style), ...screenSettingFns() },
     styles: palette,
     looks,
     allow: [

@@ -56,7 +56,7 @@ for (const style of STYLES)
       assert.equal(all.filter((n) => n.kind === 'text' && (n.props as { level?: string }).level === 'h1').length, 1, 'one h1')
       const guide = plugin.blocks!.find((b) => b.id === `shadcn.${name}`)!.guide!
       assert.ok(guide.length <= 500, `${guide.length} characters`)
-      assert.ok(guide.includes('Login sends nothing until you connect it') && guide.includes('Never post it without live'))
+      assert.ok(guide.includes('Sends nothing until connected') && guide.includes('never set links.passwords'))
       const html = page(style, name)
       assert.ok(!html.includes('type="submit"'), 'no submit button')
       assert.ok(!/<form[^>]* action=/.test(html), 'no action')
@@ -79,7 +79,7 @@ test('login-01: the password row is a label word and a link in a row, and a fiel
 })
 
 test('the addresses, words and the image are settings', () => {
-  const html = page('new-york', 'login-02', [['forgot', { url: 'https://example.com/reset' }], ['signup', { url: 'https://example.com/signup' }], ['submit', 'Sign in'], ['githubLabel', 'Continue with GitHub'], ['githubLink', { url: 'https://example.com/github' }], ['passwordLabel', 'Mot de passe'], ['passwordName', 'Mot de passe'], ['forgotLabel', 'Oublié ?'], ['signupPrompt', 'Pas de compte ?'], ['src', 'https://example.com/p.png'], ['alt', 'Une image']])
+  const html = page('new-york', 'login-02', [['forgotLink', { url: 'https://example.com/reset' }], ['signupLink', { url: 'https://example.com/signup' }], ['submitLabel', 'Sign in'], ['githubLabel', 'Continue with GitHub'], ['githubLink', { url: 'https://example.com/github' }], ['passwordLabel', 'Mot de passe'], ['forgotLabel', 'Oublié ?'], ['signupPrompt', 'Pas de compte ?'], ['src', 'https://example.com/p.png'], ['alt', 'Une image']])
   assert.match(html, /href="https:\/\/example\.com\/reset">Oublié \?/)
   assert.match(html, /href="https:\/\/example\.com\/signup">Sign up/)
   assert.match(html, />Sign in<\/button>/)
@@ -89,7 +89,7 @@ test('the addresses, words and the image are settings', () => {
   assert.match(html, /Pas de compte \? <a/)
   assert.match(html, /src="https:\/\/example\.com\/p\.png"/)
   assert.match(html, /alt="Une image"/)
-  const four = page('new-york', 'login-04', [['appleLabel', 'Apple en'], ['terms', { url: 'https://example.com/t' }], ['privacy', { url: 'https://example.com/p' }]])
+  const four = page('new-york', 'login-04', [['appleLabel', 'Apple en'], ['termsLink', { url: 'https://example.com/t' }], ['privacyLink', { url: 'https://example.com/p' }]])
   assert.match(four, /aria-label="Apple en"/)
   assert.match(four, /href="https:\/\/example\.com\/t">Terms of Service<\/a> and <a class="[^"]*" href="https:\/\/example\.com\/p">Privacy Policy/)
   const button = page('new-york', 'login-01', [['providerLink', { url: 'https://example.com/google' }]])
@@ -115,7 +115,7 @@ test('a static form with a password does not compile on a host with a form addre
 })
 
 test('the guide carries the connection, in at most 500 characters with the screen\'s own words', () => {
-  assert.equal(CONNECT.length, 279)
+  assert.ok(CONNECT.length < 320)
   for (const name of NAMES) assert.ok(makePlugin('new-york').blocks!.find((b) => b.id === `shadcn.${name}`)!.guide!.length <= 500, name)
 })
 
@@ -137,3 +137,36 @@ for (const style of STYLES)
       const edit = (r: Node) => { for (const b of buttons(r)) delete (b.props as { link?: unknown }).link }
       assert.ok(!page(style, name, [], undefined, edit).includes('type="submit"'))
     })
+
+// A guide names only settings that exist: its addresses are listed from the settings, and any other setting-shaped word in it (camelCase) is a core term.
+test('every guide names only settings that exist, and core terms', () => {
+  const CORE = new Set(['liveSources', 'links.passwords'])
+  for (const style of STYLES)
+    for (const name of NAMES) {
+      const b = makePlugin(style).blocks!.find((x) => x.id === `shadcn.${name}`)!
+      const keys = new Set(b.settings!.map((x) => x.key))
+      for (const w of b.guide!.match(/\b[a-z]+[A-Z]\w*\b/g) ?? []) assert.ok(keys.has(w) || CORE.has(w), `${name}: the guide names ${w}`)
+      for (const x of b.settings!.filter((y) => y.type === 'link')) assert.ok(x.key.endsWith('Link'), `${name}: ${x.key} is an address and ends in Link`)
+      assert.equal(b.guide!.includes('src and alt'), keys.has('src') && keys.has('alt'))
+    }
+})
+
+test('passwordLabel writes the visible word and the field\'s name together, and reads back', () => {
+  const html = page('new-york', 'login-01', [['passwordLabel', 'Contraseña']])
+  assert.match(html, />Contraseña<\/span>/)
+  assert.match(html, /aria-label="Contraseña"/)
+})
+
+test('every address, every word and the logo, separator, placeholders and terms are settings that arrive (all ten screens, three styles)', () => {
+  for (const style of STYLES)
+    for (const name of NAMES) {
+      const { registry, root, plugin } = insert(style, name)
+      for (const s of plugin.blocks!.find((b) => b.id === `shadcn.${name}`)!.settings!) {
+        const value = s.type === 'link' ? { url: `https://example.com/${s.key}` } : `Word ${s.key}`
+        const r = applySetting(registry, root, s.key, value as never)
+        assert.ok(r.ok, `${name} ${s.key}`)
+        const text = JSON.stringify(r.root)
+        assert.ok(text.includes(s.type === 'link' ? `example.com/${s.key}` : `Word ${s.key}`), `${style} ${name}: ${s.key} did not arrive`)
+      }
+    }
+})

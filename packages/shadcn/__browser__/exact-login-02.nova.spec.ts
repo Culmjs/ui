@@ -1,12 +1,13 @@
-import { screenSuite, TODO_FIELD_LABEL_END, TODO_PROVIDER_LINK, TODO_LG_EDGE } from './exact-style.ts'
+import { screenSuite, TODO_FIELD_LABEL_END, TODO_PROVIDER_LINK } from './exact-style.ts'
 import { PLACEHOLDER } from './photo.ts'
 
 // Nova's login-02 against packages/base/gate/reference/shadcn-nova/login-02.html, at 1280, 834, 700 and 390 px.
 screenSuite('nova', 'login-02', {
   parts: ['email', 'password', 'submit', 'provider', 'forgot', 'prompt'],
   photo: true,
+  widths: [1280, 1024, 834, 700, 390],
   set: [['src', PLACEHOLDER]],
-  todos: [TODO_FIELD_LABEL_END, TODO_PROVIDER_LINK, TODO_LG_EDGE],
+  todos: [TODO_FIELD_LABEL_END, TODO_PROVIDER_LINK],
   pins: {
     'the screen': { 1280: { light: 796, dark: 799 }, 834: { light: 796, dark: 799 }, 700: { light: 1002, dark: 998 }, 390: { light: 1002, dark: 998 } },
     'the screen the email input': { 1280: { light: 784, dark: 786 }, 834: { light: 784, dark: 786 }, 700: { light: 990, dark: 983 }, 390: { light: 990, dark: 983 } },
