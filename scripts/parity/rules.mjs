@@ -20,6 +20,7 @@ export const KIT_FOR = {
   collapsible: ['shadcn.collapsible'],
   dialog: ['shadcn.dialog'],
   drawer: ['shadcn.drawer'],
+  sidebar: ['shadcn.sidebar'],
   'dropdown-menu': ['shadcn.dropdown-menu'],
   empty: ['shadcn.empty'],
   field: ['shadcn.field', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator'],
@@ -69,6 +70,7 @@ const TICK = "the kit draws shadcn's own control (core 1.5 draws a tick box from
 
 export const PREVIEWS = {
   // popover, hover-card, tooltip, dropdown-menu (wave 2, lane n2): anchored popover layers (the hover card and the tooltip open on hover), so every example is judged against what the layer is, closed as the docs previews show them
+  'sidebar-demo': have('shadcn.sidebar', 'default', 'the docs\' AppSidebar: one group "Application" with five links and a header with the trigger; as inserted, the sidebar is open', 'the kit draws the page body (the sidebar and the inset): the trigger closes and opens it, pushing the content'),
   'popover-basic': have('shadcn.popover', 'default', 'label="Open Popover"; title="Dimensions"; description="Set the dimensions for the layer."; closed (the preview is closed)'),
   'popover-demo': partial('shadcn.popover', 'four Label and Input rows in the content (a width, a max width and two heights): the kit popover holds a header only (gap popover-field-row)'),
   'popover-alignments': partial('shadcn.popover', 'three popovers with small triggers and one line of text in a 160 px content: the kit popover has a fixed 288 px content with a title and a description, no text-only form (looks start, center and end exist as top/bottom-start/center/end)'),

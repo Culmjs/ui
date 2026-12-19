@@ -192,6 +192,8 @@ const page = (id: string, title: string, slug: string, children: unknown[]) => (
 })
 // at 390 px a centred hover card (320) and tooltip stay whole only when their trigger is in the middle; a popover and a menu hang from the trigger's start, so it is at the left (no anchor yet: the other placements are cut by the screen, gap popup-anchor)
 const CENTRED = new Set(['shadcn.hover-card', 'shadcn.tooltip'])
+// whole pages (the sidebar and its screens) put their cells straight under the page, with no row around them: core's 12 levels leave no room for it (the block is 10 or 11 deep)
+const WHOLE_PAGE = new Set(['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-03', 'shadcn.sidebar-07'])
 const WIDE = new Set(['shadcn.table', 'shadcn.typography', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.pagination'])
 await mkdir(join(out, 'pages'), { recursive: true })
 const pageFiles: string[] = []
@@ -217,7 +219,7 @@ for (const b of [...cells.keys()].sort()) {
     }))
     const head = text(`${pid}${i}h`, 'h1', [{ text: b + (chunks.length > 1 ? ` (${i + 1}/${chunks.length})` : '') }])
     const row = { kind: 'row', id: `${pid}${i}r`, style: { base: { gap: 32, wrap: true, align: 'start' } }, children: cellNodes }
-    await writeFile(join(out, 'pages', `${short}${suffix}.json`), JSON.stringify(page(pid + (i ? `x${i}` : ''), short + suffix, `/${short}${suffix}`, [head, row]), null, 1))
+    await writeFile(join(out, 'pages', `${short}${suffix}.json`), JSON.stringify(page(pid + (i ? `x${i}` : ''), short + suffix, `/${short}${suffix}`, WHOLE_PAGE.has(b) ? [head, ...cellNodes] : [head, row]), null, 1))
     pageFiles.push(`${short}${suffix}.json`)
     pageLinks.push([`${short}${suffix}`, chunk.length])
   }

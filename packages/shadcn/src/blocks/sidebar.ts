@@ -222,7 +222,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
   }
 
   const sidebarInside = (pre: string): Node[] => [
-    { id: `${pre}ttl`, kind: 'text', name: 'Sidebar title', slot: {}, props: { level: 'p', runs: [{ text: 'Sidebar' }] }, style: { base: { size: 8, lineHeight: 1, margin: [0, 0, -1, 0], height: px(1), width: px(1), overflow: 'clip', opacity: 0 } } },
+    { id: `${pre}ttl`, kind: 'text', name: 'Sidebar title', slot: {}, props: { level: 'p', runs: [{ text: 'Sidebar' }] }, style: { base: { size: 11, lineHeight: 1, margin: [0, 0, -1, 0], height: px(1), width: px(1), overflow: 'clip', opacity: 0 } } },
     { id: `${pre}hd`, kind: 'column', name: 'Header', slot: {}, style: { base: { padding: 8, gap: 8 } }, children: spec.header(pre) },
     {
       id: `${pre}ct`,
@@ -244,6 +244,24 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     style: { base: { minHeight: px(0), bg: c('sidebar'), radius: v.floating.radius, overflow: 'clip', shadow: v.floating.edge === 'ring' ? [{ x: 0, y: 0, blur: 0, spread: 1, color: c('sidebar-border') }, { style: 'shadcn-shadow-sm' }] : [{ style: 'shadcn-shadow-sm' }], ...(v.floating.edge === 'border' ? { border: { width: 1, color: c('sidebar-border') } } : {}) } } as never,
     children,
   })
+  // The popover layers (menus, tooltips) are lifted out of the rows to the root (and, in the sheet, to the dialog: a modal dialog makes everything outside it inert): an anchored layer needs only its opener's id, and the rows it sat in are three levels deeper than they need to be (core's page is 12 deep at most)
+  const take = (nodes: Node[]): Node[] => {
+    const out: Node[] = []
+    const walk = (n: Node) => {
+      for (const k of [...(n.children ?? [])]) {
+        if (String((k.props as { layer?: string } | undefined)?.layer ?? '').startsWith('popover')) {
+          out.push(k)
+          n.children = n.children!.filter((x) => x !== k)
+        } else walk(k)
+      }
+    }
+    for (const n of nodes) walk(n)
+    return out
+  }
+  const deskInside = sidebarInside('')
+  const deskLayers = take(deskInside)
+  const sheetInside = sidebarInside('m')
+  const sheetLayers = take(sheetInside)
   const edge = floating ? { padding: 8 } : { borderRight: { width: 1, color: c('sidebar-border') } }
   // `overflow: clip` keeps WebKit's width transition honest: without it Safari widens the sidebar at once (it narrows it in 200 ms), measured in the hidden window with document.timeline beside setTimeout (see the pilot's evidence)
   const panelBox: Decl = { width: icon ? 'fill' : px(SIDEBAR_WIDTH), minHeight: px(0), overflow: 'clip', ...(spec.variant === 'floating' ? {} : { bg: c('sidebar') }), ...(floating ? {} : { bgClip: 'padding' as const }), color: c('sidebar-foreground'), ...edge, ...(floating ? {} : {}) }
@@ -257,7 +275,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       base: { ...panelBox, ...(offcanvas ? { transition: { what: 'transform', ms: 200, ease: 'linear' } } : {}) },
       ...(offcanvas ? { when: [{ ...off[0], decl: { move: { x: pct(-100), y: px(0) } } }] } : {}),
     } as never,
-    children: floating && spec.variant === 'floating' ? [floatingCard(sidebarInside(''))] : sidebarInside(''),
+    children: floating && spec.variant === 'floating' ? [floatingCard(deskInside)] : deskInside,
   }
   // SidebarRail: a 16 px strip centred on the sidebar's edge that shows a 2 px line on hover and toggles the sidebar (`absolute inset-y-0 z-20 w-4 -translate-x-1/2 transition-all ease-linear after:w-[2px] hover:after:bg-sidebar-border`). The line is a hard-stop gradient in the strip's hover layer. Core has no `w-resize` cursor (pointer stands in) and no tabindex (shadcn's is -1).
   const clear = '#00000000'
@@ -345,6 +363,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
           ...spec.inset,
         ],
       },
+      ...deskLayers,
       {
         id: 'sheet',
         kind: 'column',
@@ -372,7 +391,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
           },
           open: { move: { x: px(0), y: px(0) } },
         } as never,
-        children: sidebarInside('m'),
+        children: [...sheetInside, ...sheetLayers],
       },
     ],
   }

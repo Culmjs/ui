@@ -10,7 +10,8 @@ import { PIN_SLACK } from './exact-style.ts'
 // The exact spec of the sidebar and its screens (shadcn.sidebar, sidebar-01, -03, -07) in a style: the whole page of the kit against the style's page (reference/shadcn[-style]/<name>.html and <name>-collapsed.html), flush with the viewport, at 1280, 834 and 390 px, light and dark.
 // The open sidebar is the block as inserted. The collapsed one is reached by a real click on the desktop trigger (the reference page is the static markup with `data-state="collapsed"`); the sidebar is a phone's sheet below 768 px, so the collapsed cells run at 1280 and 834 only (at 390 the desktop sidebar is not drawn in either state).
 const dirOf = (style: StyleName) => new URL(`../../base/gate/reference/${style === 'new-york' ? 'shadcn' : `shadcn-${style}`}/`, import.meta.url)
-const refPage = (style: StyleName, name: string) => buildReference(readFileSync(new URL(`${name}.html`, dirOf(style)), 'utf8'), readFileSync(new URL('theme.css', dirOf(style)), 'utf8'))
+// the pages use shadcn's `no-scrollbar` utility, which the style theme does not define (reference/shadcn/sidebar-utilities.css)
+const refPage = (style: StyleName, name: string) => buildReference(readFileSync(new URL(`${name}.html`, dirOf(style)), 'utf8'), readFileSync(new URL('theme.css', dirOf(style)), 'utf8') + '\n' + readFileSync(new URL('sidebar-utilities.css', dirOf('new-york')), 'utf8'))
 
 export type Pins = Record<string, Record<number, { light?: number; dark?: number }>>
 export function sidebarSuite(style: StyleName, name: string, o: { pins?: Pins; todos?: string[]; look?: string } = {}) {

@@ -14,28 +14,29 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 178,
+   "have": 183,
    "partial": 389,
-   "missing": 332,
+   "missing": 327,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 132,
+    "have": 133,
     "partial": 358,
-    "missing": 162
+    "missing": 161
    },
    "component": {
-    "have": 22,
+    "have": 23,
     "partial": 30,
-    "missing": 14,
+    "missing": 13,
     "not-applicable": 1
    },
    "ai-element": {
     "missing": 21
    },
    "block": {
-    "missing": 27,
+    "missing": 24,
+    "have": 3,
     "not-applicable": 9
    },
    "chart": {
@@ -12275,11 +12276,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sidebar",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: avatar, collapsible, dropdown-menu",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "the docs' AppSidebar: one group \"Application\" with five links and a header with the trigger; as inserted, the sidebar is open",
+   "note": "the kit draws the page body (the sidebar and the inset): the trigger closes and opens it, pushing the content",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sidebar",
@@ -12296,11 +12302,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.sidebar",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.sidebar; 1 of 1 previews drawn today; first preview sidebar-demo is have",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "skeleton-demo",
@@ -19103,7 +19114,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, drawer, dropdown-menu, input, label, separator, table, tabs, toggle-group; it lacks: chart, select, sidebar; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
+   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, drawer, dropdown-menu, input, label, separator, sidebar, table, tabs, toggle-group; it lacks: chart, select; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
    "style": null
   },
   {
@@ -19120,12 +19131,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.sidebar-01",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, dropdown-menu, label, separator, sidebar. The kit has: breadcrumb, dropdown-menu, label, separator; it lacks: sidebar; packages: lucide-react",
-   "style": null
+   "kitId": "shadcn.sidebar-01",
+   "status": "have",
+   "look": "default",
+   "settings": "crumb, page",
+   "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, dropdown-menu, label, separator, sidebar. The kit has: breadcrumb, dropdown-menu, label, separator, sidebar; it lacks: none; packages: lucide-react",
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sidebar-02",
@@ -19145,7 +19161,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, collapsible, dropdown-menu, label, separator, sidebar. The kit has: breadcrumb, collapsible, dropdown-menu, label, separator; it lacks: sidebar; packages: lucide-react",
+   "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, collapsible, dropdown-menu, label, separator, sidebar. The kit has: breadcrumb, collapsible, dropdown-menu, label, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null
   },
   {
@@ -19162,12 +19178,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.sidebar-03",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, separator, sidebar. The kit has: breadcrumb, separator; it lacks: sidebar; packages: lucide-react",
-   "style": null
+   "kitId": "shadcn.sidebar-03",
+   "status": "have",
+   "look": "default",
+   "settings": "crumb, page",
+   "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, separator, sidebar. The kit has: breadcrumb, separator, sidebar; it lacks: none; packages: lucide-react",
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sidebar-04",
@@ -19187,7 +19208,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, separator, sidebar. The kit has: breadcrumb, separator; it lacks: sidebar; packages: lucide-react",
+   "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, separator, sidebar. The kit has: breadcrumb, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null
   },
   {
@@ -19208,7 +19229,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 3 file(s), categories sidebar/dashboard; uses breadcrumb, collapsible, label, separator, sidebar. The kit has: breadcrumb, collapsible, label, separator; it lacks: sidebar; packages: lucide-react",
+   "note": "a page block of 3 file(s), categories sidebar/dashboard; uses breadcrumb, collapsible, label, separator, sidebar. The kit has: breadcrumb, collapsible, label, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null
   },
   {
@@ -19229,7 +19250,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, button, card, dropdown-menu, separator, sidebar. The kit has: breadcrumb, button, card, dropdown-menu, separator; it lacks: sidebar; packages: lucide-react",
+   "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, button, card, dropdown-menu, separator, sidebar. The kit has: breadcrumb, button, card, dropdown-menu, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null
   },
   {
@@ -19246,12 +19267,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.sidebar-07",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "a page block of 6 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator; it lacks: sidebar; packages: lucide-react",
-   "style": null
+   "kitId": "shadcn.sidebar-07",
+   "status": "have",
+   "look": "default",
+   "settings": "crumb, page",
+   "note": "a page block of 6 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar; it lacks: none; packages: lucide-react",
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sidebar-08",
@@ -19271,7 +19297,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 6 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator; it lacks: sidebar; packages: lucide-react",
+   "note": "a page block of 6 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null
   },
   {
@@ -19292,7 +19318,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 3 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, dropdown-menu, label, separator, sidebar, switch. The kit has: avatar, breadcrumb, dropdown-menu, label, separator, switch; it lacks: sidebar; packages: lucide-react",
+   "note": "a page block of 3 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, dropdown-menu, label, separator, sidebar, switch. The kit has: avatar, breadcrumb, dropdown-menu, label, separator, sidebar, switch; it lacks: none; packages: lucide-react",
    "style": null
   },
   {
@@ -19313,7 +19339,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 8 file(s), categories sidebar/dashboard; uses breadcrumb, button, collapsible, dropdown-menu, popover, separator, sidebar. The kit has: breadcrumb, button, collapsible, dropdown-menu, popover, separator; it lacks: sidebar; packages: lucide-react",
+   "note": "a page block of 8 file(s), categories sidebar/dashboard; uses breadcrumb, button, collapsible, dropdown-menu, popover, separator, sidebar. The kit has: breadcrumb, button, collapsible, dropdown-menu, popover, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null
   },
   {
@@ -19334,7 +19360,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, collapsible, separator, sidebar. The kit has: breadcrumb, collapsible, separator; it lacks: sidebar; packages: lucide-react",
+   "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, collapsible, separator, sidebar. The kit has: breadcrumb, collapsible, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null
   },
   {
@@ -19355,7 +19381,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 5 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator; it lacks: calendar, sidebar; packages: lucide-react",
+   "note": "a page block of 5 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar; it lacks: calendar; packages: lucide-react",
    "style": null
   },
   {
@@ -19376,7 +19402,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, button, dialog, sidebar. The kit has: breadcrumb, button, dialog; it lacks: sidebar; packages: lucide-react",
+   "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, button, dialog, sidebar. The kit has: breadcrumb, button, dialog, sidebar; it lacks: none; packages: lucide-react",
    "style": null
   },
   {
@@ -19397,7 +19423,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, sidebar. The kit has: breadcrumb; it lacks: sidebar",
+   "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, sidebar. The kit has: breadcrumb, sidebar; it lacks: none",
    "style": null
   },
   {
@@ -19418,7 +19444,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator; it lacks: calendar, sidebar; packages: lucide-react",
+   "note": "a page block of 11 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar; it lacks: calendar; packages: lucide-react",
    "style": null
   },
   {
@@ -19439,7 +19465,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 8 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, button, collapsible, dropdown-menu, label, separator, sidebar. The kit has: avatar, breadcrumb, button, collapsible, dropdown-menu, label, separator; it lacks: sidebar; packages: lucide-react",
+   "note": "a page block of 8 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, button, collapsible, dropdown-menu, label, separator, sidebar. The kit has: avatar, breadcrumb, button, collapsible, dropdown-menu, label, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null
   },
   {

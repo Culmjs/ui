@@ -1,0 +1,8 @@
+/* shadcn's `no-scrollbar` utility (the class Nova's and Rhea's sidebar content carries: apps/v4 tailwind.css): the page's own utility, since the style theme does not define it. */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

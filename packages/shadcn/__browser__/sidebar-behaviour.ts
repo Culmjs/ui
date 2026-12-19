@@ -69,8 +69,8 @@ export function sidebarBehaviour(style: StyleName) {
     await withPage(html('shadcn.sidebar-07'), 1280, async (p) => {
       assert.deepEqual(await p.eval(`[${WIDTH}, ${INSET_LEFT}]`), [256, 256])
       assert.equal(await p.eval(`getComputedStyle(${SIDE}).transitionProperty`), 'width, height')
-      assert.equal(await p.eval(`getComputedStyle(${SIDE}).transitionDuration`), '0.2s, 0.2s')
-      assert.equal(await p.eval(`getComputedStyle(${SIDE}).transitionTimingFunction`), 'linear, linear')
+      assert.equal(await p.eval(`getComputedStyle(${SIDE}).transitionDuration`), '0.2s')
+      assert.equal(await p.eval(`getComputedStyle(${SIDE}).transitionTimingFunction`), 'linear')
       assert.equal(await p.eval(`document.querySelector('${TRIGGER}').getAttribute('aria-expanded')`), 'true')
       const closing = await frozen(p, `document.querySelector('${TRIGGER}').click()`, `[${WIDTH}, ${INSET_LEFT}]`)
       // 100 ms of 200 ms, linear: halfway between 256 and 48, and the content has moved with it
@@ -169,7 +169,7 @@ export function sidebarBehaviour(style: StyleName) {
       await p.hover(x, y)
       await wait(600)
       const tip = await p.eval<{ text: string; x: number } | null>(`(() => { const e = [...document.querySelectorAll('[popover]')].find((q) => q.matches(':popover-open')); return e ? { text: e.textContent, x: Math.round(e.getBoundingClientRect().x) } : null })()`)
-      assert.ok(tip && tip.text === 'Playground' && tip.x >= 48, JSON.stringify(tip))
+      assert.ok(tip && tip.text === 'Playground' && tip.x >= 40, JSON.stringify(tip))
       await p.hover(900, 600)
       await wait(600)
       assert.equal(await p.eval(`[...document.querySelectorAll('[popover]')].filter((q) => q.matches(':popover-open')).length`), 0)

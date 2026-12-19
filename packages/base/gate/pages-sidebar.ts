@@ -7,7 +7,7 @@ import { lucideSvg, type LucideName } from '../../shadcn/src/blocks/lucide.ts'
 import type { Classes, PageStyle } from './build-style-reference.ts'
 
 type Of = (component: string) => Classes
-type Entry = { note: string; from: string; source: string; page: (of: Of, head: string, style: PageStyle) => string }
+type Entry = { note: string; from: string; source: string; css?: string; page: (of: Of, head: string, style: PageStyle) => string }
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 const from = (what: string) => `shadcn-ui/ui apps/v4/registry/new-york-v4/${what} (bases/base for nova and rhea) at ${PIN}: each class string of a part from the style's sidebar.tsx (every cn-* name replaced by its @apply list, merged as cn() merges), the page's own classes as its source writes them.`
 
@@ -124,8 +124,8 @@ const demo = (collapsed: boolean): Entry['page'] => (of, head, style) => {
   const inset = insetOf(of, style, { header: '<header class="flex h-12 items-center justify-between px-4">{trigger}</header>', wrap: '', body: '' })
   return page(head, shell(of, style, { variant: 'sidebar', kind: 'offcanvas', collapsed }, { header: '', content, inset }))
 }
-export const sidebarDemo: Entry = { note: `sidebar-demo: the docs' AppSidebar (sidebar-demo.tsx): one group "Application" with Home, Inbox, Calendar, Search and Settings, and an inset with a header holding the trigger.\n     Children of the column: 1 the screen.`, from: from('internal/sidebar-demo.tsx'), source: 'sidebar', page: demo(false) }
-export const sidebarDemoCollapsed: Entry = { note: `sidebar-demo with the sidebar closed (offcanvas): data-state="collapsed" data-collapsible="offcanvas".\n     Children of the column: 1 the screen.`, from: from('internal/sidebar-demo.tsx'), source: 'sidebar', page: demo(true) }
+export const sidebarDemo: Entry = { note: `sidebar-demo: the docs' AppSidebar (sidebar-demo.tsx): one group "Application" with Home, Inbox, Calendar, Search and Settings, and an inset with a header holding the trigger.\n     Children of the column: 1 the screen.`, from: from('internal/sidebar-demo.tsx'), source: 'sidebar', css: 'sidebar-utilities.css', page: demo(false) }
+export const sidebarDemoCollapsed: Entry = { note: `sidebar-demo with the sidebar closed (offcanvas): data-state="collapsed" data-collapsible="offcanvas".\n     Children of the column: 1 the screen.`, from: from('internal/sidebar-demo.tsx'), source: 'sidebar', css: 'sidebar-utilities.css', page: demo(true) }
 
 // ---------- sidebar-01: groups, a version menu and a search ----------
 const NAV01: [string, string[]][] = [
@@ -145,8 +145,8 @@ const s01 = (collapsed: boolean): Entry['page'] => (of, head, style) => {
   const inset = insetOf(of, style, { header: '<header class="flex h-16 shrink-0 items-center gap-2 border-b px-4">{trigger}{sep}{crumbs}</header>', wrap: 'flex flex-1 flex-col gap-4 p-4', body: '', ml: true })
   return page(head, shell(of, style, { variant: 'sidebar', kind: 'offcanvas', collapsed }, { header: `${version}${search}`, content, inset }))
 }
-export const sidebar01: Entry = { note: `sidebar-01: a sidebar with a version menu and a search form in its header, four groups of links, and an inset with a header (trigger, separator, breadcrumb) and placeholder boxes.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-01'), source: 'sidebar', page: s01(false) }
-export const sidebar01Collapsed: Entry = { note: `sidebar-01 with the sidebar closed (offcanvas).\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-01'), source: 'sidebar', page: s01(true) }
+export const sidebar01: Entry = { note: `sidebar-01: a sidebar with a version menu and a search form in its header, four groups of links, and an inset with a header (trigger, separator, breadcrumb) and placeholder boxes.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-01'), source: 'sidebar', css: 'sidebar-utilities.css', page: s01(false) }
+export const sidebar01Collapsed: Entry = { note: `sidebar-01 with the sidebar closed (offcanvas).\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-01'), source: 'sidebar', css: 'sidebar-utilities.css', page: s01(true) }
 
 // ---------- sidebar-03: sub-menus ----------
 const NAV03: [string, string[]][] = [
@@ -165,8 +165,8 @@ const s03 = (collapsed: boolean): Entry['page'] => (of, head, style) => {
   const inset = insetOf(of, style, { header: '<header class="flex h-16 shrink-0 items-center gap-2 border-b"><div class="flex items-center gap-2 px-3">{trigger}{sep}{crumbs}</div></header>', wrap: 'flex flex-1 flex-col gap-4 p-4', body: '' })
   return page(head, shell(of, style, { variant: 'sidebar', kind: 'offcanvas', collapsed }, { header: head1, content, inset }))
 }
-export const sidebar03: Entry = { note: `sidebar-03: a sidebar with a header link, one group whose five links each hold a sub-menu, and an inset with a header (trigger, separator, breadcrumb) and placeholder boxes.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-03'), source: 'sidebar', page: s03(false) }
-export const sidebar03Collapsed: Entry = { note: `sidebar-03 with the sidebar closed (offcanvas).\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-03'), source: 'sidebar', page: s03(true) }
+export const sidebar03: Entry = { note: `sidebar-03: a sidebar with a header link, one group whose five links each hold a sub-menu, and an inset with a header (trigger, separator, breadcrumb) and placeholder boxes.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-03'), source: 'sidebar', css: 'sidebar-utilities.css', page: s03(false) }
+export const sidebar03Collapsed: Entry = { note: `sidebar-03 with the sidebar closed (offcanvas).\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-03'), source: 'sidebar', css: 'sidebar-utilities.css', page: s03(true) }
 
 // ---------- sidebar-07: collapses to icons, with a team menu and a user menu ----------
 const NAV07: { t: string; i: LucideName; open?: boolean; items: string[] }[] = [
@@ -195,8 +195,8 @@ const s07 = (collapsed: boolean): Entry['page'] => (of, head, style) => {
   const inset = insetOf(of, style, { header: '<header class="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"><div class="flex items-center gap-2 px-4">{trigger}{sep}{crumbs}</div></header>', wrap: 'flex flex-1 flex-col gap-4 p-4 pt-0', body: '', ml: true })
   return page(head, shell(of, style, { variant: 'sidebar', kind: 'icon', collapsed }, { header: team, content: `${nav}${projects}`, footer: user, inset }))
 }
-export const sidebar07: Entry = { note: `sidebar-07: a sidebar that collapses to icons (collapsible="icon"): a team menu, Platform with four collapsible sub-menus (Playground open), Projects with an action each, a user menu in the footer, and an inset whose header is 48 px tall while the sidebar is collapsed.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-07'), source: 'sidebar', page: s07(false) }
-export const sidebar07Collapsed: Entry = { note: `sidebar-07 collapsed to icons: data-state="collapsed" data-collapsible="icon".\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-07'), source: 'sidebar', page: s07(true) }
+export const sidebar07: Entry = { note: `sidebar-07: a sidebar that collapses to icons (collapsible="icon"): a team menu, Platform with four collapsible sub-menus (Playground open), Projects with an action each, a user menu in the footer, and an inset whose header is 48 px tall while the sidebar is collapsed.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-07'), source: 'sidebar', css: 'sidebar-utilities.css', page: s07(false) }
+export const sidebar07Collapsed: Entry = { note: `sidebar-07 collapsed to icons: data-state="collapsed" data-collapsible="icon".\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-07'), source: 'sidebar', css: 'sidebar-utilities.css', page: s07(true) }
 
 export const SIDEBAR_PAGES: Record<string, Entry> = {
   sidebar: sidebarDemo,
