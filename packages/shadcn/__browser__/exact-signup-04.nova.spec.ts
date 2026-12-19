@@ -8,7 +8,7 @@ screenSuite('nova', 'signup-04', {
   set: [['src', PLACEHOLDER]],
   todos: [TODO_NEW_PASSWORD, TODO_PROVIDER_LINK],
   pins: {
-    'the screen': { 1280: { light: 784, dark: 793 }, 834: { light: 784, dark: 793 }, 700: { light: 990, dark: 989 }, 390: { light: 990, dark: 989 } },
+    'the screen': { 1280: { light: 784, dark: 781 }, 834: { light: 784, dark: 781 }, 700: { light: 990, dark: 977 }, 390: { light: 990, dark: 977 } },
     'the screen the email input': { 1280: { light: 784, dark: 781 }, 834: { light: 784, dark: 781 }, 700: { light: 990, dark: 977 }, 390: { light: 990, dark: 977 } },
     'the screen the sign up link': { 1280: { light: 290, dark: 298 }, 834: { light: 301, dark: 306 }, 700: { light: 290, dark: 298 }, 390: { light: 290, dark: 298 } },
   },

@@ -600,6 +600,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.login-04 | submit | allowed | 384 x 36 px |
 | tap-target | shadcn.login-05 | apple | allowed | 184 x 36 px |
 | tap-target | shadcn.login-05 | google | allowed | 184 x 36 px |
+| tap-target | shadcn.login-05 | logo | allowed | 32 x 32 px |
 | tap-target | shadcn.login-05 | submit | allowed | 384 x 36 px |
 | tap-target | shadcn.popover | trigger | allowed | 128 x 36 |
 | tap-target | shadcn.signup-01 | provider | allowed | 334 x 36 px |
@@ -615,6 +616,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.signup-04 | submit | allowed | 384 x 36 px |
 | tap-target | shadcn.signup-05 | apple | allowed | 184 x 36 px |
 | tap-target | shadcn.signup-05 | google | allowed | 184 x 36 px |
+| tap-target | shadcn.signup-05 | logo | allowed | 32 x 32 px |
 | tap-target | shadcn.signup-05 | submit | allowed | 384 x 36 px |
 | tap-target | shadcn.tooltip | trigger | allowed | 73 x 36 |
 | tap-target | shadcn.sonner | action | allowed | 47 x 24 |

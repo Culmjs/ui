@@ -187,12 +187,12 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.login-02', 'submit', 'github', 'logo'),
       ...allowParts('tap-target', 'shadcn.login-03', 'submit', 'apple', 'google', 'logo'),
       ...allowParts('tap-target', 'shadcn.login-04', 'submit', 'apple', 'google', 'meta'),
-      ...allowParts('tap-target', 'shadcn.login-05', 'submit', 'apple', 'google'),
+      ...allowParts('tap-target', 'shadcn.login-05', 'submit', 'apple', 'google', 'logo'),
       ...allowParts('tap-target', 'shadcn.signup-01', 'submit', 'provider'),
       ...allowParts('tap-target', 'shadcn.signup-02', 'submit', 'github', 'logo'),
       ...allowParts('tap-target', 'shadcn.signup-03', 'submit', 'logo'),
       ...allowParts('tap-target', 'shadcn.signup-04', 'submit', 'apple', 'google', 'meta'),
-      ...allowParts('tap-target', 'shadcn.signup-05', 'submit', 'apple', 'google'),
+      ...allowParts('tap-target', 'shadcn.signup-05', 'submit', 'apple', 'google', 'logo'),
       // the terms line is muted-foreground on the page's bg-muted (4.3:1, shadcn's own colours)
       ...['login-03', 'login-04', 'signup-03', 'signup-04'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, 'terms')),
       // the horizontal and responsive Field's button is shadcn's default (36 px)

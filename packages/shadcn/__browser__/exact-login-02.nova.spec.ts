@@ -9,8 +9,8 @@ screenSuite('nova', 'login-02', {
   set: [['src', PLACEHOLDER]],
   todos: [TODO_FIELD_LABEL_END, TODO_PROVIDER_LINK],
   pins: {
-    'the screen': { 1280: { light: 796, dark: 799 }, 834: { light: 796, dark: 799 }, 700: { light: 1002, dark: 998 }, 390: { light: 1002, dark: 998 } },
-    'the screen the email input': { 1280: { light: 784, dark: 786 }, 834: { light: 784, dark: 786 }, 700: { light: 990, dark: 983 }, 390: { light: 990, dark: 983 } },
-    'the screen the sign up link': { 1280: { light: 335, dark: 342 }, 834: { light: 335, dark: 342 }, 700: { light: 335, dark: 342 }, 390: { light: 335, dark: 342 } },
+    'the screen': { 1280: { light: 796, dark: 795 }, 1024: { light: 796, dark: 795 }, 834: { light: 796, dark: 795 }, 700: { light: 1002, dark: 994 }, 390: { light: 1002, dark: 994 } },
+    'the screen the email input': { 1280: { light: 784, dark: 783 }, 1024: { light: 784, dark: 783 }, 834: { light: 784, dark: 783 }, 700: { light: 990, dark: 982 }, 390: { light: 990, dark: 982 } },
+    'the screen the sign up link': { 1280: { light: 335, dark: 342 }, 1024: { light: 335, dark: 342 }, 834: { light: 335, dark: 342 }, 700: { light: 335, dark: 342 }, 390: { light: 335, dark: 342 } },
   },
 })

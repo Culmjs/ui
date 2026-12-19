@@ -1534,6 +1534,8 @@ export const SCREEN_PARTS = {
   button: { name: 'the provider button', sel: 'form button:last-of-type', ref: 'button[type=button]', states: ['hover', 'focus-visible'] },
   // the others: a link with the mark here, a button there
   provider: { name: 'the provider button', sel: 'a:has(> svg)', ref: 'button:has(> svg)', states: ['hover', 'focus-visible'] },
+  // login-05 and signup-05: the logo is a link with an svg too
+  provider5: { name: 'the provider button', sel: 'a:has(> svg):not(:has(> svg[aria-label="Acme Inc."]))', ref: 'button:has(> svg)', states: ['hover', 'focus-visible'] },
   forgot: { name: 'the forgot link', sel: 'a[href="/"]:not(:has(svg)):not(:has(div))', ref: 'a.ml-auto', states: ['hover', 'focus-visible'] },
   prompt: { name: 'the sign up link', sel: 'p a', states: ['hover', 'focus-visible'] },
 } as const
