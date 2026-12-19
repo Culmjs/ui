@@ -251,6 +251,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('overlap', 'shadcn.sidebar-01', 'search', 'sicon'),
       // the phone's trigger of the sheet is shadcn's size-7 (28 px); the desktop trigger is not drawn on a phone
       ...['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-03', 'shadcn.sidebar-07'].flatMap((b) => allowParts('tap-target', b, 'mtrig')),
+      // the look `sidebar-none` stays on a phone (shadcn's `collapsible="none"`): its rows are 32 px high and its trigger 28 px, shadcn's own sizes
+      ...allowParts('tap-target', 'shadcn.sidebar', 'g0i0b', 'g0i1b', 'g0i2b', 'g0i3b', 'g0i4b', 'trig'),
       ...allowParts('off-screen', 'shadcn.carousel', 'nxw'),
       ...allowParts('tap-target', 'shadcn.carousel', 'nx'),
       // toast and sonner (W2 n4): shadcn's close X is icon-sm (32 px), the Undo action and the demo trigger are sm (32 px tall)

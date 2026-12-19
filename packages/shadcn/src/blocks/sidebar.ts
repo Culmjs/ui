@@ -317,13 +317,13 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
   const triggerShape = (id: string) => lucideShape(id, 'panel-left', 6, 6)
   const trigger = (id: string, name: string, on: Node['on'], props: Record<string, unknown>, extra: Decl): Node => {
     const s = buttonKit(style).styleOf('ghost', 'icon')
-    return { id, kind: 'button', name, slot: {}, props: { label: '', ...props } as never, ...(on ? { on } : {}), style: { ...s, base: { ...s.base, width: px(28), height: px(28), margin: [0, 0, 0, -4], ...extra } } as never, children: [{ ...triggerShape(`${id}ic`), props: { ...triggerShape(`${id}ic`).props, label: 'Toggle Sidebar' } as never }] }
+    return { id, kind: 'button', name, slot: {}, props: { label: '', ...props } as never, ...(on ? { on } : {}), style: { ...s, base: { ...s.base, width: px(28), height: px(28), ...extra } } as never, children: [{ ...triggerShape(`${id}ic`), props: { ...triggerShape(`${id}ic`).props, label: 'Toggle Sidebar' } as never }] }
   }
   const bar = spec.bar ?? { h: 64, px: 16, border: true, ml: -4, crumbs: true }
   // the two triggers are the same button (one class: a class carries its hover, focus and dark rules, about 1 KB) in two wrappers, one hidden below 768 px and the other above it
-  const desk = trigger('trig', 'Toggle Sidebar', spec.collapsible === 'none' ? undefined : [{ on: 'click', do: { toggle: SHOWN } }], {}, { margin: [0, 0, 0, bar.ml] })
-  const phone = trigger('mtrig', 'Open Sidebar', undefined, { command: 'show-modal', opens: 'sheet' }, { margin: [0, 0, 0, bar.ml] })
-  const wrap = (id: string, name: string, child: Node, hideAbove: boolean): Node => ({ id, kind: 'row', name, slot: {}, style: { base: { ...(hideAbove ? { hidden: true } : {}) }, ...(spec.collapsible === 'none' ? {} : { md: { hidden: !hideAbove } }), phone: { direction: 'row' } } as never, children: [child] })
+  const desk = trigger('trig', 'Toggle Sidebar', spec.collapsible === 'none' ? undefined : [{ on: 'click', do: { toggle: SHOWN } }], {}, {})
+  const phone = trigger('mtrig', 'Open Sidebar', undefined, { command: 'show-modal', opens: 'sheet' }, {})
+  const wrap = (id: string, name: string, child: Node, hideAbove: boolean): Node => ({ id, kind: 'row', name, slot: {}, style: { base: { margin: [0, 0, 0, bar.ml], ...(hideAbove ? { hidden: true } : {}) }, ...(spec.collapsible === 'none' ? {} : { md: { hidden: !hideAbove } }), phone: { direction: 'row' } } as never, children: [child] })
 
   // sidebar-01's breadcrumb is the kit's: Build Your Application, a separator and the open page; the first two are `hidden md:block`
   const crumbs = ((): Node => {

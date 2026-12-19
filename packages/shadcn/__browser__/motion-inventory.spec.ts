@@ -53,6 +53,13 @@ const KIT: Record<string, Kit> = {
   'sidebar-03-collapsed': ['shadcn.sidebar-03'],
   'sidebar-07': ['shadcn.sidebar-07'],
   'sidebar-07-collapsed': ['shadcn.sidebar-07'],
+  'sidebar-floating': ['shadcn.sidebar'],
+  'sidebar-floating-collapsed': ['shadcn.sidebar'],
+  'sidebar-inset': ['shadcn.sidebar'],
+  'sidebar-inset-collapsed': ['shadcn.sidebar'],
+  'sidebar-none': ['shadcn.sidebar'],
+  'sidebar-right': ['shadcn.sidebar'],
+  'sidebar-right-collapsed': ['shadcn.sidebar'],
   menubar: ['shadcn.menubar'],
   'navigation-menu': ['shadcn.navigation-menu'],
   // the -open pages (dialog-open, alert-dialog-sm-media-open ...) are the open markup of a dialog: the kit dialog keeps its content in the page, closed

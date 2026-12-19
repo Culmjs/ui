@@ -605,6 +605,12 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.sidebar-01 | mtrig | allowed | 28 x 28 px on a phone (shadcn's `size-7` trigger; it opens the sheet) |
 | tap-target | shadcn.sidebar-03 | mtrig | allowed | 28 x 28 px on a phone (shadcn's `size-7` trigger; it opens the sheet) |
 | tap-target | shadcn.sidebar-07 | mtrig | allowed | 28 x 28 px on a phone (shadcn's `size-7` trigger; it opens the sheet) |
+| tap-target | shadcn.sidebar | g0i0b | allowed | 239 x 32 px on a phone (the look sidebar-none stays on a phone; shadcn's `h-8` row) |
+| tap-target | shadcn.sidebar | g0i1b | allowed | 239 x 32 px, as g0i0b |
+| tap-target | shadcn.sidebar | g0i2b | allowed | 239 x 32 px, as g0i0b |
+| tap-target | shadcn.sidebar | g0i3b | allowed | 239 x 32 px, as g0i0b |
+| tap-target | shadcn.sidebar | g0i4b | allowed | 239 x 32 px, as g0i0b |
+| tap-target | shadcn.sidebar | trig | allowed | 28 x 28 px on a phone (shadcn's `size-7`; the look sidebar-none keeps it) |
 | tap-target | shadcn.signup-01 | provider | allowed | 334 x 36 px |
 | tap-target | shadcn.signup-01 | submit | allowed | 334 x 36 px |
 | tap-target | shadcn.signup-02 | github | allowed | 320 x 36 px |
@@ -997,7 +1003,7 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **sidebar-lg-text.** A `size="lg"` menu button (the version, team and user switchers) holds a box, two lines of text and a chevron. Core's button has one label and shapes only, so the first line is the label, the box and chevrons are shapes, and the second line is a text placed behind the button. The fill under the pointer is the row's, so there is no fill while its menu is open (`data-[state=open]:bg-sidebar-accent`).
 - **sidebar-svh.** shadcn's page is `min-h-svh` and its sidebar `h-svh`; core takes `vh`, which on a phone is the page with the address bar hidden (the screens' `min-height-svh`).
 - **sidebar-tab-offcanvas.** A closed offcanvas sidebar is moved off the screen and its links stay in the tab order, as shadcn's do (`left: -16rem`).
-- **sidebar-css-ceiling.** A page of core holds 16,000 B of css. The sidebar (11.1 KB in New York), sidebar-03 (14.6 KB) fit; sidebar-01 (21.8 KB) and sidebar-07 (40.4 KB; 49.9 KB with the tooltips) do not, in any style. The breakdown is in `task-w3-sidebar-pilot.md`; a site that builds one sets `limits.css`.
+- **sidebar-css-ceiling.** A page of core holds 16,000 B of css. The sidebar (10.8 KB in New York), sidebar-03 (14.2 KB) fit; sidebar-01 (20.1 KB) and sidebar-07 (40.4 KB; 49.9 KB with the tooltips) do not, in any style. The breakdown is in `task-w3-sidebar-pilot.md`; a site that builds one sets `limits.css`.
 
 - **field-control-weight.** Core's field puts its node's text style on the label and on the control alike (`font:inherit` on the `<input>`), so the 500 of shadcn's `FieldLabel` (`font-medium`) is also the weight of a placeholder and of typed text, where shadcn's input is 400. The `input` decl has no weight. Measured on the screens: the email's (and the name's) placeholder is 784 px over (light, 1280 and 834 px; 781 dark) and about 990 and 977 at 700 and 390 px, the only pixels the screens have over their references in New York; pinned by cell in each login and signup spec, with a `test.todo` in every one (`SCREEN_TODOS` in `exact-style.ts`). The labels stay at 500 (the other way, the labels would be 400 over their whole width). Closest form: label weight 500. Core change: a weight for the control apart from the label (an `input.weight`).
 - **run-link-hover.** A link run of a text (`runs: [{ text, link, style }]`) takes `underline`, `underlineOffset` and `color` but no hover, so FieldDescription's `[&>a:hover]:text-primary` is not drawn: the sign-up and sign-in links and the terms links of the screens stay muted on hover (about 300 px over in light, 340 in dark; pinned by cell, with a `test.todo`). Their rest and focus-visible cells are exact. Closest form: the muted underlined run. Core change: a hover layer on a run style, or a `linkHover` decl for the links of a text.
