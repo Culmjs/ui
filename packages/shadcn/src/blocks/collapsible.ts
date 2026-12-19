@@ -33,7 +33,8 @@ const fade = (): Motion => ({ trigger: { state: 'expanded', is: 'on' }, steps: [
 const tree = (style: StyleName, still = false): Node => {
   const v = collapsibleValues[style]
   const trigger = buttonKit(style).styleOf('ghost', v.trigger)
-  const at = ((trigger.base!.width as { n: number }).n - 16) / 2
+  // a placement is measured from inside the button's border (nova and rhea draw a 1 px transparent one)
+  const at = ((trigger.base!.width as { n: number }).n - 16) / 2 - ((trigger.base!.border as { width: number } | undefined)?.width ?? 0)
   return {
   id: 'root',
   kind: 'column',
