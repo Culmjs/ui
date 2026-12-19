@@ -72,12 +72,8 @@ export function drawerSuite(style: StyleName, opts: { gap?: DrawerGap; todos?: s
       return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${pinned === undefined ? '' : ` (pinned ${pinned}, limit ${limit})`}`] : []
     })
   const parts = PARTS(style)
-  // nova and rhea draw a button 2 px smaller than shadcn's (its box is the fill, the 1 px border is a margin: src/styles/button.ts), so the gate would compare two sizes. The buttons are compared inside the cells that hold them: the stepper (both icon buttons), the footer (both text buttons), the sheet, and the closed trigger as the block's root, which is as wide as the button and its margin.
-  const insetButtons = style !== 'new-york'
-  const BUTTON_PARTS = ['decrease', 'increase', 'submit', 'cancel']
   for (const [name, selector] of Object.entries(parts)) {
     if (name === 'handle' && style === 'rhea') continue // rhea's drawer has no handle: the node is hidden
-    if (insetButtons && BUTTON_PARTS.includes(name)) continue
     test(`${style} shadcn.drawer: the open ${name} matches shadcn in every cell`, { timeout: 240_000 }, async () => {
       const cells = await gate({ reference: open, culm: culmPage(), selector, states: ['rest'], click: ['main button'], edge: true, settle: 700 })
       assert.equal(cells.length, 6)
@@ -85,7 +81,7 @@ export function drawerSuite(style: StyleName, opts: { gap?: DrawerGap; todos?: s
     })
   }
   test(`${style} shadcn.drawer: the closed trigger matches shadcn in every cell`, { timeout: 180_000 }, async () => {
-    const cells = await gate({ reference: closed, culm: culmPage(), selector: insetButtons ? 'main > div > :nth-child(1)' : 'main button', states: ['rest'] })
+    const cells = await gate({ reference: closed, culm: culmPage(), selector: 'main button', states: ['rest'] })
     assert.deepEqual(fails('trigger', cells), [])
   })
   return { culmPage, registry, look }

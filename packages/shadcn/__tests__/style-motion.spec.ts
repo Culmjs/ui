@@ -22,12 +22,13 @@ const bare = (tok: string) => {
 }
 
 /** Does the block's JSON hold what the class asks for? `undefined`: this table does not know the class, which fails like an answer that is missing. `cell` is the cell's classes (a transition's duration is the cell's `duration-*`). */
-function answers(cls: string, cell: string[], trees: string): boolean | undefined {
+function answers(cls: string, cell: string[], trees: string, writes = ''): boolean | undefined {
   const c = bare(cls)
   const duration = Number(cell.map(bare).find((x) => /^duration-\d+$/.test(x))?.slice(9) ?? 150) // Tailwind's default
   // A drawer's cell holds the whole content: several elements, several durations (and the buttons' default 150 beside them). A swipe state (a swipe, its release, a nested drawer being swiped) is a gap: the kit's drawer has no swipe.
-  const durations = cell.map(bare).flatMap((x) => (/^duration-\d+$/.test(x) ? [Number(x.slice(9))] : []))
-  const several = durations.length > 1
+  const durations = cell.map(bare).flatMap((x) => (/^duration-\d+$/.test(x) ? [Number(x.slice(9))] : /^duration-\[([\d.]+)s\]$/.test(x) ? [Math.round(Number(x.slice(10, -2)) * 1000)] : []))
+  // a cell with two transitions (the navigation menu's trigger eases its colours at the default 150 ms, its chevron turns in `duration-300`) holds two durations as well
+  const several = durations.length > 1 || (durations.length === 1 && cell.filter((x) => /^transition(-|$)/.test(bare(x))).length > 1)
   if (/(^|:)(data-swiping|data-nested-drawer-swiping|data-ending-style)/.test(cls) || /^data-ending-style:/.test(cls)) return undefined
   // the curve is Tailwind's default (cubic-bezier(0.4, 0, 0.2, 1), core's `smooth`) unless the cell names one: `ease-*` classes are unknown here and fail
   const curved = cell.some((x) => /^ease-\[cubic-bezier/.test(bare(x))) // an arbitrary curve: the class itself is a gap (dialog-ease-curve), what it eases is checked below
@@ -39,21 +40,33 @@ function answers(cls: string, cell: string[], trees: string): boolean | undefine
   // nova's and rhea's menu content is `cn-menu-translucent` (animate-none!), which wins over the animate-in/fade/zoom/slide classes beside it: nothing opens, so the kit's content (no opening) answers them all
   if (c === 'animate-none!') return !trees.includes('"opening":true')
   if (cell.includes('animate-none!') && /^(animate-(in|out)|(fade|zoom)-(in|out)|slide-(in|out)|duration-\d+$)/.test(c)) return !trees.includes('"opening":true')
+  // the toast (Base UI): its card slides in and out in 500 ms, `[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),...]` (the kit: `transform` 500 ms `out` with `opening` on the layer; core's curves have no 0.22,1,0.36,1: gap toast-ease)
+  const toastSlides = cell.some((x) => x.startsWith('[transition:transform_500ms'))
+  if (toastSlides && (c.startsWith('[transition:transform_500ms') || c.startsWith('ease-[cubic-bezier(0.22,1,0.36,1)]'))) return trees.includes('"transition":{"what":"transform","ms":500,"ease":"out","opening":true}')
+  // the content's opacity moves only for a toast behind another or an expanded stack (`data-behind:opacity-0 data-expanded:opacity-100`): the kit shows one toast (gap toast-stack), so there is nothing to move
+  if (toastSlides && c === 'transition-opacity') return true
+  // the toast's own buttons keep their 150 ms, though the cell names an ease for the card
+  if (toastSlides && c === 'transition-all') return trees.includes('"transition":{"what":"all","ms":150,"ease":"smooth"')
   // the accordion's trigger is transition-all (150 ms) beside the panel's animate-accordion-*: the kit has one transition on the item, `all` 200 ms ease-out with `opening` (a summary takes no transition of its own: gap accordion-trigger-motion)
   if (c === 'transition-all' && cell.some((x) => /^(data-\S+:)?animate-accordion-/.test(x))) return /"transition":\{"what":"all","ms":\d+,"ease":"out","opening":true\}/.test(trees)
   if (c === 'transition-all') return transition('all')
   // the navigation menu's chevron is `transition duration-300` and turns 180 degrees on open: Tailwind's `transition` lists the transform beside the colours, so a 300 ms transform transition answers it (the chevron is the one `transition` of that length on the page)
-  if (c === 'transition' && duration === 300) return transition('transform') || transition('colour')
+  if (c === 'transition' && durations.includes(300)) return transition('transform') || transition('colour')
   if (c === 'transition' || c === 'transition-colors') return transition('colour')
   // transition-[color,box-shadow] (the text controls of new-york and rhea): the kit writes `all`, because core's `colour` has no box-shadow (src/blocks/text-control.ts); the border and fill ease too, where shadcn's change at once
   if (c === 'transition-[color,box-shadow]') return transition('all')
   // Base UI's popup: transform, height, opacity and filter; the kit slides and fades its one layer, so what answers it is the slide
   if (c === 'transition-[transform,height,opacity,filter]') return slides
   if (c === 'transition-opacity') return transition('opacity')
+  // transition-shadow (the checkbox of new-york and rhea): the kit writes `all` 150 ms on the control (core's `colour` has no box-shadow), so the border and the fill ease too, where shadcn's change at once
+  if (c === 'transition-shadow') return transition('all')
+  // the switch's thumb (transition-transform): core slides it as the `margin-inline-start` of the thumb with the node's own transition (`all`), so it is the switch's `transition-all`, same duration
+  if (c === 'transition-transform' && trees.includes('"input":"switch"')) return transition('all')
   // the accordion chevron (transition-transform duration-200): core's `turn` on the summary icon, `markerMs` ms (its curve is CSS ease, shadcn's cubic-bezier(0.4,0,0.2,1): gap accordion-trigger-motion)
   if (c === 'transition-transform') return transition('transform') || (trees.includes('"turn":true') && trees.includes(`"markerMs":${duration}`))
-  if (/^duration-\d+$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
-  if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`)
+  if (/^duration-(\d+|\[[\d.]+s\])$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
+  // in a tree (`"animate":"spin"`) or written by a setting (`writes`: the attachment's spinner turns only in the uploading state, `"spinner.style.base.animate":"spin"`)
+  if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`) || writes.includes(`.animate":"${c.slice(8)}"`)
   // the accordion's panel slides open and closed: `transition.opening` on the item (src/blocks/accordion.ts), 200 ms ease-out like the keyframes themselves (checked by opening.spec.ts in the browser)
   if (/^(animate-(in|out|accordion-(down|up))|fade-(in|out)|zoom-(in|out)|slide-(in|out))/.test(c)) return trees.includes('"opening":true')
   return undefined
@@ -72,7 +85,16 @@ const GAPS: Record<string, Record<string, string>> = {
     'data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)]': 'drawer-swipe',
     'data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)]': 'drawer-swipe',
   },
+  // the navigation menu: Base UI's content eases on cubic-bezier(0.22,1,0.36,1) in 350 ms and closes in 150 ms (`data-ending-style:duration-150`); the kit's panel opens and closes in 350 ms on `out` (core has six curves)
+  'shadcn.navigation-menu': {
+    'ease-[cubic-bezier(0.22,1,0.36,1)]': 'dialog-ease-curve',
+    'data-ending-style:duration-150': 'navigation-menu-close-ms',
+  },
+  // the slider's thumb ring that fades in on hover and focus (transition-[color,box-shadow]): core's thumb has a fixed 2 px ring and no hover or focus layer
+  'shadcn.slider': { 'transition-[color,box-shadow]': 'slider-thumb' },
 }
+/** block -> class -> why it does not apply (not a gap: nothing is missing). The message holds shadcn's bubble, whose content is `[button,a]:transition-colors` when it is a link; a message's bubble is never a link (shadcn.bubble's link look is the one that is). */
+const NOT_APPLICABLE: Record<string, Record<string, string>> = { 'shadcn.message': { '[button,a]:transition-colors': 'a message bubble is not a link' } }
 
 for (const style of STYLES) {
   const plugin = makePlugin(style)
@@ -83,15 +105,17 @@ for (const style of STYLES) {
       assert.ok(cells, `${dirOf(style)}/motion.json has no cells for ${id}`)
       // a block that opens has the open page too (`<name>-open`): its cells (the overlay, the content) are answered as well
       cells.push(...(sheet[`${id.replace('shadcn.', '')}-open`] ?? []))
-      const trees = JSON.stringify(plugin.blocks!.find((b) => b.id === id)!.looks.map((l) => l.tree))
+      const def = plugin.blocks!.find((b) => b.id === id)!
+      const trees = JSON.stringify(def.looks.map((l) => l.tree))
+      const writes = JSON.stringify(def.settings ?? [])
       const unanswered = new Set<string>()
       const seen = new Set<string>()
       for (const cell of cells)
         for (const cls of cell) {
           seen.add(cls)
-          if (answers(cls, cell, trees) !== true) unanswered.add(cls)
+          if (answers(cls, cell, trees, writes) !== true) unanswered.add(cls)
         }
-      const named = GAPS[id] ?? {}
+      const named = { ...GAPS[id], ...NOT_APPLICABLE[id] }
       assert.deepEqual([...unanswered].filter((c) => !named[c]).sort(), [], `${id} in ${style}: the block does not answer these motion classes of the reference page (or this table does not know them: add an answer to answers() or a GAPS entry with the gap's name)`)
       // a class of another style's page is not on this one: the entry is kept for it (every entry is seen in one style, below)
       for (const c of Object.keys(named).filter((k) => seen.has(k))) assert.ok(unanswered.has(c), `${id} in ${style}: GAPS names ${c}, which is answered or not on the page: remove the entry`)

@@ -1,4 +1,4 @@
-import { popupSuite, type Part, type PopupGap } from './exact-popup.ts'
+import { panelSuite, type Part, type PanelGap } from './exact-panel.ts'
 import type { StyleName } from '../src/styles/index.ts'
 
 // The exact spec of shadcn.navigation-menu in a style: the kit's open menu (Getting started) against reference/<style>/navigation-menu-open.html, and the closed menu against navigation-menu.html (the docs' "With Viewport" example, two items).
@@ -37,6 +37,6 @@ export const PARTS = (style: StyleName): { open: Record<string, Part>; closed: R
   }
 }
 
-export function navigationMenuSuite(style: StyleName, opts: { gap?: PopupGap; todos?: string[] } = {}) {
-  return popupSuite('navigation-menu', style, { ...PARTS(style), click: ['main button'], ...opts })
+export function navigationMenuSuite(style: StyleName, opts: { gap?: PanelGap; todos?: string[] } = {}) {
+  return panelSuite('navigation-menu', style, { ...PARTS(style), click: ['main button'], ...opts })
 }

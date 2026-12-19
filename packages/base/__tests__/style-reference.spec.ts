@@ -24,8 +24,8 @@ for (const style of ['nova', 'rhea'] as const) {
   }
 }
 
-// A component that names `newYork` has a New York page the generator writes too (from new-york-v4/ui, with vaul where the site draws it so): shadcn/<component>.html
-for (const component of Object.keys(PAGES).filter((c) => PAGES[c].newYork)) {
+// The drawer, menubar and navigation menu have a New York page the generator writes too (from new-york-v4/ui, with vaul where the site draws it so): shadcn/<component>.html
+for (const component of ['drawer', 'drawer-open', 'menubar', 'menubar-open', 'navigation-menu', 'navigation-menu-open']) {
   test(`new-york ${component}: the committed page is what the generator writes from the pinned source`, { skip: src ? false : 'SHADCN_SRC or TAILWIND_MERGE_DIR is not set' }, async () => {
     const { html, missing } = await build('new-york', component, { src: src! })
     assert.deepEqual(missing, [])
@@ -58,3 +58,10 @@ test('motionOf: one list per cell, variants stripped, and only the classes that 
 </main>`
   assert.deepEqual(motionOf(page), [['transition-all'], ['[&_svg]:transition-none', 'data-[state=open]:animate-in', 'duration-200', 'ease-out', 'fade-in-0'], []])
 })
+
+// The site applies `.cn-field-title` (`leading-snug text-sm`) as css, where leading-snug wins; a cn() merge would drop it. The generator keeps it (siteOrder), and only for a leading-* written before a text size.
+for (const style of ['nova', 'rhea'])
+  test(`${style}: the field title keeps leading-snug, and a label's leading-none after text-sm is untouched`, () => {
+    assert.match(read(`shadcn-${style}/field-text.html`), /data-slot="field-label" class="[^"]*\btext-sm\b[^"]*\bleading-snug\b/)
+    assert.match(read(`shadcn-${style}/label.html`), /class="gap-2 text-sm leading-none font-medium/)
+  })

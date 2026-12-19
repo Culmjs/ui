@@ -1,4 +1,4 @@
-import { popupSuite, type Part, type PopupGap } from './exact-popup.ts'
+import { panelSuite, type Part, type PanelGap } from './exact-panel.ts'
 import type { StyleName } from '../src/styles/index.ts'
 
 // The exact spec of shadcn.menubar in a style: the kit's File menu open against reference/<style>/menubar-open.html, and the closed bar against menubar.html (the docs' Basic example).
@@ -31,6 +31,6 @@ export const PARTS = (style: StyleName): { open: Record<string, Part>; closed: R
   }
 }
 
-export function menubarSuite(style: StyleName, opts: { gap?: PopupGap; todos?: string[] } = {}) {
-  return popupSuite('menubar', style, { ...PARTS(style), click: ['main button'], ...opts })
+export function menubarSuite(style: StyleName, opts: { gap?: PanelGap; todos?: string[] } = {}) {
+  return panelSuite('menubar', style, { ...PARTS(style), click: ['main button'], ...opts })
 }

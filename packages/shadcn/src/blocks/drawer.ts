@@ -1,7 +1,6 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c, TRANSPARENT } from '../palette.ts'
 import { buttonKit } from './button.ts'
-import { buttonValues } from '../styles/button.ts'
 import { px, text } from './dialog.ts'
 import { chooseOf } from './style.ts'
 import type { StyleName } from '../styles/index.ts'
@@ -31,8 +30,6 @@ const PLUS = `${MINUS} M11 5 A1 1 0 0 1 13 5 V19 A1 1 0 0 1 11 19 Z`
 export function drawerKit(style: StyleName): BlockDef {
   const v = drawerValues[style]
   const { styleOf } = buttonKit(style)
-  // nova and rhea draw a button's 1 px edge outside its fill: `size-8` is the border box, so the fill is 2 px less (button.ts `inset`). The bgClip button (g1) has no `edge`: its box is the full 32 px, so this is 0 there.
-  const edgeOf = (buttonValues[style] as { edge?: number }).edge ?? 0
   const fg = c(v.fill === 'background' ? 'foreground' : 'popover-foreground')
   const edge = v.shape === 'edge'
   const vh80 = { n: 80, unit: 'vh' as const }
@@ -62,7 +59,7 @@ export function drawerKit(style: StyleName): BlockDef {
       name,
       slot: {},
       props: { label: '' },
-      style: { ...s, base: { ...s.base, width: px(32 - 2 * edgeOf), height: px(32 - 2 * edgeOf), radius: 999 } },
+      style: { ...s, base: { ...s.base, width: px(32), height: px(32), radius: 999 } },
       children: [{ id: `${id}icon`, kind: 'shape', name: `${name} icon`, slot: {}, placement: { mode: 'behind', x: 7, y: 7 }, props: { geometry: { type: 'path', d: path, view: [24, 24] }, fill: c('foreground'), label: name }, style: { base: { width: px(16), height: px(16) } } }],
     }
   }
