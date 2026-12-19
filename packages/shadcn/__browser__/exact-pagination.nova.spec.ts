@@ -7,7 +7,9 @@ import { compositionSuite } from './exact-style.ts'
 // Previous and Next are two buttons per item here (the word's, from 601 px, and the icon's, on a phone: one is display none), so a part that is focused and shot alone is given a copy of the page with the hidden one removed (visibleOnly, STYLES.md).
 const link = (li: number) => `li:nth-child(${li}) > a`
 const STATES = ['rest', 'hover', 'focus-visible'] as const
+// Page 1 of the default look sits at x 586.14 px: its focus ring's right edge, in dark, differs from shadcn's by 3 to 8 levels on a few pixels (7 pixels in a probe: (40,12), (40,13), (40,14), (40,30), (41,10), (41,32), (41,33)), which is 7 to 14 pixels over between runs against a limit of 10 (the same elements, both pages 586.14 px, ring colours the same: oklab 0.556 and rgb 115 at 50%). Edge antialiasing, not a missing layer: pinned at the largest count seen.
 const suite = compositionSuite('nova', {
+  gap: (label, cell) => (label === 'default look page 1' && cell.state === 'focus-visible' && cell.scheme === 'dark' ? 14 : undefined),
   block: 'shadcn.pagination',
   page: 'pagination',
   visibleOnly: true,

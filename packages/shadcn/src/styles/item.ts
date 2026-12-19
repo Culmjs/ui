@@ -67,7 +67,8 @@ const rhea: ItemValues = {
   sizes: {
     default: { gap: 14, padding: [14, 16, 14, 16], image: 40, contentGap: 4, descSize: 14, descLine: 20 / 14 },
     sm: { gap: 14, padding: [12, 14, 12, 14], image: 32, contentGap: 4, descSize: 14, descLine: 20 / 14 },
-    xs: { gap: 8, padding: [8, 10, 8, 10], image: 24, contentGap: 2, descSize: 12, descLine: 16 / 12 },
+    // rhea's description has no `group-data-[size=xs]:text-xs` (nova's has): it stays text-sm
+    xs: { gap: 8, padding: [8, 10, 8, 10], image: 24, contentGap: 2, descSize: 14, descLine: 20 / 14 },
   },
   imageSized: true,
   imageRadiusXs: 10,
