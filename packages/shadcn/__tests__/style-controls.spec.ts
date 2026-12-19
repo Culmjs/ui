@@ -75,9 +75,8 @@ test('disabled: nova fills an input and a textarea input/50 (dark input/80) and 
   assert.equal(fill('rhea', 'shadcn.input').base?.opacity, 0.5)
 })
 
-// Blocks that draw a text control of their own and do not take the style's: form and dialog build their fields from New York's `fieldTree`. In Nova and Rhea their controls are New York's (36 px, 12 px side padding). input-group draws its own input from a hand-copied string: not pinned here (a field node of another height), named in the gap.
-// The set is pinned: a block that gains the style's control must leave it, and a new block that embeds a control in New York's must be named here. They wait for the form family's own conversion.
-const EMBED_NEW_YORK_CONTROL = ['shadcn.dialog', 'shadcn.form']
+// Blocks that draw a text control of their own and do not take the style's: the set is pinned, and it is empty (form and dialog take fieldKit(style).fieldTree, input-group draws its own input at the style's height). A new block that embeds a control in New York's must be named here.
+const EMBED_NEW_YORK_CONTROL: string[] = []
 const fieldHeights = (n: Node): number[] => [...(n.kind === 'field' && n.style?.base?.minHeight ? [(n.style.base.minHeight as { n: number }).n] : []), ...(n.children ?? []).flatMap(fieldHeights)]
 for (const style of STYLES.filter((s) => s !== 'new-york')) {
   test(`${style}: the blocks that draw a text control of New York's (36 px) are the pinned ones`, () => {
@@ -90,14 +89,9 @@ for (const style of STYLES.filter((s) => s !== 'new-york')) {
     assert.deepEqual(embedding.sort(), EMBED_NEW_YORK_CONTROL, `${style}: own input is ${own.n} px`)
   })
 }
-// input-group is a hand-copied New York group box (border input, radius 8, shadow-xs): fieldHeights cannot see it. Pinned by its corner: when input-group converts and takes the style's radius, this fails until it leaves the list.
-const EMBED_NEW_YORK_GROUP = ['shadcn.input-group']
+// input-group is a group box of its own that fieldHeights cannot see: it takes the style's corner (and, in nova and rhea, the style's height: src/styles/input-group.ts).
 for (const style of STYLES.filter((s) => s !== 'new-york'))
-  test(`${style}: ${EMBED_NEW_YORK_GROUP.join(', ')} still draws New York's corner (${textControlValues['new-york'].radius}), not the style's (${textControlValues[style].radius}): leave the list when it is converted`, () => {
-    for (const id of EMBED_NEW_YORK_GROUP) {
-      const block = (makePlugin(style).blocks ?? []).find((b) => b.id === id)!
-      for (const l of block.looks) assert.equal(l.tree.style?.base?.radius, textControlValues['new-york'].radius, `${id} ${l.id}`)
-    }
-    assert.notEqual(textControlValues[style].radius, textControlValues['new-york'].radius)
+  test(`${style}: shadcn.input-group draws the style's corner (${textControlValues[style].radius}), not New York's (${textControlValues['new-york'].radius})`, () => {
+    const block = (makePlugin(style).blocks ?? []).find((b) => b.id === 'shadcn.input-group')!
+    for (const l of block.looks) assert.equal(l.tree.style?.base?.radius, textControlValues[style].radius, `input-group ${l.id}`)
   })
-test.todo(`gap embedded-control-style: in Nova and Rhea 3 blocks draw New York's text control (${EMBED_NEW_YORK_CONTROL.map((b) => b.replace('shadcn.', '')).join(', ')}, input-group): form and dialog build fields from field.ts's New York fieldTree (pinned above); input-group has its own hand-copied input (not detected by the test); they wait for the form family's conversion, then each takes fieldKit(style).fieldTree`)

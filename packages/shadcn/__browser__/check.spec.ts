@@ -15,8 +15,13 @@ const ALLOWED = / \(allowed by @culmjs\/ui-shadcn\)$/
 // The findings no allow can cover, each a gap (packages/base/gate/reference/SOURCE.md, Gaps). Core's floors: a tap target's smaller side 24 px (checks.ts:79, :84-100), a contrast of 3:1.
 // A line that is not allowed must be one of these: the recorded gap, still true. `test.todo` below names each.
 const GAPS = [
-  { name: 'tap-floor', line: /tap-target Button "(Badge link|Link|Marker link)" is [\d.]+ x (20|22) px on phone/ },
+  { name: 'tap-floor', line: /tap-target Button "(Badge link|Link|Marker link|Trigger)" is [\d.]+ x (20|22) px on phone/ },
+  // The lines core's allow-has-layer bug leaves unallowed (their entries are in src/index.ts and start working with the fix). The raw-colour line is New York's blue-500 icon fill (shadcn.toggle icf). Tabs: only the icons look's two tabs (Tab 1 92 x 29, Tab 2 75 x 29 px), so a default-look tab whose entry stopped working still fails test one. shortcut: told by size, not node id, until check prints node ids.
+  { name: 'allow-has-layer', line: /(tap-target Button "(Toggle|Item [123])" is [\d.]+ x [\d.]+ px on phone|tap-target Button "Tab 1" is 92 x 29 px on phone|tap-target Button "Tab 2" is 75 x 29 px on phone|contrast Button "Toggle" has text at 3\.6:1 in the (light|dark) scheme|raw-colour Shape "Icon" is painted with a # colour)/ },
+  // shadcn's disabled tab is `text-foreground/60` at `disabled:opacity-50`: 2:1 light, 2.5:1 dark, under the 3:1 floor no allow goes below (core has no exemption for a disabled control, WCAG 1.4.3 has one)
+  { name: 'contrast-disabled-tab', line: /contrast Text "Disabled tab text" has text at (2|2\.5):1 in the (light|dark) scheme; body text/ },
   { name: 'contrast-disabled-addon', line: /contrast (Text "Addon"|Button "Action") has text at (1\.9|2\.6):1 in the (light|dark) scheme; body text/ },
+  { name: 'contrast-pending-step', line: /contrast Text "(Title|Description)" has text at (1\.7|2\.2|2\.6|3\.3|4):1 in the (light|dark) scheme; body text/ },
 ]
 const findingLines = (stderr: string) => stderr.split('\n').filter((l) => l.startsWith('pages/'))
 const check = (site: string) => spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 300_000 })
@@ -49,9 +54,12 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
   for (const [name, n] of seen) assert.ok(n > 0, `gap ${name} is not found on any page any more`)
 })
 
-test.todo('gap tap-floor: the badge as an <a> (22 px), the marker as an <a> (20 px), the breadcrumb links (20 px) and the dialog close X (16 px, not drawn while the dialog is closed) are under the 24 px floor of a tap-target allow (core measure/checks.ts:79, :84-100), so culm check reports them (the todo of the same name in kit.spec.ts, exact-marker.spec.ts, exact-breadcrumb.spec.ts and exact-dialog.spec.ts)')
+test.todo('gap tap-floor: the badge as an <a> (22 px), the marker as an <a> (20 px), the breadcrumb links (20 px), the trace\'s trigger and link (20 px, shadcn\'s text-sm line) and the dialog close X (16 px, not drawn while the dialog is closed) are under the 24 px floor of a tap-target allow (core measure/checks.ts:79, :84-100), so culm check reports them (the todo of the same name in kit.spec.ts, exact-marker.spec.ts, exact-breadcrumb.spec.ts and exact-dialog.spec.ts)')
+test.todo('core ask allow-has-layer: culm check marks a finding allowed only when the block root is as inserted (core measure/checks.js ~1060 allowByPlugin, isAsInserted), and it reads the trees after `resolveHas` (core measure/unrolled.js:11, which merges a `has` layer into the base) against a fresh expansion that still holds the layer (registry/block.js:217), so no block with a `has` layer is ever as inserted. Uncovered findings, all with their allow entries in place: shadcn.toggle tap-target $root (48 x 36 to 76 x 40 px) and contrast $root (3.6:1); shadcn.toggle-group tap-target i1 to i3 (24 to 68 x 32 to 40 px); shadcn.tabs tap-target t1 and t2 in the icons look (92 x 29 and 75 x 29 px). Fix: core resolves `has` on both sides, or compares the expansions after resolveHas')
 test.todo('gap contrast-disabled-addon: the disabled input group draws shadcn\'s 50% opacity on its addon text and button (1.9:1 light, 2.6:1 dark); check leaves out only a :disabled control (tools measure/contrast.ts:171-172) and core has no disabled prop on a text or a field (gap disabled-attribute)')
+test.todo('gap contrast-disabled-tab: the disabled tab (the disabled look) draws shadcn\'s text-foreground/60 at 50% opacity, 2:1 light and 2.5:1 dark, under the 3:1 floor no allow goes below; check leaves out only a :disabled control and a tab here is a row with a text (core refuses a button that sets nothing), so it cannot be one')
 
+test.todo('gap contrast-pending-step: shadcn.trace\'s pending step is `opacity-60` on `text-muted-foreground` and its description is `/70` on that (shadcn\'s own colours, kept): the title reads 2.2:1 in light and 3.3:1 in dark, the description 1.7 to 2.6:1 in light and 2.2 to 4:1 in dark, under core\'s 3:1 floor, so check reports them and no allow can cover them')
 test('after the owner sets an inserted button\'s base bg, its tap-target finding fails', { timeout: 300_000 }, async () => {
   const site = await blocksSite([{ block: 'shadcn.button', id: 'b1', label: 'Go' }, { block: 'shadcn.button', id: 'b2', label: 'Stay' }])
   try {
@@ -140,8 +148,7 @@ test('the allow list equals the measured list in SOURCE.md: one entry per (rule,
           assert.ok(root, `${f.check} names ${id}, which is in no block`)
           const k = keyOf({ rule: f.check, block: root.origin!.block, part: id === root.id ? '$root' : id.slice(root.id.length + 1) })
           const under = underFloor(f.check, f.observed)
-          assert.ok(!(read.get(k) && read.get(k)!.under !== under), `${k} is both under and over its floor`)
-          read.set(k, { under })
+          read.set(k, { under: under || !!read.get(k)?.under }) // a part under its floor in any reading (scheme, state) is a gap in all of them
         }
       }
     } finally {
