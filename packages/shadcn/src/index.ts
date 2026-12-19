@@ -58,7 +58,8 @@ import { toast, toastKit } from './blocks/toast.ts'
 import { traceBlock, traceKit } from './blocks/trace.ts'
 import { typography, typographyKit } from './blocks/typography.ts'
 import type { StyleName } from './styles/index.ts'
-import { paletteOf } from './styles/palette.ts'
+import { palette } from './palette.ts'
+import { looks } from './looks.ts'
 
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
@@ -139,7 +140,6 @@ export const NOT_YET: readonly string[] = BLOCKS.map((b) => b.id).filter((id) =>
 /** The Culm UI kit in one shadcn style: components as blocks. Data only, no functions. A site registers one style; block ids stay `shadcn.<name>`. */
 export function makePlugin(style: StyleName = 'new-york'): Plugin {
   const own = inStyle(style)
-  const colours = paletteOf(style)
   return {
     name: '@culmjs/ui-shadcn',
     version: 1,
@@ -147,8 +147,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     runs: ['load', 'edit', 'build'],
     trust: 'declarative',
     settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style) },
-    styles: colours.styles,
-    looks: colours.looks,
+    styles: palette,
+    looks,
     allow: [
       { rule: 'tap-target', block: 'shadcn.button', part: '$root' },
       // no entry for the badge's link (22 px), the marker's link (20 px) and the breadcrumb's links (20 px): shadcn's own sizes, under the 24 px floor (FLOOR.tapSide) an allow cannot lower, so culm check reports them (gap tap-floor)

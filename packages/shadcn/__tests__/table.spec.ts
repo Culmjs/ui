@@ -181,7 +181,7 @@ test('editing a cell\'s words is no longer as inserted', () => {
 test('the looks name no colour but palette ones, and no hex', () => {
   for (const look of ['simple', 'full']) {
     for (const n of nodes(inserted('tb1', look))) {
-      for (const layer of [n.style?.base, n.style?.hover]) for (const col of [layer?.color, layer?.bg]) if (col !== undefined) assert.match(JSON.stringify(col), /^\{"style":"shadcn-[a-z0-9-]+"\}$/, `${n.id}`)
+      for (const layer of [n.style?.base, n.style?.hover]) for (const col of [layer?.color, layer?.bg]) if (col !== undefined) assert.match(JSON.stringify(col), /^\{"style":"shadcn-[a-z0-9-]+"(,"alpha":[0-9.]+)?\}$/, `${n.id}`)
     }
     assert.ok(!JSON.stringify(inserted('tb1', look)).includes('#'))
   }

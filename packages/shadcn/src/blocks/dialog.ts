@@ -1,5 +1,5 @@
-import type { BlockDef, Node, Setting } from '@culmjs/core'
-import { c, type Hex } from '../palette.ts'
+import type { BlockDef, Color, Node, Setting } from '@culmjs/core'
+import { c, ringOf, type Hex } from '../palette.ts'
 import { buttonKit } from './button.ts'
 import type { ButtonVariant } from '../styles/button.ts'
 import { fieldKit } from './field.ts'
@@ -62,6 +62,8 @@ export function dialogParts(style: StyleName) {
    * `maxHeight: 2000px` replaces the browser's own `max-height: calc(100% - 6px - 2em)`: shadcn's content has no max height and core has no `none` (decl.ts: a size), so the largest size stands in; the box grows with its content, as shadcn's does; content taller than 2,000 px is squeezed (shadcn's has no limit). `overflow: visible` replaces the browser's `auto` on a modal dialog, which put the alert dialog's media square 11 px off.
    * No `inset`, `move` or `margin`: the browser centres a modal dialog (`inset: 0; margin: auto`), which draws shadcn's fixed 50% and half-size lift to the pixel. With `top: 50%` instead (the first try) a dialog taller than half the screen is pushed up by the over-constrained `bottom: 0` (Chrome 159: 62 px at 390 x 300).
    */
+  const ring = v.edge === 'ring' ? ringOf(v.ring as 'card-ring') : undefined
+  const ringShadow = (color: Color) => [{ x: 0, y: 0, blur: 0, spread: 1, color }, ...(v.shadow === 'xl' ? shadowXl : [])]
   const layer = (name: string, inner: Node[], closedBy?: 'any', width = v.width): Node => ({
     id: 'panel',
     kind: 'column',
@@ -80,13 +82,14 @@ export function dialogParts(style: StyleName) {
         color: c(v.fg),
         ...(v.edge === 'border'
           ? { border: { width: 1, color: c('border') }, shadow: { style: 'shadcn-shadow-lg' } }
-          : { shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: c(v.ring) }, ...(v.shadow === 'xl' ? shadowXl : [])] }),
+          : { shadow: ringShadow(ring!.light) }),
         backdrop: v.backdrop,
         overflow: 'visible',
         opacity: 0,
         scale: 0.95,
         transition: { what: 'all', ms: v.ms, ease: 'out', opening: true },
       },
+      ...(ring?.dark ? { dark: { shadow: ringShadow(ring.dark) } } : {}),
       open: { opacity: 1, scale: 1 },
     },
     children: inner,

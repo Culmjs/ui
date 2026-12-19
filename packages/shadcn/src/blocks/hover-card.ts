@@ -1,5 +1,5 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
-import { c } from '../palette.ts'
+import { c, ringOf } from '../palette.ts'
 import { hoverCardValues } from '../styles/hover-card.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
@@ -15,7 +15,9 @@ export function hoverCardKit(style: StyleName): BlockDef {
   const text = (id: string, name: string, level: string, words: string, base: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base } })
   const tree = (side: Side, align: Align): Node => {
     const at = place(side, align, 4, true)
-    const ring = { x: 0, y: 0, blur: 0, spread: 1, color: c('card-ring') }
+    const rg = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
+    const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
+    const darkOf = (shadow: any[]) => (rg.dark ? { dark: { shadow: [{ ...ring, color: rg.dark }, ...shadow] } } : {})
     const shadow = shadowOf(v.shadow)
     return {
       id: 'root',
@@ -53,6 +55,7 @@ export function hoverCardKit(style: StyleName): BlockDef {
                   color: c('popover-foreground'),
                   ...(v.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow: [ring, ...shadow] }),
                 },
+                ...(v.edge === 'ring' ? darkOf(shadow) : {}),
               },
               children: [
                 text('title', 'Name', 'h4', '@nextjs', { size: 14, lineHeight: 20 / 14, weight: 600, margin: 0 }),

@@ -91,7 +91,7 @@ const rhea: DialogValues = {
   gap: 24,
   radius: 24,
   edge: 'ring',
-  ring: 'card-ring',
+  ring: 'card-ring-rhea',
   shadow: 'xl',
   backdrop: '#0000004d',
   ms: 100,

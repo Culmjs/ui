@@ -65,13 +65,13 @@ test('invalid: new-york draws its ring only on focus; nova and rhea draw it at r
 test('disabled: nova fills an input and a textarea input/50 (dark input/80) and a select not; rhea has no fill; new-york only fades', () => {
   const fill = (s: (typeof STYLES)[number], block: string) => styleOf(s, block, block === 'shadcn.field' ? 'text' : 'default', 'disabled')
   assert.deepEqual(fill('new-york', 'shadcn.input').base?.bg, '#00000000') // the control's own fill, not replaced
-  assert.deepEqual(fill('new-york', 'shadcn.input').dark?.bg, { style: 'shadcn-input-30' })
+  assert.deepEqual(fill('new-york', 'shadcn.input').dark?.bg, { style: 'shadcn-input', alpha: 0.3 })
   for (const b of ['shadcn.input', 'shadcn.textarea', 'shadcn.field']) {
-    assert.deepEqual(fill('nova', b).base?.bg, { style: 'shadcn-input-50' }, b)
-    assert.deepEqual(fill('nova', b).dark?.bg, { style: 'shadcn-input-80' }, b)
+    assert.deepEqual(fill('nova', b).base?.bg, { style: 'shadcn-input', alpha: 0.5 }, b)
+    assert.deepEqual(fill('nova', b).dark?.bg, { style: 'shadcn-input', alpha: 0.8 }, b)
   }
   assert.deepEqual(fill('nova', 'shadcn.native-select').base?.bg, '#00000000')
-  assert.deepEqual(fill('rhea', 'shadcn.input').base?.bg, { style: 'shadcn-input-50' }) // rhea's own fill, unchanged
+  assert.deepEqual(fill('rhea', 'shadcn.input').base?.bg, { style: 'shadcn-input', alpha: 0.5 }) // rhea's own fill, unchanged
   assert.equal(fill('rhea', 'shadcn.input').base?.opacity, 0.5)
 })
 

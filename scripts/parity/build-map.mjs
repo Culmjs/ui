@@ -330,16 +330,15 @@ for (const c of charts) {
 }
 // ---- themes
 // The 24 themes are Looks (packages/shadcn/src/looks.ts, values checked against shadcn's themes.ts by __tests__/themes.spec.ts and the gate: __browser__/exact-theme.<name>.spec.ts).
-// A Look sets the 32 palette colours; themes.ts also sets the chart (5) and sidebar (8) variables, which no palette colour holds (gap theme-chart-sidebar, core task 1.11), so a theme is partial until they are.
+// A Look sets the 32 palette colours: the 18 variables, tinted, and themes.ts's chart (5) and sidebar (8) variables (the opacity modifiers are `{ style, alpha }` refs, which freed the slots). So a theme that is a Look is `have`.
 const kitLookNames = new Set(kit.looks.map((l) => l.id.replace('shadcn-', '')))
-const themeGap = 'chart-1..5 and the sidebar variables of themes.ts are not held by the palette (gap theme-chart-sidebar, core 1.11)'
 for (const t of themes.baseColors) {
   const have = kitLookNames.has(t.name)
-  row({ shadcn: t.name, kind: 'theme', themeKind: 'base-colour', kitId: `shadcn-${t.name}`, status: have ? 'partial' : 'missing', look: have ? `shadcn-${t.name}` : null, settings: null, note: have ? `the Look sets the 32 palette colours (the 18 variables, their opacity entries and tinted) from this base colour, light and dark; ${themeGap}` : 'no Look' })
+  row({ shadcn: t.name, kind: 'theme', themeKind: 'base-colour', kitId: `shadcn-${t.name}`, status: have ? 'have' : 'missing', look: have ? `shadcn-${t.name}` : null, settings: null, note: have ? `the Look sets the 32 palette colours (the 18 variables, tinted, chart-1..5 and the 8 sidebar colours) from this base colour, light and dark` : 'no Look' })
 }
 for (const t of themes.colorThemes) {
   const have = kitLookNames.has(t.name)
-  row({ shadcn: t.name, kind: 'theme', themeKind: 'colour-theme', kitId: `shadcn-${t.name}`, status: have ? 'partial' : 'missing', look: have ? `shadcn-${t.name}` : null, settings: null, note: have ? `a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (${t.setsLight.length} variables in light, ${t.setsDark.length} in dark in themes.ts), all 32 palette colours set; ${themeGap}` : `a colour theme: sets ${t.setsLight.length} variables in light and ${t.setsDark.length} in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; no Look` })
+  row({ shadcn: t.name, kind: 'theme', themeKind: 'colour-theme', kitId: `shadcn-${t.name}`, status: have ? 'have' : 'missing', look: have ? `shadcn-${t.name}` : null, settings: null, note: have ? `a colour theme: the Look is the neutral base with the theme's primary, secondary and their foregrounds over it (${t.setsLight.length} variables in light, ${t.setsDark.length} in dark in themes.ts), all 32 palette colours set, the chart and sidebar colours included` : `a colour theme: sets ${t.setsLight.length} variables in light and ${t.setsDark.length} in dark (primary, secondary, chart-1..5, sidebar-primary) over a base colour; no Look` })
 }
 // ---- the Colors page: the Tailwind palettes of shadcn's /colors. The kit has no block for them; the docs site's Colors page draws the swatches from scripts/parity/tailwind-colors.json.
 for (const name of themes.legacyColorScales) row({ shadcn: name, kind: 'palette', kitId: null, status: 'not-applicable', look: null, settings: null, note: 'a Tailwind palette on shadcn\'s /colors page (11 steps, 50 to 950, each with hex, rgb, hsl and oklch): no kit block draws it; the docs site\'s Colors page does, from scripts/parity/tailwind-colors.json' })
@@ -773,7 +772,8 @@ function writeNames() {
   else console.log('rows whose flavours disagree on the style: 0')
   for (const r of rows) r.style = r.kind === 'preview' ? styleOf(r.styleNames) : null
   for (const r of rows) if (r.kind === 'component' || r.kind === 'ai-element') r.style = rows.filter((x) => x.kind === 'preview' && x.section === r.section && x.page === r.page).sort((a, b) => a.order - b.order)[0]?.style ?? null
-  for (const r of rows) if (r.status === 'have') r.builtIn = stylesBuilt(r.kitId)
+  // a theme is a Look, which every style carries (a swatch on the site, no frame)
+  for (const r of rows) if (r.status === 'have') r.builtIn = r.kind === 'theme' ? ['new-york', 'nova', 'rhea'] : stylesBuilt(r.kitId)
   const page = (slug, title) => ({ slug, title })
   const docPages = otherDocs.filter((d) => d.previews.length).map((d) => page(docSlug(d.url), d.title))
   const nav = [

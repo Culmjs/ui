@@ -68,6 +68,7 @@ const firstPreview = (r: Row) => rows.filter((x) => x.kind === 'preview' && x.se
 const frameOf = new Map<Row, string>() // row -> frame name
 const nearest = new Map<Row, string>() // a partial row's block and look, in words
 for (const r of rows) {
+  if (r.status === 'have' && r.kind === 'theme') continue // a Look: a swatch on the site, no frame
   if (r.status === 'have') {
     const key = r.kind === 'component' ? firstPreview(r)?.shadcn : r.shadcn
     const group = HAVE[key]
@@ -81,7 +82,7 @@ for (const r of rows) {
     frameOf.set(r, frameFor(`near-${r.kitId.replace('shadcn.', '')}-${look}`, { group: 'column', parts: [{ block: r.kitId, look }] }))
   }
 }
-for (const name of Object.keys(HAVE)) if (!rows.some((r) => r.status === 'have' && r.shadcn === name)) throw new Error(`scripts/parity-have.mts holds "${name}", which names.json does not mark have`)
+for (const name of Object.keys(HAVE)) if (!rows.some((r) => r.status === 'have' && r.kind !== 'theme' && r.shadcn === name)) throw new Error(`scripts/parity-have.mts holds "${name}", which names.json does not mark have`)
 for (const name of Object.keys(HAVE)) if (name.startsWith('near-')) throw new Error(`"${name}" would share a frame name with the nearest-block frames`)
 
 // ---------------------------------------------------------------- the Culm site of frames, one per style

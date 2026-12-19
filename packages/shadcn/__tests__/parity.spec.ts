@@ -47,7 +47,7 @@ test('parity: no two rows are the same cell', () => {
 })
 
 test('parity: a `have` row names a registered block and, when it names a look, a look that block has', () => {
-  for (const r of names.rows.filter((x) => x.status === 'have')) {
+  for (const r of names.rows.filter((x) => x.status === 'have' && x.kind !== 'theme')) { // a theme is a Look, not a block
     assert.ok(blocks.get(r.kitId ?? ''), `${who(r)} is have, but the plug-in registers no block "${r.kitId}"`)
     // the look is the one the block has in the style shadcn shows the row in (the toggle group's vertical look is Nova's and Rhea's: New York's toggle-group has no orientation)
     const b = (r.style === 'nova' || r.style === 'rhea' ? makePlugin(r.style).blocks! : ui.blocks!).find((x) => x.id === r.kitId)!
@@ -103,7 +103,7 @@ test('parity: one example name has one status and one kitId on every page it is 
 // Wave 2 n3: moved because the status of the drawer's, menubar's and navigation menu's rows moved (3 have, 18 partial: the drawer's six examples, the menubar's, the navigation menu's; missing to built) on top of t1's, s3's and n4's rows
 // Wave 2 t1: moved because the status of the slider's 8 rows (the page, demo and disabled to have, the other five to partial) and of the radio group's and the switch's 7 rows (partial to have) moved, on top of s3's and n4's rows
 // n3: the drawer's, menubar's and navigation menu's rows (missing to partial; the Rhea drawer demo is another drawer, so it is not have), on top of n5's: the trace, code-block and questionnaire rows, and questionnaire-animated, on top of e1's tabs, toggle and toggle-group
-const NAMES_SHA256 = '2675d553dfa6d32640b2940649c823d812e38047041f2268c133d9e7cd4563ec'
+const NAMES_SHA256 = '699b04fce637bc41030f37e6a55924390c02f99f24ffe85e978a817384cd96fc'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -111,7 +111,7 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 154, partial: 413, missing: 332, 'not-applicable': 36 }
+const BY_STATUS = { have: 178, partial: 389, missing: 332, 'not-applicable': 36 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
   preview: { have: 132, partial: 358, missing: 162 },
@@ -119,7 +119,7 @@ const BY_KIND_STATUS: Record<string, Record<string, number>> = {
   'ai-element': { missing: 21 },
   block: { missing: 27, 'not-applicable': 9 },
   chart: { missing: 70 },
-  theme: { partial: 24 }, // the 24 themes are Looks since W1.B; chart and sidebar colours keep each partial (gap theme-chart-sidebar)
+  theme: { have: 24 }, // the 24 themes are Looks since W1.B; they were partial while the palette held no chart or sidebar colour (gap theme-chart-sidebar, closed by the opacity refs)
   palette: { 'not-applicable': 26 }, // the Tailwind palettes of /colors: no kit block, the parity site draws them from scripts/parity/tailwind-colors.json
   style: { missing: 8 },
   font: { missing: 26 },
@@ -152,7 +152,7 @@ test('parity: every row has a place in nav (its section and page), and every pag
 const HAVE_BY_STYLE = { preview: { nova: 107, rhea: 18, 'new-york': 7 }, component: { nova: 22 } }
 const HAVE_MATCHING = 154 // the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card; W2 s3: typography, whose 13 examples are the same classes in every style; W2 n4: carousel, sonner and toast (15 rows); W3 e3: attachment, attachment-group, bubble, message; W2 t1: checkbox, radio-group, switch, slider), plus the New York rows
 const HAVE_OTHER_STYLE = 0
-const have = names.rows.filter((r) => r.status === 'have')
+const have = names.rows.filter((r) => r.status === 'have' && r.kind !== 'theme') // the 24 theme rows are have too (a Look each), counted by status below
 const matches = (r: Row) => r.style === null || (r.builtIn ?? []).includes(r.style)
 test('parity: every row has a style, and a built row lists the styles the kit draws it in', () => {
   for (const r of names.rows) {

@@ -1,5 +1,5 @@
 import type { BlockDef, Node, Setting, StateDecl, TriggerDo } from '@culmjs/core'
-import { c } from '../palette.ts'
+import { c, ringOf } from '../palette.ts'
 import { menuValues } from '../styles/dropdown-menu.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
@@ -79,7 +79,9 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
       : { id: id('x', row.text), kind: 'icon', name: 'Indicator', slot: {}, props: { name: 'check' }, style: { base: { ...common, size, width: px(size) }, when } }
   }
   const { hit, itemRow, shortcut } = menuItemParts(v.item, rowH, body, { bg: c('accent'), fg: c('accent-foreground') })
-  const ring = { x: 0, y: 0, blur: 0, spread: 1, color: c('card-ring') }
+  const rg = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
+  const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
+  const darkOf = (shadow: any[]) => (rg.dark ? { dark: { shadow: [{ ...ring, color: rg.dark }, ...shadow] } } : {})
   /** a menu panel: an anchored popover layer. `states` are the on-off and choice states of its check and radio items. */
   const panel = (rows: Row[], base: Decl, open: Decl, main: boolean, states: StateDecl[]): Node => {
     const lg = !main || v.shadow === 'lg'
@@ -103,6 +105,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
           ...(v.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow: [ring, ...shadow] }),
           transition: { what: 'all', ms: v.ms, ease: 'ease', opening: true },
         } as Decl,
+        ...(v.edge === 'ring' ? darkOf(shadow) : {}),
         open,
       },
       children: rows.map((r, i) => row(r, rows[i + 1], main)),
