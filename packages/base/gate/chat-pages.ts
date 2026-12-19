@@ -14,7 +14,7 @@ const noteOf = (page: string) => {
 export const EXTRAS: Record<string, Record<string, string[]>> = {}
 const entry = (page: string, file: string, opts: Restyle, css?: string): PageEntry => ({
   note: noteOf(page),
-  file,
+  source: file,
   ...(css ? { css } : {}),
   page: (of, head, nyOf) => {
     const seen: Record<string, Set<string>> = {}

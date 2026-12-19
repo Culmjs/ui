@@ -73,3 +73,5 @@ test('the row hover is in the pixels: without it the hover cells are over the ga
   assert.ok(cells.filter((c) => c.state === 'rest').every((c) => c.over === 0), line(cells))
   assert.ok(cells.filter((c) => c.state === 'hover').every((c) => c.over > 10), line(cells))
 })
+
+test.todo("gap table-row-expanded: every TableRow carries `has-aria-expanded:bg-muted/50` (a row that holds an open trigger takes the hover fill, as in the table-actions example); core's `has` is a compile-time match on a direct child's or sibling's kind, not a runtime descendant state, so a row never takes it. No cell of this page has a trigger in a row, so no pixel shows it")

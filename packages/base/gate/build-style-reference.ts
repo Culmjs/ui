@@ -232,12 +232,20 @@ export function readSource(file: string, opts: { strict?: boolean } = {}): Sourc
 
 // ---------- expansion ----------
 type Tools = { rules: Map<string, string>; merge: (s: string) => string; dropped: Set<string> }
+/** Where cn() and the site's css differ: the site applies a style rule as css, where `leading-snug text-sm` keeps the 1.375 line (text-sm's own line height defers to --tw-leading), but tailwind-merge lets the later `text-sm` drop `leading-snug`. A bare `leading-*` written before a bare text size in one rule is moved last, so the merge keeps it (today only `.cn-field-title`, nova and rhea). The site wins: the reference is what shadcn's site draws. */
+const SIZE = /^text-(xs|sm|base|lg|xl|\d+xl)$/
+function siteOrder(rule: string): string {
+  const toks = rule.split(/\s+/).filter(Boolean)
+  const lead = toks.findIndex((x) => /^leading-/.test(x))
+  if (lead < 0 || !toks.some((x, i) => i > lead && SIZE.test(x))) return rule // only a leading-* written before a text size conflicts
+  return [...toks.filter((x) => !/^leading-/.test(x)), ...toks.filter((x) => /^leading-/.test(x))].join(' ')
+}
 /** Replace each `cn-*` name by its @apply list. A name with no rule is dropped when it is a known hook and refused otherwise. */
 export function expand(classes: string, t: Tools): string {
   const out: string[] = []
   for (const tok of classes.split(/\s+/).filter(Boolean)) {
     if (!tok.startsWith('cn-')) out.push(tok)
-    else if (t.rules.has(tok)) out.push(t.rules.get(tok)!)
+    else if (t.rules.has(tok)) out.push(siteOrder(t.rules.get(tok)!))
     else if (HOOKS.has(tok)) t.dropped.add(tok)
     else throw new Error(`${tok} has no rule in the style and is not a known hook`)
   }
@@ -318,8 +326,8 @@ export type Page = (of: (component: string) => Classes, head: string, nyOf: (com
 const buttonOf = (of: (c: string) => Classes, variant: string, size: string, label: string) =>
   `<button data-slot="button" class="${of('button').variant(variant, size)}">${label}</button>`
 
-/** `file`: the component whose source the head names, when the page's name is not its own (attachment-sizes is attachment.tsx). `css`: a file of reference/shadcn with utilities the page's classes need (shimmer), added to the check only. */
-export type PageEntry = { note: string; page: Page; file?: string; css?: string }
+/** `source`: the component whose source the page reads, when the kit block is a part of it or the page's name is not its own (field-text and field-separator are parts of field; attachment-sizes is attachment.tsx). `from`: the first line of the head comment, for a page that is not read from a Base source (typography). `css`: a file of reference/shadcn with utilities the page's classes need (shimmer), added to the check only. */
+export type PageEntry = { note: string; page: Page; source?: string; from?: string; css?: string }
 export const PAGES: Record<string, PageEntry> = {
   button: {
     note: 'Children 1-6 are the variants at size default, 7-14 the sizes at variant default.',
@@ -477,6 +485,98 @@ ${cell(3, ' data-invalid="true"', ' aria-invalid="true"')}
 }
 
 
+// ---------- the table, and the text parts of a Field (field-text, field-separator): the cells are the new-york pages' (table.html, field-parts.html) ----------
+const INVOICES: [string, string, string, string][] = [['INV001', 'Paid', 'Credit Card', '$250.00'], ['INV002', 'Pending', 'PayPal', '$150.00'], ['INV003', 'Unpaid', 'Bank Transfer', '$350.00']]
+PAGES.table = {
+  note: `table-demo.tsx with its first three invoices (the demo's \`w-[100px]\` on the first head, \`text-right\` on the last head and cell of a row, \`font-medium\` on the first cell).
+     Children of the column, in order: 1 header and three rows; 2 the same with a caption and a footer (Total, colSpan 3, and $750.00); 3 the first with its second row data-state="selected". The hover cell of the gate is the second row of child 1.`,
+  page: (of, head) => {
+    const t = of('table')
+    const part = (tag: string, slot: string, inner: string, extra = '', merged?: string) => `<${tag} data-slot="${slot}"${extra} class="${merged ?? t.slot(slot)}">${inner}</${tag}>`
+    const row = (inner: string, selected = false) => part('tr', 'table-row', inner, selected ? ' data-state="selected"' : '')
+    const th = (words: string, extra = '') => part('th', 'table-head', words, '', extra ? t.merge(t.slot('table-head'), extra) : undefined)
+    const td = (words: string, extra = '', attrs = '') => part('td', 'table-cell', words, attrs, extra ? t.merge(t.slot('table-cell'), extra) : undefined)
+    const header = part('thead', 'table-header', row(`${th('Invoice', 'w-[100px]')}${th('Status')}${th('Method')}${th('Amount', 'text-right')}`))
+    const body = (selected: boolean) =>
+      part('tbody', 'table-body', INVOICES.map(([a, b, m, n], i) => row(`${td(a, 'font-medium')}${td(b)}${td(m)}${td(n, 'text-right')}`, selected && i === 1)).join(''))
+    const footer = part('tfoot', 'table-footer', row(`${td('Total', '', ' colspan="3"')}${td('$750.00', 'text-right')}`))
+    const caption = part('caption', 'table-caption', 'A list of your recent invoices.')
+    const table = (inner: string) => part('div', 'table-container', `<table data-slot="table" class="${t.slot('table')}">${inner}</table>`)
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    ${table(header + body(false))}
+    ${table(caption + header + body(false) + footer)}
+    ${table(header + body(true))}
+  </div>
+</main>
+`
+  },
+}
+
+
+const SEP = (of: (c: string) => Classes, f: Classes, content: boolean) => {
+  // FieldSeparator: the Separator inside it takes `absolute inset-0 top-1/2` over its own classes (separator.tsx, Base UI: data-horizontal)
+  const line = `<div data-slot="separator" role="none" data-orientation="horizontal" data-horizontal class="${f.merge(of('separator').slot('separator'), 'absolute inset-0 top-1/2')}"></div>`
+  const label = content ? `<span class="${f.slot('field-separator-content')}" data-slot="field-separator-content">Or continue with</span>` : ''
+  return `<div data-slot="field-separator" data-content="${content}" class="${f.slot('field-separator')}">${line}${label}</div>`
+}
+PAGES['field-text'] = {
+  source: 'field',
+  note: `The text parts of field.tsx, each in a flex-col wrapper with what the part's margin reads from its siblings (the legend's mb, the description's -mt-1.5 after a legend and -mt-1 as the second to last child).
+     Children of the column: 1 a legend (variant legend) and a title; 2 a legend (variant label) and a title; 3 a title; 4 a description; 5 a legend and a description; 6 a description and a title; 7 a FieldError. Two parts share data-slot="field-label": FieldLabel, then FieldTitle (the second).`,
+  page: (of, head) => {
+    const f = of('field')
+    const legend = (variant: string) => `<legend data-slot="field-legend" data-variant="${variant}" class="${f.slot('field-legend')}">Address</legend>`
+    const title = (words: string) => `<div data-slot="field-label" class="${f.slot('field-label', 1)}">${words}</div>`
+    const description = `<p data-slot="field-description" class="${f.slot('field-description')}">Choose how we reach you.</p>`
+    const wrap = (...parts: string[]) => `    <div class="flex flex-col">${parts.join('')}</div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${wrap(legend('legend'), title('Street'))}
+${wrap(legend('label'), title('Street'))}
+${wrap(title('Notifications'))}
+${wrap(description)}
+${wrap(legend('legend'), description)}
+${wrap(description, title('Notifications'))}
+    <div role="alert" data-slot="field-error" class="${f.slot('field-error')}">Name is required.</div>
+  </div>
+</main>
+`
+  },
+}
+PAGES['field-separator'] = {
+  source: 'field',
+  note: `FieldSeparator of field.tsx (with its Separator) between two titles in a FieldGroup, whose gap is the style's (the separator pulls 8 px off each neighbour's gap).
+     Children of the column: 1 a group with a plain separator; 2 a group with a separator holding "Or continue with". Two parts share data-slot="field-label": FieldLabel, then FieldTitle (the second).`,
+  page: (of, head) => {
+    const f = of('field')
+    const title = (words: string) => `<div data-slot="field-label" class="${f.slot('field-label', 1)}">${words}</div>`
+    const group = (content: boolean) => `    <div data-slot="field-group" class="${f.slot('field-group')}">${title('First')}${SEP(of, f, content)}${title('Second')}</div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-6 p-6">
+${group(false)}
+${group(true)}
+  </div>
+</main>
+`
+  },
+}
+
+
+// ---------- typography: the examples' classes, verbatim in every style ----------
+// apps/v4/registry/new-york-v4/examples/typography-*.tsx is the only place shadcn's typography lives (the docs of the Base, Radix and Aria flavours preview the same examples under base-nova, radix-nova, aria-nova, and `__index__.tsx` lists them under new-york-v4 only):
+// no `cn-*` name, no style rule rewrites them, so a style's page is New York's page. The cells are New York's four pages.
+const TYPOGRAPHY_NOTE = 'The same cells as the new-york page of this name (the examples have no cn-* name: no style rewrites their classes).'
+for (const name of ['typography', 'typography-body', 'typography-text', 'typography-run'])
+  PAGES[name] = {
+    from: `shadcn-ui/ui apps/v4/registry/new-york-v4/examples/typography-*.tsx at ${PIN}: the class strings of the examples, verbatim, copied from gate/reference/shadcn/${name}.html (the one place they live).`,
+    note: TYPOGRAPHY_NOTE,
+    page: (_of, head) => `${head}\n${readFileSync(join(REFERENCE, 'shadcn', `${name}.html`), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '')}`,
+  }
+
 // ---------- the accordion (Base UI: data-open / data-closed, two chevrons swapped by aria-expanded) ----------
 const ACC_ITEMS = [
   ['What is included?', 'Everything on the plan, with no extra fees.'],
@@ -547,8 +647,8 @@ export async function build(style: RefStyle, component: string, opts: { src: str
   if (!entry) throw new Error(`no page recipe for ${component}: add one to PAGES`)
   const rules = parseStyle(readFileSync(join(registry, `styles/style-${style}.css`), 'utf8'))
   const tools: Tools = { rules, merge: await twMergeOf(), dropped: new Set() }
-  const source = `bases/${flavour}/ui/${entry.file ?? component}.tsx`
-  const head = `<!-- shadcn-ui/ui apps/v4/registry/${source} at ${PIN}: each class string with every cn-* name replaced by its @apply list from registry/styles/style-${style}.css, merged as cn() merges (tailwind-merge).
+  const source = `bases/${flavour}/ui/${entry.source ?? component}.tsx`
+  const head = `<!-- ${entry.from ?? `shadcn-ui/ui apps/v4/registry/${source} at ${PIN}: each class string with every cn-* name replaced by its @apply list from registry/styles/style-${style}.css, merged as cn() merges (tailwind-merge).`}
      ${entry.note}
      Made by gate/build-style-reference.ts; do not edit by hand. -->`
   const html = entry.page((name) => classesOf(readSource(join(registry, `bases/${flavour}/ui/${name}.tsx`)), tools), head, (name) => classesOf(readSource(join(registry, `new-york-v4/ui/${name}.tsx`)), { ...tools, merge: (x) => x })) // unmerged: a New York page keeps a class tailwind-merge would drop (min-w-0 beside min-w-40), and the page's own additions are what is left over

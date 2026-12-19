@@ -13,7 +13,7 @@ import { buildReference, gate, MAX_OVER, openPage, type Cell, type State } from 
 
 // The exact specs of a style other than New York: the kit's build for the style against the style's reference page (packages/base/gate/reference/shadcn-<style>/),
 // the same cells, widths and limit as the New York specs (exact-button.spec.ts, exact-card.spec.ts). One thin spec file per style and block calls these.
-const REF = (style: string) => new URL(`../../base/gate/reference/shadcn-${style}/`, import.meta.url)
+const REF = (style: string) => new URL(`../../base/gate/reference/${style === 'new-york' ? 'shadcn' : `shadcn-${style}`}/`, import.meta.url)
 const refPage = (style: string, name: string) => buildReference(readFileSync(new URL(`${name}.html`, REF(style)), 'utf8'), readFileSync(new URL('theme.css', REF(style)), 'utf8'))
 
 const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link']
@@ -564,4 +564,197 @@ export function accordionSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
       assert.equal(cells.length, 18)
       assert.deepEqual(fails(cells, (x) => gap(name, x), `${style} accordion ${name}`), [])
     })
+}
+
+// ---------- the table, and the text parts of a Field (field-text, field-separator) ----------
+const insertOk = (registry: ReturnType<typeof createRegistry>, block: string, lookId: string, id: string, text?: string): Node => {
+  const r = insertBlock(registry, block, lookId, id)
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  if (text === undefined) return r.root
+  const s = applySetting(registry, r.root, 'text', text)
+  assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+  return s.root
+}
+
+/** table.html: 1 a header and three rows, 2 the same with a caption and a footer, 3 the first with its second row selected. The hover cell is the second row of child 1. `gap`: pinned cells (none for Nova and Rhea: the table is New York's). */
+export function tableSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  for (const t of opts.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = opts.gap ?? (() => undefined)
+  const COMPOSITIONS: { name: string; look: string; selected?: string }[] = [
+    { name: 'header and three rows', look: 'simple' },
+    { name: 'with a footer and a caption', look: 'full' },
+    { name: 'with the second row selected', look: 'simple', selected: '2' },
+  ]
+  let reference: string
+  before(async () => {
+    reference = await refPage(style, 'table')
+  })
+  const culmPage = (drop?: (n: Node) => void): string => {
+    const site = emptySite('Ada', look)
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24, gap: 16, align: 'start' } }
+    root.children = COMPOSITIONS.map((c, i) => {
+      let n = insertOk(registry, 'shadcn.table', c.look, `tb${i + 1}`)
+      if (c.selected) {
+        const s = applySetting(registry, n, 'selected', c.selected)
+        assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+        n = s.root
+      }
+      if (i === 0) drop?.(n)
+      return n
+    })
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  for (const [i, c] of COMPOSITIONS.entries())
+    test(`${style} shadcn.table ${c.name} matches shadcn in every cell, the second row hovered`, { timeout: 180_000 }, async () => {
+      const cells = await gate({ reference, culm: culmPage(), selector: nth(i + 1), states: ['rest', 'hover'] })
+      assert.equal(cells.length, 12) // 3 widths x 2 schemes x 2 states
+      assert.deepEqual(fails(cells, (x) => gap(c.name, x), `${style} table ${c.name}`), [])
+    })
+  // the hover layer is what the hover cells compare: without it on the second row the hover cells are over the gate (the rest cells stay exact)
+  test(`${style} shadcn.table: the row hover is in the pixels (without it the hover cells are over the gate)`, { timeout: 180_000 }, async () => {
+    const cells = await gate({ reference, culm: culmPage((n) => delete n.children![0].children![1].style!.hover), selector: nth(1), states: ['rest', 'hover'] })
+    assert.ok(cells.filter((x) => x.state === 'rest').every((x) => x.over <= MAX_OVER), 'rest')
+    assert.ok(cells.filter((x) => x.state === 'hover').every((x) => x.over > MAX_OVER), 'hover')
+  })
+}
+
+// the page of the text parts: a flex-col wrapper per cell (gap 0, as the reference's), or the part itself
+const wrap = (id: string, ...kids: Node[]): Node => ({ id, kind: 'column', name: 'Wrap', slot: {}, style: { base: { gap: 0 } }, children: kids })
+const textPage = (registry: ReturnType<typeof createRegistry>, look: Parameters<typeof emptySite>[1], cells: Node[], gap: number): string => {
+  const site = emptySite('Ada', look)
+  const root = site.pages[0].root
+  root.style = { base: { padding: 24, gap } }
+  root.children = cells
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+  return compiled.html
+}
+
+/** field-text.html: 1 a legend and a title, 2 a legend (label) and a title, 3 a title, 4 a description, 5 a legend and a description, 6 a description and a title, 7 an error. */
+export function fieldTextSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  for (const t of opts.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = opts.gap ?? (() => undefined)
+  const p = (id: string, lk: string, text?: string) => insertOk(registry, 'shadcn.field-text', lk, id, text)
+  const CELLS: [string, () => Node][] = [
+    ['legend and a title', () => wrap('c1', p('c1a', 'legend', 'Address'), p('c1b', 'title', 'Street'))],
+    ['legend (label variant) and a title', () => wrap('c2', p('c2a', 'legend-label', 'Address'), p('c2b', 'title', 'Street'))],
+    ['title', () => wrap('c3', p('c3a', 'title', 'Notifications'))],
+    ['description', () => wrap('c4', p('c4a', 'description'))],
+    ['description after a legend', () => wrap('c5', p('c5a', 'legend', 'Address'), p('c5b', 'description-after-legend'))],
+    ['description above a control (second to last)', () => wrap('c6', p('c6a', 'description-above-control'), p('c6b', 'title', 'Notifications'))],
+    ['error', () => p('c7', 'error')],
+  ]
+  let reference: string
+  let page: string
+  before(async () => {
+    reference = await refPage(style, 'field-text')
+    page = textPage(registry, look, CELLS.map(([, make]) => make()), 16)
+  })
+  for (const [i, [name]] of CELLS.entries())
+    test(`${style} shadcn.field-text ${name} matches shadcn in every cell`, { timeout: 180_000 }, async () => {
+      const cells = await gate({ reference, culm: page, selector: nth(i + 1), states: ['rest'] })
+      assert.equal(cells.length, 6) // 3 widths x 2 schemes
+      assert.deepEqual(fails(cells, (x) => gap(name, x), `${style} field-text ${name}`), [])
+    })
+}
+
+/** field-separator.html: 1 a group of two titles with a plain separator, 2 the same with content. The group is the style's FieldGroup gap (`groupGap`: field-layout is not converted, so the page makes its own column). */
+export function fieldSeparatorSuite(style: StyleName, opts: { groupGap: number; gap?: Gap; todos?: string[] }) {
+  for (const t of opts.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = opts.gap ?? (() => undefined)
+  const group = (n: number, lk: string): Node => ({
+    id: `g${n}`,
+    kind: 'column',
+    name: 'Group',
+    slot: {},
+    style: { base: { gap: opts.groupGap } },
+    children: [insertOk(registry, 'shadcn.field-text', 'title', `g${n}a`, 'First'), insertOk(registry, 'shadcn.field-separator', lk, `g${n}b`), insertOk(registry, 'shadcn.field-text', 'title', `g${n}c`, 'Second')],
+  })
+  const CELLS: [string, string][] = [['a plain separator between two titles', 'line'], ['a separator with content between two titles', 'with-content']]
+  let reference: string
+  let page: string
+  before(async () => {
+    reference = await refPage(style, 'field-separator')
+    page = textPage(registry, look, CELLS.map(([, lk], i) => group(i + 1, lk)), 24)
+  })
+  for (const [i, [name]] of CELLS.entries())
+    test(`${style} shadcn.field-separator ${name} matches shadcn in every cell`, { timeout: 180_000 }, async () => {
+      const cells = await gate({ reference, culm: page, selector: nth(i + 1), states: ['rest'] })
+      assert.equal(cells.length, 6)
+      assert.deepEqual(fails(cells, (x) => gap(name, x), `${style} field-separator ${name}`), [])
+    })
+}
+
+/** typography.html, typography-body.html, typography-text.html and typography-run.html: New York's four pages, copied to the style (the examples' classes are the same in every style). */
+export function typographySuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
+  for (const t of opts.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = opts.gap ?? (() => undefined)
+  const block = (id: string, lookId: string, settings: [string, string][] = []): Node => {
+    let n = insertOk(registry, 'shadcn.typography', lookId, id)
+    for (const [k, v] of settings) {
+      const s = applySetting(registry, n, k, v)
+      assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+      n = s.root
+    }
+    return n
+  }
+  // the page of a reference file: a column with padding 24 and gap 16, one child per example
+  const culmPage = (kids: Node[][]): string => {
+    const site = emptySite('Ada', look)
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24, gap: 16 } }
+    root.children = kids.map((blocks, i) => (blocks.length === 1 ? blocks[0] : { id: `h${i}`, kind: 'box', name: 'Wrap', slot: {}, children: blocks }))
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  const PAGES: { file: string; names: string[]; kids: () => Node[][] }[] = [
+    { file: 'typography', names: ['h1', 'h2', 'h3', 'h4'], kids: () => ['h1', 'h2', 'h3', 'h4'].map((l) => [block(`t${l}`, l)]) },
+    { file: 'typography-body', names: ['p', 'blockquote', 'list', 'inline code'], kids: () => ['p', 'blockquote', 'list', 'code'].map((l) => [block(`t${l}`, l)]) },
+    {
+      file: 'typography-text',
+      names: ['lead', 'large', 'small', 'muted', 'table', 'p after a paragraph'],
+      kids: () => [
+        ...['lead', 'large', 'small', 'muted', 'table'].map((l) => [block(`t${l}`, l)]),
+        [block('tp1', 'p', [['text', 'The king, seeing how much happier his subjects were, realized the error of his ways and repealed the joke tax.']]), block('tp2', 'p', [['text', 'The moral of the story is: never underestimate the power of a good laugh and always be careful of bad ideas.'], ['spaced', 'yes']])],
+      ],
+    },
+    { file: 'typography-run', names: ['a paragraph with inline code'], kids: () => [[block('tw', 'p-with-code')]] },
+  ]
+  for (const p of PAGES) {
+    let reference: string
+    let page: string
+    before(async () => {
+      reference = await refPage(style, p.file)
+      page = culmPage(p.kids())
+    })
+    for (const [i, name] of p.names.entries()) {
+      // the second paragraph of the last child is the clip of the `spaced` composition
+      const selector = name === 'p after a paragraph' ? `${nth(i + 1)} > :nth-child(2)` : nth(i + 1)
+      test(`${style} shadcn.typography ${name} matches shadcn in every cell`, { timeout: 180_000 }, async () => {
+        const cells = await gate({ reference, culm: page, selector, states: ['rest'] })
+        assert.equal(cells.length, 6) // 3 widths x 2 schemes
+        assert.deepEqual(fails(cells, (x) => gap(name, x), `${style} typography ${name}`), [])
+      })
+    }
+  }
 }
