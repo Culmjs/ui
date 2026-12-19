@@ -1,6 +1,7 @@
 import test, { before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,7 +11,7 @@ import type { Node } from '@culmjs/core'
 import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 import { PHOTO } from './photo.ts'
-import { buildReference, gate, MAX_OVER, openPage, type Cell, type State } from '@culmjs/ui-base'
+import { buildReference, compare, gate, MAX_OVER, openPage, type Cell, type State } from '@culmjs/ui-base'
 
 // The exact specs of a style other than New York: the kit's build for the style against the style's reference page (packages/base/gate/reference/shadcn-<style>/),
 // the same cells, widths and limit as the New York specs (exact-button.spec.ts, exact-card.spec.ts). One thin spec file per style and block calls these.
@@ -55,9 +56,9 @@ async function withPage(html: string, width: number, run: (page: Awaited<ReturnT
 
 
 /** `gap`: the cells core cannot draw in this style (each has a `test.todo`, a SOURCE.md bullet and a README mark): they are measured against their pinned count, not dropped. */
-export function buttonSuite(style: StyleName, opts: { gap?: Gap; defaultHeight: number; todos?: string[] }) {
-  // a node has no outline decl: the browser's own focus outline is removed on both pages (gap outline-none)
-  const bare = noOutline
+export function buttonSuite(style: StyleName, opts: { gap?: Gap; defaultHeight: number; todos?: string[]; keepOutline?: boolean }) {
+  // New York has no outline decl in its focus layer, so the browser's own shows over the ring and the spec removes it on both pages (gap outline-none); Nova and Rhea write `outline: 'none'`, so their focus cells are measured with the outline kept: a regression to core's 2 px outline is seen
+  const bare = opts.keepOutline ? (h: string) => h : noOutline
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
@@ -758,6 +759,504 @@ export function typographySuite(style: StyleName, opts: { gap?: Gap; todos?: str
       })
     }
   }
+}
+
+// ---------- the input group: input-group.html and input-group-blocks.html ----------
+/** `gap(name, cell)`: the pinned count of a cell by its name (the names of the tests below), or `undefined`. */
+export type NamedGap = (name: string, cell: Cell) => Pin
+export function inputGroupSuite(style: StyleName, opts: { gap?: NamedGap; todos?: string[] } = {}) {
+  for (const t of opts.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = opts.gap ?? (() => undefined)
+  // input-group.html: children 1 addon at the start and input, 2 input and button at the end, 3 the first disabled, 4 the first invalid. input-group-blocks.html: 1 a block-start addon over an input, 2 an input over a block-end addon, 3 a group holding a textarea, 4 an icon addon and an input
+  const box = (n: number) => `main > div > div:nth-of-type(${n}), main form > div:nth-of-type(${n})`
+  const button = `main > div > div:nth-of-type(2) button, main form > div:nth-of-type(2) button`
+  const GROUP = box(1)
+  const INPUT = 'main > div > div:nth-of-type(1) input, main form > div:nth-of-type(1) input'
+  let ref: string, blocks: string
+  before(async () => {
+    ;[ref, blocks] = await Promise.all([refPage(style, 'input-group'), refPage(style, 'input-group-blocks')])
+  })
+  function group(id: string, groupLook: string, settings: [string, string | boolean][] = []): Node {
+    const r = insertBlock(registry, 'shadcn.input-group', groupLook, id)
+    assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+    let root = r.root
+    for (const [k, v] of settings) {
+      const s = applySetting(registry, root, k, v)
+      assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+      root = s.root
+    }
+    return root
+  }
+  // the groups in a form on a page with `centreMaxWidth` (every `culm init` site has it): only then do a field's height and padding reach its control
+  function culmPage(groups: Node[]): string {
+    const site = emptySite('Ada', look)
+    site.centreMaxWidth = true
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24 } }
+    const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
+    assert.ok(f.ok)
+    f.root.style = { base: { gap: 16 } }
+    f.root.children = groups
+    root.children = [f.root]
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  const BLANK: [string, string][] = [['placeholder', ' ']]
+  const mainPage = () => culmPage([group('g1', 'start', BLANK), group('g2', 'end', BLANK), group('g3', 'start', [...BLANK, ['disabled', true]]), group('g4', 'start', [...BLANK, ['invalid', true]])])
+  const blocksPage = () => culmPage([group('g1', 'block-start'), group('g2', 'block-end'), group('g3', 'textarea'), group('g4', 'icon')])
+  // the outline and the caret removed from both pages (outline-none); the blocks page also hides the placeholders, so the gate measures the boxes (the font floor and the placeholder colour are the input gaps), and a core textarea has three rows (textarea-rows), so the Culm one is 64 px
+  const CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
+  const BLOCKS_CSS = `${CSS}input::placeholder,textarea::placeholder{color:transparent!important}`
+  const withCss = (html: string, css: string) => html.replace('</head>', `<style>${css}</style></head>`)
+  const run = (reference: string, culm: string, css: string, selector: string, states: State[], culmCss = '') => gate({ reference: withCss(reference, css), culm: withCss(culm, css + culmCss), selector, states })
+  const CASES: [string, number, State[]][] = [
+    ['start', 1, ['rest', 'hover']],
+    ['end', 2, ['rest', 'hover']],
+    ['disabled', 3, ['rest']],
+    ['invalid', 4, ['rest']],
+  ]
+  for (const [name, n, states] of CASES)
+    test(`${style} shadcn.input-group ${name} matches shadcn in ${states.length === 1 ? 'its rest cell' : 'every cell'}`, { timeout: 180_000 }, async (t) => {
+      const cells = await run(ref, mainPage(), CSS, box(n), states)
+      assert.equal(cells.length, 6 * states.length)
+      t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
+      assert.deepEqual(fails(cells, (c) => gap(name, c), `${style} input-group ${name}`), [])
+    })
+  test(`${style} shadcn.input-group button matches shadcn's InputGroupButton in every cell`, { timeout: 180_000 }, async (t) => {
+    const cells = await run(ref, mainPage(), CSS, button, ['rest', 'hover', 'focus-visible'])
+    assert.equal(cells.length, 18)
+    t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
+    assert.deepEqual(fails(cells, (c) => gap('button', c), `${style} input-group button`), [])
+  })
+  const BLOCK_CASES: [string, number][] = [['block-start', 1], ['block-end', 2], ['textarea', 3], ['icon', 4]]
+  for (const [name, n] of BLOCK_CASES)
+    test(`${style} shadcn.input-group ${name} (input-group-blocks.html) matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
+      const cells = await run(blocks, blocksPage(), BLOCKS_CSS, box(n), ['rest', 'hover'], 'form textarea{height:64px!important}')
+      assert.equal(cells.length, 12)
+      t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
+      assert.deepEqual(fails(cells, (c) => gap(name, c), `${style} input-group ${name}`), [])
+    })
+
+  // The group's ring when its input has focus: the gate focuses the element it clips, and a group cannot be focused, so this test focuses the input and clips the group.
+  async function focusedGroup(): Promise<Cell[]> {
+    const reference = withCss(ref, CSS)
+    const culm = withCss(mainPage(), CSS)
+    const dir = mkdtempSync(join(tmpdir(), 'culm-group-focus-'))
+    writeFileSync(join(dir, 'reference.html'), reference)
+    writeFileSync(join(dir, 'culm.html'), culm)
+    const page = await openPage('about:blank', 1280, 900)
+    const cells: Cell[] = []
+    try {
+      const shots = new Map<string, string>()
+      for (const width of [1280, 834, 390]) {
+        for (const file of ['reference', 'culm']) {
+          await page.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false })
+          await page.send('Page.navigate', { url: pathToFileURL(join(dir, `${file}.html`)).href })
+          for (let i = 0; i < 200 && !(await page.eval<boolean>("document.readyState === 'complete'")); i++) await new Promise((r) => setTimeout(r, 25))
+          for (const scheme of ['light', 'dark'] as const) {
+            await page.setScheme(scheme)
+            await page.eval('document.activeElement && document.activeElement.blur()')
+            await page.focusVisible(INPUT)
+            await new Promise((r) => setTimeout(r, 400))
+            const r = await page.eval<{ x: number; y: number; w: number; h: number }>(`(() => { const b = document.querySelector(${JSON.stringify(GROUP)}).getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height } })()`)
+            const x = Math.max(0, Math.floor(r.x) - 6)
+            const y = Math.max(0, Math.floor(r.y) - 6)
+            shots.set(`${width}|${file}|${scheme}`, await page.shot({ x, y, width: Math.ceil(r.x + r.w) + 6 - x, height: Math.ceil(r.y + r.h) + 6 - y }))
+          }
+        }
+        for (const scheme of ['light', 'dark'] as const)
+          cells.push({ width, scheme, state: 'focus-visible', over: (await compare(page, shots.get(`${width}|reference|${scheme}`)!, shots.get(`${width}|culm|${scheme}`)!)).over })
+      }
+    } finally {
+      await page.close()
+      rmSync(dir, { recursive: true, force: true })
+    }
+    return cells
+  }
+  test(`${style} shadcn.input-group with the input focused: the group takes its ring (border-ring and ring-3), as shadcn's has-[:focus-visible] does`, { timeout: 180_000 }, async (t) => {
+    const cells = await focusedGroup()
+    assert.equal(cells.length, 6)
+    t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
+    assert.deepEqual(fails(cells, (c) => gap('group-focus', c), `${style} input-group group-focus`), [])
+  })
+}
+
+// ---------- the form: its submit (button.html's first button) and a failed field with its error (form.html) ----------
+export function formSuite(style: StyleName, opts: { gap?: NamedGap; todos?: string[]; errorGap: number; keepOutline?: boolean } = { errorGap: 12 }) {
+  for (const t of opts.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = opts.gap ?? (() => undefined)
+  // shadcn's form.tsx is react-hook-form's context (FormItem is a grid, FormLabel a Label): it has no look of its own to measure. What the Culm form holds that is shadcn's is its submit button, `shadcn.button` default, and its fields (exact-field specs).
+  const SUBMIT = 'main > div > button:nth-child(1), form button[type=submit]'
+  const WHOLE = 'main > div > div:nth-child(1), main form > div'
+  const ERROR = 'main > div > div > div[role=alert], main form > div > p'
+  const CONTROL = 'main > div > div > input, main form input[name=email]'
+  // the reference's label to control gap is the style's Field gap and core fixes 4 px (field-label-gap): the whole field is compared with the label gap set to 4 px and the 12 (or 8) px to the error kept
+  const GAP_4 = `[data-slot=field]{gap:4px!important}[data-slot=field-error]{margin-top:${opts.errorGap - 4}px!important}`
+  let button: string, failed: string
+  before(async () => {
+    ;[button, failed] = await Promise.all([refPage(style, 'button'), refPage(style, 'form')])
+  })
+  const bare = opts.keepOutline ? (h: string) => h : noOutline
+  // The form with the submit alone in it: the fields above the submit are 59.25 px tall (a 19.25 px label, 4 px and a 36 px control), which puts the submit on a fraction of a pixel and makes its clip a pixel taller than the reference's. The fields are the field block's, measured in the field specs; the layout between them is the form's own (a 12 px gap), which shadcn's form does not have.
+  function submitPage(formLook: string): string {
+    const site = emptySite('Ada', look)
+    site.centreMaxWidth = true
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24 } }
+    const f = insertBlock(registry, 'shadcn.form', formLook, 'f1')
+    assert.ok(f.ok, f.ok ? '' : JSON.stringify(f.problems))
+    const s = applySetting(registry, f.root, 'submit', 'Button') // shadcn's button reads "Button"
+    assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+    const form = s.root
+    if (formLook === 'contact') form.children = [form.children!.at(-1)!]
+    else form.children = [{ ...form.children![0], children: [form.children![0].children!.at(-1)!] }]
+    root.children = [form]
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  function errorPage(): string {
+    const site = emptySite('Ada', look)
+    site.centreMaxWidth = true
+    site.pages[0].root.style = { base: { padding: 24 } }
+    const f = insertBlock(registry, 'shadcn.form', 'with-error', 'f1')
+    assert.ok(f.ok, f.ok ? '' : JSON.stringify(f.problems))
+    f.root.style = { base: { gap: 16 } }
+    const wrapper = f.root.children![1]
+    wrapper.children![0].props = { ...wrapper.children![0].props, placeholder: ' ' } // a blank placeholder so the control draws only its box
+    f.root.children = [wrapper]
+    site.pages[0].root.children = [f.root]
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  const css = (html: string, extra = '') => html.replace('</head>', `<style>${CONTROL_CSS}${extra}</style></head>`)
+  for (const formLook of ['contact', 'signup'])
+    test(`${style} shadcn.form ${formLook}: the submit is ${style}'s default button in every cell, on a centreMaxWidth page`, { timeout: 180_000 }, async () => {
+      const cells = await gate({ reference: bare(button), culm: bare(submitPage(formLook)), selector: SUBMIT, states: ['rest', 'hover', 'focus-visible'] })
+      assert.equal(cells.length, 18) // 3 widths x 2 schemes x 3 states
+      assert.deepEqual(fails(cells, (c) => gap('submit', c), `${style} form ${formLook} submit`), [])
+    })
+  const run = (selector: string, states: State[], extra = GAP_4) => gate({ reference: css(failed, extra), culm: css(errorPage()), selector, states })
+  test(`${style} shadcn.form with-error: the field and its FieldError (${opts.errorGap} px under the control) match shadcn's invalid Field in every cell`, { timeout: 180_000 }, async (t) => {
+    const cells = await run(WHOLE, ['rest'])
+    assert.equal(cells.length, 6)
+    t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
+    assert.deepEqual(fails(cells, (c) => gap('whole', c), `${style} form whole`), [])
+  })
+  test(`${style} shadcn.form with-error: the error alone is FieldError in every cell`, { timeout: 180_000 }, async (t) => {
+    const cells = await run(ERROR, ['rest'])
+    assert.equal(cells.length, 6)
+    t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
+    assert.deepEqual(fails(cells, (c) => gap('error', c), `${style} form error`), [])
+  })
+  test(`${style} shadcn.form with-error: the failed control at rest, hover and focus-visible`, { timeout: 180_000 }, async (t) => {
+    const cells = await run(CONTROL, ALL3)
+    assert.equal(cells.length, 18)
+    t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
+    assert.deepEqual(fails(cells, (c) => gap('control', c), `${style} form control`), [])
+  })
+  test(`${style} shadcn.form with-error: as rendered (the reference's own label gap kept) the field and its error are over the gate (gap field-label-gap)`, { timeout: 180_000 }, async (t) => {
+    const cells = await gate({ reference: css(failed), culm: css(errorPage()), selector: WHOLE, states: ['rest'] })
+    t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
+    assert.ok(cells.every((c) => c.over > MAX_OVER), 'a cell is inside the gate: the label gap is no longer a gap')
+  })
+  test(`${style} shadcn.form with-error: the error sits ${opts.errorGap} px under the control on both pages`, { timeout: 60_000 }, async () => {
+    const gapOf = async (html: string, control: string, error: string) => {
+      const page = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, 1280, 900)
+      try {
+        return await page.eval<number>(`document.querySelector(${JSON.stringify(error)}).getBoundingClientRect().top - document.querySelector(${JSON.stringify(control)}).getBoundingClientRect().bottom`)
+      } finally {
+        await page.close()
+      }
+    }
+    assert.equal(await gapOf(failed, 'input', '[role=alert]'), opts.errorGap)
+    assert.equal(await gapOf(css(failed, GAP_4), 'input', '[role=alert]'), opts.errorGap)
+    assert.equal(await gapOf(errorPage(), 'form input[name=email]', 'form > div > p'), opts.errorGap)
+  })
+}
+
+// ---------- the Field's containers: field-layout.html (the parts) and field-layout-orientations.html ----------
+export function fieldLayoutSuite(style: StyleName, opts: { gap?: NamedGap; todos?: string[] } = {}) {
+  for (const t of opts.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = opts.gap ?? (() => undefined)
+  const ins = (block: string, lk: string): Node => {
+    const r = insertBlock(registry, block, lk, 'root')
+    assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+    return r.root
+  }
+  const layout = (lk: string) => ins('shadcn.field-layout', lk)
+  const text = (lk: string, words?: string) => {
+    const n = ins('shadcn.field-text', lk)
+    return words ? { ...n, props: { ...n.props, runs: [{ text: words }] } } : n
+  }
+  const sep = (lk: string) => ins('shadcn.field-separator', lk)
+  const group = (...kids: Node[]): Node => ({ ...layout('group'), children: kids })
+  // the fieldset of the page's child 2: the label variant (text-sm, a 20 px line) with no description
+  const labelSet = (): Node => {
+    const n = layout('set')
+    return { ...n, children: [{ ...n.children![0], style: { base: { ...n.children![0].style!.base, size: 14, lineHeight: 20 / 14 } } }, n.children![2]] }
+  }
+  function culmPage(children: Node[], gapPx: number): string {
+    const site = emptySite('Ada', look)
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24, gap: gapPx } }
+    let n = 0
+    const uniq = (x: Node): Node => ({ ...x, id: `n${n++}`, children: x.children?.map(uniq) })
+    root.children = children.map(uniq)
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  const PARTS: [string, () => Node][] = [
+    ['FieldSet, legend variant, with a description and a group', () => layout('set')],
+    ['FieldSet, label variant', labelSet],
+    ['FieldGroup of three titles', () => group(text('title', 'First'), text('title', 'Second'), text('title', 'Third'))],
+    ['FieldContent: a title and a description', () => layout('content')],
+    ['FieldSeparator', () => group(text('title', 'First'), sep('line'), text('title', 'Second'))],
+    ['FieldSeparator with content', () => group(text('title', 'First'), sep('with-content'), text('title', 'Second'))],
+    ['FieldError', () => text('error')],
+    ['FieldError with an errors list', () => layout('errors')],
+  ]
+  // the responsive look carries its own FieldGroup (the queryWidth block its atWidth layers follow)
+  const narrow = (): Node => {
+    const g = layout('responsive')
+    g.style = { base: { ...g.style!.base, maxWidth: { n: 400, unit: 'px' } } } as Node['style']
+    return g
+  }
+  const ORIENTATIONS: [string, () => Node][] = [
+    ['Field vertical', () => layout('vertical')],
+    ['Field horizontal', () => layout('horizontal')],
+    ['Field responsive in a FieldGroup', () => layout('responsive')],
+    ['Field responsive in a FieldGroup 400 px wide', narrow],
+  ]
+  let parts: string, orientations: string, partsPage: string, orientationsPage: string
+  before(async () => {
+    ;[parts, orientations] = await Promise.all([refPage(style, 'field-layout'), refPage(style, 'field-layout-orientations')])
+    partsPage = culmPage(PARTS.map(([, make]) => make()), 24)
+    orientationsPage = culmPage(ORIENTATIONS.map(([, make]) => make()), 32)
+  })
+  PARTS.forEach(([name], i) =>
+    test(`${style} shadcn.field-layout ${name} matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
+      const cells = await gate({ reference: parts, culm: partsPage, selector: nth(i + 1), states: ['rest'] })
+      assert.equal(cells.length, 6)
+      t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
+      assert.deepEqual(fails(cells, (c) => gap(`parts ${i + 1}`, c), `${style} field-layout parts ${i + 1}`), [])
+    }),
+  )
+  ORIENTATIONS.forEach(([name], i) =>
+    test(`${style} shadcn.field-layout ${name} matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
+      const cells = await gate({ reference: orientations, culm: orientationsPage, selector: nth(i + 1), states: ['rest'] })
+      assert.equal(cells.length, 6)
+      t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
+      assert.deepEqual(fails(cells, (c) => gap(`orientation ${i + 1}`, c), `${style} field-layout orientation ${i + 1}`), [])
+    }),
+  )
+}
+
+// ---------- the dialog and the alert dialog: the closed trigger and the open content (a real click opens the modal) ----------
+const OPEN = ['main button']
+const CLICK_OPEN = `(() => { const r = document.querySelector('main button').getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 } })()`
+async function opened(html: string, w: number, h = 900) {
+  const p = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, h)
+  const b = await p.eval<{ x: number; y: number }>(CLICK_OPEN)
+  await p.click(b.x, b.y)
+  await new Promise((r) => setTimeout(r, 500)) // the dialog fades and zooms in 100 to 200 ms: read it settled
+  return p
+}
+/** the open dialog's box and its ::backdrop's colour, at a width: `[x, width, backdrop colour]` */
+async function dialogBox(html: string, w: number) {
+  const p = await opened(html, w)
+  try {
+    return await p.eval<[number, number, string]>(`(() => { const d = document.querySelector('dialog'); const r = d.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.width), getComputedStyle(d, '::backdrop').backgroundColor] })()`)
+  } finally {
+    await p.close()
+  }
+}
+
+export function dialogSuite(
+  style: StyleName,
+  opts: { gap?: NamedGap; todos?: string[]; width: number; backdrop: string; keepOutline?: boolean },
+) {
+  for (const t of opts.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = opts.gap ?? (() => undefined)
+  function culmPage(settings: [string, string][] = [], centre = false): string {
+    const site = emptySite('Ada', look)
+    site.centreMaxWidth = centre
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24, gap: 16 } }
+    const r = insertBlock(registry, 'shadcn.dialog', 'default', 'd1')
+    assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+    let block = r.root
+    for (const [k, v] of settings) {
+      const s = applySetting(registry, block, k, v)
+      assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+      block = s.root
+    }
+    root.children = [block]
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  const SEL = {
+    content: '[data-slot=dialog-content], dialog',
+    header: '[data-slot=dialog-header], dialog > :nth-child(1)',
+    title: '[data-slot=dialog-title], dialog h2',
+    description: '[data-slot=dialog-description], dialog h2 + p',
+    footer: '[data-slot=dialog-footer], dialog > :nth-child(3)',
+    cancel: '[data-slot=dialog-footer] > :nth-child(1), dialog > :nth-child(3) > :nth-child(1)',
+    save: '[data-slot=dialog-footer] > :nth-child(2), dialog > :nth-child(3) > :nth-child(2)',
+    dismiss: '[data-slot=dialog-footer] > :nth-child(3), dialog > :nth-child(3) > :nth-child(3)',
+    close: '[data-slot=dialog-content] > [data-slot=dialog-close], dialog > :nth-child(4)',
+    body: '[data-slot=field-group], dialog > form',
+    name: '[data-slot=field-group] > :nth-child(1), dialog > form > :nth-last-child(2)',
+    username: '[data-slot=field-group] > :nth-child(2), dialog > form > :nth-last-child(1)',
+  }
+  const REST: State[] = ['rest']
+  const bare = opts.keepOutline ? (h: string) => h : noOutline
+  const run = (name: string, reference: () => string, culm: string, selector: string, states: State[]) =>
+    test(`${style} shadcn.dialog ${name}`, { timeout: 180_000 }, async (t) => {
+      const cells = await gate({ reference: bare(reference()), culm: bare(culm), selector, states, click: OPEN })
+      assert.equal(cells.length, 6 * states.length)
+      t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
+      assert.deepEqual(fails(cells, (c) => gap(name, c), `${style} dialog ${name}`), [])
+    })
+  let closed: string, open: string, noX: string, footerClose: string, form: string
+  before(async () => {
+    ;[closed, open, noX, footerClose, form] = await Promise.all(['dialog', 'dialog-open', 'dialog-no-x-open', 'dialog-footer-close-open', 'dialog-form-open'].map((n) => refPage(style, n)))
+  })
+  // open dialog: every part at rest in every cell, the buttons and the close X also on hover and focus-visible
+  for (const part of ['content', 'header', 'title', 'description', 'footer'] as const)
+    test(`${style} shadcn.dialog open: ${part} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
+      const cells = await gate({ reference: bare(open), culm: bare(culmPage()), selector: SEL[part], states: REST, click: OPEN })
+      assert.equal(cells.length, 6)
+      t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
+      assert.deepEqual(fails(cells, (c) => gap(part, c), `${style} dialog ${part}`), [])
+    })
+  for (const part of ['cancel', 'save', 'close'] as const)
+    test(`${style} shadcn.dialog open: ${part} at rest, hover and focus-visible`, { timeout: 180_000 }, async (t) => {
+      const cells = await gate({ reference: bare(open), culm: bare(culmPage()), selector: SEL[part], states: ALL3, click: OPEN })
+      assert.equal(cells.length, 18)
+      t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
+      assert.deepEqual(fails(cells, (c) => gap(part, c), `${style} dialog ${part}`), [])
+    })
+  test(`${style} shadcn.dialog closed: the trigger at rest, hover and focus-visible`, { timeout: 180_000 }, async (t) => {
+    const cells = await gate({ reference: bare(closed), culm: bare(culmPage()), selector: 'main button', states: ALL3 })
+    assert.equal(cells.length, 18)
+    t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
+    assert.deepEqual(fails(cells, (c) => gap('trigger', c), `${style} dialog trigger`), [])
+  })
+  // showClose '' (no X) and footerClose (a third button)
+  for (const part of ['content', 'header', 'footer'] as const) run(`no X: ${part} at rest`, () => noX, culmPage([['showClose', '']]), SEL[part], REST)
+  for (const part of ['content', 'footer', 'dismiss'] as const) run(`footer close: ${part} at rest`, () => footerClose, culmPage([['footerClose', 'show']]), SEL[part], REST)
+  // the demo's body: shadcn's Field gap (8 or 12) against the 4 px core fixes between a label and its control (gap field-label-gap): the reference's fields are set to 4 px so the two draw alike
+  const GAP_4 = '[data-slot=field]{gap:4px!important}input{caret-color:transparent!important}'
+  const withCss = (h: string, css: string) => h.replace('</head>', `<style>${css}</style></head>`)
+  for (const part of ['content', 'header', 'body', 'name', 'username'] as const)
+    test(`${style} shadcn.dialog with the demo's body: ${part} at rest (the fields' label gap at 4 px)`, { timeout: 180_000 }, async (t) => {
+      const cells = await gate({ reference: withCss(bare(form), GAP_4), culm: withCss(bare(culmPage([['fields', 'show']], true)), 'input{caret-color:transparent!important}'), selector: SEL[part], states: REST, click: OPEN })
+      assert.equal(cells.length, 6)
+      t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
+      assert.deepEqual(fails(cells, (c) => gap(`body ${part}`, c), `${style} dialog body ${part}`), [])
+    })
+  test(`${style} shadcn.dialog: the content is ${opts.width} px at most, the ::backdrop is ${opts.backdrop} over the whole viewport (1280 and 390 px)`, { timeout: 120_000 }, async () => {
+    assert.deepEqual(await dialogBox(culmPage(), 1280), [Math.round((1280 - opts.width) / 2), opts.width, opts.backdrop])
+    assert.deepEqual(await dialogBox(culmPage(), 390), [16, 358, opts.backdrop])
+  })
+}
+
+export function alertDialogSuite(
+  style: StyleName,
+  opts: { gap?: NamedGap; todos?: string[]; width: number; backdrop: string; keepOutline?: boolean },
+) {
+  for (const t of opts.todos ?? []) test.todo(t)
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const gap = opts.gap ?? (() => undefined)
+  function culmPage(settings: [string, string][] = []): string {
+    const site = emptySite('Ada', look)
+    const root = site.pages[0].root
+    root.style = { base: { padding: 24, gap: 16 } }
+    const r = insertBlock(registry, 'shadcn.alert-dialog', 'default', 'ad1')
+    assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+    let block = r.root
+    for (const [k, v] of settings) {
+      const s = applySetting(registry, block, k, v)
+      assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
+      block = s.root
+    }
+    root.children = [block]
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    return compiled.html
+  }
+  const SEL = {
+    content: '[data-slot=alert-dialog-content], dialog',
+    header: '[data-slot=alert-dialog-header], dialog > :nth-child(1)',
+    description: '[data-slot=alert-dialog-description], dialog h2 + p',
+    footer: '[data-slot=alert-dialog-footer], dialog > :nth-child(2)',
+    cancel: '[data-slot=alert-dialog-cancel], dialog > :nth-child(2) > :nth-child(1)',
+    action: '[data-slot=alert-dialog-action], dialog > :nth-child(2) > :nth-child(2)',
+    media: '[data-slot=alert-dialog-media], dialog > :nth-child(1) > :nth-child(1)',
+  }
+  const REST: State[] = ['rest']
+  const bare = opts.keepOutline ? (h: string) => h : noOutline
+  let closed: string
+  before(async () => {
+    closed = await refPage(style, 'alert-dialog')
+  })
+  const cellsOf = async (reference: string, culm: string, selector: string, states: State[]) => gate({ reference: bare(reference), culm: bare(culm), selector, states, click: OPEN })
+  test(`${style} shadcn.alert-dialog closed: the trigger at rest, hover and focus-visible`, { timeout: 180_000 }, async (t) => {
+    const cells = await gate({ reference: bare(closed), culm: bare(culmPage()), selector: 'main button', states: ALL3 })
+    t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
+    assert.deepEqual(fails(cells, (c) => gap('trigger', c), `${style} alert-dialog trigger`), [])
+  })
+  const PAGES: [string, [string, string][], string[]][] = [
+    ['alert-dialog-open', [], ['content', 'header', 'description', 'footer']],
+    ['alert-dialog-media-open', [['media', 'show']], ['content', 'header', 'description', 'footer', 'media']],
+    ['alert-dialog-sm-open', [['size', 'sm']], ['content', 'header', 'description', 'footer']],
+    ['alert-dialog-sm-media-open', [['size', 'sm'], ['media', 'show']], ['content', 'header', 'description', 'footer', 'media']],
+  ]
+  for (const [file, settings, parts] of PAGES)
+    for (const part of parts)
+      test(`${style} shadcn.alert-dialog ${file.replace('alert-dialog-', '').replace('-open', '') || 'default'} (${JSON.stringify(Object.fromEntries(settings))}): ${part} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
+        const cells = await cellsOf(await refPage(style, file), culmPage(settings), SEL[part as keyof typeof SEL], REST)
+        assert.equal(cells.length, 6)
+        t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
+        assert.deepEqual(fails(cells, (c) => gap(`${file} ${part}`, c), `${style} alert-dialog ${file} ${part}`), [])
+      })
+  for (const [file, settings] of [['alert-dialog-open', []], ['alert-dialog-sm-open', [['size', 'sm']]]] as const)
+    for (const part of ['cancel', 'action'] as const)
+      test(`${style} shadcn.alert-dialog ${file.replace('alert-dialog-', '').replace('-open', '')}: ${part} at rest, hover and focus-visible`, { timeout: 180_000 }, async (t) => {
+        const cells = await cellsOf(await refPage(style, file), culmPage(settings as unknown as [string, string][]), SEL[part], ALL3)
+        assert.equal(cells.length, 18)
+        t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
+        assert.deepEqual(fails(cells, (c) => gap(`${file} ${part}`, c), `${style} alert-dialog ${file} ${part}`), [])
+      })
+  // the content is w-full max-w-xs (320) below 640 px in nova and rhea, the style's width from 640 px; ::backdrop is core's
+  test(`${style} shadcn.alert-dialog: the content is ${opts.width} px at 1280 and 320 px at 390, the ::backdrop is ${opts.backdrop}`, { timeout: 120_000 }, async () => {
+    assert.deepEqual(await dialogBox(culmPage(), 1280), [Math.round((1280 - opts.width) / 2), opts.width, opts.backdrop])
+    assert.deepEqual(await dialogBox(culmPage(), 390), [35, 320, opts.backdrop])
+  })
 }
 
 // ---------- compositions of one block against the style's page (empty, item, collapsible, pagination, button-group) ----------
