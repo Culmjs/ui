@@ -67,7 +67,6 @@ export const HAVE: Record<string, Group> = {
     b('shadcn.attachment', 'default', { size: 'sm', title: 'notes.txt', description: '12 KB' }),
     b('shadcn.attachment', 'default', { size: 'xs', title: 'draft.md', descriptionShown: '' }),
   ),
-  'drawer-demo': one('shadcn.drawer', 'default', { label: 'Open Drawer', title: 'Move Goal', description: 'Set your daily activity goal.', goal: '350', unit: 'Calories/day', submitLabel: 'Submit', cancelLabel: 'Cancel' }),
   'badge-demo': rowOf(...[['default', 'Badge'], ['secondary', 'Secondary'], ['destructive', 'Destructive'], ['outline', 'Outline']].map(([variant, label]) => b('shadcn.badge', 'default', { variant, label }))),
   'badge-variants': rowOf(...[['default', 'Default'], ['secondary', 'Secondary'], ['destructive', 'Destructive'], ['outline', 'Outline'], ['ghost', 'Ghost']].map(([variant, label]) => b('shadcn.badge', 'default', { variant, label }))),
   'breadcrumb-basic': one('shadcn.breadcrumb', 'default', { ...crumbs, separator: 'chevron-right' }),

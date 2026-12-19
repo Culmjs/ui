@@ -72,16 +72,20 @@ export function drawerSuite(style: StyleName, opts: { gap?: DrawerGap; todos?: s
       return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${pinned === undefined ? '' : ` (pinned ${pinned}, limit ${limit})`}`] : []
     })
   const parts = PARTS(style)
+  // the buttons are measured at keyboard focus too (their ring is shadcn's `focus-visible:ring-3`)
+  const FOCUSABLE = ['decrease', 'increase', 'submit', 'cancel']
   for (const [name, selector] of Object.entries(parts)) {
     if (name === 'handle' && style === 'rhea') continue // rhea's drawer has no handle: the node is hidden
     test(`${style} shadcn.drawer: the open ${name} matches shadcn in every cell`, { timeout: 240_000 }, async () => {
-      const cells = await gate({ reference: open, culm: culmPage(), selector, states: ['rest'], click: ['main button'], edge: true, settle: 700 })
-      assert.equal(cells.length, 6)
+      const states = FOCUSABLE.includes(name) ? (['rest', 'focus-visible'] as const) : (['rest'] as const)
+      const cells = await gate({ reference: open, culm: culmPage(), selector, states: [...states], click: ['main button'], edge: true, settle: 700 })
+      assert.equal(cells.length, 6 * states.length)
       assert.deepEqual(fails(name, cells), [])
     })
   }
   test(`${style} shadcn.drawer: the closed trigger matches shadcn in every cell`, { timeout: 180_000 }, async () => {
-    const cells = await gate({ reference: closed, culm: culmPage(), selector: 'main button', states: ['rest'] })
+    const cells = await gate({ reference: closed, culm: culmPage(), selector: 'main button', states: ['rest', 'focus-visible'] })
+    assert.equal(cells.length, 12)
     assert.deepEqual(fails('trigger', cells), [])
   })
   return { culmPage, registry, look }

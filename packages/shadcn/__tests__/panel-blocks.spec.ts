@@ -47,34 +47,39 @@ for (const style of STYLES) {
   })
 
   test(`${style} shadcn.menubar: File and Edit are state panels; a trigger opens its own menu and closes the other`, () => {
-    for (const look of ['default', 'open']) {
-      const root = insert('shadcn.menubar', look)
-      assert.deepEqual(valid(root), [], look)
-      assert.deepEqual(root.state!.map((x) => [x.name, x.initial]), [['file', look === 'open' ? 'on' : 'off'], ['edit', 'off']])
-    }
     const root = insert('shadcn.menubar')
+    assert.deepEqual(valid(root), [])
+    assert.deepEqual(root.state!.map((x) => [x.name, x.initial]), [['file', 'off'], ['edit', 'off']])
+    assert.deepEqual(registry.blocks().find((b) => b.id === 'shadcn.menubar')!.looks.map((l) => l.id), ['default'], 'one look: a layer open at load cannot take core\'s anchor')
     const file = find(root, 'b1.filetrigger')!
     assert.deepEqual(file.on!.map((t) => t.do), [{ toggle: 'file' }, { set: 'edit', to: 'off' }])
     const panel = find(root, 'b1.filepanel')!
     assert.equal(panel.style!.base!.hidden, true)
     assert.deepEqual(panel.style!.when!.map((w) => [w.state, w.is, w.decl.hidden]), [['file', 'on', false]])
-    // new-york's content fades, zooms and slides in (animate-in); nova's and rhea's is animate-none!
-    assert.equal(!!panel.style!.base!.transition?.opening, style === 'new-york')
+    // every style's content fades, zooms and slides in and out (the opaque default menu: `cn-menu-translucent` is stripped), 150 ms in new-york and 100 ms in nova and rhea
+    assert.deepEqual([panel.style!.base!.transition!.opening, panel.style!.base!.transition!.ms, panel.style!.base!.bg], [true, style === 'new-york' ? 150 : 100, { style: 'shadcn-popover' }])
+    assert.equal(panel.style!.base!.backdropBlur, undefined)
     const next = set(set(root, 'fileLabel', 'Archive'), 'editLabel', 'Change')
     assert.deepEqual([readSettings(registry, next).fileLabel, readSettings(registry, next).editLabel], ['Archive', 'Change'])
     // the disabled item is drawn at 50% and has no hover look
-    const disabled = find(root, 'b1.file2')!
+    const disabled = find(root, 'b1.fileincognito')!
     assert.equal(disabled.style!.base!.opacity, 0.5)
     assert.equal(disabled.style!.hover, undefined)
   })
 
   test(`${style} shadcn.navigation-menu: the trigger opens a panel and turns its chevron 180 degrees in 300 ms`, () => {
-    for (const look of ['default', 'open']) {
-      const root = insert('shadcn.navigation-menu', look)
-      assert.deepEqual(valid(root), [], look)
-      assert.deepEqual(root.state!.map((x) => [x.name, x.initial]), [['menu', look === 'open' ? 'on' : 'off']])
-    }
     const root = insert('shadcn.navigation-menu')
+    assert.deepEqual(valid(root), [])
+    assert.deepEqual(root.state!.map((x) => [x.name, x.initial]), [['menu', 'off']])
+    // each panel entry is a real link: a button over the row with an address (a setting each), reachable by Tab
+    for (const id of ['introduction', 'installation', 'typography']) {
+      const l = find(root, `b1.${id}link`)!
+      assert.deepEqual([l.kind, l.props?.link], ['button', { page: '/' }], id)
+      const to = set(root, `${id}To`, { page: '/docs' })
+      assert.deepEqual(find(to, `b1.${id}link`)!.props?.link, { page: '/docs' })
+    }
+    assert.equal(root.props?.as, 'nav')
+    assert.equal(find(root, 'b1.chevron')!.props?.label, undefined, 'the trigger is named by its words, not Chevron')
     assert.deepEqual(find(root, 'b1.trigger')!.on!.map((t) => t.do), [{ toggle: 'menu' }])
     const chevron = find(root, 'b1.chevron')!
     assert.deepEqual(chevron.style!.base!.transition, { what: 'transform', ms: 300, ease: 'smooth' })

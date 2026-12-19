@@ -13,7 +13,7 @@ const dirOf = (style: StyleName) => new URL(`../../base/gate/reference/${style =
 const refPage = (style: StyleName, name: string) => buildReference(readFileSync(new URL(`${name}.html`, dirOf(style)), 'utf8'), readFileSync(new URL('theme.css', dirOf(style)), 'utf8'))
 
 /** `only`: the styles this part is checked in (a part a style does not draw has no cell there) */
-export type Part = { selector: string; states?: ('rest' | 'hover')[]; only?: StyleName[]; /** the widths this part is checked at: one wider than the phone has no 390 px cell */ widths?: number[] }
+export type Part = { selector: string; states?: ('rest' | 'hover' | 'focus-visible')[]; only?: StyleName[]; /** the widths this part is checked at: one wider than the phone has no 390 px cell */ widths?: number[]; /** the selector the focus-visible state tabs to, where the clipped part is not the focusable one (a row with a link over it) */ focus?: string }
 /** `gap(part, cell)`: the pinned count of a cell core cannot draw in this style, or `undefined` for a cell that must be exact. */
 export type PanelGap = (part: string, cell: Cell) => Pin
 
@@ -52,7 +52,7 @@ export function panelSuite(name: string, style: StyleName, opts: { open: Record<
     if (part.only && !part.only.includes(style)) continue
     const states = part.states ?? ['rest']
     test(`${style} shadcn.${name}: the open ${partName} matches shadcn in every cell`, { timeout: 240_000 }, async () => {
-      const cells = await gate({ reference: open, culm: culmPage(), selector: part.selector, states, click: opts.click, settle: opts.settle ?? 700, ...(part.widths ? { widths: part.widths } : {}) })
+      const cells = await gate({ reference: open, culm: culmPage(), selector: part.selector, states, click: opts.click, settle: opts.settle ?? 700, ...(part.widths ? { widths: part.widths } : {}), ...(part.focus ? { focus: part.focus } : {}) })
       assert.equal(cells.length, 2 * (part.widths ?? [1, 2, 3]).length * states.length)
       assert.deepEqual(fails(partName, cells), [])
     })
@@ -61,7 +61,7 @@ export function panelSuite(name: string, style: StyleName, opts: { open: Record<
     if (part.only && !part.only.includes(style)) continue
     const states = part.states ?? ['rest']
     test(`${style} shadcn.${name}: the closed ${partName} matches shadcn in every cell`, { timeout: 180_000 }, async () => {
-      const cells = await gate({ reference: closed, culm: culmPage(), selector: part.selector, states })
+      const cells = await gate({ reference: closed, culm: culmPage(), selector: part.selector, states, ...(part.focus ? { focus: part.focus } : {}) })
       assert.equal(cells.length, 6 * states.length)
       assert.deepEqual(fails(`closed ${partName}`, cells), [])
     })

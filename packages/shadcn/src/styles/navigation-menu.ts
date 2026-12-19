@@ -1,6 +1,6 @@
 import type { StyleName } from './index.ts'
 
-// shadcn.navigation-menu: the numbers of each style. new-york is new-york-v4 navigation-menu.tsx at c666d3cf; nova is radix navigation-menu.tsx with style-nova.css, rhea is base navigation-menu.tsx with style-rhea.css. The pages are packages/base/gate/reference/shadcn[-style]/navigation-menu.html and navigation-menu-open.html.
+// shadcn.navigation-menu: the numbers of each style. new-york is new-york-v4 navigation-menu.tsx at c666d3cf; nova is base navigation-menu.tsx with style-nova.css, rhea is base navigation-menu.tsx with style-rhea.css. The pages are packages/base/gate/reference/shadcn[-style]/navigation-menu.html and navigation-menu-open.html.
 // This theme's --radius is 0.625rem (10 px): sm 6, md 8, lg 10, xl 14, 2xl 18, 3xl 22.
 export type NavigationMenuValues = {
   list: { gap: number }
@@ -40,7 +40,7 @@ const newYork: NavigationMenuValues = {
 const nova: NavigationMenuValues = {
   list: { gap: 0 },
   trigger: { px: 10, py: 6, radius: 10, bg: false, tone: 'muted' },
-  panel: { gap: 6, radius: 10, pad: [4, 4, 4, 4], edge: 'ring', ring: { light: 0.1, dark: 0.1 }, shadow: 'sm', ms: 100, fade: false, from: 0.9 },
+  panel: { gap: 8, radius: 10, pad: [4, 4, 4, 4], edge: 'ring', ring: { light: 0.1, dark: 0.1 }, shadow: 'sm', ms: 350, fade: true, from: 0.9 },
   link: { radius: 8, pad: 8, gap: 4, titleLine: 14, textLine: 20 },
 }
 const rhea: NavigationMenuValues = {

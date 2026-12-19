@@ -212,7 +212,8 @@ export const PREVIEWS = {
 
   // dialog
   // drawer
-  'drawer-demo': have('shadcn.drawer', 'default', 'label="Open Drawer", title="Move Goal", description="Set your daily activity goal.", goal="350", unit="Calories/day", submitLabel="Submit", cancelLabel="Cancel"; the stepper buttons draw but do not change the count (gap drawer-stepper-inert), and the bars are one shape of the chart\'s geometry'),
+  // the site shows this example in Rhea (Base UI), where the demo is "Pick a delivery time": a secondary trigger, radio cards (Standard, Express, Pickup) and Submit and Cancel in a panel that opens from the right on a desktop. Move Goal is the Radix demo (Nova and New York), which the kit draws exactly. The radio cards are arranged from shadcn.radio-group and the buttons from shadcn.button, but the kit drawer holds Move Goal only (no slot for other content: gap drawer-content) and a layer cannot be pinned to the right (gap drawer-side-pins)
+  'drawer-demo': partial('shadcn.drawer', 'Rhea (Base UI) shows "Pick a delivery time" (a secondary trigger, radio cards, a panel from the right on a desktop); the kit draws Move Goal, the Radix demo of Nova and New York, from the bottom edge, in all three styles (gaps drawer-content, drawer-side-pins). The delivery content is radio cards and buttons the kit already has, so only the drawer slot and the side are missing'),
   'drawer-sides': partial('shadcn.drawer', 'four buttons opening a drawer from top, right, bottom and left: direction=bottom or top; core pins a layer to the top or bottom edge only (gap drawer-side-pins)'),
   'drawer-swipe-handle': partial('shadcn.drawer', 'a drawer with a swipe handle (Base UI): the kit draws vaul\'s handle where the style has one and has no swipe (gap drawer-swipe)'),
   'drawer-nested': partial('shadcn.drawer', 'a drawer opened from inside a drawer: no nesting of one shadcn.drawer in another, and no swipe (gap drawer-swipe)'),

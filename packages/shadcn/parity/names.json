@@ -15,20 +15,20 @@
   },
   "byStatus": {
    "have": 148,
-   "partial": 366,
-   "missing": 385,
+   "partial": 387,
+   "missing": 364,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
     "have": 127,
-    "partial": 317,
-    "missing": 208
+    "partial": 335,
+    "missing": 190
    },
    "component": {
     "have": 21,
-    "partial": 24,
-    "missing": 21,
+    "partial": 27,
+    "missing": 18,
     "not-applicable": 1
    },
    "ai-element": {
@@ -6501,10 +6501,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "Rhea (Base UI) shows \"Pick a delivery time\" (a secondary trigger, radio cards, a panel from the right on a desktop); the kit draws Move Goal, the Radix demo of Nova and New York, from the bottom edge, in all three styles (gaps drawer-content, drawer-side-pins). The delivery content is radio cards and buttons the kit already has, so only the drawer slot and the side are missing The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
    "style": "rhea"
   },
   {
@@ -6526,10 +6526,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "four buttons opening a drawer from top, right, bottom and left: direction=bottom or top; core pins a layer to the top or bottom edge only (gap drawer-side-pins)",
    "style": "rhea"
   },
   {
@@ -6549,10 +6549,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the base and aria pages, not on radix.",
+   "note": "a drawer with a swipe handle (Base UI): the kit draws vaul's handle where the style has one and has no swipe (gap drawer-swipe)",
    "style": "rhea"
   },
   {
@@ -6572,10 +6572,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the base and aria pages, not on radix.",
+   "note": "a drawer opened from inside a drawer: no nesting of one shadcn.drawer in another, and no swipe (gap drawer-swipe)",
    "style": "rhea"
   },
   {
@@ -6595,10 +6595,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the base and aria pages, not on radix.",
+   "note": "a non-modal drawer that leaves the page usable: the kit drawer is a modal dialog (gap drawer-non-modal)",
    "style": "rhea"
   },
   {
@@ -6618,10 +6618,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the base and aria pages, not on radix.",
+   "note": "a drawer that rests at several heights by dragging: the kit drawer has one height and no drag (gap drawer-swipe)",
    "style": "rhea"
   },
   {
@@ -6643,10 +6643,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, dialog, input, label",
+   "note": "a dialog on a desktop and a drawer on a phone, from one trigger: the kit has the two as separate blocks (shadcn.dialog, shadcn.drawer) and no media-query switch of the block",
    "style": "rhea"
   },
   {
@@ -6664,10 +6664,10 @@
     "radix": "radix-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Only the radix page has this preview.",
+   "note": "a drawer holding a long scrolling body: the kit drawer holds the Move Goal content (gap drawer-content)",
    "style": "nova"
   },
   {
@@ -6685,10 +6685,10 @@
     "radix": "radix-nova"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island Only the radix page has this preview.",
+   "note": "a drawer in a right-to-left page: the kit has no direction setting (gap rtl)",
    "style": "nova"
   },
   {
@@ -6706,10 +6706,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.drawer; 0 of 9 previews drawn today; first preview drawer-demo is partial",
    "style": "rhea"
   },
   {
@@ -9661,10 +9661,10 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.menubar",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the radix and base pages, not on aria.",
+   "note": "the docs demo has File, Edit, View and Profiles with submenus (Share, Find), checkbox and radio items: the kit draws File and Edit with plain items, shortcuts, a disabled item and a separator (gap menubar-item-kinds)",
    "style": "nova"
   },
   {
@@ -9684,10 +9684,10 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.menubar",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the radix and base pages, not on aria.",
+   "note": "View and Format menus of checkbox items: the kit has no checkbox item (gap menubar-item-kinds)",
    "style": "nova"
   },
   {
@@ -9707,10 +9707,10 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.menubar",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the radix and base pages, not on aria.",
+   "note": "Profiles and Theme menus of radio items: the kit has no radio item (gap menubar-item-kinds)",
    "style": "nova"
   },
   {
@@ -9730,10 +9730,10 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.menubar",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the radix and base pages, not on aria.",
+   "note": "File and Edit menus with submenus: the kit has no submenu (gap menubar-item-kinds)",
    "style": "nova"
   },
   {
@@ -9753,10 +9753,10 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.menubar",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the radix and base pages, not on aria.",
+   "note": "menu items with icons: the kit item is a label and a shortcut (gap menubar-item-kinds)",
    "style": "nova"
   },
   {
@@ -9776,10 +9776,10 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.menubar",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the radix and base pages, not on aria.",
+   "note": "a menubar in a right-to-left page: the kit has no direction setting (gap rtl)",
    "style": "nova"
   },
   {
@@ -9796,10 +9796,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.menubar",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.menubar; 0 of 6 previews drawn today; first preview menubar-demo is partial",
    "style": "nova"
   },
   {
@@ -10452,10 +10452,10 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.navigation-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the radix and base pages, not on aria.",
+   "note": "the docs demo has Home, Components and List panels beside a Docs link, with panels that slide between items: the kit draws one panel (Getting started, three links) and a Documentation link, opened by a click (gap navigation-menu-panels)",
    "style": "nova"
   },
   {
@@ -10475,10 +10475,10 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.navigation-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the radix and base pages, not on aria.",
+   "note": "a navigation menu in a right-to-left page: the kit has no direction setting (gap rtl)",
    "style": "nova"
   },
   {
@@ -10495,10 +10495,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.navigation-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.navigation-menu; 0 of 2 previews drawn today; first preview navigation-menu-demo is partial",
    "style": "nova"
   },
   {
@@ -16681,10 +16681,10 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.drawer",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the drawer example drawer-demo, which this page also shows. no block; kit inventory tier: island; parts the kit has: button",
+   "note": "This is the drawer example drawer-demo, which this page also shows. Rhea (Base UI) shows \"Pick a delivery time\" (a secondary trigger, radio cards, a panel from the right on a desktop); the kit draws Move Goal, the Radix demo of Nova and New York, from the bottom edge, in all three styles (gaps drawer-content, drawer-side-pins). The delivery content is radio cards and buttons the kit already has, so only the drawer slot and the side are missing The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
    "style": "new-york"
   },
   {
@@ -19010,7 +19010,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, input, label, separator, table, tabs, toggle-group; it lacks: chart, drawer, dropdown-menu, select, sidebar; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
+   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, drawer, input, label, separator, table, tabs, toggle-group; it lacks: chart, dropdown-menu, select, sidebar; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
    "style": null
   },
   {

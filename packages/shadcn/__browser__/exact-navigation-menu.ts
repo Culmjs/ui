@@ -14,7 +14,7 @@ export const PARTS = (style: StyleName): { open: Record<string, Part>; closed: R
   const ul = '[data-slot=navigation-menu-content] > ul'
   // nova and rhea wrap a link's two lines in a div (`flex flex-col gap-1 text-sm`); new-york's are the link's own children
   const lines = (n: number) => (style === 'new-york' ? `${ul} > :nth-child(1) > a > :nth-child(${n})` : `${ul} > :nth-child(1) > a > div > :nth-child(${n})`)
-  const hover = ['rest' as const, 'hover' as const]
+  const hover = ['rest' as const, 'hover' as const, 'focus-visible' as const]
   // the panel is 396 to 402 px wide, wider than the 390 px phone minus the page's 24 px: the shot of any part of it would leave the viewport (gap navigation-menu-phone)
   const widths = [1280, 834]
   const trigger = `[data-slot=navigation-menu-trigger], ${ROOT} > :nth-child(1) > :nth-child(1)`
@@ -23,10 +23,10 @@ export const PARTS = (style: StyleName): { open: Record<string, Part>; closed: R
     open: {
       root: { selector: `[data-slot=navigation-menu], ${ROOT}` },
       trigger: { selector: trigger, states: hover },
-      link: { selector: link },
+      link: { selector: link, states: hover },
       panel: { selector: `${panel}, ${CULM_PANEL}`, widths },
       links: { selector: `${ul}, ${LINKS}`, widths },
-      first: { selector: `${ul} > :nth-child(1) > a, ${LINKS} > :nth-child(1)`, states: hover, widths },
+      first: { selector: `${ul} > :nth-child(1) > a, ${LINKS} > :nth-child(1)`, states: hover, widths, focus: `${ul} > :nth-child(1) > a, ${LINKS} > :nth-child(1) > button` },
       // nova and rhea wrap the two lines in a `flex flex-col` div that is as wide as its text, where the kit's lines fill the link: the boxes differ, the link around them (`first`) is exact
       title: { selector: `${lines(1)}, ${LINKS} > :nth-child(1) > :nth-child(1)`, widths, only: ['new-york'] },
       text: { selector: `${lines(2)}, ${LINKS} > :nth-child(1) > :nth-child(2)`, widths, only: ['new-york'] },
@@ -35,7 +35,7 @@ export const PARTS = (style: StyleName): { open: Record<string, Part>; closed: R
     closed: {
       root: { selector: `[data-slot=navigation-menu], ${ROOT}` },
       trigger: { selector: trigger, states: hover },
-      link: { selector: link },
+      link: { selector: link, states: hover },
     },
   }
 }

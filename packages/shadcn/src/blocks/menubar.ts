@@ -5,14 +5,15 @@ import type { StyleName } from '../styles/index.ts'
 import { menubarValues } from '../styles/menubar.ts'
 
 // shadcn.menubar: shadcn's menubar in each style (the numbers are src/styles/menubar.ts), as the docs' "Basic" example: File (New Tab, New Window, a disabled New Incognito Window, a separator, Print...) and Edit (Undo, Redo, a separator, Cut, Copy, Paste).
-// The popups are state panels: core 1.34's anchor and 1.35's arrow keys are not in this pack (gaps menubar-align-offset, menubar-keys). Each menu is a relative column holding its trigger and its panel, and the panel is `position: absolute` under the trigger (top 100% + sideOffset 8, left -4 = alignOffset).
-// The root holds one on-off state per menu; a trigger toggles its own and turns the other off, so opening one closes the other, as Radix does. A click outside and Escape do not close a menu (gap menubar-dismiss: no outside-click or key handling on a state panel).
-// new-york's content opens with fade-in, zoom-in-95 and slide-in-from-top-2 over tw-animate-css's 150 ms (a block shown by a state layer plays core's `opening` both ways: the panel fades, scales and slides in and out; the curve is core's `out`, gap dialog-ease-curve); nova's and rhea's content is `cn-menu-translucent`, which sets `animate-none!`, so it appears at once, as shadcn's does.
-// Nova and rhea's content is `bg-popover/70` over a backdrop blur (`before:backdrop-blur-2xl backdrop-saturate-150`): the fill is drawn at 70% over `backdropBlur` 40 (core has no saturate: gap menu-translucent-saturate, only where something coloured is behind the panel).
+// The popups are state panels: core 1.34's anchor and 1.35's arrow keys are not in this pack (gaps menu-anchor, menu-arrow-keys). Each menu is a relative column holding its trigger and its panel, and the panel is `position: absolute` under the trigger (top 100% + sideOffset 8, left -4 = alignOffset).
+// The root holds one on-off state per menu; a trigger toggles its own and turns the other off, so opening one closes the other, as Radix does. A click outside and Escape do not close a menu (gap popup-outside-click: no outside-click or key handling on a state panel); hovering the other trigger does not switch, rows do nothing when chosen, and the rows are plain rows with no menu roles (gap menu-roles).
+// Every style's content opens with fade-in, zoom-in-95 and slide-in-from-top-2 (150 ms in new-york, `duration-100` in nova and rhea) and closes with fade-out and zoom-out-95: a block shown by a state layer plays core's `opening` both ways (the curve is core's `out`, gap dialog-ease-curve). New York's content has no closing animation in shadcn; the kit's fades out too (kept on purpose). Nova's and rhea's content is opaque (`bg-popover`): the translucent `cn-menu-translucent` is shadcn's opt-in `menuColor`, which the CLI strips for the default (transform-menu.ts).
 
-const MENUS: { id: string; label: string; rows: ({ words: string; key?: string; disabled?: boolean } | 'sep')[] }[] = [
-  { id: 'file', label: 'File', rows: [{ words: 'New Tab', key: '⌘T' }, { words: 'New Window', key: '⌘N' }, { words: 'New Incognito Window', disabled: true }, 'sep', { words: 'Print...', key: '⌘P' }] },
-  { id: 'edit', label: 'Edit', rows: [{ words: 'Undo', key: '⌘Z' }, { words: 'Redo', key: '⇧⌘Z' }, 'sep', { words: 'Cut' }, { words: 'Copy' }, { words: 'Paste' }] },
+// each row has its own id (the menu's id and the row's), so adding an item does not renumber the others
+type Row = { id: string; words: string; key?: string; disabled?: boolean }
+const MENUS: { id: string; label: string; rows: (Row | 'sep')[] }[] = [
+  { id: 'file', label: 'File', rows: [{ id: 'newtab', words: 'New Tab', key: '⌘T' }, { id: 'newwindow', words: 'New Window', key: '⌘N' }, { id: 'incognito', words: 'New Incognito Window', disabled: true }, 'sep', { id: 'print', words: 'Print...', key: '⌘P' }] },
+  { id: 'edit', label: 'Edit', rows: [{ id: 'undo', words: 'Undo', key: '⌘Z' }, { id: 'redo', words: 'Redo', key: '⇧⌘Z' }, 'sep', { id: 'cut', words: 'Cut' }, { id: 'copy', words: 'Copy' }, { id: 'paste', words: 'Paste' }] },
 ]
 
 export function menubarKit(style: StyleName): BlockDef {
@@ -26,14 +27,15 @@ export function menubarKit(style: StyleName): BlockDef {
 
   const other = (id: string) => MENUS.find((m) => m.id !== id)!.id
 
-  const item = (menu: string, i: number, row: { words: string; key?: string; disabled?: boolean }): Node => ({
-    id: `${menu}${i}`,
+  const item = (menu: string, row: Row): Node => ({
+    id: `${menu}${row.id}`,
     kind: 'row',
     name: row.words,
     slot: {},
     style: {
       base: {
         align: 'center',
+        cursor: 'default',
         gap: v.item.gap,
         padding: [v.item.py, v.item.px, v.item.py, v.item.px],
         radius: v.item.radius,
@@ -44,16 +46,16 @@ export function menubarKit(style: StyleName): BlockDef {
       phone: { direction: 'row' },
     },
     children: [
-      { ...text(`${menu}${i}t`, row.words, 'span', row.words, { size: 14, lineHeight: 20 / 14, weight: 400, nowrap: true, color: c('popover-foreground') }), slot: { grow: 1 } },
-      ...(row.key ? [text(`${menu}${i}k`, 'Shortcut', 'span', row.key, { size: 12, lineHeight: 16 / 12, weight: 400, letterSpacing: 0.1, nowrap: true, color: c('muted-foreground') })] : []),
+      { ...text(`${menu}${row.id}t`, row.words, 'span', row.words, { size: 14, lineHeight: 20 / 14, weight: 400, nowrap: true, color: c('popover-foreground') }), slot: { grow: 1 } },
+      ...(row.key ? [text(`${menu}${row.id}k`, 'Shortcut', 'span', row.key, { size: 12, lineHeight: 16 / 12, weight: 400, letterSpacing: 0.1, nowrap: true, color: c('muted-foreground') })] : []),
     ],
   })
-  const separator = (menu: string, i: number): Node => ({
-    id: `${menu}${i}`,
+  const separator = (menu: string): Node => ({
+    id: `${menu}separator`,
     kind: 'column',
     name: 'Separator',
     slot: {},
-    style: { base: { height: px(1), margin: [4, -4, 4, -4], bg: v.separator.style === 'border' ? c('border') : tone('foreground', v.separator.alpha) } },
+    style: { base: { height: px(1), margin: [4, -4, 4, -4], bg: v.separator.style === 'border' ? tone('border', v.separator.alpha) : tone('foreground', v.separator.alpha) } },
   })
 
   const open = { hidden: false, opacity: 1, scale: 1, move: { x: px(0), y: px(0) } }
@@ -73,17 +75,15 @@ export function menubarKit(style: StyleName): BlockDef {
         padding: 4,
         radius: v.content.radius,
         bg: tone('popover', v.content.alpha),
-        // `before:backdrop-blur-2xl` (40 px) under the translucent fill: it also fills the antialiased pixels of the rounded corners with the page behind (`backdrop-saturate-150` changes nothing over white)
-        ...(v.content.alpha < 1 ? { backdropBlur: 40 } : {}),
         color: c('popover-foreground'),
         ...(v.content.edge === 'border' ? { border: { width: 1, color: c('border') } } : {}),
         shadow: [...edgeShadow(v.content.ring.light), ...lift],
-        ...(v.content.opens ? { opacity: 0, scale: 0.95, move: { x: px(0), y: px(-8) }, origin: 'top-left', transition: { what: 'all', ms: 150, ease: 'out', opening: true } } : {}),
+        ...(v.content.opens ? { opacity: 0, scale: 0.95, move: { x: px(0), y: px(-8) }, origin: 'top-left', transition: { what: 'all', ms: style === 'new-york' ? 150 : 100, ease: 'out', opening: true } } : {}),
       },
       ...(v.content.edge === 'ring' && v.content.ring.light !== v.content.ring.dark ? { dark: { shadow: [...edgeShadow(v.content.ring.dark), ...lift] } } : {}),
       when: [{ state: m.id, is: 'on', decl: v.content.opens ? open : { hidden: false } }],
     },
-    children: m.rows.map((r, i) => (r === 'sep' ? separator(m.id, i) : item(m.id, i, r))),
+    children: m.rows.map((r) => (r === 'sep' ? separator(m.id) : item(m.id, r))),
   })
 
   const trigger = (m: (typeof MENUS)[number]): Node => {
@@ -116,12 +116,12 @@ export function menubarKit(style: StyleName): BlockDef {
     }
   }
 
-  const tree = (firstOpen: boolean): Node => ({
+  const tree = (): Node => ({
     id: 'root',
     kind: 'row',
     name: 'Menubar',
     slot: {},
-    state: MENUS.map((m, i) => ({ name: m.id, values: 'on-off' as const, initial: firstOpen && i === 0 ? 'on' : 'off' })),
+    state: MENUS.map((m) => ({ name: m.id, values: 'on-off' as const, initial: 'off' })),
     style: {
       base: {
         width: 'fit',
@@ -153,9 +153,9 @@ export function menubarKit(style: StyleName): BlockDef {
     name: 'Menubar',
     category: 'navigation',
     guide:
-      "shadcn's Menubar: a bar of File and Edit, each opening a panel of items with shortcuts, a disabled item and a separator (the docs' Basic example). Site only: a state script opens a panel on click and closes the other; a click outside and Escape do not close it. Settings: fileLabel, editLabel (the triggers).",
-    // `open` is the File menu open at load (the gallery's cell: the closed bar shows only its triggers)
-    looks: [{ id: 'default', name: 'Default', tree: tree(false) }, { id: 'open', name: 'File open', tree: tree(true) }],
+      "shadcn's Menubar: a bar of File and Edit, each opening a panel of items with shortcuts, a disabled item and a separator (the docs' Basic example). Site only. A click opens a panel and closes the other. Nothing else does: no hover, arrow keys, Escape or click outside, and a row does nothing when chosen. Settings: fileLabel, editLabel (the triggers).",
+    // one look: a layer open at load cannot take core's anchor, so the docs and the gallery click the File trigger open
+    looks: [{ id: 'default', name: 'Default', tree: tree() }],
     settings: [label('fileLabel', 'File trigger', 'filetrigger.props.label'), label('editLabel', 'Edit trigger', 'edittrigger.props.label')],
   }
 }

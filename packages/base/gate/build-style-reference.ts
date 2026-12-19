@@ -44,6 +44,8 @@ const HOOKS = new Set([
 ])
 for (const h of N5_HOOKS) HOOKS.add(h) // trace, code-block, questionnaire: gate/pages-n5.ts says why
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
+/** Markers the shadcn CLI removes for the default `menuColor` ("default", registry/config.ts: the default of every preset): `cn-menu-translucent` (and its aria twin) is the opt-in translucent menu, with `animate-none!`; the default menu is opaque and animated (transform-menu.ts). */
+const REMOVED = new Set(['cn-menu-translucent', 'cn-menu-translucent-aria'])
 /** Class tokens that name a group or container and have no css of their own. */
 // Base's navigation-menu.tsx also carries classes Tailwind has no rule for, as shadcn wrote them: `data-[ending-style]:easing-[ease]` (no easing utility), `xs:w-(--popup-width)` (no xs breakpoint) and four `data-...-activation-direction=left:` variants (a value without its brackets). They draw nothing on the site either.
 const MARKERS = /^(group|peer|@container)(\/|$)|^(data-\[ending-style\]:easing-\[ease\]|xs:w-\(--popup-width\)|data-(ending|starting)-style:data-activation-direction=(left|right):translate-x-\[-?50%\])$/
@@ -272,6 +274,7 @@ export function expand(classes: string, t: Tools): string {
   const out: string[] = []
   for (const tok of classes.split(/\s+/).filter(Boolean)) {
     if (!tok.startsWith('cn-')) out.push(tok)
+    else if (REMOVED.has(tok)) continue
     else if (t.rules.has(tok)) out.push(siteOrder(t.rules.get(tok)!))
     else if (HOOKS.has(tok)) t.dropped.add(tok)
     else throw new Error(`${tok} has no rule in the style and is not a known hook`)
@@ -1140,7 +1143,7 @@ PAGES['drawer-open'] = {
 // A Base menubar is the dropdown menu's parts with the menubar's classes over them (menubar.tsx wraps DropdownMenuItem, -Separator, -Shortcut, -Content), so Rhea's classes are the two merged as cn() merges them.
 const menubarPage = (open: boolean): Page => (of, head, style) => {
   const m = of('menubar')
-  const base = style === 'rhea'
+  const base = style !== 'new-york'
   const dd = base ? of('dropdown-menu') : undefined
   // a part's classes: Base's are the dropdown menu's with the menubar's over them
   const cls = (slot: string) => (dd ? m.merge(dd.slot(`dropdown-${slot.replace(/^menubar-/, 'menu-')}`), m.slot(slot)) : m.slot(slot))
@@ -1164,12 +1167,12 @@ const menubarPage = (open: boolean): Page => (of, head, style) => {
 }
 PAGES.menubar = {
   note: 'The closed menubar: the root with its File and Edit triggers (the docs "Basic" example). Children of a flex flex-col items-start gap-4 p-6 column: 1 the menubar.',
-  flavour: { nova: 'radix', rhea: 'base' },
+  flavour: { nova: 'base', rhea: 'base' },
   page: menubarPage(false),
 }
 PAGES['menubar-open'] = {
   note: 'The menubar with File open: children 1 the menubar (File expanded), 2 the content in the wrapper Radix or Base UI portals it into (fixed, translated to the trigger less 4 px across and 8 px below its bottom). R7: static markup with the open attributes; the animation classes draw nothing here.',
-  flavour: { nova: 'radix', rhea: 'base' },
+  flavour: { nova: 'base', rhea: 'base' },
   page: menubarPage(true),
 }
 
@@ -1184,7 +1187,7 @@ const NAV_LINKS: [string, string, string][] = [
 const VIEWPORT = { 'new-york': [402, 175.75], nova: [392, 170] } as const
 const navPage = (open: boolean): Page => (of, head, style) => {
   const n = of('navigation-menu')
-  const base = style === 'rhea'
+  const base = style !== 'new-york'
   const ny = style === 'new-york'
   const triggerStyle = n.cva('navigationMenuTriggerStyle', {})
   const trigger = (words: string, isOpen: boolean) =>
@@ -1211,12 +1214,12 @@ const navPage = (open: boolean): Page => (of, head, style) => {
 }
 PAGES['navigation-menu'] = {
   note: 'The closed navigation menu: the root, the Getting started trigger and the Documentation link (the docs "With Viewport" example). Children of a flex flex-col items-start gap-4 p-6 column: 1 the navigation menu.',
-  flavour: { nova: 'radix', rhea: 'base' },
+  flavour: { nova: 'base', rhea: 'base' },
   page: navPage(false),
 }
 PAGES['navigation-menu-open'] = {
   note: "The navigation menu with Getting started open: children 1 the navigation menu (its viewport, in Radix, is inside the root under the list; Base UI's positioner is a fixed sibling cell). R7: static markup with the open attributes; the animation classes draw nothing here.",
-  flavour: { nova: 'radix', rhea: 'base' },
+  flavour: { nova: 'base', rhea: 'base' },
   page: navPage(true),
 }
 

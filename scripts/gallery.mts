@@ -133,7 +133,7 @@ for (const lk of ['default', 'still']) {
 }
 const NOTE = 'opened by the gallery: core has no static open dialog; a toast has its open switch on'
 const POPUPS = ['shadcn.toast', 'shadcn.sonner'] // a manual popover: its `open` switch shows it at load, so an open page needs no click (the click on its trigger is then a no-op)
-const OVERLAYS = ['shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', ...POPUPS]
+const OVERLAYS = ['shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.menubar', 'shadcn.navigation-menu', ...POPUPS]
 const overlays: [string, Comp, string][] = [] // block, composition, label
 const opened = (block: string) => {
   n++
@@ -142,6 +142,8 @@ const opened = (block: string) => {
 opened('shadcn.dialog')
 opened('shadcn.alert-dialog')
 opened('shadcn.drawer') // a drawer is a dialog layer pinned to the bottom edge: open on a page of its own, sliding in
+opened('shadcn.menubar') // the menus are state panels: the page's first button (the File trigger, Getting started) is clicked open, as for a dialog
+opened('shadcn.navigation-menu')
 for (const b of POPUPS) {
   n++
   overlays.push([b, { block: b, look: 'default', id: `s${n}`, open: true }, `sample: open (default) · ${NOTE}`])

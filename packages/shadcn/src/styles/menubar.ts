@@ -1,6 +1,6 @@
 import type { StyleName } from './index.ts'
 
-// shadcn.menubar: the numbers of each style. new-york is new-york-v4 menubar.tsx at c666d3cf; nova is radix menubar.tsx with style-nova.css, rhea is base menubar.tsx (the dropdown menu's parts) with style-rhea.css. The pages are packages/base/gate/reference/shadcn[-style]/menubar.html and menubar-open.html.
+// shadcn.menubar: the numbers of each style. new-york is new-york-v4 menubar.tsx at c666d3cf; nova and rhea are base menubar.tsx (the dropdown menu's parts) with style-nova.css and style-rhea.css (the CLI's default `menuColor` strips `cn-menu-translucent`: the content is opaque and animated). The pages are packages/base/gate/reference/shadcn[-style]/menubar.html and menubar-open.html.
 // Radius names: this theme's --radius is 0.625rem (10 px): sm 6, md 8, lg 10, xl 14, 2xl 18.
 export type MenubarValues = {
   root: {
@@ -33,14 +33,14 @@ export type MenubarValues = {
     ring: { light: number; dark: number }
     /** shadow-md (new-york and nova) or shadow-lg (rhea) */
     shadow: 'md' | 'lg'
-    /** `bg-popover/70` under `cn-menu-translucent` (nova and rhea), whole in new-york */
+    /** the fill's alpha: `bg-popover`, whole in every style (the translucent menu is shadcn's opt-in `menuColor`) */
     alpha: number
-    /** the open animation: new-york fades, zooms from 95% and slides 8 px in 150 ms; nova and rhea set `animate-none!`, so none */
+    /** the open and close animation: fade, zoom from 95% and slide 8 px, 150 ms in new-york and `duration-100` in nova and rhea */
     opens: boolean
   }
-  /** `highlight`: the item under the pointer: new-york `focus:bg-accent`; nova and rhea's translucent content sets `bg-foreground/10` over it */
+  /** `highlight`: the item under the pointer: `focus:bg-accent` in every style */
   item: { px: number; py: number; gap: number; radius: number; minH: number; highlight: { style: 'accent' | 'foreground'; alpha: number } }
-  /** the separator's colour: new-york `bg-border`; nova and rhea override it with `bg-foreground/5` */
+  /** the separator's colour: `bg-border` (`bg-border/50` in rhea) */
   separator: { style: 'border' | 'foreground'; alpha: number }
 }
 
@@ -54,16 +54,16 @@ const newYork: MenubarValues = {
 const nova: MenubarValues = {
   root: { h: 32, gap: 2, radius: 10, padding: 3, bg: false, shadow: false },
   trigger: { px: 6, py: 2, radius: 6, open: 'muted', hover: true },
-  content: { minW: 144, radius: 10, edge: 'ring', ring: { light: 0.1, dark: 0.1 }, shadow: 'md', alpha: 0.7, opens: false },
-  item: { px: 6, py: 4, gap: 6, radius: 8, minH: 0, highlight: { style: 'foreground', alpha: 0.1 } },
-  separator: { style: 'foreground', alpha: 0.05 },
+  content: { minW: 144, radius: 10, edge: 'ring', ring: { light: 0.1, dark: 0.1 }, shadow: 'md', alpha: 1, opens: true },
+  item: { px: 6, py: 4, gap: 6, radius: 8, minH: 0, highlight: { style: 'accent', alpha: 1 } },
+  separator: { style: 'border', alpha: 1 },
 }
 const rhea: MenubarValues = {
   root: { h: 32, gap: 0, radius: 18, padding: 3, bg: false, shadow: false },
   trigger: { px: 6, py: 2, radius: 18, open: 'muted', hover: true },
-  content: { minW: 144, radius: 18, edge: 'ring', ring: { light: 0.05, dark: 0.1 }, shadow: 'lg', alpha: 0.7, opens: false },
-  item: { px: 8, py: 6, gap: 8, radius: 14, minH: 28, highlight: { style: 'foreground', alpha: 0.1 } },
-  separator: { style: 'foreground', alpha: 0.05 },
+  content: { minW: 144, radius: 18, edge: 'ring', ring: { light: 0.05, dark: 0.1 }, shadow: 'lg', alpha: 1, opens: true },
+  item: { px: 8, py: 6, gap: 8, radius: 14, minH: 28, highlight: { style: 'accent', alpha: 1 } },
+  separator: { style: 'border', alpha: 0.5 },
 }
 
 export const menubarValues: Record<StyleName, MenubarValues> = { 'new-york': newYork, nova, rhea }

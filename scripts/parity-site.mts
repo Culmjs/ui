@@ -41,8 +41,8 @@ const PLUGIN_NAMES = { 'new-york': '@culmjs/ui-shadcn', nova: '@culmjs/ui-shadcn
 const kitBlocks = new Map((ui.blocks ?? []).map((b) => [b.id, b as typeof b & { guide?: string }]))
 const rows = names.rows
 const frames = new Map<string, Group>() // name -> what it draws
-// A closed dialog draws only its trigger, so two dialogs with other settings would look the same. Its frame is opened on load (core has no static open dialog), as gallery-all.sh does.
-const hasDialog = (p: Part): boolean => ('block' in p ? ['shadcn.dialog', 'shadcn.alert-dialog'].includes(p.block) : 'group' in p ? p.parts.some(hasDialog) : false)
+// A closed dialog draws only its trigger, so two dialogs with other settings would look the same. Its frame is opened on load (core has no static open dialog), as gallery-all.sh does. The drawer and the two menus are opened the same way: a menu's panel is positioned out of its box, so a closed-size frame would cut it off.
+const hasDialog = (p: Part): boolean => ('block' in p ? ['shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.menubar', 'shadcn.navigation-menu'].includes(p.block) : 'group' in p ? p.parts.some(hasDialog) : false)
 const opened = new Set<string>()
 const frameFor = (name: string, group: Group) => {
   frames.set(name, group)

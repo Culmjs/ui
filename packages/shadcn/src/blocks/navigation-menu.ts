@@ -9,10 +9,11 @@ import { navigationMenuValues } from '../styles/navigation-menu.ts'
 // The trigger is a button that toggles the menu's state; its chevron turns 180 degrees in 300 ms (`transition duration-300 group-data-[state=open]:rotate-180`). The panel opens with a zoom from 90% (new-york's viewport `zoom-in-90` in 150 ms, nova's in 100 ms; rhea's popup scales from 90% and fades in over 350 ms), on core's `out` curve.
 // No arrow keys, Escape or outside click (core 1.35 is not in this pack: gaps menu-keys, menu-dismiss), no hover to open, no sliding between items (data-motion) and no indicator: the example has one panel.
 
-const LINKS: [string, string][] = [
-  ['Introduction', 'Re-usable components built with Tailwind CSS.'],
-  ['Installation', 'How to install dependencies and structure your app.'],
-  ['Typography', 'Styles for headings, paragraphs, lists...etc'],
+// [id, title, words]: the ids are the setting paths and stay when a link is added
+const LINKS: [string, string, string][] = [
+  ['introduction', 'Introduction', 'Re-usable components built with Tailwind CSS.'],
+  ['installation', 'Installation', 'How to install dependencies and structure your app.'],
+  ['typography', 'Typography', 'Styles for headings, paragraphs, lists...etc'],
 ]
 
 /** lucide chevron-down (stroke 2, round caps and joins, 24-unit view) as two filled capsules: a shape's stroke has butt caps */
@@ -21,7 +22,7 @@ const capsule = (a: [number, number], b: [number, number]) => {
   const nx = (-dy / l), ny = dx / l
   const f = (n: number) => Number(n.toFixed(4))
   const p = (x: number, y: number) => `${f(x)} ${f(y)}`
-  return `M ${p(a[0] + nx, a[1] + ny)} L ${p(b[0] + nx, b[1] + ny)} A 1 1 0 0 1 ${p(b[0] - nx, b[1] - ny)} L ${p(a[0] - nx, a[1] - ny)} A 1 1 0 0 1 ${p(a[0] + nx, a[1] + ny)} Z`
+  return `M ${p(a[0] + nx, a[1] + ny)} L ${p(b[0] + nx, b[1] + ny)} A 1 1 0 0 0 ${p(b[0] - nx, b[1] - ny)} L ${p(a[0] - nx, a[1] - ny)} A 1 1 0 0 0 ${p(a[0] + nx, a[1] + ny)} Z`
 }
 const CHEVRON = `${capsule([6, 9], [12, 15])} ${capsule([12, 15], [18, 9])}`
 
@@ -50,7 +51,8 @@ export function navigationMenuKit(style: StyleName): BlockDef {
     transition: { what: 'all' as const, ms: 150, ease: 'smooth' as const },
   }
   const hover = { bg: hoverFill, ...(accent ? { color: c('accent-foreground') } : {}) }
-  const open = { bg: openFill, ...(accent ? { color: c('accent-foreground') } : {}) }
+  const focus = { ...hover, outline: 'none' as const, shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c(style === 'rhea' ? 'ring-30' : 'ring-50') }] }
+  const open = { gradient: { angle: 0, stops: [{ color: openFill, at: 0 }, { color: openFill, at: 100 }] }, ...(accent ? { color: c('accent-foreground') } : {}) }
 
   const chevron: Node = {
     id: 'chevron',
@@ -59,7 +61,7 @@ export function navigationMenuKit(style: StyleName): BlockDef {
     slot: {},
     // behind, from the end edge: the 12 px chevron sits `ml-1` (4 px) after the label, which is where the end padding (16 more than the start's) leaves room; 1 px down (`top-[1px]`)
     placement: { mode: 'behind', x: v.trigger.px, y: 13, from: 'end' },
-    props: { geometry: { type: 'path', d: CHEVRON, view: [24, 24] }, fill: c('foreground'), label: 'Chevron' },
+    props: { geometry: { type: 'path', d: CHEVRON, view: [24, 24] }, fill: c('foreground') },  // no label: the chevron is the trigger's decoration, so the trigger's name is its words
     style: {
       base: { width: px(12), height: px(12), transition: { what: 'transform', ms: 300, ease: 'smooth' } },
       when: [{ state: 'menu', is: 'on', decl: { rotate: 180 } }],
@@ -71,7 +73,7 @@ export function navigationMenuKit(style: StyleName): BlockDef {
     name: 'Getting started trigger',
     slot: {},
     props: { label: 'Getting started' },
-    style: { base: { ...triggerBase, padding: [v.trigger.py, v.trigger.px + 16, v.trigger.py, v.trigger.px] as [number, number, number, number] }, hover, when: [{ state: 'menu', is: 'on', decl: open }] },
+    style: { base: { ...triggerBase, padding: [v.trigger.py, v.trigger.px + 16, v.trigger.py, v.trigger.px] as [number, number, number, number] }, hover, focus, when: [{ state: 'menu', is: 'on', decl: open }] },
     on: [{ on: 'click', do: { toggle: 'menu' } }],
     children: [chevron],
   }
@@ -81,21 +83,34 @@ export function navigationMenuKit(style: StyleName): BlockDef {
     name: 'Documentation',
     slot: {},
     props: { label: 'Documentation', link: { page: '/' } },
-    style: { base: triggerBase, hover },
+    style: { base: triggerBase, hover, focus },
   }
 
-  const link = ([title, words]: [string, string], i: number): Node => ({
-    id: `link${i}`,
+  // a real link: core's containers take no `link`, so a transparent link button lies over the row (src/blocks/item.ts does the same), reachable by Tab, with shadcn's focus ring (`focus-visible:ring-3 ring-ring/50`) and the row's `focus:bg-muted`
+  const link = ([id, title, words]: [string, string, string]): Node => ({
+    id,
     kind: 'column',
     name: title,
     slot: {},
     style: {
-      base: { gap: v.link.gap, padding: v.link.pad, radius: v.link.radius },
+      base: { position: 'relative', gap: v.link.gap, padding: v.link.pad, radius: v.link.radius, transition: { what: 'colour', ms: 150, ease: 'smooth' } },
       hover: { bg: hoverFill, ...(accent ? { color: c('accent-foreground') } : {}) },
+      focusWithin: { bg: hoverFill, ...(accent ? { color: c('accent-foreground') } : {}) },
     },
     children: [
-      text(`link${i}t`, `${title} title`, 'p', title, { size: 14, lineHeight: v.link.titleLine / 14, weight: 500, margin: 0 }),
-      text(`link${i}d`, `${title} text`, 'p', words, { size: 14, lineHeight: v.link.textLine / 14, weight: 400, margin: 0, color: c('muted-foreground'), clampLines: 2 }),
+      text(`${id}t`, `${title} title`, 'p', title, { size: 14, lineHeight: v.link.titleLine / 14, weight: 500, margin: 0 }),
+      text(`${id}d`, `${title} text`, 'p', words, { size: 14, lineHeight: v.link.textLine / 14, weight: 400, margin: 0, color: c('muted-foreground'), clampLines: 2 }),
+      {
+        id: `${id}link`,
+        kind: 'button',
+        name: `${title} link`,
+        slot: {},
+        props: { label: title, link: { page: '/' }, icon: 'chevron-right', iconOnly: true },
+        style: {
+          base: { position: 'absolute', inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, radius: v.link.radius, color: TRANSPARENT, bg: TRANSPARENT },
+          focus: { outline: 'none', shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c(style === 'rhea' ? 'ring-30' : 'ring-50') }] },
+        },
+      },
     ],
   })
 
@@ -129,12 +144,13 @@ export function navigationMenuKit(style: StyleName): BlockDef {
     children: [{ id: 'links', kind: 'column', name: 'Links', slot: {}, style: { base: { width: px(384) } }, children: LINKS.map(link) }],
   }
 
-  const tree = (isOpen: boolean): Node => ({
+  const tree = (): Node => ({
     id: 'root',
     kind: 'row',
     name: 'Navigation menu',
     slot: {},
-    state: [{ name: 'menu', values: 'on-off', initial: isOpen ? 'on' : 'off' }],
+    props: { as: 'nav' },
+    state: [{ name: 'menu', values: 'on-off', initial: 'off' }],
     style: { base: { width: 'fit', position: 'relative' }, phone: { direction: 'row' } },
     children: [
       { id: 'list', kind: 'row', name: 'List', slot: {}, style: { base: { align: 'center', gap: v.list.gap }, phone: { direction: 'row' } }, children: [trigger, docs] },
@@ -149,10 +165,14 @@ export function navigationMenuKit(style: StyleName): BlockDef {
     name: 'Navigation menu',
     category: 'navigation',
     guide:
-      "shadcn's Navigation Menu (the docs' With Viewport example): a Getting started trigger with a chevron that opens a panel of three links, and a Documentation link. Site only: a state script opens the panel on click; hover, arrow keys, Escape and a click outside do not. Settings: triggerLabel, linkLabel.",
-    // `open` is the menu open at load (the gallery's cell: the closed menu shows only its triggers)
-    looks: [{ id: 'default', name: 'Default', tree: tree(false) }, { id: 'open', name: 'Open', tree: tree(true) }],
-    settings: [label('triggerLabel', 'Trigger', 'trigger.props.label'), label('linkLabel', 'Link', 'docs.props.label')],
+      "shadcn's Navigation Menu (the docs' With Viewport example): a Getting started trigger that opens a panel of three links, and a Documentation link. Site only. It opens on a click only: no hover, arrow keys, Escape or click outside, and the panel is 396 px wide, wider than a phone. Settings: triggerLabel, linkLabel, introductionTo, installationTo, typographyTo (the panel's addresses).",
+    // one look: a layer open at load cannot take core's anchor, so the docs and the gallery click the trigger open
+    looks: [{ id: 'default', name: 'Default', tree: tree() }],
+    settings: [
+      label('triggerLabel', 'Trigger', 'trigger.props.label'),
+      label('linkLabel', 'Link', 'docs.props.label'),
+      ...LINKS.map(([id, title]): Setting => ({ key: `${id}To`, label: `${title} link`, type: 'link', actions: [{ do: 'set', path: `${id}link.props.link` }] })),
+    ],
   }
 }
 

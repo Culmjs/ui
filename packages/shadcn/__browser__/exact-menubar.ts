@@ -10,12 +10,12 @@ const trigger = (n: number) => `${BAR} > button:nth-child(${n}), ${BAR} > :nth-c
 const row = (ref: string, culm: number) => `${CONTENT} > ${ref}, ${PANEL} > :nth-child(${culm})`
 
 export const PARTS = (style: StyleName): { open: Record<string, Part>; closed: Record<string, Part> } => {
-  const hover = style === 'new-york' ? ['rest' as const] : ['rest' as const, 'hover' as const]
+  const hover = style === 'new-york' ? ['rest' as const, 'focus-visible' as const] : ['rest' as const, 'hover' as const, 'focus-visible' as const]
   return {
     open: {
       bar: { selector: BAR },
       file: { selector: trigger(1), states: hover },
-      edit: { selector: trigger(2) },
+      edit: { selector: trigger(2), states: ['rest', 'focus-visible'] },
       content: { selector: `${CONTENT}, ${PANEL}` },
       item: { selector: row(':nth-child(1) > :nth-child(1)', 1) },
       shortcut: { selector: `${CONTENT} > :nth-child(1) > :nth-child(1) > [data-slot=menubar-shortcut], ${PANEL} > :nth-child(1) > :nth-child(2)` },
@@ -26,7 +26,7 @@ export const PARTS = (style: StyleName): { open: Record<string, Part>; closed: R
     closed: {
       bar: { selector: BAR },
       file: { selector: trigger(1), states: hover },
-      edit: { selector: trigger(2) },
+      edit: { selector: trigger(2), states: ['rest', 'focus-visible'] },
     },
   }
 }

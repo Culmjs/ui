@@ -40,9 +40,6 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   const slides = durations.some((ms) => trees.includes(`"transition":{"what":"all","ms":${ms},"ease":"out","opening":true`))
   if (curved && slides && /^transition(-all|-opacity|-\[.*\])$/.test(c)) return true
   if (c === 'transition-none') return true // nothing moves
-  // nova's and rhea's menu content is `cn-menu-translucent` (animate-none!), which wins over the animate-in/fade/zoom/slide classes beside it: nothing opens, so the kit's content (no opening) answers them all
-  if (c === 'animate-none!') return !trees.includes('"opening":true')
-  if (cell.includes('animate-none!') && /^(animate-(in|out)|(fade|zoom)-(in|out)|slide-(in|out)|duration-\d+$)/.test(c)) return !trees.includes('"opening":true')
   // the toast (Base UI): its card slides in and out in 500 ms, `[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),...]` (the kit: `transform` 500 ms `out` with `opening` on the layer; core's curves have no 0.22,1,0.36,1: gap toast-ease)
   const toastSlides = cell.some((x) => x.startsWith('[transition:transform_500ms'))
   if (toastSlides && (c.startsWith('[transition:transform_500ms') || c.startsWith('ease-[cubic-bezier(0.22,1,0.36,1)]'))) return trees.includes('"transition":{"what":"transform","ms":500,"ease":"out","opening":true}')
@@ -70,7 +67,11 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   // the accordion chevron (transition-transform duration-200): core's `turn` on the summary icon, `markerMs` ms (its curve is CSS ease, shadcn's cubic-bezier(0.4,0,0.2,1): gap accordion-trigger-motion)
   if (c === 'transition-transform') return transition('transform') || (trees.includes('"turn":true') && trees.includes(`"markerMs":${duration}`))
   // a dialog's opening and closing: `opening` on the panel, at the cell's duration, on core's `out` (checked by style-opening.spec.ts in the browser: gap dialog-ease-curve)
-  if (/^duration-\d+$/.test(c) && animated) return trees.includes(`"transition":{"what":"all","ms":${c.slice(9)},"ease":"out","opening":true}`)
+  // (a duration is `duration-300` or `duration-[0.35s]`; in a cell that animates it is the opening's, or a chevron's turn: the navigation menu's `transition duration-300` is a 300 ms `transform` on `smooth`)
+  if (/^duration-(\d+|\[[\d.]+s\])$/.test(c) && animated) {
+    const ms = c.startsWith('duration-[') ? Math.round(Number(c.slice(10, -2)) * 1000) : Number(c.slice(9))
+    return trees.includes(`"transition":{"what":"all","ms":${ms},"ease":"out","opening":true}`) || trees.includes(`"transition":{"what":"transform","ms":${ms},"ease":"smooth"}`)
+  }
   if (/^duration-\d+$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
   // in a tree (`"animate":"spin"`) or written by a setting (`writes`: the attachment's spinner turns only in the uploading state, `"spinner.style.base.animate":"spin"`)
   if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`) || writes.includes(`.animate":"${c.slice(8)}"`)
@@ -103,7 +104,11 @@ const GAPS: Record<string, Record<string, string>> = {
   'shadcn.slider': { 'transition-[color,box-shadow]': 'slider-thumb' },
 }
 /** block -> class -> why it does not apply (not a gap: nothing is missing). The message holds shadcn's bubble, whose content is `[button,a]:transition-colors` when it is a link; a message's bubble is never a link (shadcn.bubble's link look is the one that is). */
-const NOT_APPLICABLE: Record<string, Record<string, string>> = { 'shadcn.message': { '[button,a]:transition-colors': 'a message bubble is not a link' } }
+const NOT_APPLICABLE: Record<string, Record<string, string>> = {
+  'shadcn.message': { '[button,a]:transition-colors': 'a message bubble is not a link' },
+  // `viewport=false` is the navigation menu's layout without the shared viewport: the docs example (and the kit) use the viewport
+  'shadcn.navigation-menu': { 'group-data-[viewport=false]/navigation-menu:duration-200': 'the no-viewport layout' },
+}
 
 /** the style a block's New York table copies (retier.md decision 1), where it is not Rhea's */
 const NY_COPY_OF: Record<string, 'nova' | 'rhea'> = { 'shadcn.questionnaire': 'nova' }
