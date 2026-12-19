@@ -13,7 +13,7 @@ const from = (what: string) => `shadcn-ui/ui apps/v4/registry/new-york-v4/${what
 
 type Variant = 'sidebar' | 'floating' | 'inset'
 type Kind = 'offcanvas' | 'icon' | 'none'
-type Shell = { variant: Variant; kind: Kind; collapsed: boolean }
+type Shell = { variant: Variant; kind: Kind; collapsed: boolean; side?: 'left' | 'right' }
 
 const icon = (name: LucideName, cls = '') => lucideSvg(name, cls)
 
@@ -33,10 +33,10 @@ const classesOf = (of: Of, style: PageStyle) => {
       const icon = v === 'sidebar' ? 'group-data-[collapsible=icon]:w-(--sidebar-width-icon)' : 'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]'
       return pick(`relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear group-data-[collapsible=offcanvas]:w-0 group-data-[side=right]:rotate-180 ${icon}`, `cn-sidebar-gap relative w-(--sidebar-width) bg-transparent group-data-[collapsible=offcanvas]:w-0 group-data-[side=right]:rotate-180 ${icon}`)
     },
-    container: (v: Variant) => {
+    container: (v: Variant, side: 'left' | 'right' = 'left') => {
       const pad = v === 'sidebar' ? 'group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l' : 'p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]'
       return pick(
-        `fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] ${pad}`,
+        `fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex ${side === 'left' ? 'left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]' : 'right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]'} ${pad}`,
         `fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex ${pad}`,
       )
     },
@@ -86,7 +86,7 @@ const shell = (of: Of, style: PageStyle, o: Shell, parts: { header: string; cont
   const k = classesOf(of, style)
   const state = o.collapsed ? 'collapsed' : 'expanded'
   const kind = o.collapsed ? o.kind : ''
-  return `<div data-slot="sidebar-wrapper" style="--sidebar-width:16rem;--sidebar-width-icon:3rem" class="${k.wrapper}"><div class="group peer hidden text-sidebar-foreground md:block" data-state="${state}" data-collapsible="${kind}" data-variant="${o.variant}" data-side="left" data-slot="sidebar"><div data-slot="sidebar-gap" class="${k.gap(o.variant)}"></div><div data-slot="sidebar-container" data-side="left" class="${k.container(o.variant)}"><div data-sidebar="sidebar" data-slot="sidebar-inner" class="${k.inner}"><div data-slot="sidebar-header" data-sidebar="header" class="${k.header}">${parts.header}</div><div data-slot="sidebar-content" data-sidebar="content" class="${k.content}">${parts.content}</div>${parts.footer ? `<div data-slot="sidebar-footer" data-sidebar="footer" class="${k.footer}">${parts.footer}</div>` : ''}<button data-sidebar="rail" data-slot="sidebar-rail" aria-label="Toggle Sidebar" tabindex="-1" title="Toggle Sidebar" class="${k.rail}"></button></div></div></div><main data-slot="sidebar-inset" class="${k.inset}">${parts.inset}</main></div>`
+  return `<div data-slot="sidebar-wrapper" style="--sidebar-width:16rem;--sidebar-width-icon:3rem" class="${k.wrapper}"><div class="group peer hidden text-sidebar-foreground md:block" data-state="${state}" data-collapsible="${kind}" data-variant="${o.variant}" data-side="${o.side ?? 'left'}" data-slot="sidebar"><div data-slot="sidebar-gap" class="${k.gap(o.variant)}"></div><div data-slot="sidebar-container" data-side="${o.side ?? 'left'}" class="${k.container(o.variant, o.side ?? 'left')}"><div data-sidebar="sidebar" data-slot="sidebar-inner" class="${k.inner}"><div data-slot="sidebar-header" data-sidebar="header" class="${k.header}">${parts.header}</div><div data-slot="sidebar-content" data-sidebar="content" class="${k.content}">${parts.content}</div>${parts.footer ? `<div data-slot="sidebar-footer" data-sidebar="footer" class="${k.footer}">${parts.footer}</div>` : ''}<button data-sidebar="rail" data-slot="sidebar-rail" aria-label="Toggle Sidebar" tabindex="-1" title="Toggle Sidebar" class="${k.rail}"></button></div></div></div><main data-slot="sidebar-inset" class="${k.inset}">${parts.inset}</main></div>`
 }
 
 const ACTIVE = (style: PageStyle) => (style === 'new-york' ? ' data-active="true"' : '')
@@ -118,11 +118,13 @@ const page = (head: string, cell: string) => `${head}\n<main>\n  <div class="fle
 
 // ---------- the docs demo (the component page's example) ----------
 const DEMO_ITEMS: [string, LucideName][] = [['Home', 'home'], ['Inbox', 'inbox'], ['Calendar', 'calendar'], ['Search', 'search'], ['Settings', 'settings']]
-const demo = (collapsed: boolean): Entry['page'] => (of, head, style) => {
+const demo = (collapsed: boolean, variant: Variant = 'sidebar', kind: Kind = 'offcanvas', side: 'left' | 'right' = 'left'): Entry['page'] => (of, head, style) => {
   const k = classesOf(of, style)
   const content = `<div data-slot="sidebar-group" data-sidebar="group" class="${k.group()}"><div data-slot="sidebar-group-label" data-sidebar="group-label" class="${k.label}">Application</div><div data-slot="sidebar-group-content" data-sidebar="group-content" class="${k.groupContent}"><ul data-slot="sidebar-menu" data-sidebar="menu" class="${k.menu}">${DEMO_ITEMS.map(([t, i]) => menuItem(of, style, t, { icon: i })).join('')}</ul></div></div>`
   const inset = insetOf(of, style, { header: '<header class="flex h-12 items-center justify-between px-4">{trigger}</header>', wrap: '', body: '' })
-  return page(head, shell(of, style, { variant: 'sidebar', kind: 'offcanvas', collapsed }, { header: '', content, inset }))
+  const html = shell(of, style, { variant, kind, collapsed, side }, { header: '', content, inset })
+  // on the right the sidebar comes after the inset in the page (peer-data selectors follow the sidebar), as the docs' `side="right"` page writes it
+  return page(head, side === 'right' ? html.replace(/^(<div data-slot="sidebar-wrapper"[^>]*>)(<div class="group peer.*?<\/div><\/div><\/div>)(<main.*<\/main>)(<\/div>)$/s, '$1$3$2$4') : html)
 }
 export const sidebarDemo: Entry = { note: `sidebar-demo: the docs' AppSidebar (sidebar-demo.tsx): one group "Application" with Home, Inbox, Calendar, Search and Settings, and an inset with a header holding the trigger.\n     Children of the column: 1 the screen.`, from: from('internal/sidebar-demo.tsx'), source: 'sidebar', css: 'sidebar-utilities.css', page: demo(false) }
 export const sidebarDemoCollapsed: Entry = { note: `sidebar-demo with the sidebar closed (offcanvas): data-state="collapsed" data-collapsible="offcanvas".\n     Children of the column: 1 the screen.`, from: from('internal/sidebar-demo.tsx'), source: 'sidebar', css: 'sidebar-utilities.css', page: demo(true) }
@@ -198,7 +200,17 @@ const s07 = (collapsed: boolean): Entry['page'] => (of, head, style) => {
 export const sidebar07: Entry = { note: `sidebar-07: a sidebar that collapses to icons (collapsible="icon"): a team menu, Platform with four collapsible sub-menus (Playground open), Projects with an action each, a user menu in the footer, and an inset whose header is 48 px tall while the sidebar is collapsed.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-07'), source: 'sidebar', css: 'sidebar-utilities.css', page: s07(false) }
 export const sidebar07Collapsed: Entry = { note: `sidebar-07 collapsed to icons: data-state="collapsed" data-collapsible="icon".\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-07'), source: 'sidebar', css: 'sidebar-utilities.css', page: s07(true) }
 
+const variantPage = (name: string, what: string, collapsed: boolean, v: Variant, k: Kind, side: 'left' | 'right' = 'left'): [string, Entry] => [name, { note: `sidebar-demo with ${what}.\n     Children of the column: 1 the screen.`, from: from('internal/sidebar-demo.tsx'), source: 'sidebar', css: 'sidebar-utilities.css', page: demo(collapsed, v, k, side) }]
 export const SIDEBAR_PAGES: Record<string, Entry> = {
+  ...Object.fromEntries([
+    variantPage('sidebar-floating', 'variant="floating"', false, 'floating', 'offcanvas'),
+    variantPage('sidebar-floating-collapsed', 'variant="floating", closed', true, 'floating', 'offcanvas'),
+    variantPage('sidebar-inset', 'variant="inset"', false, 'inset', 'offcanvas'),
+    variantPage('sidebar-inset-collapsed', 'variant="inset", closed', true, 'inset', 'offcanvas'),
+    variantPage('sidebar-none', 'collapsible="none"', false, 'sidebar', 'none'),
+    variantPage('sidebar-right', 'side="right"', false, 'sidebar', 'offcanvas', 'right'),
+    variantPage('sidebar-right-collapsed', 'side="right", closed', true, 'sidebar', 'offcanvas', 'right'),
+  ]),
   sidebar: sidebarDemo,
   'sidebar-collapsed': sidebarDemoCollapsed,
   'sidebar-01': sidebar01,

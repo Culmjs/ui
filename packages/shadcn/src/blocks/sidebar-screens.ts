@@ -65,7 +65,8 @@ export function screenParts(style: StyleName) {
           ...(m.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow }),
           transition: { what: 'all', ms: m.ms, ease: 'ease', opening: true },
         } as Decl,
-        md: { anchor: bottom.base.anchor, move: bottom.base.move } as never,
+        // below 768 px the panel opens under its button (shadcn's `side={isMobile ? "bottom" : "right"}`); a panel that opens below on a desktop too needs no second layer (core writes a layer's whole opening again for it)
+        ...(o.side === 'bottom' ? {} : { md: { anchor: bottom.base.anchor, move: bottom.base.move } as never }),
         open: at.open,
       },
       children: nodes,

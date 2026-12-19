@@ -6,3 +6,8 @@
     display: none;
   }
 }
+
+/* the reference follows the scheme as core's page does: its scrollbars (the sidebar content's `overflow-auto`) are drawn dark in dark, so the comparison does not hide a real difference behind a light scrollbar */
+.dark {
+  color-scheme: dark;
+}

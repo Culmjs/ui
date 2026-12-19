@@ -29,22 +29,21 @@ export const SIDEBAR_TODOS = [
   "gap sidebar-svh: shadcn's page is min-h-svh and the sidebar h-svh; core takes vh (the page with a phone's address bar hidden)",
   "gap sidebar-tab-offcanvas: a closed offcanvas sidebar is off the screen and its links stay in the tab order, as shadcn's do",
   "gap sidebar-css-ceiling: sidebar-01 (21.8 KB in New York) and sidebar-07 (40.4 KB) are over core's 16,000 B per page; the demo (11.1 KB) and sidebar-03 (14.6 KB) fit",
-  "gap sidebar-dark-scrollbar: the reference pages have no color-scheme, so their content scrollbar stays light in dark; the kit's follows the scheme (New York's sidebar-01 and -03 pin 12.6 and 13.1 thousand pixels in dark for it)",
 ]
 export type Pins = Record<string, Record<number, { light?: number; dark?: number }>>
-export function sidebarSuite(style: StyleName, name: string, o: { pins?: Pins; todos?: string[]; look?: string } = {}) {
+export function sidebarSuite(style: StyleName, name: string, o: { pins?: Pins; todos?: string[]; look?: string; block?: string; noCollapsed?: boolean } = {}) {
   for (const t of [...SIDEBAR_TODOS, ...(o.todos ?? [])]) test.todo(t)
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
   const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
-  const block = name === 'sidebar' ? 'shadcn.sidebar' : `shadcn.${name}`
+  const block = o.block ?? (name === 'sidebar' ? 'shadcn.sidebar' : `shadcn.${name}`)
   let open: string
   let collapsed: string
   let page: string
   before(async () => {
     open = await refPage(style, name)
-    collapsed = await refPage(style, `${name}-collapsed`)
+    if (!o.noCollapsed) collapsed = await refPage(style, `${name}-collapsed`)
     page = culmPage()
   })
   function culmPage(): string {
@@ -60,18 +59,18 @@ export function sidebarSuite(style: StyleName, name: string, o: { pins?: Pins; t
   }
   const fails = (label: string, cells: Cell[]) =>
     cells.flatMap((c) => {
-      if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${label} ${c.width} ${c.scheme} ${c.state} ${c.over}`)
+      if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${label}@${name} ${c.width} ${c.scheme} ${c.state} ${c.over}`)
       const pinned = o.pins?.[label]?.[c.width]?.[c.scheme]
       const limit = pinned === undefined ? MAX_OVER : Math.max(MAX_OVER, pinned + PIN_SLACK)
       return c.over > limit ? [`${c.width}px ${c.scheme}: ${c.over} px over${pinned === undefined ? '' : ` (pinned ${pinned}, limit ${limit})`}`] : []
     })
   const screen = 'main > div > :nth-child(1)'
-  test(`${style} shadcn.${name}: the open page matches shadcn in every cell`, { timeout: 300_000 }, async () => {
+  test(`${style} ${block} (${name}): the open page matches shadcn in every cell`, { timeout: 300_000 }, async () => {
     const cells = await gate({ reference: open, culm: page, selector: screen, states: ['rest'], edge: true })
     assert.equal(cells.length, 6)
     assert.deepEqual(fails('open', cells), [])
   })
-  test(`${style} shadcn.${name}: the collapsed page (a click on the trigger) matches shadcn in every cell`, { timeout: 300_000 }, async () => {
+  if (!o.noCollapsed) test(`${style} ${block} (${name}): the collapsed page (a click on the trigger) matches shadcn in every cell`, { timeout: 300_000 }, async () => {
     const cells = await gate({ reference: collapsed, culm: page, selector: screen, states: ['rest'], edge: true, click: ['button[data-s-on="click:toggle:shown"]'], settle: 500, widths: [1280, 834] })
     assert.equal(cells.length, 4)
     assert.deepEqual(fails('collapsed', cells), [])

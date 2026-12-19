@@ -46,6 +46,8 @@ export type Group = { key: string; label?: string; items: Item[]; hideWhenIcon?:
 export type Spec = {
   variant: Variant
   collapsible: Collapsible
+  /** the side the sidebar is on (default left): the right mirrors the border, the slide, the rail and the sheet */
+  side?: 'left' | 'right'
   /** the nodes of the sidebar's header, content groups and footer, built by `parts` for a copy (`pre` is '' for the desktop and 'm' for the sheet) */
   header: (pre: string) => Node[]
   groups: Group[]
@@ -74,7 +76,8 @@ export function sidebarParts(style: StyleName) {
     const h = { default: 32, sm: 28, lg: 48 }[o.size ?? 'default']
     const lg = o.size === 'lg'
     const left = o.icon ? v.button.iconPad + 16 + 8 : v.button.px
-    const closedBox: Decl = lg ? { width: px(32), height: px(32), padding: [0, 0, 0, v.button.px + 40] } : { width: px(32), height: px(32), padding: [0, 0, 0, left] }
+    // a closed icon sidebar's button is the 32 px square shadcn's `size-8!` makes it; its label starts at the square's edge, so it is clipped (a left padding wider than the width would make the box wider: 34 px in Rhea, 48 for a large button)
+    const closedBox: Decl = { width: px(32), height: px(32), padding: [0, 0, 0, 32] }
     const base: Decl = {
       width: pct(100),
       height: px(h),
@@ -123,6 +126,8 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
   const icon = spec.collapsible === 'icon'
   const offcanvas = spec.collapsible === 'offcanvas'
   const floating = spec.variant !== 'sidebar'
+  const right = spec.side === 'right'
+  const sign = right ? 1 : -1
 
   const item = (pre: string, it: Item, at: string): Node => {
     const id = `${pre}${at}`
@@ -262,7 +267,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
   const deskLayers = take(deskInside)
   const sheetInside = sidebarInside('m')
   const sheetLayers = take(sheetInside)
-  const edge = floating ? { padding: 8 } : { borderRight: { width: 1, color: c('sidebar-border') } }
+  const edge = floating ? { padding: 8 } : right ? { borderLeft: { width: 1, color: c('sidebar-border') } } : { borderRight: { width: 1, color: c('sidebar-border') } }
   // `overflow: clip` keeps WebKit's width transition honest: without it Safari widens the sidebar at once (it narrows it in 200 ms), measured in the hidden window with document.timeline beside setTimeout (see the pilot's evidence)
   const panelBox: Decl = { width: icon ? 'fill' : px(SIDEBAR_WIDTH), minHeight: px(0), overflow: 'clip', ...(spec.variant === 'floating' ? {} : { bg: c('sidebar') }), ...(floating ? {} : { bgClip: 'padding' as const }), color: c('sidebar-foreground'), ...edge, ...(floating ? {} : {}) }
   const panel: Node = {
@@ -273,7 +278,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     props: { as: 'aside', labelledBy: 'ttl' } as never,
     style: {
       base: { ...panelBox, ...(offcanvas ? { transition: { what: 'transform', ms: 200, ease: 'linear' } } : {}) },
-      ...(offcanvas ? { when: [{ ...off[0], decl: { move: { x: pct(-100), y: px(0) } } }] } : {}),
+      ...(offcanvas ? { when: [{ ...off[0], decl: { move: { x: pct(100 * sign), y: px(0) } } }] } : {}),
     } as never,
     children: floating && spec.variant === 'floating' ? [floatingCard(deskInside)] : deskInside,
   }
@@ -285,7 +290,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     kind: 'button',
     name: 'Rail',
     slot: {},
-    placement: { mode: 'front', from: 'end', x: -8, y: 0 },
+    placement: { mode: 'front', from: right ? 'start' : 'end', x: -8, y: 0 },
     props: { label: '' },
     on: [{ on: 'click', do: { toggle: SHOWN } }],
     style: {
@@ -302,8 +307,8 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     name: 'Sidebar gap',
     slot: { align: 'start' },
     style: {
-      base: { width: px(SIDEBAR_WIDTH), height: vh(100), sticky: 'top', transition: { what: 'size', ms: 200, ease: 'linear' }, z: 10 },
-      md: { hidden: true },
+      base: { width: px(SIDEBAR_WIDTH), height: vh(100), sticky: 'top', transition: { what: 'size', ms: 200, ease: 'linear' }, z: 10, ...(right ? { order: 1 } : {}) },
+      ...(spec.collapsible === 'none' ? {} : { md: { hidden: true } }),
       ...(spec.collapsible === 'none' ? {} : { when: [{ ...off[0], decl: { width: px(icon ? SIDEBAR_ICON + (floating ? 16 : 0) : 0) } }] }),
     } as never,
     children: [panel, ...(spec.collapsible === 'none' ? [] : [rail])],
@@ -315,10 +320,10 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     return { id, kind: 'button', name, slot: {}, props: { label: '', ...props } as never, ...(on ? { on } : {}), style: { ...s, base: { ...s.base, width: px(28), height: px(28), margin: [0, 0, 0, -4], ...extra } } as never, children: [{ ...triggerShape(`${id}ic`), props: { ...triggerShape(`${id}ic`).props, label: 'Toggle Sidebar' } as never }] }
   }
   const bar = spec.bar ?? { h: 64, px: 16, border: true, ml: -4, crumbs: true }
+  // the two triggers are the same button (one class: a class carries its hover, focus and dark rules, about 1 KB) in two wrappers, one hidden below 768 px and the other above it
   const desk = trigger('trig', 'Toggle Sidebar', spec.collapsible === 'none' ? undefined : [{ on: 'click', do: { toggle: SHOWN } }], {}, { margin: [0, 0, 0, bar.ml] })
-  desk.style!.md = { hidden: true } as never
-  const phone = trigger('mtrig', 'Open Sidebar', undefined, { command: 'show-modal', opens: 'sheet' }, { hidden: true, margin: [0, 0, 0, bar.ml] })
-  phone.style!.md = { hidden: false } as never
+  const phone = trigger('mtrig', 'Open Sidebar', undefined, { command: 'show-modal', opens: 'sheet' }, { margin: [0, 0, 0, bar.ml] })
+  const wrap = (id: string, name: string, child: Node, hideAbove: boolean): Node => ({ id, kind: 'row', name, slot: {}, style: { base: { ...(hideAbove ? { hidden: true } : {}) }, ...(spec.collapsible === 'none' ? {} : { md: { hidden: !hideAbove } }), phone: { direction: 'row' } } as never, children: [child] })
 
   // sidebar-01's breadcrumb is the kit's: Build Your Application, a separator and the open page; the first two are `hidden md:block`
   const crumbs = ((): Node => {
@@ -347,7 +352,8 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
         kind: 'column',
         name: 'Inset',
         slot: { grow: 1 },
-        style: { base: { minWidth: px(0), bg: c('background'), ...(spec.variant === 'inset' ? { margin: [8, 8, 8, 0], radius: v.inset.radius, shadow: [{ style: 'shadcn-shadow-sm' }] } : {}) } } as never,
+        // the inset card is `md:` only: below 768 px the content is the whole screen
+        style: { base: { minWidth: px(0), bg: c('background'), ...(spec.variant === 'inset' ? { margin: right ? [8, 0, 8, 8] : [8, 8, 8, 0], z: 20, radius: v.inset.radius, shadow: [{ style: 'shadcn-shadow-sm' }] } : {}) }, ...(spec.variant === 'inset' ? { md: { margin: 0, radius: 0, shadow: [{ x: 0, y: 0, blur: 0, spread: 0, color: { style: 'shadcn-sidebar', alpha: 0 } }] } } : {}) } as never,
         children: [
           {
             id: 'bar',
@@ -359,13 +365,13 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
               ...(bar.hClosed ? { when: [{ ...off[0], decl: { height: px(bar.hClosed) } }] } : {}),
               phone: { direction: 'row' },
             } as never,
-            children: [desk, phone, ...(bar.crumbs ? [{ id: 'bsep', kind: 'box', name: 'Separator', slot: {}, style: { base: { width: px(1), height: px(16), bg: c('border'), margin: [0, 8, 0, 0] } } } as Node, crumbs] : [])],
+            children: [wrap('trigw', 'Toggle', desk, false), ...(spec.collapsible === 'none' ? [] : [wrap('mtrigw', 'Open', phone, true)]), ...(bar.crumbs ? [{ id: 'bsep', kind: 'box', name: 'Separator', slot: {}, style: { base: { width: px(1), height: px(16), bg: c('border'), margin: [0, 8, 0, 0] } } } as Node, crumbs] : [])],
           },
           ...spec.inset,
         ],
       },
       ...deskLayers,
-      {
+      ...(spec.collapsible === 'none' ? [] : [{
         id: 'sheet',
         kind: 'column',
         name: 'Sidebar sheet',
@@ -374,7 +380,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
         style: {
           base: {
             position: 'fixed',
-            inset: { top: px(0), left: px(0) },
+            inset: right ? { top: px(0), right: px(0) } : { top: px(0), left: px(0) },
             margin: 0,
             padding: 0,
             width: px(SIDEBAR_MOBILE),
@@ -382,18 +388,18 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
             maxHeight: 'none',
             bg: c('sidebar'),
             color: c('sidebar-foreground'),
-            borderRight: { width: 1, color: c('border') },
+            ...(right ? { borderLeft: { width: 1, color: c('border') } } : { borderRight: { width: 1, color: c('border') } }),
             shadow: [{ style: 'shadcn-shadow-lg' }],
             overflow: 'clip',
             backdrop: '#00000080',
-            move: { x: pct(-100), y: px(0) },
+            move: { x: pct(100 * sign), y: px(0) },
             // shadcn's Sheet: `transition ease-in-out`, open 500 ms and close 300 ms (core has one length: gap sheet-close-duration); Tailwind's ease-in-out is core's `smooth`
             transition: { what: 'all', ms: 500, ease: 'smooth', opening: true },
           },
           open: { move: { x: px(0), y: px(0) } },
         } as never,
         children: [...sheetInside, ...sheetLayers],
-      },
+      } as Node]),
     ],
   }
 }
@@ -425,6 +431,7 @@ export function sidebarKit(style: StyleName): BlockDef {
       tree: sidebarTree(style, { variant, collapsible, header: () => [], groups: DEMO, inset: [], id: 'shadcn.sidebar', name: 'Sidebar', guide: '', bar: { h: 48, px: 16, border: false, ml: 0, crumbs: false } }),
     })),
   )
+  looks.push({ id: 'right', name: 'Right, offcanvas', tree: sidebarTree(style, { variant: 'sidebar', collapsible: 'offcanvas', side: 'right', header: () => [], groups: DEMO, inset: [], id: 'shadcn.sidebar', name: 'Sidebar', guide: '', bar: { h: 48, px: 16, border: false, ml: 0, crumbs: false } }) })
   return {
     id: 'shadcn.sidebar',
     version: 1,

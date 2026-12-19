@@ -26,16 +26,16 @@ const measure = (style: StyleName, id: string, look = 'default') => {
 
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
-  'shadcn.sidebar': [11126, 11666, 11676],
-  'shadcn.sidebar-01': [21802, 22338, 22034],
-  'shadcn.sidebar-03': [14579, 15010, 15081],
-  'shadcn.sidebar-07': [40388, 40512, 40779],
+  'shadcn.sidebar': [10751, 11102, 11112],
+  'shadcn.sidebar-01': [20060, 20407, 20103],
+  'shadcn.sidebar-03': [14175, 14417, 14488],
+  'shadcn.sidebar-07': [39969, 39900, 40167],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
-  'shadcn.sidebar': { elements: 71, depth: 10 },
-  'shadcn.sidebar-01': { elements: 226, depth: 9 },
-  'shadcn.sidebar-03': { elements: 196, depth: 11 },
-  'shadcn.sidebar-07': { elements: 418, depth: 11 },
+  'shadcn.sidebar': { elements: 73, depth: 10 },
+  'shadcn.sidebar-01': { elements: 228, depth: 9 },
+  'shadcn.sidebar-03': { elements: 198, depth: 11 },
+  'shadcn.sidebar-07': { elements: 420, depth: 11 },
 }
 
 test('sidebar weight: css bytes per page are pinned; the sidebar and sidebar-03 fit, sidebar-01 and sidebar-07 are over core\'s ceiling', (t) => {
