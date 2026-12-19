@@ -27,12 +27,12 @@ export function attachmentGroupKit(style: StyleName): BlockDef {
     } else Object.assign(n.style!.base!, { width: px(256), minWidth: px(256) })
     return n
   }
-  // AttachmentGroup: `flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto py-1`, its attachments `flex-none snap-start` (a fixed width: w-64).
-  const group = (items: Node[]): Node => ({ id: 'root', kind: 'row', name: 'Attachment group', slot: {}, style: { base: { minWidth: px(0), gap: 12, padding: [4, 0, 4, 0], overflow: 'scroll-x', snap: true }, ...phoneRow() }, children: items })
+  // AttachmentGroup: `scroll-fade-x flex min-w-0 snap-x snap-mandatory scroll-px-1 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain py-1` (core 1.17: `scrollbar`, `scrollPadding`, `overscroll`, `edgeFade`), its attachments `flex-none snap-start` (a fixed width: w-64).
+  const group = (items: Node[]): Node => ({ id: 'root', kind: 'row', name: 'Attachment group', slot: {}, style: { base: { minWidth: px(0), gap: 12, padding: [4, 0, 4, 0], overflow: 'scroll-x', snap: true, scrollbar: 'none', scrollPadding: 4, overscroll: 'contain', edgeFade: true }, ...phoneRow() }, children: items })
 
   return {
     id: 'shadcn.attachment-group',
-    version: 2,
+    version: 3,
     name: 'Attachment group',
     category: 'content',
     guide:

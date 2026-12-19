@@ -124,8 +124,8 @@ export function attachmentKit(style: StyleName): AttachmentKit {
     style: { base: { position: 'relative', z: 20, align: 'center' }, ...phoneRow() },
     children: [action('a1', 'Copy link', 'copy', true), action('a2', 'Remove', 'close')],
   })
-  // AttachmentTrigger: a transparent link over the card's padding box (`absolute inset-0`, its label its accessible name: an `iconOnly` icon, drawn transparent, puts the label in a visually hidden span, so culm check reads no text at 1:1). The ring is the attachment's `focus-within:ring-1 ring-ring/50`, 1 px outside its border box; the trigger is a child, so it draws the ring from
-  // its own edge: three shadow layers on its focus (the border redrawn over an opaque card colour, so a translucent border in dark is not drawn twice, and the 1 px ring beyond it). Its corners are the one inexact part (gap attachment-focus-ring).
+  // AttachmentTrigger: a transparent link over the card's padding box (`absolute inset-0`, its label its accessible name: an `iconOnly` icon, drawn transparent, puts the label in a visually hidden span, so culm check reads no text at 1:1). The ring is the card's `focus-within:ring-1 ring-ring/50`, the root's `focusWithin` layer (core 1.18), so it rings when the trigger or an action has focus.
+  // shadcn's trigger is `outline-none`; here it keeps the browser's outline too, because core's check refuses `outline: 'none'` on a node that draws no mark of its own and the mark is the ancestor's (gap attachment-trigger-outline).
   const trigger = (): Node => ({
     id: 'trigger',
     kind: 'button',
@@ -134,7 +134,6 @@ export function attachmentKit(style: StyleName): AttachmentKit {
     props: { label: 'Open', link: { page: '/' }, icon: 'chevron-right', iconOnly: true },
     style: {
       base: { hidden: true, position: 'absolute', z: 10, inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, radius: v.radius.default - 1, color: TRANSPARENT },
-      focus: { shadow: [ring(c('border'), 1), ring(c('card'), 1), ring(c(v.ring), 2)] },
     },
   })
 
@@ -147,6 +146,7 @@ export function attachmentKit(style: StyleName): AttachmentKit {
       base: { position: 'relative', wrap: true, width: 'fit', maxWidth: pct(100), minWidth: px(160), gap: 8, align: 'center', size: 14, lineHeight: 20 / 14, color: c('card-foreground'), bg: c('card'), radius: v.radius.default, border: rest, padding: [8, 8, 8, 8], transition: { what: 'colour', ms: 150, ease: 'smooth' } },
       ...phoneRow(),
       dark: {},
+      focusWithin: { shadow: [ring(c(v.ring), 1)] },
     },
     children: [box('hbox', false, kind), box('vbox', true, kind), content(title, description), actions(), trigger()],
   })
@@ -157,8 +157,6 @@ export function attachmentKit(style: StyleName): AttachmentKit {
     const w: Record<string, unknown> = {
       '$root.style.base.border': s === 'idle' ? { ...rest, style: 'dashed' } : err ? { width: 1, color: tint[30].light } : rest,
       ...(err ? { '$root.style.dark.borderColor': tint[30].dark } : {}),
-      // the trigger's focus ring redraws the border: the error border's colour (its light value only: a focus layer has no dark twin, and a per-scheme destructive-30 palette colour is blocked by the 32-colour cap and core's missing opacity modifier; gap attachment-focus-ring)
-      'trigger.style.focus.shadow': [ring(err ? tint[30].light : c('border'), 1), ring(c('card'), 1), ring(c(v.ring), 2)],
       'description.style.base.color': err ? tint[80].light : c('muted-foreground'),
       ...(err ? { 'description.style.dark.color': tint[80].dark } : {}),
     }
@@ -225,7 +223,7 @@ export function attachmentKit(style: StyleName): AttachmentKit {
 
   const block: BlockDef = {
     id: 'shadcn.attachment',
-    version: 3,
+    version: 4,
     name: 'Attachment',
     category: 'content',
     guide:

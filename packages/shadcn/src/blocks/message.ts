@@ -64,11 +64,8 @@ const avatarOf = (n: number, shown: boolean): Node => ({
 type Part = { avatar?: boolean; header?: boolean; footer?: boolean; text?: string; bubbles?: number[]; actions?: boolean }
 const WORDS = 'The build failed during dependency installation.'
 const MORE = 'Something went wrong with the build. The libraries are not installed correctly. Try running the build again.'
-// lucide 0.474.0 thumbs-up and thumbs-down (24-unit view, stroke 2), `d` verbatim; core's icon table has neither, so each is a `shape` as the spinner's ring is (a shape's stroke has butt caps, lucide's are round). Copy is core's `copy` icon.
-// shadcn's message-actions example is Copy, Like and Dislike at `size="icon"`; its Retry (refresh-ccw at icon-xs beside "Failed to send", in a separate end message) is not built.
-const THUMBS_UP = 'M7 10v12 M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z'
-const THUMBS_DOWN = 'M17 14V2 M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z'
-const ACTIONS = [['a1', 'Copy', 'copy'], ['a2', 'Like', THUMBS_UP], ['a3', 'Dislike', THUMBS_DOWN]] as const
+// shadcn's message-actions example is Copy, Like and Dislike at `size="icon"`; its Retry (refresh-ccw at icon-xs beside "Failed to send", in a separate end message) is not built. The three icons are core's (`copy`, `thumbs-up`, `thumbs-down`, lucide's, 1.12), which follow the button's text colour.
+const ACTIONS = [['a1', 'Copy', 'copy'], ['a2', 'Like', 'thumbs-up'], ['a3', 'Dislike', 'thumbs-down']] as const
 const shown = (n: Node): Node => {
   delete n.style!.base!.hidden
   return n
@@ -99,23 +96,8 @@ export function messageKit(style: StyleName): BlockDef {
     style.base!.color = c('muted-foreground')
     return style
   }
-  // A shape button's own label is empty (a label shows beside a shape); the shape carries shadcn's aria-label, which the `<id>Label` setting writes. The 16 px icon sits 10 px in from the 36 px button's edges.
-  // A shape takes an explicit stroke, so unlike shadcn's currentColor icon it stays muted-foreground on hover (the button's hover colour does not reach it).
-  // The 16 px icon is centred in the button: its width less 16, halved (a Nova button is 30 px inside its edge, a New York one 36), read from the style's ghost icon button.
-  const inset = ((styleOf('ghost', 'icon').base!.width as { n: number }).n - 16) / 2
   const actionButtons = (): Node[] =>
-    ACTIONS.map(([id, label, what]) => {
-      const copy = what === 'copy'
-      return {
-        id,
-        kind: 'button',
-        name: label,
-        slot: {},
-        props: copy ? { label, link: { page: '/' }, icon: 'copy', iconOnly: true } : { label: '', link: { page: '/' } },
-        style: ghostIcon(),
-        ...(copy ? {} : { children: [{ id: `${id}s`, kind: 'shape', name: label, slot: {}, placement: { mode: 'behind', x: inset, y: inset }, props: { geometry: { type: 'path', d: what, view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } as never, label }, style: { base: { width: px(16), height: px(16) } } }] }),
-      } as Node
-    })
+    ACTIONS.map(([id, label, icon]) => ({ id, kind: 'button', name: label, slot: {}, props: { label, link: { page: '/' }, icon, iconOnly: true }, style: ghostIcon() }) as Node)
   const message = (n: number, p: Part): Node => {
     const bubbles = (p.bubbles ?? [n]).map((b, i) => muted(bubbleOf(b, content(contentId(b), i === 0 ? (p.text ?? WORDS) : MORE))))
     const header = edge(`header${sfx(n)}`, 'Header', 'Olivia')
@@ -151,7 +133,7 @@ export function messageKit(style: StyleName): BlockDef {
 
   const block: BlockDef = {
     id: 'shadcn.message',
-    version: 2,
+    version: 3,
     name: 'Message',
     category: 'content',
     guide:
@@ -201,7 +183,7 @@ export function messageKit(style: StyleName): BlockDef {
       },
       { key: 'footerText', label: 'Footer text', type: 'text', actions: [{ do: 'set', path: IDS.map((n) => `footer${sfx(n)}text.props.runs`) }] },
       ...ACTIONS.flatMap(([id, label]) => [
-        { key: `${id}Label`, label: `${label} label`, type: 'text' as const, actions: [{ do: 'set' as const, path: id === 'a1' ? 'a1.props.label' : `${id}s.props.label` }] },
+        { key: `${id}Label`, label: `${label} label`, type: 'text' as const, actions: [{ do: 'set' as const, path: `${id}.props.label` }] },
         { key: `${id}Link`, label: `${label} link`, type: 'link' as const, actions: [{ do: 'set' as const, path: `${id}.props.link` }] },
       ]),
     ],

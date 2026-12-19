@@ -5,7 +5,8 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock } fro
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { buildReference, gate } from '@culmjs/ui-base'
-import { ALL, figures, line, NONE, pinned, withCss } from './pins.ts'
+import { figures, line, NONE, pinned, withCss } from './pins.ts'
+import type { Cell } from '@culmjs/ui-base'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -61,30 +62,26 @@ const PAGES: Record<string, [string, Part][]> = {
 }
 for (const [file, parts] of Object.entries(PAGES)) {
   for (const [i, [name]] of parts.entries()) {
-    test(`shadcn.message ${name} (${file}.html) ${file === 'message-more' && i === 4 ? 'is over the gate only by the thumbs\' caps and joins (gap message-icon-shape)' : 'matches shadcn in every cell'}`, { timeout: 180_000 }, async (t) => {
+    test(`shadcn.message ${name} (${file}.html) matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
       const cells = await gate({ reference: refs[file], culm: culmPage(parts.map(([, p]) => p)), selector: `main > div > :nth-child(${i + 1})`, states: ['rest'] })
       assert.equal(cells.length, 6)
       t.diagnostic(line(cells))
-      // the footer of Copy, Like and Dislike is over the gate in every cell: the two shapes' stroke has butt caps and miter joins where lucide's are round (gap message-icon-shape)
-      if (file === 'message-more' && i === 4) {
-        pinned(cells, ALL)
-        figures(cells, Array(6).fill(18))
-      } else pinned(cells, NONE)
+      pinned(cells, NONE)
     })
   }
 }
 
-// The footer's Like and Dislike are shapes (a fixed muted-foreground stroke): on hover shadcn's icon turns accent-foreground and ours does not (gap message-icon-hover), and in dark the ghost button has no hover fill (gap dark-after-state, via shadcn.button).
+// The footer's three icons are core's (currentColor), so on hover the icon follows the button's colour as in shadcn: the light hover is exact. The dark hover is the ghost button's gap dark-after-state (New York's ghost button has no darkHover layer, Nova's and Rhea's have): pixels over, 1280, 834 and 390 px.
+const DARK_HOVER = { Copy: [1199, 1199, 1197], Like: [1209, 1209, 1207], Dislike: [1209, 1209, 1207] }
 // message-more.html child 5; the buttons are siblings of one tag in each footer (shadcn's `button`, Culm's `a`), so the k-th of the type is the k-th button (Culm's block root is a group around the message, so no child path fits both pages).
 const FOOT = (k: number) => `main > div > :nth-child(5) :is(a, button):nth-of-type(${k})`
-const HOVER = { Like: [116, 1253, 116, 1253, 116, 1251], Dislike: [118, 1250, 118, 1250, 118, 1248] }
-for (const [k, name] of [[2, 'Like'], [3, 'Dislike']] as const)
-  test(`shadcn.message footer ${name}: the hover is over the gate (gaps message-icon-hover, dark-after-state)`, { timeout: 180_000 }, async (t) => {
+for (const [k, name] of [[1, 'Copy'], [2, 'Like'], [3, 'Dislike']] as const)
+  test(`shadcn.message footer ${name}: the hover matches shadcn in light and is over in dark (gap dark-after-state, via shadcn.button)`, { timeout: 180_000 }, async (t) => {
     const cells = await gate({ reference: withCss(refs['message-more']), culm: withCss(culmPage(PAGES['message-more'].map(([, p]) => p))), selector: FOOT(k), states: ['hover'] })
     assert.equal(cells.length, 6)
     t.diagnostic(line(cells))
-    pinned(cells, ALL)
-    figures(cells, HOVER[name])
+    const dark = (c: Cell) => c.scheme === 'dark'
+    pinned(cells, dark)
+    figures(cells, DARK_HOVER[name], dark)
   })
-test.todo('gap message-icon-shape: Like and Dislike are lucide shapes, and a shape\'s stroke has butt caps and miter joins where lucide\'s are round (compile/elementsShape.ts:199-200 writes only stroke and stroke-width): the footer of three is 18 px over at rest, light and dark, at 1280, 834 and 390 px (Like 11 and 10, Dislike 7 and 8); the gap is kept by decision: the thumbs are curved, so offsetting them by hand into filled outlines is not practical (the chevrons of the collapsible and the pagination are straight segments, which the kit did outline by hand), and the outlining tool could not be run')
-test.todo('gap message-icon-hover: the thumbs are shapes (no hover layer, no currentColor paint): on a light hover shadcn\'s icon turns accent-foreground and ours keeps muted-foreground: 116 px (Like) and 118 px (Dislike) over at 1280, 834 and 390 px; the dark hover, about 1,250 px, is dark-after-state')
+test.todo(`gap dark-after-state: the message footer's ghost icon buttons on a dark hover (New York): shadcn's ghost hover is dark:hover:bg-accent/50 and New York's ghost button has no darkHover layer, so the dark hover shows no fill. Pixels over in dark hover, 1280, 834 and 390 px: Copy ${DARK_HOVER.Copy.join(', ')}; Like and Dislike ${DARK_HOVER.Like.join(', ')}`)

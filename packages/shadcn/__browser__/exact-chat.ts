@@ -8,7 +8,7 @@ import type { StyleName } from '../src/styles/index.ts'
 import { buildReference, gate, MAX_OVER, openPage, type Cell, type State } from '@culmjs/ui-base'
 import { PIN_SLACK, type Gap } from './exact-style.ts'
 import { PHOTO, PLACEHOLDER } from './photo.ts'
-import { withCss } from './pins.ts'
+import { RING_OF, withCss } from './pins.ts'
 
 // The exact specs of attachment, attachment-group, bubble and message in Nova and Rhea: the kit's build for the style against the style's reference pages (packages/base/gate/reference/shadcn-<style>/), made from the New York pages
 // (gate/restyle.ts), so the cells, the widths and the markup are the New York specs' (exact-attachment.spec.ts, exact-bubble.spec.ts, exact-message.spec.ts). One thin spec file per style and block calls these.
@@ -129,6 +129,31 @@ export function attachmentSuite(style: StyleName, opts: Opts = {}) {
   suite('attachment-vertical', VERTICAL_CARDS, { base: { padding: 24, gap: 16, direction: 'row', wrap: true, align: 'start' }, phone: { direction: 'row' } }, ['rest'])
   suite('attachment-trigger', TRIGGER_CARDS, col(true), ['rest', 'hover', 'focus-visible'], ' > :last-child')
 
+  // The card's ring is `focus-within:ring-1 ring-ring/50` (the style's ring colour): it shows when the trigger or an action has focus. The gate clips the focused element, inside the ring, so read the card's box-shadow from both pages.
+  for (const [what, find] of [['the trigger', `[...card.querySelectorAll('a, button')].at(-1)`], ['an action', `[...card.querySelectorAll('a, button')].find((e) => (e.getAttribute('aria-label') ?? e.textContent).includes('Remove'))`]] as const)
+    for (const scheme of ['light', 'dark'] as const)
+      test(`${style} shadcn.attachment with a trigger: the card rings when ${what} has focus (${scheme}), as shadcn's does`, { timeout: 120_000 }, async () => {
+        const read = async (html: string) => {
+          const p = await openPage('about:blank', 1280, 800)
+          try {
+            // the scheme first: the reference's script sets its `dark` class once, at load
+          await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
+          await p.send('Page.navigate', { url: `data:text/html;charset=utf-8,${encodeURIComponent(withCss(html))}` })
+          for (let i = 0; i < 100 && !(await p.eval<boolean>(`document.readyState === 'complete' && !!document.querySelector('main')`)); i++) await new Promise((r) => setTimeout(r, 50))
+            await p.eval('document.fonts.ready.then(() => true)')
+            return await p.eval<{ rest: string; focused: string }>(`(() => { const card = document.querySelector('main > div > :nth-child(1)'); const ring = ${RING_OF}; const rest = ring(getComputedStyle(card).boxShadow); ${find}.focus(); return { rest, focused: ring(getComputedStyle(card).boxShadow) } })()`)
+          } finally {
+            await p.close()
+          }
+        }
+        const ref = await read(refs['attachment-trigger'])
+        const mine = await read(page([TRIGGER_CARDS[0][1]], col(true), true))
+        assert.equal(ref.rest, 'none')
+        assert.notEqual(ref.focused, 'none')
+        assert.equal(mine.rest, 'none')
+        assert.equal(mine.focused, ref.focused)
+      })
+
   // The title's shimmer mid-cycle (core's `animate: 'shimmer'` and shadcn's `shimmer` are both a 2 s linear sweep; the gate's pauseAnimations seeks the css loop of each page). The first frame is the suites above.
   for (const pause of [500, 1000, 1500])
     test(`${style} shadcn.attachment uploading and processing ${pause} ms into the shimmer match shadcn`, { timeout: 240_000 }, async () => {
@@ -141,19 +166,6 @@ export function attachmentSuite(style: StyleName, opts: Opts = {}) {
     })
 }
 
-/** The browser's scrollbar height: 15 with classic scrollbars, 0 with overlay ones (macOS draws overlay scrollbars when no mouse is connected, so it can change between runs). */
-async function scrollbar(): Promise<number> {
-  const p = await openPage(`data:text/html,${encodeURIComponent('<div id=a style="overflow-x:auto;width:50px"><div style="width:200px;height:1px"></div></div>')}`, 800, 600)
-  try {
-    const n = await p.eval<number>('a.offsetHeight - a.clientHeight')
-    assert.ok(n === 15 || n === 0, `the scrollbar is ${n} px tall: only 15 (classic) and 0 (overlay) are recorded for attachment-group-scroll`)
-    return n
-  } finally {
-    await p.close()
-  }
-}
-
-/** `gap(name, cell)` with the name `classic <item>` or `overlay <item>` by the browser's scrollbar (attachment-group-scroll). */
 export function attachmentGroupSuite(style: StyleName, opts: Opts = {}) {
   for (const t of opts.todos ?? []) test.todo(t)
   const gap = opts.gap ?? (() => undefined)
@@ -167,12 +179,11 @@ export function attachmentGroupSuite(style: StyleName, opts: Opts = {}) {
     ['gallery of five vertical pictures', { block: 'shadcn.attachment-group', look: 'gallery', set: { src: PLACEHOLDER } }],
   ]
   for (const [i, [name]] of items.entries())
-    test(`${style} shadcn.attachment-group ${name} matches shadcn in every cell (the group's scroll fade and scrollbar are gap attachment-group-scroll)`, { timeout: 240_000 }, async () => {
-      const kind = (await scrollbar()) === 15 ? 'classic' : 'overlay'
+    test(`${style} shadcn.attachment-group ${name} matches shadcn in every cell (the scroll fade, no scrollbar)`, { timeout: 240_000 }, async () => {
       // no pause: pausing sets currentTime on shadcn's scroll-timeline mask animation, which throws
       const cells = await gate({ reference: withCss(reference), culm: withCss(page(items.map(([, p]) => p), { base: { padding: 24, gap: 16 } }, true)), selector: nth(i + 1), states: ['rest'] })
       assert.equal(cells.length, 6)
-      assert.deepEqual(over(cells, (c) => gap(`${kind} ${name}`, c), `${style} ${kind} ${name}`), [])
+      assert.deepEqual(over(cells, (c) => gap(name, c), `${style} ${name}`), [])
     })
 }
 

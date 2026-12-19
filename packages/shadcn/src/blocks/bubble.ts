@@ -24,7 +24,7 @@ const veil = (color: Color, alpha: number) => ({ angle: 0, stops: [{ color, at: 
 
 // border border-transparent: a real 1 px border, transparent, so the focus ring's `border-ring` changes only its colour (as shadcn.item's cover).
 const clear = { width: 1, color: TRANSPARENT }
-type Variant = { bubble: Decl; content: Layers; hover?: Layers['hover'] }
+type Variant = { bubble: Decl; content: Layers; hover?: Layers['hover']; darkHover?: Layers['darkHover'] }
 /** The ids of the bubbles of a look and of each bubble's content and link. */
 const N = [1, 2, 3]
 const suffix = (n: number) => (n === 1 ? '' : String(n))
@@ -57,7 +57,7 @@ export function bubbleKit(style: StyleName): BubbleKit {
     outline: { bubble: { maxWidth: pct(80) }, content: { base: { ...frame, bg: c('background'), border: { width: 1, color: c('border') } } }, hover: { gradient: veil(c('foreground'), 0.04), color: c('foreground') } },
     // ghost: `border-none` is on the bubble (no border there), the content keeps its transparent border and loses its radius, fill and padding
     ghost: { bubble: { maxWidth: pct(100) }, content: { base: { radius: 0, padding: 0, border: clear } }, hover: { bg: c('input-30'), gradient: veil(c('border'), 0.102), color: c('foreground') } },
-    destructive: { bubble: { maxWidth: pct(80) }, content: { base: { ...frame, bg: tint[10].light, color: c('destructive') }, dark: { bg: tint[20].dark } }, hover: { gradient: veil(c('destructive'), 0.111) } },
+    destructive: { bubble: { maxWidth: pct(80) }, content: { base: { ...frame, bg: tint[10].light, color: c('destructive') }, dark: { bg: tint[20].dark } }, hover: { gradient: veil(c('destructive'), 0.111) }, darkHover: { gradient: veil(c('destructive'), 0.125) } },
   }
 
   /** The paths a variant writes: for the bubbles `ns` and, with `link`, the link look's content. shadcn.message reuses it for its bubbles (no link). */
@@ -73,6 +73,7 @@ export function bubbleKit(style: StyleName): BubbleKit {
     for (const [k, x] of Object.entries(base)) out[`link.style.base.${k}`] = x
     for (const [k, x] of Object.entries(v.content.dark ?? {})) out[`link.style.dark.${k}`] = x
     for (const [k, x] of Object.entries(v.hover ?? {})) out[`link.style.hover.${k}`] = x
+    for (const [k, x] of Object.entries(v.darkHover ?? {})) out[`link.style.darkHover.${k}`] = x
     for (const [k, x] of Object.entries(FOCUS)) out[`link.style.focus.${k}`] = x
     return out
   }
@@ -88,7 +89,7 @@ export function bubbleKit(style: StyleName): BubbleKit {
     name: 'Content',
     slot: {},
     props: { label: WORDS, link: { page: '/' } },
-    style: { base: { ...body, width: 'fit', maxWidth: pct(100), minWidth: px(0), overflow: 'clip', textAlign: 'start', transition: { what: 'colour', ms: 150, ease: 'smooth' }, ...VARIANTS.default.content.base }, hover: { ...VARIANTS.default.hover }, focus: { ...FOCUS }, dark: {} },
+    style: { base: { ...body, width: 'fit', maxWidth: pct(100), minWidth: px(0), overflow: 'clip', textAlign: 'start', transition: { what: 'colour', ms: 150, ease: 'smooth' }, ...VARIANTS.default.content.base }, hover: { ...VARIANTS.default.hover }, darkHover: {}, focus: { ...FOCUS }, dark: {} },
   })
 
   // Reactions: the 3 px ring is the card's colour; `bottom end` is the default side and align.
@@ -122,7 +123,7 @@ export function bubbleKit(style: StyleName): BubbleKit {
   })
   const block: BlockDef = {
     id: 'shadcn.bubble',
-    version: 2,
+    version: 3,
     name: 'Bubble',
     category: 'content',
     guide:

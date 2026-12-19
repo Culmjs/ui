@@ -10,11 +10,18 @@ const noteOf = (page: string) => {
   const line = /^ {5}(Children[\s\S]*?)(?: -->|\n {5}\S|\n-->)/m.exec(readFileSync(join(NY_DIR, `${page}.html`), 'utf8'))?.[1]
   return `The markup of shadcn/${page}.html, its parts' classes from the style. ${line ?? ''}`.trim()
 }
+/** What each page passes to its parts beyond the component's own classes (the last build of each page): `__tests__/restyle.spec.ts` pins it, so a class of the New York source that leaks into a style's page shows. */
+export const EXTRAS: Record<string, Record<string, string[]>> = {}
 const entry = (page: string, file: string, opts: Restyle, css?: string): PageEntry => ({
   note: noteOf(page),
   file,
   ...(css ? { css } : {}),
-  page: (of, head, nyOf) => `${head}\n${restyle(page, opts, of, nyOf)}`,
+  page: (of, head, nyOf) => {
+    const seen: Record<string, Set<string>> = {}
+    const html = restyle(page, opts, of, nyOf, (slot, extra) => extra.forEach((t) => (seen[slot] ??= new Set()).add(t)))
+    EXTRAS[page] = Object.fromEntries(Object.entries(seen).map(([slot, set]) => [slot, [...set].sort()]))
+    return `${head}\n${html}`
+  },
 })
 
 const ATT: Restyle = { uses: ['attachment', 'spinner'], plain: ['spinner'] }
