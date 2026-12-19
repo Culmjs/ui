@@ -22,13 +22,20 @@ const bare = (tok: string) => {
 }
 
 /** Does the block's JSON hold what the class asks for? `undefined`: this table does not know the class, which fails like an answer that is missing. `cell` is the cell's classes (a transition's duration is the cell's `duration-*`). */
-function answers(cls: string, cell: string[], trees: string): boolean | undefined {
+function answers(cls: string, cell: string[], trees: string, writes = ''): boolean | undefined {
   const c = bare(cls)
   // a cell with `transition-[height]` is a collapsible panel: its `duration-200` is the panel's own, and the trigger's colour and the chevron's turn keep Tailwind's 150
   const duration = Number((cell.includes('transition-[height]') && c !== 'transition-[height]' ? undefined : cell.map(bare).find((x) => /^duration-\d+$/.test(x))?.slice(9)) ?? 150) // Tailwind's default
   // the curve is Tailwind's default (cubic-bezier(0.4, 0, 0.2, 1), core's `smooth`) unless the cell names one: `ease-*` classes are unknown here and fail
   const transition = (what: string) => !cell.some((x) => /^ease-/.test(bare(x))) && trees.includes(`"transition":{"what":"${what}","ms":${duration},"ease":"smooth"`)
   if (c === 'transition-none') return true // nothing moves
+  // the toast (Base UI): its card slides in and out in 500 ms, `[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),...]` (the kit: `transform` 500 ms `out` with `opening` on the layer; core's curves have no 0.22,1,0.36,1: gap toast-ease)
+  const slides = cell.some((x) => x.startsWith('[transition:transform_500ms'))
+  if (slides && (c.startsWith('[transition:transform_500ms') || c.startsWith('ease-[cubic-bezier(0.22,1,0.36,1)]'))) return trees.includes('"transition":{"what":"transform","ms":500,"ease":"out","opening":true}')
+  // the content's opacity moves only for a toast behind another or an expanded stack (`data-behind:opacity-0 data-expanded:opacity-100`): the kit shows one toast (gap toast-stack), so there is nothing to move
+  if (slides && c === 'transition-opacity') return true
+  // the toast's own buttons keep their 150 ms, though the cell names an ease for the card
+  if (slides && c === 'transition-all') return trees.includes('"transition":{"what":"all","ms":150,"ease":"smooth"')
   // the accordion's trigger is transition-all (150 ms) beside the panel's animate-accordion-*: the kit has one transition on the item, `all` 200 ms ease-out with `opening` (a summary takes no transition of its own: gap accordion-trigger-motion)
   if (c === 'transition-all' && cell.some((x) => /^(data-\S+:)?animate-accordion-/.test(x))) return /"transition":\{"what":"all","ms":\d+,"ease":"out","opening":true\}/.test(trees)
   if (c === 'transition-all') return transition('all')
@@ -39,7 +46,8 @@ function answers(cls: string, cell: string[], trees: string): boolean | undefine
   // the accordion chevron (transition-transform duration-200): core's `turn` on the summary icon, `markerMs` ms (its curve is CSS ease, shadcn's cubic-bezier(0.4,0,0.2,1): gap accordion-trigger-motion)
   if (c === 'transition-transform') return transition('transform') || (trees.includes('"turn":true') && trees.includes(`"markerMs":${duration}`))
   if (/^duration-\d+$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
-  if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`)
+  // in a tree (`"animate":"spin"`) or written by a setting (`writes`: the attachment's spinner turns only in the uploading state, `"spinner.style.base.animate":"spin"`)
+  if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`) || writes.includes(`.animate":"${c.slice(8)}"`)
   // the accordion's panel slides open and closed: `transition.opening` on the item (src/blocks/accordion.ts), 200 ms ease-out like the keyframes themselves (checked by opening.spec.ts in the browser)
   if (/^(animate-(in|out|accordion-(down|up))|fade-(in|out)|zoom-(in|out)|slide-(in|out))/.test(c)) return trees.includes('"opening":true')
   return undefined
@@ -52,6 +60,8 @@ const GAPS: Record<string, Record<string, string>> = {
   // the floating actions fade in on hover and focus-within (opacity-0 to opacity-100): the kit shows them always (gap code-block-actions-reveal)
   'shadcn.code-block': { '[[data-slot=code-block]>&]:transition-opacity': 'code-block-actions-reveal' },
 }
+/** block -> class -> why it does not apply (not a gap: nothing is missing). The message holds shadcn's bubble, whose content is `[button,a]:transition-colors` when it is a link; a message's bubble is never a link (shadcn.bubble's link look is the one that is). */
+const NOT_APPLICABLE: Record<string, Record<string, string>> = { 'shadcn.message': { '[button,a]:transition-colors': 'a message bubble is not a link' } }
 
 for (const style of STYLES) {
   const plugin = makePlugin(style)
@@ -61,15 +71,17 @@ for (const style of STYLES) {
       // a block with no new-york-v4 source (trace) has no New York page: its New York table is Rhea's, so Rhea's cells are the ones it answers
       const cells = sheet[id.replace('shadcn.', '')] ?? (style === 'new-york' ? motion('rhea')[id.replace('shadcn.', '')] : undefined)
       assert.ok(cells, `${dirOf(style)}/motion.json has no cells for ${id}`)
-      const trees = JSON.stringify(plugin.blocks!.find((b) => b.id === id)!.looks.map((l) => l.tree))
+      const def = plugin.blocks!.find((b) => b.id === id)!
+      const trees = JSON.stringify(def.looks.map((l) => l.tree))
+      const writes = JSON.stringify(def.settings ?? [])
       const unanswered = new Set<string>()
       const seen = new Set<string>()
       for (const cell of cells)
         for (const cls of cell) {
           seen.add(cls)
-          if (answers(cls, cell, trees) !== true) unanswered.add(cls)
+          if (answers(cls, cell, trees, writes) !== true) unanswered.add(cls)
         }
-      const named = GAPS[id] ?? {}
+      const named = { ...GAPS[id], ...NOT_APPLICABLE[id] }
       assert.deepEqual([...unanswered].filter((c) => !named[c]).sort(), [], `${id} in ${style}: the block does not answer these motion classes of the reference page (or this table does not know them: add an answer to answers() or a GAPS entry with the gap's name)`)
       for (const c of Object.keys(named)) assert.ok(unanswered.has(c), `${id} in ${style}: GAPS names ${c}, which is answered or not on the page: remove the entry`)
     })

@@ -224,3 +224,7 @@ export const palette: PluginStyles = {
     { id: 'shadcn-shadow-lg', name: 'Shadow lg', value: [{ x: 0, y: 10, blur: 15, spread: -3, color: '#0000001a' }, { x: 0, y: 4, blur: 6, spread: -4, color: '#0000001a' }] },
   ],
 }
+
+/** sonner 2.0.7's own literals (shadcn's Toaster does not override them): the toast's `box-shadow: 0 4px 12px rgba(0,0,0,.1)` and its description, `#3f3f3f` in light and `#e8e8e8` in dark. Literals like OVERLAY, not palette slots (the palette is at core's cap of 32). */
+export const SONNER_SHADOW: Hex = '#0000001a'
+export const SONNER_DESCRIPTION: { light: Hex; dark: Hex } = { light: '#3f3f3f', dark: '#e8e8e8' }

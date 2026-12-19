@@ -4,6 +4,79 @@
   ["data-[state=closed]:animate-accordion-up","data-[state=open]:animate-accordion-down","duration-200","transition-all","transition-transform"],
   ["data-[state=closed]:animate-accordion-up","data-[state=open]:animate-accordion-down","duration-200","transition-all","transition-transform"]
  ],
+ "attachment": [
+  ["transition-all","transition-colors"],
+  ["animate-spin","transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"]
+ ],
+ "attachment-group": [
+  ["transition-all","transition-colors"],
+  ["transition-colors"]
+ ],
+ "attachment-sizes": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["animate-spin","transition-colors"],
+  ["animate-spin","transition-colors"]
+ ],
+ "attachment-trigger": [
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-all","transition-colors"]
+ ],
+ "attachment-vertical": [
+  ["transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["animate-spin","transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
+ "bubble": [
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"]
+ ],
+ "bubble-group": [
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors","transition-all"]
+ ],
+ "bubble-link": [
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"]
+ ],
+ "bubble-reactions": [
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"]
+ ],
  "button": [
   ["transition-all"],
   ["transition-all"],
@@ -24,10 +97,31 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "carousel": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
  "field": [
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
+ ],
+ "field-separator": [
+  [],
+  []
+ ],
+ "field-text": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
  ],
  "input": [
   ["transition-[color,box-shadow]"],
@@ -47,6 +141,20 @@
   [],
   []
  ],
+ "message": [
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"]
+ ],
+ "message-more": [
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors"],
+  ["[button,a]:transition-colors","transition-all"]
+ ],
  "native-select": [
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
@@ -54,10 +162,55 @@
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
  ],
+ "sonner": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "table": [
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
  "textarea": [
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
+ ],
+ "toast": [
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"],
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"],
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"],
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"],
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"],
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"],
+  ["[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","animate-spin","duration-250","ease-[cubic-bezier(0.22,1,0.36,1)]","transition-all","transition-opacity"]
+ ],
+ "typography": [
+  [],
+  [],
+  [],
+  []
+ ],
+ "typography-body": [
+  [],
+  [],
+  [],
+  []
+ ],
+ "typography-run": [
+  []
+ ],
+ "typography-text": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
  ]
 }

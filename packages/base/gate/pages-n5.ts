@@ -3,7 +3,7 @@
 import type { Classes } from './build-style-reference.ts'
 
 type Of = (component: string) => Classes
-type Entry = { note: string; page: (of: Of, head: string) => string; css?: string[] }
+type Entry = { note: string; page: (of: Of, head: string) => string; css?: string }
 
 /** Lucide's drawings of the icons the kit's `icon` node draws (core's ICONS table), as the svg the Base IconPlaceholder renders (stroke 2, round caps, 24 view). */
 const ICON: Record<string, string> = {
@@ -23,7 +23,7 @@ const TRACE_TITLE = 'Searched for minimumReleaseAge'
 export const trace: Entry = {
   note: `Base UI's markup: a Collapsible's trigger is a button with aria-expanded (and data-panel-open when open), its panel has data-open (a closed one data-closed and hidden). The shimmer, scroll-fade and scrollbar utilities are attachment-utilities.css (the pin has no globals.css). The pages are static, so the running title is shot at t=0 (the gate's \`pause: 0\`).
      Children of a flex flex-col gap-4 p-6 column: 1 a line, 2 a running line, 3 an error line, 4 a pending line, 5 a line with a description, 6 a collapsible row (closed), 7 the same open, 8 a group of three lines, 9 a link row (the docs' snippet: a title and an arrow-up-right icon, no icon before the title).`,
-  css: ['attachment-utilities.css'],
+  css: 'attachment-utilities.css',
   page: (of, head) => {
     const t = of('trace')
     const icon = (name: string, extra = '') => `<span data-slot="trace-icon" aria-hidden="true" class="${t.slot('trace-icon')}${extra}">${svg(name)}</span>`
@@ -63,7 +63,7 @@ const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 export const codeBlock: Entry = {
   note: `Base UI's markup (bases/base/ui/code-block.tsx) with registry/styles/style-<style>.css. The docs' examples draw their lines with shiki tokens, which are the app's: the lines here are plain text, one colour, as the kit draws them. The shimmer, scroll-fade and scrollbar utilities are attachment-utilities.css (the pin has no globals.css).
      Children of a flex flex-col gap-4 p-6 column: 1 plain, 2 header (an icon title and a copy button), 3 destructive (header and copy button), 4 line numbers, 5 diff (a header, numbered lines, one removed and one added), 6 highlighted lines (four), 7 small (a header), 8 floating actions (no header: the copy button is \`absolute\`, shown always: the kit has no reveal on hover and focus-within).`,
-  css: ['attachment-utilities.css'],
+  css: 'attachment-utilities.css',
   page: (of, head) => {
     const t = of('code-block')
     const b = of('button')

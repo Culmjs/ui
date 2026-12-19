@@ -5,15 +5,16 @@ import { aspectRatioBlock } from './blocks/aspect-ratio.ts'
 import { emptyBlock } from './blocks/empty.ts'
 import { avatarBlock, avatarGroupBlock } from './blocks/avatar.ts'
 import { badge } from './blocks/badge.ts'
-import { bubbleBlock } from './blocks/bubble.ts'
-import { attachmentBlock } from './blocks/attachment.ts'
-import { attachmentGroupBlock } from './blocks/attachment-group.ts'
-import { messageBlock } from './blocks/message.ts'
+import { bubbleBlock, bubbleKit } from './blocks/bubble.ts'
+import { attachmentBlock, attachmentKit } from './blocks/attachment.ts'
+import { attachmentGroupBlock, attachmentGroupKit } from './blocks/attachment-group.ts'
+import { messageBlock, messageKit } from './blocks/message.ts'
 import { breadcrumbBlock } from './blocks/breadcrumb.ts'
 import { button, buttonKit } from './blocks/button.ts'
 import { paginationBlock } from './blocks/pagination.ts'
 import { buttonGroup } from './blocks/button-group.ts'
 import { cardBlock, cardKit } from './blocks/card.ts'
+import { carousel, carouselKit } from './blocks/carousel.ts'
 import { alertDialog } from './blocks/alert-dialog.ts'
 import { collapsible } from './blocks/collapsible.ts'
 import { dialog } from './blocks/dialog.ts'
@@ -22,8 +23,8 @@ import { radioGroupBlock } from './blocks/radio-group.ts'
 import { nativeSelectBlock, nativeSelectKit } from './blocks/native-select.ts'
 import { fieldBlock, fieldKit } from './blocks/field.ts'
 import { fieldLayout } from './blocks/field-layout.ts'
-import { fieldSeparator } from './blocks/field-separator.ts'
-import { fieldText } from './blocks/field-text.ts'
+import { fieldSeparator, fieldSeparatorKit } from './blocks/field-separator.ts'
+import { fieldText, fieldTextKit } from './blocks/field-text.ts'
 import { formBlock } from './blocks/form.ts'
 import { inputBlock, inputKit } from './blocks/input.ts'
 import { inputGroupBlock } from './blocks/input-group.ts'
@@ -37,19 +38,21 @@ import { switchBlock } from './blocks/switch.ts'
 import { skeletonBlock } from './blocks/skeleton.ts'
 import { spinnerBlock } from './blocks/spinner.ts'
 import { progress } from './blocks/progress.ts'
-import { table } from './blocks/table.ts'
+import { table, tableKit } from './blocks/table.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
 import { codeBlockBlock, codeBlockKit } from './blocks/code-block.ts'
 import { questionnaireBlock, questionnaireKit } from './blocks/questionnaire.ts'
+import { sonner, sonnerKit } from './blocks/sonner.ts'
+import { toast, toastKit } from './blocks/toast.ts'
 import { traceBlock, traceKit } from './blocks/trace.ts'
-import { typography } from './blocks/typography.ts'
+import { typography, typographyKit } from './blocks/typography.ts'
 import type { StyleName } from './styles/index.ts'
 import { paletteOf } from './styles/palette.ts'
 
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, table, textareaBlock, traceBlock, codeBlockBlock, questionnaireBlock, typography]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, paginationBlock, switchBlock, sonner, table, textareaBlock, toast, traceBlock, codeBlockBlock, questionnaireBlock, typography]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -57,17 +60,28 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
     ? {}
     : {
         'shadcn.accordion': accordionKit(style),
+        'shadcn.attachment': attachmentKit(style).block,
+        'shadcn.attachment-group': attachmentGroupKit(style),
+        'shadcn.bubble': bubbleKit(style).block,
         'shadcn.button': buttonKit(style).block,
         'shadcn.card': cardKit(style),
+        'shadcn.carousel': carouselKit(style),
+        'shadcn.sonner': sonnerKit(style),
+        'shadcn.toast': toastKit(style),
         'shadcn.field': fieldKit(style).block,
+        'shadcn.field-separator': fieldSeparatorKit(style),
+        'shadcn.field-text': fieldTextKit(style),
         'shadcn.input': inputKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
+        'shadcn.message': messageKit(style),
         'shadcn.native-select': nativeSelectKit(style),
-        'shadcn.textarea': textareaKit(style),
+        'shadcn.table': tableKit(style),
         'shadcn.trace': traceKit(style),
-  'shadcn.code-block': codeBlockKit(style),
-  'shadcn.questionnaire': questionnaireKit(style),
+        'shadcn.code-block': codeBlockKit(style),
+        'shadcn.questionnaire': questionnaireKit(style),
+        'shadcn.typography': typographyKit(style),
+        'shadcn.textarea': textareaKit(style),
       }
 
 /** The blocks converted to style tables (src/styles/): each is built per style, and has a reference page, an exact spec and a digest in every style but New York (`__tests__/styles.spec.ts` checks the files). */
