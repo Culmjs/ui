@@ -212,7 +212,7 @@ test('css bytes per page: every pair of blocks stays under the ceiling, but the 
   assert.deepEqual(worst, HEAVIEST_PAIR)
 })
 test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.pagination on one page is 16459 B, 459 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
-test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.attachment-group on one page is 17231 B, 1231 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is core rule dedupe, core beta.10 Task 1.33')
+test.todo('gap page-css-ceiling: shadcn.dialog and shadcn.attachment-group on one page is 17231 B, 1231 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed (the +731 B over the earlier 16500 B is the scroll fade, scrollbar and overscroll rules of attachment-group, which closed gap attachment-group-scroll); the answer is core rule dedupe, core beta.10 Task 1.33')
 
 // Task 12 pins, re-measured on beta.9: the three over-ceiling pages above did not move since Task 10's fix round 1 (19,112, 43,327 and 21,115 B). The empty page, the heaviest pair and each block alone are pinned here for the first time. The README quotes only the pins of this file.
 const EMPTY_PAGE = 2_430

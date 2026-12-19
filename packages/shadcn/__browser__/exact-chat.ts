@@ -154,6 +154,14 @@ export function attachmentSuite(style: StyleName, opts: Opts = {}) {
         assert.equal(mine.focused, ref.focused)
       })
 
+  // gap attachment-trigger-outline, shot as rendered: nothing removes the browser's outline on either page (shadcn's trigger is outline-none, ours keeps the outline, see exact-attachment.spec.ts).
+  test(`${style} shadcn.attachment trigger, focus-visible as rendered (gap attachment-trigger-outline)`, { timeout: 240_000 }, async () => {
+    const items = TRIGGER_CARDS.slice(0, 1)
+    const cells = await gate({ reference: refs['attachment-trigger'], culm: page(items.map(([, p]) => p), col(true), true), selector: nth(1) + ' > :last-child', states: ['focus-visible'], pause: 0 })
+    assert.equal(cells.length, 6)
+    assert.deepEqual(over(cells, (c) => gap('trigger outline', c), `${style} trigger outline`), [])
+  })
+
   // The title's shimmer mid-cycle (core's `animate: 'shimmer'` and shadcn's `shimmer` are both a 2 s linear sweep; the gate's pauseAnimations seeks the css loop of each page). The first frame is the suites above.
   for (const pause of [500, 1000, 1500])
     test(`${style} shadcn.attachment uploading and processing ${pause} ms into the shimmer match shadcn`, { timeout: 240_000 }, async () => {
@@ -291,5 +299,10 @@ export const AVATAR_TODO = `gap embedded-avatar-style: shadcn.message draws the 
 const UPLOADING: Record<string, number> = { uploading: 16, processing: 11, 'image media, uploading (opacity 0.6)': 12, 'sm uploading': 17, 'xs uploading': 21, 'vertical uploading': 15 }
 /** `shimmer <ms> <uploading|processing>` at 1280, 834 and 390 px (dark). */
 const SHIMMER: Record<string, number[]> = { 'shimmer 500 uploading': [5, 317, 603], 'shimmer 500 processing': [0, 419, 565], 'shimmer 1000 uploading': [5, 5, 428], 'shimmer 1000 processing': [0, 0, 517], 'shimmer 1500 uploading': [5, 5, 5], 'shimmer 1500 processing': [0, 0, 0] }
-export const SHIMMER_GAP: Gap = (name, c) => (c.scheme !== 'dark' ? undefined : (UPLOADING[name] ?? SHIMMER[name]?.[[1280, 834, 390].indexOf(c.width)]))
+const shimmerGap: Gap = (name, c) => (c.scheme !== 'dark' ? undefined : (UPLOADING[name] ?? SHIMMER[name]?.[[1280, 834, 390].indexOf(c.width)]))
+/** gap attachment-trigger-outline: the trigger's focus-visible cell as rendered, pixels over at 1280, 834, 390 px, light then dark (Rhea's corners are 4 px rounder). */
+const OUTLINE: Record<string, number[]> = { nova: [5193, 7740, 3409, 5064, 1633, 2400], rhea: [5213, 7742, 3429, 5066, 1653, 2402] }
+export const ATTACHMENT_GAP = (style: 'nova' | 'rhea'): Gap => (name, c) =>
+  name === 'trigger outline' ? OUTLINE[style][[1280, 834, 390].indexOf(c.width) * 2 + (c.scheme === 'dark' ? 1 : 0)] : shimmerGap(name, c)
+export const ATTACHMENT_TODO = `gap attachment-trigger-outline: the trigger keeps the browser's focus outline (core's focusMark refuses outline none on a node that draws no mark of its own); as rendered, trigger focus-visible, pixels over at 1280, 834, 390 px light then dark: nova ${OUTLINE.nova.join(', ')}; rhea ${OUTLINE.rhea.join(', ')}.`
 export const SHIMMER_TODO = `gap shimmer-dark-highlight: in dark the title of an uploading or processing attachment shimmers with core's one highlight (currentColor at 20%) where shadcn's is white at full opacity: the numbers of New York's exact-attachment.spec.ts. Pixels over, dark: ${Object.entries(UPLOADING).map(([n, v]) => `${n} ${v}`).join('; ')}; mid-sweep at 1280, 834 and 390 px: ${Object.entries(SHIMMER).map(([n, v]) => `${n} ${v.join(', ')}`).join('; ')}.`

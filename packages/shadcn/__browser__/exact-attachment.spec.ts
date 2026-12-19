@@ -152,5 +152,18 @@ for (const [what, find] of [['the trigger', `[...card.querySelectorAll('a, butto
       assert.equal(mine.focused, ref.focused)
     })
 
+// gap attachment-trigger-outline: shadcn's trigger is `outline-none`; core refuses `outline: 'none'` on a node that draws no mark of its own (the card's ring is the ancestor's focusWithin), so the trigger keeps the browser's outline. Shot as rendered, the way outline-none was measured: no stylesheet takes the outline off either page.
+// pixels over: 1280, 834 and 390 px, light then dark (the same two runs agreed)
+const TRIGGER_OUTLINE = [5193, 7740, 3409, 5064, 1633, 2400]
+test('shadcn.attachment trigger, focus-visible as rendered: the browser outline is the whole difference (gap attachment-trigger-outline)', { timeout: 240_000 }, async (t) => {
+  const items = [{ set: { ...fill, trigger: 'show', copy: 'show', title: 'research-summary.pdf', description: 'Open preview dialog', a1Label: 'Copy link', a2Label: 'Remove research-summary.pdf' } }]
+  const cells = await gate({ reference: refs['attachment-trigger'], culm: culmPage(items, true), selector: nth(1) + ' > :last-child', states: ['focus-visible'], pause: 0 })
+  t.diagnostic(line(cells))
+  pinned(cells, () => true)
+  figures(cells, TRIGGER_OUTLINE)
+})
+
+test.todo(`gap attachment-trigger-outline: shadcn's AttachmentTrigger is outline-none and the card rings by focus-within; core refuses outline 'none' on a node that draws no mark of its own (validate/focusMark.js reads only the node's layers), so the trigger keeps the browser's focus outline. Shot as rendered (nothing removes the outline), trigger focus-visible, pixels over, light then dark at 1280, 834, 390 px: ${TRIGGER_OUTLINE.join(', ')}. Core ask: count an ancestor's focusWithin ring as the mark only for a node that covers that ancestor (position absolute, inset 0).`)
+
 // Gaps (R1: each also has a SOURCE.md Gaps bullet, a README mark and a stable-plan bullet). The figures are pixels over the gate, measured on this page; a clip of a different size counts every pixel.
 test.todo('gap shimmer-dark-highlight: the title of an uploading or processing attachment shimmers with core\'s `animate: \'shimmer\'` (2 s, linear, one five-stop highlight sweeping the letters, `background-position` 100% to 0%, a 3ch + 40 px spread: the same size, angle (110deg) and position as shadcn\'s `shimmer` utility at every time measured, and the light colours too: currentColor at 20% alpha in the middle, 60% on the two inner stops), but core has one highlight for both schemes (owner ruling) and shadcn\'s is brighter in dark (`oklch(from currentColor max(0.8, l + 0.4) c h / alpha + 0.4)`, white at full opacity over a near-white title) where core\'s is the dimmer 20% alpha one. Light is inside the gate at every time (6 px over at the uploading cards: the spinner\'s round caps, 0 at processing). Dark, at t=0 (the highlight is over the left letters), pixels over at 1280, 834 and 390 px: uploading 16, sm uploading 17, xs uploading 21, processing 11, image uploading 12, vertical uploading 15; vertical processing is inside the gate (8, 9 and 9). Mid-cycle (the highlight crosses the letters on the narrower pages), dark at 1280, 834 and 390 px: uploading 5, 317 and 603 at 500 ms, 5, 5 and 428 at 1,000, 5, 5 and 5 at 1,500; processing 0, 419 and 565 at 500, 0, 0 and 517 at 1,000, 0 at 1,500. The 5 is the spinner, not the title. What a person sees (dark, 500 ms): shadcn\'s title looks plain white (a white highlight over near-white letters) and the kit\'s shows a dim grey band sweeping the letters. Right to left: shadcn\'s shimmer reverses (animation-direction: reverse, attachment-utilities.css:488-490), core\'s has no rtl rule and stays normal')
