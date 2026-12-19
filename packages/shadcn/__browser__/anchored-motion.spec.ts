@@ -15,6 +15,8 @@ import { STYLES, type StyleName } from '../src/styles/index.ts'
 // Behaviour: what shows and hides the panel (a click, a hover, a focus, Escape), with a real mouse and keyboard.
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const OUT = 'cubic-bezier(0, 0, 0.2, 1)'
+// core's `ease` (beta10 25052801), CSS ease: what tw-animate-css plays shadcn's popovers on
+const EASE = 'cubic-bezier(0.25, 0.1, 0.25, 1)'
 
 async function withPage(style: StyleName, block: string, look: string, settings: Record<string, string>, run: (page: Page) => Promise<void>) {
   const registry = createRegistry()
@@ -57,9 +59,9 @@ const READ = `(() => {
   const p = document.querySelector(${JSON.stringify(PANEL)}), cs = getComputedStyle(p)
   const s = cs.scale === 'none' ? 1 : Number(cs.scale.split(' ')[0])
   const m = cs.transform === 'none' ? 1 : new DOMMatrix(cs.transform).a
-  return { opacity: Number(cs.opacity), scale: s * m, display: cs.display, anims: document.getAnimations().filter((a) => a.effect.target === p).map((a) => ({ prop: a.transitionProperty, ms: a.effect.getTiming().duration, ease: a.effect.getTiming().easing })) }
+  return { opacity: Number(cs.opacity), scale: s * m, x: cs.transform === 'none' ? 0 : new DOMMatrix(cs.transform).e, y: cs.transform === 'none' ? 0 : new DOMMatrix(cs.transform).f, display: cs.display, anims: document.getAnimations().filter((a) => a.effect.target === p).map((a) => ({ prop: a.transitionProperty, ms: a.effect.getTiming().duration, ease: a.effect.getTiming().easing })) }
 })()`
-type Seen = { opacity: number; scale: number; display: string; anims: { prop: string; ms: number; ease: string }[] }
+type Seen = { opacity: number; scale: number; x: number; y: number; display: string; anims: { prop: string; ms: number; ease: string }[] }
 
 /** Start a change with `act` while the clock crawls, wait for the panel's animation, put every animation `at` ms into its cycle and read once. */
 async function frozen(page: Page, act: () => Promise<void>, at: number): Promise<Seen> {
@@ -101,7 +103,7 @@ const BLOCKS: [block: string, way: Way, ms: Record<StyleName, number | 0>][] = [
 for (const style of STYLES)
   for (const [block, way, lengths] of BLOCKS) {
     const ms = lengths[style]
-    test(`${style} ${block}: opens part-way ${Math.round(ms / 2)} ms into ${ms} ms on core's out curve, closes the same way, and under reduced motion at once`, { timeout: 180_000 }, async () => {
+    test(`${style} ${block}: opens part-way ${Math.round(ms / 2)} ms into ${ms} ms on its curve (ease for the popover and the menu, out for the others), closes the same way, and under reduced motion at once`, { timeout: 180_000 }, async () => {
       await withPage(style, block, 'default', {}, async (page) => {
         assert.equal(await display(page), 'none', 'closed at first')
         const at = Math.round(ms / 2)
@@ -109,9 +111,12 @@ for (const style of STYLES)
         assert.ok(opening.anims.length > 0, 'the opening animates')
         part(opening.opacity, 0, 1, `opacity, ${at} ms into opening`)
         part(opening.scale, 0.95, 1, `scale, ${at} ms into opening`)
+        // an anchored layer (popover, dropdown-menu) slides 8 px down from its trigger and plays on `ease`; the others are not moved yet
+        const anchored = block === 'shadcn.popover' || block === 'shadcn.dropdown-menu'
+        if (anchored) part(opening.y, -8, 0, `slide, ${at} ms into opening`)
         for (const a of opening.anims) {
           assert.equal(a.ms, ms, `${a.prop}: length`)
-          assert.equal(a.ease, OUT, `${a.prop}: curve`)
+          assert.equal(a.ease, anchored ? EASE : OUT, `${a.prop}: curve`)
         }
         await settle(page)
         const open = await page.eval<Seen>(READ)
@@ -174,28 +179,7 @@ for (const style of STYLES)
 
 // ---------- behaviour ----------
 for (const style of STYLES) {
-  test(`${style} popover: a click opens and closes it, aria-expanded follows, Escape closes it and returns focus to the trigger`, { timeout: 120_000 }, async () => {
-    await withPage(style, 'shadcn.popover', 'default', {}, async (page) => {
-      const expanded = () => page.eval<string | null>(`document.querySelector(${JSON.stringify(TRIGGER)}).getAttribute('aria-expanded')`)
-      assert.equal(await expanded(), 'false')
-      await click.open(page)
-      await wait(300)
-      assert.equal(await shown(page), 'on')
-      assert.equal(await expanded(), 'true')
-      assert.notEqual(await display(page), 'none')
-      await page.key('Escape', 'Escape', 27)
-      await wait(300)
-      assert.equal(await shown(page), 'off', 'Escape closes')
-      assert.equal(await expanded(), 'false')
-      assert.equal(await page.eval<boolean>(`document.activeElement === document.querySelector(${JSON.stringify(TRIGGER)})`), true, 'focus is back on the trigger')
-      await click.open(page)
-      await wait(300)
-      await click.close(page)
-      await wait(300)
-      assert.equal(await shown(page), 'off', 'a second click closes')
-    })
-  })
-
+  // popover and dropdown-menu are anchored popover layers now: their behaviour is in popover-behaviour.spec.ts and dropdown-menu-behaviour.spec.ts
   for (const block of ['shadcn.hover-card', 'shadcn.tooltip'])
     test(`${style} ${block}: the pointer or focus on the trigger shows it, leaving hides it, and the pointer can cross from the trigger into the panel`, { timeout: 120_000 }, async () => {
       await withPage(style, block, 'default', {}, async (page) => {
@@ -215,39 +199,4 @@ for (const style of STYLES) {
         assert.equal(await shown(page), 'off', 'blur hides')
       })
     })
-
-  test(`${style} dropdown-menu: a click opens it, an item takes the accent fill under the pointer, the submenu opens on hover and Escape closes the menu`, { timeout: 120_000 }, async () => {
-    await withPage(style, 'shadcn.dropdown-menu', 'default', {}, async (page) => {
-      await click.open(page)
-      await wait(400)
-      assert.equal(await shown(page), 'on')
-      const bgOf = (sel: string) => page.eval<string>(`getComputedStyle(document.querySelector(${JSON.stringify(sel)})).backgroundColor`)
-      const first = `${PANEL} > :nth-child(2)` // Profile (the label is the first row)
-      const rest = await bgOf(first)
-      const p = await centre(page, first)
-      await page.hover(p.x, p.y)
-      await wait(400)
-      assert.notEqual(await bgOf(first), rest, 'the item is filled under the pointer')
-      // the submenu: the 8th child of the panel is "Invite users" (label, 4 items, separator, Team, sub)
-      const sub = `${PANEL} > :nth-child(8)`
-      const subPanel = `${sub} > :nth-child(2)`
-      const subDisplay = () => page.eval<string>(`getComputedStyle(document.querySelector(${JSON.stringify(subPanel)})).display`)
-      assert.equal(await subDisplay(), 'none', 'the submenu is closed at first')
-      const s = await centre(page, `${sub} > :nth-child(1)`)
-      await page.hover(s.x, s.y)
-      await wait(400)
-      assert.notEqual(await subDisplay(), 'none', 'hovering the sub-trigger opens the submenu')
-      const q = await centre(page, `${subPanel} > :nth-child(1)`)
-      await walk(page, s, q, 2)
-      await wait(400)
-      assert.notEqual(await subDisplay(), 'none', 'the pointer on the submenu keeps it open (a 2 px path from its row)')
-      await page.hover(p.x, p.y)
-      await wait(400)
-      assert.equal(await subDisplay(), 'none', 'back on another item: the submenu closes')
-      await page.eval(`document.querySelector(${JSON.stringify(TRIGGER)}).focus()`)
-      await page.key('Escape', 'Escape', 27)
-      await wait(300)
-      assert.equal(await shown(page), 'off', 'Escape closes the menu')
-    })
-  })
 }

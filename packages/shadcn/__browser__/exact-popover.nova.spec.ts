@@ -3,8 +3,8 @@ import { nth, popupPins, popupSuite } from './exact-anchored.ts'
 // nova's popover against packages/base/gate/reference/shadcn-nova/popover.html: 1 the closed trigger, 2 the open trigger and the content (the docs' Basic: a header, align start).
 popupSuite('nova', {
   block: 'shadcn.popover',
-  // pinned: the open trigger's fill in dark (gap popup-expanded-dark: the kit's `when` layer paints `muted`, shadcn's `dark:` rule wins there), whose lower edge the content's clip holds too
-  gap: popupPins({ 'open trigger': { light: 0, dark: 3030 }, 'open content': { light: 0, dark: 101 } }),
+  // pinned, light only (gap popup-trigger-open-fill): shadcn's open trigger is `aria-expanded:bg-muted`; a popover layer's trigger has no open layer in core and the browser writes no aria-expanded, so the kit's trigger stays unfilled while open (dark matches now: the old gap popup-expanded-dark is closed). The content's clip holds the trigger's lower edge too
+  gap: popupPins({ 'open trigger': { light: 3089, dark: 0 }, 'open content': { light: 101, dark: 0 } }),
   page: 'popover',
   blocks: [{ look: 'default' }, { look: 'default' }],
   cells: [

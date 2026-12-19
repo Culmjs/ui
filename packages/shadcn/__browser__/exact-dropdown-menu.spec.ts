@@ -20,7 +20,7 @@ popupSuite('new-york', {
   margin: [0, 160],
   blocks: [{ look: 'checkboxes' }, { look: 'radio' }],
   cells: [
-    { name: 'checkboxes menu', selector: `${nth(1)} > :nth-child(2)`, click: [`${nth(1)} button`, `${nth(2)} button`] },
-    { name: 'radio group menu', selector: `${nth(2)} > :nth-child(2)`, click: [`${nth(1)} button`, `${nth(2)} button`] },
+    { name: 'checkboxes menu', selector: `${nth(1)} > :nth-child(2)`, click: [`${nth(1)} button`] },
+    { name: 'radio group menu', selector: `${nth(2)} > :nth-child(2)`, click: [`${nth(2)} button`] },
   ],
 })

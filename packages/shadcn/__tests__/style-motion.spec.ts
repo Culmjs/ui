@@ -72,7 +72,7 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   // (a duration is `duration-300` or `duration-[0.35s]`; in a cell that animates it is the opening's, or a chevron's turn: the navigation menu's `transition duration-300` is a 300 ms `transform` on `smooth`)
   if (/^duration-(\d+|\[[\d.]+s\])$/.test(c) && animated) {
     const ms = c.startsWith('duration-[') ? Math.round(Number(c.slice(10, -2)) * 1000) : Number(c.slice(9))
-    return trees.includes(`"transition":{"what":"all","ms":${ms},"ease":"out","opening":true}`) || trees.includes(`"transition":{"what":"transform","ms":${ms},"ease":"smooth"}`)
+    return ['out', 'ease'].some((e) => trees.includes(`"transition":{"what":"all","ms":${ms},"ease":"${e}","opening":true}`)) || trees.includes(`"transition":{"what":"transform","ms":${ms},"ease":"smooth"}`)
   }
   if (/^duration-\d+$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
   // in a tree (`"animate":"spin"`) or written by a setting (`writes`: the attachment's spinner turns only in the uploading state, `"spinner.style.base.animate":"spin"`)
@@ -80,7 +80,7 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   // the accordion's panel slides open and closed: `transition.opening` on the item (src/blocks/accordion.ts), 200 ms ease-out like the keyframes themselves (checked by opening.spec.ts in the browser)
   // a popup's panel: `transition.opening` for the length its cell names (src/blocks/popup.ts), and a slide of 8 px from the side its `slide-in-from-*-2` says (top: -8 on y; bottom: +8 on y; left: -8 on x; right: +8 on x)
   // (a cell that holds several parts, each with its duration, as the drawer's and the navigation menu's do, is answered by an opening of any length it names)
-  const opens = (several ? [...durations, 150] : [named]).some((ms) => trees.includes(`"ms":${ms},"ease":"out","opening":true`))
+  const opens = (several ? [...durations, 150] : [named]).some((ms) => ['out', 'ease'].some((e) => trees.includes(`"ms":${ms},"ease":"${e}","opening":true`)))
   const slide = /^slide-in-from-(top|bottom|left|right)-2$/.exec(c)
   if (slide) return opens && trees.includes({ top: '"y":{"n":-8,"unit":"px"}', bottom: '"y":{"n":8,"unit":"px"}', left: '"x":{"n":-8,"unit":"px"}', right: '"x":{"n":8,"unit":"px"}' }[slide[1]]!)
   // vaul's own stylesheet runs the drawer and its overlay for .5 s whatever the class says (an overlay's `animate-in` names no duration)

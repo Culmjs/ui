@@ -3,11 +3,11 @@ import { c } from '../palette.ts'
 import { popoverValues } from '../styles/popover.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
-import { ALIGNS, expandedTrigger, place, placementId, shadowOf, SIDES, type Align, type Side } from './popup.ts'
+import { ALIGNS, anchoredPlace, placementId, shadowOf, SIDES, type Align, type Side } from './popup.ts'
 
 // shadcn.popover: shadcn v4 popover.tsx at c666d3cf in the style's numbers (styles/popover.ts), with the docs demo's trigger (an outline button) and the content's header (title and description).
-// The panel is a state panel (see popup.ts): the wrapper holds the state `shown`, the trigger toggles it, and the panel is hidden until the state is on. Core writes aria-expanded on the trigger; Escape closes it from inside the panel and returns focus to the trigger.
-// Opening: opacity, scale and a slide of 8 px from the trigger's side, the transition `opening` (tw-animate-css's `animate-in fade-in-0 zoom-in-95 slide-in-from-*-2`), 150 ms (100 ms in nova and rhea) on core's `out`, where shadcn's is CSS `ease` (gap dialog-ease-curve). It closes the way it opened, sliding back, where shadcn's exit only fades and zooms (gap popup-exit-slide).
+// The panel is core's anchored popover layer (beta10 Task 1.34: `layer: 'popover-auto'` and `anchor`): the browser opens it against the trigger (a toggle-popover command), flips it at the window's edge, and closes it on Escape, on a click outside and on a second click, returning focus to the trigger. Opening another popover closes this one.
+// Opening: opacity, scale and a slide of 8 px from the trigger's side, the transition `opening`, 150 ms (100 ms in nova and rhea) on core's `ease` curve, which is the CSS ease shadcn's animate-in classes play on (gap dialog-ease-curve is closed here). It closes the way it opened, sliding back, where shadcn's exit only fades and zooms (gap popup-exit-slide); a flipped panel still slides from its authored side (gap popup-flip-slide).
 // Looks: `default` is the panel below the trigger, aligned to its start (Radix's default is the centre: with no flip or shift a centred 288 px panel leaves a narrow screen); `<side>-<align>` for the other eleven.
 export function popoverKit(style: StyleName): BlockDef {
   const v = popoverValues[style]
@@ -15,7 +15,7 @@ export function popoverKit(style: StyleName): BlockDef {
   const text = (id: string, name: string, level: string, words: string, base: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base } })
 
   const tree = (side: Side, align: Align): Node => {
-    const at = place(side, align, 4)
+    const at = anchoredPlace(side, align, 4)
     const ring = { x: 0, y: 0, blur: 0, spread: 1, color: c('card-ring') }
     const shadow = shadowOf(v.shadow)
     return {
@@ -23,15 +23,15 @@ export function popoverKit(style: StyleName): BlockDef {
       kind: 'column',
       name: 'Popover',
       slot: {},
-      state: [{ name: 'shown', values: 'on-off', initial: 'off' }],
       style: { base: { position: 'relative', width: 'fit' } },
       children: [
-        { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Open Popover' }, style: expandedTrigger(style, 'shown', styleOf('outline')), on: [{ on: 'click', do: { toggle: 'shown' } }] },
+        { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Open Popover', command: 'toggle-popover', opens: 'panel' }, style: styleOf('outline') },
         {
           id: 'panel',
           kind: 'column',
           name: 'Content',
           slot: {},
+          props: { layer: 'popover-auto' },
           style: {
             base: {
               ...at.base,
@@ -42,9 +42,9 @@ export function popoverKit(style: StyleName): BlockDef {
               bg: c('popover'),
               color: c('popover-foreground'),
               ...(v.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow: [ring, ...shadow] }),
-              transition: { what: 'all', ms: v.ms, ease: 'out', opening: true },
+              transition: { what: 'all', ms: v.ms, ease: 'ease', opening: true },
             },
-            when: [{ state: 'shown', is: 'on', decl: at.shown }],
+            open: at.open,
           },
           children: [
             {
@@ -70,7 +70,7 @@ export function popoverKit(style: StyleName): BlockDef {
     name: 'Popover',
     category: 'containers',
     guide:
-      "An outline button that opens a panel with a title and a description. A state panel: a click shows it under the button, Escape from inside closes it. No outside-click close, flip or shift; focus does not move into it and a screen reader is not told it is a dialog. Looks: default (below, start-aligned) and <side>-<align> (bottom, top, right or left; start, center or end). Settings: label, title, description. Site only: the opening transition.",
+      "An outline button that opens a panel with a title and a description: core's anchored popover. It opens at the button, flips at the window's edge, and closes on Escape, a click outside or a second click, with focus back on the button; opening another closes it. Nothing moves focus into it and it has no dialog role; Nova and Rhea do not fill the button while open. Looks: default (below, start) and <side>-<align>. Settings: label, title, description. Site only.",
     looks: SIDES.flatMap((side) => ALIGNS.map((align) => ({ id: placementId(side, align), name: placementId(side, align) === 'default' ? 'Default' : `${side[0].toUpperCase()}${side.slice(1)} ${align}`, tree: tree(side, align) }))),
     settings: [
       t('label', 'Trigger label', 'trigger.props.label'),

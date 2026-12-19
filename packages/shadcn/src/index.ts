@@ -239,6 +239,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('overflow', 'shadcn.hover-card', 'panel'),
       ...allowParts('overflow', 'shadcn.tooltip', 'panel', 'arrow'),
       ...allowParts('off-screen', 'shadcn.hover-card', 'panel'),
+      ...allowParts('off-screen', 'shadcn.tooltip', 'panel'), // a right or left tooltip near the phone's edge (85 px past it): a state panel has no flip (gap popup-anchor); measured on core 25052801
       ...allowParts('overlap', 'shadcn.tooltip', 'arrow', 'text'),
       // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
       ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),

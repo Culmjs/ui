@@ -2,8 +2,8 @@ import type { Node } from '@culmjs/core'
 import { c } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
 
-// The placement and opening shared by shadcn.popover, shadcn.hover-card, shadcn.tooltip and shadcn.dropdown-menu: a panel that a state shows beside its trigger.
-// It is a state panel, not a popover layer (core has no anchor, plan 1.34): the wrapper is `position: relative`, the panel `position: absolute` against it. No flip, no shift, no clip escape, no outside-click close (SOURCE.md, gaps popup-anchor, popup-outside-click).
+// The placement and opening shared by shadcn.popover, shadcn.hover-card, shadcn.tooltip and shadcn.dropdown-menu.
+// The popover and the dropdown menu are core's anchored popover layer (`anchoredPlace` below). The hover card and the tooltip are still state panels (`place`): a hover or a focus cannot open a popover layer (core's script only shows one that is open at load), so their wrapper is `position: relative`, the panel `position: absolute` against it, with no flip, no shift and no outside-click close (SOURCE.md, gaps popup-anchor, popup-outside-click).
 // shadcn's popper puts the content `sideOffset` px off the trigger on `side`, aligned at `align`; tw-animate-css (`slide-in-from-*-2`, `zoom-in-95`, `fade-in-0`) plays it from 8 px back, 95 % and clear, over 150 ms (`duration-100` in nova and rhea) on CSS `ease`.
 
 export type Side = 'bottom' | 'top' | 'right' | 'left'
@@ -41,6 +41,19 @@ export function place(side: Side, align: Align, offset: number, bridge = false):
   return {
     base: { hidden: true, position: 'absolute', z: 50, inset, margin, ...(bridge ? { padding: gap } : {}), move: from, scale: 0.95, opacity: 0, origin: ORIGIN[side][align] },
     shown: { hidden: false, move: rest, scale: 1, opacity: 1 },
+  }
+}
+
+const INLINE: Record<Side, 'bottom' | 'top' | 'start' | 'end'> = { bottom: 'bottom', top: 'top', right: 'end', left: 'start' }
+/**
+ * An anchored popover layer (core `anchor`, beta10 Task 1.34): the browser opens it against its button, flips it at the window's edge and shows it in the top layer, so no `position`, `inset`, `z` or `hidden` is written.
+ * `base`: the closed look, the start of the opening (moved back 8 px, small, clear); `open`: the resting look. The slide keeps the authored side when the layer flips (gap popup-flip-slide).
+ */
+export function anchoredPlace(side: Side, align: Align, offset: number): { base: Decl; open: Decl } {
+  const back = { bottom: { x: 0, y: -SLIDE }, top: { x: 0, y: SLIDE }, right: { x: -SLIDE, y: 0 }, left: { x: SLIDE, y: 0 } }[side]
+  return {
+    base: { anchor: { side: INLINE[side], align, gap: offset }, move: { x: px(back.x), y: px(back.y) }, scale: 0.95, opacity: 0, origin: ORIGIN[side][align] },
+    open: { move: { x: px(0), y: px(0) }, scale: 1, opacity: 1 },
   }
 }
 
