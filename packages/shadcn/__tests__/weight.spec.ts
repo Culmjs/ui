@@ -181,8 +181,10 @@ const PLAIN: Record<string, () => Node> = {
   'shadcn.field-layout': () => block('shadcn.field-layout', 'responsive', 'fl1'),
   'shadcn.field-text': () => block('shadcn.field-text', 'error', 'ft1'),
   'shadcn.field-separator': () => block('shadcn.field-separator', 'with-content', 'fs1'),
+  'shadcn.trace': () => block('shadcn.trace', 'collapsible', 'tr1'),
+  'shadcn.code-block': () => block('shadcn.code-block', 'header', 'cb1'),
 }
-const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', ...Object.keys(CONTROLS)]
+const IDS = ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', ...Object.keys(CONTROLS), 'shadcn.trace', 'shadcn.code-block']
 
 // The page for a set of blocks: a control sits in a form (core refuses it elsewhere), so the form's own children give way to the controls.
 const pageOf = (ids: string[]): Node[] => {
@@ -242,6 +244,8 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.item-group': 5_262,
   'shadcn.progress': 3_509,
   'shadcn.typography': 3_229,
+  'shadcn.trace': 5_312,
+  'shadcn.code-block': 6_303,
   'shadcn.bubble': 4_959,
   'shadcn.kbd': 3_213,
   'shadcn.label': 2_491,
