@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 134,
-   "partial": 357,
-   "missing": 408,
+   "have": 148,
+   "partial": 366,
+   "missing": 385,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 115,
-    "partial": 309,
-    "missing": 228
+    "have": 127,
+    "partial": 317,
+    "missing": 208
    },
    "component": {
-    "have": 19,
-    "partial": 23,
-    "missing": 24,
+    "have": 21,
+    "partial": 24,
+    "missing": 21,
     "not-applicable": 1
    },
    "ai-element": {
@@ -1013,6 +1013,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -1041,6 +1043,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -1069,6 +1073,8 @@
    "note": "",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -1193,6 +1199,8 @@
    "note": "shadcn.alert-dialog; 3 of 7 previews drawn today; first preview alert-dialog-demo is have",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -3574,7 +3582,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs toggle-group (no kit block) beside shadcn.card",
+   "note": "a composition of shadcn.card, shadcn.button, shadcn.input, shadcn.label, shadcn.toggle-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -5134,7 +5142,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs tabs (no kit block) beside shadcn.collapsible",
+   "note": "a composition of shadcn.collapsible, shadcn.button, shadcn.card, shadcn.tabs. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -8224,6 +8232,8 @@
    "note": "an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit's field-layout values (Field 12, FieldGroup 28, FieldSet 24)",
    "style": "nova",
    "builtIn": [
+    "nova",
+    "rhea",
     "new-york"
    ]
   },
@@ -10010,7 +10020,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty; parts the kit lacks: toggle-group",
+   "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty, toggle-group",
    "style": "rhea"
   },
   {
@@ -10110,7 +10120,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, message; parts the kit lacks: tabs",
+   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, message, tabs",
    "style": "rhea"
   },
   {
@@ -13369,10 +13379,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.tabs",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
+   "note": "four tabs (Overview, Analytics, Reports, Settings), each panel a Card with a title, a description and a line of text: the kit has three tabs and a panel holds one line of text, and a card cannot be nested in it",
    "style": "nova"
   },
   {
@@ -13394,11 +13404,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.tabs",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "line",
+   "settings": "label1..3 = Overview, Analytics, Reports; text1..3 empty (the example draws the list only)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "tabs-vertical",
@@ -13419,11 +13434,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.tabs",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "vertical",
+   "settings": "label1..3 = Account, Password, Notifications; text1..3 empty (the example draws the list only)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "tabs-disabled",
@@ -13444,11 +13464,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.tabs",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "disabled",
+   "settings": "the disabled look draws Home and a disabled tab (half opaque, no click, no focus) as a row with a text, with the first panel; the tab has no role or aria-disabled (gap tabs-attribute-names)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "tabs-icons",
@@ -13469,11 +13494,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.tabs",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "icons",
+   "settings": "the icons look draws the two tabs, Preview with an app-window icon and Code with a code icon; label1 = Preview, label2 = Code",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "tabs-rtl",
@@ -13494,10 +13524,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.tabs",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -13515,10 +13545,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.tabs",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.tabs; 4 of 6 previews drawn today; first preview tabs-demo is partial",
    "style": "nova"
   },
   {
@@ -13835,11 +13865,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "variant=outline; size=sm; icon=bookmark; label=Bookmark; fill=true (the icon fills with the pressed text colour: Nova and Rhea's fill-accent-foreground; New York's docs fill it blue-500, drawn as the hex #2b7fff with a transparent pressed pill)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toggle-outline",
@@ -13860,11 +13895,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "variant=outline; icon=italic label=Italic, and icon=bold label=Bold (two toggles side by side)",
+   "note": "arrangement: scripts/parity-have.mts",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toggle-text",
@@ -13885,11 +13925,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "icon=italic; label=Italic",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toggle-sizes",
@@ -13910,11 +13955,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "variant=outline; icon=none; size=sm, default and lg with label Small, Default and Large (three toggles)",
+   "note": "arrangement: scripts/parity-have.mts",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toggle-disabled",
@@ -13935,11 +13985,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "icon=none; label=Disabled; disabled=true; and the same with variant=outline (two toggles)",
+   "note": "arrangement: scripts/parity-have.mts",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toggle-rtl",
@@ -13960,10 +14015,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -13981,11 +14036,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.toggle",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.toggle; 5 of 6 previews drawn today; first preview toggle-demo is have",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toggle-group-demo",
@@ -14006,11 +14066,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle-group",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "multiple",
+   "settings": "variant=outline; the three icons (bold, italic, underline)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toggle-group-outline",
@@ -14031,10 +14096,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle-group",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "an outline group of two items, All (on) and Missed: the kit group has three items; the example also starts with All on, and the kit group starts all off",
    "style": "nova"
   },
   {
@@ -14056,10 +14121,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle-group",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "two outline groups of four items (Top, Bottom, Left, Right), the first size sm, with Top on: the kit group has three items and starts all off",
    "style": "nova"
   },
   {
@@ -14081,10 +14146,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle-group",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "an outline sm group of four items, Top on, with spacing 2: the kit has the spaced look with three items and starts all off",
    "style": "nova"
   },
   {
@@ -14106,11 +14171,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle-group",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "vertical",
+   "settings": "variant=outline; size=sm; the three icons (Base's orientation=\"vertical\"; New York's toggle-group has no orientation, so New York draws the same column with no page to match)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toggle-group-disabled",
@@ -14131,11 +14201,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle-group",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "disabled",
+   "settings": "the three icons (bold, italic, underline), disabled",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toggle-group-font-weight-selector",
@@ -14156,10 +14231,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle-group",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: field",
+   "note": "four 64 px squares in a Field, each holding two lines (Aa in its own weight at 24 px, and the weight's name at 12 px), a label above and a description with code below: the kit's weights look has three outline large items, two apart, each in its own weight with the words Aa; a button holds one line in one size, so the two lines, the 64 px square and the Field are not drawn (gap toggle-group-font-weight-selector)",
    "style": "nova"
   },
   {
@@ -14181,10 +14256,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.toggle-group",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -14202,11 +14277,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.toggle-group",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.toggle-group; 3 of 8 previews drawn today; first preview toggle-group-demo is have",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "tooltip-demo",
@@ -18930,7 +19010,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, input, label, separator, table; it lacks: chart, drawer, dropdown-menu, select, sidebar, tabs, toggle-group; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
+   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, input, label, separator, table, tabs, toggle-group; it lacks: chart, drawer, dropdown-menu, select, sidebar; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
    "style": null
   },
   {

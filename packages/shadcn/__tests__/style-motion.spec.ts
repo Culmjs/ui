@@ -25,7 +25,9 @@ const bare = (tok: string) => {
 function answers(cls: string, cell: string[], trees: string, writes = ''): boolean | undefined {
   const c = bare(cls)
   // a cell with `transition-[height]` is a collapsible panel: its `duration-200` is the panel's own, and the trigger's colour and the chevron's turn keep Tailwind's 150
-  const duration = Number((cell.includes('transition-[height]') && c !== 'transition-[height]' ? undefined : cell.map(bare).find((x) => /^duration-\d+$/.test(x))?.slice(9)) ?? 150) // Tailwind's default
+  // in a cell that animates (a dialog's content: animate-in, duration-100) the duration-* is the animation's, and the transitions of the buttons and fields inside it keep Tailwind's 150 ms
+  const animated = cell.some((x) => /^animate-(in|out)$/.test(bare(x)))
+  const duration = animated || (cell.includes('transition-[height]') && c !== 'transition-[height]') ? 150 : Number(cell.map(bare).find((x) => /^duration-\d+$/.test(x))?.slice(9) ?? 150) // Tailwind's default
   // the curve is Tailwind's default (cubic-bezier(0.4, 0, 0.2, 1), core's `smooth`) unless the cell names one: `ease-*` classes are unknown here and fail
   const transition = (what: string) => !cell.some((x) => /^ease-/.test(bare(x))) && trees.includes(`"transition":{"what":"${what}","ms":${duration},"ease":"smooth"`)
   if (c === 'transition-none') return true // nothing moves
@@ -51,6 +53,8 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   if (c === 'transition-transform' && trees.includes('"input":"switch"')) return transition('all')
   // the accordion chevron (transition-transform duration-200): core's `turn` on the summary icon, `markerMs` ms (its curve is CSS ease, shadcn's cubic-bezier(0.4,0,0.2,1): gap accordion-trigger-motion)
   if (c === 'transition-transform') return transition('transform') || (trees.includes('"turn":true') && trees.includes(`"markerMs":${duration}`))
+  // a dialog's opening and closing: `opening` on the panel, at the cell's duration, on core's `out` (checked by style-opening.spec.ts in the browser: gap dialog-ease-curve)
+  if (/^duration-\d+$/.test(c) && animated) return trees.includes(`"transition":{"what":"all","ms":${c.slice(9)},"ease":"out","opening":true}`)
   if (/^duration-\d+$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
   // in a tree (`"animate":"spin"`) or written by a setting (`writes`: the attachment's spinner turns only in the uploading state, `"spinner.style.base.animate":"spin"`)
   if (c === 'animate-spin' || c === 'animate-pulse') return trees.includes(`"animate":"${c.slice(8)}"`) || writes.includes(`.animate":"${c.slice(8)}"`)

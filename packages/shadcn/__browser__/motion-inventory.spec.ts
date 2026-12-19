@@ -65,7 +65,10 @@ const KIT: Record<string, Kit> = {
   spinner: ['shadcn.spinner'],
   switch: ['shadcn.switch'],
   table: ['shadcn.table'],
+  tabs: ['shadcn.tabs'],
   textarea: ['shadcn.textarea'],
+  toggle: ['shadcn.toggle'],
+  'toggle-group': ['shadcn.toggle-group'],
   // the loading toast, open at load: its spinner turns (the reference's animate-spin)
   toast: ['shadcn.toast', { type: 'loading', open: true }],
 }

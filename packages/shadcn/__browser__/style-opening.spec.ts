@@ -141,6 +141,36 @@ test('nova input: the ring is whole at once on focus, and the border colour is p
   }, true)
 })
 
+// ---------- the dialog and the alert dialog: the panel fades and zooms from 95% and the backdrop fades, 100 ms (duration-100) ----------
+// Read in one script: the panel's opacity, its scale, the ::backdrop's opacity and colour (bg-black/10 in nova, /30 in rhea). Part-way is read 50 ms into the 100.
+const READ = `(() => { const d = document.querySelector('dialog'); const r = (n) => Math.round(n * 1000) / 1000; return [r(parseFloat(getComputedStyle(d).opacity)), r(new DOMMatrix(getComputedStyle(d).transform).a), r(parseFloat(getComputedStyle(d, '::backdrop').opacity)), getComputedStyle(d, '::backdrop').backgroundColor] })()`
+const OPEN_DIALOG = `document.querySelector('button').click()`
+const CANCEL = `[...document.querySelectorAll('dialog button')].find((b) => b.textContent.trim() === 'Cancel').click()`
+const NAMES = ['panel opacity', 'panel scale', 'backdrop opacity']
+const FROM = [0, 0.95, 0]
+const BACKDROP = { nova: 'rgba(0, 0, 0, 0.1)', rhea: 'rgba(0, 0, 0, 0.3)' }
+for (const style of ['nova', 'rhea'] as const)
+  for (const block of ['shadcn.dialog', 'shadcn.alert-dialog'])
+    test(`${style} ${block}: the panel fades and zooms from 95% and the backdrop fades, 100 ms, on opening and closing; at once under reduced motion`, { timeout: 120_000 }, async () => {
+      await withPage(style, block, 'default', async (page) => {
+        assert.equal(await page.eval<string>(`getComputedStyle(document.querySelector('dialog')).transitionDuration.split(', ')[0]`), '0.1s')
+        // shadcn's tw-animate uses `ease`; core draws its `out` curve (gap dialog-ease-curve): a change of curve is caught here
+        assert.equal(await page.eval<string>(`getComputedStyle(document.querySelector('dialog')).transitionTimingFunction.split(', cubic')[0]`), 'cubic-bezier(0, 0, 0.2, 1)')
+        const opening = await frozen(page, OPEN_DIALOG, READ, 50)
+        opening.v.slice(0, 3).forEach((o: number, i: number) => strictly(o, FROM[i], 1, `${NAMES[i]} opening, 50 ms in`))
+        assert.equal(opening.v[3], BACKDROP[style], 'the backdrop colour while it fades in')
+        await settle(page)
+        assert.deepEqual(await page.eval(READ), [1, 1, 1, BACKDROP[style]], 'open: opaque, full size, the backdrop whole')
+        const closing = await frozen(page, CANCEL, READ, 50)
+        closing.v.slice(0, 3).forEach((o: number, i: number) => strictly(o, FROM[i], 1, `${NAMES[i]} closing, 50 ms in`))
+        await settle(page)
+        assert.equal(await page.eval(`getComputedStyle(document.querySelector('dialog')).display`), 'none', 'closed after the fade')
+        await reduce(page)
+        await page.eval(`(() => { ${OPEN_DIALOG}; return true })()`)
+        assert.deepEqual(await page.eval(READ), [1, 1, 1, BACKDROP[style]], 'reduced motion opens at once')
+      })
+    })
+
 // ---------- the tick controls (core 1.5): the switch's thumb slides, the checkbox's fill eases ----------
 // The switch thumb is the track's ::before, slid by `margin-inline-start`, with the node's own transition (written under prefers-reduced-motion: no-preference): all, 150 ms, shadcn's ease (cubic-bezier(.4,0,.2,1)).
 // The checkbox eases its fill and border (new-york and rhea: all, nova: color, background-color, border-color; 150 ms). The slider and the radio dot have nothing to prove: shadcn's thumb only fades a ring (gap slider-thumb) and its dot appears at once.

@@ -31,11 +31,17 @@ const HOOKS = new Set([
   'cn-accordion', 'cn-accordion-trigger-icon',
   // no rule in nova or rhea (read style-nova.css and style-rhea.css): the native select's wrapper and the Field's three orientations are layout hooks, their classes are in the component
   'cn-native-select-wrapper', 'cn-field-orientation-vertical', 'cn-field-orientation-horizontal', 'cn-field-orientation-responsive',
+  // rhea's alert dialog footer has no rule (nova's is a band); the cancel and action hooks have none in any style
+  'cn-alert-dialog-footer', 'cn-alert-dialog-cancel', 'cn-alert-dialog-action',
+  // tabs: the list's two variants name a hook for the CLI; the classes (bg-muted, gap-1 bg-transparent) are in tabs.tsx itself
+  'cn-tabs-list-variant-default', 'cn-tabs-list-variant-line',
   // the attachment's icon media and its action (a Button with its own classes) have no rule in nova or rhea
   'cn-attachment-media-variant-icon', 'cn-attachment-action',
 ])
 for (const h of N5_HOOKS) HOOKS.add(h) // trace, code-block, questionnaire: gate/pages-n5.ts says why
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
+/** tw-animate-css's classes (animate-in, fade-in-0, zoom-in-95, slide-in-from-top-2), with their data-* variants: theme.css does not define them, so they draw nothing on a static page (R7: the end state). The motion sheet reads them. */
+const TW_ANIMATE = /^(data-[\w-]+:)?(animate-(in|out)|(fade|zoom)-(in|out)-\d+|slide-(in|out)-from-[\w-]+)$/
 /** Class tokens that name a group or container and have no css of their own. */
 const MARKERS = /^(group|peer|@container)(\/|$)/
 
@@ -629,6 +635,317 @@ ${cell([1, 3])}
   },
 }
 
+// ---------- the input group (the cells are the new-york pages': input-group.html and input-group-blocks.html) ----------
+const SEARCH = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+/** The parts of an input group, read from input-group.tsx and the Input, Textarea and Button it draws. */
+const groupParts = (of: (c: string) => Classes) => {
+  const g = of('input-group')
+  const addons = g.cva('inputGroupAddonVariants', { align: 'inline-start' }) // read once: the cva refuses a name it does not hold
+  void addons
+  return {
+    group: (attrs = '') => `<div data-slot="input-group" role="group"${attrs} class="${g.slot('input-group')}">`,
+    addon: (align: string, inner: string) => `<div role="group" data-slot="input-group-addon" data-align="${align}" class="${g.cva('inputGroupAddonVariants', { align })}">${inner}</div>`,
+    text: (words: string) => `<span class="${g.expand('cn-input-group-text flex items-center [&_svg]:pointer-events-none')}">${words}</span>`,
+    input: (attrs = '') => `<input data-slot="input-group-control" type="text"${attrs} class="${g.merge(of('input').slot('input'), g.expand('cn-input-group-input flex-1'))}">`,
+    textarea: (attrs = '') => `<textarea data-slot="input-group-control"${attrs} class="${g.merge(of('textarea').slot('textarea'), g.expand('cn-input-group-textarea flex-1 resize-none'))}"></textarea>`,
+    // InputGroupButton passes variant ghost and size xs to the group's own cva and leaves Button's size at its default: the button's default-size classes sit under the group's
+    button: (words: string) => `<button type="button" data-slot="button" data-size="xs" class="${g.merge(of('button').variant('ghost', 'default'), g.cva('inputGroupButtonVariants', { size: 'xs' }))}">${words}</button>`,
+  }
+}
+PAGES['input-group'] = {
+  note: `Children of the column: 1 an addon at the start ("https://") and an input, 2 an input and a button in an addon at the end, 3 the first with a disabled input (the group's data-disabled), 4 the first with aria-invalid on the input. The inputs hold no text and no placeholder.
+     InputGroupInput is Input with the group's classes merged over input.html's; InputGroupButton is Button (ghost, default size) with the group's cva (size xs) merged over it, as in the source.`,
+  page: (of, head) => {
+    const p = groupParts(of)
+    const cell = (groupAttrs: string, inputAttrs: string, align: 'inline-start' | 'inline-end') =>
+      `    ${p.group(groupAttrs)}
+      ${p.input(inputAttrs)}
+      ${p.addon(align, align === 'inline-start' ? p.text('https://') : p.button('Search'))}
+    </div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+${cell('', '', 'inline-start')}
+${cell('', '', 'inline-end')}
+${cell(' data-disabled="true"', ' disabled', 'inline-start')}
+${cell('', ' aria-invalid="true"', 'inline-start')}
+  </div>
+</main>
+`
+  },
+}
+PAGES['input-group-blocks'] = {
+  note: `The compositions input-group.html does not hold; the input comes first in the DOM and \`order-first\` or \`order-last\` puts the addon before or after it, as in the source.
+     Children of the column: 1 a block-start addon ("Full name") over an input, 2 an input over a block-end addon ("120 characters left"), 3 a group holding a textarea, 4 an inline-start addon holding a lucide search icon (16 px), and an input. The inputs have the placeholders the Culm looks carry.`,
+  page: (of, head) => {
+    const p = groupParts(of)
+    const g = of('input-group')
+    const icon = `${SEARCH} class="${g.expand('cn-input-group-text')} size-4"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    ${p.group()}
+      ${p.input(' placeholder="John Doe"')}
+      ${p.addon('block-start', p.text('Full name'))}
+    </div>
+    ${p.group()}
+      ${p.input(' placeholder="Enter your message"')}
+      ${p.addon('block-end', p.text('120 characters left'))}
+    </div>
+    ${p.group()}
+      ${p.textarea(' placeholder="Message"')}
+    </div>
+    ${p.group()}
+      ${p.input(' placeholder="Search..."')}
+      ${p.addon('inline-start', icon)}
+    </div>
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- the dialog and the alert dialog (the cells are the new-york pages': dialog.html, dialog-open.html, ...) ----------
+// An open dialog is static markup (R7): the trigger in the column, then the overlay and the content after the page, as Base UI renders them in a portal, with data-open. The overlay and the content sit at the cells' indent, so the motion sheet reads their animate-in classes.
+// Base UI's close X is the ghost icon-sm Button with `cn-dialog-close` merged over it; the footer's Close (showCloseButton) is the outline Button.
+const X = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>'
+const BELL = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>'
+const trigger = (of: (c: string) => Classes, slot: string, label: string) =>
+  `    <button type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="content" data-open data-slot="${slot}" class="${of('button').variant('outline', 'default')}">${label}</button>`
+const dialogPage = (opts: { form?: boolean; x?: boolean; footerClose?: boolean }): Page => (of, head) => {
+  const d = of('dialog')
+  const f = of('field')
+  const field = (id: string, label: string) =>
+    `<div role="group" data-slot="field" data-orientation="vertical" class="${f.cva('fieldVariants', { orientation: 'vertical' })}"><label data-slot="label" for="${id}" class="${f.merge(of('label').slot('label'), f.slot('field-label', 0))}">${label}</label><input data-slot="input" id="${id}" name="${id}" class="${of('input').slot('input')}"></div>`
+  const body = opts.form ? `<div data-slot="field-group" class="${f.slot('field-group')}">${field('name-1', 'Name')}${field('username-1', 'Username')}</div>` : ''
+  const close = `<button type="button" data-slot="dialog-close" class="${d.merge(of('button').variant('ghost', 'icon-sm'), d.expand('cn-dialog-close'))}">${X}<span class="sr-only">Close</span></button>`
+  const footer = `<div data-slot="dialog-footer" class="${d.slot('dialog-footer')}"><button type="button" data-slot="dialog-close" class="${of('button').variant('outline', 'default')}">Cancel</button><button type="button" data-slot="dialog-save" class="${of('button').variant('default', 'default')}">Save changes</button>${opts.footerClose ? `<button type="button" data-slot="button" class="${of('button').variant('outline', 'default')}">Close</button>` : ''}</div>`
+  return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${trigger(of, 'dialog-trigger', 'Open Dialog')}
+  </div>
+</main>
+    <div data-open data-slot="dialog-overlay" class="${d.slot('dialog-overlay')}" style="pointer-events: auto;" aria-hidden="true"></div>
+    <div role="dialog" id="content" aria-describedby="desc" aria-labelledby="title" data-open data-slot="dialog-content" class="${d.slot('dialog-content')}" tabindex="-1" style="pointer-events: auto;"><div data-slot="dialog-header" class="${d.slot('dialog-header')}"><h2 id="title" data-slot="dialog-title" class="${d.slot('dialog-title')}">Edit profile</h2><p id="desc" data-slot="dialog-description" class="${d.slot('dialog-description')}">Make changes to your profile here. Click save when you're done.</p></div>${body}${footer}${opts.x === false ? '' : close}</div>
+`
+}
+PAGES.dialog = {
+  note: `DialogTrigger (the outline button, Open Dialog) alone: the closed dialog. Children of the column: 1 the trigger. The open pages are dialog-open.html (the content with its header, footer of Cancel and Save changes, and the close X), dialog-form-open.html (a FieldGroup of Name and Username between the header and the footer), dialog-no-x-open.html (showCloseButton false), dialog-footer-close-open.html (DialogFooter's showCloseButton: a third, outline button). Open: the trigger under the overlay, the overlay, the content.`,
+  page: (of, head) => `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${trigger(of, 'dialog-trigger', 'Open Dialog').replace(' aria-expanded="true"', ' aria-expanded="false"').replace(' data-open', '')}
+  </div>
+</main>
+`,
+}
+for (const [name, opts, what] of [
+  ['dialog-open', {}, 'the open dialog'],
+  ['dialog-form-open', { form: true }, 'the open dialog with a FieldGroup of two Fields (FieldLabel and Input) between the header and the footer'],
+  ['dialog-no-x-open', { x: false }, 'the open dialog without the close X (showCloseButton false)'],
+  ['dialog-footer-close-open', { footerClose: true }, "the open dialog with DialogFooter's showCloseButton (a third, outline button after Save changes)"],
+] as const)
+  PAGES[name] = { note: `${what}: the trigger under the overlay, then the overlay, then the content (R7: static markup with data-open, the end state of the animation). Overlay and content are cells of this page for the motion sheet.`, page: dialogPage(opts) }
+
+const alertPage = (opts: { size?: 'sm'; media?: boolean }): Page => (of, head) => {
+  const a = of('alert-dialog')
+  const media = opts.media ? `<div data-slot="alert-dialog-media" class="${a.slot('alert-dialog-media')}">${BELL}</div>` : ''
+  return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${trigger(of, 'alert-dialog-trigger', 'Show Dialog')}
+  </div>
+</main>
+    <div data-open data-slot="alert-dialog-overlay" class="${a.slot('alert-dialog-overlay')}" style="pointer-events: auto;" aria-hidden="true"></div>
+    <div role="alertdialog" id="content" aria-describedby="desc" aria-labelledby="title" data-open data-slot="alert-dialog-content" data-size="${opts.size ?? 'default'}" class="${a.slot('alert-dialog-content')}" tabindex="-1" style="pointer-events: auto;"><div data-slot="alert-dialog-header" class="${a.slot('alert-dialog-header')}">${media}<h2 id="title" data-slot="alert-dialog-title" class="${a.slot('alert-dialog-title')}">Are you absolutely sure?</h2><p id="desc" data-slot="alert-dialog-description" class="${a.slot('alert-dialog-description')}">This action cannot be undone. This will permanently delete your account and remove your data from our servers.</p></div><div data-slot="alert-dialog-footer" class="${a.slot('alert-dialog-footer')}"><button type="button" data-slot="alert-dialog-cancel" class="${of('button').variant('outline', 'default')}">Cancel</button><button type="button" data-slot="alert-dialog-action" class="${of('button').variant('default', 'default')}">Continue</button></div></div>
+`
+}
+PAGES['alert-dialog'] = {
+  note: `AlertDialogTrigger (the outline button, Show Dialog) alone: the closed dialog. The open pages are alert-dialog-open.html (size default), alert-dialog-media-open.html (an AlertDialogMedia with the bell), alert-dialog-sm-open.html (size sm) and alert-dialog-sm-media-open.html. AlertDialogCancel and AlertDialogAction are Button (button.html's outline and default strings; the cn-alert-dialog-cancel and -action hooks have no rule in any style). Open: the trigger under the overlay, the overlay, the content.`,
+  page: (of, head) => `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${trigger(of, 'alert-dialog-trigger', 'Show Dialog').replace(' aria-expanded="true"', ' aria-expanded="false"').replace(' data-open', '')}
+  </div>
+</main>
+`,
+}
+for (const [name, opts, what] of [
+  ['alert-dialog-open', {}, 'the open alert dialog, size default'],
+  ['alert-dialog-media-open', { media: true }, 'the open alert dialog with an AlertDialogMedia (the bell)'],
+  ['alert-dialog-sm-open', { size: 'sm' }, 'the open alert dialog, size sm'],
+  ['alert-dialog-sm-media-open', { size: 'sm', media: true }, 'the open alert dialog, size sm, with an AlertDialogMedia'],
+] as const)
+  PAGES[name] = { note: `${what}: the trigger under the overlay, then the overlay, then the content (R7: static markup with data-open). Overlay and content are cells of this page for the motion sheet.`, page: alertPage(opts) }
+
+// ---------- the form: shadcn's form.tsx is react-hook-form's context with no class of its own, so the page is what a failed field of a form shows ----------
+PAGES.form = {
+  note: `An invalid Field (data-invalid="true", the input aria-invalid) with its FieldLabel, the input of input.html and a FieldError, the strings of field.html and field-layout.html. This is what a form field shows when it fails: the Field's own gap sits between the label, the control and the error.
+     Children of the column: 1 the invalid Field with its error.`,
+  page: (of, head) => {
+    const f = of('field')
+    const label = f.merge(of('label').slot('label'), f.slot('field-label', 0))
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    <div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="${f.cva('fieldVariants', { orientation: 'vertical' })}">
+      <label data-slot="field-label" for="f1" class="${label}">Email</label>
+      <input id="f1" data-slot="input" type="email" aria-invalid="true" class="${of('input').slot('input')}">
+      <div role="alert" data-slot="field-error" class="${f.slot('field-error')}">Please enter a valid email address.</div>
+    </div>
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- the Field's containers (the cells are the new-york pages' field-parts.html and field-orientations.html) ----------
+/** The parts of field.tsx the layout pages draw. FieldLabel and FieldTitle share data-slot="field-label": FieldTitle is the second. */
+const fieldParts = (of: (c: string) => Classes) => {
+  const f = of('field')
+  const title = (words: string) => `<div data-slot="field-label" class="${f.slot('field-label', 1)}">${words}</div>`
+  const description = (words: string) => `<p data-slot="field-description" class="${f.slot('field-description')}">${words}</p>`
+  const group = (inner: string, attrs = '') => `<div data-slot="field-group"${attrs} class="${f.slot('field-group')}">${inner}</div>`
+  const button = buttonOf(of, 'default', 'default', 'Save')
+  return { f, title, description, group, button }
+}
+PAGES['field-layout'] = {
+  note: `FieldSet, FieldLegend, FieldGroup, FieldContent, FieldTitle, FieldDescription, FieldSeparator (with its Separator) and FieldError, class strings as cn() leaves them (no className is passed; the Separator's string is separator.html's plus FieldSeparator's \`absolute inset-0 top-1/2\`).
+     Children of the column (gap-6 so the page fits the 900 px the gate shoots in): 1 a FieldSet (legend variant, description, a group of two titles); 2 a FieldSet (label variant, no description); 3 a FieldGroup of three titles; 4 a FieldContent (title, description); 5 a group with a FieldSeparator between two titles; 6 the same with content ("Or continue with"); 7 a FieldError; 8 a FieldError with two messages (the \`errors\` list).`,
+  page: (of, head) => {
+    const { f, title, description, group } = fieldParts(of)
+    const set = (variant: string, inner: string) =>
+      `    <fieldset data-slot="field-set" class="${f.slot('field-set')}"><legend data-slot="field-legend" data-variant="${variant}" class="${f.slot('field-legend')}">Address</legend>${inner}</fieldset>`
+    const sep = (content: string) =>
+      `<div data-slot="field-separator" data-content="${!!content}" class="${f.slot('field-separator')}"><div data-slot="separator" role="none" data-orientation="horizontal" data-horizontal class="${f.merge(of('separator').slot('separator'), 'absolute inset-0 top-1/2')}"></div>${content ? `<span class="${f.slot('field-separator-content')}" data-slot="field-separator-content">${content}</span>` : ''}</div>`
+    const error = (inner: string) => `    <div role="alert" data-slot="field-error" class="${f.slot('field-error')}">${inner}</div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-6 p-6">
+${set('legend', `${description('Where we send it.')}${group(title('Street') + title('City'))}`)}
+${set('label', group(title('Street') + title('City')))}
+    ${group(title('First') + title('Second') + title('Third'))}
+    <div data-slot="field-content" class="${f.slot('field-content')}">${title('Notifications')}${description('Choose how we reach you.')}</div>
+    ${group(title('First') + sep('') + title('Second'))}
+    ${group(title('First') + sep('Or continue with') + title('Second'))}
+${error('Name is required.')}
+${error('<ul class="ml-4 flex list-disc flex-col gap-1"><li>Name is required.</li><li>Name is too short.</li></ul>')}
+  </div>
+</main>
+`
+  },
+}
+PAGES['field-layout-orientations'] = {
+  note: `Field with its three orientations (the cva output for each) and FieldContent, FieldTitle, FieldDescription inside, in FieldGroups, class strings as cn() leaves them. The button is button.html's default variant at its default size.
+     Children of the column: 1 a Field vertical; 2 a Field horizontal (a FieldContent and the button); 3 a Field responsive in a FieldGroup (the group is the @container, 1232 px wide at 1280); 4 the same in a group capped at 400 px, under the 448 px of @md.`,
+  page: (of, head) => {
+    const { f, title, description, group, button } = fieldParts(of)
+    const content = `<div data-slot="field-content" class="${f.slot('field-content')}">${title('Notifications')}${description('Choose how we reach you.')}</div>`
+    const field = (orientation: string, inner: string) => `<div role="group" data-slot="field" data-orientation="${orientation}" class="${f.cva('fieldVariants', { orientation })}">${inner}</div>`
+    return `${head}
+<main>
+  <div class="flex flex-col gap-8 p-6">
+    ${field('vertical', title('Notifications') + description('Choose how we reach you.'))}
+    ${field('horizontal', content + button)}
+    ${group(field('responsive', content + button))}
+    ${group(field('responsive', content + button), ' style="max-width:400px"')}
+  </div>
+</main>
+`
+  },
+}
+// ---------- the toggle (the cells are the new-york page's: gate/reference/shadcn/toggle.html) ----------
+const lucide = (inner: string) => `<svg ${LUCIDE} class="lucide" aria-hidden="true">${inner}</svg>`
+const TOGGLE_ICONS: Record<string, string> = {
+  italic: lucide('<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>'),
+  bold: lucide('<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>'),
+  underline: lucide('<path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/>'),
+  // the docs' toggle example fills its bookmark when pressed; its class reads data-state, which Base UI's toggle does not set, so the page uses the aria-pressed form, which it does
+  'bookmark-fill': `<svg ${LUCIDE} class="lucide group-aria-pressed/toggle:fill-accent-foreground" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`,
+}
+/** The eleven cells of toggle.html: [variant, size, pressed, icon, text, disabled, aria-label]. */
+export const TOGGLE_CELLS: [string, string, boolean, string, string, boolean, string][] = [
+  ['default', 'default', false, 'italic', 'Italic', false, ''],
+  ['default', 'default', true, 'italic', 'Italic', false, ''],
+  ['outline', 'default', false, 'bold', 'Bold', false, ''],
+  ['outline', 'default', true, 'bold', 'Bold', false, ''],
+  ['outline', 'sm', false, '', 'Small', false, ''],
+  ['outline', 'default', false, '', 'Default', false, ''],
+  ['outline', 'lg', false, '', 'Large', false, ''],
+  ['outline', 'default', false, 'underline', '', false, 'Toggle underline'],
+  ['default', 'default', false, '', 'Disabled', true, ''],
+  ['outline', 'default', false, '', 'Disabled', true, ''],
+  ['outline', 'sm', true, 'bookmark-fill', 'Bookmark', false, ''],
+]
+PAGES.toggle = {
+  note: `The markup is Base UI's toggle: aria-pressed and data-pressed on a pressed toggle, disabled and data-disabled when disabled. The icons are lucide's own markup, sized by the style's [&_svg:not([class*='size-'])]:size-4.
+     Children of the column: 1 default with an icon, off; 2 the same, on; 3 outline with an icon, off; 4 the same, on; 5 outline sm, text; 6 outline default, text; 7 outline lg, text; 8 outline, icon only; 9 default disabled; 10 outline disabled; 11 outline sm, pressed, a bookmark that fills when pressed, with the word Bookmark.`,
+  page: (of, head) => {
+    const t = of('toggle')
+    const cell = ([variant, size, on, icon, text, disabled, label]: (typeof TOGGLE_CELLS)[number]) =>
+      `    <button type="button"${label ? ` aria-label="${label}"` : ''} aria-pressed="${on}"${on ? ' data-pressed' : ''}${disabled ? ' disabled data-disabled=""' : ''} data-slot="toggle" class="${t.cva('toggleVariants', { variant, size })}">${icon ? TOGGLE_ICONS[icon] : ''}${text}</button>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${TOGGLE_CELLS.map(cell).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- tabs (the cells are the new-york page's: gate/reference/shadcn/tabs.html) ----------
+const TABS_TEXT = [['Account', 'Make changes to your account here.'], ['Password', 'Change your password here.'], ['Team', 'Invite the people you work with.']]
+const TABS_ICON_TEXT = [['Preview', 'Preview what you have made here.'], ['Code', 'The code of what you have made is here.']]
+const TABS_DISABLED_TEXT = [['Home', 'Make changes to your account here.'], ['Disabled', '']]
+const TABS_ICONS = [lucide('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>'), lucide('<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>')]
+PAGES.tabs = {
+  note: `The markup is Base UI's tabs: the selected tab carries data-active and aria-selected, and the root and list data-horizontal or data-vertical (the shadcn classes read group-data-vertical/tabs and data-horizontal: Base UI sets them from its orientation). Only the selected panel is in the page.
+     Children of the column: 1 default list, three tabs, the first selected; 2 the line variant; 3 vertical; 4 vertical with the line variant; 5 the default list of two tabs, Preview and Code, each with an icon (the docs' tabs-icons); 6 the default list of Home and a disabled tab (Base UI's disabled and data-disabled), with the first panel (the docs' tabs-disabled draws the list alone).`,
+  page: (of, head) => {
+    const t = of('tabs')
+    const cell = (variant: string, orientation: string, icons: boolean, TEXT = icons ? TABS_ICON_TEXT : TABS_TEXT, disabledAt = -1) =>
+      `    <div data-slot="tabs" data-orientation="${orientation}" data-${orientation} class="${t.slot('tabs')}">
+      <div role="tablist" aria-orientation="${orientation}" data-slot="tabs-list" data-variant="${variant}" data-${orientation} class="${t.cva('tabsListVariants', { variant })}">
+${TEXT.map(([l], i) => `        <button type="button" role="tab"${i === disabledAt ? ' disabled data-disabled' : ''} aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"${i === 0 ? ' data-active' : ''} data-slot="tabs-trigger" class="${t.slot('tabs-trigger')}">${icons && i < 2 ? TABS_ICONS[i] : ''}${l}</button>`).join('\n')}
+      </div>
+      <div role="tabpanel" data-active data-slot="tabs-content" class="${t.slot('tabs-content')}"><p>${TEXT[0][1]}</p></div>
+    </div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${[cell('default', 'horizontal', false), cell('line', 'horizontal', false), cell('default', 'vertical', false), cell('line', 'vertical', false), cell('default', 'horizontal', true), cell('default', 'horizontal', false, TABS_DISABLED_TEXT, 1)].join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- toggle-group (the cells are the new-york page's: gate/reference/shadcn/toggle-group.html) ----------
+/** The seven cells of toggle-group.html: [variant, size, spacing, disabled, text]. */
+const GROUP_CELLS: [string, string, number, boolean, boolean | 'both', ('horizontal' | 'vertical')?][] = [['outline', 'default', 0, false, false], ['default', 'default', 0, false, false], ['default', 'sm', 0, false, false], ['default', 'lg', 0, false, false], ['outline', 'sm', 2, false, false], ['default', 'default', 0, true, false], ['outline', 'sm', 0, false, true], ['outline', 'sm', 0, false, 'both'], ['outline', 'sm', 0, false, false, 'vertical']]
+// ToggleGroupItem's own classes (the string before toggleVariants in its cn()), copied from bases/base/ui/toggle-group.tsx
+const GROUP_ITEM = 'cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t'
+PAGES['toggle-group'] = {
+  note: `The markup is Base UI's toggle group: data-horizontal on the group, aria-pressed on an item. The group's \`style="--gap:N"\` is the component's own (gap-[--spacing(var(--gap))] is N x 4 px). Every cell sets its spacing, as the new-york page does (Base's default is 2, new-york's 0).
+     Children of the column: 1 outline, spacing 0; 2 default variant; 3 default, size sm; 4 default, size lg; 5 outline, size sm, spacing 2; 6 default, disabled; 7 outline, size sm, spacing 0, with the words Top, Bottom and Left; 8 the same with an icon before each word; 9 outline, size sm, vertical (data-vertical), the three icons.`,
+  page: (of, head) => {
+    const g = of('toggle-group')
+    const t = of('toggle')
+    const cell = ([variant, size, spacing, disabled, text, orientation = 'horizontal']: (typeof GROUP_CELLS)[number]) =>
+      `    <div data-slot="toggle-group" role="group" data-variant="${variant}" data-size="${size}" data-spacing="${spacing}" data-orientation="${orientation}" data-${orientation} style="--gap:${spacing}" class="${g.slot('toggle-group')}"${disabled ? ' data-disabled=""' : ''}>
+${['bold', 'italic', 'underline'].map((n, i) => `      <button type="button" aria-label="Toggle ${n}" aria-pressed="false"${disabled ? ' disabled data-disabled=""' : ''} data-slot="toggle-group-item" data-variant="${variant}" data-size="${size}" data-spacing="${spacing}" class="${g.merge(g.expand(GROUP_ITEM), t.cva('toggleVariants', { variant, size }))}">${text === 'both' ? TOGGLE_ICONS[n] + ['Top', 'Bottom', 'Left'][i] : text ? ['Top', 'Bottom', 'Left'][i] : TOGGLE_ICONS[n]}</button>`).join('\n')}
+    </div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${GROUP_CELLS.map(cell).join('\n')}
+  </div>
+</main>
+`
+  },
+}
 
 // ---------- the tick controls and the slider (Base UI: data-checked / data-unchecked, role=checkbox on a button; the cells are the new-york pages') ----------
 const CHECK = `<svg ${LUCIDE} class="lucide lucide-check"><path d="M20 6 9 17l-5-5"/></svg>`
@@ -747,7 +1064,7 @@ export async function build(style: PageStyle, component: string, opts: { src: st
   // a non-ASCII character (the removed line's `−`) is a CSS identifier character: Tailwind leaves it unescaped
   const esc = (t: string) => t.replace(/[^a-zA-Z0-9_\u0080-\uffff-]/g, (ch) => '\\' + ch)
   const tokens = new Set([...html.replace(/<!--[\s\S]*?-->/, '').matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/).filter(Boolean)))
-  const missing = [...tokens].filter((tok) => !MARKERS.test(tok) && !built.includes(esc(tok)))
+  const missing = [...tokens].filter((tok) => !MARKERS.test(tok) && !TW_ANIMATE.test(tok) && !built.includes(esc(tok)))
   return { html, missing, dropped: [...tools.dropped] }
 }
 
@@ -917,12 +1234,19 @@ export function motionOf(html: string): string[][] {
   }
   return cells.map((c) => [...new Set([...c.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/).filter((t) => MOTION.test(bare(t)))))].sort())
 }
+/** Where a block's pages go by other names: new-york's pages are named for the parts (form-error, field-parts), the style pages for the block. */
+const NY_PAGES: Record<string, string[]> = { form: ['form-error'], 'field-layout': ['field-parts', 'field-orientations'] }
+/** The motion cells of a component in a directory of pages: its own page, then its open page (`<name>-open.html`: an open dialog's overlay and content are cells of it); a component whose new-york pages go by other names reads those. `undefined`: no page here. */
+export function motionCellsOf(dir: string, c: string): string[][] | undefined {
+  const names = (existsSync(join(dir, `${c}.html`)) ? [c, `${c}-open`] : NY_PAGES[c] ?? []).filter((n) => existsSync(join(dir, `${n}.html`)))
+  return names.length ? names.flatMap((n) => motionOf(readFileSync(join(dir, `${n}.html`), 'utf8'))) : undefined
+}
 /** `motion.json` of a directory of reference pages: for each component of PAGES that has a page there, its cells' motion classes. */
 export function writeMotion(dir: string): void {
   const out: Record<string, string[][]> = {}
   for (const c of Object.keys(PAGES).sort()) {
-    const file = join(dir, `${c}.html`)
-    if (existsSync(file)) out[c] = motionOf(readFileSync(file, 'utf8'))
+    const cells = motionCellsOf(dir, c)
+    if (cells) out[c] = cells
   }
   // one line per cell
   writeFileSync(join(dir, 'motion.json'), `{\n${Object.entries(out).map(([c, cells]) => ` ${JSON.stringify(c)}: [\n${cells.map((x) => `  ${JSON.stringify(x)}`).join(',\n')}\n ]`).join(',\n')}\n}\n`)

@@ -18,9 +18,9 @@ function block(id: string, blockId: string, blockLook: string, settings: [string
     assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
     root = s.root
   }
-  // a tick box or radio group needs a posted name no other field in the form has
-  if (root.props?.input === 'checkbox' || root.props?.input === 'radio') root.props = { ...root.props, post: id }
-  return root
+  // core refuses two fields of a form that post under one name, so each field posts under its own id
+  const own = (n: Node): Node => ({ ...n, ...(n.kind === 'field' ? { props: { ...n.props, post: n.id.replace(/[^a-z0-9]/g, '') } } : {}), ...(n.children ? { children: n.children.map(own) } : {}) })
+  return own(root)
 }
 
 // Every text control (and tick box) of the kit in one form, on a site with no `centreMaxWidth` (what emptySite and every surface without a document give). There core puts a field's height and padding on its <label>, not its control, which keeps core's own 44 px minimum: no size key may leave the control outside its label, or one field on top of the next.
@@ -118,6 +118,10 @@ const DISPLAY = [
   ['shadcn.pagination', 'default', [['active', '3']]],
   ['shadcn.accordion', 'faq', []],
   ['shadcn.collapsible', 'default', []],
+  ...['default', 'line', 'vertical', 'vertical-line', 'icons'].map((l) => ['shadcn.tabs', l, []] as const),
+  ...['multiple', 'single', 'spaced', 'disabled'].map((l) => ['shadcn.toggle-group', l, []] as const),
+  ['shadcn.toggle', 'default', []],
+  ['shadcn.toggle', 'default', [['variant', 'outline'], ['size', 'sm']]],
   ['shadcn.dialog', 'default', []],
   ['shadcn.dialog', 'default', [['footerClose', 'show']]],
   ['shadcn.alert-dialog', 'default', []],

@@ -58,8 +58,9 @@ for (const s of STYLES) {
 // The tree rule: a converted block has the same node ids in every look and the same settings (key, type, action kind, and the paths a `set` or `show` writes) in every style, so a setting made in one style
 // is the same setting in another. A `choose` has the same option keys; what an option writes is the style's own.
 const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]
+// Nova's and Rhea's responsive Field look carries a FieldGroup above the Field (`root`), because an `atWidth` follows the `queryWidth` block above it: the Field there is `field`, an id New York's tree (where the Field is the root) does not hold.
 const shape = (b: BlockDef) => ({
-  looks: b.looks.map((l) => [l.id, ids(l.tree)]),
+  looks: b.looks.map((l) => [l.id, ids(l.tree).filter((i) => !(b.id === 'shadcn.field-layout' && l.id === 'responsive' && i === 'field'))]),
   settings: (b.settings ?? []).map((st) => [
     st.key,
     st.type,
@@ -92,21 +93,23 @@ test('a button table needs every variant and every size', () => {
 // A block that draws a button takes the style's button (`buttonKit(style).styleOf`), not New York's. A kit button is a `button` node with the button's base (weight 500, centred, no wrap, a height). In another style it must carry
 // every layer the style's table starts a button with (`start`: Nova and Rhea have `pressed`, `darkHover` and `darkFocus`, New York only `dark`) and not one of New York's own heights: the layers tell the buttons apart
 // whatever the numbers are (a style whose button is as tall as New York's still fails), the heights catch a button built by hand from New York's numbers.
-// 11 blocks still draw New York's button in Nova and Rhea (they wait for core's `bgClip`, which the button needs: gap embedded-button-style), so the test pins them: the list is exact, a block that joins it fails, and a block that leaves it must be removed.
+// 6 blocks still draw New York's button in Nova and Rhea (they wait for core's `bgClip`, which the button needs: gap embedded-button-style), so the test pins them: the list is exact, a block that joins it fails, and a block that leaves it must be removed.
 const px = (v: unknown) => (v as { n: number } | undefined)?.n
 const heightsOf = (s: StyleName) => new Set(Object.values(buttonKit(s).sizes).map((l) => px(l.base!.height) ?? px(l.base!.width)))
-const kitButtons = (n: Node): Node[] => [
-  ...(n.kind === 'button' && n.style?.base?.height && n.style.base.weight === 500 && n.style.base.justify === 'center' && n.style.base.align === 'center' && n.style.base.nowrap === true ? [n] : []),
-  ...(n.children ?? []).flatMap(kitButtons),
+// A button of shadcn.toggle, shadcn.toggle-group or shadcn.tabs is shadcn's own component (toggle.tsx, tabs.tsx), not Button, so it is not this check's subject (W2 n1). Keyed on the block, so another block's Button with a state or a `when` layer is still checked.
+const OWN_CONTROLS = new Set(['shadcn.toggle', 'shadcn.toggle-group', 'shadcn.tabs'])
+const kitButtons = (n: Node, own = false): Node[] => [
+  ...(n.kind === 'button' && !own && n.style?.base?.height && n.style.base.weight === 500 && n.style.base.justify === 'center' && n.style.base.align === 'center' && n.style.base.nowrap === true ? [n] : []),
+  ...(n.children ?? []).flatMap((c) => kitButtons(c, own)),
 ]
-const EMBED_NEW_YORK = ['shadcn.alert-dialog', 'shadcn.button-group', 'shadcn.collapsible', 'shadcn.dialog', 'shadcn.empty', 'shadcn.field-layout', 'shadcn.form', 'shadcn.input-group', 'shadcn.item', 'shadcn.item-group', 'shadcn.pagination']
+const EMBED_NEW_YORK = ['shadcn.button-group', 'shadcn.collapsible', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.pagination']
 for (const s of others) {
   const embedding = (ui.blocks ?? [])
     .filter((b) => {
       const own = [...heightsOf(s)]
       const nyOnly = [...heightsOf('new-york')].filter((h) => !own.includes(h))
       return makePlugin(s).blocks!.find((x) => x.id === b.id)!.looks.some((l) =>
-        kitButtons(l.tree).some((n) => Object.keys(buttonValues[s].start).some((k) => !(k in n.style!)) || nyOnly.includes(px(n.style!.base!.height))),
+        kitButtons(l.tree, OWN_CONTROLS.has(b.id)).some((n) => Object.keys(buttonValues[s].start).some((k) => !(k in n.style!)) || nyOnly.includes(px(n.style!.base!.height))),
       )
     })
     .map((b) => b.id)
