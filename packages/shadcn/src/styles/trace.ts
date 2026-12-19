@@ -2,7 +2,7 @@ import type { Color } from '@culmjs/core'
 import { c } from '../palette.ts'
 import type { StyleName } from './index.ts'
 
-// shadcn.trace: the numbers of each style. shadcn has no new-york-v4 source for Trace (it exists only as `.cn-trace*` classes in the style sheets): new-york is a copy of rhea, the style the docs show it in (plan/cells.json), and is not compared with anything.
+// shadcn.trace: the numbers of each style. shadcn has no new-york-v4 source for Trace (it exists only as `.cn-trace*` classes in the style sheets): new-york is a copy of rhea, the style the docs show it in (plan/cells.json), and is not compared with anything (no new-york source, retier.md decision 1).
 // nova and rhea are bases/base/ui/trace.tsx with registry/styles/style-<style>.css (.cn-trace*). Every number is one of the style's Tailwind classes: gap-2 is 8, gap-1 is 4, text-sm is 14 over 20, size-4 is 16,
 // rounded-md is 8 and rounded-lg is 10, mt-2 is 8, mb-1 is 4, ml-[calc(--spacing(2)-1px)] is 7, pl-4 is 16, pr-1 is 4, leading-relaxed is 1.625.
 export type TraceValues = {

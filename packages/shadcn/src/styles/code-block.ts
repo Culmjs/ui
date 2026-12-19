@@ -3,7 +3,7 @@ import type { Layers } from '../blocks/style.ts'
 import { c } from '../palette.ts'
 import type { StyleName } from './index.ts'
 
-// shadcn.code-block: the numbers of each style. shadcn has no new-york-v4 source for CodeBlock (it exists only as `.cn-code-block*` classes in the style sheets): new-york is a copy of rhea, the style the docs show it in
+// shadcn.code-block: the numbers of each style. shadcn has no new-york-v4 source for CodeBlock (it exists only as `.cn-code-block*` classes in the style sheets): new-york is a copy of rhea, the style the docs show it in (no new-york source, retier.md decision 1)
 // (plan/cells.json), and is not compared with anything. nova and rhea are bases/base/ui/code-block.tsx with registry/styles/style-<style>.css (.cn-code-block*).
 // Every number is one of the style's Tailwind classes: px-4 is 16, px-3 is 12, px-2.5 is 10, pt-2 is 8, pt-1.5 is 6, rounded-2xl is 18, rounded-xl is 14, rounded-lg is 10, text-sm is 14 over 20, text-xs is 12 over 16,
 // leading-relaxed is 1.625, size-4 is 16, size-3.5 is 14, me-1.5 is 6, top-3 is 12, top-2 is 8, top-1.5 is 6.

@@ -2,7 +2,7 @@ import type { Color } from '@culmjs/core'
 import { c } from '../palette.ts'
 import type { StyleName } from './index.ts'
 
-// shadcn.questionnaire: the numbers of each style. shadcn has no new-york-v4 source for Questionnaire (bases/base/ui/questionnaire.tsx and `.cn-questionnaire*` in the style sheets only): new-york is a copy of nova, the style the docs show it in
+// shadcn.questionnaire: the numbers of each style. shadcn has no new-york-v4 source for Questionnaire (bases/base/ui/questionnaire.tsx and `.cn-questionnaire*` in the style sheets only): new-york is a copy of nova, the style the docs show it in (no new-york source, retier.md decision 1)
 // (plan/cells.json), and is not compared with anything. Every number is one of the style's Tailwind classes: gap-4 is 16, gap-6 is 24, gap-5 is 20, gap-3 is 12, gap-2.5 is 10, gap-2 is 8, gap-0.5 is 2, gap-1 is 4,
 // px-3 is 12, px-4 is 16, py-2.5 is 10, py-3 is 12, rounded-lg is 10, rounded-2xl is 18, size-4 is 16, size-2 is 8, size-3.5 is 14, min-h-11 is 44, sm:min-h-8 is 32.
 const primary = (alpha: number): Color => ({ style: 'shadcn-primary', alpha })
