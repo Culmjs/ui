@@ -91,7 +91,7 @@ export function cardKit(style: StyleName): BlockDef {
 
   return {
     id: 'shadcn.card',
-    version: 2,
+    version: 3,
     name: 'Card',
     category: 'containers',
     guide:

@@ -54,19 +54,17 @@ async function withPage(html: string, width: number, run: (page: Awaited<ReturnT
 }
 
 
-// The nova and rhea button is inset by the width of the border shadcn draws transparent (`border border-transparent bg-clip-padding`; core cannot clip a fill), so its own box is 2 px smaller than shadcn's
-// and the gate, which shoots the element's box on both pages, would compare two sizes. The specs put each button in a plain column: the wrapper's box is the button's border box in shadcn's terms.
 /** `gap`: the cells core cannot draw in this style (each has a `test.todo`, a SOURCE.md bullet and a README mark): they are measured against their pinned count, not dropped. */
-export function buttonSuite(style: StyleName, opts: { gap?: Gap; defaultHeight: number; todos?: string[]; wrap?: boolean; keepOutline?: boolean }) {
-  // New York has no outline decl in its focus layer, so the browser's own shows over the ring and the spec removes it; nova writes its own outline, which must stay
-  const bare = opts.keepOutline ? (h: string) => h : noOutline
+export function buttonSuite(style: StyleName, opts: { gap?: Gap; defaultHeight: number; todos?: string[] }) {
+  // a node has no outline decl: the browser's own focus outline is removed on both pages (gap outline-none)
+  const bare = noOutline
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
   const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
   const gap = opts.gap ?? (() => undefined)
-  // the button itself, which takes the focus: shadcn's is the cell, Culm's is inside the wrapper
-  const inner = (n: number) => (opts.wrap ? `${nth(n)}:is(a, button), ${nth(n)} > :is(a, button)` : nth(n))
+  // the button itself is the cell on both pages, and takes the focus
+  const inner = nth
   let reference: string
   before(async () => {
     reference = await refPage(style, 'button')
@@ -93,7 +91,7 @@ export function buttonSuite(style: StyleName, opts: { gap?: Gap; defaultHeight: 
     root.style = { base: { padding: 24, gap: 16, align: 'start' } }
     root.children = [...VARIANTS.map((v) => [v, 'default']), ...SIZES.map((s) => ['default', s])].map(([v, s], i) => {
       const b = button(`b${i + 1}`, v, s, linked)
-      return opts.wrap ? { id: `w${i + 1}`, kind: 'column', name: 'Box', slot: {}, children: [b] } : b
+      return b
     })
     const compiled = compilePage(site, 'home', { registry })
     assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
