@@ -11,6 +11,32 @@
   [],
   ["transition-all"]
  ],
+ "alert-dialog": [
+  ["transition-all"],
+  ["transition-all"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","transition-all"]
+ ],
+ "alert-dialog-media-open": [
+  ["transition-all"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","transition-all"]
+ ],
+ "alert-dialog-open": [
+  ["transition-all"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","transition-all"]
+ ],
+ "alert-dialog-sm-media-open": [
+  ["transition-all"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","transition-all"]
+ ],
+ "alert-dialog-sm-open": [
+  ["transition-all"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","transition-all"]
+ ],
  "aspect-ratio": [
   [],
   []
@@ -176,10 +202,52 @@
   ["transition-colors","transition-none"],
   ["transition-colors","transition-none"]
  ],
+ "dialog": [
+  ["transition-all"],
+  ["transition-all"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","transition-all"]
+ ],
+ "dialog-footer-close-open": [
+  ["transition-all"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","transition-all"]
+ ],
+ "dialog-form-open": [
+  ["transition-all"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","transition-all","transition-colors"]
+ ],
+ "dialog-no-x-open": [
+  ["transition-all"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","transition-all"]
+ ],
+ "dialog-open": [
+  ["transition-all"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","transition-all"]
+ ],
  "field": [
   ["transition-colors"],
   ["transition-colors"],
   ["transition-colors"]
+ ],
+ "field-layout": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "field-layout-orientations": [
+  [],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
  ],
  "field-separator": [
   [],
@@ -194,9 +262,24 @@
   [],
   []
  ],
+ "form": [
+  ["transition-colors"]
+ ],
  "input": [
   ["transition-colors"],
   ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
+ "input-group": [
+  ["transition-colors"],
+  ["transition-all","transition-colors"],
+  ["transition-colors"],
+  ["transition-colors"]
+ ],
+ "input-group-blocks": [
   ["transition-colors"],
   ["transition-colors"],
   ["transition-colors"],

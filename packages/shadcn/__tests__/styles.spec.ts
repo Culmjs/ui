@@ -67,10 +67,11 @@ const STYLE_ONLY: Record<string, Partial<Record<StyleName, { ids: string[]; sett
   'shadcn.alert': { nova: { ids: ['action', 'actionbutton'], settings: ['showAction', 'actionLabel'] }, rhea: { ids: ['action', 'actionbutton'], settings: ['showAction', 'actionLabel'] } },
 }
 const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]
+// Nova's and Rhea's responsive Field look carries a FieldGroup above the Field (`root`), because an `atWidth` follows the `queryWidth` block above it: the Field there is `field`, an id New York's tree (where the Field is the root) does not hold.
 const shape = (b: BlockDef, st: StyleName) => {
   const only = STYLE_ONLY[b.id]?.[st]
   return {
-    looks: b.looks.map((l) => [l.id, ids(l.tree).filter((i) => !only?.ids.includes(i))]),
+    looks: b.looks.map((l) => [l.id, ids(l.tree).filter((i) => !only?.ids.includes(i) && !(b.id === 'shadcn.field-layout' && l.id === 'responsive' && i === 'field'))]),
     settings: (b.settings ?? [])
       .filter((x) => !only?.settings?.includes(x.key))
       .map((x) => [
@@ -131,7 +132,7 @@ test('a button table needs every variant and every size', () => {
 // A block that draws a button takes the style's button (`buttonKit(style).styleOf`), not New York's. A kit button is a `button` node with the button's base (weight 500, centred, no wrap, a height). In another style it must carry
 // every layer the style's table starts a button with (`start`: Nova and Rhea have `pressed`, `darkHover` and `darkFocus`, New York only `dark`) and not one of New York's own heights: the layers tell the buttons apart
 // whatever the numbers are (a style whose button is as tall as New York's still fails), the heights catch a button built by hand from New York's numbers.
-// 11 blocks still draw New York's button in Nova and Rhea (they wait for core's `bgClip`, which the button needs: gap embedded-button-style), so the test pins them: the list is exact, a block that joins it fails, and a block that leaves it must be removed.
+// 6 blocks still draw New York's button in Nova and Rhea (they wait for core's `bgClip`, which the button needs: gap embedded-button-style), so the test pins them: the list is exact, a block that joins it fails, and a block that leaves it must be removed.
 const px = (v: unknown) => (v as { n: number } | undefined)?.n
 const heightsOf = (s: StyleName) => new Set(Object.values(buttonKit(s).sizes).map((l) => px(l.base!.height) ?? px(l.base!.width)))
 // A button of shadcn.toggle, shadcn.toggle-group or shadcn.tabs is shadcn's own component (toggle.tsx, tabs.tsx), not Button, so it is not this check's subject (W2 n1). Keyed on the block, so another block's Button with a state or a `when` layer is still checked.
@@ -140,7 +141,7 @@ const kitButtons = (n: Node, own = false): Node[] => [
   ...(n.kind === 'button' && !own && n.style?.base?.height && n.style.base.weight === 500 && n.style.base.justify === 'center' && n.style.base.align === 'center' && n.style.base.nowrap === true ? [n] : []),
   ...(n.children ?? []).flatMap((c) => kitButtons(c, own)),
 ]
-const EMBED_NEW_YORK = ['shadcn.alert-dialog', 'shadcn.button-group', 'shadcn.collapsible', 'shadcn.dialog', 'shadcn.empty', 'shadcn.field-layout', 'shadcn.form', 'shadcn.input-group', 'shadcn.item', 'shadcn.item-group', 'shadcn.pagination']
+const EMBED_NEW_YORK = ['shadcn.button-group', 'shadcn.collapsible', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.pagination']
 for (const s of others) {
   const embedding = (ui.blocks ?? [])
     .filter((b) => {

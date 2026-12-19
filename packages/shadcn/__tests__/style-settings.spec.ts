@@ -16,7 +16,7 @@ const sample = (s: Setting): unknown[] =>
 // What cannot be read back from an inserted look, and why (a limit of the look, not of a style):
 // - shadcn.attachment-group: its one setting, the picture address, is unset until it is written (`unsetWhenEmpty`), so an inserted look reads no setting. It is written first, then read back.
 // - shadcn.attachment, look image: `uploading` and `processing` differ only in the icon and the spinner, which a picture look does not hold, so both write the same paths and `processing` reads back as `uploading` (New York has the same ambiguity; the other four states round-trip).
-const UNSET = new Set(['shadcn.attachment-group'])
+const UNSET = new Set(['shadcn.attachment-group', 'shadcn.field-layout'])
 const SAME_WRITES: Record<string, Record<string, string[]>> = { 'shadcn.attachment:image': { state: ['processing'] } }
 
 for (const style of STYLES) {

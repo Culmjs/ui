@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
-import { build, motionOf, PAGES, themeOf } from '../gate/build-style-reference.ts'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { build, motionCellsOf, motionOf, PAGES, themeOf } from '../gate/build-style-reference.ts'
 
 const REF = new URL('../gate/reference/', import.meta.url)
 const read = (f: string) => readFileSync(new URL(f, REF), 'utf8')
@@ -28,8 +29,9 @@ for (const style of ['nova', 'rhea'] as const) {
 for (const dir of ['shadcn', 'shadcn-nova', 'shadcn-rhea']) {
   test(`${dir}/motion.json is what the committed pages say (node --import tsx gate/build-style-reference.ts --motion writes it)`, () => {
     const json = JSON.parse(read(`${dir}/motion.json`)) as Record<string, string[][]>
-    assert.deepEqual(Object.keys(json), Object.keys(PAGES).sort().filter((c) => existsSync(new URL(`${dir}/${c}.html`, REF))), 'one entry per component of PAGES that has a page here')
-    for (const [component, cells] of Object.entries(json)) assert.deepEqual(cells, motionOf(read(`${dir}/${component}.html`)), `${dir} ${component}`)
+    const here = fileURLToPath(new URL(`${dir}/`, REF))
+    assert.deepEqual(Object.keys(json), Object.keys(PAGES).sort().filter((c) => motionCellsOf(here, c)), 'one entry per component of PAGES that has a page here')
+    for (const [component, cells] of Object.entries(json)) assert.deepEqual(cells, motionCellsOf(here, component), `${dir} ${component}`)
   })
 }
 
