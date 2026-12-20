@@ -14,9 +14,9 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 196,
+   "have": 197,
    "partial": 389,
-   "missing": 314,
+   "missing": 313,
    "not-applicable": 36
   },
   "byKindStatus": {
@@ -35,8 +35,8 @@
     "missing": 21
    },
    "block": {
-    "missing": 11,
-    "have": 16,
+    "missing": 10,
+    "have": 17,
     "not-applicable": 9
    },
    "chart": {
@@ -19259,7 +19259,7 @@
    "kitId": "shadcn.sidebar-06",
    "status": "have",
    "look": "default",
-   "settings": "item1, item1Link, menu1, menu1Link, menu2, menu2Link, item2, item2Link, menu3, menu3Link, menu4, menu4Link, menu5, menu5Link, menu6, menu6Link, menu7, menu7Link, menu8, menu8Link, menu9, menu9Link, menu10, menu10Link, menu11, menu11Link, menu12, menu12Link, menu13, menu13Link, menu14, menu14Link, item3, item3Link, menu15, menu15Link, menu16, menu16Link, menu17, menu17Link, menu18, menu18Link, menu19, menu19Link, menu20, menu20Link, item4, item4Link, menu21, menu21Link, menu22, menu22Link, menu23, menu23Link, menu24, menu24Link, menu25, menu25Link, headerTitle, headerSub, headerLink, optTitle, optDescription, emailPlaceholder, subscribeWords, sidebarName, toggleName, crumb, page",
+   "settings": "item1, menu1, menu1Link, menu2, menu2Link, item2, menu3, menu3Link, menu4, menu4Link, menu5, menu5Link, menu6, menu6Link, menu7, menu7Link, menu8, menu8Link, menu9, menu9Link, menu10, menu10Link, menu11, menu11Link, menu12, menu12Link, menu13, menu13Link, menu14, menu14Link, item3, menu15, menu15Link, menu16, menu16Link, menu17, menu17Link, menu18, menu18Link, menu19, menu19Link, menu20, menu20Link, item4, menu21, menu21Link, menu22, menu22Link, menu23, menu23Link, menu24, menu24Link, menu25, menu25Link, headerTitle, headerSub, headerLink, optTitle, optDescription, emailPlaceholder, subscribeWords, sidebarName, toggleName, crumb, page",
    "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, button, card, dropdown-menu, separator, sidebar. The kit has: breadcrumb, button, card, dropdown-menu, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null,
    "builtIn": [
@@ -19308,12 +19308,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.sidebar-08",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.sidebar-08",
+   "status": "have",
+   "look": "default",
+   "settings": "group1, item1, item1Link, sub1, sub1Link, sub2, sub2Link, sub3, sub3Link, item2, item2Link, sub4, sub4Link, sub5, sub5Link, sub6, sub6Link, item3, item3Link, sub7, sub7Link, sub8, sub8Link, sub9, sub9Link, sub10, sub10Link, item4, item4Link, sub11, sub11Link, sub12, sub12Link, sub13, sub13Link, sub14, sub14Link, group2, item5, item5Link, item6, item6Link, item7, item7Link, item8, item9, item9Link, item10, item10Link, headerTitle, headerSub, headerLink, userName, userEmail, initials, account1, account2, account3, account4, account5, viewProject, shareProject, deleteProject, moreName, sidebarName, toggleName, crumb, page",
    "note": "a page block of 6 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar; it lacks: none; packages: lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sidebar-09",

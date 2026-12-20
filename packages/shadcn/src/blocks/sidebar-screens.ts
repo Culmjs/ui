@@ -1,4 +1,4 @@
-import type { BlockDef, Node } from '@culmjs/core'
+import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c } from '../palette.ts'
 import { menuValues } from '../styles/dropdown-menu.ts'
 import { SIDEBAR_MOBILE, SIDEBAR_WIDTH } from '../styles/sidebar.ts'
@@ -302,6 +302,62 @@ export function sidebar03Kit(style: StyleName): BlockDef {
   return screen(style, spec, "shadcn's sidebar-03: a header link and links that each hold a sub-menu.", '')
 }
 
+/** The user menu of the footer (sidebar-07 and -08: `NavUser`): the avatar button and its menu. */
+const userFooter = (p: ReturnType<typeof screenParts>, kind: Collapsible) => (pre: string): Node[] => {
+      const u = p.lg(pre, { id: 'user', title: 'shadcn', sub: 'm@example.com', letters: 'CN', opens: `${pre}umenu`, chevrons: true, kind, titleWeight: 500, small: true, tight: true })
+      u.children!.push(p.panel(`${pre}umenu`, [{ t: 'user', name: 'shadcn', email: 'm@example.com', letters: 'CN' }, { t: 'sep' }, { t: 'item', text: 'Upgrade to Pro', icon: 'sparkles' }, { t: 'sep' }, { t: 'item', text: 'Account', icon: 'badge-check' }, { t: 'item', text: 'Billing', icon: 'credit-card' }, { t: 'item', text: 'Notifications', icon: 'bell' }, { t: 'sep' }, { t: 'item', text: 'Log out', icon: 'log-out' }], { side: 'right', align: 'end', width: 'button', minWidth: 224, offset: 4 }))
+      return [{ id: `${pre}usr`, kind: 'list', name: 'User', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [u] } as Node]
+    
+}
+
+/** The settings of `NavUser` and of the project rows (sidebar-07 and -08). */
+const userSettings = (): Setting[] => [
+  { key: 'userName', label: 'User name', type: 'text', fn: 'shadcn.sidebar.userName' },
+  word('userEmail', 'User email', [...both('usert2', 'props.runs'), ...both('umenu0ve', 'props.runs')]),
+  { key: 'initials', label: 'User initials', type: 'text', fn: 'shadcn.sidebar.userInitials' },
+  ...[2, 4, 5, 6, 8].map((r, i) => word(`account${i + 1}`, `User menu row ${i + 1}`, both(`umenu${r}b`, 'props.label'))),
+]
+const projectSettings = (): Setting[] => [
+  ...[['viewProject', 'View Project', 0], ['shareProject', 'Share Project', 1], ['deleteProject', 'Delete Project', 3]].map(([k, l, r]) => word(k as string, `${l} words`, [0, 1, 2].flatMap((n) => both(`g1i${n}pm${r}b`, 'props.label')))),
+  word('moreName', 'Project action name (read by a screen reader)', [0, 1, 2].flatMap((n) => both(`g1i${n}ai`, 'props.label'))),
+]
+
+/** sidebar-08: the inset variant. A header link, Platform (rows that are links, each with its own chevron action that folds its sub-menu; Playground starts open), Projects (a menu action each), a secondary group at the bottom, and sidebar-07's user menu. */
+export function sidebar08Kit(style: StyleName): BlockDef {
+  const p = screenParts(style)
+  const projectMenu = (id: string) => p.panel(id, [{ t: 'item', text: 'View Project', icon: 'folder', muted: true }, { t: 'item', text: 'Share Project', icon: 'share', muted: true }, { t: 'sep' }, { t: 'item', text: 'Delete Project', icon: 'trash-2', muted: true }], { side: 'right', align: 'start', width: 192, offset: 4, phoneAlign: 'end' })
+  const nav: Group['items'] = [
+    { key: 'playground', label: 'Playground', icon: 'square-terminal', foldBy: 'action', open: true, sub: ['History', 'Starred', 'Settings'].map((x) => ({ key: x, label: x })) },
+    { key: 'models', label: 'Models', icon: 'bot', foldBy: 'action', sub: ['Genesis', 'Explorer', 'Quantum'].map((x) => ({ key: x, label: x })) },
+    { key: 'docs', label: 'Documentation', icon: 'book-open', foldBy: 'action', sub: ['Introduction', 'Get Started', 'Tutorials', 'Changelog'].map((x) => ({ key: x, label: x })) },
+    { key: 'settings', label: 'Settings', icon: 'settings-2', foldBy: 'action', sub: ['General', 'Team', 'Billing', 'Limits'].map((x) => ({ key: x, label: x })) },
+  ]
+  const spec: Spec = {
+    id: 'shadcn.sidebar-08',
+    name: 'Sidebar 08',
+    variant: 'inset',
+    collapsible: 'offcanvas',
+    guide: '',
+    bar: { h: 64, px: 16, border: false, ml: -4, crumbs: true, sepTop: 18 },
+    header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Acme Inc', sub: 'Enterprise', logo: 'command', link: true, chevrons: false, kind: 'offcanvas', small: true, tight: true })] } as Node],
+    groups: [
+      { key: 'platform', label: 'Platform', items: nav },
+      { key: 'projects', label: 'Projects', items: [{ key: 'design', label: 'Design Engineering', icon: 'frame', action: projectMenu }, { key: 'sales', label: 'Sales & Marketing', icon: 'chart-pie', action: projectMenu }, { key: 'travel', label: 'Travel', icon: 'map', action: projectMenu }, { key: 'more', label: 'More', icon: 'ellipsis', plain: true }] },
+      { key: 'secondary', pushDown: true, items: [{ key: 'support', label: 'Support', icon: 'life-buoy', size: 'sm' }, { key: 'feedback', label: 'Feedback', icon: 'send', size: 'sm' }] },
+    ],
+    footer: userFooter(p, 'offcanvas'),
+    inset: [placeholders(true)],
+    settings: [
+      word('headerTitle', 'Header title', both('docb', 'props.label')),
+      word('headerSub', 'Header second line', both('doct2', 'props.runs')),
+      address('headerLink', 'Header address', both('docb', 'props.link')),
+      ...userSettings(),
+      ...projectSettings(),
+    ],
+  }
+  return screen(style, spec, "shadcn's sidebar-08: the inset variant, rows with a fold action, projects, a bottom group, a user menu.", `Menus choose nothing as inserted. ${limitSentence('shadcn.sidebar-08')}`)
+}
+
 export function sidebar07Kit(style: StyleName): BlockDef {
   const p = screenParts(style)
   const teams = [['Acme Inc', 'Enterprise', 'gallery-vertical-end'], ['Acme Corp.', 'Startup', 'audio-waveform'], ['Evil Corp.', 'Free', 'command']] as const
@@ -328,11 +384,7 @@ export function sidebar07Kit(style: StyleName): BlockDef {
       { key: 'platform', label: 'Platform', items: nav },
       { key: 'projects', label: 'Projects', hideWhenIcon: true, items: [{ key: 'design', label: 'Design Engineering', icon: 'frame', action: projectMenu }, { key: 'sales', label: 'Sales & Marketing', icon: 'chart-pie', action: projectMenu }, { key: 'travel', label: 'Travel', icon: 'map', action: projectMenu }, { key: 'more', label: 'More', icon: 'ellipsis', muted: true }] },
     ],
-    footer: (pre) => {
-      const u = p.lg(pre, { id: 'user', title: 'shadcn', sub: 'm@example.com', letters: 'CN', opens: `${pre}umenu`, chevrons: true, kind: 'icon', titleWeight: 500, small: true, tight: true })
-      u.children!.push(p.panel(`${pre}umenu`, [{ t: 'user', name: 'shadcn', email: 'm@example.com', letters: 'CN' }, { t: 'sep' }, { t: 'item', text: 'Upgrade to Pro', icon: 'sparkles' }, { t: 'sep' }, { t: 'item', text: 'Account', icon: 'badge-check' }, { t: 'item', text: 'Billing', icon: 'credit-card' }, { t: 'item', text: 'Notifications', icon: 'bell' }, { t: 'sep' }, { t: 'item', text: 'Log out', icon: 'log-out' }], { side: 'right', align: 'end', width: 'button', minWidth: 224, offset: 4 }))
-      return [{ id: `${pre}usr`, kind: 'list', name: 'User', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [u] } as Node]
-    },
+    footer: userFooter(p, 'icon'),
     inset: [placeholders(true)],
     settings: [
       word('headerTitle', 'Team name', both('teamb', 'props.label')),
@@ -341,12 +393,8 @@ export function sidebar07Kit(style: StyleName): BlockDef {
       ...teams.map((_, i) => word(`team${i + 1}`, `Team ${i + 1} name`, both(`tmenu${i + 1}b`, 'props.label'))),
       ...teams.map((_, i) => word(`key${i + 1}`, `Team ${i + 1} shortcut`, both(`tmenu${i + 1}h`, 'props.runs'))),
       word('addTeam', 'Add team words', both('tmenu5b', 'props.label')),
-      { key: 'userName', label: 'User name', type: 'text', fn: 'shadcn.sidebar.userName' },
-      word('userEmail', 'User email', [...both('usert2', 'props.runs'), ...both('umenu0ve', 'props.runs')]),
-      { key: 'initials', label: 'User initials', type: 'text', fn: 'shadcn.sidebar.userInitials' },
-      ...[2, 4, 5, 6, 8].map((r, i) => word(`account${i + 1}`, `User menu row ${i + 1}`, both(`umenu${r}b`, 'props.label'))),
-      ...[['viewProject', 'View Project', 0], ['shareProject', 'Share Project', 1], ['deleteProject', 'Delete Project', 3]].map(([k, l, r]) => word(k as string, `${l} words`, [0, 1, 2].flatMap((n) => both(`g1i${n}pm${r}b`, 'props.label')))),
-      word('moreName', 'Project action name (read by a screen reader)', [0, 1, 2].flatMap((n) => both(`g1i${n}ai`, 'props.label'))),
+      ...userSettings(),
+      ...projectSettings(),
     ],
   }
   return screen(style, spec, "shadcn's sidebar-07: icon collapse, team and user menus, tooltips look.", `Menus choose nothing as inserted. ${limitSentence('shadcn.sidebar-07')}`, true)
@@ -358,6 +406,7 @@ export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = 
   'shadcn.sidebar-02': { limit: 27000 },
   'shadcn.sidebar-05': { limit: 24000 },
   'shadcn.sidebar-06': { limit: 38000 },
+  'shadcn.sidebar-08': { limit: 39000 },
   'shadcn.sidebar-07': { limit: 44000, tooltips: 54000 },
 }
 const limitSentence = (id: string) => {

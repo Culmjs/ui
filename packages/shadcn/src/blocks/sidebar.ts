@@ -40,16 +40,22 @@ export type Item = {
   open?: boolean
   /** the item has a tooltip with its label, shown on hover and focus while an icon sidebar is closed (shadcn's `tooltip={item.title}`) */
   tip?: boolean
+  /** the row is a link and a separate chevron action folds its sub-menu (sidebar-08: `SidebarMenuAction` in a `CollapsibleTrigger`, turning 90 degrees while the row is open) */
+  foldBy?: 'action'
+  /** the row's button is the 28 px `size="sm"` one (sidebar-08's secondary menu) */
+  size?: 'sm'
   /** the row's own button opens this menu (sidebar-06: `DropdownMenuTrigger asChild` over the row's button, which keeps its fill while the menu is open and ends in `MoreHorizontal`); `menuRows` are its links, for the settings */
   menu?: (menuId: string) => Node
   menuRows?: string[]
+  /** a button with no address and the sidebar's own text colour (sidebar-08's "More") */
+  plain?: boolean
   /** the muted row at the end of a group (shadcn's `text-sidebar-foreground/70`) */
   muted?: boolean
   /** a round action button at the row's end (SidebarMenuAction): it opens the menu this makes for the row (an anchored layer has one opener, so each row has its own menu) */
   action?: (menuId: string) => Node
 }
 /** `collapses`: the label is a button that folds the group (sidebar-02's `CollapsibleTrigger`): its chevron turns 90 degrees while the group is open */
-export type Group = { key: string; label?: string; items: Item[]; hideWhenIcon?: boolean; collapses?: boolean; extra?: (pre: string) => Node[] }
+export type Group = { key: string; label?: string; items: Item[]; hideWhenIcon?: boolean; /** the group takes the free height and keeps its rows at the bottom (shadcn's `mt-auto`) */ pushDown?: boolean; collapses?: boolean; extra?: (pre: string) => Node[] }
 export type Spec = {
   variant: Variant
   collapsible: Collapsible
@@ -149,14 +155,19 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
 
   const item = (pre: string, it: Item, at: string): Node => {
     const id = `${pre}${at}`
-    const fold = it.folds ? `f${at}` : undefined
-    const btn = button({ id: `${id}b`, label: it.label, icon: it.icon, current: it.current, bold: it.bold, link: !it.folds && !it.muted && !it.menu, fold, kind: spec.collapsible, edgeSvg: it.plusMinus || !!it.menu, opens: it.menu ? `${id}pm` : undefined })
+    const fold = it.folds || it.foldBy ? `f${at}` : undefined
+    const btn = button({ id: `${id}b`, label: it.label, icon: it.icon, current: it.current, bold: it.bold, link: !it.folds && !it.muted && !it.menu && !it.plain, size: it.size, fold: it.folds ? fold : undefined, kind: spec.collapsible, edgeSvg: it.plusMinus || !!it.menu, opens: it.menu ? `${id}pm` : undefined })
     const children: Node[] = [btn]
     if (it.muted) btn.style = { ...btn.style, base: { ...btn.style!.base, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 } } } as never
     if (it.action) {
       // the action: a 20 px square at the row's end, `absolute top-1.5 right-1`; shadcn shows it on hover of the row on a desktop (gap group-hover-reveal: core has no hover layer that reaches a child), so it is always drawn
       const s = btn.style!
       children.push({ id: `${id}ac`, kind: 'button', name: 'Action', slot: {}, placement: { mode: 'front', from: 'end', x: 4, y: 6 }, props: { label: '', command: 'toggle-popover', opens: `${id}pm` } as never, style: { base: { width: px(20), height: px(20), radius: v.button.radius, color: c('sidebar-foreground') }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, focus: s.focus, expanded: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') } } as never, children: [{ ...lucideShape(`${id}ai`, 'ellipsis', 2, 2), props: { ...lucideShape('x', 'ellipsis', 0, 0).props, label: 'More' } as never }] } as Node, it.action(`${id}pm`))
+    }
+    if (it.foldBy) {
+      // the row's toggle: a 20 px square at its end (`SidebarMenuAction`); its chevron turns 90 degrees while the row is open (`transition-transform`, 150 ms)
+      const s = btn.style!
+      children.push({ id: `${id}ac`, kind: 'button', name: 'Toggle', slot: {}, placement: { mode: 'front', from: 'end', x: 4, y: 6 }, props: { label: '' } as never, on: [{ on: 'click', do: { toggle: fold! } }], style: { base: { width: px(20), height: px(20), radius: v.button.radius, color: c('sidebar-foreground') }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, focus: s.focus } as never, children: [{ ...lucideShape(`${id}ai`, 'chevron-right', 2, 2), props: { ...lucideShape('x', 'chevron-right', 0, 0).props, label: 'Toggle' } as never, style: { base: { width: px(16), height: px(16), transition: { what: 'transform', ms: 150, ease: 'smooth' } }, when: [{ state: fold!, is: 'on', decl: { rotate: 90 } }] } as never }] } as Node)
     }
     if (it.menu) {
       // the end of the button: `MoreHorizontal ml-auto`, and the menu it opens
@@ -192,8 +203,8 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
         slot: {},
         props: { marker: 'none' },
         style: {
-          base: { margin: [0, 14, 0, 14], move: { x: px(1), y: px(0) }, padding: [2, 10, 2, 10], gap: 4, borderLeft: { width: 1, color: c('sidebar-border') }, ...(it.folds ? { hidden: true } : {}) },
-          ...(it.folds ? { when: [{ state: fold!, is: 'on', decl: { hidden: false } }] } : {}),
+          base: { margin: [0, 14, 0, 14], move: { x: px(1), y: px(0) }, padding: [2, 10, 2, 10], gap: 4, borderLeft: { width: 1, color: c('sidebar-border') }, ...(fold ? { hidden: true } : {}) },
+          ...(fold ? { when: [{ state: fold!, is: 'on', decl: { hidden: false } }] } : {}),
         },
         children: it.sub.map((s, si) => ({
           id: `${id}s${si}`,
@@ -268,7 +279,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       children: g.items.map((it, ii) => item(pre, it, `g${gi}i${ii}`)),
     })
     if (g.extra) kids.push(...g.extra(pre))
-    return { id: `${id}gp`, kind: 'column', name: g.label ?? 'Group', slot: {}, ...(fold ? { state: [{ name: fold, values: 'on-off', initial: 'on' } as StateDecl] } : {}), style: { base: { padding: 8 }, ...(g.hideWhenIcon && icon ? { when: [{ ...off[0], decl: { hidden: true } }] } : {}) } as never, children: kids }
+    return { id: `${id}gp`, kind: 'column', name: g.label ?? 'Group', slot: g.pushDown ? { grow: 1 } : {}, ...(fold ? { state: [{ name: fold, values: 'on-off', initial: 'on' } as StateDecl] } : {}), style: { base: { padding: 8, ...(g.pushDown ? { justify: 'end' as const } : {}) }, ...(g.hideWhenIcon && icon ? { when: [{ ...off[0], decl: { hidden: true } }] } : {}) } as never, children: kids }
   }
 
   const sidebarInside = (pre: string): Node[] => [

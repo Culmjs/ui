@@ -31,6 +31,7 @@ const measure = (style: StyleName, id: string, look = 'default', wrappers = 0) =
 
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
+  'shadcn.sidebar-08': [34003, 34328, 34404],
   'shadcn.sidebar-06': [33122, 33387, 33520],
   'shadcn.sidebar-05': [19214, 19463, 19242],
   'shadcn.sidebar': [10822, 11173, 11183],
@@ -40,6 +41,7 @@ const CSS: Record<string, [number, number, number]> = {
   'shadcn.sidebar-07': [38932, 39175, 39461],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
+  'shadcn.sidebar-08': { elements: 428, depth: 11 },
   'shadcn.sidebar-06': { elements: 234, depth: 11 },
   'shadcn.sidebar-05': { elements: 260, depth: 11 },
   'shadcn.sidebar': { elements: 73, depth: 10 },
@@ -54,7 +56,7 @@ test('sidebar weight: css bytes per page are pinned; the sidebar and sidebar-03 
   t.diagnostic(JSON.stringify(got))
   assert.deepEqual(got, CSS)
   for (const id of ['shadcn.sidebar', 'shadcn.sidebar-03']) assert.ok(Math.max(...CSS[id]) < CEILING, id)
-  for (const id of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07']) assert.ok(Math.min(...CSS[id]) > CEILING, id)
+  for (const id of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08']) assert.ok(Math.min(...CSS[id]) > CEILING, id)
 })
 
 test('sidebar weight: elements and nesting depth are pinned, depth within core\'s 12', () => {
@@ -62,7 +64,7 @@ test('sidebar weight: elements and nesting depth are pinned, depth within core\'
   assert.deepEqual(Object.fromEntries(Object.entries(got).map(([id, m]) => [id, { elements: m.elements, depth: m.depth }])), SHAPE)
   for (const m of Object.values(got)) assert.ok(m.depth <= DEPTH && m.elements < 2000)
   // nova and rhea draw Base's avatar circle: one more mark in each of the four avatars of sidebar-07 (two in the page, two in the phone sheet)
-  for (const s of ['nova', 'rhea'] as const) for (const id of Object.keys(SHAPE)) assert.deepEqual({ elements: measure(s, id).elements, depth: measure(s, id).depth }, { ...SHAPE[id], elements: SHAPE[id].elements + (id === 'shadcn.sidebar-07' ? 4 : 0) })
+  for (const s of ['nova', 'rhea'] as const) for (const id of Object.keys(SHAPE)) assert.deepEqual({ elements: measure(s, id).elements, depth: measure(s, id).depth }, { ...SHAPE[id], elements: SHAPE[id].elements + (id === 'shadcn.sidebar-07' || id === 'shadcn.sidebar-08' ? 4 : 0) })
 })
 
 test('sidebar weight: the tooltips look of sidebar-07 costs about 2.8 KB a tooltip', (t) => {

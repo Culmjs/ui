@@ -16,6 +16,7 @@ export function groupSettings(groups: Group[]): Setting[] {
   let sub = 0
   let tip = 0
   let menu = 0
+  const foldTargets = groups.flatMap((grp, gi) => grp.items.flatMap((it, ii) => (it.foldBy ? [`g${gi}i${ii}ai`] : [])))
   groups.forEach((grp, gi) => {
     if (grp.label) out.push(word(`group${++g}`, `Group ${g} label`, both(`g${gi}lb`, grp.collapses ? 'props.label' : 'props.runs')))
     grp.items.forEach((it, ii) => {
@@ -24,7 +25,7 @@ export function groupSettings(groups: Group[]): Setting[] {
       out.push(word(key, `Row ${item} words`, both(`${id}b`, 'props.label')))
       // the tooltip's words are the row's in shadcn (`tooltip={item.title}`); a label and a text cannot be one setting (core writes a text setting in one form), so they are two. A look with no tooltip has no such node, and a target that is missing is skipped
       if (it.tip) out.push(word(`tip${++tip}`, `Row ${item} tooltip words`, both(`${id}t1`, 'props.runs')))
-      if (!it.folds && !it.muted && !it.menu) out.push(address(`${key}Link`, `Row ${item} address`, both(`${id}b`, 'props.link')))
+      if (!it.folds && !it.muted && !it.menu && !it.plain) out.push(address(`${key}Link`, `Row ${item} address`, both(`${id}b`, 'props.link')))
       it.menuRows?.forEach((_, ri) => {
         const mk = `menu${++menu}`
         out.push(word(mk, `Menu row ${menu} words`, both(`${id}pm${ri}b`, 'props.label')), address(`${mk}Link`, `Menu row ${menu} address`, both(`${id}pm${ri}b`, 'props.link')))
@@ -36,6 +37,8 @@ export function groupSettings(groups: Group[]): Setting[] {
       })
     })
   })
+  // the fold actions' name for a screen reader (`<span className="sr-only">Toggle</span>`), one setting for all
+  if (foldTargets.length) out.push(word('foldName', 'Fold action name (read by a screen reader)', foldTargets.flatMap((t) => both(t, 'props.label'))))
   return out
 }
 

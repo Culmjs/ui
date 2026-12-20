@@ -55,6 +55,8 @@ const KIT: Record<string, Kit> = {
   'sidebar-05-collapsed': ['shadcn.sidebar-05'],
   'sidebar-06': ['shadcn.sidebar-06'],
   'sidebar-06-collapsed': ['shadcn.sidebar-06'],
+  'sidebar-08': ['shadcn.sidebar-08'],
+  'sidebar-08-collapsed': ['shadcn.sidebar-08'],
   'sidebar-03': ['shadcn.sidebar-03'],
   'sidebar-03-collapsed': ['shadcn.sidebar-03'],
   'sidebar-07': ['shadcn.sidebar-07'],

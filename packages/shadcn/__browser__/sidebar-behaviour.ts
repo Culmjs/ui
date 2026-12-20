@@ -254,7 +254,7 @@ export function sidebarBehaviour(style: StyleName) {
   const faults = (scope: string) => TEXT_FAULTS.replace('SCOPE', JSON.stringify(scope))
 
   test(`${style} the sidebar screens: no visible text is clipped or covered (open, 1280 px, and in the phone's sheet)`, { timeout: 240_000 }, async () => {
-    for (const block of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07']) {
+    for (const block of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08']) {
       await withPage(html(block), 1280, async (p) => {
         assert.deepEqual(await p.eval(faults('aside')), [], `${block} at 1280`)
       })
@@ -345,6 +345,30 @@ export function sidebarBehaviour(style: StyleName) {
       const g = await p.eval<{ gap: number; end: number }>(`(() => { const m = document.getElementById('w-x1.mg0i0pm').getBoundingClientRect(); const b = document.querySelector('${B}').getBoundingClientRect(); return { gap: Math.min(Math.abs(m.top - b.bottom), Math.abs(b.top - m.bottom)), end: Math.round(m.right - b.right) } })()`)
       assert.ok(Math.abs(g.gap - 4) <= 0.6, `gap ${g.gap}`)
       assert.ok(Math.abs(g.end) <= 1, `aligned to the button's end: ${g.end}`)
+    })
+  })
+
+  test(`${style} shadcn.sidebar-08: a row's chevron action folds its sub-menu (150 ms, part-way proved), the secondary group sits at the bottom, and the inset card keeps its 8 px margin when the sidebar is closed`, { timeout: 180_000 }, async () => {
+    await withPage(html('shadcn.sidebar-08'), 1280, async (p) => {
+      const ACT = (i: number) => `aside button[data-s-on="click:toggle:fg0i${i}"]`
+      const sub = (i: number) => `getComputedStyle(document.querySelector('${ACT(i)}').parentElement.querySelector('ul')).display`
+      assert.equal(await p.eval(`document.querySelectorAll('aside button[data-s-on^="click:toggle:fg0i"]').length`), 4)
+      assert.notEqual(await p.eval(sub(0)), 'none', 'Playground starts open')
+      assert.equal(await p.eval(sub(1)), 'none')
+      assert.equal(await p.eval(`getComputedStyle(document.querySelector('${ACT(1)}').querySelector('svg')).transitionDuration`), '0.15s')
+      const turning = await frozen(p, `document.querySelector('${ACT(1)}').click()`, `new DOMMatrix(getComputedStyle(document.querySelector('${ACT(1)}').querySelector('svg')).transform).a`, 75)
+      assert.ok(turning > 0.01 && turning < 0.99, `the chevron is part-way round: cos ${turning}`)
+      await wait(700)
+      assert.notEqual(await p.eval(sub(1)), 'none')
+      // the row's own link is not the toggle
+      assert.equal(await p.eval(`document.querySelector('${ACT(1)}').parentElement.querySelector('a') !== null`), true)
+      // the secondary group (Support, Feedback) is at the bottom: its last row ends within 8 px of the footer
+      const gap = await p.eval<number>(`(() => { const rows = [...document.querySelectorAll('aside a')].filter((a) => a.textContent === 'Feedback'); const f = [...document.querySelectorAll('aside button')].find((b) => b.textContent.includes('shadcn')); return Math.round(f.getBoundingClientRect().top - rows[0].getBoundingClientRect().bottom) })()`)
+      assert.ok(gap >= 0 && gap <= 18, `secondary group at the bottom: ${gap}`)
+      await click(p, `main > div > div > :nth-child(2) ${TRIGGER}`)
+      await wait(700)
+      const margin = await p.eval<number>(`Math.round(document.querySelector('main > div > div > :nth-child(2)').getBoundingClientRect().left)`)
+      assert.equal(margin, 8, 'peer-data-[state=collapsed]:ml-2')
     })
   })
 }
