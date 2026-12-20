@@ -14,9 +14,9 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 188,
+   "have": 221,
    "partial": 404,
-   "missing": 322,
+   "missing": 274,
    "not-applicable": 36
   },
   "byKindStatus": {

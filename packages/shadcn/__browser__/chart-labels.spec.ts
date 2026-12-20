@@ -37,3 +37,5 @@ test('every chart draws the axis labels recharts draws, each on its centre, at e
   }
   assert.deepEqual(wrong, [])
 })
+
+test.todo('gap chart-labels-small: under a card of about 280 px the x labels of a cartesian chart overlap where recharts drops them by their measured width (bar-active: five from 280 px, four at 260, three at 240, two at 200); the kit draws them all')
