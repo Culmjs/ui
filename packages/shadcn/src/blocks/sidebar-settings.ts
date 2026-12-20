@@ -15,6 +15,7 @@ export function groupSettings(groups: Group[]): Setting[] {
   let item = 0
   let sub = 0
   let tip = 0
+  let menu = 0
   groups.forEach((grp, gi) => {
     if (grp.label) out.push(word(`group${++g}`, `Group ${g} label`, both(`g${gi}lb`, grp.collapses ? 'props.label' : 'props.runs')))
     grp.items.forEach((it, ii) => {
@@ -23,7 +24,11 @@ export function groupSettings(groups: Group[]): Setting[] {
       out.push(word(key, `Row ${item} words`, both(`${id}b`, 'props.label')))
       // the tooltip's words are the row's in shadcn (`tooltip={item.title}`); a label and a text cannot be one setting (core writes a text setting in one form), so they are two. A look with no tooltip has no such node, and a target that is missing is skipped
       if (it.tip) out.push(word(`tip${++tip}`, `Row ${item} tooltip words`, both(`${id}t1`, 'props.runs')))
-      if (!it.folds && !it.muted) out.push(address(`${key}Link`, `Row ${item} address`, both(`${id}b`, 'props.link')))
+      if (!it.folds && !it.muted && !it.menu) out.push(address(`${key}Link`, `Row ${item} address`, both(`${id}b`, 'props.link')))
+      it.menuRows?.forEach((_, ri) => {
+        const mk = `menu${++menu}`
+        out.push(word(mk, `Menu row ${menu} words`, both(`${id}pm${ri}b`, 'props.label')), address(`${mk}Link`, `Menu row ${menu} address`, both(`${id}pm${ri}b`, 'props.link')))
+      })
       it.sub?.forEach((_, si) => {
         const sid = `${id}s${si}b`
         const sk = `sub${++sub}`

@@ -254,7 +254,7 @@ export function sidebarBehaviour(style: StyleName) {
   const faults = (scope: string) => TEXT_FAULTS.replace('SCOPE', JSON.stringify(scope))
 
   test(`${style} the sidebar screens: no visible text is clipped or covered (open, 1280 px, and in the phone's sheet)`, { timeout: 240_000 }, async () => {
-    for (const block of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-05', 'shadcn.sidebar-07']) {
+    for (const block of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07']) {
       await withPage(html(block), 1280, async (p) => {
         assert.deepEqual(await p.eval(faults('aside')), [], `${block} at 1280`)
       })
@@ -318,6 +318,33 @@ export function sidebarBehaviour(style: StyleName) {
       await click(p, BTN(1))
       await wait(400)
       assert.deepEqual(await state(1), { open: 'false', sub: false, marks: ['M5 12h14M12 5v14'] })
+    })
+  })
+
+  test(`${style} shadcn.sidebar-06: an item opens its menu of links beside it and keeps its fill; on a phone the menu rests 4 px below, aligned to the end`, { timeout: 180_000 }, async () => {
+    await withPage(html('shadcn.sidebar-06'), 1280, async (p) => {
+      const B = 'button[commandfor="w-x1.g0i1pm"]'
+      await click(p, B)
+      await wait(700)
+      const r = await p.eval<{ open: boolean; x: number; gap: number; w: number; links: number; expanded: string | null; fill: string }>(`(() => { const m = document.getElementById('w-x1.g0i1pm'); const b = document.querySelector('${B}'); const mr = m.getBoundingClientRect(), br = b.getBoundingClientRect(); return { open: m.matches(':popover-open'), x: Math.round(mr.x - br.right), gap: Math.round(mr.top - br.top), w: Math.round(mr.width), links: m.querySelectorAll('a').length, expanded: b.getAttribute('aria-expanded'), fill: getComputedStyle(b).backgroundColor } })()`)
+      assert.equal(r.open, true)
+      assert.equal(r.x, 4, 'beside its button, 4 px away')
+      assert.ok(r.w >= 224, `min-w-56: ${r.w}`)
+      assert.equal(r.links, 12, 'the twelve links of Build Your Application')
+      assert.notEqual(r.fill, 'rgba(0, 0, 0, 0)', 'the open item keeps its fill')
+      await p.key('Escape', 'Escape', 27)
+      await wait(500)
+      assert.equal(await p.eval(`document.getElementById('w-x1.g0i1pm').matches(':popover-open')`), false)
+    })
+    await withPage(html('shadcn.sidebar-06'), 390, async (p) => {
+      await click(p, 'button[commandfor="w-x1.sheet"]')
+      await wait(900)
+      const B = 'button[commandfor="w-x1.mg0i0pm"]'
+      await click(p, B)
+      await wait(700)
+      const g = await p.eval<{ gap: number; end: number }>(`(() => { const m = document.getElementById('w-x1.mg0i0pm').getBoundingClientRect(); const b = document.querySelector('${B}').getBoundingClientRect(); return { gap: Math.min(Math.abs(m.top - b.bottom), Math.abs(b.top - m.bottom)), end: Math.round(m.right - b.right) } })()`)
+      assert.ok(Math.abs(g.gap - 4) <= 0.6, `gap ${g.gap}`)
+      assert.ok(Math.abs(g.end) <= 1, `aligned to the button's end: ${g.end}`)
     })
   })
 }

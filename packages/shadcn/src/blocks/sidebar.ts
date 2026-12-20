@@ -40,6 +40,9 @@ export type Item = {
   open?: boolean
   /** the item has a tooltip with its label, shown on hover and focus while an icon sidebar is closed (shadcn's `tooltip={item.title}`) */
   tip?: boolean
+  /** the row's own button opens this menu (sidebar-06: `DropdownMenuTrigger asChild` over the row's button, which keeps its fill while the menu is open and ends in `MoreHorizontal`); `menuRows` are its links, for the settings */
+  menu?: (menuId: string) => Node
+  menuRows?: string[]
   /** the muted row at the end of a group (shadcn's `text-sidebar-foreground/70`) */
   muted?: boolean
   /** a round action button at the row's end (SidebarMenuAction): it opens the menu this makes for the row (an anchored layer has one opener, so each row has its own menu) */
@@ -147,13 +150,19 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
   const item = (pre: string, it: Item, at: string): Node => {
     const id = `${pre}${at}`
     const fold = it.folds ? `f${at}` : undefined
-    const btn = button({ id: `${id}b`, label: it.label, icon: it.icon, current: it.current, bold: it.bold, link: !it.folds && !it.muted, fold, kind: spec.collapsible, edgeSvg: it.plusMinus })
+    const btn = button({ id: `${id}b`, label: it.label, icon: it.icon, current: it.current, bold: it.bold, link: !it.folds && !it.muted && !it.menu, fold, kind: spec.collapsible, edgeSvg: it.plusMinus || !!it.menu, opens: it.menu ? `${id}pm` : undefined })
     const children: Node[] = [btn]
     if (it.muted) btn.style = { ...btn.style, base: { ...btn.style!.base, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 } } } as never
     if (it.action) {
       // the action: a 20 px square at the row's end, `absolute top-1.5 right-1`; shadcn shows it on hover of the row on a desktop (gap group-hover-reveal: core has no hover layer that reaches a child), so it is always drawn
       const s = btn.style!
       children.push({ id: `${id}ac`, kind: 'button', name: 'Action', slot: {}, placement: { mode: 'front', from: 'end', x: 4, y: 6 }, props: { label: '', command: 'toggle-popover', opens: `${id}pm` } as never, style: { base: { width: px(20), height: px(20), radius: v.button.radius, color: c('sidebar-foreground') }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, focus: s.focus, expanded: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') } } as never, children: [{ ...lucideShape(`${id}ai`, 'ellipsis', 2, 2), props: { ...lucideShape('x', 'ellipsis', 0, 0).props, label: 'More' } as never }] } as Node, it.action(`${id}pm`))
+    }
+    if (it.menu) {
+      // the end of the button: `MoreHorizontal ml-auto`, and the menu it opens
+      btn.children = [...(btn.children ?? []), lucideShape(`${id}mo`, 'ellipsis', 0, 8) as Node]
+      btn.children[btn.children.length - 1].placement = { mode: 'behind', from: 'end', x: v.button.iconPad, y: 8 }
+      children.push(it.menu(`${id}pm`))
     }
     if (it.tip && icon && spec.tips) {
       // the tooltip is the kit's own (side right): an anchored manual popover opened on hover, and on keyboard focus; its words are the item's. It is drawn empty while the sidebar is open (`hidden` is refused beside an anchor).

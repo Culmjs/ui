@@ -103,7 +103,7 @@ test('parity: one example name has one status and one kitId on every page it is 
 // Wave 2 n3: moved because the status of the drawer's, menubar's and navigation menu's rows moved (3 have, 18 partial: the drawer's six examples, the menubar's, the navigation menu's; missing to built) on top of t1's, s3's and n4's rows
 // Wave 2 t1: moved because the status of the slider's 8 rows (the page, demo and disabled to have, the other five to partial) and of the radio group's and the switch's 7 rows (partial to have) moved, on top of s3's and n4's rows
 // n3: the drawer's, menubar's and navigation menu's rows (missing to partial; the Rhea drawer demo is another drawer, so it is not have), on top of n5's: the trace, code-block and questionnaire rows, and questionnaire-animated, on top of e1's tabs, toggle and toggle-group
-const NAMES_SHA256 = 'c18a2b530af313b5fdb9e24ac112af3b5ff7c4b29a9c90640a6e8c0ddad49335'
+const NAMES_SHA256 = '1f4c080992249338febc7930db7039da2dc759810d90e3d88f7ac0f02e890893'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -111,13 +111,13 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 195, partial: 389, missing: 315, 'not-applicable': 36 }
+const BY_STATUS = { have: 196, partial: 389, missing: 314, 'not-applicable': 36 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
   preview: { have: 133, partial: 358, missing: 161 },
   component: { have: 23, partial: 30, missing: 13, 'not-applicable': 1 },
   'ai-element': { missing: 21 },
-  block: { have: 15, missing: 12, 'not-applicable': 9 }, // screens lane: login-01 to signup-05 are have
+  block: { have: 16, missing: 11, 'not-applicable': 9 }, // screens lane: login-01 to signup-05 are have
   chart: { missing: 70 },
   theme: { have: 24 }, // the 24 themes are Looks since W1.B; they were partial while the palette held no chart or sidebar colour (gap theme-chart-sidebar, closed by the opacity refs)
   palette: { 'not-applicable': 26 }, // the Tailwind palettes of /colors: no kit block, the parity site draws them from scripts/parity/tailwind-colors.json
@@ -150,7 +150,7 @@ test('parity: every row has a place in nav (its section and page), and every pag
 // The style shadcn shows a row in (nova, rhea, new-york) against the styles the kit draws its block in (scripts/parity/styles-built.mjs).
 // A built example counts as built only when the kit draws it in the style shadcn shows. These numbers move on purpose: when a block gains a style, or a page changes its style.
 const HAVE_BY_STYLE = { preview: { nova: 108, rhea: 18, 'new-york': 7 }, component: { nova: 23 } }
-const HAVE_MATCHING = 171 // screens lane: login-01 to signup-05 (block rows, style null); the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card; W2 s3: typography, whose 13 examples are the same classes in every style; W2 n4: carousel, sonner and toast (15 rows); W3 e3: attachment, attachment-group, bubble, message; W2 t1: checkbox, radio-group, switch, slider), plus the New York rows
+const HAVE_MATCHING = 172 // screens lane: login-01 to signup-05 (block rows, style null); the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card; W2 s3: typography, whose 13 examples are the same classes in every style; W2 n4: carousel, sonner and toast (15 rows); W3 e3: attachment, attachment-group, bubble, message; W2 t1: checkbox, radio-group, switch, slider), plus the New York rows
 const HAVE_OTHER_STYLE = 0
 const have = names.rows.filter((r) => r.status === 'have' && r.kind !== 'theme') // the 24 theme rows are have too (a Look each), counted by status below
 const matches = (r: Row) => r.style === null || (r.builtIn ?? []).includes(r.style)

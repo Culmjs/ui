@@ -7,7 +7,7 @@ import { STYLES, type StyleName } from '../src/styles/index.ts'
 import { CSS_LIMITS } from '../src/blocks/sidebar-screens.ts'
 
 // The sidebar and its screens: every visible word and address is a setting, a setting writes both copies (the page's and the phone sheet's), and the guide names only settings that exist.
-const IDS = ['shadcn.sidebar-05', 'shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-07']
+const IDS = ['shadcn.sidebar-06', 'shadcn.sidebar-05', 'shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-07']
 const LOOKS: Record<string, string[]> = { 'shadcn.sidebar-07': ['default', 'tooltips'] }
 const insert = (style: StyleName, id: string, look = 'default') => {
   const registry = createRegistry()

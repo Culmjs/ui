@@ -193,7 +193,7 @@ const page = (id: string, title: string, slug: string, children: unknown[]) => (
 // at 390 px a centred hover card (320) and tooltip stay whole only when their trigger is in the middle; a popover and a menu hang from the trigger's start, so it is at the left (no anchor yet: the other placements are cut by the screen, gap popup-anchor)
 const CENTRED = new Set(['shadcn.hover-card', 'shadcn.tooltip'])
 // whole pages (the sidebar and its screens) put their cells straight under the page, with no row around them: core's 12 levels leave no room for it (the block is 10 or 11 deep)
-const WHOLE_PAGE = new Set(['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-03', 'shadcn.sidebar-07'])
+const WHOLE_PAGE = new Set(['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-03', 'shadcn.sidebar-07'])
 const WIDE = new Set(['shadcn.table', 'shadcn.typography', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.pagination'])
 await mkdir(join(out, 'pages'), { recursive: true })
 const pageFiles: string[] = []

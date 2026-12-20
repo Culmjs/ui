@@ -3,6 +3,8 @@ import { c } from '../palette.ts'
 import { menuValues } from '../styles/dropdown-menu.ts'
 import { SIDEBAR_MOBILE, SIDEBAR_WIDTH } from '../styles/sidebar.ts'
 import type { StyleName } from '../styles/index.ts'
+import { buttonKit } from './button.ts'
+import { cardKit } from './card.ts'
 import { inputKit } from './input.ts'
 import { lucideShape, type LucideName } from './lucide.ts'
 import { menuItemParts } from './menu-item.ts'
@@ -18,7 +20,7 @@ const pct = (n: number) => ({ n, unit: '%' as const })
 type Row =
   | { t: 'label'; text: string; muted?: boolean }
   | { t: 'sep' }
-  | { t: 'item'; text: string; icon?: LucideName; muted?: boolean; check?: boolean; shortcut?: string; box?: LucideName; boxSize?: number; strong?: boolean }
+  | { t: 'item'; link?: boolean; text: string; icon?: LucideName; muted?: boolean; check?: boolean; shortcut?: string; box?: LucideName; boxSize?: number; strong?: boolean }
   /** shadcn's user label: the avatar, the name and the email (`DropdownMenuLabel p-0 font-normal`) */
   | { t: 'user'; name: string; email: string; letters: string }
 
@@ -59,7 +61,7 @@ export function screenParts(style: StyleName) {
       }
       // a row with a box (the team menu) is shadcn's `gap-2 p-2` over a 24 px box: 40 px tall in every style
       const left = r.icon ? m.item.px + 16 + m.item.gap : r.box ? 8 + 24 + 8 : m.item.px
-      const h = hit(`${k}b`, r.text, { command: 'hide-popover', opens: id }, [0, m.item.px, 0, left])
+      const h = hit(`${k}b`, r.text, r.link ? { link: { page: '/' } } : { command: 'hide-popover', opens: id }, [0, m.item.px, 0, left])
       const rowH = Math.max(m.item.minH, 20 + 2 * m.item.py)
       const kids: Node[] = []
       if (r.box) h.style = { ...h.style, base: { ...h.style!.base, padding: [8, 8, 8, left], minHeight: px(40) } } as never
@@ -136,17 +138,22 @@ const NAV: [string, string[]][] = [
 ]
 const links = (items: string[]): Group['items'] => items.map((t) => ({ key: t, label: t, current: t === 'Data Fetching' }))
 
-/** The search form of sidebar-01, -02 and -05: an input with its icon over the left padding. */
-function searchForm(style: StyleName, pre: string): Node {
+/** SidebarInput: the kit's input at 32 px with the sidebar's fill and no shadow, `text-base md:text-sm`. `post` is its own post name: core's field would otherwise be `name="name"` with `autocomplete="name"`, and a browser may offer the visitor's own name. */
+function sidebarInput(style: StyleName, id: string, o: { input: string; post: string; placeholder: string; padLeft: number }): Node {
     const f = structuredClone(inputKit(style).looks[0].tree) as Node
-    f.id = `${pre}search`
+    f.id = id
     f.required = false
-    // type search with its own post name: core's field would otherwise be `name="name"` with `autocomplete="name"`, and a browser may offer the visitor's own name
-    f.props = { ...f.props, input: 'search', post: 'search', placeholder: 'Search the docs...' } as never
+    f.props = { ...f.props, input: o.input, post: o.post, placeholder: o.placeholder } as never
     const base = f.style!.base!
     const { shadow: _shadow, ...rest } = base as Record<string, unknown>
     // text-base md:text-sm: 14 px from 768 px, 16 px below it (core's `md` layer is up to 767 px)
-    f.style = { ...f.style, base: { ...rest, minHeight: px(32), padding: [4, 12, 4, 32], input: { size: 14 }, bg: style === 'rhea' ? c('input-50') : c('background') }, md: { input: { size: 16 } } } as never
+    f.style = { ...f.style, base: { ...rest, minHeight: px(32), padding: [4, 12, 4, o.padLeft], input: { size: 14 }, bg: style === 'rhea' ? c('input-50') : c('background') }, md: { input: { size: 16 } } } as never
+    return f
+}
+
+/** The search form of sidebar-01, -02 and -05: an input with its icon over the left padding. */
+function searchForm(style: StyleName, pre: string): Node {
+    const f = sidebarInput(style, `${pre}search`, { input: 'search', post: 'search', placeholder: 'Search the docs...', padLeft: 32 })
     return { id: `${pre}sform`, kind: 'form', name: 'Search form', slot: {}, required: false, style: { base: { padding: [0, 8, 0, 8] } }, children: [{ id: `${pre}swrap`, kind: 'column', name: 'Search', slot: {}, style: { base: { position: 'relative' } }, children: [f, { id: `${pre}sicon`, kind: 'icon', name: 'Search icon', slot: {}, props: { name: 'search' }, style: { base: { position: 'absolute', inset: { left: px(8), top: pct(50) }, margin: [-8, 0, 0, 0], size: 16, width: px(16), opacity: 0.5 } } } as Node] }] } as Node
 }
 
@@ -225,6 +232,57 @@ export function sidebar05Kit(style: StyleName): BlockDef {
   return screen(style, spec, "shadcn's sidebar-05: a header link, a search form and collapsible items with sub-menus.", `Search does nothing as inserted. ${limitSentence('shadcn.sidebar-05')}`)
 }
 
+/** sidebar-06's footer: `p-1` round a card (`gap-2 py-4 shadow-none`, header and content `px-4`, title `text-sm`) with an email field and a sidebar-primary Subscribe button. The button is `type: 'button'`: a button in a form with no link would submit the email (nothing is posted as inserted). */
+function optInForm(style: StyleName, pre: string): Node {
+  const card = structuredClone(cardKit(style).looks[0].tree) as Node
+  const rename = (n: Node): Node => ({ ...n, id: `${pre}o${n.id}`, ...(n.children ? { children: n.children.map(rename) } : {}) })
+  const root = rename(card)
+  const [head, content] = root.children!
+  const base = root.style!.base as Record<string, unknown>
+  const { shadow, ...cardBase } = base
+  const ring = Array.isArray(shadow) ? shadow.filter((x) => !(x as { style?: string }).style) : []
+  root.style = { ...root.style, base: { ...cardBase, padding: [16, 0, 16, 0], gap: 8, ...(ring.length ? { shadow: ring } : {}) } } as never
+  head.style = { ...head.style, base: { ...head.style!.base, padding: [0, 16, 0, 16] } } as never
+  const [title, desc] = head.children!
+  title.props = { ...title.props, level: 'p', runs: [{ text: 'Subscribe to our newsletter' }] } as never
+  title.style = { ...title.style, base: { ...title.style!.base, size: 14, lineHeight: 20 / 14 } } as never
+  desc.props = { ...desc.props, runs: [{ text: 'Opt-in to receive updates and news about the sidebar.' }] } as never
+  const email = sidebarInput(style, `${pre}oemail`, { input: 'email', post: 'email', placeholder: 'Email', padLeft: 12 })
+  const sm = buttonKit(style).styleOf('default', style === 'new-york' ? 'sm' : 'default')
+  const { shadow: _s, ...smBase } = sm.base as Record<string, unknown> // shadow-none
+  const submit: Node = { id: `${pre}osubmit`, kind: 'button', name: 'Subscribe', slot: {}, props: { label: 'Subscribe', type: 'button' } as never, style: { ...sm, base: { ...smBase, width: 'fill', bg: c('sidebar-primary'), color: c('sidebar-primary-foreground') } } as never }
+  content.style = { ...content.style, base: { ...(content.style?.base ?? {}), padding: [0, 16, 0, 16] } } as never
+  content.children = [{ id: `${pre}oform`, kind: 'form', name: 'Opt-in form', slot: {}, required: false, style: { base: {} }, children: [{ id: `${pre}ogrid`, kind: 'column', name: 'Fields', slot: {}, style: { base: { gap: 10 } }, children: [email, submit] }] } as Node]
+  return { id: `${pre}opt`, kind: 'column', name: 'Newsletter', slot: {}, style: { base: { padding: 4 } }, children: [root] } as Node
+}
+
+/** sidebar-06: a header link, one group of four items that each open a menu of links beside them (the item keeps its fill while its menu is open), and an opt-in card in the footer. */
+export function sidebar06Kit(style: StyleName): BlockDef {
+  const p = screenParts(style)
+  const nav = NAV.slice(0, 4)
+  const spec: Spec = {
+    id: 'shadcn.sidebar-06',
+    name: 'Sidebar 06',
+    variant: 'sidebar',
+    collapsible: 'offcanvas',
+    guide: '',
+    header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Documentation', sub: 'v1.0.0', logo: 'gallery-vertical-end', link: true, chevrons: false, kind: 'offcanvas' })] } as Node],
+    groups: [{ key: 'nav', items: nav.map(([t, rows]) => ({ key: t, label: t, menuRows: rows, menu: (id: string) => p.panel(id, rows.map((r) => ({ t: 'item', text: r, link: true }) as Row), { side: 'right', align: 'start', width: 224, offset: 4, phoneAlign: 'end' }) })) }],
+    footer: (pre) => [optInForm(style, pre)],
+    inset: [placeholders()],
+    settings: [
+      word('headerTitle', 'Header title', both('docb', 'props.label')),
+      word('headerSub', 'Header second line', both('doct2', 'props.runs')),
+      address('headerLink', 'Header address', both('docb', 'props.link')),
+      word('optTitle', 'Newsletter title', both('otitle', 'props.runs')),
+      word('optDescription', 'Newsletter description', both('odescription', 'props.runs')),
+      word('emailPlaceholder', 'Email placeholder', both('oemail', 'props.placeholder')),
+      word('subscribeWords', 'Subscribe words', both('osubmit', 'props.label')),
+    ],
+  }
+  return screen(style, spec, "shadcn's sidebar-06: a header link, items that open menus of links, a newsletter card.", `Subscribe sends nothing as inserted. ${limitSentence('shadcn.sidebar-06')}`)
+}
+
 export function sidebar03Kit(style: StyleName): BlockDef {
   const p = screenParts(style)
   const spec: Spec = {
@@ -299,6 +357,7 @@ export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = 
   'shadcn.sidebar-01': { limit: 25000 },
   'shadcn.sidebar-02': { limit: 27000 },
   'shadcn.sidebar-05': { limit: 24000 },
+  'shadcn.sidebar-06': { limit: 38000 },
   'shadcn.sidebar-07': { limit: 44000, tooltips: 54000 },
 }
 const limitSentence = (id: string) => {
