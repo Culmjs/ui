@@ -214,58 +214,58 @@ const PLAIN: Record<string, () => Node> = {
 // The charts (round 3, sizes of round 3b): one block per demo (ROWS). Each is pinned alone below (CHART_BYTES, css bytes of its page). The pair test (IDS, 2,145 pairs, pinned OVER_PAIRS and HEAVIEST_PAIR) stays as it was: charts are not in it (19 charts in it would be 8,000 pairs, 29 s instead of 7.5 s). Only the HEAVIEST chart of each type is paired (below, `CHART_FITS`): it bounds the other charts of its type, and the test says which blocks fit beside it. A chart's page alone is 4.9 to 8.7 KB of css (round 3: 5.6 to 12.5); the tests at the end of the file price whole pages of charts (three fit, six do not).
 for (const [i, r] of ROWS.entries()) PLAIN[`shadcn.${r.name}`] = () => block(`shadcn.${r.name}`, 'default', `ch${i}`)
 const CHART_BYTES: Record<string, number> = {
-  'shadcn.chart-area-default': 8678,
-  'shadcn.chart-bar-multiple': 8146,
-  'shadcn.chart-line-dots': 8950,
+  'shadcn.chart-area-default': 8874,
+  'shadcn.chart-bar-multiple': 8341,
+  'shadcn.chart-line-dots': 9145,
   'shadcn.chart-pie-donut-text': 7019,
   'shadcn.chart-radar-default': 4905,
   'shadcn.chart-radial-simple': 7214,
-  'shadcn.chart-tooltip-default': 7646,
-  'shadcn.chart-bar-default': 7888,
-  'shadcn.chart-line-default': 8750,
+  'shadcn.chart-tooltip-default': 7840,
+  'shadcn.chart-bar-default': 8083,
+  'shadcn.chart-line-default': 8945,
   'shadcn.chart-pie-donut': 7091,
   'shadcn.chart-pie-simple': 7091,
   'shadcn.chart-pie-separator-none': 7091,
-  'shadcn.chart-bar-label': 8330,
-  'shadcn.chart-line-label': 9228,
-  'shadcn.chart-tooltip-indicator-line': 7621,
-  'shadcn.chart-tooltip-indicator-none': 7419,
-  'shadcn.chart-tooltip-label-none': 7315,
-  'shadcn.chart-tooltip-label-custom': 7621,
-  'shadcn.chart-tooltip-label-formatter': 7646,
+  'shadcn.chart-bar-label': 8526,
+  'shadcn.chart-line-label': 9429,
+  'shadcn.chart-tooltip-indicator-line': 7815,
+  'shadcn.chart-tooltip-indicator-none': 7613,
+  'shadcn.chart-tooltip-label-none': 7510,
+  'shadcn.chart-tooltip-label-custom': 7815,
+  'shadcn.chart-tooltip-label-formatter': 7840,
   'shadcn.chart-pie-legend': 7715,
   'shadcn.chart-pie-label': 7091,
   'shadcn.chart-pie-label-custom': 7091,
   'shadcn.chart-pie-label-list': 7187,
-  'shadcn.chart-bar-stacked': 8489,
-  'shadcn.chart-line-label-custom': 9245,
-  'shadcn.chart-area-linear': 8684,
-  'shadcn.chart-area-step': 8684,
-  'shadcn.chart-line-linear': 8750,
-  'shadcn.chart-line-step': 8750,
-  'shadcn.chart-line-multiple': 8928,
-  'shadcn.chart-area-stacked': 8937,
-  'shadcn.chart-area-stacked-expand': 8769,
-  'shadcn.chart-area-gradient': 8937,
-  'shadcn.chart-area-legend': 9370,
-  'shadcn.chart-bar-active': 8466,
-  'shadcn.chart-bar-negative': 8127,
-  'shadcn.chart-line-dots-colors': 9286,
+  'shadcn.chart-bar-stacked': 8686,
+  'shadcn.chart-line-label-custom': 9440,
+  'shadcn.chart-area-linear': 8879,
+  'shadcn.chart-area-step': 8879,
+  'shadcn.chart-line-linear': 8945,
+  'shadcn.chart-line-step': 8945,
+  'shadcn.chart-line-multiple': 9123,
+  'shadcn.chart-area-stacked': 9123,
+  'shadcn.chart-area-stacked-expand': 8955,
+  'shadcn.chart-area-gradient': 9123,
+  'shadcn.chart-area-legend': 9562,
+  'shadcn.chart-bar-active': 8661,
+  'shadcn.chart-bar-negative': 8558,
+  'shadcn.chart-line-dots-colors': 9481,
   'shadcn.chart-bar-horizontal': 5643,
   'shadcn.chart-bar-mixed': 5759,
   'shadcn.chart-bar-label-custom': 6726,
-  'shadcn.chart-area-axes': 8922,
+  'shadcn.chart-area-icons': 9242,
+  'shadcn.chart-line-dots-custom': 9092,
+  'shadcn.chart-pie-donut-active': 7091,
+  'shadcn.chart-pie-stacked': 8616,
+  'shadcn.chart-tooltip-icons': 7566,
+  'shadcn.chart-tooltip-formatter': 7888,
+  'shadcn.chart-tooltip-advanced': 8390,
+  'shadcn.chart-area-axes': 9108,
   'shadcn.chart-bar-interactive': 13240,
   'shadcn.chart-line-interactive': 13213,
   'shadcn.chart-area-interactive': 15515,
   'shadcn.chart-pie-interactive': 15986,
-  'shadcn.chart-area-icons': 9056,
-  'shadcn.chart-line-dots-custom': 8897,
-  'shadcn.chart-pie-donut-active': 7091,
-  'shadcn.chart-pie-stacked': 8616,
-  'shadcn.chart-tooltip-icons': 7371,
-  'shadcn.chart-tooltip-formatter': 7693,
-  'shadcn.chart-tooltip-advanced': 8132,
   'shadcn.chart-radar-grid-none': 4905,
   'shadcn.chart-radar-grid-circle': 4905,
   'shadcn.chart-radar-grid-circle-fill': 4905,
@@ -280,7 +280,7 @@ const CHART_BYTES: Record<string, number> = {
   'shadcn.chart-radar-label-custom': 7655,
   'shadcn.chart-radar-radius': 4934,
   'shadcn.chart-radial-grid': 7133,
-  'shadcn.chart-radial-label': 7572,
+  'shadcn.chart-radial-label': 7475,
   'shadcn.chart-radial-text': 5913,
   'shadcn.chart-radial-shape': 5671,
   'shadcn.chart-radial-stacked': 5853,
@@ -644,13 +644,13 @@ test('every chart block is pinned alone, and the heaviest of each type (the ones
 // The blocks that still fit on one page beside the heaviest chart of each type (the pair is under the 16,000 B ceiling); every other block of IDS does not. Pinned as a list, not as sizes.
 const CHART_FITS: Record<string, string[]> = {
   'shadcn.chart-area-legend': ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.navigation-menu', 'shadcn.menubar', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', 'shadcn.field', 'shadcn.textarea', 'shadcn.input-group', 'shadcn.input', 'shadcn.native-select', 'shadcn.checkbox', 'shadcn.radio-group', 'shadcn.slider', 'shadcn.switch', 'shadcn.carousel', 'shadcn.toast', 'shadcn.sonner', 'shadcn.tabs', 'shadcn.toggle', 'shadcn.toggle-group', 'shadcn.trace', 'shadcn.code-block', 'shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip'],
-  'shadcn.chart-bar-stacked': ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.navigation-menu', 'shadcn.menubar', 'shadcn.drawer', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', 'shadcn.field', 'shadcn.textarea', 'shadcn.input-group', 'shadcn.input', 'shadcn.native-select', 'shadcn.checkbox', 'shadcn.radio-group', 'shadcn.slider', 'shadcn.switch', 'shadcn.carousel', 'shadcn.toast', 'shadcn.sonner', 'shadcn.tabs', 'shadcn.toggle', 'shadcn.toggle-group', 'shadcn.trace', 'shadcn.code-block', 'shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.dropdown-menu'],
+  'shadcn.chart-bar-stacked': ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.navigation-menu', 'shadcn.menubar', 'shadcn.drawer', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', 'shadcn.field', 'shadcn.textarea', 'shadcn.input-group', 'shadcn.input', 'shadcn.native-select', 'shadcn.checkbox', 'shadcn.radio-group', 'shadcn.slider', 'shadcn.switch', 'shadcn.carousel', 'shadcn.toast', 'shadcn.sonner', 'shadcn.tabs', 'shadcn.toggle', 'shadcn.toggle-group', 'shadcn.trace', 'shadcn.code-block', 'shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip'],
   'shadcn.chart-line-dots-colors': ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.navigation-menu', 'shadcn.menubar', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', 'shadcn.field', 'shadcn.textarea', 'shadcn.input-group', 'shadcn.input', 'shadcn.native-select', 'shadcn.checkbox', 'shadcn.radio-group', 'shadcn.slider', 'shadcn.switch', 'shadcn.carousel', 'shadcn.toast', 'shadcn.sonner', 'shadcn.tabs', 'shadcn.toggle', 'shadcn.toggle-group', 'shadcn.trace', 'shadcn.code-block', 'shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip'],
   'shadcn.chart-pie-stacked': ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.navigation-menu', 'shadcn.menubar', 'shadcn.drawer', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', 'shadcn.field', 'shadcn.textarea', 'shadcn.input-group', 'shadcn.input', 'shadcn.native-select', 'shadcn.checkbox', 'shadcn.radio-group', 'shadcn.slider', 'shadcn.switch', 'shadcn.carousel', 'shadcn.toast', 'shadcn.sonner', 'shadcn.tabs', 'shadcn.toggle', 'shadcn.toggle-group', 'shadcn.trace', 'shadcn.code-block', 'shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip'],
   'shadcn.chart-radar-label-custom': ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.navigation-menu', 'shadcn.menubar', 'shadcn.drawer', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', 'shadcn.field', 'shadcn.textarea', 'shadcn.input-group', 'shadcn.input', 'shadcn.native-select', 'shadcn.checkbox', 'shadcn.radio-group', 'shadcn.slider', 'shadcn.switch', 'shadcn.carousel', 'shadcn.toast', 'shadcn.sonner', 'shadcn.tabs', 'shadcn.toggle', 'shadcn.toggle-group', 'shadcn.trace', 'shadcn.code-block', 'shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.dropdown-menu'],
   'shadcn.chart-radial-label': ['shadcn.button', 'shadcn.card', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.badge', 'shadcn.alert', 'shadcn.button-group', 'shadcn.breadcrumb', 'shadcn.pagination', 'shadcn.accordion', 'shadcn.collapsible', 'shadcn.navigation-menu', 'shadcn.menubar', 'shadcn.drawer', 'shadcn.table', 'shadcn.aspect-ratio', 'shadcn.avatar', 'shadcn.avatar-group', 'shadcn.empty', 'shadcn.item', 'shadcn.item-group', 'shadcn.progress', 'shadcn.typography', 'shadcn.bubble', 'shadcn.kbd', 'shadcn.label', 'shadcn.marker', 'shadcn.message', 'shadcn.attachment', 'shadcn.attachment-group', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator', 'shadcn.form', 'shadcn.field', 'shadcn.textarea', 'shadcn.input-group', 'shadcn.input', 'shadcn.native-select', 'shadcn.checkbox', 'shadcn.radio-group', 'shadcn.slider', 'shadcn.switch', 'shadcn.carousel', 'shadcn.toast', 'shadcn.sonner', 'shadcn.tabs', 'shadcn.toggle', 'shadcn.toggle-group', 'shadcn.trace', 'shadcn.code-block', 'shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.dropdown-menu'],
   'shadcn.chart-area-interactive': ['shadcn.alert', 'shadcn.label', 'shadcn.separator', 'shadcn.skeleton', 'shadcn.spinner', 'shadcn.field-text', 'shadcn.field-separator'],
-  'shadcn.chart-pie-interactive': [],
+  'shadcn.chart-pie-interactive': []
 }
 test('beside the heaviest chart of each type only these blocks fit on one page (the others are over the ceiling, gap page-css-ceiling)', () => {
   const fits: Record<string, string[]> = {}
@@ -664,7 +664,7 @@ const chartsPage = (...names: string[]): Node[] => [
   block('shadcn.button', 'default', 'b1'),
   ...names.map((n, i) => block(`shadcn.chart-${n}`, 'default', `c${i + 1}`)),
 ]
-const PAGES: Record<string, number> = { three: 14700, threeLabels: 14756, six: 19057, area: 9763, areaTwice: 10492 }
+const PAGES: Record<string, number> = { three: 15097, threeLabels: 15359, six: 19454, area: 9959, areaTwice: 10688 }
 test('three charts on a page: area, bar and pie in cards, with a heading and a button, fit under the ceiling', () => {
   const bytes = cssBytes(...chartsPage('area-default', 'bar-default', 'pie-donut-text'))
   assert.equal(bytes, PAGES.three)
@@ -677,7 +677,7 @@ test('three charts on a page: line, bar with labels and a tooltip chart, with a 
 })
 // round 7: three mixed charts with a radar in them, the radars of both kinds (the plain one and the heaviest, with its twelve text places)
 const MIXED: [string, string[]][] = [['area, bar and radar', ['area-default', 'bar-default', 'radar-default']], ['line, pie and the heaviest radar', ['line-dots', 'pie-donut-text', 'radar-label-custom']], ['bar with labels, radar with legend and radial', ['bar-label', 'radar-legend', 'radial-simple']]]
-const MIXED_BYTES: Record<string, number> = { 'area, bar and radar': 12596, 'line, pie and the heaviest radar': 15687, 'bar with labels, radar with legend and radial': 13139 }
+const MIXED_BYTES: Record<string, number> = { 'area, bar and radar': 12993, 'line, pie and the heaviest radar': 15888, 'bar with labels, radar with legend and radial': 13335 }
 for (const [name, ids] of MIXED) test(`three charts on a page: ${name}, with a heading and a button, fit under the ceiling`, () => {
   const bytes = cssBytes(...chartsPage(...ids))
   assert.equal(bytes, MIXED_BYTES[name], `${bytes} B`)

@@ -3,7 +3,7 @@
 
 export type Prim =
   | { t: 'line'; x1: number; y1: number; x2: number; y2: number; ink: Ink }
-  | { t: 'path'; d: string; fill?: Ink; fillOpacity?: number; gradient?: boolean; stroke?: Ink; sw?: number; dash?: number }
+  | { t: 'path'; d: string; fill?: Ink; fillOpacity?: number; /** the fill at this alpha, the stroke at full strength (a mark's `opacity` would dim both) */ fillAlpha?: number; gradient?: boolean; stroke?: Ink; sw?: number; dash?: number }
   | { t: 'circle'; cx: number; cy: number; r: number; fill: Ink; stroke: Ink; sw: number }
   | { t: 'text'; x: number; y: number; s: string; anchor: 'start' | 'middle' | 'end'; size: number; ink: Ink; weight?: number }
 /** What a primitive is painted with: a series (0 based), the grid's border at 50% (`stroke-border/50`, a cartesian grid) or at full strength (`stroke-border`, a polar one), the axis text, the radar's grey, the muted fill of a radial track, or the page's foreground. */
@@ -143,7 +143,6 @@ export function area(c: Cartesian, d: SeriesData, tickMargin = 8, o: { curve?: C
     const whole = line + closing
     out.push({ t: 'path', d: whole.length > 7900 ? whole.replace(/-?\d+\.\d+/g, (x) => String(+(+x).toFixed(2))) : whole, fill: ink, fillOpacity: (o.opacity ?? [])[s] ?? 0.4, ...(o.gradient ? { gradient: true } : {}) })
     out.push({ t: 'path', d: line, stroke: ink, sw: o.sw ?? 1 })
-    void rank
   })
   return [...out, ...axisText(d.labels, xs, y1 + tickMargin + 6)]
 }
@@ -181,6 +180,9 @@ export function signedDomain(min: number, max: number): [number, number] {
   return [lo, hi > lo ? hi : lo + step]
 }
 
+/** recharts' `strokeDasharray={4} strokeDashoffset={4}` starts the pattern on a gap: a mark has no offset, so the path starts 4 px earlier along its perimeter (4 px down the left edge, then up it) and the pattern's phase is the same. */
+const dashFrom = (d: string, x: number, y: number, tl: number): string => d.replace(`M${f(x)},${f(y + tl)}`, `M${f(x)},${f(y + tl + 4)}L${f(x)},${f(y + tl)}`)
+
 export function bars(c: Cartesian, d: SeriesData, o: { stacked?: boolean; radius?: number; grid?: boolean; tickMargin?: number; /** the series of each point's bar (a single series: bar-active, bar-negative, bar-mixed) */ pointSeries?: number[]; /** the bar drawn dashed and at 0.8 (bar-active) */ active?: number; /** bars on both sides of zero */ signed?: boolean; noAxis?: boolean } = {}): Prim[] {
   const { x0, x1, y0, y1 } = plot(c)
   const r = o.radius ?? 4
@@ -205,7 +207,7 @@ export function bars(c: Cartesian, d: SeriesData, o: { stacked?: boolean; radius
       const corners: [number, number, number, number] = o.stacked ? (s === 0 ? [0, 0, r, r] : s === nSeries - 1 ? [r, r, 0, 0] : [0, 0, 0, 0]) : [r, r, r, r]
       const ink = { series: o.signed && nSeries === 1 ? (vs[i] < 0 ? 1 : 0) : o.pointSeries ? o.pointSeries[i] ?? s : s }
       const act = o.active === i
-      if (Math.abs(v) > 0.01) out.push({ t: 'path', d: v > 0 ? roundRect(n3(x), n3(base[i] - v), size, n3(v), corners) : `M${f(x)},${f(base[i])}h${size}v${f(-v)}h${-size}Z`, fill: ink, ...(act ? { fillOpacity: 0.8, stroke: ink, sw: 2, dash: 4 } : {}) })
+      if (Math.abs(v) > 0.01) out.push({ t: 'path', d: v > 0 ? (act ? dashFrom(roundRect(n3(x), n3(base[i] - v), size, n3(v), corners), n3(x), n3(base[i] - v), Math.min(corners[0], Math.max(0, Math.min(size, n3(v)) / 2))) : roundRect(n3(x), n3(base[i] - v), size, n3(v), corners)) : `M${f(x)},${f(base[i])}h${size}v${f(-v)}h${-size}Z`, fill: ink, ...(act ? { fillAlpha: 0.8, stroke: ink, sw: 2, dash: 4 } : {}) })
       if (o.stacked) base[i] -= v
     })
   })
@@ -285,20 +287,6 @@ export function radial(size: number, values: number[], inner = 30, outer = 110):
     fill.push({ t: 'path', d: sector(c, c, r0, r1, 0, Math.min(full, (v / max) * 360)), fill: { series: i } })
   })
   return [...track, ...fill]
-}
-
-/** `radial`'s tracks cut at the bars' ends: the part of each track the bar does not cover (a bar sweeps in over a wipe cover that would hide a whole track, so only what is left of it is drawn above). */
-export function radialRest(size: number, values: number[], inner = 30, outer = 110): Prim[] {
-  const c = size / 2
-  const band = (outer - inner) / values.length
-  const gap = band * 0.1
-  const bar = Math.floor(band - 2 * gap)
-  const max = Math.max(...values) > 0 ? Math.max(...values) : 1
-  return values.flatMap((v, i): Prim[] => {
-    const r0 = inner + band * i + gap
-    const a = Math.min(359.999, (v / max) * 360)
-    return a >= 359.999 ? [] : [{ t: 'path', d: sector(c, c, r0, r0 + bar, a, 359.999), fill: 'track' }]
-  })
 }
 
 /** Every k-th label is kept so that the widest (about 6.7 px a character at 12 px) clears its neighbour at the narrowest plot the chart is drawn at (`plotW` px), as recharts' `minTickGap` 5 does at the width it is given. `mode` is how the x axis spaces them: points (first to last edge) or bands. */

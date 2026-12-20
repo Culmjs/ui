@@ -96,12 +96,47 @@ export function panel(id: string, tip: Tip): Node {
 
 /** Where recharts puts a tooltip: 10 px right of the active point or band, and `top` px down the chart box (read at the two widths the references were captured at: wide, phone; 38.5 and 8.5 for a tooltip with a label, 124.5 and 30.5 without; the rule between is not read: recharts places it from the pointer). It is a child of the chart box (one level less than the plot's overlay: a chart stays inside core's 12 levels of nesting in a page): its x is a percent of the chart's width drawn at the wide design, which is within a few pixels of the plot's at any other width. `move` follows no reading direction; the fractional y is a `move` (an inset snaps to a pixel). */
 export type Place = { top: [number, number]; swap: number; /** the chart's content width at the wide design, and the plot's margins */ wide: number; margin: { l: number; r: number; t: number } }
-const at = (frac: number, pl: Place, w: number): Node['style'] & object => {
+/** The panel's width in px, estimated (12 px system text: 6.4 px a letter of a name, 6.9 of a label, 7.23 a digit of a value) and kept a few px generous: a panel that turns to the left is given this width, since its left edge is `10 + width` px left of the point. At least `min-w-[8rem]`. */
+export const panelWidth = (t: Tip): number => {
+  const rows = t.rows.map((r) => (t.format ? Math.max(130, r.name.length * 6.4 + 8 + 7.23 * (r.value.length + (t.format.unit?.length ?? 0)) + 2) : 10 + 8 + r.name.length * 6.4 + 8 + 7.23 * r.value.length))
+  const label = t.label ? t.label.length * 6.9 : 0
+  return Math.max(128, t.width ?? 0, Math.ceil(20 + Math.max(label, ...rows) + 4))
+}
+/** Where recharts turns a tooltip to the other side (read live on ui.shadcn.com at 1230 and 340 px, bar-multiple and area-default): when the point's x plus 10 plus the panel's width is past the right edge of the plot, the panel stands 10 px to the left of the point (`x - 10 - width`). The content width (the chart box's, what `atWidth` asks) above which a column's panel does NOT turn: its point is `f` of the plot's width in, so the plot must be at least (10 + width) / (1 - f) wide; rounded up to 20 px (a column turns a little longer rather than leave the screen). */
+export const turnsBelow = (f: number, w: number, m: { l: number; r: number }): number => (f >= 1 ? Infinity : Math.ceil(((10 + w) / (1 - f) + m.l + m.r) / 20) * 20)
+type Spot = { top: [number, number]; /** px x of the unturned panel from `left` */ dx: (wide: boolean) => number; left: (wide: boolean) => ReturnType<typeof pct> }
+/** A panel's position as a style: the phone's, the wide design's, and the width at which it stops turning left. `top` is its own `top` (fractional y is a `move`). */
+function turning(spot: Spot, f: number, w: number, tipW: number | undefined, pl: Place): { base: Record<string, unknown>; atWidth: { min: number; decl: Record<string, unknown> }[] } {
+  // two kinds of column, because core writes a whole class for each distinct style (a turning panel is 0.3 KB of css a chart type, a third kind 0.5, and three chart types on a page are within 1 KB of the ceiling): the columns in the first half of the plot keep their panel on the right (at 250 px of content, a 300 px card, the panel of the column at 0.42 ends inside the card), the others turn at every width. recharts turns a panel only where it would pass the plot's edge (read live: the last column of six at 1,230 px, the last three at 340); from the middle on the kit also turns where recharts does not, at the widths in between (gap chart-tooltip-turn). A panel is inside its card at every width.
+  void turnsBelow
+  const below = f < 0.5 ? 0 : Infinity
+  const pos = (st: { wide: boolean; flip: boolean }) => { const top = spot.top[st.wide ? 0 : 1]; const whole = Math.floor(top); return { top: px(whole), left: spot.left(st.wide), x: px(+(spot.dx(st.wide) - (st.flip ? 20 + w : 0)).toFixed(3)), y: px(+(top - whole).toFixed(3)) } }
+  // the base is the unturned panel, the one class every column shares; a turned panel is a layer from the narrowest width (120 px), so the whole panel's class is not written again for it
+  const bps = [...new Set([...(below ? [120] : []), pl.swap, ...(below && below < Infinity ? [below] : [])])].sort((a, b) => a - b)
+  const first = { wide: false, flip: false }
+  const p0 = pos(first)
+  let prev = first
+  const layers = bps.map((min) => {
+    const st = { wide: min >= pl.swap, flip: min < below }
+    const p = pos(st)
+    const q = pos(prev)
+    const decl: Record<string, unknown> = {
+      ...(p.top.n !== q.top.n || p.left.n !== q.left.n ? { inset: { ...(p.left.n !== q.left.n ? { left: p.left } : {}), ...(p.top.n !== q.top.n ? { top: p.top } : {}) } } : {}),
+      ...(p.x.n !== q.x.n || p.y.n !== q.y.n ? { move: { x: p.x, y: p.y } } : {}),
+      ...(st.flip !== prev.flip ? (st.flip ? { width: px(w) } : { width: tipW ? px(tipW) : ('fit' as const) }) : {}),
+    }
+    prev = st
+    return { min, decl }
+  })
+  return { base: { inset: { left: p0.left, top: p0.top }, move: { x: p0.x, y: p0.y }, ...(tipW ? { width: px(tipW) } : {}) }, atWidth: layers.filter((l) => Object.keys(l.decl).length) }
+}
+
+const at = (frac: number, pl: Place, w: number, tip?: Tip): Node['style'] & object => {
   // x = margin.l + frac * (W - margin.l - margin.r) = frac * W + [(1 - frac) * margin.l - frac * margin.r]: a percent of the chart's width and a constant, exact at every width. Below the swap that is how it is drawn (a fractional `move`: its edges are anti-aliased, 27 px over at the phone's card). From the swap (the wide design, W = 398, where the reference was read) the same x is a percent of 398 and a whole `move`: the box lands on its pixel (the edges stay crisp), and is exact at 398 only, within about a pixel from 345 to 398
   const phone = { left: pct(frac * 100), dx: 10 + (1 - frac) * pl.margin.l - frac * pl.margin.r }
   const wide = { left: pct(((pl.margin.l + frac * (pl.wide - pl.margin.l - pl.margin.r)) / pl.wide) * 100), dx: 10 }
-  const pos = (top: number, x: { left: ReturnType<typeof pct>; dx: number }) => { const whole = Math.floor(top); return { inset: { left: x.left, top: px(whole) }, move: { x: px(+x.dx.toFixed(3)), y: px(+(top - whole).toFixed(3)) } } }
-  return { base: { position: 'absolute', ...(w ? { width: px(w) } : {}), ...pos(pl.top[1], phone) }, atWidth: [{ min: pl.swap, decl: pos(pl.top[0], wide) }] }
+  const t = turning({ top: pl.top, dx: (isWide) => (isWide ? wide.dx : phone.dx), left: (isWide) => (isWide ? wide.left : phone.left) }, frac, tip ? panelWidth(tip) : 128, tip?.width, pl)
+  return { base: { position: 'absolute', ...(w && !tip?.width ? { width: px(w) } : {}), ...t.base }, atWidth: t.atWidth }
 }
 
 export const HOVER_MAX = 30
@@ -110,11 +145,12 @@ export const HOVER_MAX = 30
 export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands'; tips: Tip[]; initial?: number; place: Place }): { columns: Node[]; floating: Node[]; state?: StateDecl[] } {
   if (o.n > HOVER_MAX) return { columns: [], floating: [] }
   const t = o.place.margin.t
-  const pos = (top: number) => { const whole = Math.floor(top - t); return { inset: { left: pct(50), top: px(whole) }, move: { x: px(10), y: px(+(top - t - whole).toFixed(3)) } } }
+  const fOf = (i: number) => (o.mode === 'points' ? i / Math.max(1, o.n - 1) : (i + 0.5) / o.n)
   const shown = (i: number): Node => {
     const p = panel(`${o.id}p${i}`, o.tips[i])
-    const base = { ...(p.style!.base as object), position: 'absolute' as const, ...pos(o.place.top[1]), hidden: true }
-    return { ...p, style: { base, atWidth: [{ min: o.place.swap, decl: pos(o.place.top[0]) }], when: [{ state: 'hv', is: 'on', decl: { hidden: false } }] } }
+    const t2 = turning({ top: [o.place.top[0] - t, o.place.top[1] - t], dx: () => 10, left: () => pct(50) }, fOf(i), panelWidth(o.tips[i]), o.tips[i].width, o.place)
+    const base = { ...(p.style!.base as object), position: 'absolute' as const, ...t2.base, hidden: true }
+    return { ...p, style: { base, ...(t2.atWidth.length ? { atWidth: t2.atWidth } : {}), when: [{ state: 'hv', is: 'on', decl: { hidden: false } }] } } as Node
   }
   const half = o.mode === 'points' ? 50 / Math.max(1, o.n - 1) : 0
   const row: Node = {
@@ -138,8 +174,8 @@ export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands';
   // the default tooltip: placed by its own css (one box), shown until a pointer is over the plot
   const d = o.initial
   const frac = o.mode === 'points' ? d / Math.max(1, o.n - 1) : (d + 0.5) / o.n
-  const place = at(frac, o.place, 0)
+  const place = at(frac, o.place, 0, o.tips[d])
   const own = panel(`${o.id}d`, o.tips[d])
-  const floating = { ...own, style: { base: { ...(own.style!.base as object), ...(place.base as object), width: o.tips[d].width ? px(o.tips[d].width!) : ('fit' as const), hidden: true }, atWidth: place.atWidth, when: [{ state: 'idle', is: 'on', decl: { hidden: false } }] } } as Node
+  const floating = { ...own, style: { base: { ...(own.style!.base as object), ...(place.base as object), hidden: true }, atWidth: place.atWidth, when: [{ state: 'idle', is: 'on', decl: { hidden: false } }] } } as Node
   return { columns: [row], floating: [floating], state: [{ name: 'idle', values: 'on-off', initial: 'on' }] }
 }

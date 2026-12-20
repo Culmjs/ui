@@ -22,7 +22,12 @@ async function withChart(block: string, data: string | undefined, run: (hover: (
     const box = await page.eval<{ l: number; w: number; t: number; h: number }>(`(() => { const c = document.querySelector('main > div > :nth-child(1)').getBoundingClientRect(); const s = [...document.querySelectorAll('main svg')].find((s) => s.getBoundingClientRect().width > 100).getBoundingClientRect(); return { l: c.left + 25, w: c.width - 50, t: s.top, h: s.height } })()`)
     await run(
       async (i, n, m, mode) => { await page.hover(box.l + m + ((mode === 'points' ? (i / Math.max(1, n - 1)) * 0.98 + 0.01 : (i + 0.5) / n)) * (box.w - 2 * m), box.t + box.h / 2); await new Promise((r) => setTimeout(r, 350)) },
-      async () => JSON.parse(await page.eval<string>(SHOWING)) as string[],
+      async () => {
+        // review I10: an open panel is on the screen, and inside the card
+        const r = JSON.parse(await page.eval<string>(`JSON.stringify([...document.querySelectorAll('main div')].filter((e) => getComputedStyle(e).minWidth === '128px' && e.getBoundingClientRect().width > 0).map((e) => { const b = e.getBoundingClientRect(); const c = document.querySelector('main > div > :nth-child(1)').getBoundingClientRect(); return { l: b.left - c.left, r: c.right - b.right, vl: b.left, vr: innerWidth - b.right } }))`)) as { l: number; r: number; vl: number; vr: number }[]
+        for (const p of r) assert.ok(p.l >= -0.5 && p.r >= -0.5 && p.vl >= 0 && p.vr >= 0, `a tooltip is outside its card or the screen: ${JSON.stringify(p)}`)
+        return JSON.parse(await page.eval<string>(SHOWING)) as string[]
+      },
       async () => { await page.hover(5, 5); await new Promise((r) => setTimeout(r, 350)) },
     )
   } finally {

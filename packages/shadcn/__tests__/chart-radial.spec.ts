@@ -41,3 +41,27 @@ for (const row of RADIAL_ROWS) {
     }
   })
 }
+
+// review I10: the arc each label's word follows. The reference's `recharts-radial-line` paths (the textPath of each word) start 5 degrees past the bar's start, at every radius; the kit's words are letters turned to that arc, so the angle of each word's first letter must follow it.
+test('chart-radial-label: each word starts where the reference\'s textPath does (5 degrees past the bar\'s start)', async () => {
+  const { createRegistry, insertBlock } = await import('@culmjs/core')
+  const { default: ui } = await import('../src/index.ts')
+  const registry = createRegistry()
+  registry.use(ui)
+  const svg = capture['chart-radial-label-448'].card
+  const starts = [...svg.matchAll(/<path id="recharts-radial-line-\d+" d="M([\d.]+),([\d.]+)/g)].map((m) => (Math.atan2(125 - Number(m[2]), Number(m[1]) - 125) * 180) / Math.PI)
+  assert.equal(starts.length, 5)
+  const r = insertBlock(registry, 'shadcn.chart-radial-label', 'default', 'c1')
+  assert.ok(r.ok)
+  const find = (n: import('@culmjs/core').Node): import('@culmjs/core').Node | undefined => (n.id.endsWith('arcs') ? n : n.children?.map(find).find(Boolean))
+  const marks = (find(r.root)!.props as { marks: { label: string; rotate: [number, number, number] }[] }).marks
+  let i = 0
+  ;['Chrome', 'Safari', 'Firefox', 'Edge', 'Other'].forEach((w, k) => {
+    const [, cx, cy] = marks[i].rotate
+    const ang = (Math.atan2(125 - cy, cx - 125) * 180) / Math.PI
+    // half of the first letter's own width (at most 4.5 px) lies past the path's start
+    const half = ((Math.hypot(cx - 125, cy - 125) > 0 ? 4 : 0) / Math.hypot(cx - 125, cy - 125)) * (180 / Math.PI)
+    assert.ok(Math.abs(ang - starts[k] - half) < 1.2, `${w}: first letter at ${ang.toFixed(2)} degrees, the reference's word starts at ${starts[k].toFixed(2)}`)
+    i += w.length
+  })
+})

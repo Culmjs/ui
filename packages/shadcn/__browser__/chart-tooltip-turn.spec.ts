@@ -1,0 +1,40 @@
+// Review I1 and I10: a tooltip is inside its card, whatever column the pointer is over and whatever the card's width. recharts turns the panel to the left of the point when it would pass the right edge of the plot (read live on ui.shadcn.com: at 1230 px only the last of six columns turns, at 340 px the last three); the kit does the same, by the content width (`turnsBelow`). Asserted from the DOM: the open panel's box lies in the card's box, for every column, at the widths of a phone card (292), a 300 px card (250), the demos' (398) and wide ones.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { openPage } from '@culmjs/ui-base'
+import { pageAt } from './chart-widths.ts'
+
+const OPEN = `JSON.stringify([...document.querySelectorAll('main div')].filter((e) => getComputedStyle(e).minWidth === '128px' && e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, text: e.textContent } }))`
+const CARD = `(() => { const c = document.querySelector('main > div > :nth-child(1)').getBoundingClientRect(); const s = [...document.querySelectorAll('main svg')].find((s) => s.getBoundingClientRect().width > 100).getBoundingClientRect(); return { l: c.left, r: c.right, pl: s.left, pw: s.width, t: s.top, h: s.height } })()`
+
+const CASES: [string, 'points' | 'bands', number][] = [['shadcn.chart-bar-multiple', 'bands', 6], ['shadcn.chart-area-default', 'points', 6], ['shadcn.chart-line-multiple', 'points', 6], ['shadcn.chart-tooltip-advanced', 'bands', 6]]
+// a dashboard of 300 px cards is content 250; a phone's card is 342, content 292
+for (const width of [250, 292, 398, 640, 1100]) {
+  test(`every tooltip is inside its card at a content width of ${width}`, { timeout: 300_000 }, async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'chart-turn-'))
+    for (const [block, mode, n] of CASES) {
+      writeFileSync(join(dir, 'p.html'), pageAt(block, 'default', width))
+      const page = await openPage('about:blank', 1280, 900)
+      try {
+        await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
+        await new Promise((r) => setTimeout(r, 700))
+        const c = await page.eval<{ l: number; r: number; t: number; h: number }>(CARD)
+        // the plot's own box is what the columns divide (the svg of the series lies in it)
+        for (let i = 0; i < n; i++) {
+          const f = mode === 'points' ? (i / (n - 1)) * 0.96 + 0.02 : (i + 0.5) / n
+          await page.hover(c.l + 24 + 12 + f * (c.r - c.l - 48 - 24), c.t + c.h / 2)
+          await new Promise((r) => setTimeout(r, 300))
+          const open = JSON.parse(await page.eval<string>(OPEN)) as { l: number; r: number; text: string }[]
+          assert.ok(open.length >= 1, `${block} @${width}: no tooltip over column ${i}`)
+          for (const p of open) assert.ok(p.l >= c.l - 0.5 && p.r <= c.r + 0.5, `${block} @${width}: column ${i}'s tooltip is ${Math.round(p.l)} to ${Math.round(p.r)} in a card of ${Math.round(c.l)} to ${Math.round(c.r)} (${p.text.slice(0, 30)})`)
+        }
+      } finally {
+        await page.close()
+      }
+    }
+  })
+}

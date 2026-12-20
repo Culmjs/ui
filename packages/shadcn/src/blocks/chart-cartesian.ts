@@ -35,6 +35,8 @@ export type Cart = {
   how: 'reveal' | 'rise'
   /** a filled series (an area), drawn at the wide design */
   fill?: (w: number, h: number) => Prim[]
+  /** the paint order of recharts: each area's fill, then its line, then the next area's fill over that line (review I3): with this the fills are drawn in the strokes' shapes, at each of the four designs, in that order, and there is no shape of fills of its own */
+  interleave?: boolean
   /** the curves, drawn at each of the four widths */
   strokes?: (w: number, h: number) => Prim[]
   /** bars: drawn at the two designs (their 4 px gap and corners are px) */
@@ -51,7 +53,7 @@ export type Cart = {
   /** the tooltip panels, children of the chart box, drawn under the hover columns (the pointer then always reaches a column: a panel takes none) */
   floating?: Node[]
   /** a y axis with its numbers down the left (area-axes: 3 ticks, the plot starts 60 px in): the ticks' fractions of the plot's height from the bottom and their text, right-aligned `gap` px left of the plot */
-  yAxis?: { texts: string[]; fracs: number[]; gap: number }
+  yAxis?: { texts: string[]; gap: number }
   /** no x axis (no labels, and the plot takes the axis's 30 px: the row's margin.b is -30) */
   noLabels?: boolean
   /** the legend row (HTML at the chart's bottom; the plot's bottom margin leaves room for it) */
@@ -128,14 +130,14 @@ export function cartesian(f: Cart): Node {
     : []
 
   const series: Node[] = []
-  if (f.fill) {
+  if (f.fill && !f.interleave) {
     const p = plotOf(f.margin, WIDE, f.fixed)
     series.push(stretch(`${f.id}f`, [p.w, p.h], f.fill(p.w, p.h), f.name, { width: 'fill' }))
   }
   if (f.strokes) {
     STROKE_DESIGNS.forEach((content, i) => {
       const p = plotOf(f.margin, content, f.fixed)
-      const s = stretch(`${f.id}k${i}`, [p.w, p.h], [...f.strokes!(p.w, p.h), ...(dotsInSvg ? f.dotsOf!(p.w, p.h).filter((q) => q.t === 'circle') : [])], f.fill ? '' : f.name, { width: 'fill', ...(f.dotsOf ? { overflow: 'visible' as const } : {}) })
+      const s = stretch(`${f.id}k${i}`, [p.w, p.h], [...(f.interleave && f.fill ? f.fill(p.w, p.h).flatMap((fl, k) => [fl, f.strokes!(p.w, p.h)[k]]) : f.strokes!(p.w, p.h)), ...(dotsInSvg ? f.dotsOf!(p.w, p.h).filter((q) => q.t === 'circle') : [])], f.fill && !f.interleave ? '' : f.name, { width: 'fill', ...(f.dotsOf ? { overflow: 'visible' as const } : {}) })
       series.push(between(s, i === 0 ? undefined : STROKE_CUTS[i - 1], i === STROKE_DESIGNS.length - 1 ? undefined : STROKE_CUTS[i]))
     })
   }

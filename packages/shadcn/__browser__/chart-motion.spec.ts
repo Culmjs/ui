@@ -71,8 +71,6 @@ for (const [name, kind] of [['chart-pie-donut-text', 'pie'], ['chart-radial-simp
     for (const t of T) {
       const { html, els } = await at(name, t)
       assert.ok(!html.includes('data-culm-motion'), 'no motion script')
-      const fades = els.filter((e) => e.rotate === 'none' || e.rotate === '0deg' ? e.opacity !== undefined && e.tag !== 'div' : false)
-      void fades
       const pieces = els.filter((e) => e.tag === 'div' && e.rotate !== 'none').slice(0, order.length)
       assert.equal(pieces.length, order.length, `${order.length} wedge pieces`)
       const p = ease(t / 1500)

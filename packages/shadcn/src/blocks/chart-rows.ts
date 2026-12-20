@@ -111,7 +111,12 @@ const AREA_MARGIN = { t: 0, r: 12, b: 0, l: 12 }
 const BAR_MARGIN = { t: 5, r: 5, b: 5, l: 5 }
 /** The weekday of an ISO date as typed (the demos' rows are typed a day before shadcn's source, whose captures were read in New York: see `dayLabel`). */
 const weekday = (iso: string) => { const t = Date.parse(`${iso}T00:00:00Z`); return Number.isFinite(t) ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(t).getUTCDay()] : iso }
-const axisLabel = (row: Row, l: string) => (row.tick === 'capital' ? l[0].toUpperCase() + l.slice(1) : row.tick === 'slice3' ? l.slice(0, 3) : row.tick === 'weekday' ? weekday(l) : l)
+const MONTH_NAME = /^(january|february|march|april|may|june|july|august|september|october|november|december)$/i
+const ISO = /^\d{4}-\d{2}-\d{2}$/
+/** An ISO date as typed, short: `Jul 15`. */
+const dayShort = (iso: string) => { const t = Date.parse(`${iso}T00:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : iso }
+/** What the axis says of a row's label: the demos' formatter (`value.slice(0, 3)` of a month, the weekday of a date, a capital), and only where it still tells the row: a label that is not a month is written whole (never "Wee" for "Week 12"), a date is `Jul 15`. */
+const axisLabel = (row: Row, l: string) => (row.tick === 'capital' ? l[0].toUpperCase() + l.slice(1) : row.tick === 'weekday' && ISO.test(l) ? weekday(l) : ISO.test(l) ? dayShort(l) : row.tick === 'slice3' && MONTH_NAME.test(l) ? l.slice(0, 3) : l)
 const fmt = (n: number) => n.toLocaleString('en-US')
 
 /** The date as typed, in long form. */
@@ -144,7 +149,7 @@ function chart(row: Row, d: ChartData): Node[] {
   let cart: Cart | undefined
   if (row.type === 'area') {
     const prims = flat((cc) => area(cc, sd, 8, { ...(o.yAxis ? { ticks: o.yAxis } : {}), ...(o.curve ? { curve: o.curve } : {}), ...(o.stack ? { stack: o.stack } : {}), ...(o.gradient ? { gradient: true } : {}), ...(o.areaOrder ? { order: order(o.areaOrder, d.values.length) } : {}), ...(o.areaOpacity ? { opacity: o.areaOpacity } : {}) }))
-    cart = { ...base, margin, mode: 'points', tickMargin: 8, how: 'reveal', gridCuts: o.yAxis ? [2000, 2000] : gridCuts(margin), ...(o.yAxis ? { yAxis: { texts: yTexts(o.yAxis, d, !!o.stack, o.stack === 'expand'), fracs: [], gap: 14 } } : {}), ...(o.legend ? { legend: legend(row.names, CHART, { gap: 16, edge: 0, sides: 12, ...(o.icons ? { icons: o.icons } : {}) }) } : {}), fill: (w, h) => prims(w, h).filter((p) => p.t === 'path' && p.fill), strokes: (w, h) => prims(w, h).filter((p) => p.t === 'path' && p.stroke) }
+    cart = { ...base, margin, mode: 'points', tickMargin: 8, how: 'reveal', ...(d.values.length > 1 ? { interleave: true } : {}), gridCuts: o.yAxis ? [2000, 2000] : gridCuts(margin), ...(o.yAxis ? { yAxis: { texts: yTexts(o.yAxis, d, !!o.stack, o.stack === 'expand'), gap: 14 } } : {}), ...(o.legend ? { legend: legend(row.names, CHART, { gap: 16, edge: 0, sides: 12, ...(o.icons ? { icons: o.icons } : {}) }) } : {}), fill: (w, h) => prims(w, h).filter((p) => p.t === 'path' && p.fill), strokes: (w, h) => prims(w, h).filter((p) => p.t === 'path' && p.stroke) }
   } else if (row.type === 'line') {
     let dotN = 0
     const shift = (ps: ReturnType<typeof lineDots>) => (o.colour ? ps.map((p) => ({ ...p, ...('fill' in p && p.fill && typeof p.fill === 'object' ? { fill: { series: p.fill.series + o.colour! } } : {}), ...('stroke' in p && p.stroke && typeof p.stroke === 'object' ? { stroke: { series: p.stroke.series + o.colour! } } : {}) })) as ReturnType<typeof lineDots> : ps)

@@ -100,7 +100,8 @@ const ADV: Record<string, number> = { a: 556, b: 556, c: 500, d: 556, e: 556, f:
 
 /** A word along the arc of radius `r` from `a0` degrees (counter-clockwise from east) forward, each letter a mark turned to the arc; the baseline of a letter is 0.35 em under the arc (`dominant-baseline: central`). */
 function arcWord(word: string, r: number, a0: number, offset: number, size: number): SceneMark[] {
-  let s = offset
+  let s = 0 // `offset` is DEGREES along the arc (recharts' textPath startOffset is 5 degrees at every radius; review I3: 5 px was the fault)
+  a0 += offset
   return [...word].map((ch) => {
     const w = ((ADV[ch] ?? 556) * size) / 1000
     const a = a0 + ((s + w / 2) / r) * (180 / Math.PI)
@@ -143,7 +144,7 @@ export function radialVariant(values: number[][], labels: string[], names: strin
     // a shape holds 64 marks: the words are cut to what each bar's share of them allows
     const keep = Math.max(1, Math.floor(60 / bars.length))
     const marks = bars.flatMap((b, k) => arcWord((labels[k][0].toUpperCase() + labels[k].slice(1)).slice(0, keep), (b.r0 + b.r1) / 2, b.a0, 5, 11))
-    layers.push({ ...nodeWith('arcs', marks), style: { base: { ...fillBox, width: 'fill', height: 'fill', opacity: 0 } }, motion: play(hold(0, 1) as never) } as Node) // the labels come with the finished bars (read live: none while they grow)
+    layers.push({ ...nodeWith('arcs', marks), style: { base: { ...fillBox, width: 'fill', height: 'fill' } }, motion: play(hold(0, 1) as never) } as Node) // the labels come with the finished bars (read live: none while they grow). Shown in the base style: the motion holds them at 0 until then, and with reduced motion (no motion at all) they stand there from the first frame (review I2)
   }
   if (o.centre) {
     const total = (o.stack ? v.reduce((a, b) => a + b, 0) : v[0]).toLocaleString('en-US')

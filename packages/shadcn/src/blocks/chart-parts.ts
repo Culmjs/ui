@@ -6,7 +6,7 @@ import type { ChartData } from './chart-data.ts'
 import { LUCIDE, type IconName } from './icon-shape.ts'
 
 // shadcn charts (new-york-v4/charts/*.tsx + ui/chart.tsx at c666d3cf): recharts drawn at build and edit time. The geometry is chart-geometry.ts (checked number by number against the svg the live site draws); this file is the card, the shape marks and the `data` setting that re-runs the geometry (a SettingFn: the block's shape is computed from the data, not stored as a picture).
-// Pilot (task-w3-charts-pilot.md). Colours: the five chart colours are palette-less here (the palette is full and is not changed by the pilot): the site's own blue ramp as hex, which is the same in light and dark on the site. `CHART` is what themes.ts's chart-1..5 become when the palette holds them (SOURCE.md gap theme-chart-sidebar).
+// Pilot (task-w3-charts-pilot.md). Colours: `CHART` is the palette's chart-1..5, each Look's own (palette.ts, themes.ts).
 
 /** The palette's chart-1..5 (`shadcn-chart-1`..`5`): each Look's own, so a chart follows the Look (the site's blue ramp is the blue Look's). */
 export const CHART: readonly Color[] = [1, 2, 3, 4, 5].map((i) => c(`chart-${i}`))
@@ -22,7 +22,7 @@ export const inkColour = (i: Ink): Color => {
 
 /** The primitives as the marks of one scene shape. A shape holds 64 marks and a path 8,000 characters: consecutive paths of one ink (the bars of a series) are joined into one mark, and the dots of a line into one path of circles, cut at 7,900 characters. A text mark's `at` is its baseline: recharts' `dy 0.71em` is already in y. */
 /** A fill: the ink, or (`gradient`) recharts' `linearGradient` of the demos: the ink from 0.8 at 5% to 0.1 at 95% of the shape, top to bottom. */
-const paint = (p: { fill: Ink; gradient?: boolean }) => (p.gradient ? { angle: 180, stops: [{ color: inkColour(p.fill), at: 5, alpha: 0.8 }, { color: inkColour(p.fill), at: 95, alpha: 0.1 }] } : inkColour(p.fill))
+const paint = (p: { fill: Ink; gradient?: boolean; fillAlpha?: number }) => (p.fillAlpha !== undefined ? { ...(inkColour(p.fill) as object), alpha: p.fillAlpha } as Color : p.gradient ? { angle: 180, stops: [{ color: inkColour(p.fill), at: 5, alpha: 0.8 }, { color: inkColour(p.fill), at: 95, alpha: 0.1 }] } : inkColour(p.fill))
 export function marks(prims: Prim[]): SceneMark[] {
   const out: SceneMark[] = []
   const key = (p: Prim) => (p.t === 'path' && !p.stroke ? JSON.stringify([p.fill, p.fillOpacity, p.gradient]) : p.t === 'circle' ? JSON.stringify(['c', p.fill, p.stroke, p.sw]) : undefined)
@@ -47,7 +47,7 @@ export function marks(prims: Prim[]): SceneMark[] {
     flush()
     if (p.t === 'line') out.push({ line: [p.x1, p.y1, p.x2, p.y2], stroke: { color: inkColour(p.ink), width: 1 } })
     else if (p.t === 'text') out.push({ label: p.s, at: [p.x, p.y], anchor: p.anchor, size: p.size, fill: inkColour(p.ink), ...(p.weight ? { weight: p.weight } : {}) })
-    else if (p.t === 'path') out.push({ path: p.d, fill: p.fill ? paint(p as { fill: Ink; gradient?: boolean }) : 'none', ...(p.stroke ? { stroke: { color: inkColour(p.stroke), width: p.sw ?? 1, ...(p.dash ? { dash: [p.dash, p.dash] as [number, number] } : {}) } } : {}), ...(p.fillOpacity !== undefined ? { opacity: p.fillOpacity } : {}) })
+    else if (p.t === 'path') out.push({ path: p.d, fill: p.fill ? paint(p as { fill: Ink; gradient?: boolean; fillAlpha?: number }) : 'none', ...(p.stroke ? { stroke: { color: inkColour(p.stroke), width: p.sw ?? 1, ...(p.dash ? { dash: [p.dash, p.dash] as [number, number] } : {}) } } : {}), ...(p.fillOpacity !== undefined ? { opacity: p.fillOpacity } : {}) })
   }
   flush()
   return out
