@@ -76,15 +76,17 @@ export function radarParts(labels: string[], series: number[][], o: RadarOpts = 
 const layer = (id: string, prims: Prim[], label: string, extra: Decl = {}): Node => shape(id, [SIZE, SIZE], prims, label, { ...full, ...fill, ...extra })
 
 const MUTED = c('muted-foreground')
+/** The numbers of the custom tick. shadcn's are a svg `text` with no fill, so black in both schemes (nearly invisible on the dark card); the kit draws them in the foreground colour. The one-word switch to shadcn's own: `'#000000'`. */
+const NUMBERS = c('foreground')
 /** shadcn's custom tick as HTML (the numbers are the foreground colour: shadcn's own are a svg text with no fill, black on the dark card): the two lines of text flow in the page's font (a svg `text` needs the width of `186/80` to place its parts). The first baseline is `y`; the box is 16 px a line. */
 function customLabel(l: { x: number; y: number; anchor: 'start' | 'middle' | 'end'; a: string; b: string; name: string }, i: number): Node[] {
   // from the top of a 16 px line to the baseline of a 13 px and of a 12 px run (measured against the capture)
   const place = (id: string, baseline: number, base: number, size: number, weight: number, runs: Run[]): Node => {
-    const t = text(id, 'p', '', { position: 'absolute', inset: { left: pct((l.x / SIZE) * 100), top: pct(((baseline - base) / SIZE) * 100) }, move: { x: pct(l.anchor === 'middle' ? -50 : l.anchor === 'end' ? -100 : 0), y: px(0) }, nowrap: true, margin: 0, size, weight, lineHeight: 16 / size, textAlign: l.anchor === 'middle' ? 'center' : l.anchor === 'end' ? 'end' : 'start', color: c('foreground') })
+    const t = text(id, 'p', '', { position: 'absolute', inset: { left: pct((l.x / SIZE) * 100), top: pct(((baseline - base) / SIZE) * 100) }, move: { x: pct(l.anchor === 'middle' ? -50 : l.anchor === 'end' ? -100 : 0), y: px(0) }, nowrap: true, margin: 0, size, weight, lineHeight: 16 / size, textAlign: l.anchor === 'middle' ? 'center' : l.anchor === 'end' ? 'end' : 'start', color: NUMBERS })
     t.props = { level: 'p', runs }
     return t
   }
-  return [place(`cl${i}`, l.y, 13, 13, 500, [{ text: l.a }, { text: '/', style: { color: MUTED } }, { text: l.b }]), place(`cl${i}n`, l.y + 16, 12, 12, 400, [{ text: l.name, style: { color: MUTED } }])]
+  return [place(`cl${i}`, l.y, 13, 13, 500, [{ text: l.a }, { text: '/', style: { color: MUTED } }, { text: l.b }]), place(`cl${i}n`, l.y + 16, 12, 12, 500, [{ text: l.name, style: { color: MUTED } }])]
 }
 
 /** The legend under the chart: `ChartLegendContent` at the chart's bottom edge less 10 px; with icons each key is the series' lucide icon (12 px, muted). */

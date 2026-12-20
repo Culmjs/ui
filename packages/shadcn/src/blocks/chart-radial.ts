@@ -100,6 +100,7 @@ export type RadialVariant = RadialOpts & {
   centre?: { caption: string; sum?: boolean; middle: boolean }
 }
 
+// shortcut: Arial's widths stand in for the page's font (a svg `textPath` lays the word out in recharts); upgrade when core has a text-on-path mark (core ask). Trial with the browser's own per-letter widths (system-ui at 11 px, measured in the reference page): the exact pin moved from 1,776 to 1,798, so the table is not what is left; see exact-chart-radial-label.spec.ts.
 /** Arial's advance widths (1000 to the em) for the letters of the labels: the glyphs of a word placed along an arc need each one's width, and a svg `textPath` that lays them out is not a mark core has. The page's own font is a few percent off these. */
 const ADV: Record<string, number> = { a: 556, b: 556, c: 500, d: 556, e: 556, f: 278, g: 556, h: 556, i: 222, j: 222, k: 500, l: 222, m: 833, n: 556, o: 556, p: 556, q: 556, r: 333, s: 500, t: 278, u: 556, v: 500, w: 722, x: 500, y: 500, z: 500, C: 722, S: 667, F: 611, E: 667, O: 778 }
 
