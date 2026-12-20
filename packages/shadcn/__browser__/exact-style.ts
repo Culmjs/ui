@@ -1345,11 +1345,11 @@ export function dialogSuite(
   // showClose '' (no X) and footerClose (a third button)
   for (const part of ['content', 'header', 'footer'] as const) run(`no X: ${part} at rest`, () => noX, culmPage([['showClose', '']]), SEL[part], REST)
   for (const part of ['content', 'footer', 'dismiss'] as const) run(`footer close: ${part} at rest`, () => footerClose, culmPage([['footerClose', 'show']]), SEL[part], REST)
-  // the demo's body: shadcn's Field gap (8 or 12) against the 4 px core fixes between a label and its control (gap field-label-gap): the reference's fields are set to 4 px so the two draw alike
-  const GAP_4 = '[data-slot=field]{gap:4px!important}input{caret-color:transparent!important}'
+  // the demo's body: shadcn's Field gap (8 or 12) is core's `gap` on each field (the style's own), so the cells are measured as rendered
+  const GAP_4 = 'input{caret-color:transparent!important}'
   const withCss = (h: string, css: string) => h.replace('</head>', `<style>${css}</style></head>`)
   for (const part of ['content', 'header', 'body', 'name', 'username'] as const)
-    test(`${style} shadcn.dialog with the demo's body: ${part} at rest (the fields' label gap at 4 px)`, { timeout: 180_000 }, async (t) => {
+    test(`${style} shadcn.dialog with the demo's body: ${part} at rest`, { timeout: 180_000 }, async (t) => {
       const cells = await gate({ reference: withCss(bare(form), GAP_4), culm: withCss(bare(culmPage([['fields', 'show']], true)), 'input{caret-color:transparent!important}'), selector: SEL[part], states: REST, click: OPEN })
       assert.equal(cells.length, 6)
       t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))

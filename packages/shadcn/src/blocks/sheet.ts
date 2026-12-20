@@ -65,7 +65,7 @@ export function sheetKit(style: StyleName): BlockDef {
   const demoField = (id: string, name: string, label: string, role: string, post?: string): Node => {
     const n = fieldTree(id, name, { name: role, label, ...(post ? { post } : {}) })
     n.required = false
-    if (style === 'new-york') n.style!.base = { ...n.style!.base, lineHeight: 1 }
+    n.style!.base = { ...n.style!.base, gap: v.fieldGap, ...(style === 'new-york' ? { lineHeight: 1 } : {}) }
     return n
   }
 

@@ -7,7 +7,7 @@ import ui from '../src/index.ts'
 import { buildReference, gate } from '@culmjs/ui-base'
 import { openPage } from '@culmjs/ui-base'
 import type { State } from '@culmjs/ui-base'
-import { ALL, fails, figures, line, pinned, withCss } from './pins.ts'
+import { fails, figures, line, pinned, withCss } from './pins.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -196,9 +196,9 @@ for (const name of ['content', 'header', 'footer'] as const)
   })
 
 // The demo's body (setting `fields`: dialog-form-open.html): two rows of a Label and an Input in a `grid gap-4`. `centreMaxWidth` is on, as on every `culm init` site, so a field's height and padding reach its control; the controls carry a blank placeholder and the focus outline and caret are removed (outline-none), as exact-field.spec.ts does.
-// shadcn's rows are `grid gap-3`; a core field fixes 4 px between its label and control (gap field-label-gap), so the reference's rows are set to 4 px, as exact-field.spec.ts does for the whole field.
+// shadcn's rows are `grid gap-3`; a core field's `gap` is set to the style's own, 12 px, so the cells are measured as rendered.
 const FORM_REF = 'dialog-form-open.html'
-const GAP_4 = '[data-slot=dialog-content] .gap-3{gap:4px!important}'
+const GAP_4 = '' // the rows' label gap is core's `gap` on each field, 12 px as shadcn's `grid gap-3`: nothing is changed on the reference
 const formPage = (): string => withCss(culmPage((block) => {
   const r = applySetting(registry, block, 'fields', 'show')
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
@@ -217,7 +217,7 @@ const FORM_SEL = {
   footer: '[data-slot=dialog-footer], dialog > :nth-last-child(2)',
 }
 for (const name of ['content', 'header', 'body', 'name', 'username', 'footer'] as const)
-  test(`open dialog with the demo's body: ${name} matches shadcn at rest in every cell (the rows' label gap at 4 px)`, { timeout: 180_000 }, async (t) => {
+  test(`open dialog with the demo's body: ${name} matches shadcn at rest in every cell `, { timeout: 180_000 }, async (t) => {
     const cells = await run(await formReference(true), formPage(), FORM_SEL[name], REST, { click: OPEN })
     assert.equal(cells.length, 6)
     t.diagnostic(line(cells))
@@ -225,19 +225,13 @@ for (const name of ['content', 'header', 'body', 'name', 'username', 'footer'] a
     figures(cells, ZERO)
   })
 for (const name of ['nameInput', 'usernameInput'] as const)
-  test(`open dialog with the demo's body: the ${name === 'nameInput' ? 'Name' : 'Username'} control at rest, hover and focus-visible (the rows' label gap at 4 px, so the dialog is centred alike)`, { timeout: 180_000 }, async (t) => {
+  test(`open dialog with the demo's body: the ${name === 'nameInput' ? 'Name' : 'Username'} control at rest, hover and focus-visible`, { timeout: 180_000 }, async (t) => {
     const cells = await run(await formReference(true), formPage(), FORM_SEL[name], STATES, { click: OPEN })
     assert.equal(cells.length, 18)
     t.diagnostic(line(cells))
     assert.deepEqual(fails(cells), [])
     figures(cells, Array(18).fill(0))
   })
-test('open dialog with the demo\'s body: as rendered, with shadcn\'s 12 px between a label and its control, the body is over the gate (gap field-label-gap)', { timeout: 180_000 }, async (t) => {
-  const cells = await run(await formReference(false), formPage(), FORM_SEL.body, REST, { click: OPEN })
-  t.diagnostic(line(cells))
-  pinned(cells, ALL)
-  figures(cells, [72048, 72048, 72048, 72048, 48640, 48640])
-})
 
 // On a `centreMaxWidth` site (every `culm init` site), core gives a block with a max width and no slot align of its own `align-self:center;width:100%` (compile/styles.ts:433-439): the fixed content was then the viewport wide from 16 px, 16 px off the right edge of a phone. A slot align of `start` is a choice of its own, so the content keeps its inset (the content is `fixed`, so the align draws nothing else).
 test('on a centreMaxWidth site the content is 16 px in from each side of a phone, as without it', { timeout: 120_000 }, async () => {

@@ -14,7 +14,7 @@ const STYLES: StyleName[] = ['new-york', 'nova', 'rhea']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const url = (html: string) => `data:text/html;base64,${Buffer.from(html).toString('base64')}`
 
-function culmHtml(style: StyleName, sheets: { side: Side; id: string; settings?: [string, string][] }[], extra: Node[] = [], centre = false): string {
+function culmHtml(style: StyleName, sheets: { side: Side; id: string; settings?: [string, string][]; block?: string }[], extra: Node[] = [], centre = false): string {
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
@@ -22,8 +22,8 @@ function culmHtml(style: StyleName, sheets: { side: Side; id: string; settings?:
   site.centreMaxWidth = centre
   const root = site.pages[0].root
   root.style = { base: { padding: 24, gap: 16 } }
-  root.children = sheets.map(({ side, id, settings = [] }) => {
-    const r = insertBlock(registry, 'shadcn.sheet', side, id)
+  root.children = sheets.map(({ side, id, settings = [], block: kind = 'shadcn.sheet' }) => {
+    const r = insertBlock(registry, kind, kind === 'shadcn.sheet' ? side : 'default', id)
     assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
     let block = r.root
     for (const [k, v] of settings) {
@@ -79,8 +79,7 @@ for (const style of STYLES)
 // what scrolls: with the demo's fields shown the content is 400 px tall; in a window 300 px tall shadcn's content (fixed, `h-full`, overflow visible) runs out of the window and nothing scrolls, and the footer is below the fold. The kit's is the same box, overflow visible; the page behind is not locked (gap sheet-scroll-lock)
 for (const style of STYLES)
   test(`${style} sheet: in a window 300 px tall the content is the window's height, overflows it as shadcn's does, and holds no scrollbar of its own`, { timeout: 240_000 }, async () => {
-    const GAP_4 = style === 'new-york' ? '[data-slot=sheet-content] .gap-3{gap:4px!important}' : '[data-slot=field]{gap:4px!important}'
-    const ref = (await refPage(style, REF('right', true))).replace('</head>', `<style>${GAP_4}</style></head>`)
+    const ref = await refPage(style, REF('right', true))
     const html = culmHtml(style, [{ side: 'right', id: 's1', settings: [['fields', 'show']] }], [], true)
     const read = (sel: string, footer: string) => `(() => { const c = document.querySelector(${JSON.stringify(sel)}); const f = document.querySelector(${JSON.stringify(footer)}).getBoundingClientRect(); return { box: [c.offsetWidth, c.offsetHeight], overflowY: getComputedStyle(c).overflowY, scroll: [c.scrollHeight > c.clientHeight, c.scrollTop], footerBottom: Math.round(f.bottom), win: innerHeight } })()`
     let want: any, got: any
@@ -206,3 +205,15 @@ async function tree(p: Page): Promise<{ role: string; name: string; description:
   const r = await p.send('Accessibility.getFullAXTree')
   return (r.nodes as any[]).map((n) => ({ role: n.role?.value ?? '', name: n.name?.value ?? '', description: n.description?.value ?? '', ignored: !!n.ignored }))
 }
+
+// ---------- the first focus with the fields shown (gap sheet-initial-focus) ----------
+// Radix and Base UI focus the first tabbable control of the content: the Name input. A native modal dialog focuses the first focusable thing in the tree, and core's form puts its honeypot (an off-screen text field, tabindex -1) first. Fixed in the next core pack (the trap's label becomes inert): the kit builds no workaround. This test pins the defect for the sheet and the dialog: it FAILS the day the new pack comes, and then the gap (sheet-initial-focus) and this test go.
+for (const block of ['shadcn.sheet', 'shadcn.dialog'])
+  test(`${block}: with the fields shown the first focus lands on core's honeypot, not on Name (the defect core was told of)`, { timeout: 120_000 }, async () => {
+    await onPage(culmHtml('new-york', [{ side: 'right', id: 's1', block, settings: [['fields', 'show']] }], [], true), 800, 600, async (p) => {
+      await open(p)
+      assert.equal(await p.eval<string>('document.activeElement.name'), 'website', 'the honeypot has the focus')
+      await key(p, 'Tab')
+      assert.notEqual(await p.eval<string>('document.activeElement.name'), 'website', 'one Tab leaves it for Name')
+    })
+  })
