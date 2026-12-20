@@ -1413,8 +1413,6 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | contrast | shadcn.chart-area-icons | plott3 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-area-icons | plott4 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-area-icons | plott5 | allowed | 3.1:1 (dark) |
-| contrast | shadcn.chart-bar-active | plott1 | allowed | 3.1:1 (dark) |
-| contrast | shadcn.chart-bar-active | plott3 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-dots-custom | plott0 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-dots-custom | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-dots-custom | plott2 | allowed | 3.1:1 (dark) |
