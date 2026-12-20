@@ -47,6 +47,8 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   if (c === 'transition-[width]' || c === 'transition-[left,right,width]') return trees.includes('"transition":{"what":"size","ms":200,"ease":"linear"}')
   if (c === 'transition-[width,height,padding]') return trees.includes('"transition":{"what":"size","ms":150,"ease":"smooth"}')
   if (c === 'transition-[margin,opacity]') return trees.includes('"transition":{"what":"all","ms":200,"ease":"linear"}')
+  // a collapsible group's chevron (sidebar-02): `transition-transform`, Tailwind's 150 ms, turning 90 degrees
+  if (c === 'transition-transform' && trees.includes('"id":"g0ch"')) return trees.includes('"transition":{"what":"transform","ms":150,"ease":"smooth"}')
   if (c === 'transition-[width,height]') return trees.includes('"transition":{"what":"size","ms":150,"ease":"linear"}')
   if (c === 'transition-all' && cell.includes('ease-linear')) return trees.includes('"transition":{"what":"all","ms":200,"ease":"linear"}')
   // a sidebar page's cell is the whole page: its search input and breadcrumb links keep Tailwind's default curve beside the sidebar's linear one

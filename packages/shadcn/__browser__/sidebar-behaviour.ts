@@ -254,7 +254,7 @@ export function sidebarBehaviour(style: StyleName) {
   const faults = (scope: string) => TEXT_FAULTS.replace('SCOPE', JSON.stringify(scope))
 
   test(`${style} the sidebar screens: no visible text is clipped or covered (open, 1280 px, and in the phone's sheet)`, { timeout: 240_000 }, async () => {
-    for (const block of ['shadcn.sidebar-01', 'shadcn.sidebar-03', 'shadcn.sidebar-07']) {
+    for (const block of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-07']) {
       await withPage(html(block), 1280, async (p) => {
         assert.deepEqual(await p.eval(faults('aside')), [], `${block} at 1280`)
       })
@@ -283,6 +283,25 @@ export function sidebarBehaviour(style: StyleName) {
       } finally {
         await p.send('Animation.setPlaybackRate', { playbackRate: 1 })
       }
+    })
+  })
+
+  test(`${style} shadcn.sidebar-02: a group's label folds its links and its chevron turns 90 degrees in 150 ms (part-way proved); every group starts open`, { timeout: 120_000 }, async () => {
+    await withPage(html('shadcn.sidebar-02'), 1280, async (p) => {
+      const LABEL = 'aside button[data-s-on="click:toggle:fg1"]'
+      const LIST = `document.querySelector('${LABEL}').parentElement.querySelector('ul')`
+      assert.equal(await p.eval(`document.querySelector('${LABEL}').getAttribute('aria-expanded')`), 'true')
+      assert.equal(await p.eval(`getComputedStyle(${LIST}).display !== 'none'`), true, 'open at first')
+      assert.equal(await p.eval(`document.querySelectorAll('aside button[data-s-on^="click:toggle:fg"]').length`), 5)
+      assert.equal(await p.eval(`getComputedStyle(document.querySelector('${LABEL}').querySelector('svg:last-of-type')).transitionDuration`), '0.15s')
+      const turning = await frozen(p, `document.querySelector('${LABEL}').click()`, `new DOMMatrix(getComputedStyle(document.querySelector('${LABEL}').querySelector('svg:last-of-type')).transform).a`, 75)
+      assert.ok(turning > 0.01 && turning < 0.99, `the chevron is part-way round: cos ${turning}`)
+      await wait(700)
+      assert.equal(await p.eval(`getComputedStyle(${LIST}).display`), 'none', 'the links are gone')
+      assert.equal(await p.eval(`document.querySelector('${LABEL}').getAttribute('aria-expanded')`), 'false')
+      await click(p, LABEL)
+      await wait(700)
+      assert.equal(await p.eval(`getComputedStyle(${LIST}).display !== 'none'`), true, 'open again')
     })
   })
 }

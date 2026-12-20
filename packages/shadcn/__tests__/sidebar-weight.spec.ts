@@ -33,12 +33,14 @@ const measure = (style: StyleName, id: string, look = 'default', wrappers = 0) =
 const CSS: Record<string, [number, number, number]> = {
   'shadcn.sidebar': [10822, 11173, 11183],
   'shadcn.sidebar-01': [20630, 20994, 20690],
+  'shadcn.sidebar-02': [21815, 22245, 21940],
   'shadcn.sidebar-03': [14699, 14961, 15032],
   'shadcn.sidebar-07': [38932, 39175, 39461],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
   'shadcn.sidebar': { elements: 73, depth: 10 },
   'shadcn.sidebar-01': { elements: 228, depth: 9 },
+  'shadcn.sidebar-02': { elements: 277, depth: 9 },
   'shadcn.sidebar-03': { elements: 198, depth: 11 },
   'shadcn.sidebar-07': { elements: 464, depth: 11 },
 }
@@ -48,7 +50,7 @@ test('sidebar weight: css bytes per page are pinned; the sidebar and sidebar-03 
   t.diagnostic(JSON.stringify(got))
   assert.deepEqual(got, CSS)
   for (const id of ['shadcn.sidebar', 'shadcn.sidebar-03']) assert.ok(Math.max(...CSS[id]) < CEILING, id)
-  for (const id of ['shadcn.sidebar-01', 'shadcn.sidebar-07']) assert.ok(Math.min(...CSS[id]) > CEILING, id)
+  for (const id of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-07']) assert.ok(Math.min(...CSS[id]) > CEILING, id)
 })
 
 test('sidebar weight: elements and nesting depth are pinned, depth within core\'s 12', () => {

@@ -16,7 +16,7 @@ export function groupSettings(groups: Group[]): Setting[] {
   let sub = 0
   let tip = 0
   groups.forEach((grp, gi) => {
-    if (grp.label) out.push(word(`group${++g}`, `Group ${g} label`, both(`g${gi}lb`, 'props.runs')))
+    if (grp.label) out.push(word(`group${++g}`, `Group ${g} label`, both(`g${gi}lb`, grp.collapses ? 'props.label' : 'props.runs')))
     grp.items.forEach((it, ii) => {
       const id = `g${gi}i${ii}`
       const key = `item${++item}`

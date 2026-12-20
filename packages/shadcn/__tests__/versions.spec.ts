@@ -67,6 +67,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.signup-05': [1, '67a16de86ecc'],
   'shadcn.sidebar': [1, '9d22dc185abd'],
   'shadcn.sidebar-01': [1, '03b5aa9c9b27'],
+  'shadcn.sidebar-02': [1, 'f327d1c7b973'],
   'shadcn.sidebar-03': [1, '4eecd7114cb2'],
   'shadcn.sidebar-07': [1, '6a11bf9fac1d'],
   'shadcn.marker': [1, '7287437bab42'],

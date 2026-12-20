@@ -43,7 +43,8 @@ export type Item = {
   /** a round action button at the row's end (SidebarMenuAction): it opens the menu this makes for the row (an anchored layer has one opener, so each row has its own menu) */
   action?: (menuId: string) => Node
 }
-export type Group = { key: string; label?: string; items: Item[]; hideWhenIcon?: boolean; extra?: (pre: string) => Node[] }
+/** `collapses`: the label is a button that folds the group (sidebar-02's `CollapsibleTrigger`): its chevron turns 90 degrees while the group is open */
+export type Group = { key: string; label?: string; items: Item[]; hideWhenIcon?: boolean; collapses?: boolean; extra?: (pre: string) => Node[] }
 export type Spec = {
   variant: Variant
   collapsible: Collapsible
@@ -56,7 +57,9 @@ export type Spec = {
   /** the inset's header and body */
   inset: Node[]
   /** the inset's header: its height (and the height while an icon sidebar is closed: sidebar-07's `group-has-data-[collapsible=icon]/sidebar-wrapper:h-12`), its side padding, the rule under it, the trigger's left margin, and whether it holds the separator and the breadcrumb */
-  bar?: { h: number; hClosed?: number; px: number; border: boolean; ml: number; crumbs: boolean; /** nova and rhea: the separator is `self-stretch` with a fixed height, so it sits at the top of its flex line: its distance from the top of the header (sidebar-01 0, -03 17.5, -07 18) */ sepTop?: number }
+  bar?: { h: number; hClosed?: number; px: number; border: boolean; ml: number; crumbs: boolean; /** a sticky header (sidebar-02's `sticky top-0 ... bg-background`) */ sticky?: boolean; /** nova and rhea: the separator is `self-stretch` with a fixed height, so it sits at the top of its flex line: its distance from the top of the header (sidebar-01 0, -03 17.5, -07 18) */ sepTop?: number }
+  /** the gap between the groups (sidebar-02's `SidebarContent className="gap-0"`) */
+  contentGap?: number
   /** draw the items' tooltips (the look `tooltips`): about 2.8 KB of css each */
   tips?: boolean
   /** the ids of the settings the screen adds */
@@ -209,7 +212,25 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
   const group = (pre: string, g: Group, gi: number): Node => {
     const id = `${pre}g${gi}`
     const kids: Node[] = []
-    if (g.label) {
+    const fold = g.collapses ? `fg${gi}` : undefined
+    if (g.label && fold) {
+      // a collapsible group (sidebar-02): the label is a button, `h-8 px-2 text-sm text-sidebar-foreground`, with a chevron at its end that turns 90 degrees while the group is open (`transition-transform`, 150 ms)
+      kids.push({
+        id: `${id}lb`,
+        kind: 'button',
+        name: 'Group label',
+        slot: {},
+        props: { label: g.label },
+        on: [{ on: 'click', do: { toggle: fold } }],
+        style: {
+          base: { width: pct(100), height: px(32), padding: [0, v.label.px, 0, v.label.px], align: 'center', justify: 'start', textAlign: 'start', size: 14, lineHeight: 20 / 14, weight: 500, radius: v.label.radius, overflow: 'clip', nowrap: true, color: c('sidebar-foreground') },
+          hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
+          pressed: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
+          focus: { outline: 'none', shadow: [ring(v.label.ring)] },
+        } as never,
+        children: [{ id: `${id}ch`, kind: 'shape', name: 'Chevron', slot: {}, placement: { mode: 'behind', from: 'end', x: v.label.px, y: 8 }, props: { geometry: { type: 'path', d: 'M9 18L15 12L9 6', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } as never }, style: { base: { width: px(16), height: px(16), transition: { what: 'transform', ms: 150, ease: 'smooth' } }, when: [{ state: fold, is: 'on', decl: { rotate: 90 } }] } } as Node],
+      })
+    } else if (g.label) {
       kids.push({
         id: `${id}lb`,
         kind: 'text',
@@ -228,11 +249,11 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       name: 'Menu',
       slot: {},
       props: { marker: 'none' },
-      style: { base: { gap: v.menuGap } },
+      style: { base: { gap: v.menuGap, ...(fold ? { hidden: true } : {}) }, ...(fold ? { when: [{ state: fold, is: 'on', decl: { hidden: false } }] } : {}) } as never,
       children: g.items.map((it, ii) => item(pre, it, `g${gi}i${ii}`)),
     })
     if (g.extra) kids.push(...g.extra(pre))
-    return { id: `${id}gp`, kind: 'column', name: g.label ?? 'Group', slot: {}, style: { base: { padding: 8 }, ...(g.hideWhenIcon && icon ? { when: [{ ...off[0], decl: { hidden: true } }] } : {}) } as never, children: kids }
+    return { id: `${id}gp`, kind: 'column', name: g.label ?? 'Group', slot: {}, ...(fold ? { state: [{ name: fold, values: 'on-off', initial: 'on' } as StateDecl] } : {}), style: { base: { padding: 8 }, ...(g.hideWhenIcon && icon ? { when: [{ ...off[0], decl: { hidden: true } }] } : {}) } as never, children: kids }
   }
 
   const sidebarInside = (pre: string): Node[] => [
@@ -243,7 +264,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       kind: 'column',
       name: 'Content',
       slot: { grow: 1 },
-      style: { base: { minHeight: px(0), gap: v.contentGap, overflow: 'scroll-y', ...(v.noScrollbar ? { scrollbar: 'none' as const } : {}) } },
+      style: { base: { minHeight: px(0), gap: spec.contentGap ?? v.contentGap, overflow: 'scroll-y', ...(v.noScrollbar ? { scrollbar: 'none' as const } : {}) } },
       children: spec.groups.map((g, gi) => group(pre, g, gi)),
     },
     ...(spec.footer ? [{ id: `${pre}ft`, kind: 'column', name: 'Footer', slot: {}, style: { base: { padding: 8, gap: 8 } }, children: spec.footer(pre) } as Node] : []),
@@ -370,7 +391,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
             name: 'Header',
             slot: {},
             style: {
-              base: { height: px(bar.h), padding: [0, bar.px, 0, bar.px], gap: 8, align: 'center', ...(bar.border ? { borderBottom: { width: 1, color: c('border') } } : {}), ...(bar.hClosed ? { transition: { what: 'size', ms: 150, ease: 'linear' } } : {}) },
+              base: { height: px(bar.h), padding: [0, bar.px, 0, bar.px], gap: 8, align: 'center', ...(bar.sticky ? { sticky: 'top' as const, bg: c('background') } : {}), ...(bar.border ? { borderBottom: { width: 1, color: c('border') } } : {}), ...(bar.hClosed ? { transition: { what: 'size', ms: 150, ease: 'linear' } } : {}) },
               ...(bar.hClosed ? { when: [{ ...off[0], decl: { height: px(bar.hClosed) } }] } : {}),
               phone: { direction: 'row' },
             } as never,

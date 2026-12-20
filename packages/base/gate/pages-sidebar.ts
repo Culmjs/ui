@@ -82,16 +82,17 @@ const classesOf = (of: Of, style: PageStyle) => {
 }
 
 /** The shell: wrapper, the sidebar's gap and container, the inner column and the inset. `data-active` is `true` in New York's markup and present-or-absent in Base's. */
-const shell = (of: Of, style: PageStyle, o: Shell, parts: { header: string; content: string; footer?: string; inset: string }) => {
+const shell = (of: Of, style: PageStyle, o: Shell, parts: { header: string; content: string; footer?: string; inset: string; contentClass?: string }) => {
+  const contentClass = (k: ReturnType<typeof classesOf>) => (parts.contentClass ? of('sidebar').merge(k.content, parts.contentClass) : k.content)
   const k = classesOf(of, style)
   const state = o.collapsed ? 'collapsed' : 'expanded'
   const kind = o.collapsed ? o.kind : ''
   // `collapsible="none"` returns a plain column before the responsive branches (ui/sidebar.tsx): no gap, container, rail or phone sheet, on every width
   if (o.kind === 'none') {
     const none = of('sidebar').expand('flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground')
-    return `<div data-slot="sidebar-wrapper" style="--sidebar-width:16rem;--sidebar-width-icon:3rem" class="${k.wrapper}"><div data-slot="sidebar" class="${none}"><div data-slot="sidebar-header" data-sidebar="header" class="${k.header}">${parts.header}</div><div data-slot="sidebar-content" data-sidebar="content" class="${k.content}">${parts.content}</div>${parts.footer ? `<div data-slot="sidebar-footer" data-sidebar="footer" class="${k.footer}">${parts.footer}</div>` : ''}</div><main data-slot="sidebar-inset" class="${k.inset}">${parts.inset}</main></div>`
+    return `<div data-slot="sidebar-wrapper" style="--sidebar-width:16rem;--sidebar-width-icon:3rem" class="${k.wrapper}"><div data-slot="sidebar" class="${none}"><div data-slot="sidebar-header" data-sidebar="header" class="${k.header}">${parts.header}</div><div data-slot="sidebar-content" data-sidebar="content" class="${contentClass(k)}">${parts.content}</div>${parts.footer ? `<div data-slot="sidebar-footer" data-sidebar="footer" class="${k.footer}">${parts.footer}</div>` : ''}</div><main data-slot="sidebar-inset" class="${k.inset}">${parts.inset}</main></div>`
   }
-  return `<div data-slot="sidebar-wrapper" style="--sidebar-width:16rem;--sidebar-width-icon:3rem" class="${k.wrapper}"><div class="group peer hidden text-sidebar-foreground md:block" data-state="${state}" data-collapsible="${kind}" data-variant="${o.variant}" data-side="${o.side ?? 'left'}" data-slot="sidebar"><div data-slot="sidebar-gap" class="${k.gap(o.variant)}"></div><div data-slot="sidebar-container" data-side="${o.side ?? 'left'}" class="${k.container(o.variant, o.side ?? 'left')}"><div data-sidebar="sidebar" data-slot="sidebar-inner" class="${k.inner}"><div data-slot="sidebar-header" data-sidebar="header" class="${k.header}">${parts.header}</div><div data-slot="sidebar-content" data-sidebar="content" class="${k.content}">${parts.content}</div>${parts.footer ? `<div data-slot="sidebar-footer" data-sidebar="footer" class="${k.footer}">${parts.footer}</div>` : ''}<button data-sidebar="rail" data-slot="sidebar-rail" aria-label="Toggle Sidebar" tabindex="-1" title="Toggle Sidebar" class="${k.rail}"></button></div></div></div><main data-slot="sidebar-inset" class="${k.inset}">${parts.inset}</main></div>`
+  return `<div data-slot="sidebar-wrapper" style="--sidebar-width:16rem;--sidebar-width-icon:3rem" class="${k.wrapper}"><div class="group peer hidden text-sidebar-foreground md:block" data-state="${state}" data-collapsible="${kind}" data-variant="${o.variant}" data-side="${o.side ?? 'left'}" data-slot="sidebar"><div data-slot="sidebar-gap" class="${k.gap(o.variant)}"></div><div data-slot="sidebar-container" data-side="${o.side ?? 'left'}" class="${k.container(o.variant, o.side ?? 'left')}"><div data-sidebar="sidebar" data-slot="sidebar-inner" class="${k.inner}"><div data-slot="sidebar-header" data-sidebar="header" class="${k.header}">${parts.header}</div><div data-slot="sidebar-content" data-sidebar="content" class="${contentClass(k)}">${parts.content}</div>${parts.footer ? `<div data-slot="sidebar-footer" data-sidebar="footer" class="${k.footer}">${parts.footer}</div>` : ''}<button data-sidebar="rail" data-slot="sidebar-rail" aria-label="Toggle Sidebar" tabindex="-1" title="Toggle Sidebar" class="${k.rail}"></button></div></div></div><main data-slot="sidebar-inset" class="${k.inset}">${parts.inset}</main></div>`
 }
 
 const ACTIVE = (style: PageStyle) => (style === 'new-york' ? ' data-active="true"' : '')
@@ -105,7 +106,7 @@ const menuItem = (of: Of, style: PageStyle, label: string, o: { icon?: LucideNam
 }
 
 /** The inset of sidebar-01: a header with the trigger, a separator and the breadcrumb, and the placeholder boxes. */
-const insetOf = (of: Of, style: PageStyle, o: { header: string; wrap: string; body: string; ml?: boolean }) => {
+const insetOf = (of: Of, style: PageStyle, o: { header: string; wrap: string; body: string; ml?: boolean; rows?: number }) => {
   const b = of('breadcrumb')
   const sep = of('separator')
   const btn = of('button')
@@ -115,7 +116,7 @@ const insetOf = (of: Of, style: PageStyle, o: { header: string; wrap: string; bo
   const chevron = `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>`
   const crumbs = `<nav aria-label="breadcrumb" data-slot="breadcrumb"><ol data-slot="breadcrumb-list" class="${b.slot('breadcrumb-list')}"><li data-slot="breadcrumb-item" class="${b.merge(b.slot('breadcrumb-item'), 'hidden md:block')}"><a data-slot="breadcrumb-link" class="${b.slot('breadcrumb-link')}" href="#">Build Your Application</a></li><li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" class="${b.merge(b.slot('breadcrumb-separator'), 'hidden md:block')}">${chevron}</li><li data-slot="breadcrumb-item" class="${b.slot('breadcrumb-item')}"><span data-slot="breadcrumb-page" role="link" aria-disabled="true" aria-current="page" class="${b.slot('breadcrumb-page')}">Data Fetching</span></li></ol></nav>`
   const header = o.header.replace('{trigger}', trigger).replace('{sep}', vsep).replace('{crumbs}', crumbs)
-  const body = !o.wrap ? '' : `<div class="${o.wrap}"><div class="grid auto-rows-min gap-4 md:grid-cols-3"><div class="aspect-video rounded-xl bg-muted/50"></div><div class="aspect-video rounded-xl bg-muted/50"></div><div class="aspect-video rounded-xl bg-muted/50"></div></div><div class="min-h-[100vh] flex-1 rounded-xl bg-muted/50 md:min-h-min"></div></div>`
+  const body = !o.wrap ? '' : o.rows ? `<div class="${o.wrap}">${Array.from({ length: o.rows }, () => '<div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>').join('')}</div>` : `<div class="${o.wrap}"><div class="grid auto-rows-min gap-4 md:grid-cols-3"><div class="aspect-video rounded-xl bg-muted/50"></div><div class="aspect-video rounded-xl bg-muted/50"></div><div class="aspect-video rounded-xl bg-muted/50"></div></div><div class="min-h-[100vh] flex-1 rounded-xl bg-muted/50 md:min-h-min"></div></div>`
   return `${header}${body}`
 }
 
@@ -175,6 +176,21 @@ const s03 = (collapsed: boolean): Entry['page'] => (of, head, style) => {
 export const sidebar03: Entry = { note: `sidebar-03: a sidebar with a header link, one group whose five links each hold a sub-menu, and an inset with a header (trigger, separator, breadcrumb) and placeholder boxes.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-03'), source: 'sidebar', css: 'sidebar-utilities.css', page: s03(false) }
 export const sidebar03Collapsed: Entry = { note: `sidebar-03 with the sidebar closed (offcanvas).\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-03'), source: 'sidebar', css: 'sidebar-utilities.css', page: s03(true) }
 
+// ---------- sidebar-02: sidebar-01 with a collapsible group for each parent ----------
+const NAV02: [string, string[]][] = [...NAV01, ['Community', ['Contribution Guide']]]
+const s02 = (collapsed: boolean): Entry['page'] => (of, head, style) => {
+  const k = classesOf(of, style)
+  const sample = s01(collapsed)(of, head, style)
+  // the version menu and the search form are sidebar-01's (same source): take them from its page
+  const m = sample.match(/<div data-slot="sidebar-header"[^>]*>(.*?)<\/div><div data-slot="sidebar-content"/s)!
+  const chevron = icon('chevron-right', 'ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90')
+  const content = NAV02.map(([t, items]) => `<div data-slot="collapsible" data-state="open" class="group/collapsible"><div data-slot="sidebar-group" data-sidebar="group" class="${k.group()}"><button type="button" data-slot="collapsible-trigger" aria-controls="c" aria-expanded="true" data-state="open" data-slot-sidebar="sidebar-group-label" data-sidebar="group-label" class="${of('sidebar').merge(k.label, 'group/label text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground')}">${t} ${chevron}</button><div data-slot="collapsible-content" data-state="open"><div data-slot="sidebar-group-content" data-sidebar="group-content" class="${k.groupContent}"><ul data-slot="sidebar-menu" data-sidebar="menu" class="${k.menu}">${items.map((i) => menuItem(of, style, i, { active: i === 'Data Fetching' })).join('')}</ul></div></div></div></div>`).join('')
+  const inset = insetOf(of, style, { header: '<header class="sticky top-0 flex h-16 shrink-0 items-center gap-2 border-b bg-background px-4">{trigger}{sep}{crumbs}</header>', wrap: 'flex flex-1 flex-col gap-4 p-4', body: '', ml: true, rows: 24 })
+  return page(head, shell(of, style, { variant: 'sidebar', kind: 'offcanvas', collapsed }, { header: m[1], content, inset, contentClass: 'gap-0' }))
+}
+export const sidebar02: Entry = { note: `sidebar-02: sidebar-01 with a collapsible group for each of its five parents (the group label is the trigger, its chevron turns 90 degrees when the group is open), a sticky header and 24 rows in the inset.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-02'), source: 'sidebar', css: 'sidebar-utilities.css', page: s02(false) }
+export const sidebar02Collapsed: Entry = { note: `sidebar-02 with the sidebar closed (offcanvas).\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-02'), source: 'sidebar', css: 'sidebar-utilities.css', page: s02(true) }
+
 // ---------- sidebar-07: collapses to icons, with a team menu and a user menu ----------
 const NAV07: { t: string; i: LucideName; open?: boolean; items: string[] }[] = [
   { t: 'Playground', i: 'square-terminal', open: true, items: ['History', 'Starred', 'Settings'] },
@@ -221,6 +237,8 @@ export const SIDEBAR_PAGES: Record<string, Entry> = {
   'sidebar-01': sidebar01,
   'sidebar-01-collapsed': sidebar01Collapsed,
   'sidebar-03': sidebar03,
+  'sidebar-02': sidebar02,
+  'sidebar-02-collapsed': sidebar02Collapsed,
   'sidebar-03-collapsed': sidebar03Collapsed,
   'sidebar-07': sidebar07,
   'sidebar-07-collapsed': sidebar07Collapsed,

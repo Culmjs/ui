@@ -14,9 +14,9 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 193,
+   "have": 194,
    "partial": 389,
-   "missing": 317,
+   "missing": 316,
    "not-applicable": 36
   },
   "byKindStatus": {
@@ -35,8 +35,8 @@
     "missing": 21
    },
    "block": {
-    "missing": 14,
-    "have": 13,
+    "missing": 13,
+    "have": 14,
     "not-applicable": 9
    },
    "chart": {
@@ -19134,7 +19134,7 @@
    "kitId": "shadcn.sidebar-01",
    "status": "have",
    "look": "default",
-   "settings": "crumb, page",
+   "settings": "group1, item1, item1Link, item2, item2Link, group2, item3, item3Link, item4, item4Link, item5, item5Link, item6, item6Link, item7, item7Link, item8, item8Link, item9, item9Link, item10, item10Link, item11, item11Link, item12, item12Link, item13, item13Link, item14, item14Link, group3, item15, item15Link, item16, item16Link, item17, item17Link, item18, item18Link, item19, item19Link, item20, item20Link, group4, item21, item21Link, item22, item22Link, item23, item23Link, item24, item24Link, item25, item25Link, headerTitle, headerSub, searchWords, version1, version2, version3, sidebarName, toggleName, crumb, page",
    "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, dropdown-menu, label, separator, sidebar. The kit has: breadcrumb, dropdown-menu, label, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null,
    "builtIn": [
@@ -19157,12 +19157,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.sidebar-02",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.sidebar-02",
+   "status": "have",
+   "look": "default",
+   "settings": "group1, item1, item1Link, item2, item2Link, group2, item3, item3Link, item4, item4Link, item5, item5Link, item6, item6Link, item7, item7Link, item8, item8Link, item9, item9Link, item10, item10Link, item11, item11Link, item12, item12Link, item13, item13Link, item14, item14Link, group3, item15, item15Link, item16, item16Link, item17, item17Link, item18, item18Link, item19, item19Link, item20, item20Link, group4, item21, item21Link, item22, item22Link, item23, item23Link, item24, item24Link, item25, item25Link, group5, item26, item26Link, headerTitle, headerSub, searchWords, version1, version2, version3, sidebarName, toggleName, crumb, page",
    "note": "a page block of 4 file(s), categories sidebar/dashboard; uses breadcrumb, collapsible, dropdown-menu, label, separator, sidebar. The kit has: breadcrumb, collapsible, dropdown-menu, label, separator, sidebar; it lacks: none; packages: lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sidebar-03",
@@ -19181,7 +19186,7 @@
    "kitId": "shadcn.sidebar-03",
    "status": "have",
    "look": "default",
-   "settings": "crumb, page",
+   "settings": "item1, item1Link, sub1, sub1Link, sub2, sub2Link, item2, item2Link, sub3, sub3Link, sub4, sub4Link, sub5, sub5Link, sub6, sub6Link, sub7, sub7Link, sub8, sub8Link, sub9, sub9Link, sub10, sub10Link, sub11, sub11Link, sub12, sub12Link, sub13, sub13Link, sub14, sub14Link, item3, item3Link, sub15, sub15Link, sub16, sub16Link, sub17, sub17Link, sub18, sub18Link, sub19, sub19Link, sub20, sub20Link, item4, item4Link, sub21, sub21Link, sub22, sub22Link, sub23, sub23Link, sub24, sub24Link, sub25, sub25Link, item5, item5Link, sub26, sub26Link, headerTitle, headerSub, headerLink, sidebarName, toggleName, crumb, page",
    "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, separator, sidebar. The kit has: breadcrumb, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null,
    "builtIn": [
@@ -19270,7 +19275,7 @@
    "kitId": "shadcn.sidebar-07",
    "status": "have",
    "look": "default",
-   "settings": "crumb, page",
+   "settings": "group1, item1, tip1, sub1, sub1Link, sub2, sub2Link, sub3, sub3Link, item2, tip2, sub4, sub4Link, sub5, sub5Link, sub6, sub6Link, item3, tip3, sub7, sub7Link, sub8, sub8Link, sub9, sub9Link, sub10, sub10Link, item4, tip4, sub11, sub11Link, sub12, sub12Link, sub13, sub13Link, sub14, sub14Link, group2, item5, item5Link, item6, item6Link, item7, item7Link, item8, headerTitle, headerSub, teamsLabel, team1, team2, team3, key1, key2, key3, addTeam, userName, userEmail, initials, account1, account2, account3, account4, account5, viewProject, shareProject, deleteProject, moreName, sidebarName, toggleName, crumb, page",
    "note": "a page block of 6 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null,
    "builtIn": [
