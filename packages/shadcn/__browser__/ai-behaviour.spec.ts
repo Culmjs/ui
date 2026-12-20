@@ -243,3 +243,43 @@ for (const style of STYLES)
         assert.ok(/^(8% context|nextjs\.org)$/.test(first?.name?.value ?? ''), `the button's name is its words: ${first?.name?.value}`)
       })
     })
+
+// shadcn.ai.model-selector and shadcn.ai.prompt-input: two menus in a form. Each button opens its menu (an anchored popover); the arrow keys move between its items, Escape closes it, a click on an item checks it and closes the menu (Radix's radio items); nothing is sent (every button is type button, the form posts nothing).
+const openMenu = `(() => { const p = [...document.querySelectorAll('[popover]')].filter((e) => e.matches(':popover-open')); return p.map((e) => e.id) })()`
+// the rows that show an indicator (a check, or New York's dot): the item's own words
+const checked = `(() => { const p = document.querySelector('[popover]:popover-open'); return p ? [...p.children].filter((r) => [...r.children].some((c) => c.tagName !== 'BUTTON' && c.getBoundingClientRect().width > 0)).map((r) => r.textContent.trim()) : [] })()`
+const click = async (page: Page, sel: string) => {
+  const b = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+  await page.click(b.x, b.y)
+  await wait(150)
+}
+for (const style of STYLES)
+  for (const [block, look] of [['shadcn.ai.model-selector', 'selector'], ['shadcn.ai.prompt-input', 'prompt']] as const)
+    test(`${style} ${block}: closed as inserted, each button opens its own menu, the arrow keys and Escape work, a click chooses an item and closes the menu, nothing is posted`, { timeout: 180_000 }, async () => {
+      await withPage(style, block, look, async (page) => {
+        assert.deepEqual(await page.eval<string[]>(openMenu), [], 'closed as inserted')
+        assert.equal(await page.eval<number>(`document.querySelectorAll('button[type=submit]').length`), 0, 'no submit button as inserted')
+        await click(page, 'button[commandfor$=modelpanel]')
+        assert.equal((await page.eval<string[]>(openMenu)).length, 1, 'the model button opens one menu')
+        assert.ok((await text(page)).includes('Claude Haiku 4.5'), 'with its words')
+        await page.key('ArrowDown', 'ArrowDown', 40)
+        await page.key('ArrowDown', 'ArrowDown', 40)
+        assert.ok(await page.eval<boolean>(`!!document.activeElement.closest('[popover]')`), 'the arrow keys move the focus into the menu')
+        await page.key('Escape', 'Escape', 27)
+        await wait(150)
+        assert.deepEqual(await page.eval<string[]>(openMenu), [], 'Escape closes it')
+        await click(page, 'button[commandfor$=effortpanel]')
+        assert.equal((await page.eval<string[]>(openMenu)).length, 1, 'the effort button opens the other menu')
+        assert.ok((await text(page)).includes('High'))
+        const before = await page.eval<string[]>(checked)
+        await page.eval(`(() => { const b = [...document.querySelectorAll('[popover]:popover-open button')].find((x) => x.textContent.trim() === 'High'); const r = b.getBoundingClientRect(); window.__hi = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; return true })()`)
+        const hi = await page.eval<{ x: number; y: number }>('window.__hi')
+        await page.click(hi.x, hi.y)
+        await wait(250)
+        assert.deepEqual(await page.eval<string[]>(openMenu), [], 'a click on an item closes the menu')
+        await click(page, 'button[commandfor$=effortpanel]')
+        const after = await page.eval<string[]>(checked)
+        assert.ok(before.some((t) => t.includes('Medium')) && !before.some((t) => t.includes('High')), `Medium is checked at first: ${before}`)
+        assert.ok(after.some((t) => t.includes('High')) && !after.some((t) => t.includes('Medium')), `High is checked after the click: ${after}`)
+      })
+    })

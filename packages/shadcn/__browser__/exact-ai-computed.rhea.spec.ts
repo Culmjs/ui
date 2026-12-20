@@ -33,6 +33,16 @@ const PAGES: Record<string, Cell[]> = {
     { name: 'denied', block: 'shadcn.ai.tool', look: 'denied' },
     { name: 'failed, open', block: 'shadcn.ai.tool', look: 'failed', click: [row] },
   ],
+  'ai-model-selector': [
+    { name: 'form, closed', block: 'shadcn.ai.model-selector', look: 'selector' },
+    { name: 'model menu open', block: 'shadcn.ai.model-selector', look: 'selector', click: ['button[commandfor$=modelpanel]'] },
+    { name: 'effort menu open', block: 'shadcn.ai.model-selector', look: 'selector', click: ['button[commandfor$=effortpanel]'] },
+  ],
+  'ai-prompt-input': [
+    { name: 'form, closed', block: 'shadcn.ai.prompt-input', look: 'prompt' },
+    { name: 'model menu open', block: 'shadcn.ai.prompt-input', look: 'prompt', click: ['button[commandfor$=modelpanel]'] },
+    { name: 'effort menu open', block: 'shadcn.ai.prompt-input', look: 'prompt', click: ['button[commandfor$=effortpanel]'] },
+  ],
   'ai-file-tree': [
     { name: 'tree, open', block: 'shadcn.ai.file-tree', look: 'open' },
     { name: 'tree, closed', block: 'shadcn.ai.file-tree', look: 'closed' },
@@ -100,6 +110,16 @@ const load = async (page: Page, url: string, width: number, scheme: 'light' | 'd
 const near = (a: number, b: number, tol = 0.75) => Math.abs(a - b) <= tol
 const same = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]) <= 1)
 
+/** The effort button's two words are two text nodes in shadcn (the muted "Effort" and "Medium", gap 8) and one label in the kit (gap ai-split-text): the reference's pair is one text, at the first word's place, for the comparison. */
+const joinEffort = (m: M): M => {
+  const med = m.texts.findIndex((t) => t.t === 'Medium')
+  const eff = m.texts.findIndex((t) => t.t === 'Effort' && Math.abs(t.y - m.texts[med]?.y) < 2)
+  if (med < 0 || eff < 0) return m
+  const a = m.texts[eff]
+  const b = m.texts[med]
+  const merged = { ...b, t: 'Effort Medium', x: a.x, w: b.x + b.w - a.x }
+  return { ...m, texts: m.texts.flatMap((t, i) => (i === eff ? [] : i === med ? [merged] : [t])) }
+}
 for (const [pageName, cells] of Object.entries(PAGES)) {
   let refUrl = ''
   let culmUrl = ''
@@ -117,12 +137,12 @@ for (const [pageName, cells] of Object.entries(PAGES)) {
     const page = await openPage('about:blank', 1280, 1400)
     const problems: string[] = []
     try {
-      // the terminal's and the stack trace's code is wrapped by shadcn at 390 px and not by the kit (gaps ai-code-wrap, code-block-wrap): their boxes are compared at 1280 px only
-      for (const width of ['ai-terminal', 'ai-stack-trace'].includes(pageName) ? [1280] : [1280, 390])
+      // the terminal's and the stack trace's code is wrapped by shadcn at 390 px and not by the kit (gaps ai-code-wrap, code-block-wrap), and so is the test results' and the subagent's: their boxes are compared at 1280 px only
+      for (const width of ['ai-terminal', 'ai-stack-trace', 'ai-test-results', 'ai-subagent'].includes(pageName) ? [1280] : [1280, 390])
         for (const scheme of ['light', 'dark'] as const) {
           await load(page, refUrl, width, scheme)
           const refs: M[] = []
-          for (const [i] of cells.entries()) refs.push(await page.eval<M>(MEASURE(`main > div > :nth-child(${i + 1})`)))
+          for (const [i] of cells.entries()) refs.push(((m) => (['ai-model-selector', 'ai-prompt-input'].includes(pageName) ? joinEffort(m) : m))(await page.eval<M>(MEASURE(`main > div > :nth-child(${i + 1})`))))
           for (const [i, c] of cells.entries()) {
             await load(page, culmUrl, width, scheme)
             for (const s of [...(c.before ?? []), ...(c.click ?? []).map((x) => `main > div > :nth-child(${i + 1}) ${x}`)]) {

@@ -78,6 +78,8 @@ export const AI_KIT_FOR = {
   'inline-citation': ['shadcn.ai.inline-citation'],
   'test-results': ['shadcn.ai.test-results'],
   subagent: ['shadcn.ai.subagent'],
+  'model-selector': ['shadcn.ai.model-selector'],
+  'prompt-input': ['shadcn.ai.prompt-input'],
 }
 
 // One line per judgement. have(kitId, look, settings, note?) / partial(kitId, why).
@@ -437,6 +439,8 @@ export const PREVIEWS = {
   'subagent-demo': partial('shadcn.ai.subagent', `${THREAD} (look run)`),
   'subagent-running': have('shadcn.ai.subagent', 'running', 'title, title2, title3 = the words', 'a spinner and a shimmering title (css loops); the calls arrive as the agent works in shadcn (looks)'),
   'subagent-details': have('shadcn.ai.subagent', 'details', 'title, description, badge, badge2, text, text2, title2, title3', 'the badges are the model and the tool'),
+  'model-selector-demo': have('shadcn.ai.model-selector', 'selector', 'placeholder; the words of the two buttons (model, effort) and of each menu (model1 to model4, effort1 to effort3)', 'the menus are anchored popovers; the buttons\' words do not follow the choice and there is no search (gap ai-model-filter)'),
+  'prompt-input-demo': have('shadcn.ai.prompt-input', 'prompt', 'placeholder; attach, send and the menu words', 'sends nothing as inserted; Enter adds a line, attach does nothing, Send enables by setting (gaps prompt-enter-send, prompt-attach, prompt-can-send)'),
   'file-tree-demo': have('shadcn.ai.file-tree', 'open', 'name to name7 = the words; selected = the file in view', 'a tree of three levels (a deeper one is more rows of the same shape)'),
   'stack-trace-demo': partial('shadcn.ai.stack-trace', `${THREAD} (look reset)`),
   'stack-trace-frames': have('shadcn.ai.stack-trace', 'invoice', 'text = the message; link and link2 = the frames\' addresses', 'the frames are links to the home page as inserted'),

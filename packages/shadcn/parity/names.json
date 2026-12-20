@@ -14,16 +14,16 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 202,
+   "have": 206,
    "partial": 422,
-   "missing": 275,
+   "missing": 271,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 143,
+    "have": 145,
     "partial": 376,
-    "missing": 133
+    "missing": 131
    },
    "component": {
     "have": 22,
@@ -33,8 +33,8 @@
    },
    "ai-element": {
     "partial": 15,
-    "missing": 3,
-    "have": 3
+    "missing": 1,
+    "have": 5
    },
    "block": {
     "missing": 17,
@@ -15850,11 +15850,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.model-selector",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: dropdown-menu, input-group",
-   "style": "rhea"
+   "status": "have",
+   "look": "selector",
+   "settings": "placeholder; the words of the two buttons (model, effort) and of each menu (model1 to model4, effort1 to effort3)",
+   "note": "the menus are anchored popovers; the buttons' words do not follow the choice and there is no search (gap ai-model-filter)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "model-selector",
@@ -15871,11 +15876,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.model-selector",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: dropdown-menu, input-group. The kit has: dropdown-menu, input-group; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.model-selector draws it in one piece; 1 of 1 previews drawn today; first preview model-selector-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "plan-demo",
@@ -15972,11 +15982,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.prompt-input",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: attachment, dropdown-menu, input-group",
-   "style": "rhea"
+   "status": "have",
+   "look": "prompt",
+   "settings": "placeholder; attach, send and the menu words",
+   "note": "sends nothing as inserted; Enter adds a line, attach does nothing, Send enables by setting (gaps prompt-enter-send, prompt-attach, prompt-can-send)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "prompt-input",
@@ -15993,11 +16008,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.prompt-input",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: attachment, dropdown-menu, input-group. The kit has: attachment, dropdown-menu, input-group; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.prompt-input draws it in one piece; 1 of 1 previews drawn today; first preview prompt-input-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "queue-demo",
