@@ -1,4 +1,4 @@
 import { chartSuite } from './exact-chart.ts'
 
-// Pins (round 5): the pixels over the gate's noise floor that are left at each width, measured per scheme (in the blue Look) and rounded up 5%. What they are: the active bar's dash (recharts offsets it by 4, the kit cannot) and its 0.8 opacity on the stroke, bar corners on a stretched shape (chart-stroke-stretch), the trending icon (chart-icon-caps).
-chartSuite('chart-bar-active', { pins: { light: { 1280: 1151, 834: 1151, 390: 865 }, dark: { 1280: 1135, 834: 1135, 390: 865 } } })
+// Pins (review pass, 2026-12-20): 5% over the measured count, which fell from 1,151 / 865 to 108 / 70 when the two causes the old comment named were removed (the outline at 0.8 opacity, and the dash that starts one dash off: the path now starts 4 px earlier, the fill alone is at 0.8, the stroke full). What is left: bar corners on a stretched shape (chart-stroke-stretch) and the trending icon (chart-icon-caps).
+chartSuite('chart-bar-active', { pins: { light: { 1280: 114, 834: 114, 390: 74 }, dark: { 1280: 100, 834: 100, 390: 76 } } })

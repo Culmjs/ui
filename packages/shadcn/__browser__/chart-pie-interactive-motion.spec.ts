@@ -15,7 +15,7 @@ test('chart-pie-interactive: the first month sweeps on load, the Select swaps mo
   try {
     await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
     await new Promise((r) => setTimeout(r, 400))
-    const read = async () => JSON.parse(await page.eval<string>(`(() => { const ps = [...document.querySelectorAll('[aria-label^="Donut chart of Visitors by month"]')].map((r) => r.parentElement); return JSON.stringify({ shown: ps.map((p) => [p.className, getComputedStyle(p).display !== 'none', p.getAnimations({ subtree: true }).length]) }) })()`))
+    const read = async () => JSON.parse(await page.eval<string>(`(() => { const ps = [...document.querySelectorAll('[aria-label^="Donut chart of Visitors, "]')].map((r) => r.parentElement); return JSON.stringify({ shown: ps.map((p) => [p.className, getComputedStyle(p).display !== 'none', p.getAnimations({ subtree: true }).length]) }) })()`))
     const s0 = await read()
     assert.ok(s0.shown.length === 5, `five panels: ${JSON.stringify(s0.shown)}`)
     assert.deepEqual(s0.shown.map((x: [string, boolean, number]) => x[1]), [true, false, false, false, false])
