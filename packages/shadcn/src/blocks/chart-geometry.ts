@@ -130,7 +130,9 @@ export function area(c: Cartesian, d: SeriesData, tickMargin = 8, o: { curve?: C
     const line = curvePath(curve, top)
     const closing = base ? `${curvePath(curve, base.slice().reverse()).replace(/^M/, 'L')}Z` : `L${f(x1)},${f(y1)}L${f(x0)},${f(y1)}Z`
     const ink = { series: (o.colour ?? [])[s] ?? s }
-    out.push({ t: 'path', d: line + closing, fill: ink, fillOpacity: (o.opacity ?? [])[s] ?? 0.4, ...(o.gradient ? { gradient: true } : {}) })
+    // a path mark is cut at 8,000 characters and ninety rows of two stacked series write 8,400: past 7,900 the numbers are written with 2 decimals (0.005 px)
+    const whole = line + closing
+    out.push({ t: 'path', d: whole.length > 7900 ? whole.replace(/-?\d+\.\d+/g, (x) => String(+(+x).toFixed(2))) : whole, fill: ink, fillOpacity: (o.opacity ?? [])[s] ?? 0.4, ...(o.gradient ? { gradient: true } : {}) })
     out.push({ t: 'path', d: line, stroke: ink, sw: o.sw ?? 1 })
     void rank
   })
@@ -215,19 +217,19 @@ export function sector(cx: number, cy: number, inner: number, outer: number, a0:
 
 /** PieChart with a donut: `size` square with a 5 px margin, outer radius 80% of the half that is left (96 at 250), inner `inner`; the sectors share 360 degrees by value; a full-circle sector is drawn 0.0001 short as recharts does. */
 /** `active`: the sector drawn 10 px out (a `Sector` with `outerRadius + 10`). recharts' `stroke="#fff"` between the sectors is made transparent by ui/chart.tsx (`[&_.recharts-sector[stroke='#fff']]:stroke-transparent`), so there is none. */
-export function donut(size: number, values: number[], inner = 60, outerOverride?: number, o: { active?: number } = {}): Prim[] {
+export function donut(size: number, values: number[], inner = 60, outerOverride?: number, o: { active?: number; /** pie-interactive: the active sector has a second ring over it, 12 to 25 px past the rim */ ring?: boolean } = {}): Prim[] {
   const c = size / 2
   const outer = outerOverride ?? ((size - 10) / 2) * 0.8
   const vs = values.reduce((a, b) => a + b, 0) > 0 ? values : values.map(() => 1) // no data above 0: equal sectors
   const total = vs.reduce((a, b) => a + b, 0)
   let a = 0
-  return vs.map((v, s) => {
+  return vs.map((v, s): Prim => {
     const a1 = a + (v / total) * 360
     // a sector of the whole circle is drawn 0.001 degree short, as recharts does (an arc from a point to itself draws nothing)
     const p: Prim = { t: 'path', d: sector(c, c, inner, outer + (o.active === s ? 10 : 0), a, Math.min(a1, a + 359.999)), fill: { series: s } }
     a = a1
     return p
-  })
+  }).concat(o.ring && o.active !== undefined ? [(() => { const k = o.active!; const a0 = (vs.slice(0, k).reduce((x, y) => x + y, 0) / total) * 360; const a1 = a0 + (vs[k] / total) * 360; return { t: 'path', d: sector(c, c, outer + 12, outer + 25, a0, Math.min(a1, a0 + 359.999)), fill: { series: k } } as Prim })()] : [])
 }
 
 /** RadarChart, one polygon: 5 concentric polygons (radius 0 to 96 in 4 steps), a spoke per label, the polygon at value / nice max of 96, and the labels 8 px past the rim (anchor, and the baseline shift, by side). */

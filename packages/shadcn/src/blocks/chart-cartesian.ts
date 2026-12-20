@@ -61,7 +61,11 @@ export type Cart = {
   /** a box of this height (px) and the card's width, not 16:9 (bar-interactive: 250). The plot is that less the margins and the 30 px axis, at every width: no rounding slack, five grid lines always. */
   fixed?: number
   /** fixed mode: one panel of bars per series, each shown by the card's state `tab` (a tab panel: core writes its role and name), drawn at each of `designs` (chart widths, with `cuts` between them); `bars` is not used */
-  panels?: { tab: string; bars?: (w: number, h: number) => Prim[]; /** a curve (line-interactive): revealed from the left, drawn at each design */ strokes?: (w: number, h: number) => Prim[] }[]
+  panels?: { tab: string; bars?: (w: number, h: number) => Prim[]; /** a curve (line-interactive): revealed from the left, drawn at each design */ strokes?: (w: number, h: number) => Prim[]; /** its filled areas (area-interactive), drawn once at the last design's width */ fill?: (w: number, h: number) => Prim[] }[]
+  /** the state the panels follow (default `tab`: core's tab panels, each revealed again when shown); a Select's state has no tabs, and one reveal covers its panels (three reveals are 2.8 KB of css more) */
+  panelState?: string
+  /** fixed mode with panels of their own x labels (the demo's ranges have different days): each set shows with its panel's state value */
+  labelSets?: { tab: string; labels: string[]; rows: { from?: number; to?: number; keep: number[]; shift: number }[] }[]
   designs?: { widths: number[]; cuts: number[] }
   /** fixed mode: the x labels as one row for each range of chart widths (`from` inclusive, `to` exclusive), each drawing only the labels its `keep` names, `shift` px left for the last (recharts moves a last label in off the chart's edge) */
   labelRows?: { from?: number; to?: number; keep: number[]; shift: number }[]
@@ -138,7 +142,7 @@ export function cartesian(f: Cart): Node {
   const strokePanels: { box: Node; kids: Node[] }[] = []
   if (f.panels?.some((pn) => pn.strokes)) {
     const { widths, cuts } = f.designs!
-    f.panels.forEach((pn, k) => strokePanels.push({ box: { id: `${f.id}rs${k}`, kind: 'box', name: 'Series panel', slot: {}, props: { tabs: 'panel' }, style: { base: { ...fillBox, hidden: true }, when: [{ state: 'tab', is: pn.tab, decl: { hidden: false } }] } }, kids: widths.map((w, i) => { const p = plotOf(f.margin, w, f.fixed); return between(stretch(`${f.id}${k}d${i}k`, [p.w, p.h], pn.strokes!(p.w, p.h), f.name, { width: 'fill' }), i ? cuts[i - 1] : undefined, i < cuts.length ? cuts[i] : undefined) }) }))
+    f.panels.forEach((pn, k) => strokePanels.push({ box: { id: `${f.id}rs${k}`, kind: 'box', name: 'Series panel', slot: {}, ...(f.panelState ? {} : { props: { tabs: 'panel' } }), style: { base: { ...fillBox, hidden: true }, when: [{ state: f.panelState ?? 'tab', is: pn.tab, decl: { hidden: false } }] } }, kids: [...(pn.fill ? [(() => { const p = plotOf(f.margin, widths[widths.length - 1], f.fixed); return stretch(`${f.id}${k}f`, [p.w, p.h], pn.fill!(p.w, p.h), f.name, { width: 'fill' }) })()] : []), ...widths.map((w, i) => { const p = plotOf(f.margin, w, f.fixed); return between(stretch(`${f.id}${k}d${i}k`, [p.w, p.h], pn.strokes!(p.w, p.h), f.name, { width: 'fill' }), i ? cuts[i - 1] : undefined, i < cuts.length ? cuts[i] : undefined) })] }))
   } else if (f.bars || f.panels) {
     const mk = (bars: (w: number, h: number) => Prim[], content: number, key: string, hidden: boolean): Node => {
       const p = plotOf(f.margin, content, f.fixed)
@@ -168,7 +172,7 @@ export function cartesian(f: Cart): Node {
     motion: play(easeSteps((q) => ({ xPercent: -100 * (1 - q) }), 1500)),
     children: [{ id: `${f.id}ri${sfx}`, kind: 'box', name: 'Revealed', slot: {}, style: { base: fillBox }, motion: play(easeSteps((q) => ({ xPercent: 100 * (1 - q) }), 1500)), children: inner(children) }],
   })
-  const layer = plotBox(`${f.id}pl`, 'Series', strokePanels.length ? strokePanels.map((p, k) => ({ ...p.box, children: [revealed(p.kids, String(k))] })) : f.how === 'reveal' ? [revealed(series)] : series, f.how === 'rise' ? { overflow: 'clip' } : {})
+  const layer = plotBox(`${f.id}pl`, 'Series', strokePanels.length ? (f.panelState ? [revealed(strokePanels.map((p) => ({ ...p.box, children: p.kids })))] : strokePanels.map((p, k) => ({ ...p.box, children: [revealed(p.kids, String(k))] }))) : f.how === 'reveal' ? [revealed(series)] : series, f.how === 'rise' ? { overflow: 'clip' } : {})
 
   // 12 px labels, centred on their point or band: percent of the plot's width, pulled back by half their own (`move`, which follows no reading direction)
   const step = thinStep(f.labels, PHONE - f.margin.l - f.margin.r, f.mode)
@@ -184,17 +188,18 @@ export function cartesian(f: Cart): Node {
   })
   // fixed mode: a row for each range of widths (which labels recharts keeps depends on the width, in steps of about 60 px: the row of a range draws the labels recharts keeps at the range's narrowest width, so never two that touch)
   // a row for few labels among many bands: a column for each kept label as wide as the bands from the one after the label before to its own (a percent of the row: the plot), and in it a box of its own band's width (a percent of the column) holding the label: 3 nodes a label, where a place for each of 91 bands is 91 a row
-  const sparseRow = (key: string, keep: number[], shift: number): Node => {
-    const n = f.labels.length
+  const sparseRow = (key: string, keep: number[], shift: number, names = f.labels): Node => {
+    const n = names.length
     const row = labelRow(key, () => false)
     return { ...row, children: keep.map((i, j): Node => {
       // bands: the span runs from the band after the previous label to this label's own, a band wide box at its end; points: from the previous label's point to this one's (the first from the plot's edge), a box of no width at its end
       const points = f.mode === 'points'
       const g = points ? i - (j ? keep[j - 1] : 0) : i - (j ? keep[j - 1] : -1)
-      return { id: `${f.id}${key}c${i}`, kind: 'row', name: 'Label span', slot: {}, style: { phone: { direction: 'row' }, base: { direction: 'row', justify: 'end', width: pct((100 * g) / (points ? n - 1 : n)) } }, children: [{ id: `${f.id}${key}b${i}`, kind: 'column', name: 'Label place', slot: {}, style: { base: { align: 'center', width: points ? px(0) : pct(100 / g) } }, children: [{ id: `${f.id}${key}t${i}`, kind: 'text', name: `Label ${f.labels[i]}`, slot: {}, props: { level: 'p', runs: [{ text: f.labels[i] }] }, style: { base: { margin: 0, size: 12, lineHeight: 15 / 12, color: CHART_AXIS, nowrap: true, ...(shift && i === n - 1 ? { move: { x: px(-shift), y: px(0) } } : {}) } } }] }] }
+      return { id: `${f.id}${key}c${i}`, kind: 'row', name: 'Label span', slot: {}, style: { phone: { direction: 'row' }, base: { direction: 'row', justify: 'end', width: pct((100 * g) / (points ? n - 1 : n)) } }, children: [{ id: `${f.id}${key}b${i}`, kind: 'column', name: 'Label place', slot: {}, style: { base: { align: 'center', width: points ? px(0) : pct(100 / g) } }, children: [{ id: `${f.id}${key}t${i}`, kind: 'text', name: `Label ${names[i]}`, slot: {}, props: { level: 'p', runs: [{ text: names[i] }] }, style: { base: { margin: 0, size: 12, lineHeight: 15 / 12, color: CHART_AXIS, nowrap: true, ...(shift && i === n - 1 ? { move: { x: px(-shift), y: px(0) } } : {}) } } }] }] }
     }) }
   }
-  const labels: Node[] = f.labelRows ? f.labelRows.map((r, k) => between(sparseRow(String(k), r.keep, r.shift), r.from, r.to)) : [labelRow('', (i) => i % step === 0)]
+  const labelSets: Node[] = (f.labelSets ?? []).map((ls, k) => ({ id: `${f.id}ls${k}`, kind: 'box', name: 'Axis labels of a range', slot: {}, style: { base: { ...fillBox, hidden: true }, when: [{ state: f.panelState ?? 'tab', is: ls.tab, decl: { hidden: false } }] }, children: ls.rows.map((r, j) => between(sparseRow(`${k}x${j}`, r.keep, r.shift, ls.labels), r.from, r.to)) }))
+  const labels: Node[] = f.labelSets ? labelSets : f.labelRows ? f.labelRows.map((r, k) => between(sparseRow(String(k), r.keep, r.shift), r.from, r.to)) : [labelRow('', (i) => i % step === 0)]
 
   // the dots of a line are circles of each stroke design's own drawing (round 3b: no css, where 8 px boxes at percent positions were a class each)
   // recharts' LabelList: the text's baseline 12 px over the point (its box 24 px over it, the line box carrying 12 px of ascent); in the foreground colour

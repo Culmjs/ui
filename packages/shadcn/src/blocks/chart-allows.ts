@@ -1,11 +1,18 @@
 // Generated from what `culm check` reads on every composition of every chart block (packages/shadcn/__browser__/chart-check.spec.ts, `CULM_FINDINGS=1`), pinned by check.spec.ts against the table in SOURCE.md (Check exceptions). One entry per (rule, block, part): the axis labels' contrast (3.1:1 in dark, shadcn's own 666), the first and last label's overflow past the chart, the layers that cover each other (the grid, the series, the hover columns are drawn in one box on purpose), and the literal chart colours (gap theme-chart-sidebar). The value labels over a grid line (contrast-chart-grid) are a gap: no entry.
 import type { Plugin } from '@culmjs/core'
 import { labelTextIds } from './chart-interactive.ts'
+import { pieAllowParts } from './chart-pie-interactive.ts'
 
 type Allow = NonNullable<Plugin['allow']>[number]
 
-const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' | 'raw-colour', string[]>>> = {
+const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' | 'raw-colour' | 'tap-target', string[]>>> = {
   // bar-interactive: the axis labels (contrast as everywhere, overflow of a label past the one band it is centred on), the grid under the series, and each button's tab laid over its total
+  'shadcn.chart-area-interactive': {
+    'contrast': ['plot0x0t17', 'plot0x0t34', 'plot0x0t52', 'plot0x0t69', 'plot0x0t90', 'plot0x1t15', 'plot0x1t23', 'plot0x1t31', 'plot0x1t39', 'plot0x1t47', 'plot0x1t56', 'plot0x1t64', 'plot0x1t7', 'plot0x1t72', 'plot0x1t80', 'plot0x1t90', 'plot1x0t10', 'plot1x0t16', 'plot1x0t22', 'plot1x0t30', 'plot1x0t4', 'plot1x1t11', 'plot1x1t14', 'plot1x1t17', 'plot1x1t2', 'plot1x1t20', 'plot1x1t23', 'plot1x1t26', 'plot1x1t30', 'plot1x1t5', 'plot1x1t8', 'plot2x0t1', 'plot2x0t3', 'plot2x0t5', 'plot2x0t7', 'plot2x1t1', 'plot2x1t2', 'plot2x1t3', 'plot2x1t4', 'plot2x1t5', 'plot2x1t6', 'plot2x1t7'],
+    'overflow': ['plot0x0t17', 'plot0x0t34', 'plot0x0t52', 'plot0x0t69', 'plot0x0t90', 'plot0x1t15', 'plot0x1t23', 'plot0x1t31', 'plot0x1t39', 'plot0x1t47', 'plot0x1t56', 'plot0x1t64', 'plot0x1t7', 'plot0x1t72', 'plot0x1t80', 'plot0x1t90', 'plot1x0t10', 'plot1x0t16', 'plot1x0t22', 'plot1x0t30', 'plot1x0t4', 'plot1x1t11', 'plot1x1t14', 'plot1x1t17', 'plot1x1t2', 'plot1x1t20', 'plot1x1t23', 'plot1x1t26', 'plot1x1t30', 'plot1x1t5', 'plot1x1t8', 'plot2x0t1', 'plot2x0t3', 'plot2x0t5', 'plot2x0t7', 'plot2x1t1', 'plot2x1t2', 'plot2x1t3', 'plot2x1t4', 'plot2x1t5', 'plot2x1t6', 'plot2x1t7'],
+    'overlap': ['legend', 'plot0d0k', 'plot0d1k', 'plot0d2k', 'plot0f', 'plot1d0k', 'plot1d1k', 'plot1d2k', 'plot1f', 'plot2d0k', 'plot2d1k', 'plot2d2k', 'plot2f', 'plotgr', 'plotls0', 'plotls1', 'plotls2', 'plotpl', 'selectb', 'selectc', 'selectv'],
+  },
+  'shadcn.chart-pie-interactive': { 'overlap': pieAllowParts().overlap, 'tap-target': pieAllowParts().tap },
   'shadcn.chart-line-interactive': {
     'contrast': labelTextIds('line'),
     'overflow': labelTextIds('line'),

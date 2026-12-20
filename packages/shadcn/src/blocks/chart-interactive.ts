@@ -12,14 +12,14 @@ import { dataNode, dataTable, describe, px, text } from './chart-parts.ts'
 const CHAR_W = [3,2.5562,4.1523,5.7367,7.5484,9.6242,7.4406,2.1367,3.2883,3.2883,5.1602,6.6961,2.4125,5.0281,2.4125,4.5523,8.0703,4.1523,7.4281,7.3563,7.3805,7.5125,7.1164,6.5164,7.2484,7.1164,3.5641,3.5641,6.5281,6.4805,6.5281,6.7086,10.8727,8.0164,8.0695,8.4367,8.4648,7.1227,6.8523,8.4,8.3281,3.0125,6.8227,7.4523,6.6188,10.2961,8.6883,8.8688,7.5727,8.7961,8.0641,7.6805,6.7383,8.2688,7.8906,11.2266,7.2727,7.1406,6.5281,4.1641,4.2523,4.1641,5.1125,6.6844,2.9766,6.6125,7.0266,6.4383,7.0266,6.6188,3.7961,7.0141,6.9039,2.7,3.0063,6.5102,3.0906,10.2961,6.7445,6.7625,7.0266,7.0266,4.0922,6.1266,3.9422,6.9,6.432,9.8281,6.5641,6.4445,6.2617,4.6688,3.1688,4.6688,6.2766]
 /** The measured width of the axis labels of the demo's own dates (Mar 31 to Jun 29): the sum of the characters is a fraction of a px off (kerning), enough to move a label in or out. */
 const MEASURED: Record<string, number> = {'Mar 31':36.48,'Apr 1':26.95,'Apr 2':29.78,'Apr 3':29.7,'Apr 4':29.73,'Apr 5':29.86,'Apr 6':29.47,'Apr 7':28.64,'Apr 8':29.59,'Apr 9':29.47,'Apr 10':34.8,'Apr 11':31.09,'Apr 12':34.27,'Apr 13':34.31,'Apr 14':34.09,'Apr 15':34.47,'Apr 16':33.95,'Apr 17':33,'Apr 18':33.97,'Apr 19':34.08,'Apr 20':37.73,'Apr 21':34.27,'Apr 22':37.2,'Apr 23':36.89,'Apr 24':36.69,'Apr 25':37.3,'Apr 26':36.89,'Apr 27':35.7,'Apr 28':37.03,'Apr 29':36.89,'Apr 30':37.66,'May 1':30.78,'May 2':33.61,'May 3':33.53,'May 4':33.56,'May 5':33.69,'May 6':33.3,'May 7':32.47,'May 8':33.42,'May 9':33.3,'May 10':38.62,'May 11':34.92,'May 12':38.09,'May 13':38.14,'May 14':37.92,'May 15':38.3,'May 16':37.78,'May 17':36.83,'May 18':37.8,'May 19':37.91,'May 20':41.56,'May 21':38.09,'May 22':41.03,'May 23':40.72,'May 24':40.5,'May 25':41.12,'May 26':40.72,'May 27':39.53,'May 28':40.86,'May 29':40.72,'May 30':41.48,'May 31':38.14,'Jun 1':28.66,'Jun 2':31.47,'Jun 3':31.41,'Jun 4':31.42,'Jun 5':31.56,'Jun 6':31.16,'Jun 7':30.33,'Jun 8':31.3,'Jun 9':31.16,'Jun 10':36.48,'Jun 11':32.78,'Jun 12':35.95,'Jun 13':36,'Jun 14':35.8,'Jun 15':36.16,'Jun 16':35.64,'Jun 17':34.7,'Jun 18':35.66,'Jun 19':35.77,'Jun 20':39.42,'Jun 21':35.95,'Jun 22':38.91,'Jun 23':38.59,'Jun 24':38.38,'Jun 25':38.98,'Jun 26':38.59,'Jun 27':37.41,'Jun 28':38.72,'Jun 29':38.59}
-const textWidth = (s: string): number => MEASURED[s] ?? [...s].reduce((a, ch) => a + (CHAR_W[ch.charCodeAt(0) - 32] ?? 7.5), 0)
+export const textWidth = (s: string): number => MEASURED[s] ?? [...s].reduce((a, ch) => a + (CHAR_W[ch.charCodeAt(0) - 32] ?? 7.5), 0)
 
-/** The site's time zone was west of UTC: `new Date('2024-04-01')` shows as March 31. An ISO date is written as the day before, as the reference shows it (the same as `weekday` in chart-rows.ts); anything else as typed. */
+/** A date as typed: 2024-04-01 is Apr 1. (shadcn's captures show March 31 for it because the capture ran in New York, where `new Date('2024-04-01')` is the evening before; the demo's rows are typed here one day earlier, 2024-03-31 to 2024-06-29, so that the reference shows what is typed.) Anything else as typed. */
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 export const dayLabel = (l: string): string => {
   const t = /^\d{4}-\d{2}-\d{2}$/.test(l) ? Date.parse(`${l}T00:00:00Z`) : NaN
   if (!Number.isFinite(t)) return l
-  const d = new Date(t - 864e5)
+  const d = new Date(t)
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`
 }
 
@@ -32,19 +32,19 @@ const DESIGNS = [372, 784, 1230]
 const LINE_DESIGNS = [372, 520, 784, 1000, 1230]
 const lineCuts = LINE_DESIGNS.slice(1).map((d, k) => Math.round(Math.sqrt(d * LINE_DESIGNS[k])))
 /** The chart widths where the x labels change row (a set of labels is right at the width it was computed at, and a sparser one for the widths above it). */
-const LABEL_AT = [282, 372, 462, 590, 784, 1050, 1230]
+export const LABEL_AT = [282, 372, 462, 590, 784, 1050, 1230]
 
 /** The labels recharts draws on the x axis (`preserveEnd`, minTickGap 32), read back from its source and checked against 13 widths captured live (`interactive-widths.json`): from the last label back, a label is kept when its text lies inside the chart and 32 px clear of the one kept after it; the last is moved in off the chart's edge. */
-export function keptLabels(labels: string[], chartW: number, mode: Kind = 'bar'): { keep: number[]; shift: number } {
+export function keptLabels(labels: string[], chartW: number, mode: Kind = 'bar', margin = MARGIN.l): { keep: number[]; shift: number } {
   const n = labels.length
   // a bar's label is centred on its band, a line's on its point (the first on the plot's left edge, the last on its right)
-  const band = (chartW - MARGIN.l - MARGIN.r) / (mode === 'line' ? Math.max(1, n - 1) : n)
+  const band = (chartW - 2 * margin) / (mode === 'line' ? Math.max(1, n - 1) : n)
   let end = chartW
   let shift = 0
   const keep: number[] = []
   for (let i = n - 1; i >= 0; i--) {
     const size = textWidth(labels[i])
-    let at = MARGIN.l + band * (mode === 'line' ? i : i + 0.5)
+    let at = margin + band * (mode === 'line' ? i : i + 0.5)
     if (i === n - 1 && at + size / 2 > end) { shift = at + size / 2 - end; at -= shift }
     if (at - size / 2 >= 0 && at + size / 2 <= end) { keep.unshift(i); end = at - size / 2 - 32 }
   }
@@ -167,7 +167,7 @@ export function interactiveCard(o: { kind?: Kind; title: string; description: st
   }
 }
 
-export const INTERACTIVE_DATA = '2024-04-01,222,150\n2024-04-02,97,180\n2024-04-03,167,120\n2024-04-04,242,260\n2024-04-05,373,290\n2024-04-06,301,340\n2024-04-07,245,180\n2024-04-08,409,320\n2024-04-09,59,110\n2024-04-10,261,190\n2024-04-11,327,350\n2024-04-12,292,210\n2024-04-13,342,380\n2024-04-14,137,220\n2024-04-15,120,170\n2024-04-16,138,190\n2024-04-17,446,360\n2024-04-18,364,410\n2024-04-19,243,180\n2024-04-20,89,150\n2024-04-21,137,200\n2024-04-22,224,170\n2024-04-23,138,230\n2024-04-24,387,290\n2024-04-25,215,250\n2024-04-26,75,130\n2024-04-27,383,420\n2024-04-28,122,180\n2024-04-29,315,240\n2024-04-30,454,380\n2024-05-01,165,220\n2024-05-02,293,310\n2024-05-03,247,190\n2024-05-04,385,420\n2024-05-05,481,390\n2024-05-06,498,520\n2024-05-07,388,300\n2024-05-08,149,210\n2024-05-09,227,180\n2024-05-10,293,330\n2024-05-11,335,270\n2024-05-12,197,240\n2024-05-13,197,160\n2024-05-14,448,490\n2024-05-15,473,380\n2024-05-16,338,400\n2024-05-17,499,420\n2024-05-18,315,350\n2024-05-19,235,180\n2024-05-20,177,230\n2024-05-21,82,140\n2024-05-22,81,120\n2024-05-23,252,290\n2024-05-24,294,220\n2024-05-25,201,250\n2024-05-26,213,170\n2024-05-27,420,460\n2024-05-28,233,190\n2024-05-29,78,130\n2024-05-30,340,280\n2024-05-31,178,230\n2024-06-01,178,200\n2024-06-02,470,410\n2024-06-03,103,160\n2024-06-04,439,380\n2024-06-05,88,140\n2024-06-06,294,250\n2024-06-07,323,370\n2024-06-08,385,320\n2024-06-09,438,480\n2024-06-10,155,200\n2024-06-11,92,150\n2024-06-12,492,420\n2024-06-13,81,130\n2024-06-14,426,380\n2024-06-15,307,350\n2024-06-16,371,310\n2024-06-17,475,520\n2024-06-18,107,170\n2024-06-19,341,290\n2024-06-20,408,450\n2024-06-21,169,210\n2024-06-22,317,270\n2024-06-23,480,530\n2024-06-24,132,180\n2024-06-25,141,190\n2024-06-26,434,380\n2024-06-27,448,490\n2024-06-28,149,200\n2024-06-29,103,160\n2024-06-30,446,400'
+export const INTERACTIVE_DATA = '2024-03-31,222,150\n2024-04-01,97,180\n2024-04-02,167,120\n2024-04-03,242,260\n2024-04-04,373,290\n2024-04-05,301,340\n2024-04-06,245,180\n2024-04-07,409,320\n2024-04-08,59,110\n2024-04-09,261,190\n2024-04-10,327,350\n2024-04-11,292,210\n2024-04-12,342,380\n2024-04-13,137,220\n2024-04-14,120,170\n2024-04-15,138,190\n2024-04-16,446,360\n2024-04-17,364,410\n2024-04-18,243,180\n2024-04-19,89,150\n2024-04-20,137,200\n2024-04-21,224,170\n2024-04-22,138,230\n2024-04-23,387,290\n2024-04-24,215,250\n2024-04-25,75,130\n2024-04-26,383,420\n2024-04-27,122,180\n2024-04-28,315,240\n2024-04-29,454,380\n2024-04-30,165,220\n2024-05-01,293,310\n2024-05-02,247,190\n2024-05-03,385,420\n2024-05-04,481,390\n2024-05-05,498,520\n2024-05-06,388,300\n2024-05-07,149,210\n2024-05-08,227,180\n2024-05-09,293,330\n2024-05-10,335,270\n2024-05-11,197,240\n2024-05-12,197,160\n2024-05-13,448,490\n2024-05-14,473,380\n2024-05-15,338,400\n2024-05-16,499,420\n2024-05-17,315,350\n2024-05-18,235,180\n2024-05-19,177,230\n2024-05-20,82,140\n2024-05-21,81,120\n2024-05-22,252,290\n2024-05-23,294,220\n2024-05-24,201,250\n2024-05-25,213,170\n2024-05-26,420,460\n2024-05-27,233,190\n2024-05-28,78,130\n2024-05-29,340,280\n2024-05-30,178,230\n2024-05-31,178,200\n2024-06-01,470,410\n2024-06-02,103,160\n2024-06-03,439,380\n2024-06-04,88,140\n2024-06-05,294,250\n2024-06-06,323,370\n2024-06-07,385,320\n2024-06-08,438,480\n2024-06-09,155,200\n2024-06-10,92,150\n2024-06-11,492,420\n2024-06-12,81,130\n2024-06-13,426,380\n2024-06-14,307,350\n2024-06-15,371,310\n2024-06-16,475,520\n2024-06-17,107,170\n2024-06-18,341,290\n2024-06-19,408,450\n2024-06-20,169,210\n2024-06-21,317,270\n2024-06-22,480,530\n2024-06-23,132,180\n2024-06-24,141,190\n2024-06-25,434,380\n2024-06-26,448,490\n2024-06-27,149,200\n2024-06-28,103,160\n2024-06-29,446,400'
 
 /** The ids of the axis labels' texts as inserted (what `check` names in its findings: chart-allows.ts): `plot` + the row + `t` + the label's index. */
 export const labelTextIds = (kind: Kind = 'bar'): string[] => {

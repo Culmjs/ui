@@ -15,8 +15,8 @@
   },
   "byStatus": {
    "have": 221,
-   "partial": 424,
-   "missing": 254,
+   "partial": 426,
+   "missing": 252,
    "not-applicable": 36
   },
   "byKindStatus": {
@@ -41,8 +41,7 @@
    },
    "chart": {
     "have": 33,
-    "missing": 2,
-    "partial": 35
+    "partial": 37
    },
    "theme": {
     "have": 24
@@ -19958,10 +19957,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-interactive",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card, select; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn and revealed; the Select chooses 90, 30 or 7 days (from 640 px of card, as shadcn's); no hover tooltip on its points (gap chart-hover-long) and the Select is a menu of buttons (gap chart-interactive-select)",
    "style": null
   },
   {
@@ -20511,10 +20510,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-interactive",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card, select; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn, the active month stands out, the Select under the title chooses it; no hover tooltip (gap chart-hover-polar) and the Select is a menu of buttons (gap chart-interactive-select)",
    "style": null
   },
   {

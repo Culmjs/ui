@@ -7,7 +7,7 @@ const registry = createRegistry()
 registry.use(ui)
 const look = ui.looks!.find((l) => l.id === 'shadcn-blue')!
 
-export function interactivePage(active: 'first' | 'second', width?: number, name: 'bar' | 'line' = 'bar'): string {
+export function interactivePage(active: string, width?: number, name: 'bar' | 'line' | 'pie' | 'area' = 'bar'): string {
   const site = emptySite('Ada', look)
   const root = site.pages[0].root
   root.style = { base: { padding: 0, gap: 0 } }

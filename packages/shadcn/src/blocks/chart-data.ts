@@ -8,7 +8,7 @@
 //  - nothing usable at all: the block's own data.
 // The setting reads back the text that was understood (`text`), so the editor shows what the chart was drawn from. A settings function cannot refuse (a throw would leave the document unchanged and tell no one), so the rule is total and the guide states it.
 
-export type ChartType = 'area' | 'line' | 'bar' | 'pie' | 'radar' | 'radial' | 'interactive'
+export type ChartType = 'area' | 'line' | 'bar' | 'pie' | 'radar' | 'radial' | 'interactive' | 'interactivepie'
 export type ChartData = { labels: string[]; values: number[][] }
 
 /** Rows and series a type draws: the marks (64 a shape), the path length (8,000) and the colours (5) bound them. */
@@ -20,6 +20,7 @@ export const LIMITS: Record<ChartType, { min: number; max: number; series: numbe
   radar: { min: 3, max: 12, series: 3 },
   radial: { min: 1, max: 8, series: 2 }, // two for the stacked bar of radial-stacked (one category, two values); the other radials draw the first
   interactive: { min: 2, max: 120, series: 2 },
+  interactivepie: { min: 2, max: 6, series: 1 },
 }
 const MAX_VALUE = 1e12
 const MAX_LABEL = 40

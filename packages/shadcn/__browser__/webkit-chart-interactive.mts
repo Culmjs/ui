@@ -30,7 +30,18 @@ tabs()[1].click();
 const an = ps()[1].getAnimations({ subtree: true }); out.anims = an.length; an.forEach((a) => { a.pause(); a.currentTime = 200 }); out.at200 = getComputedStyle(an[0] ? an[0].effect.target : ps()[1]).translate; out.afterClick = sel();
 an.forEach((a) => a.finish()); tabs()[0].focus(); tabs()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); out.arrow = sel();
 return JSON.stringify(out);`
+// the Select cards: the popover opens from the button, a choice shows its panel (pie: the month's number in the centre's shape is not text, so the trigger's words; area: the first x label)
+for (const name of ['pie', 'area'] as const) writeFileSync(join(dir, `${name}.html`), interactivePage(name === 'area' ? 'r1' : 'row1', 1280, name))
+const selectProbe = (item: string) => `
+const btn = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Select a value'); btn.click();
+await new Promise((r) => setTimeout(r, 400));
+const open = !!document.querySelector(':popover-open'), items = [...document.querySelectorAll(':popover-open button')].map((b) => b.textContent);
+[...document.querySelectorAll(':popover-open button')].find((b) => b.textContent === ${JSON.stringify(item)}).click();
+await new Promise((r) => setTimeout(r, 400));
+const words = [...document.querySelectorAll('main p')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.textContent).filter((t) => /^(January|February|March|April|May|Last .*|[A-Z][a-z]{2} \\d+)$/.test(t));
+return JSON.stringify({ ua: navigator.userAgent.slice(-24), open, items, closed: !document.querySelector(':popover-open'), words: words.slice(0, 3) });`
 try {
+  for (const [name, item] of [['pie', 'March'], ['area', 'Last 7 days']] as const) console.log(`WEBKIT ${name} select: ${await run(srv, `${name}.html`, selectProbe(item))}`)
   for (const name of ['bar', 'line'] as const) for (const w of Object.values(W)) {
     const j = JSON.parse(await run(srv, `${name}${w}.html`, probe))
     const live = LIVE[name][String(w)]

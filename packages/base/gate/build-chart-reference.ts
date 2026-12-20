@@ -42,13 +42,15 @@ export function chartPage(name: string): string {
 
 /** The interactive bar chart (round 7): the card as wide as the viewport (the site's /view page has no padding), so the page holds the three captured cards (1280, 834 and 390 px) and shows the one the viewport is nearest, `state` being the series chosen. Between the widths a card is shown at the nearest, not re-laid out. */
 const interactive = JSON.parse(readFileSync(new URL('charts/interactive-capture.json', here), 'utf8')) as { cards: Record<string, { card: string }> }
-export function interactivePage(state: 'desktop' | 'mobile', name: 'bar' | 'line' = 'bar'): string {
-  const card = (w: number, hide: string) => `<div class="${hide}">${suffixIds(decode(interactive.cards[`${name === 'line' ? 'line-' : ''}${w}-${state}`].card), `-${w}`)}</div>`
+export function interactivePage(state: string, name: 'bar' | 'line' | 'pie' | 'area' = 'bar'): string {
+  if (name === 'pie') return `<!-- chart-pie-interactive (${state}): shadcn-ui/ui apps/v4/registry/new-york-v4/charts/chart-pie-interactive.tsx as ui.shadcn.com renders it (the card is the same at every width) -->\n<main>\n  <div class="flex flex-col">\n    <div class="w-full">${decode(interactive.cards[`pie-${state}`].card)}</div>\n  </div>\n</main>`
+  const key = (w: number) => `${name === 'bar' ? '' : `${name}-`}${name === 'area' ? `${w}-${state}` : `${w}-${state}`}`
+  const card = (w: number, hide: string) => (interactive.cards[key(w)] ? `<div class="${hide}">${suffixIds(decode(interactive.cards[key(w)].card), `-${w}`)}</div>` : '')
   return `<!-- chart-${name}-interactive (${state}): shadcn-ui/ui apps/v4/registry/new-york-v4/charts/chart-${name}-interactive.tsx as ui.shadcn.com renders it at 1280, 834 and 390 px (reference/charts/interactive-capture.json, SOURCE.md, Charts). -->
 <main>
   <div class="flex flex-col">
     <div class="w-full">
-      ${card(390, 'min-[600px]:hidden')}${card(834, 'max-[599px]:hidden min-[1060px]:hidden')}${card(1280, 'max-[1059px]:hidden')}
+      ${card(390, 'min-[600px]:hidden')}${card(834, `${interactive.cards[key(390)] ? 'max-[599px]:hidden ' : ''}min-[1060px]:hidden`)}${card(1280, 'max-[1059px]:hidden')}
     </div>
   </div>
 </main>`
@@ -58,5 +60,7 @@ if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file://').h
   const only = process.argv[2] === 'interactive' // the other pages are left as they are (Tailwind's output moves between installs)
   if (!only) for (const name of PILOTS) writeFileSync(new URL(`shadcn/${name}.html`, here), await buildReference(chartPage(name), theme + '\n' + CHART_COLOURS))
   for (const name of ['bar', 'line'] as const) for (const state of ['desktop', 'mobile'] as const) writeFileSync(new URL(`shadcn/chart-${name}-interactive${state === 'mobile' ? '-mobile' : ''}.html`, here), await buildReference(interactivePage(state, name), theme + '\n' + CHART_COLOURS))
-  console.log(`wrote ${only ? 0 : PILOTS.length} + 4 pages`)
+  for (const month of ['january', 'february', 'march', 'april', 'may']) writeFileSync(new URL(`shadcn/chart-pie-interactive${month === 'january' ? '' : `-${month}`}.html`, here), await buildReference(interactivePage(month, 'pie'), theme + '\n' + CHART_COLOURS))
+  for (const r of ['r90', 'r30', 'r7']) writeFileSync(new URL(`shadcn/chart-area-interactive${r === 'r90' ? '' : `-${r}`}.html`, here), await buildReference(interactivePage(r, 'area'), theme + '\n' + CHART_COLOURS))
+  console.log(`wrote ${only ? 0 : PILOTS.length} + 12 pages`)
 }

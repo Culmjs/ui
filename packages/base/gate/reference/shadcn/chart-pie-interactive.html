@@ -16,6 +16,7 @@
     --container-sm: 24rem;
     --container-md: 28rem;
     --container-lg: 32rem;
+    --container-4xl: 56rem;
     --text-xs: 0.75rem;
     --text-xs--line-height: calc(1 / 0.75);
     --text-sm: 0.875rem;
@@ -597,6 +598,9 @@
   .inline {
     display: inline;
   }
+  .inline-block {
+    display: inline-block;
+  }
   .inline-flex {
     display: inline-flex;
   }
@@ -799,6 +803,9 @@
   }
   .min-h-lh {
     min-height: 1lh;
+  }
+  .min-h-svh {
+    min-height: 100svh;
   }
   .w-\(--anchor-width\) {
     width: var(--anchor-width);
@@ -1168,6 +1175,9 @@
   .grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .grid-cols-\[0_1fr\] {
     grid-template-columns: 0 1fr;
   }
@@ -1304,6 +1314,9 @@
   }
   .gap-y-0\.5 {
     row-gap: calc(var(--spacing) * 0.5);
+  }
+  .self-center {
+    align-self: center;
   }
   .self-end {
     align-self: flex-end;
@@ -2069,6 +2082,9 @@
   }
   .underline {
     text-decoration-line: underline;
+  }
+  .underline-offset-2 {
+    text-underline-offset: 2px;
   }
   .underline-offset-4 {
     text-underline-offset: 4px;
@@ -3409,6 +3425,10 @@
     content: var(--tw-content);
     border-color: var(--ring);
   }
+  .active\:translate-y-px:active {
+    --tw-translate-y: 1px;
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
   .active\:ring-3:active {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -4603,6 +4623,9 @@
   :is(.\*\:data-\[slot\=field-label\]\:flex-auto > *)[data-slot="field-label"] {
     flex: auto;
   }
+  :is(.\*\:data-\[slot\=field-separator-content\]\:bg-card > *)[data-slot="field-separator-content"] {
+    background-color: var(--card);
+  }
   :is(.has-\[\>\[data-variant\=outline\]\]\:\*\:data-\[slot\=input-group\]\:border-border:has( > [data-variant=outline]) > *)[data-slot="input-group"] {
     border-color: var(--border);
   }
@@ -5102,6 +5125,16 @@
       content: var(--tw-content);
     }
   }
+  @media (width < 1059px) {
+    .max-\[1059px\]\:hidden {
+      display: none;
+    }
+  }
+  @media (width < 599px) {
+    .max-\[599px\]\:hidden {
+      display: none;
+    }
+  }
   @media (width < 495px) {
     .max-\[495px\]\:hidden {
       display: none;
@@ -5109,6 +5142,16 @@
   }
   @media (width >= 496px) {
     .min-\[496px\]\:hidden {
+      display: none;
+    }
+  }
+  @media (width >= 600px) {
+    .min-\[600px\]\:hidden {
+      display: none;
+    }
+  }
+  @media (width >= 1060px) {
+    .min-\[1060px\]\:hidden {
       display: none;
     }
   }
@@ -5142,6 +5185,9 @@
     }
     .sm\:max-w-sm {
       max-width: var(--container-sm);
+    }
+    .sm\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .sm\:flex-row {
       flex-direction: row;
@@ -5235,20 +5281,38 @@
     .md\:absolute {
       position: absolute;
     }
+    .md\:block {
+      display: block;
+    }
     .md\:w-\[var\(--radix-navigation-menu-viewport-width\)\] {
       width: var(--radix-navigation-menu-viewport-width);
     }
     .md\:w-auto {
       width: auto;
     }
+    .md\:max-w-4xl {
+      max-width: var(--container-4xl);
+    }
     .md\:basis-1\/2 {
       flex-basis: calc(1 / 2 * 100%);
+    }
+    .md\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .md\:justify-start {
+      justify-content: flex-start;
     }
     .md\:gap-0\.5 {
       gap: calc(var(--spacing) * 0.5);
     }
     .md\:gap-1\.5 {
       gap: calc(var(--spacing) * 1.5);
+    }
+    .md\:p-8 {
+      padding: calc(var(--spacing) * 8);
+    }
+    .md\:p-10 {
+      padding: calc(var(--spacing) * 10);
     }
     .md\:p-12 {
       padding: calc(var(--spacing) * 12);
@@ -5268,8 +5332,14 @@
     }
   }
   @media (width >= 64rem) {
+    .lg\:block {
+      display: block;
+    }
     .lg\:basis-1\/3 {
       flex-basis: calc(1 / 3 * 100%);
+    }
+    .lg\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @container field-group (width >= 28rem) {
@@ -5482,12 +5552,6 @@
       --tw-ring-color: color-mix(in oklab, var(--destructive) 40%, transparent);
     }
   }
-  .dark\:aria-expanded\:bg-input\/30:is(.dark *)[aria-expanded="true"] {
-    background-color: var(--input);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--input) 30%, transparent);
-    }
-  }
   .dark\:aria-invalid\:border-destructive\/50:is(.dark *)[aria-invalid="true"] {
     border-color: var(--destructive);
     @supports (color: color-mix(in lab, red, red)) {
@@ -5694,9 +5758,6 @@
   }
   .\[\&_svg\]\:align-middle svg {
     vertical-align: middle;
-  }
-  .\[\&_svg\]\:transition-none svg {
-    transition-property: none;
   }
   .\[\&_svg\:not\(\[class\*\=\'size-\'\]\)\]\:size-3 svg:not([class*='size-']) {
     width: calc(var(--spacing) * 3);
@@ -6855,11 +6916,10 @@
     }
   }
 }
-</style></head><body><!-- chart-pie-interactive: shadcn-ui/ui apps/v4/registry/new-york-v4/charts/chart-pie-interactive.tsx as ui.shadcn.com renders it (recharts), captured by reference/charts/live-capture.json (SOURCE.md, Charts); the card is the site's DOM unedited. Chart colours: the site's blue ramp over the kit's neutral theme. -->
+</style></head><body><!-- chart-pie-interactive (january): shadcn-ui/ui apps/v4/registry/new-york-v4/charts/chart-pie-interactive.tsx as ui.shadcn.com renders it (the card is the same at every width) -->
 <main>
-  <div class="flex flex-col gap-4 p-6">
-    <div class="w-full max-w-md">
-      <div class="min-[496px]:hidden"><div data-slot="card" class="gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm flex flex-col" data-chart="pie-interactive"><style>
+  <div class="flex flex-col">
+    <div class="w-full"><div data-slot="card" class="gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm flex flex-col" data-chart="pie-interactive"><style>
  [data-chart=pie-interactive] {
   --color-january: var(--chart-1);
   --color-february: var(--chart-2);
@@ -6893,118 +6953,42 @@
   --color-april: var(--chart-4);
   --color-may: var(--chart-5);
 }
-</style><div class="recharts-responsive-container" style="width:100%;height:100%;min-width:0"><div style="width:0;height:0;overflow:visible"><div width="292" height="292" class="recharts-wrapper" style="position: relative; cursor: default; width: 292px; height: 292px;"><div xmlns="http://www.w3.org/1999/xhtml" tabindex="-1" class="recharts-tooltip-wrapper" style="visibility: hidden; pointer-events: none; position: absolute; top: 0px; left: 0px;"></div><svg cx="50%" cy="50%" role="application" tabindex="0" class="recharts-surface" width="292" height="292" viewBox="0 0 292 292" style="width: 100%; height: 100%; display: block;"><title></title><desc></desc><g tabindex="-1" class="recharts-zIndex-layer_-100"></g><g tabindex="-1" class="recharts-zIndex-layer_-50"></g><defs><clipPath id="recharts1-clip"><rect x="5" y="5" height="282" width="282"></rect></clipPath></defs><g tabindex="-1" class="recharts-zIndex-layer_100"><g class="recharts-layer recharts-pie" tabindex="0"><g class="recharts-layer"><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><g><path stroke-width="5" cx="146" cy="146" fill="var(--color-january)" stroke="#fff" name="january" tabindex="-1" data-recharts-item-index="0" data-recharts-item-id="recharts-pie-_r_0_" class="recharts-sector" d="M 268.8,146
-    A 122.8,122.8,0,
-    0,0,
-    206.7971,39.3063
-  L 175.7054,93.8695
-            A 60,60,0,
-            0,1,
-            206,146 Z"></path><path stroke-width="5" cx="146" cy="146" fill="var(--color-january)" stroke="#fff" name="january" tabindex="-1" data-recharts-item-index="0" data-recharts-item-id="recharts-pie-_r_0_" class="recharts-sector" d="M 283.8,146
-    A 137.8,137.8,0,
-    0,0,
-    214.2234,26.2736
-  L 207.7873,37.5686
-            A 124.8,124.8,0,
-            0,1,
-            270.8,146 Z"></path></g></g></g><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><path stroke-width="5" cx="146" cy="146" fill="var(--color-february)" stroke="#fff" name="february" tabindex="-1" data-recharts-item-index="1" data-recharts-item-id="recharts-pie-_r_0_" class="recharts-sector" d="M 201.8462,47.9947
-    A 112.8,112.8,0,
-    0,0,
-    40.5215,106.0235
-  L 89.8944,124.7359
-            A 60,60,0,
-            0,1,
-            175.7054,93.8695 Z"></path></g></g><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><path stroke-width="5" cx="146" cy="146" fill="var(--color-march)" stroke="#fff" name="march" tabindex="-1" data-recharts-item-index="2" data-recharts-item-id="recharts-pie-_r_0_" class="recharts-sector" d="M 40.5215,106.0235
-    A 112.8,112.8,0,
-    0,0,
-    83.0996,239.6343
-  L 112.5423,195.8055
-            A 60,60,0,
-            0,1,
-            89.8944,124.7359 Z"></path></g></g><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><path stroke-width="5" cx="146" cy="146" fill="var(--color-april)" stroke="#fff" name="april" tabindex="-1" data-recharts-item-index="3" data-recharts-item-id="recharts-pie-_r_0_" class="recharts-sector" d="M 83.0996,239.6343
-    A 112.8,112.8,0,
-    0,0,
-    188.65,250.4261
-  L 168.6862,201.5458
-            A 60,60,0,
-            0,1,
-            112.5423,195.8055 Z"></path></g></g><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><path stroke-width="5" cx="146" cy="146" fill="var(--color-may)" stroke="#fff" name="may" tabindex="-1" data-recharts-item-index="4" data-recharts-item-id="recharts-pie-_r_0_" class="recharts-sector" d="M 188.65,250.4261
-    A 112.8,112.8,0,
-    0,0,
-    258.8,146
-  L 206,146
-            A 60,60,0,
-            0,1,
-            168.6862,201.5458 Z"></path></g></g></g><text x="146" y="146" text-anchor="middle" dominant-baseline="middle"><tspan x="146" y="146" class="fill-foreground text-3xl font-bold">186</tspan><tspan x="146" y="170" class="fill-muted-foreground">Visitors</tspan></text></g></g><g tabindex="-1" class="recharts-zIndex-layer_200"></g><g tabindex="-1" class="recharts-zIndex-layer_300"></g><g tabindex="-1" class="recharts-zIndex-layer_400"></g><g tabindex="-1" class="recharts-zIndex-layer_500"></g><g tabindex="-1" class="recharts-zIndex-layer_600"></g><g tabindex="-1" class="recharts-zIndex-layer_1000"></g><g tabindex="-1" class="recharts-zIndex-layer_1100"></g><g tabindex="-1" class="recharts-zIndex-layer_1200"></g><g tabindex="-1" class="recharts-zIndex-layer_2000"></g></svg></div></div></div></div></div></div></div><div class="max-[495px]:hidden"><div data-slot="card" class="gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm flex flex-col" data-chart="pie-interactive"><style>
- [data-chart=pie-interactive] {
-  --color-january: var(--chart-1);
-  --color-february: var(--chart-2);
-  --color-march: var(--chart-3);
-  --color-april: var(--chart-4);
-  --color-may: var(--chart-5);
-}
-
-
-.dark [data-chart=pie-interactive] {
-  --color-january: var(--chart-1);
-  --color-february: var(--chart-2);
-  --color-march: var(--chart-3);
-  --color-april: var(--chart-4);
-  --color-may: var(--chart-5);
-}
-</style><div data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6 flex-row items-start space-y-0 pb-0"><div class="grid gap-1"><div data-slot="card-title" class="leading-none font-semibold">Pie Chart - Interactive</div><div data-slot="card-description" class="text-sm text-muted-foreground">January - June 2024</div></div><button type="button" role="combobox" aria-controls="radix-_R_2inpfiv5ubr6lb_" aria-expanded="false" aria-autocomplete="none" dir="ltr" data-state="closed" data-slot="select-trigger" data-size="default" class="flex items-center justify-between gap-2 border border-input bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[placeholder]:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground ml-auto h-7 w-[130px] rounded-lg pl-2.5" aria-label="Select a value"><span data-slot="select-value" style="pointer-events:none"><div class="flex items-center gap-2 text-xs"><span class="flex h-3 w-3 shrink-0 rounded-xs" style="background-color: var(--color-january);"></span>January</div></span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down size-4 opacity-50" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div><div data-slot="card-content" class="px-6 flex flex-1 justify-center pb-0"><div data-slot="chart" data-chart="chart-pie-interactive" class="flex justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden mx-auto aspect-square w-full max-w-[300px]"><style>
- [data-chart=chart-pie-interactive] {
-  --color-january: var(--chart-1);
-  --color-february: var(--chart-2);
-  --color-march: var(--chart-3);
-  --color-april: var(--chart-4);
-  --color-may: var(--chart-5);
-}
-
-
-.dark [data-chart=chart-pie-interactive] {
-  --color-january: var(--chart-1);
-  --color-february: var(--chart-2);
-  --color-march: var(--chart-3);
-  --color-april: var(--chart-4);
-  --color-may: var(--chart-5);
-}
-</style><div class="recharts-responsive-container" style="width:100%;height:100%;min-width:0"><div style="width:0;height:0;overflow:visible"><div width="300" height="300" class="recharts-wrapper" style="position: relative; cursor: default; width: 300px; height: 300px;"><div xmlns="http://www.w3.org/1999/xhtml" tabindex="-1" class="recharts-tooltip-wrapper" style="visibility: hidden; pointer-events: none; position: absolute; top: 0px; left: 0px;"></div><svg cx="50%" cy="50%" role="application" tabindex="0" class="recharts-surface" width="300" height="300" viewBox="0 0 300 300" style="width: 100%; height: 100%; display: block;"><title></title><desc></desc><g tabindex="-1" class="recharts-zIndex-layer_-100"></g><g tabindex="-1" class="recharts-zIndex-layer_-50"></g><defs><clipPath id="recharts1-clip-w"><rect x="5" y="5" height="290" width="290"></rect></clipPath></defs><g tabindex="-1" class="recharts-zIndex-layer_100"><g class="recharts-layer recharts-pie" tabindex="0"><g class="recharts-layer"><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><g><path stroke-width="5" cx="150" cy="150" fill="var(--color-january)" stroke="#fff" name="january" tabindex="-1" data-recharts-item-index="0" data-recharts-item-id="recharts-pie-_r_0_-w" class="recharts-sector" d="M 276,150
+</style><div class="recharts-responsive-container" style="width:100%;height:100%;min-width:0"><div style="width:0;height:0;overflow:visible"><div width="300" height="300" class="recharts-wrapper" style="position: relative; cursor: default; width: 300px; height: 300px;"><div xmlns="http://www.w3.org/1999/xhtml" tabindex="-1" class="recharts-tooltip-wrapper" style="visibility: hidden; pointer-events: none; position: absolute; top: 0px; left: 0px;"></div><svg cx="50%" cy="50%" role="application" tabindex="0" class="recharts-surface" width="300" height="300" viewBox="0 0 300 300" style="width: 100%; height: 100%; display: block;"><title></title><desc></desc><g tabindex="-1" class="recharts-zIndex-layer_-100"></g><g tabindex="-1" class="recharts-zIndex-layer_-50"></g><defs><clipPath id="recharts1-clip"><rect x="5" y="5" height="290" width="290"></rect></clipPath></defs><g tabindex="-1" class="recharts-zIndex-layer_100"><g class="recharts-layer recharts-pie" tabindex="0"><g class="recharts-layer"><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><g><path stroke-width="5" cx="150" cy="150" fill="var(--color-january)" stroke="#fff" name="january" tabindex="-1" data-recharts-item-index="0" data-recharts-item-id="recharts-pie-_r_0_" class="recharts-sector" d="M 276,150
     A 126,126,0,
     0,0,
     212.3814,40.526
   L 179.7054,97.8695
             A 60,60,0,
             0,1,
-            210,150 Z"></path><path stroke-width="5" cx="150" cy="150" fill="var(--color-january)" stroke="#fff" name="january" tabindex="-1" data-recharts-item-index="0" data-recharts-item-id="recharts-pie-_r_0_-w" class="recharts-sector" d="M 291,150
+            210,150 Z"></path><path stroke-width="5" cx="150" cy="150" fill="var(--color-january)" stroke="#fff" name="january" tabindex="-1" data-recharts-item-index="0" data-recharts-item-id="recharts-pie-_r_0_" class="recharts-sector" d="M 291,150
     A 141,141,0,
     0,0,
     219.8077,27.4933
   L 213.3715,38.7883
             A 128,128,0,
             0,1,
-            278,150 Z"></path></g></g></g><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><path stroke-width="5" cx="150" cy="150" fill="var(--color-february)" stroke="#fff" name="february" tabindex="-1" data-recharts-item-index="1" data-recharts-item-id="recharts-pie-_r_0_-w" class="recharts-sector" d="M 207.4305,49.2144
+            278,150 Z"></path></g></g></g><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><path stroke-width="5" cx="150" cy="150" fill="var(--color-february)" stroke="#fff" name="february" tabindex="-1" data-recharts-item-index="1" data-recharts-item-id="recharts-pie-_r_0_" class="recharts-sector" d="M 207.4305,49.2144
     A 116,116,0,
     0,0,
     41.5292,108.8894
   L 93.8944,128.7359
             A 60,60,0,
             0,1,
-            179.7054,97.8695 Z"></path></g></g><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><path stroke-width="5" cx="150" cy="150" fill="var(--color-march)" stroke="#fff" name="march" tabindex="-1" data-recharts-item-index="2" data-recharts-item-id="recharts-pie-_r_0_-w" class="recharts-sector" d="M 41.5292,108.8894
+            179.7054,97.8695 Z"></path></g></g><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><path stroke-width="5" cx="150" cy="150" fill="var(--color-march)" stroke="#fff" name="march" tabindex="-1" data-recharts-item-index="2" data-recharts-item-id="recharts-pie-_r_0_" class="recharts-sector" d="M 41.5292,108.8894
     A 116,116,0,
     0,0,
     85.3152,246.2906
   L 116.5423,199.8055
             A 60,60,0,
             0,1,
-            93.8944,128.7359 Z"></path></g></g><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><path stroke-width="5" cx="150" cy="150" fill="var(--color-april)" stroke="#fff" name="april" tabindex="-1" data-recharts-item-index="3" data-recharts-item-id="recharts-pie-_r_0_-w" class="recharts-sector" d="M 85.3152,246.2906
+            93.8944,128.7359 Z"></path></g></g><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><path stroke-width="5" cx="150" cy="150" fill="var(--color-april)" stroke="#fff" name="april" tabindex="-1" data-recharts-item-index="3" data-recharts-item-id="recharts-pie-_r_0_" class="recharts-sector" d="M 85.3152,246.2906
     A 116,116,0,
     0,0,
     193.8599,257.3886
   L 172.6862,205.5458
             A 60,60,0,
             0,1,
-            116.5423,199.8055 Z"></path></g></g><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><path stroke-width="5" cx="150" cy="150" fill="var(--color-may)" stroke="#fff" name="may" tabindex="-1" data-recharts-item-index="4" data-recharts-item-id="recharts-pie-_r_0_-w" class="recharts-sector" d="M 193.8599,257.3886
+            116.5423,199.8055 Z"></path></g></g><g class="recharts-layer recharts-pie-sector" tabindex="-1"><g class="recharts-layer recharts-shape"><path stroke-width="5" cx="150" cy="150" fill="var(--color-may)" stroke="#fff" name="may" tabindex="-1" data-recharts-item-index="4" data-recharts-item-id="recharts-pie-_r_0_" class="recharts-sector" d="M 193.8599,257.3886
     A 116,116,0,
     0,0,
     266,150
@@ -7012,6 +6996,5 @@
             A 60,60,0,
             0,1,
             172.6862,205.5458 Z"></path></g></g></g><text x="150" y="150" text-anchor="middle" dominant-baseline="middle"><tspan x="150" y="150" class="fill-foreground text-3xl font-bold">186</tspan><tspan x="150" y="174" class="fill-muted-foreground">Visitors</tspan></text></g></g><g tabindex="-1" class="recharts-zIndex-layer_200"></g><g tabindex="-1" class="recharts-zIndex-layer_300"></g><g tabindex="-1" class="recharts-zIndex-layer_400"></g><g tabindex="-1" class="recharts-zIndex-layer_500"></g><g tabindex="-1" class="recharts-zIndex-layer_600"></g><g tabindex="-1" class="recharts-zIndex-layer_1000"></g><g tabindex="-1" class="recharts-zIndex-layer_1100"></g><g tabindex="-1" class="recharts-zIndex-layer_1200"></g><g tabindex="-1" class="recharts-zIndex-layer_2000"></g></svg></div></div></div></div></div></div></div>
-    </div>
   </div>
 </main></body></html>

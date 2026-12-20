@@ -1800,6 +1800,134 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-line-interactive | t2 | allowed | the tab laid over its total (the tab is the cell) |
 | overlap | shadcn.chart-line-interactive | tot0 | allowed | the tab laid over its total (the tab is the cell) |
 | overlap | shadcn.chart-line-interactive | tot1 | allowed | the tab laid over its total (the tab is the cell) |
+| contrast | shadcn.chart-area-interactive | plot0x0t17 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x0t34 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x0t52 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x0t69 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x0t90 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x1t15 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x1t23 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x1t31 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x1t39 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x1t47 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x1t56 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x1t64 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x1t7 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x1t72 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x1t80 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot0x1t90 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x0t10 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x0t16 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x0t22 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x0t30 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x0t4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x1t11 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x1t14 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x1t17 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x1t2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x1t20 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x1t23 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x1t26 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x1t30 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x1t5 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot1x1t8 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot2x0t1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot2x0t3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot2x0t5 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot2x0t7 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot2x1t1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot2x1t2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot2x1t3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot2x1t4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot2x1t5 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot2x1t6 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-interactive | plot2x1t7 | allowed | 3.1:1 (dark) |
+| overflow | shadcn.chart-area-interactive | plot0x0t17 | allowed | 18 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x0t34 | allowed | 17 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x0t52 | allowed | 21 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x0t69 | allowed | 16 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x0t90 | allowed | 34 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x1t15 | allowed | 18 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x1t23 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x1t31 | allowed | 16 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x1t39 | allowed | 17 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x1t47 | allowed | 20 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x1t56 | allowed | 21 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x1t64 | allowed | 16 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x1t7 | allowed | 15 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x1t72 | allowed | 18 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x1t80 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot0x1t90 | allowed | 34 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x0t10 | allowed | 16 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x0t16 | allowed | 18 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x0t22 | allowed | 18 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x0t30 | allowed | 34 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x0t4 | allowed | 16 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x1t11 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x1t14 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x1t17 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x1t2 | allowed | 15 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x1t20 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x1t23 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x1t26 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x1t30 | allowed | 34 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x1t5 | allowed | 16 px past its place |
+| overflow | shadcn.chart-area-interactive | plot1x1t8 | allowed | 15 px past its place |
+| overflow | shadcn.chart-area-interactive | plot2x0t1 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot2x0t3 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot2x0t5 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot2x0t7 | allowed | 34 px past its place |
+| overflow | shadcn.chart-area-interactive | plot2x1t1 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot2x1t2 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot2x1t3 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot2x1t4 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot2x1t5 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot2x1t6 | allowed | 19 px past its place |
+| overflow | shadcn.chart-area-interactive | plot2x1t7 | allowed | 34 px past its place |
+| overlap | shadcn.chart-area-interactive | legend | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plot0d0k | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plot0d1k | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plot0d2k | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plot0f | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plot1d0k | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plot1d1k | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plot1d2k | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plot1f | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plot2d0k | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plot2d1k | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plot2d2k | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plot2f | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plotgr | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plotls0 | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plotls1 | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plotls2 | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | plotpl | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | selectb | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | selectc | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-area-interactive | selectv | allowed | layers drawn in one box on purpose, and the Select's button over its words |
+| overlap | shadcn.chart-pie-interactive | p0ring | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p0text | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p0w0uc | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p0w1uc | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p0w2lc | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p0w2uc | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p0w3lc | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p0w3uc | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p0w4lc | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p0w4uc | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p1ring | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p1text | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p2ring | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p2text | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p3ring | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p3text | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p4ring | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | p4text | allowed | the swept panel's layers drawn in one box on purpose |
+| overlap | shadcn.chart-pie-interactive | selectb | allowed | the Select's button laid over its words and chevron |
+| overlap | shadcn.chart-pie-interactive | selectc | allowed | the Select's button laid over its words and chevron |
+| overlap | shadcn.chart-pie-interactive | selectv | allowed | the Select's button laid over its words and chevron |
+| overlap | shadcn.chart-pie-interactive | wedges | allowed | the swept panel's layers drawn in one box on purpose |
+| tap-target | shadcn.chart-pie-interactive | selectb | allowed | 128 x 34 |
 
 
 ## Charts
@@ -2012,6 +2140,9 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **chart-hover-long.** The 90-point interactive demos (bar-interactive and line-interactive built; area and pie are not) have no hover tooltip on a bar or a point: every panel is a css class of its own (the card is 10.4 KB of css already, of the page's 16,000 B). Every number is in the data table (`table` setting), and the guide says so. Core ask: a hover that picks a value and a bound text, one shared panel.
 - **chart-interactive-morph.** On a click on the other series recharts moves each of the 91 bars from its old height to its new one over 400 ms (CSS `ease`) and changes the fill at once (read live: bar heights every frame at 1280 and 390 px). The kit swaps to the other series' panel, whose bars rise from the baseline over 400 ms on the same curve: core has no morph between two drawings. `test.todo` in `chart-interactive-motion.spec.ts`.
 - **chart-interactive-labels.** recharts thins the 91 x labels of bar-interactive by their measured width, so the set changes about every 60 px of card (`keptLabels` reproduces it at the 13 widths read live). The kit draws the set of seven widths (300, 390, 480, 640, 834, 1100 and 1280 px) in a row of its own (a column for each kept label, as wide as the bands up to it: 3 nodes a label, where a place for each of the 91 bands was 91 nodes a row; the widths of the spans are 2.9 KB of css) and shows the one at or below the card's width: exact at those seven, a sparser set between, and from 1230 px of chart one of 17 labels where recharts draws up to 19. The 91 labels as one row of texts hidden by width would be a css class for each pattern. `test.todo` in `chart-interactive-widths.spec.ts`.
+- **chart-interactive-select.** The Select of the area and pie demos is drawn from what the kit has (it has no select): a row with the chosen item's words, over it a transparent button named "Select a value" that opens an anchored popover of one button for each item, which sets the card's state (Escape and a click outside close it, the arrow keys move). Radix's Select is a listbox with a typeahead, announces its chosen item and keeps the pointer's focus on it; this is a menu of buttons, the chosen item shown by a check only, and its panel is the dropdown menu's (radius 14, rows of 6 px) where SelectContent is `rounded-xl` with `rounded-lg` items. A native select cannot be used: core has no `change` event to set a state from it. `test.todo` in `exact-chart-pie-interactive.spec.ts`.
+- **chart-interactive-pie-replay.** recharts draws chart-pie-interactive's wedges in once on load and moving the active month animates nothing. The kit sweeps the wedges (1.5 s) in the panel of the month shown at first and draws the other months finished; the sweep is the panel's own, so choosing the first month again shows its box again and plays the sweep again (a CSS animation starts when its box stops being `display: none`). The active sector's second ring is not swept: it appears with the finished ring. `test.todo` in `exact-chart-pie-interactive.spec.ts`.
+- **chart-interactive-area-reveal.** recharts draws chart-area-interactive's areas in again when the range changes (the data are different rows); the kit's reveal plays once, on load: one reveal covers the three panels (a reveal for each is 2.8 KB of css more, and the card is 15.5 KB already). `test.todo` in `exact-chart-area-interactive.spec.ts`.
 - **chart-icon-caps.** The trending-up icon is a filled outline of lucide's round-capped stroke (core has no such icon and a shape's stroke has butt caps): 12 to 18 px over in each chart's footer.
 - **chart-tooltip-position.** recharts places a tooltip from the pointer and keeps it inside the chart; the kit reads its place at the two widths the references were captured at (a tooltip with a label 38.5 and 8.5 px down, one without 124.5 and 30.5), draws it 10 px right of the active column at every width (exact below 345 px of content and at 398, within about a pixel between) and does not move it back inside the card: in a card under about 260 px the last tooltips leave its edge.
 - **chart-stroke-stretch.** A shape that stretches thickens its strokes (core has no non-scaling stroke): a curve is drawn at four widths and shown by `atWidth`, within about 20% of its 2 px from 250 to 900 px; the bars' 4 px corners stretch to about 9 px in a 900 px card. Core ask: `nonScalingStroke` on a shape. The dots of a line are circles of the same drawings, so a dot is an ellipse a little off a circle away from 398 px (about 16% at 340 px). Radar (round 6): a dot (4 px) and the 2 px lines of `radar-lines-only` are marks of the polygon's shape, so they grow with its scale during the 1.5 s (a dot from 0 to 4 px, a line from 0 to 2 px); exact at rest. A motion of its own for each dot is 1.8 KB of css a radar (core writes a rule and keyframes for every motion), so the same core ask covers it (`nonScalingStroke`, or equal keyframes as one).

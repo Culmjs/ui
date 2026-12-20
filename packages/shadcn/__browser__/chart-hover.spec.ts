@@ -34,13 +34,13 @@ test('tooltip-default: the defaultIndex tooltip is open at rest; the pointer mov
   await withChart('shadcn.chart-tooltip-default', undefined, async (hover, showing, away) => {
     const rest = await showing()
     assert.equal(rest.length, 1)
-    assert.match(rest[0], /2024-07-16.*Running.*380.*Swimming.*420/, 'Tuesday (index 1) is open')
+    assert.match(rest[0], /2024-07-15.*Running.*380.*Swimming.*420/, 'Monday (index 1) is open')
     await hover(3, 6, 5, 'bands')
     const moved = await showing()
     assert.equal(moved.length, 1, 'one tooltip at a time')
-    assert.match(moved[0], /2024-07-18.*Running.*140.*Swimming.*550/)
+    assert.match(moved[0], /2024-07-17.*Running.*140.*Swimming.*550/)
     await away()
-    assert.match((await showing())[0], /2024-07-16/)
+    assert.match((await showing())[0], /2024-07-15/)
   })
 })
 

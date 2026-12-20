@@ -585,6 +585,8 @@ export const CHART_BUILT = {
   'chart-bar-label-custom': { status: 'partial', note: 'drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)' },
   'chart-area-axes': { status: 'have' },
   'chart-line-interactive': { status: 'partial', note: 'drawn, drawn in, and the header buttons choose the series; no hover tooltip on its 91 points (gap chart-hover-long)' },
+  'chart-area-interactive': { status: 'partial', note: 'drawn and revealed; the Select chooses 90, 30 or 7 days (from 640 px of card, as shadcn\'s); no hover tooltip on its points (gap chart-hover-long) and the Select is a menu of buttons (gap chart-interactive-select)' },
+  'chart-pie-interactive': { status: 'partial', note: 'drawn, the active month stands out, the Select under the title chooses it; no hover tooltip (gap chart-hover-polar) and the Select is a menu of buttons (gap chart-interactive-select)' },
   'chart-bar-interactive': { status: 'partial', note: 'drawn, drawn in, and the header buttons choose the series; no hover tooltip on its 91 bars (gap chart-hover-long)' },
   'chart-pie-legend': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
   'chart-pie-label': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },

@@ -11,6 +11,8 @@ import { radialVariant, type RadialVariant } from './chart-radial.ts'
 import { CHART, body, card, legend, dataNode, dataOf, dataTable, describe, fromRuns, frame, has, named, tableSetting, type CardText } from './chart-parts.ts'
 import type { IconName } from './icon-shape.ts'
 import { interactiveCard, INTERACTIVE_DATA } from './chart-interactive.ts'
+import { areaInteractiveCard, RANGES } from './chart-area-interactive.ts'
+import { MONTHS as PIE_MONTHS, pieInteractiveCard } from './chart-pie-interactive.ts'
 import { chooseOf } from './style.ts'
 import { hoverLayer, type Place, type Tip } from './chart-tooltip.ts'
 
@@ -32,13 +34,13 @@ export type Row = {
   tick?: 'slice3' | 'weekday' | 'capital'
   /** the name a screen reader hears */
   aria: string
-  opts?: { /** an interactive card (header buttons choose the series) drawing bars or a line */ interactive?: 'bar' | 'line'; /** a demo's own tooltip formatter: values with `kcal`, and under the last row a total */ format?: 'plain' | 'total'; /** a width on the tooltip panel (px) */ tipWidth?: number; /** series a pie draws (pie-stacked: two rings) */ series?: number; /** the sector drawn 10 px out */ activeSector?: number; /** stacked pie: each series a ring [inner, outer] */ rings?: [number, number][]; icons?: IconName[]; dotIcon?: IconName; yAxis?: number; horizontal?: { margin: Margin; axisW: number; vgrid?: boolean; inside?: boolean }; signed?: boolean; pointColours?: boolean; active?: number; dotColours?: boolean; curve?: Curve; stack?: 'stack' | 'expand'; gradient?: boolean; areaOrder?: number[]; areaOpacity?: number[]; tipOrder?: number[]; noAxis?: boolean; colour?: number; labelNames?: boolean; size?: number; pieLabels?: 'line' | 'custom' | 'list'; legend?: boolean; dots?: boolean; stacked?: boolean; radius?: number; inner?: number; grid?: boolean; centreText?: string; margin?: Margin; valueLabels?: boolean; indicator?: 'dot' | 'line' | 'dashed' | 'none'; hideLabel?: boolean; hideIndicator?: boolean; /** the tooltip's label: a fixed text (`labelKey`) or the date as `toLocaleDateString` formats it (`labelFormatter`) */ label?: string | 'date-long'; defaultIndex?: number; /** where the tooltip sits (px from the chart box's top: wide, phone) */ tipTop?: [number, number]; noHover?: boolean; radar?: RadarOpts; radial?: RadialVariant }
+  opts?: { /** an interactive card (header buttons choose the series, a Select the days) drawing bars, a line or areas */ interactive?: 'bar' | 'line' | 'area'; /** a demo's own tooltip formatter: values with `kcal`, and under the last row a total */ format?: 'plain' | 'total'; /** a width on the tooltip panel (px) */ tipWidth?: number; /** series a pie draws (pie-stacked: two rings) */ series?: number; /** the sector drawn 10 px out */ activeSector?: number; /** stacked pie: each series a ring [inner, outer] */ rings?: [number, number][]; icons?: IconName[]; dotIcon?: IconName; yAxis?: number; horizontal?: { margin: Margin; axisW: number; vgrid?: boolean; inside?: boolean }; signed?: boolean; pointColours?: boolean; active?: number; dotColours?: boolean; curve?: Curve; stack?: 'stack' | 'expand'; gradient?: boolean; areaOrder?: number[]; areaOpacity?: number[]; tipOrder?: number[]; noAxis?: boolean; colour?: number; labelNames?: boolean; size?: number; pieLabels?: 'line' | 'custom' | 'list'; legend?: boolean; dots?: boolean; stacked?: boolean; radius?: number; inner?: number; grid?: boolean; centreText?: string; margin?: Margin; valueLabels?: boolean; indicator?: 'dot' | 'line' | 'dashed' | 'none'; hideLabel?: boolean; hideIndicator?: boolean; /** the tooltip's label: a fixed text (`labelKey`) or the date as `toLocaleDateString` formats it (`labelFormatter`) */ label?: string | 'date-long'; defaultIndex?: number; /** where the tooltip sits (px from the chart box's top: wide, phone) */ tipTop?: [number, number]; noHover?: boolean; radar?: RadarOpts; radial?: RadialVariant }
 }
 
 const MONTHS = 'January,186\nFebruary,305\nMarch,237\nApril,73\nMay,209\nJune,214'
 const TWO = 'January,186,80\nFebruary,305,200\nMarch,237,120\nApril,73,190\nMay,209,130\nJune,214,140'
 const BROWSERS = 'chrome,275\nsafari,200\nfirefox,187\nedge,173\nother,90'
-const TIP = '2024-07-15,450,300\n2024-07-16,380,420\n2024-07-17,520,120\n2024-07-18,140,550\n2024-07-19,600,350\n2024-07-20,480,400'
+const TIP = '2024-07-14,450,300\n2024-07-15,380,420\n2024-07-16,520,120\n2024-07-17,140,550\n2024-07-18,600,350\n2024-07-19,480,400'
 const FOOT = { line1: 'Trending up by 5.2% this month', line2: 'Showing total visitors for the last 6 months' }
 
 /** The pilots and the demos built so far. */
@@ -98,19 +100,21 @@ export const ROWS: Row[] = [
   { name: 'chart-area-axes', type: 'area', card: { title: 'Area Chart - Axes', description: 'Showing total visitors for the last 6 months', line1: FOOT.line1, line2: 'January - June 2024' }, footer: 'icon-centre', data: TWO, names: ['Desktop', 'Mobile'], tick: 'slice3', aria: 'Stacked area chart of desktop and mobile', opts: { stack: 'stack', areaOrder: [1, 0], tipOrder: [1, 0], yAxis: 3, margin: { t: 0, r: 12, b: 0, l: 40 } } },
   { name: 'chart-bar-interactive', type: 'interactive', card: { title: 'Bar Chart - Interactive', description: 'Showing total visitors for the last 3 months' }, data: INTERACTIVE_DATA, names: ['Desktop', 'Mobile'], aria: 'Bar chart', opts: {} },
   { name: 'chart-line-interactive', type: 'interactive', card: { title: 'Line Chart - Interactive', description: 'Showing total visitors for the last 3 months' }, data: INTERACTIVE_DATA, names: ['Desktop', 'Mobile'], aria: 'Line chart', opts: { interactive: 'line' } },
+  { name: 'chart-area-interactive', type: 'interactive', card: { title: 'Area Chart - Interactive', description: 'Showing total visitors for the last 3 months' }, data: INTERACTIVE_DATA, names: ['Desktop', 'Mobile'], aria: 'Area chart', opts: { interactive: 'area' } },
+  { name: 'chart-pie-interactive', type: 'interactivepie', card: { title: 'Pie Chart - Interactive', description: 'January - June 2024' }, data: PIE_MONTHS, names: ['Visitors'], aria: 'Donut chart of visitors by month', opts: {} },
   ...RADAR_ROWS,
   ...RADIAL_ROWS,
 ]
 
 const AREA_MARGIN = { t: 0, r: 12, b: 0, l: 12 }
 const BAR_MARGIN = { t: 5, r: 5, b: 5, l: 5 }
-/** The weekday the site's own browser showed for an ISO date: `new Date("2024-07-15").toLocaleDateString("en-US", { weekday: "short" })` is UTC midnight shown west of UTC, the day before. */
-const weekday = (iso: string) => { const t = Date.parse(`${iso}T00:00:00Z`); return Number.isFinite(t) ? ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'][new Date(t).getUTCDay()] : iso }
+/** The weekday of an ISO date as typed (the demos' rows are typed a day before shadcn's source, whose captures were read in New York: see `dayLabel`). */
+const weekday = (iso: string) => { const t = Date.parse(`${iso}T00:00:00Z`); return Number.isFinite(t) ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(t).getUTCDay()] : iso }
 const axisLabel = (row: Row, l: string) => (row.tick === 'capital' ? l[0].toUpperCase() + l.slice(1) : row.tick === 'slice3' ? l.slice(0, 3) : row.tick === 'weekday' ? weekday(l) : l)
 const fmt = (n: number) => n.toLocaleString('en-US')
 
-/** The date as the site's browser wrote it: a UTC midnight shown west of UTC is the day before (see `weekday`). */
-const dateLong = (iso: string) => { const t = Date.parse(`${iso}T00:00:00Z`); return Number.isFinite(t) ? new Date(t - 864e5).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : iso }
+/** The date as typed, in long form. */
+const dateLong = (iso: string) => { const t = Date.parse(`${iso}T00:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : iso }
 const tips = (row: Row, d: ChartData): Tip[] =>
   d.labels.map((l, i) => ({
     ...(row.opts?.hideLabel ? {} : { label: row.opts?.label === 'date-long' ? dateLong(l) : row.opts?.label ?? l }),
@@ -173,7 +177,9 @@ const yTexts = (n: number, d: ChartData, stacked: boolean): string[] => {
 const SERIES = (row: Row) => row.names
 
 function tree(row: Row, d: ChartData, text: string, tableHidden = true, was?: { title: string; description: string; active: number }): Node {
-  if (row.type === 'interactive') return interactiveCard({ kind: row.opts?.interactive ?? 'bar', title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, names: row.names, d, text, tableHidden, active: was?.active ?? 0 })
+  if (row.type === 'interactivepie') return pieInteractiveCard({ title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, d, text, tableHidden, active: Math.min(was?.active ?? 0, d.labels.length - 1) })
+  if (row.type === 'interactive' && row.opts?.interactive === 'area') return areaInteractiveCard({ title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, names: row.names, d, text, tableHidden, active: was?.active ?? 0 })
+  if (row.type === 'interactive') return interactiveCard({ kind: row.opts?.interactive === 'line' ? 'line' : 'bar', title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, names: row.names, d, text, tableHidden, active: was?.active ?? 0 })
   const f = row.footer
   const t = { ...row.card, ...(f ? { line1: row.card.line1 ?? '', line2: row.card.line2 ?? '' } : {}) }
   return card(f ? (t as CardText) : { title: t.title, description: t.description }, [...chart(row, d), dataNode(text), dataTable(d, SERIES(row), tableHidden)], { centred: f === 'centre', top: f === 'icon-top', ...(row.headPad ? { headPad: row.headPad } : {}), ...(row.footPad ? { footPad: row.footPad } : {}) })
@@ -188,11 +194,15 @@ const dataFn = (row: Row, fallback: ChartData): SettingFn => ({
   apply: (root, value) => {
     const { data, text } = parseData(fromRuns(value), row.type, fallback, !!row.opts?.signed, row.opts?.series)
     const was = body(root).find((n) => has(n, 'datatable')) ?? deep(root, 'datatable')
-    if (row.type === 'interactive') {
+    if (row.type === 'interactive' || row.type === 'interactivepie') {
       // the title and description are the person's, the state is the series chosen at first: kept; the totals in the buttons, the drawings and the labels follow the data
       const words = (id: string) => ((deep(root, id)?.props as { runs?: { text?: string }[] } | undefined)?.runs ?? []).map((r) => r.text ?? '').join('')
-      const rebuilt = tree(row, data, text, was ? !!was.style?.base?.hidden : true, { title: words('title'), description: words('description'), active: root.state?.[0]?.initial === 't2' ? 1 : 0 })
-      root.children = named(root, rebuilt.children!)
+      const rebuilt = tree(row, data, text, was ? !!was.style?.base?.hidden : true, { title: words('title'), description: words('description'), active: row.opts?.interactive === 'area' ? Math.max(0, RANGES.findIndex((r) => r.key === root.state?.[0]?.initial)) : Number(String(root.state?.[0]?.initial).slice(1)) - (row.type === 'interactive' ? 1 : 0) })
+      // the months are the data's: the state follows them, and a button that opens a layer names it by id
+      const pre = root.id.includes('.') || root.id === 'root' ? '' : `${root.id}.`
+      const walk = (nd: Node): Node => ({ ...nd, id: `${pre}${nd.id}`, ...(pre && nd.props && 'opens' in nd.props ? { props: { ...nd.props, opens: `${pre}${(nd.props as { opens: string }).opens}` } } : {}), ...(nd.children ? { children: nd.children.map(walk) } : {}) } as Node)
+      root.children = rebuilt.children!.map(walk)
+      root.state = rebuilt.state
       return root
     }
     const rebuilt = tree(row, data, text, was ? !!was.style?.base?.hidden : true)
@@ -202,8 +212,10 @@ const dataFn = (row: Row, fallback: ChartData): SettingFn => ({
   },
 })
 
-const interactiveGuide = (row: Row) => `shadcn's ${row.name}: Desktop and Mobile over up to 120 days. The two header buttons are tabs (arrow keys move, the chosen one is announced as selected) and choose which series the ${row.opts?.interactive === 'line' ? 'line' : 'bars'} draw; \`active\` picks the first. One day a line: date, desktop, mobile (2024-04-01 reads Mar 31, as on the site; no thousands separator). No hover tooltip (gap chart-hover-long): every number is in the data table (setting \`table\`).`
-const guideOf = (row: Row) => (row.type === 'interactive' ? interactiveGuide(row) : `shadcn's ${row.name}. ${DATA_RULE}${row.opts?.signed ? ' This chart keeps negative values: bars go under the zero line.' : ''}`.slice(0, 500))
+const areaGuide = "shadcn's chart-area-interactive: Desktop and Mobile stacked over up to 120 days. From 640 px of card the Select chooses the last 90, 30 or 7 days (a menu of buttons: gap chart-interactive-select); `active` picks the range at first. One day a line: date, desktop, mobile (dates as typed). No hover tooltip (gap chart-hover-long): every number is in the data table (setting `table`). With another chart on the page the css passes 16,000 B: set limits.css to 22000."
+const interactiveGuide = (row: Row) => row.opts?.interactive === 'area' ? areaGuide : `shadcn's ${row.name}: Desktop and Mobile over up to 120 days. The two header buttons are tabs (arrow keys move, the chosen one is announced as selected) and choose which series the ${row.opts?.interactive === 'line' ? 'line' : 'bars'} draw; \`active\` picks the first. One day a line: date, desktop, mobile (dates as typed; no thousands separator). No hover tooltip (gap chart-hover-long): every number is in the data table (setting \`table\`). With another chart on the page the css passes 16,000 B: set limits.css to 22000.`
+const PIE_GUIDE = "shadcn's chart-pie-interactive: a donut of up to six rows (month,value). The Select under the title chooses the month: its sector stands out with a ring and the centre says its number (a menu of buttons: gap chart-interactive-select); `active` picks the first. The wedges sweep in once. No hover tooltip (gap chart-hover-polar): the numbers are in the data table (`table`). With another chart on the page set limits.css to 22000."
+const guideOf = (row: Row) => (row.type === 'interactivepie' ? PIE_GUIDE : row.type === 'interactive' ? interactiveGuide(row) : `shadcn's ${row.name}. ${DATA_RULE}${row.opts?.signed ? ' This chart keeps negative values: bars go under the zero line.' : ''}`.slice(0, 500))
 
 export function chartBlock(row: Row): BlockDef {
   const fallback = parseData(row.data, row.type, { labels: ['A', 'B', 'C'], values: [[1, 2, 3]] }, !!row.opts?.signed, row.opts?.series).data
@@ -213,7 +225,8 @@ export function chartBlock(row: Row): BlockDef {
     { key: 'description', label: 'Description', type: 'text', actions: [{ do: 'set', path: 'description.props.runs' }] },
     { key: 'data', label: `Data (${LIMITS[row.type].min}+ rows: label,value per line; 1,200 is two values)`, type: 'textarea', fn: `${id}.data` },
     tableSetting,
-    ...(row.type === 'interactive' ? [{ key: 'active', label: 'Series shown first', type: 'select' as const, options: [{ label: row.names[0], value: 'first' }, { label: row.names[1], value: 'second' }], actions: [{ do: 'choose' as const, options: chooseOf({ first: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't1' }] }, second: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't2' }] } }), default: 'first' }] }] : []),
+    ...(row.type === 'interactivepie' ? [{ key: 'active', label: 'Month chosen first', type: 'select' as const, options: [1, 2, 3, 4, 5, 6].map((i) => ({ label: `Row ${i}`, value: `row${i}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`row${i}`, { '$root.state': [{ name: 'month', values: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'], initial: `m${i - 1}` }] }]))), default: 'row1' }] }] : []),
+    ...(row.opts?.interactive === 'area' ? [{ key: 'active', label: 'Days shown first', type: 'select' as const, options: RANGES.map((r, i) => ({ label: r.label, value: `r${i + 1}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries(RANGES.map((r, i) => [`r${i + 1}`, { '$root.state': [{ name: 'range', values: RANGES.map((x) => x.key), initial: r.key }] }]))), default: 'r1' }] }] : row.type === 'interactive' ? [{ key: 'active', label: 'Series shown first', type: 'select' as const, options: [{ label: row.names[0], value: 'first' }, { label: row.names[1], value: 'second' }], actions: [{ do: 'choose' as const, options: chooseOf({ first: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't1' }] }, second: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't2' }] } }), default: 'first' }] }] : []),
   ]
   return { id, version: 1, name: row.card.title, category: 'content', guide: guideOf(row), looks: [{ id: 'default', name: 'Default', tree: tree(row, fallback, parseData(row.data, row.type, fallback, !!row.opts?.signed, row.opts?.series).text) }], settings }
 }
