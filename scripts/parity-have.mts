@@ -184,6 +184,7 @@ export const HAVE: Record<string, Group> = {
   'code-block-size': colOf(b('shadcn.code-block', 'default'), b('shadcn.code-block', 'small')),
   'code-block-destructive': one('shadcn.code-block', 'destructive'),
   'questionnaire-animated': one('shadcn.questionnaire', 'animated'),
+  'reasoning-duration': one('shadcn.ai.reasoning', 'duration', { title: 'Thought', duration: '12s' }),
   'trace-static': one('shadcn.trace', 'line'),
   'trace-status': colOf(...['none', 'running', 'error', 'pending'].map((status) => b('shadcn.trace', 'line', { status }))),
   'trace-description': one('shadcn.trace', 'with-description'),

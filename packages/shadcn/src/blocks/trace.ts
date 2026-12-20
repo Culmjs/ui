@@ -28,7 +28,8 @@ const status = chooseOf({
 })
 const set = (key: string, label: string, path: string | string[]): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
 
-export function traceKit(style: StyleName): BlockDef {
+/** The pieces of a style's trace, for the AI elements built from it (shadcn.ai.reasoning, .tool, .sources): the row, the line, the collapsible row (its content is the caller's) and the link row. */
+export function traceParts(style: StyleName) {
   const v = traceValues[style]
   const root = (id: string, children: Node[], extra: Partial<Node> = {}): Node => ({ id, kind: 'column', name: 'Trace', slot: {}, style: { base: { width: 'fill', gap: v.gap, color: MUTED, opacity: 1 } }, children, ...extra })
   // shadcn's trigger and link are the whole row (a button or an `a` around the line): a transparent button over the row (`absolute inset-0`, as the questionnaire's choice input) takes the click, the focus ring and the label for a screen reader
@@ -58,12 +59,13 @@ export function traceKit(style: StyleName): BlockDef {
   const ONE: Ids = { line: 'line', icon: 'icon', title: 'title', description: 'description' }
   const numbered = (n: number): Ids => ({ line: `line${n}`, icon: `icon${n}`, title: `title${n}`, description: `description${n}` })
   const single = (iconName: string, title: string, description?: string): Node => root('root', [line(ONE, iconName, title, description)])
-  const collapsible = (): Node => ({
+  type Collapsible = { icon?: string | null; title?: string; description?: string; open?: boolean; content?: Node[]; contentStyle?: NonNullable<Node['style']>['base'] }
+  const collapsible = (o: Collapsible = {}): Node => ({
     id: 'root',
     kind: 'column',
     name: 'Trace',
     slot: {},
-    state: [{ name: 'expanded', values: 'on-off', initial: 'off' }],
+    state: [{ name: 'expanded', values: 'on-off', initial: o.open ? 'on' : 'off' }],
     // the head and the content sit with no gap: the content's own margin is shadcn's space
     style: { base: { width: 'fill', gap: 0, color: MUTED, opacity: 1 } },
     children: [
@@ -74,9 +76,14 @@ export function traceKit(style: StyleName): BlockDef {
         slot: {},
         style: { base: { position: 'relative', width: 'fit', align: 'center', gap: v.triggerGap, radius: v.radius, transition: colour, ...WORD }, hover: { color: c('foreground') }, phone: { direction: 'row' } },
         children: [
-          line(ONE, 'terminal', 'Ran node --version'),
+          // `icon: null` is a line with no icon before its title (the reasoning line)
+          (() => {
+            const l = line(ONE, o.icon ?? 'terminal', o.title ?? 'Ran node --version', o.description)
+            if (o.icon === null) l.children = l.children!.filter((k) => k.id !== 'icon')
+            return l
+          })(),
           icon('chevron', 'chevron-right', { transition: { what: 'transform', ms: 150, ease: 'smooth' } }, [{ state: 'expanded', is: 'on', decl: { rotate: 90 } }]),
-          overlay('trigger', 'Ran node --version', { on: [{ on: 'click', do: { toggle: 'expanded' } }] }),
+          overlay('trigger', o.title ?? 'Ran node --version', { on: [{ on: 'click', do: { toggle: 'expanded' } }] }),
         ],
       },
       {
@@ -84,10 +91,10 @@ export function traceKit(style: StyleName): BlockDef {
         kind: 'column',
         name: 'Content',
         slot: {},
-        style: { base: { hidden: true, ...WORD, color: MUTED, margin: [v.inner.top, 0, v.inner.bottom, v.inner.left], padding: [0, v.inner.padRight, 0, v.inner.padLeft], borderLeft: { width: 1, color: c('border') } }, when: [{ state: 'expanded', is: 'on', decl: { hidden: false } }] },
+        style: { base: { hidden: true, ...WORD, color: MUTED, margin: [v.inner.top, 0, v.inner.bottom, v.inner.left], padding: [0, v.inner.padRight, 0, v.inner.padLeft], borderLeft: { width: 1, color: c('border') }, ...o.contentStyle }, when: [{ state: 'expanded', is: 'on', decl: { hidden: false } }] },
         // shadcn's panel slides its height in `slideMs` on Tailwind's default curve. Core's `details` opening slide cannot draw this row (the summary is text and one trailing icon that turns 180 degrees: no leading icon, no 90 degree chevron, and `open` styles the details alone), and a state-hidden node is display: none, which never transitions: so the detail fades in over the same time, on a motion step's ease-out, the only curve besides linear and expo-out (gap trace-content-slide)
         motion: { trigger: { state: 'expanded', is: 'on' }, steps: [{ target: 'self', from: { opacity: 0 }, to: { opacity: 1 }, durationMs: v.slideMs, ease: 'ease-out' }] },
-        children: [text('detail', 'Detail', 'v24.18.0', { size: 16, lineHeight: v.inner.leading })],
+        children: o.content ?? [text('detail', 'Detail', 'v24.18.0', { size: 16, lineHeight: v.inner.leading })],
       },
     ],
   })
@@ -102,7 +109,12 @@ export function traceKit(style: StyleName): BlockDef {
     return root('root', [l])
   }
   const group = (): Node => root('root', [line(ONE, 'search', 'Searched for minimumReleaseAge'), line(numbered(2), 'file', 'Read package.json'), line(numbered(3), 'terminal', 'Ran pnpm install')])
+  return { v, root, line, overlay, collapsible, link, group, single, numbered, text, icon, ONE }
+}
+export type TraceParts = ReturnType<typeof traceParts>
 
+export function traceKit(style: StyleName): BlockDef {
+  const { single, collapsible, group, link } = traceParts(style)
   return {
     id: 'shadcn.trace',
     version: 1,

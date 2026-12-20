@@ -5,7 +5,7 @@ import type { Node } from '@culmjs/core'
 // Core's icon table has home, search, settings and code (compile/icons.ts, lucide's own paths); the others are lucide's current markup (bold, italic, underline, bookmark, app-window). A button's own icon is 1em (14 px beside a 14 px word), shadcn's svg is size-4 (16 px), so the icon is a shape.
 // Where a line has round caps in lucide (italic, underline, code, app-window) the shape is the filled outline of the stroke instead (`filled`): a shape's stroke has butt caps. `svg` is the markup inside lucide's <svg> (the reference pages use it as it is), `d` the same geometry as one path for the shape. A shape's stroke has butt caps and miter joins where lucide's are round (a shape has no cap or join setting; a stroked point at each open end is dropped by Chrome, and a filled disc there leaves 13 px over where round caps leave 6: measured on the italic): gap icon-caps.
 /** The outline of a line `(x1, y1)` to `(x2, y2)` stroked 2 wide with round caps, as a path to fill: a stadium. */
-const stadium = (x1: number, y1: number, x2: number, y2: number) => {
+export const stadium = (x1: number, y1: number, x2: number, y2: number) => {
   const l = Math.hypot(x2 - x1, y2 - y1)
   const nx = -(y2 - y1) / l
   const ny = (x2 - x1) / l

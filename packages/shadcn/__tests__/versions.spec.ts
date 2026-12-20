@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { createRegistry, insertBlock } from '@culmjs/core'
-import ui, { makePlugin } from '../src/index.ts'
+import ui, { COMPOSED, makePlugin } from '../src/index.ts'
 import { STYLES, type StyleName } from '../src/styles/index.ts'
 import { TREES } from './style-digests.ts'
 
@@ -25,6 +25,12 @@ const digest = (id: string, reg = registry) => {
 // add a README Migration line, and record the new digest here.
 const RECORDED: Record<string, [number, string]> = {
   'shadcn.accordion': [4, '07d14b25b138'],
+  'shadcn.ai.checkpoint': [1, 'd1cdfc0d26bb'],
+  'shadcn.ai.confirmation': [1, '54ed7eaa4e03'],
+  'shadcn.ai.reasoning': [1, '4f301185e237'],
+  'shadcn.ai.sources': [1, '5019ad658a14'],
+  'shadcn.ai.suggestion': [1, 'c06ccfcd8444'],
+  'shadcn.ai.tool': [1, 'aa7eadbf05c6'],
   'shadcn.alert': [1, '97f91d7f571c'],
   'shadcn.alert-dialog': [4, '557b0fa7e34d'],
   'shadcn.aspect-ratio': [1, '123c1c74a435'],
@@ -139,6 +145,6 @@ for (const style of STYLES.filter((s): s is Exclude<StyleName, 'new-york'> => s 
   test(`${style}: a block not converted to styles is the New York tree (same digest)`, () => {
     const reg2 = createRegistry()
     reg2.use(plugin)
-    for (const b of ui.blocks ?? []) if (!(b.id in TREES[style])) assert.equal(digest(b.id, reg2), digest(b.id), b.id)
+    for (const b of ui.blocks ?? []) if (!(b.id in TREES[style]) && !COMPOSED.includes(b.id)) assert.equal(digest(b.id, reg2), digest(b.id), b.id)
   })
 }

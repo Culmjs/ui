@@ -57,6 +57,12 @@ import { groupSettingFns, toggleGroup, toggleGroupKit } from './blocks/toggle-gr
 import { sonner, sonnerKit } from './blocks/sonner.ts'
 import { toast, toastKit } from './blocks/toast.ts'
 import { traceBlock, traceKit } from './blocks/trace.ts'
+import { checkpointBlock, checkpointKit } from './blocks/ai-checkpoint.ts'
+import { confirmationBlock, confirmationKit } from './blocks/ai-confirmation.ts'
+import { reasoningBlock, reasoningKit } from './blocks/ai-reasoning.ts'
+import { sourcesBlock, sourcesKit } from './blocks/ai-sources.ts'
+import { suggestionBlock, suggestionKit } from './blocks/ai-suggestion.ts'
+import { toolBlock, toolKit } from './blocks/ai-tool.ts'
 import { typography, typographyKit } from './blocks/typography.ts'
 import type { StyleName } from './styles/index.ts'
 import { palette } from './palette.ts'
@@ -65,7 +71,7 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -134,14 +140,26 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.toggle-group': toggleGroupKit(style),
       }
 
+/** The AI elements (shadcn.ai.*) in a style: compositions of converted blocks (trace, marker, item, button, code-block), so they take the style from those kits and have no table or reference page of their own per style. Not CONVERTED, and not NOT_YET: they differ per style. */
+const composedIn = (style: StyleName): Record<string, BlockDef> => ({
+  'shadcn.ai.checkpoint': checkpointKit(style),
+  'shadcn.ai.confirmation': confirmationKit(style),
+  'shadcn.ai.reasoning': reasoningKit(style),
+  'shadcn.ai.sources': sourcesKit(style),
+  'shadcn.ai.suggestion': suggestionKit(style),
+  'shadcn.ai.tool': toolKit(style),
+})
+/** The ids of `composedIn`. */
+export const COMPOSED: readonly string[] = Object.keys(composedIn('nova'))
+
 /** The blocks converted to style tables (src/styles/): each is built per style, and has a reference page, an exact spec and a digest in every style but New York (`__tests__/styles.spec.ts` checks the files). */
 export const CONVERTED: readonly string[] = Object.keys(inStyle('nova'))
 /** The blocks still the New York ones in every style, so the fan-out can see what is left. */
-export const NOT_YET: readonly string[] = BLOCKS.map((b) => b.id).filter((id) => !CONVERTED.includes(id))
+export const NOT_YET: readonly string[] = BLOCKS.map((b) => b.id).filter((id) => !CONVERTED.includes(id) && !COMPOSED.includes(id))
 
 /** The Culm UI kit in one shadcn style: components as blocks. Data only, no functions. A site registers one style; block ids stay `shadcn.<name>`. */
 export function makePlugin(style: StyleName = 'new-york'): Plugin {
-  const own = inStyle(style)
+  const own = { ...inStyle(style), ...composedIn(style) }
   return {
     name: '@culmjs/ui-shadcn',
     version: 1,
@@ -269,6 +287,11 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('overlap', 'shadcn.trace', 'chevron', 'icon', 'line', 'link', 'title', 'trigger'),
       ...[1, 2, 3].flatMap((k) => allowParts('overlap', 'shadcn.questionnaire', `c1${k}b`, `c1${k}i`, `c1${k}l`)),
       ...[1, 2, 3].flatMap((k) => allowParts('stretched-button', 'shadcn.questionnaire', `c1${k}b`)),
+      // the AI elements (pilot): shadcn's Restore is the xs button (24 px), Deny and Approve the sm button (32 px) and each suggestion the sm button (32 px), all under the 44 px tap target (shadcn's own sizes); a row's transparent trigger and its chevron lie over the row's line (shadcn's `absolute inset-0` trigger)
+      ...allowParts('tap-target', 'shadcn.ai.checkpoint', 'restore'),
+      ...allowParts('tap-target', 'shadcn.ai.confirmation', 'deny', 'approve'),
+      ...allowParts('tap-target', 'shadcn.ai.suggestion', 's1', 's2', 's3', 's4', 's5', 's6'),
+      ...['reasoning', 'tool', 'sources'].flatMap((b) => allowParts('overlap', `shadcn.ai.${b}`, 'chevron', 'line', 'trigger')),
     ],
     blocks: BLOCKS.map((b) => own[b.id] ?? b),
   }

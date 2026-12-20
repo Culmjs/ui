@@ -78,7 +78,7 @@ for (const r of rows) {
     if (!r.kitId || !block) continue // a theme or an icon library: no block to show
     const look = block.looks.find((l) => l.id === r.look)?.id ?? (r.kitId === 'shadcn.hover-card' && block.looks.some((l) => l.id === 'bottom-start') ? 'bottom-start' : block.looks[0].id)
     nearest.set(r, r.look ? `${r.kitId} · ${look}` : r.kitId)
-    frameOf.set(r, frameFor(`near-${r.kitId.replace('shadcn.', '')}-${look}`, { group: 'column', parts: [{ block: r.kitId, look }] }))
+    frameOf.set(r, frameFor(`near-${r.kitId.replace('shadcn.', '').replace(/\./g, '-')}-${look}`, { group: 'column', parts: [{ block: r.kitId, look }] }))
   }
 }
 for (const name of Object.keys(HAVE)) if (!rows.some((r) => r.status === 'have' && r.kind !== 'theme' && r.shadcn === name)) throw new Error(`scripts/parity-have.mts holds "${name}", which names.json does not mark have`)

@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { buildGallery, unparsed as galleryUnparsed } from './build-gallery.mjs'
 import * as Docs from './build-docs.mjs'
 import * as Reg from './build-registry.mjs'
-import { KIT_FOR, PREVIEWS, KIT_ONLY } from './rules.mjs'
+import { KIT_FOR, AI_KIT_FOR, PREVIEWS, KIT_ONLY } from './rules.mjs'
 import { stylesBuilt } from './styles-built.mjs'
 
 const NAMES_OUT = path.join(KIT_ROOT, 'packages/shadcn/parity/names.json')
@@ -199,7 +199,7 @@ function classifyPreview(c, section, pv) {
   const attrs = Object.fromEntries(pv.flavours.filter((f) => Object.keys(pv.byFlavour[f].attrs).length).map((f) => [f, pv.byFlavour[f].attrs]))
   const base = { shadcn: pv.name, kind: 'preview', section, page: slug, order: pv.order, heading: pv.heading, flavours: pv.flavours, onlyIn: pv.onlyIn, styleNames, attrs, uses: pv.uses, ...cov, usesDifferByFlavour: pv.usesDifferByFlavour }
   const fn = flavourNote(pv)
-  if (section === 'components' && kitIds) {
+  if ((section === 'components' && kitIds) || (section === 'ai-elements' && AI_KIT_FOR[slug] && PREVIEWS[pv.name])) {
     const cur = PREVIEWS[pv.name]
     if (cur) return { ...base, kitId: cur.kitId, status: cur.status, look: cur.look ?? null, settings: cur.settings ?? null, note: (cur.note ?? '') + (cur.note ? '' : '') + (pv.usesDifferByFlavour ? ' The base and aria examples import different ui from the radix one; this status was judged on the radix example.' : ''), ...(cur.status === 'have' ? { kitStatus: readmeStatus[cur.kitId]?.status ?? null } : {}) }
     let n
@@ -226,7 +226,12 @@ for (const [section, list] of [['components', components], ['ai-elements', aiEle
     for (const r of pvRows) counts[r.status]++
     const kitIds = section === 'components' ? KIT_FOR[c.slug] : null
     let status, kitId, n
-    if (section === 'ai-elements') {
+    if (section === 'ai-elements' && AI_KIT_FOR[c.slug]) {
+      kitId = AI_KIT_FOR[c.slug][0]
+      const first = pvRows[0]
+      status = first?.status === 'have' ? 'have' : 'partial'
+      n = `an AI Element is a composition: ${kitId} draws it in one piece; ${counts.have} of ${pvRows.length} previews drawn today; first preview ${first?.shadcn} is ${first?.status}`
+    } else if (section === 'ai-elements') {
       kitId = `shadcn.ai.${c.slug}`
       const used = uniq(pvRows.flatMap((r) => r.uses))
       const cov = coverage(used)

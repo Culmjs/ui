@@ -96,6 +96,8 @@ export function cellSuite(
     const sel = `main > div > :nth-child(${c.at ?? i + 1})`
     const states = c.states ?? ['rest']
     test(`${style} ${c.block} ${c.name} matches shadcn in ${states.length === 1 ? 'its rest cell' : 'every cell'}`, { timeout: 240_000 }, async (t) => {
+      // CULM_SHEETS=<dir>: each cell's shots go to <dir>/<page>/<cell>/ (the gate's CULM_DUMP), where ai-sheets.py puts the two side by side
+      if (process.env.CULM_SHEETS) process.env.CULM_DUMP = `${process.env.CULM_SHEETS}/${o.page}/${c.name.replace(/[^a-z0-9]+/gi, '-')}`
       const cells = await gate({
         reference: withCss(reference, o.refCss ?? ''),
         culm: withCss(culm, o.culmCss ?? ''),

@@ -1,0 +1,176 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import { openPage, type Page } from '@culmjs/ui-base'
+import { makePlugin } from '../src/index.ts'
+import type { StyleName } from '../src/styles/index.ts'
+
+// The AI elements (shadcn.ai.*) in a browser: by mouse and by keyboard, and what moves (the chevron turn, the content's fade, the running title's shimmer, a button's hover ease), part-way, in all three styles.
+// A part-way value is read at a fixed time (the page's clock crawls, every animation is paused `at` ms into its cycle), never by catching a frame (style-opening-n5.spec.ts, the same helpers).
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const STYLES = ['new-york', 'nova', 'rhea'] as const
+
+async function withPage(style: StyleName, block: string, look: string, run: (page: Page) => Promise<void>) {
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const site = emptySite('Ada', plugin.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  site.centreMaxWidth = true
+  const r = insertBlock(registry, block, look, 'b1')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  site.pages[0].root.children = [r.root]
+  const compiled = compilePage(site, 'home', { registry })
+  assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled.problems))
+  const dir = await mkdtemp(join(tmpdir(), 'culm-ai-'))
+  await writeFile(join(dir, 'page.html'), compiled.html)
+  const page = await openPage(pathToFileURL(join(dir, 'page.html')).href, 800, 600)
+  try {
+    await page.eval('document.fonts.ready.then(() => true)')
+    // the edge fade of a scroller (core's `edgeFade`) is two scroll-timeline animations that never end: leave them out of every wait
+    await page.eval(`(() => { window.A = () => document.getAnimations().filter((a) => !/^s-ef-/.test(a.animationName || '')); return true })()`)
+    await run(page)
+  } finally {
+    await page.close()
+    await rm(dir, { recursive: true, force: true })
+  }
+}
+const frozen = async (page: Page, act: string, read: string, at = 100, ready = 'A().length > 0') => {
+  await page.send('Animation.enable')
+  await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
+  try {
+    await page.eval(`(() => { ${act}; return true })()`)
+    for (let i = 0; i < 200 && !(await page.eval<boolean>(`!!(${ready})`)); i++) await wait(25)
+    return await page.eval<{ n: number; v: any }>(`(() => { const all = A(); for (const a of all) { a.pause(); a.currentTime = ${at} } return { n: all.length, v: (${read}) } })()`)
+  } finally {
+    await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
+  }
+}
+const settle = async (page: Page) => {
+  await page.eval(`(() => { for (const a of A()) a.play(); return true })()`)
+  for (let i = 0; i < 400 && (await page.eval<number>('A().length')) > 0; i++) await wait(25)
+}
+const strictly = (v: number, lo: number, hi: number, what: string) => assert.ok(v > lo + 0.02 * Math.abs(hi - lo) && v < hi - 0.02 * Math.abs(hi - lo), `${what}: ${v} is not part-way between ${lo} and ${hi}`)
+/** A real key press: key down, the character, key up (a button answers Enter on the key, Space on its release). */
+const press = async (page: Page, key: 'Enter' | ' ') => {
+  const code = key === ' ' ? 'Space' : 'Enter'
+  const vk = key === ' ' ? 32 : 13
+  const text = key === ' ' ? ' ' : '\r'
+  await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: vk, text })
+  await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk })
+}
+const text = (page: Page) => page.eval<string>('document.body.innerText')
+const CHEVRON = `[...document.querySelectorAll('*')].find((e) => getComputedStyle(e).transitionProperty.includes('transform'))`
+const TURN = `(() => { const m = new DOMMatrix(getComputedStyle(${CHEVRON}).transform); return Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI) })()`
+
+// block, look, a word only the opened content shows
+const ROWS: [string, string, string][] = [
+  ['shadcn.ai.reasoning', 'thought', 'The deploy log has three phases'],
+  ['shadcn.ai.reasoning', 'duration', 'The deploy log has three phases'],
+  ['shadcn.ai.tool', 'ran', 'On branch main'],
+  ['shadcn.ai.tool', 'failed', 'command not found'],
+  ['shadcn.ai.sources', 'sources', 'create-astro'],
+]
+for (const style of STYLES)
+  for (const [block, look, word] of ROWS)
+    test(`${style} ${block} ${look}: closed as inserted; a click opens it, Enter and Space close and open it from the keyboard, Tab reaches the row`, { timeout: 120_000 }, async () => {
+      await withPage(style, block, look, async (page) => {
+        assert.ok(!(await text(page)).includes(word), 'closed: the content is not on the page')
+        const box = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector('button').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+        await page.click(box.x, box.y)
+        await settle(page)
+        assert.ok((await text(page)).includes(word), 'a click opens it')
+        assert.equal(await page.eval<string>(`document.querySelector('button').parentElement.parentElement.dataset.sOn || ''`).catch(() => ''), '')
+        await page.focusVisible('button')
+        assert.equal(await page.eval<string>('document.activeElement.tagName'), 'BUTTON', 'Tab reaches the row')
+        await press(page, 'Enter')
+        await settle(page)
+        assert.ok(!(await text(page)).includes(word), 'Enter closes it')
+        await press(page, ' ')
+        await settle(page)
+        assert.ok((await text(page)).includes(word), 'Space opens it again')
+      })
+    })
+
+for (const style of STYLES) {
+  test(`${style} ai rows: the chevron turns to 90 degrees in 150 ms on Tailwind's curve (part-way at 75 ms), the content fades in over 200 ms (part-way at 100 ms), reduced motion is at once`, { timeout: 180_000 }, async () => {
+    for (const [block, look] of [['shadcn.ai.reasoning', 'thought'], ['shadcn.ai.tool', 'ran'], ['shadcn.ai.sources', 'sources']])
+      await withPage(style, block, look, async (page) => {
+        const t = await page.eval<{ d: string; f: string }>(`(() => { const c = getComputedStyle(${CHEVRON}); return { d: c.transitionDuration, f: c.transitionTimingFunction } })()`)
+        assert.equal(t.d, '0.15s', `${block} ${look}`)
+        assert.equal(t.f, 'cubic-bezier(0.4, 0, 0.2, 1)', "Tailwind's default curve")
+        assert.ok((await page.eval<number>(TURN)) < 0.5, 'closed: the chevron points right')
+        const turning = await frozen(page, `document.querySelector('button').click()`, TURN, 75)
+        strictly(turning.v, 0, 90, `${block} ${look}: the chevron, 75 ms into opening`)
+        await settle(page)
+        const fade = `(() => { const a = A().find((x) => x.animationName); return a ? { ms: a.effect.getTiming().duration, o: Number(getComputedStyle(a.effect.target).opacity) } : null })()`
+        await page.eval(`(() => { document.querySelector('button').click(); return true })()`) // closed again
+        await settle(page)
+        const opening = await frozen(page, `document.querySelector('button').click()`, fade, 100, `A().some((x) => x.animationName)`)
+        assert.ok(opening.v, 'the content animates')
+        assert.equal(opening.v.ms, 200)
+        strictly(opening.v.o, 0, 1, `${block} ${look}: the content, 100 ms into opening`)
+        await settle(page)
+        await page.eval(`(() => { window.__chevron = ${CHEVRON}; return true })()`)
+        await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+        await page.eval(`(() => { document.querySelector('button').click(); return true })()`)
+        assert.ok((await page.eval<number>(`(() => { const m = new DOMMatrix(getComputedStyle(window.__chevron).transform); return Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI) })()`)) < 0.5, 'reduced motion closes at once')
+      })
+  })
+  test(`${style} ai running lines: the title shimmers (2 s, linear, forever), is part-way at 1 s, and stops under reduced motion`, { timeout: 120_000 }, async () => {
+    for (const [block, look] of [['shadcn.ai.tool', 'running'], ['shadcn.ai.reasoning', 'thinking']])
+      await withPage(style, block, look, async (page) => {
+        const TITLE = `[...document.querySelectorAll('*')].find((e) => getComputedStyle(e).animationName.includes('shimmer') || getComputedStyle(e).animationName.includes('tw-'))`
+        const t = await page.eval<{ n: string; d: string; f: string; i: string }>(`(() => { const c = getComputedStyle(${TITLE}); return { n: c.animationName, d: c.animationDuration, f: c.animationTimingFunction, i: c.animationIterationCount } })()`)
+        assert.equal(t.d, '2s', `${block} ${look}`)
+        assert.equal(t.f, 'linear')
+        assert.equal(t.i, 'infinite')
+        const at0 = await frozen(page, '', `getComputedStyle(${TITLE}).backgroundPositionX`, 0)
+        const at1 = await frozen(page, '', `getComputedStyle(${TITLE}).backgroundPositionX`, 1000)
+        assert.notEqual(at0.v, at1.v, 'the highlight moves along the title')
+        await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+        assert.equal(await page.eval<string>(`(() => { const e = [...document.querySelectorAll('*')].find((x) => /shimmer|tw-/.test(x.className || '') || getComputedStyle(x).backgroundClip === 'text'); return e ? getComputedStyle(e).animationName : 'none' })()`), 'none', 'reduced motion: no shimmer')
+      })
+  })
+  test(`${style} ai buttons: Deny, Approve, Restore and the suggestions are buttons that Tab reaches in order, ease their hover over 150 ms (part-way at 75 ms) and do nothing when pressed`, { timeout: 180_000 }, async () => {
+    for (const [block, look, count] of [['shadcn.ai.checkpoint', 'checkpoint', 1], ['shadcn.ai.confirmation', 'confirmation', 2], ['shadcn.ai.suggestion', 'row', 6]] as const)
+      await withPage(style, block, look, async (page) => {
+        await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
+        assert.equal(await page.eval<number>(`document.querySelectorAll('button').length`), count)
+        assert.equal(await page.eval<string>(`[...document.querySelectorAll('button')].map((b) => b.type).join()`), Array(count).fill('button').join())
+        const c = await page.eval<{ d: string; f: string }>(`(() => { const s = getComputedStyle(document.querySelector('button')); return { d: s.transitionDuration, f: s.transitionTimingFunction } })()`)
+        assert.equal(c.d, '0.15s')
+        assert.equal(c.f, 'cubic-bezier(0.4, 0, 0.2, 1)')
+        const before = await page.eval<string>('location.href + document.body.innerText.length')
+        const order: string[] = []
+        for (let i = 0; i < count; i++) {
+          await page.key('Tab', 'Tab', 9)
+          order.push(await page.eval<string>('document.activeElement.textContent.trim()'))
+        }
+        assert.equal(new Set(order).size, count, `Tab visits each button once: ${order}`)
+        await press(page, 'Enter')
+        await press(page, ' ')
+        assert.equal(await page.eval<string>('location.href + document.body.innerText.length'), before, 'pressing a button as inserted changes nothing')
+        // Tab scrolled the suggestion row to its last button: put the first back in view before the pointer goes to it
+        await page.eval(`(() => { document.querySelector('button').parentElement.scrollLeft = 0; return true })()`)
+        const box = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector('button').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+        const READ = `getComputedStyle(document.querySelector('button')).backgroundColor`
+        await page.hover(1, 1)
+        await settle(page)
+        const start = await page.eval<string>(READ)
+        await page.send('Animation.enable')
+        await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
+        await page.hover(box.x, box.y)
+        for (let i = 0; i < 200 && !(await page.eval<boolean>('A().length > 0')); i++) await wait(25)
+        const mid = await page.eval<string>(`(() => { for (const a of A()) { a.pause(); a.currentTime = 75 } return ${READ} })()`)
+        await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
+        await settle(page)
+        const end = await page.eval<string>(READ)
+        assert.notEqual(start, end, `${block}: hover changes the button`)
+        assert.ok(mid !== start && mid !== end, `${block}: 75 ms in the button is ${mid}, between ${start} and ${end}`)
+      })
+  })
+}

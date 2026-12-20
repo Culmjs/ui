@@ -28,7 +28,8 @@ const BUILD = ['$ pnpm build', '> next build', '', '   ▲ Next.js 16.0.0', '   
 
 const set = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
 
-export function codeBlockKit(style: StyleName): BlockDef {
+/** The builder of a style's code block tree (every look is one of its calls), for the AI elements that hold one (shadcn.ai.tool). */
+export function codeBlockBuilder(style: StyleName) {
   const v = codeBlockValues[style]
   const { styleOf } = buttonKit(style)
   const runs = (lines: string[]) => lines.flatMap((l, i) => [...(i ? [{ br: true as const }] : []), { text: l === '' ? ' ' : l }])
@@ -143,6 +144,11 @@ export function codeBlockKit(style: StyleName): BlockDef {
     }
   }
 
+  return build
+}
+
+export function codeBlockKit(style: StyleName): BlockDef {
+  const build = codeBlockBuilder(style)
   const lines = (l: string[]): Line[] => l.map((text) => ({ text }))
   return {
     id: 'shadcn.code-block',

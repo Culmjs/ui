@@ -197,7 +197,7 @@ await mkdir(join(out, 'pages'), { recursive: true })
 const pageFiles: string[] = []
 const pageLinks: [string, number][] = []
 for (const b of [...cells.keys()].sort()) {
-  const short = b.replace('shadcn.', '')
+  const short = b.replace('shadcn.', '').replace(/\./g, '-')
   const pid = `p${short.replace(/[^a-z0-9]/g, '')}`
   const chunks: Cell[][] = [[]]
   let used = 0
@@ -227,7 +227,7 @@ const openCount = new Map<string, number>()
 for (const [i, [b, c, w]] of overlays.entries()) {
   const k = (openCount.get(b) ?? 0) + 1
   openCount.set(b, k)
-  const short = `${b.replace('shadcn.', '')}-open-${k}`
+  const short = `${b.replace('shadcn.', '').replace(/\./g, '-')}-open-${k}`
   const cell = { kind: 'column', id: `w${c.id}`, style: { base: { gap: 8, width: 'fill' } }, children: [label(`l${c.id}`, w), withForm(c)] }
   await writeFile(join(out, 'pages', `${short}.json`), JSON.stringify(page(`po${i}`, short, `/${short}`, [text(`po${i}h`, 'h1', [{ text: `${b} (open)` }]), cell]), null, 1))
   pageFiles.push(`${short}.json`)

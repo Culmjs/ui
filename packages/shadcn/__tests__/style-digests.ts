@@ -25,7 +25,19 @@ export const DEFINITIONS: Record<StyleName, Record<string, string>> = {
 }
 
 // W1.B: 26 Looks (was 5) and Nova's and Rhea's colours per Look: every plug-in moves, New York's with no block version bump (the blocks and their trees are untouched; a site keeps the Look it stored, so no site changes).
-export const PLUGINS: Record<StyleName, string> = { 'new-york': '6345828529cb', nova: '4e25bfe36b83', rhea: 'c76d9752e358' }
+export const PLUGINS: Record<StyleName, string> = { 'new-york': '80f1a38687ba', nova: '2153c83b0d90', rhea: 'a88692c7483e' }
+
+/** The AI elements (shadcn.ai.*, `COMPOSED`): compositions of converted blocks, so a tree and a definition per style, all at version 1 (ai-blocks.spec.ts). Re-record with `node --import tsx __tests__/style-digests.ts`. */
+export const COMPOSED_TREES: Record<StyleName, Record<string, string>> = {
+  'new-york': { 'shadcn.ai.checkpoint': 'd1cdfc0d26bb', 'shadcn.ai.confirmation': '54ed7eaa4e03', 'shadcn.ai.reasoning': '4f301185e237', 'shadcn.ai.sources': '5019ad658a14', 'shadcn.ai.suggestion': 'c06ccfcd8444', 'shadcn.ai.tool': 'aa7eadbf05c6' },
+  nova: { 'shadcn.ai.checkpoint': '13732011cb9f', 'shadcn.ai.confirmation': 'a53910b59103', 'shadcn.ai.reasoning': 'd442e4749472', 'shadcn.ai.sources': '99c1e8f2b87d', 'shadcn.ai.suggestion': '56d11e6da4a6', 'shadcn.ai.tool': '8fb7a2ec25d4' },
+  rhea: { 'shadcn.ai.checkpoint': 'd76489a71c39', 'shadcn.ai.confirmation': '42a7919b6fe6', 'shadcn.ai.reasoning': '4f301185e237', 'shadcn.ai.sources': '5019ad658a14', 'shadcn.ai.suggestion': '9e32db8bf3d8', 'shadcn.ai.tool': 'aa7eadbf05c6' },
+}
+export const COMPOSED_DEFINITIONS: Record<StyleName, Record<string, string>> = {
+  'new-york': { 'shadcn.ai.checkpoint': 'b69d18ccacbc', 'shadcn.ai.confirmation': '42178f24056e', 'shadcn.ai.reasoning': 'f35dd000ede6', 'shadcn.ai.sources': '7db73e198a64', 'shadcn.ai.suggestion': '8358943ecfa2', 'shadcn.ai.tool': 'f790c17ca33e' },
+  nova: { 'shadcn.ai.checkpoint': '9408bd7e3c47', 'shadcn.ai.confirmation': 'a0f8439d94e6', 'shadcn.ai.reasoning': '74c6adbe5456', 'shadcn.ai.sources': '3e0e31d0b325', 'shadcn.ai.suggestion': '720bca069aca', 'shadcn.ai.tool': '23e0ef29d1c4' },
+  rhea: { 'shadcn.ai.checkpoint': '794889593640', 'shadcn.ai.confirmation': '3ddcb758fd6e', 'shadcn.ai.reasoning': 'f35dd000ede6', 'shadcn.ai.sources': '7db73e198a64', 'shadcn.ai.suggestion': 'd3610e06cde0', 'shadcn.ai.tool': 'f790c17ca33e' },
+}
 
 export const sha = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 12)
 
@@ -43,9 +55,11 @@ export const treeDigest = (style: StyleName, id: string) => {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { CONVERTED } = await import('../src/index.ts')
+  const { CONVERTED, COMPOSED } = await import('../src/index.ts')
   const styles: StyleName[] = ['new-york', 'nova', 'rhea']
   console.log('DEFINITIONS', JSON.stringify(Object.fromEntries(styles.map((s) => [s, Object.fromEntries(CONVERTED.map((id) => [id, sha(makePlugin(s).blocks!.find((b) => b.id === id))]))])), null, 2))
   console.log('TREES (version: digest, per style)', JSON.stringify(Object.fromEntries(styles.filter((s) => s !== 'new-york').map((s) => [s, Object.fromEntries(CONVERTED.map((id) => [id, `${makePlugin(s).blocks!.find((b) => b.id === id)!.version}: ${treeDigest(s, id)}`]))])), null, 2))
+  console.log('COMPOSED_TREES', JSON.stringify(Object.fromEntries(styles.map((s) => [s, Object.fromEntries(COMPOSED.map((id) => [id, treeDigest(s, id)]))]))))
+  console.log('COMPOSED_DEFINITIONS', JSON.stringify(Object.fromEntries(styles.map((s) => [s, Object.fromEntries(COMPOSED.map((id) => [id, sha(makePlugin(s).blocks!.find((b) => b.id === id))]))]))))
   console.log('PLUGINS', JSON.stringify(Object.fromEntries(styles.map((s) => [s, sha(makePlugin(s))])), null, 2))
 }

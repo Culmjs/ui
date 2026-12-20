@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { createRegistry } from '@culmjs/core'
 import { existsSync } from 'node:fs'
 import type { BlockDef, Node } from '@culmjs/core'
-import ui, { CONVERTED, makePlugin, NOT_YET } from '../src/index.ts'
+import ui, { COMPOSED, CONVERTED, makePlugin, NOT_YET } from '../src/index.ts'
 import { buttonKit } from '../src/blocks/button.ts'
 import { BUTTON_SIZES, BUTTON_VARIANTS, buttonValues, type ButtonValues } from '../src/styles/button.ts'
 import { cardValues } from '../src/styles/card.ts'
@@ -15,7 +15,7 @@ const others = STYLES.filter((s): s is Exclude<StyleName, 'new-york'> => s !== '
 
 // What the fan-out reads: the converted blocks, and the ones still New York in every style.
 test('NOT_YET and the converted blocks are every block, once', () => {
-  assert.deepEqual([...CONVERTED, ...NOT_YET].sort(), (ui.blocks ?? []).map((b) => b.id).sort())
+  assert.deepEqual([...CONVERTED, ...COMPOSED, ...NOT_YET].sort(), (ui.blocks ?? []).map((b) => b.id).sort())
 })
 
 // A converted block is converted all the way: in every style but New York it has a reference page, an exact spec and a recorded digest (STYLES.md, "Converting a block").

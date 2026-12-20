@@ -58,6 +58,16 @@ export const KIT_FOR = {
   typography: ['shadcn.typography'],
 }
 
+// The AI Elements built so far (the pilot of six): the page's slug to its block. An AI Element is a composition of kit blocks and has no file in shadcn (the docs name the parts it is built from), so each block is that composition in one piece; its id is `shadcn.ai.<slug>` (own id space: `message` there is not the kit's message).
+export const AI_KIT_FOR = {
+  checkpoint: ['shadcn.ai.checkpoint'],
+  confirmation: ['shadcn.ai.confirmation'],
+  reasoning: ['shadcn.ai.reasoning'],
+  sources: ['shadcn.ai.sources'],
+  suggestion: ['shadcn.ai.suggestion'],
+  tool: ['shadcn.ai.tool'],
+}
+
 // One line per judgement. have(kitId, look, settings, note?) / partial(kitId, why).
 const have = (kitId, look, settings, note) => ({ status: 'have', kitId, look, settings, note: note ?? null })
 const partial = (kitId, note) => ({ status: 'partial', kitId, note })
@@ -66,6 +76,9 @@ const FORM = 'a control goes inside a form (core refuses one outside it)'
 // an example that is several kit blocks side by side: the blocks keep their own settings, scripts/parity-have.mts holds the arrangement (container gaps are the kit's own shadcn.field-layout values, new-york)
 const ARRANGED = 'an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit\'s field-layout values (Field 12, FieldGroup 28, FieldSet 24)'
 const TICK = "the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)"
+
+const THREAD = 'the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn'
+const LIVE = 'the demo streams; the kit draws the finished or the paused state as a look (the page is static)'
 
 export const PREVIEWS = {
   // popover, hover-card, tooltip, dropdown-menu (wave 2, lane n2): anchored popover layers (the hover card and the tooltip open on hover), so every example is judged against what the layer is, closed as the docs previews show them
@@ -382,6 +395,18 @@ export const PREVIEWS = {
   // table
   'table-demo': partial('shadcn.table', 'look full draws header, three rows, a total row and a caption; this preview has seven invoice rows: four rows must be added on <id>.tbl and every cell set'),
   'table-footer': partial('shadcn.table', 'look full draws header, three rows, a total row and a caption; this preview has seven invoice rows: four rows must be added on <id>.tbl and every cell set'),
+
+  // AI Elements (the pilot): each preview is a thread or a script of states around the element; the element is one block with looks for its states
+  'checkpoint-demo': partial('shadcn.ai.checkpoint', `${THREAD} (look checkpoint; label="Button renamed"); the Restore button does nothing as inserted`),
+  'confirmation-demo': partial('shadcn.ai.confirmation', `${LIVE}: the asking state is look confirmation (title="Run rm -rf dist?"; description="The command runs in this project."); answering swaps it for a shadcn.ai.tool line by hand`),
+  'suggestion-demo': partial('shadcn.ai.suggestion', 'the row is look row (suggestion to suggestion6); the preview also holds a prompt input (shadcn.input-group in a form: not composed here)'),
+  'reasoning-demo': partial('shadcn.ai.reasoning', `${LIVE}: thought (open it with a click; text = the demo's two paragraphs) and thinking (open, the title shimmers)`),
+  'reasoning-duration': have('shadcn.ai.reasoning', 'duration', 'title="Thought"; duration="12s"', 'the check icon is a filled outline of lucide\'s circle-check (core has no such icon)'),
+  'tool-demo': partial('shadcn.ai.tool', `${THREAD}: three rows (ran, ran, failed), each one shadcn.ai.tool block; shadcn gives them one Trace with a gap of 8`),
+  'tool-states': partial('shadcn.ai.tool', 'four rows of one Trace: ran, failed, denied and running are four blocks (looks ran, failed, denied, running); shadcn gives them one Trace with a gap of 8'),
+  'tool-sheet': partial('shadcn.ai.tool', 'a trace line opens a Sheet: the kit has no sheet'),
+  'tool-approval': partial('shadcn.ai.tool', `${LIVE}: the question is shadcn.ai.confirmation, the answered row is shadcn.ai.tool`),
+  'sources-demo': partial('shadcn.ai.sources', `${THREAD} (look sources; open it with a click; the arrow is a filled outline of lucide's arrow-up-right)`),
 
   // trace: the kit's trace has the five looks of the docs' first examples (line, with-description, collapsible, group, link) and a `status` setting; the other examples compose other AI Elements the kit does not have
   'trace-static': have('shadcn.trace', 'line', 'title="Searched for minimumReleaseAge"; icon=search'),
