@@ -1,0 +1,170 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import { openPage, type Page } from '@culmjs/ui-base'
+import { makePlugin } from '../src/index.ts'
+import type { StyleName } from '../src/styles/index.ts'
+import { refPage } from './exact-sidebar.ts'
+
+// The text test of the sidebar screens: for every visible text, placeholder and icon of a screen, in a style, light and dark, open and collapsed, the computed colour, size, weight and line height of the Culm element against the reference page's element. The pixel pins hide a wrong text colour (a title in `primary` for the sidebar's foreground is a few hundred pixels); this finds it by name.
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** Run in a page: every visible text, placeholder and icon with its computed look (colours as sRGB through a canvas, the opacity of its ancestors folded into the alpha). */
+const PROBE = `(() => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1
+  const cx = cv.getContext('2d', { willReadFrequently: true })
+  const rgba = (s, extra = 1) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = s; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], Math.round(d[3] / 255 * extra * 100) / 100] }
+  const opac = (el) => { let o = 1; for (let a = el; a; a = a.parentElement) o *= +getComputedStyle(a).opacity; return o }
+  const shown = (el) => { for (let a = el; a; a = a.parentElement) { const s = getComputedStyle(a); if (s.display === 'none' || s.visibility === 'hidden' || a.matches('[popover]:not(:popover-open), script, style')) return false } return true }
+  // the part of a box that no ancestor clips away (overflow clip, hidden or scrolling: a row below a scrolling column's fold is not on the screen)
+  const visibleRect = (el, r) => {
+    let l = r.left, t = r.top, rt = r.right, b = r.bottom
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a)
+      if (!/(clip|hidden|auto|scroll)/.test(s.overflowX + s.overflowY)) continue
+      const q = a.getBoundingClientRect()
+      if (/(clip|hidden|auto|scroll)/.test(s.overflowX)) { l = Math.max(l, q.left); rt = Math.min(rt, q.right) }
+      if (/(clip|hidden|auto|scroll)/.test(s.overflowY)) { t = Math.max(t, q.top); b = Math.min(b, q.bottom) }
+    }
+    return { w: rt - l, h: b - t, l, t }
+  }
+  const lh = (cs) => cs.lineHeight === 'normal' ? 'normal' : Math.round(parseFloat(cs.lineHeight) * 100) / 100
+  const out = []
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let n; (n = walker.nextNode()); ) {
+    const key = n.textContent.replace(/\\s+/g, ' ').trim(); if (!key) continue
+    const el = n.parentElement
+    if (!shown(el)) continue
+    const o = opac(el); if (o < 0.05) continue
+    const range = document.createRange(); range.selectNodeContents(n); const r = range.getBoundingClientRect(); if (!r.width) continue
+    const v = visibleRect(el, r); if (v.w < 2 || v.h < 2 || v.l + v.w < 0 || v.t + v.h < 0) continue
+    const cs = getComputedStyle(el)
+    const svg = el instanceof SVGElement
+    out.push({ kind: 'text', key, color: rgba(svg ? cs.fill : cs.color, o), size: parseFloat(cs.fontSize), weight: cs.fontWeight, lh: svg ? 'svg' : lh(cs) })
+  }
+  for (const i of document.querySelectorAll('input[placeholder], textarea[placeholder]')) {
+    if (!shown(i)) continue
+    const o = opac(i); const r = i.getBoundingClientRect(); if (!r.width || o < 0.05) continue
+    const cs = getComputedStyle(i), ph = getComputedStyle(i, '::placeholder')
+    out.push({ kind: 'placeholder', key: i.getAttribute('placeholder'), color: rgba(ph.color, o * (+ph.opacity || 1)), size: parseFloat(cs.fontSize), weight: cs.fontWeight, lh: lh(cs) })
+  }
+  for (const s of document.querySelectorAll('svg')) {
+    if (!shown(s)) continue
+    const o = opac(s); const r = s.getBoundingClientRect(); if (!r.width || o < 0.05) continue
+    const v = visibleRect(s, r); if (v.w < 2 || v.h < 2 || v.l + v.w < 0 || v.t + v.h < 0) continue
+    const ds = [...s.querySelectorAll('path')].map((p) => p.getAttribute('d')).join('|')
+    // only drawn strokes are icons: the kit's own fills (a box, the rail's strip) are not in the reference as svgs
+    const g = [...s.querySelectorAll('path,circle,rect,line,polyline')].find((e) => getComputedStyle(e).stroke !== 'none')
+    if (!g) continue
+    const cs = getComputedStyle(g)
+    const vb = (s.getAttribute('viewBox') || '0 0 24 24').split(/[ ,]+/).map(Number)
+    out.push({ kind: 'icon', key: ds, cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), color: rgba(cs.stroke, o * (+cs.strokeOpacity || 1)), size: Math.round(r.width * 2) / 2, weight: String(Math.round(parseFloat(cs.strokeWidth) * r.width / (vb[2] || 24) * 100) / 100), lh: Math.round(r.height * 2) / 2 })
+  }
+  return out
+})()`
+
+type Item = { kind: 'text' | 'placeholder' | 'icon'; key: string; cx?: number; cy?: number; color: number[]; size: number; weight: string; lh: number | string }
+
+/** Pair the two lists (kind, key, occurrence) and say what differs. A reference item the page does not draw is a fault; the kit's own extras (its shapes, an icon the reference draws with another path) are not. */
+export function diff(ref: Item[], got: Item[]): string[] {
+  const out: string[] = []
+  const g = new Map<string, Item[]>()
+  for (const i of got) { const k = `${i.kind}|${i.key}`; g.set(k, [...(g.get(k) ?? []), i]) }
+  const seen = new Map<string, number>()
+  const used = new Set<Item>()
+  for (const r of ref) {
+    const k = `${r.kind}|${r.key}`
+    const n = seen.get(k) ?? 0
+    seen.set(k, n + 1)
+    // icons are paired by place (the kit draws one path where lucide has several): the nearest unused stroke within 14 px
+    let c = r.kind === 'icon' ? undefined : g.get(k)?.[n]
+    if (r.kind === 'icon') {
+      let best = 14
+      for (const i of got) if (i.kind === 'icon' && !used.has(i)) { const d = Math.hypot(i.cx! - r.cx!, i.cy! - r.cy!); if (d < best) { best = d; c = i } }
+      if (c) used.add(c)
+    }
+    const name = r.kind === 'icon' ? `icon ${JSON.stringify(r.key.slice(0, 24))} at ${r.cx},${r.cy}` : `${r.kind} ${JSON.stringify(r.key)}${n ? ` #${n + 1}` : ''}`
+    if (!c) { out.push(`${name}: missing`); continue }
+    const rc = r.color, cc = c.color
+    if (Math.abs(rc[0] - cc[0]) > 1 || Math.abs(rc[1] - cc[1]) > 1 || Math.abs(rc[2] - cc[2]) > 1 || Math.abs(rc[3] - cc[3]) > 0.03) out.push(`${name}: colour ${cc.join(',')} for ${rc.join(',')}`)
+    const names = r.kind === 'icon' ? ['size', 'stroke', 'height'] : ['size', 'weight', 'line height']
+    if (Math.abs(r.size - c.size) > 0.5) out.push(`${name}: ${names[0]} ${c.size} for ${r.size}`)
+    if (r.kind === 'icon' ? Math.abs(+r.weight - +c.weight) > 0.15 : String(r.weight) !== String(c.weight)) out.push(`${name}: ${names[1]} ${c.weight} for ${r.weight}`)
+    if (r.lh === 'svg' || c.lh === 'svg') { /* an svg text has no line box */ } else if (typeof r.lh === 'number' && typeof c.lh === 'number' ? Math.abs(r.lh - c.lh) > 0.5 : r.lh !== c.lh) out.push(`${name}: ${names[2]} ${c.lh} for ${r.lh}`)
+  }
+  return out
+}
+
+/** `known`: a difference that is understood and stated (a gap), as `<block> <state> <scheme>: <message>` prefixes; each must still occur, so the list only goes down. */
+export function sidebarText(style: StyleName, blocks: string[], known: string[] = []) {
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  const html = (block: string) => {
+    const site = emptySite('Ada', look)
+    site.pages[0].root.style = { base: { padding: 0, gap: 0 } }
+    const r = insertBlock(registry, block, 'default', 'x1')
+    assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+    site.pages[0].root.children = [r.root]
+    const c = compilePage(site, 'home', { registry })
+    assert.ok(c.ok, c.ok ? '' : JSON.stringify(c))
+    return c.html
+  }
+  async function open(page: string, fn: (p: Page) => Promise<void>) {
+    const dir = await mkdtemp(join(tmpdir(), 'culm-text-'))
+    await writeFile(join(dir, 'p.html'), page)
+    const p = await openPage(pathToFileURL(join(dir, 'p.html')).href, 1280, 900)
+    try {
+      await wait(300)
+      await fn(p)
+    } finally {
+      await p.close()
+      await rm(dir, { recursive: true, force: true })
+    }
+  }
+  const read = async (p: Page, scheme: 'light' | 'dark') => {
+    await p.setScheme(scheme)
+    await wait(500)
+    return p.eval<Item[]>(PROBE)
+  }
+  const found: string[] = []
+  const screen = 'main > div > :nth-child(1)'
+  for (const block of blocks) {
+    const name = block.replace('shadcn.', '')
+    test(`${style} ${block}: every text, placeholder and icon has shadcn's colour, size, weight and line height (light and dark, open and collapsed)`, { timeout: 300_000 }, async () => {
+      const refs: Record<string, Item[]> = {}
+      for (const state of ['open', 'collapsed']) {
+        await open(await refPage(style, state === 'open' ? name : `${name}-collapsed`), async (p) => {
+          for (const s of ['light', 'dark'] as const) refs[`${state} ${s}`] = await read(p, s)
+        })
+      }
+      const faults: string[] = []
+      await open(html(block), async (p) => {
+        for (const state of ['open', 'collapsed']) {
+          if (state === 'collapsed') {
+            const r = await p.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector('${screen} > :nth-child(2) button[data-s-on="click:toggle:shown"]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+            await p.click(r.x, r.y)
+            await p.click(1, 1)
+            await wait(700)
+          }
+          for (const s of ['light', 'dark'] as const) {
+            const got = await read(p, s)
+            assert.ok(refs[`${state} ${s}`].length >= 3, `the reference page has its texts: ${refs[`${state} ${s}`].length}`)
+            for (const f of diff(refs[`${state} ${s}`], got)) faults.push(`${name} ${state} ${s}: ${f}`)
+          }
+        }
+      })
+      const left = faults.filter((f) => !known.some((k) => f.startsWith(k)))
+      found.push(...faults)
+      assert.deepEqual(left, [])
+    })
+  }
+  test(`${style}: every known difference still occurs (the list only goes down)`, () => {
+    for (const k of known) assert.ok(found.some((f) => f.startsWith(k)), `no longer found: ${k}`)
+  })
+}

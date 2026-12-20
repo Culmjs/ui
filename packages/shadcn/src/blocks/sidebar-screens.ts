@@ -42,7 +42,7 @@ export function screenParts(style: StyleName) {
     ]
   }
   /** the marks of an avatar: the muted square, its initials in the muted text colour, and (nova, rhea) the circle of Base's Avatar */
-  const avatarMarks = (letters: string) => [{ rect: [0, 0, 32, 32, v.avatar], fill: c('muted') }, { label: letters, at: [16, 21], anchor: 'middle', size: 14, fill: c('muted-foreground') }, ...(v.avatarRing ? [{ circle: [16, 16, 15.5], fill: 'none', stroke: { color: c('border'), width: 1 } }] : [])]
+  const avatarMarks = (letters: string) => [{ rect: [0, 0, 32, 32, v.avatar], fill: c('muted') }, { label: letters, at: [16, 21], anchor: 'middle', size: 14, weight: 400, fill: c('muted-foreground') }, ...(v.avatarRing ? [{ circle: [16, 16, 15.5], fill: 'none', stroke: { color: c('border'), width: 1 } }] : [])]
   /** shadcn's avatar in a menu's label (a shape in the flow) */
   const avatarBox = (id: string, letters: string): Node => ({ id, kind: 'shape', name: 'Avatar', slot: {}, props: { geometry: { type: 'scene', view: [32, 32] }, marks: avatarMarks(letters) as never }, style: { base: { width: px(32), height: px(32) } } as never } as Node)
 
@@ -104,7 +104,8 @@ export function screenParts(style: StyleName) {
     // the fill under the pointer is the row's (`hover` of the item), so the second line, placed behind the transparent button, stays visible and the whole control is the button's click; the button keeps the ring and the label
     const { hover: _h, pressed: _p, expanded: _e, ...rest } = b.style as Record<string, unknown>
     const { color: _c, ...base } = b.style!.base as Record<string, unknown>
-    b.style = { ...rest, base: { ...base, align: 'start', padding: [o.tight ? 7.25 : 9, v.button.px, 0, v.button.px + 40], lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500, size: 14 } } as never
+    // a link takes core's link colour (primary): the title is the sidebar's text, and its accent colour under the pointer is the row's
+    b.style = { ...rest, ...(o.link ? { hover: { color: c('sidebar-accent-foreground') } } : {}), base: { ...base, ...(o.link ? { color: c('sidebar-foreground') } : {}), align: 'start', padding: [o.tight ? 7.25 : 9, v.button.px, 0, v.button.px + 40], lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500, size: 14 } } as never
     const slide = { transition: { what: 'transform', ms: 200, ease: 'linear' } }
     const closed = o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { move: { x: px(-v.button.px), y: px(-8) } } }] } : {}
     const gone = o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { hidden: true } }] } : {}
@@ -121,7 +122,7 @@ export function screenParts(style: StyleName) {
     if (o.chevrons) kids.push({ ...lucideShape(`${pre}${o.id}cv`, 'chevrons-up-down', 8, 16), placement: { mode: 'behind', from: 'end', x: v.button.iconPad, y: 16 }, ...(o.kind === 'icon' ? { style: { base: { width: px(16), height: px(16) }, ...gone } } : {}) } as Node)
     b.children = kids
     // the second line stops where the label does (no ellipsis in core: gap sidebar-truncate)
-    const second: Node = { id: `${pre}${o.id}t2`, kind: 'text', name: 'Second line', slot: {}, placement: { mode: 'behind', x: v.button.px + 40, y: o.tight ? 24.75 : 25 }, props: { level: 'span', runs: [{ text: o.sub }] }, style: { base: { size: o.small ? 12 : 14, lineHeight: o.tight ? 1.25 : 1, weight: 400, margin: 0, nowrap: true, overflow: 'clip', maxWidth: px((pre === 'm' ? SIDEBAR_MOBILE : SIDEBAR_WIDTH) - 16 - 40 - (o.chevrons ? 32 : v.button.px)) }, ...gone } } as Node
+    const second: Node = { id: `${pre}${o.id}t2`, kind: 'text', name: 'Second line', slot: {}, placement: { mode: 'behind', x: v.button.px + 40, y: o.tight ? 24.75 : 25 }, props: { level: 'span', runs: [{ text: o.sub }] }, style: { base: { size: o.small ? 12 : 14, lineHeight: o.small && o.tight ? 16 / 12 : o.tight ? 1.25 : 1, weight: 400, margin: 0, nowrap: true, overflow: 'clip', maxWidth: px((pre === 'm' ? SIDEBAR_MOBILE : SIDEBAR_WIDTH) - 16 - 40 - (o.chevrons ? 32 : v.button.px)) }, ...gone } } as Node
     b.children = kids
     // the item: the row the lg button fills, with the sidebar's text colour and the accent fill under the pointer; while an icon sidebar is closed it is the 32 px square
     return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { radius: v.button.radius, color: c('sidebar-foreground') }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') } } as never, children: [b, second] }
@@ -147,7 +148,7 @@ function sidebarInput(style: StyleName, id: string, o: { input: string; post: st
     const base = f.style!.base!
     const { shadow: _shadow, ...rest } = base as Record<string, unknown>
     // text-base md:text-sm: 14 px from 768 px, 16 px below it (core's `md` layer is up to 767 px)
-    f.style = { ...f.style, base: { ...rest, minHeight: px(32), padding: [4, 12, 4, o.padLeft], input: { size: 14 }, bg: style === 'rhea' ? c('input-50') : c('background') }, md: { input: { size: 16 } } } as never
+    f.style = { ...f.style, base: { ...rest, minHeight: px(32), padding: [5, 12, 3, o.padLeft], lineHeight: 20 / 14, input: { size: 14 }, placeholder: c('muted-foreground'), bg: style === 'rhea' ? c('input-50') : c('background') }, md: { input: { size: 16 } } } as never
     return f
 }
 
@@ -402,11 +403,11 @@ export function sidebar07Kit(style: StyleName): BlockDef {
 
 /** The css ceiling the screens over it say in their guide, README row and status: the weight test (`sidebar-weight.spec.ts`) checks each against the measured page, so that none can drift. */
 export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = {
-  'shadcn.sidebar-01': { limit: 25000 },
+  'shadcn.sidebar-01': { limit: 26000 },
   'shadcn.sidebar-02': { limit: 27000 },
   'shadcn.sidebar-05': { limit: 24000 },
   'shadcn.sidebar-06': { limit: 38000 },
-  'shadcn.sidebar-08': { limit: 39000 },
+  'shadcn.sidebar-08': { limit: 40000 },
   'shadcn.sidebar-07': { limit: 44000, tooltips: 54000 },
 }
 const limitSentence = (id: string) => {

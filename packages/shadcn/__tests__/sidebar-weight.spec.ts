@@ -31,14 +31,14 @@ const measure = (style: StyleName, id: string, look = 'default', wrappers = 0) =
 
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
-  'shadcn.sidebar-08': [34003, 34328, 34404],
-  'shadcn.sidebar-06': [33122, 33387, 33520],
-  'shadcn.sidebar-05': [19214, 19463, 19242],
+  'shadcn.sidebar-08': [34675, 35000, 35078],
+  'shadcn.sidebar-06': [33342, 33607, 33740],
+  'shadcn.sidebar-05': [19432, 19681, 19460],
   'shadcn.sidebar': [10822, 11173, 11183],
-  'shadcn.sidebar-01': [20630, 20994, 20690],
-  'shadcn.sidebar-02': [21815, 22245, 21940],
-  'shadcn.sidebar-03': [14699, 14961, 15032],
-  'shadcn.sidebar-07': [38932, 39175, 39461],
+  'shadcn.sidebar-01': [20736, 21100, 20796],
+  'shadcn.sidebar-02': [21919, 22349, 22044],
+  'shadcn.sidebar-03': [14810, 15072, 15143],
+  'shadcn.sidebar-07': [38960, 39203, 39489],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
   'shadcn.sidebar-08': { elements: 428, depth: 11 },
