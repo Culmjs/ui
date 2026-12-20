@@ -50,3 +50,12 @@ cellSuite('rhea', {
   // what is left once both are removed (measured: 11 to 15 px): the check marks and rings of the steps (gap ai-icon-set), 11 px in shadcn.ai.queue's completed look too
   gap: () => 15,
 })
+
+// file tree: the 44 px of the open cell are the four file icons' folded corner (lucide's stroke has round caps and joins, a shape's stroke has butt caps: gap ai-icon-set; 11 px each, at x 44 to 64 of the shot, the corner of the page). With every icon hidden on both pages the cell is 0 px over.
+cellSuite('rhea', {
+  css,
+  page: 'ai-file-tree',
+  refCss: NO_MOTION + 'svg{visibility:hidden!important}',
+  culmCss: NO_MOTION + 'svg{visibility:hidden!important}',
+  cells: [{ name: 'tree, open without icons', block: 'shadcn.ai.file-tree', look: 'open', states: ['rest', 'hover', 'focus-visible'], part: 'button, a' }],
+})

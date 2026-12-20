@@ -43,6 +43,7 @@ export const LUCIDE = {
   circle: { svg: '<circle cx="12" cy="12" r="10"/>', d: RING, filled: true },
   'circle-check': { svg: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>', d: `${RING}${stadium(9, 12, 11, 14)}${stadium(11, 14, 15, 10)}`, filled: true },
   'circle-x': { svg: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>', d: `${RING}${stadium(15, 9, 9, 15)}${stadium(9, 9, 15, 15)}`, filled: true },
+  'chevron-right': { svg: '<path d="m9 18 6-6-6-6"/>', d: `${stadium(9, 18, 15, 12)}${stadium(15, 12, 9, 6)}`, filled: true },
   'arrow-up-right': { svg: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>', d: `${stadium(7, 7, 17, 7)}${stadium(17, 7, 17, 17)}${stadium(7, 17, 17, 7)}`, filled: true },
   'list-checks': { svg: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>', d: [stadium(3, 17, 5, 19), stadium(5, 19, 9, 15), stadium(3, 7, 5, 9), stadium(5, 9, 9, 5), stadium(13, 6, 21, 6), stadium(13, 12, 21, 12), stadium(13, 18, 21, 18)].join(''), filled: true },
   'list-todo': { svg: '<rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>', d: `M4 4h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM4 6v4h4V6Z${stadium(3, 17, 5, 19)}${stadium(5, 19, 9, 15)}${stadium(13, 6, 21, 6)}${stadium(13, 12, 21, 12)}${stadium(13, 18, 21, 18)}`, filled: true },

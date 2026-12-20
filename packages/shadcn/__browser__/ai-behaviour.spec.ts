@@ -178,3 +178,41 @@ for (const style of STYLES) {
       })
   })
 }
+
+// shadcn.ai.file-tree: a folder is a button that opens on a click, Enter and Space; its chevron turns 90 degrees in 150 ms (shadcn: transition-transform); a file does nothing; the names a screen reader reads are the rows' words.
+for (const style of STYLES)
+  test(`${style} shadcn.ai.file-tree: closed, a click opens a folder, Enter and Space close and open it, the chevron turns part-way at 75 ms, reduced motion is at once, and the accessibility tree names every row`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.ai.file-tree', 'closed', async (page) => {
+      assert.ok(!(await text(page)).includes('layout.tsx'), 'closed: the files are not on the page')
+      const t = await page.eval<{ d: string; f: string }>(`(() => { const c = getComputedStyle(${CHEVRON}); return { d: c.transitionDuration, f: c.transitionTimingFunction } })()`)
+      assert.equal(t.d, '0.15s')
+      assert.equal(t.f, 'cubic-bezier(0.4, 0, 0.2, 1)')
+      assert.ok((await page.eval<number>(TURN)) < 0.5, 'closed: the chevron points right')
+      const turning = await frozen(page, `document.querySelector('button').click()`, TURN, 75)
+      strictly(turning.v, 0, 90, 'the chevron, 75 ms into opening')
+      await settle(page)
+      assert.ok((await text(page)).includes('layout.tsx'), 'a click opens the folder')
+      assert.ok((await page.eval<number>(TURN)) > 89.5, 'open: the chevron points down')
+      await page.focusVisible('button')
+      assert.equal(await page.eval<string>('document.activeElement.textContent'), 'app', 'Tab reaches the first folder')
+      await press(page, 'Enter')
+      await settle(page)
+      assert.ok(!(await text(page)).includes('layout.tsx'), 'Enter closes it')
+      await press(page, ' ')
+      await settle(page)
+      assert.ok((await text(page)).includes('layout.tsx'), 'Space opens it again')
+      // a file does nothing
+      const before = await text(page)
+      await page.eval(`(() => { [...document.querySelectorAll('button')].find((b) => b.textContent === 'layout.tsx').click(); return true })()`)
+      assert.equal(await text(page), before, 'a file does nothing as inserted')
+      await page.eval(`(() => { window.__chevron = ${CHEVRON}; return true })()`)
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+      await page.eval(`(() => { document.querySelector('button').click(); return true })()`)
+      assert.ok((await page.eval<number>(`(() => { const m = new DOMMatrix(getComputedStyle(window.__chevron).transform); return Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI) })()`)) < 0.5, 'reduced motion closes at once')
+      await page.eval(`(() => { document.querySelector('button').click(); return true })()`)
+      await page.send('Accessibility.enable')
+      const tree = (await page.send('Accessibility.getFullAXTree')) as { nodes: { role?: { value: string }; name?: { value: string } }[] }
+      const names = tree.nodes.filter((n) => n.role?.value === 'button').map((n) => n.name?.value)
+      assert.deepEqual(names.slice(0, 3), ['app', 'layout.tsx', 'page.tsx'])
+    })
+  })

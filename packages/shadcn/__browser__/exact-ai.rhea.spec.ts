@@ -18,8 +18,6 @@ const TODOS = [
     'gap ai-checkpoint-name: shadcn\'s Restore button has the name "Restore to <label>"; core\'s button has no aria-label, so its name is its words, "Restore"',
     'gap ai-live: streaming text, the elapsed-time counter, a row that opens while the model thinks and closes when it finishes, and a confirmation that becomes a tool line once answered need script and live data; the kit draws each state as a look (thought, duration, thinking, ran, failed, running, denied, confirmation)',
     'gap ai-sources-new-tab: shadcn\'s source links have target=_blank and "(opens in a new tab)" for a screen reader; a core button link opens in the same tab (the same gap as shadcn.trace\'s link look)',
-    'gap ai-file-focus: shadcn.ai.file-tree\'s focus ring is shadcn\'s Button ring: ring-3 ring-ring/30 and the 1 px border in the ring colour (`focus-visible:border-ring`); the kit\'s ring belongs to the transparent button over the row and has no border to colour (1,640 to 5,200 px over in the first row\'s focus cell, the same ring in a lighter edge)',
-    'gap ai-file-selected-edge: the file in view (`bg-accent`) is 44 px over at every width: the fill\'s rounded ends, the row\'s radius being a 1 px border (transparent in shadcn, absent from the kit\'s row fill) away; measured, not yet reduced',
     'gap trace-content-slide: shadcn.ai.reasoning, .tool and .sources open with shadcn.trace\'s collapsible: the content fades in over 200 ms where shadcn slides its height, and closing is instant',
 ]
 // only the running cell (the third child) is held: the open cells' content fades in with an animation that must finish
@@ -33,10 +31,9 @@ const PINS: Record<string, number> = {
   // the title of the open error row: three text nodes in shadcn's, one run here (gap ai-split-text)
   'failed, open over its output|rest': 29,
 }
-// the file tree: shadcn's focus ring also colours the row's 1 px border (focus-visible:border-ring); the kit's ring is the transparent button's, with no border (gap ai-file-focus). The rest cells are 44 px at every width: the in-view row's rounded ends (gap ai-file-selected-edge)
-const TREE_FOCUS: Record<number, number> = { 1280: 5200, 834: 3416, 390: 1640 }
+// the file tree: the four file icons' folded corner, lucide's round caps against a shape's butt caps (gap ai-icon-set), 44 px at every width and state; proved in exact-ai-proofs.rhea.spec.ts
 function gap(name: string, c: { state: string; width?: number }): number | undefined {
-  if (name === 'tree, open') return c.state === 'focus-visible' ? TREE_FOCUS[c.width ?? 0] : 44
+  if (name === 'tree, open') return 44
   return PINS[`${name}|${c.state}`]
 }
 const button = 'button'

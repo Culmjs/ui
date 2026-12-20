@@ -33,6 +33,10 @@ const PAGES: Record<string, Cell[]> = {
     { name: 'denied', block: 'shadcn.ai.tool', look: 'denied' },
     { name: 'failed, open', block: 'shadcn.ai.tool', look: 'failed', click: [row] },
   ],
+  'ai-file-tree': [
+    { name: 'tree, open', block: 'shadcn.ai.file-tree', look: 'open' },
+    { name: 'tree, closed', block: 'shadcn.ai.file-tree', look: 'closed' },
+  ],
   'ai-sources': [{ name: 'sources, open', block: 'shadcn.ai.sources', look: 'sources', click: [row] }],
 }
 for (const [page, cells] of Object.entries(CELLS)) PAGES[page] = cells as Cell[]
