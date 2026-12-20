@@ -40,6 +40,7 @@ import { itemGroupBlock, itemGroupKit } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
 import { SCREEN_BLOCKS, SCREEN_KITS, screenSettingFns } from './blocks/screens.ts'
+import { sidebarSettingFns } from './blocks/sidebar-settings.ts'
 import { markerBlock, markerKit } from './blocks/marker.ts'
 import { separator, separatorKit } from './blocks/separator.ts'
 import { sidebarBlock, sidebarKit } from './blocks/sidebar.ts'
@@ -154,7 +155,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     api: [2],
     runs: ['load', 'edit', 'build'],
     trust: 'declarative',
-    settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style), ...screenSettingFns() },
+    settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns() },
     styles: palette,
     looks,
     allow: [
@@ -227,6 +228,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // text: contrast of 3:1 to 4.5:1, shadcn's own colours (muted-foreground on its fills, destructive/80 and /90, the 50% opacity of a disabled control)
       ...allowParts('contrast', 'shadcn.attachment', 'description'),
       ...allowParts('contrast', 'shadcn.avatar', 'initials', 'plateinitials'),
+      // the user's initials in sidebar-07's footer button: muted-foreground on muted, shadcn's own avatar colours (4.3:1); the phone sheet's copy is hidden and not read
+      ...allowParts('contrast', 'shadcn.sidebar-07', 'userbx'),
       ...allowParts('contrast', 'shadcn.avatar-group', 'a1t', 'a2t', 'a3t', 'countt'),
       ...allowParts('contrast', 'shadcn.bubble', 'content', 'content2', 'content3', 'link'),
       ...['field', 'label', 'native-select'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),
@@ -251,8 +254,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('overlap', 'shadcn.sidebar-01', 'search', 'sicon'),
       // the phone's trigger of the sheet is shadcn's size-7 (28 px); the desktop trigger is not drawn on a phone
       ...['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-03', 'shadcn.sidebar-07'].flatMap((b) => allowParts('tap-target', b, 'mtrig')),
-      // the look `sidebar-none` stays on a phone (shadcn's `collapsible="none"`): its rows are 32 px high and its trigger 28 px, shadcn's own sizes
-      ...allowParts('tap-target', 'shadcn.sidebar', 'g0i0b', 'g0i1b', 'g0i2b', 'g0i3b', 'g0i4b', 'trig'),
+      // the look `sidebar-none` stays on a phone (shadcn's `collapsible="none"`): its rows are 32 px high, shadcn's own size
+      ...allowParts('tap-target', 'shadcn.sidebar', 'g0i0b', 'g0i1b', 'g0i2b', 'g0i3b', 'g0i4b'),
       ...allowParts('off-screen', 'shadcn.carousel', 'nxw'),
       ...allowParts('tap-target', 'shadcn.carousel', 'nx'),
       // toast and sonner (W2 n4): shadcn's close X is icon-sm (32 px), the Undo action and the demo trigger are sm (32 px tall)

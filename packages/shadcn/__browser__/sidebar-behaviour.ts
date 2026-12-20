@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
-import { openPage, type Page } from '@culmjs/ui-base'
+import { buildReference, openPage, type Page } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 
@@ -174,6 +175,114 @@ export function sidebarBehaviour(style: StyleName) {
       await p.hover(900, 600)
       await wait(600)
       assert.equal(await p.eval(`[...document.querySelectorAll('[popover]')].filter((q) => q.matches(':popover-open')).length`), 0)
+    })
+  })
+
+  // ---- the closed sidebar against shadcn's (the page's positions, not pixels: where the logo, the icons and the avatar are), the phone menus' gap, the text, the motion ----
+  const dirOf = new URL(`../../base/gate/reference/${style === 'new-york' ? 'shadcn' : `shadcn-${style}`}/`, import.meta.url)
+  const refPage = (name: string) => buildReference(readFileSync(new URL(`${name}.html`, dirOf), 'utf8'), readFileSync(new URL('theme.css', dirOf), 'utf8') + '\n' + readFileSync(new URL('sidebar-utilities.css', new URL('../../base/gate/reference/shadcn/', import.meta.url)), 'utf8'))
+  const ICONS = `(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.x * 2) / 2, Math.round(b.y * 2) / 2, Math.round(b.width * 2) / 2, Math.round(b.height * 2) / 2] }; return ROOT.flatMap((e) => [...e.querySelectorAll('svg')]).map(r).filter((b) => b[2] === 16 && b[0] >= 0 && b[0] + b[2] <= 48).sort((a, b) => a[1] - b[1]) })()`
+
+  test(`${style} shadcn.sidebar-07 closed to icons: the logo, the icons and the avatar are where shadcn's are (within 1 px)`, { timeout: 180_000 }, async () => {
+    const read = (root: string) => `(() => { const ROOT = ${root}; const q = ${ICONS}; return { icons: q } })()`
+    let ref: { icons: number[][] } = { icons: [] }
+    await withPage(await refPage('sidebar-07-collapsed'), 1280, async (p) => {
+      ref = await p.eval(read(`[document.querySelector('[data-sidebar="sidebar"]')]`))
+      const boxes = await p.eval<number[][]>(`[document.querySelector('[data-sidebar="sidebar"] .bg-sidebar-primary'), document.querySelector('[data-slot="avatar"]')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height] })`)
+      ;(ref as any).boxes = boxes
+    })
+    await withPage(html('shadcn.sidebar-07'), 1280, async (p) => {
+      await click(p, TRIGGER)
+      await wait(700)
+      const got = await p.eval<{ icons: number[][] }>(read(`[document.querySelector('aside')]`))
+      // the box and the avatar are the two 32 px squares of the team and user buttons
+      const boxes = await p.eval<number[][]>(`[...document.querySelectorAll('aside svg')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height] }).filter((b) => b[2] === 32 && b[3] === 32)`)
+      assert.deepEqual(got.icons.length, ref.icons.length, `icons: ${JSON.stringify(got.icons)} against ${JSON.stringify(ref.icons)}`)
+      for (let i = 0; i < ref.icons.length; i++) for (let k = 0; k < 4; k++) assert.ok(Math.abs(got.icons[i][k] - ref.icons[i][k]) <= 1, `icon ${i}: ${got.icons[i]} against ${ref.icons[i]}`)
+      const want = (ref as any).boxes as number[][]
+      assert.equal(boxes.length, 2, 'the logo box and the avatar')
+      for (let i = 0; i < 2; i++) for (let k = 0; k < 4; k++) assert.ok(Math.abs(boxes[i][k] - want[i][k]) <= 1, `box ${i}: ${boxes[i]} against ${want[i]}`)
+    })
+  })
+
+  test(`${style} shadcn.sidebar-07: the phone's menus rest 4 px from their button (not 8 px high)`, { timeout: 180_000 }, async () => {
+    await withPage(html('shadcn.sidebar-07'), 390, async (p) => {
+      await click(p, 'button[commandfor="w-x1.sheet"]')
+      await wait(900)
+      for (const id of ['mtmenu', 'mumenu', 'mg1i0pm']) {
+        await p.eval(`document.querySelector('[popover]:popover-open')?.hidePopover()`)
+        await wait(200)
+        await click(p, `button[commandfor="w-x1.${id}"]`)
+        await wait(700)
+        const gap = await p.eval<number>(`(() => { const m = document.getElementById('w-x1.${id}').getBoundingClientRect(); const b = document.querySelector('button[commandfor="w-x1.${id}"]').getBoundingClientRect(); return Math.min(Math.abs(m.top - b.bottom), Math.abs(b.top - m.bottom)) })()`)
+        assert.ok(Math.abs(gap - 4) <= 0.6, `${id}: the menu is ${gap} px from its button`)
+      }
+    })
+  })
+
+  /** Every visible text of the sidebar, as a list of what is wrong with it: clipped by an ancestor's overflow, or covered by something that is not in its own row. */
+  const TEXT_FAULTS = `(() => {
+    const out = []
+    const walker = document.createTreeWalker(document.querySelector(SCOPE), NodeFilter.SHOW_TEXT)
+    for (let n; (n = walker.nextNode()); ) {
+      const t = n.textContent.trim(); if (!t) continue
+      const el = n.parentElement; const cs = getComputedStyle(el)
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 || el.closest('[popover]:not(:popover-open)') || el.closest('script,style')) continue
+      let hidden = false; for (let a = el; a; a = a.parentElement) { const s = getComputedStyle(a); if (s.display === 'none' || +s.opacity === 0) hidden = true }
+      if (hidden) continue
+      const range = document.createRange(); range.selectNodeContents(n); const r = range.getBoundingClientRect(); if (!r.width) continue
+      if (r.left < -1000) continue
+      // a row on or past the fold of its scrolling column is being scrolled, not clipped
+      const sc = (() => { for (let a = el; a; a = a.parentElement) if (/(auto|scroll)/.test(getComputedStyle(a).overflowY)) return a })()
+      if (sc) { const sb = sc.getBoundingClientRect(); if (r.bottom > sb.bottom + 0.5 || r.top < sb.top - 0.5) continue }
+      for (let a = el; a && a !== document.body; a = a.parentElement) {
+        const s = getComputedStyle(a)
+        if (!/(clip|hidden|auto|scroll)/.test(s.overflowX + s.overflowY)) continue
+        const b = a.getBoundingClientRect()
+        // a scrolling column hides the rows below its fold by design: only its sides count; a clip counts on both (2 px of a line box's glyph overhang)
+        const scrolls = /(auto|scroll)/.test(s.overflowY)
+        const inX = r.left >= b.left - 0.5 && r.right <= b.right + 0.5
+        const inY = scrolls || (r.top >= b.top - 2 && r.bottom <= b.bottom + 2)
+        if (!(inX && inY)) out.push('clipped: ' + t + ' by ' + a.tagName + ' ' + [r.left, r.right, b.left, b.right].map(Math.round))
+      }
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      const scope = el.closest('li, [role="menuitem"]') ?? el.parentElement
+      if (hit && !scope.contains(hit) && !hit.contains(el)) out.push('covered: ' + t + ' by ' + hit.tagName + '.' + hit.className)
+    }
+    return out
+  })()`
+  const faults = (scope: string) => TEXT_FAULTS.replace('SCOPE', JSON.stringify(scope))
+
+  test(`${style} the sidebar screens: no visible text is clipped or covered (open, 1280 px, and in the phone's sheet)`, { timeout: 240_000 }, async () => {
+    for (const block of ['shadcn.sidebar-01', 'shadcn.sidebar-03', 'shadcn.sidebar-07']) {
+      await withPage(html(block), 1280, async (p) => {
+        assert.deepEqual(await p.eval(faults('aside')), [], `${block} at 1280`)
+      })
+      await withPage(html(block), 390, async (p) => {
+        await click(p, 'button[commandfor="w-x1.sheet"]')
+        await wait(900)
+        assert.deepEqual(await p.eval(faults('dialog')), [], `${block} in the sheet`)
+      })
+    }
+  })
+
+  test(`${style} shadcn.sidebar-07: closing to icons moves the icon rows smoothly (no jump of a row's y), and the closed rows rest where shadcn's do`, { timeout: 180_000 }, async () => {
+    await withPage(html('shadcn.sidebar-07'), 1280, async (p) => {
+      await p.send('Animation.enable')
+      await p.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
+      try {
+        await p.eval(`(() => { document.querySelector('${TRIGGER}').click(); return true })()`)
+        for (let i = 0; i < 200 && !(await p.eval<boolean>('document.getAnimations().length > 0')); i++) await wait(25)
+        const ys: number[] = []
+        for (let t = 0; t <= 200; t += 25) ys.push(await p.eval<number>(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = ${t} } const b = document.querySelector('${'button[data-s-on^="click:toggle:fg0i0"]'}').getBoundingClientRect(); return b.y })()`))
+        await p.eval(`(() => { for (const a of document.getAnimations()) a.finish(); return true })()`)
+        const steps = ys.slice(1).map((y, i) => y - ys[i])
+        const total = ys[0] - ys[ys.length - 1]
+        assert.ok(total > 40, `the first row rises by ${total}: ${ys}`)
+        for (const d of steps) assert.ok(d <= 0.5 && -d <= total / 2, `a jump of ${d} in ${ys}`)
+      } finally {
+        await p.send('Animation.setPlaybackRate', { playbackRate: 1 })
+      }
     })
   })
 }

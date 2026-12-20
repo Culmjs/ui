@@ -86,6 +86,11 @@ const shell = (of: Of, style: PageStyle, o: Shell, parts: { header: string; cont
   const k = classesOf(of, style)
   const state = o.collapsed ? 'collapsed' : 'expanded'
   const kind = o.collapsed ? o.kind : ''
+  // `collapsible="none"` returns a plain column before the responsive branches (ui/sidebar.tsx): no gap, container, rail or phone sheet, on every width
+  if (o.kind === 'none') {
+    const none = of('sidebar').expand('flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground')
+    return `<div data-slot="sidebar-wrapper" style="--sidebar-width:16rem;--sidebar-width-icon:3rem" class="${k.wrapper}"><div data-slot="sidebar" class="${none}"><div data-slot="sidebar-header" data-sidebar="header" class="${k.header}">${parts.header}</div><div data-slot="sidebar-content" data-sidebar="content" class="${k.content}">${parts.content}</div>${parts.footer ? `<div data-slot="sidebar-footer" data-sidebar="footer" class="${k.footer}">${parts.footer}</div>` : ''}</div><main data-slot="sidebar-inset" class="${k.inset}">${parts.inset}</main></div>`
+  }
   return `<div data-slot="sidebar-wrapper" style="--sidebar-width:16rem;--sidebar-width-icon:3rem" class="${k.wrapper}"><div class="group peer hidden text-sidebar-foreground md:block" data-state="${state}" data-collapsible="${kind}" data-variant="${o.variant}" data-side="${o.side ?? 'left'}" data-slot="sidebar"><div data-slot="sidebar-gap" class="${k.gap(o.variant)}"></div><div data-slot="sidebar-container" data-side="${o.side ?? 'left'}" class="${k.container(o.variant, o.side ?? 'left')}"><div data-sidebar="sidebar" data-slot="sidebar-inner" class="${k.inner}"><div data-slot="sidebar-header" data-sidebar="header" class="${k.header}">${parts.header}</div><div data-slot="sidebar-content" data-sidebar="content" class="${k.content}">${parts.content}</div>${parts.footer ? `<div data-slot="sidebar-footer" data-sidebar="footer" class="${k.footer}">${parts.footer}</div>` : ''}<button data-sidebar="rail" data-slot="sidebar-rail" aria-label="Toggle Sidebar" tabindex="-1" title="Toggle Sidebar" class="${k.rail}"></button></div></div></div><main data-slot="sidebar-inset" class="${k.inset}">${parts.inset}</main></div>`
 }
 

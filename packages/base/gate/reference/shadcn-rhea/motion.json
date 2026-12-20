@@ -495,7 +495,7 @@
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all"]
  ],
  "sidebar-none": [
-  ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all"]
+  ["duration-200","ease-linear","transition-[margin,opacity]","transition-[width,height,padding]","transition-all"]
  ],
  "sidebar-right": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all"]

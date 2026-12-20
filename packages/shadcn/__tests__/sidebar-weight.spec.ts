@@ -5,37 +5,42 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import type { Look } from '@culmjs/core'
+import { readFileSync } from 'node:fs'
 import { makePlugin } from '../src/index.ts'
+import { CSS_LIMITS } from '../src/blocks/sidebar-screens.ts'
 import type { StyleName } from '../src/styles/index.ts'
 
 const LOOK: Look = { id: 'plain', name: 'Plain', family: 'Minimal', brand: '#2255aa', ink: '#111111', bg: '#ffffff', headingFont: 'sys:serif', bodyFont: 'sys:sans', corners: 4, dark: 'auto' }
 const CEILING = 16_000
 const DEPTH = 12
 
-const measure = (style: StyleName, id: string, look = 'default') => {
+const measure = (style: StyleName, id: string, look = 'default', wrappers = 0) => {
   const reg = createRegistry()
   reg.use(makePlugin(style))
   const r = insertBlock(reg, id, look, 'sb1')
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   const site = emptySite('Ada', LOOK)
-  site.pages[0].root.children = [r.root]
+  let node = r.root
+  for (let i = 0; i < wrappers; i++) node = { id: `w${i}`, kind: 'column', name: 'Wrapper', slot: {}, style: { base: {} }, children: [node] }
+  site.pages[0].root.children = [node]
   const page = compilePage(site, 'home', { registry: reg })
+  if (wrappers > 1 && !page.ok) return { css: 0, elements: 0, depth: 99, refused: JSON.stringify(page.problems) }
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
-  return { css: page.css.length, elements: page.stats.elements, depth: page.stats.depth }
+  return { css: page.css.length, elements: page.stats.elements, depth: page.stats.depth, refused: '' }
 }
 
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
-  'shadcn.sidebar': [10774, 11125, 11135],
-  'shadcn.sidebar-01': [20096, 20443, 20139],
-  'shadcn.sidebar-03': [14198, 14440, 14511],
-  'shadcn.sidebar-07': [40005, 39936, 40203],
+  'shadcn.sidebar': [10822, 11173, 11183],
+  'shadcn.sidebar-01': [20630, 20977, 20673],
+  'shadcn.sidebar-03': [14699, 14941, 15012],
+  'shadcn.sidebar-07': [38932, 39157, 39443],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
   'shadcn.sidebar': { elements: 73, depth: 10 },
   'shadcn.sidebar-01': { elements: 228, depth: 9 },
   'shadcn.sidebar-03': { elements: 198, depth: 11 },
-  'shadcn.sidebar-07': { elements: 420, depth: 11 },
+  'shadcn.sidebar-07': { elements: 464, depth: 11 },
 }
 
 test('sidebar weight: css bytes per page are pinned; the sidebar and sidebar-03 fit, sidebar-01 and sidebar-07 are over core\'s ceiling', (t) => {
@@ -46,11 +51,12 @@ test('sidebar weight: css bytes per page are pinned; the sidebar and sidebar-03 
   for (const id of ['shadcn.sidebar-01', 'shadcn.sidebar-07']) assert.ok(Math.min(...CSS[id]) > CEILING, id)
 })
 
-test('sidebar weight: elements and nesting depth (the same in the three styles) are pinned, depth within core\'s 12', () => {
+test('sidebar weight: elements and nesting depth are pinned, depth within core\'s 12', () => {
   const got = Object.fromEntries(Object.keys(SHAPE).map((id) => [id, measure('new-york', id)]))
   assert.deepEqual(Object.fromEntries(Object.entries(got).map(([id, m]) => [id, { elements: m.elements, depth: m.depth }])), SHAPE)
   for (const m of Object.values(got)) assert.ok(m.depth <= DEPTH && m.elements < 2000)
-  for (const s of ['nova', 'rhea'] as const) for (const id of Object.keys(SHAPE)) assert.deepEqual({ elements: measure(s, id).elements, depth: measure(s, id).depth }, SHAPE[id])
+  // nova and rhea draw Base's avatar circle: one more mark in each of the four avatars of sidebar-07 (two in the page, two in the phone sheet)
+  for (const s of ['nova', 'rhea'] as const) for (const id of Object.keys(SHAPE)) assert.deepEqual({ elements: measure(s, id).elements, depth: measure(s, id).depth }, { ...SHAPE[id], elements: SHAPE[id].elements + (id === 'shadcn.sidebar-07' ? 4 : 0) })
 })
 
 test('sidebar weight: the tooltips look of sidebar-07 costs about 2.8 KB a tooltip', (t) => {
@@ -58,4 +64,28 @@ test('sidebar weight: the tooltips look of sidebar-07 costs about 2.8 KB a toolt
   const tips = measure('new-york', 'shadcn.sidebar-07', 'tooltips').css
   t.diagnostic(`${plain} B plain, ${tips} B with four tooltips: ${((tips - plain) / 4).toFixed(0)} B each`)
   assert.ok(tips > plain)
+})
+
+// the css ceiling a screen over it tells its author (guide, README row, status): `limits.css` = the largest of the three styles rounded up to 1,000, and 1,000 more; the guide's number is CSS_LIMITS
+test('sidebar weight: the limits.css each over-ceiling screen names is the measured page rounded up, plus 1,000, in every style', () => {
+  for (const [id, l] of Object.entries(CSS_LIMITS)) {
+    const worst = (look: string) => Math.max(...(['new-york', 'nova', 'rhea'] as const).map((s) => measure(s, id, look).css))
+    assert.equal(l.limit, Math.ceil(worst('default') / 1000) * 1000 + 1000, id)
+    if (l.tooltips) assert.equal(l.tooltips, Math.ceil(worst('tooltips') / 1000) * 1000 + 1000, `${id} tooltips`)
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+    const row = readme.split('\n').find((r) => r.startsWith(`| \`${id}\``))!
+    assert.ok(row.includes(`set limits.css to ${l.limit} in culm.json`), `${id}: the README row names ${l.limit}`)
+    const source = readFileSync(new URL('../../base/gate/reference/SOURCE.md', import.meta.url), 'utf8')
+    assert.ok(source.includes(`${id}: set limits.css to ${l.limit} in culm.json`), `${id}: SOURCE.md names ${l.limit}`)
+    const todo = readFileSync(new URL('../__browser__/exact-sidebar.ts', import.meta.url), 'utf8')
+    assert.ok(todo.includes(`${id}: set limits.css to ${l.limit} in culm.json`), `${id}: the todo names ${l.limit}`)
+  }
+})
+
+// one wrapper an author puts round a screen fits core's 12 levels; two do not (the guides say so)
+test('sidebar weight: one wrapper round sidebar-03 and sidebar-07 compiles, two are refused for depth', () => {
+  for (const id of ['shadcn.sidebar-03', 'shadcn.sidebar-07']) {
+    assert.ok(measure('new-york', id, 'default', 1).depth <= DEPTH, `${id} with one wrapper`)
+    assert.match(measure('new-york', id, 'default', 2).refused, /nested more than 12 deep/, `${id} with two`)
+  }
 })
