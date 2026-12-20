@@ -14,9 +14,9 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 194,
+   "have": 195,
    "partial": 389,
-   "missing": 316,
+   "missing": 315,
    "not-applicable": 36
   },
   "byKindStatus": {
@@ -35,8 +35,8 @@
     "missing": 21
    },
    "block": {
-    "missing": 13,
-    "have": 14,
+    "missing": 12,
+    "have": 15,
     "not-applicable": 9
    },
    "chart": {
@@ -19230,12 +19230,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.sidebar-05",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.sidebar-05",
+   "status": "have",
+   "look": "default",
+   "settings": "item1, sub1, sub1Link, sub2, sub2Link, item2, sub3, sub3Link, sub4, sub4Link, sub5, sub5Link, sub6, sub6Link, sub7, sub7Link, sub8, sub8Link, sub9, sub9Link, sub10, sub10Link, sub11, sub11Link, sub12, sub12Link, sub13, sub13Link, sub14, sub14Link, item3, sub15, sub15Link, sub16, sub16Link, sub17, sub17Link, sub18, sub18Link, sub19, sub19Link, sub20, sub20Link, item4, sub21, sub21Link, sub22, sub22Link, sub23, sub23Link, sub24, sub24Link, sub25, sub25Link, item5, sub26, sub26Link, headerTitle, headerSub, headerLink, searchWords, sidebarName, toggleName, crumb, page",
    "note": "a page block of 3 file(s), categories sidebar/dashboard; uses breadcrumb, collapsible, label, separator, sidebar. The kit has: breadcrumb, collapsible, label, separator, sidebar; it lacks: none; packages: lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sidebar-06",

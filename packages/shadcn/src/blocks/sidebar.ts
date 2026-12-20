@@ -35,6 +35,8 @@ export type Item = {
   sub?: { key: string; label: string; current?: boolean }[]
   /** a folding item (sidebar-07): the sub-menu is shown by the item's own state */
   folds?: boolean
+  /** the folding item draws a plus while it is closed and a minus while it is open, not a turning chevron (sidebar-05) */
+  plusMinus?: boolean
   open?: boolean
   /** the item has a tooltip with its label, shown on hover and focus while an icon sidebar is closed (shadcn's `tooltip={item.title}`) */
   tip?: boolean
@@ -76,10 +78,11 @@ export function sidebarParts(style: StyleName) {
   const clean = (id: string) => id.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12)
 
   /** The text of a menu button: the icon is a shape at `x`; the label follows after the padding. */
-  const button = (o: { id: string; label: string; icon?: LucideName; size?: 'default' | 'lg' | 'sm'; current?: boolean; bold?: boolean; link?: boolean; extra?: Record<string, unknown>; fold?: string; opens?: string; kind: Collapsible; shape?: boolean }): Node => {
+  const button = (o: { id: string; label: string; icon?: LucideName; size?: 'default' | 'lg' | 'sm'; current?: boolean; bold?: boolean; link?: boolean; extra?: Record<string, unknown>; fold?: string; opens?: string; kind: Collapsible; shape?: boolean; edgeSvg?: boolean }): Node => {
     const h = { default: 32, sm: 28, lg: 48 }[o.size ?? 'default']
     const lg = o.size === 'lg'
-    const left = o.icon ? v.button.iconPad + 16 + 8 : v.button.px
+    // a text with an svg as its first or last element (the plus and minus of sidebar-05) takes Base's `has-[>svg:first-child]:pl-2.5`: the padding at the icon's side
+    const left = o.icon ? v.button.iconPad + 16 + 8 : o.edgeSvg ? v.button.iconPad : v.button.px
     // a closed icon sidebar's button is the 32 px square shadcn's `size-8!` makes it; its label starts at the square's edge, so it is clipped (a left padding wider than the width would make the box wider: 34 px in Rhea, 48 for a large button)
     const closedBox: Decl = { width: px(32), height: px(32), padding: [0, 0, 0, 32] }
     const base: Decl = {
@@ -144,7 +147,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
   const item = (pre: string, it: Item, at: string): Node => {
     const id = `${pre}${at}`
     const fold = it.folds ? `f${at}` : undefined
-    const btn = button({ id: `${id}b`, label: it.label, icon: it.icon, current: it.current, bold: it.bold, link: !it.folds && !it.muted, fold, kind: spec.collapsible })
+    const btn = button({ id: `${id}b`, label: it.label, icon: it.icon, current: it.current, bold: it.bold, link: !it.folds && !it.muted, fold, kind: spec.collapsible, edgeSvg: it.plusMinus })
     const children: Node[] = [btn]
     if (it.muted) btn.style = { ...btn.style, base: { ...btn.style!.base, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 } } } as never
     if (it.action) {
@@ -162,7 +165,10 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       btn.props = { ...btn.props, openOn: 'hover', command: 'show-popover', opens: tp.id } as never
       children.push(tp)
     }
-    if (it.folds) {
+    if (it.folds && it.plusMinus) {
+      const mark = (mid: string, d: string, first: boolean): Node => ({ id: mid, kind: 'shape', name: first ? 'Plus' : 'Minus', slot: {}, placement: { mode: 'behind', from: 'end', x: v.button.iconPad, y: 8 }, props: { geometry: { type: 'path', d, view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } as never }, style: { base: { width: px(16), height: px(16), ...(first ? {} : { hidden: true }) }, when: [{ state: fold!, is: 'on', decl: { hidden: first } }] } } as Node)
+      btn.children = [...(btn.children ?? []), mark(`${id}pl`, 'M5 12h14M12 5v14', true), mark(`${id}mn`, 'M5 12h14', false)]
+    } else if (it.folds) {
       // the chevron turns 90 degrees while the item is open (`transition-transform duration-200`): a shape at the end of the button, after the label
       btn.children = [
         ...(btn.children ?? []),

@@ -254,7 +254,7 @@ export function sidebarBehaviour(style: StyleName) {
   const faults = (scope: string) => TEXT_FAULTS.replace('SCOPE', JSON.stringify(scope))
 
   test(`${style} the sidebar screens: no visible text is clipped or covered (open, 1280 px, and in the phone's sheet)`, { timeout: 240_000 }, async () => {
-    for (const block of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-07']) {
+    for (const block of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-05', 'shadcn.sidebar-07']) {
       await withPage(html(block), 1280, async (p) => {
         assert.deepEqual(await p.eval(faults('aside')), [], `${block} at 1280`)
       })
@@ -302,6 +302,22 @@ export function sidebarBehaviour(style: StyleName) {
       await click(p, LABEL)
       await wait(700)
       assert.equal(await p.eval(`getComputedStyle(${LIST}).display !== 'none'`), true, 'open again')
+    })
+  })
+
+  test(`${style} shadcn.sidebar-05: an item opens its sub-menu and swaps its plus for a minus; only the second starts open`, { timeout: 120_000 }, async () => {
+    await withPage(html('shadcn.sidebar-05'), 1280, async (p) => {
+      const BTN = (i: number) => `aside button[data-s-on="click:toggle:fg0i${i}"]`
+      const state = (i: number) => p.eval<{ open: string; sub: boolean; marks: string[] }>(`(() => { const b = document.querySelector('${BTN(i)}'); const sub = b.parentElement.querySelector('ul'); return { open: b.getAttribute('aria-expanded'), sub: !!sub && getComputedStyle(sub).display !== 'none', marks: [...b.querySelectorAll('svg')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.querySelector('path').getAttribute('d')) } })()`)
+      assert.deepEqual((await Promise.all([0, 1, 2, 3, 4].map(state))).map((x) => x.open), ['false', 'true', 'false', 'false', 'false'])
+      assert.deepEqual(await state(0), { open: 'false', sub: false, marks: ['M5 12h14M12 5v14'] })
+      assert.deepEqual(await state(1), { open: 'true', sub: true, marks: ['M5 12h14'] })
+      await click(p, BTN(0))
+      await wait(400)
+      assert.deepEqual(await state(0), { open: 'true', sub: true, marks: ['M5 12h14'] })
+      await click(p, BTN(1))
+      await wait(400)
+      assert.deepEqual(await state(1), { open: 'false', sub: false, marks: ['M5 12h14M12 5v14'] })
     })
   })
 }

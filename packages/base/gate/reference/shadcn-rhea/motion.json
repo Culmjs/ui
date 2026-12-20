@@ -479,6 +479,12 @@
  "sidebar-03-collapsed": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors"]
  ],
+ "sidebar-05": [
+  ["duration-200","ease-linear","transition-[color,box-shadow]","transition-[left,right,width]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors"]
+ ],
+ "sidebar-05-collapsed": [
+  ["duration-200","ease-linear","transition-[color,box-shadow]","transition-[left,right,width]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors"]
+ ],
  "sidebar-07": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width,height]","transition-[width]","transition-all","transition-colors","transition-transform"]
  ],

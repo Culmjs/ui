@@ -191,6 +191,23 @@ const s02 = (collapsed: boolean): Entry['page'] => (of, head, style) => {
 export const sidebar02: Entry = { note: `sidebar-02: sidebar-01 with a collapsible group for each of its five parents (the group label is the trigger, its chevron turns 90 degrees when the group is open), a sticky header and 24 rows in the inset.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-02'), source: 'sidebar', css: 'sidebar-utilities.css', page: s02(false) }
 export const sidebar02Collapsed: Entry = { note: `sidebar-02 with the sidebar closed (offcanvas).\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-02'), source: 'sidebar', css: 'sidebar-utilities.css', page: s02(true) }
 
+// ---------- sidebar-05: collapsible items with a plus and a minus, sub-menus ----------
+const s05 = (collapsed: boolean): Entry['page'] => (of, head, style) => {
+  const k = classesOf(of, style)
+  const header = s03(collapsed)(of, head, style).match(/<div data-slot="sidebar-header"[^>]*>(.*?)<\/div><div data-slot="sidebar-content"/s)![1].replace('v1.0.0', 'v1.0.0')
+  const search = s01(collapsed)(of, head, style).match(/(<form>.*?<\/form>)/s)![1]
+  const sub = (items: string[]) => `<ul data-slot="sidebar-menu-sub" data-sidebar="menu-sub" class="${k.sub}">${items.map((i) => `<li data-slot="sidebar-menu-sub-item" data-sidebar="menu-sub-item" class="${k.subItem}"><a href="#" data-slot="sidebar-menu-sub-button" data-sidebar="menu-sub-button" data-size="md"${activeAttr(style, i === 'Data Fetching')} class="${k.subButton}">${i}</a></li>`).join('')}</ul>`
+  const items = NAV02.map(([t, list], idx) => {
+    const open = idx === 1
+    return `<div data-slot="collapsible" data-state="${open ? 'open' : 'closed'}" class="group/collapsible"><li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="${k.item}"><button type="button" data-slot="collapsible-trigger" aria-controls="c" aria-expanded="${open}" data-state="${open ? 'open' : 'closed'}" data-slot-sidebar="sidebar-menu-button" data-sidebar="menu-button" data-size="default"${activeAttr(style, false)} class="${k.button()}">${t} ${open ? '' : icon('plus', 'ml-auto')}${open ? icon('minus', 'ml-auto') : ''}</button>${open ? `<div data-slot="collapsible-content" data-state="open">${sub(list)}</div>` : ''}</li></div>`
+  }).join('')
+  const content = `<div data-slot="sidebar-group" data-sidebar="group" class="${k.group()}"><ul data-slot="sidebar-menu" data-sidebar="menu" class="${k.menu}">${items}</ul></div>`
+  const inset = insetOf(of, style, { header: '<header class="flex h-16 shrink-0 items-center gap-2 border-b px-4">{trigger}{sep}{crumbs}</header>', wrap: 'flex flex-1 flex-col gap-4 p-4', body: '', ml: true })
+  return page(head, shell(of, style, { variant: 'sidebar', kind: 'offcanvas', collapsed }, { header: `${header}${search}`, content, inset }))
+}
+export const sidebar05: Entry = { note: `sidebar-05: a header link and a search form, one group of five collapsible items (a plus when closed, a minus when open; Build Your Application starts open) with sub-menus, and the placeholder boxes.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-05'), source: 'sidebar', css: 'sidebar-utilities.css', page: s05(false) }
+export const sidebar05Collapsed: Entry = { note: `sidebar-05 with the sidebar closed (offcanvas).\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-05'), source: 'sidebar', css: 'sidebar-utilities.css', page: s05(true) }
+
 // ---------- sidebar-07: collapses to icons, with a team menu and a user menu ----------
 const NAV07: { t: string; i: LucideName; open?: boolean; items: string[] }[] = [
   { t: 'Playground', i: 'square-terminal', open: true, items: ['History', 'Starred', 'Settings'] },
@@ -240,6 +257,8 @@ export const SIDEBAR_PAGES: Record<string, Entry> = {
   'sidebar-02': sidebar02,
   'sidebar-02-collapsed': sidebar02Collapsed,
   'sidebar-03-collapsed': sidebar03Collapsed,
+  'sidebar-05': sidebar05,
+  'sidebar-05-collapsed': sidebar05Collapsed,
   'sidebar-07': sidebar07,
   'sidebar-07-collapsed': sidebar07Collapsed,
 }

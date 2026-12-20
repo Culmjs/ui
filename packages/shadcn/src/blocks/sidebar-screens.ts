@@ -136,10 +136,8 @@ const NAV: [string, string[]][] = [
 ]
 const links = (items: string[]): Group['items'] => items.map((t) => ({ key: t, label: t, current: t === 'Data Fetching' }))
 
-const VERSIONS = ['1.0.1', '1.1.0-alpha', '2.0.0-beta1']
-/** The header of sidebar-01 and -02: the version menu and the search form (a version `lg` button with its menu, and an input with its icon). */
-function versionHeader(style: StyleName, p: ReturnType<typeof screenParts>) {
-  const inputTree = (pre: string): Node => {
+/** The search form of sidebar-01, -02 and -05: an input with its icon over the left padding. */
+function searchForm(style: StyleName, pre: string): Node {
     const f = structuredClone(inputKit(style).looks[0].tree) as Node
     f.id = `${pre}search`
     f.required = false
@@ -150,12 +148,16 @@ function versionHeader(style: StyleName, p: ReturnType<typeof screenParts>) {
     // text-base md:text-sm: 14 px from 768 px, 16 px below it (core's `md` layer is up to 767 px)
     f.style = { ...f.style, base: { ...rest, minHeight: px(32), padding: [4, 12, 4, 32], input: { size: 14 }, bg: style === 'rhea' ? c('input-50') : c('background') }, md: { input: { size: 16 } } } as never
     return { id: `${pre}sform`, kind: 'form', name: 'Search form', slot: {}, required: false, style: { base: { padding: [0, 8, 0, 8] } }, children: [{ id: `${pre}swrap`, kind: 'column', name: 'Search', slot: {}, style: { base: { position: 'relative' } }, children: [f, { id: `${pre}sicon`, kind: 'icon', name: 'Search icon', slot: {}, props: { name: 'search' }, style: { base: { position: 'absolute', inset: { left: px(8), top: pct(50) }, margin: [-8, 0, 0, 0], size: 16, width: px(16), opacity: 0.5 } } } as Node] }] } as Node
-  }
+}
+
+const VERSIONS = ['1.0.1', '1.1.0-alpha', '2.0.0-beta1']
+/** The header of sidebar-01 and -02: the version menu and the search form (a version `lg` button with its menu, and an input with its icon). */
+function versionHeader(style: StyleName, p: ReturnType<typeof screenParts>) {
   return {
     header: (pre: string): Node[] => {
       const sw = p.lg(pre, { id: 'ver', title: 'Documentation', sub: 'v1.0.1', logo: 'gallery-vertical-end', opens: `${pre}vmenu`, chevrons: true, kind: 'offcanvas' })
       sw.children!.push(p.panel(`${pre}vmenu`, VERSIONS.map((t, i) => ({ t: 'item', text: `v${t}`, check: i === 0 }) as Row), { side: 'bottom', align: 'start', width: 'button', offset: 4 }))
-      return [{ id: `${pre}vsw`, kind: 'list', name: 'Version', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [sw] } as Node, inputTree(pre)]
+      return [{ id: `${pre}vsw`, kind: 'list', name: 'Version', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [sw] } as Node, searchForm(style, pre)]
     },
     settings: [word('headerTitle', 'Header title', both('verb', 'props.label')), word('headerSub', 'Header second line', both('vert2', 'props.runs')), word('searchWords', 'Search words', both('search', 'props.placeholder')), ...VERSIONS.map((_, i) => word(`version${i + 1}`, `Version ${i + 1}`, both(`vmenu${i}b`, 'props.label')))],
   }
@@ -204,6 +206,23 @@ export function sidebar02Kit(style: StyleName): BlockDef {
     settings: vh.settings,
   }
   return screen(style, spec, "shadcn's sidebar-02: sidebar-01 with a collapsible group for each parent.", `Search and the version choice do nothing as inserted. ${limitSentence('shadcn.sidebar-02')}`)
+}
+
+/** sidebar-05: sidebar-03's header link with sidebar-01's search form, and one group of five collapsible items: a plus while closed, a minus while open (the second, Build Your Application, starts open), each opening a sub-menu. */
+export function sidebar05Kit(style: StyleName): BlockDef {
+  const p = screenParts(style)
+  const spec: Spec = {
+    id: 'shadcn.sidebar-05',
+    name: 'Sidebar 05',
+    variant: 'sidebar',
+    collapsible: 'offcanvas',
+    guide: '',
+    header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Documentation', sub: 'v1.0.0', logo: 'gallery-vertical-end', link: true, chevrons: false, kind: 'offcanvas' })] } as Node, searchForm(style, pre)],
+    groups: [{ key: 'nav', items: [...NAV, ['Community', ['Contribution Guide']] as [string, string[]]].map(([t, items], i) => ({ key: t, label: t, folds: true, plusMinus: true, open: i === 1, sub: items.map((x) => ({ key: x, label: x, current: x === 'Data Fetching' })) })) }],
+    inset: [placeholders()],
+    settings: [word('headerTitle', 'Header title', both('docb', 'props.label')), word('headerSub', 'Header second line', both('doct2', 'props.runs')), address('headerLink', 'Header address', both('docb', 'props.link')), word('searchWords', 'Search words', both('search', 'props.placeholder'))],
+  }
+  return screen(style, spec, "shadcn's sidebar-05: a header link, a search form and collapsible items with sub-menus.", `Search does nothing as inserted. ${limitSentence('shadcn.sidebar-05')}`)
 }
 
 export function sidebar03Kit(style: StyleName): BlockDef {
@@ -279,6 +298,7 @@ export function sidebar07Kit(style: StyleName): BlockDef {
 export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = {
   'shadcn.sidebar-01': { limit: 25000 },
   'shadcn.sidebar-02': { limit: 27000 },
+  'shadcn.sidebar-05': { limit: 24000 },
   'shadcn.sidebar-07': { limit: 44000, tooltips: 54000 },
 }
 const limitSentence = (id: string) => {
