@@ -117,7 +117,7 @@ function loadTs(): any {
 }
 
 export type CvaTable = { base: string; variants: Record<string, Record<string, string>> }
-/** A ternary of two strings inside `cn()`: `orientation === "horizontal" ? "pl-4" : "pt-4"`. `test` is the condition's source text. */
+/** A ternary of two strings inside `cn()`: `orientation === "horizontal" ? "pl-4" : "pt-4"`, or `test && "classes"` (the other way adds nothing). `test` is the condition's source text. */
 export type Cond = { test: string; yes: string; no: string }
 export type Slot = {
   /** the class strings of its cn() (or of a plain `className="..."`), in source order; a ternary's strings are not in it */
@@ -197,6 +197,8 @@ export function readSource(file: string, opts: { strict?: boolean } = {}): Sourc
       else if (ts.isCallExpression(a) && /(Variants|TriggerStyle)$/.test(callee(a) ?? '')) via = callee(a)
       else if (ts.isCallExpression(a) && callee(a)?.endsWith('Variants')) via = callee(a)
       else if (ts.isConditionalExpression(a) && str(a.whenTrue) !== undefined && str(a.whenFalse) !== undefined) parts.push({ test: a.condition.getText(sf), yes: str(a.whenTrue)!, no: str(a.whenFalse)! })
+      // `side === "right" && "classes"` (new-york-v4 sheet.tsx): a condition with one string and nothing for the other way
+      else if (ts.isBinaryExpression(a) && a.operatorToken.getText(sf) === '&&' && str(a.right) !== undefined) parts.push({ test: a.left.getText(sf), yes: str(a.right)!, no: '' })
       else {
         const cond = ts.isConditionalExpression(a) || (ts.isBinaryExpression(a) && /&&|\|\||\?\?/.test(a.operatorToken.getText(sf)))
         return void problem(`slot "${slot}"`, `cn() holds ${cond ? 'a condition' : `a ${ts.SyntaxKind[a.kind]}`}: ${a.getText(sf).slice(0, 60)}`, `slot:${slot}`)
@@ -1671,6 +1673,61 @@ PAGES['drawer-open'] = {
   flavour: { nova: 'radix', rhea: 'base' },
   page: drawerPage(true),
 }
+
+// ---------- the sheet (Radix in New York, Base UI in Nova and Rhea) ----------
+// sheet-demo.tsx (New York) and bases/base/examples/sheet-example.tsx (Nova, Rhea): the trigger "Open", then the overlay and the content in a portal, as the dialog's pages do. The four sides are four pages (sheet-open: right, the default; sheet-left-open, sheet-top-open, sheet-bottom-open); sheet-form-open has the demo's two fields; sheet-no-x-open has no close X.
+// New York's content takes its side's classes through `side === "right" && "..."` in cn(): the page asks for the branch of its side. The body is New York's `grid flex-1 auto-rows-min gap-6 px-4` of two `grid gap-3` rows; Nova's and Rhea's is a `px-4` (`px-6`) div that holds a FieldGroup of two Fields (the example's `style-nova:px-4 ... style-rhea:px-6`).
+type SheetSide = 'right' | 'left' | 'top' | 'bottom'
+const sheetPage = (opts: { side: SheetSide; form?: boolean; x?: boolean }): Page => (of, head, style) => {
+  const d = of('sheet')
+  const ny = style === 'new-york'
+  const f = of('field')
+  const state = ny ? 'data-state="open"' : 'data-open'
+  const trig = `    <button type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="content" ${ny ? 'data-state="open"' : 'data-popup-open'} data-slot="sheet-trigger" class="${of('button').variant('outline', 'default')}">Open</button>`
+  const field = (id: string, label: string) =>
+    ny
+      ? `<div class="grid gap-3"><label data-slot="label" for="${id}" class="${of('label').slot('label')}">${label}</label><input data-slot="input" id="${id}" name="${id}" class="${of('input').slot('input')}"></div>`
+      : `<div role="group" data-slot="field" data-orientation="vertical" class="${f.cva('fieldVariants', { orientation: 'vertical' })}"><label data-slot="label" for="${id}" class="${f.merge(of('label').slot('label'), f.slot('field-label', 0))}">${label}</label><input data-slot="input" id="${id}" name="${id}" class="${of('input').slot('input')}"></div>`
+  const body = !opts.form
+    ? ''
+    : ny
+      ? `<div class="grid flex-1 auto-rows-min gap-6 px-4">${field('sheet-demo-name', 'Name')}${field('sheet-demo-username', 'Username')}</div>`
+      : `<div class="${style === 'nova' ? 'px-4' : 'px-6'}"><div data-slot="field-group" class="${f.slot('field-group')}">${field('sheet-demo-name', 'Name')}${field('sheet-demo-username', 'Username')}</div></div>`
+  const close = ny
+    ? `<button type="button" class="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-secondary">${X.replace('width="24" height="24"', 'class="lucide lucide-x size-4" width="24" height="24"')}<span class="sr-only">Close</span></button>`
+    : `<button type="button" data-slot="sheet-close" class="${d.merge(of('button').variant('ghost', 'icon-sm'), d.expand('cn-sheet-close'))}">${X}<span class="sr-only">Close</span></button>`
+  const footer = `<div data-slot="sheet-footer" class="${d.slot('sheet-footer')}"><button type="button" class="${of('button').variant('default', 'default')}">Save changes</button><button type="button" data-slot="sheet-close" class="${of('button').variant('outline', 'default')}">Close</button></div>`
+  const when = Object.fromEntries((['right', 'left', 'top', 'bottom'] as const).map((s) => [`side === "${s}"`, s === opts.side]))
+  const content = ny ? d.slot('sheet-content', 0, when) : d.slot('sheet-content')
+  return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${trig}
+  </div>
+</main>
+    <div ${state} data-slot="sheet-overlay" class="${d.slot('sheet-overlay')}" style="pointer-events: auto;" aria-hidden="true"></div>
+    <div role="dialog" id="content" aria-describedby="desc" aria-labelledby="title" ${state} data-slot="sheet-content"${ny ? '' : ` data-side="${opts.side}"`} class="${content}" tabindex="-1" style="pointer-events: auto;"><div data-slot="sheet-header" class="${d.slot('sheet-header')}"><h2 id="title" data-slot="sheet-title" class="${d.slot('sheet-title')}">Edit profile</h2><p id="desc" data-slot="sheet-description" class="${d.slot('sheet-description')}">Make changes to your profile here. Click save when you're done.</p></div>${body}${footer}${opts.x === false ? '' : close}</div>
+`
+}
+PAGES.sheet = {
+  note: `SheetTrigger (the outline button, Open) alone: the closed sheet. Children of the column: 1 the trigger. The open pages are sheet-open.html (the right side, the default), sheet-left-open.html, sheet-top-open.html, sheet-bottom-open.html (each: the content with its header, footer of Save changes and Close, and the close X), sheet-form-open.html (the right side with the demo's two fields between the header and the footer) and sheet-no-x-open.html (showCloseButton false). Open: the trigger under the overlay, the overlay, the content.`,
+  page: (of, head, style) => `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <button type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="content" ${style === 'new-york' ? 'data-state="closed"' : ''} data-slot="sheet-trigger" class="${of('button').variant('outline', 'default')}">Open</button>
+  </div>
+</main>
+`,
+}
+for (const [name, opts, what] of [
+  ['sheet-open', { side: 'right' }, 'the open sheet, from the right (the default)'],
+  ['sheet-left-open', { side: 'left' }, 'the open sheet, from the left'],
+  ['sheet-top-open', { side: 'top' }, 'the open sheet, from the top'],
+  ['sheet-bottom-open', { side: 'bottom' }, 'the open sheet, from the bottom'],
+  ['sheet-form-open', { side: 'right', form: true }, "the open sheet from the right with the demo's Name and Username fields between the header and the footer"],
+  ['sheet-no-x-open', { side: 'right', x: false }, 'the open sheet without the close X (showCloseButton false)'],
+] as const)
+  PAGES[name] = { note: `${what}: the trigger under the overlay, then the overlay, then the content (R7: static markup with the open attributes, the end state of the animation). Overlay and content are cells of this page for the motion sheet.`, source: 'sheet', page: sheetPage(opts) }
 
 // ---------- the menubar (Radix in New York and Nova, Base UI in Rhea) ----------
 // The docs' "Basic" example (menubar-example.tsx): File (New Tab, New Window, a disabled New Incognito Window, a separator, Print) and Edit (Undo, Redo, a separator, Cut, Copy, Paste).

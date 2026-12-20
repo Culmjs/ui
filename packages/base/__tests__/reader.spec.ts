@@ -43,8 +43,8 @@ test('a plain className string is read', { skip: needTs }, () => {
 })
 
 test('a condition inside cn() throws when the slot is used, and is listed as a problem', { skip: needTs }, () => {
-  const src = readSource(fixture('cond', `export const A = ({ on }) => <div data-slot="cond" className={cn("cn-cond", on && "ring-2", className)} />`))
-  assert.match(src.problems.join('\n'), /cond\.tsx: slot "cond": cn\(\) holds a condition: on && "ring-2"/)
+  const src = readSource(fixture('cond', `export const A = ({ on }) => <div data-slot="cond" className={cn("cn-cond", on || "ring-2", className)} />`))
+  assert.match(src.problems.join('\n'), /cond\.tsx: slot "cond": cn\(\) holds a condition: on \|\| "ring-2"/)
   assert.throws(() => classesOf(src, tools).slot('cond'), /cond\.tsx: slot "cond": cn\(\) holds a condition/)
 })
 
@@ -57,6 +57,14 @@ test('a ternary of two strings inside cn() is read: the slot needs `when` to say
   assert.throws(() => k.slot('c2', undefined, { 'o === "h"': true, 'nope': true }), /no condition "nope"/)
   // a ternary that holds anything but two strings is still refused
   assert.throws(() => readSource(fixture('cond3', `export const A = ({ o }) => <div data-slot="c3" className={cn(o ? x : "b")} />`), { strict: true }), /c3.*a condition/s)
+})
+
+test('`test && "classes"` inside cn() is a condition with nothing for the other way (new-york-v4 sheet.tsx: side === "right" && ...)', { skip: needTs }, () => {
+  const src = readSource(fixture('and', `export const A = ({ side }) => <div data-slot="a1" className={cn("fixed", side === "right" && "right-0", side === "left" && "left-0", className)} />`), { strict: true })
+  const k = classesOf(src, tools)
+  assert.equal(k.slot('a1', undefined, { 'side === "right"': true, 'side === "left"': false }), 'fixed right-0')
+  assert.equal(k.slot('a1', undefined, { 'side === "right"': false, 'side === "left"': true }), 'fixed left-0')
+  assert.throws(() => k.slot('a1'), /a1.*side === "right"/s)
 })
 
 test('render={render} passes the caller\'s render through and is not a drawn part', { skip: needTs }, () => {
@@ -131,12 +139,13 @@ test('a data-slot that is not a string, or one the reader missed, is a problem',
 })
 
 // ---------- every Base file the kit draws ----------
-const FILES = 'marker table dialog drawer menubar navigation-menu alert-dialog accordion native-select progress field item input-group checkbox radio-group switch collapsible card badge input textarea kbd label separator skeleton spinner pagination breadcrumb avatar aspect-ratio button empty alert button-group carousel toggle toggle-group tabs trace code-block questionnaire'.split(' ')
+const FILES = 'marker table dialog sheet drawer menubar navigation-menu alert-dialog accordion native-select progress field item input-group checkbox radio-group switch collapsible card badge input textarea kbd label separator skeleton spinner pagination breadcrumb avatar aspect-ratio button empty alert button-group carousel toggle toggle-group tabs trace code-block questionnaire'.split(' ')
 
 /** What the reader cannot read in these files, by reason. Each is a part drawn through a `render` prop (Base UI's way to put a Button inside a Close or a link): its classes sit on the render element or on its parent. A recipe that needs one needs the reader taught first. */
 const RECORDED_THROWS: Record<string, string[]> = {
   dialog: ['slot:dialog-close'],
   'alert-dialog': ['slot:alert-dialog-cancel'],
+  sheet: ['slot:sheet-close'], // the close X is a Button drawn through `render`, as the dialog's
   pagination: ['slot:pagination-link'],
 }
 

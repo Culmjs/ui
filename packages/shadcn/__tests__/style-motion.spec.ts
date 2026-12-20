@@ -34,6 +34,18 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   const durations = cell.map(bare).flatMap((x) => (/^duration-\d+$/.test(x) ? [Number(x.slice(9))] : /^duration-\[([\d.]+)s\]$/.test(x) ? [Math.round(Number(x.slice(10, -2)) * 1000)] : []))
   // a cell with two transitions (the navigation menu's trigger eases its colours at the default 150 ms, its chevron turns in `duration-300`) holds two durations as well
   const several = durations.length > 1 || (durations.length === 1 && cell.filter((x) => /^transition(-|$)/.test(bare(x))).length > 1)
+  // a sheet's cell (shadcn.sheet): the content slides on Tailwind's `ease-in-out`, which is core's `smooth`, in `duration-500` (New York; its `duration-300` close is a gap: drawer-close-ms) or `duration-200` (Nova, Rhea), as the panel's `opening` transition; the buttons and the close X inside keep their own 150 ms
+  // (its overlay's `animate-in fade-in-0` names no duration: 150 ms, where the kit's backdrop fades with the panel's own length: gap sheet-overlay-duration)
+  const sheet = /"transition":\{"what":"all","ms":\d+,"ease":"smooth","opening":true\}/.test(trees) && /"id":"dismiss"/.test(trees)
+  if (sheet && !cell.some((x) => bare(x) === 'ease-in-out') && /^(animate-(in|out)|fade-(in|out)-0|transition-opacity)$/.test(c)) return true
+  if (sheet && cell.some((x) => bare(x) === 'ease-in-out')) {
+    if (c === 'ease-in-out') return true
+    if (/^duration-\d+$/.test(c)) return trees.includes(`"transition":{"what":"all","ms":${c.slice(9)},"ease":"smooth","opening":true}`)
+    if (/^(animate-(in|out)|fade-(in|out)-0|slide-(in|out)-)/.test(c)) return true // the one opening: its slide, its fade
+    if (c === 'transition' || c === 'transition-colors') return ['colour', 'all'].some((w) => trees.includes(`"transition":{"what":"${w}","ms":150,"ease":"smooth"`))
+    if (c === 'transition-opacity') return trees.includes('"transition":{"what":"opacity","ms":150,"ease":"smooth"}') || trees.includes('"transition":{"what":"all","ms":150,"ease":"smooth"')
+    if (c === 'transition-all' || c === 'transition-[color,box-shadow]') return trees.includes('"transition":{"what":"all","ms":150,"ease":"smooth"')
+  }
   if (/(^|:)(data-swiping|data-nested-drawer-swiping|data-ending-style)/.test(cls) || /^data-ending-style:/.test(cls)) return undefined
   // the curve is Tailwind's default (cubic-bezier(0.4, 0, 0.2, 1), core's `smooth`) unless the cell names one: `ease-*` classes are unknown here and fail
   const curved = cell.some((x) => /^ease-\[cubic-bezier/.test(bare(x))) // an arbitrary curve: the class itself is a gap (dialog-ease-curve), what it eases is checked below
@@ -104,6 +116,8 @@ const GAPS: Record<string, Record<string, string>> = {
     'data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)]': 'drawer-swipe',
     'data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)]': 'drawer-swipe',
   },
+  // the sheet: New York closes in 300 ms (`data-[state=closed]:duration-300`) and opens in 500; core has one length for both ways, the opening's
+  'shadcn.sheet@new-york': { 'data-[state=closed]:duration-300': 'drawer-close-ms' },
   // the navigation menu: Base UI's content eases on cubic-bezier(0.22,1,0.36,1) in 350 ms and closes in 150 ms (`data-ending-style:duration-150`); the kit's panel opens and closes in 350 ms on `out` (core has six curves)
   'shadcn.navigation-menu': {
     'ease-[cubic-bezier(0.22,1,0.36,1)]': 'dialog-ease-curve',

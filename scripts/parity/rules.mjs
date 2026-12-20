@@ -21,6 +21,7 @@ export const KIT_FOR = {
   dialog: ['shadcn.dialog'],
   drawer: ['shadcn.drawer'],
   'dropdown-menu': ['shadcn.dropdown-menu'],
+  sheet: ['shadcn.sheet'],
   empty: ['shadcn.empty'],
   field: ['shadcn.field', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator'],
   form: ['shadcn.form'],
@@ -243,6 +244,12 @@ export const PREVIEWS = {
   'collapsible-demo': partial('shadcn.collapsible', 'the kit draws the old demo (a heading, a chevrons button, an always-visible first item and two more); this preview has a heading, a bordered Status row and two bordered two-line panels'),
 
   // dialog
+  // sheet: four looks (right, left, top, bottom) of one block; the demo's fields are an optional part and carry no default values
+  'sheet-demo': partial('shadcn.sheet', "look=right; label=\"Open\"; title; description; saveLabel; closeLabel; fields=show draws the Name and Username fields, but not their values \"Pedro Duarte\" and \"@peduarte\" (gap dialog-field-value)"),
+  'sheet-side': partial('shadcn.sheet', 'four sheets, one per look (top, right, bottom, left), each with its own button; the example\'s body is a 4-column grid (right-aligned labels, 3-column controls) and one Save changes button, where the kit\'s body is the demo\'s two stacked fields and its footer Save changes and Close; the sides, the slide and the box are the example\'s'),
+  'sheet-no-close-button': partial('shadcn.sheet', 'showClose="" hides the X; the example\'s sheet has a header and no body or footer, where the kit\'s keeps its Save changes and Close footer'),
+  'sheet-rtl': partial('shadcn.sheet', 'a sheet on a right-to-left page: the kit has no direction setting (gap rtl); the right side is placed by `margin-inline-start: auto`, which follows the page\'s direction'),
+
   // drawer
   // the site shows this example in Rhea (Base UI), where the demo is "Pick a delivery time": a secondary trigger, radio cards (Standard, Express, Pickup) and Submit and Cancel in a panel that opens from the right on a desktop. Move Goal is the Radix demo (Nova and New York), which the kit draws exactly. The radio cards are arranged from shadcn.radio-group and the buttons from shadcn.button, but the kit drawer holds Move Goal only (no slot for other content: gap drawer-content) and a layer cannot be pinned to the right (gap drawer-side-pins)
   'drawer-demo': partial('shadcn.drawer', 'Rhea (Base UI) shows "Pick a delivery time" (a secondary trigger, radio cards, a panel from the right on a desktop); the kit draws Move Goal, the Radix demo of Nova and New York, from the bottom edge, in all three styles (gaps drawer-content, drawer-side-pins). The delivery content is radio cards and buttons the kit already has, so only the drawer slot and the side are missing'),
@@ -393,7 +400,7 @@ export const PREVIEWS = {
   'trace-group': have('shadcn.trace', 'group', 'title="Searched for minimumReleaseAge"; title2="Read package.json"; title3="Ran pnpm install"'),
   'trace-demo': partial('shadcn.trace', 'the docs demo composes a whole turn (lines, a collapsible and other AI Elements); the kit has trace lines and the collapsible row, not the other parts'),
   'trace-dialog': partial('shadcn.trace', 'a trace line opens a Dialog: no nesting of shadcn.trace in shadcn.dialog'),
-  'trace-sheet': partial('shadcn.trace', 'a trace line opens a Sheet: the kit has no sheet'),
+  'trace-sheet': partial('shadcn.trace', 'a trace line opens a Sheet: shadcn.sheet exists, but a trace row has no link to open a layer'),
   'trace-sources': partial('shadcn.trace', 'a trace of sources composed with other AI Elements the kit does not have'),
   'trace-steps': partial('shadcn.trace', 'a chain of thought composed with a component the kit does not have'),
   'trace-commit': partial('shadcn.trace', 'a commit trace composed with a component the kit does not have'),

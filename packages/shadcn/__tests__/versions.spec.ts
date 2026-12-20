@@ -43,6 +43,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.collapsible': [2, 'b4a4d2f671cf'],
   'shadcn.dialog': [4, '0e521781ffbe'],
   'shadcn.drawer': [1, '62cd8bd78e89'],
+  'shadcn.sheet': [1, 'd3180701233f'],
   'shadcn.empty': [2, 'cbbb7c06295b'],
   'shadcn.field': [2, 'b2ae19161321'],
   'shadcn.field-layout': [2, 'd4a3002a2aeb'],
