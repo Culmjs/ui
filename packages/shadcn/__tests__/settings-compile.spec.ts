@@ -7,7 +7,7 @@ import { LOOK } from './fixture.ts'
 
 // Every setting of every look of these blocks, applied with a sample value in every style, leaves a page that validates and compiles (a text setting writes runs to every path it has: a button label is a plain string, and core refuses runs there).
 // shadcn.trace's `title` on its collapsible and link looks once wrote runs into the trigger's label: the page did not compile.
-const BLOCKS = ['shadcn.trace', 'shadcn.ai.checkpoint', 'shadcn.ai.confirmation', 'shadcn.ai.reasoning', 'shadcn.ai.sources', 'shadcn.ai.suggestion', 'shadcn.ai.tool', 'shadcn.ai.plan', 'shadcn.ai.task', 'shadcn.ai.queue', 'shadcn.ai.chain-of-thought', 'shadcn.ai.terminal', 'shadcn.ai.stack-trace']
+const BLOCKS = ['shadcn.trace', 'shadcn.ai.checkpoint', 'shadcn.ai.confirmation', 'shadcn.ai.reasoning', 'shadcn.ai.sources', 'shadcn.ai.suggestion', 'shadcn.ai.tool', 'shadcn.ai.file-tree', 'shadcn.ai.plan', 'shadcn.ai.task', 'shadcn.ai.queue', 'shadcn.ai.chain-of-thought', 'shadcn.ai.terminal', 'shadcn.ai.stack-trace']
 const STYLES = ['new-york', 'nova', 'rhea'] as const
 for (const style of STYLES) {
   test(`${style}: every setting of every look of trace and the AI elements applies and the page compiles`, () => {

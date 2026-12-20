@@ -72,6 +72,7 @@ export const AI_KIT_FOR = {
   'chain-of-thought': ['shadcn.ai.chain-of-thought'],
   terminal: ['shadcn.ai.terminal'],
   'stack-trace': ['shadcn.ai.stack-trace'],
+  'file-tree': ['shadcn.ai.file-tree'],
 }
 
 // One line per judgement. have(kitId, look, settings, note?) / partial(kitId, why).
@@ -423,6 +424,7 @@ export const PREVIEWS = {
   'chain-of-thought-demo': partial('shadcn.ai.chain-of-thought', `${THREAD} (look collapsed; look open shows every step)`),
   'terminal-demo': partial('shadcn.ai.terminal', `${THREAD} (look runs; the output streams in shadcn)`),
   'terminal-error': have('shadcn.ai.terminal', 'failed', 'title="Ran pnpm install"; title2="pnpm lint exited with code 1"; code = the output', 'the output is not wrapped (gap code-block-wrap)'),
+  'file-tree-demo': have('shadcn.ai.file-tree', 'open', 'name to name7 = the words; selected = the file in view', 'a tree of three levels (a deeper one is more rows of the same shape)'),
   'stack-trace-demo': partial('shadcn.ai.stack-trace', `${THREAD} (look reset)`),
   'stack-trace-frames': have('shadcn.ai.stack-trace', 'invoice', 'text = the message; link and link2 = the frames\' addresses', 'the frames are links to the home page as inserted'),
 

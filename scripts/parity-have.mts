@@ -184,6 +184,8 @@ export const HAVE: Record<string, Group> = {
   'code-block-size': colOf(b('shadcn.code-block', 'default'), b('shadcn.code-block', 'small')),
   'code-block-destructive': one('shadcn.code-block', 'destructive'),
   'questionnaire-animated': one('shadcn.questionnaire', 'animated'),
+  'file-tree-demo': one('shadcn.ai.file-tree', 'open'),
+  'file-tree': one('shadcn.ai.file-tree', 'open'),
   'plan-description': one('shadcn.ai.plan', 'in-progress'),
   'queue-descriptions': one('shadcn.ai.queue', 'backlog'),
   'terminal-error': one('shadcn.ai.terminal', 'failed'),

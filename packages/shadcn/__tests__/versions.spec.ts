@@ -30,6 +30,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.ai.reasoning': [1, '4f301185e237'],
   'shadcn.ai.sources': [1, '5019ad658a14'],
   'shadcn.ai.suggestion': [1, 'c06ccfcd8444'],
+  'shadcn.ai.file-tree': [1, 'ca35cd699dcf'],
   'shadcn.ai.tool': [1, 'aa7eadbf05c6'],
   'shadcn.ai.plan': [1, '7210ee6fef87'],
   'shadcn.ai.task': [1, 'a0aa79501a92'],

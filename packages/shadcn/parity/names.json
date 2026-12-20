@@ -14,16 +14,16 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 193,
+   "have": 195,
    "partial": 416,
-   "missing": 290,
+   "missing": 288,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 137,
+    "have": 138,
     "partial": 373,
-    "missing": 142
+    "missing": 141
    },
    "component": {
     "have": 22,
@@ -33,7 +33,8 @@
    },
    "ai-element": {
     "partial": 12,
-    "missing": 9
+    "missing": 8,
+    "have": 1
    },
    "block": {
     "missing": 17,
@@ -15681,11 +15682,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.file-tree",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, collapsible",
-   "style": "rhea"
+   "status": "have",
+   "look": "open",
+   "settings": "name to name7 = the words; selected = the file in view",
+   "note": "a tree of three levels (a deeper one is more rows of the same shape)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "file-tree",
@@ -15702,11 +15708,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.file-tree",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: button, collapsible. The kit has: button, collapsible; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.file-tree draws it in one piece; 1 of 1 previews drawn today; first preview file-tree-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "inline-citation-demo",
