@@ -30,4 +30,20 @@ export const CELLS: Record<string, Cell5[]> = {
     { name: 'stack trace, invoice', block: 'shadcn.ai.stack-trace', look: 'invoice' },
     { name: 'stack trace, invoice open', block: 'shadcn.ai.stack-trace', look: 'invoice-open' },
   ],
+  'ai-test-results': [
+    { name: 'test results, run', block: 'shadcn.ai.test-results', look: 'run' },
+    { name: 'test results, suites', block: 'shadcn.ai.test-results', look: 'suites' },
+  ],
+  'ai-subagent': [
+    { name: 'subagent, run', block: 'shadcn.ai.subagent', look: 'run' },
+    { name: 'subagent, run open', block: 'shadcn.ai.subagent', look: 'run-open' },
+    { name: 'subagent, running', block: 'shadcn.ai.subagent', look: 'running' },
+    { name: 'subagent, details', block: 'shadcn.ai.subagent', look: 'details' },
+  ],
+  'ai-subagent': [
+    { name: 'subagent, run', block: 'shadcn.ai.subagent', look: 'run' },
+    { name: 'subagent, run open', block: 'shadcn.ai.subagent', look: 'run-open' },
+    { name: 'subagent, running', block: 'shadcn.ai.subagent', look: 'running' },
+    { name: 'subagent, details', block: 'shadcn.ai.subagent', look: 'details' },
+  ],
 }

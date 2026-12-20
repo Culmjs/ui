@@ -31,6 +31,8 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.ai.sources': [1, '5019ad658a14'],
   'shadcn.ai.context': [1, '569101a46f73'],
   'shadcn.ai.inline-citation': [1, '60a5a6744e01'],
+  'shadcn.ai.test-results': [1, '62143b7fe3b2'],
+  'shadcn.ai.subagent': [1, '292982ed5b32'],
   'shadcn.ai.suggestion': [1, 'c06ccfcd8444'],
   'shadcn.ai.file-tree': [1, '290dbc23441c'],
   'shadcn.ai.tool': [1, 'aa7eadbf05c6'],

@@ -14,6 +14,12 @@ export const stadium = (x1: number, y1: number, x2: number, y2: number) => {
 }
 /** A ring of radius 10 (stroke 2: outer 11, inner 9, wound the other way). */
 const RING = 'M1 12a11 11 0 1 0 22 0a11 11 0 1 0-22 0ZM3 12a9 9 0 1 1 18 0a9 9 0 1 1-18 0Z'
+/** A dash of lucide's circle-dashed (an arc of radius 10 about 12,12 from `(x0, y0)` to `(x1, y1)`, stroked 2 wide with round caps) as its filled outline: the outer arc, a cap, the inner arc back, a cap. */
+const dash = (x0: number, y0: number, x1: number, y1: number) => {
+  const f = (n: number) => String(+n.toFixed(4))
+  const at = (x: number, y: number, r: number) => `${f(12 + ((x - 12) / 10) * r)} ${f(12 + ((y - 12) / 10) * r)}`
+  return `M${at(x0, y0, 11)}A11 11 0 0 1 ${at(x1, y1, 11)}A1 1 0 0 1 ${at(x1, y1, 9)}A9 9 0 0 0 ${at(x0, y0, 9)}A1 1 0 0 1 ${at(x0, y0, 11)}Z`
+}
 export const LUCIDE = {
   bold: { svg: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>', d: 'M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8' },
   italic: { svg: '<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>', d: [stadium(19, 4, 10, 4), stadium(14, 20, 5, 20), stadium(15, 4, 9, 20)].join(''), filled: true },
@@ -53,6 +59,12 @@ export const LUCIDE = {
   'file-text': { svg: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>', d: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8' },
   folder: { svg: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>', d: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z' },
   layers: { svg: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>', d: 'M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83zM2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17' },
+  x: { svg: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', d: `${stadium(18, 6, 6, 18)}${stadium(6, 6, 18, 18)}`, filled: true },
+  'circle-dashed': {
+    svg: '<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/>',
+    d: [dash(10.1, 2.182, 13.9, 2.182), dash(13.9, 21.818, 10.1, 21.818), dash(17.609, 3.721, 20.299, 6.421), dash(2.182, 13.9, 2.182, 10.1), dash(20.279, 17.609, 17.579, 20.299), dash(21.818, 10.1, 21.818, 13.9), dash(3.721, 6.391, 6.421, 3.701), dash(6.391, 20.279, 3.701, 17.579)].join(''),
+    filled: true,
+  },
 } as const
 export type IconName = keyof typeof LUCIDE
 export const ICON_CHOICES = ['none', 'bookmark', 'bold', 'italic', 'underline', 'app-window', 'code', 'home', 'search', 'settings'] as const

@@ -76,6 +76,8 @@ export const AI_KIT_FOR = {
   message: ['shadcn.message'],
   context: ['shadcn.ai.context'],
   'inline-citation': ['shadcn.ai.inline-citation'],
+  'test-results': ['shadcn.ai.test-results'],
+  subagent: ['shadcn.ai.subagent'],
 }
 
 // One line per judgement. have(kitId, look, settings, note?) / partial(kitId, why).
@@ -430,6 +432,11 @@ export const PREVIEWS = {
   'message-pattern': have('shadcn.message', 'default', 'two messages: align=end, avatar hidden, variant=muted, text="How do I add a settings dialog?"; then look actions, avatar hidden, text="Install Dialog, then open it from the gear button."', 'a frame of shadcn.message; the copy button swaps to a check and the tooltips are script and layers (the footer draws copy, thumbs-up and thumbs-down, shadcn.ai.message draws copy)'),
   'inline-citation-demo': partial('shadcn.ai.inline-citation', 'the preview is running text with chips inside it; the kit draws the chip and its card (look citation: label, title, description, source, sourceLink), not the flow (gap ai-inline-flow: core has no button inside a line of text)'),
   'context-demo': have('shadcn.ai.context', 'context', 'label="8% context"; title; usage; value=8', 'the card opens on hover (an anchored popover)'),
+  'test-results-demo': partial('shadcn.ai.test-results', `${THREAD} (look run)`),
+  'test-results-suites': have('shadcn.ai.test-results', 'suites', 'title to title9 = the words in order; code, code2 = the messages', 'every row is a button that opens on click or Enter; the run arrives as the tests finish in shadcn (looks)'),
+  'subagent-demo': partial('shadcn.ai.subagent', `${THREAD} (look run)`),
+  'subagent-running': have('shadcn.ai.subagent', 'running', 'title, title2, title3 = the words', 'a spinner and a shimmering title (css loops); the calls arrive as the agent works in shadcn (looks)'),
+  'subagent-details': have('shadcn.ai.subagent', 'details', 'title, description, badge, badge2, text, text2, title2, title3', 'the badges are the model and the tool'),
   'file-tree-demo': have('shadcn.ai.file-tree', 'open', 'name to name7 = the words; selected = the file in view', 'a tree of three levels (a deeper one is more rows of the same shape)'),
   'stack-trace-demo': partial('shadcn.ai.stack-trace', `${THREAD} (look reset)`),
   'stack-trace-frames': have('shadcn.ai.stack-trace', 'invoice', 'text = the message; link and link2 = the frames\' addresses', 'the frames are links to the home page as inserted'),

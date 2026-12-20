@@ -21,7 +21,8 @@ export type Item =
   | { t: 'code'; lines: string[]; destructive?: boolean }
   /** a line that is a link (`<a><TraceLine>`): a transparent link over the row, with the arrow after the title when `arrow` */
   | { t: 'link'; title: string; icon?: string | null; arrow?: boolean }
-  | { t: 'badges'; items: string[] }
+  /** a wrapping row of badges: secondary and mono by default (the chain of thought's), or the given variants in the badge's own type (the subagent's) */
+  | { t: 'badges'; items: string[]; variants?: ('secondary' | 'outline')[]; mono?: boolean | boolean[] }
   /** a mono list on a muted fill (stack frames) */
   | { t: 'frames'; items: string[] }
 
@@ -31,7 +32,7 @@ export function rowsKit(style: StyleName) {
   const { v } = P
   const find = (root: Node, id: string): Node | undefined => (root.id === id ? root : root.children?.map((x) => find(x, id)).find(Boolean))
   /** One look: its tree and the settings for its words. */
-  return (items: Item[], opts: { gap?: number } = {}): { tree: Node; settings: Setting[] } => {
+  return (items: Item[], opts: { gap?: number; /** a single row is the tree's root (a level less: core refuses a layout more than 12 deep, and the gallery adds three) */ single?: boolean } = {}): { tree: Node; settings: Setting[] } => {
     const settings: Setting[] = []
     const count: Record<string, number> = {}
     const key = (kind: string) => {
@@ -66,6 +67,7 @@ export function rowsKit(style: StyleName) {
       const node = P.line(ids, l.icon && !(l.icon in LUCIDE) ? l.icon : 'file', l.title, l.description)
       if (l.icon === null) node.children = node.children!.filter((x) => x.id !== ids.icon)
       else glyph(node, l.icon, ids.icon)
+      if (l.icon === 'loader-circle') write(node, { [`${ids.icon}.style.base.animate`]: 'spin' })
       status(node, l.status, ids.title)
       write(node, { [`${ids.title}.style.base.clampLines`]: 1 })
       text('title', `${ids.title}.props.runs`, l.title, 'Line')
@@ -114,12 +116,18 @@ export function rowsKit(style: StyleName) {
           const look = badgeKit(style).looks![0].tree as Node
           const tree = renamed(look, (id) => (id === 'root' ? `b${k}${j}` : `b${k}${j}${id}`))
           const badge = tree.children![0]
-          write(tree, paths(badgeValues[style].variants.secondary.badge, badge.id))
+          // the look is the default variant (a primary fill): a variant that has no fill of its own (outline) starts from none
+          const variant = it.variants?.[j] ?? 'secondary'
+          if (!('bg' in (badgeValues[style].variants[variant].badge.base ?? {}))) {
+            delete (badge.style!.base as Record<string, unknown>).bg
+            delete (badge.style as Record<string, unknown>).dark
+          }
+          write(tree, paths(badgeValues[style].variants[variant].badge, badge.id))
           badge.children = badge.children!.filter((x) => !x.id.endsWith('icon'))
           const label = badge.children![0]
           label.props = { level: 'span', runs: [{ text: words }] }
           // `font-mono` on the chain of thought's badges (the demo's class)
-          label.style = { ...label.style, base: { ...label.style!.base, font: 'sys:mono' } }
+          if (Array.isArray(it.mono) ? it.mono[j] : it.mono !== false) label.style = { ...label.style, base: { ...label.style!.base, font: 'sys:mono' } }
           // the badge itself, not the look's wrapper row
           row.children!.push(badge)
           text('badge', `${label.id}.props.runs`, words, 'Badge')
@@ -145,6 +153,7 @@ export function rowsKit(style: StyleName) {
         const line = find(t, `r${k}line`)!
         glyph(line, it.icon, `r${k}icon`)
       }
+      if (it.icon === 'loader-circle') write(t, { [`r${k}icon.style.base.animate`]: 'spin' })
       write(t, { [`r${k}title.style.base.clampLines`]: 1 })
       text('title', `r${k}title.props.runs`, it.title, 'Row')
       if (it.description) text('description', `r${k}description.props.runs`, it.description, 'Description')
@@ -160,7 +169,8 @@ export function rowsKit(style: StyleName) {
       status(find(t, `r${k}line`)!, it.status, `r${k}title`, `r${k}head`, t)
       return t
     }
-    const tree = P.root('root', items.map((x) => itemOf(x)))
+    let tree = P.root('root', items.map((x) => itemOf(x)))
+    if (opts.single && tree.children?.length === 1) tree = { ...tree.children[0], id: 'root' }
     if (opts.gap !== undefined) tree.style!.base!.gap = opts.gap
     return { tree, settings }
   }

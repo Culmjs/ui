@@ -18,6 +18,12 @@ const PINS: Record<string, Partial<Record<number, number>>> = {
   'stack trace, invoice|rest': { 1280: 102, 834: 102, 390: 56994 },
   'stack trace, reset open|rest': { 1280: 247, 834: 247, 390: 179478 },
   'stack trace, reset|rest': { 1280: 116, 834: 116, 390: 137 },
+  'test results, run|rest': { 1280: 201, 834: 201, 390: 101244 },
+  'test results, suites|rest': { 1280: 275, 834: 275, 390: 569 },
+  'subagent, run|rest': { 1280: 264, 834: 264, 390: 388 },
+  'subagent, run open|rest': { 1280: 261, 834: 261, 390: 178416 },
+  'subagent, running|rest': { 390: 32922 },
+  'subagent, details|rest': { 1280: 142, 834: 142, 390: 5219 },
   'terminal, failed|rest': { 1280: 2940, 834: 7441, 390: 116466 },
   'terminal, open|rest': { 1280: 675, 834: 675, 390: 227622 },
   'terminal, runs|rest': { 1280: 373, 834: 373, 390: 126024 },
@@ -31,9 +37,16 @@ const TODOS = [
   'gap ai-glyph-fallback: the symbols of a terminal\'s output (a triangle, check marks, box-drawing characters, an f with a hook) come from another fallback font than shadcn\'s page uses (373 to 675 px over at 1280 px in shadcn.ai.terminal; the ASCII of the same lines matches). Not proved by removing it.',
   'gap ai-code-wrap: at 390 px shadcn wraps a long line of a code block (`data-wrap`, pre-wrap) and the kit\'s `pre` does not (gap code-block-wrap): the output boxes of shadcn.ai.terminal and .stack-trace differ in height there, and the cell reads as over',
   'gap ai-code-max-height: shadcn caps an output at 256 px (`max-h-64`) with a vertical scroll and a scrollbar track; core\'s overflow is one axis, so shadcn.ai.terminal draws the cap with a vertical scroll and no track, and a long line is cut (the failed run: 2,940 px over at 1280 px)',
+  'gap ai-code-wrap (test-results): the failing test\'s message is wrapped by shadcn (`data-wrap`), and the kit\'s pre is not: at 390 px the run cell is 101,244 px over; with the wrap removed on the reference it is 0 px over at 1280 and 834 px (exact-ai-proofs.rhea.spec.ts)',
+  'gap ai-split-text and ai-icon-set (test-results): the titles are split text in React ("Ran ", "5 tests..."; the file name, ", ", its count) and the flask, file, check, cross and dashed circle are filled outlines of lucide\'s strokes: 201 and 275 px over at 1280 px; merged and without icons both pages are 0 px over at 1280 and 834 px (exact-ai-proofs.rhea.spec.ts: merged alone 158 and 155, with the icons hidden 46 and 0, with the wrap removed 0)',
+  'gap ai-split-text, ai-icon-set and tabular-nums (subagent): the run is 264 px over at 1280 from React\'s split title (merged: 0 px over), the details 142 from the "48s" (`tabular-nums`) and the check icons (without both: 0 px over; exact-ai-proofs.rhea.spec.ts). At 390 px the run open is 178,416 px over from the wrapped code (ai-code-wrap) and the running and details cells from the title\'s ellipsis, which cuts a few characters earlier than shadcn\'s',
 ]
 let first = true
+// subagent's third cell spins its icon and shimmers its title: both are held at their first frame
+// (paused 4 s in, a whole number of turns of the 1 s spin and of the 2 s shimmer, and past the 200 ms fade of the content that opens on load)
+const HELD = 'main > div > :nth-child(3) *{animation-play-state:paused!important;animation-delay:-4s!important}'
 for (const [page, cells] of Object.entries(CELLS)) {
-  cellSuite('rhea', { ...base, gap, page, cells, todos: first ? TODOS : [] })
+  const held = page === 'ai-subagent' ? { refCss: NO_MOTION + HELD, culmCss: NO_MOTION + HELD } : {}
+  cellSuite('rhea', { ...base, ...held, gap, page, cells, todos: first ? TODOS : [] })
   first = false
 }

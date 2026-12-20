@@ -75,3 +75,53 @@ popupSuite('rhea', {
   // measured: 13 to 17 px stay in the card (the bar's rounded fill and the figures' split text; not reduced further)
   gap: (name) => (name === 'open card, one text node' ? 17 : undefined),
 })
+
+// test-results: a title is split text in React ("Ran ", "5 tests, 1 failed"; the file name, ", ", its count), with comment nodes between. With the nodes merged on the reference (ai-test-results-merged.html) the cells are measured again (390 px is the code's wrap, gap ai-code-wrap: not proved here).
+cellSuite('rhea', {
+  css,
+  page: 'ai-test-results-merged',
+  refCss: NO_MOTION,
+  culmCss: NO_MOTION,
+  height: 2400,
+  cells: [
+    { name: 'test results, run, one text node', block: 'shadcn.ai.test-results', look: 'run' },
+    { name: 'test results, suites, one text node', block: 'shadcn.ai.test-results', look: 'suites' },
+  ],
+  gap: (name, c) => (c.width === 390 ? (name.includes('suites') ? 9999 : 999999) : undefined),
+})
+// ... and with the icons hidden on both pages too (the flask, file, check, cross and dashed circle are filled outlines of lucide's strokes, gap ai-icon-set)
+cellSuite('rhea', {
+  css,
+  page: 'ai-test-results-merged',
+  refCss: NO_MOTION + 'svg{visibility:hidden!important}',
+  culmCss: NO_MOTION + 'svg{visibility:hidden!important}',
+  height: 2400,
+  cells: [
+    { name: 'test results, run, one text node, no icons', block: 'shadcn.ai.test-results', look: 'run' },
+    { name: 'test results, suites, one text node, no icons', block: 'shadcn.ai.test-results', look: 'suites' },
+  ],
+  gap: (name, c) => (c.width === 390 ? (name.includes('suites') ? 9999 : 999999) : undefined),
+})
+// ... and with the reference's code block not wrapped (`white-space: pre`, as the kit's pre is: gap ai-code-wrap): the run is 0 px over at 1280 and 834 px; at 390 px 435 (light) and 3,073 (dark) stay (the title's ellipsis cuts earlier than shadcn's, the known ai-ellipsis difference, and the wrapped box's scrollbar).
+cellSuite('rhea', {
+  css,
+  page: 'ai-test-results-merged',
+  refCss: NO_MOTION + 'svg{visibility:hidden!important}[data-slot=code-block-content],[data-slot=code-block-code]{white-space:pre!important}',
+  culmCss: NO_MOTION + 'svg{visibility:hidden!important}',
+  height: 2400,
+  cells: [{ name: 'test results, run, one text node, no icons, no wrap', block: 'shadcn.ai.test-results', look: 'run' }],
+  gap: (_n, c) => (c.width === 390 ? 3073 : undefined),
+})
+
+// subagent: the titles are split text in React ("Ran", " the research subagent"), the description "48s" is `tabular-nums`, and the check marks and the spinner are filled outlines of lucide's strokes (gap ai-icon-set). Merged and with the icons hidden on both pages; then also with the digits not tabular on the reference.
+const HELD = 'main > div > :nth-child(3) *{animation-play-state:paused!important;animation-delay:-4s!important}'
+for (const [tag, extra] of [['one text node', ''], ['one text node, no icons', 'svg{visibility:hidden!important}'], ['one text node, no icons, no tabular-nums', 'svg{visibility:hidden!important}[data-slot=trace-description]{font-variant-numeric:normal!important}']] as const)
+  cellSuite('rhea', {
+    css,
+    page: 'ai-subagent-merged',
+    refCss: NO_MOTION + HELD + extra,
+    culmCss: NO_MOTION + HELD + extra.replace('[data-slot=trace-description]{font-variant-numeric:normal!important}', ''),
+    height: 2400,
+    cells: ['run', 'run-open', 'running', 'details'].map((look) => ({ name: `subagent, ${look}, ${tag}`, block: 'shadcn.ai.subagent', look })),
+    gap: (_n, c) => (c.width === 390 ? 999999 : undefined),
+  })

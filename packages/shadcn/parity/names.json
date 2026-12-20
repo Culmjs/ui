@@ -14,16 +14,16 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 199,
-   "partial": 418,
-   "missing": 282,
+   "have": 202,
+   "partial": 422,
+   "missing": 275,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 140,
-    "partial": 374,
-    "missing": 138
+    "have": 143,
+    "partial": 376,
+    "missing": 133
    },
    "component": {
     "have": 22,
@@ -32,8 +32,8 @@
     "not-applicable": 1
    },
    "ai-element": {
-    "partial": 13,
-    "missing": 5,
+    "partial": 15,
+    "missing": 3,
     "have": 3
    },
    "block": {
@@ -16292,10 +16292,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.subagent",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn (look run)",
    "style": "rhea"
   },
   {
@@ -16317,11 +16317,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.subagent",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "running",
+   "settings": "title, title2, title3 = the words",
+   "note": "a spinner and a shimmering title (css loops); the calls arrive as the agent works in shadcn (looks)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "subagent-details",
@@ -16342,11 +16347,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.subagent",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: badge, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "details",
+   "settings": "title, description, badge, badge2, text, text2, title2, title3",
+   "note": "the badges are the model and the tool",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "subagent",
@@ -16363,10 +16373,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.subagent",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace, badge. The kit has: bubble, button, code-block, message, trace, badge; it lacks: none",
+   "note": "an AI Element is a composition: shadcn.ai.subagent draws it in one piece; 2 of 3 previews drawn today; first preview subagent-demo is partial",
    "style": "rhea"
   },
   {
@@ -16556,10 +16566,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.test-results",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn (look run)",
    "style": "rhea"
   },
   {
@@ -16581,11 +16591,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.test-results",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: code-block, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "suites",
+   "settings": "title to title9 = the words in order; code, code2 = the messages",
+   "note": "every row is a button that opens on click or Enter; the run arrives as the tests finish in shadcn (looks)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "test-results",
@@ -16602,10 +16617,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.test-results",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace. The kit has: bubble, button, code-block, message, trace; it lacks: none",
+   "note": "an AI Element is a composition: shadcn.ai.test-results draws it in one piece; 1 of 2 previews drawn today; first preview test-results-demo is partial",
    "style": "rhea"
   },
   {
