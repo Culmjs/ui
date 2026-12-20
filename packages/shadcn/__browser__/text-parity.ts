@@ -88,6 +88,13 @@ const PROBE = `(async () => {
     const range = document.createRange(); range.selectNodeContents(n); const r = range.getBoundingClientRect(); if (!r.width || !ok(el, r)) continue
     const cs = getComputedStyle(el)
     const svg = el instanceof SVGElement
+    if (window.__words) {
+      for (const m of n.textContent.matchAll(/\\S+/g)) {
+        const w = document.createRange(); w.setStart(n, m.index); w.setEnd(n, m.index + m[0].length); const q = w.getBoundingClientRect(); if (!q.width) continue
+        out.push({ kind: 'text', key: m[0], x: num(q.left), y: num(q.top), ...look(cs, o, svg ? { color: cs.fill, lineHeight: 'normal' } : {}, el) })
+      }
+      continue
+    }
     out.push({ kind: 'text', key, x: num(r.left), y: num(r.top), ...look(cs, o, svg ? { color: cs.fill, lineHeight: 'normal' } : {}, el) })
   }
   for (const i of document.querySelectorAll('input[placeholder], textarea[placeholder]')) {
@@ -181,11 +188,12 @@ export function diff(ref: Item[], got: Item[]): Fault[] {
   for (const [r, c] of pairs) {
     const el = r.kind === 'icon' ? `icon at ${r.x},${r.y} (${r.w}x${r.h})` : nameOf(r)
     const f = (prop: string, ours: unknown, theirs: unknown) => faults.push({ el, prop, ours: String(ours), theirs: String(theirs) })
-    if ((r.kind !== 'control' || r.txt) && colourDiffers(r.color, c.color)) f('colour', c.color, r.color)
+    // an icon at opacity .5 and one painted in a colour of alpha .5 draw the same pixels: the colour is read as drawn
+    const drawn = (i: Item) => (i.kind === 'icon' ? i.color.split(',').slice(0, 3).concat(String(Math.round(+i.color.split(',')[3] * i.op! * 100) / 100)).join(',') : i.color)
+    if ((r.kind !== 'control' || r.txt) && colourDiffers(drawn(r), drawn(c))) f('colour', drawn(c), drawn(r))
     if (r.kind === 'icon') {
       if (Math.abs(r.w! - c.w!) > 0.5 || Math.abs(r.h! - c.h!) > 0.5) f('size', `${c.w}x${c.h}`, `${r.w}x${r.h}`)
       if (r.sw && c.sw && Math.abs(r.sw - c.sw) > 0.15) f('stroke', c.sw, r.sw)
-      if (Math.abs(r.op! - c.op!) > 0.03) f('opacity', c.op, r.op)
     } else if (r.kind === 'control' && !r.txt) {
       if (Math.abs(r.w! - c.w!) > 1 || Math.abs(r.h! - c.h!) > 1) f('size of box', `${c.w}x${c.h}`, `${r.w}x${r.h}`)
       if (Math.abs(r.op! - c.op!) > 0.03) f('opacity', c.op, r.op)
@@ -216,9 +224,13 @@ export type Entry = {
   /** `<block>` or `<block> <what>`: the name of the entry in the table of findings and in `Known` */
   id: string
   /** the reference page (packages/base/gate/reference/<style>/<ref>.html) */
-  ref: string
+  ref: string | ((style: StyleName) => string)
+  /** the reference page built another way (the chat pages take the attachment utilities' css) */
+  refPage?: (style: StyleName, ref: string) => Promise<string>
+  /** the kit's compiled page, edited (the photo in place of its placeholder address) */
+  post?: (html: string) => string
   /** the kit's blocks, in the reference's order: a column with padding 24 and gap 16 (core's page), or inside a `shadcn.form` look `signup` (`wrap: 'form'`) */
-  kids?: Kid[]
+  kids?: Kid[] | ((style: StyleName) => Kid[])
   wrap?: 'form'
   root?: { padding?: number; gap?: number; centre?: boolean; align?: 'start' }
   /** or the whole page's html, from the harness */
@@ -229,6 +241,17 @@ export type Entry = {
   css?: string | ((style: StyleName) => string)
   /** selectors clicked in order on the kit's page (the reference page is the open markup) */
   click?: string[]
+  /** a state read on both pages: the pointer over the first element this selector matches (one selector for both pages: `reference, kit`), or the keyboard focus (Tab) on it; such an entry reads no typed text */
+  hover?: string
+  focus?: string
+  /** texts whose words match this are left out of both pages (the diff marks of a code block: shadcn draws them as `::after`, the kit as a text) */
+  ignore?: RegExp
+  /** read the texts word by word (a code block draws a line to a node, the reference a whole text to one) */
+  words?: boolean
+  /** ms to wait after the clicks (a drawer slides for 500 ms)  */
+  settle?: number
+  /** the widths the entry reads (default both: a state entry reads 1280 only) */
+  widths?: readonly number[]
   /** styles the entry applies to (default all three) */
   styles?: StyleName[]
 }
@@ -262,8 +285,8 @@ export function harness(style: StyleName) {
     return c.html
   }
   const kitPage = (e: Entry) => {
-    if (e.html) return e.html({ registry, insert, page, kitPage } as Harness)
-    const kids = (e.kids ?? []).map(insert)
+    if (e.html) return e.html({ style, registry, insert, page, kitPage } as Harness)
+    const kids = (typeof e.kids === 'function' ? e.kids(style) : (e.kids ?? [])).map(insert)
     if (e.wrap === 'form') {
       const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
       assert.ok(f.ok, f.ok ? '' : JSON.stringify(f.problems))
@@ -273,13 +296,13 @@ export function harness(style: StyleName) {
     }
     return page(kids, e.root)
   }
-  return { registry, insert, page, kitPage }
+  return { style, registry, insert, page, kitPage }
 }
 
 /** Everything the page shows in one state: the items at each width and scheme, then each text field typed into. */
-async function readPage(p: Page, file: string, click: string[] | undefined) {
+async function readPage(p: Page, file: string, click: string[] | undefined, e: Entry) {
   const out: Record<string, Item[]> = {}
-  for (const width of WIDTHS) {
+  for (const width of e.widths ?? WIDTHS) {
     await p.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false })
     await p.send('Page.navigate', { url: pathToFileURL(file).href })
     for (let i = 0; i < 200 && !(await p.eval<boolean>(`location.href === ${JSON.stringify(pathToFileURL(file).href)} && document.readyState === 'complete'`)); i++) await wait(25)
@@ -290,14 +313,21 @@ async function readPage(p: Page, file: string, click: string[] | undefined) {
       await p.click(r.x, r.y)
       await p.hover(1, 1)
     }
-    if (click?.length) await wait(300)
+    if (click?.length) await wait(e.settle ?? 300)
+    await p.eval(`window.__words = ${!!e.words}`)
+    if (e.focus) await p.focusVisible(e.focus)
+    if (e.hover) {
+      const r = await p.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector(${JSON.stringify(e.hover)}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+      await p.hover(r.x, r.y)
+      await wait(150)
+    }
     for (const scheme of SCHEMES) {
       await p.setScheme(scheme)
       await wait(120)
       out[`${width} ${scheme}`] = await p.eval<Item[]>(PROBE)
     }
     // type into every text field, once, and read what is drawn
-    const n = await p.eval<number>(FIELDS)
+    const n = e.hover || e.focus ? 0 : await p.eval<number>(FIELDS)
     if (n) {
       for (const i of await p.eval<number[]>(`[...document.querySelectorAll('[data-tp]')].map((_, i) => i)`)) {
         await p.eval(`document.querySelectorAll('[data-tp]')[${i}].focus()`)
@@ -323,15 +353,18 @@ export type Found = Known & { cells: string[] }
 
 async function run(p: Page, dir: string, style: StyleName, e: Entry, kit?: string): Promise<Found[]> {
   const rfile = join(dir, 'r.html'), cfile = join(dir, 'c.html')
-  writeFileSync(rfile, still(await refPage(style, e.ref)).replace('</head>', `<style>${e.refCss ?? ''}</style></head>`))
-  writeFileSync(cfile, still(kit ?? harness(style).kitPage(e)).replace('</head>', `<style>${typeof e.css === 'function' ? e.css(style) : (e.css ?? '')}</style></head>`))
-  const ref = await readPage(p, rfile, undefined)
-  const got = await readPage(p, cfile, e.click)
+  const refName = typeof e.ref === 'function' ? e.ref(style) : e.ref
+  writeFileSync(rfile, still(await (e.refPage ?? refPage)(style, refName)).replace('</head>', `<style>${e.refCss ?? ''}</style></head>`))
+  writeFileSync(cfile, still((e.post ?? ((h: string) => h))(kit ?? harness(style).kitPage(e))).replace('</head>', `<style>${typeof e.css === 'function' ? e.css(style) : (e.css ?? '')}</style></head>`))
+  const ref = await readPage(p, rfile, undefined, e)
+  const got = await readPage(p, cfile, e.click, e)
   if (process.env.TEXT_DUMP) writeFileSync(join(process.env.TEXT_DUMP, `${style}-${e.id.replace(/\W+/g, '_')}.json`), JSON.stringify({ ref, got }, null, 1))
   const found = new Map<string, Found>()
   for (const cell of Object.keys(ref)) {
     assert.ok(ref[cell].length >= 1, `${e.id}: the reference page shows no text at ${cell}`)
-    for (const f of diff(ref[cell], got[cell])) {
+    const keep = (i: Item) => !(e.ignore && i.kind === 'text' && e.ignore.test(i.key))
+    for (const f of diff(ref[cell].filter(keep), got[cell].filter(keep))) {
+      if (e.words && f.el.startsWith('text ') && f.prop !== 'drawn') f.el = 'text (a word)' // every word of a code block says the same thing
       assert.ok(!(f.prop === 'drawn' && f.el.startsWith('text ')), `${e.id}: the kit's page does not hold the reference's ${f.el} at ${cell}: the entry's composition is not the reference's`)
       const k = `${f.el}|${f.prop}|${f.ours}|${f.theirs}`
       const o = found.get(k) ?? { gap: '', entry: e.id, ...f, cells: [] }
@@ -375,7 +408,7 @@ export function textParity(style: StyleName, entries: Entry[], known: Known[] = 
       for (const k of known.filter((k) => entries.some((e) => e.id === k.entry && (e.styles ?? ['new-york', 'nova', 'rhea']).includes(style))))
         assert.ok(all.some((f) => f.entry === k.entry && f.el === k.el && f.prop === k.prop && f.ours === k.ours && f.theirs === k.theirs), `${k.gap} no longer found: ${fmt(k)}`)
     })
-  if ((!only || process.env.TEXT_PLANTS === '1') && process.env.TEXT_PLANTS !== '0')
+  if (entries.some((e) => e.id === 'label') && (!only || process.env.TEXT_PLANTS === '1') && process.env.TEXT_PLANTS !== '0') // the first file holds the clean `label` entry the plants are made on
     test(`${style}: the test can fail (three planted changes: colour, size, place)`, { timeout: 300_000 }, async () => {
       const label = entries.find((e) => e.id === 'label')!
       assert.deepEqual(await run(page, dir, style, label), [], 'the clean entry has no fault')

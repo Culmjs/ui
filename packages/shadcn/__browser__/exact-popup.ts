@@ -16,7 +16,7 @@ const fails = (cells: Cell[], pin: (c: Cell) => number | undefined = () => undef
   cells.flatMap((c) => {
     const p = pin(c)
     const limit = p === undefined ? MAX_OVER : Math.max(MAX_OVER, p + 10)
-    if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${c.state} ${c.scheme} ${c.width} ${c.over}`)
+    if (process.env.CULM_PINS && (c.over > MAX_OVER || p !== undefined)) console.log(`PIN ${c.state} ${c.scheme} ${c.width} ${c.over} pinned=${p ?? ''}`)
     return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${p === undefined ? '' : ` (pinned ${p}, limit ${limit})`}`] : []
   })
 
