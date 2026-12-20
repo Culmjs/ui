@@ -1,15 +1,16 @@
-import { card, nth, popupSuite } from './exact-anchored.ts'
+import { card, nth, popupPins, popupSuite } from './exact-anchored.ts'
 
-// nova's tooltip against packages/base/gate/reference/shadcn-nova/tooltip.html: 1 the closed trigger, 2 to 5 the trigger with the tooltip open on top, bottom, left and right (the docs' demo and its sides). The open ones are reached by `At first: open`; the click on the first trigger moves the pointer, after which the gate waits for the opening to settle.
-const open = (look: string) => ({ look, set: { state: 'on' } })
+// nova's tooltip against packages/base/gate/reference/shadcn-nova/tooltip.html: 1 the closed trigger, 2 to 5 the trigger with the tooltip open on top, bottom, left and right (the docs' demo and its sides). The open ones are reached by a real click on their trigger, and held open by the pointer on it (a manual layer closes when the pointer leaves).
+// pinned (gap tooltip-aa): the open tooltip is core's top-layer popover with `transform: translate(0, 0) scale(1)` as its resting look; Chrome draws the text and the edges of such a box with other antialiasing than shadcn's untransformed content (the same page with the transform set to `none` after opening: 243 px become 75, the left and right edges, which are then snapped where shadcn's are fractional). The arrow and the box are in place (the geometry is the same to 0.01 px).
 popupSuite('nova', {
   block: 'shadcn.tooltip',
+  gap: popupPins({ 'open tooltip, top': { light: 101, dark: 102 }, 'open tooltip, bottom': { light: 99, dark: 101 }, 'open tooltip, left': { light: 16, dark: 18 } }),
   page: 'tooltip',
   align: 'center',
   margin: 40,
-  blocks: [{ look: 'default' }, open('default'), open('bottom'), open('left'), open('right')],
+  blocks: [{ look: 'default' }, { look: 'default' }, { look: 'bottom' }, { look: 'left' }, { look: 'right' }],
   cells: [
     { name: 'closed trigger', selector: nth(1) },
-    ...['top', 'bottom', 'left', 'right'].map((side, i) => ({ name: `open tooltip, ${side}`, selector: card(i + 2), click: [`${nth(1)} button`] })),
+    ...['top', 'bottom', 'left', 'right'].map((side, i) => ({ name: `open tooltip, ${side}`, selector: card(i + 2), click: [`${nth(i + 2)} button`], states: ['hover' as const], hover: `${nth(i + 2)} button` })),
   ],
 })

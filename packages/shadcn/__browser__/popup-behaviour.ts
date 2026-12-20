@@ -83,3 +83,11 @@ export const drawn = (page: Page, sel: string) => page.eval<boolean>(`(() => { c
 
 /** The style's behaviour: Radix (New York) closes a menu on a check or radio item, Base (Nova, Rhea) keeps it open. */
 export const closesOnChoice = (style: StyleName) => style === 'new-york'
+
+/** Is the trigger drawn with the style's open fill (`muted`, rgb(245, 245, 245) in the neutral look: core's `expanded` layer)? The scheme is light and the pointer is moved off the trigger first, so neither the dark fill nor a hover fill is counted. */
+export const openFilled = async (page: Page, sel: string) => {
+  await page.setScheme('light')
+  await page.hover(2, 2)
+  await wait(120)
+  return page.eval<boolean>(`getComputedStyle(document.querySelector(${q(sel)})).backgroundColor === 'rgb(245, 245, 245)'`)
+}

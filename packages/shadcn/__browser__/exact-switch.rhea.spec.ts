@@ -13,7 +13,7 @@ switchSuite('rhea', {
   todos: [
     'gap switch-label-size: the exact cells blank the label, so they cannot see it: the row is 16 px (core\'s 1.15em track is 18.4 px only at a 16 px row, and a field takes no fractional height) where shadcn\'s Label is text-sm, 14 px',
     'gap switch-border: rhea\'s thumb has `shadow-sm`, which a mark cannot take; and the track\'s `border-2` is core\'s 1 px border plus its 1 px padding (core adds the padding on top of any border, so a `borderWidth: 2` would inset the thumb 3 px): the thumb\'s inset is right (2 px)',
-    'gap switch-thumb-dark: shadcn\'s dark unchecked thumb is `foreground` (dark:data-[state=unchecked]:bg-foreground) and its checked thumb `primary-foreground`; the kit has `background` for both (the checked thumb differs by a few levels in the neutral bases and by a lot in the 17 colour looks, whose primary-foreground is a light tint); a dark layer would also repaint the checked thumb (dark-after-state) and the palette is at its 32 cap, so no slot can carry the unchecked thumb\'s own pair',
+    'gap switch-thumb-dark: shadcn\'s dark unchecked thumb is `foreground` (dark:data-[state=unchecked]:bg-foreground) and its checked thumb `primary-foreground`; the kit has `background` for both (the checked thumb differs by a few levels in the neutral bases and by a lot in the 17 colour looks, whose primary-foreground is a light tint); the palette has the slot now, but a dark layer on the thumb also repaints the checked one, because core writes `checked` before `dark` and has no checked layer that holds a dark value',
     'gap outline-none: a node has no outline decl; the browser outline is removed from both pages in the spec',
   ],
 })

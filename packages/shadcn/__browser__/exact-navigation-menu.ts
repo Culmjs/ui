@@ -45,10 +45,11 @@ export function navigationMenuSuite(style: StyleName, opts: { gap?: PanelGap; to
 }
 
 /** The pinned cells of the menu's gaps (light and dark, each the widest of the three widths). `chevron`: the closed menu's root and trigger, the chevron's antialiasing; `open`: the open menu's root and trigger at rest and hover (the same chevron); `focusOpen`: the open trigger at keyboard focus (Nova and Rhea: shadcn's open fill wins over focus, the kit's focus fill shows through); `link`: the Documentation link's ring. */
-export const navPins = (p: { chevron: number; open: [number, number]; focusOpen?: [number, number]; link?: [number, number]; first?: [number, number] }): { gap: PanelGap; todos: string[] } => ({
+export const navPins = (p: { chevron: number; open: [number, number]; focusOpen?: [number, number]; link?: [number, number]; first?: [number, number]; hoverOpen?: number }): { gap: PanelGap; todos: string[] } => ({
   gap: (part, cell) => {
     const i = cell.scheme === 'light' ? 0 : 1
-    if (part === 'closed root' || part === 'closed trigger') return p.chevron
+    // the trigger now opens its panel on a hover or a focus, as shadcn's does (core's `openOn`): the closed trigger's hover and focus-visible cells then show the open fill (New York: `hoverOpen`), and its dark rest cell is read while the chevron is still turning back (gap popup-chevron-late: 33 px in all styles)
+    if (part === 'closed root' || part === 'closed trigger') return cell.scheme === 'dark' && cell.state === 'rest' ? Math.max(p.chevron, 33) : cell.state !== 'rest' && p.hoverOpen ? Math.max(p.chevron, p.hoverOpen) : p.chevron
     if (part === 'trigger' && cell.state === 'focus-visible' && p.focusOpen) return p.focusOpen[i]
     if (part === 'root' || part === 'trigger') return p.open[i]
     if (part === 'link' && cell.state === 'focus-visible') return p.link?.[i]

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { STYLES } from '../src/styles/index.ts'
-import { activeText, attr, centre, clickOn, focusIs, isOpen, press, rect, until, wait, withBlocks } from './popup-behaviour.ts'
+import { openFilled, activeText, attr, centre, clickOn, focusIs, isOpen, press, rect, until, wait, withBlocks } from './popup-behaviour.ts'
 
 // shadcn.popover on core's anchored popover layer (beta10 25052801), in every style: what a visitor does, with a real mouse and keyboard.
 const panel = (n: number) => `[id$="b${n}.panel"]`
@@ -9,7 +9,7 @@ const trigger = (n: number) => `[commandfor$="b${n}.panel"]`
 const one = [{ block: 'shadcn.popover', id: 'b1' }]
 const two = [{ block: 'shadcn.popover', id: 'b1' }, { block: 'shadcn.popover', id: 'b2' }]
 /** Nova's and Rhea's open fill: a box behind the trigger (its earlier sibling), drawn while the popover is open. New York has none. */
-const filled = (page: Parameters<typeof clickOn>[0], n: number) => page.eval<boolean>(`(() => { const f = document.querySelector(${JSON.stringify(trigger(n))}).previousElementSibling; return !!f && getComputedStyle(f).display !== 'none' && f.getBoundingClientRect().width > 0 })()`)
+const filled = (page: Parameters<typeof clickOn>[0], n: number) => openFilled(page, trigger(n))
 const gone = (page: Parameters<typeof clickOn>[0], n: number, what: string) => until(async () => !(await isOpen(page, panel(n))), what)
 
 for (const style of STYLES) {

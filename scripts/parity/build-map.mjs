@@ -321,7 +321,9 @@ for (const b of blocks) {
   const cov = coverage(b.usesUi)
   b.kitHas = cov.kitHas
   b.kitLacks = cov.kitLacks
-  row({ shadcn: b.name, kind: 'block', kitId: `shadcn.block.${b.name}`, status: 'missing', look: null, settings: null, note: `a page block of ${b.fileCount} file(s), categories ${b.categories.join('/')}; uses ${b.usesUi.join(', ')}. The kit has: ${cov.kitHas.join(', ') || 'none'}; it lacks: ${cov.kitLacks.join(', ') || 'none'}${b.usesPackages.length ? `; packages: ${b.usesPackages.join(', ')}` : ''}` })
+  // a screen the kit registers under its own name (shadcn.login-01) is `have`: its look is `default`, its settings are the block's
+  const own = kitById.get(`shadcn.${b.name}`)
+  row({ shadcn: b.name, kind: 'block', kitId: own ? own.id : `shadcn.block.${b.name}`, status: own ? 'have' : 'missing', look: own ? 'default' : null, settings: own ? own.settings.map((x) => x.key).join(', ') : null, note: `a page block of ${b.fileCount} file(s), categories ${b.categories.join('/')}; uses ${b.usesUi.join(', ')}. The kit has: ${cov.kitHas.join(', ') || 'none'}; it lacks: ${cov.kitLacks.join(', ') || 'none'}${b.usesPackages.length ? `; packages: ${b.usesPackages.join(', ')}` : ''}` })
 }
 for (const b of baseBlocks) row({ shadcn: `${b.name} (${b.base} base)`, kind: 'block', kitId: `shadcn.block.${b.name}`, status: 'not-applicable', look: null, settings: null, note: 'an internal preview block of the bases registry that the /create page draws; not a gallery block of /blocks' })
 // ---- charts

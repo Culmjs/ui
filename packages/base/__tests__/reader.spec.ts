@@ -65,6 +65,12 @@ test('render={render} passes the caller\'s render through and is not a drawn par
   assert.deepEqual(src.problems, [])
 })
 
+test('a cva value written as an array of strings (new-york-v4 field.tsx) is the strings joined', { skip: needTs }, () => {
+  const src = readSource(fixture('arr', `const fVariants = cva("f", { variants: { o: { v: ["a b", "c"], h: "d" } } })`), { strict: true })
+  assert.equal(classesOf(src, tools).cva('fVariants', { o: 'v' }), 'f a b c')
+  assert.throws(() => readSource(fixture('arr2', `const fVariants = cva("f", { variants: { o: { v: ["a", x] } } })`), { strict: true }), /arr2.*a value is not a string literal/s)
+})
+
 test('a cva it cannot name throws; a second cva is read under its own name', { skip: needTs }, () => {
   const loose = readSource(fixture('loose', `export default cva("x", { variants: { size: { sm: "h-1" } } })`))
   assert.match(loose.problems.join('\n'), /loose\.tsx: cva: a cva\( with no const name/)

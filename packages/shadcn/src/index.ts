@@ -41,6 +41,7 @@ import { itemBlock, itemKit } from './blocks/item.ts'
 import { itemGroupBlock, itemGroupKit } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
+import { SCREEN_BLOCKS, SCREEN_KITS, screenSettingFns } from './blocks/screens.ts'
 import { markerBlock, markerKit } from './blocks/marker.ts'
 import { separator, separatorKit } from './blocks/separator.ts'
 import { switchBlock, switchKit } from './blocks/switch.ts'
@@ -66,7 +67,7 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -106,6 +107,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.input-group': inputGroupKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.label': labelKit(style),
+        ...Object.fromEntries(Object.entries(SCREEN_KITS).map(([id, kit]) => [`shadcn.${id}`, kit(style)])),
         'shadcn.menubar': menubarKit(style),
         'shadcn.marker': markerKit(style),
         'shadcn.message': messageKit(style),
@@ -148,7 +150,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     api: [2],
     runs: ['load', 'edit', 'build'],
     trust: 'declarative',
-    settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style), ...chartSettingFns() },
+    settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...chartSettingFns() },
     styles: palette,
     looks,
     allow: [
@@ -182,6 +184,19 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       { rule: 'tap-target', block: 'shadcn.item-group', part: 'i2action' },
       { rule: 'tap-target', block: 'shadcn.item-group', part: 'i3action' },
       { rule: 'tap-target', block: 'shadcn.form', part: 'submit' },
+      // the screens (login-01 to signup-05): the submit and the provider buttons are shadcn's default size (36 px); the logo link is a 24 px mark; "Forgot your password?" is a 20 px line, under the 24 px floor (gap tap-floor)
+      ...allowParts('tap-target', 'shadcn.login-01', 'submit', 'provider'),
+      ...allowParts('tap-target', 'shadcn.login-02', 'submit', 'github', 'logo'),
+      ...allowParts('tap-target', 'shadcn.login-03', 'submit', 'apple', 'google', 'logo'),
+      ...allowParts('tap-target', 'shadcn.login-04', 'submit', 'apple', 'google', 'meta'),
+      ...allowParts('tap-target', 'shadcn.login-05', 'submit', 'apple', 'google', 'logo'),
+      ...allowParts('tap-target', 'shadcn.signup-01', 'submit', 'provider'),
+      ...allowParts('tap-target', 'shadcn.signup-02', 'submit', 'github', 'logo'),
+      ...allowParts('tap-target', 'shadcn.signup-03', 'submit', 'logo'),
+      ...allowParts('tap-target', 'shadcn.signup-04', 'submit', 'apple', 'google', 'meta'),
+      ...allowParts('tap-target', 'shadcn.signup-05', 'submit', 'apple', 'google', 'logo'),
+      // the terms line is muted-foreground on the page's bg-muted (4.3:1, shadcn's own colours)
+      ...['login-03', 'login-04', 'signup-03', 'signup-04'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, 'terms')),
       // the horizontal and responsive Field's button is shadcn's default (36 px)
       { rule: 'tap-target', block: 'shadcn.field-layout', part: 'action' },
       // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
@@ -232,16 +247,11 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // toast and sonner (W2 n4): shadcn's close X is icon-sm (32 px), the Undo action and the demo trigger are sm (32 px tall)
       ...allowParts('tap-target', 'shadcn.toast', 'close', 'trigger'),
       ...allowParts('tap-target', 'shadcn.sonner', 'action', 'trigger'),
-      // popover, hover-card, tooltip and dropdown-menu (W2 n2): the demo triggers are 36 px outline buttons (shadcn's own size). The popover's and the menu's panels are closed as inserted (they have no `At first` setting), so check does not read them; the hover card's and the tooltip's open ones are read. Each panel is drawn beside its trigger, as shadcn's `absolute` panel is (no flow box of its own), so it reaches
-      // past the block's box and, on a phone, past the screen (core has no anchor to flip or shift it: gap popup-anchor); the tooltip's arrow is a 10 px rotated square half out of the bubble
+      // popover, hover-card, tooltip and dropdown-menu (W2 n2): the demo triggers are 36 px outline buttons (shadcn's own size). Their panels are anchored popover layers, closed as inserted, so check does not read them.
       ...allowParts('tap-target', 'shadcn.popover', 'trigger'),
       ...allowParts('tap-target', 'shadcn.hover-card', 'trigger'),
       ...allowParts('tap-target', 'shadcn.tooltip', 'trigger'),
       ...allowParts('tap-target', 'shadcn.dropdown-menu', 'trigger'),
-      ...allowParts('overflow', 'shadcn.hover-card', 'panel'),
-      ...allowParts('overflow', 'shadcn.tooltip', 'panel', 'arrow'),
-      ...allowParts('off-screen', 'shadcn.hover-card', 'panel'),
-      ...allowParts('overlap', 'shadcn.tooltip', 'arrow', 'text'),
       // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
       ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),
       ...allowParts('overlap', 'shadcn.avatar', 'badge', 'circle'),

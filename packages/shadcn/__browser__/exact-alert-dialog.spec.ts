@@ -53,21 +53,19 @@ const STATES: State[] = ['rest', 'hover', 'focus-visible']
 
 const ZERO = [0, 0, 0, 0, 0, 0]
 const OUTLINE = (c: { state: string }) => c.state === 'focus-visible'
-const DARK_HOVER = (c: { scheme: string; state: string }) => c.scheme === 'dark' && c.state === 'hover'
 
 // Closed: the trigger is the outline button (the same cells as the dialog's trigger: 696 px over in focus-visible, 3,759 in dark hover).
 test('closed alert dialog: the trigger as rendered (dark hover and the outline over the ring are the gaps)', { timeout: 180_000 }, async (t) => {
   const cells = await run(closed, page, TRIGGER, STATES)
   t.diagnostic(line(cells))
-  pinned(cells, (c) => OUTLINE(c) || DARK_HOVER(c))
-  figures(cells, [696, 3759, 696, 696, 3759, 696, 696, 3759, 696], (c) => OUTLINE(c) || DARK_HOVER(c))
-  figures(cells, Array(9).fill(0), (c) => !OUTLINE(c) && !DARK_HOVER(c))
+  pinned(cells, OUTLINE)
+  figures(cells, [696, 696, 696, 696, 696, 696], OUTLINE)
+  figures(cells, Array(12).fill(0), (c) => !OUTLINE(c))
 })
 test('closed alert dialog: with the outline removed on both pages only the dark hover is over', { timeout: 180_000 }, async (t) => {
   const cells = await run(withCss(closed), withCss(page), TRIGGER, STATES)
   t.diagnostic(line(cells))
-  pinned(cells, DARK_HOVER)
-  figures(cells, [3759, 3759, 3759], DARK_HOVER)
+  assert.deepEqual(fails(cells), [])
 })
 
 // Open: the content and its parts at rest, every cell exact. (The title alone is not shot: shadcn's grid items are as wide as their text from 640 px, place-items-start, and a block here, so the clips differ; the header holds it and is exact.)
@@ -80,19 +78,18 @@ for (const name of ['content', 'header', 'description', 'footer'] as const)
     figures(cells, ZERO)
   })
 
-// Cancel is the exact outline button, Continue the exact default button: rest, hover and focus-visible. As rendered the gaps are the outline over the ring (outline-none) and, for the outline button, the dark hover (dark-after-state).
+// Cancel is the exact outline button, Continue the exact default button: rest, hover and focus-visible. As rendered the gaps are the outline over the ring (outline-none) and, for the outline button, the dark hover (exact now: core's darkHover).
 test('open alert dialog: Cancel as rendered (the outline over the ring and the dark hover are the gaps)', { timeout: 180_000 }, async (t) => {
   const cells = await run(open, page, SEL.cancel, STATES, { click: OPEN })
   t.diagnostic(line(cells))
-  pinned(cells, (c) => OUTLINE(c) || DARK_HOVER(c))
-  figures(cells, [548, 2618, 548, 548, 2618, 548, 1464, 10844, 1464], (c) => OUTLINE(c) || DARK_HOVER(c))
-  figures(cells, Array(9).fill(0), (c) => !OUTLINE(c) && !DARK_HOVER(c))
+  pinned(cells, OUTLINE)
+  figures(cells, [548, 548, 548, 548, 1464, 1464], OUTLINE)
+  figures(cells, Array(12).fill(0), (c) => !OUTLINE(c))
 })
 test('open alert dialog: Cancel with the outline removed on both pages: only the dark hover is over', { timeout: 180_000 }, async (t) => {
   const cells = await run(withCss(open), withCss(page), SEL.cancel, STATES, { click: OPEN })
   t.diagnostic(line(cells))
-  pinned(cells, DARK_HOVER)
-  figures(cells, [2618, 2618, 10844], DARK_HOVER)
+  assert.deepEqual(fails(cells), [])
 })
 test('open alert dialog: Continue as rendered (the outline over the ring is the gap)', { timeout: 180_000 }, async (t) => {
   const cells = await run(open, page, SEL.action, STATES, { click: OPEN })
@@ -143,8 +140,7 @@ test('open alert dialog size sm: Cancel with the outline removed on both pages: 
   const reference = await buildReference(readFileSync(new URL(SM_REF, REF), 'utf8'), theme)
   const cells = await run(withCss(reference), withCss(settingsPage({ size: 'sm' })), SEL.cancel, STATES, { click: OPEN })
   t.diagnostic(line(cells))
-  pinned(cells, DARK_HOVER)
-  figures(cells, SM_CANCEL_DARK, DARK_HOVER)
+  assert.deepEqual(fails(cells), [])
 })
 test('open alert dialog size sm: Continue is exact in every cell with the outline removed on both pages', { timeout: 180_000 }, async (t) => {
   const theme = readFileSync(new URL('theme.css', REF), 'utf8')
@@ -154,7 +150,6 @@ test('open alert dialog size sm: Continue is exact in every cell with the outlin
   assert.deepEqual(fails(cells), [])
   figures(cells, Array(18).fill(0))
 })
-const SM_CANCEL_DARK = [4473, 4473, 4473]
 
 // `sm:max-w-lg`, `sm:place-items-start sm:text-left` and `sm:flex-row` begin at 640 px (Tailwind's sm); core's phone layer ends at 600 px: the content's width, the header's alignment and the footer's arrangement, read from layout.
 test('the content is 512 px at most and the header and footer change at 600 px here and at 640 px in shadcn: between them Culm differs (gap alert-dialog-sm-breakpoint)', { timeout: 120_000 }, async () => {

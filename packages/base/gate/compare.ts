@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -121,6 +121,8 @@ export async function gate(opts: {
   hover?: string
   /** Opt in: the viewport's height (default 900), for a cell that sits lower on a page of tall cells. */
   height?: number
+  /** Opt in: the selector on the reference page when its element is not the Culm page's own (a screen's provider is a button there and a link here). */
+  referenceSelector?: string
 }): Promise<Cell[]> {
   VIEWPORT_H = opts.height ?? DEFAULT_H
   const dir = await mkdtemp(join(tmpdir(), 'culm-gate-'))
@@ -132,7 +134,7 @@ export async function gate(opts: {
     const shots: { width: number; ref: Map<string, string>; culm: Map<string, string> }[] = []
     for (const width of opts.widths ?? WIDTHS) {
       await load(page, url('reference.html'), width, opts.pause)
-      const ref = await shoot(page, opts.selector, opts.states, width, opts.focus, opts.hover, opts.edge)
+      const ref = await shoot(page, opts.referenceSelector ?? opts.selector, opts.states, width, opts.referenceSelector ?? opts.focus, opts.referenceSelector ?? opts.hover, opts.edge)
       await load(page, url('culm.html'), width, opts.pause)
       for (const s of opts.click ?? []) {
         const r = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector(${JSON.stringify(s)}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
@@ -149,6 +151,11 @@ export async function gate(opts: {
         for (const state of opts.states) {
           const k = `${scheme}|${state}`
           cells.push({ width, scheme, state, over: (await compare(page, ref.get(k)!, culm.get(k)!)).over })
+          // CULM_DUMP=<dir> keeps each cell's two shots: how a cell over the limit is looked at
+          if (process.env.CULM_DUMP) {
+            await mkdir(process.env.CULM_DUMP, { recursive: true })
+            for (const [side, m] of [['ref', ref], ['culm', culm]] as const) await writeFile(join(process.env.CULM_DUMP, `${width}-${scheme}-${state}-${side}.png`), Buffer.from(m.get(k)!, 'base64'))
+          }
         }
     return cells
   } finally {

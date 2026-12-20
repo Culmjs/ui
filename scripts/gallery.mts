@@ -133,16 +133,12 @@ for (const lk of ['default', 'still']) {
   root.state[0].initial = 'on'
   add({ c, words: `sample: open (${lk})`, tree: root })
 }
-// State panels (popover, hover-card, tooltip, dropdown-menu) draw their panel outside the trigger's box, so an open cell gets room around it: [top, right, bottom, left].
-// The hover card and the tooltip have an `At first` setting, so their open cells are among the compositions. The popover and the menu have none (core's anchor will not take a panel that is open at load), so an open sample is their tree with the state on; the menu's opens its submenu too.
-const PANEL_ROOM: Record<string, [number, number, number, number]> = {
-  'shadcn.hover-card': [170, 0, 170, 330],
-  'shadcn.tooltip': [44, 0, 44, 130],
-}
+// The popups (popover, hover card, tooltip, dropdown menu, menubar, navigation menu) are anchored popover layers: closed at load (core refuses an auto popover open at load), so their open samples are pages a click opens, like the dialog's (below). A panel hangs outside its trigger's box, so an open cell needs no room of its own: the page is a page of its own.
+const PANEL_ROOM: Record<string, [number, number, number, number]> = {}
 // The popover and the dropdown menu are anchored popover layers: closed at load (core refuses an auto popover open at load), so their open samples are pages a click opens, like the dialog's (below).
 const NOTE = 'opened by the gallery: core has no static open dialog; a toast has its open switch on'
 const POPUPS = ['shadcn.toast', 'shadcn.sonner'] // a manual popover: its `open` switch shows it at load, so an open page needs no click (the click on its trigger is then a no-op)
-const OVERLAYS = ['shadcn.popover', 'shadcn.dropdown-menu', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.menubar', 'shadcn.navigation-menu', ...POPUPS]
+const OVERLAYS = ['shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.dropdown-menu', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.menubar', 'shadcn.navigation-menu', ...POPUPS]
 const overlays: [string, Comp, string][] = [] // block, composition, label
 const opened = (block: string, look = 'default') => {
   n++
@@ -155,6 +151,7 @@ opened('shadcn.menubar') // the menus are state panels: the page's first button 
 opened('shadcn.navigation-menu')
 for (const look of registry.block('shadcn.popover')!.looks.map((l) => l.id)) opened('shadcn.popover', look) // a popover layer: the page's first button is clicked open
 for (const look of ['default', 'checkboxes', 'radio']) opened('shadcn.dropdown-menu', look)
+for (const b of ['shadcn.hover-card', 'shadcn.tooltip']) for (const look of registry.block(b)!.looks.map((l) => l.id)) opened(b, look) // a click opens a hover card (it toggles) and a tooltip (a manual popover stays open while the button has the focus)
 for (const b of POPUPS) {
   n++
   overlays.push([b, { block: b, look: 'default', id: `s${n}`, open: true }, `sample: open (default) · ${NOTE}`])

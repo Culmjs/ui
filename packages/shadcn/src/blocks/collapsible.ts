@@ -65,7 +65,7 @@ const tree = (style: StyleName, still = false): Node => {
           name: 'Toggle',
           slot: {},
           props: { label: '' },
-          style: v.expandedFill ? { ...trigger, when: [{ state: 'expanded', is: 'on', decl: { bg: c('muted'), color: c('foreground') } }] } : trigger,
+          style: v.expandedFill ? { ...trigger, when: [{ state: 'expanded', is: 'on', decl: { bg: c('muted'), color: c('foreground') }, darkHover: { bg: c('muted-50') } }] } : trigger,
           on: [{ on: 'click', do: { toggle: 'expanded' } }],
           children: [{ id: 'chevrons', kind: 'shape', name: 'Chevrons', slot: {}, placement: { mode: 'behind', x: at, y: at }, props: { geometry: { type: 'path', d: CHEVRONS, view: [24, 24] }, fill: c('foreground'), label: 'Toggle' }, style: { base: { width: px(16), height: px(16) } } }],
         },

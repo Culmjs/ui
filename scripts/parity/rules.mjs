@@ -68,8 +68,8 @@ const ARRANGED = 'an arrangement of kit blocks (scripts/parity-have.mts); contai
 const TICK = "the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)"
 
 export const PREVIEWS = {
-  // popover, hover-card, tooltip, dropdown-menu (wave 2, lane n2): state panels (no anchor, flip, shift or outside click), so every example is judged against what the panel is, closed as the docs previews show them
-  'popover-basic': have('shadcn.popover', 'default', 'label="Open Popover"; title="Dimensions"; description="Set the dimensions for the layer."; state=off (the preview is closed)'),
+  // popover, hover-card, tooltip, dropdown-menu (wave 2, lane n2): anchored popover layers (the hover card and the tooltip open on hover), so every example is judged against what the layer is, closed as the docs previews show them
+  'popover-basic': have('shadcn.popover', 'default', 'label="Open Popover"; title="Dimensions"; description="Set the dimensions for the layer."; closed (the preview is closed)'),
   'popover-demo': partial('shadcn.popover', 'four Label and Input rows in the content (a width, a max width and two heights): the kit popover holds a header only (gap popover-field-row)'),
   'popover-alignments': partial('shadcn.popover', 'three popovers with small triggers and one line of text in a 160 px content: the kit popover has a fixed 288 px content with a title and a description, no text-only form (looks start, center and end exist as top/bottom-start/center/end)'),
   'popover-form': partial('shadcn.popover', 'a form (fields, inputs) in the content: the kit popover holds a header only (gap popover-field-row)'),
@@ -77,7 +77,7 @@ export const PREVIEWS = {
   'hover-card-demo': partial('shadcn.hover-card', 'the card matches in words (label, title, description, joined) but not in numbers: the example has gap 0.5 and w-64 in nova (the kit card has a 4 px gap), and a delay of 10 ms and 100 ms that the kit has no setting for (gap hover-card-delay)'),
   'hover-card-sides': partial('shadcn.hover-card', 'four cards on the four sides (looks left-center, top-center, default, right-center) with a title and a sentence: the kit card always draws its "Joined" line too (gap hover-card-joined)'),
   'hover-card-rtl': partial('shadcn.hover-card', 'right-to-left text and placement: the kit has no direction setting'),
-  'tooltip-demo': have('shadcn.tooltip', 'default', 'label="Hover"; text="Add to library"; state=off (the preview is closed)'),
+  'tooltip-demo': have('shadcn.tooltip', 'default', 'label="Hover"; text="Add to library"; closed (the preview is closed)'),
   'tooltip-sides': have('shadcn.tooltip', 'default', 'four blocks: looks left, default (top), bottom and right, label "Left", "Top", "Bottom", "Right"; text="Add to library"', 'scripts/parity-have.mts holds the arrangement (a row, 8 px apart)'),
   'tooltip-keyboard': partial('shadcn.tooltip', 'a Kbd inside the tooltip text: the kit tooltip holds one line of text (gap tooltip-kbd)'),
   'tooltip-disabled': partial('shadcn.tooltip', 'a tooltip on a disabled button wrapped in a span: the kit trigger is its own button, with no disabled setting beside the tooltip'),

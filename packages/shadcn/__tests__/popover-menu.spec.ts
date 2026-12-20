@@ -72,20 +72,21 @@ const inStyle = (style: 'nova' | 'rhea' | 'new-york', id: string, look: string):
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
-test('Nova and Rhea keep the menu open on a check or radio item (Base) and fill an open trigger from a state the panel writes; New York does neither', () => {
+test('Nova and Rhea keep the menu open on a check or radio item (Base) and fill an open trigger by core\'s expanded layer; New York does neither', () => {
   for (const style of ['nova', 'rhea'] as const) {
     const root = inStyle(style, 'shadcn.dropdown-menu', 'checkboxes')
     const items = all(root).filter((n) => n.kind === 'button' && n.name === 'Item')
     assert.ok(items.length >= 3 && items.every((b) => b.props?.command === undefined), `${style}: a check item closes nothing`)
     const panel = all(root).find((n) => n.id === 'x1.panel')!
-    assert.deepEqual(panel.on?.map((t) => t.on), ['enter-view', 'leave-view'], style)
-    assert.deepEqual(root.state, [{ name: 'trigger-open', values: 'on-off', initial: 'off' }], `${style}: not set on load`)
-    assert.ok(all(root).find((n) => n.id === 'x1.triggerfill'), style)
+    assert.equal(panel.on, undefined, `${style}: the panel writes no state`)
+    assert.equal(all(root).find((n) => n.id === 'x1.triggerfill'), undefined, `${style}: no fill node`)
+    assert.deepEqual(all(root).find((n) => n.id === 'x1.trigger')!.style!.expanded, { bg: { style: 'shadcn-muted' } }, style)
     const pop = inStyle(style, 'shadcn.popover', 'default')
-    assert.ok(all(pop).find((n) => n.id === 'x1.triggerfill'), `${style} popover`)
+    assert.deepEqual(all(pop).find((n) => n.id === 'x1.trigger')!.style!.expanded, { bg: { style: 'shadcn-muted' } }, `${style} popover`)
+    assert.equal(pop.state, undefined)
   }
   const ny = inStyle('new-york', 'shadcn.dropdown-menu', 'checkboxes')
-  assert.equal(all(ny).find((n) => n.id === 'x1.triggerfill'), undefined)
+  assert.equal(all(ny).find((n) => n.id === 'x1.trigger')!.style!.expanded, undefined)
   assert.equal(ny.state, undefined)
   assert.ok(all(ny).filter((n) => n.kind === 'button' && n.name === 'Item').every((b) => b.props?.command), 'New York closes on every item')
 })

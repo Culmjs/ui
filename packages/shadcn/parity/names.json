@@ -14,9 +14,9 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 211,
+   "have": 188,
    "partial": 404,
-   "missing": 284,
+   "missing": 322,
    "not-applicable": 36
   },
   "byKindStatus": {
@@ -35,7 +35,8 @@
     "missing": 21
    },
    "block": {
-    "missing": 27,
+    "missing": 17,
+    "have": 10,
     "not-applicable": 9
    },
    "chart": {
@@ -10711,7 +10712,7 @@
    "kitId": "shadcn.popover",
    "status": "have",
    "look": "default",
-   "settings": "label=\"Open Popover\"; title=\"Dimensions\"; description=\"Set the dimensions for the layer.\"; state=off (the preview is closed)",
+   "settings": "label=\"Open Popover\"; title=\"Dimensions\"; description=\"Set the dimensions for the layer.\"; closed (the preview is closed)",
    "note": "",
    "style": "nova",
    "builtIn": [
@@ -14380,7 +14381,7 @@
    "kitId": "shadcn.tooltip",
    "status": "have",
    "look": "default",
-   "settings": "label=\"Hover\"; text=\"Add to library\"; state=off (the preview is closed)",
+   "settings": "label=\"Hover\"; text=\"Add to library\"; closed (the preview is closed)",
    "note": "",
    "style": "nova",
    "builtIn": [
@@ -19458,12 +19459,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.login-01",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.login-01",
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, emailLabel, emailPlaceholder, passwordLabel, forgotLabel, forgotLink, submitLabel, providerLabel, providerLink, signupPrompt, signupLabel, signupLink",
    "note": "a page block of 2 file(s), categories authentication/login; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none; packages: cn",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "login-02",
@@ -19479,12 +19485,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.login-02",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.login-02",
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, emailLabel, emailPlaceholder, passwordLabel, forgotLabel, forgotLink, submitLabel, githubLabel, githubLink, signupPrompt, signupLabel, signupLink, src, alt, logoName, logoLink, separatorLabel",
    "note": "a page block of 2 file(s), categories authentication/login; uses button, field, input. The kit has: button, field, input; it lacks: none; packages: cn, lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "login-03",
@@ -19500,12 +19511,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.login-03",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.login-03",
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, emailLabel, emailPlaceholder, passwordLabel, forgotLabel, forgotLink, submitLabel, appleLabel, appleLink, googleLabel, googleLink, signupPrompt, signupLabel, signupLink, termsPrompt, termsLabel, termsAnd, privacyLabel, termsLink, privacyLink, logoName, logoLink, separatorLabel",
    "note": "a page block of 2 file(s), categories authentication/login; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none; packages: cn, lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "login-04",
@@ -19521,12 +19537,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.login-04",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.login-04",
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, emailLabel, emailPlaceholder, passwordLabel, forgotLabel, forgotLink, submitLabel, appleLabel, appleLink, googleLabel, googleLink, metaLabel, metaLink, signupPrompt, signupLabel, signupLink, termsPrompt, termsLabel, termsAnd, privacyLabel, termsLink, privacyLink, src, alt, separatorLabel",
    "note": "a page block of 2 file(s), categories authentication/login; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none; packages: cn",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "login-05",
@@ -19542,12 +19563,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.login-05",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.login-05",
+   "status": "have",
+   "look": "default",
+   "settings": "title, emailLabel, submitLabel, appleLabel, appleLink, googleLabel, googleLink, signupPrompt, signupLabel, signupLink, termsPrompt, termsLabel, termsAnd, privacyLabel, termsLink, privacyLink, emailPlaceholder, separatorLabel, logoName, logoLink",
    "note": "a page block of 2 file(s), categories authentication/login; uses button, field, input. The kit has: button, field, input; it lacks: none; packages: cn, lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "signup-01",
@@ -19563,12 +19589,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.signup-01",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.signup-01",
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, nameLabel, namePlaceholder, emailLabel, emailPlaceholder, emailNote, passwordLabel, passwordNote, confirmLabel, confirmNote, submitLabel, providerLabel, providerLink, signinPrompt, signinLabel, signinLink",
    "note": "a page block of 2 file(s), categories authentication/signup; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "signup-02",
@@ -19584,12 +19615,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.signup-02",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.signup-02",
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, nameLabel, namePlaceholder, emailLabel, emailPlaceholder, emailNote, passwordLabel, passwordNote, confirmLabel, confirmNote, submitLabel, githubLabel, githubLink, signinPrompt, signinLabel, signinLink, src, alt, logoName, logoLink, separatorLabel",
    "note": "a page block of 2 file(s), categories authentication/signup; uses button, field, input. The kit has: button, field, input; it lacks: none; packages: cn, lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "signup-03",
@@ -19605,12 +19641,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.signup-03",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.signup-03",
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, nameLabel, emailLabel, passwordLabel, confirmLabel, passwordNote, submitLabel, signinPrompt, signinLabel, signinLink, termsPrompt, termsLabel, termsAnd, privacyLabel, termsLink, privacyLink, logoName, logoLink, namePlaceholder, emailPlaceholder",
    "note": "a page block of 2 file(s), categories authentication/signup; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none; packages: cn, lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "signup-04",
@@ -19626,12 +19667,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.signup-04",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.signup-04",
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, emailLabel, emailNote, passwordLabel, confirmLabel, passwordNote, submitLabel, appleLabel, appleLink, googleLabel, googleLink, metaLabel, metaLink, signinPrompt, signinLabel, signinLink, termsPrompt, termsLabel, termsAnd, privacyLabel, termsLink, privacyLink, src, alt, emailPlaceholder, separatorLabel",
    "note": "a page block of 2 file(s), categories authentication/signup; uses button, card, field, input. The kit has: button, card, field, input; it lacks: none; packages: cn",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "signup-05",
@@ -19647,12 +19693,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.signup-05",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.signup-05",
+   "status": "have",
+   "look": "default",
+   "settings": "title, emailLabel, submitLabel, appleLabel, appleLink, googleLabel, googleLink, signinPrompt, signinLabel, signinLink, termsPrompt, termsLabel, termsAnd, privacyLabel, termsLink, privacyLink, emailPlaceholder, separatorLabel, logoName, logoLink",
    "note": "a page block of 2 file(s), categories authentication/signup; uses button, field, input. The kit has: button, field, input; it lacks: none; packages: cn, lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "preview (radix base)",
