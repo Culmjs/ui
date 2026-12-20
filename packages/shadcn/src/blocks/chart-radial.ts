@@ -1,4 +1,4 @@
-import { n3 } from './chart-geometry.ts'
+import { n3, niceStep } from './chart-geometry.ts'
 import { sector } from './chart-geometry.ts'
 
 // RadialBarChart variants (round 6, group (c)): the geometry of recharts' radial bars with a start and an end angle, a corner radius, stacked bars and the rings of a PolarGrid, checked against the live capture in __tests__/chart-radial.spec.ts. Kept apart from chart-geometry.ts and chart-polar.ts so that the other lane's merge stays small.
@@ -68,14 +68,8 @@ export function radialGrid(values: number[], o: RadialOpts): { circles: number[]
   return { circles: values.map((_, i) => o.inner + band * (i + 0.5)), spokes }
 }
 
-/** recharts' nice step for `count` ticks over 0 to `max`: the rough step rounded up to a multiple of 0.05 of its power of ten. */
-export function tickStep(max: number, count: number): number {
-  const rough = max / (count - 1)
-  const digits = Math.floor(Math.log10(rough)) + 1
-  const pow = 10 ** digits
-  const scale = digits !== 1 ? 0.05 : 0.1
-  return Math.ceil(+(rough / pow / scale).toFixed(9)) * scale * pow
-}
+/** recharts' nice step for `count` ticks over 0 to `max`. */
+export const tickStep = (max: number, count: number): number => niceStep(max / (count - 1))
 
 // ---- the nodes ----
 import type { Decl, Node, SceneMark } from '@culmjs/core'

@@ -27,7 +27,7 @@ export type HBars = {
 export function hbarChart(f: HBars): Node {
   const x0 = f.margin.l + f.axisW
   const m: Margin = { t: f.margin.t, r: f.margin.r, b: f.margin.b - 30, l: x0 } // plotOf takes 30 for an x axis: there is none
-  const hi = niceMax(Math.max(...f.values, 1))
+  const hi = niceMax(Math.max(...f.values))
   const n = f.labels.length
   const fillBox = { position: 'absolute' as const, inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) } }
   const prims = (content: number): { p: ReturnType<typeof plotOf>; ps: Prim[] } => {

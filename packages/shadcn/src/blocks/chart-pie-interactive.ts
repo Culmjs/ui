@@ -12,12 +12,12 @@ const SIZE = 300
 export const MONTHS = 'january,186\nfebruary,305\nmarch,237\napril,173\nmay,209'
 const cap = (l: string) => l[0].toUpperCase() + l.slice(1)
 
-const centre = (value: number): SceneMark[] => [
+const centre = (value: number, name: string): SceneMark[] => [
   { label: value.toLocaleString('en-US'), at: [150, 150 + 0.26 * 30], anchor: 'middle', size: 30, weight: 700, fill: c('foreground') },
-  { label: 'Visitors', at: [150, 174 + 0.26 * 12], anchor: 'middle', size: 12, fill: c('muted-foreground') },
+  { label: name, at: [150, 174 + 0.26 * 12], anchor: 'middle', size: 12, fill: c('muted-foreground') },
 ]
 
-export function pieInteractiveCard(o: { title: string; description: string; d: ChartData; text: string; tableHidden: boolean; active: number }): Node {
+export function pieInteractiveCard(o: { /** the series' name: the caption under the number */ name: string; title: string; description: string; d: ChartData; text: string; tableHidden: boolean; active: number }): Node {
   const v = cardValues['new-york']
   const vals = o.d.values[0]
   const n = vals.length
@@ -28,8 +28,8 @@ export function pieInteractiveCard(o: { title: string; description: string; d: C
   const m = (k: number) => `m${k}`
   const panelOf = (k: number): Node => {
     const motion = k === o.active
-    const ring = still(`p${k}ring`, donut(SIZE, vals, 60, outer, { active: k, ring: true }), short120(`Donut chart of visitors by month, ${names[k]} chosen: ${names.map((nm, i) => `${nm} ${vals[i]}`).join(', ')}`), {}, SIZE)
-    const label = { ...still(`p${k}text`, [], '', {}, SIZE), props: { geometry: { type: 'scene', view: [SIZE, SIZE] }, marks: centre(vals[k]) } } as Node
+    const ring = still(`p${k}ring`, donut(SIZE, vals, 60, outer, { active: k, ring: true }), short120(`Donut chart of ${o.name}, ${names[k]} chosen: ${names.map((nm, i) => `${nm} ${vals[i]}`).join(', ')}`), {}, SIZE)
+    const label = { ...still(`p${k}text`, [], '', {}, SIZE), props: { geometry: { type: 'scene', view: [SIZE, SIZE] }, marks: centre(vals[k], o.name) } } as Node
     // the second ring is not swept: it comes with the finished ring at the end (it is 0.5 KB of css to turn it in, for a ring that is 13 px wide)
     const wedges = spans.flatMap((s, i) => ({ i, s })).reverse().flatMap(({ i, s }) => wedge(`p${k}w${i}`, 60, outer + (i === k ? 10 : 0), s.e, { series: i }, SIZE))
     const sq = square(`p${k}`, `Pie chart, ${names[k]} chosen`, [...(motion ? sweep(wedges, ring) : [ring]), label], SIZE)
@@ -54,7 +54,7 @@ export function pieInteractiveCard(o: { title: string; description: string; d: C
     slot: {},
     state: [{ name: state, values: Array.from({ length: n }, (_, k) => m(k)), initial: m(o.active) }],
     style: { base: { padding: v.pad, gap: v.gap, radius: v.radius, border: { width: 1, color: c('border') }, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' } } },
-    children: [head, ...Array.from({ length: n }, (_, k) => panelOf(k)), panel, dataNode(o.text), dataTable(o.d, ['Visitors'], o.tableHidden)],
+    children: [head, ...Array.from({ length: n }, (_, k) => panelOf(k)), panel, dataNode(o.text), dataTable(o.d, [o.name], o.tableHidden)],
   }
 }
 

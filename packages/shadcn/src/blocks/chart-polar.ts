@@ -60,7 +60,7 @@ export function pie(values: number[], names: string[], o: { inner: number; text?
   const outer = o.legend ? (Math.min(290, plotH) / 2) * 0.8 : pieOuter(size)
   const rings = o.rings ?? [{ values, inner: o.inner, outer }]
   const wedges = rings.flatMap((rg, r) => pieSpans(rg.values).flatMap((s, k) => [{ k, s }]).reverse().flatMap(({ k, s }) => wedge(r ? `w${r}x${k}` : `w${k}`, rg.inner, rg.outer + (o.active === k && r === 0 ? 10 : 0), s.e, { series: k }, size)))
-  const ring = still('ring', rings.flatMap((rg, r) => donut(size, rg.values, rg.inner, rg.outer, { ...(o.active !== undefined && r === 0 ? { active: o.active } : {}) })), short120(`${o.title}: ${values.map((v, i) => `${names[i] ?? i + 1} ${v}`).join(', ')}`), {}, size)
+  const ring = still('ring', rings.flatMap((rg, r) => donut(size, rg.values, rg.inner, rg.outer, { ...(o.active !== undefined && r === 0 ? { active: o.active } : {}) })), short120(`${o.title}: ${values.map((v, i) => `${names[i] ?? i + 1} ${rings.map((rg) => rg.values[i]).join('/')}`).join(', ')}`), {}, size)
   const marks = o.text ?? []
   const text = marks.length ? [{ ...still('text', [], '', {}, size), props: { geometry: { type: 'scene', view: [size, size] }, marks } } as Node] : []
   const lab = o.labels ? pieLabels(values, size, o.labels, o.labels === 'list' ? names.map((n) => n[0].toUpperCase() + n.slice(1)) : values.map((v) => String(v)), outer) : undefined

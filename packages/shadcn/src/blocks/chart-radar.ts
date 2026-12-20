@@ -2,7 +2,7 @@ import type { Decl, Node, Run } from '@culmjs/core'
 import { CHART, legend, pct, px, shape, short120, text } from './chart-parts.ts'
 import { c } from '../palette.ts'
 import { LUCIDE } from './icon-shape.ts'
-import { n3, niceMax, radar, type Prim } from './chart-geometry.ts'
+import { n3, niceMax, numText, radar, type Prim } from './chart-geometry.ts'
 import { PLAN2, easeSteps, play } from './chart-motion.ts'
 import { square } from './chart-polar.ts'
 
@@ -67,7 +67,7 @@ export function radarParts(labels: string[], series: number[][], o: RadarOpts = 
   const polys: Prim[] = series.map((v, k) => ({ t: 'path', d: poly(v.map((x, i) => vertex(n, i, (R * x) / max))), ...(o.lines ? { stroke: { series: k }, sw: 2 } : { fill: { series: k }, fillOpacity: o.fillOpacities?.[k] ?? o.fillOpacity ?? 0.6 }) }))
   // the dots (r 4, no stroke, the first series' colour) lie over every polygon, as recharts' layer 600 does: one path of circles
   if (o.dots) polys.push({ t: 'path', d: series[0].map((x, i) => { const [cx, cy] = vertex(n, i, (R * x) / max); return `M${n3(cx - 4)},${n3(cy)}a4,4,0,1,0,8,0a4,4,0,1,0,-8,0Z` }).join(''), fill: { series: 0 } })
-  const axis = o.radiusAxis ? [0, 1, 2, 3, 4].map((k) => { const a = (60 * Math.PI) / 180; return { s: String(Math.round((k * max) / 4)), x: C + ((R * k) / 4) * Math.cos(a), y: C - ((R * k) / 4) * Math.sin(a) } }) : []
+  const axis = o.radiusAxis ? [0, 1, 2, 3, 4].map((k) => { const a = (60 * Math.PI) / 180; return { s: numText((k * max) / 4), x: C + ((R * k) / 4) * Math.cos(a), y: C - ((R * k) / 4) * Math.sin(a) } }) : []
   // the custom tick: baseline at the point 8 px past the rim (the first one 10 px higher), the anchor by side
   const custom = o.customLabels ? labels.map((name, i) => { const [x, y] = vertex(n, i, R + 8); const cos = Math.cos(((90 - (i * 360) / n) * Math.PI) / 180); return { x, y: y + (i === 0 ? -10 : 0), anchor: (Math.abs(cos) < 1e-6 ? 'middle' : cos > 0 ? 'start' : 'end') as 'start' | 'middle' | 'end', a: String(series[0][i]), b: String(series[1]?.[i] ?? ''), name } }) : []
   return { grid, polys, labels: o.customLabels || o.noLabels ? [] : radar(SIZE, { labels, values: series[0] }).filter((p) => p.t === 'text'), axis, custom }

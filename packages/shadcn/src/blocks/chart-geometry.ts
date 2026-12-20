@@ -13,14 +13,17 @@ export const n3 = (n: number): number => +n.toFixed(3)
 const f = (n: number): string => String(n3(n))
 
 /** The top of recharts' y domain for data from 0 (getNiceTickValues with 5 ticks): the rough step max/4 rounded up to a multiple of 0.05 of its power of ten (0.1 when that is 10^1), and the max rounded up to a step. `shortcut`: recharts adds ticks when that gives fewer than 4 steps (a rough step just above 0.1 x 10^k); not read, no pilot chart does. */
-export function niceMax(max: number, ticks = 5): number {
-  if (!(max > 0) || !Number.isFinite(max)) return 1 // no data above 0: a domain of 0 to 1 (recharts' own is 0 to 0 and draws nothing)
-  const rough = max / (ticks - 1)
+/** recharts' nice step: the rough step rounded up to a multiple of 0.05 of its power of ten (0.1 when that power is 10^1). `niceMax`, `signedDomain` and the radial grid's `tickStep` all use it. */
+export function niceStep(rough: number): number {
   const digits = Math.floor(Math.log10(rough)) + 1
   const pow = 10 ** digits
   const scale = digits !== 1 ? 0.05 : 0.1
-  const step = Math.ceil(+(rough / pow / scale).toFixed(9)) * scale * pow
-  return Math.ceil(+(max / step).toFixed(9)) * step
+  return Math.ceil(+(rough / pow / scale).toFixed(9)) * scale * pow
+}
+export function niceMax(max: number, ticks = 5): number {
+  if (!(max > 0) || !Number.isFinite(max)) return 1 // no data above 0: a domain of 0 to 1 (recharts' own is 0 to 0 and draws nothing)
+  const step = niceStep(max / (ticks - 1))
+  return +(Math.ceil(+(max / step).toFixed(9)) * step).toPrecision(12)
 }
 
 /** d3's curveNatural as the cubic segments recharts prints (`type="natural"`). */
@@ -110,14 +113,20 @@ const axisText = (labels: string[], xs: number[], y: number): Prim[] => {
 
 export type SeriesData = { labels: string[]; values: number[][] }
 
+/** The top of the y domain of values drawn from 0, the one number the drawing, its grid, its axis numbers and its value labels all use (review C2): the largest value (the largest sum of a stack) rounded up to recharts' nice step for `ticks` ticks. */
+export const topOf = (d: SeriesData, stacked = false, ticks = 5): number => niceMax(Math.max(...(stacked ? d.labels.map((_, i) => d.values.reduce((a, v) => a + v[i], 0)) : d.values.flat())), ticks)
+/** The numbers of a y axis of `n` ticks over 0 to `top`, from the top down, written as they are (a top of 1.5 is not "2"). */
+export const numText = (v: number): string => (+v.toFixed(6)).toLocaleString('en-US', { maximumFractionDigits: 6 })
+export const axisNumbers = (top: number, n: number): string[] => Array.from({ length: n }, (_, k) => numText(((n - 1 - k) * top) / (n - 1)))
+
 /** AreaChart with one natural area: a linear x axis from the left to the right edge of the plot (n points), a y axis from 0 to the nice maximum; `margin` left and right 12 and no top margin as in chart-area-default. */
-export function area(c: Cartesian, d: SeriesData, tickMargin = 8, o: { curve?: Curve; stack?: 'none' | 'stack' | 'expand'; opacity?: number[]; gradient?: boolean; colour?: number[]; order?: number[]; sw?: number } = {}): Prim[] {
+export function area(c: Cartesian, d: SeriesData, tickMargin = 8, o: { curve?: Curve; stack?: 'none' | 'stack' | 'expand'; opacity?: number[]; gradient?: boolean; colour?: number[]; order?: number[]; sw?: number; /** the y axis's ticks (area-axes: 3): the domain is the one for that many */ ticks?: number } = {}): Prim[] {
   const { x0, x1, y0, y1 } = plot(c)
   const stacked = o.stack === 'stack' || o.stack === 'expand'
   const curve = o.curve ?? 'natural'
   const n = d.labels.length
   const totals = d.labels.map((_, i) => d.values.reduce((a, v) => a + v[i], 0))
-  const max = o.stack === 'expand' ? 1 : niceMax(Math.max(...(stacked ? totals : d.values.flat())))
+  const max = o.stack === 'expand' ? 1 : topOf(d, stacked, o.ticks)
   const xs = d.labels.map((_, i) => x0 + (i * (x1 - x0)) / (n - 1))
   const yOf = (v: number, i: number) => n3(y1 - ((o.stack === 'expand' ? v / (totals[i] || 1) : v) / max) * (y1 - y0))
   const out: Prim[] = grid(c)
@@ -142,7 +151,7 @@ export function area(c: Cartesian, d: SeriesData, tickMargin = 8, o: { curve?: C
 /** LineChart, natural lines with a 3 px dot per point (stroke 2, filled with the series colour). */
 export function lineDots(c: Cartesian, d: SeriesData, tickMargin = 8, o: { curve?: Curve; dots?: boolean } = {}): Prim[] {
   const { x0, x1, y0, y1 } = plot(c)
-  const max = niceMax(Math.max(...d.values.flat()))
+  const max = topOf(d)
   const n = d.labels.length
   const xs = d.labels.map((_, i) => x0 + (i * (x1 - x0)) / (n - 1))
   const out: Prim[] = grid(c)
@@ -165,9 +174,10 @@ export const roundRect = (x: number, y: number, w: number, h: number, corners: [
 /** BarChart: one band per label, a 10% category gap on each side of it, bars of floor((band - 2 gap - (n - 1) 4) / n) px, 4 px apart. `stacked` puts the series on top of each other (one bar the width of the band less the gaps), the first with its bottom corners rounded and the last its top corners (radius [0,0,4,4] and [4,4,0,0] in chart-tooltip-default). `margin` 5 all round as recharts defaults. */
 /** The ticks recharts' nice scale gives data that crosses zero (5 ticks: bar-negative's -300 to 300 for -209 to 214): a step of the range over 4 rounded up to 50, from the tick under the minimum to the one over the maximum. */
 export function signedDomain(min: number, max: number): [number, number] {
-  const step = Math.max(1, Math.ceil((max - min) / 4 / 50) * 50)
-  const lo = Math.floor(min / step) * step
-  const hi = Math.ceil(max / step) * step
+  if (!(max - min > 0)) return [0, 1]
+  const step = niceStep((max - min) / 4)
+  const lo = +(Math.floor(+(min / step).toFixed(9)) * step).toPrecision(12)
+  const hi = +(Math.ceil(+(max / step).toFixed(9)) * step).toPrecision(12)
   return [lo, hi > lo ? hi : lo + step]
 }
 
@@ -175,8 +185,7 @@ export function bars(c: Cartesian, d: SeriesData, o: { stacked?: boolean; radius
   const { x0, x1, y0, y1 } = plot(c)
   const r = o.radius ?? 4
   const nSeries = d.values.length
-  const totals = d.labels.map((_, i) => (o.stacked ? d.values.reduce((a, v) => a + v[i], 0) : Math.max(...d.values.map((v) => v[i]))))
-  const [lo, hi] = o.signed ? signedDomain(Math.min(0, ...d.values.flat()), Math.max(0, ...d.values.flat())) : [0, niceMax(Math.max(...totals))]
+  const [lo, hi] = o.signed ? signedDomain(Math.min(0, ...d.values.flat()), Math.max(0, ...d.values.flat())) : [0, topOf(d, !!o.stacked)]
   const scale = (y1 - y0) / (hi - lo)
   const zero = y1 + lo * scale
   const band = (x1 - x0) / d.labels.length

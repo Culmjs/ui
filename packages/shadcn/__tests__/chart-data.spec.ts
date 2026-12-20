@@ -1,9 +1,9 @@
-// Round 3, C1: no text in `data` may break a page. One parser (chart-data.ts), and this property test: random and hostile input, for every chart block, always applies, compiles, reads back, and applying what was read back changes nothing.
+// Review C1, I5, I6: the reader of a chart's data. Random and hostile input, for every chart block, is either refused in words (a throw: core reports the message and the document stays) or accepted, compiles, reads back and settles; and the rules, one by one.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, readSettings } from '@culmjs/core'
 import ui from '../src/index.ts'
-import { parseData, LIMITS, type ChartType } from '../src/blocks/chart-data.ts'
+import { readData, readNumber, type Bounds } from '../src/blocks/chart-data.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -14,55 +14,102 @@ const BLOCKS = (ui.blocks ?? []).filter((b) => b.id.startsWith('shadcn.chart-') 
 let seed = 20261219
 const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32)
 const pick = <T,>(a: T[]): T => a[Math.floor(rnd() * a.length)]
-const TOKENS = ['', ' ', 'A', 'hello', 'NaN', 'Infinity', '-Infinity', '-1', '-1e999', '1e999', '0', '0.0001', '5', '12', '1200', '1,200', '"1,200"', '1e12', '9'.repeat(40), '\u0000', '<b>x</b>', '</style><script>', '{"__proto__":1}', 'ａ', '😀', 'مرحبا', 'x'.repeat(500), '\t', '1_000', '0x10', '.', '-', '+5']
-const HOSTILE = ['', '\n', '\n\n\n', ',', ',,,', 'A', 'A,', 'A,hello', 'A,0\nB,0\nC,0', 'A,1', 'header\nA,1\nB,2', 'A,-5\nB,-6', 'A,1e999\nB,2', 'A,1\nB', 'A,1,2,3,4,5,6,7,8,9\nB,1', '\r\nA,1\r\nB,2\r\n', 'A,1\n'.repeat(400), 'A,1,2\nB'.repeat(30), 'Quarter one,5\nQuarter two,6\nQuarter three,7', 'A,100\nB,0.0000001', 'A,1200000000\nB,5', 'A,100\nB,0\nC,0', 'x'.repeat(100000)]
-const random = (): string => Array.from({ length: Math.floor(rnd() * 60) }, () => Array.from({ length: 1 + Math.floor(rnd() * 5) }, () => pick(TOKENS)).join(rnd() < 0.9 ? ',' : pick([';', ' ', '\t']))).join(rnd() < 0.9 ? '\n' : '\r\n')
+const TOKENS = ['', ' ', 'A', 'hello', 'NaN', 'Infinity', '-Infinity', '-1', '-1e999', '1e999', '0', '0.0001', '5', '12', '1200', '1,200', '"1,200"', '$5', '5%', '1e12', '9'.repeat(40), '\u0000', '<b>x</b>', '</style><script>', '{"__proto__":1}', 'ａ', '"', '""', '"a"b"']
+const HOSTILE = ['', '\n', '\n\n\n', ',', ',,,', ';;;', '\t\t', 'A', 'A,', 'A,hello', 'A,0\nB,0\nC,0', 'A,1', 'header\nA,1\nB,2', 'A,-5\nB,-6', 'A,1e999\nB,2', 'A,1\nB', 'A,1,2,3,4,5,6,7,8,9\nB,1', '\r\nA,1\r\nB,2\r\n', 'A,1\n'.repeat(400), 'A,1,2\nB', '"unclosed,1\nB,2', 'A,1\n\u0000,2', 'x'.repeat(300_000)]
+const random = (): string => Array.from({ length: Math.floor(rnd() * 60) }, () => Array.from({ length: 1 + Math.floor(rnd() * 5) }, () => pick(TOKENS)).join(rnd() < 0.7 ? ',' : pick([';', '\t']))).join(rnd() < 0.9 ? '\n' : '\r\n')
 const INPUTS = [...HOSTILE, ...Array.from({ length: 40 }, random)]
 
-const compile = (block: string, data: string) => {
-  const site = emptySite('Ada', look)
+const textOf = (back: unknown) => (Array.isArray(back) ? (back as { text?: string; br?: true }[]).map((r) => (r.br ? '\n' : r.text)).join('') : String(back))
+function attempt(block: string, data: string) {
   const r = insertBlock(registry, block, 'default', 'c1')
   assert.ok(r.ok, JSON.stringify(r))
-  const a = applySetting(registry, r.root, 'data', data)
-  assert.ok(a.ok, `${block}: applySetting refused ${JSON.stringify(data.slice(0, 60))}: ${JSON.stringify(a)}`)
-  site.pages[0].root.children = [a.root]
-  const c = compilePage(site, 'home', { registry })
-  assert.ok(c.ok, `${block}: ${JSON.stringify(data.slice(0, 80))} does not compile: ${c.ok ? '' : JSON.stringify(c.problems).slice(0, 300)}`)
-  return a.root
+  try {
+    const a = applySetting(registry, r.root, 'data', data)
+    assert.ok(a.ok, `${block}: applySetting answered ${JSON.stringify(a).slice(0, 200)}`)
+    return { root: a.root, refused: undefined }
+  } catch (e) {
+    return { root: undefined, refused: (e as Error).message }
+  }
 }
 
-test('there are chart blocks with a data setting', () => assert.ok(BLOCKS.length >= 7, String(BLOCKS.length)))
+test('there are chart blocks with a data setting', () => assert.ok(BLOCKS.length >= 70, String(BLOCKS.length)))
 
 for (const block of BLOCKS) {
-  test(`${block}: ${INPUTS.length} hostile and random inputs always compile, read back what was understood, and settle`, () => {
+  test(`${block}: ${INPUTS.length} hostile and random inputs are refused in words, or compile, read back and settle`, () => {
     for (const input of INPUTS) {
-      const root = compile(block, input)
-      const back = readSettings(registry, root).data
-      const text = Array.isArray(back) ? (back as { text?: string; br?: true }[]).map((r) => (r.br ? '\n' : r.text)).join('') : String(back)
-      assert.ok(text.length > 0, `${block}: reads back nothing for ${JSON.stringify(input.slice(0, 40))}`)
-      // what was understood, applied again, is the same data (the parse is a fixed point)
-      const again = compile(block, text)
-      const back2 = readSettings(registry, again).data
-      assert.deepEqual(back2, back, `${block}: ${JSON.stringify(input.slice(0, 200))} is not stable: ${JSON.stringify(back).slice(0, 200)} then ${JSON.stringify(back2).slice(0, 200)}`)
+      const out = attempt(block, input)
+      if (out.refused !== undefined) { assert.ok(out.refused.length > 12 && !/undefined|NaN|\[object/.test(out.refused), `${block}: ${JSON.stringify(input.slice(0, 40))} refused without a reason: ${out.refused}`); continue }
+      const site = emptySite('Ada', look)
+      site.pages[0].root.children = [out.root!]
+      const c = compilePage(site, 'home', { registry })
+      assert.ok(c.ok, `${block}: ${JSON.stringify(input.slice(0, 80))} was accepted and does not compile: ${c.ok ? '' : JSON.stringify(c.problems).slice(0, 300)}`)
+      const back = readSettings(registry, out.root!).data
+      const text = textOf(back)
+      assert.ok(text.length > 0)
+      const again = attempt(block, text)
+      assert.ok(again.root, `${block}: what was read back is refused: ${again.refused}`)
+      assert.deepEqual(readSettings(registry, again.root).data, back, `${block}: ${JSON.stringify(input.slice(0, 200))} is not stable`)
     }
   })
 }
 
-test('the parser: the rules, one by one', () => {
-  const fb = { labels: ['x', 'y', 'z'], values: [[1, 2, 3]] }
-  const p = (t: string, ty: ChartType = 'bar') => parseData(t, ty, fb).data
-  assert.deepEqual(p('A,1\nB,2'), { labels: ['A', 'B'], values: [[1, 2]] })
-  assert.deepEqual(p('A,hello\nB,2'), { labels: ['B'], values: [[2]] }, 'a line with no number is skipped')
-  assert.deepEqual(p('A,1,hello\nB,2,3').values, [[1, 2], [0, 3]], 'a value that is not a number is 0')
-  assert.deepEqual(p('A,-4\nB,2').values, [[0, 2]], 'a negative value is 0')
-  assert.deepEqual(p('A,1,2\nB,5').values, [[1, 5], [2, 0]], 'a short row is padded with 0')
-  assert.deepEqual(p('nothing at all'), fb, "nothing usable keeps the chart's own data")
-  assert.deepEqual(p('A,1', 'area').labels, ['A', '2'], 'an area needs 2 points: padded, numbered')
-  assert.equal(p('A,1\n'.repeat(500), 'pie').labels.length, LIMITS.pie.max)
-  assert.equal(p('A,1,2,3,4,5,6,7\n', 'bar').values.length, LIMITS.bar.series)
-  assert.equal(p('A,1,2,3\n', 'radial').values.length, 2) // two series at most: radial-stacked's one category of two values (the other radials draw the first)
-  assert.deepEqual(p('Quarter one,5\nQuarter two,6').labels, ['Quarter one', 'Quarter two'], 'a label is not cut to 3 letters')
-  assert.deepEqual(p('1,200'), { labels: ['1'], values: [[200]] }, '1,200 is a label and a value, not a thousand and two hundred')
-  assert.equal(parseData('A,1e999,5', 'bar', fb).data.values[0][0], 0, 'infinite is 0')
-  assert.equal(parseData('A,9e99', 'bar', fb).data.values[0][0], 1e12, 'a huge value is clamped')
+const B: Bounds = { rows: [1, 400], series: [1, 5] }
+const read = (t: string, b: Bounds = B, names: string[] = []) => readData(t, b, names)
+const ok = (t: string, b: Bounds = B) => { const r = read(t, b); assert.ok(r.ok, `${JSON.stringify(t)}: ${r.ok ? '' : r.error}`); return r.data }
+const why = (t: string, re: RegExp, b: Bounds = B) => { const r = read(t, b); assert.ok(!r.ok, `${JSON.stringify(t)} was accepted`); assert.match(r.error, re) }
+
+test('the reader takes what people paste', () => {
+  assert.deepEqual(ok('A,1\nB,2'), { labels: ['A', 'B'], values: [[1, 2]], names: ['Series 1'] })
+  assert.deepEqual(ok('Month\tRevenue\tCost\nJan\t10\t4\nFeb\t12\t5').values, [[10, 12], [4, 5]], 'tabs from a spreadsheet')
+  assert.deepEqual(ok('Month\tRevenue\tCost\nJan\t10\t4\nFeb\t12\t5').names, ['Revenue', 'Cost'], 'the header row names the series')
+  assert.deepEqual(ok('Jan;10;4\nFeb;12;5').values, [[10, 12], [4, 5]], 'semicolons')
+  assert.deepEqual(ok('Jan,$120\nFeb,$1,200'.replace('$1,200', '"$1,200"')).values, [[120, 1200]], 'a currency sign and a quoted thousand')
+  assert.deepEqual(ok('Jan,12%\nFeb,7.5%').values, [[12, 7.5]], 'a percent is the number as written')
+  assert.deepEqual(ok('Jan;12,5\nFeb;1.250,5\nMar;9').values, [[12.5, 1250.5, 9]], 'decimal commas between semicolons')
+  assert.deepEqual(ok('Jan,1 200\nFeb,2 350').values, [[1200, 2350]], 'spaces as thousands')
+  assert.deepEqual(ok('"Jan, 2024",5\nFeb,6').labels, ['Jan, 2024', 'Feb'], 'a quoted label with the separator')
+  assert.deepEqual(ok('Jan,(5)\nFeb,3', { ...B, signed: true }).values, [[-5, 3]], 'brackets are a minus')
+  assert.deepEqual(ok('10\n20\n30').values, [[10, 20, 30]], 'values pasted alone are numbered')
+  assert.deepEqual(ok('A,1,2,\nB,3,4,').values, [[1, 3], [2, 4]], 'a spreadsheet pads rows with empty cells')
+  assert.deepEqual(ok('A,1\n\nB,2\n').labels, ['A', 'B'], 'blank lines are dropped')
+  assert.equal(ok('A,1\nB,2').names![0], 'Series 1')
+  assert.deepEqual(read('A,1,2\nB,3,4', B, ['Desktop']).ok && (read('A,1,2\nB,3,4', B, ['Desktop']) as { data: { names: string[] } }).data.names, ['Desktop', 'Series 2'], "the chart's own names, then numbered")
+  assert.equal(ok(`${'x'.repeat(60)},1`).labels[0].length, 40, 'a long label is cut with an ellipsis')
+  assert.equal((ok(`${'x'.repeat(60)},1`).labels[0].slice(-1)), '…')
+})
+
+test('the reader refuses what it cannot read, with the line and the reason (nothing is replaced by other numbers)', () => {
+  why('', /no data/i)
+  why('A,1\nB,hello', /line 2.*"hello".*not a number/i)
+  why('A,1,2\nB,3', /line 2 has 0 values|line 2 has 1 value/i)
+  why('A,1\nB,', /line 2/i)
+  why('A,1\nB,,3', /line 2/i)
+  why('A,-4\nB,2', /line 1.*under 0/i)
+  why('A,1e999\nB,2', /line 1/i)
+  why('A,1e15\nB,2', /line 1.*over/i)
+  why('A;1,200\nB;5', /line 1.*1\.2|decimal/i)
+  why('A,1,2,3\nB,1,2,3', /3 series.*1 to 2 series|exactly/i, { rows: [1, 9], series: [1, 2] })
+  why('A,1\nB,2', /2 rows.*exactly 3 rows|3 to/i, { rows: [3, 9], series: [1, 1] })
+  why('A,1\nB,2\nC,3', /3 rows.*1 to 2/i, { rows: [1, 2], series: [1, 1] })
+  why('A,0\nB,0', /nothing to share/i, { ...B, positive: true })
+  why('hello\nthere', /line 1.*no number/i)
+  why('x'.repeat(250_000), /characters/i)
+})
+
+test('numbers: what a cell may be', () => {
+  const v = (s: string, comma = true) => { const r = readNumber(s, comma); return 'v' in r ? r.v : r.why }
+  assert.equal(v('1200'), 1200)
+  assert.equal(v('1,200', true), 1200)
+  assert.equal(v('1,200', false), 'could be a decimal (1.2) or a thousand (1200): write one of them')
+  assert.equal(v('12,5', false), 12.5)
+  assert.equal(v('1.200,5', false), 1200.5)
+  assert.equal(v('1,200.5', true), 1200.5)
+  assert.equal(v('1.200.300', false), 1200300)
+  assert.equal(v('$ 12'), 12)
+  assert.equal(v('€12,50', false), 12.5)
+  assert.equal(v('−4'), -4)
+  assert.equal(v('1e3'), 1000)
+  assert.equal(v('2.5e-3'), 0.0025)
+  assert.match(String(v('abc')), /not a number/)
+  assert.match(String(v('1,2,3')), /commas/)
 })
