@@ -121,10 +121,12 @@ const partNode = (registry: ReturnType<typeof createRegistry>, id: string, p: Pa
     children: p.parts.map((q, i) => partNode(registry, `${id}p${i}`, q)),
   } as Node, p)
 }
-const page = (id: string, title: string, slug: string, children: unknown[], room?: [number, number]) => ({
+// whole pages (the login and signup screens, the sidebar and its screens) fill their frame: no padding and no gap round the block, as the docs' blocks pages show them (a screen is min-h-svh and lays itself out)
+const WHOLE_PAGE = /^(login|signup)-0\d$|^sidebar-/
+const page = (id: string, title: string, slug: string, children: unknown[], room?: [number, number], whole = false) => ({
   id, title, slug, on: true, inMenu: false, inFooter: false, icon: '',
   // 56 px at the sides on a wide window (the gutter culm check asks for); a frame in a docs cell is narrower than the tablet layer and keeps 16
-  root: { id: `${id}root`, kind: 'column', name: 'Page', style: { base: room ? { padding: [room[0], 16, 16, room[1]], gap: 12 } : { padding: [16, 56, 16, 56], gap: 12 }, tablet: { padding: room ? [room[0], 16, 16, room[1]] : [16, 16, 16, 16] } }, children },
+  root: { id: `${id}root`, kind: 'column', name: 'Page', style: whole ? { base: { padding: 0, gap: 0 }, tablet: { padding: 0 } } : { base: room ? { padding: [room[0], 16, 16, room[1]], gap: 12 } : { padding: [16, 56, 16, 56], gap: 12 }, tablet: { padding: room ? [room[0], 16, 16, room[1]] : [16, 16, 16, 16] } }, children },
 })
 
 buildKit() // the sites import the kit from dist/
@@ -152,7 +154,7 @@ for (const style of STYLES) {
   let n = 0
   for (const [name, group] of frames) {
     n++
-    await writeFile(join(dir, 'pages', `${name}.json`), JSON.stringify(page(`pg${n}`, name, `/${name}`, [partNode(registry, `q${n}x`, group)], rooms.get(name)), null, 1))
+    await writeFile(join(dir, 'pages', `${name}.json`), JSON.stringify(page(`pg${n}`, name, `/${name}`, [partNode(registry, `q${n}x`, group)], rooms.get(name), WHOLE_PAGE.test(name)), null, 1))
     pageFiles.push(`${name}.json`)
   }
   const sitePath = join(dir, 'site.json')
