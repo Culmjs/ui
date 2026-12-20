@@ -102,7 +102,7 @@ for (const [pageName, cells] of Object.entries(PAGES)) {
   let dir = ''
   before(async () => {
     dir = await mkdtemp(join(tmpdir(), 'culm-ai-computed-'))
-    const theme = [readFileSync(new URL('theme.css', REF), 'utf8'), readFileSync(new URL('attachment-utilities.css', SHARED), 'utf8'), readFileSync(new URL('ai-utilities.css', SHARED), 'utf8')].join('\n')
+    const theme = [readFileSync(new URL('theme.css', REF), 'utf8'), readFileSync(new URL('attachment-utilities.css', SHARED), 'utf8')].join('\n')
     const ref = await buildReference(readFileSync(new URL(`${pageName}.html`, REF), 'utf8'), theme)
     await writeFile(join(dir, `${pageName}-ref.html`), ref.replace('</head>', `${NO_MOTION}</head>`))
     await writeFile(join(dir, `${pageName}-culm.html`), culmPage(cells).replace('</head>', `${NO_MOTION}</head>`))

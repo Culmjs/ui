@@ -1,2 +1,0 @@
-/* The one rule of the AI elements' markup that Tailwind's CLI drops when it builds a reference page: `[[data-slot=trace-title]~&]:-ml-1` on a trace icon (shadcn's trace.tsx), an icon after the title is 4 px closer to it. Measured on the live site (sources demo): the icon's margin-left is -4px and the title-to-icon distance is 4 px (the line's gap is 8). */
-[data-slot='trace-title'] ~ [data-slot='trace-icon'] { margin-left: calc(var(--spacing) * -1); }

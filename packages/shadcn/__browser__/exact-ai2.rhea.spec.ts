@@ -4,7 +4,7 @@ import { CELLS } from './ai-cells.ts'
 // The AI elements after the pilot (plan, task, queue, chain of thought, terminal, stack trace, file tree, context) against the radix-rhea docs previews: packages/base/gate/reference/shadcn-rhea/ai-<name>.html (SOURCE.md, AI elements).
 // Rhea is the only style shadcn draws them in (README: Nova and New York have no reference page). Same widths (1280, 834, 390), both schemes, MAX_OVER 10; a pin has its todo.
 const NO_MOTION = '*{transition:none!important}'
-const base = { css: ['attachment-utilities.css', 'ai-utilities.css'], refCss: NO_MOTION, culmCss: NO_MOTION, height: 2400 }
+const base = { css: ['attachment-utilities.css'], refCss: NO_MOTION, culmCss: NO_MOTION, height: 2400 }
 // Pinned (CULM_PINS=1 prints them); the cause of each is in the todo of the same name, and what is proved by removing it is in exact-ai-proofs.rhea.spec.ts.
 // plan: shadcn's `tabular-nums` on the description (gap tabular-nums, proved there). queue completed: the check marks (gap ai-icon-set). terminal, stack trace and chain of thought: gap code-block-wrap and the glyphs of the output (the pre is not wrapped, box-drawing and symbol glyphs come from another fallback font), so at 390 px the boxes differ in height and the whole cell reads as over.
 const PINS: Record<string, Partial<Record<number, number>>> = {

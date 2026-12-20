@@ -3,7 +3,7 @@ import { cellSuite } from './exact-n5.ts'
 // The pins of exact-ai.rhea.spec.ts, each proved by removing its cause on the reference page and measuring again: with the cause removed the cell is at most 10 px over (no pin).
 // A pin whose cause is not removed here is not proved.
 const NO_MOTION = '*{transition:none!important}'
-const css = ['attachment-utilities.css', 'ai-utilities.css']
+const css = ['attachment-utilities.css']
 // the third cell shimmers: its title is held at its first frame on both pages
 const PAUSED = 'main > div > :nth-child(3) *{animation-play-state:paused!important}'
 

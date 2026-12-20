@@ -5,14 +5,14 @@ import { cellSuite } from './exact-n5.ts'
 // A cell is a child of the page's column; the reference's n-th child is the n-th cell. Same widths (1280, 834, 390), both schemes, MAX_OVER 10 as every exact spec.
 const NO_MOTION = '*{transition:none!important}'
 const base = {
-  css: ['attachment-utilities.css', 'ai-utilities.css'],
+  css: ['attachment-utilities.css'],
   refCss: NO_MOTION,
   culmCss: NO_MOTION,
   gap,
 }
 const TODOS = [
     'gap tabular-nums: shadcn.ai.reasoning\'s duration ("12s") is `tabular-nums`; core has no `font-variant-numeric` declaration, so its digits are proportional (245 px over, 432 with the focus ring)',
-    'gap ai-icon-set: core\'s icon set has no circle-check and no arrow-up-right: shadcn.ai.reasoning\'s duration look and shadcn.ai.sources draw them as the filled outline of lucide\'s round-capped stroke (a shape\'s stroke has butt caps); 0 px over in both (the sources\' 213 px was the reference page missing shadcn\'s `-ml-1` rule, see ai-utilities.css)',
+    'gap ai-icon-set: core\'s icon set has no circle-check and no arrow-up-right: shadcn.ai.reasoning\'s duration look and shadcn.ai.sources draw them as the filled outline of lucide\'s round-capped stroke (a shape\'s stroke has butt caps); 0 px over in both (the sources\' 213 px was the reference page missing shadcn\'s `-ml-1` rule: gate/missing-rules.ts)',
     'gap ai-split-text: shadcn\'s title is three text nodes ("Failed to run", " ", the command) and Chrome places a split run up to half a pixel off a single run: the "i" of "--version" in the open error row (29 px over, proved by merging the nodes on the reference: exact-ai-proofs.rhea.spec.ts)',
     'gap ai-trigger-name: a row\'s button and a link\'s name for a screen reader are their own settings (rowName, summaryName, name to name3): a text setting writes runs, and core\'s button label is a plain string, so one setting cannot write the title and the name',
     'gap ai-checkpoint-name: shadcn\'s Restore button has the name "Restore to <label>"; core\'s button has no aria-label, so its name is its words, "Restore"',
