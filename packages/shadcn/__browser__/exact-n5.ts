@@ -128,10 +128,9 @@ export function traceSuite(style: StyleName, opts: { gap?: Gap; todos?: string[]
   return cellSuite(style, {
     page: 'trace',
     css: ['attachment-utilities.css'],
-    // pinned: the running title's dark highlight (gap shimmer-dark-highlight, 17 px at every width) and the description's digits (gap tabular-nums: shadcn's `tabular-nums` makes "+12 -3" 45 px wide, the kit's 42; 226 and 228 px over)
-    gap: (name, c) => (name === 'a running line' && c.scheme === 'dark' ? 17 : name === 'a line with a description' ? (c.scheme === 'light' ? 226 : 228) : opts.gap?.(name, c)),
+    // pinned: the description's digits (gap tabular-nums: shadcn's `tabular-nums` makes "+12 -3" 45 px wide, the kit's 42; 226 and 228 px over)
+    gap: (name, c) => (name === 'a line with a description' ? (c.scheme === 'light' ? 226 : 228) : opts.gap?.(name, c)),
     todos: [
-      'gap shimmer-dark-highlight: shadcn.trace\'s running title shimmers with core\'s one highlight for both schemes, so its dark highlight is not shadcn\'s (17 px over in dark at rest; same bullet as shadcn.attachment)',
       'gap tabular-nums: core has no `font-variant-numeric` declaration, so a trace description\'s digits are proportional (45 px against 42 px for "+12 -3"; 226 and 228 px over)',
       'gap trace-content-slide: shadcn.trace\'s collapsible content slides its height in 200 ms on Tailwind\'s default curve cubic-bezier(0.4,0,0.2,1). Core\'s `details` opening slide cannot draw the row (its summary is text with one trailing icon that turns 180 degrees: no leading 16 px icon, no 90 degree chevron, no description, and `open` styles only the details itself), and a state-hidden node is display: none, which never transitions; so the detail fades in over 200 ms, on core\'s ease-out (a motion step takes linear, ease-out or expo-out only, written cubic-bezier(.333,.667,.667,1))',
       ...(opts.todos ?? []),

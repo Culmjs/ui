@@ -102,14 +102,15 @@ const tap = async (page: Pg, x: number, y: number) => {
 }
 
 for (const style of STYLES as readonly StyleName[]) {
-  // gap tooltip-side-crush: a left or right tooltip with little room beside its trigger is squeezed into the room, broken inside its words, and not flipped; shadcn's keeps its width. Core is fixing it: the day it does, the width here is the text's (100 px) and this fails.
-  test(`${style}: a tooltip on the right with 45 px of room is still squeezed to its room (gap tooltip-side-crush; fails the day core keeps its width)`, { timeout: 120_000 }, async () => {
-    await withBlocks(style, [tt('b1', 'right')], { align: 'end', top: 200, padding: 45, width: 900, height: 500 }, async (page) => {
-      await opens(page, 1, 'the tooltip opens')
-      const p = await rect(page, P(1))
-      assert.ok(p.w < 60 && p.h > 60, `squeezed to ${p.w} x ${p.h} where the text is 100 x 28`)
+  for (const [look, align] of [['right', 'end'], ['left', 'start']] as const)
+    test(`${style}: a tooltip on the ${look} with 45 px of room keeps its width and flips to the other side`, { timeout: 120_000 }, async () => {
+      await withBlocks(style, [tt('b1', look)], { align, top: 200, padding: 45, width: 900, height: 500 }, async (page) => {
+        await opens(page, 1, 'the tooltip opens')
+        const p = await rect(page, P(1)), t = await rect(page, T(1))
+        assert.ok(p.w > 90 && p.h < 40, `on one line (${p.w} x ${p.h})`)
+        assert.ok(look === 'right' ? p.r <= t.x + 1 : p.x >= t.r - 1, `on the other side of its trigger (${p.x}..${p.r}, trigger ${t.x}..${t.r})`)
+      })
     })
-  })
 
   test(`${style}: a row of tooltips: moving to the next button swaps them (one open at a time), and tooltips above do not cover the next button`, { timeout: 120_000 }, async () => {
     await withBlocks(style, [tt('b1'), tt('b2'), tt('b3')], { align: 'start', row: true, top: 200, width: 900 }, async (page) => {

@@ -280,14 +280,8 @@ export function messageSuite(style: StyleName, opts: Opts = {}) {
     })
 }
 
-/** gap shimmer-dark-highlight: in dark, shadcn's shimmer highlight is white at full opacity and core's is currentColor at 20%: the same cells and numbers as New York's (exact-attachment.spec.ts), in Nova and Rhea. Pixels over, dark only, the same at every width unless a row says the three widths. */
-const UPLOADING: Record<string, number> = { uploading: 16, processing: 11, 'image media, uploading (opacity 0.6)': 12, 'sm uploading': 17, 'xs uploading': 21, 'vertical uploading': 15 }
-/** `shimmer <ms> <uploading|processing>` at 1280, 834 and 390 px (dark). */
-const SHIMMER: Record<string, number[]> = { 'shimmer 500 uploading': [5, 317, 603], 'shimmer 500 processing': [0, 419, 565], 'shimmer 1000 uploading': [5, 5, 428], 'shimmer 1000 processing': [0, 0, 517], 'shimmer 1500 uploading': [5, 5, 5], 'shimmer 1500 processing': [0, 0, 0] }
-const shimmerGap: Gap = (name, c) => (c.scheme !== 'dark' ? undefined : (UPLOADING[name] ?? SHIMMER[name]?.[[1280, 834, 390].indexOf(c.width)]))
 /** gap attachment-trigger-outline: the trigger's focus-visible cell as rendered, pixels over at 1280, 834, 390 px, light then dark (Rhea's corners are 4 px rounder). */
 const OUTLINE: Record<string, number[]> = { nova: [5193, 7740, 3409, 5064, 1633, 2400], rhea: [5213, 7742, 3429, 5066, 1653, 2402] }
 export const ATTACHMENT_GAP = (style: 'nova' | 'rhea'): Gap => (name, c) =>
-  name === 'trigger outline' ? OUTLINE[style][[1280, 834, 390].indexOf(c.width) * 2 + (c.scheme === 'dark' ? 1 : 0)] : shimmerGap(name, c)
+  name === 'trigger outline' ? OUTLINE[style][[1280, 834, 390].indexOf(c.width) * 2 + (c.scheme === 'dark' ? 1 : 0)] : undefined
 export const ATTACHMENT_TODO = `gap attachment-trigger-outline: the trigger keeps the browser's focus outline (core's focusMark refuses outline none on a node that draws no mark of its own); as rendered, trigger focus-visible, pixels over at 1280, 834, 390 px light then dark: nova ${OUTLINE.nova.join(', ')}; rhea ${OUTLINE.rhea.join(', ')}.`
-export const SHIMMER_TODO = `gap shimmer-dark-highlight: in dark the title of an uploading or processing attachment shimmers with core's one highlight (currentColor at 20%) where shadcn's is white at full opacity: the numbers of New York's exact-attachment.spec.ts. Pixels over, dark: ${Object.entries(UPLOADING).map(([n, v]) => `${n} ${v}`).join('; ')}; mid-sweep at 1280, 834 and 390 px: ${Object.entries(SHIMMER).map(([n, v]) => `${n} ${v.join(', ')}`).join('; ')}.`
