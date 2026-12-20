@@ -40,10 +40,4 @@ export const CELLS: Record<string, Cell5[]> = {
     { name: 'subagent, running', block: 'shadcn.ai.subagent', look: 'running' },
     { name: 'subagent, details', block: 'shadcn.ai.subagent', look: 'details' },
   ],
-  'ai-subagent': [
-    { name: 'subagent, run', block: 'shadcn.ai.subagent', look: 'run' },
-    { name: 'subagent, run open', block: 'shadcn.ai.subagent', look: 'run-open' },
-    { name: 'subagent, running', block: 'shadcn.ai.subagent', look: 'running' },
-    { name: 'subagent, details', block: 'shadcn.ai.subagent', look: 'details' },
-  ],
 }
