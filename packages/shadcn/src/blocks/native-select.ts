@@ -1,4 +1,5 @@
 import type { BlockDef, Node } from '@culmjs/core'
+import { fieldLayoutValues } from '../styles/field-layout.ts'
 import type { Decl } from './style.ts'
 import { chooseOf, merged, paths } from './style.ts'
 import { postsSetting } from './control.ts'
@@ -19,7 +20,7 @@ export function nativeSelectKit(style: StyleName): BlockDef {
   }
   const layers = controlLayers({ minHeight: s.minHeight, padding: [s.py, s.pr, s.py, s.pl] })
   if (v.selectDarkHover) layers.darkHover = { bg: v.selectDarkHover }
-  const nodeStyle = (): NonNullable<Node['style']> => ({ ...structuredClone(merged(layers)), invalid: structuredClone(userInvalid) })
+  const nodeStyle = (): NonNullable<Node['style']> => ({ ...structuredClone(merged(layers, { base: { gap: fieldLayoutValues[style].field } })), invalid: structuredClone(userInvalid) })
   return {
     id: 'shadcn.native-select',
     version: 2,

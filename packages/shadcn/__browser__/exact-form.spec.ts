@@ -18,7 +18,7 @@ before(async () => {
   reference = await buildReference(readFileSync(new URL('button.html', REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
 })
 
-// The form with the submit alone in it: the fields above the submit are 59.25 px tall (a 19.25 px label, 4 px and a 36 px control), which puts the submit on a fraction of a pixel and makes its clip a pixel taller than the reference's. The fields are the field block's, measured in exact-field.spec.ts; the layout between them is the form's own (a 12 px gap), which shadcn's form does not have.
+// The form with the submit alone in it: the fields above the submit are 59.25 px tall (a 19.25 px label, the 12 px gap and a 36 px control), which puts the submit on a fraction of a pixel and makes its clip a pixel taller than the reference's. The fields are the field block's, measured in exact-field.spec.ts; the layout between them is the form's own (a 12 px gap), which shadcn's form does not have.
 function culmPage(formLook: string): string {
   const site = emptySite('Ada', look)
   site.centreMaxWidth = true

@@ -1,4 +1,5 @@
 import type { BlockDef, Node } from '@culmjs/core'
+import { fieldLayoutValues } from '../styles/field-layout.ts'
 import { c } from '../palette.ts'
 import { postsSetting } from './control.ts'
 import { merged, type Layers } from './style.ts'
@@ -6,7 +7,7 @@ import type { StyleName } from '../styles/index.ts'
 import { controlKit, toggle, userInvalid } from './text-control.ts'
 
 // shadcn.field: Field (vertical) with its FieldLabel and a control, shadcn v4 (new-york) field.tsx at c666d3cf. The label is the core field's own <label> (so a screen reader ties it to the control): FieldLabel is text-sm font-medium leading-snug, 14 px, weight 500, 1.375.
-// The control is the input's (36 px) or the textarea's (64 px). Core puts a fixed 4 px between the label and the control where Field has gap-3, 12 px (SOURCE.md, Gaps: field-label-gap).
+// The control is the input's (36 px) or the textarea's (64 px). The label and the control are the style's Field gap apart (core's `gap` on a field: 12, 8 and 12 px).
 const label: Layers = { base: { size: 14, lineHeight: 1.375, weight: 500 } }
 // the label's leading-snug stays: the control inherits it, so the control's own line is not set here
 const noLine = (l: Layers): Layers => {
@@ -22,7 +23,7 @@ export function fieldKit(style: StyleName): { textarea: Layers; fieldTree: (id: 
   // data-[invalid=true]:text-destructive: the label text goes destructive with the border
   const invalid: Layers = { ...invalidLayers, base: { ...invalidLayers.base, color: c('destructive') } }
 
-  const nodeStyle = (l: Layers): NonNullable<Node['style']> => ({ ...structuredClone(merged(label, l)), invalid: structuredClone(userInvalid) })
+  const nodeStyle = (l: Layers): NonNullable<Node['style']> => ({ ...structuredClone(merged(label, l, { base: { gap: fieldLayoutValues[style].field } })), invalid: structuredClone(userInvalid) })
   /** A field node with the label type and the input's (or, for `message`, the textarea's) control style: what the Field block and a form's own fields are. */
   const fieldTree = (id: string, name: string, props: Record<string, unknown>, layers: Layers = input): Node => ({ id, kind: 'field', name, slot: {}, props: props as Node['props'], style: nodeStyle(layers) })
   const look = (id: string, name: string, props: Record<string, unknown>, layers: Layers = input) => ({ id, name, tree: fieldTree('root', 'Field', props, layers) })

@@ -18,8 +18,6 @@ export type SheetValues = {
   footerGap: number
   /** the demo's body: the gap between the two rows (new-york gap-6, nova's and rhea's FieldGroup) */
   bodyGap: number
-  /** the gap between a field's label and its control (new-york `grid gap-3`, nova's Field gap-2, rhea's gap-3): core's `gap` on a field */
-  fieldGap: number
   /** the edge: new-york's and nova's own sides are a 1 px `border` colour border; rhea's too (the three styles have `border-l`, `border-t` ...) */
   fg: string
   bg: string
@@ -50,7 +48,6 @@ const newYork: SheetValues = {
   headerGap: 6,
   footerGap: 8,
   bodyGap: 24,
-  fieldGap: 12,
   fg: 'foreground',
   bg: 'background',
   shadow: 'lg',
@@ -74,7 +71,6 @@ const nova: SheetValues = {
   headerGap: 2,
   footerGap: 8,
   bodyGap: 20,
-  fieldGap: 8,
   fg: 'popover-foreground',
   bg: 'popover',
   shadow: 'lg',
@@ -98,7 +94,6 @@ const rhea: SheetValues = {
   headerGap: 6,
   footerGap: 8,
   bodyGap: 24,
-  fieldGap: 12,
   fg: 'popover-foreground',
   bg: 'popover',
   shadow: 'xl',

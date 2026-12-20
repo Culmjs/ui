@@ -34,8 +34,6 @@ export type DialogValues = {
   closeInset: number
   /** the demo's body: the gap between the two fields (new-york `gap-4` rows; the style's FieldGroup gap) */
   bodyGap: number
-  /** the gap between a field's label and its control (new-york `grid gap-3`, nova's Field gap-2, rhea's gap-3): core's `gap` on a field */
-  fieldGap: number
   /** the text colours of the content */
   fg: string
   bg: string
@@ -59,7 +57,6 @@ const newYork: DialogValues = {
   closeBg: '',
   closeInset: 16,
   bodyGap: 16,
-  fieldGap: 12,
   fg: 'foreground',
   bg: 'background',
 }
@@ -83,7 +80,6 @@ const nova: DialogValues = {
   closeBg: '',
   closeInset: 8,
   bodyGap: 20,
-  fieldGap: 8,
   fg: 'popover-foreground',
   bg: 'popover',
 }
@@ -107,7 +103,6 @@ const rhea: DialogValues = {
   closeBg: 'secondary',
   closeInset: 16,
   bodyGap: 24,
-  fieldGap: 12,
   fg: 'popover-foreground',
   bg: 'popover',
 }

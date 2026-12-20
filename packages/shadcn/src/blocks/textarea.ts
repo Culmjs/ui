@@ -1,4 +1,5 @@
 import type { BlockDef, Node } from '@culmjs/core'
+import { fieldLayoutValues } from '../styles/field-layout.ts'
 import { merged } from './style.ts'
 import type { StyleName } from '../styles/index.ts'
 import { controlKit, toggle, userInvalid } from './text-control.ts'
@@ -8,7 +9,7 @@ import { controlKit, toggle, userInvalid } from './text-control.ts'
 export function textareaKit(style: StyleName): BlockDef {
   const { values: v, controlLayers, invalidLayers, restOf, disabledFill } = controlKit(style)
   const layers = controlLayers({ minHeight: v.textarea.minHeight, lineHeight: 24 / 16, padding: [v.textarea.py, v.textarea.px, v.textarea.py, v.textarea.px] })
-  const nodeStyle = (): NonNullable<Node['style']> => ({ ...structuredClone(merged(layers)), invalid: structuredClone(userInvalid) })
+  const nodeStyle = (): NonNullable<Node['style']> => ({ ...structuredClone(merged(layers, { base: { gap: fieldLayoutValues[style].field } })), invalid: structuredClone(userInvalid) })
   return {
     id: 'shadcn.textarea',
     version: 2,
