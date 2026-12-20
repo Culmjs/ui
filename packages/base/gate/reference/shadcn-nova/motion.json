@@ -479,6 +479,12 @@
  "sidebar-03-collapsed": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors"]
  ],
+ "sidebar-04": [
+  ["duration-200","ease-linear","transition-[left,right,width]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors"]
+ ],
+ "sidebar-04-collapsed": [
+  ["duration-200","ease-linear","transition-[left,right,width]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors"]
+ ],
  "sidebar-05": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors"]
  ],
@@ -502,6 +508,44 @@
  ],
  "sidebar-08-collapsed": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors","transition-transform"]
+ ],
+ "sidebar-08-project-menu": [
+  ["data-[side=bottom]:slide-in-from-top-2","data-[side=inline-end]:slide-in-from-left-2","data-[side=inline-start]:slide-in-from-right-2","data-[side=left]:slide-in-from-right-2","data-[side=right]:slide-in-from-left-2","data-[side=top]:slide-in-from-bottom-2","data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100"]
+ ],
+ "sidebar-08-user-menu": [
+  ["data-[side=bottom]:slide-in-from-top-2","data-[side=inline-end]:slide-in-from-left-2","data-[side=inline-start]:slide-in-from-right-2","data-[side=left]:slide-in-from-right-2","data-[side=right]:slide-in-from-left-2","data-[side=top]:slide-in-from-bottom-2","data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100"]
+ ],
+ "sidebar-10": [
+  ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all","transition-transform"]
+ ],
+ "sidebar-10-collapsed": [
+  ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all","transition-transform"]
+ ],
+ "sidebar-10-popover": [
+  ["data-[side=bottom]:slide-in-from-top-2","data-[side=inline-end]:slide-in-from-left-2","data-[side=inline-start]:slide-in-from-right-2","data-[side=left]:slide-in-from-right-2","data-[side=right]:slide-in-from-left-2","data-[side=top]:slide-in-from-bottom-2","data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all","transition-transform"]
+ ],
+ "sidebar-11": [
+  ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors","transition-transform"]
+ ],
+ "sidebar-11-collapsed": [
+  ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors","transition-transform"]
+ ],
+ "sidebar-13": [
+  ["transition-all"],
+  ["transition-all"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","ease-linear","transition-[width,height,padding]","transition-[width,height]","transition-all","transition-colors"]
+ ],
+ "sidebar-13-open": [
+  ["transition-all"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-open:animate-in","data-open:fade-in-0","duration-100"],
+  ["data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100","ease-linear","transition-[width,height,padding]","transition-[width,height]","transition-all","transition-colors"]
+ ],
+ "sidebar-14": [
+  ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors"]
+ ],
+ "sidebar-14-collapsed": [
+  ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors"]
  ],
  "sidebar-collapsed": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all"]

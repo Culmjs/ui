@@ -44,7 +44,9 @@ import { sidebarSettingFns } from './blocks/sidebar-settings.ts'
 import { markerBlock, markerKit } from './blocks/marker.ts'
 import { separator, separatorKit } from './blocks/separator.ts'
 import { sidebarBlock, sidebarKit } from './blocks/sidebar.ts'
-import { sidebar01Kit, sidebar02Kit, sidebar03Kit, sidebar05Kit, sidebar06Kit, sidebar07Kit, sidebar08Kit } from './blocks/sidebar-screens.ts'
+import { sidebar13Kit } from './blocks/sidebar-dialog.ts'
+import { sidebar10Kit } from './blocks/sidebar-10.ts'
+import { sidebar01Kit, sidebar02Kit, sidebar03Kit, sidebar04Kit, sidebar05Kit, sidebar06Kit, sidebar07Kit, sidebar08Kit, sidebar14Kit } from './blocks/sidebar-screens.ts'
 import { switchBlock, switchKit } from './blocks/switch.ts'
 import { sliderBlock, sliderKit } from './blocks/slider.ts'
 import { skeletonBlock, skeletonKit } from './blocks/skeleton.ts'
@@ -68,7 +70,7 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york')]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york')]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -126,10 +128,14 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.sidebar-01': sidebar01Kit(style),
         'shadcn.sidebar-02': sidebar02Kit(style),
         'shadcn.sidebar-03': sidebar03Kit(style),
+        'shadcn.sidebar-04': sidebar04Kit(style),
         'shadcn.sidebar-05': sidebar05Kit(style),
         'shadcn.sidebar-06': sidebar06Kit(style),
         'shadcn.sidebar-07': sidebar07Kit(style),
         'shadcn.sidebar-08': sidebar08Kit(style),
+        'shadcn.sidebar-14': sidebar14Kit(style),
+        'shadcn.sidebar-13': sidebar13Kit(style),
+        'shadcn.sidebar-10': sidebar10Kit(style),
         'shadcn.skeleton': skeletonKit(style),
         'shadcn.slider': sliderKit(style),
         'shadcn.spinner': spinnerKit(style),
@@ -233,7 +239,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('contrast', 'shadcn.attachment', 'description'),
       ...allowParts('contrast', 'shadcn.avatar', 'initials', 'plateinitials'),
       // the user's initials in sidebar-07's footer button: muted-foreground on muted, shadcn's own avatar colours (4.3:1); the phone sheet's copy is hidden and not read
-      ...['shadcn.sidebar-07', 'shadcn.sidebar-08'].flatMap((b) => allowParts('contrast', b, 'userbx')),
+      ...['shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-14'].flatMap((b) => allowParts('contrast', b, 'userbx')),
       ...allowParts('contrast', 'shadcn.avatar-group', 'a1t', 'a2t', 'a3t', 'countt'),
       ...allowParts('contrast', 'shadcn.bubble', 'content', 'content2', 'content3', 'link'),
       ...['field', 'label', 'native-select'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),
@@ -254,10 +260,10 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // carousel (W2 n4): shadcn's Previous and Next sit outside the carousel (-left-12, -right-12), so on a phone the wrapper of Next reaches past the screen, as shadcn's does; the buttons are icon-sm (32 px)
       ...allowParts('overflow', 'shadcn.carousel', 'nxw', 'pvoff'),
       // the sidebar's rail is a 16 px strip centred on the sidebar's edge (`-right-4 -translate-x-1/2`), so 8 px of it is past the sidebar, as shadcn's is; sidebar-01's search icon sits over the input's left padding (`absolute left-2`)
-      ...['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08'].flatMap((b) => allowParts('overflow', b, 'rail')),
+      ...['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-04', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-14'].flatMap((b) => allowParts('overflow', b, 'rail')),
       ...['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05'].flatMap((b) => allowParts('overlap', b, 'search', 'sicon')),
       // the phone's trigger of the sheet is shadcn's size-7 (28 px); the desktop trigger is not drawn on a phone
-      ...['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08'].flatMap((b) => allowParts('tap-target', b, 'mtrig')),
+      ...['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-04', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-14'].flatMap((b) => allowParts('tap-target', b, 'mtrig')),
       // the look `sidebar-none` stays on a phone (shadcn's `collapsible="none"`): its rows are 32 px high, shadcn's own size
       ...allowParts('tap-target', 'shadcn.sidebar', 'g0i0b', 'g0i1b', 'g0i2b', 'g0i3b', 'g0i4b'),
       ...allowParts('off-screen', 'shadcn.carousel', 'nxw'),

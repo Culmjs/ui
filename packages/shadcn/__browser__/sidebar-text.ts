@@ -14,7 +14,9 @@ import { refPage } from './exact-sidebar.ts'
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** Run in a page: every visible text, placeholder and icon with its computed look (colours as sRGB through a canvas, the opacity of its ancestors folded into the alpha). */
-const PROBE = `(() => {
+export const probe = (scope?: string) => `(() => {
+  const ROOT = ${scope ? `document.querySelector(${JSON.stringify(scope)})` : 'document.body'}
+  const rb = ROOT.getBoundingClientRect()
   const cv = document.createElement('canvas'); cv.width = cv.height = 1
   const cx = cv.getContext('2d', { willReadFrequently: true })
   const rgba = (s, extra = 1) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = s; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], Math.round(d[3] / 255 * extra * 100) / 100] }
@@ -34,43 +36,43 @@ const PROBE = `(() => {
   }
   const lh = (cs) => cs.lineHeight === 'normal' ? 'normal' : Math.round(parseFloat(cs.lineHeight) * 100) / 100
   const out = []
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const walker = document.createTreeWalker(ROOT, NodeFilter.SHOW_TEXT)
   for (let n; (n = walker.nextNode()); ) {
     const key = n.textContent.replace(/\\s+/g, ' ').trim(); if (!key) continue
     const el = n.parentElement
     if (!shown(el)) continue
     const o = opac(el); if (o < 0.05) continue
     const range = document.createRange(); range.selectNodeContents(n); const r = range.getBoundingClientRect(); if (!r.width) continue
-    const v = visibleRect(el, r); if (v.w < 2 || v.h < 2 || v.l + v.w < 0 || v.t + v.h < 0) continue
+    const v = visibleRect(el, r); if (v.w < 2 || v.h < 2 || v.l + v.w < 0 || v.t + v.h < 0 || v.l >= innerWidth) continue
     const cs = getComputedStyle(el)
     const svg = el instanceof SVGElement
-    out.push({ kind: 'text', key, color: rgba(svg ? cs.fill : cs.color, o), size: parseFloat(cs.fontSize), weight: cs.fontWeight, lh: svg ? 'svg' : lh(cs) })
+    out.push({ kind: 'text', key, rx: Math.round((r.left - rb.left) * 10) / 10, ry: Math.round((r.top - rb.top) * 10) / 10, cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), color: rgba(svg ? cs.fill : cs.color, o), size: parseFloat(cs.fontSize), weight: cs.fontWeight, lh: svg ? 'svg' : lh(cs) })
   }
-  for (const i of document.querySelectorAll('input[placeholder], textarea[placeholder]')) {
+  for (const i of ROOT.querySelectorAll('input[placeholder], textarea[placeholder]')) {
     if (!shown(i)) continue
     const o = opac(i); const r = i.getBoundingClientRect(); if (!r.width || o < 0.05) continue
     const cs = getComputedStyle(i), ph = getComputedStyle(i, '::placeholder')
     out.push({ kind: 'placeholder', key: i.getAttribute('placeholder'), color: rgba(ph.color, o * (+ph.opacity || 1)), size: parseFloat(cs.fontSize), weight: cs.fontWeight, lh: lh(cs) })
   }
-  for (const s of document.querySelectorAll('svg')) {
+  for (const s of ROOT.querySelectorAll('svg')) {
     if (!shown(s)) continue
     const o = opac(s); const r = s.getBoundingClientRect(); if (!r.width || o < 0.05) continue
-    const v = visibleRect(s, r); if (v.w < 2 || v.h < 2 || v.l + v.w < 0 || v.t + v.h < 0) continue
+    const v = visibleRect(s, r); if (v.w < 2 || v.h < 2 || v.l + v.w < 0 || v.t + v.h < 0 || v.l >= innerWidth) continue
     const ds = [...s.querySelectorAll('path')].map((p) => p.getAttribute('d')).join('|')
     // only drawn strokes are icons: the kit's own fills (a box, the rail's strip) are not in the reference as svgs
     const g = [...s.querySelectorAll('path,circle,rect,line,polyline')].find((e) => getComputedStyle(e).stroke !== 'none')
     if (!g) continue
     const cs = getComputedStyle(g)
     const vb = (s.getAttribute('viewBox') || '0 0 24 24').split(/[ ,]+/).map(Number)
-    out.push({ kind: 'icon', key: ds, cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), color: rgba(cs.stroke, o * (+cs.strokeOpacity || 1)), size: Math.round(r.width * 2) / 2, weight: String(Math.round(parseFloat(cs.strokeWidth) * r.width / (vb[2] || 24) * 100) / 100), lh: Math.round(r.height * 2) / 2 })
+    out.push({ kind: 'icon', key: ds, rx: Math.round((r.left - rb.left) * 10) / 10, ry: Math.round((r.top - rb.top) * 10) / 10, cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), color: rgba(cs.stroke, o * (+cs.strokeOpacity || 1)), size: Math.round(r.width * 2) / 2, weight: String(Math.round(parseFloat(cs.strokeWidth) * r.width / (vb[2] || 24) * 100) / 100), lh: Math.round(r.height * 2) / 2 })
   }
   return out
 })()`
 
-type Item = { kind: 'text' | 'placeholder' | 'icon'; key: string; cx?: number; cy?: number; color: number[]; size: number; weight: string; lh: number | string }
+type Item = { kind: 'text' | 'placeholder' | 'icon'; key: string; cx?: number; cy?: number; rx?: number; ry?: number; color: number[]; size: number; weight: string; lh: number | string }
 
 /** Pair the two lists (kind, key, occurrence) and say what differs. A reference item the page does not draw is a fault; the kit's own extras (its shapes, an icon the reference draws with another path) are not. */
-export function diff(ref: Item[], got: Item[]): string[] {
+export function diff(ref: Item[], got: Item[], o: { positions?: boolean } = {}): string[] {
   const out: string[] = []
   const g = new Map<string, Item[]>()
   for (const i of got) { const k = `${i.kind}|${i.key}`; g.set(k, [...(g.get(k) ?? []), i]) }
@@ -81,10 +83,16 @@ export function diff(ref: Item[], got: Item[]): string[] {
     const n = seen.get(k) ?? 0
     seen.set(k, n + 1)
     // icons are paired by place (the kit draws one path where lucide has several): the nearest unused stroke within 14 px
-    let c = r.kind === 'icon' ? undefined : g.get(k)?.[n]
+    let c = r.kind === 'icon' || (r.kind === 'text' && (g.get(k)?.length ?? 0) > 1) ? undefined : g.get(k)?.[n]
+    if (r.kind === 'text' && !c && (g.get(k)?.length ?? 0) > 1) {
+      // the same words twice on a page (a breadcrumb link and a row): the nearest unused one
+      let best = Infinity
+      for (const i of g.get(k)!) if (!used.has(i)) { const d = o.positions ? Math.hypot(i.rx! - r.rx!, i.ry! - r.ry!) : Math.hypot(i.cx! - r.cx!, i.cy! - r.cy!); if (d < best) { best = d; c = i } }
+      if (c) used.add(c)
+    }
     if (r.kind === 'icon') {
       let best = 14
-      for (const i of got) if (i.kind === 'icon' && !used.has(i)) { const d = Math.hypot(i.cx! - r.cx!, i.cy! - r.cy!); if (d < best) { best = d; c = i } }
+      for (const i of got) if (i.kind === 'icon' && !used.has(i)) { const d = o.positions ? Math.hypot(i.rx! - r.rx!, i.ry! - r.ry!) : Math.hypot(i.cx! - r.cx!, i.cy! - r.cy!); if (d < best) { best = d; c = i } }
       if (c) used.add(c)
     }
     const name = r.kind === 'icon' ? `icon ${JSON.stringify(r.key.slice(0, 24))} at ${r.cx},${r.cy}` : `${r.kind} ${JSON.stringify(r.key)}${n ? ` #${n + 1}` : ''}`
@@ -92,6 +100,9 @@ export function diff(ref: Item[], got: Item[]): string[] {
     const rc = r.color, cc = c.color
     if (Math.abs(rc[0] - cc[0]) > 1 || Math.abs(rc[1] - cc[1]) > 1 || Math.abs(rc[2] - cc[2]) > 1 || Math.abs(rc[3] - cc[3]) > 0.03) out.push(`${name}: colour ${cc.join(',')} for ${rc.join(',')}`)
     const names = r.kind === 'icon' ? ['size', 'stroke', 'height'] : ['size', 'weight', 'line height']
+    // inside a menu: where it is in the panel (an icon is paired by place, so its position can only be checked against its neighbour's: the nearest within 14 px is the one)
+    if (o.positions && r.kind !== 'icon' && (Math.abs(r.rx! - c.rx!) > 1.5 || Math.abs(r.ry! - c.ry!) > 1.5)) out.push(`${name}: at ${c.rx},${c.ry} for ${r.rx},${r.ry}`)
+    if (o.positions && r.kind === 'icon' && (Math.abs(r.rx! - c.rx!) > 1.5 || Math.abs(r.ry! - c.ry!) > 1.5)) out.push(`${name}: at ${c.rx},${c.ry} for ${r.rx},${r.ry}`)
     if (Math.abs(r.size - c.size) > 0.5) out.push(`${name}: ${names[0]} ${c.size} for ${r.size}`)
     if (r.kind === 'icon' ? Math.abs(+r.weight - +c.weight) > 0.15 : String(r.weight) !== String(c.weight)) out.push(`${name}: ${names[1]} ${c.weight} for ${r.weight}`)
     if (r.lh === 'svg' || c.lh === 'svg') { /* an svg text has no line box */ } else if (typeof r.lh === 'number' && typeof c.lh === 'number' ? Math.abs(r.lh - c.lh) > 0.5 : r.lh !== c.lh) out.push(`${name}: ${names[2]} ${c.lh} for ${r.lh}`)
@@ -99,8 +110,8 @@ export function diff(ref: Item[], got: Item[]): string[] {
   return out
 }
 
-/** `known`: a difference that is understood and stated (a gap), as `<block> <state> <scheme>: <message>` prefixes; each must still occur, so the list only goes down. */
-export function sidebarText(style: StyleName, blocks: string[], known: string[] = []) {
+/** The kit's page of a block in a style, a page opener and a reader (colour, size, weight and line height of what a page shows). */
+function harness(style: StyleName) {
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
@@ -130,8 +141,14 @@ export function sidebarText(style: StyleName, blocks: string[], known: string[] 
   const read = async (p: Page, scheme: 'light' | 'dark') => {
     await p.setScheme(scheme)
     await wait(500)
-    return p.eval<Item[]>(PROBE)
+    return p.eval<Item[]>(probe())
   }
+  return { html, open, read }
+}
+
+/** `known`: a difference that is understood and stated (a gap), as `<block> <state> <scheme>: <message>` prefixes; each must still occur, so the list only goes down. */
+export function sidebarText(style: StyleName, blocks: string[], known: string[] = []) {
+  const { html, open, read } = harness(style)
   const found: string[] = []
   const screen = 'main > div > :nth-child(1)'
   for (const block of blocks) {
@@ -166,5 +183,35 @@ export function sidebarText(style: StyleName, blocks: string[], known: string[] 
   }
   test(`${style}: every known difference still occurs (the list only goes down)`, () => {
     for (const k of known) assert.ok(found.some((f) => f.startsWith(k)), `no longer found: ${k}`)
+  })
+}
+
+/** sidebar-13 (a sidebar in a dialog): the closed page, then the open dialog (a click on its trigger), against shadcn's two pages. */
+export function sidebarTextDialog(style: StyleName, known: string[] = []) {
+  const { html, open, read } = harness(style)
+  test(`${style} shadcn.sidebar-13: every text, placeholder and icon has shadcn's colour, size, weight and line height (light and dark, the page and the open dialog)`, { timeout: 300_000 }, async () => {
+    const refs: Record<string, Item[]> = {}
+    for (const [state, name] of [['closed', 'sidebar-13'], ['open', 'sidebar-13-open']]) {
+      await open(await refPage(style, name), async (p) => {
+        for (const s of ['light', 'dark'] as const) refs[`${state} ${s}`] = await read(p, s)
+      })
+    }
+    const faults: string[] = []
+    await open(html('shadcn.sidebar-13'), async (p) => {
+      for (const state of ['closed', 'open']) {
+        if (state === 'open') {
+          const r = await p.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector('main > div > :nth-child(1) > button').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+          await p.click(r.x, r.y)
+          await p.hover(1, 1)
+          await wait(900)
+        }
+        for (const s of ['light', 'dark'] as const) {
+          const got = await read(p, s)
+          assert.ok(refs[`${state} ${s}`].length >= 1, `the reference page has its texts: ${refs[`${state} ${s}`].length}`)
+          for (const f of diff(refs[`${state} ${s}`], got)) faults.push(`sidebar-13 ${state} ${s}: ${f}`)
+        }
+      }
+    })
+    assert.deepEqual(faults.filter((f) => !known.some((k) => f.startsWith(k))), [])
   })
 }

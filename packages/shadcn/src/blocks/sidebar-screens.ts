@@ -17,7 +17,7 @@ import { SHARED_GUIDE, address, both, frameSettings, groupSettings, pageSettings
 const px = (n: number) => ({ n, unit: 'px' as const })
 const pct = (n: number) => ({ n, unit: '%' as const })
 
-type Row =
+export type Row =
   | { t: 'label'; text: string; muted?: boolean }
   | { t: 'sep' }
   | { t: 'item'; link?: boolean; text: string; icon?: LucideName; muted?: boolean; check?: boolean; shortcut?: string; box?: LucideName; boxSize?: number; strong?: boolean }
@@ -47,7 +47,7 @@ export function screenParts(style: StyleName) {
   const avatarBox = (id: string, letters: string): Node => ({ id, kind: 'shape', name: 'Avatar', slot: {}, props: { geometry: { type: 'scene', view: [32, 32] }, marks: avatarMarks(letters) as never }, style: { base: { width: px(32), height: px(32) } } as never } as Node)
 
   /** A dropdown menu panel: an anchored popover layer opened by the button `opens`. `side` is the desktop side; below 768 px it opens below the button (shadcn's `side={isMobile ? "bottom" : "right"}`). */
-  const panel = (id: string, rows: Row[], o: { side: 'bottom' | 'right'; align: 'start' | 'end'; width: number | 'button'; offset: number; minWidth?: number; phoneAlign?: 'start' | 'end' }): Node => {
+  const panel = (id: string, rows: Row[], o: { side: 'bottom' | 'right'; align: 'start' | 'end'; width: number | 'button'; offset: number; minWidth?: number; phoneAlign?: 'start' | 'end'; /** `rounded-lg` on the content (the user menu): 10 px, where the style's own is `rounded-md` */ radius?: number }): Node => {
     const at = anchoredPlace(o.side, o.align, o.offset)
     const bottom = anchoredPlace('bottom', o.phoneAlign ?? o.align, o.offset)
     const shadow = shadowOf(m.shadow)
@@ -57,7 +57,8 @@ export function screenParts(style: StyleName) {
       if (r.t === 'label') return { id: `${k}l`, kind: 'text', name: 'Label', slot: {}, props: { level: 'p', runs: [{ text: r.text }] }, style: { base: { margin: 0, padding: [m.label.py, m.label.px, m.label.py, m.label.px], size: r.muted ? 12 : m.label.size, lineHeight: r.muted ? 16 / 12 : m.label.line / m.label.size, weight: m.label.weight, ...(r.muted || m.label.muted ? { color: c('muted-foreground') } : {}) } } }
       if (r.t === 'user') {
         const avatar = avatarBox(`${k}va`, r.letters)
-        return { id: `${k}u`, kind: 'row', name: 'Account', slot: {}, style: { base: { padding: [6, 4, 6, 4], gap: 8, align: 'center' }, phone: { direction: 'row' } }, children: [avatar, { id: `${k}vn`, kind: 'column', name: 'Names', slot: { grow: 1 }, style: { base: {} }, children: [{ id: `${k}vt`, kind: 'text', name: 'Name', slot: {}, props: { level: 'p', runs: [{ text: r.name }] }, style: { base: { margin: 0, size: 14, lineHeight: 1.25, weight: 500 } } }, { id: `${k}ve`, kind: 'text', name: 'Email', slot: {}, props: { level: 'p', runs: [{ text: r.email }] }, style: { base: { margin: 0, size: 12, lineHeight: 1.25, weight: 400 } } }] } as Node] } as Node
+        return { id: `${k}u`, kind: 'row', name: 'Account', slot: {}, style: { base: { padding: [6, 4, 6, 4], gap: 8, align: 'center' }, phone: { direction: 'row' } }, children: [avatar, { id: `${k}vn`, kind: 'column', name: 'Names', slot: { grow: 1 }, style: { base: {} }, children: [{ id: `${k}vt`, kind: 'text', name: 'Name', slot: {}, props: { level: 'p', runs: [{ text: r.name }] }, // Base's DropdownMenuLabel is `text-muted-foreground`, and the user's label (`p-0 font-normal`) keeps it: the name and the email are muted there, not in new-york
+        style: { base: { margin: 0, size: 14, lineHeight: 1.25, weight: 500, ...(m.label.muted ? { color: c('muted-foreground') } : {}) } } }, { id: `${k}ve`, kind: 'text', name: 'Email', slot: {}, props: { level: 'p', runs: [{ text: r.email }] }, style: { base: { margin: 0, size: 12, lineHeight: 16 / 12, weight: 400, ...(m.label.muted ? { color: c('muted-foreground') } : {}) } } }] } as Node] } as Node
       }
       // a row with a box (the team menu) is shadcn's `gap-2 p-2` over a 24 px box: 40 px tall in every style
       const left = r.icon ? m.item.px + 16 + m.item.gap : r.box ? 8 + 24 + 8 : m.item.px
@@ -67,7 +68,7 @@ export function screenParts(style: StyleName) {
       if (r.box) h.style = { ...h.style, base: { ...h.style!.base, padding: [8, 8, 8, left], minHeight: px(40) } } as never
       if (r.strong) h.style = { ...h.style, base: { ...h.style!.base, color: c('muted-foreground'), weight: 500 } } as never
       if (r.box) kids.push(...boxOf(`${k}x`, r.box, r.boxSize ?? 14))
-      if (r.icon) kids.push({ ...lucideShape(`${k}c`, r.icon, m.item.px, (rowH - 16) / 2), props: { ...lucideShape(`${k}c`, r.icon, 0, 0).props, stroke: { color: r.muted ? c('muted-foreground') : 'currentColor', width: 2 } } as never })
+      if (r.icon) kids.push({ ...lucideShape(`${k}c`, r.icon, m.item.px, (rowH - 16) / 2), props: { ...lucideShape(`${k}c`, r.icon, 0, 0).props, stroke: { color: r.muted || style === 'new-york' ? c('muted-foreground') : 'currentColor', width: 2 } } as never })
       if (r.check) kids.push({ ...lucideShape(`${k}k`, 'check', m.item.px, (rowH - 16) / 2), placement: { mode: 'behind', from: 'end', x: m.item.px, y: (rowH - 16) / 2 } } as Node)
       if (kids.length) h.children = kids
       return itemRow(`${k}i`, r.text, false, [h, ...(r.shortcut ? [shortcut(`${k}h`, r.shortcut)] : [])])
@@ -83,7 +84,7 @@ export function screenParts(style: StyleName) {
           ...at.base,
           ...(o.width === 'button' ? { anchor: { ...at.base.anchor!, width: 'button' }, ...(o.minWidth ? { minWidth: px(o.minWidth) } : {}) } : { width: px(o.width) }),
           padding: 4,
-          radius: m.radius,
+          radius: o.radius ?? m.radius,
           bg: c('popover'),
           color: c('popover-foreground'),
           ...(m.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow }),
@@ -303,10 +304,46 @@ export function sidebar03Kit(style: StyleName): BlockDef {
   return screen(style, spec, "shadcn's sidebar-03: a header link and links that each hold a sub-menu.", '')
 }
 
+/** sidebar-04: the floating variant at 19rem: sidebar-03's header link and its five bold links with a sub-menu each, the sub-menu with no rule (`ml-0 border-l-0 px-1.5`) and `gap-2` between the links; the inset's header has no rule and the boxes no padding above. */
+export function sidebar04Kit(style: StyleName): BlockDef {
+  const p = screenParts(style)
+  const spec: Spec = {
+    id: 'shadcn.sidebar-04',
+    name: 'Sidebar 04',
+    variant: 'floating',
+    collapsible: 'offcanvas',
+    width: 304,
+    guide: '',
+    header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Documentation', sub: 'v1.0.0', logo: 'gallery-vertical-end', link: true, chevrons: false, kind: 'offcanvas' })] } as Node],
+    groups: [{ key: 'nav', flat: true, menuGap: 8, items: [...NAV, ['Community', ['Contribution Guide']] as [string, string[]]].map(([t, items]) => ({ key: t, label: t, bold: true, subPlain: true, sub: items.map((x) => ({ key: x, label: x, current: x === 'Data Fetching' })) })) }],
+    bar: { h: 64, px: 16, border: false, ml: -4, crumbs: true },
+    inset: [placeholders(true)],
+    settings: [word('headerTitle', 'Header title', both('docb', 'props.label')), word('headerSub', 'Header second line', both('doct2', 'props.runs')), address('headerLink', 'Header address', both('docb', 'props.link'))],
+  }
+  return screen(style, spec, "shadcn's sidebar-04: a floating sidebar, 19rem wide, with a header link and links that each hold a sub-menu.", '')
+}
+
+/** sidebar-14: the sidebar on the right (`side="right"`): a Table of Contents group of the same links and sub-menus as sidebar-03, and an inset whose header holds the breadcrumb and, at its end, the trigger turned half round. */
+export function sidebar14Kit(style: StyleName): BlockDef {
+  const spec: Spec = {
+    id: 'shadcn.sidebar-14',
+    name: 'Sidebar 14',
+    variant: 'sidebar',
+    collapsible: 'offcanvas',
+    side: 'right',
+    guide: '',
+    header: () => [],
+    groups: [{ key: 'nav', label: 'Table of Contents', items: [...NAV, ['Community', ['Contribution Guide']] as [string, string[]]].map(([t, items]) => ({ key: t, label: t, bold: true, sub: items.map((x) => ({ key: x, label: x, current: x === 'Data Fetching' })) })) }],
+    bar: { h: 64, px: 16, border: true, ml: -4, crumbs: true, end: true },
+    inset: [placeholders()],
+  }
+  return screen(style, spec, "shadcn's sidebar-14: a sidebar on the right with a table of contents, and the trigger at the end of the page's header.", '')
+}
+
 /** The user menu of the footer (sidebar-07 and -08: `NavUser`): the avatar button and its menu. */
 const userFooter = (p: ReturnType<typeof screenParts>, kind: Collapsible) => (pre: string): Node[] => {
       const u = p.lg(pre, { id: 'user', title: 'shadcn', sub: 'm@example.com', letters: 'CN', opens: `${pre}umenu`, chevrons: true, kind, titleWeight: 500, small: true, tight: true })
-      u.children!.push(p.panel(`${pre}umenu`, [{ t: 'user', name: 'shadcn', email: 'm@example.com', letters: 'CN' }, { t: 'sep' }, { t: 'item', text: 'Upgrade to Pro', icon: 'sparkles' }, { t: 'sep' }, { t: 'item', text: 'Account', icon: 'badge-check' }, { t: 'item', text: 'Billing', icon: 'credit-card' }, { t: 'item', text: 'Notifications', icon: 'bell' }, { t: 'sep' }, { t: 'item', text: 'Log out', icon: 'log-out' }], { side: 'right', align: 'end', width: 'button', minWidth: 224, offset: 4 }))
+      u.children!.push(p.panel(`${pre}umenu`, [{ t: 'user', name: 'shadcn', email: 'm@example.com', letters: 'CN' }, { t: 'sep' }, { t: 'item', text: 'Upgrade to Pro', icon: 'sparkles' }, { t: 'sep' }, { t: 'item', text: 'Account', icon: 'badge-check' }, { t: 'item', text: 'Billing', icon: 'credit-card' }, { t: 'item', text: 'Notifications', icon: 'bell' }, { t: 'sep' }, { t: 'item', text: 'Log out', icon: 'log-out' }], { side: 'right', align: 'end', width: 'button', minWidth: 224, offset: 4, radius: 10 }))
       return [{ id: `${pre}usr`, kind: 'list', name: 'User', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [u] } as Node]
     
 }
@@ -378,7 +415,7 @@ export function sidebar07Kit(style: StyleName): BlockDef {
     bar: { h: 64, hClosed: 48, px: 16, border: false, ml: -4, crumbs: true, sepTop: 18 },
     header: (pre) => {
       const sw = p.lg(pre, { id: 'team', title: 'Acme Inc', sub: 'Enterprise', logo: 'gallery-vertical-end', opens: `${pre}tmenu`, chevrons: true, kind: 'icon', small: true, tight: true })
-      sw.children!.push(p.panel(`${pre}tmenu`, [{ t: 'label', text: 'Teams', muted: true }, ...teams.map(([n, , i]) => ({ t: 'item', text: n, box: i, shortcut: `⌘${teams.findIndex((x) => x[0] === n) + 1}` }) as Row), { t: 'sep' }, { t: 'item', text: 'Add team', box: 'plus', boxSize: 16, strong: true } as Row], { side: 'right', align: 'start', width: 'button', minWidth: 224, offset: 4 }))
+      sw.children!.push(p.panel(`${pre}tmenu`, [{ t: 'label', text: 'Teams', muted: true }, ...teams.map(([n, , i]) => ({ t: 'item', text: n, box: i, shortcut: `⌘${teams.findIndex((x) => x[0] === n) + 1}` }) as Row), { t: 'sep' }, { t: 'item', text: 'Add team', box: 'plus', boxSize: 16, strong: true } as Row], { side: 'right', align: 'start', width: 'button', minWidth: 224, offset: 4, radius: 10 }))
       return [{ id: `${pre}tsw`, kind: 'list', name: 'Team', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [sw] } as Node]
     },
     groups: [
@@ -409,15 +446,16 @@ export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = 
   'shadcn.sidebar-06': { limit: 38000 },
   'shadcn.sidebar-08': { limit: 40000 },
   'shadcn.sidebar-07': { limit: 44000, tooltips: 54000 },
+  'shadcn.sidebar-10': { limit: 66000 },
 }
-const limitSentence = (id: string) => {
+export const limitSentence = (id: string) => {
   const l = CSS_LIMITS[id]
   return `Set limits.css to ${l.limit} in culm.json${l.tooltips ? ` (${l.tooltips} with tooltips)` : ''}.`
 }
 
 /** A screen's block: the sidebar of its spec in each variant it has (one look, `default`), its settings (made from the spec, each writing both copies) and its guide (made from the same settings). */
-function screen(style: StyleName, spec: Spec, what: string, tail: string, tips = false): BlockDef {
-  const settings = [...groupSettings(spec.groups), ...(spec.settings ?? []), ...frameSettings(), ...pageSettings()]
+export function screen(style: StyleName, spec: Spec, what: string, tail: string, tips = false): BlockDef {
+  const settings = [...groupSettings(spec.groups), ...(spec.settings ?? []), ...frameSettings(), ...pageSettings(!spec.bar?.pageOnly)]
   const guide = `${what} Settings: ${settingList(settings)}. ${SHARED_GUIDE} ${tail}`.trim()
   return {
     id: spec.id,

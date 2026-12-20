@@ -7,7 +7,7 @@ import { STYLES, type StyleName } from '../src/styles/index.ts'
 import { CSS_LIMITS } from '../src/blocks/sidebar-screens.ts'
 
 // The sidebar and its screens: every visible word and address is a setting, a setting writes both copies (the page's and the phone sheet's), and the guide names only settings that exist.
-const IDS = ['shadcn.sidebar-08', 'shadcn.sidebar-06', 'shadcn.sidebar-05', 'shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-07']
+const IDS = ['shadcn.sidebar-10', 'shadcn.sidebar-13', 'shadcn.sidebar-14', 'shadcn.sidebar-04', 'shadcn.sidebar-08', 'shadcn.sidebar-06', 'shadcn.sidebar-05', 'shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-07']
 const LOOKS: Record<string, string[]> = { 'shadcn.sidebar-07': ['default', 'tooltips'] }
 const insert = (style: StyleName, id: string, look = 'default') => {
   const registry = createRegistry()
@@ -38,8 +38,9 @@ test('every setting of the sidebar blocks arrives in both copies (page and phone
           assert.ok(r.ok, `${id} ${s.key}: ${r.ok ? '' : JSON.stringify(r.problems)}`)
           const out = html(style, registry, r.root, `${style} ${id} ${look} ${s.key}`)
           const needle = link ? `example.com/${s.key}` : `Word ${s.key}`
-          // the breadcrumb is one copy by design (the phone sheet has none)
-          const want = s.key === 'page' || s.key === 'crumb' ? 1 : /^tip\d/.test(s.key) && look === 'default' ? 0 : 2
+          // the breadcrumb is one copy by design (the phone sheet has none); sidebar-10's page header and popover are one copy too
+          // sidebar-13's sidebar is a plain column (hidden below 768 px, never a sheet): one copy of everything
+          const want = s.key === 'page' || s.key === 'crumb' || id === 'shadcn.sidebar-13' || (id === 'shadcn.sidebar-10' && /^(editWords|starName|pageMoreName|action\d+)$/.test(s.key)) ? 1 : /^tip\d/.test(s.key) && look === 'default' ? 0 : 2
           assert.ok(count(out, needle) >= want, `${style} ${id} (${look}) ${s.key}: ${count(out, needle)} copies of ${needle}, wanted ${want}`)
         }
       }
@@ -71,7 +72,8 @@ test('every visible word of the desktop copy is written by a setting', () => {
         ['props.label', typeof p.label === 'string' && p.label !== ''],
         ['props.runs', Array.isArray(p.runs)],
         ['props.placeholder', typeof p.placeholder === 'string'],
-        ['props.marks.1.label', Array.isArray(p.marks) && p.marks.some((m) => m.label)],
+        ['props.marks.1.label', Array.isArray(p.marks) && p.marks.length > 1 && p.marks.some((m) => m.label)],
+        ['props.marks.0.label', Array.isArray(p.marks) && p.marks.length === 1 && !!p.marks[0].label],
       ]
       for (const [field, has] of need) if (has && !skip(n) && !inSheet && !targets.has(`${local}.${field}`)) missing.push(`${local}.${field}`)
       n.children?.forEach((c) => visit(c, inSheet))
@@ -94,6 +96,12 @@ test('every guide names only settings that exist, fits core\'s 500 characters, a
         if (/\d$|[a-z][A-Z]/.test(w)) assert.ok(keys.has(w) || CORE.has(w) || w === 'culmJson', `${id}: the guide names ${w}`)
       }
       for (const x of b.settings.filter((y) => y.type === 'link')) assert.ok(x.key.endsWith('Link'), `${id}: ${x.key}`)
+      // sidebar-13 has no phone copy and starts closed (a dialog)
+      if (id === 'shadcn.sidebar-13') {
+        assert.match(b.guide!, /one copy/)
+        assert.match(b.guide!, /Opens on a click/)
+        continue
+      }
       assert.match(b.guide!, /phone sheet \(ids with an m prefix\); a hand edit goes in both/)
       assert.match(b.guide!, /One wrapper at most/)
       assert.match(b.guide!, /Starts open/)

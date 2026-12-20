@@ -1,0 +1,6 @@
+import { sidebarSuite } from './exact-sidebar.ts'
+import { sidebarMenusSuite } from './exact-sidebar-menus.ts'
+
+// new-york's sidebar-10 against the reference pages sidebar-10.html and sidebar-10-collapsed.html, open and collapsed, and its page popover against sidebar-10-popover.html (the PopoverContent). Pins as in exact-sidebar.ts's header comment.
+sidebarSuite('new-york', 'sidebar-10', { cause: 'the end of the long names in the favourites and workspaces: shadcn truncates them with an ellipsis and the kit clips them at the button edge (gap sidebar-truncate). With that region (x 176 to 256, y 240 to 780) masked on both screenshots the open cell falls, in light, from 3,240 to 133 (New York), 2,641 to 269 (Nova) and 2,970 to 233 (Rhea); the collapsed cells are the rail strip (exact-sidebar.ts, CAUSE_ABOVE)', pins: {open: {1280: {light: 3240, dark: 3281}, 834: {light: 3240, dark: 3281}, 390: {light: 359, dark: 359}}, collapsed: {1280: {light: 2704, dark: 2704}, 834: {light: 2704, dark: 2704}}} })
+sidebarMenusSuite('new-york', 'shadcn.sidebar-10', 'sidebar-10', [{ label: 'page actions popover', ref: 'sidebar-10-popover', opener: 'button[commandfor$=".apop"]', refSel: '[data-slot=popover-content]' }])

@@ -49,8 +49,8 @@ export const frameSettings = (): Setting[] => [
 ]
 
 /** The breadcrumb's parent, and the open page (`shadcn.sidebar.page`: the breadcrumb's words and the marked row, in both copies). */
-export const pageSettings = (): Setting[] => [
-  word('crumb', 'Breadcrumb parent', 'bcl1a.props.label'),
+export const pageSettings = (parent = true): Setting[] => [
+  ...(parent ? [word('crumb', 'Breadcrumb parent', 'bcl1a.props.label')] : []),
   { key: 'page', label: 'Open page', type: 'text', fn: 'shadcn.sidebar.page' },
 ]
 

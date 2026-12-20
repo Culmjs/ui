@@ -50,6 +50,10 @@ export const HAVE: Record<string, Group> = {
   'sidebar-05': one('shadcn.sidebar-05', 'default'),
   'sidebar-06': one('shadcn.sidebar-06', 'default'),
   'sidebar-08': one('shadcn.sidebar-08', 'default'),
+  'sidebar-04': one('shadcn.sidebar-04', 'default'),
+  'sidebar-14': one('shadcn.sidebar-14', 'default'),
+  'sidebar-13': one('shadcn.sidebar-13', 'default'),
+  'sidebar-10': one('shadcn.sidebar-10', 'default'),
   'sidebar-03': one('shadcn.sidebar-03', 'default'),
   'sidebar-07': one('shadcn.sidebar-07', 'default'),
   // screens (blocks of shadcn's /blocks): the whole screen, as the block draws it

@@ -31,16 +31,24 @@ const measure = (style: StyleName, id: string, look = 'default', wrappers = 0) =
 
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
-  'shadcn.sidebar-08': [34675, 35000, 35078],
+  'shadcn.sidebar-13': [10252, 10809, 11474],
+  'shadcn.sidebar-10': [60779, 61075, 60488],
+  'shadcn.sidebar-14': [13097, 13339, 13411],
+  'shadcn.sidebar-04': [14871, 15129, 15200],
+  'shadcn.sidebar-08': [34691, 35096, 35174],
   'shadcn.sidebar-06': [33342, 33607, 33740],
   'shadcn.sidebar-05': [19432, 19681, 19460],
   'shadcn.sidebar': [10822, 11173, 11183],
   'shadcn.sidebar-01': [20736, 21100, 20796],
   'shadcn.sidebar-02': [21919, 22349, 22044],
   'shadcn.sidebar-03': [14810, 15072, 15143],
-  'shadcn.sidebar-07': [38960, 39203, 39489],
+  'shadcn.sidebar-07': [38978, 39299, 39585],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
+  'shadcn.sidebar-13': { elements: 87, depth: 10 },
+  'shadcn.sidebar-10': { elements: 1040, depth: 11 },
+  'shadcn.sidebar-14': { elements: 183, depth: 11 },
+  'shadcn.sidebar-04': { elements: 197, depth: 11 },
   'shadcn.sidebar-08': { elements: 428, depth: 11 },
   'shadcn.sidebar-06': { elements: 234, depth: 11 },
   'shadcn.sidebar-05': { elements: 260, depth: 11 },
@@ -51,12 +59,12 @@ const SHAPE: Record<string, { elements: number; depth: number }> = {
   'shadcn.sidebar-07': { elements: 464, depth: 11 },
 }
 
-test('sidebar weight: css bytes per page are pinned; the sidebar and sidebar-03 fit, sidebar-01 and sidebar-07 are over core\'s ceiling', (t) => {
+test('sidebar weight: css bytes per page are pinned; the sidebar, sidebar-03, -04 and -14 fit, sidebar-01 and sidebar-07 are over core\'s ceiling', (t) => {
   const got = Object.fromEntries(Object.keys(CSS).map((id) => [id, (['new-york', 'nova', 'rhea'] as const).map((s) => measure(s, id).css)]))
   t.diagnostic(JSON.stringify(got))
   assert.deepEqual(got, CSS)
-  for (const id of ['shadcn.sidebar', 'shadcn.sidebar-03']) assert.ok(Math.max(...CSS[id]) < CEILING, id)
-  for (const id of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08']) assert.ok(Math.min(...CSS[id]) > CEILING, id)
+  for (const id of ['shadcn.sidebar', 'shadcn.sidebar-03', 'shadcn.sidebar-04', 'shadcn.sidebar-13', 'shadcn.sidebar-14']) assert.ok(Math.max(...CSS[id]) < CEILING, id)
+  for (const id of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-10']) assert.ok(Math.min(...CSS[id]) > CEILING, id)
 })
 
 test('sidebar weight: elements and nesting depth are pinned, depth within core\'s 12', () => {
@@ -92,8 +100,13 @@ test('sidebar weight: the limits.css each over-ceiling screen names is the measu
 
 // one wrapper an author puts round a screen fits core's 12 levels; two do not (the guides say so)
 test('sidebar weight: one wrapper round sidebar-03 and sidebar-07 compiles, two are refused for depth', () => {
-  for (const id of ['shadcn.sidebar-03', 'shadcn.sidebar-07']) {
+  for (const id of ['shadcn.sidebar-03', 'shadcn.sidebar-04', 'shadcn.sidebar-07', 'shadcn.sidebar-14']) {
     assert.ok(measure('new-york', id, 'default', 1).depth <= DEPTH, `${id} with one wrapper`)
     assert.match(measure('new-york', id, 'default', 2).refused, /nested more than 12 deep/, `${id} with two`)
   }
+})
+
+// sidebar-13 is 10 deep: two wrappers fit
+test('sidebar weight: sidebar-13 takes two wrappers', () => {
+  assert.ok(measure('new-york', 'shadcn.sidebar-13', 'default', 2).depth <= DEPTH)
 })

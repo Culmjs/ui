@@ -14,9 +14,9 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 197,
+   "have": 201,
    "partial": 389,
-   "missing": 313,
+   "missing": 309,
    "not-applicable": 36
   },
   "byKindStatus": {
@@ -35,8 +35,8 @@
     "missing": 21
    },
    "block": {
-    "missing": 10,
-    "have": 17,
+    "missing": 6,
+    "have": 21,
     "not-applicable": 9
    },
    "chart": {
@@ -19209,12 +19209,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.sidebar-04",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.sidebar-04",
+   "status": "have",
+   "look": "default",
+   "settings": "item1, item1Link, sub1, sub1Link, sub2, sub2Link, item2, item2Link, sub3, sub3Link, sub4, sub4Link, sub5, sub5Link, sub6, sub6Link, sub7, sub7Link, sub8, sub8Link, sub9, sub9Link, sub10, sub10Link, sub11, sub11Link, sub12, sub12Link, sub13, sub13Link, sub14, sub14Link, item3, item3Link, sub15, sub15Link, sub16, sub16Link, sub17, sub17Link, sub18, sub18Link, sub19, sub19Link, sub20, sub20Link, item4, item4Link, sub21, sub21Link, sub22, sub22Link, sub23, sub23Link, sub24, sub24Link, sub25, sub25Link, item5, item5Link, sub26, sub26Link, headerTitle, headerSub, headerLink, sidebarName, toggleName, crumb, page",
    "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, separator, sidebar. The kit has: breadcrumb, separator, sidebar; it lacks: none; packages: lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sidebar-05",
@@ -19311,7 +19316,7 @@
    "kitId": "shadcn.sidebar-08",
    "status": "have",
    "look": "default",
-   "settings": "group1, item1, item1Link, sub1, sub1Link, sub2, sub2Link, sub3, sub3Link, item2, item2Link, sub4, sub4Link, sub5, sub5Link, sub6, sub6Link, item3, item3Link, sub7, sub7Link, sub8, sub8Link, sub9, sub9Link, sub10, sub10Link, item4, item4Link, sub11, sub11Link, sub12, sub12Link, sub13, sub13Link, sub14, sub14Link, group2, item5, item5Link, item6, item6Link, item7, item7Link, item8, item9, item9Link, item10, item10Link, headerTitle, headerSub, headerLink, userName, userEmail, initials, account1, account2, account3, account4, account5, viewProject, shareProject, deleteProject, moreName, sidebarName, toggleName, crumb, page",
+   "settings": "group1, item1, item1Link, sub1, sub1Link, sub2, sub2Link, sub3, sub3Link, item2, item2Link, sub4, sub4Link, sub5, sub5Link, sub6, sub6Link, item3, item3Link, sub7, sub7Link, sub8, sub8Link, sub9, sub9Link, sub10, sub10Link, item4, item4Link, sub11, sub11Link, sub12, sub12Link, sub13, sub13Link, sub14, sub14Link, group2, item5, item5Link, item6, item6Link, item7, item7Link, item8, item9, item9Link, item10, item10Link, foldName, headerTitle, headerSub, headerLink, userName, userEmail, initials, account1, account2, account3, account4, account5, viewProject, shareProject, deleteProject, moreName, sidebarName, toggleName, crumb, page",
    "note": "a page block of 6 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null,
    "builtIn": [
@@ -19355,12 +19360,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.sidebar-10",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.sidebar-10",
+   "status": "have",
+   "look": "default",
+   "settings": "group1, item1, item1Link, item2, item2Link, item3, item3Link, item4, item4Link, item5, item5Link, item6, item6Link, item7, item7Link, item8, item8Link, item9, item9Link, item10, item10Link, item11, group2, item12, item12Link, sub1, sub1Link, sub2, sub2Link, sub3, sub3Link, item13, item13Link, sub4, sub4Link, sub5, sub5Link, sub6, sub6Link, item14, item14Link, sub7, sub7Link, sub8, sub8Link, sub9, sub9Link, item15, item15Link, sub10, sub10Link, sub11, sub11Link, sub12, sub12Link, item16, item16Link, sub13, sub13Link, sub14, sub14Link, sub15, sub15Link, item17, item18, item18Link, item19, item19Link, item20, item20Link, item21, item21Link, item22, item22Link, foldName, teamName, teamsLabel, team1, team2, team3, key1, key2, key3, addTeam, main1, main1Link, main2, main2Link, main3, main3Link, main4, main4Link, favMenu1, favMenu2, favMenu3, favMenu4, emoji1, emoji2, emoji3, emoji4, emoji5, emoji6, emoji7, emoji8, emoji9, emoji10, emoji11, emoji12, emoji13, emoji14, emoji15, emoji16, emoji17, emoji18, emoji19, emoji20, emoji21, emoji22, emoji23, emoji24, emoji25, emoji26, emoji27, emoji28, emoji29, emoji30, moreName, addName, editWords, starName, pageMoreName, action1, action2, action6, action7, action8, action9, action11, action12, action13, action14, action15, action16, action17, sidebarName, toggleName, page",
    "note": "a page block of 8 file(s), categories sidebar/dashboard; uses breadcrumb, button, collapsible, dropdown-menu, popover, separator, sidebar. The kit has: breadcrumb, button, collapsible, dropdown-menu, popover, separator, sidebar; it lacks: none; packages: lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sidebar-11",
@@ -19418,12 +19428,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.sidebar-13",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.sidebar-13",
+   "status": "have",
+   "look": "default",
+   "settings": "item1, item1Link, item2, item2Link, item3, item3Link, item4, item4Link, item5, item5Link, item6, item6Link, item7, item7Link, item8, item8Link, item9, item9Link, item10, item10Link, item11, item11Link, item12, item12Link, openWords, dialogTitle, closeName, crumb, page",
    "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, button, dialog, sidebar. The kit has: breadcrumb, button, dialog, sidebar; it lacks: none; packages: lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sidebar-14",
@@ -19439,12 +19454,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.sidebar-14",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.sidebar-14",
+   "status": "have",
+   "look": "default",
+   "settings": "group1, item1, item1Link, sub1, sub1Link, sub2, sub2Link, item2, item2Link, sub3, sub3Link, sub4, sub4Link, sub5, sub5Link, sub6, sub6Link, sub7, sub7Link, sub8, sub8Link, sub9, sub9Link, sub10, sub10Link, sub11, sub11Link, sub12, sub12Link, sub13, sub13Link, sub14, sub14Link, item3, item3Link, sub15, sub15Link, sub16, sub16Link, sub17, sub17Link, sub18, sub18Link, sub19, sub19Link, sub20, sub20Link, item4, item4Link, sub21, sub21Link, sub22, sub22Link, sub23, sub23Link, sub24, sub24Link, sub25, sub25Link, item5, item5Link, sub26, sub26Link, sidebarName, toggleName, crumb, page",
    "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, sidebar. The kit has: breadcrumb, sidebar; it lacks: none",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sidebar-15",

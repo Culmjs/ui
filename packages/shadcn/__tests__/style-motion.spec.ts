@@ -42,6 +42,13 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   const slides = durations.some((ms) => ['out', 'ease'].some((e) => trees.includes(`"transition":{"what":"all","ms":${ms},"ease":"${e}","opening":true`)))
   if (curved && slides && /^transition(-all|-opacity|-\[.*\])$/.test(c)) return true
   if (c === 'transition-none') return true // nothing moves
+  // sidebar-13 is a dialog that holds a sidebar: its reference page's cells are split (the overlay's animate-in and fade have no duration, the content's has one, the close X keeps `transition-opacity` beside the header's `ease-linear`), so the dialog's opening is answered for the block as a whole: the layer's `opening` transition, and the X's own 150 ms opacity
+  if (trees.includes('"layer":"dialog"') && trees.includes('"id":"g0i0b"')) {
+    if (/^(animate-(in|out)|fade-(in|out)-0|zoom-(in|out)-95)$/.test(c)) return trees.includes('"opening":true')
+    if (c === 'transition-opacity') return trees.includes('"transition":{"what":"opacity","ms":150,"ease":"smooth"}')
+    if (c === 'transition-all') return trees.includes('"transition":{"what":"all","ms":150,"ease":"smooth"}')
+    if (/^duration-\d+$/.test(c)) return trees.includes('"opening":true')
+  }
   // the sidebar (src/blocks/sidebar.ts): the gap and the container move in 200 ms linear (`size` on the sidebar's column, whose width is what pushes the content), the group label's margin and opacity (`all`, 200 ms linear), the menu button's width, height and padding in 150 ms (`size`, smooth), the rail's hover line (`all`, 200 ms linear)
   if (c === 'ease-linear') return trees.includes('"ease":"linear"')
   if (c === 'transition-[width]' || c === 'transition-[left,right,width]') return trees.includes('"transition":{"what":"size","ms":200,"ease":"linear"}')
@@ -140,6 +147,8 @@ const NOT_APPLICABLE: Record<string, Record<string, string>> = {
   'shadcn.message': { '[button,a]:transition-colors': 'a message bubble is not a link' },
   // `viewport=false` is the navigation menu's layout without the shared viewport: the docs example (and the kit) use the viewport
   'shadcn.navigation-menu': { 'group-data-[viewport=false]/navigation-menu:duration-200': 'the no-viewport layout' },
+  // the header's `transition-[width,height] ease-linear` moves while a `collapsible="icon"` sidebar closes; the sidebar in sidebar-13 is `collapsible="none"` and never does
+  'shadcn.sidebar-13': { 'ease-linear': 'a collapsible="none" sidebar never closes', 'transition-[width,height]': 'a collapsible="none" sidebar never closes' },
 }
 
 /** the style a block's New York table copies (retier.md decision 1), where it is not Rhea's */
