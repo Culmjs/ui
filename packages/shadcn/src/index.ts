@@ -233,7 +233,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('contrast', 'shadcn.attachment', 'description'),
       ...allowParts('contrast', 'shadcn.avatar', 'initials', 'plateinitials'),
       // the user's initials in sidebar-07's footer button: muted-foreground on muted, shadcn's own avatar colours (4.3:1); the phone sheet's copy is hidden and not read
-      ...allowParts('contrast', 'shadcn.sidebar-07', 'userbx'),
+      ...['shadcn.sidebar-07', 'shadcn.sidebar-08'].flatMap((b) => allowParts('contrast', b, 'userbx')),
       ...allowParts('contrast', 'shadcn.avatar-group', 'a1t', 'a2t', 'a3t', 'countt'),
       ...allowParts('contrast', 'shadcn.bubble', 'content', 'content2', 'content3', 'link'),
       ...['field', 'label', 'native-select'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),

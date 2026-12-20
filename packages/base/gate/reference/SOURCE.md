@@ -657,6 +657,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | contrast | shadcn.login-03 | terms | allowed | 4.3:1 (muted-foreground on bg-muted) |
 | contrast | shadcn.login-04 | terms | allowed | 4.3:1 (muted-foreground on bg-muted) |
 | contrast | shadcn.sidebar-07 | userbx | allowed | 4.3:1 (muted-foreground on muted: the avatar's initials) |
+| contrast | shadcn.sidebar-08 | userbx | allowed | 4.3:1 (muted-foreground on muted: the avatar's initials) |
 | contrast | shadcn.signup-03 | terms | allowed | 4.3:1 (muted-foreground on bg-muted) |
 | contrast | shadcn.signup-04 | terms | allowed | 4.3:1 (muted-foreground on bg-muted) |
 | contrast | shadcn.trace | title | gap contrast-pending-step | 2.2 to 3.3:1 |
