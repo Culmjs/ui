@@ -18,6 +18,8 @@ export type Row = {
   /** the footer: absent for none; `icon-first` rows are `flex gap-2` (text at the top of the icon), `centre` is a centred `flex-col` footer */
   footer?: 'icon-centre' | 'icon-top' | 'centre'
   headPad?: number
+  /** the footer's `pt-4` (radar-legend, radar-icons) */
+  footPad?: number
   /** the block's own data (`label,value,...` per line) and the series' names */
   data: string
   names: string[]
@@ -137,7 +139,7 @@ function chart(row: Row, d: ChartData): Node[] {
   }
   const v = d.values[0]
   if (row.type === 'pie') return [pie(v, d.labels, { inner: o.inner ?? 0, title: row.aria, ...(o.pieLabels ? { labels: o.pieLabels } : {}), ...(o.legend ? { legend: { node: legend(d.labels.map((l) => l[0].toUpperCase() + l.slice(1)), CHART, { basis: 25, lift: 8 }), rows: Math.ceil(d.labels.length / 4) } } : {}), ...(o.centreText ? { text: centreText(fmt(v.reduce((a, b) => a + b, 0)), o.centreText) } : {}) })]
-  if (row.type === 'radar') return [radarVariant(d.labels, d.values, { title: row.aria, ...o.radar })]
+  if (row.type === 'radar') return [radarVariant(d.labels, d.values, { title: row.aria, names: row.names, ...o.radar })]
   return [radialChart(v, d.labels, { title: row.aria })]
 }
 
@@ -155,7 +157,7 @@ const SERIES = (row: Row) => row.names
 function tree(row: Row, d: ChartData, text: string, tableHidden = true): Node {
   const f = row.footer
   const t = { ...row.card, ...(f ? { line1: row.card.line1 ?? '', line2: row.card.line2 ?? '' } : {}) }
-  return card(f ? (t as CardText) : { title: t.title, description: t.description }, [...chart(row, d), dataNode(text), dataTable(d, SERIES(row), tableHidden)], { centred: f === 'centre', top: f === 'icon-top', ...(row.headPad ? { headPad: row.headPad } : {}) })
+  return card(f ? (t as CardText) : { title: t.title, description: t.description }, [...chart(row, d), dataNode(text), dataTable(d, SERIES(row), tableHidden)], { centred: f === 'centre', top: f === 'icon-top', ...(row.headPad ? { headPad: row.headPad } : {}), ...(row.footPad ? { footPad: row.footPad } : {}) })
 }
 
 /** What the setting rebuilds: every child of the card but its header and footer, from the data that was understood. */

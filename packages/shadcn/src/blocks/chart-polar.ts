@@ -13,10 +13,10 @@ const MS = 1500
 
 /** The square the chart is drawn in: at most 250 px, the card's width under that. */
 export const square = (id: string, name: string, children: Node[], max = 250): Node => ({ id, kind: 'box', name, slot: { align: 'center' }, style: { base: { width: 'fill', maxWidth: px(max), aspect: 1, position: 'relative' } }, children })
-const still = (id: string, prims: Prim[], label: string, extra: Decl = {}, size = 250): Node => shape(id, [size, size], prims, label, { ...full, ...fill, ...extra }) // the layers of a round chart lie over each other
+export const still = (id: string, prims: Prim[], label: string, extra: Decl = {}, size = 250): Node => shape(id, [size, size], prims, label, { ...full, ...fill, ...extra }) // the layers of a round chart lie over each other
 
 /** One wedge from east to `e` degrees in the ring r0 to r1, grown by two turning half-rings. */
-function wedge(id: string, r0: number, r1: number, e: number, colour: { series: number }, size = 250): Node[] {
+export function wedge(id: string, r0: number, r1: number, e: number, colour: { series: number }, size = 250): Node[] {
   const upper = sector(size / 2, size / 2, r0, r1, 0, 180)
   const lower = sector(size / 2, size / 2, r0, r1, 180, 359.999)
   const at = e > 180 ? [easeInv(180 / e)] : []
@@ -41,7 +41,7 @@ function wedge(id: string, r0: number, r1: number, e: number, colour: { series: 
 }
 
 /** The grown wedges and the exact finished shapes: `ring` (the finished fills, a shape) fades in as the wedges go out. */
-function sweep(wedges: Node[], ring: Node): Node[] {
+export function sweep(wedges: Node[], ring: Node): Node[] {
   // from `a` (held while the rings grow, by the first frame filling backwards) to `b` in 1 ms at the end
   const hold = (a: number, b: number) => [{ target: 'self' as const, from: { opacity: a }, to: { opacity: a }, durationMs: MS, ease: 'linear' as const }, { target: 'self' as const, from: { opacity: a }, to: { opacity: b }, durationMs: 1, ease: 'linear' as const }]
   return [

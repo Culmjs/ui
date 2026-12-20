@@ -1,0 +1,4 @@
+import { chartSuite } from './exact-chart.ts'
+
+// Pins (round 6): the pixels over the gate's noise floor at each width, per scheme, 5% over the measured count. What they are: the twelve text lines of the custom ticks: shadcn draws them as svg text at fractional x and y, here they are HTML text (which has no width in core to place a tspan after `186/80`) on whole pixels, 170 px of antialiasing each. In dark the numbers are shadcn's black (a svg text with no fill attribute, nearly invisible on the dark card): the kit draws them in the foreground colour, which is 400 px of the dark pin. Cut at the right edge of the chart as shadcn's svg cuts it (`305/20`).
+chartSuite('chart-radar-label-custom', { pins: { light: { 1280: 2202, 834: 2202, 390: 2149 }, dark: { 1280: 2734, 834: 2734, 390: 2686 } } })

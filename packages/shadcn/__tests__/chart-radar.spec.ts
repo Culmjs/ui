@@ -18,7 +18,7 @@ const attr = (el: string, a: string) => el.match(new RegExp(`\\s${a}="([^"]*)"`)
 
 for (const row of RADAR_ROWS) {
   test(`${row.name} is recharts' (${row.name}, 448)`, () => {
-    const svg = capture[`${row.name}-448`].card.match(/<svg .*?<\/svg>/s)![0]
+    const svg = capture[`${row.name}-448`].card.match(/<svg [^>]*recharts-surface.*?<\/svg>/s)![0]
     const d = parseData(row.data, 'radar', { labels: [], values: [] }).data
     const o = row.opts!.radar!
     const p = radarParts(d.labels, d.values, o)
@@ -39,7 +39,7 @@ for (const row of RADAR_ROWS) {
     polys.forEach((e, i) => close(nums(path(p.polys[i]).d), nums(attr(e, 'd')!).slice(0, 12), `polygon ${i}`))
     // how each is painted
     polys.forEach((e, i) => {
-      assert.equal(path(p.polys[i]).fillOpacity ?? 0, Number(attr(e, 'fill-opacity')), `fill-opacity ${i}`)
+      assert.equal(path(p.polys[i]).stroke ? 0 : path(p.polys[i]).fillOpacity ?? 1, attr(e, 'fill-opacity') === undefined ? 1 : Number(attr(e, 'fill-opacity')), `fill-opacity ${i}`)
       assert.equal(path(p.polys[i]).stroke ? Number(path(p.polys[i]).sw) : undefined, attr(e, 'stroke-width') ? Number(attr(e, 'stroke-width')) : undefined, `stroke ${i}`)
     })
     // dots sit on the polygon's vertices: one path of circles (`M x-4,y a4,4 ...`), r 4 and no stroke as live
@@ -48,8 +48,16 @@ for (const row of RADAR_ROWS) {
     assert.equal(mineDots.length, dots.length, 'dots')
     const poly0 = nums(attr(polys[0], 'd')!)
     dots.forEach((e, i) => { assert.equal(attr(e, 'r'), '4'); assert.equal(attr(e, 'stroke'), undefined); close(mineDots[i], [Number(attr(e, 'cx')), Number(attr(e, 'cy'))], `dot ${i}`, 0.01); close([Number(attr(e, 'cx')), Number(attr(e, 'cy'))], poly0.slice(2 * i, 2 * i + 2), `dot ${i} on its vertex`, 0.01) })
+    // the radius axis: each number at its point on the 60 degree spoke, turned 30 degrees about it
+    const ticks = tags(svg, 'text', 'recharts-polar-radius-axis-tick-value')
+    assert.equal(p.axis.length, ticks.length, 'radius axis ticks')
+    ticks.forEach((e, i) => { close([p.axis[i].x, p.axis[i].y], [Number(attr(e, 'x')), Number(attr(e, 'y'))], `radius tick ${i}`, 0.002); assert.match(attr(e, 'transform')!, /^rotate\(30,/) })
+    // shadcn's custom tick: where its first baseline is and which side it hangs from
+    const customs = [...svg.matchAll(/<text[^>]*font-size="13"[^>]*>/g)].map((m) => m[0])
+    assert.equal(p.custom.length, customs.length, 'custom labels')
+    customs.forEach((e, i) => { close([p.custom[i].x, p.custom[i].y], [Number(attr(e, 'x')), Number(attr(e, 'y'))], `custom label ${i}`, 0.002); assert.equal(p.custom[i].anchor, attr(e, 'text-anchor')) })
     // the labels
     const labels = tags(svg, 'text', 'recharts-polar-angle-axis-tick-value')
-    close(p.labels.map((t) => (t as { x: number }).x), labels.map((e) => Number(attr(e, 'x'))), 'label x')
+    if (!o.customLabels && !o.noLabels) close(p.labels.map((t) => (t as { x: number }).x), labels.map((e) => Number(attr(e, 'x'))), 'label x')
   })
 }

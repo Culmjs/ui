@@ -1,4 +1,4 @@
-// Generated from what `culm check` reads on every composition of every chart block (packages/shadcn/__browser__/chart-check.spec.ts, `CULM_FINDINGS=1`), pinned by check.spec.ts against the table in SOURCE.md (Check exceptions). One entry per (rule, block, part): the axis labels' contrast (3.1:1 in dark, shadcn's own #666), the first and last label's overflow past the chart, the layers that cover each other (the grid, the series, the hover columns are drawn in one box on purpose), and the literal chart colours (gap theme-chart-sidebar). The value labels over a grid line (contrast-chart-grid) are a gap: no entry.
+// Generated from what `culm check` reads on every composition of every chart block (packages/shadcn/__browser__/chart-check.spec.ts, `CULM_FINDINGS=1`), pinned by check.spec.ts against the table in SOURCE.md (Check exceptions). One entry per (rule, block, part): the axis labels' contrast (3.1:1 in dark, shadcn's own 666), the first and last label's overflow past the chart, the layers that cover each other (the grid, the series, the hover columns are drawn in one box on purpose), and the literal chart colours (gap theme-chart-sidebar). The value labels over a grid line (contrast-chart-grid) are a gap: no entry.
 import type { Plugin } from '@culmjs/core'
 
 type Allow = NonNullable<Plugin['allow']>[number]
@@ -204,6 +204,26 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
   'shadcn.chart-radar-lines-only': {
     'overlap': ['grid', 'poly'],
     'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-multiple': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-legend': {
+    'overlap': ['grid', 'legend', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-icons': {
+    'overlap': ['grid', 'legend', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-label-custom': {
+    'contrast': ['cl3'],
+    'overlap': ['cl', 'grid', 'poly'],
+  },
+  'shadcn.chart-radar-radius': {
+    'contrast': ['axis'],
+    'overlap': ['axis', 'grid', 'poly'],
   },
   'shadcn.chart-radial-simple': {
     'overlap': ['ring', 'tracks', 'w0lc', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4uc', 'wedges'],

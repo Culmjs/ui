@@ -89,7 +89,7 @@ export const trending: Node = {
 export type CardText = { title: string; description: string; line1: string; line2: string }
 
 /** The New York card around a chart: CardHeader, CardContent, CardFooter, as card.ts draws them (the card's 24 px padding and gap; `items-start` footer rows of text-sm). `content` is the chart's own node(s). */
-export function card(t: CardText | Pick<CardText, 'title' | 'description'>, content: Node[], o: { centred?: boolean; top?: boolean; headPad?: number } = {}): Node {
+export function card(t: CardText | Pick<CardText, 'title' | 'description'>, content: Node[], o: { centred?: boolean; top?: boolean; headPad?: number; footPad?: number } = {}): Node {
   const v = cardValues['new-york']
   const head: Node = {
     id: 'head',
@@ -115,7 +115,7 @@ export function card(t: CardText | Pick<CardText, 'title' | 'description'>, cont
     kind: 'column',
     name: 'Footer',
     slot: o.centred ? { align: 'center' } : {},
-    style: { base: { gap: 8, ...(o.centred ? { align: 'center' as const } : {}) } },
+    style: { base: { gap: 8, ...(o.footPad ? { padding: [o.footPad, 0, 0, 0] as [number, number, number, number] } : {}), ...(o.centred ? { align: 'center' as const } : {}) } },
     children: [line('l1', (t as CardText).line1, false, true), line('l2', (t as CardText).line2, true, false)],
   }
   return {

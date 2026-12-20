@@ -37,6 +37,17 @@ export const LUCIDE = {
     svg: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
     d: 'M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0z',
   },
+  // charts: the legend keys of shadcn's radar-icons demo (lucide-react, copied from its icon files: 'arrow-up-from-line' m18 9-6-6-6 6 / M12 3v14 / M5 21h14; 'arrow-down-from-line' M19 3H5 / M12 21V7 / m6 15 6 6 6-6), each line a stadium as 'code' is
+  'arrow-up-from-line': {
+    svg: '<path d="m18 9-6-6-6 6"/><path d="M12 3v14"/><path d="M5 21h14"/>',
+    d: [stadium(18, 9, 12, 3), stadium(12, 3, 6, 9), stadium(12, 3, 12, 17), stadium(5, 21, 19, 21)].join(''),
+    filled: true,
+  },
+  'arrow-down-from-line': {
+    svg: '<path d="M19 3H5"/><path d="M12 21V7"/><path d="m6 15 6 6 6-6"/>',
+    d: [stadium(19, 3, 5, 3), stadium(12, 21, 12, 7), stadium(6, 15, 12, 21), stadium(12, 21, 18, 15)].join(''),
+    filled: true,
+  },
 } as const
 export type IconName = keyof typeof LUCIDE
 export const ICON_CHOICES = ['none', 'bookmark', 'bold', 'italic', 'underline', 'app-window', 'code', 'home', 'search', 'settings'] as const
