@@ -72,6 +72,14 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.chart-line-dots` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
 | `shadcn.chart-pie-donut-text` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
 | `shadcn.chart-radar-default` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-radar-grid-none` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-radar-grid-circle` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-radar-grid-circle-fill` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-radar-grid-circle-no-lines` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-radar-grid-custom` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-radar-grid-fill` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-radar-dots` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-radar-lines-only` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
 | `shadcn.chart-radial-simple` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
 | `shadcn.chart-tooltip-default` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-tooltip-position` |
 | `shadcn.chart-bar-default` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |

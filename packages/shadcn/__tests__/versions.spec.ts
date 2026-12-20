@@ -124,6 +124,14 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.chart-bar-mixed': [1, '54c7eb08d0d1'],
   'shadcn.chart-bar-label-custom': [1, '78f9d28fab34'],
   'shadcn.chart-area-axes': [1, 'ddcc41897d73'],
+  'shadcn.chart-radar-grid-none': [1, '2e50b505d878'],
+  'shadcn.chart-radar-grid-circle': [1, '7a572d8cf8ab'],
+  'shadcn.chart-radar-grid-circle-fill': [1, '8dfb9535a54d'],
+  'shadcn.chart-radar-grid-circle-no-lines': [1, '64d115abea81'],
+  'shadcn.chart-radar-grid-custom': [1, 'e5e62549528c'],
+  'shadcn.chart-radar-grid-fill': [1, '4b3df7108d57'],
+  'shadcn.chart-radar-dots': [1, '85bd7d4a9fad'],
+  'shadcn.chart-radar-lines-only': [1, 'eabad85e92be'],
 }
 
 test('every block has a recorded version and digest, and no recorded block is gone', () => {

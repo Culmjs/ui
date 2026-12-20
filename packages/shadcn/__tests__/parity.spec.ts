@@ -100,10 +100,11 @@ test('parity: one example name has one status and one kitId on every page it is 
 
 // The names themselves, not only how many: a name that is renamed, dropped, duplicated at another order or moved to another page changes this.
 // To see what moved, regenerate (scripts/parity/README.md) and read `git diff packages/shadcn/parity/names.json`. Change the hash on purpose only.
+// Round 6 (charts, radar lane): moved because the 8 radar grid demos went from missing to partial (the hover tooltip is not drawn: chart-hover-polar).
 // Wave 2 n3: moved because the status of the drawer's, menubar's and navigation menu's rows moved (3 have, 18 partial: the drawer's six examples, the menubar's, the navigation menu's; missing to built) on top of t1's, s3's and n4's rows
 // Wave 2 t1: moved because the status of the slider's 8 rows (the page, demo and disabled to have, the other five to partial) and of the radio group's and the switch's 7 rows (partial to have) moved, on top of s3's and n4's rows
 // n3: the drawer's, menubar's and navigation menu's rows (missing to partial; the Rhea drawer demo is another drawer, so it is not have), on top of n5's: the trace, code-block and questionnaire rows, and questionnaire-animated, on top of e1's tabs, toggle and toggle-group
-const NAMES_SHA256 = '30d209b6e1094534027dff54331e41b3c87a14d7ddcea35afb9498edb7c6f9ec'
+const NAMES_SHA256 = '306b42f160f1aa76d0944d98480548989148951269124bf0655ba963f5efdb2e'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -111,14 +112,14 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 206, partial: 402, missing: 291, 'not-applicable': 36 }
+const BY_STATUS = { have: 206, partial: 410, missing: 283, 'not-applicable': 36 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
   preview: { have: 132, partial: 358, missing: 162 },
   component: { have: 22, partial: 30, missing: 14, 'not-applicable': 1 },
   'ai-element': { missing: 21 },
   block: { missing: 27, 'not-applicable': 9 },
-  chart: { have: 28, partial: 13, missing: 29 }, // the 41 chart demos built (round 3: 19; round 4: 15 more; round 5 batch (a): 7 more): the cartesian ones have, the pies, radar and radial are partial until their hover tooltip is drawn (gap chart-hover-polar)
+  chart: { have: 28, partial: 21, missing: 21 }, // the 49 chart demos built (round 3: 19; round 4: 15 more; round 5 batch (a): 7 more; round 6 (a): 8 radar grids): the cartesian ones have, the pies, radar and radial are partial until their hover tooltip is drawn (gap chart-hover-polar)
   theme: { have: 24 }, // the 24 themes are Looks since W1.B; they were partial while the palette held no chart or sidebar colour (gap theme-chart-sidebar, closed by the opacity refs)
   palette: { 'not-applicable': 26 }, // the Tailwind palettes of /colors: no kit block, the parity site draws them from scripts/parity/tailwind-colors.json
   style: { missing: 8 },

@@ -893,7 +893,9 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-area-step | plotov | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-step | plotpl | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-bar-active | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-active | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-active | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-active | plott3 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-active | plott4 | allowed | 3.1:1 (dark) |
 | overlap | shadcn.chart-bar-active | plotgr | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-active | plotov | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
@@ -1214,6 +1216,30 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-radar-default | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radar-default | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | raw-colour | shadcn.chart-radar-default | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-grid-none | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-grid-none | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-grid-none | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-grid-circle | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-grid-circle | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-grid-circle | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-grid-circle-fill | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-grid-circle-fill | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-grid-circle-fill | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-grid-circle-no-lines | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-grid-circle-no-lines | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-grid-circle-no-lines | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-grid-custom | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-grid-custom | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-grid-custom | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-grid-fill | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-grid-fill | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-grid-fill | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-dots | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-dots | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-dots | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-lines-only | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-lines-only | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-lines-only | grid | allowed | a literal # colour |
 | overlap | shadcn.chart-radial-simple | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-simple | tracks | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-simple | w0lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |

@@ -45,7 +45,7 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
     'overlap': ['plotf', 'plotgr', 'plotk0', 'plotov', 'plotpl'],
   },
   'shadcn.chart-bar-active': {
-    'contrast': ['plott0', 'plott2', 'plott4'],
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4'],
     'overlap': ['plotgr', 'plotov', 'plotpl'],
   },
   'shadcn.chart-bar-default': {
@@ -170,6 +170,38 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
     'overlap': ['ring', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges'],
   },
   'shadcn.chart-radar-default': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-grid-none': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-grid-circle': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-grid-circle-fill': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-grid-circle-no-lines': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-grid-custom': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-grid-fill': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-dots': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-lines-only': {
     'overlap': ['grid', 'poly'],
     'raw-colour': ['grid'],
   },
