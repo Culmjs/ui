@@ -3,7 +3,11 @@ import { cartesian, gridCuts, SWAP, WIDE, type Cart, type Margin } from './chart
 import { DATA_RULE, LIMITS, parseData, type ChartData, type ChartType } from './chart-data.ts'
 import { area, bars, lineDots, niceMax, signedDomain, type Cartesian, type Curve } from './chart-geometry.ts'
 import { hbarChart } from './chart-horizontal.ts'
-import { centreText, pie, radarChart, radialChart } from './chart-polar.ts'
+import { centreText, pie, radialChart } from './chart-polar.ts'
+import { radarVariant, type RadarOpts } from './chart-radar.ts'
+import { RADAR_ROWS } from './chart-radar-rows.ts'
+import { RADIAL_ROWS } from './chart-radial-rows.ts'
+import { radialVariant, type RadialVariant } from './chart-radial.ts'
 import { CHART, body, card, legend, dataNode, dataOf, dataTable, describe, fromRuns, frame, has, named, tableSetting, type CardText } from './chart-parts.ts'
 import type { IconName } from './icon-shape.ts'
 import { interactiveCard, INTERACTIVE_DATA } from './chart-interactive.ts'
@@ -19,6 +23,8 @@ export type Row = {
   /** the footer: absent for none; `icon-first` rows are `flex gap-2` (text at the top of the icon), `centre` is a centred `flex-col` footer */
   footer?: 'icon-centre' | 'icon-top' | 'centre'
   headPad?: number
+  /** the footer's `pt-4` (radar-legend, radar-icons) */
+  footPad?: number
   /** the block's own data (`label,value,...` per line) and the series' names */
   data: string
   names: string[]
@@ -26,7 +32,7 @@ export type Row = {
   tick?: 'slice3' | 'weekday' | 'capital'
   /** the name a screen reader hears */
   aria: string
-  opts?: { /** an interactive card (header buttons choose the series) drawing bars or a line */ interactive?: 'bar' | 'line'; /** a demo's own tooltip formatter: values with `kcal`, and under the last row a total */ format?: 'plain' | 'total'; /** a width on the tooltip panel (px) */ tipWidth?: number; /** series a pie draws (pie-stacked: two rings) */ series?: number; /** the sector drawn 10 px out */ activeSector?: number; /** stacked pie: each series a ring [inner, outer] */ rings?: [number, number][]; icons?: IconName[]; dotIcon?: IconName; yAxis?: number; horizontal?: { margin: Margin; axisW: number; vgrid?: boolean; inside?: boolean }; signed?: boolean; pointColours?: boolean; active?: number; dotColours?: boolean; curve?: Curve; stack?: 'stack' | 'expand'; gradient?: boolean; areaOrder?: number[]; areaOpacity?: number[]; tipOrder?: number[]; noAxis?: boolean; colour?: number; labelNames?: boolean; size?: number; pieLabels?: 'line' | 'custom' | 'list'; legend?: boolean; dots?: boolean; stacked?: boolean; radius?: number; inner?: number; grid?: boolean; centreText?: string; margin?: Margin; valueLabels?: boolean; indicator?: 'dot' | 'line' | 'dashed' | 'none'; hideLabel?: boolean; hideIndicator?: boolean; /** the tooltip's label: a fixed text (`labelKey`) or the date as `toLocaleDateString` formats it (`labelFormatter`) */ label?: string | 'date-long'; defaultIndex?: number; /** where the tooltip sits (px from the chart box's top: wide, phone) */ tipTop?: [number, number]; noHover?: boolean }
+  opts?: { /** an interactive card (header buttons choose the series) drawing bars or a line */ interactive?: 'bar' | 'line'; /** a demo's own tooltip formatter: values with `kcal`, and under the last row a total */ format?: 'plain' | 'total'; /** a width on the tooltip panel (px) */ tipWidth?: number; /** series a pie draws (pie-stacked: two rings) */ series?: number; /** the sector drawn 10 px out */ activeSector?: number; /** stacked pie: each series a ring [inner, outer] */ rings?: [number, number][]; icons?: IconName[]; dotIcon?: IconName; yAxis?: number; horizontal?: { margin: Margin; axisW: number; vgrid?: boolean; inside?: boolean }; signed?: boolean; pointColours?: boolean; active?: number; dotColours?: boolean; curve?: Curve; stack?: 'stack' | 'expand'; gradient?: boolean; areaOrder?: number[]; areaOpacity?: number[]; tipOrder?: number[]; noAxis?: boolean; colour?: number; labelNames?: boolean; size?: number; pieLabels?: 'line' | 'custom' | 'list'; legend?: boolean; dots?: boolean; stacked?: boolean; radius?: number; inner?: number; grid?: boolean; centreText?: string; margin?: Margin; valueLabels?: boolean; indicator?: 'dot' | 'line' | 'dashed' | 'none'; hideLabel?: boolean; hideIndicator?: boolean; /** the tooltip's label: a fixed text (`labelKey`) or the date as `toLocaleDateString` formats it (`labelFormatter`) */ label?: string | 'date-long'; defaultIndex?: number; /** where the tooltip sits (px from the chart box's top: wide, phone) */ tipTop?: [number, number]; noHover?: boolean; radar?: RadarOpts; radial?: RadialVariant }
 }
 
 const MONTHS = 'January,186\nFebruary,305\nMarch,237\nApril,73\nMay,209\nJune,214'
@@ -92,6 +98,8 @@ export const ROWS: Row[] = [
   { name: 'chart-area-axes', type: 'area', card: { title: 'Area Chart - Axes', description: 'Showing total visitors for the last 6 months', line1: FOOT.line1, line2: 'January - June 2024' }, footer: 'icon-centre', data: TWO, names: ['Desktop', 'Mobile'], tick: 'slice3', aria: 'Stacked area chart of desktop and mobile', opts: { stack: 'stack', areaOrder: [1, 0], tipOrder: [1, 0], yAxis: 3, margin: { t: 0, r: 12, b: 0, l: 40 } } },
   { name: 'chart-bar-interactive', type: 'interactive', card: { title: 'Bar Chart - Interactive', description: 'Showing total visitors for the last 3 months' }, data: INTERACTIVE_DATA, names: ['Desktop', 'Mobile'], aria: 'Bar chart', opts: {} },
   { name: 'chart-line-interactive', type: 'interactive', card: { title: 'Line Chart - Interactive', description: 'Showing total visitors for the last 3 months' }, data: INTERACTIVE_DATA, names: ['Desktop', 'Mobile'], aria: 'Line chart', opts: { interactive: 'line' } },
+  ...RADAR_ROWS,
+  ...RADIAL_ROWS,
 ]
 
 const AREA_MARGIN = { t: 0, r: 12, b: 0, l: 12 }
@@ -148,7 +156,8 @@ function chart(row: Row, d: ChartData): Node[] {
   }
   const v = d.values[0]
   if (row.type === 'pie') return [pie(v, d.labels, { ...(o.activeSector !== undefined ? { active: o.activeSector } : {}), ...(o.rings ? { rings: o.rings.map(([inner, outer], k) => ({ values: d.values[k] ?? d.values[0].map(() => 0), inner, outer })) } : {}), inner: o.inner ?? 0, title: row.aria, ...(o.pieLabels ? { labels: o.pieLabels } : {}), ...(o.legend ? { legend: { node: legend(d.labels.map((l) => l[0].toUpperCase() + l.slice(1)), CHART, { basis: 25, lift: 8 }), rows: Math.ceil(d.labels.length / 4) } } : {}), ...(o.centreText ? { text: centreText(fmt(v.reduce((a, b) => a + b, 0)), o.centreText) } : {}) })]
-  if (row.type === 'radar') return [radarChart(d.labels, v, { title: row.aria })]
+  if (row.type === 'radar') return [radarVariant(d.labels, d.values, { title: row.aria, names: row.names, ...o.radar })]
+  if (o.radial) return [radialVariant(d.values, d.labels, row.names, { title: row.aria, ...o.radial })]
   return [radialChart(v, d.labels, { title: row.aria })]
 }
 
@@ -167,7 +176,7 @@ function tree(row: Row, d: ChartData, text: string, tableHidden = true, was?: { 
   if (row.type === 'interactive') return interactiveCard({ kind: row.opts?.interactive ?? 'bar', title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, names: row.names, d, text, tableHidden, active: was?.active ?? 0 })
   const f = row.footer
   const t = { ...row.card, ...(f ? { line1: row.card.line1 ?? '', line2: row.card.line2 ?? '' } : {}) }
-  return card(f ? (t as CardText) : { title: t.title, description: t.description }, [...chart(row, d), dataNode(text), dataTable(d, SERIES(row), tableHidden)], { centred: f === 'centre', top: f === 'icon-top', ...(row.headPad ? { headPad: row.headPad } : {}) })
+  return card(f ? (t as CardText) : { title: t.title, description: t.description }, [...chart(row, d), dataNode(text), dataTable(d, SERIES(row), tableHidden)], { centred: f === 'centre', top: f === 'icon-top', ...(row.headPad ? { headPad: row.headPad } : {}), ...(row.footPad ? { footPad: row.footPad } : {}) })
 }
 
 /** A node of the card at any depth, by its local id (what a settings function reads of what the person set). */

@@ -15,8 +15,8 @@
   },
   "byStatus": {
    "have": 221,
-   "partial": 406,
-   "missing": 272,
+   "partial": 424,
+   "missing": 254,
    "not-applicable": 36
   },
   "byKindStatus": {
@@ -41,8 +41,8 @@
    },
    "chart": {
     "have": 33,
-    "missing": 20,
-    "partial": 17
+    "missing": 2,
+    "partial": 35
    },
    "theme": {
     "have": 24
@@ -20664,10 +20664,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-dots",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20681,10 +20681,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-circle-fill",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20698,10 +20698,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-circle-no-lines",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20715,10 +20715,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-circle",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20732,10 +20732,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20749,10 +20749,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-fill",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20766,10 +20766,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-none",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20783,10 +20783,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-icons",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20800,10 +20800,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-label-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20817,10 +20817,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-legend",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20834,10 +20834,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-lines-only",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20851,10 +20851,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-multiple",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20868,10 +20868,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-radius",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20885,10 +20885,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-grid",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20902,10 +20902,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-label",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20919,10 +20919,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-shape",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20953,10 +20953,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-stacked",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20970,10 +20970,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-text",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {

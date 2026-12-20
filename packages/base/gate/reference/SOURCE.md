@@ -929,7 +929,9 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-area-step | plotov | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-step | plotpl | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-bar-active | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-active | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-active | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-active | plott3 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-active | plott4 | allowed | 3.1:1 (dark) |
 | overlap | shadcn.chart-bar-active | plotgr | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-active | plotov | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
@@ -1250,6 +1252,49 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-radar-default | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radar-default | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | raw-colour | shadcn.chart-radar-default | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-grid-none | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-grid-none | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-grid-none | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-grid-circle | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-grid-circle | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-grid-circle | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-grid-circle-fill | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-grid-circle-fill | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-grid-circle-fill | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-grid-circle-no-lines | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-grid-circle-no-lines | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-grid-circle-no-lines | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-grid-custom | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-grid-custom | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-grid-custom | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-grid-fill | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-grid-fill | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-grid-fill | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-dots | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-dots | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-dots | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-lines-only | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-lines-only | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-lines-only | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-multiple | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-multiple | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-multiple | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-legend | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-legend | legend | allowed | 250 x 18 px covered (the legend sits over the chart's bottom edge, shadcn's `bottom: -10px` wrapper) |
+| overlap | shadcn.chart-radar-legend | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-legend | grid | allowed | a literal # colour |
+| overlap | shadcn.chart-radar-icons | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-icons | legend | allowed | 250 x 18 px covered (the legend sits over the chart's bottom edge, shadcn's `bottom: -10px` wrapper) |
+| overlap | shadcn.chart-radar-icons | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radar-icons | grid | allowed | a literal # colour |
+| contrast | shadcn.chart-radar-label-custom | cl3 | allowed | 3.7:1 (light, sampled over the chart's picture) |
+| overlap | shadcn.chart-radar-label-custom | cl | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-label-custom | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-label-custom | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| contrast | shadcn.chart-radar-radius | axis | allowed | 4.1:1 (light), 3.1:1 (dark): the radius axis numbers lie over the polygons, as shadcn draws them |
+| overlap | shadcn.chart-radar-radius | axis | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-radius | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radar-radius | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-simple | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-simple | tracks | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-simple | w0lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
@@ -1262,6 +1307,44 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-radial-simple | w3uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-simple | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-simple | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w0lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w0uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w1lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w1uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w2lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w2uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w3lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w3uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | arcs | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | tracks | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | wr0 | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | wr1 | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | wr2 | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | wr3 | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | wr4 | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radial-label | arcs | allowed | a literal # colour |
+| overlap | shadcn.chart-radial-shape | discs | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-shape | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-shape | text | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-shape | tracks | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-shape | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overflow | shadcn.chart-radial-stacked | wr1 | allowed | a box turned about the chart's middle reaches past the chart's square (the wedge is clipped by its own half-disc boxes) |
+| overlap | shadcn.chart-radial-stacked | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-stacked | text | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-stacked | w0uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-stacked | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-stacked | wr1 | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-text | discs | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-text | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-text | text | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-text | tracks | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-text | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-tooltip-default | plott0 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-tooltip-default | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-tooltip-default | plott2 | allowed | 3.1:1 (dark) |
@@ -1933,6 +2016,7 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **chart-interactive-labels.** recharts thins the 91 x labels of bar-interactive by their measured width, so the set changes about every 60 px of card (`keptLabels` reproduces it at the 13 widths read live). The kit draws the set of seven widths (300, 390, 480, 640, 834, 1100 and 1280 px) in a row of its own (a column for each kept label, as wide as the bands up to it: 3 nodes a label, where a place for each of the 91 bands was 91 nodes a row; the widths of the spans are 2.9 KB of css) and shows the one at or below the card's width: exact at those seven, a sparser set between, and from 1230 px of chart one of 17 labels where recharts draws up to 19. The 91 labels as one row of texts hidden by width would be a css class for each pattern. `test.todo` in `chart-interactive-widths.spec.ts`.
 - **chart-icon-caps.** The trending-up icon is a filled outline of lucide's round-capped stroke (core has no such icon and a shape's stroke has butt caps): 12 to 18 px over in each chart's footer.
 - **chart-tooltip-position.** recharts places a tooltip from the pointer and keeps it inside the chart; the kit reads its place at the two widths the references were captured at (a tooltip with a label 38.5 and 8.5 px down, one without 124.5 and 30.5), draws it 10 px right of the active column at every width (exact below 345 px of content and at 398, within about a pixel between) and does not move it back inside the card: in a card under about 260 px the last tooltips leave its edge.
-- **chart-stroke-stretch.** A shape that stretches thickens its strokes (core has no non-scaling stroke): a curve is drawn at four widths and shown by `atWidth`, within about 20% of its 2 px from 250 to 900 px; the bars' 4 px corners stretch to about 9 px in a 900 px card. Core ask: `nonScalingStroke` on a shape. The dots of a line are circles of the same drawings, so a dot is an ellipse a little off a circle away from 398 px (about 16% at 340 px).
+- **chart-stroke-stretch.** A shape that stretches thickens its strokes (core has no non-scaling stroke): a curve is drawn at four widths and shown by `atWidth`, within about 20% of its 2 px from 250 to 900 px; the bars' 4 px corners stretch to about 9 px in a 900 px card. Core ask: `nonScalingStroke` on a shape. The dots of a line are circles of the same drawings, so a dot is an ellipse a little off a circle away from 398 px (about 16% at 340 px). Radar (round 6): a dot (4 px) and the 2 px lines of `radar-lines-only` are marks of the polygon's shape, so they grow with its scale during the 1.5 s (a dot from 0 to 4 px, a line from 0 to 2 px); exact at rest. A motion of its own for each dot is 1.8 KB of css a radar (core writes a rule and keyframes for every motion), so the same core ask covers it (`nonScalingStroke`, or equal keyframes as one).
+- **chart-polar-small.** A pie, radar or radial chart in a card with under 250 px of content is the 250 square scaled (`aspect-square`), where recharts lays the chart out again at the card's size and keeps its text at 12 px and its dots at 4 px: read live at 192 px of content, the radar's rim is 72.8 px (kit 73.7) and its labels 12 px (kit 9.2 px). From 250 px up, the nine card widths, the chart is exact. Keeping the text and the rim right means HTML labels placed in percent of the square and a rim of `0.4 x width - 4` px, which a viewBox shape cannot draw: about 400 B of css a radar (a class a label) and a second drawing, over the 150 B that was the bar for doing it. Not done. The radar's `Februa` (its label cut at the card's right edge) is shadcn's own: its svg clips 13.9 px of the word on the live page. Radar custom label (`radar-label-custom`): shadcn draws the numbers (`186/80`) as a svg `text` with no fill, so they are black in light and dark, nearly invisible on the dark card; the kit draws them in the foreground colour (`NUMBERS` in `chart-radar.ts`: `'#000000'` is the one-word switch to shadcn's own). Measured: that colour is 950 px of the light pin and 1,450 of the dark.
 - **chart-hover-horizontal.** The horizontal bar charts (`bar-horizontal`, `bar-mixed`, `bar-label-custom`) draw no hover tooltip: the hover layer is a row of columns over a vertical plot, and these have rows; recharts places the tooltip at the pointer. The row-wise layer is the same function turned.
 - **chart-label-contrast.** `check` finds the value labels of bar-label and line-label (the 186 and 237 over the grid line behind them) at 1.7:1 and 2.8:1 in dark, under the 3:1 floor no allow goes below: it samples the grid line behind the text as a picture. shadcn draws the same labels over the same lines (fill-foreground). A fix is a hole in the grid behind each label, or a core allow below 3:1 with a named floor. The legend of `chart-pie-legend` (over the square its pie is drawn in, 2.5:1 on a white card: `check` samples the svg as a picture) and the names inside the sectors of `chart-pie-label-list` (shadcn's own `fill-background` text on the light chart colours, 1.4:1) are read the same way. The month names over `chart-bar-negative`'s bars are the bar's own light colour on the card (1.4:1, shadcn's `fill` of the label), read the same way.

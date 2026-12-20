@@ -60,7 +60,7 @@ test('the parser: the rules, one by one', () => {
   assert.deepEqual(p('A,1', 'area').labels, ['A', '2'], 'an area needs 2 points: padded, numbered')
   assert.equal(p('A,1\n'.repeat(500), 'pie').labels.length, LIMITS.pie.max)
   assert.equal(p('A,1,2,3,4,5,6,7\n', 'bar').values.length, LIMITS.bar.series)
-  assert.equal(p('A,1,2\n', 'radial').values.length, 1)
+  assert.equal(p('A,1,2,3\n', 'radial').values.length, 2) // two series at most: radial-stacked's one category of two values (the other radials draw the first)
   assert.deepEqual(p('Quarter one,5\nQuarter two,6').labels, ['Quarter one', 'Quarter two'], 'a label is not cut to 3 letters')
   assert.deepEqual(p('1,200'), { labels: ['1'], values: [[200]] }, '1,200 is a label and a value, not a thousand and two hundred')
   assert.equal(parseData('A,1e999,5', 'bar', fb).data.values[0][0], 0, 'infinite is 0')

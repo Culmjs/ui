@@ -1,11 +1,11 @@
 import type { Decl, Node, SceneMark } from '@culmjs/core'
 import { c } from '../palette.ts'
-import { pieLabels, pieOuter, pieSpans, radar, radial, radialBars, sector, donut, type Prim } from './chart-geometry.ts'
+import { pieLabels, pieOuter, pieSpans, radial, radialBars, sector, donut, type Prim } from './chart-geometry.ts'
 import { easeInv, easeSteps, PLAN2, play } from './chart-motion.ts'
 import { inkColour, px, shape, short120, pct } from './chart-parts.ts'
 
 // Pie, radar and radial charts: `aspect-square max-h-[250px]` as in shadcn, so a card under 300 px shrinks the chart with it (round 3, I7); everything inside is sized in percent of that box, the geometry drawn in a 250 viewBox.
-// Drawn in, with no script and no cover: a ring is grown sector by sector, each sector a wedge from east to its own end that turns into view inside a half-disc clip (and, over half a turn, a second piece in the lower clip that starts when the first is full), painted from the last sector to the first, so that at progress p sector k lies between p x its start and p x its end: recharts' picture. A radar polygon scales in from its centre. Each follows CSS `ease` (chart-motion.ts). The exact ring fades in at 1.5 s as the wedges go out (a pile of wedges leaves a fringe at rest). With reduced motion no animation runs and the base styles show the finished chart.
+// Drawn in, with no script and no cover: a ring is grown sector by sector, each sector a wedge from east to its own end that turns into view inside a half-disc clip (and, over half a turn, a second piece in the lower clip that starts when the first is full), painted from the last sector to the first, so that at progress p sector k lies between p x its start and p x its end: recharts' picture. Each follows CSS `ease` (chart-motion.ts). The exact ring fades in at 1.5 s as the wedges go out (a pile of wedges leaves a fringe at rest). With reduced motion no animation runs and the base styles show the finished chart.
 
 const fill = { position: 'absolute' as const, inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) } }
 const full = { width: 'fill' as const, height: 'fill' as const }
@@ -13,10 +13,10 @@ const MS = 1500
 
 /** The square the chart is drawn in: at most 250 px, the card's width under that. */
 export const square = (id: string, name: string, children: Node[], max = 250): Node => ({ id, kind: 'box', name, slot: { align: 'center' }, style: { base: { width: 'fill', maxWidth: px(max), aspect: 1, position: 'relative' } }, children })
-const still = (id: string, prims: Prim[], label: string, extra: Decl = {}, size = 250): Node => shape(id, [size, size], prims, label, { ...full, ...fill, ...extra }) // the layers of a round chart lie over each other
+export const still = (id: string, prims: Prim[], label: string, extra: Decl = {}, size = 250): Node => shape(id, [size, size], prims, label, { ...full, ...fill, ...extra }) // the layers of a round chart lie over each other
 
 /** One wedge from east to `e` degrees in the ring r0 to r1, grown by two turning half-rings. */
-function wedge(id: string, r0: number, r1: number, e: number, colour: { series: number }, size = 250): Node[] {
+export function wedge(id: string, r0: number, r1: number, e: number, colour: { series: number }, size = 250): Node[] {
   const upper = sector(size / 2, size / 2, r0, r1, 0, 180)
   const lower = sector(size / 2, size / 2, r0, r1, 180, 359.999)
   const at = e > 180 ? [easeInv(180 / e)] : []
@@ -41,7 +41,7 @@ function wedge(id: string, r0: number, r1: number, e: number, colour: { series: 
 }
 
 /** The grown wedges and the exact finished shapes: `ring` (the finished fills, a shape) fades in as the wedges go out. */
-function sweep(wedges: Node[], ring: Node): Node[] {
+export function sweep(wedges: Node[], ring: Node): Node[] {
   // from `a` (held while the rings grow, by the first frame filling backwards) to `b` in 1 ms at the end
   const hold = (a: number, b: number) => [{ target: 'self' as const, from: { opacity: a }, to: { opacity: a }, durationMs: MS, ease: 'linear' as const }, { target: 'self' as const, from: { opacity: a }, to: { opacity: b }, durationMs: 1, ease: 'linear' as const }]
   return [
@@ -81,15 +81,6 @@ export function radialChart(values: number[], names: string[], o: { title: strin
   const tracks = still('tracks', all.slice(0, values.length), '')
   const ring = still('ring', all.slice(values.length), short120(`${o.title}: ${values.map((v, i) => `${names[i] ?? i + 1} ${v}`).join(', ')}`))
   return square('plot', 'Radial chart', [tracks, ...sweep(wedges, ring)])
-}
-
-/** A radar: the grid and labels stay, the polygon scales in from the centre. */
-export function radarChart(labels: string[], values: number[], o: { title: string }): Node {
-  const prims = radar(250, { labels, values })
-  const poly = prims.filter((p) => p.t === 'path' && p.fill)
-  const rest = prims.filter((p) => !(p.t === 'path' && p.fill))
-  const grown = { ...still('poly', poly, short120(`${o.title}: ${labels.map((l, i) => `${l} ${values[i]}`).join(', ')}`)), motion: play(easeSteps((p) => ({ scale: p }), MS, { plan: PLAN2 })) }
-  return square('plot', 'Radar chart', [still('grid', rest, ''), grown])
 }
 
 export const centreText = (total: string, caption: string): SceneMark[] => [

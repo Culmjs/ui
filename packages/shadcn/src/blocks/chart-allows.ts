@@ -1,4 +1,4 @@
-// Generated from what `culm check` reads on every composition of every chart block (packages/shadcn/__browser__/chart-check.spec.ts, `CULM_FINDINGS=1`), pinned by check.spec.ts against the table in SOURCE.md (Check exceptions). One entry per (rule, block, part): the axis labels' contrast (3.1:1 in dark, shadcn's own #666), the first and last label's overflow past the chart, the layers that cover each other (the grid, the series, the hover columns are drawn in one box on purpose), and the literal chart colours (gap theme-chart-sidebar). The value labels over a grid line (contrast-chart-grid) are a gap: no entry.
+// Generated from what `culm check` reads on every composition of every chart block (packages/shadcn/__browser__/chart-check.spec.ts, `CULM_FINDINGS=1`), pinned by check.spec.ts against the table in SOURCE.md (Check exceptions). One entry per (rule, block, part): the axis labels' contrast (3.1:1 in dark, shadcn's own 666), the first and last label's overflow past the chart, the layers that cover each other (the grid, the series, the hover columns are drawn in one box on purpose), and the literal chart colours (gap theme-chart-sidebar). The value labels over a grid line (contrast-chart-grid) are a gap: no entry.
 import type { Plugin } from '@culmjs/core'
 import { labelTextIds } from './chart-interactive.ts'
 
@@ -216,6 +216,75 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
   'shadcn.chart-radar-default': {
     'overlap': ['grid', 'poly'],
     'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-grid-none': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-grid-circle': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-grid-circle-fill': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-grid-circle-no-lines': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-grid-custom': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-grid-fill': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-dots': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-lines-only': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-multiple': {
+    'overlap': ['grid', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-legend': {
+    'overlap': ['grid', 'legend', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-icons': {
+    'overlap': ['grid', 'legend', 'poly'],
+    'raw-colour': ['grid'],
+  },
+  'shadcn.chart-radar-label-custom': {
+    'contrast': ['cl3'],
+    'overlap': ['cl', 'grid', 'poly'],
+  },
+  'shadcn.chart-radar-radius': {
+    'contrast': ['axis'],
+    'overlap': ['axis', 'grid', 'poly'],
+  },
+  'shadcn.chart-radial-grid': {
+    'overlap': ['grid', 'ring', 'w0lc', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4uc', 'wedges'],
+  },
+  'shadcn.chart-radial-label': {
+    'overlap': ['arcs', 'ring', 'tracks', 'wedges', 'wr0', 'wr1', 'wr2', 'wr3', 'wr4'],
+    'raw-colour': ['arcs'],
+  },
+  'shadcn.chart-radial-shape': {
+    'overlap': ['discs', 'ring', 'text', 'tracks', 'wedges'],
+  },
+  'shadcn.chart-radial-stacked': {
+    'overflow': ['wr1'],
+    'overlap': ['ring', 'text', 'w0uc', 'wedges', 'wr1'],
+  },
+  'shadcn.chart-radial-text': {
+    'overlap': ['discs', 'ring', 'text', 'tracks', 'wedges'],
   },
   'shadcn.chart-radial-simple': {
     'overlap': ['ring', 'tracks', 'w0lc', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4uc', 'wedges'],
