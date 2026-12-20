@@ -6315,7 +6315,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "fields=show draws Name and Username, but not their values \"Pedro Duarte\" and \"@peduarte\" (gap dialog-field-value); label=\"Open Dialog\", title=\"Edit profile\", saveLabel=\"Save changes\" all exist",
+   "note": "fields=show draws Name and Username with their values \"Pedro Duarte\" and \"@peduarte\"; label=\"Open Dialog\", title=\"Edit profile\", saveLabel=\"Save changes\" all exist",
    "style": "nova"
   },
   {
@@ -12158,7 +12158,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "look=right; label=\"Open\"; title; description; saveLabel; closeLabel; fields=show draws the Name and Username fields, but not their values \"Pedro Duarte\" and \"@peduarte\" (gap dialog-field-value)",
+   "note": "look=right; label=\"Open\"; title; description; saveLabel; closeLabel; fields=show draws the Name and Username fields with their values \"Pedro Duarte\" and \"@peduarte\"",
    "style": "nova"
   },
   {

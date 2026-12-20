@@ -41,7 +41,7 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
     server = await serveDir(dist)
     const base = `http://127.0.0.1:${server.port}/`
 
-    const cdp = await openPage('about:blank', 1280, 900)
+    const cdp = await openPage('about:blank', 1280, 800)
     page = cdp
     await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: COLLECT })
     const go = async (path: string) => {
@@ -56,7 +56,7 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
       await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height, deviceScaleFactor: 1, mobile: false })
       await wait(500)
       await writeFile(join(shots, name), Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
-      await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
     }
     /** Scroll to every lazy frame until each has loaded. */
     const loadFrames = async () => {
@@ -93,6 +93,24 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
         assert.notEqual(c.open, false, `${p}: the dialog or popup of "${c.title}" is not open`)
         assert.equal(c.cut, 0, `${p}: the popup of "${c.title}" is cut off by its frame`)
         assert.deepEqual(c.errors, [], `${p}: the frame of "${c.title}" logged errors`)
+      }
+      // a layer that covers the window (sheet, dialog, alert dialog, drawer, toast, sonner) is judged in a frame of 480 px at least, and its box lies inside the frame, not squeezed below its size (at 1280 x 800, where the frame's width allows)
+      const readLayers = () => cdp.eval<{ title: string; fh: number; inside: boolean; squeezed: boolean; box: number[]; view: number[] }[]>(`[...document.querySelectorAll('article.cell')].filter((c) => c.querySelector('iframe')).map((c) => {
+        const f = c.querySelector('iframe'), d = f.contentDocument, w = f.contentWindow
+        const l = f.hasAttribute('data-popup') ? null : d?.querySelector('dialog[open], [popover]:popover-open')
+        if (!l) return null
+        const r = l.getBoundingClientRect()
+        return { title: c.querySelector('h3, h2, .t')?.textContent ?? f.title, fh: f.getBoundingClientRect().height, inside: r.left >= -1 && r.top >= -1 && r.right <= w.innerWidth + 1 && r.bottom <= w.innerHeight + 1, squeezed: l.scrollHeight > l.clientHeight + 1 || l.scrollWidth > l.clientWidth + 1, box: [r.left, r.top, r.right, r.bottom].map(Math.round), view: [w.innerWidth, w.innerHeight] }
+      }).filter(Boolean)`)
+      let layers = await readLayers()
+      for (let i = 0; i < 12 && layers.some((l) => !l.inside); i++) { await wait(100); layers = await readLayers() } // a drawer slides in for 500 ms
+      for (const q of ['sheet', 'dialog', 'alert-dialog', 'drawer']) if (p === `docs/components/${q}/`) assert.ok(layers.length > 0, `${p}: no open layer was found to judge`)
+      // a toast or sonner frame shows a trigger or an open toast, and the toast lies over the window: its frame is 480 px high at least
+      for (const h of await cdp.eval<number[]>(`[...document.querySelectorAll('iframe[data-src*="/sonner"], iframe[data-src*="/toast"], iframe[data-src*="-sonner"], iframe[data-src*="-toast"]')].map((f) => f.getBoundingClientRect().height)`)) assert.ok(h >= 480, `${p}: a toast or sonner frame is ${h} px high, under 480`)
+      for (const l of layers) {
+        assert.ok(l.fh >= 480, `${p}: the frame of "${l.title}" is ${l.fh} px high, under 480`)
+        assert.ok(l.inside, `${p}: the open layer of "${l.title}" (${l.box}) is not inside its frame (${l.view})`)
+        assert.ok(!l.squeezed, `${p}: the open layer of "${l.title}" is squeezed below its size`)
       }
       // the cells on the page are the map's rows of that page
       const onPage = await cdp.eval<number>(`document.querySelectorAll('article.cell').length`)

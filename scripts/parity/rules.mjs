@@ -245,7 +245,7 @@ export const PREVIEWS = {
 
   // dialog
   // sheet: four looks (right, left, top, bottom) of one block; the demo's fields are an optional part and carry no default values
-  'sheet-demo': partial('shadcn.sheet', "look=right; label=\"Open\"; title; description; saveLabel; closeLabel; fields=show draws the Name and Username fields, but not their values \"Pedro Duarte\" and \"@peduarte\" (gap dialog-field-value)"),
+  'sheet-demo': partial('shadcn.sheet', "look=right; label=\"Open\"; title; description; saveLabel; closeLabel; fields=show draws the Name and Username fields with their values \"Pedro Duarte\" and \"@peduarte\""),
   'sheet-side': partial('shadcn.sheet', 'four sheets, one per look (top, right, bottom, left), each with its own button; the example\'s body is a 4-column grid (right-aligned labels, 3-column controls) and one Save changes button, where the kit\'s body is the demo\'s two stacked fields and its footer Save changes and Close; the sides, the slide and the box are the example\'s'),
   'sheet-no-close-button': partial('shadcn.sheet', 'showClose="" hides the X; the example\'s sheet has a header and no body or footer, where the kit\'s keeps its Save changes and Close footer'),
   'sheet-rtl': partial('shadcn.sheet', 'a sheet on a right-to-left page: the kit has no direction setting (gap rtl); the right side is placed by `margin-inline-start: auto`, which follows the page\'s direction'),
@@ -271,7 +271,7 @@ export const PREVIEWS = {
   'menubar-rtl': partial('shadcn.menubar', 'a menubar in a right-to-left page: the kit has no direction setting (gap rtl)'),
   'navigation-menu-demo': partial('shadcn.navigation-menu', 'the docs demo has Home, Components and List panels beside a Docs link, with panels that slide between items: the kit draws one panel (Getting started, three links) and a Documentation link, opened by a click (gap navigation-menu-panels)'),
   'navigation-menu-rtl': partial('shadcn.navigation-menu', 'a navigation menu in a right-to-left page: the kit has no direction setting (gap rtl)'),
-  'dialog-demo': partial('shadcn.dialog', 'fields=show draws Name and Username, but not their values "Pedro Duarte" and "@peduarte" (gap dialog-field-value); label="Open Dialog", title="Edit profile", saveLabel="Save changes" all exist'),
+  'dialog-demo': partial('shadcn.dialog', 'fields=show draws Name and Username with their values "Pedro Duarte" and "@peduarte"; label="Open Dialog", title="Edit profile", saveLabel="Save changes" all exist'),
   'dialog-close-button': partial('shadcn.dialog', 'a Share dialog with one Link field holding a value and a Close button: fields draws two empty fields; footerClose=show draws the Close button'),
   'dialog-no-close-button': partial('shadcn.dialog', 'showClose="" hides the X, but the kit footer always draws Cancel and Save; this preview has no footer'),
   'dialog-sticky-footer': partial('shadcn.dialog', 'a scrolling body with a sticky footer holding one Close button: the kit footer is Cancel and Save'),

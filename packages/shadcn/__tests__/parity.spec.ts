@@ -201,3 +201,11 @@ test('parity: blocks carry their categories, as shadcn\'s lib/blocks.ts keeps th
   assert.deepEqual(blocksRows.filter((r) => !r.categories.length).map((r) => r.status), Array(9).fill('not-applicable'))
   assert.ok(blocksRows.every((r) => r.categories.length || r.heading === null), 'a block with no category has a heading')
 })
+
+test('parity: every gap a rule or a note names is in the gap list of SOURCE.md', () => {
+  const listed = new Set([...readFileSync(REFERENCE, 'utf8').split('## Gaps')[1].matchAll(/^- \*\*([a-z0-9-]+)\.\*\*/gm)].map((m) => m[1]))
+  const rules = readFileSync(join(import.meta.dirname, '../../../scripts/parity/rules.mjs'), 'utf8')
+  const named = new Set([...rules.matchAll(/\(gap ([a-z][a-z0-9-]+)\)|; gap ([a-z][a-z0-9-]+)\b|\bgap ([a-z][a-z0-9-]+):/g)].map((m) => m[1] ?? m[2] ?? m[3]))
+  assert.ok(named.size > 20, `only ${named.size} gap names read from rules.mjs`)
+  assert.deepEqual([...named].filter((n) => !listed.has(n)).sort(), [], 'gaps named in rules.mjs that SOURCE.md does not list (closed or misspelt): remove them from the note')
+})
