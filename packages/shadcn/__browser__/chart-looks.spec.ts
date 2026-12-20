@@ -13,7 +13,7 @@ import { VALUES } from '../src/palette.ts'
 const registry = createRegistry()
 registry.use(ui)
 const rgb = (hex: string) => { const n = parseInt(hex.slice(1, 7), 16); return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})` }
-const CASES: [string, number[]][] = [['shadcn.chart-pie-donut-text', [1, 2, 3, 4, 5]], ['shadcn.chart-area-default', [1]], ['shadcn.chart-bar-multiple', [1, 2]], ['shadcn.chart-line-label-custom', [2]], ['shadcn.chart-radar-lines-only', [1, 2]], ['shadcn.chart-radar-grid-circle-fill', [1]]]
+const CASES: [string, number[]][] = [['shadcn.chart-pie-donut-text', [1, 2, 3, 4, 5]], ['shadcn.chart-area-default', [1]], ['shadcn.chart-bar-multiple', [1, 2]], ['shadcn.chart-line-label-custom', [2]], ['shadcn.chart-radar-lines-only', [1, 2]], ['shadcn.chart-radar-grid-circle-fill', [1]], ['shadcn.chart-radial-stacked', [1, 2]], ['shadcn.chart-radial-text', [2]]]
 
 test('three Looks, light and dark: the series are the Look\'s chart-1..5', { timeout: 300_000 }, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'chart-looks-'))

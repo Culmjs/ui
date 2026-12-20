@@ -86,6 +86,11 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.chart-radar-label-custom` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar`, `chart-polar-small` |
 | `shadcn.chart-radar-radius` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar`, `chart-polar-small` |
 | `shadcn.chart-radial-simple` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar`, `chart-polar-small` |
+| `shadcn.chart-radial-grid` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar`, `chart-polar-small` |
+| `shadcn.chart-radial-label` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar`, `chart-polar-small` |
+| `shadcn.chart-radial-text` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar`, `chart-polar-small` |
+| `shadcn.chart-radial-shape` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar`, `chart-polar-small` |
+| `shadcn.chart-radial-stacked` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar`, `chart-polar-small` |
 | `shadcn.chart-tooltip-default` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-tooltip-position` |
 | `shadcn.chart-bar-default` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
 | `shadcn.chart-line-default` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |

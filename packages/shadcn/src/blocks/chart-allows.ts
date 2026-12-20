@@ -225,6 +225,23 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
     'contrast': ['axis'],
     'overlap': ['axis', 'grid', 'poly'],
   },
+  'shadcn.chart-radial-grid': {
+    'overlap': ['grid', 'ring', 'w0lc', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4uc', 'wedges'],
+  },
+  'shadcn.chart-radial-label': {
+    'overlap': ['arcs', 'ring', 'tracks', 'wedges', 'wr0', 'wr1', 'wr2', 'wr3', 'wr4'],
+    'raw-colour': ['arcs'],
+  },
+  'shadcn.chart-radial-shape': {
+    'overlap': ['discs', 'ring', 'text', 'tracks', 'wedges'],
+  },
+  'shadcn.chart-radial-stacked': {
+    'overflow': ['wr1'],
+    'overlap': ['ring', 'text', 'w0uc', 'wedges', 'wr1'],
+  },
+  'shadcn.chart-radial-text': {
+    'overlap': ['discs', 'ring', 'text', 'tracks', 'wedges'],
+  },
   'shadcn.chart-radial-simple': {
     'overlap': ['ring', 'tracks', 'w0lc', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4uc', 'wedges'],
   },

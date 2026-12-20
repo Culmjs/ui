@@ -18,7 +18,7 @@ export const LIMITS: Record<ChartType, { min: number; max: number; series: numbe
   bar: { min: 1, max: 40, series: 5 },
   pie: { min: 1, max: 12, series: 1 },
   radar: { min: 3, max: 12, series: 3 },
-  radial: { min: 1, max: 8, series: 1 },
+  radial: { min: 1, max: 8, series: 2 }, // two for the stacked bar of radial-stacked (one category, two values); the other radials draw the first
 }
 const MAX_VALUE = 1e12
 const MAX_LABEL = 40

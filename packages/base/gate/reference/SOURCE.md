@@ -1271,6 +1271,44 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-radial-simple | w3uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-simple | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-simple | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w0lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w0uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w1lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w1uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w2lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w2uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w3lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w3uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-grid | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | arcs | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | tracks | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | wr0 | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | wr1 | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | wr2 | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | wr3 | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-label | wr4 | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| raw-colour | shadcn.chart-radial-label | arcs | allowed | a literal # colour |
+| overlap | shadcn.chart-radial-shape | discs | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-shape | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-shape | text | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-shape | tracks | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-shape | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overflow | shadcn.chart-radial-stacked | wr1 | allowed | a box turned about the chart's middle reaches past the chart's square (the wedge is clipped by its own half-disc boxes) |
+| overlap | shadcn.chart-radial-stacked | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-stacked | text | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-stacked | w0uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-stacked | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-stacked | wr1 | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-text | discs | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-text | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-text | text | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-text | tracks | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-radial-text | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-tooltip-default | plott0 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-tooltip-default | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-tooltip-default | plott2 | allowed | 3.1:1 (dark) |

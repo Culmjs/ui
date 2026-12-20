@@ -21,7 +21,7 @@ test('control: without it, the area chart is still wiping at 300 ms', { timeout:
   }
 })
 
-for (const [block, look] of [['shadcn.chart-area-default', 'default'], ['shadcn.chart-bar-multiple', 'default'], ['shadcn.chart-pie-donut-text', 'default'], ['shadcn.chart-radial-simple', 'default'], ['shadcn.chart-radar-dots', 'default'], ['shadcn.chart-radar-lines-only', 'default']] as const) {
+for (const [block, look] of [['shadcn.chart-area-default', 'default'], ['shadcn.chart-bar-multiple', 'default'], ['shadcn.chart-pie-donut-text', 'default'], ['shadcn.chart-radial-simple', 'default'], ['shadcn.chart-radar-dots', 'default'], ['shadcn.chart-radar-lines-only', 'default'], ['shadcn.chart-radial-label', 'default'], ['shadcn.chart-radial-stacked', 'default']] as const) {
   test(`${block}: reduced motion shows the finished chart at once`, { timeout: 120_000 }, async () => {
     const dir = mkdtempSync(join(tmpdir(), 'chart-rm-'))
     writeFileSync(join(dir, 'p.html'), chartPage(block, look))
