@@ -73,6 +73,10 @@ const ROWS: [string, string, string][] = [
   ['shadcn.ai.tool', 'ran', 'On branch main'],
   ['shadcn.ai.tool', 'failed', 'command not found'],
   ['shadcn.ai.sources', 'sources', 'create-astro'],
+  ['shadcn.ai.task', 'task', 'Searched for generateMetadata'],
+  ['shadcn.ai.chain-of-thought', 'collapsed', 'Read the build log for dpl_8Kx2'],
+  ['shadcn.ai.terminal', 'runs', 'acme-chat@0.1.0 lint'],
+  ['shadcn.ai.stack-trace', 'reset', 'Database reset successful'],
 ]
 for (const style of STYLES)
   for (const [block, look, word] of ROWS)
@@ -97,7 +101,7 @@ for (const style of STYLES)
 
 for (const style of STYLES) {
   test(`${style} ai rows: the chevron turns to 90 degrees in 150 ms on Tailwind's curve (part-way at 75 ms), the content fades in over 200 ms (part-way at 100 ms), reduced motion is at once`, { timeout: 180_000 }, async () => {
-    for (const [block, look] of [['shadcn.ai.reasoning', 'thought'], ['shadcn.ai.tool', 'ran'], ['shadcn.ai.sources', 'sources']])
+    for (const [block, look] of [['shadcn.ai.reasoning', 'thought'], ['shadcn.ai.tool', 'ran'], ['shadcn.ai.sources', 'sources'], ['shadcn.ai.task', 'task'], ['shadcn.ai.terminal', 'runs']])
       await withPage(style, block, look, async (page) => {
         const t = await page.eval<{ d: string; f: string }>(`(() => { const c = getComputedStyle(${CHEVRON}); return { d: c.transitionDuration, f: c.transitionTimingFunction } })()`)
         assert.equal(t.d, '0.15s', `${block} ${look}`)

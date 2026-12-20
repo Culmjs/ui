@@ -58,6 +58,12 @@ import { sonner, sonnerKit } from './blocks/sonner.ts'
 import { toast, toastKit } from './blocks/toast.ts'
 import { traceBlock, traceKit } from './blocks/trace.ts'
 import { checkpointBlock, checkpointKit } from './blocks/ai-checkpoint.ts'
+import { stackTraceBlock, stackTraceKit } from './blocks/ai-stack-trace.ts'
+import { terminalBlock, terminalKit } from './blocks/ai-terminal.ts'
+import { chainOfThoughtBlock, chainOfThoughtKit } from './blocks/ai-chain-of-thought.ts'
+import { queueBlock, queueKit } from './blocks/ai-queue.ts'
+import { taskBlock, taskKit } from './blocks/ai-task.ts'
+import { planBlock, planKit } from './blocks/ai-plan.ts'
 import { confirmationBlock, confirmationKit } from './blocks/ai-confirmation.ts'
 import { reasoningBlock, reasoningKit } from './blocks/ai-reasoning.ts'
 import { sourcesBlock, sourcesKit } from './blocks/ai-sources.ts'
@@ -71,7 +77,7 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -148,6 +154,12 @@ const composedIn = (style: StyleName): Record<string, BlockDef> => ({
   'shadcn.ai.sources': sourcesKit(style),
   'shadcn.ai.suggestion': suggestionKit(style),
   'shadcn.ai.tool': toolKit(style),
+  'shadcn.ai.plan': planKit(style),
+  'shadcn.ai.task': taskKit(style),
+  'shadcn.ai.queue': queueKit(style),
+  'shadcn.ai.chain-of-thought': chainOfThoughtKit(style),
+  'shadcn.ai.terminal': terminalKit(style),
+  'shadcn.ai.stack-trace': stackTraceKit(style),
 })
 /** The ids of `composedIn`. */
 export const COMPOSED: readonly string[] = Object.keys(composedIn('nova'))
@@ -292,6 +304,14 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.ai.confirmation', 'deny', 'approve'),
       ...allowParts('tap-target', 'shadcn.ai.suggestion', 's1', 's2', 's3', 's4', 's5', 's6'),
       ...['reasoning', 'tool', 'sources'].flatMap((b) => allowParts('overlap', `shadcn.ai.${b}`, 'chevron', 'line', 'trigger')),
+      // the AI elements after the pilot (rows of ai-rows.ts): the same overlaps as shadcn.trace's (a row's transparent trigger, its chevron and its line; a link's icon, title and arrow under its transparent link) and the stack frames' mono text on its muted fill (shadcn's own colours)
+      ...allowParts('contrast', 'shadcn.ai.stack-trace', 'f70', 'f71', 'f72', 'f73', 'f90', 'f91', 'f92', 'f93'),
+      ...allowParts('overlap', 'shadcn.ai.chain-of-thought', 'k7', 'k8', 'l7a', 'l7i', 'l7t', 'l8a', 'l8i', 'l8t', 'r1chevron', 'r1line', 'r1trigger', 'r3chevron', 'r3line', 'r3trigger', 'r5chevron', 'r5line', 'r5trigger', 'r9chevron', 'r9line', 'r9trigger'),
+      ...allowParts('overlap', 'shadcn.ai.plan', 'r1chevron', 'r1line', 'r1trigger'),
+      ...allowParts('overlap', 'shadcn.ai.queue', 'r10chevron', 'r10line', 'r10trigger', 'r1chevron', 'r1line', 'r1trigger', 'r3chevron', 'r3line', 'r3trigger', 'r6chevron', 'r6line', 'r6trigger', 'r8chevron', 'r8line', 'r8trigger'),
+      ...allowParts('overlap', 'shadcn.ai.stack-trace', 'k4', 'k5', 'k6', 'k7', 'l4i', 'l4t', 'l5i', 'l5t', 'l6i', 'l6t', 'l7i', 'l7t', 'r1chevron', 'r1line', 'r1trigger', 'r3chevron', 'r3line', 'r3trigger', 'r6chevron', 'r6line', 'r6trigger', 'r8chevron', 'r8line', 'r8trigger'),
+      ...allowParts('overlap', 'shadcn.ai.task', 'r1chevron', 'r1line', 'r1trigger', 'r6chevron', 'r6line', 'r6trigger'),
+      ...allowParts('overlap', 'shadcn.ai.terminal', 'r1chevron', 'r1line', 'r1trigger', 'r2chevron', 'r2line', 'r2trigger', 'r3chevron', 'r3line', 'r3trigger', 'r5chevron', 'r5line', 'r5trigger'),
     ],
     blocks: BLOCKS.map((b) => own[b.id] ?? b),
   }

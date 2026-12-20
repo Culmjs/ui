@@ -196,9 +196,11 @@ const WIDE = new Set(['shadcn.table', 'shadcn.typography', 'shadcn.dialog', 'sha
 await mkdir(join(out, 'pages'), { recursive: true })
 const pageFiles: string[] = []
 const pageLinks: [string, number][] = []
-for (const b of [...cells.keys()].sort()) {
+for (const [n, b] of [...cells.keys()].sort().entries()) {
   const short = b.replace('shadcn.', '').replace(/\./g, '-')
-  const pid = `p${short.replace(/[^a-z0-9]/g, '')}`
+  const letters = short.replace(/[^a-z0-9]/g, '')
+  // a node id is at most 20 characters and gets `root` and a chunk suffix: a long block name is cut, with its place in the list to keep it apart
+  const pid = `p${letters.length <= 12 ? letters : letters.slice(0, 9) + n}`
   const chunks: Cell[][] = [[]]
   let used = 0
   for (const cell of cells.get(b)!) {

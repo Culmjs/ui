@@ -59,13 +59,15 @@ export function traceParts(style: StyleName) {
   const ONE: Ids = { line: 'line', icon: 'icon', title: 'title', description: 'description' }
   const numbered = (n: number): Ids => ({ line: `line${n}`, icon: `icon${n}`, title: `title${n}`, description: `description${n}` })
   const single = (iconName: string, title: string, description?: string): Node => root('root', [line(ONE, iconName, title, description)])
-  type Collapsible = { icon?: string | null; title?: string; description?: string; open?: boolean; content?: Node[]; contentStyle?: NonNullable<Node['style']>['base'] }
-  const collapsible = (o: Collapsible = {}): Node => ({
+  type Collapsible = { /** the state's name: a row inside another row's content needs its own (core refuses a state held by a node around it) */ state?: string; icon?: string | null; title?: string; description?: string; open?: boolean; content?: Node[]; contentStyle?: NonNullable<Node['style']>['base'] }
+  const collapsible = (o: Collapsible = {}): Node => {
+    const S = o.state ?? 'expanded'
+    return {
     id: 'root',
     kind: 'column',
     name: 'Trace',
     slot: {},
-    state: [{ name: 'expanded', values: 'on-off', initial: o.open ? 'on' : 'off' }],
+    state: [{ name: S, values: 'on-off', initial: o.open ? 'on' : 'off' }],
     // the head and the content sit with no gap: the content's own margin is shadcn's space
     style: { base: { width: 'fill', gap: 0, color: MUTED, opacity: 1 } },
     children: [
@@ -82,8 +84,8 @@ export function traceParts(style: StyleName) {
             if (o.icon === null) l.children = l.children!.filter((k) => k.id !== 'icon')
             return l
           })(),
-          icon('chevron', 'chevron-right', { transition: { what: 'transform', ms: 150, ease: 'smooth' } }, [{ state: 'expanded', is: 'on', decl: { rotate: 90 } }]),
-          overlay('trigger', o.title ?? 'Ran node --version', { on: [{ on: 'click', do: { toggle: 'expanded' } }] }),
+          icon('chevron', 'chevron-right', { transition: { what: 'transform', ms: 150, ease: 'smooth' } }, [{ state: S, is: 'on', decl: { rotate: 90 } }]),
+          overlay('trigger', o.title ?? 'Ran node --version', { on: [{ on: 'click', do: { toggle: S } }] }),
         ],
       },
       {
@@ -91,13 +93,14 @@ export function traceParts(style: StyleName) {
         kind: 'column',
         name: 'Content',
         slot: {},
-        style: { base: { hidden: true, ...WORD, color: MUTED, margin: [v.inner.top, 0, v.inner.bottom, v.inner.left], padding: [0, v.inner.padRight, 0, v.inner.padLeft], borderLeft: { width: 1, color: c('border') }, ...o.contentStyle }, when: [{ state: 'expanded', is: 'on', decl: { hidden: false } }] },
+        style: { base: { hidden: true, ...WORD, color: MUTED, margin: [v.inner.top, 0, v.inner.bottom, v.inner.left], padding: [0, v.inner.padRight, 0, v.inner.padLeft], borderLeft: { width: 1, color: c('border') }, ...o.contentStyle }, when: [{ state: S, is: 'on', decl: { hidden: false } }] },
         // shadcn's panel slides its height in `slideMs` on Tailwind's default curve. Core's `details` opening slide cannot draw this row (the summary is text and one trailing icon that turns 180 degrees: no leading icon, no 90 degree chevron, and `open` styles the details alone), and a state-hidden node is display: none, which never transitions: so the detail fades in over the same time, on a motion step's ease-out, the only curve besides linear and expo-out (gap trace-content-slide)
-        motion: { trigger: { state: 'expanded', is: 'on' }, steps: [{ target: 'self', from: { opacity: 0 }, to: { opacity: 1 }, durationMs: v.slideMs, ease: 'ease-out' }] },
+        motion: { trigger: { state: S, is: 'on' }, steps: [{ target: 'self', from: { opacity: 0 }, to: { opacity: 1 }, durationMs: v.slideMs, ease: 'ease-out' }] },
         children: o.content ?? [text('detail', 'Detail', 'v24.18.0', { size: 16, lineHeight: v.inner.leading })],
       },
     ],
-  })
+  }
+  }
   // `<a><TraceLine><TraceTitle/><TraceIcon>↗</TraceIcon></TraceLine></a>`: the line (title, then the arrow) under a transparent link over the whole row
   const link = (): Node => {
     const l = line(ONE, 'external', 'Install Astro')
@@ -121,7 +124,7 @@ export function traceKit(style: StyleName): BlockDef {
     name: 'Trace',
     category: 'content',
     guide:
-      'A list of rows for an agent\'s steps. Looks: line (one TraceLine: icon, title, optional description; settings title, description, icon, status), with-description, collapsible (a row that opens to detail: settings title, icon, detail), group (three lines: settings title, title2, title3) and link (an <a> line with an arrow: settings title, link). Status: none, running (the title shimmers), error, pending.',
+      'A list of rows for an agent\'s steps. Looks: line (one TraceLine: icon, title, optional description; settings title, description, icon, status), with-description, collapsible (a row that opens to detail: settings title, rowName, icon, detail), group (three lines: settings title, title2, title3) and link (an <a> line with an arrow: settings title, rowName, link). Status: none, running (the title shimmers), error, pending.',
     looks: [
       { id: 'line', name: 'Line', tree: single('search', 'Searched for minimumReleaseAge') },
       { id: 'with-description', name: 'With description', tree: single('file', 'Edited trace.tsx', '+12 -3') },
@@ -131,7 +134,9 @@ export function traceKit(style: StyleName): BlockDef {
     ],
     settings: [
       // the line looks write these; the collapsible's trigger and detail have their own, and each look skips the ones it has no node for
-      set('title', 'Title', ['title.props.runs', 'trigger.props.label', 'link.props.label']),
+      set('title', 'Title', 'title.props.runs'),
+      // a text setting writes runs to every path it has, and a button's label is a plain string (core refuses runs there): the name a screen reader reads for the row or the link is its own setting
+      { key: 'rowName', label: 'Row name (screen readers)', type: 'text', actions: [{ do: 'set', path: ['trigger.props.label', 'link.props.label'] }] },
       set('title2', 'Second line title', 'title2.props.runs'),
       set('title3', 'Third line title', 'title3.props.runs'),
       set('description', 'Description', 'description.props.runs'),

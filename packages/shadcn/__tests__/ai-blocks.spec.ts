@@ -8,13 +8,13 @@ import { COMPOSED_DEFINITIONS, COMPOSED_TREES, sha, treeDigest } from './style-d
 
 const flat = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(flat)]
 const STYLES = ['new-york', 'nova', 'rhea'] as const
-const IDS = ['shadcn.ai.checkpoint', 'shadcn.ai.confirmation', 'shadcn.ai.reasoning', 'shadcn.ai.sources', 'shadcn.ai.suggestion', 'shadcn.ai.tool']
+const IDS = ['shadcn.ai.checkpoint', 'shadcn.ai.confirmation', 'shadcn.ai.reasoning', 'shadcn.ai.sources', 'shadcn.ai.suggestion', 'shadcn.ai.tool', 'shadcn.ai.plan', 'shadcn.ai.task', 'shadcn.ai.queue', 'shadcn.ai.chain-of-thought', 'shadcn.ai.terminal', 'shadcn.ai.stack-trace']
 
-test('the AI elements are the composed blocks, six of them (the pilot)', () => assert.deepEqual([...COMPOSED].sort(), IDS))
+test('the AI elements are the composed blocks (the pilot of six and the nine after it)', () => assert.deepEqual([...COMPOSED].sort(), [...IDS].sort()))
 
 for (const style of STYLES) {
-  test(`${style}: the six blocks' trees and definitions match their recorded digests (version 1 in every style)`, () => {
-    assert.deepEqual(Object.keys(COMPOSED_TREES[style]).sort(), IDS)
+  test(`${style}: the AI blocks' trees and definitions match their recorded digests (version 1 in every style)`, () => {
+    assert.deepEqual(Object.keys(COMPOSED_TREES[style]).sort(), [...IDS].sort())
     for (const id of IDS) {
       assert.equal(treeDigest(style, id), COMPOSED_TREES[style][id], `${id} in ${style}: the inserted tree changed: bump its version, add a README Migration line, re-record (style-digests.ts)`)
       assert.equal(sha(makePlugin(style).blocks!.find((b) => b.id === id)), COMPOSED_DEFINITIONS[style][id], `${id} in ${style}: the definition changed: re-record it`)

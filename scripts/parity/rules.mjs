@@ -66,6 +66,12 @@ export const AI_KIT_FOR = {
   sources: ['shadcn.ai.sources'],
   suggestion: ['shadcn.ai.suggestion'],
   tool: ['shadcn.ai.tool'],
+  plan: ['shadcn.ai.plan'],
+  task: ['shadcn.ai.task'],
+  queue: ['shadcn.ai.queue'],
+  'chain-of-thought': ['shadcn.ai.chain-of-thought'],
+  terminal: ['shadcn.ai.terminal'],
+  'stack-trace': ['shadcn.ai.stack-trace'],
 }
 
 // One line per judgement. have(kitId, look, settings, note?) / partial(kitId, why).
@@ -407,6 +413,18 @@ export const PREVIEWS = {
   'tool-sheet': partial('shadcn.ai.tool', 'a trace line opens a Sheet: the kit has no sheet'),
   'tool-approval': partial('shadcn.ai.tool', `${LIVE}: the question is shadcn.ai.confirmation, the answered row is shadcn.ai.tool`),
   'sources-demo': partial('shadcn.ai.sources', `${THREAD} (look sources; open it with a click; the arrow is a filled outline of lucide's arrow-up-right)`),
+
+  // AI Elements after the pilot (plan, task, queue, chain of thought, terminal, stack trace): a preview that is the element alone is have, a thread around it is partial
+  'plan-demo': partial('shadcn.ai.plan', `${THREAD} (look done)`),
+  'plan-description': have('shadcn.ai.plan', 'in-progress', 'title="Plan: add dark mode"; description="1 of 4 done"; text = the note; title2 to title5 = the steps', 'the steps\' icons are filled outlines of lucide\'s circle-check and circle (core has neither)'),
+  'task-demo': partial('shadcn.ai.task', `${THREAD} (look task; open it with a click, or look open)`),
+  'queue-demo': partial('shadcn.ai.queue', `${THREAD} (look completed)`),
+  'queue-descriptions': have('shadcn.ai.queue', 'backlog', 'title="3 to do"; title2 to title4 = the items; text, text2 = the notes; title5 = "2 completed"'),
+  'chain-of-thought-demo': partial('shadcn.ai.chain-of-thought', `${THREAD} (look collapsed; look open shows every step)`),
+  'terminal-demo': partial('shadcn.ai.terminal', `${THREAD} (look runs; the output streams in shadcn)`),
+  'terminal-error': have('shadcn.ai.terminal', 'failed', 'title="Ran pnpm install"; title2="pnpm lint exited with code 1"; code = the output', 'the output is not wrapped (gap code-block-wrap)'),
+  'stack-trace-demo': partial('shadcn.ai.stack-trace', `${THREAD} (look reset)`),
+  'stack-trace-frames': have('shadcn.ai.stack-trace', 'invoice', 'text = the message; link and link2 = the frames\' addresses', 'the frames are links to the home page as inserted'),
 
   // trace: the kit's trace has the five looks of the docs' first examples (line, with-description, collapsible, group, link) and a `status` setting; the other examples compose other AI Elements the kit does not have
   'trace-static': have('shadcn.trace', 'line', 'title="Searched for minimumReleaseAge"; icon=search'),

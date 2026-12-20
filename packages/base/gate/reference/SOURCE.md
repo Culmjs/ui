@@ -555,6 +555,9 @@ The pilot of six (checkpoint, confirmation, suggestion, reasoning, tool, sources
 - `ai-reasoning.html`: the Trace of `reasoning-demo` (open, "Thought for 5s", no icon), of `reasoning-duration` (closed, a check icon, "Thought", "12s"), and a third cell derived from the first for the running row (`data-status="running"`, "Thinking"); each in a `text-sm` wrapper, as the demo's own container is.
 - `ai-tool.html`: five rows, each one child of a Trace of `tool-demo` or `tool-states` wrapped in that Trace's opening tag: ran (closed), failed (closed), running, denied and failed (open, over a small code block).
 - `ai-sources.html`: the Trace of `sources-demo`, open, three links.
+- `ai-plan.html`, `ai-task.html`, `ai-queue.html`, `ai-chain-of-thought.html`, `ai-terminal.html`, `ai-stack-trace.html` (2026-12-20, the same way): the Trace of each preview (the message around it left out), at the state the demo loads in and, where rows are closed, with every row open (a second pass of clicks opened the rows inside rows). `plan-demo`, `plan-description`, `task-demo`, `queue-demo`, `queue-descriptions`, `chain-of-thought-demo`, `terminal-demo`, `terminal-error`, `stack-trace-demo`, `stack-trace-frames`. The raw captures (the whole preview `innerHTML`, as read) are in the SDD folder `ai-captures/`.
+- `ai-tool-merged.html`: a proof fixture (not a reference): `ai-tool.html` with every `<!-- -->` removed (`exact-ai-proofs.rhea.spec.ts`).
+- `shadcn/ai-utilities.css`: the one rule Tailwind's CLI drops when it builds a reference page, `[[data-slot=trace-title]~&]:-ml-1` on a trace icon after the title. Measured on the live site (sources demo): the icon's margin-left is -4px and the title-to-icon distance 4 px; the reference page had 8 px until this rule was added, which is why the sources' arrows looked 4 px too close in the kit.
 
 ## Check exceptions
 
@@ -583,17 +586,43 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | off-screen | shadcn.carousel | nxw | allowed | 32 px past the screen (phone) |
 | overflow | shadcn.carousel | nxw | allowed | 48 px past the carousel |
 | overflow | shadcn.carousel | pvoff | allowed | 48 px past the carousel |
+| tap-target | shadcn.ai.chain-of-thought | k7 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.chain-of-thought | k8 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.chain-of-thought | r1trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.chain-of-thought | r3trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.chain-of-thought | r5trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.chain-of-thought | r9trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
 | tap-target | shadcn.ai.checkpoint | restore | allowed | 63 x 24 px |
 | tap-target | shadcn.ai.confirmation | approve | allowed | 74 x 32 px |
 | tap-target | shadcn.ai.confirmation | deny | allowed | 52 x 32 px |
+| tap-target | shadcn.ai.plan | r1trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.queue | r10trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.queue | r1trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.queue | r3trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.queue | r6trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.queue | r8trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
 | tap-target | shadcn.ai.reasoning | trigger | gap tap-floor | as shadcn.trace trigger: the row, 20 px tall |
 | tap-target | shadcn.ai.sources | trigger | gap tap-floor | as shadcn.trace trigger: the row, 20 px tall |
+| tap-target | shadcn.ai.stack-trace | k4 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.stack-trace | k5 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.stack-trace | k6 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.stack-trace | k7 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.stack-trace | r1trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.stack-trace | r3trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.stack-trace | r6trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.stack-trace | r8trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
 | tap-target | shadcn.ai.suggestion | s1 | allowed | 150 x 32 px |
 | tap-target | shadcn.ai.suggestion | s2 | allowed | 150 x 32 px |
 | tap-target | shadcn.ai.suggestion | s3 | allowed | 150 x 32 px |
 | tap-target | shadcn.ai.suggestion | s4 | allowed | 150 x 32 px |
 | tap-target | shadcn.ai.suggestion | s5 | allowed | 150 x 32 px |
 | tap-target | shadcn.ai.suggestion | s6 | allowed | 150 x 32 px |
+| tap-target | shadcn.ai.task | r1trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.task | r6trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.terminal | r1trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.terminal | r2trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.terminal | r3trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.terminal | r5trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
 | tap-target | shadcn.ai.tool | trigger | gap tap-floor | as shadcn.trace trigger: the row, 20 px tall |
 | tap-target | shadcn.carousel | nx | allowed | 32 x 32 |
 | tap-target | shadcn.dropdown-menu | trigger | allowed | 70 x 36 |
@@ -640,7 +669,19 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.sonner | trigger | allowed | 110 x 36 |
 | tap-target | shadcn.toast | close | allowed | 32 x 32 |
 | tap-target | shadcn.toast | trigger | allowed | 110 x 36 |
+| contrast | shadcn.ai.plan | l5t | gap contrast-pending-step | pending step or duration: 1.7 to 4:1 (as shadcn.trace) |
+| contrast | shadcn.ai.plan | l6t | gap contrast-pending-step | pending step or duration: 1.7 to 4:1 (as shadcn.trace) |
+| contrast | shadcn.ai.plan | l7t | gap contrast-pending-step | pending step or duration: 1.7 to 4:1 (as shadcn.trace) |
+| contrast | shadcn.ai.plan | r1description | gap contrast-pending-step | pending step or duration: 1.7 to 4:1 (as shadcn.trace) |
 | contrast | shadcn.ai.reasoning | description | gap contrast-pending-step | as shadcn.trace description: 1.7 to 4:1 |
+| contrast | shadcn.ai.stack-trace | f70 | allowed | mono text on muted: above 3:1 |
+| contrast | shadcn.ai.stack-trace | f71 | allowed | mono text on muted: above 3:1 |
+| contrast | shadcn.ai.stack-trace | f72 | allowed | mono text on muted: above 3:1 |
+| contrast | shadcn.ai.stack-trace | f73 | allowed | mono text on muted: above 3:1 |
+| contrast | shadcn.ai.stack-trace | f90 | allowed | mono text on muted: above 3:1 |
+| contrast | shadcn.ai.stack-trace | f91 | allowed | mono text on muted: above 3:1 |
+| contrast | shadcn.ai.stack-trace | f92 | allowed | mono text on muted: above 3:1 |
+| contrast | shadcn.ai.stack-trace | f93 | allowed | mono text on muted: above 3:1 |
 | contrast | shadcn.code-block | code | allowed | 4.1:1 |
 | contrast | shadcn.code-block | label | allowed | 4.1:1 |
 | contrast | shadcn.code-block | mark2 | allowed | 3.6:1 |
@@ -665,12 +706,92 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | contrast | shadcn.trace | title2 | gap contrast-pending-step | 2.2 to 3.3:1 |
 | contrast | shadcn.trace | title3 | gap contrast-pending-step | 2.2 to 3.3:1 |
 | contrast | shadcn.trace | description | gap contrast-pending-step | 1.7 to 4:1 |
+| overlap | shadcn.ai.chain-of-thought | k7 | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | k8 | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | l7a | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | l7i | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | l7t | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | l8a | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | l8i | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | l8t | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | r1chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | r1line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | r1trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | r3chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | r3line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | r3trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | r5chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | r5line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | r5trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | r9chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | r9line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.chain-of-thought | r9trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.plan | r1chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.plan | r1line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.plan | r1trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r10chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r10line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r10trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r1chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r1line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r1trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r3chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r3line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r3trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r6chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r6line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r6trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r8chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r8line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.queue | r8trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
 | overlap | shadcn.ai.reasoning | chevron | allowed | 16 x 16 px |
 | overlap | shadcn.ai.reasoning | line | allowed | 148 x 20 px |
 | overlap | shadcn.ai.reasoning | trigger | allowed | 16 x 16 to 148 x 20 px |
 | overlap | shadcn.ai.sources | chevron | allowed | 16 x 16 px |
 | overlap | shadcn.ai.sources | line | allowed | 148 x 20 px |
 | overlap | shadcn.ai.sources | trigger | allowed | 16 x 16 to 148 x 20 px |
+| overlap | shadcn.ai.stack-trace | k4 | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | k5 | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | k6 | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | k7 | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | l4i | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | l4t | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | l5i | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | l5t | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | l6i | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | l6t | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | l7i | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | l7t | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | r1chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | r1line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | r1trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | r3chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | r3line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | r3trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | r6chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | r6line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | r6trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | r8chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | r8line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.stack-trace | r8trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.task | r1chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.task | r1line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.task | r1trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.task | r6chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.task | r6line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.task | r6trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.terminal | r1chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.terminal | r1line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.terminal | r1trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.terminal | r2chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.terminal | r2line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.terminal | r2trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.terminal | r3chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.terminal | r3line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.terminal | r3trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.terminal | r5chevron | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.terminal | r5line | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
+| overlap | shadcn.ai.terminal | r5trigger | allowed | a row's trigger over its line: 16 x 16 to 261 x 20 px |
 | overlap | shadcn.ai.tool | chevron | allowed | 16 x 16 px |
 | overlap | shadcn.ai.tool | line | allowed | 148 x 20 px |
 | overlap | shadcn.ai.tool | trigger | allowed | 16 x 16 to 148 x 20 px |
@@ -942,7 +1063,10 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **contrast-disabled-addon.** `shadcn.input-group`'s `disabled` setting draws shadcn's 50% opacity (`opacity: 0.5` on the addon, the input and the button): the addon text reads 1.9:1 in light and 2.6:1 in dark, and the button's the same (18 findings on the 3 compositions with an addon text, `start`, `block-start` and `block-end`, and 6 on the `end` look's button). Under the 3:1 floor, so no entry (the field's own 3.3:1 is allowed). Core skips a control only when it is `:disabled` (tools `measure/contrast.ts:171-172`), and core has no `disabled` prop on a text, a button here or a field (gap disabled-attribute). Not a pixel gap. Closest form: the exact 50% opacity. Core change: the `disabled` prop of gap disabled-attribute on a text and a group, with check leaving it out as it leaves a `:disabled` control. `check.spec.ts` carries `test.todo('gap contrast-disabled-addon ...')`.
 - **tabular-nums.** the questionnaire's progress text is `tabular-nums`; core has no `font-variant-numeric` declaration (the same gap as shadcn.trace's description and `shadcn.ai.reasoning`'s duration: 245 px over, 432 with the focus ring). Not a pixel gap beyond what the exact specs pin; the exact specs of `packages/shadcn/__browser__/exact-n5.ts` carry `test.todo('gap tabular-nums ...')`.
 - **trace-content-slide.** (`shadcn.trace`, `shadcn.ai.reasoning`, `.tool` and `.sources`) shadcn.trace's collapsible content slides its height in 200 ms on Tailwind's default curve cubic-bezier(0.4,0,0.2,1). Core's `details` opening slide cannot draw the row (its summary is text with one trailing icon that turns 180 degrees: no leading 16 px icon, no 90 degree chevron, no description, and `open` styles only the details itself), and a state-hidden node is display: none, which never transitions; so the detail fades in over 200 ms, on core's ease-out (a motion step takes linear, ease-out or expo-out only, written cubic-bezier(.333,.667,.667,1)). Not a pixel gap beyond what the exact specs pin; the exact specs of `packages/shadcn/__browser__/exact-n5.ts` carry `test.todo('gap trace-content-slide ...')`.
-- **trace-chevron-turn.** An open `shadcn.trace` row (and `shadcn.ai.tool`) whose head is in the error colour has its turned chevron two pixel columns off lucide's svg (29 px over); in the muted colour the same cell is 0 px.
+- **ai-split-text.** shadcn's title is three text nodes ("Failed to run", " ", the command: React writes them apart) and Chrome places a split run up to half a pixel off a single run, so the "i" of "--version" in `shadcn.ai.tool`'s open error row is a pixel column off (29 px over). Merging the nodes on the reference takes it to 13 px (`exact-ai-proofs.rhea.spec.ts`); the other 13 are not explained. The same split is most of the plan's description ("4 of 4 done" is four text nodes): with the nodes merged and `tabular-nums` off the plan cells are 11 to 15 px over, the check marks (`ai-icon-set`). This replaces `ai-split-text`, which blamed the chevron: it was the text.
+- **ai-glyph-fallback.** The symbols of a command's output in `shadcn.ai.terminal` (a triangle, check marks, box-drawing characters) come from another fallback font than shadcn's page uses: 373 to 675 px over at 1280 px; the ASCII of the same lines matches. Not proved by removing it.
+- **ai-code-wrap.** At 390 px shadcn wraps a long line of a code block (`data-wrap`, pre-wrap) and the kit's `pre` does not (see `code-block-wrap`): the output boxes of `shadcn.ai.terminal` and `.stack-trace` differ in height there.
+- **ai-code-max-height.** shadcn caps an output at 256 px (`max-h-64`) with a vertical scroll and a scrollbar track; core's overflow is one axis, so `shadcn.ai.terminal` caps a long output with a vertical scroll and no track, and cuts a long line (the failed run: 2,940 px over at 1280 px).
 - **ai-icon-set.** Core's icon set has no circle-check and no arrow-up-right: `shadcn.ai.reasoning`'s duration look and `shadcn.ai.sources` draw them as the filled outline of lucide's round-capped stroke (a shape's stroke has butt caps), so the `icon` setting of the duration look does not exist; 213 px over on the sources' arrows, 0 on the check.
 - **ai-trigger-name.** The name of a row's button or a source's link for a screen reader is its own setting (`rowName`, `summaryName`, `name` to `name3`): a text setting writes runs and core's button label is a plain string, so one setting cannot write the visible title and the name. Edit both when you change a title.
 - **ai-checkpoint-name.** shadcn's Restore button is named "Restore to <label>"; core's button has no aria-label, so its name is its words, "Restore".
