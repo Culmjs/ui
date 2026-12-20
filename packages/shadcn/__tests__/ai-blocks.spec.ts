@@ -8,7 +8,7 @@ import { COMPOSED_DEFINITIONS, COMPOSED_TREES, sha, treeDigest } from './style-d
 
 const flat = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(flat)]
 const STYLES = ['new-york', 'nova', 'rhea'] as const
-const IDS = ['shadcn.ai.checkpoint', 'shadcn.ai.confirmation', 'shadcn.ai.reasoning', 'shadcn.ai.sources', 'shadcn.ai.suggestion', 'shadcn.ai.tool', 'shadcn.ai.file-tree', 'shadcn.ai.plan', 'shadcn.ai.task', 'shadcn.ai.queue', 'shadcn.ai.chain-of-thought', 'shadcn.ai.terminal', 'shadcn.ai.stack-trace']
+const IDS = ['shadcn.ai.checkpoint', 'shadcn.ai.confirmation', 'shadcn.ai.reasoning', 'shadcn.ai.sources', 'shadcn.ai.suggestion', 'shadcn.ai.tool', 'shadcn.ai.file-tree', 'shadcn.ai.context', 'shadcn.ai.inline-citation', 'shadcn.ai.plan', 'shadcn.ai.task', 'shadcn.ai.queue', 'shadcn.ai.chain-of-thought', 'shadcn.ai.terminal', 'shadcn.ai.stack-trace']
 
 test('the AI elements are the composed blocks (the pilot of six and the nine after it)', () => assert.deepEqual([...COMPOSED].sort(), [...IDS].sort()))
 
@@ -50,7 +50,7 @@ for (const style of STYLES) {
     for (const block of IDS) {
       const def = registry.block(block)!
       for (const setting of def.settings) {
-        const value = setting.type === 'link' ? { page: '/' } : setting.type === 'select' ? setting.options![1].value : 'Words here'
+        const value = setting.type === 'link' ? { page: '/' } : setting.type === 'select' ? setting.options![1].value : setting.type === 'number' ? 50 : 'Words here'
         // a setting reads back in the look that has its node (a look skips what it has no node for)
         const back = def.looks.some((l) => {
           const s = applySetting(registry, insert(block, l.id), setting.key, value)

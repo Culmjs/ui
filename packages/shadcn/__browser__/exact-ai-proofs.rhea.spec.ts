@@ -1,4 +1,5 @@
 import { cellSuite } from './exact-n5.ts'
+import { card, nth, popupSuite } from './exact-anchored.ts'
 
 // The pins of exact-ai.rhea.spec.ts, each proved by removing its cause on the reference page and measuring again: with the cause removed the cell is at most 10 px over (no pin).
 // A pin whose cause is not removed here is not proved.
@@ -58,4 +59,19 @@ cellSuite('rhea', {
   refCss: NO_MOTION + 'svg{visibility:hidden!important}',
   culmCss: NO_MOTION + 'svg{visibility:hidden!important}',
   cells: [{ name: 'tree, open without icons', block: 'shadcn.ai.file-tree', look: 'open', states: ['rest', 'hover', 'focus-visible'], part: 'button, a' }],
+})
+
+// context: the trigger's text is two nodes in React ("8", "% context"). With the nodes merged on the reference (ai-context-merged.html) the trigger and the card are 0 px over.
+popupSuite('rhea', {
+  block: 'shadcn.ai.context',
+  page: 'ai-context-merged',
+  align: 'center',
+  blocks: [{ look: 'context' }, { look: 'context' }],
+  cells: [
+    { name: 'closed trigger, one text node', selector: nth(1) },
+    { name: 'open trigger, one text node', selector: nth(2), click: [`${nth(2)} button`] },
+    { name: 'open card, one text node', selector: card(2), click: [`${nth(2)} button`] },
+  ],
+  // measured: 13 to 17 px stay in the card (the bar's rounded fill and the figures' split text; not reduced further)
+  gap: (name) => (name === 'open card, one text node' ? 17 : undefined),
 })

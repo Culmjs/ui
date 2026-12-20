@@ -216,3 +216,28 @@ for (const style of STYLES)
       assert.deepEqual(names.slice(0, 3), ['app', 'layout.tsx', 'page.tsx'])
     })
   })
+
+// shadcn.ai.context and shadcn.ai.inline-citation: the card is an anchored popover that the pointer resting on the button (or focus on it) opens, and that closes when both leave.
+for (const style of STYLES)
+  for (const [block, look, word] of [['shadcn.ai.context', 'context', 'Reasoning'], ['shadcn.ai.inline-citation', 'citation', 'Linking and Navigating']] as const)
+    test(`${style} ${block}: closed as inserted; the pointer on the button opens the card, moving away closes it, Tab to the button opens it, and the names a screen reader reads are the button's words`, { timeout: 120_000 }, async () => {
+      await withPage(style, block, look, async (page) => {
+        const open = `document.querySelector('[popover]') && document.querySelector('[popover]').matches(':popover-open')`
+        assert.ok(!(await page.eval<boolean>(`!!(${open})`)), 'closed as inserted')
+        const box = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector('button').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+        await page.hover(box.x, box.y)
+        for (let i = 0; i < 40 && !(await page.eval<boolean>(`!!(${open})`)); i++) await wait(50)
+        assert.ok(await page.eval<boolean>(`!!(${open})`), 'the pointer on the button opens the card')
+        assert.ok((await text(page)).includes(word), 'the card holds its words')
+        await page.hover(780, 580)
+        for (let i = 0; i < 100 && (await page.eval<boolean>(`!!(${open})`)); i++) await wait(50)
+        assert.ok(!(await page.eval<boolean>(`!!(${open})`)), 'moving away closes it')
+        await page.focusVisible('button')
+        for (let i = 0; i < 40 && !(await page.eval<boolean>(`!!(${open})`)); i++) await wait(50)
+        assert.ok(await page.eval<boolean>(`!!(${open})`), 'focus on the button opens the card')
+        await page.send('Accessibility.enable')
+        const tree = (await page.send('Accessibility.getFullAXTree')) as { nodes: { role?: { value: string }; name?: { value: string } }[] }
+        const first = tree.nodes.find((n) => n.role?.value === 'button')
+        assert.ok(/^(8% context|nextjs\.org)$/.test(first?.name?.value ?? ''), `the button's name is its words: ${first?.name?.value}`)
+      })
+    })

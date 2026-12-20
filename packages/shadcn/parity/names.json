@@ -14,16 +14,16 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 195,
-   "partial": 416,
-   "missing": 288,
+   "have": 199,
+   "partial": 418,
+   "missing": 282,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 138,
-    "partial": 373,
-    "missing": 141
+    "have": 140,
+    "partial": 374,
+    "missing": 138
    },
    "component": {
     "have": 22,
@@ -32,9 +32,9 @@
     "not-applicable": 1
    },
    "ai-element": {
-    "partial": 12,
-    "missing": 8,
-    "have": 1
+    "partial": 13,
+    "missing": 5,
+    "have": 3
    },
    "block": {
     "missing": 17,
@@ -15636,11 +15636,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.context",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, hover-card, progress",
-   "style": "rhea"
+   "status": "have",
+   "look": "context",
+   "settings": "label=\"8% context\"; title; usage; value=8",
+   "note": "the card opens on hover (an anchored popover)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context",
@@ -15657,11 +15662,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.context",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: button, hover-card, progress. The kit has: button, hover-card, progress; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.context draws it in one piece; 1 of 1 previews drawn today; first preview context-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "file-tree-demo",
@@ -15738,10 +15748,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.inline-citation",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, hover-card",
+   "note": "the preview is running text with chips inside it; the kit draws the chip and its card (look citation: label, title, description, source, sourceLink), not the flow (gap ai-inline-flow: core has no button inside a line of text)",
    "style": "rhea"
   },
   {
@@ -15759,10 +15769,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.inline-citation",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: button, hover-card. The kit has: button, hover-card; it lacks: none",
+   "note": "an AI Element is a composition: shadcn.ai.inline-citation draws it in one piece; 0 of 1 previews drawn today; first preview inline-citation-demo is partial",
    "style": "rhea"
   },
   {
@@ -15783,12 +15793,17 @@
     "base": "base-rhea",
     "aria": "aria-rhea"
    },
-   "kitId": "shadcn.ai.message",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: script-free; parts the kit has: bubble, button, tooltip",
-   "style": "rhea"
+   "kitId": "shadcn.message",
+   "status": "have",
+   "look": "default",
+   "settings": "two messages: align=end, avatar hidden, variant=muted, text=\"How do I add a settings dialog?\"; then look actions, avatar hidden, text=\"Install Dialog, then open it from the gear button.\"",
+   "note": "a frame of shadcn.message; the copy button swaps to a check and the tooltips are script and layers (the footer draws copy, thumbs-up and thumbs-down, shadcn.ai.message draws copy)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "message",
@@ -15804,12 +15819,17 @@
    ],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.ai.message",
-   "status": "missing",
+   "kitId": "shadcn.message",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, tooltip. The kit has: bubble, button, message, tooltip; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.message draws it in one piece; 1 of 1 previews drawn today; first preview message-pattern is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "model-selector-demo",
