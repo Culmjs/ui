@@ -1,8 +1,9 @@
-import type { Decl, Node } from '@culmjs/core'
+import type { Decl, Node, SceneMark } from '@culmjs/core'
 import { c, CHART_AXIS } from '../palette.ts'
 import { grid, thinStep, type Cartesian, type Prim } from './chart-geometry.ts'
 import { easeSteps, PLAN2, play } from './chart-motion.ts'
-import { CHART, pct, px, shape } from './chart-parts.ts'
+import { CHART, iconNode, pct, px, shape } from './chart-parts.ts'
+import type { IconName } from './icon-shape.ts'
 
 // A cartesian chart (area, line, bar) at any card width, as recharts lays it out (round 2, kept in round 3): a 16:9 box the card's width; the plot inside it at recharts' px margins, filling the rest; the series and the grid as shapes that stretch to the plot (`fit: stretch`), their geometry drawn in the plot's own coordinates at a content width recharts is exact at; the axis labels 12 px HTML text at percent positions of the plot; the dots 8 px discs at percent positions.
 
@@ -41,6 +42,8 @@ export type Cart = {
   /** the content widths from which the grid has 4 and 5 lines (`gridCuts`); none: no grid */
   gridCuts?: [number, number]
   dotsOf?: (w: number, h: number) => Prim[]
+  /** the dots are this lucide icon, 24 px and centred on the point, in the series' colour (line-dots-custom); `extra` marks (a disc) go on top of it */
+  dotIcon?: { name: IconName; extra: SceneMark[] }
   /** a label over each point or bar (LabelList position top, offset 12): `x` and `y` are fractions of the plot's width and of its height from the top */
   valueLabels?: { x: number; y: number; text: string; below?: boolean; ink?: number; off?: number }[]
   /** the hover columns, in the plot's box */
@@ -92,7 +95,7 @@ export function cartesian(f: Cart): Node {
   const colRow = f.over?.[0]
   const dotsInSvg = !!f.dotsOf && circles.length > 0 && !(colRow?.children && colRow.children.length === circles.length && circles.length > 0)
   const overNodes: Node[] | undefined = f.over && f.dotsOf && circles.length > 0 && !dotsInSvg && colRow?.children
-    ? [{ ...colRow, children: colRow.children.map((col, i): Node => { const d = circles[i]; const R = d.r + d.sw / 2; return { ...col, children: [{ id: `${f.id}d${i}`, kind: 'box', name: 'Dot place', slot: {}, style: { base: { position: 'absolute', inset: { left: pct(50), top: pct((100 * d.cy) / dp0.h) } } }, children: [{ id: `${f.id}e${i}`, kind: 'box', name: 'Dot', slot: {}, style: { base: { move: { x: px(-R), y: px(-R) }, width: px(2 * R), height: px(2 * R), radius: R, border: { width: R, color: CHART[d.fill && typeof d.fill === 'object' ? d.fill.series % CHART.length : 0] } } } }] }, ...(col.children ?? [])] } }) }, ...f.over.slice(1)]
+    ? [{ ...colRow, children: colRow.children.map((col, i): Node => { const d = circles[i]; const R = d.r + d.sw / 2; return { ...col, children: [{ id: `${f.id}d${i}`, kind: 'box', name: 'Dot place', slot: {}, style: { base: { position: 'absolute', inset: { left: pct(50), top: pct((100 * d.cy) / dp0.h) } } }, children: [f.dotIcon ? (() => { const ic = iconNode(`${f.id}e${i}`, f.dotIcon.name, 24, CHART[d.fill && typeof d.fill === 'object' ? d.fill.series % CHART.length : 0], f.dotIcon.extra); return { ...ic, style: { base: { ...(ic.style!.base as Decl), move: { x: px(-12), y: px(-12) } } } } })() : { id: `${f.id}e${i}`, kind: 'box', name: 'Dot', slot: {}, style: { base: { move: { x: px(-R), y: px(-R) }, width: px(2 * R), height: px(2 * R), radius: R, border: { width: R, color: CHART[d.fill && typeof d.fill === 'object' ? d.fill.series % CHART.length : 0] } } } }] }, ...(col.children ?? [])] } }) }, ...f.over.slice(1)]
     : f.over
 
   // the grid: 3, 4 or 5 lines by the plot's height (gridCuts), each drawn at a width in its range that the card widths of the demos fall at (292, 340, 398), so that a line is as thick as recharts' at them; an svg that does not clip the half of a line that straddles the plot's edge

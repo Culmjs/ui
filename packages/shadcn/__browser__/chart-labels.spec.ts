@@ -10,7 +10,7 @@ import { pageAt } from './chart-widths.ts'
 import ui from '../src/index.ts'
 
 const CAPTURE = JSON.parse(readFileSync(new URL('../../base/gate/reference/charts/label-capture.json', import.meta.url), 'utf8')).charts as Record<string, { x: string[]; y: string[]; cx: number[] }>
-const BUILT = new Set(ui.blocks.map((b) => b.id))
+const BUILT = new Set((ui.blocks ?? []).map((b) => b.id))
 const CHARTS = [...new Set(Object.keys(CAPTURE).map((k) => k.split('@')[0]))].filter((n) => BUILT.has(`shadcn.${n}`))
 const WIDTHS = [250, 292, 320, 342, 370, 398, 448, 520, 640]
 

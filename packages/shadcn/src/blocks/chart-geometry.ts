@@ -214,7 +214,8 @@ export function sector(cx: number, cy: number, inner: number, outer: number, a0:
 }
 
 /** PieChart with a donut: `size` square with a 5 px margin, outer radius 80% of the half that is left (96 at 250), inner `inner`; the sectors share 360 degrees by value; a full-circle sector is drawn 0.0001 short as recharts does. */
-export function donut(size: number, values: number[], inner = 60, outerOverride?: number): Prim[] {
+/** `active`: the sector drawn 10 px out (a `Sector` with `outerRadius + 10`). recharts' `stroke="#fff"` between the sectors is made transparent by ui/chart.tsx (`[&_.recharts-sector[stroke='#fff']]:stroke-transparent`), so there is none. */
+export function donut(size: number, values: number[], inner = 60, outerOverride?: number, o: { active?: number } = {}): Prim[] {
   const c = size / 2
   const outer = outerOverride ?? ((size - 10) / 2) * 0.8
   const vs = values.reduce((a, b) => a + b, 0) > 0 ? values : values.map(() => 1) // no data above 0: equal sectors
@@ -223,7 +224,7 @@ export function donut(size: number, values: number[], inner = 60, outerOverride?
   return vs.map((v, s) => {
     const a1 = a + (v / total) * 360
     // a sector of the whole circle is drawn 0.001 degree short, as recharts does (an arc from a point to itself draws nothing)
-    const p: Prim = { t: 'path', d: sector(c, c, inner, outer, a, Math.min(a1, a + 359.999)), fill: { series: s } }
+    const p: Prim = { t: 'path', d: sector(c, c, inner, outer + (o.active === s ? 10 : 0), a, Math.min(a1, a + 359.999)), fill: { series: s } }
     a = a1
     return p
   })

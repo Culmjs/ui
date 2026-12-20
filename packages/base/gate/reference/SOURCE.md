@@ -1288,6 +1288,121 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-tooltip-label-none | plotlb | allowed | 83 x 22 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-tooltip-label-none | plotov | allowed | 123 x 35 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-tooltip-label-none | plotpl | allowed | 83 x 9 px covered (layers drawn in one box on purpose) |
+| contrast | shadcn.chart-area-icons | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-icons | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-icons | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-icons | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-icons | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-area-icons | plott5 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-active | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-active | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-dots-custom | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-dots-custom | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-dots-custom | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-dots-custom | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-dots-custom | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-line-dots-custom | plott5 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-advanced | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-advanced | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-advanced | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-advanced | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-advanced | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-advanced | plott5 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-formatter | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-formatter | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-formatter | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-formatter | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-formatter | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-formatter | plott5 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-icons | plott0 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-icons | plott1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-icons | plott2 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-icons | plott3 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-icons | plott4 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-tooltip-icons | plott5 | allowed | 3.1:1 (dark) |
+| overflow | shadcn.chart-area-icons | hrw | allowed | 10 px past the chart |
+| overflow | shadcn.chart-area-icons | plott0 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-area-icons | plott1 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-area-icons | plott2 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-area-icons | plott3 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-area-icons | plott4 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-area-icons | plott5 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | hrw | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | plote0 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | plote1 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | plote2 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | plote3 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | plote4 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | plote5 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | plott0 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | plott1 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | plott2 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | plott3 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | plott4 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-line-dots-custom | plott5 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-tooltip-advanced | hd | allowed | 10 px past the chart |
+| overflow | shadcn.chart-tooltip-formatter | hd | allowed | 10 px past the chart |
+| overflow | shadcn.chart-tooltip-icons | hd | allowed | 10 px past the chart |
+| overflow | shadcn.chart-tooltip-icons | plott0 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-tooltip-icons | plott1 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-tooltip-icons | plott2 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-tooltip-icons | plott3 | allowed | 10 px past the chart |
+| overflow | shadcn.chart-tooltip-icons | plott4 | allowed | 10 px past the chart |
+| overlap | shadcn.chart-area-icons | legend | allowed | drawn over each other by design |
+| overlap | shadcn.chart-area-icons | plotf | allowed | drawn over each other by design |
+| overlap | shadcn.chart-area-icons | plotgr | allowed | drawn over each other by design |
+| overlap | shadcn.chart-area-icons | plotk0 | allowed | drawn over each other by design |
+| overlap | shadcn.chart-area-icons | plotlb | allowed | drawn over each other by design |
+| overlap | shadcn.chart-area-icons | plotov | allowed | drawn over each other by design |
+| overlap | shadcn.chart-area-icons | plotpl | allowed | drawn over each other by design |
+| overlap | shadcn.chart-line-dots-custom | plotgr | allowed | drawn over each other by design |
+| overlap | shadcn.chart-line-dots-custom | plotov | allowed | drawn over each other by design |
+| overlap | shadcn.chart-line-dots-custom | plotpl | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-donut-active | ring | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-donut-active | w0uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-donut-active | w1lc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-donut-active | w1uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-donut-active | w2lc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-donut-active | w2uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-donut-active | w3lc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-donut-active | w3uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-donut-active | w4lc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-donut-active | w4uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-donut-active | wedges | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | ring | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w0uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w1uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w1x0uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w1x1uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w1x2lc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w1x2uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w1x3lc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w1x3uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w1x4lc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w1x4uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w2lc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w2uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w3lc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w3uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w4lc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | w4uc | allowed | drawn over each other by design |
+| overlap | shadcn.chart-pie-stacked | wedges | allowed | drawn over each other by design |
+| overlap | shadcn.chart-tooltip-advanced | hd | allowed | drawn over each other by design |
+| overlap | shadcn.chart-tooltip-advanced | plotov | allowed | drawn over each other by design |
+| overlap | shadcn.chart-tooltip-advanced | plotpl | allowed | drawn over each other by design |
+| overlap | shadcn.chart-tooltip-formatter | hd | allowed | drawn over each other by design |
+| overlap | shadcn.chart-tooltip-formatter | plotov | allowed | drawn over each other by design |
+| overlap | shadcn.chart-tooltip-formatter | plotpl | allowed | drawn over each other by design |
+| overlap | shadcn.chart-tooltip-icons | hd | allowed | drawn over each other by design |
+| overlap | shadcn.chart-tooltip-icons | plotlb | allowed | drawn over each other by design |
+| overlap | shadcn.chart-tooltip-icons | plotov | allowed | drawn over each other by design |
+| overlap | shadcn.chart-tooltip-icons | plotpl | allowed | drawn over each other by design |
+| raw-colour | shadcn.chart-line-dots-custom | plote0 | allowed | chart colour |
+| raw-colour | shadcn.chart-line-dots-custom | plote1 | allowed | chart colour |
+| raw-colour | shadcn.chart-line-dots-custom | plote2 | allowed | chart colour |
+| raw-colour | shadcn.chart-line-dots-custom | plote3 | allowed | chart colour |
+| raw-colour | shadcn.chart-line-dots-custom | plote4 | allowed | chart colour |
+| raw-colour | shadcn.chart-line-dots-custom | plote5 | allowed | chart colour |
 
 
 ## Charts

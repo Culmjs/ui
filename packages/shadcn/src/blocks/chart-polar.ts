@@ -52,15 +52,15 @@ function sweep(wedges: Node[], ring: Node): Node[] {
 
 export type RingText = SceneMark[]
 /** A pie or donut: `inner` 60 for the donut, 0 for a pie. `names` are for the accessible name. `size` is the square the geometry is drawn in (250, or 300 for the legend demo); `labels` are the marks over the pie (pie-label, -custom, -list); `legend` is HTML over its bottom. */
-export function pie(values: number[], names: string[], o: { inner: number; text?: RingText; title: string; labels?: 'line' | 'custom' | 'list'; legend?: { node: Node; rows: number } }): Node {
+export function pie(values: number[], names: string[], o: { inner: number; text?: RingText; title: string; labels?: 'line' | 'custom' | 'list'; legend?: { node: Node; rows: number }; /** the sector drawn 10 px out */ active?: number; /** a stacked pie: one ring per series, each [inner, outer] and its own values (the first is the pie's own `values` when absent) */ rings?: { values: number[]; inner: number; outer: number }[] }): Node {
   const size = 250
   // with a legend the chart box is 300 and the pie lies in what the legend leaves (290 wide, 238 high for two rows of items): centred at (150, 124), the rim 80% of half the shorter side. The pie is drawn as usual, in a 250 square that sits so that its middle is there.
   const rows = o.legend?.rows ?? 0
   const plotH = 290 - (12 + 16 * rows + 8 * Math.max(0, rows - 1))
   const outer = o.legend ? (Math.min(290, plotH) / 2) * 0.8 : pieOuter(size)
-  const spans = pieSpans(values)
-  const wedges = spans.flatMap((s, k) => [{ k, s }]).reverse().flatMap(({ k, s }) => wedge(`w${k}`, o.inner, outer, s.e, { series: k }, size))
-  const ring = still('ring', donut(size, values, o.inner, outer), short120(`${o.title}: ${values.map((v, i) => `${names[i] ?? i + 1} ${v}`).join(', ')}`), {}, size)
+  const rings = o.rings ?? [{ values, inner: o.inner, outer }]
+  const wedges = rings.flatMap((rg, r) => pieSpans(rg.values).flatMap((s, k) => [{ k, s }]).reverse().flatMap(({ k, s }) => wedge(r ? `w${r}x${k}` : `w${k}`, rg.inner, rg.outer + (o.active === k && r === 0 ? 10 : 0), s.e, { series: k }, size)))
+  const ring = still('ring', rings.flatMap((rg, r) => donut(size, rg.values, rg.inner, rg.outer, { ...(o.active !== undefined && r === 0 ? { active: o.active } : {}) })), short120(`${o.title}: ${values.map((v, i) => `${names[i] ?? i + 1} ${v}`).join(', ')}`), {}, size)
   const marks = o.text ?? []
   const text = marks.length ? [{ ...still('text', [], '', {}, size), props: { geometry: { type: 'scene', view: [size, size] }, marks } } as Node] : []
   const lab = o.labels ? pieLabels(values, size, o.labels, o.labels === 'list' ? names.map((n) => n[0].toUpperCase() + n.slice(1)) : values.map((v) => String(v)), outer) : undefined

@@ -1,11 +1,14 @@
 import type { Color, Node, StateDecl } from '@culmjs/core'
 import { c } from '../palette.ts'
-import { pct, px, text } from './chart-parts.ts'
+import { iconNode, pct, px, text } from './chart-parts.ts'
+import type { IconName } from './icon-shape.ts'
 
 // ChartTooltipContent (ui/chart.tsx): `grid min-w-[8rem] gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl`, a label in font-medium and a row per series (an indicator, the name in muted-foreground, the value in font-mono font-medium). The panel is HTML; the hover is core states, kept in this one place (`hoverLayer`): the next core pack may open a layer on hover, and then only `hoverLayer` changes.
 
-export type Row = { colour: Color; name: string; value: string }
-export type Tip = { label?: string; rows: Row[]; indicator?: 'dot' | 'line' | 'dashed' | 'none' }
+/** `icon`: the series' own icon in place of its indicator (ui/chart.tsx: `itemConfig.icon` wins over `hideIndicator`), 10 px, muted */
+export type Row = { colour: Color; name: string; value: string; icon?: IconName }
+/** `format`: a demo's own `formatter` (tooltip-formatter: the name over `min-w-[130px]` and the value with its `unit`; tooltip-advanced: a coloured square, the name, the value and unit, and under the last row a total with a rule over it); `width`: a `className` width on the panel (advanced: 180 px) */
+export type Tip = { label?: string; rows: Row[]; indicator?: 'dot' | 'line' | 'dashed' | 'none'; format?: { kind: 'plain' | 'total'; unit: string; total?: string }; width?: number }
 
 // the value is `tabular-nums` in ui/chart.tsx and core has no style for it: the box is measured on untabulated digits (5.5 px at 12 px) and the ink is drawn on tabulated ones (7.23), so the value's box is its drawn width, 7.23 px a digit
 const line = (id: string, words: string, base: Record<string, unknown>): Node => text(id, 'p', words, { size: 12, lineHeight: 1, margin: 0, nowrap: true, ...base })
@@ -13,7 +16,7 @@ const line = (id: string, words: string, base: Record<string, unknown>): Node =>
 /** One series' row: `flex w-full gap-2` of an indicator, the name (growing) and the value. A single series with an indicator other than the dot nests the label in the row, as ui/chart.tsx does (`nestLabel`). Flat (no inner row) so that a chart stays under core's 12 levels of nesting. */
 function row(id: string, r: Row, o: { indicator: NonNullable<Tip['indicator']>; nest?: string }): Node {
   const dot = o.indicator === 'dot'
-  const mark: Node[] = o.indicator === 'none' ? [] : [{
+  const mark: Node[] = r.icon ? [iconNode(`${id}m`, r.icon, 10, c('muted-foreground'))] : o.indicator === 'none' ? [] : [{
     id: `${id}m`,
     kind: 'box',
     name: 'Indicator',
@@ -34,6 +37,33 @@ function row(id: string, r: Row, o: { indicator: NonNullable<Tip['indicator']>; 
   }
 }
 
+/** The value and its unit (`flex items-baseline gap-0.5 font-mono`: the number medium, the unit normal and muted, 12 px each; text-xs's 16 px line). Two texts of the width their tabulated digits draw (7.23 px a character), in a row of its own width (a row shrinks what has none under the name): a panel inside the hover layer stays inside core's 12 levels of nesting only at three levels under it. */
+const valueUnit = (id: string, value: string, unit: string): Node => ({
+  id,
+  kind: 'row',
+  name: 'Value and unit',
+  slot: {},
+  style: { base: { align: 'baseline', gap: 2, width: px(+(7.23 * (value.length + unit.length) + 2).toFixed(2)) }, phone: { direction: 'row' } },
+  children: [
+    line(`${id}v`, value, { weight: 500, font: 'sys:mono', color: c('foreground'), lineHeight: 16 / 12, width: px(+(7.23 * value.length).toFixed(2)) }),
+    // the unit is in the value's mono face too (`font-mono` on the wrapper; its own `font-normal`)
+    line(`${id}u`, unit, { font: 'sys:mono', color: c('muted-foreground'), lineHeight: 16 / 12, width: px(+(7.23 * unit.length).toFixed(2)) }),
+  ],
+})
+
+/** The rows of a demo's own formatter (`tip.format`). */
+function formatted(id: string, tip: Tip): Node[] {
+  const f = tip.format!
+  const rows = tip.rows.map((r, i): Node => {
+    // plain: `min-w-[130px]` over the name (muted) and the value; advanced: a square, the name (the tooltip's own colour: the demo sets none) and the value
+    if (f.kind === 'plain') return { id: `${id}r${i}`, kind: 'row', name: 'Row', slot: {}, style: { base: { width: 'fill', minWidth: px(130), gap: 8, align: 'center' }, phone: { direction: 'row' } }, children: [line(`${id}n${i}`, r.name, { color: c('muted-foreground'), width: 'fill', lineHeight: 16 / 12 }), valueUnit(`${id}q${i}`, r.value, f.unit)] }
+    return { id: `${id}r${i}`, kind: 'row', name: 'Row', slot: {}, style: { base: { width: 'fill', gap: 8, align: 'center' }, phone: { direction: 'row' } }, children: [{ id: `${id}m${i}`, kind: 'box', name: 'Indicator', slot: {}, style: { base: { radius: 2, width: px(10), height: px(10), bg: r.colour } } }, line(`${id}n${i}`, r.name, { width: 'fill', lineHeight: 16 / 12 }), valueUnit(`${id}q${i}`, r.value, f.unit)] }
+  })
+  if (f.total === undefined) return rows
+  // the total wraps to a line of its own under the last row (`basis-full`, `mt-1.5 border-t pt-1.5`): 8 px of the wrap's gap and 6 of margin under the row, 6 of which the panel's own gap gives
+  return [...rows, { id: `${id}tt`, kind: 'row', name: 'Total', slot: {}, style: { base: { width: 'fill', gap: 8, align: 'center', margin: [8, 0, 0, 0], padding: [6, 0, 0, 0], border: { width: 1, color: c('border'), sides: ['top'] } }, phone: { direction: 'row' } }, children: [line(`${id}tl`, 'Total', { weight: 500, width: 'fill', lineHeight: 16 / 12 }), valueUnit(`${id}tq`, f.total, f.unit)] }]
+}
+
 /** The panel: `id` prefixes every node id. It carries no position (the hover layer wraps it in a box that does), so that the panels of one chart share one css rule: the wrapper's position is the only thing that differs. */
 export function panel(id: string, tip: Tip): Node {
   const indicator = tip.indicator ?? 'dot'
@@ -45,7 +75,7 @@ export function panel(id: string, tip: Tip): Node {
     slot: {},
     style: {
       base: {
-        width: 'fit',
+        width: tip.width ? px(tip.width) : 'fit',
         minWidth: px(128),
         padding: [6, 10, 6, 10],
         gap: 6,
@@ -55,10 +85,12 @@ export function panel(id: string, tip: Tip): Node {
         shadow: [{ x: 0, y: 20, blur: 25, spread: -5, color: '#0000001a' }, { x: 0, y: 8, blur: 10, spread: -6, color: '#0000001a' }],
       },
     },
-    children: [
-      ...(tip.label && !nest ? [line(`${id}t`, tip.label, { weight: 500, lineHeight: 16 / 12 })] : []),
-      ...tip.rows.map((r, i) => row(`${id}r${i}`, r, { indicator, ...(nest ? { nest: tip.label } : {}) })),
-    ],
+    children: tip.format
+      ? formatted(id, tip)
+      : [
+          ...(tip.label && !nest ? [line(`${id}t`, tip.label, { weight: 500, lineHeight: 16 / 12 })] : []),
+          ...tip.rows.map((r, i) => row(`${id}r${i}`, r, { indicator, ...(nest ? { nest: tip.label } : {}) })),
+        ],
   }
 }
 
@@ -108,6 +140,6 @@ export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands';
   const frac = o.mode === 'points' ? d / Math.max(1, o.n - 1) : (d + 0.5) / o.n
   const place = at(frac, o.place, 0)
   const own = panel(`${o.id}d`, o.tips[d])
-  const floating = { ...own, style: { base: { ...(own.style!.base as object), ...(place.base as object), width: 'fit' as const, hidden: true }, atWidth: place.atWidth, when: [{ state: 'idle', is: 'on', decl: { hidden: false } }] } } as Node
+  const floating = { ...own, style: { base: { ...(own.style!.base as object), ...(place.base as object), width: o.tips[d].width ? px(o.tips[d].width!) : ('fit' as const), hidden: true }, atWidth: place.atWidth, when: [{ state: 'idle', is: 'on', decl: { hidden: false } }] } } as Node
   return { columns: [row], floating: [floating], state: [{ name: 'idle', values: 'on-off', initial: 'on' }] }
 }

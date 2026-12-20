@@ -28,7 +28,7 @@ export const serialise = (d: ChartData): string => d.labels.map((l, i) => [l, ..
 /** What the guide says of the setting, one sentence for every chart. */
 export const DATA_RULE = 'One row per line: label, then a number per series, separated by commas (no thousands separator: `1,200` is two values). A value that is not a number, or is negative, counts as 0; a line with no number is skipped; rows and series over what the chart can draw are cut and missing ones padded with 0. The setting reads back what was understood.'
 
-export function parseData(text: string, type: ChartType, fallback: ChartData, signed = false): { data: ChartData; text: string; notes: string[] } {
+export function parseData(text: string, type: ChartType, fallback: ChartData, signed = false, seriesOf?: number): { data: ChartData; text: string; notes: string[] } {
   const lim = LIMITS[type]
   const notes: string[] = []
   const rows: { label: string; cells: number[]; numeric: number }[] = []
@@ -50,7 +50,7 @@ export function parseData(text: string, type: ChartType, fallback: ChartData, si
   if (kept.length < rows.length) notes.push(`${rows.length - kept.length} line(s) with no number skipped`)
   if (!kept.length) return { data: fallback, text: serialise(fallback), notes: ['nothing usable: the chart keeps its own data'] }
   if (kept.length > lim.max) { notes.push(`rows cut to ${lim.max}`); kept = kept.slice(0, lim.max) }
-  const series = Math.min(lim.series, Math.max(...kept.map((r) => r.cells.length)))
+  const series = Math.min(seriesOf ?? lim.series, Math.max(...kept.map((r) => r.cells.length)))
   const labels = kept.map((r, i) => r.label || String(i + 1))
   const values = Array.from({ length: series }, (_, k) => kept.map((r) => r.cells[k] ?? 0))
   while (labels.length < lim.min) { labels.push(String(labels.length + 1)); values.forEach((v) => v.push(0)) } // numbered, so that what is read back is read again the same

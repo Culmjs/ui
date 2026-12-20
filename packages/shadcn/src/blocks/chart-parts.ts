@@ -3,6 +3,7 @@ import { c, CHART_AXIS, CHART_GREY } from '../palette.ts'
 import { cardValues } from '../styles/card.ts'
 import type { Ink, Prim } from './chart-geometry.ts'
 import type { ChartData } from './chart-data.ts'
+import { LUCIDE, type IconName } from './icon-shape.ts'
 
 // shadcn charts (new-york-v4/charts/*.tsx + ui/chart.tsx at c666d3cf): recharts drawn at build and edit time. The geometry is chart-geometry.ts (checked number by number against the svg the live site draws); this file is the card, the shape marks and the `data` setting that re-runs the geometry (a SettingFn: the block's shape is computed from the data, not stored as a picture).
 // Pilot (task-w3-charts-pilot.md). Colours: the five chart colours are palette-less here (the palette is full and is not changed by the pilot): the site's own blue ramp as hex, which is the same in light and dark on the site. `CHART` is what themes.ts's chart-1..5 become when the palette holds them (SOURCE.md gap theme-chart-sidebar).
@@ -54,29 +55,8 @@ export function marks(prims: Prim[]): SceneMark[] {
 
 export const text = (id: string, level: string, words: string, base: Record<string, unknown>): Node => ({ id, kind: 'text', name: id[0].toUpperCase() + id.slice(1), slot: {}, props: { level, runs: [{ text: words }] }, style: { base } })
 
-/** A polyline stroked `w` wide with round caps and joins, as one filled path (a shape's own stroke has butt caps and miter joins, where lucide's icons are round): a quad per segment and a disc per vertex, all wound the same way so the nonzero fill is their union. */
-export function capsules(polys: [number, number][][], w: number): string {
-  const r = w / 2
-  const f = (n: number) => String(+n.toFixed(3))
-  let d = ''
-  for (const pts of polys) {
-    for (let i = 0; i < pts.length - 1; i++) {
-      const [x0, y0] = pts[i]
-      const [x1, y1] = pts[i + 1]
-      const len = Math.hypot(x1 - x0, y1 - y0)
-      const nx = ((y1 - y0) / len) * r
-      const ny = (-(x1 - x0) / len) * r
-      const q = [[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]]
-      const area = q.reduce((a, [x, y], k) => a + (x * q[(k + 1) % 4][1] - q[(k + 1) % 4][0] * y), 0)
-      if (area > 0) q.reverse() // anticlockwise on screen, as the discs below
-      d += `M${q.map(([x, y]) => `${f(x)},${f(y)}`).join('L')}Z`
-    }
-    for (const [x, y] of pts) d += `M${f(x - r)},${f(y)}A${r},${r},0,1,0,${f(x + r)},${f(y)}A${r},${r},0,1,0,${f(x - r)},${f(y)}Z`
-  }
-  return d
-}
-/** lucide's trending-up (stroke 2, round) as a 16 px shape. */
-const TRENDING = capsules([[[16, 7], [22, 7], [22, 13]], [[22, 7], [13.5, 15.5], [8.5, 10.5], [2, 17]]], 2)
+/** lucide's trending-up (stroke 2, round) as a 16 px shape: the table's outline. */
+const TRENDING = LUCIDE['trending-up'].d
 export const trending: Node = {
   id: 'trend',
   kind: 'shape',
@@ -85,6 +65,16 @@ export const trending: Node = {
   props: { geometry: { type: 'scene', view: [24, 24] }, marks: [{ path: TRENDING, fill: c('foreground') }], label: 'Trending up' },
   style: { base: { width: px(16), height: px(16) } },
 }
+
+/** A lucide icon from the table as a `size` px shape: stroked (2 of 24) or, where the table holds its outline, filled; `extra` marks go on top (a disc inside a ring). */
+export const iconNode = (id: string, name: IconName, size: number, colour: Color, extra: SceneMark[] = []): Node => ({
+  id,
+  kind: 'shape',
+  name: `Icon ${name}`,
+  slot: {},
+  props: { geometry: { type: 'scene', view: [24, 24] }, marks: [{ path: LUCIDE[name].d, ...('filled' in LUCIDE[name] ? { fill: colour } : { fill: 'none', stroke: { color: colour, width: 2 } }) }, ...extra], label: name },
+  style: { base: { width: px(size), height: px(size) } },
+})
 
 export type CardText = { title: string; description: string; line1: string; line2: string }
 
@@ -179,7 +169,7 @@ export const dataTable = (d: ChartData, names: string[], hidden: boolean): Node 
 export const tableSetting: Setting = { key: 'table', label: 'Data table', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['datatable'] }] }
 
 /** recharts' legend (ui/chart.tsx `ChartLegendContent`): a wrapper 5 px in from the chart's edges at its bottom (the wrapper is `bottom: 5px; left: 5px; width: chart - 10`), a `flex items-center justify-center pt-3` row of the items, each a 8 px dot (radius 2) and the name 12 px, 6 px apart; `basis` is the demos' `*:basis-1/4` (a percent of the row), `lift` their `-translate-y-2`, `gap` their `gap-2`. */
-export function legend(names: string[], colours: readonly Color[], o: { basis?: number; lift?: number; gap?: number; edge?: number; sides?: number } = {}): Node {
+export function legend(names: string[], colours: readonly Color[], o: { basis?: number; lift?: number; gap?: number; edge?: number; sides?: number; /** each series' icon in place of its key (ChartLegendContent: 12 px, muted) */ icons?: IconName[] } = {}): Node {
   const edge = o.edge ?? 5
   const sides = o.sides ?? edge
   const item = (i: number): Node => ({
@@ -188,7 +178,7 @@ export function legend(names: string[], colours: readonly Color[], o: { basis?: 
     name: 'Legend item',
     slot: {},
     style: { base: { align: 'center', gap: 6, ...(o.basis ? { width: pct(o.basis), justify: 'center' as const } : {}) }, phone: { direction: 'row' } },
-    children: [{ id: `lg${i}d`, kind: 'box', name: 'Key', slot: {}, style: { base: { width: px(8), height: px(8), radius: 2, bg: colours[i % colours.length] } } }, text(`lg${i}t`, 'p', names[i], { size: 12, lineHeight: 16 / 12, margin: 0 })],
+    children: [o.icons?.[i] ? iconNode(`lg${i}d`, o.icons[i], 12, c('muted-foreground')) : { id: `lg${i}d`, kind: 'box', name: 'Key', slot: {}, style: { base: { width: px(8), height: px(8), radius: 2, bg: colours[i % colours.length] } } }, text(`lg${i}t`, 'p', names[i], { size: 12, lineHeight: 16 / 12, margin: 0 })],
   })
   return {
     id: 'legend',

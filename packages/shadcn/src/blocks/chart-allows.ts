@@ -4,6 +4,38 @@ import type { Plugin } from '@culmjs/core'
 type Allow = NonNullable<Plugin['allow']>[number]
 
 const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' | 'raw-colour', string[]>>> = {
+  'shadcn.chart-pie-stacked': {
+    'overlap': ['ring', 'w0uc', 'w1uc', 'w1x0uc', 'w1x1uc', 'w1x2lc', 'w1x2uc', 'w1x3lc', 'w1x3uc', 'w1x4lc', 'w1x4uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges'],
+  },
+  'shadcn.chart-pie-donut-active': {
+    'overlap': ['ring', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges'],
+  },
+  'shadcn.chart-tooltip-icons': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hd', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4'],
+    'overlap': ['hd', 'plotlb', 'plotov', 'plotpl'],
+  },
+  'shadcn.chart-tooltip-formatter': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hd'],
+    'overlap': ['hd', 'plotov', 'plotpl'],
+  },
+  'shadcn.chart-tooltip-advanced': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hd'],
+    'overlap': ['hd', 'plotov', 'plotpl'],
+  },
+  'shadcn.chart-line-dots-custom': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hrw', 'plote0', 'plote1', 'plote2', 'plote3', 'plote4', 'plote5', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overlap': ['plotgr', 'plotov', 'plotpl'],
+    'raw-colour': ['plote0', 'plote1', 'plote2', 'plote3', 'plote4', 'plote5'],
+  },
+  'shadcn.chart-area-icons': {
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
+    'overlap': ['legend', 'plotf', 'plotgr', 'plotk0', 'plotlb', 'plotov', 'plotpl'],
+  },
   'shadcn.chart-area-axes': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5', 'plotyt0', 'plotyt1', 'plotyt2'],
     'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
@@ -45,7 +77,7 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
     'overlap': ['plotf', 'plotgr', 'plotk0', 'plotov', 'plotpl'],
   },
   'shadcn.chart-bar-active': {
-    'contrast': ['plott0', 'plott2', 'plott4'],
+    'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4'],
     'overlap': ['plotgr', 'plotov', 'plotpl'],
   },
   'shadcn.chart-bar-default': {

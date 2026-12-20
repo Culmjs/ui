@@ -23,6 +23,11 @@ export const KINDS: Record<string, Kind> = {
   'area-stacked': { block: 'shadcn.chart-area-stacked', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
   'line-multiple': { block: 'shadcn.chart-line-multiple', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
   'area-legend': { block: 'shadcn.chart-area-legend', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
+  'area-icons': { block: 'shadcn.chart-area-icons', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
+  'line-dots-custom': { block: 'shadcn.chart-line-dots-custom', look: 'default', labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], margin: 12, mode: 'points', grid: true },
+  'tooltip-icons': { block: 'shadcn.chart-tooltip-icons', look: 'default', labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'], margin: 5, mode: 'bands', grid: false },
+  'tooltip-formatter': { block: 'shadcn.chart-tooltip-formatter', look: 'default', labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'], margin: 5, mode: 'bands', grid: false },
+  'tooltip-advanced': { block: 'shadcn.chart-tooltip-advanced', look: 'default', labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'], margin: 5, mode: 'bands', grid: false },
   tooltip: { block: 'shadcn.chart-tooltip-default', look: 'default', labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'], margin: 5, mode: 'bands', grid: false },
 }
 

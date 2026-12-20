@@ -44,6 +44,27 @@ test('tooltip-default: the defaultIndex tooltip is open at rest; the pointer mov
   })
 })
 
+// round 6: the three tooltip demos (the tooltip-default chart with another content): each has its defaultIndex tooltip at rest, the pointer moves it, leaving brings it back, and the content is the demo's own (icons, a formatter with a unit, a formatter with a total)
+test('tooltip-icons, -formatter and -advanced: the default tooltip at rest, the pointer moves it, each with its own content', { timeout: 240_000 }, async () => {
+  for (const [block, rest, moved] of [
+    ['shadcn.chart-tooltip-icons', /^Running380Swimming420$/, /^Running140Swimming550$/],
+    ['shadcn.chart-tooltip-formatter', /^Running380kcalSwimming420kcal$/, /^Running140kcalSwimming550kcal$/],
+    ['shadcn.chart-tooltip-advanced', /^Running380kcalSwimming420kcalTotal800kcal$/, /^Running140kcalSwimming550kcalTotal690kcal$/],
+  ] as const) {
+    await withChart(block, undefined, async (hover, showing, away) => {
+      const r = await showing()
+      assert.equal(r.length, 1, `${block}: one tooltip at rest`)
+      assert.match(r[0], rest, block)
+      await hover(3, 6, 5, 'bands')
+      const m = await showing()
+      assert.equal(m.length, 1, `${block}: one tooltip at a time`)
+      assert.match(m[0], moved, block)
+      await away()
+      assert.match((await showing())[0], rest, `${block}: back at rest`)
+    })
+  }
+})
+
 test('area: no tooltip at rest, the one of the column under the pointer on hover', { timeout: 120_000 }, async () => {
   await withChart('shadcn.chart-area-default', undefined, async (hover, showing, away) => {
     assert.deepEqual(await showing(), [])
@@ -78,6 +99,8 @@ test('new charts: a stacked area, a legend bar, a bar of colours, a curve and a 
     ['shadcn.chart-line-multiple', 6, 12, 4, 'points', /May.*Desktop.*209.*Mobile.*130/],
     ['shadcn.chart-bar-negative', 6, 5, 2, 'bands', /-207/],
     ['shadcn.chart-line-dots-colors', 5, 24, 1, 'points', /200/],
+    ['shadcn.chart-area-icons', 6, 12, 2, 'points', /Mobile.*120.*Desktop.*237/],
+    ['shadcn.chart-line-dots-custom', 6, 12, 2, 'points', /237/],
   ]
   for (const [block, n, margin, i, mode, re] of cases) {
     await withChart(block, undefined, async (hover, showing, away) => {

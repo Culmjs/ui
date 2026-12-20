@@ -100,6 +100,13 @@ A surface takes a block when its profile lists the kinds the block needs and the
 | `shadcn.chart-bar-mixed` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-horizontal` |
 | `shadcn.chart-bar-label-custom` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-horizontal` |
 | `shadcn.chart-area-axes` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-area-icons` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-line-dots-custom` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
+| `shadcn.chart-pie-donut-active` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-pie-stacked` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
+| `shadcn.chart-tooltip-advanced` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-tooltip-position` |
+| `shadcn.chart-tooltip-formatter` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-tooltip-position` |
+| `shadcn.chart-tooltip-icons` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-tooltip-position` |
 | `shadcn.chart-pie-separator-none` | `default` | site only | not exact yet: `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch`, `chart-hover-polar` |
 | `shadcn.chart-bar-label` | `default` | site only | not exact yet: `chart-label-contrast`, `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
 | `shadcn.chart-line-label` | `default` | site only | not exact yet: `chart-label-contrast`, `chart-keyboard`, `chart-icon-caps`, `chart-stroke-stretch` |
