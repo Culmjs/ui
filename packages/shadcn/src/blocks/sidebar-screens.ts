@@ -178,7 +178,7 @@ export function sidebar03Kit(style: StyleName): BlockDef {
     guide: '',
     header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Documentation', sub: 'v1.0.0', logo: 'gallery-vertical-end', link: true, chevrons: false, kind: 'offcanvas' })] } as Node],
     groups: [{ key: 'nav', items: [...NAV, ['Community', ['Contribution Guide']] as [string, string[]]].map(([t, items]) => ({ key: t, label: t, bold: true, items: [], sub: items.map((s) => ({ key: s, label: s, current: s === 'Data Fetching' })) })) as never }],
-    bar: { h: 64, px: 12, border: true, ml: 0, crumbs: true },
+    bar: { h: 64, px: 12, border: true, ml: 0, crumbs: true, sepTop: 17.5 },
     inset: [placeholders()],
     settings: [word('headerTitle', 'Header title', both('docb', 'props.label')), word('headerSub', 'Header second line', both('doct2', 'props.runs')), address('headerLink', 'Header address', both('docb', 'props.link'))],
   }
@@ -203,7 +203,7 @@ export function sidebar07Kit(style: StyleName): BlockDef {
     variant: 'sidebar',
     collapsible: 'icon',
     guide: '',
-    bar: { h: 64, hClosed: 48, px: 16, border: false, ml: -4, crumbs: true },
+    bar: { h: 64, hClosed: 48, px: 16, border: false, ml: -4, crumbs: true, sepTop: 18 },
     header: (pre) => {
       const sw = p.lg(pre, { id: 'team', title: 'Acme Inc', sub: 'Enterprise', logo: 'gallery-vertical-end', opens: `${pre}tmenu`, chevrons: true, kind: 'icon', small: true, tight: true })
       sw.children!.push(p.panel(`${pre}tmenu`, [{ t: 'label', text: 'Teams', muted: true }, ...teams.map(([n, , i]) => ({ t: 'item', text: n, box: i, shortcut: `⌘${teams.findIndex((x) => x[0] === n) + 1}` }) as Row), { t: 'sep' }, { t: 'item', text: 'Add team', box: 'plus', boxSize: 16, strong: true } as Row], { side: 'right', align: 'start', width: 'button', minWidth: 224, offset: 4 }))
@@ -239,8 +239,8 @@ export function sidebar07Kit(style: StyleName): BlockDef {
 
 /** The css ceiling the screens over it say in their guide, README row and status: the weight test (`sidebar-weight.spec.ts`) checks each against the measured page, so that none can drift. */
 export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = {
-  'shadcn.sidebar-01': { limit: 22000 },
-  'shadcn.sidebar-07': { limit: 41000, tooltips: 51000 },
+  'shadcn.sidebar-01': { limit: 25000 },
+  'shadcn.sidebar-07': { limit: 44000, tooltips: 54000 },
 }
 const limitSentence = (id: string) => {
   const l = CSS_LIMITS[id]

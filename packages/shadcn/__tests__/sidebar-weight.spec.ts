@@ -32,9 +32,9 @@ const measure = (style: StyleName, id: string, look = 'default', wrappers = 0) =
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
   'shadcn.sidebar': [10822, 11173, 11183],
-  'shadcn.sidebar-01': [20630, 20977, 20673],
-  'shadcn.sidebar-03': [14699, 14941, 15012],
-  'shadcn.sidebar-07': [38932, 39157, 39443],
+  'shadcn.sidebar-01': [20630, 20994, 20690],
+  'shadcn.sidebar-03': [14699, 14961, 15032],
+  'shadcn.sidebar-07': [38932, 39175, 39461],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
   'shadcn.sidebar': { elements: 73, depth: 10 },
@@ -66,12 +66,12 @@ test('sidebar weight: the tooltips look of sidebar-07 costs about 2.8 KB a toolt
   assert.ok(tips > plain)
 })
 
-// the css ceiling a screen over it tells its author (guide, README row, status): `limits.css` = the largest of the three styles rounded up to 1,000, and 1,000 more; the guide's number is CSS_LIMITS
-test('sidebar weight: the limits.css each over-ceiling screen names is the measured page rounded up, plus 1,000, in every style', () => {
+// the css ceiling a screen over it tells its author (guide, README row, status): `limits.css` = the largest of the three styles the measured page plus 4,000 (room for the author's own page), rounded up to 1,000; the guide's number is CSS_LIMITS
+test('sidebar weight: the limits.css each over-ceiling screen names is the measured page plus 4,000 rounded up, in every style', () => {
   for (const [id, l] of Object.entries(CSS_LIMITS)) {
     const worst = (look: string) => Math.max(...(['new-york', 'nova', 'rhea'] as const).map((s) => measure(s, id, look).css))
-    assert.equal(l.limit, Math.ceil(worst('default') / 1000) * 1000 + 1000, id)
-    if (l.tooltips) assert.equal(l.tooltips, Math.ceil(worst('tooltips') / 1000) * 1000 + 1000, `${id} tooltips`)
+    assert.equal(l.limit, Math.ceil((worst('default') + 4000) / 1000) * 1000, id)
+    if (l.tooltips) assert.equal(l.tooltips, Math.ceil((worst('tooltips') + 4000) / 1000) * 1000, `${id} tooltips`)
     const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
     const row = readme.split('\n').find((r) => r.startsWith(`| \`${id}\``))!
     assert.ok(row.includes(`set limits.css to ${l.limit} in culm.json`), `${id}: the README row names ${l.limit}`)

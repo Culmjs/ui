@@ -56,7 +56,7 @@ export type Spec = {
   /** the inset's header and body */
   inset: Node[]
   /** the inset's header: its height (and the height while an icon sidebar is closed: sidebar-07's `group-has-data-[collapsible=icon]/sidebar-wrapper:h-12`), its side padding, the rule under it, the trigger's left margin, and whether it holds the separator and the breadcrumb */
-  bar?: { h: number; hClosed?: number; px: number; border: boolean; ml: number; crumbs: boolean }
+  bar?: { h: number; hClosed?: number; px: number; border: boolean; ml: number; crumbs: boolean; /** nova and rhea: the separator is `self-stretch` with a fixed height, so it sits at the top of its flex line: its distance from the top of the header (sidebar-01 0, -03 17.5, -07 18) */ sepTop?: number }
   /** draw the items' tooltips (the look `tooltips`): about 2.8 KB of css each */
   tips?: boolean
   /** the ids of the settings the screen adds */
@@ -374,7 +374,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
               ...(bar.hClosed ? { when: [{ ...off[0], decl: { height: px(bar.hClosed) } }] } : {}),
               phone: { direction: 'row' },
             } as never,
-            children: [...(spec.collapsible === 'none' ? [] : [wrap('trigw', 'Toggle', desk, false), wrap('mtrigw', 'Open', phone, true)]), ...(bar.crumbs ? [{ id: 'bsep', kind: 'box', name: 'Separator', slot: {}, style: { base: { width: px(1), height: px(16), bg: c('border'), margin: [0, 8, 0, 0] } } } as Node, crumbs] : [])],
+            children: [...(spec.collapsible === 'none' ? [] : [wrap('trigw', 'Toggle', desk, false), wrap('mtrigw', 'Open', phone, true)]), ...(bar.crumbs ? [{ id: 'bsep', kind: 'box', name: 'Separator', slot: style === 'new-york' ? {} : { align: 'start' }, style: { base: { width: px(1), height: px(16), bg: c('border'), margin: [style === 'new-york' ? 0 : bar.sepTop ?? 0, 8, 0, 0] } } } as Node, crumbs] : [])],
           },
           ...spec.inset,
         ],
