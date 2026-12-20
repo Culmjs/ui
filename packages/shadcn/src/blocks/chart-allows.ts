@@ -1,9 +1,16 @@
 // Generated from what `culm check` reads on every composition of every chart block (packages/shadcn/__browser__/chart-check.spec.ts, `CULM_FINDINGS=1`), pinned by check.spec.ts against the table in SOURCE.md (Check exceptions). One entry per (rule, block, part): the axis labels' contrast (3.1:1 in dark, shadcn's own #666), the first and last label's overflow past the chart, the layers that cover each other (the grid, the series, the hover columns are drawn in one box on purpose), and the literal chart colours (gap theme-chart-sidebar). The value labels over a grid line (contrast-chart-grid) are a gap: no entry.
 import type { Plugin } from '@culmjs/core'
+import { labelTextIds } from './chart-interactive.ts'
 
 type Allow = NonNullable<Plugin['allow']>[number]
 
 const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' | 'raw-colour', string[]>>> = {
+  // bar-interactive: the axis labels (contrast as everywhere, overflow of a label past the one band it is centred on), the grid under the series, and each button's tab laid over its total
+  'shadcn.chart-bar-interactive': {
+    'contrast': labelTextIds(),
+    'overflow': labelTextIds(),
+    'overlap': ['plotgr', 'plotpl', 't1', 't2', 'tot0', 'tot1'],
+  },
   'shadcn.chart-pie-stacked': {
     'overlap': ['ring', 'w0uc', 'w1uc', 'w1x0uc', 'w1x1uc', 'w1x2lc', 'w1x2uc', 'w1x3lc', 'w1x3uc', 'w1x4lc', 'w1x4uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges'],
   },

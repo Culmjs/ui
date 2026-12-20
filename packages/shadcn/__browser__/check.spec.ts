@@ -161,6 +161,6 @@ test('the allow list equals the measured list in SOURCE.md: one entry per (rule,
   const readKeys = (under: boolean) => [...read].filter(([, v]) => v.under === under).map(([k]) => k).sort()
   assert.deepEqual(readKeys(false), rowsWith(/^allowed$/), 'the findings check reads over their floor are not the allowed rows')
   assert.deepEqual(readKeys(true), rows.filter((r) => /^gap [\w-]+$/.test(r.status)).map(keyOf).sort(), 'the findings check reads under their floor are not the gap rows')
-  // the one part check does not read is the closed dialog's close X (a gap: no entry)
-  assert.deepEqual(rows.filter((r) => /not read/.test(r.status)).map((r) => `${keyOf(r)} ${r.status}`), ['tap-target shadcn.dialog close gap tap-floor, not read'])
+  // the one part check does not read is the closed dialog's close X (a gap: no entry); and the x labels of bar-interactive's other label rows (a row of labels is shown for a range of widths, and check's three cells see three of the seven: the others are allowed for a card of another width)
+  assert.deepEqual(rows.filter((r) => /not read/.test(r.status) && !(r.block === 'shadcn.chart-bar-interactive' && /^plot[1246]t\d+$/.test(r.part))).map((r) => `${keyOf(r)} ${r.status}`), ['tap-target shadcn.dialog close gap tap-floor, not read'])
 })

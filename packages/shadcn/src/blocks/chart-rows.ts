@@ -6,6 +6,8 @@ import { hbarChart } from './chart-horizontal.ts'
 import { centreText, pie, radarChart, radialChart } from './chart-polar.ts'
 import { CHART, body, card, legend, dataNode, dataOf, dataTable, describe, fromRuns, frame, has, named, tableSetting, type CardText } from './chart-parts.ts'
 import type { IconName } from './icon-shape.ts'
+import { interactiveCard, INTERACTIVE_DATA } from './chart-interactive.ts'
+import { chooseOf } from './style.ts'
 import { hoverLayer, type Place, type Tip } from './chart-tooltip.ts'
 
 // shadcn's charts, one block per demo with shadcn's name (`shadcn.chart-area-default`), from one table of rows and one `chartBlock(row)` (round 3). A demo is a row, a capture of the live site and a spec line. The `data` setting is a settings function of the same block, so a stacked or horizontal demo is never redrawn as a grouped one.
@@ -88,6 +90,7 @@ export const ROWS: Row[] = [
   { name: 'chart-tooltip-formatter', type: 'bar', card: { title: 'Tooltip - Formatter', description: 'Tooltip with custom formatter .' }, data: TIP, names: ['Running', 'Swimming'], tick: 'weekday', aria: 'Stacked bar chart of running and swimming', opts: { stacked: true, grid: false, defaultIndex: 1, hideLabel: true, format: 'plain', tipTop: [124.5, 22.5] } },
   { name: 'chart-tooltip-advanced', type: 'bar', card: { title: 'Tooltip - Advanced', description: 'Tooltip with custom formatter and total.' }, data: TIP, names: ['Running', 'Swimming'], tick: 'weekday', aria: 'Stacked bar chart of running and swimming', opts: { stacked: true, grid: false, defaultIndex: 1, hideLabel: true, format: 'total', tipWidth: 180, tipTop: [15.5, 5] } },
   { name: 'chart-area-axes', type: 'area', card: { title: 'Area Chart - Axes', description: 'Showing total visitors for the last 6 months', line1: FOOT.line1, line2: 'January - June 2024' }, footer: 'icon-centre', data: TWO, names: ['Desktop', 'Mobile'], tick: 'slice3', aria: 'Stacked area chart of desktop and mobile', opts: { stack: 'stack', areaOrder: [1, 0], tipOrder: [1, 0], yAxis: 3, margin: { t: 0, r: 12, b: 0, l: 40 } } },
+  { name: 'chart-bar-interactive', type: 'interactive', card: { title: 'Bar Chart - Interactive', description: 'Showing total visitors for the last 3 months' }, data: INTERACTIVE_DATA, names: ['Desktop', 'Mobile'], aria: 'Bar chart', opts: {} },
 ]
 
 const AREA_MARGIN = { t: 0, r: 12, b: 0, l: 12 }
@@ -159,18 +162,29 @@ const yTexts = (n: number, d: ChartData, stacked: boolean): string[] => {
 
 const SERIES = (row: Row) => row.names
 
-function tree(row: Row, d: ChartData, text: string, tableHidden = true): Node {
+function tree(row: Row, d: ChartData, text: string, tableHidden = true, was?: { title: string; description: string; active: number }): Node {
+  if (row.type === 'interactive') return interactiveCard({ title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, names: row.names, d, text, tableHidden, active: was?.active ?? 0 })
   const f = row.footer
   const t = { ...row.card, ...(f ? { line1: row.card.line1 ?? '', line2: row.card.line2 ?? '' } : {}) }
   return card(f ? (t as CardText) : { title: t.title, description: t.description }, [...chart(row, d), dataNode(text), dataTable(d, SERIES(row), tableHidden)], { centred: f === 'centre', top: f === 'icon-top', ...(row.headPad ? { headPad: row.headPad } : {}) })
 }
+
+/** A node of the card at any depth, by its local id (what a settings function reads of what the person set). */
+const deep = (n: Node, id: string): Node | undefined => (has(n, id) ? n : n.children?.map((c) => deep(c, id)).find(Boolean))
 
 /** What the setting rebuilds: every child of the card but its header and footer, from the data that was understood. */
 const dataFn = (row: Row, fallback: ChartData): SettingFn => ({
   read: dataOf,
   apply: (root, value) => {
     const { data, text } = parseData(fromRuns(value), row.type, fallback, !!row.opts?.signed, row.opts?.series)
-    const was = body(root).find((n) => has(n, 'datatable'))
+    const was = body(root).find((n) => has(n, 'datatable')) ?? deep(root, 'datatable')
+    if (row.type === 'interactive') {
+      // the title and description are the person's, the state is the series chosen at first: kept; the totals in the buttons, the drawings and the labels follow the data
+      const words = (id: string) => ((deep(root, id)?.props as { runs?: { text?: string }[] } | undefined)?.runs ?? []).map((r) => r.text ?? '').join('')
+      const rebuilt = tree(row, data, text, was ? !!was.style?.base?.hidden : true, { title: words('title'), description: words('description'), active: root.state?.[0]?.initial === 't2' ? 1 : 0 })
+      root.children = named(root, rebuilt.children!)
+      return root
+    }
     const rebuilt = tree(row, data, text, was ? !!was.style?.base?.hidden : true)
     const { head, foot } = frame(root)
     root.children = [...head, ...named(root, body(rebuilt)), ...foot]
@@ -178,7 +192,8 @@ const dataFn = (row: Row, fallback: ChartData): SettingFn => ({
   },
 })
 
-const guideOf = (row: Row) => `shadcn's ${row.name}. ${DATA_RULE}${row.opts?.signed ? ' This chart keeps negative values: bars go under the zero line.' : ''}`.slice(0, 500)
+const INTERACTIVE_GUIDE = "shadcn's chart-bar-interactive: Desktop and Mobile over up to 120 days. The two header buttons are tabs (arrow keys move, the chosen one is announced as selected) and choose which series the bars draw; `active` picks the first. One day a line: date, desktop, mobile (2024-04-01 reads Mar 31, as on the site; no thousands separator). No hover tooltip on the bars (gap chart-hover-long): every number is in the data table (setting `table`)."
+const guideOf = (row: Row) => (row.type === 'interactive' ? INTERACTIVE_GUIDE : `shadcn's ${row.name}. ${DATA_RULE}${row.opts?.signed ? ' This chart keeps negative values: bars go under the zero line.' : ''}`.slice(0, 500))
 
 export function chartBlock(row: Row): BlockDef {
   const fallback = parseData(row.data, row.type, { labels: ['A', 'B', 'C'], values: [[1, 2, 3]] }, !!row.opts?.signed, row.opts?.series).data
@@ -188,6 +203,7 @@ export function chartBlock(row: Row): BlockDef {
     { key: 'description', label: 'Description', type: 'text', actions: [{ do: 'set', path: 'description.props.runs' }] },
     { key: 'data', label: `Data (${LIMITS[row.type].min}+ rows: label,value per line; 1,200 is two values)`, type: 'textarea', fn: `${id}.data` },
     tableSetting,
+    ...(row.type === 'interactive' ? [{ key: 'active', label: 'Series shown first', type: 'select' as const, options: [{ label: row.names[0], value: 'first' }, { label: row.names[1], value: 'second' }], actions: [{ do: 'choose' as const, options: chooseOf({ first: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't1' }] }, second: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't2' }] } }), default: 'first' }] }] : []),
   ]
   return { id, version: 1, name: row.card.title, category: 'content', guide: guideOf(row), looks: [{ id: 'default', name: 'Default', tree: tree(row, fallback, parseData(row.data, row.type, fallback, !!row.opts?.signed, row.opts?.series).text) }], settings }
 }

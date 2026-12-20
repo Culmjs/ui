@@ -15,8 +15,8 @@
   },
   "byStatus": {
    "have": 221,
-   "partial": 404,
-   "missing": 274,
+   "partial": 405,
+   "missing": 273,
    "not-applicable": 36
   },
   "byKindStatus": {
@@ -41,8 +41,8 @@
    },
    "chart": {
     "have": 33,
-    "missing": 22,
-    "partial": 15
+    "missing": 21,
+    "partial": 16
    },
    "theme": {
     "have": 24
@@ -20132,10 +20132,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-interactive",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn, drawn in, and the header buttons choose the series; no hover tooltip on its 91 bars (gap chart-hover-long)",
    "style": null
   },
   {

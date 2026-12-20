@@ -584,6 +584,7 @@ export const CHART_BUILT = {
   'chart-bar-mixed': { status: 'partial', note: 'drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)' },
   'chart-bar-label-custom': { status: 'partial', note: 'drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)' },
   'chart-area-axes': { status: 'have' },
+  'chart-bar-interactive': { status: 'partial', note: 'drawn, drawn in, and the header buttons choose the series; no hover tooltip on its 91 bars (gap chart-hover-long)' },
   'chart-pie-legend': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
   'chart-pie-label': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
   'chart-pie-label-custom': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },

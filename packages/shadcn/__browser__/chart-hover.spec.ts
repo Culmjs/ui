@@ -113,3 +113,5 @@ test('new charts: a stacked area, a legend bar, a bar of colours, a curve and a 
     })
   }
 })
+
+test.todo('gap chart-hover-long: the 90-point interactive demos (bar-interactive built) have no hover tooltip on a bar or a point: a panel for each of 91 points is a css class of its own, and the card is 10.4 KB of css already, of the page\'s 16,000 B; every number is in the data table and the guide says so. Core ask: a hover that picks a value and a bound text, one shared panel')

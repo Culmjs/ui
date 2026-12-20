@@ -1439,6 +1439,146 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | raw-colour | shadcn.chart-line-dots-custom | plote3 | allowed | chart colour |
 | raw-colour | shadcn.chart-line-dots-custom | plote4 | allowed | chart colour |
 | raw-colour | shadcn.chart-line-dots-custom | plote5 | allowed | chart colour |
+| contrast | shadcn.chart-bar-interactive | plot0t17 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot0t41 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot0t64 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot0t90 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot1t15 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot1t33 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot1t52 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot1t70 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot1t90 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot2t1 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot2t14 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot2t29 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot2t44 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot2t59 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot2t74 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot2t90 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot3t1 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot3t11 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot3t22 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot3t33 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot3t44 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot3t56 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot3t67 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot3t78 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot3t90 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot4t11 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot4t20 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot4t29 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot4t3 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot4t37 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot4t46 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot4t55 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot4t64 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot4t72 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot4t81 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot4t90 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t12 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t18 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t25 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t31 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t37 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t43 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t50 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t57 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t6 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t64 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t70 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t76 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t83 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot5t90 | allowed | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t1 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t11 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t16 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t22 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t28 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t34 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t39 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t45 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t51 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t57 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t6 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t62 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t67 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t72 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t78 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t84 | allowed, not read | 3.1:1 (dark) |
+| contrast | shadcn.chart-bar-interactive | plot6t90 | allowed, not read | 3.1:1 (dark) |
+| overflow | shadcn.chart-bar-interactive | plot0t17 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot0t41 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot0t64 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot0t90 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot1t15 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot1t33 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot1t52 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot1t70 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot1t90 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot2t1 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot2t14 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot2t29 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot2t44 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot2t59 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot2t74 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot2t90 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot3t1 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot3t11 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot3t22 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot3t33 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot3t44 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot3t56 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot3t67 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot3t78 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot3t90 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot4t11 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot4t20 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot4t29 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot4t3 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot4t37 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot4t46 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot4t55 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot4t64 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot4t72 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot4t81 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot4t90 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t12 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t18 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t25 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t31 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t37 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t43 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t50 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t57 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t6 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t64 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t70 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t76 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t83 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot5t90 | allowed | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t1 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t11 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t16 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t22 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t28 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t34 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t39 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t45 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t51 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t57 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t6 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t62 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t67 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t72 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t78 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t84 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overflow | shadcn.chart-bar-interactive | plot6t90 | allowed, not read | 8 to 16 px past its band (label wider than the band it is centred on) |
+| overlap | shadcn.chart-bar-interactive | plotgr | allowed | the grid under the series (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-interactive | plotpl | allowed | the grid under the series (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-bar-interactive | t1 | allowed | the tab laid over its total (the tab is the cell) |
+| overlap | shadcn.chart-bar-interactive | t2 | allowed | the tab laid over its total (the tab is the cell) |
+| overlap | shadcn.chart-bar-interactive | tot0 | allowed | the tab laid over its total (the tab is the cell) |
+| overlap | shadcn.chart-bar-interactive | tot1 | allowed | the tab laid over its total (the tab is the cell) |
 
 
 ## Charts
@@ -1648,7 +1788,9 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **chart-keyboard.** recharts' `accessibilityLayer` (arrow keys step through the points and announce them) has no equivalent: the chart is an image with a name and an optional data table (`table` setting). The hover tooltip is by pointer only; a hover column is a box, not a focusable control.
 - **chart-hover-polar.** A pie, radar or radial chart draws its tooltip on no hover: the sectors are wedges and a hover area is a rectangle. The tooltip of a chart with more than 30 points is drawn on no hover either (`chart-hover-long`, a state per point and 90 panels are over the css ceiling).
 - **chart-labels-small.** Under a card of about 280 px a cartesian chart's x labels overlap: recharts drops labels by their measured width (bar-active draws five from 280 px of card, four at 260, three at 240, two at 200, read live), the kit's label row is static and draws every label the chart has. Right at the nine designed widths (300 to 690 px of card, `chart-labels.spec.ts`). A fix is a hidden layer per label at each width, a different set at each (at 240 px recharts drops Chrome and Firefox, at 260 only Safari), so it is not free; the sibling of `chart-polar-small`.
-- **chart-hover-long.** The 90-point interactive demos have no hover tooltip: every panel is a css class of its own. Core ask: a hover that picks a value and a bound text, one shared panel.
+- **chart-hover-long.** The 90-point interactive demos (bar-interactive built; line, area and pie are not) have no hover tooltip on a bar or a point: every panel is a css class of its own (the card is 10.4 KB of css already, of the page's 16,000 B). Every number is in the data table (`table` setting), and the guide says so. Core ask: a hover that picks a value and a bound text, one shared panel.
+- **chart-interactive-morph.** On a click on the other series recharts moves each of the 91 bars from its old height to its new one over 400 ms (CSS `ease`) and changes the fill at once (read live: bar heights every frame at 1280 and 390 px). The kit swaps to the other series' panel, whose bars rise from the baseline over 400 ms on the same curve: core has no morph between two drawings. `test.todo` in `chart-interactive-motion.spec.ts`.
+- **chart-interactive-labels.** recharts thins the 91 x labels of bar-interactive by their measured width, so the set changes about every 60 px of card (`keptLabels` reproduces it at the 13 widths read live). The kit draws the set of seven widths (300, 390, 480, 640, 834, 1100 and 1280 px) in a row of its own (a column for each kept label, as wide as the bands up to it: 3 nodes a label, where a place for each of the 91 bands was 91 nodes a row; the widths of the spans are 2.9 KB of css) and shows the one at or below the card's width: exact at those seven, a sparser set between, and from 1230 px of chart one of 17 labels where recharts draws up to 19. The 91 labels as one row of texts hidden by width would be a css class for each pattern. `test.todo` in `chart-interactive-widths.spec.ts`.
 - **chart-icon-caps.** The trending-up icon is a filled outline of lucide's round-capped stroke (core has no such icon and a shape's stroke has butt caps): 12 to 18 px over in each chart's footer.
 - **chart-tooltip-position.** recharts places a tooltip from the pointer and keeps it inside the chart; the kit reads its place at the two widths the references were captured at (a tooltip with a label 38.5 and 8.5 px down, one without 124.5 and 30.5), draws it 10 px right of the active column at every width (exact below 345 px of content and at 398, within about a pixel between) and does not move it back inside the card: in a card under about 260 px the last tooltips leave its edge.
 - **chart-stroke-stretch.** A shape that stretches thickens its strokes (core has no non-scaling stroke): a curve is drawn at four widths and shown by `atWidth`, within about 20% of its 2 px from 250 to 900 px; the bars' 4 px corners stretch to about 9 px in a 900 px card. Core ask: `nonScalingStroke` on a shape. The dots of a line are circles of the same drawings, so a dot is an ellipse a little off a circle away from 398 px (about 16% at 340 px).

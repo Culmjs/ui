@@ -1,0 +1,40 @@
+// A manual probe, not a spec: chart-bar-interactive in WebKit (Safari's engine) through the `wk` tool (see webkit-chart-motion.mts). At 390, 834 and 1280 px (the card at that pixel width): the chart's width, the labels drawn, the first bar's left and width against what recharts drew (`interactive-widths.json`); a click on Mobile swaps the panels, flips aria-selected, and the shown panel's animation, paused at 200 ms, has moved; ArrowRight and Enter on the tabs choose by keyboard.
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { serveDir } from '@culmjs/ui-base'
+import { interactivePage } from './chart-interactive.ts'
+
+const WK = process.env.WK ?? 'wk'
+const dir = mkdtempSync(join(tmpdir(), 'wk-'))
+const LIVE = JSON.parse(readFileSync(new URL('../../base/gate/reference/charts/interactive-widths.json', import.meta.url), 'utf8')).widths as Record<string, { chart: number[]; bars: number[][]; ticks: unknown[] }>
+const run = async (srv: { port: number }, page: string, js: string) => {
+  writeFileSync(join(dir, 'probe.js'), js)
+  return (await promisify(execFile)(WK, [`http://127.0.0.1:${srv.port}/${page}`, join(dir, 'probe.js')], { timeout: 90_000 })).stdout.trim().split('\n').pop()!
+}
+const W = { 390: 390, 834: 834, 1280: 1280 }
+for (const w of Object.values(W)) writeFileSync(join(dir, `p${w}.html`), interactivePage('first', w))
+const srv = await serveDir(dir)
+const probe = `
+const ps = () => [...document.querySelectorAll('[role=tabpanel]')], tabs = () => [...document.querySelectorAll('[role=tab]')];
+const sel = () => tabs().map((t) => t.getAttribute('aria-selected')).join('/') + ' ' + ps().map((p) => getComputedStyle(p).display).join('/');
+const box = [...document.querySelectorAll('div')].filter((d) => getComputedStyle(d).height === '250px' && d.querySelector('svg')).at(-1), b = box.getBoundingClientRect();
+const svg = [...box.querySelectorAll('svg')].filter((s) => s.getBoundingClientRect().width > 0 && s.querySelector('path')).at(-1), sr = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+const m = svg.querySelector('path').getAttribute('d').match(/M([\\d.]+),[\\d.]+L([\\d.]+),/);
+const labels = [...box.querySelectorAll('p')].filter((e) => /^[A-Z][a-z]{2} \\d+$/.test(e.textContent) && e.getBoundingClientRect().width > 0).map((e) => e.textContent);
+const out = { ua: navigator.userAgent.slice(-24), chart: b.width, bar0: [sr.left - b.left + m[1] * sr.width / vb.width, (m[2] - m[1]) * sr.width / vb.width], labels: labels.length, start: sel() };
+tabs()[1].click();
+const an = ps()[1].getAnimations(); out.anims = an.length; an.forEach((a) => { a.pause(); a.currentTime = 200 }); out.at200 = getComputedStyle(ps()[1]).translate; out.afterClick = sel();
+an.forEach((a) => a.finish()); tabs()[0].focus(); tabs()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); out.arrow = sel();
+return JSON.stringify(out);`
+try {
+  for (const w of Object.values(W)) {
+    const j = JSON.parse(await run(srv, `p${w}.html`, probe))
+    const live = LIVE[String(w)]
+    console.log(`WEBKIT ${w}: ${j.ua} chart ${j.chart} (recharts ${live.chart[0]}), bar 0 at ${j.bar0.map((v: number) => v.toFixed(2)).join(' wide ')} (recharts ${live.bars[0].join(' wide ')}), ${j.labels} labels (recharts ${live.ticks.length}), ${j.anims} animations, translate at 200 ms ${j.at200}; ${j.start} -> click ${j.afterClick} -> ArrowRight ${j.arrow}`)
+  }
+} finally {
+  await srv.close()
+}

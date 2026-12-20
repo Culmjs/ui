@@ -1,6 +1,6 @@
 // The reference pages of the shadcn charts (new-york-v4/charts/*.tsx): the demo cards exactly as ui.shadcn.com drew them (React + recharts, read in a browser, `reference/charts/live-capture.json`), in the kit's neutral theme with the site's chart colours. recharts is not installed and never run: a page is the captured card, wrapped so the gate can load it at its three widths.
 // A cartesian chart re-lays out with its width, so the page holds both captured cards (a 448 px and a 342 px one) and shows the one that fits: the column is 448 px wide at most and the viewport less 48 px of page padding.
-// Usage: node --import tsx gate/build-chart-reference.ts
+// Usage: node --import tsx gate/build-chart-reference.ts [interactive]
 import { readFileSync, writeFileSync } from 'node:fs'
 import { buildReference } from './build-reference.ts'
 
@@ -40,7 +40,23 @@ export function chartPage(name: string): string {
 </main>`
 }
 
+/** The interactive bar chart (round 7): the card as wide as the viewport (the site's /view page has no padding), so the page holds the three captured cards (1280, 834 and 390 px) and shows the one the viewport is nearest, `state` being the series chosen. Between the widths a card is shown at the nearest, not re-laid out. */
+const interactive = JSON.parse(readFileSync(new URL('charts/interactive-capture.json', here), 'utf8')) as { cards: Record<string, { card: string }> }
+export function interactivePage(state: 'desktop' | 'mobile'): string {
+  const card = (w: number, hide: string) => `<div class="${hide}">${suffixIds(decode(interactive.cards[`${w}-${state}`].card), `-${w}`)}</div>`
+  return `<!-- chart-bar-interactive (${state}): shadcn-ui/ui apps/v4/registry/new-york-v4/charts/chart-bar-interactive.tsx as ui.shadcn.com renders it at 1280, 834 and 390 px (reference/charts/interactive-capture.json, SOURCE.md, Charts). -->
+<main>
+  <div class="flex flex-col">
+    <div class="w-full">
+      ${card(390, 'min-[600px]:hidden')}${card(834, 'max-[599px]:hidden min-[1060px]:hidden')}${card(1280, 'max-[1059px]:hidden')}
+    </div>
+  </div>
+</main>`
+}
+
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file://').href) {
-  for (const name of PILOTS) writeFileSync(new URL(`shadcn/${name}.html`, here), await buildReference(chartPage(name), theme + '\n' + CHART_COLOURS))
-  console.log(`wrote ${PILOTS.length} pages`)
+  const only = process.argv[2] === 'interactive' // the other pages are left as they are (Tailwind's output moves between installs)
+  if (!only) for (const name of PILOTS) writeFileSync(new URL(`shadcn/${name}.html`, here), await buildReference(chartPage(name), theme + '\n' + CHART_COLOURS))
+  for (const state of ['desktop', 'mobile'] as const) writeFileSync(new URL(`shadcn/chart-bar-interactive${state === 'mobile' ? '-mobile' : ''}.html`, here), await buildReference(interactivePage(state), theme + '\n' + CHART_COLOURS))
+  console.log(`wrote ${only ? 0 : PILOTS.length} + 2 pages`)
 }
