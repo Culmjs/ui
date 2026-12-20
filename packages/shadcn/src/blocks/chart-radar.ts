@@ -101,7 +101,7 @@ function radarLegend(names: string[], icons?: (keyof typeof LUCIDE)[]): Node {
 /** A radar chart: the grid and labels stay, the polygons and dots scale in from the centre. */
 export function radarVariant(labels: string[], series: number[][], o: RadarOpts & { title: string; names?: string[] }): Node {
   const p = radarParts(labels, series, o)
-  const grown = { ...layer('poly', p.polys, short120(`${o.title}: ${labels.map((l, i) => `${l} ${series.map((s) => s[i]).join('/')}`).join(', ')}`)), motion: play(easeSteps((q) => ({ scale: q }), MS, { plan: PLAN2 })) }
+  const grown = { ...layer('poly', p.polys, short120(`${o.title}: ${(o.names ?? []).slice(0, series.length).join(' and ')}, ${labels.length} axes. The numbers are in the data table after it.`)), motion: play(easeSteps((q) => ({ scale: q }), MS, { plan: PLAN2 })) }
   // the radius axis lies over the polygons (recharts' layer 500): its numbers, each turned 30 degrees about its own point
   const axis: Node[] = p.axis.length ? [{ ...layer('axis', [], ''), props: { geometry: { type: 'scene', view: [SIZE, SIZE] }, marks: p.axis.map((t) => ({ label: t.s, at: [n3(t.x), n3(t.y)], anchor: 'middle' as const, size: 12, fill: c('foreground'), rotate: [30, n3(t.x), n3(t.y)] as [number, number, number] })) } } as Node] : []
   return square('plot', 'Radar chart', [layer('grid', [...p.grid, ...p.labels], ''), grown, ...axis, ...(p.custom.length ? [{ id: 'cl', kind: 'box', name: 'Labels', slot: {}, style: { base: { ...fill, overflow: 'clip' } }, children: p.custom.flatMap(customLabel) } as Node] : []), ...(o.legend ? [radarLegend(o.names ?? labels, o.legend.icons)] : [])])

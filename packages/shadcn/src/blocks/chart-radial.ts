@@ -74,7 +74,7 @@ export const tickStep = (max: number, count: number): number => niceStep(max / (
 // ---- the nodes ----
 import type { Decl, Node, SceneMark } from '@culmjs/core'
 import { c } from '../palette.ts'
-import { px, short120 } from './chart-parts.ts'
+import { describeParts, px } from './chart-parts.ts'
 import type { Prim } from './chart-geometry.ts'
 import { play } from './chart-motion.ts'
 import { square, still, sweep, wedge } from './chart-polar.ts'
@@ -132,7 +132,7 @@ export function radialVariant(values: number[][], labels: string[], names: strin
     layers.push(still('grid', prims, ''))
   }
   if (o.track) layers.push(still('tracks', bars.map((b): Prim => ({ t: 'path', d: roundSector(125, b.r0, b.r1, start, Math.min(end, start + FULL), o.cr ?? 0), fill: 'track' })), ''))
-  const desc = short120(`${o.title}: ${v.map((x, i) => `${(o.stack ? names : labels)[i] ?? i + 1} ${x}`).join(', ')}`)
+  const desc = describeParts(o.title, v.length, o.stack ? 'stacked values' : 'bars')
   const ring = still('ring', bars.map((b, k): Prim => ({ t: 'path', d: roundSector(125, b.r0, b.r1, b.a0, b.a1, o.cr ?? 0), fill: colour(k) })), desc)
   // each bar grows as a wedge from east to its own sweep, turned to its start angle by a box
   const wedges = bars.flatMap((b, k) => {

@@ -9,7 +9,7 @@ import { radarVariant, type RadarOpts } from './chart-radar.ts'
 import { RADAR_ROWS } from './chart-radar-rows.ts'
 import { RADIAL_ROWS } from './chart-radial-rows.ts'
 import { radialVariant, type RadialVariant } from './chart-radial.ts'
-import { CHART, body, card, legend, dataNode, dataOf, dataTable, describe, fromRuns, frame, has, named, tableSetting, type CardText } from './chart-parts.ts'
+import { CHART, body, card, footNode, footOf, legend, dataNode, dataOf, dataTable, describe, fromRuns, frame, has, isSrOnly, named, tableFn, TABLE_FN, tableSetting, type CardText } from './chart-parts.ts'
 import type { IconName } from './icon-shape.ts'
 import { interactiveCard, INTERACTIVE_DATA } from './chart-interactive.ts'
 import { areaInteractiveCard, RANGES } from './chart-area-interactive.ts'
@@ -35,7 +35,7 @@ export type Row = {
   tick?: 'slice3' | 'weekday' | 'capital'
   /** the name a screen reader hears */
   aria: string
-  opts?: { /** an interactive card (header buttons choose the series, a Select the days) drawing bars, a line or areas */ interactive?: 'bar' | 'line' | 'area'; /** a demo's own tooltip formatter: values with `kcal`, and under the last row a total */ format?: 'plain' | 'total'; /** a width on the tooltip panel (px) */ tipWidth?: number; /** series a pie draws (pie-stacked: two rings) */ series?: number; /** the sector drawn 10 px out */ activeSector?: number; /** stacked pie: each series a ring [inner, outer] */ rings?: [number, number][]; icons?: IconName[]; dotIcon?: IconName; yAxis?: number; horizontal?: { margin: Margin; axisW: number; vgrid?: boolean; inside?: boolean }; signed?: boolean; pointColours?: boolean; active?: number; dotColours?: boolean; curve?: Curve; stack?: 'stack' | 'expand'; gradient?: boolean; areaOrder?: number[]; areaOpacity?: number[]; tipOrder?: number[]; noAxis?: boolean; colour?: number; labelNames?: boolean; size?: number; pieLabels?: 'line' | 'custom' | 'list'; legend?: boolean; dots?: boolean; stacked?: boolean; radius?: number; inner?: number; grid?: boolean; centreText?: string; margin?: Margin; valueLabels?: boolean; indicator?: 'dot' | 'line' | 'dashed' | 'none'; hideLabel?: boolean; hideIndicator?: boolean; /** the tooltip's label: a fixed text (`labelKey`) or the date as `toLocaleDateString` formats it (`labelFormatter`) */ label?: string | 'date-long'; defaultIndex?: number; /** where the tooltip sits (px from the chart box's top: wide, phone) */ tipTop?: [number, number]; noHover?: boolean; radar?: RadarOpts; radial?: RadialVariant }
+  opts?: { /** an interactive card (header buttons choose the series, a Select the days) drawing bars, a line or areas */ interactive?: 'bar' | 'line' | 'area'; /** a demo's own tooltip formatter: values with `kcal`, and under the last row a total */ format?: 'plain' | 'total'; /** the unit after each value and the name of the total's row (settings `unit`, `total`) */ unit?: string; totalLabel?: string; /** a width on the tooltip panel (px) */ tipWidth?: number; /** series a pie draws (pie-stacked: two rings) */ series?: number; /** the sector drawn 10 px out */ activeSector?: number; /** stacked pie: each series a ring [inner, outer] */ rings?: [number, number][]; icons?: IconName[]; dotIcon?: IconName; yAxis?: number; horizontal?: { margin: Margin; axisW: number; vgrid?: boolean; inside?: boolean }; signed?: boolean; pointColours?: boolean; active?: number; dotColours?: boolean; curve?: Curve; stack?: 'stack' | 'expand'; gradient?: boolean; areaOrder?: number[]; areaOpacity?: number[]; tipOrder?: number[]; noAxis?: boolean; colour?: number; labelNames?: boolean; size?: number; pieLabels?: 'line' | 'custom' | 'list'; legend?: boolean; dots?: boolean; stacked?: boolean; radius?: number; inner?: number; grid?: boolean; centreText?: string; margin?: Margin; valueLabels?: boolean; indicator?: 'dot' | 'line' | 'dashed' | 'none'; hideLabel?: boolean; hideIndicator?: boolean; /** the tooltip's label: a fixed text (`labelKey`) or the date as `toLocaleDateString` formats it (`labelFormatter`) */ label?: string | 'date-long'; defaultIndex?: number; /** where the tooltip sits (px from the chart box's top: wide, phone) */ tipTop?: [number, number]; noHover?: boolean; radar?: RadarOpts; radial?: RadialVariant }
 }
 
 const MONTHS = 'January,186\nFebruary,305\nMarch,237\nApril,73\nMay,209\nJune,214'
@@ -125,7 +125,7 @@ const tips = (row: Row, d: ChartData): Tip[] =>
   d.labels.map((l, i) => ({
     ...(row.opts?.hideLabel ? {} : { label: row.opts?.label === 'date-long' ? dateLong(l) : row.opts?.label ?? l }),
     indicator: row.opts?.hideIndicator ? 'none' : row.opts?.indicator ?? 'dot',
-    ...(row.opts?.format ? { format: { kind: row.opts.format, unit: 'kcal', ...(row.opts.format === 'total' ? { total: fmt(d.values.reduce((a, v) => a + v[i], 0)) } : {}) } } : {}),
+    ...(row.opts?.format ? { format: { kind: row.opts.format, unit: row.opts.unit ?? 'kcal', ...(row.opts.totalLabel ? { totalLabel: row.opts.totalLabel } : {}), ...(row.opts.format === 'total' ? { total: fmt(d.values.reduce((a, v) => a + v[i], 0)) } : {}) } } : {}),
     ...(row.opts?.tipWidth ? { width: row.opts.tipWidth } : {}),
     rows: order(row.opts?.tipOrder, d.values.length).map((k) => ({ colour: CHART[(row.opts?.pointColours || row.opts?.dotColours ? i : k + (row.opts?.colour ?? 0)) % CHART.length], name: row.names[k] ?? `Series ${k + 1}`, value: fmt(d.values[k][i]), ...(row.opts?.icons?.[k] ? { icon: row.opts.icons[k] } : {}) })),
   }))
@@ -205,7 +205,7 @@ function tree(given: Row, d: ChartData, text: string, tableHidden = true, was?: 
   if (row.type === 'interactive') return interactiveCard({ kind: row.opts?.interactive === 'line' ? 'line' : 'bar', title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, names: row.names, d, text, tableHidden, active: was?.active ?? 0 })
   const f = row.footer
   const t = { ...row.card, ...(f ? { line1: row.card.line1 ?? '', line2: row.card.line2 ?? '' } : {}) }
-  return card(f ? (t as CardText) : { title: t.title, description: t.description }, [...chart(row, d), dataNode(text), dataTable(d, SERIES(row), tableHidden)], { centred: f === 'centre', top: f === 'icon-top', ...(row.headPad ? { headPad: row.headPad } : {}), ...(row.footPad ? { footPad: row.footPad } : {}) })
+  return card(f ? (t as CardText) : { title: t.title, description: t.description }, [...chart(row, d), dataNode(text), ...(tipWords(row) ? [tipWordsNode(row)] : []), dataTable(d, SERIES(row), tableHidden)], { centred: f === 'centre', top: f === 'icon-top', ...(row.headPad ? { headPad: row.headPad } : {}), ...(row.footPad ? { footPad: row.footPad } : {}) })
 }
 
 /** A node of the card at any depth, by its local id (what a settings function reads of what the person set). */
@@ -217,7 +217,7 @@ function rebuild(row: Row, root: Node, data: ChartData, text: string): Node {
   if (row.type === 'interactive' || row.type === 'interactivepie') {
     // the title and description are the person's, the state is the series chosen at first: kept; the totals in the buttons, the drawings and the labels follow the data
     const words = (id: string) => ((deep(root, id)?.props as { runs?: { text?: string }[] } | undefined)?.runs ?? []).map((r) => r.text ?? '').join('')
-    const rebuilt = tree(row, data, text, was ? !!was.style?.base?.hidden : true, { title: words('title'), description: words('description'), active: row.opts?.interactive === 'area' ? Math.max(0, RANGES.findIndex((r) => r.key === root.state?.[0]?.initial)) : Number(String(root.state?.[0]?.initial).slice(1)) - (row.type === 'interactive' ? 1 : 0) })
+    const rebuilt = tree(row, data, text, was ? isSrOnly(was) : true, { title: words('title'), description: words('description'), active: row.opts?.interactive === 'area' ? Math.max(0, RANGES.findIndex((r) => r.key === root.state?.[0]?.initial)) : Number(String(root.state?.[0]?.initial).slice(1)) - (row.type === 'interactive' ? 1 : 0) })
     // the months are the data's: the state follows them, and a button that opens a layer names it by id
     const pre = root.id.includes('.') || root.id === 'root' ? '' : `${root.id}.`
     const walk = (nd: Node): Node => ({ ...nd, id: `${pre}${nd.id}`, ...(pre && nd.props && 'opens' in nd.props ? { props: { ...nd.props, opens: `${pre}${(nd.props as { opens: string }).opens}` } } : {}), ...(nd.children ? { children: nd.children.map(walk) } : {}) } as Node)
@@ -225,7 +225,7 @@ function rebuild(row: Row, root: Node, data: ChartData, text: string): Node {
     root.state = rebuilt.state
     return root
   }
-  const rebuilt = tree(row, data, text, was ? !!was.style?.base?.hidden : true)
+  const rebuilt = tree(row, data, text, was ? isSrOnly(was) : true)
   const { head, foot } = frame(root)
   root.children = [...head, ...named(root, body(rebuilt)), ...foot]
   return root
@@ -245,7 +245,43 @@ const dataFn = (row: Row): SettingFn => ({
   apply: (root, value) => {
     const r = readData(fromRuns(value), boundsOf(row), row.names)
     if (!r.ok) throw new Error(r.error)
-    return commit(row, root, r.data)
+    return commit(live(row, root), root, r.data)
+  },
+})
+
+/** The words of a tooltip that are the author's (the formatter's unit, the total's name, a fixed label): kept in a hidden node, so that a later change of the data draws them again. */
+const tipWords = (row: Row): boolean => !!row.opts?.format || (typeof row.opts?.label === 'string' && row.opts.label !== 'date-long')
+const tipWordsNode = (row: Row): Node => ({ id: 'tipwords', kind: 'text', name: 'Tooltip words', slot: {}, props: { level: 'p', runs: [{ text: JSON.stringify({ unit: row.opts?.unit ?? 'kcal', total: row.opts?.totalLabel ?? 'Total', label: row.opts?.label ?? '' }) }] }, style: { base: { hidden: true } } })
+/** The row with the tooltip words the card holds now (a setting may have changed them). */
+const live = (row: Row, root: Node): Row => {
+  if (!tipWords(row)) return row
+  const n = deep(root, 'tipwords')
+  if (!n) return row
+  try { const w = JSON.parse(((n.props as { runs: { text: string }[] }).runs[0]).text) as { unit: string; total: string; label: string }; return { ...row, opts: { ...row.opts, unit: w.unit, totalLabel: w.total, ...(typeof row.opts?.label === 'string' ? { label: w.label } : {}) } } } catch { return row }
+}
+/** `unit`, `total` and `label`: the tooltip's words. */
+const tipFn = (row: Row, part: 'unit' | 'total' | 'label'): SettingFn => ({
+  read: (root) => { const r = live(row, root); return part === 'unit' ? r.opts?.unit ?? 'kcal' : part === 'total' ? r.opts?.totalLabel ?? 'Total' : String(r.opts?.label ?? '') },
+  apply: (root, value) => {
+    const r = live(row, root)
+    const r2 = { ...r, opts: { ...r.opts, ...(part === 'unit' ? { unit: String(value) } : part === 'total' ? { totalLabel: String(value) } : { label: String(value) }) } }
+    const d = readData(fromRuns(dataOf(root)), boundsOf(r2), r2.names)
+    if (!d.ok) throw new Error(d.error)
+    return commit(r2, root, d.data)
+  },
+})
+
+/** The footer's two lines and its arrow: a setting each, the demo's words by default. An empty line is no row (and with neither line, no footer); `trend` is up, down or none. */
+const footFn = (row: Row, part: 'line1' | 'line2' | 'trend'): SettingFn => ({
+  read: (root) => (footOf(root)[part] ?? ''),
+  apply: (root, value) => {
+    const f = footOf(root)
+    const v = String(value)
+    const next = part === 'trend' ? { ...f, trend: (v === 'down' || v === 'none' ? v : 'up') as 'up' | 'down' | 'none' } : { ...f, [part]: v === '' ? undefined : v }
+    const foot = footNode(next, { centred: row.footer === 'centre', top: row.footer === 'icon-top', ...(row.footPad ? { footPad: row.footPad } : {}) })
+    const { head } = frame(root)
+    root.children = [...head, ...body(root), ...(foot ? named(root, [foot]) : [])]
+    return root
   },
 })
 
@@ -262,16 +298,16 @@ const namesFn = (row: Row): SettingFn => ({
     while (given.length && given[given.length - 1] === '') given.pop()
     if (given.length > r.data.values.length) throw new Error(`${given.length} names were given and this chart has ${r.data.values.length} series (${r.data.names!.join(', ')}). Give at most ${r.data.values.length}.`)
     const names = r.data.names!.map((old, k) => given[k] || old)
-    return commit(row, root, { ...r.data, names })
+    return commit(live(row, root), root, { ...r.data, names })
   },
 })
 
-const SHORT = 'Data: a label (a date as typed) and a number per series, a first line of names; commas, semicolons or tabs, $ and % are taken, anything unreadable is refused with its line.'
+const SHORT = 'Data: a label (a date as typed) and a number per series, a first line of names; commas, semicolons or tabs, $ and % are taken; the unreadable is refused with its line.'
 const LIMIT_CSS = 'With another chart on the page set limits.css to 22000.'
-const areaGuide = `shadcn's chart-area-interactive: two stacked series over 2 to 120 days. From 640 px of card the Select chooses the last 90, 30 or 7 days; \`active\` picks the range first. No hover tooltip (gap chart-hover-long): the numbers are in the data table (\`table\`). ${SHORT} ${LIMIT_CSS}`
-const interactiveGuide = (row: Row) => row.opts?.interactive === 'area' ? areaGuide : `shadcn's ${row.name}: two series over 2 to 120 days. The two header buttons are tabs (arrow keys move) that choose the series drawn; \`active\` picks the first. No hover tooltip (gap chart-hover-long): the numbers are in the data table (\`table\`). ${SHORT} ${LIMIT_CSS}`
-const PIE_GUIDE = `shadcn's chart-pie-interactive: a donut of 2 to 6 rows. The Select chooses the month, its sector stands out and the centre says its number; \`active\` picks the first. No hover tooltip (gap chart-hover-polar): the numbers are in the data table (\`table\`). ${SHORT} ${LIMIT_CSS}`
-const guideOf = (row: Row) => (row.type === 'interactivepie' ? PIE_GUIDE : row.type === 'interactive' ? interactiveGuide(row) : `shadcn's ${row.name}. ${DATA_RULE}${row.opts?.signed ? ' Negative values go under the zero line.' : ''}`)
+const areaGuide = `shadcn's chart-area-interactive: two stacked series over 2 to 120 days. From 640 px of card the Select chooses the last 90, 30 or 7 days; \`active\` picks the range first. No hover tooltip (gap chart-hover-long); a screen reader reads the data table (\`table\` shows it). ${SHORT} ${LIMIT_CSS}`
+const interactiveGuide = (row: Row) => row.opts?.interactive === 'area' ? areaGuide : `shadcn's ${row.name}: two series over 2 to 120 days. The two header buttons are tabs (arrow keys move) that choose the series drawn; \`active\` picks the first. No hover tooltip (gap chart-hover-long); a screen reader reads the data table (\`table\` shows it). ${SHORT} ${LIMIT_CSS}`
+const PIE_GUIDE = `shadcn's chart-pie-interactive: a donut of 2 to 6 rows. The Select chooses the month, its sector stands out; \`active\` picks the first. No hover tooltip (gap chart-hover-polar); the numbers are in each panel's name (\`table\` shows the table). ${SHORT} ${LIMIT_CSS}`
+const guideOf = (row: Row) => (row.type === 'interactivepie' ? PIE_GUIDE : row.type === 'interactive' ? interactiveGuide(row) : `shadcn's ${row.name}. ${DATA_RULE}${row.opts?.signed ? ' Negative values go under the zero line.' : ''}${row.footer ? ' Footer lines and arrow are settings.' : ''}`)
 
 export function chartBlock(row: Row): BlockDef {
   const own = readData(row.data, { ...boundsOf(row), rows: [1, 1e6] }, row.names)
@@ -283,6 +319,14 @@ export function chartBlock(row: Row): BlockDef {
     { key: 'description', label: 'Description', type: 'text', actions: [{ do: 'set', path: 'description.props.runs' }] },
     { key: 'data', label: `Data (${boundsOf(row).rows[0] === boundsOf(row).rows[1] ? boundsOf(row).rows[0] : `${boundsOf(row).rows[0]} to ${boundsOf(row).rows[1]}`} rows; a label and a number per series; a first line of names)`, type: 'textarea', fn: `${id}.data` },
     { key: 'names', label: 'Series names (separated by commas)', type: 'text', fn: `${id}.names` },
+    ...(row.opts?.format ? [{ key: 'unit', label: 'Tooltip unit', type: 'text' as const, fn: `${id}.unit` }] : []),
+    ...(row.opts?.format === 'total' ? [{ key: 'total', label: 'Tooltip total row', type: 'text' as const, fn: `${id}.total` }] : []),
+    ...(typeof row.opts?.label === 'string' && row.opts.label !== 'date-long' ? [{ key: 'label', label: 'Tooltip label', type: 'text' as const, fn: `${id}.label` }] : []),
+    ...(row.footer ? [
+      { key: 'footer1', label: 'Footer, first line (empty: no line)', type: 'text' as const, fn: `${id}.footer1` },
+      { key: 'footer2', label: 'Footer, second line (empty: no line)', type: 'text' as const, fn: `${id}.footer2` },
+      { key: 'trend', label: 'Footer arrow', type: 'select' as const, options: [{ label: 'Up', value: 'up' }, { label: 'Down', value: 'down' }, { label: 'None', value: 'none' }], fn: `${id}.trend` },
+    ] : []),
     tableSetting,
     ...(row.type === 'interactivepie' ? [{ key: 'active', label: 'Month chosen first', type: 'select' as const, options: [1, 2, 3, 4, 5, 6].map((i) => ({ label: `Row ${i}`, value: `row${i}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`row${i}`, { '$root.state': [{ name: 'month', values: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'], initial: `m${i - 1}` }] }]))), default: 'row1' }] }] : []),
     ...(row.opts?.interactive === 'area' ? [{ key: 'active', label: 'Days shown first', type: 'select' as const, options: RANGES.map((r, i) => ({ label: r.label, value: `r${i + 1}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries(RANGES.map((r, i) => [`r${i + 1}`, { '$root.state': [{ name: 'range', values: RANGES.map((x) => x.key), initial: r.key }] }]))), default: 'r1' }] }] : row.type === 'interactive' ? [{ key: 'active', label: 'Series shown first', type: 'select' as const, options: [{ label: row.names[0], value: 'first' }, { label: row.names[1], value: 'second' }], actions: [{ do: 'choose' as const, options: chooseOf({ first: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't1' }] }, second: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't2' }] } }), default: 'first' }] }] : []),
@@ -291,4 +335,4 @@ export function chartBlock(row: Row): BlockDef {
 }
 
 export const chartBlocks = (): BlockDef[] => ROWS.map(chartBlock)
-export const chartSettingFns = (): Record<string, SettingFn> => Object.fromEntries(ROWS.flatMap((r) => [[`shadcn.${r.name}.data`, dataFn(r)], [`shadcn.${r.name}.names`, namesFn(r)]]))
+export const chartSettingFns = (): Record<string, SettingFn> => ({ [TABLE_FN]: tableFn as SettingFn, ...Object.fromEntries(ROWS.flatMap((r) => [[`shadcn.${r.name}.data`, dataFn(r)], [`shadcn.${r.name}.names`, namesFn(r)], ...(r.opts?.format ? [[`shadcn.${r.name}.unit`, tipFn(r, 'unit')]] : []), ...(r.opts?.format === 'total' ? [[`shadcn.${r.name}.total`, tipFn(r, 'total')]] : []), ...(typeof r.opts?.label === 'string' && r.opts.label !== 'date-long' ? [[`shadcn.${r.name}.label`, tipFn(r, 'label')]] : []), ...(r.footer ? [[`shadcn.${r.name}.footer1`, footFn(r, 'line1')], [`shadcn.${r.name}.footer2`, footFn(r, 'line2')], [`shadcn.${r.name}.trend`, footFn(r, 'trend')]] : [])]))})

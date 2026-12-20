@@ -2,7 +2,7 @@ import type { Decl, Node, SceneMark } from '@culmjs/core'
 import { c } from '../palette.ts'
 import { pieLabels, pieOuter, pieSpans, radial, radialBars, sector, donut, type Prim } from './chart-geometry.ts'
 import { easeInv, easeSteps, PLAN2, play } from './chart-motion.ts'
-import { inkColour, px, shape, short120, pct } from './chart-parts.ts'
+import { describeParts, inkColour, px, shape, pct } from './chart-parts.ts'
 
 // Pie, radar and radial charts: `aspect-square max-h-[250px]` as in shadcn, so a card under 300 px shrinks the chart with it (round 3, I7); everything inside is sized in percent of that box, the geometry drawn in a 250 viewBox.
 // Drawn in, with no script and no cover: a ring is grown sector by sector, each sector a wedge from east to its own end that turns into view inside a half-disc clip (and, over half a turn, a second piece in the lower clip that starts when the first is full), painted from the last sector to the first, so that at progress p sector k lies between p x its start and p x its end: recharts' picture. Each follows CSS `ease` (chart-motion.ts). The exact ring fades in at 1.5 s as the wedges go out (a pile of wedges leaves a fringe at rest). With reduced motion no animation runs and the base styles show the finished chart.
@@ -60,7 +60,7 @@ export function pie(values: number[], names: string[], o: { inner: number; text?
   const outer = o.legend ? (Math.min(290, plotH) / 2) * 0.8 : pieOuter(size)
   const rings = o.rings ?? [{ values, inner: o.inner, outer }]
   const wedges = rings.flatMap((rg, r) => pieSpans(rg.values).flatMap((s, k) => [{ k, s }]).reverse().flatMap(({ k, s }) => wedge(r ? `w${r}x${k}` : `w${k}`, rg.inner, rg.outer + (o.active === k && r === 0 ? 10 : 0), s.e, { series: k }, size)))
-  const ring = still('ring', rings.flatMap((rg, r) => donut(size, rg.values, rg.inner, rg.outer, { ...(o.active !== undefined && r === 0 ? { active: o.active } : {}) })), short120(`${o.title}: ${values.map((v, i) => `${names[i] ?? i + 1} ${rings.map((rg) => rg.values[i]).join('/')}`).join(', ')}`), {}, size)
+  const ring = still('ring', rings.flatMap((rg, r) => donut(size, rg.values, rg.inner, rg.outer, { ...(o.active !== undefined && r === 0 ? { active: o.active } : {}) })), describeParts(o.title, values.length, 'sectors'), {}, size)
   const marks = o.text ?? []
   const text = marks.length ? [{ ...still('text', [], '', {}, size), props: { geometry: { type: 'scene', view: [size, size] }, marks } } as Node] : []
   const lab = o.labels ? pieLabels(values, size, o.labels, o.labels === 'list' ? names.map((n) => n[0].toUpperCase() + n.slice(1)) : values.map((v) => String(v)), outer) : undefined
@@ -79,7 +79,7 @@ export function radialChart(values: number[], names: string[], o: { title: strin
   const wedges = bars.flatMap((b, k) => wedge(`w${k}`, b.r0, b.r1, b.e, { series: k }))
   const all = radial(250, values)
   const tracks = still('tracks', all.slice(0, values.length), '')
-  const ring = still('ring', all.slice(values.length), short120(`${o.title}: ${values.map((v, i) => `${names[i] ?? i + 1} ${v}`).join(', ')}`))
+  const ring = still('ring', all.slice(values.length), describeParts(o.title, values.length, 'bars'))
   return square('plot', 'Radial chart', [tracks, ...sweep(wedges, ring)])
 }
 

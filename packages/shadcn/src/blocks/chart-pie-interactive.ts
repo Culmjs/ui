@@ -28,7 +28,7 @@ export function pieInteractiveCard(o: { /** the series' name: the caption under 
   const m = (k: number) => `m${k}`
   const panelOf = (k: number): Node => {
     const motion = k === o.active
-    const ring = still(`p${k}ring`, donut(SIZE, vals, 60, outer, { active: k, ring: true }), short120(`Donut chart of ${o.name}, ${names[k]} chosen: ${names.map((nm, i) => `${nm} ${vals[i]}`).join(', ')}`), {}, SIZE)
+    const ring = still(`p${k}ring`, donut(SIZE, vals, 60, outer, { active: k, ring: true }), short120(`Donut chart of ${o.name}, ${names[k]} chosen. ${names.map((nm, i) => `${nm} ${vals[i]}`).join(', ')}.`), {}, SIZE)
     const label = { ...still(`p${k}text`, [], '', {}, SIZE), props: { geometry: { type: 'scene', view: [SIZE, SIZE] }, marks: centre(vals[k], o.name) } } as Node
     // the second ring is not swept: it comes with the finished ring at the end (it is 0.5 KB of css to turn it in, for a ring that is 13 px wide)
     const wedges = spans.flatMap((s, i) => ({ i, s })).reverse().flatMap(({ i, s }) => wedge(`p${k}w${i}`, 60, outer + (i === k ? 10 : 0), s.e, { series: i }, SIZE))
@@ -54,7 +54,7 @@ export function pieInteractiveCard(o: { /** the series' name: the caption under 
     slot: {},
     state: [{ name: state, values: Array.from({ length: n }, (_, k) => m(k)), initial: m(o.active) }],
     style: { base: { padding: v.pad, gap: v.gap, radius: v.radius, border: { width: 1, color: c('border') }, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' } } },
-    children: [head, ...Array.from({ length: n }, (_, k) => panelOf(k)), panel, dataNode(o.text), dataTable(o.d, [o.name], o.tableHidden)],
+    children: [head, ...Array.from({ length: n }, (_, k) => panelOf(k)), panel, dataNode(o.text), dataTable(o.d, [o.name], o.tableHidden, 'none')],
   }
 }
 

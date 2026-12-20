@@ -71,3 +71,5 @@ test('tooltips: the columns from the middle on turn left, the first half do not,
     assert.ok(new Set(panels.map((p) => JSON.stringify(p.style))).size <= 2, `${id}: more than two kinds of panel`)
   }
 })
+
+test.todo('gap chart-tooltip-turn: recharts turns a panel left only where it would pass the plot\'s right edge; the kit has two kinds (the first half of the plot never turns, the rest always), because core writes a class for each distinct style; tooltip-advanced\'s 180 px panel at 250 px of content fits neither side')

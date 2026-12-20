@@ -8,7 +8,7 @@ import type { IconName } from './icon-shape.ts'
 /** `icon`: the series' own icon in place of its indicator (ui/chart.tsx: `itemConfig.icon` wins over `hideIndicator`), 10 px, muted */
 export type Row = { colour: Color; name: string; value: string; icon?: IconName }
 /** `format`: a demo's own `formatter` (tooltip-formatter: the name over `min-w-[130px]` and the value with its `unit`; tooltip-advanced: a coloured square, the name, the value and unit, and under the last row a total with a rule over it); `width`: a `className` width on the panel (advanced: 180 px) */
-export type Tip = { label?: string; rows: Row[]; indicator?: 'dot' | 'line' | 'dashed' | 'none'; format?: { kind: 'plain' | 'total'; unit: string; total?: string }; width?: number }
+export type Tip = { label?: string; rows: Row[]; indicator?: 'dot' | 'line' | 'dashed' | 'none'; format?: { kind: 'plain' | 'total'; unit: string; total?: string; totalLabel?: string }; width?: number }
 
 // the value is `tabular-nums` in ui/chart.tsx and core has no style for it: the box is measured on untabulated digits (5.5 px at 12 px) and the ink is drawn on tabulated ones (7.23), so the value's box is its drawn width, 7.23 px a digit
 const line = (id: string, words: string, base: Record<string, unknown>): Node => text(id, 'p', words, { size: 12, lineHeight: 1, margin: 0, nowrap: true, ...base })
@@ -61,7 +61,7 @@ function formatted(id: string, tip: Tip): Node[] {
   })
   if (f.total === undefined) return rows
   // the total wraps to a line of its own under the last row (`basis-full`, `mt-1.5 border-t pt-1.5`): 8 px of the wrap's gap and 6 of margin under the row, 6 of which the panel's own gap gives
-  return [...rows, { id: `${id}tt`, kind: 'row', name: 'Total', slot: {}, style: { base: { width: 'fill', gap: 8, align: 'center', margin: [8, 0, 0, 0], padding: [6, 0, 0, 0], border: { width: 1, color: c('border'), sides: ['top'] } }, phone: { direction: 'row' } }, children: [line(`${id}tl`, 'Total', { weight: 500, width: 'fill', lineHeight: 16 / 12 }), valueUnit(`${id}tq`, f.total, f.unit)] }]
+  return [...rows, { id: `${id}tt`, kind: 'row', name: 'Total', slot: {}, style: { base: { width: 'fill', gap: 8, align: 'center', margin: [8, 0, 0, 0], padding: [6, 0, 0, 0], border: { width: 1, color: c('border'), sides: ['top'] } }, phone: { direction: 'row' } }, children: [line(`${id}tl`, f.totalLabel ?? 'Total', { weight: 500, width: 'fill', lineHeight: 16 / 12 }), valueUnit(`${id}tq`, f.total, f.unit)] }]
 }
 
 /** The panel: `id` prefixes every node id. It carries no position (the hover layer wraps it in a box that does), so that the panels of one chart share one css rule: the wrapper's position is the only thing that differs. */

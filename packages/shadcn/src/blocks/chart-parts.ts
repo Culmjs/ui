@@ -78,6 +78,37 @@ export const iconNode = (id: string, name: IconName, size: number, colour: Color
 
 export type CardText = { title: string; description: string; line1: string; line2: string }
 
+export type Trend = 'up' | 'down' | 'none'
+/** The arrow of the footer's first line: shadcn's trending-up, or trending-down (the author's word for a figure that fell). */
+export const trendNode = (dir: Exclude<Trend, 'none'>): Node => (dir === 'up' ? structuredClone(trending) : { ...structuredClone(trending), name: 'Trending down', props: { geometry: { type: 'scene', view: [24, 24] }, marks: [{ path: LUCIDE['trending-down'].d, fill: c('foreground') }], label: 'Trending down' } })
+/** CardFooter: two lines (the first medium weight with the arrow, the second muted); a line that is absent is no row, and with neither there is no footer. */
+export function footNode(f: { line1?: string; line2?: string; trend: Trend }, o: { centred?: boolean; top?: boolean; footPad?: number }): Node | undefined {
+  const line = (id: string, words: string, muted: boolean, withIcon: boolean): Node => ({
+    id,
+    kind: 'row',
+    name: 'Line',
+    slot: {},
+    style: { base: { gap: 8, align: o.top && !muted ? 'start' : 'center', ...(o.centred ? { justify: 'center' as const } : {}) }, phone: { direction: 'row' } }, // a row folds to a column on a phone unless its phone layer says row
+    children: [text(`${id}t`, 'p', words, { size: 14, lineHeight: 1, ...(muted ? { color: c('muted-foreground') } : { weight: 500 }), margin: 0 }), ...(withIcon && f.trend !== 'none' ? [trendNode(f.trend)] : [])],
+  })
+  if (f.line1 === undefined && f.line2 === undefined) return undefined
+  return {
+    id: 'foot',
+    kind: 'column',
+    name: 'Footer',
+    slot: o.centred ? { align: 'center' } : {},
+    style: { base: { gap: 8, ...(o.footPad ? { padding: [o.footPad, 0, 0, 0] as [number, number, number, number] } : {}), ...(o.centred ? { align: 'center' as const } : {}) } },
+    children: [...(f.line1 !== undefined ? [line('l1', f.line1, false, true)] : []), ...(f.line2 !== undefined ? [line('l2', f.line2, true, false)] : [])],
+  }
+}
+/** The footer a card holds now: its words and arrow, read from the tree (a missing line is undefined). */
+export function footOf(root: Node): { line1?: string; line2?: string; trend: Trend } {
+  const foot = root.children?.find((n) => has(n, 'foot'))
+  const w = (id: string) => { const n = foot?.children?.flatMap((l) => l.children ?? []).find((x) => has(x, id)); return n ? ((n.props as { runs?: { text?: string }[] }).runs ?? []).map((r) => r.text ?? '').join('') : undefined }
+  const icon = foot?.children?.flatMap((l) => l.children ?? []).find((x) => has(x, 'trend'))
+  return { line1: w('l1t'), line2: w('l2t'), trend: icon ? ((icon.props as { label?: string }).label === 'Trending down' ? 'down' : 'up') : 'none' }
+}
+
 /** The New York card around a chart: CardHeader, CardContent, CardFooter, as card.ts draws them (the card's 24 px padding and gap; `items-start` footer rows of text-sm). `content` is the chart's own node(s). */
 export function card(t: CardText | Pick<CardText, 'title' | 'description'>, content: Node[], o: { centred?: boolean; top?: boolean; headPad?: number; footPad?: number } = {}): Node {
   const v = cardValues['new-york']
@@ -92,22 +123,6 @@ export function card(t: CardText | Pick<CardText, 'title' | 'description'>, cont
       text('description', 'p', t.description, { size: 14, lineHeight: 20 / 14, color: c('muted-foreground') }),
     ],
   }
-  const line = (id: string, words: string, muted: boolean, withIcon: boolean): Node => ({
-    id,
-    kind: 'row',
-    name: 'Line',
-    slot: {},
-    style: { base: { gap: 8, align: o.top && !muted ? 'start' : 'center', ...(o.centred ? { justify: 'center' as const } : {}) }, phone: { direction: 'row' } }, // a row folds to a column on a phone unless its phone layer says row
-    children: [text(`${id}t`, 'p', words, { size: 14, lineHeight: 1, ...(muted ? { color: c('muted-foreground') } : { weight: 500 }), margin: 0 }), ...(withIcon ? [structuredClone(trending)] : [])],
-  })
-  const foot: Node = {
-    id: 'foot',
-    kind: 'column',
-    name: 'Footer',
-    slot: o.centred ? { align: 'center' } : {},
-    style: { base: { gap: 8, ...(o.footPad ? { padding: [o.footPad, 0, 0, 0] as [number, number, number, number] } : {}), ...(o.centred ? { align: 'center' as const } : {}) } },
-    children: [line('l1', (t as CardText).line1, false, true), line('l2', (t as CardText).line2, true, false)],
-  }
   return {
     id: 'root',
     kind: 'column',
@@ -115,7 +130,7 @@ export function card(t: CardText | Pick<CardText, 'title' | 'description'>, cont
     slot: {},
     style: { base: { padding: v.pad, gap: v.gap, radius: v.radius, border: { width: 1, color: c('border') }, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' } } },
     // CardContent is not a node of its own (one level less: a chart stays inside core's 12 levels of nesting in a page): the chart, the data and the table are the card's children, between the header and the footer
-    children: [head, ...content, ...('line1' in t ? [foot] : [])],
+    children: [head, ...content, ...('line1' in t ? [footNode({ line1: (t as CardText).line1, line2: (t as CardText).line2, trend: 'up' }, o)!] : [])],
   }
 }
 
@@ -151,22 +166,31 @@ export const fromRuns = (v: unknown): string => (Array.isArray(v) ? (v as Runs).
 export const dataNode = (text: string): Node => ({ id: 'data', kind: 'text', name: 'Data', slot: {}, props: { level: 'p', runs: [{ text }] }, style: { base: { hidden: true } } })
 export const dataOf = (root: Node): Runs => (body(root).find((n) => has(n, 'data'))!.props as { runs: Runs }).runs
 
-/** The shape's name (core: `label`, at most 120 characters): what the chart is, then as much of its data as fits. The axis labels are drawn as text and read again after it: `ariaHide` is not in core, so the name is short and the table (below) is the way to every value. */
-export const describe = (title: string, names: string[], d: ChartData): string => {
-  const body = d.labels.map((l, i) => `${l} ${d.values.map((v) => v[i]).join('/')}`).join(', ')
-  return short120(`${title}: ${names.slice(0, d.values.length).join(' and ')}. ${body}`)
-}
+/** The shape's name (core: `label`, at most 120 characters): what the chart is, its series and how many rows. Every value is in the data table, which stays in the page for a screen reader (`SR_ONLY`), after the chart. */
+export const describe = (title: string, names: string[], d: ChartData): string => short120(`${title}: ${names.slice(0, d.values.length).join(' and ')}, ${d.labels.length} ${d.labels.length === 1 ? 'row' : 'rows'}. The numbers are in the data table after it.`)
+/** The name of a chart that has no series names to say (a pie, a radial): what it is and how many parts. */
+export const describeParts = (title: string, n: number, parts: string): string => short120(`${title}, ${n} ${n === 1 ? parts.replace(/s$/, '') : parts}. The numbers are in the data table after it.`)
 
 /** The chart's data as a table in a `details`, hidden until the `table` setting shows it: the way to every value (a screen reader gets the table, a sighted reader opens it). Every type with data has one. */
-export const dataTable = (d: ChartData, names: string[], hidden: boolean): Node => {
+export const dataTable = (d: ChartData, names: string[], hidden: boolean, how: 'sr' | 'none' = 'sr'): Node => {
   // the cells carry their text (size, padding, weight on the cell, the text inside has none of its own): one css class a kind, not two
   const cell = (id: string, words: string, head = false): Node => ({ id, kind: 'table-cell', name: 'Cell', slot: {}, style: { base: { padding: [4, 8, 4, 8], size: 12, lineHeight: 16 / 12, ...(head ? { weight: 500 } : {}) } }, children: [text(`${id}t`, 'p', words, { margin: 0 })] })
   const row = (r: number, words: string[], head = false): Node => ({ id: `row${r}`, kind: 'table-row', name: 'Row', slot: {}, style: { base: { borderBottom: { width: 1, color: c('border') } } }, children: words.map((w, k) => cell(`r${r}c${k}`, w, head)) })
   const series = d.values.map((_, k) => names[k] ?? `Series ${k + 1}`)
   // a table in a box, not a `details` (the summary's marker css is 0.4 KB a page, and a table that is hidden is no more reachable inside a closed disclosure); the box is what is hidden (a hidden `table` element is shown again by the phone's rules)
-  return { id: 'datatable', kind: 'box', name: 'Data table', slot: {}, style: { base: { ...(hidden ? { hidden: true } : {}) } }, children: [{ id: 'tbl', kind: 'table', name: 'Table', slot: {}, props: { header: true }, style: { base: { width: 'fill', color: c('foreground') } }, children: [row(0, ['', ...series], true), ...d.labels.map((l, i) => row(i + 1, [l, ...d.values.map((v) => String(v[i]))]))] }] }
+  return { id: 'datatable', kind: 'box', name: how === 'sr' ? 'Data table' : 'Data table (display none)', slot: {}, style: { base: { ...(hidden ? (how === 'sr' ? SR_ONLY : { hidden: true }) : {}) } }, children: [{ id: 'tbl', kind: 'table', name: 'Table', slot: {}, props: { header: true }, style: { base: { width: 'fill', color: c('foreground') } }, children: [row(0, ['', ...series], true), ...d.labels.map((l, i) => row(i + 1, [l, ...d.values.map((v) => String(v[i]))]))] }] }
 }
-export const tableSetting: Setting = { key: 'table', label: 'Data table', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'show', nodes: ['datatable'] }] }
+/** Out of sight and out of the flow, in the page for a screen reader: a 1 px box that clips (no display:none, which takes the table out of the accessibility tree; no focus stop: it holds no control; no width on the page: it is out of the flow). */
+export const SR_ONLY = { position: 'absolute' as const, width: px(1), height: px(1), overflow: 'clip' as const }
+export const isSrOnly = (n: Node | undefined): boolean => { const b = n?.style?.base as { position?: string; hidden?: boolean } | undefined; return b?.position === 'absolute' || !!b?.hidden }
+/** The `table` setting: 'show' draws the table under the chart; hidden, it is still there for a screen reader (`SR_ONLY`). One function for every chart. */
+export const TABLE_FN = 'shadcn.chart-table'
+export const tableFn = {
+  read: (root: Node) => { const t = deepFind(root, 'datatable'); return isSrOnly(t) ? '' : 'show' },
+  apply: (root: Node, value: unknown) => { const t = deepFind(root, 'datatable'); if (t) t.style = { ...t.style, base: value === 'show' ? {} : t.name.endsWith('(display none)') ? { hidden: true } : { ...SR_ONLY } }; return root },
+}
+const deepFind = (n: Node, id: string): Node | undefined => (has(n, id) ? n : n.children?.map((c) => deepFind(c, id)).find(Boolean))
+export const tableSetting: Setting = { key: 'table', label: 'Data table (always read by a screen reader; Show draws it)', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], fn: TABLE_FN }
 
 /** recharts' legend (ui/chart.tsx `ChartLegendContent`): a wrapper 5 px in from the chart's edges at its bottom (the wrapper is `bottom: 5px; left: 5px; width: chart - 10`), a `flex items-center justify-center pt-3` row of the items, each a 8 px dot (radius 2) and the name 12 px, 6 px apart; `basis` is the demos' `*:basis-1/4` (a percent of the row), `lift` their `-translate-y-2`, `gap` their `gap-2`. */
 export function legend(names: string[], colours: readonly Color[], o: { basis?: number; lift?: number; gap?: number; edge?: number; sides?: number; /** each series' icon in place of its key (ChartLegendContent: 12 px, muted) */ icons?: IconName[] } = {}): Node {

@@ -31,7 +31,7 @@ const quote = (s: string) => (/[",;\t\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}
 export const serialise = (d: ChartData): string => [['label', ...d.values.map((_, k) => d.names?.[k] ?? `Series ${k + 1}`)].map(quote).join(','), ...d.labels.map((l, i) => [quote(l), ...d.values.map((v) => String(v[i]))].join(','))].join('\n')
 
 /** What the guide says of the setting, one sentence for every chart. */
-export const DATA_RULE = 'One row a line: a label, then a number per series; a first line of words names the series. Taken: commas, semicolons or tabs; "quoted" cells; $ € £ %; 1,200 or 1 200 or 1.200,5; 12,5. Refused with the line: a cell that is not a number or is missing, a negative on a chart from 0, too many or too few rows or series.'
+export const DATA_RULE = 'One row a line: a label, then a number per series; a first line of words names the series. Taken: commas, semicolons or tabs; "quoted" cells; $ € £ %; 1,200 or 1 200 or 1.200,5; 12,5. Refused with its line: a cell that is not a number or is missing, a negative on a chart from 0, rows or series too many or too few.'
 
 /** A cell of a line: split at `sep`, outside double quotes (`""` is a quote inside). */
 function cellsOf(line: string, sep: string): { text: string; quoted: boolean }[] {
