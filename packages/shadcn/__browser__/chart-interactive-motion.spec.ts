@@ -61,4 +61,23 @@ test('chart-bar-interactive: the two buttons are a tab list the keyboard reaches
   }
 })
 
+test('chart-line-interactive: a click on the other series swaps the panels and the curve is revealed again from the left in 1.5 s on ease', { timeout: 120_000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chart-line-motion-'))
+  writeFileSync(join(dir, 'p.html'), interactivePage('first', undefined, 'line'))
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
+    await new Promise((r) => setTimeout(r, 900))
+    await page.eval(`document.querySelectorAll('[role=tab]')[1].click()`)
+    const r = JSON.parse(await page.eval<string>(`(() => { const ps = [...document.querySelectorAll('[role=tabpanel]')]; const an = ps[1].getAnimations({ subtree: true }); an.forEach((a) => { a.pause(); a.currentTime = 750 }); const x = an.map((a) => { const t = a.effect.target; return [a.effect.getComputedTiming().endTime, parseFloat(getComputedStyle(t).translate.split(' ')[0]) / t.getBoundingClientRect().width * 100 ] }); return JSON.stringify({ shown: ps.map((p) => getComputedStyle(p).display), n: an.length, x }) })()`)) as { shown: string[]; n: number; x: [number, number][] }
+    assert.deepEqual(r.shown, ['none', 'block'])
+    assert.ok(r.n >= 2, 'the reveal is two moving boxes')
+    assert.equal(Math.max(...r.x.map(([end]) => end)), 1500, 'the reveal lasts 1.5 s')
+    // the curve of the reveal (the same easeSteps as every area and line, proved in chart-motion.spec) is part-way: not at the start, not done
+    assert.ok(r.x.some(([, v]) => Math.abs(v) > 0.5 && Math.abs(v) < 60), `at 750 ms the boxes are ${r.x.map((q) => q[1].toFixed(1))} % across`)
+  } finally {
+    await page.close()
+  }
+})
+
 test.todo('gap chart-interactive-morph: on a click recharts moves each of the 91 bars from its old height to its new one over 400 ms (ease) and changes the fill at once; the kit swaps to the other series\' panel and its bars rise from the baseline over 400 ms on the same curve: core has no morph between two drawings')

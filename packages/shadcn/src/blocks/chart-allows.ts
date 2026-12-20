@@ -6,6 +6,11 @@ type Allow = NonNullable<Plugin['allow']>[number]
 
 const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' | 'raw-colour', string[]>>> = {
   // bar-interactive: the axis labels (contrast as everywhere, overflow of a label past the one band it is centred on), the grid under the series, and each button's tab laid over its total
+  'shadcn.chart-line-interactive': {
+    'contrast': labelTextIds('line'),
+    'overflow': labelTextIds('line'),
+    'overlap': ['plotgr', 'plotpl', 't1', 't2', 'tot0', 'tot1'],
+  },
   'shadcn.chart-bar-interactive': {
     'contrast': labelTextIds(),
     'overflow': labelTextIds(),

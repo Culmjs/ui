@@ -61,7 +61,7 @@ export type Cart = {
   /** a box of this height (px) and the card's width, not 16:9 (bar-interactive: 250). The plot is that less the margins and the 30 px axis, at every width: no rounding slack, five grid lines always. */
   fixed?: number
   /** fixed mode: one panel of bars per series, each shown by the card's state `tab` (a tab panel: core writes its role and name), drawn at each of `designs` (chart widths, with `cuts` between them); `bars` is not used */
-  panels?: { tab: string; bars: (w: number, h: number) => Prim[] }[]
+  panels?: { tab: string; bars?: (w: number, h: number) => Prim[]; /** a curve (line-interactive): revealed from the left, drawn at each design */ strokes?: (w: number, h: number) => Prim[] }[]
   designs?: { widths: number[]; cuts: number[] }
   /** fixed mode: the x labels as one row for each range of chart widths (`from` inclusive, `to` exclusive), each drawing only the labels its `keep` names, `shift` px left for the last (recharts moves a last label in off the chart's edge) */
   labelRows?: { from?: number; to?: number; keep: number[]; shift: number }[]
@@ -135,7 +135,11 @@ export function cartesian(f: Cart): Node {
       series.push(between(s, i === 0 ? undefined : STROKE_CUTS[i - 1], i === STROKE_DESIGNS.length - 1 ? undefined : STROKE_CUTS[i]))
     })
   }
-  if (f.bars || f.panels) {
+  const strokePanels: { box: Node; kids: Node[] }[] = []
+  if (f.panels?.some((pn) => pn.strokes)) {
+    const { widths, cuts } = f.designs!
+    f.panels.forEach((pn, k) => strokePanels.push({ box: { id: `${f.id}rs${k}`, kind: 'box', name: 'Series panel', slot: {}, props: { tabs: 'panel' }, style: { base: { ...fillBox, hidden: true }, when: [{ state: 'tab', is: pn.tab, decl: { hidden: false } }] } }, kids: widths.map((w, i) => { const p = plotOf(f.margin, w, f.fixed); return between(stretch(`${f.id}${k}d${i}k`, [p.w, p.h], pn.strokes!(p.w, p.h), f.name, { width: 'fill' }), i ? cuts[i - 1] : undefined, i < cuts.length ? cuts[i] : undefined) }) }))
+  } else if (f.bars || f.panels) {
     const mk = (bars: (w: number, h: number) => Prim[], content: number, key: string, hidden: boolean): Node => {
       const p = plotOf(f.margin, content, f.fixed)
       const s = stretch(`${f.id}${key}b`, [p.w, p.h], bars(p.w, p.h), f.name, { width: 'fill' })
@@ -146,7 +150,7 @@ export function cartesian(f: Cart): Node {
     if (f.panels) {
       // a panel for each series, hidden but for its tab's state (core's tabs): it is shown, so its animation starts again, whenever its tab is chosen (a CSS animation starts when the box stops being `display: none`)
       const { widths, cuts } = f.designs!
-      f.panels.forEach((pn, k) => series.push({ id: `${f.id}rs${k}`, kind: 'box', name: 'Rise', slot: {}, props: { tabs: 'panel' }, style: { base: { ...fillBox, hidden: true }, when: [{ state: 'tab', is: pn.tab, decl: { hidden: false } }] }, motion: rise, children: widths.map((w, i) => between(stretch(`${f.id}${k}d${i}b`, [plotOf(f.margin, w, f.fixed).w, plotOf(f.margin, w, f.fixed).h], pn.bars(plotOf(f.margin, w, f.fixed).w, plotOf(f.margin, w, f.fixed).h), f.name, { width: 'fill' }), i ? cuts[i - 1] : undefined, i < cuts.length ? cuts[i] : undefined)) }))
+      f.panels.forEach((pn, k) => series.push({ id: `${f.id}rs${k}`, kind: 'box', name: 'Rise', slot: {}, props: { tabs: 'panel' }, style: { base: { ...fillBox, hidden: true }, when: [{ state: 'tab', is: pn.tab, decl: { hidden: false } }] }, motion: rise, children: widths.map((w, i) => between(stretch(`${f.id}${k}d${i}b`, [plotOf(f.margin, w, f.fixed).w, plotOf(f.margin, w, f.fixed).h], pn.bars!(plotOf(f.margin, w, f.fixed).w, plotOf(f.margin, w, f.fixed).h), f.name, { width: 'fill' }), i ? cuts[i - 1] : undefined, i < cuts.length ? cuts[i] : undefined)) }))
     } else series.push({ id: `${f.id}rs`, kind: 'box', name: 'Rise', slot: {}, style: { base: fillBox }, motion: rise, children: [mk(f.bars!, PHONE, 'p', false), mk(f.bars!, WIDE, 'w', true)] })
   }
 
@@ -155,16 +159,16 @@ export function cartesian(f: Cart): Node {
   const pad = dotsInSvg ? 8 : 0
   const out = { left: px(-pad), top: px(-pad), right: px(-pad), bottom: px(-pad) }
   const inner = (children: Node[]): Node[] => (pad ? [{ id: `${f.id}rp`, kind: 'box', name: 'Plot', slot: {}, style: { base: { position: 'absolute', inset: { left: px(pad), top: px(pad), right: px(pad), bottom: px(pad) } } }, children }] : children)
-  const revealed = (children: Node[]): Node => ({
-    id: `${f.id}rc`,
+  const revealed = (children: Node[], sfx = ''): Node => ({
+    id: `${f.id}rc${sfx}`,
     kind: 'box',
     name: 'Reveal',
     slot: {},
     style: { base: { ...fillBox, ...(pad ? { inset: out } : {}), overflow: 'clip' } },
     motion: play(easeSteps((q) => ({ xPercent: -100 * (1 - q) }), 1500)),
-    children: [{ id: `${f.id}ri`, kind: 'box', name: 'Revealed', slot: {}, style: { base: fillBox }, motion: play(easeSteps((q) => ({ xPercent: 100 * (1 - q) }), 1500)), children: inner(children) }],
+    children: [{ id: `${f.id}ri${sfx}`, kind: 'box', name: 'Revealed', slot: {}, style: { base: fillBox }, motion: play(easeSteps((q) => ({ xPercent: 100 * (1 - q) }), 1500)), children: inner(children) }],
   })
-  const layer = plotBox(`${f.id}pl`, 'Series', f.how === 'reveal' ? [revealed(series)] : series, f.how === 'rise' ? { overflow: 'clip' } : {})
+  const layer = plotBox(`${f.id}pl`, 'Series', strokePanels.length ? strokePanels.map((p, k) => ({ ...p.box, children: [revealed(p.kids, String(k))] })) : f.how === 'reveal' ? [revealed(series)] : series, f.how === 'rise' ? { overflow: 'clip' } : {})
 
   // 12 px labels, centred on their point or band: percent of the plot's width, pulled back by half their own (`move`, which follows no reading direction)
   const step = thinStep(f.labels, PHONE - f.margin.l - f.margin.r, f.mode)
@@ -184,8 +188,10 @@ export function cartesian(f: Cart): Node {
     const n = f.labels.length
     const row = labelRow(key, () => false)
     return { ...row, children: keep.map((i, j): Node => {
-      const g = i - (j ? keep[j - 1] : -1)
-      return { id: `${f.id}${key}c${i}`, kind: 'row', name: 'Label span', slot: {}, style: { phone: { direction: 'row' }, base: { direction: 'row', justify: 'end', width: pct((100 * g) / n) } }, children: [{ id: `${f.id}${key}b${i}`, kind: 'column', name: 'Label place', slot: {}, style: { base: { align: 'center', width: pct(100 / g) } }, children: [{ id: `${f.id}${key}t${i}`, kind: 'text', name: `Label ${f.labels[i]}`, slot: {}, props: { level: 'p', runs: [{ text: f.labels[i] }] }, style: { base: { margin: 0, size: 12, lineHeight: 15 / 12, color: CHART_AXIS, nowrap: true, ...(shift && i === n - 1 ? { move: { x: px(-shift), y: px(0) } } : {}) } } }] }] }
+      // bands: the span runs from the band after the previous label to this label's own, a band wide box at its end; points: from the previous label's point to this one's (the first from the plot's edge), a box of no width at its end
+      const points = f.mode === 'points'
+      const g = points ? i - (j ? keep[j - 1] : 0) : i - (j ? keep[j - 1] : -1)
+      return { id: `${f.id}${key}c${i}`, kind: 'row', name: 'Label span', slot: {}, style: { phone: { direction: 'row' }, base: { direction: 'row', justify: 'end', width: pct((100 * g) / (points ? n - 1 : n)) } }, children: [{ id: `${f.id}${key}b${i}`, kind: 'column', name: 'Label place', slot: {}, style: { base: { align: 'center', width: points ? px(0) : pct(100 / g) } }, children: [{ id: `${f.id}${key}t${i}`, kind: 'text', name: `Label ${f.labels[i]}`, slot: {}, props: { level: 'p', runs: [{ text: f.labels[i] }] }, style: { base: { margin: 0, size: 12, lineHeight: 15 / 12, color: CHART_AXIS, nowrap: true, ...(shift && i === n - 1 ? { move: { x: px(-shift), y: px(0) } } : {}) } } }] }] }
     }) }
   }
   const labels: Node[] = f.labelRows ? f.labelRows.map((r, k) => between(sparseRow(String(k), r.keep, r.shift), r.from, r.to)) : [labelRow('', (i) => i % step === 0)]

@@ -42,9 +42,9 @@ export function chartPage(name: string): string {
 
 /** The interactive bar chart (round 7): the card as wide as the viewport (the site's /view page has no padding), so the page holds the three captured cards (1280, 834 and 390 px) and shows the one the viewport is nearest, `state` being the series chosen. Between the widths a card is shown at the nearest, not re-laid out. */
 const interactive = JSON.parse(readFileSync(new URL('charts/interactive-capture.json', here), 'utf8')) as { cards: Record<string, { card: string }> }
-export function interactivePage(state: 'desktop' | 'mobile'): string {
-  const card = (w: number, hide: string) => `<div class="${hide}">${suffixIds(decode(interactive.cards[`${w}-${state}`].card), `-${w}`)}</div>`
-  return `<!-- chart-bar-interactive (${state}): shadcn-ui/ui apps/v4/registry/new-york-v4/charts/chart-bar-interactive.tsx as ui.shadcn.com renders it at 1280, 834 and 390 px (reference/charts/interactive-capture.json, SOURCE.md, Charts). -->
+export function interactivePage(state: 'desktop' | 'mobile', name: 'bar' | 'line' = 'bar'): string {
+  const card = (w: number, hide: string) => `<div class="${hide}">${suffixIds(decode(interactive.cards[`${name === 'line' ? 'line-' : ''}${w}-${state}`].card), `-${w}`)}</div>`
+  return `<!-- chart-${name}-interactive (${state}): shadcn-ui/ui apps/v4/registry/new-york-v4/charts/chart-${name}-interactive.tsx as ui.shadcn.com renders it at 1280, 834 and 390 px (reference/charts/interactive-capture.json, SOURCE.md, Charts). -->
 <main>
   <div class="flex flex-col">
     <div class="w-full">
@@ -57,6 +57,6 @@ export function interactivePage(state: 'desktop' | 'mobile'): string {
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file://').href) {
   const only = process.argv[2] === 'interactive' // the other pages are left as they are (Tailwind's output moves between installs)
   if (!only) for (const name of PILOTS) writeFileSync(new URL(`shadcn/${name}.html`, here), await buildReference(chartPage(name), theme + '\n' + CHART_COLOURS))
-  for (const state of ['desktop', 'mobile'] as const) writeFileSync(new URL(`shadcn/chart-bar-interactive${state === 'mobile' ? '-mobile' : ''}.html`, here), await buildReference(interactivePage(state), theme + '\n' + CHART_COLOURS))
-  console.log(`wrote ${only ? 0 : PILOTS.length} + 2 pages`)
+  for (const name of ['bar', 'line'] as const) for (const state of ['desktop', 'mobile'] as const) writeFileSync(new URL(`shadcn/chart-${name}-interactive${state === 'mobile' ? '-mobile' : ''}.html`, here), await buildReference(interactivePage(state, name), theme + '\n' + CHART_COLOURS))
+  console.log(`wrote ${only ? 0 : PILOTS.length} + 4 pages`)
 }

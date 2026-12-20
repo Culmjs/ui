@@ -9,29 +9,31 @@ import { openPage } from '@culmjs/ui-base'
 import { interactivePage } from './chart-interactive.ts'
 
 type Live = { chart: number[]; bars: number[][]; ticks: [string, number, number, number][]; grid: number[] }
-const LIVE = JSON.parse(readFileSync(new URL('../../base/gate/reference/charts/interactive-widths.json', import.meta.url), 'utf8')).widths as Record<string, Live>
+const LIVES = { bar: 'interactive-widths.json', line: 'interactive-line-widths.json' }
+const read = (name: 'bar' | 'line') => JSON.parse(readFileSync(new URL(`../../base/gate/reference/charts/${LIVES[name]}`, import.meta.url), 'utf8')).widths as Record<string, Live>
 const EXACT = new Set([300, 390, 480, 640, 834, 1100, 1280])
 
-test('chart-bar-interactive: bars, grid and x labels against what recharts draws at 13 widths', { timeout: 300_000 }, async () => {
+for (const name of ['bar', 'line'] as const) test(`chart-${name}-interactive: ${name === 'bar' ? 'bars' : 'the curve\'s ends'}, and x labels against what recharts draws at 13 widths`, { timeout: 300_000 }, async () => {
+  const LIVE = read(name)
   const dir = mkdtempSync(join(tmpdir(), 'chart-interactive-'))
   const page = await openPage('about:blank', 1280, 900)
   const wrong: string[] = []
   try {
     for (const [w, live] of Object.entries(LIVE)) {
-      writeFileSync(join(dir, `p${w}.html`), interactivePage('first'))
+      writeFileSync(join(dir, `p${w}.html`), interactivePage('first', undefined, name))
       await page.send('Emulation.setDeviceMetricsOverride', { width: +w, height: 900, deviceScaleFactor: 1, mobile: false })
       await page.send('Page.navigate', { url: pathToFileURL(join(dir, `p${w}.html`)).href })
       await new Promise((r) => setTimeout(r, 450))
       await page.eval('document.getAnimations().forEach((a) => a.finish())')
       const got = JSON.parse(await page.eval<string>(`(() => { const box = [...document.querySelectorAll('div')].filter((d) => getComputedStyle(d).height === '250px' && d.querySelector('svg')).at(-1); const b = box.getBoundingClientRect()
         const svg = [...box.querySelectorAll('svg')].filter((s) => s.getBoundingClientRect().width > 0 && s.querySelector('path')).filter((s) => s.getBoundingClientRect().height > 100).at(-1); const sr = svg.getBoundingClientRect(); const vb = svg.viewBox.baseVal
-        const rects = [...svg.querySelector('path[d]').getAttribute('d').matchAll(/M([\\d.]+),[\\d.]+L([\\d.]+),/g)].map((m) => [+m[1], +m[2] - +m[1]]); const k = sr.width / vb.width
+        const d = svg.querySelector('path[d]').getAttribute('d'); const rects = ${name === 'line'} ? [[+d.match(/^M([\\d.]+),/)[1], 0], [+d.match(/([\\d.]+),[\\d.]+$/)[1], 0]] : [...d.matchAll(/M([\\d.]+),[\\d.]+L([\\d.]+),/g)].map((m) => [+m[1], +m[2] - +m[1]]); const k = sr.width / vb.width
         const ls = [...box.querySelectorAll('p')].filter((e) => /^[A-Z][a-z]{2} \\d+$/.test(e.textContent) && e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return [e.textContent, r.left + r.width / 2 - b.left] })
         return JSON.stringify({ chart: b.width, bars: [rects[0], rects.at(-1)].map(([x, w]) => [sr.left - b.left + x * k, w * k]), n: rects.length, ticks: ls }) })()`))
       if (Math.abs(got.chart - live.chart[0]) > 0.5) wrong.push(`${w}: chart ${got.chart}, recharts ${live.chart[0]}`)
-      if (got.n !== live.bars.length) wrong.push(`${w}: ${got.n} bars`)
-      for (const [k, i] of [[0, 0], [1, live.bars.length - 1]]) {
-        const [gl, gw] = got.bars[k]; const [ll, lw] = live.bars[i]
+      if (name === 'bar' && got.n !== live.bars.length) wrong.push(`${w}: ${got.n} bars`)
+      for (const [k, i] of [[0, 0], [1, 90]]) {
+        const [gl, gw] = got.bars[k]; const [ll, lw] = name === 'bar' ? live.bars[i] : [k ? live.chart[0] - 12 : 12, 0]
         if (Math.abs(gl - ll) > 1 || Math.abs(gw - lw) > 1) wrong.push(`${w}: bar ${i} at ${gl.toFixed(2)} wide ${gw.toFixed(2)}, recharts ${ll} wide ${lw}`)
       }
       const xs = (got.ticks as [string, number][]).map((t) => t[1])

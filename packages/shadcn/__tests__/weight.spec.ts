@@ -256,6 +256,7 @@ const CHART_BYTES: Record<string, number> = {
   'shadcn.chart-bar-label-custom': 6726,
   'shadcn.chart-area-axes': 8922,
   'shadcn.chart-bar-interactive': 13240,
+  'shadcn.chart-line-interactive': 13213,
   'shadcn.chart-area-icons': 9056,
   'shadcn.chart-line-dots-custom': 8897,
   'shadcn.chart-pie-donut-active': 7091,

@@ -3,7 +3,7 @@ import { c } from '../palette.ts'
 import { cardValues } from '../styles/card.ts'
 import { cartesian } from './chart-cartesian.ts'
 import type { ChartData } from './chart-data.ts'
-import { bars, type Prim } from './chart-geometry.ts'
+import { bars, lineDots, type Prim } from './chart-geometry.ts'
 import { dataNode, dataTable, describe, px, text } from './chart-parts.ts'
 
 // chart-bar-interactive (round 7): a card whose two header buttons choose which series the 91 bars draw. shadcn's card is `py-0`, a header of the title and two buttons (`data-active` fills one with bg-muted/50), and a 250 px chart with no hover tooltip on the bars here (gap chart-hover-long) and no radius. The kit draws each series once, in a panel of core's tabs: the buttons are the tab list (role tablist, each tab named by its series, `aria-selected` for the one chosen, the arrow keys move between them), the panels are hidden but for the chosen one, and the panel that is shown plays recharts' rise again (a CSS animation starts when its box stops being `display: none`).
@@ -23,23 +23,28 @@ export const dayLabel = (l: string): string => {
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`
 }
 
+export type Kind = 'bar' | 'line'
 const MARGIN = { t: 0, r: 12, b: 0, l: 12 }
 export const HEIGHT = 250
 /** The chart widths the bars are drawn at (a viewport of 390, 834 and 1280 px less the card's padding and border): a bar is a whole number of px wide in recharts (`floor(0.8 * band)`), so each drawing is exact at its own width and within a pixel of the bar's width in between. */
 const DESIGNS = [372, 784, 1230]
+/** A curve is drawn at five widths (a stretched stroke is as thick as the stretch makes it: 20% from 2 px at the cuts), and shown between the geometric means of neighbours. */
+const LINE_DESIGNS = [372, 520, 784, 1000, 1230]
+const lineCuts = LINE_DESIGNS.slice(1).map((d, k) => Math.round(Math.sqrt(d * LINE_DESIGNS[k])))
 /** The chart widths where the x labels change row (a set of labels is right at the width it was computed at, and a sparser one for the widths above it). */
 const LABEL_AT = [282, 372, 462, 590, 784, 1050, 1230]
 
 /** The labels recharts draws on the x axis (`preserveEnd`, minTickGap 32), read back from its source and checked against 13 widths captured live (`interactive-widths.json`): from the last label back, a label is kept when its text lies inside the chart and 32 px clear of the one kept after it; the last is moved in off the chart's edge. */
-export function keptLabels(labels: string[], chartW: number): { keep: number[]; shift: number } {
+export function keptLabels(labels: string[], chartW: number, mode: Kind = 'bar'): { keep: number[]; shift: number } {
   const n = labels.length
-  const band = (chartW - MARGIN.l - MARGIN.r) / n
+  // a bar's label is centred on its band, a line's on its point (the first on the plot's left edge, the last on its right)
+  const band = (chartW - MARGIN.l - MARGIN.r) / (mode === 'line' ? Math.max(1, n - 1) : n)
   let end = chartW
   let shift = 0
   const keep: number[] = []
   for (let i = n - 1; i >= 0; i--) {
     const size = textWidth(labels[i])
-    let at = MARGIN.l + band * (i + 0.5)
+    let at = MARGIN.l + band * (mode === 'line' ? i : i + 0.5)
     if (i === n - 1 && at + size / 2 > end) { shift = at + size / 2 - end; at -= shift }
     if (at - size / 2 >= 0 && at + size / 2 <= end) { keep.unshift(i); end = at - size / 2 - 32 }
   }
@@ -93,27 +98,29 @@ function cell(k: number, name: string, total: string): Node {
 }
 
 /** The card. `names`: the series' (the buttons); `active`: the one chosen at first. The title and description are the settings' (`title`, `description`). */
-export function interactiveCard(o: { title: string; description: string; names: string[]; d: ChartData; text: string; tableHidden: boolean; active: number }): Node {
+export function interactiveCard(o: { kind?: Kind; title: string; description: string; names: string[]; d: ChartData; text: string; tableHidden: boolean; active: number }): Node {
   const v = cardValues['new-york']
+  const kind = o.kind ?? 'bar'
+  const line = kind === 'line'
   // one value a line is a chart of one series: the other draws nothing (the parser pads rows, not series)
   const d: ChartData = { labels: o.d.labels, values: [0, 1].map((k) => o.d.values[k] ?? o.d.labels.map(() => 0)) }
   const labels = d.labels.map(dayLabel)
   const n = labels.length
-  const name = describe('Bar chart', o.names, d)
-  const rows = LABEL_AT.map((w, k) => ({ at: w, ...keptLabels(labels, w), from: k ? LABEL_AT[k] : undefined, to: k < LABEL_AT.length - 1 ? LABEL_AT[k + 1] : undefined }))
+  const name = describe(line ? 'Line chart' : 'Bar chart', o.names, d)
+  const rows = LABEL_AT.map((w, k) => ({ at: w, ...keptLabels(labels, w, kind), from: k ? LABEL_AT[k] : undefined, to: k < LABEL_AT.length - 1 ? LABEL_AT[k + 1] : undefined }))
   const chart = cartesian({
     id: 'plot',
     margin: MARGIN,
-    mode: 'bands',
+    mode: line ? 'points' : 'bands',
     labels,
     tickMargin: 8,
     name,
-    how: 'rise',
+    how: line ? 'reveal' : 'rise',
     fixed: HEIGHT,
     gridCuts: [0, 0],
-    designs: { widths: DESIGNS, cuts: cuts(n) },
+    designs: line ? { widths: LINE_DESIGNS, cuts: lineCuts } : { widths: DESIGNS, cuts: cuts(n) },
     labelRows: rows.map((r) => ({ from: r.from, to: r.to, keep: r.keep, shift: r.shift })),
-    panels: d.values.map((vs, k) => ({ tab: `t${k + 1}`, bars: flat((cc) => bars(cc, { labels, values: [vs] }, { radius: 0, grid: false, noAxis: true, pointSeries: labels.map(() => (k ? 0 : 1)) }) .filter((p) => p.t === 'path')) })),
+    panels: d.values.map((vs, k) => ({ tab: `t${k + 1}`, ...(line ? { strokes: flat((cc) => lineDots(cc, { labels, values: [vs] }, 8, { curve: 'monotone', dots: false }).filter((p) => p.t === 'path').map((p) => ({ ...p, stroke: { series: k } }) as Prim)) } : { bars: flat((cc) => bars(cc, { labels, values: [vs] }, { radius: 0, grid: false, noAxis: true, pointSeries: labels.map(() => (k ? 0 : 1)) }) .filter((p) => p.t === 'path')) }) })),
   })
   const total = (k: number) => d.values[k].reduce((a, x) => a + x, 0).toLocaleString('en-US')
   const left: Node = {
@@ -121,7 +128,7 @@ export function interactiveCard(o: { title: string; description: string; names: 
     kind: 'column',
     name: 'Title',
     slot: { grow: 1 },
-    style: { base: { gap: 4, justify: 'center', padding: [16, 24, 12, 24] }, atWidth: [{ min: SM, decl: { padding: [0, 24, 0, 24] } }] },
+    style: { base: { gap: 4, justify: 'center', padding: line ? [0, 24, 12, 24] : [16, 24, 12, 24] }, atWidth: [{ min: SM, decl: { padding: [0, 24, 0, 24] } }] },
     children: [text('title', 'h3', o.title, { size: v.title.size, weight: v.title.weight, lineHeight: v.title.lineHeight, margin: 0 }), text('description', 'p', o.description, { size: 14, lineHeight: 20 / 14, color: c('muted-foreground'), margin: 0 })],
   }
   const list: Node = {
@@ -138,7 +145,7 @@ export function interactiveCard(o: { title: string; description: string; names: 
     kind: 'column',
     name: 'Head',
     slot: {},
-    style: { base: { gap: 8, align: 'stretch', borderBottom: BORDER }, atWidth: [{ min: SM, decl: { direction: 'row' } }] },
+    style: { base: { gap: 8, align: 'stretch', borderBottom: BORDER, ...(line ? { margin: [16, 0, 0, 0] as [number, number, number, number] } : {}) }, atWidth: [{ min: SM, decl: { direction: 'row', ...(line ? { margin: [0, 0, 0, 0] as [number, number, number, number] } : {}) } }] },
     children: [left, list],
   }
   const content: Node = {
@@ -146,7 +153,7 @@ export function interactiveCard(o: { title: string; description: string; names: 
     kind: 'column',
     name: 'Chart',
     slot: {},
-    style: { base: { padding: [0, 8, 0, 8] }, atWidth: [{ min: SM, decl: { padding: [24, 24, 24, 24] } }] },
+    style: { base: { padding: [0, 8, line ? 16 : 0, 8] }, atWidth: [{ min: SM, decl: { padding: [24, 24, 24, 24] } }] },
     children: [chart],
   }
   return {
@@ -163,7 +170,7 @@ export function interactiveCard(o: { title: string; description: string; names: 
 export const INTERACTIVE_DATA = '2024-04-01,222,150\n2024-04-02,97,180\n2024-04-03,167,120\n2024-04-04,242,260\n2024-04-05,373,290\n2024-04-06,301,340\n2024-04-07,245,180\n2024-04-08,409,320\n2024-04-09,59,110\n2024-04-10,261,190\n2024-04-11,327,350\n2024-04-12,292,210\n2024-04-13,342,380\n2024-04-14,137,220\n2024-04-15,120,170\n2024-04-16,138,190\n2024-04-17,446,360\n2024-04-18,364,410\n2024-04-19,243,180\n2024-04-20,89,150\n2024-04-21,137,200\n2024-04-22,224,170\n2024-04-23,138,230\n2024-04-24,387,290\n2024-04-25,215,250\n2024-04-26,75,130\n2024-04-27,383,420\n2024-04-28,122,180\n2024-04-29,315,240\n2024-04-30,454,380\n2024-05-01,165,220\n2024-05-02,293,310\n2024-05-03,247,190\n2024-05-04,385,420\n2024-05-05,481,390\n2024-05-06,498,520\n2024-05-07,388,300\n2024-05-08,149,210\n2024-05-09,227,180\n2024-05-10,293,330\n2024-05-11,335,270\n2024-05-12,197,240\n2024-05-13,197,160\n2024-05-14,448,490\n2024-05-15,473,380\n2024-05-16,338,400\n2024-05-17,499,420\n2024-05-18,315,350\n2024-05-19,235,180\n2024-05-20,177,230\n2024-05-21,82,140\n2024-05-22,81,120\n2024-05-23,252,290\n2024-05-24,294,220\n2024-05-25,201,250\n2024-05-26,213,170\n2024-05-27,420,460\n2024-05-28,233,190\n2024-05-29,78,130\n2024-05-30,340,280\n2024-05-31,178,230\n2024-06-01,178,200\n2024-06-02,470,410\n2024-06-03,103,160\n2024-06-04,439,380\n2024-06-05,88,140\n2024-06-06,294,250\n2024-06-07,323,370\n2024-06-08,385,320\n2024-06-09,438,480\n2024-06-10,155,200\n2024-06-11,92,150\n2024-06-12,492,420\n2024-06-13,81,130\n2024-06-14,426,380\n2024-06-15,307,350\n2024-06-16,371,310\n2024-06-17,475,520\n2024-06-18,107,170\n2024-06-19,341,290\n2024-06-20,408,450\n2024-06-21,169,210\n2024-06-22,317,270\n2024-06-23,480,530\n2024-06-24,132,180\n2024-06-25,141,190\n2024-06-26,434,380\n2024-06-27,448,490\n2024-06-28,149,200\n2024-06-29,103,160\n2024-06-30,446,400'
 
 /** The ids of the axis labels' texts as inserted (what `check` names in its findings: chart-allows.ts): `plot` + the row + `t` + the label's index. */
-export const labelTextIds = (): string[] => {
+export const labelTextIds = (kind: Kind = 'bar'): string[] => {
   const labels = INTERACTIVE_DATA.split('\n').map((l) => dayLabel(l.split(',')[0]))
-  return LABEL_AT.flatMap((w, k) => keptLabels(labels, w).keep.map((i) => `plot${k}t${i}`)).sort()
+  return LABEL_AT.flatMap((w, k) => keptLabels(labels, w, kind).keep.map((i) => `plot${k}t${i}`)).sort()
 }

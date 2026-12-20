@@ -1,4 +1,4 @@
-// The kit's page for chart-bar-interactive: no padding, the card as wide as the viewport; `active` is the series chosen at first.
+// The kit's page for chart-bar-interactive and chart-line-interactive: no padding, the card as wide as the viewport; `active` is the series chosen at first.
 import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import ui from '../src/index.ts'
@@ -7,11 +7,11 @@ const registry = createRegistry()
 registry.use(ui)
 const look = ui.looks!.find((l) => l.id === 'shadcn-blue')!
 
-export function interactivePage(active: 'first' | 'second', width?: number): string {
+export function interactivePage(active: 'first' | 'second', width?: number, name: 'bar' | 'line' = 'bar'): string {
   const site = emptySite('Ada', look)
   const root = site.pages[0].root
   root.style = { base: { padding: 0, gap: 0 } }
-  const r = insertBlock(registry, 'shadcn.chart-bar-interactive', 'default', 'c1')
+  const r = insertBlock(registry, `shadcn.chart-${name}-interactive`, 'default', 'c1')
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   const a = applySetting(registry, r.root, 'active', active)
   assert.ok(a.ok, JSON.stringify(a))
