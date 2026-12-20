@@ -37,13 +37,15 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   // a sheet's cell (shadcn.sheet): the content slides on Tailwind's `ease-in-out`, which is core's `smooth`, in `duration-500` (New York; its `duration-300` close is a gap: drawer-close-ms) or `duration-200` (Nova, Rhea), as the panel's `opening` transition; the buttons and the close X inside keep their own 150 ms
   // (its overlay's `animate-in fade-in-0` names no duration: 150 ms, where the kit's backdrop fades with the panel's own length: gap sheet-overlay-duration)
   const sheet = /"transition":\{"what":"all","ms":\d+,"ease":"smooth","opening":true\}/.test(trees) && /"id":"dismiss"/.test(trees)
-  if (sheet && !cell.some((x) => bare(x) === 'ease-in-out') && /^(animate-(in|out)|fade-(in|out)-0|transition-opacity)$/.test(c)) return true
+  // only the overlay's own fade is answered by the panel's opening (its backdrop fades with it: gap sheet-overlay-duration); another `transition-opacity` (the close X's) must be a transition in the tree, below
+  const overlay = cell.every((x) => x === 'transition-opacity' || /^duration-\d+$/.test(x))
+  if (sheet && !cell.some((x) => bare(x) === 'ease-in-out') && (/^(animate-(in|out)|fade-(in|out)-0)$/.test(c) || (c === 'transition-opacity' && overlay))) return true
   if (sheet && cell.some((x) => bare(x) === 'ease-in-out')) {
     if (c === 'ease-in-out') return true
     if (/^duration-\d+$/.test(c)) return trees.includes(`"transition":{"what":"all","ms":${c.slice(9)},"ease":"smooth","opening":true}`)
     if (/^(animate-(in|out)|fade-(in|out)-0|slide-(in|out)-)/.test(c)) return true // the one opening: its slide, its fade
     if (c === 'transition' || c === 'transition-colors') return ['colour', 'all'].some((w) => trees.includes(`"transition":{"what":"${w}","ms":150,"ease":"smooth"`))
-    if (c === 'transition-opacity') return trees.includes('"transition":{"what":"opacity","ms":150,"ease":"smooth"}') || trees.includes('"transition":{"what":"all","ms":150,"ease":"smooth"')
+    if (c === 'transition-opacity') return trees.includes('"transition":{"what":"opacity","ms":150,"ease":"smooth"}') // the close X's fade: a transition of its own, not any 150 ms one
     if (c === 'transition-all' || c === 'transition-[color,box-shadow]') return trees.includes('"transition":{"what":"all","ms":150,"ease":"smooth"')
   }
   if (/(^|:)(data-swiping|data-nested-drawer-swiping|data-ending-style)/.test(cls) || /^data-ending-style:/.test(cls)) return undefined

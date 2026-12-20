@@ -898,7 +898,7 @@ const dialogPage = (opts: { form?: boolean; x?: boolean; footerClose?: boolean }
   const d = of('dialog')
   const f = of('field')
   const field = (id: string, label: string) =>
-    `<div role="group" data-slot="field" data-orientation="vertical" class="${f.cva('fieldVariants', { orientation: 'vertical' })}"><label data-slot="label" for="${id}" class="${f.merge(of('label').slot('label'), f.slot('field-label', 0))}">${label}</label><input data-slot="input" id="${id}" name="${id}" class="${of('input').slot('input')}"></div>`
+    `<div role="group" data-slot="field" data-orientation="vertical" class="${f.cva('fieldVariants', { orientation: 'vertical' })}"><label data-slot="label" for="${id}" class="${f.merge(of('label').slot('label'), f.slot('field-label', 0))}">${label}</label><input data-slot="input" id="${id}" name="${id}" value="${label === 'Name' ? 'Pedro Duarte' : '@peduarte'}" class="${of('input').slot('input')}"></div>`
   const body = opts.form ? `<div data-slot="field-group" class="${f.slot('field-group')}">${field('name-1', 'Name')}${field('username-1', 'Username')}</div>` : ''
   const close = `<button type="button" data-slot="dialog-close" class="${d.merge(of('button').variant('ghost', 'icon-sm'), d.expand('cn-dialog-close'))}">${X}<span class="sr-only">Close</span></button>`
   const footer = `<div data-slot="dialog-footer" class="${d.slot('dialog-footer')}"><button type="button" data-slot="dialog-close" class="${of('button').variant('outline', 'default')}">Cancel</button><button type="button" data-slot="dialog-save" class="${of('button').variant('default', 'default')}">Save changes</button>${opts.footerClose ? `<button type="button" data-slot="button" class="${of('button').variant('outline', 'default')}">Close</button>` : ''}</div>`
@@ -1686,8 +1686,8 @@ const sheetPage = (opts: { side: SheetSide; form?: boolean; x?: boolean }): Page
   const trig = `    <button type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="content" ${ny ? 'data-state="open"' : 'data-popup-open'} data-slot="sheet-trigger" class="${of('button').variant('outline', 'default')}">Open</button>`
   const field = (id: string, label: string) =>
     ny
-      ? `<div class="grid gap-3"><label data-slot="label" for="${id}" class="${of('label').slot('label')}">${label}</label><input data-slot="input" id="${id}" name="${id}" class="${of('input').slot('input')}"></div>`
-      : `<div role="group" data-slot="field" data-orientation="vertical" class="${f.cva('fieldVariants', { orientation: 'vertical' })}"><label data-slot="label" for="${id}" class="${f.merge(of('label').slot('label'), f.slot('field-label', 0))}">${label}</label><input data-slot="input" id="${id}" name="${id}" class="${of('input').slot('input')}"></div>`
+      ? `<div class="grid gap-3"><label data-slot="label" for="${id}" class="${of('label').slot('label')}">${label}</label><input data-slot="input" id="${id}" name="${id}" value="${label === 'Name' ? 'Pedro Duarte' : '@peduarte'}" class="${of('input').slot('input')}"></div>`
+      : `<div role="group" data-slot="field" data-orientation="vertical" class="${f.cva('fieldVariants', { orientation: 'vertical' })}"><label data-slot="label" for="${id}" class="${f.merge(of('label').slot('label'), f.slot('field-label', 0))}">${label}</label><input data-slot="input" id="${id}" name="${id}" value="${label === 'Name' ? 'Pedro Duarte' : '@peduarte'}" class="${of('input').slot('input')}"></div>`
   const body = !opts.form
     ? ''
     : ny

@@ -70,7 +70,8 @@ export function inputGroupKit(style: StyleName): BlockDef {
     name: 'Input',
     slot: { grow: 1 },
     props: { name: 'name', placeholder },
-    style: { base: { minHeight: px(tight && !column ? v.height : v.height - 2), ...(tight && !column ? lap : {}), ...(column || tight ? { lineHeight: 1 } : {}), padding, border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT } },
+    // `text-base md:text-sm` (14 px from 768 px up, the md layer is 16) and `placeholder:text-muted-foreground`
+    style: { base: { minHeight: px(tight && !column ? v.height : v.height - 2), ...(tight && !column ? lap : {}), ...(column || tight ? { lineHeight: 1 } : {}), input: { size: 14 }, placeholder: c('muted-foreground'), padding, border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT }, md: { input: { size: 16 } } },
   })
 
   // InputGroupTextarea: the textarea's string with flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none: min-h-16, px-3 py-3, no border or radius; core's textarea has three rows (SOURCE.md, Gaps: textarea-rows)
@@ -80,7 +81,7 @@ export function inputGroupKit(style: StyleName): BlockDef {
     name: 'Textarea',
     slot: { grow: 1 },
     props: { name: 'message', placeholder: 'Message' },
-    style: { base: { minHeight: px(64), lineHeight: 24 / 16, padding: [v.textarea.py, v.textarea.px, v.textarea.py, v.textarea.px], border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT } },
+    style: { base: { minHeight: px(64), lineHeight: 24 / 16, input: { size: 14 }, placeholder: c('muted-foreground'), padding: [v.textarea.py, v.textarea.px, v.textarea.py, v.textarea.px], border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT }, md: { input: { size: 16 } } },
   })
 
   // InputGroupButton: variant ghost, h-6 gap-1 px-2 rounded-[calc(var(--radius)-5px)] text-sm, and the default size's py-2 (new-york; nova and rhea have none); the addon's pr-3 and has-[>button]:mr-[-0.45rem] leave it 4.8 px from the edge (nova and rhea: pr-2 and -0.3rem, 3.2 px)

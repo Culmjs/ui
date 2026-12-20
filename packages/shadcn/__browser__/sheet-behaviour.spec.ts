@@ -76,25 +76,48 @@ for (const style of STYLES)
       }
     })
 
-// what scrolls: with the demo's fields shown the content is 400 px tall; in a window 300 px tall shadcn's content (fixed, `h-full`, overflow visible) runs out of the window and nothing scrolls, and the footer is below the fold. The kit's is the same box, overflow visible; the page behind is not locked (gap sheet-scroll-lock)
+// what scrolls: with the demo's fields shown the content is 400 px tall; in a window 300 px tall shadcn's content (fixed, `h-full`, overflow visible) runs out of the window, nothing scrolls and the footer is below the fold (its author adds `overflow-y-auto`). The kit's sheet is the same box and scrolls: the wheel moves it and the footer can be reached.
 for (const style of STYLES)
-  test(`${style} sheet: in a window 300 px tall the content is the window's height, overflows it as shadcn's does, and holds no scrollbar of its own`, { timeout: 240_000 }, async () => {
+  test(`${style} sheet: in a window 300 px tall the content is the window's height and scrolls, so the footer can be reached (shadcn's does not scroll)`, { timeout: 240_000 }, async () => {
     const ref = await refPage(style, REF('right', true))
     const html = culmHtml(style, [{ side: 'right', id: 's1', settings: [['fields', 'show']] }], [], true)
     const read = (sel: string, footer: string) => `(() => { const c = document.querySelector(${JSON.stringify(sel)}); const f = document.querySelector(${JSON.stringify(footer)}).getBoundingClientRect(); return { box: [c.offsetWidth, c.offsetHeight], overflowY: getComputedStyle(c).overflowY, scroll: [c.scrollHeight > c.clientHeight, c.scrollTop], footerBottom: Math.round(f.bottom), win: innerHeight } })()`
-    let want: any, got: any
+    let want: any, got: any, after: any, bottom: number | undefined
     await onPage(ref, 390, 300, async (p) => { want = await p.eval(read('[data-slot=sheet-content]', '[data-slot=sheet-footer]')) })
     await onPage(html, 390, 300, async (p) => {
       await open(p)
       got = await p.eval(read('dialog', 'dialog > :nth-last-child(2)'))
-      // wheel over the sheet: the content has nothing to scroll
-      await p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 150, y: 150, deltaX: 0, deltaY: 200 })
-      await wait(200)
-      assert.equal(await p.eval<number>('document.querySelector("dialog").scrollTop'), 0, 'the sheet itself does not scroll')
+      // wheel over the sheet: the content scrolls
+      await p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 150, y: 150, deltaX: 0, deltaY: 400 })
+      await wait(400)
+      after = await p.eval(read('dialog', 'dialog > :nth-last-child(2)'))
+      bottom = after.footerBottom
     })
-    assert.deepEqual(got, want, `shadcn: ${JSON.stringify(want)}`)
-    assert.ok(got.footerBottom > got.win, 'the footer runs below the window, as shadcn\'s does')
+    assert.deepEqual(got.box, want.box, `shadcn: ${JSON.stringify(want)}`)
+    assert.equal(want.overflowY, 'visible', 'shadcn\'s sheet has no overflow rule')
+    assert.ok(got.overflowY === 'auto' || got.overflowY === 'scroll', `the kit's sheet scrolls: overflow-y ${got.overflowY}`)
+    assert.ok(got.scroll[0] && got.footerBottom > got.win, 'the content is taller than the window and the footer starts below the fold')
+    assert.ok(after.scroll[1] > 0, 'the wheel scrolled the sheet')
+    assert.ok(bottom! <= after.win, 'the footer is in the window once scrolled to the end')
   })
+
+// a top or bottom sheet taller than the window stops at the window's height (`maxHeight: 100vh`) and scrolls: it was at y -707 with its title above the window and no way to move it
+for (const style of STYLES)
+  for (const side of ['top', 'bottom'] as const)
+    test(`${style} ${side} sheet: a long description does not leave the window and the footer can be reached`, { timeout: 240_000 }, async () => {
+      const long = Array(40).fill('A long sentence that makes the sheet taller than the window.').join(' ')
+      const html = culmHtml(style, [{ side, id: 's1', settings: [['description', long]] }], [], true)
+      await onPage(html, 390, 500, async (p) => {
+        await open(p)
+        const box = await p.eval<{ top: number; bottom: number; tall: boolean }>(`(() => { const d = document.querySelector('dialog'); const r = d.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), tall: d.scrollHeight > d.clientHeight } })()`)
+        assert.ok(box.top >= 0 && box.bottom <= 500, `inside the window: ${JSON.stringify(box)}`)
+        assert.ok(box.tall, 'its content is taller than the sheet')
+        await p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 150, y: side === 'top' ? 100 : 400, deltaX: 0, deltaY: 5000 })
+        await wait(500)
+        const footer = await p.eval<number>(`Math.round(document.querySelector('dialog > :nth-last-child(2)').getBoundingClientRect().bottom)`)
+        assert.ok(footer <= 500, `the footer is in the window once scrolled: ${footer}`)
+      })
+    })
 
 // the sm breakpoint (640 px in Tailwind, core's phone layer ends at 600): `w-3/4` has no cap below 640 px in shadcn; the kit caps at 384 px at every width
 test('new-york sheet: between 513 and 639 px wide the side panel is 384 px where shadcn\'s is three quarters of the window (gap dialog-sm-breakpoint)', { timeout: 120_000 }, async () => {

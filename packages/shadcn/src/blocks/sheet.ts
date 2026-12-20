@@ -9,7 +9,7 @@ import type { StyleName } from '../styles/index.ts'
 // shadcn.sheet: shadcn's Sheet in each style (the numbers are src/styles/sheet.ts): new-york-v4 sheet.tsx with the docs demo's content (sheet-demo.tsx: Edit profile, a Name and a Username field, Save changes and Close); nova and rhea are bases/base/ui/sheet.tsx with style-<style>.css (.cn-sheet-*). The reference pages are packages/base/gate/reference/shadcn[-style]/sheet*.html.
 // The sheet is a modal <dialog> (core's `dialog` layer) placed at its side by its own style, with no `pin` for the left and right sides: `position: fixed`, `margin-inline-start: auto` (`place: end`) for the right side (the browser's own `inset: 0` on a modal dialog holds both sides, so a right edge alone is not enough and core has no `auto` inset), `width` 75% (`w-3/4`, up to `sm:max-w-sm`, 384 px), `height` 100% (`h-full`), `margin: 0`, and `maxHeight: none` over the browser's own clamp. The top and bottom sides are core's `pin` (full width, `h-auto`). The browser gives the focus trap, Escape and the return of focus; `closedBy: 'any'` closes it on a click outside as Radix's Dialog does; the page behind is inert. The dialog is named by its first heading, the title.
 // It slides: `move` from its own side, 100% of its box (new-york: `slide-in-from-right`) or 2.5rem and a fade (nova and rhea: `data-starting-style:translate-x-[2.5rem]`, `opacity-0`), to 0 in `open`, `transition.opening`: 500 ms in new-york (`duration-500`), 200 ms in nova and rhea (`duration-200`), on Tailwind's ease-in-out, which is core's `smooth`. The backdrop is core's `::backdrop` and fades with the same timing (shadcn's overlay is its own 150 ms fade: gap sheet-overlay-duration). Core has one length for both ways: new-york closes in 300 ms (gap drawer-close-ms).
-// The footer is `mt-auto`: the panel is a column with `justify: between`, so it sits at the bottom of a full-height sheet whether or not the body is shown (the body is `flex-1`). The body (`grid flex-1 auto-rows-min gap-6 px-4`) is the demo's two fields in a core form, hidden at first as the dialog's is (setting `fields`); a field has no value (gap dialog-field-value).
+// The footer is `mt-auto`: the panel is a column with `justify: between`, so it sits at the bottom of a full-height sheet whether or not the body is shown (the body is `flex-1`). The body (`grid flex-1 auto-rows-min gap-6 px-4`) is the demo's two fields in a core form, hidden at first as the dialog's is (setting `fields`); the fields hold the demo's values ("Pedro Duarte", "@peduarte").
 // `sm` is 640 px in Tailwind and core's phone layer ends at 600 px: the side panels are 384 px at most from every width, where shadcn's `w-3/4` has no cap below 640 px (a window 513 to 639 px wide: gap dialog-sm-breakpoint, the dialog's gap dialog-sm-breakpoint).
 export type Side = 'right' | 'left' | 'top' | 'bottom'
 export const SIDES: Side[] = ['right', 'left', 'top', 'bottom']
@@ -62,8 +62,8 @@ export function sheetKit(style: StyleName): BlockDef {
     return { id, kind: 'button', name: label, slot: {}, props: { label, ...(closes ? { command: 'close', opens: 'panel' } : {}) } as never, style: { ...s, base } }
   }
 
-  const demoField = (id: string, name: string, label: string, role: string, post?: string): Node => {
-    const n = fieldTree(id, name, { name: role, label, ...(post ? { post } : {}) })
+  const demoField = (id: string, name: string, label: string, role: string, value: string, post?: string): Node => {
+    const n = fieldTree(id, name, { name: role, label, value, ...(post ? { post } : {}) })
     n.required = false
     if (style === 'new-york') n.style!.base = { ...n.style!.base, lineHeight: 1 }
     return n
@@ -87,7 +87,8 @@ export function sheetKit(style: StyleName): BlockDef {
         style: {
           base: {
             ...place(side),
-            maxHeight: 'none',
+            // a sheet taller than the window scrolls (shadcn's author adds `overflow-y-auto`, and `max-h-[50vh]` in its sides example); top and bottom stop at the window's height
+            maxHeight: side === 'top' || side === 'bottom' ? { n: 100, unit: 'vh' } : 'none',
             size: v.size,
             // new-york: `gap-4` between the parts and a `flex-1` body, the footer at the bottom by `justify: between`; nova and rhea: the gaps are the parts' own top margins and a spacer grows between body and footer (`mt-auto`), so a window too short for the content leaves the same gap as shadcn's
             ...(v.bodyGrow ? { gap: v.gap, justify: 'between' } : {}),
@@ -95,7 +96,7 @@ export function sheetKit(style: StyleName): BlockDef {
             color: c(v.fg),
             shadow: v.shadow === 'xl' ? shadowXl : { style: 'shadcn-shadow-lg' },
             backdrop: v.backdrop,
-            overflow: 'visible',
+            overflow: 'scroll-y',
             ...(v.clip ? { bgClip: 'padding' } : {}),
             ...(v.slide === 'near' ? { opacity: 0 } : {}),
             transition: { what: 'all', ms: v.ms, ease: 'smooth', opening: true },
@@ -123,7 +124,7 @@ export function sheetKit(style: StyleName): BlockDef {
             // an optional part (`fields`), absent at first: a form the page might hide is refused otherwise (validate/required.ts:234-256)
             required: false,
             style: { base: { padding: [0, v.pad, 0, v.pad], gap: v.bodyGap, ...(v.bodyGrow ? {} : { margin: [v.gap, 0, 0, 0] }) } },
-            children: [demoField('fullname', 'Name', 'Name', 'name'), demoField('username', 'Username', 'Username', 'subject', 'username')],
+            children: [demoField('fullname', 'Name', 'Name', 'name', 'Pedro Duarte'), demoField('username', 'Username', 'Username', 'subject', '@peduarte', 'username')],
           },
           { id: 'fill', kind: 'box', name: 'Spacer', slot: v.bodyGrow ? {} : { grow: 1 }, style: { base: v.bodyGrow ? { hidden: true } : {} } },
           {
@@ -148,7 +149,7 @@ export function sheetKit(style: StyleName): BlockDef {
     name: 'Sheet',
     category: 'containers',
     guide:
-      "A button that opens a sheet: a modal panel sliding in from the right (default), left, top or bottom edge over a dimmed backdrop, with a title, description, Save changes, Close and a close X. The sides are looks. Site only. Settings: label, title, description, saveLabel, closeLabel, closeXLabel, showClose, fields (Name and Username, hidden until shown; nameLabel, usernameLabel). Escape, a click outside and its buttons close it.",
+      "A button that opens a modal sheet from the right (default), left, top or bottom, with title, description, Save changes, Close and a close X; it scrolls if taller than the window. Site only. Settings: label, title, description, saveLabel, closeLabel, closeXLabel, showClose, fields (Name and Username; nameLabel and usernameLabel need it shown). Save only closes, it sends nothing. Another button opens it: command show-modal, opens <block id>.panel. Other content goes between header and footer.",
     // the demo's fields are an optional part: a page that does not show them does not carry their css
     looks: SIDES.map((side) => ({ id: side, name: NAMES[side], tree: tree(side), optional: ['body'] })),
     settings: [

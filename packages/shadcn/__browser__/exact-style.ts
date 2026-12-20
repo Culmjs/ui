@@ -39,7 +39,7 @@ export type Gap = (variant: string, cell: Cell) => Pin
 export type PinTable = Record<string, Partial<Record<State, { light: number; dark: number }>>>
 export const pinsOf = (table: PinTable): Gap => (variant, c) => table[variant]?.[c.state]?.[c.scheme]
 
-// The browser draws its own focus outline on :focus-visible and a node has no outline decl to turn it off (SOURCE.md, gap outline-none): the focus cells are measured with it removed on both pages.
+// The browser draws its own focus outline on :focus-visible and the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) to turn it off (SOURCE.md, gap outline-none): the focus cells are measured with it removed on both pages.
 export const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}*{caret-color:transparent!important}</style></head>')
 
 async function withPage(html: string, width: number, run: (page: Awaited<ReturnType<typeof openPage>>) => Promise<void>) {
@@ -382,7 +382,7 @@ export function controlSuite(
   const withCss = (html: string, css = '') => html.replace('</head>', `<style>${CONTROL_CSS}${css}</style></head>`)
   for (const c of o.cells)
     test(`${style} ${o.block} ${c.name} matches shadcn in ${c.states.length === 1 ? 'its rest cell' : 'every cell'}`, { timeout: 240_000 }, async (t) => {
-      const cells = await gate({ reference: withCss(reference, (o.refCss ?? '') + ''), culm: withCss(culmPage(), o.culmCss), selector: (c.box ? o.boxSelector! : o.selector)(c.n), states: c.states })
+      const cells = await gate({ reference: withCss(reference, o.refCss ?? ''), culm: withCss(culmPage(), o.culmCss), selector: (c.box ? o.boxSelector! : o.selector)(c.n), states: c.states })
       assert.equal(cells.length, 6 * c.states.length) // 3 widths x 2 schemes x states
       t.diagnostic(cells.map((x) => `${x.width} ${x.scheme} ${x.state}: ${x.over}`).join(', '))
       assert.deepEqual(fails(cells, (x) => gap(c.name, x), `${style} ${o.block} ${c.name}`), [])

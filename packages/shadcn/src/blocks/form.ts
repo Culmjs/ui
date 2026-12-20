@@ -42,7 +42,7 @@ export function formKit(style: StyleName): BlockDef {
   const failedEmail = (): Node => {
     const n = email()
     // nova and rhea also set the dark twin of the ring and the border (dark:aria-invalid:ring-destructive/40, border /50)
-    n.style = { ...n.style, base: { ...n.style!.base, ...invalidLayers.base, color: c('destructive') }, focus: { ...n.style!.focus, ...invalidLayers.focus }, ...(invalidLayers.dark ? { dark: { ...n.style!.dark, ...invalidLayers.dark } } : {}) }
+    n.style = { ...n.style, base: { ...n.style!.base, ...invalidLayers.base, color: c('destructive'), input: { ...n.style!.base!.input, color: c('destructive') } }, focus: { ...n.style!.focus, ...invalidLayers.focus }, ...(invalidLayers.dark ? { dark: { ...n.style!.dark, ...invalidLayers.dark } } : {}) }
     return n
   }
   const emailError = (): Node => ({

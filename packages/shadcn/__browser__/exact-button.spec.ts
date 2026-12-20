@@ -50,7 +50,7 @@ function culmPage(linked = true): string {
   return compiled.html
 }
 
-// The browser draws its own focus outline on :focus-visible (an <a>'s auto outline; core's 2px brand outline on a <button>), and a node has no outline decl to turn it off.
+// The browser draws its own focus outline on :focus-visible (an <a>'s auto outline; core's 2px brand outline on a <button>), and the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) to turn it off.
 // So the cells are measured on a page where a test stylesheet removes it: the ring, border and shadow, which the block does set, are what is compared.
 // The outline itself is a gap (SOURCE.md, Gaps: outline-none) and has its todo below.
 const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}</style></head>')
@@ -79,7 +79,7 @@ for (const [i, variant] of VARIANTS.entries()) {
 
 test.todo('gap dark-after-state: outline and ghost show no hover change in dark (dark:hover:bg-input/50, dark:hover:bg-accent/50)')
 test.todo('gap dark-after-state: destructive in dark keeps the light focus ring (dark:focus-visible:ring-destructive/40)')
-test.todo('gap outline-none: the browser draws its focus outline over the ring on every variant (a node has no outline decl)')
+test.todo('gap outline-none: the browser draws its focus outline over the ring on every variant (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected))')
 test.todo('gap has-[>svg]: a button holding an icon and a label keeps px-4, not px-3, and the icon adds its own 0.5em margin to the 8px gap')
 
 for (const [i, size] of SIZES.entries()) {
