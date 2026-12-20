@@ -795,9 +795,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overflow | shadcn.chart-area-axes | plott3 | allowed | 10 px past the chart |
 | overflow | shadcn.chart-area-axes | plott4 | allowed | 12 px past the chart |
 | overflow | shadcn.chart-area-axes | plott5 | allowed | 10 px past the chart |
-| overlap | shadcn.chart-area-axes | plotf | allowed | 224 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-axes | plotgr | allowed | 224 x 125 px covered (layers drawn in one box on purpose) |
-| overlap | shadcn.chart-area-axes | plotk0 | allowed | 224 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-axes | plotov | allowed | 224 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-axes | plotpl | allowed | 224 x 125 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-area-default | plott0 | allowed | 3.1:1 (dark) |
@@ -831,9 +829,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overflow | shadcn.chart-area-gradient | plott3 | allowed | 10 px past the chart |
 | overflow | shadcn.chart-area-gradient | plott4 | allowed | 12 px past the chart |
 | overflow | shadcn.chart-area-gradient | plott5 | allowed | 10 px past the chart |
-| overlap | shadcn.chart-area-gradient | plotf | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-gradient | plotgr | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
-| overlap | shadcn.chart-area-gradient | plotk0 | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-gradient | plotov | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-gradient | plotpl | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-area-legend | plott0 | allowed | 3.1:1 (dark) |
@@ -850,9 +846,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overflow | shadcn.chart-area-legend | plott4 | allowed | 12 px past the chart |
 | overflow | shadcn.chart-area-legend | plott5 | allowed | 10 px past the chart |
 | overlap | shadcn.chart-area-legend | legend | allowed | 252 x 28 px covered (layers drawn in one box on purpose) |
-| overlap | shadcn.chart-area-legend | plotf | allowed | 252 x 97 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-legend | plotgr | allowed | 252 x 97 px covered (layers drawn in one box on purpose) |
-| overlap | shadcn.chart-area-legend | plotk0 | allowed | 252 x 97 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-legend | plotlb | allowed | 252 x 28 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-legend | plotov | allowed | 252 x 97 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-legend | plotpl | allowed | 252 x 97 px covered (layers drawn in one box on purpose) |
@@ -887,9 +881,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overflow | shadcn.chart-area-stacked | plott3 | allowed | 10 px past the chart |
 | overflow | shadcn.chart-area-stacked | plott4 | allowed | 12 px past the chart |
 | overflow | shadcn.chart-area-stacked | plott5 | allowed | 10 px past the chart |
-| overlap | shadcn.chart-area-stacked | plotf | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-stacked | plotgr | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
-| overlap | shadcn.chart-area-stacked | plotk0 | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-stacked | plotov | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-stacked | plotpl | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-area-stacked-expand | plott0 | allowed | 3.1:1 (dark) |
@@ -905,9 +897,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overflow | shadcn.chart-area-stacked-expand | plott3 | allowed | 10 px past the chart |
 | overflow | shadcn.chart-area-stacked-expand | plott4 | allowed | 12 px past the chart |
 | overflow | shadcn.chart-area-stacked-expand | plott5 | allowed | 10 px past the chart |
-| overlap | shadcn.chart-area-stacked-expand | plotf | allowed | 248 x 111 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-stacked-expand | plotgr | allowed | 248 x 111 px covered (layers drawn in one box on purpose) |
-| overlap | shadcn.chart-area-stacked-expand | plotk0 | allowed | 248 x 111 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-stacked-expand | plotov | allowed | 248 x 111 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-area-stacked-expand | plotpl | allowed | 248 x 111 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-area-step | plott0 | allowed | 3.1:1 (dark) |
@@ -1319,6 +1309,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-radial-grid | w3uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-grid | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-grid | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| contrast | shadcn.chart-radial-label | arcs | gap contrast-chart-grid | shadcn's own `fill-background` words on the bars' chart colours, 1 to 2.5:1 (light); shown at rest since the review pass (they were 0 until the end of the motion, and 0 under reduced motion) |
 | overlap | shadcn.chart-radial-label | arcs | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-label | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-label | tracks | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
@@ -1466,9 +1457,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overflow | shadcn.chart-tooltip-icons | plott3 | allowed | 10 px past the chart |
 | overflow | shadcn.chart-tooltip-icons | plott4 | allowed | 10 px past the chart |
 | overlap | shadcn.chart-area-icons | legend | allowed | drawn over each other by design |
-| overlap | shadcn.chart-area-icons | plotf | allowed | drawn over each other by design |
 | overlap | shadcn.chart-area-icons | plotgr | allowed | drawn over each other by design |
-| overlap | shadcn.chart-area-icons | plotk0 | allowed | drawn over each other by design |
 | overlap | shadcn.chart-area-icons | plotlb | allowed | drawn over each other by design |
 | overlap | shadcn.chart-area-icons | plotov | allowed | drawn over each other by design |
 | overlap | shadcn.chart-area-icons | plotpl | allowed | drawn over each other by design |

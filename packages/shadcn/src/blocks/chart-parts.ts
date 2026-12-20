@@ -4,6 +4,7 @@ import { cardValues } from '../styles/card.ts'
 import type { Ink, Prim } from './chart-geometry.ts'
 import type { ChartData } from './chart-data.ts'
 import { LUCIDE, type IconName } from './icon-shape.ts'
+import { chooseOf } from './style.ts'
 
 // shadcn charts (new-york-v4/charts/*.tsx + ui/chart.tsx at c666d3cf): recharts drawn at build and edit time. The geometry is chart-geometry.ts (checked number by number against the svg the live site draws); this file is the card, the shape marks and the `data` setting that re-runs the geometry (a SettingFn: the block's shape is computed from the data, not stored as a picture).
 // Pilot (task-w3-charts-pilot.md). Colours: `CHART` is the palette's chart-1..5, each Look's own (palette.ts, themes.ts).
@@ -183,14 +184,11 @@ export const dataTable = (d: ChartData, names: string[], hidden: boolean, how: '
 /** Out of sight and out of the flow, in the page for a screen reader: a 1 px box that clips (no display:none, which takes the table out of the accessibility tree; no focus stop: it holds no control; no width on the page: it is out of the flow). */
 export const SR_ONLY = { position: 'absolute' as const, width: px(1), height: px(1), overflow: 'clip' as const }
 export const isSrOnly = (n: Node | undefined): boolean => { const b = n?.style?.base as { position?: string; hidden?: boolean } | undefined; return b?.position === 'absolute' || !!b?.hidden }
-/** The `table` setting: 'show' draws the table under the chart; hidden, it is still there for a screen reader (`SR_ONLY`). One function for every chart. */
-export const TABLE_FN = 'shadcn.chart-table'
-export const tableFn = {
-  read: (root: Node) => { const t = deepFind(root, 'datatable'); return isSrOnly(t) ? '' : 'show' },
-  apply: (root: Node, value: unknown) => { const t = deepFind(root, 'datatable'); if (t) t.style = { ...t.style, base: value === 'show' ? {} : t.name.endsWith('(display none)') ? { hidden: true } : { ...SR_ONLY } }; return root },
+/** The `table` setting: 'show' draws the table under the chart; hidden, it is still there for a screen reader (`SR_ONLY`; or display:none where `how` is 'none'). Actions, not a function: core must be able to tell that a block with the table shown is still the block as inserted (`isAsInserted`), or `check` allows nothing on it. */
+export const tableSetting = (how: 'sr' | 'none' = 'sr'): Setting => {
+  const hide: Record<string, unknown> = how === 'sr' ? { 'datatable.style.base.position': 'absolute', 'datatable.style.base.width': px(1), 'datatable.style.base.height': px(1), 'datatable.style.base.overflow': 'clip' } : { 'datatable.style.base.hidden': true }
+  return { key: 'table', label: 'Data table (a screen reader always reads it; Show draws it)', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'choose', options: chooseOf({ '': hide, show: {} }), default: '' }] }
 }
-const deepFind = (n: Node, id: string): Node | undefined => (has(n, id) ? n : n.children?.map((c) => deepFind(c, id)).find(Boolean))
-export const tableSetting: Setting = { key: 'table', label: 'Data table (always read by a screen reader; Show draws it)', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], fn: TABLE_FN }
 
 /** recharts' legend (ui/chart.tsx `ChartLegendContent`): a wrapper 5 px in from the chart's edges at its bottom (the wrapper is `bottom: 5px; left: 5px; width: chart - 10`), a `flex items-center justify-center pt-3` row of the items, each a 8 px dot (radius 2) and the name 12 px, 6 px apart; `basis` is the demos' `*:basis-1/4` (a percent of the row), `lift` their `-translate-y-2`, `gap` their `gap-2`. */
 export function legend(names: string[], colours: readonly Color[], o: { basis?: number; lift?: number; gap?: number; edge?: number; sides?: number; /** each series' icon in place of its key (ChartLegendContent: 12 px, muted) */ icons?: IconName[] } = {}): Node {

@@ -23,7 +23,7 @@ const GAPS = [
   { name: 'contrast-disabled-addon', line: /contrast (Text "Addon"|Button "Action") has text at (1\.9|2\.6):1 in the (light|dark) scheme; body text/ },
   { name: 'contrast-pending-step', line: /contrast Text "(Title|Description)" has text at (1\.7|2\.2|2\.6|3\.3|4):1 in the (light|dark) scheme; body text/ },
   // a chart's value label (bar-label, line-label) over a grid line: shadcn draws the same (fill-foreground over recharts' grid), `check` samples the line behind the text as a picture
-  { name: 'contrast-chart-grid', line: /contrast (Shape "Chart"|Text "(Value [^"]+|Lg\dt)") has text at (4\.[5-9]|[5-9]\.\d|\d\d(\.\d)?):1 in the (dark|light) scheme \(sampled over a picture or gradient\); body text/ }, // review I10: a ratio under 4.5:1 is no longer the grid's: the label is foreground on the card, and any lower ratio is a real finding
+  { name: 'contrast-chart-grid', line: /contrast (Shape "Chart"|Text "(Value [^"]+|Lg\dt)") has text at (1|1\.3|1\.4|1\.9|2\.3|2\.5):1 in the (dark|light) scheme \(sampled over a picture or gradient\); body text/ }, // review I10: the ratios the todo below records (1 to 2.5:1: the sampled pictures and shadcn's own light chart colours), not any ratio
 ]
 const findingLines = (stderr: string) => stderr.split('\n').filter((l) => l.startsWith('pages/'))
 const check = (site: string) => spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 300_000 })
@@ -32,6 +32,7 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
   const pages = compositionPages()
   assert.ok(pages.length >= 2, 'every composition does not fit on one page of 2,000 elements')
   const seen = new Map<string, number>(GAPS.map((g) => [g.name, 0]))
+  const stray: string[] = []
   let allowed = 0
   for (const [i, blocks] of pages.entries()) {
     const site = await blocksSite(blocks)
@@ -42,7 +43,7 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
       allowed += findingLines(r.stderr).length - unallowed.length
       for (const l of unallowed) {
         const gap = GAPS.find((g) => g.line.test(l))
-        assert.ok(gap, `a finding the plug-in neither allows nor records as a gap (page ${i}): ${l}`)
+        if (!gap) { stray.push(`page ${i}: ${l}`); continue } // all of them, not the first
         seen.set(gap.name, seen.get(gap.name)! + 1)
       }
       // exit 1 is the findings no allow covers (all gaps here); any other finding of class 1 or 2 would have failed above
@@ -51,6 +52,7 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
       await removeSite(site)
     }
   }
+  assert.deepEqual(stray, [], 'findings the plug-in neither allows nor records as a gap')
   assert.ok(allowed > 0)
   // a gap that is no longer found is fixed: its todo and its SOURCE.md bullet go
   for (const [name, n] of seen) assert.ok(n > 0, `gap ${name} is not found on any page any more`)
@@ -159,6 +161,7 @@ test('the allow list equals the measured list in SOURCE.md: one entry per (rule,
     }
   }
   const readKeys = (under: boolean) => [...read].filter(([, v]) => v.under === under).map(([k]) => k).sort()
+  if (process.env.CHECK_OUT) writeFileSync(process.env.CHECK_OUT, JSON.stringify({ allowed: readKeys(false), under: readKeys(true) }))
   assert.deepEqual(readKeys(false), rowsWith(/^allowed$/), 'the findings check reads over their floor are not the allowed rows')
   assert.deepEqual(readKeys(true), rows.filter((r) => /^gap [\w-]+$/.test(r.status)).map(keyOf).sort(), 'the findings check reads under their floor are not the gap rows')
   // the one part check does not read is the closed dialog's close X (a gap: no entry); and the x labels of bar-interactive's other label rows (a row of labels is shown for a range of widths, and check's three cells see three of the seven: the others are allowed for a card of another width)

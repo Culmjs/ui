@@ -9,7 +9,7 @@ import { radarVariant, type RadarOpts } from './chart-radar.ts'
 import { RADAR_ROWS } from './chart-radar-rows.ts'
 import { RADIAL_ROWS } from './chart-radial-rows.ts'
 import { radialVariant, type RadialVariant } from './chart-radial.ts'
-import { CHART, body, card, footNode, footOf, legend, dataNode, dataOf, dataTable, describe, fromRuns, frame, has, isSrOnly, named, tableFn, TABLE_FN, tableSetting, type CardText } from './chart-parts.ts'
+import { CHART, body, card, footNode, footOf, legend, dataNode, dataOf, dataTable, describe, fromRuns, frame, has, isSrOnly, named, tableSetting, type CardText } from './chart-parts.ts'
 import type { IconName } from './icon-shape.ts'
 import { interactiveCard, INTERACTIVE_DATA } from './chart-interactive.ts'
 import { areaInteractiveCard, RANGES } from './chart-area-interactive.ts'
@@ -277,7 +277,7 @@ const footFn = (row: Row, part: 'line1' | 'line2' | 'trend'): SettingFn => ({
   apply: (root, value) => {
     const f = footOf(root)
     const v = String(value)
-    const next = part === 'trend' ? { ...f, trend: (v === 'down' || v === 'none' ? v : 'up') as 'up' | 'down' | 'none' } : { ...f, [part]: v === '' ? undefined : v }
+    const next = part === 'trend' ? { ...f, trend: (v.trim().toLowerCase() === 'down' ? 'down' : v.trim().toLowerCase() === 'none' ? 'none' : 'up') as 'up' | 'down' | 'none' } : { ...f, [part]: v === '' ? undefined : v }
     const foot = footNode(next, { centred: row.footer === 'centre', top: row.footer === 'icon-top', ...(row.footPad ? { footPad: row.footPad } : {}) })
     const { head } = frame(root)
     root.children = [...head, ...body(root), ...(foot ? named(root, [foot]) : [])]
@@ -325,9 +325,9 @@ export function chartBlock(row: Row): BlockDef {
     ...(row.footer ? [
       { key: 'footer1', label: 'Footer, first line (empty: no line)', type: 'text' as const, fn: `${id}.footer1` },
       { key: 'footer2', label: 'Footer, second line (empty: no line)', type: 'text' as const, fn: `${id}.footer2` },
-      { key: 'trend', label: 'Footer arrow', type: 'select' as const, options: [{ label: 'Up', value: 'up' }, { label: 'Down', value: 'down' }, { label: 'None', value: 'none' }], fn: `${id}.trend` },
+      { key: 'trend', label: 'Footer arrow: up, down or none', type: 'text' as const, fn: `${id}.trend` },
     ] : []),
-    tableSetting,
+    tableSetting(row.type === 'interactivepie' ? 'none' : 'sr'),
     ...(row.type === 'interactivepie' ? [{ key: 'active', label: 'Month chosen first', type: 'select' as const, options: [1, 2, 3, 4, 5, 6].map((i) => ({ label: `Row ${i}`, value: `row${i}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`row${i}`, { '$root.state': [{ name: 'month', values: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'], initial: `m${i - 1}` }] }]))), default: 'row1' }] }] : []),
     ...(row.opts?.interactive === 'area' ? [{ key: 'active', label: 'Days shown first', type: 'select' as const, options: RANGES.map((r, i) => ({ label: r.label, value: `r${i + 1}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries(RANGES.map((r, i) => [`r${i + 1}`, { '$root.state': [{ name: 'range', values: RANGES.map((x) => x.key), initial: r.key }] }]))), default: 'r1' }] }] : row.type === 'interactive' ? [{ key: 'active', label: 'Series shown first', type: 'select' as const, options: [{ label: row.names[0], value: 'first' }, { label: row.names[1], value: 'second' }], actions: [{ do: 'choose' as const, options: chooseOf({ first: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't1' }] }, second: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't2' }] } }), default: 'first' }] }] : []),
   ]
@@ -335,4 +335,4 @@ export function chartBlock(row: Row): BlockDef {
 }
 
 export const chartBlocks = (): BlockDef[] => ROWS.map(chartBlock)
-export const chartSettingFns = (): Record<string, SettingFn> => ({ [TABLE_FN]: tableFn as SettingFn, ...Object.fromEntries(ROWS.flatMap((r) => [[`shadcn.${r.name}.data`, dataFn(r)], [`shadcn.${r.name}.names`, namesFn(r)], ...(r.opts?.format ? [[`shadcn.${r.name}.unit`, tipFn(r, 'unit')]] : []), ...(r.opts?.format === 'total' ? [[`shadcn.${r.name}.total`, tipFn(r, 'total')]] : []), ...(typeof r.opts?.label === 'string' && r.opts.label !== 'date-long' ? [[`shadcn.${r.name}.label`, tipFn(r, 'label')]] : []), ...(r.footer ? [[`shadcn.${r.name}.footer1`, footFn(r, 'line1')], [`shadcn.${r.name}.footer2`, footFn(r, 'line2')], [`shadcn.${r.name}.trend`, footFn(r, 'trend')]] : [])]))})
+export const chartSettingFns = (): Record<string, SettingFn> => ({ ...Object.fromEntries(ROWS.flatMap((r) => [[`shadcn.${r.name}.data`, dataFn(r)], [`shadcn.${r.name}.names`, namesFn(r)], ...(r.opts?.format ? [[`shadcn.${r.name}.unit`, tipFn(r, 'unit')]] : []), ...(r.opts?.format === 'total' ? [[`shadcn.${r.name}.total`, tipFn(r, 'total')]] : []), ...(typeof r.opts?.label === 'string' && r.opts.label !== 'date-long' ? [[`shadcn.${r.name}.label`, tipFn(r, 'label')]] : []), ...(r.footer ? [[`shadcn.${r.name}.footer1`, footFn(r, 'line1')], [`shadcn.${r.name}.footer2`, footFn(r, 'line2')], [`shadcn.${r.name}.trend`, footFn(r, 'trend')]] : [])]))})

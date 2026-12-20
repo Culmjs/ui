@@ -53,12 +53,12 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
   'shadcn.chart-area-icons': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
-    'overlap': ['legend', 'plotf', 'plotgr', 'plotk0', 'plotlb', 'plotov', 'plotpl'],
+    'overlap': ['legend', 'plotgr', 'plotlb', 'plotov', 'plotpl'],
   },
   'shadcn.chart-area-axes': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5', 'plotyt0', 'plotyt1', 'plotyt2'],
     'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
-    'overlap': ['plotf', 'plotgr', 'plotk0', 'plotov', 'plotpl'],
+    'overlap': ['plotgr', 'plotov', 'plotpl'],
   },
   'shadcn.chart-area-default': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
@@ -68,12 +68,12 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
   'shadcn.chart-area-gradient': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
-    'overlap': ['plotf', 'plotgr', 'plotk0', 'plotov', 'plotpl'],
+    'overlap': ['plotgr', 'plotov', 'plotpl'],
   },
   'shadcn.chart-area-legend': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
-    'overlap': ['legend', 'plotf', 'plotgr', 'plotk0', 'plotlb', 'plotov', 'plotpl'],
+    'overlap': ['legend', 'plotgr', 'plotlb', 'plotov', 'plotpl'],
   },
   'shadcn.chart-area-linear': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
@@ -83,12 +83,12 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
   'shadcn.chart-area-stacked': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
-    'overlap': ['plotf', 'plotgr', 'plotk0', 'plotov', 'plotpl'],
+    'overlap': ['plotgr', 'plotov', 'plotpl'],
   },
   'shadcn.chart-area-stacked-expand': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hrw', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
-    'overlap': ['plotf', 'plotgr', 'plotk0', 'plotov', 'plotpl'],
+    'overlap': ['plotgr', 'plotov', 'plotpl'],
   },
   'shadcn.chart-area-step': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
