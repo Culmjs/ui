@@ -242,8 +242,8 @@ function radar(row: Row, d: ChartData, root: Node, where: string): void {
 }
 
 function radial(row: Row, d: ChartData, root: Node, where: string): void {
-  const o = row.opts?.radial
-  if (!o) return
+  // radial-simple has no options of its own: a full circle, the largest value the whole
+  const o = row.opts?.radial ?? ({ start: 0, end: 360 } as NonNullable<NonNullable<Row['opts']>['radial']>)
   const sh = find(root, 'ring')
   assert.ok(sh, `${where}: no ring`)
   const c = view(sh)[0] / 2
