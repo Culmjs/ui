@@ -49,7 +49,7 @@ const px = (n: number) => ({ n, unit: 'px' as const })
 
 /** The icon as a shape behind a button's label, `size` px square at `x`, `y` from the padding box. Hidden (a hidden node does not count for a `has` layer) when `name` is absent. */
 /** How the shape is painted: the outline of a stroke is filled, any other icon is stroked. */
-const paint = (name: IconName): Record<string, string | { color: string; width: number }> => ('filled' in LUCIDE[name] ? { fill: 'currentColor' } : { fill: 'none', stroke: { color: 'currentColor', width: 2 } })
+export const paint = (name: IconName): Record<string, string | { color: string; width: number }> => ('filled' in LUCIDE[name] ? { fill: 'currentColor' } : { fill: 'none', stroke: { color: 'currentColor', width: 2 } })
 
 export const iconShape = (id: string, name: IconName | undefined, x: number, y: number, size = 16): Node => ({
   id,
@@ -59,14 +59,6 @@ export const iconShape = (id: string, name: IconName | undefined, x: number, y: 
   placement: { mode: 'behind', x, y },
   props: { geometry: { type: 'path', d: LUCIDE[name ?? 'bold'].d, view: [24, 24] }, ...paint(name ?? 'bold'), label: name ?? 'icon' },
   style: { base: { width: px(size), height: px(size), ...(name ? {} : { hidden: true }) } },
-})
-
-/** What choosing an icon writes on the shape `id`: its path and whether it shows. `none` hides the shape and keeps a path (a shape with no geometry is refused). */
-export const iconWrites = (id: string, name: (typeof ICON_CHOICES)[number]): Record<string, unknown> => ({
-  [`${id}.style.base.hidden`]: name === 'none',
-  [`${id}.props.geometry`]: { type: 'path', d: LUCIDE[name === 'none' ? 'bold' : name].d, view: [24, 24] },
-  [`${id}.props.label`]: name === 'none' ? 'icon' : name,
-  ...Object.fromEntries(Object.entries(paint(name === 'none' ? 'bold' : name)).map(([k, v]) => [`${id}.props.${k}`, v])),
 })
 
 /** The same icon filled and stroked, hidden: what a pressed toggle shows over its icon (shadcn's `group-aria-pressed/toggle:fill-foreground`). */

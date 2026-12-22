@@ -2,7 +2,7 @@ import type { BlockDef, Node, Setting, SettingFn, StateDecl } from '@culmjs/core
 import { c, TRANSPARENT } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
 import { baseSize, isIconSize, TOGGLE_SIZES, TOGGLE_VARIANTS, toggleValues, type ToggleSize, type ToggleVariant } from '../styles/toggle.ts'
-import { fillPaint, fillShape, ICON_CHOICES, iconShape, iconWrites, LUCIDE, type IconName } from './icon-shape.ts'
+import { fillPaint, fillShape, ICON_CHOICES, iconShape, LUCIDE, paint, type IconName } from './icon-shape.ts'
 import { chooseOf, labels } from './style.ts'
 
 // shadcn.toggle: shadcn v4 (new-york) toggle.tsx at c666d3cf, and Base's with the style's .cn-toggle* rules, built from the style's table (styles/toggle.ts).
@@ -109,8 +109,42 @@ const fn = (pick: 'variant' | 'size', style: StyleName): SettingFn => ({
     return restyle(style, root, pick === 'variant' ? (String(value) as ToggleVariant) : c.variant, pick === 'size' ? (String(value) as ToggleSize) : c.size)
   },
 })
-/** The two settings that rebuild the toggle (`fn` settings): registered by the plug-in under these names. */
-export const toggleSettingFns = (style: StyleName): Record<string, SettingFn> => ({ 'shadcn.toggle.variant': fn('variant', style), 'shadcn.toggle.size': fn('size', style), 'shadcn.toggle.fill': fillFn(style) })
+/** The toggle's `fn` settings, registered by the plug-in under these names: variant and size rebuild the style, label and icon keep the button's name right. */
+export const toggleSettingFns = (style: StyleName): Record<string, SettingFn> => ({ 'shadcn.toggle.variant': fn('variant', style), 'shadcn.toggle.size': fn('size', style), 'shadcn.toggle.fill': fillFn(style), 'shadcn.toggle.label': labelFn, 'shadcn.toggle.icon': iconFn(style) })
+
+const shapes = (root: Node) => root.children!.filter((n) => n.kind === 'shape')
+const iconOf = (n: Node) => ICON_CHOICES.find((k) => k !== 'none' && LUCIDE[k].d === (n.props!.geometry as { d: string }).d) ?? 'none'
+/** A labelled shape is read as part of the button's name: beside words the icon has no label, alone it is the name. */
+const nameShapes = (root: Node): Node => {
+  for (const n of shapes(root)) n.props!.label = root.props!.label ? '' : `Toggle ${iconOf(n)}` // shadcn's aria-label of an icon-only toggle
+  return root
+}
+const labelFn: SettingFn = {
+  read: (root) => root.props?.label as string,
+  apply: (root, value) => {
+    root.props!.label = String(value)
+    return nameShapes(root)
+  },
+}
+/** The icon and the filled copy over it follow the choice; with `none` both hide (their paths stay: a shape with no geometry is refused) and there is nothing to fill. */
+const iconFn = (style: StyleName): SettingFn => ({
+  read: (root) => (shapes(root)[0].style?.base?.hidden ? 'none' : iconOf(shapes(root)[0])),
+  apply: (root, value) => {
+    const k = String(value) as (typeof ICON_CHOICES)[number]
+    const name = k === 'none' ? 'bold' : k
+    const [icon, copy] = shapes(root)
+    const geometry = { type: 'path', d: LUCIDE[name].d, view: [24, 24] }
+    for (const n of [icon, copy]) {
+      const { stroke: _stroke, ...props } = n.props as Record<string, unknown>
+      n.props = { ...props, geometry } as never
+    }
+    Object.assign(icon.props!, paint(name))
+    Object.assign(copy.props!, fillPaint(name, style === 'new-york'))
+    icon.style!.base!.hidden = k === 'none'
+    if (k === 'none') icon.style!.when = copy.style!.when = []
+    return nameShapes(root)
+  },
+})
 
 /** The filled icon a pressed toggle shows over its icon (shadcn's `group-aria-pressed/toggle:fill-foreground`): a shape's fill is a prop a state layer cannot change, so a second, filled shape is shown by the `pressed` state. */
 export const FILL_WHEN = [{ state: 'pressed', is: 'on', decl: { hidden: false } }]
@@ -152,14 +186,8 @@ export function toggleKit(style: StyleName): { block: BlockDef; node: (o: { id: 
     state: [stateDecl('pressed', pressed ? 'on' : 'off')],
     on: [{ on: 'click', do: { toggle: 'pressed' } }],
     style: toggleStyle(style, variant, size),
-    children: [toggleIcon(style, variant, size, 'icon', icon), fillShapeOf(style, variant, size, icon)],
+    children: [toggleIcon(style, variant, size, 'icon', icon), fillShapeOf(style, variant, size, icon)].map((n) => (label ? ({ ...n, props: { ...n.props, label: '' } } as Node) : n)),
   })
-  // the filled copy follows the icon; with no icon there is nothing to fill
-  const copyWrites = (k: (typeof ICON_CHOICES)[number]): Record<string, unknown> => {
-    const name = k === 'none' ? 'bold' : k
-    return { 'icf.props.geometry': { type: 'path', d: LUCIDE[name].d, view: [24, 24] }, 'icf.props.label': k === 'none' ? 'icon' : k, ...Object.fromEntries(Object.entries(fillPaint(name, style === 'new-york')).map(([a, b]) => [`icf.props.${a}`, b])), ...(k === 'none' ? { 'icf.style.when': [] } : {}) }
-  }
-  const iconOptions = chooseOf(Object.fromEntries(ICON_CHOICES.map((k) => [k, { ...iconWrites('icon', k), ...copyWrites(k), ...(k === 'none' ? { 'icon.style.when': [] } : {}) }])))
   const sw = (key: string, label: string, on: Record<string, unknown>, off: Record<string, unknown>): Setting => ({
     key,
     label,
@@ -174,10 +202,10 @@ export function toggleKit(style: StyleName): { block: BlockDef; node: (o: { id: 
     guide: `A two-state button as shadcn's Toggle: it turns on and off on click, Enter and Space (core's states runtime, a script: site only). Settings: label, variant (${TOGGLE_VARIANTS.join(', ')}), size (${TOGGLE_SIZES.join(', ')}; icon sizes are for no label), icon (${ICON_CHOICES.join(', ')}), pressed (starts on) and disabled (half opaque, cannot turn on). A default toggle is ${toggleValues[style].sizes.default.h} px tall. Core writes aria-expanded for the state (gap toggle-pressed).`,
     looks: [{ id: 'default', name: 'Default', tree: node({ id: 'root', label: 'Italic' }) }],
     settings: [
-      { key: 'label', label: 'Label', type: 'text', actions: [{ do: 'set', path: '$root.props.label' }] },
+      { key: 'label', label: 'Label', type: 'text', fn: 'shadcn.toggle.label' },
       { key: 'variant', label: 'Variant', type: 'select', options: labels(Object.fromEntries(TOGGLE_VARIANTS.map((k) => [k, 0]))), fn: 'shadcn.toggle.variant' },
       { key: 'size', label: 'Size', type: 'select', options: labels(Object.fromEntries(TOGGLE_SIZES.map((k) => [k, 0]))), fn: 'shadcn.toggle.size' },
-      { key: 'icon', label: 'Icon', type: 'select', options: ICON_CHOICES.map((value) => ({ label: value, value })), actions: [{ do: 'choose', options: iconOptions, default: 'italic' }] },
+      { key: 'icon', label: 'Icon', type: 'select', options: ICON_CHOICES.map((value) => ({ label: value, value })), fn: 'shadcn.toggle.icon' },
       { key: 'fill', label: 'Fill the icon when pressed', type: 'switch', fn: 'shadcn.toggle.fill' },
       sw('pressed', 'Pressed', { '$root.state': [stateDecl('pressed', 'on')] }, { '$root.state': [stateDecl('pressed', 'off')] }),
       sw('disabled', 'Disabled', { '$root.style.base.opacity': 0.5, '$root.on': [] }, { '$root.on': [{ on: 'click', do: { toggle: 'pressed' } }] }),
