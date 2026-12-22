@@ -25,6 +25,7 @@ import { chartAllows } from './blocks/chart-allows.ts'
 import { collapsible, collapsibleKit } from './blocks/collapsible.ts'
 import { dialog, dialogKit } from './blocks/dialog.ts'
 import { drawer, drawerKit } from './blocks/drawer.ts'
+import { sheet, sheetKit } from './blocks/sheet.ts'
 import { menubar, menubarKit } from './blocks/menubar.ts'
 import { navigationMenu, navigationMenuKit } from './blocks/navigation-menu.ts'
 import { checkboxBlock, checkboxKit } from './blocks/checkbox.ts'
@@ -67,7 +68,7 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -88,6 +89,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.button-group': buttonGroupKit(style).block,
         'shadcn.card': cardKit(style),
         'shadcn.drawer': drawerKit(style),
+        'shadcn.sheet': sheetKit(style),
         'shadcn.collapsible': collapsibleKit(style),
         'shadcn.empty': emptyKit(style),
         'shadcn.carousel': carouselKit(style),
@@ -207,6 +209,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.toggle-group', 'i1', 'i2', 'i3'),
       // the dialog's trigger is shadcn's outline button, 36 px. The closed dialog's other buttons (Cancel, Save changes, Close, Continue: 36 px) are not drawn, so check never reads them and they have no entry; the close X is a 16 px square, under the 24 px floor (gap tap-floor)
       { rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' },
+      // the sheet's trigger is the outline button, 36 px (the footer's buttons and the close X are in the closed sheet, never read)
+      { rule: 'tap-target', block: 'shadcn.sheet', part: 'trigger' },
       // the drawer's trigger is the outline button, 36 px (the stepper's 32 px buttons and the footer's are in the closed drawer, never read)
       { rule: 'tap-target', block: 'shadcn.drawer', part: 'trigger' },
       // the drawer demo's bar chart is painted #000000 in both schemes: shadcn's own `hsl(var(--foreground))` is invalid over the v4 oklch variables, so its page draws it black (the drawer's exact spec compares both schemes)

@@ -57,7 +57,7 @@ function culmPage(): string {
   return compiled.html
 }
 
-// shadcn's input has `outline-none` and a 3 px ring; a node has no outline decl (SOURCE.md, Gaps: outline-none), so the browser's own focus outline is removed from both pages. The caret is hidden on both, so a blink cannot decide a cell.
+// shadcn's input has `outline-none` and a 3 px ring; the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) (SOURCE.md, Gaps: outline-none), so the browser's own focus outline is removed from both pages. The caret is hidden on both, so a blink cannot decide a cell.
 const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
 const pages = () => ({
   reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),
@@ -86,9 +86,9 @@ test('shadcn.input is 36 px tall for text, number and date alike', { timeout: 60
     await page.close()
   }
 })
-// the md:text-sm of shadcn's input is 14 px from 768 px; the control's floor is 16 px (field-font-floor)
-const WIDE = (c: Cell) => c.width >= 768
+// the input is 14 px from 768 px and has shadcn's placeholder colour (field-font-floor and placeholder-colour are closed); what remains is the label's weight and line on the control (field-control-weight) and the date's UA text
 const NONE = () => false
+const EVERY = () => true
 
 test('shadcn.input rest matches shadcn in every cell', { timeout: 180_000 }, async (t) => {
   const cells = await run(1, ALL)
@@ -107,24 +107,24 @@ test('shadcn.input aria-invalid matches shadcn in every cell but the dark focus 
   assert.equal(cells.length, 18)
   pinned(cells, (c) => c.scheme === 'dark' && c.state === 'focus-visible')
 })
-// the spin buttons show on hover and focus; they scale with the control's font (14 px against the 16 px floor from 768 px) and take the dark UA form that `color-scheme: dark` gives
+// the spin buttons show on hover and focus; they scale with the control's line (19.25 px against shadcn's 20, field-control-weight, and 22 against 24 below 768 px) and take the dark UA form that `color-scheme: dark` gives
 test('shadcn.input type=number matches shadcn at rest and, at 390 px light, on hover and focus', { timeout: 180_000 }, async () => {
   const cells = await run(4, ALL)
   assert.equal(cells.length, 18)
-  pinned(cells, (c) => c.state !== 'rest' && (WIDE(c) || c.scheme === 'dark'))
+  pinned(cells, (c) => c.state !== 'rest')
 })
 // the empty date draws "mm/dd/yyyy" in the placeholder colour in shadcn (`placeholder:text-muted-foreground`), in the control's own colour here
-test('shadcn.input type=date matches shadcn at rest and hover at 390 px in light (its focus cell varies between runs); the font floor, the placeholder colour and the dark UA form are the gaps', { timeout: 180_000 }, async (t) => {
+test('shadcn.input type=date is over the gate in every cell (its focus cell at 390 px in light varies between runs): the date text is not a placeholder, and the dark UA form', { timeout: 180_000 }, async (t) => {
   const cells = await run(6, ALL)
   assert.equal(cells.length, 18)
   t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
   // the focused date's highlighted segment is 0 px over in one run and 58 in the next at 390 px in light: that cell is left out
-  pinned(cells.filter((c) => !(c.width === 390 && c.scheme === 'light' && c.state === 'focus-visible')), (c) => WIDE(c) || c.scheme === 'dark')
+  pinned(cells.filter((c) => !(c.width === 390 && c.scheme === 'light' && c.state === 'focus-visible')), EVERY)
 })
-test('shadcn.input with a placeholder matches shadcn at 390 px in light; the font floor and the dark placeholder colour are the gaps', { timeout: 180_000 }, async () => {
+test('shadcn.input with a placeholder is over the gate in every cell by the weight of the placeholder (field-control-weight): the size and the colour are shadcn\'s', { timeout: 180_000 }, async () => {
   const cells = await run(5, ALL)
   assert.equal(cells.length, 18)
-  pinned(cells, (c) => WIDE(c) || c.scheme === 'dark')
+  pinned(cells, EVERY)
 })
 
 // As rendered, the browser outline shows over the ring on focus (outline-none): the light focus cells are over the gate.
@@ -135,8 +135,8 @@ test('shadcn.input as rendered (browser outline kept): the focus ring is over th
 })
 
 test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest')
-test.todo('gap field-font-floor: the control is at least 16 px (font-size:max(16px,1em)); shadcn is text-base md:text-sm, 14 px from 768 px: placeholder text and the number spin buttons differ at 1280 and 834 px')
-test.todo('gap placeholder-colour: a node has no ::placeholder decl; the browser draws its own placeholder colour (dark: 248 px over at 390 px) and the empty date text in the control colour')
+test.todo('gap field-control-weight (input): the control takes its label\'s type (14 px, weight 500, leading-snug 19.25 px; 22 px below 768 px), so the placeholder and typed text are weight 500 for 400 and a line of 19.25 / 22 for 20 / 24, and the number spin buttons scale with that line: the placeholder cells and the hover and focus cells of the number are over the gate')
+test.todo('gap placeholder-colour (date): a date\'s empty text is not a ::placeholder (core refuses the decl on a date), so it draws in the control colour where shadcn\'s is muted: the date cells are over the gate in every cell')
 test.todo('gap color-scheme: `.s-scheme-dark` sets color-scheme: dark, so UA parts (the number spin buttons) are drawn dark where shadcn keeps them light')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable')
-test.todo('gap outline-none: the browser draws its focus outline over the ring (a node has no outline decl)')
+test.todo('gap outline-none: the browser draws its focus outline over the ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected))')

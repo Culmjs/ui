@@ -54,11 +54,10 @@ function culmPage(centre = true): string {
   return compiled.html
 }
 
-// The same test setup as exact-input.spec.ts: the browser outline and the caret removed from both pages (outline-none), . For the box (label and control) the reference's gap-3 is set to 4 px, which is core's fixed gap between a field's label and its control (gap field-label-gap); the control cells need no such change, the clip is the control alone.
+// The same test setup as exact-input.spec.ts: the browser outline and the caret removed from both pages (outline-none), . The label gap is the style's own (core's `gap` on a field), so the box (label and control) is measured as rendered; the control cells' clip is the control alone.
 const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
-const GAP_4 = '[data-slot=field]{gap:4px!important}'
-const pages = (opts: { gap4?: boolean } = {}) => ({
-  reference: reference.replace('</head>', `<style>${TEST_CSS}${opts.gap4 ? GAP_4 : ''}</style></head>`),
+const pages = () => ({
+  reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),
   culm: culmPage().replace('</head>', `<style>${TEST_CSS}</style></head>`),
 })
 const desc = (c: Cell) => `${c.width}px ${c.scheme} ${c.state}: ${c.over} px over`
@@ -73,7 +72,7 @@ const control = async (n: number, states: State[]) => {
   return gate({ reference: p.reference, culm: p.culm, selector: nth(n), states })
 }
 const whole = async (n: number) => {
-  const p = pages({ gap4: true })
+  const p = pages()
   return gate({ reference: p.reference, culm: p.culm, selector: box(n), states: ['rest'] })
 }
 // dark:aria-invalid:ring-destructive/40 is a focus-only ring (SOURCE.md, Gaps: dark-after-state): the dark focus ring here is the light one
@@ -84,7 +83,7 @@ test('shadcn.field control matches shadcn at rest, on hover and on focus in ever
   assert.equal(cells.length, 18) // 3 widths x 2 schemes x 3 states
   pinned(cells, () => false)
 })
-test('shadcn.field label and control match shadcn at rest, with the label gap at 4 px', { timeout: 180_000 }, async () => {
+test('shadcn.field label and control match shadcn at rest', { timeout: 180_000 }, async () => {
   const cells = await whole(1)
   assert.equal(cells.length, 6)
   pinned(cells, () => false)
@@ -101,15 +100,6 @@ test('shadcn.field invalid: the label text and the border are destructive; the c
   pinned(b, () => false)
 })
 
-// As rendered the label sits 4 px under shadcn's 12 px gap: the field is 8 px shorter and the control 8 px higher (field-label-gap).
-test('shadcn.field as rendered (reference gap-3): the whole field is over the gate in every cell, the control is not', { timeout: 180_000 }, async (t) => {
-  const p = pages()
-  const cells = await gate({ reference: p.reference, culm: p.culm, selector: box(1), states: ['rest'] })
-  t.diagnostic(`as rendered: ${cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', ')}`)
-  assert.equal(cells.length, 6)
-  assert.ok(cells.every((c) => c.over > MAX_OVER))
-})
-
 // Core 25052801 puts a field's size keys on the control with or without centreMaxWidth (CHANGELOG: "A field's size keys reach its control"), so a site without it is as exact as one with it (the old gap centre-sizing is closed).
 test('shadcn.field on a site without centreMaxWidth: the control is shadcn\'s 36 px and matches in every cell', { timeout: 180_000 }, async (t) => {
   const p = pages()
@@ -119,8 +109,7 @@ test('shadcn.field on a site without centreMaxWidth: the control is shadcn\'s 36
   assert.ok(cells.every((c) => c.over <= MAX_OVER))
 })
 
-test.todo('gap field-label-gap: core puts a fixed 4 px between a field\'s label and its control (no gap decl); shadcn\'s Field is flex-col gap-3, 12 px; the whole field is over the gate in every cell as rendered (see SOURCE.md)')
 test.todo('note field-parts (not a gap): the Field parts are built as shadcn.field-text, shadcn.field-separator and shadcn.field-layout and gated in exact-field-parts.spec.ts; only the container query is a gap (container-query, there)')
 test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable')
-test.todo('gap outline-none: the browser draws its focus outline over the ring (a node has no outline decl)')
+test.todo('gap outline-none: the browser draws its focus outline over the ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected))')

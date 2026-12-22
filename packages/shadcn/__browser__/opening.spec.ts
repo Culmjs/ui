@@ -180,8 +180,8 @@ test('table: a row eases its hover fill, 150 ms', { timeout: 120_000 }, async ()
 test('input: part-way through gaining or losing focus the ring is between none and whole', { timeout: 120_000 }, async () => {
   await withPage('shadcn.input', 'default', {}, async (page) => {
     const INPUT = `document.querySelector('input:not([type=hidden]):not([name=website])')`
-    // the first shadow of the list: at rest shadow-xs (no spread), focused the 3 px ring
-    const FIRST = `(() => { const m = getComputedStyle(${INPUT}).boxShadow.match(/rgba?\\(([^)]+)\\) (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/); return m ? Number(m[5]) : -1 })()`
+    // the first shadow of the list: at rest shadow-xs (no spread), focused the 3 px ring (its colour may be oklab or color-mix text: a palette alpha ref)
+    const FIRST = `(() => { const m = getComputedStyle(${INPUT}).boxShadow.match(/(?:rgba?|oklab|oklch|color|color-mix)\\([^)]*\\)+ (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/); return m ? Number(m[4]) : -1 })()`
     assert.equal(await page.eval<number>(FIRST), 0)
     const gaining = await frozen(page, `${INPUT}.focus()`, FIRST, 50)
     // the strictly-between value is the proof that it animates: no `n > 0` (a count of running animations proves nothing about the ring)

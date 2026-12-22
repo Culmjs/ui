@@ -15,20 +15,20 @@
   },
   "byStatus": {
    "have": 221,
-   "partial": 426,
-   "missing": 252,
+   "partial": 432,
+   "missing": 246,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
     "have": 132,
-    "partial": 358,
-    "missing": 162
+    "partial": 363,
+    "missing": 157
    },
    "component": {
     "have": 22,
-    "partial": 30,
-    "missing": 14,
+    "partial": 31,
+    "missing": 13,
     "not-applicable": 1
    },
    "ai-element": {
@@ -12156,10 +12156,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, input, label",
+   "note": "look=right; label=\"Open\"; title; description; saveLabel; closeLabel; fields=show draws the Name and Username fields, but not their values \"Pedro Duarte\" and \"@peduarte\" (gap dialog-field-value)",
    "style": "nova"
   },
   {
@@ -12181,10 +12181,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "four sheets, one per look (top, right, bottom, left), each with its own button; the example's body is a 4-column grid (right-aligned labels, 3-column controls) and one Save changes button, where the kit's body is the demo's two stacked fields and its footer Save changes and Close; the sides, the slide and the box are the example's",
    "style": "nova"
   },
   {
@@ -12206,10 +12206,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "showClose=\"\" hides the X; the example's sheet has a header and no body or footer, where the kit's keeps its Save changes and Close footer",
    "style": "nova"
   },
   {
@@ -12231,10 +12231,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "a sheet on a right-to-left page: the kit has no direction setting (gap rtl); the right side is placed by `margin-inline-start: auto`, which follows the page's direction",
    "style": "nova"
   },
   {
@@ -12252,10 +12252,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.sheet; 0 of 4 previews drawn today; first preview sheet-demo is partial",
    "style": "nova"
   },
   {
@@ -14767,7 +14767,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a trace line opens a Sheet: the kit has no sheet",
+   "note": "a trace line opens a Sheet: shadcn.sheet exists, but a trace row has no link to open a layer",
    "style": "rhea"
   },
   {
@@ -16624,7 +16624,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace; parts the kit lacks: sheet",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, sheet, trace",
    "style": "rhea"
   },
   {
@@ -16670,7 +16670,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace, sheet, item. The kit has: bubble, button, code-block, message, trace, item; it lacks: sheet",
+   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace, sheet, item. The kit has: bubble, button, code-block, message, trace, sheet, item; it lacks: none",
    "style": "rhea"
   },
   {
@@ -16724,10 +16724,10 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the sheet example sheet-side, which this page also shows. no block; kit inventory tier: island; parts the kit has: button",
+   "note": "This is the sheet example sheet-side, which this page also shows. four sheets, one per look (top, right, bottom, left), each with its own button; the example's body is a 4-column grid (right-aligned labels, 3-column controls) and one Save changes button, where the kit's body is the demo's two stacked fields and its footer Save changes and Close; the sides, the slide and the box are the example's",
    "style": "new-york"
   },
   {

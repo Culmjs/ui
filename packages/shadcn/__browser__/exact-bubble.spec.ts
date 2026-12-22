@@ -57,7 +57,7 @@ for (const [i, name] of NAMES.entries()) {
   })
 }
 
-// bubble-link.html: 1 to 7 the variants as a link at align start, 8 default at align end. The browser's focus outline is taken off both pages: a node has no outline decl (SOURCE.md, Gaps: outline-none).
+// bubble-link.html: 1 to 7 the variants as a link at align start, 8 default at align end. The browser's focus outline is taken off both pages: the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) (SOURCE.md, Gaps: outline-none).
 // The destructive hover in dark has its own layer (core's `darkHover`): shadcn's hover is destructive/20 over /10 in light and /30 over /20 in dark, a veil of 11.1% in the hover layer and one of 12.5% in the darkHover layer.
 const LINKS: Part[] = [...VARIANTS.map((variant) => ({ look: 'link', set: { variant } })), { look: 'link', set: { align: 'end' } }]
 for (const [i, name] of [...VARIANTS.map((v) => `${v}, align start`), 'default, align end'].entries()) {

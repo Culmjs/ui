@@ -39,7 +39,7 @@ export type Gap = (variant: string, cell: Cell) => Pin
 export type PinTable = Record<string, Partial<Record<State, { light: number; dark: number }>>>
 export const pinsOf = (table: PinTable): Gap => (variant, c) => table[variant]?.[c.state]?.[c.scheme]
 
-// The browser draws its own focus outline on :focus-visible and a node has no outline decl to turn it off (SOURCE.md, gap outline-none): the focus cells are measured with it removed on both pages.
+// The browser draws its own focus outline on :focus-visible and the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) to turn it off (SOURCE.md, gap outline-none): the focus cells are measured with it removed on both pages.
 export const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}*{caret-color:transparent!important}</style></head>')
 
 async function withPage(html: string, width: number, run: (page: Awaited<ReturnType<typeof openPage>>) => Promise<void>) {
@@ -382,7 +382,7 @@ export function controlSuite(
   const withCss = (html: string, css = '') => html.replace('</head>', `<style>${CONTROL_CSS}${css}</style></head>`)
   for (const c of o.cells)
     test(`${style} ${o.block} ${c.name} matches shadcn in ${c.states.length === 1 ? 'its rest cell' : 'every cell'}`, { timeout: 240_000 }, async (t) => {
-      const cells = await gate({ reference: withCss(reference, (o.refCss ?? '') + (c.box ? '[data-slot=field]{gap:4px!important}' : '')), culm: withCss(culmPage(), o.culmCss), selector: (c.box ? o.boxSelector! : o.selector)(c.n), states: c.states })
+      const cells = await gate({ reference: withCss(reference, o.refCss ?? ''), culm: withCss(culmPage(), o.culmCss), selector: (c.box ? o.boxSelector! : o.selector)(c.n), states: c.states })
       assert.equal(cells.length, 6 * c.states.length) // 3 widths x 2 schemes x states
       t.diagnostic(cells.map((x) => `${x.width} ${x.scheme} ${x.state}: ${x.over}`).join(', '))
       assert.deepEqual(fails(cells, (x) => gap(c.name, x), `${style} ${o.block} ${c.name}`), [])
@@ -451,7 +451,7 @@ export function nativeSelectSuite(style: StyleName, opts: { gap?: Gap; todos?: s
 }
 
 export function fieldSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
-  // field.html: children 1 rest, 2 disabled, 3 invalid. `control` is its input, the element Tab reaches; `whole` is the label and the control, with the reference's gap set to core's fixed 4 px (gap field-label-gap).
+  // field.html: children 1 rest, 2 disabled, 3 invalid. `control` is its input, the element Tab reaches; `whole` is the label and the control, as rendered (the label gap is the style's own).
   controlSuite(style, {
     block: 'shadcn.field',
     page: 'field',
@@ -1078,14 +1078,12 @@ export function formSuite(style: StyleName, opts: { gap?: NamedGap; todos?: stri
   const WHOLE = 'main > div > div:nth-child(1), main form > div'
   const ERROR = 'main > div > div > div[role=alert], main form > div > p'
   const CONTROL = 'main > div > div > input, main form input[name=email]'
-  // the reference's label to control gap is the style's Field gap and core fixes 4 px (field-label-gap): the whole field is compared with the label gap set to 4 px and the 12 (or 8) px to the error kept
-  const GAP_4 = `[data-slot=field]{gap:4px!important}[data-slot=field-error]{margin-top:${opts.errorGap - 4}px!important}`
   let button: string, failed: string
   before(async () => {
     ;[button, failed] = await Promise.all([refPage(style, 'button'), refPage(style, 'form')])
   })
   const bare = opts.keepOutline ? (h: string) => h : noOutline
-  // The form with the submit alone in it: the fields above the submit are 59.25 px tall (a 19.25 px label, 4 px and a 36 px control), which puts the submit on a fraction of a pixel and makes its clip a pixel taller than the reference's. The fields are the field block's, measured in the field specs; the layout between them is the form's own (a 12 px gap), which shadcn's form does not have.
+  // The form with the submit alone in it: the fields above the submit are 59.25 px tall (a 19.25 px label, the style's gap and a 36 px control), which puts the submit on a fraction of a pixel and makes its clip a pixel taller than the reference's. The fields are the field block's, measured in the field specs; the layout between them is the form's own (a 12 px gap), which shadcn's form does not have.
   function submitPage(formLook: string): string {
     const site = emptySite('Ada', look)
     site.centreMaxWidth = true
@@ -1125,7 +1123,7 @@ export function formSuite(style: StyleName, opts: { gap?: NamedGap; todos?: stri
       assert.equal(cells.length, 18) // 3 widths x 2 schemes x 3 states
       assert.deepEqual(fails(cells, (c) => gap('submit', c), `${style} form ${formLook} submit`), [])
     })
-  const run = (selector: string, states: State[], extra = GAP_4) => gate({ reference: css(failed, extra), culm: css(errorPage()), selector, states })
+  const run = (selector: string, states: State[]) => gate({ reference: css(failed), culm: css(errorPage()), selector, states })
   test(`${style} shadcn.form with-error: the field and its FieldError (${opts.errorGap} px under the control) match shadcn's invalid Field in every cell`, { timeout: 180_000 }, async (t) => {
     const cells = await run(WHOLE, ['rest'])
     assert.equal(cells.length, 6)
@@ -1144,11 +1142,6 @@ export function formSuite(style: StyleName, opts: { gap?: NamedGap; todos?: stri
     t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
     assert.deepEqual(fails(cells, (c) => gap('control', c), `${style} form control`), [])
   })
-  test(`${style} shadcn.form with-error: as rendered (the reference's own label gap kept) the field and its error are over the gate (gap field-label-gap)`, { timeout: 180_000 }, async (t) => {
-    const cells = await gate({ reference: css(failed), culm: css(errorPage()), selector: WHOLE, states: ['rest'] })
-    t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
-    assert.ok(cells.every((c) => c.over > MAX_OVER), 'a cell is inside the gate: the label gap is no longer a gap')
-  })
   test(`${style} shadcn.form with-error: the error sits ${opts.errorGap} px under the control on both pages`, { timeout: 60_000 }, async () => {
     const gapOf = async (html: string, control: string, error: string) => {
       const page = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, 1280, 900)
@@ -1159,7 +1152,6 @@ export function formSuite(style: StyleName, opts: { gap?: NamedGap; todos?: stri
       }
     }
     assert.equal(await gapOf(failed, 'input', '[role=alert]'), opts.errorGap)
-    assert.equal(await gapOf(css(failed, GAP_4), 'input', '[role=alert]'), opts.errorGap)
     assert.equal(await gapOf(errorPage(), 'form input[name=email]', 'form > div > p'), opts.errorGap)
   })
 }
@@ -1345,11 +1337,11 @@ export function dialogSuite(
   // showClose '' (no X) and footerClose (a third button)
   for (const part of ['content', 'header', 'footer'] as const) run(`no X: ${part} at rest`, () => noX, culmPage([['showClose', '']]), SEL[part], REST)
   for (const part of ['content', 'footer', 'dismiss'] as const) run(`footer close: ${part} at rest`, () => footerClose, culmPage([['footerClose', 'show']]), SEL[part], REST)
-  // the demo's body: shadcn's Field gap (8 or 12) against the 4 px core fixes between a label and its control (gap field-label-gap): the reference's fields are set to 4 px so the two draw alike
-  const GAP_4 = '[data-slot=field]{gap:4px!important}input{caret-color:transparent!important}'
+  // the demo's body: shadcn's Field gap (8 or 12) is core's `gap` on each field (the style's own), so the cells are measured as rendered
+  const GAP_4 = 'input{caret-color:transparent!important}'
   const withCss = (h: string, css: string) => h.replace('</head>', `<style>${css}</style></head>`)
   for (const part of ['content', 'header', 'body', 'name', 'username'] as const)
-    test(`${style} shadcn.dialog with the demo's body: ${part} at rest (the fields' label gap at 4 px)`, { timeout: 180_000 }, async (t) => {
+    test(`${style} shadcn.dialog with the demo's body: ${part} at rest`, { timeout: 180_000 }, async (t) => {
       const cells = await gate({ reference: withCss(bare(form), GAP_4), culm: withCss(bare(culmPage([['fields', 'show']], true)), 'input{caret-color:transparent!important}'), selector: SEL[part], states: REST, click: OPEN })
       assert.equal(cells.length, 6)
       t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))

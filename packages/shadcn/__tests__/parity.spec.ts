@@ -104,8 +104,8 @@ test('parity: one example name has one status and one kitId on every page it is 
 // Wave 2 n3: moved because the status of the drawer's, menubar's and navigation menu's rows moved (3 have, 18 partial: the drawer's six examples, the menubar's, the navigation menu's; missing to built) on top of t1's, s3's and n4's rows
 // Wave 2 t1: moved because the status of the slider's 8 rows (the page, demo and disabled to have, the other five to partial) and of the radio group's and the switch's 7 rows (partial to have) moved, on top of s3's and n4's rows
 // n3: the drawer's, menubar's and navigation menu's rows (missing to partial; the Rhea drawer demo is another drawer, so it is not have), on top of n5's: the trace, code-block and questionnaire rows, and questionnaire-animated, on top of e1's tabs, toggle and toggle-group
-// charts round 7: chart-bar-interactive (missing to partial)
-const NAMES_SHA256 = 'b40593bd740b3d41d5a0039a6d86b46ada589a5de05f9c12794904c430411b46'
+// sheet: the status of the sheet's page row and its four examples moved (missing to partial: the demo's field values are the dialog's gap, the other three are other arrangements)
+const NAMES_SHA256 = '08bfe4297f84769f08eb5bc97c046ba1a63eb1c8619b260dd6ecac5a2ea57e21'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -113,11 +113,11 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 221, partial: 426, missing: 252, 'not-applicable': 36 }
+const BY_STATUS = { have: 188, partial: 395, missing: 316, 'not-applicable': 36 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
-  preview: { have: 132, partial: 358, missing: 162 },
-  component: { have: 22, partial: 30, missing: 14, 'not-applicable': 1 },
+  preview: { have: 132, partial: 363, missing: 157 },
+  component: { have: 22, partial: 31, missing: 13, 'not-applicable': 1 },
   'ai-element': { missing: 21 },
   block: { have: 10, missing: 17, 'not-applicable': 9 }, // screens lane: login-01 to signup-05 are have
   chart: { have: 33, partial: 37 }, // all 70 chart demos built (the area-interactive: partial like the other interactive ones); before it: the 69 chart demos built (the pie-interactive: partial, no hover and its Select is a menu of buttons) (radar and radial merged from the radar lane: 13 radars and 6 radials, partial until their hover tooltip is drawn, gap chart-hover-polar); the two missing are area-interactive and pie-interactive; before that: the 50 chart demos built (round 3: 19; round 4: 15 more; round 5 batch (a): 7 more; round 6: 7 more; round 7: bar-interactive and line-interactive, partial until its 91 bars have a hover tooltip, gap chart-hover-long; none of them a radar or radial): the cartesian ones have, the pies, radar and radial are partial until their hover tooltip is drawn (gap chart-hover-polar)

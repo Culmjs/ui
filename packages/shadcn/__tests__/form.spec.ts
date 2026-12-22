@@ -129,7 +129,7 @@ const focusRule = (centre: boolean) => {
   site.pages[0].root.children = [inserted('contact')]
   const page = compilePage(site, 'home', { registry })
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
-  const cls = /<input name="email" class="(\w+)"/.exec(page.html)?.[1]
+  const cls = /<input name="email" class="(\w+)(?: \w+)?"/.exec(page.html)?.[1]
   assert.ok(cls, 'the email control has a class')
   // core beta10 shares one selector list between classes with the same rule (CHANGELOG, shared selector list): find the rule whose list names the control class
   const rules = [...page.css.matchAll(/((?:\.\w+:where\(:focus-visible\),?)+)\{([^}]*)\}/g)].filter((m) => m[2].includes('0px 0px 0px 3px'))

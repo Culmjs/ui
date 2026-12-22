@@ -71,4 +71,4 @@ test('shadcn.marker as a link, focus-visible as rendered: the measured gap marke
   assert.ok(cells.every((c) => c.over > MAX_OVER), 'a focus cell is within the gate as rendered')
 })
 
-test.todo("gap marker-focus-outline: shadcn's marker <a> keeps its focus outline in ring/50 (no outline-none); Culm's <a> draws the browser default colour and a node has no outline decl. Pixels over, light/dark: 1280 px 5032/7556, 834 px 3248/4880, 390 px 1472/2216")
+test.todo("gap marker-focus-outline: shadcn's marker <a> keeps its focus outline in ring/50 (no outline-none); Culm's <a> draws the browser default colour and the focus layer writes no outline decl (the decl exists: gap outline-none, corrected). Pixels over, light/dark: 1280 px 5032/7556, 834 px 3248/4880, 390 px 1472/2216")

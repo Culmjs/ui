@@ -5,7 +5,7 @@ import type { Look, Node } from '@culmjs/core'
 import { makePlugin } from '../src/index.ts'
 import { STYLES } from '../src/styles/index.ts'
 
-// shadcn.drawer, shadcn.menubar and shadcn.navigation-menu in every style: they validate, their settings are written and read back, and the popup does what its guide says (a drawer slides from the bottom edge; a menubar and a navigation menu are state panels).
+// shadcn.drawer, shadcn.sheet, shadcn.menubar and shadcn.navigation-menu in every style: they validate, their settings are written and read back, and the popup does what its guide says (a drawer slides from the bottom edge; a menubar and a navigation menu are state panels).
 const LOOK: Look = { id: 'plain', name: 'Plain', family: 'Minimal', brand: '#2255aa', ink: '#111111', bg: '#ffffff', headingFont: 'sys:serif', bodyFont: 'sys:sans', corners: 4, dark: 'auto' }
 const find = (n: Node, id: string): Node | undefined => (n.id === id ? n : n.children?.map((c) => find(c, id)).find(Boolean))
 
@@ -43,6 +43,38 @@ for (const style of STYLES) {
     const s = readSettings(registry, next)
     assert.deepEqual([s.title, s.goal, s.direction], ['Set goal', '420', 'top'])
     assert.equal(find(next, 'b1.panel')!.style!.base!.pin, 'top')
+    assert.deepEqual(valid(next), [])
+  })
+
+  test(`${style} shadcn.sheet: four looks, each a dialog layer at its own side that slides in from it, and every visible word is a setting`, () => {
+    const v = { 'new-york': { ms: 500, away: { n: 100, unit: '%' } }, nova: { ms: 200, away: { n: 40, unit: 'px' } }, rhea: { ms: 200, away: { n: 40, unit: 'px' } } }[style]
+    const zero = { n: 0, unit: 'px' }
+    const sides = { right: { x: v.away, y: zero }, left: { x: { ...v.away, n: -v.away.n }, y: zero }, top: { x: zero, y: { ...v.away, n: -v.away.n } }, bottom: { x: zero, y: v.away } }
+    assert.deepEqual(registry.blocks().find((b) => b.id === 'shadcn.sheet')!.looks.map((l) => l.id), ['right', 'left', 'top', 'bottom'])
+    for (const [side, move] of Object.entries(sides)) {
+      const root = insert('shadcn.sheet', side)
+      assert.deepEqual(valid(root), [], side)
+      assert.ok(isAsInserted(registry, root))
+      const panel = find(root, 'b1.panel')!
+      const base = panel.style!.base as Record<string, unknown>
+      assert.equal(panel.props?.layer, 'dialog')
+      assert.equal(panel.props?.closedBy, 'any')
+      assert.deepEqual(base.move, move, side)
+      assert.deepEqual(panel.style!.open!.move, { x: zero, y: zero })
+      assert.deepEqual(base.transition, { what: 'all', ms: v.ms, ease: 'smooth', opening: true })
+      // the side panels are placed by their own style (fixed, 75% wide up to 384 px, as tall as the viewport); the top and bottom are core's pin
+      if (side === 'left' || side === 'right') assert.deepEqual([base.position, base.width, base.maxWidth, base.height, base.pin], ['fixed', { n: 75, unit: '%' }, { n: 384, unit: 'px' }, { n: 100, unit: '%' }, undefined], side)
+      else assert.deepEqual([base.pin, base.height], [side, 'fit'], side)
+      assert.equal(find(root, 'b1.body'), undefined, 'the demo\'s fields are an optional part, absent at first')
+    }
+    const root = insert('shadcn.sheet', 'right')
+    const words = { label: 'Open it', title: 'Profile', description: 'Change it.', saveLabel: 'Save', closeLabel: 'Done', closeXLabel: 'Dismiss', nameLabel: 'Full name', usernameLabel: 'Handle' }
+    let next = set(root, 'fields', 'show') // the labels of the fields are in an optional part: settable once it is shown
+    for (const [k, val] of Object.entries(words)) next = set(next, k, val)
+    next = set(next, 'showClose', '')
+    assert.deepEqual(Object.fromEntries(Object.keys(words).map((k) => [k, readSettings(registry, next)[k]])), words)
+    assert.equal(find(next, 'b1.body')!.kind, 'form')
+    assert.equal((find(next, 'b1.close')!.style!.base as Record<string, unknown>).hidden, true, 'showClose empty hides the X')
     assert.deepEqual(valid(next), [])
   })
 
@@ -107,7 +139,7 @@ test.todo('gap menubar-item-kinds: the menubar draws File and Edit with plain it
 test.todo('gap navigation-menu-panels: the kit draws one panel (Getting started, three links) and a Documentation link, opened by a click; the docs demo\'s hover opening, its several panels in one shared viewport that slides between items (`data-[motion=from-end]:slide-in-from-right-52`) and its indicator are not built (core has no hover-intent open and no motion between two siblings\' panels)')
 test.todo('gap navigation-menu-close-ms: Base UI\'s navigation menu content opens in 350 ms and closes in 150 ms (`data-ending-style:duration-150`); core\'s `opening` transition has one duration for both, so the kit\'s panel closes in the time it opens (350 ms in rhea)')
 test.todo('gap drawer-swipe: vaul and Base UI drag the sheet with the pointer (swipe to dismiss, snap points, a nested drawer that scales the one behind it, a release that finishes the slide at the pointer\'s speed); the kit\'s drawer slides on a click only (`data-swiping`, `data-nested-drawer-swiping` and `data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)]` are not answered) and Escape and the Cancel button close it')
-test.todo('gap drawer-side-pins: a drawer comes from the bottom or the top edge (the `direction` setting); core pins a layer to the top or bottom edge only, so the docs\' left and right drawers are not built')
+test.todo('gap drawer-side-pins: a drawer comes from the bottom or the top edge (the `direction` setting); `pin` is core\'s top and bottom edge only, and the docs\' left and right drawers are not built. NARROWED (shadcn.sheet): a modal dialog layer can be placed at the left or right edge by its own style with no `pin` (position fixed, `place: end` or the browser\'s inset 0, width, height 100%, `maxHeight: none`; shadcn.sheet does it in every style), so a left or right drawer is a kit task now (its slide, its inner card and vaul\'s swipe), not a core one; the rest of the gap, the swipe, stays (drawer-swipe)')
 test.todo('gap drawer-non-modal: the docs\' non-modal drawer leaves the page usable behind it; the kit\'s drawer is a modal `<dialog>` (focus trap, inert page)')
 test.todo('gap drawer-content: the drawer holds the Move Goal content (title, description, stepper, chart, Submit, Cancel); the docs\' scrollable-content drawer and other bodies are an arrangement of the kit\'s parts, not a setting')
 test.todo('gap drawer-stepper-inert: the stepper\'s minus and plus buttons draw but do not change the count (the count is the `goal` setting; a click would need a number state with a step action that core\'s state has not)')

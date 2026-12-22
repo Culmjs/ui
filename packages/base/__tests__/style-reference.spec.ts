@@ -25,8 +25,8 @@ for (const style of ['nova', 'rhea'] as const) {
   }
 }
 
-// The drawer, menubar and navigation menu have a New York page the generator writes too (from new-york-v4/ui, with vaul where the site draws it so): shadcn/<component>.html
-for (const component of ['drawer', 'drawer-open', 'menubar', 'menubar-open', 'navigation-menu', 'navigation-menu-open']) {
+// The drawer, menubar, navigation menu and sheet have a New York page the generator writes too (from new-york-v4/ui, with vaul where the site draws it so): shadcn/<component>.html
+for (const component of ['drawer', 'drawer-open', 'menubar', 'menubar-open', 'navigation-menu', 'navigation-menu-open', 'sheet', 'sheet-open', 'sheet-left-open', 'sheet-top-open', 'sheet-bottom-open', 'sheet-form-open', 'sheet-no-x-open']) {
   test(`new-york ${component}: the committed page is what the generator writes from the pinned source`, { skip: src ? false : 'SHADCN_SRC or TAILWIND_MERGE_DIR is not set' }, async () => {
     const { html, missing } = await build('new-york', component, { src: src! })
     assert.deepEqual(missing, [])
