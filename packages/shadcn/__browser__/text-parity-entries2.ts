@@ -106,7 +106,7 @@ export const DISPLAY: Entry[] = [
       const sep = (lk: string, n: number) => made(h, kid('shadcn.field-separator', lk), n)
       if (which === 'parts')
         return h.page(uniq([layout('set', 0), labelSet(), group(2, text('title', 3, 'First'), text('title', 4, 'Second'), text('title', 5, 'Third')), layout('content', 6), group(7, text('title', 8, 'First'), sep('line', 9), text('title', 10, 'Second')), group(11, text('title', 12, 'First'), sep('with-content', 13), text('title', 14, 'Second')), text('error', 15), layout('errors', 16)]), { gap: 24 })
-      return h.page(uniq([layout('vertical', 0), layout('horizontal', 1), h.style === 'new-york' ? group(2, layout('responsive', 3)) : layout('responsive', 3), narrow()]), { gap: 32 })
+      return h.page(uniq([layout('vertical', 0), layout('horizontal', 1), layout('responsive', 3), narrow()]), { gap: 32 })
     },
   })),
 ]
@@ -147,7 +147,7 @@ export const CONTROLS: Entry[] = [
   ...tickEntries('checkbox', CHECK, (s, i) => tick('shadcn.checkbox', s, {}, i), CHECK_SEL, [1, 2, 4]),
   ...tickEntries('radio-group', RADIO, (s, i) => tick('shadcn.radio-group', s, OPTIONS, i), RADIO_SEL, [1, 2]),
   ...tickEntries('switch', SWITCH, (s, i) => tick('shadcn.switch', s, {}, i), CHECK_SEL, [1, 2, 5]),
-  ...tickEntries('slider', SLIDER, (s, i) => tick('shadcn.slider', s, {}, i), SLIDER_SEL, []), // the reference's track is not focusable and its hover is over the thumb (the exact spec's note)
+  ...tickEntries('slider', SLIDER, (s, i) => tick('shadcn.slider', s, { placeholder: 'Volume' }, i), SLIDER_SEL, []), // the reference's track is not focusable and its hover is over the thumb (the exact spec's note)
   { id: 'progress', ref: 'progress', styles: NOT_NY, kids: [...[0, 33, 100].map((v) => kid('shadcn.progress', 'default', [['value', v]])), kid('shadcn.progress', 'static', [['value', 70], ['valueText', '70%'], ['label', 'Progress']])] },
 ]
 
@@ -188,11 +188,11 @@ const layer = (block: 'toast' | 'sonner', cells: Record<string, string | boolean
 export const POPUPS: Entry[] = [
   // the open tooltip is held by the pointer on its trigger (the exact spec's hover). New York's page has the top tooltip only; Nova's and Rhea's has the four sides, each read alone (the reference's other cells hidden, the kit's page holding that side's look)
   { ...popup('tooltip', 'tooltip', 'shadcn.tooltip', [{ look: 'default' }, { look: 'default' }], { click: [`${T2} button`], hover: `${T2} button`, align: 'center', margin: 40 }), styles: ['new-york'] },
-  ...['default', 'bottom', 'left', 'right'].map((look, i): Entry => ({ ...popup(`tooltip ${['top', 'bottom', 'left', 'right'][i]}`, 'tooltip', 'shadcn.tooltip', [{ look }], { click: [`${nth(1)} button`], hover: `${nth(1)} button`, align: 'center', margin: 40 }), styles: NOT_NY, refCss: only(i + 2) })),
+  ...['default', 'bottom', 'left', 'right'].map((look, i): Entry => ({ ...popup(`tooltip ${['top', 'bottom', 'left', 'right'][i]}`, 'tooltip', 'shadcn.tooltip', [{ look }], { click: [`${nth(1)} button`], hover: `${nth(i + 2)} button, ${nth(1)} button`, align: 'center', margin: 40 }), styles: NOT_NY, refCss: only(i + 2) })),
   popup('popover', 'popover', 'shadcn.popover', [{ look: 'default' }, { look: 'default' }], { click: [`${T2} button`] }),
   popup('hover-card', 'hover-card', 'shadcn.hover-card', [{ look: 'default' }, { look: 'default' }], { click: [`${T2} button`], align: 'center' }),
   popup('dropdown-menu', 'dropdown-menu', 'shadcn.dropdown-menu', [{ look: 'default' }, { look: 'default' }], { click: [`${T2} button`] }),
-  popup('dropdown-menu item hover', 'dropdown-menu', 'shadcn.dropdown-menu', [{ look: 'default' }, { look: 'default' }], { click: [`${T2} button`], hover: '[data-slot=dropdown-menu-item], [popover] > div:nth-of-type(1)', widths: [1280] }),
+  popup('dropdown-menu item hover', 'dropdown-menu', 'shadcn.dropdown-menu', [{ look: 'default' }, { look: 'default' }], { click: [`${T2} button`], hover: '[data-slot=dropdown-menu-item], [popover]:popover-open > div:nth-of-type(1)', widths: [1280] }),
   ...[1, 2].map((n) => ({ ...popup(`dropdown-menu sets ${n}`, 'dropdown-menu-sets', 'shadcn.dropdown-menu', [{ look: 'checkboxes' }, { look: 'radio' }], { click: [`${nth(n)} button`], margin: [0, 160] }), refCss: only(n), css: only(n) })),
   { id: 'menubar closed', ref: 'menubar', kids: [['shadcn.menubar', 'default']] },
   { id: 'menubar open', ref: 'menubar-open', kids: [['shadcn.menubar', 'default']], click: ['main button'], settle: 700 },

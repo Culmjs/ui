@@ -336,7 +336,7 @@ export const PREVIEWS = {
   'message-header-footer': partial('shadcn.message', 'two messages (look header-footer: muted with header "Olivia"; align=end with footer "Read Yesterday") match, except that the start message\'s bubble sits centred in its column on a centreMaxWidth site, where shadcn puts it at the left: bubble align=start writes nothing (bubble.ts:142)'),
 
   // native-select
-  'native-select-demo': have('shadcn.native-select', 'default', 'placeholder="Select status"; options on props.options: todo "Todo", in-progress "In Progress", done "Done", cancelled "Cancelled"', `${FORM}; the kit draws the browser arrow, not shadcn's chevron (gap select-chevron)`),
+  'native-select-demo': have('shadcn.native-select', 'default', 'placeholder="Select status"; options on props.options: todo "Todo", in-progress "In Progress", done "Done", cancelled "Cancelled"', FORM),
   'native-select-disabled': have('shadcn.native-select', 'default', 'disabled=true; placeholder="Disabled"; options apple, banana, blueberry', FORM),
   'native-select-invalid': have('shadcn.native-select', 'default', 'invalid=true; placeholder="Error state"; options apple, banana, blueberry', FORM),
   'native-select-groups': partial('shadcn.native-select', 'three optgroups: the kit options are one flat list (gap select-optgroup)'),
@@ -488,7 +488,7 @@ export const PREVIEWS = {
   'field-switch': partial('shadcn.field', 'a Switch beside its label inside a Field: the switch is shadcn.switch, the arrangement is field-layout\'s'),
   'field-choice-card': partial('shadcn.field', 'radio items inside bordered label cards, the first checked (value=): no bordered choice card'),
   'field-group': partial('shadcn.field', 'a checkbox that starts checked and disabled (checked=true, disabled=true), a description holding a link, and a FieldSeparator: the kit description holds text only'),
-  'field-responsive': partial('shadcn.field', 'a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting and core has no container query (gap container-query)'),
+  'field-responsive': partial('shadcn.field', 'a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting'),
   'input-file': partial('shadcn.input', 'type=file: the kit input type is text, email, password, search, number or date'),
   'input-input-group': partial('shadcn.input', 'an input group with \'https://\' at the start and an info icon at the end: the kit input-group looks hold one addon each'),
   'input-button-group': partial('shadcn.input', 'a button group holding an input and a button: the kit button-group holds buttons only'),

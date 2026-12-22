@@ -84,11 +84,6 @@ export const KNOWN2: Record<'new-york' | 'nova' | 'rhea', Known[]> = {
     ...K("mono-font-stack", "typography run", [
       ["text \"@radix-ui/react-alert-dialog\"", "family", "ui-monospace,sfmono-regular,menlo,consolas,monospace", "ui-monospace,sfmono-regular,menlo,monaco,consolas,liberationmono,couriernew,monospace"],
     ]),
-    ...K("container-query", "field-layout orientations", [
-      ["control button \"Save\"", "position", "360.25,264.75", "24,323"],
-      ["control button \"Save\"", "size of box", "63.75x36", "400x36"],
-      ["text \"Save\"", "position", "376.25,273.75", "208.13,332"],
-    ]),
     ...K("sans-font-stack", "sonner 1", [
       ["text \"Event has been created\"", "family", "system-ui,-apple-system,segoeui,roboto,sans-serif", "ui-sans-serif,system-ui,-apple-system,system-ui,segoeui,roboto,helveticaneue,arial,notosans,sans-serif,applecoloremoji,segoeuiemoji,segoeuisymbol,notocoloremoji"],
       ["text \"Sunday, December 03, 2023 at 9:00 AM\"", "family", "system-ui,-apple-system,segoeui,roboto,sans-serif", "ui-sans-serif,system-ui,-apple-system,system-ui,segoeui,roboto,helveticaneue,arial,notosans,sans-serif,applecoloremoji,segoeuiemoji,segoeuisymbol,notocoloremoji"],
@@ -164,45 +159,52 @@ export const KNOWN2: Record<'new-york' | 'nova' | 'rhea', Known[]> = {
     ...K("menu-hover-text", "menubar open hover", [
       ["text \"New Tab\"", "colour", "23,23,23,1", "10,10,10,1"],
     ]),
-    ...K("navigation-menu-open-icon", "navigation-menu open", [
-      ["icon at 144.17,37 (12x12)", "colour", "10,10,10,1", "23,23,23,1"],
-    ]),
-    ...K("drawer-chart-aa", "drawer open", [
-      ["icon at 19,668 (352x120)", "colour", "0,0,0,0.9", "0,0,0,1"],
-      ["icon at 464,668 (352x120)", "colour", "0,0,0,0.9", "0,0,0,1"],
-    ]),
-    ...K("carousel-disabled", "carousel 1", [
-      ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-      ["control button \"Previous slide\"", "opacity", "1", "0.5"],
-      ["icon at 32,163 (16x16)", "colour", "10,10,10,1", "10,10,10,0.5"],
-      ["icon at 32,163 (16x16)", "colour", "250,250,250,1", "250,250,250,0.5"],
-      ["icon at 32,200 (16x16)", "colour", "10,10,10,1", "10,10,10,0.5"],
-      ["icon at 32,200 (16x16)", "colour", "250,250,250,1", "250,250,250,0.5"],
-      ["icon at 342,163 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 416,200 (16x16)", "drawn", "missing", "drawn"],
-      ["text \"1\"", "position", "-123.61,149", "186.39,149"],
-      ["text \"1\"", "position", "-160.61,186", "223.39,186"],
-    ]),
     ...K("carousel-disabled", "carousel 3", [
       ["control button \"Next slide\"", "drawn", "missing", "drawn"],
     ]),
+    ...K("button-aria-label", "toggle-group", [
+      ["control button \"Toggle bold\"", "name", "\"Top\"", "\"Toggle bold\""],
+      ["control button \"Toggle italic\"", "name", "\"Bottom\"", "\"Toggle italic\""],
+      ["control button \"Toggle underline\"", "name", "\"Left\"", "\"Toggle underline\""],
+    ]),
+    ...K("button-aria-label", "toggle-group focus", [
+      ["control button \"Toggle bold\"", "name", "\"Top\"", "\"Toggle bold\""],
+      ["control button \"Toggle italic\"", "name", "\"Bottom\"", "\"Toggle italic\""],
+      ["control button \"Toggle underline\"", "name", "\"Left\"", "\"Toggle underline\""],
+    ]),
+    ...K("button-aria-label", "toggle-group hover", [
+      ["control button \"Toggle bold\"", "name", "\"Top\"", "\"Toggle bold\""],
+      ["control button \"Toggle italic\"", "name", "\"Bottom\"", "\"Toggle italic\""],
+      ["control button \"Toggle underline\"", "name", "\"Left\"", "\"Toggle underline\""],
+    ]),
+    ...K("carousel-disabled", "carousel 1", [
+      ["control button \"Previous slide\"", "drawn", "missing", "drawn"],
+    ]),
     ...K("carousel-disabled", "carousel 4", [
-      ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-      ["control button \"Previous slide\"", "opacity", "1", "0.5"],
-      ["control button \"Previous slide\"", "position", "472,90.66", "24,90.66"],
+      ["control button \"Previous slide\"", "drawn", "missing", "drawn"],
     ]),
     ...K("carousel-disabled", "carousel 5", [
-      ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-      ["control button \"Previous slide\"", "opacity", "1", "0.5"],
-      ["control button \"Previous slide\"", "position", "472,94.66", "24,94.66"],
+      ["control button \"Previous slide\"", "drawn", "missing", "drawn"],
     ]),
     ...K("carousel-disabled", "carousel 6", [
-      ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-      ["control button \"Previous slide\"", "opacity", "1", "0.5"],
-      ["icon at 176,292 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 176,32 (16x16)", "colour", "10,10,10,1", "10,10,10,0.5"],
-      ["icon at 176,32 (16x16)", "colour", "250,250,250,1", "250,250,250,0.5"],
-      ["text \"1\"", "position", "176.78,-135", "176.78,125"],
+      ["control button \"Previous slide\"", "drawn", "missing", "drawn"],
+    ]),
+    ...K("cover-link-name", "item", [
+      ["control button \"Project updateA short note about the pro\"", "name", "\"Open\"", "\"Project updateA short note about the pro\""],
+    ]),
+    ...K("cover-link-name", "item link focus", [
+      ["control button \"Project updateA short note about the pro\"", "name", "\"Open\"", "\"Project updateA short note about the pro\""],
+    ]),
+    ...K("cover-link-name", "item link hover", [
+      ["control button \"Project updateA short note about the pro\"", "name", "\"Open\"", "\"Project updateA short note about the pro\""],
+    ]),
+    ...K("cover-link-name", "navigation-menu open", [
+      ["control button \"IntroductionRe-usable components built w\"", "name", "\"Introduction\"", "\"IntroductionRe-usable components built w\""],
+      ["control button \"InstallationHow to install dependencies \"", "name", "\"Installation\"", "\"InstallationHow to install dependencies \""],
+      ["control button \"TypographyStyles for headings, paragraph\"", "name", "\"Typography\"", "\"TypographyStyles for headings, paragraph\""],
+    ]),
+    ...K("menu-hover-text", "dropdown-menu item hover", [
+      ["text \"Profile\"", "colour", "23,23,23,1", "10,10,10,1"],
     ]),
   ],
   "nova": [
@@ -211,50 +213,20 @@ export const KNOWN2: Record<'new-york' | 'nova' | 'rhea', Known[]> = {
       ["control radio \"Question promptsShow choices while the a\"", "drawn", "missing", "drawn"],
       ["control radio \"Sub-agent delegationShow when work is de\"", "drawn", "missing", "drawn"],
     ]),
-    ...K("questionnaire-answer-state", "questionnaire 1", [
-      ["control button \"Next\"", "position", "25,131", "313.31,388"],
-      ["control button \"Next\"", "position", "25,131", "483.31,349.5"],
-      ["control button \"Next\"", "size of box", "340x79.75", "52.69x44"],
-      ["control button \"Next\"", "size of box", "510x60.5", "52.69x32"],
-    ]),
     ...K("control-role", "questionnaire 2", [
       ["control radio \"Both togetherExplore one unified interac\"", "drawn", "missing", "drawn"],
       ["control radio \"Question promptsShow choices while the a\"", "drawn", "missing", "drawn"],
       ["control radio \"Sub-agent delegationShow when work is de\"", "drawn", "missing", "drawn"],
-    ]),
-    ...K("questionnaire-answer-state", "questionnaire 2", [
-      ["control button \"Next\"", "position", "25,131", "313.31,388"],
-      ["control button \"Next\"", "position", "25,131", "483.31,349.5"],
-      ["control button \"Next\"", "size of box", "340x79.75", "52.69x44"],
-      ["control button \"Next\"", "size of box", "510x60.5", "52.69x32"],
     ]),
     ...K("control-role", "questionnaire 3", [
       ["control checkbox \"DecisionsChoices the agent made for you.\"", "drawn", "missing", "drawn"],
       ["control checkbox \"ProgressWhat the agent has finished so f\"", "drawn", "missing", "drawn"],
       ["control checkbox \"RisksAnything that could go wrong.\"", "drawn", "missing", "drawn"],
     ]),
-    ...K("questionnaire-answer-state", "questionnaire 3", [
-      ["control button \"Next\"", "position", "25,201.5", "313.31,349.5"],
-      ["control button \"Next\"", "position", "25,201.5", "483.31,349.5"],
-      ["control button \"Next\"", "size of box", "340x60.5", "52.69x44"],
-      ["control button \"Next\"", "size of box", "510x60.5", "52.69x32"],
-      ["control button \"Previous\"", "position", "25,131", "24,349.5"],
-      ["control button \"Previous\"", "size of box", "340x60.5", "78.97x44"],
-      ["control button \"Previous\"", "size of box", "510x60.5", "78.97x32"],
-    ]),
     ...K("control-role", "questionnaire 4", [
       ["control radio \"LaterNo rush: capture the idea for now.\"", "drawn", "missing", "drawn"],
       ["control radio \"This cycleA considered pass with review.\"", "drawn", "missing", "drawn"],
       ["control radio \"This weekA quick prototype to react to.\"", "drawn", "missing", "drawn"],
-    ]),
-    ...K("questionnaire-answer-state", "questionnaire 4", [
-      ["control button \"Previous\"", "position", "25,131", "24,349.5"],
-      ["control button \"Previous\"", "size of box", "340x60.5", "78.97x44"],
-      ["control button \"Previous\"", "size of box", "510x60.5", "78.97x32"],
-      ["control button \"Submit\"", "position", "25,201.5", "297.22,349.5"],
-      ["control button \"Submit\"", "position", "25,201.5", "467.22,349.5"],
-      ["control button \"Submit\"", "size of box", "340x60.5", "68.78x44"],
-      ["control button \"Submit\"", "size of box", "510x60.5", "68.78x32"],
     ]),
     ...K("code-inner-font", "code-block", [
       ["text (a word)", "family", "monospace", "ui-monospace,sfmono-regular,menlo,monaco,consolas,liberationmono,couriernew,monospace"],
@@ -383,39 +355,8 @@ export const KNOWN2: Record<'new-york' | 'nova' | 'rhea', Known[]> = {
     ...K("menu-hover-text", "menubar open hover", [
       ["text \"New Tab\"", "colour", "23,23,23,1", "10,10,10,1"],
     ]),
-    ...K("drawer-chart-aa", "drawer open", [
-      ["icon at 19,676 (352x120)", "colour", "0,0,0,0.9", "0,0,0,1"],
-      ["icon at 464,676 (352x120)", "colour", "0,0,0,0.9", "0,0,0,1"],
-    ]),
-    ...K("carousel-disabled", "carousel 1", [
-      ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-      ["control button \"Previous slide\"", "opacity", "1", "0.5"],
-      ["icon at 30,155 (16x16)", "colour", "10,10,10,1", "10,10,10,0.5"],
-      ["icon at 30,155 (16x16)", "colour", "250,250,250,1", "250,250,250,0.5"],
-      ["icon at 30,192 (16x16)", "colour", "10,10,10,1", "10,10,10,0.5"],
-      ["icon at 30,192 (16x16)", "colour", "250,250,250,1", "250,250,250,0.5"],
-      ["icon at 344,155 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 418,192 (16x16)", "drawn", "missing", "drawn"],
-      ["text \"1\"", "position", "-127.61,141", "186.39,141"],
-      ["text \"1\"", "position", "-164.61,178", "223.39,178"],
-    ]),
     ...K("carousel-disabled", "carousel 3", [
       ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-    ]),
-    ...K("carousel-disabled", "carousel 4", [
-      ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-      ["control button \"Previous slide\"", "opacity", "1", "0.5"],
-      ["control button \"Previous slide\"", "position", "476,84.66", "24,84.66"],
-    ]),
-    ...K("carousel-disabled", "carousel 5", [
-      ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-      ["control button \"Previous slide\"", "opacity", "1", "0.5"],
-      ["control button \"Previous slide\"", "position", "476,88.66", "24,88.66"],
-    ]),
-    ...K("carousel-disabled", "carousel 6", [
-      ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-      ["control button \"Previous slide\"", "opacity", "1", "0.5"],
-      ["control button \"Previous slide\"", "position", "170,288", "170,24"],
     ]),
     ...K("sans-font-stack", "sonner 1", [
       ["text \"Event has been created\"", "family", "system-ui,-apple-system,segoeui,roboto,sans-serif", "ui-sans-serif,system-ui,-apple-system,system-ui,segoeui,roboto,helveticaneue,arial,notosans,sans-serif,applecoloremoji,segoeuiemoji,segoeuisymbol,notocoloremoji"],
@@ -450,6 +391,50 @@ export const KNOWN2: Record<'new-york' | 'nova' | 'rhea', Known[]> = {
       ["control menuitem \"Support\"", "drawn", "missing", "drawn"],
       ["control menuitem \"Team\"", "drawn", "missing", "drawn"],
     ]),
+    ...K("button-aria-label", "toggle-group", [
+      ["control button \"Toggle bold\"", "name", "\"Top\"", "\"Toggle bold\""],
+      ["control button \"Toggle italic\"", "name", "\"Bottom\"", "\"Toggle italic\""],
+      ["control button \"Toggle underline\"", "name", "\"Left\"", "\"Toggle underline\""],
+    ]),
+    ...K("button-aria-label", "toggle-group focus", [
+      ["control button \"Toggle bold\"", "name", "\"Top\"", "\"Toggle bold\""],
+      ["control button \"Toggle italic\"", "name", "\"Bottom\"", "\"Toggle italic\""],
+      ["control button \"Toggle underline\"", "name", "\"Left\"", "\"Toggle underline\""],
+    ]),
+    ...K("button-aria-label", "toggle-group hover", [
+      ["control button \"Toggle bold\"", "name", "\"Top\"", "\"Toggle bold\""],
+      ["control button \"Toggle italic\"", "name", "\"Bottom\"", "\"Toggle italic\""],
+      ["control button \"Toggle underline\"", "name", "\"Left\"", "\"Toggle underline\""],
+    ]),
+    ...K("carousel-disabled", "carousel 1", [
+      ["control button \"Previous slide\"", "drawn", "missing", "drawn"],
+    ]),
+    ...K("carousel-disabled", "carousel 4", [
+      ["control button \"Previous slide\"", "drawn", "missing", "drawn"],
+    ]),
+    ...K("carousel-disabled", "carousel 5", [
+      ["control button \"Previous slide\"", "drawn", "missing", "drawn"],
+    ]),
+    ...K("carousel-disabled", "carousel 6", [
+      ["control button \"Previous slide\"", "drawn", "missing", "drawn"],
+    ]),
+    ...K("cover-link-name", "item", [
+      ["control button \"Project updateA short note about the pro\"", "name", "\"Open\"", "\"Project updateA short note about the pro\""],
+    ]),
+    ...K("cover-link-name", "item link focus", [
+      ["control button \"Project updateA short note about the pro\"", "name", "\"Open\"", "\"Project updateA short note about the pro\""],
+    ]),
+    ...K("cover-link-name", "item link hover", [
+      ["control button \"Project updateA short note about the pro\"", "name", "\"Open\"", "\"Project updateA short note about the pro\""],
+    ]),
+    ...K("cover-link-name", "navigation-menu open", [
+      ["control button \"IntroductionRe-usable components built w\"", "name", "\"Introduction\"", "\"IntroductionRe-usable components built w\""],
+      ["control button \"InstallationHow to install dependencies \"", "name", "\"Installation\"", "\"InstallationHow to install dependencies \""],
+      ["control button \"TypographyStyles for headings, paragraph\"", "name", "\"Typography\"", "\"TypographyStyles for headings, paragraph\""],
+    ]),
+    ...K("menu-hover-text", "dropdown-menu item hover", [
+      ["text \"Profile\"", "colour", "23,23,23,1", "10,10,10,1"],
+    ]),
   ],
   "rhea": [
     ...K("control-role", "questionnaire 1", [
@@ -457,50 +442,20 @@ export const KNOWN2: Record<'new-york' | 'nova' | 'rhea', Known[]> = {
       ["control radio \"Question promptsShow choices while the a\"", "drawn", "missing", "drawn"],
       ["control radio \"Sub-agent delegationShow when work is de\"", "drawn", "missing", "drawn"],
     ]),
-    ...K("questionnaire-answer-state", "questionnaire 1", [
-      ["control button \"Next\"", "position", "25,149", "309.31,440"],
-      ["control button \"Next\"", "position", "25,149", "479.31,401.5"],
-      ["control button \"Next\"", "size of box", "340x85.75", "56.69x44"],
-      ["control button \"Next\"", "size of box", "510x66.5", "56.69x32"],
-    ]),
     ...K("control-role", "questionnaire 2", [
       ["control radio \"Both togetherExplore one unified interac\"", "drawn", "missing", "drawn"],
       ["control radio \"Question promptsShow choices while the a\"", "drawn", "missing", "drawn"],
       ["control radio \"Sub-agent delegationShow when work is de\"", "drawn", "missing", "drawn"],
-    ]),
-    ...K("questionnaire-answer-state", "questionnaire 2", [
-      ["control button \"Next\"", "position", "25,149", "309.31,440"],
-      ["control button \"Next\"", "position", "25,149", "479.31,401.5"],
-      ["control button \"Next\"", "size of box", "340x85.75", "56.69x44"],
-      ["control button \"Next\"", "size of box", "510x66.5", "56.69x32"],
     ]),
     ...K("control-role", "questionnaire 3", [
       ["control checkbox \"DecisionsChoices the agent made for you.\"", "drawn", "missing", "drawn"],
       ["control checkbox \"ProgressWhat the agent has finished so f\"", "drawn", "missing", "drawn"],
       ["control checkbox \"RisksAnything that could go wrong.\"", "drawn", "missing", "drawn"],
     ]),
-    ...K("questionnaire-answer-state", "questionnaire 3", [
-      ["control button \"Next\"", "position", "25,229.5", "309.31,401.5"],
-      ["control button \"Next\"", "position", "25,229.5", "479.31,401.5"],
-      ["control button \"Next\"", "size of box", "340x66.5", "56.69x44"],
-      ["control button \"Next\"", "size of box", "510x66.5", "56.69x32"],
-      ["control button \"Previous\"", "position", "25,149", "24,401.5"],
-      ["control button \"Previous\"", "size of box", "340x66.5", "82.97x44"],
-      ["control button \"Previous\"", "size of box", "510x66.5", "82.97x32"],
-    ]),
     ...K("control-role", "questionnaire 4", [
       ["control radio \"LaterNo rush: capture the idea for now.\"", "drawn", "missing", "drawn"],
       ["control radio \"This cycleA considered pass with review.\"", "drawn", "missing", "drawn"],
       ["control radio \"This weekA quick prototype to react to.\"", "drawn", "missing", "drawn"],
-    ]),
-    ...K("questionnaire-answer-state", "questionnaire 4", [
-      ["control button \"Previous\"", "position", "25,149", "24,401.5"],
-      ["control button \"Previous\"", "size of box", "340x66.5", "82.97x44"],
-      ["control button \"Previous\"", "size of box", "510x66.5", "82.97x32"],
-      ["control button \"Submit\"", "position", "25,229.5", "293.22,401.5"],
-      ["control button \"Submit\"", "position", "25,229.5", "463.22,401.5"],
-      ["control button \"Submit\"", "size of box", "340x66.5", "72.78x44"],
-      ["control button \"Submit\"", "size of box", "510x66.5", "72.78x32"],
     ]),
     ...K("code-inner-font", "code-block", [
       ["text (a word)", "family", "monospace", "ui-monospace,sfmono-regular,menlo,monaco,consolas,liberationmono,couriernew,monospace"],
@@ -635,39 +590,8 @@ export const KNOWN2: Record<'new-york' | 'nova' | 'rhea', Known[]> = {
       ["control dialog \"\"", "size of box", "1280x408", "1264x392"],
       ["control dialog \"\"", "size of box", "390x404", "374x388"],
     ]),
-    ...K("drawer-chart-aa", "drawer open", [
-      ["icon at 25,683 (340x120)", "colour", "0,0,0,0.9", "0,0,0,1"],
-      ["icon at 464,683 (352x120)", "colour", "0,0,0,0.9", "0,0,0,1"],
-    ]),
-    ...K("carousel-disabled", "carousel 1", [
-      ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-      ["control button \"Previous slide\"", "opacity", "1", "0.5"],
-      ["icon at 30,159 (16x16)", "colour", "10,10,10,1", "10,10,10,0.5"],
-      ["icon at 30,159 (16x16)", "colour", "250,250,250,1", "250,250,250,0.5"],
-      ["icon at 30,196 (16x16)", "colour", "10,10,10,1", "10,10,10,0.5"],
-      ["icon at 30,196 (16x16)", "colour", "250,250,250,1", "250,250,250,0.5"],
-      ["icon at 344,159 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 418,196 (16x16)", "drawn", "missing", "drawn"],
-      ["text \"1\"", "position", "-127.61,145", "186.39,145"],
-      ["text \"1\"", "position", "-164.61,182", "223.39,182"],
-    ]),
     ...K("carousel-disabled", "carousel 3", [
       ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-    ]),
-    ...K("carousel-disabled", "carousel 4", [
-      ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-      ["control button \"Previous slide\"", "opacity", "1", "0.5"],
-      ["control button \"Previous slide\"", "position", "476,88.66", "24,88.66"],
-    ]),
-    ...K("carousel-disabled", "carousel 5", [
-      ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-      ["control button \"Previous slide\"", "opacity", "1", "0.5"],
-      ["control button \"Previous slide\"", "position", "476,92.66", "24,92.66"],
-    ]),
-    ...K("carousel-disabled", "carousel 6", [
-      ["control button \"Next slide\"", "drawn", "missing", "drawn"],
-      ["control button \"Previous slide\"", "opacity", "1", "0.5"],
-      ["control button \"Previous slide\"", "position", "170,288", "170,24"],
     ]),
     ...K("sans-font-stack", "sonner 1", [
       ["text \"Event has been created\"", "family", "system-ui,-apple-system,segoeui,roboto,sans-serif", "ui-sans-serif,system-ui,-apple-system,system-ui,segoeui,roboto,helveticaneue,arial,notosans,sans-serif,applecoloremoji,segoeuiemoji,segoeuisymbol,notocoloremoji"],
@@ -702,25 +626,67 @@ export const KNOWN2: Record<'new-york' | 'nova' | 'rhea', Known[]> = {
       ["control menuitem \"Support\"", "drawn", "missing", "drawn"],
       ["control menuitem \"Team\"", "drawn", "missing", "drawn"],
     ]),
+    ...K("button-aria-label", "toggle-group", [
+      ["control button \"Toggle bold\"", "name", "\"Top\"", "\"Toggle bold\""],
+      ["control button \"Toggle italic\"", "name", "\"Bottom\"", "\"Toggle italic\""],
+      ["control button \"Toggle underline\"", "name", "\"Left\"", "\"Toggle underline\""],
+    ]),
+    ...K("button-aria-label", "toggle-group focus", [
+      ["control button \"Toggle bold\"", "name", "\"Top\"", "\"Toggle bold\""],
+      ["control button \"Toggle italic\"", "name", "\"Bottom\"", "\"Toggle italic\""],
+      ["control button \"Toggle underline\"", "name", "\"Left\"", "\"Toggle underline\""],
+    ]),
+    ...K("button-aria-label", "toggle-group hover", [
+      ["control button \"Toggle bold\"", "name", "\"Top\"", "\"Toggle bold\""],
+      ["control button \"Toggle italic\"", "name", "\"Bottom\"", "\"Toggle italic\""],
+      ["control button \"Toggle underline\"", "name", "\"Left\"", "\"Toggle underline\""],
+    ]),
+    ...K("carousel-disabled", "carousel 1", [
+      ["control button \"Previous slide\"", "drawn", "missing", "drawn"],
+    ]),
+    ...K("carousel-disabled", "carousel 4", [
+      ["control button \"Previous slide\"", "drawn", "missing", "drawn"],
+    ]),
+    ...K("carousel-disabled", "carousel 5", [
+      ["control button \"Previous slide\"", "drawn", "missing", "drawn"],
+    ]),
+    ...K("carousel-disabled", "carousel 6", [
+      ["control button \"Previous slide\"", "drawn", "missing", "drawn"],
+    ]),
+    ...K("cover-link-name", "item", [
+      ["control button \"Project updateA short note about the pro\"", "name", "\"Open\"", "\"Project updateA short note about the pro\""],
+    ]),
+    ...K("cover-link-name", "item link focus", [
+      ["control button \"Project updateA short note about the pro\"", "name", "\"Open\"", "\"Project updateA short note about the pro\""],
+    ]),
+    ...K("cover-link-name", "item link hover", [
+      ["control button \"Project updateA short note about the pro\"", "name", "\"Open\"", "\"Project updateA short note about the pro\""],
+    ]),
+    ...K("cover-link-name", "navigation-menu open", [
+      ["control button \"IntroductionRe-usable components built w\"", "name", "\"Introduction\"", "\"IntroductionRe-usable components built w\""],
+      ["control button \"InstallationHow to install dependencies \"", "name", "\"Installation\"", "\"InstallationHow to install dependencies \""],
+      ["control button \"TypographyStyles for headings, paragraph\"", "name", "\"Typography\"", "\"TypographyStyles for headings, paragraph\""],
+    ]),
+    ...K("menu-hover-text", "dropdown-menu item hover", [
+      ["text \"Profile\"", "colour", "23,23,23,1", "10,10,10,1"],
+    ]),
   ],
 }
 
 /** The text of each gap named above (the gap's own text is in SOURCE.md and the README): the test lists one todo for it. */
 export const GAPS2: Record<string, string> = {
-  "carousel-disabled": "the end button is a faded box, not a disabled button (SOURCE.md): the first slide's Previous and the last slide's Next are at full opacity here and 0.5 in shadcn, and not the same control role",
+  "carousel-disabled": "the kit has no disabled button: on the first slide shadcn's disabled `Previous slide` is a faded box here and not a control (SOURCE.md), so it has no partner; its icon and opacity are compared",
+  "button-aria-label": "a core button has one label, its visible words are its accessible name: shadcn's `aria-label` beside other words (`Go to previous page` on `Previous`, `Toggle bold` on `Top`) cannot be written",
+  "cover-link-name": "a linked item and a navigation menu's link are a transparent link over the box (core's containers take no link), named by its own label (the title, or `Link name`); shadcn's `a` holds the content and is named by all of it",
   "code-inner-font": "core draws a code block as `pre > code` and leaves the browser's `code { font-family: monospace }` on the inner code, so the font set on the block (`sys:mono`) is not inherited: the words are in the generic monospace, not in ui-monospace. Core: `pre > code { font: inherit }` in the base css",
-  "container-query": "the responsive Field is a column in shadcn's 400 px group at every width and a row here above a phone (SOURCE.md container-query)",
-  "control-role": "a control the kit draws as another element: shadcn's menu items are role=menuitem (the kit's are buttons), its popover content role=dialog (the kit's has none), its radios and checkboxes buttons (the kit's are inputs)",
-  "drawer-chart-aa": "the demo's chart is hand-worked geometry drawn at 90 % opacity where the reference's is whole (SOURCE.md drawer-chart-aa)",
+  "control-role": "a control the kit draws as another element: a menu item is a button (shadcn's is role=menuitem), a popover's content has no role=dialog, and a questionnaire's choices are buttons (shadcn's are native radios and checkboxes)",
   "drawer-dialog-box": "the kit's `dialog` element is the full-width frame of the drawer and the panel is inside it; shadcn's role=dialog is the panel (Rhea's is also inset 8 px): the control's box and place differ, the panel's are the pixel cells'",
   "has-[>svg]": "the link badge's icon: a button's padding does not follow its icon (SOURCE.md has-[>svg]), so the text and the icon are 2 px off",
-  "menu-hover-text": "shadcn's menu item takes the accent text on focus (`focus:text-accent-foreground`): on the live site a pointer over an item moves the focus to it, and the static reference page has no focus; the kit's hover is that focus",
+  "menu-hover-text": "shadcn's menu item takes the accent text when it has focus, and Radix moves the focus to the item under the pointer; the kit's hover draws that. The static reference page runs no script, so its hovered item keeps the plain text (a focused item there reads 23,23,23, as the kit's)",
   "menu-radio-dot": "New York's radio dot is a lucide circle of 8 px; the kit draws an 8 px box (SOURCE.md)",
   "mono-font-stack": "shadcn's `font-mono` stack has Monaco, Liberation Mono and Courier New where core's `sys:mono` has none: the same first font on a Mac",
-  "navigation-menu-open-icon": "the open trigger's chevron is foreground in the kit and the accent foreground in shadcn (23 for 10)",
   "progress-tabular-nums": "the Nova and Rhea progress value's digits are proportional where shadcn's are tabular (SOURCE.md progress-tabular-nums), so the value is 1.05 px wide of shadcn's and the label pairs 1.05 px off",
-  "questionnaire-answer-state": "the choices are buttons that set a page state, where shadcn's are native radios and checkboxes (SOURCE.md): the controls do not pair, so the Next and Previous buttons pair with a choice",
-  "sans-font-stack": "the kit's `sys:sans` is a shorter family list than the reference's Tailwind `font-sans` (the same first font on a Mac, other fallbacks elsewhere): sonner, code-block headers",
+  "sans-font-stack": "core's `sys:sans` is a shorter family list than the reference's: Tailwind's `font-sans` in a code block's header, sonner's own css (vendor/sonner-2.0.7.css) in a sonner. The same first font on a Mac, other fallbacks elsewhere",
   "slider-thumb": "core's range input is one control, track and thumb; shadcn's thumb is a 12 or 16 px `slider` of its own over a 4 or 6 px track: the control's box and place differ (the pixel cells are SOURCE.md's slider-thumb)",
   "tabs-attribute-names": "the disabled look's tab is a row with a text (core refuses a button that sets nothing): it has no tab role, where shadcn's disabled tab is a button",
   "tick-mark-css": "the check, the dot and the thumb of a tick control are drawn by core as a css mark (`mark`) of the input, where shadcn draws an svg icon: the text test sees no icon here (the pixels are the exact specs')",

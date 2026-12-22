@@ -7614,7 +7614,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting and core has no container query (gap container-query)",
+   "note": "a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting",
    "style": "nova"
   },
   {
@@ -10323,7 +10323,7 @@
    "status": "have",
    "look": "default",
    "settings": "placeholder=\"Select status\"; options on props.options: todo \"Todo\", in-progress \"In Progress\", done \"Done\", cancelled \"Cancelled\"",
-   "note": "a control goes inside a form (core refuses one outside it); the kit draws the browser arrow, not shadcn's chevron (gap select-chevron)",
+   "note": "a control goes inside a form (core refuses one outside it)",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -17217,7 +17217,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the field example field-responsive, which this page also shows. a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting and core has no container query (gap container-query)",
+   "note": "This is the field example field-responsive, which this page also shows. a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting",
    "style": "new-york"
   },
   {

@@ -12,7 +12,7 @@ import type { StyleName } from '../src/styles/index.ts'
 import { refPage } from './exact-style.ts'
 
 // text-parity: for every block of the kit that has a reference page, in a style, light and dark, at 1280 and 390 px: every visible text, placeholder, typed value, icon and control of the kit's page against the reference page's matching element. The pixel pins (exact-*.spec.ts) hide a wrong text colour, a size of 16 for 14 or a weight, because the compared inputs are empty and a few hundred pixels are under the limit; this reads the computed style by name.
-// Compared per element: colour (sRGB through a canvas, so oklab and color-mix compare), size, weight, line height, letter spacing, family, decoration, text transform, opacity (icons and controls), the size of the box (icons and controls) and the place within 1 px, taken from the reference's place of the same element after the whole page's common offset (a page centred or padded another way is not a fault; one element in another place is).
+// Compared per element: colour (sRGB through a canvas, so oklab and color-mix compare), size, weight, line height, letter spacing, family, font style, decoration, text transform, opacity (icons and controls; an icon's is read at the shape that is drawn), the size of the box (icons and controls) and the place within 1 px, taken from the reference's place of the same element after the whole page's common offset (a page centred or padded another way is not a fault; one element in another place is).
 // The same file is the one for the sidebar's and the screens' tests: an entry is a reference page and the kit page built for it (`kids`, or a whole `html`), optionally clicked open on the kit page only (the reference's open pages are static markup).
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -61,7 +61,7 @@ const PROBE = `(async () => {
       color: rgba(g('color'), extra), size: parseFloat(g('fontSize')), weight: g('fontWeight'),
       lh: g('lineHeight') === 'normal' ? 'normal' : num(parseFloat(g('lineHeight'))),
       ls: g('letterSpacing') === 'normal' ? 0 : num(parseFloat(g('letterSpacing'))),
-      family: g('fontFamily').replace(/["'\\s]/g, '').toLowerCase(), deco: 'deco' in over ? over.deco : decoOf(el), tt: g('textTransform'),
+      family: g('fontFamily').replace(/["'\\s]/g, '').toLowerCase(), fs: g('fontStyle'), deco: 'deco' in over ? over.deco : decoOf(el), tt: g('textTransform'),
     }
   }
   const ROLE = (el) => {
@@ -74,8 +74,10 @@ const PROBE = `(async () => {
     if (t === 'input') return ({ checkbox: 'checkbox', radio: 'radio', range: 'slider', button: 'button', submit: 'button', reset: 'button', image: 'button' })[ty] || 'textbox'
     return t
   }
+  // the accessible name, as far as these pages need it: aria-label first, then the content, in which an icon or a picture speaks by its aria-label or alt, then the label element
+  const SAID = (n) => n.nodeType === 3 ? n.textContent : n.nodeType !== 1 || n.getAttribute('aria-hidden') === 'true' || getComputedStyle(n).display === 'none' ? '' : n.getAttribute('aria-label') || (n.tagName === 'IMG' ? n.alt : [...n.childNodes].map(SAID).join(''))
   const NAME = (el) => {
-    const lab = el.textContent.trim() || (el.labels && el.labels[0] && el.labels[0].textContent) || el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.getAttribute('name') || ''
+    const lab = el.getAttribute('aria-label') || (el.tagName === 'SELECT' ? '' : [...el.childNodes].map(SAID).join('').trim()) || (el.labels && el.labels[0] && el.labels[0].textContent) || el.getAttribute('placeholder') || el.getAttribute('name') || ''
     return lab.replace(/\\s+/g, ' ').trim().slice(0, 40)
   }
   const out = []
@@ -101,14 +103,15 @@ const PROBE = `(async () => {
     if (!shown(i)) continue
     const o = opac(i); const r = i.getBoundingClientRect(); if (!r.width || o < 0.05 || !i.getAttribute('placeholder').trim()) continue
     const cs = getComputedStyle(i), ph = getComputedStyle(i, '::placeholder')
-    out.push({ kind: 'placeholder', key: i.getAttribute('placeholder'), x: num(r.left), y: num(r.top), ...look(cs, o * (+ph.opacity || 1), { color: ph.color, fontSize: ph.fontSize, fontWeight: ph.fontWeight, letterSpacing: ph.letterSpacing, fontFamily: ph.fontFamily, deco: 'none', textTransform: ph.textTransform }) })
+    out.push({ kind: 'placeholder', key: i.getAttribute('placeholder'), x: num(r.left), y: num(r.top), ...look(cs, o * (+ph.opacity || 1), { color: ph.color, fontSize: ph.fontSize, fontWeight: ph.fontWeight, letterSpacing: ph.letterSpacing, fontFamily: ph.fontFamily, fontStyle: ph.fontStyle, deco: 'none', textTransform: ph.textTransform }) })
   }
   for (const s of document.querySelectorAll('svg')) {
     if (!shown(s) || (s.parentElement && s.parentElement.closest('svg'))) continue
-    const o = opac(s); const r = s.getBoundingClientRect(); if (!r.width || o < 0.05 || !ok(s, r)) continue
+    const r = s.getBoundingClientRect(); if (!r.width || opac(s) < 0.05 || !ok(s, r)) continue
     const g = [...s.querySelectorAll('path,circle,rect,line,polyline,polygon,ellipse')].find((e) => getComputedStyle(e).stroke !== 'none' || (getComputedStyle(e).fill !== 'none' && getComputedStyle(e).fill !== 'rgba(0, 0, 0, 0)'))
     if (!g) continue
     const cs = getComputedStyle(g)
+    const o = opac(g) // a path's own opacity (and a group's) counts, not only what is on the svg and above
     const stroked = cs.stroke !== 'none'
     const vb = (s.getAttribute('viewBox') || '0 0 24 24').split(/[ ,]+/).map(Number)
     out.push({ kind: 'icon', key: stroked ? 'stroke' : 'fill', x: num(r.left), y: num(r.top), w: num(r.width), h: num(r.height), color: rgba(stroked ? cs.stroke : cs.fill, +(stroked ? cs.strokeOpacity : cs.fillOpacity) || 1), sw: stroked ? num(parseFloat(cs.strokeWidth) * r.width / (vb[2] || 24)) : 0, op: o })
@@ -140,12 +143,12 @@ const TYPED_PROBE = `(() => {
   for (const i of document.querySelectorAll('[data-tp]')) {
     const cs = getComputedStyle(i), r = i.getBoundingClientRect()
     const lab = (i.labels && i.labels[0] && i.labels[0].textContent) || i.getAttribute('aria-label') || i.getAttribute('placeholder') || i.getAttribute('name') || ''
-    out.push({ kind: 'value', key: 'field ' + (++n), x: num(r.left), y: num(r.top), w: num(r.width), h: num(r.height), color: rgba(cs.color), size: parseFloat(cs.fontSize), weight: cs.fontWeight, lh: cs.lineHeight === 'normal' ? 'normal' : num(parseFloat(cs.lineHeight)), ls: cs.letterSpacing === 'normal' ? 0 : num(parseFloat(cs.letterSpacing)), family: cs.fontFamily.replace(/["'\\s]/g, '').toLowerCase(), deco: cs.textDecorationLine, tt: cs.textTransform })
+    out.push({ kind: 'value', key: 'field ' + (++n), x: num(r.left), y: num(r.top), w: num(r.width), h: num(r.height), color: rgba(cs.color), size: parseFloat(cs.fontSize), weight: cs.fontWeight, lh: cs.lineHeight === 'normal' ? 'normal' : num(parseFloat(cs.lineHeight)), ls: cs.letterSpacing === 'normal' ? 0 : num(parseFloat(cs.letterSpacing)), family: cs.fontFamily.replace(/["'\\s]/g, '').toLowerCase(), fs: cs.fontStyle, deco: cs.textDecorationLine, tt: cs.textTransform })
   }
   return out
 })()`
 
-export type Item = { kind: 'text' | 'placeholder' | 'icon' | 'control' | 'value'; key: string; x: number; y: number; w?: number; h?: number; txt?: boolean; name?: string; color: string; size?: number; weight?: string; lh?: number | string; ls?: number; family?: string; deco?: string; tt?: string; op?: number; sw?: number }
+export type Item = { kind: 'text' | 'placeholder' | 'icon' | 'control' | 'value'; key: string; x: number; y: number; w?: number; h?: number; txt?: boolean; name?: string; color: string; size?: number; weight?: string; lh?: number | string; ls?: number; family?: string; fs?: string; deco?: string; tt?: string; op?: number; sw?: number }
 export type Fault = { el: string; prop: string; ours: string; theirs: string }
 
 const rgbaOf = (s: string) => s.split(',').map(Number)
@@ -156,16 +159,16 @@ const colourDiffers = (a: string, b: string) => {
 const median = (a: number[]) => (a.length ? [...a].sort((p, q) => p - q)[Math.floor(a.length / 2)] : 0)
 const nameOf = (i: Item) => (i.kind === 'control' ? `control ${i.key} ${JSON.stringify(i.name ?? '')}` : `${i.kind} ${JSON.stringify(i.key)}`)
 
-/** Pair the reference's items with the kit's (kind, key, occurrence in document order) and say what differs. An item the reference draws that the kit does not is a fault; the kit's own extras are not. Icons are paired by place (the kit draws one path where lucide has several, and Nova's and Rhea's icon sets differ). */
+/** Pair the reference's items with the kit's and say what differs. Texts, placeholders and values pair by kind, key and occurrence in document order. A control pairs by role AND accessible name, the nearest of those (after the pages' offset); one the reference leaves unnamed pairs by role. One left over pairs only with a control of its role in the same place and of the same size, and the two names are then a fault. Nothing else is paired: a control that has no partner is reported as not drawn. An item the reference draws that the kit does not is a fault; the kit's own extras are not. Icons are paired by place (the kit draws one path where lucide has several, and Nova's and Rhea's icon sets differ). */
 export function diff(ref: Item[], got: Item[]): Fault[] {
   const faults: Fault[] = []
   const groups = new Map<string, Item[]>()
-  for (const i of got) if (i.kind !== 'icon') groups.set(`${i.kind}|${i.key}`, [...(groups.get(`${i.kind}|${i.key}`) ?? []), i])
+  for (const i of got) if (i.kind !== 'icon' && i.kind !== 'control') groups.set(`${i.kind}|${i.key}`, [...(groups.get(`${i.kind}|${i.key}`) ?? []), i])
   const seen = new Map<string, number>()
   const pairs: [Item, Item][] = []
   const missing: Item[] = []
   for (const r of ref) {
-    if (r.kind === 'icon') continue
+    if (r.kind === 'icon' || r.kind === 'control') continue
     const k = `${r.kind}|${r.key}`
     const n = seen.get(k) ?? 0
     seen.set(k, n + 1)
@@ -173,9 +176,26 @@ export function diff(ref: Item[], got: Item[]): Fault[] {
     if (c) pairs.push([r, c])
     else missing.push(r)
   }
-  // the common offset of the two pages (padding, centring), from the texts and controls both draw
-  const dx = median(pairs.map(([r, c]) => c.x - r.x))
-  const dy = median(pairs.map(([r, c]) => c.y - r.y))
+  // the common offset of the two pages (padding, centring), from what both draw under one name: the texts, and the controls of one role and name in document order
+  const named = new Map<string, Item[]>()
+  for (const i of got) if (i.kind === 'control') named.set(`${i.key}|${i.name}`, [...(named.get(`${i.key}|${i.name}`) ?? []), i])
+  const both = [...pairs]
+  for (const r of ref) if (r.kind === 'control') { const c = named.get(`${r.key}|${r.name}`)?.shift(); if (c) both.push([r, c]) }
+  const dx = median(both.map(([r, c]) => c.x - r.x))
+  const dy = median(both.map(([r, c]) => c.y - r.y))
+  const free = new Set(got.filter((i) => i.kind === 'control'))
+  const done = new Set<Item>()
+  const far = (r: Item, c: Item) => Math.hypot(c.x - dx - r.x, c.y - dy - r.y)
+  /** pair what fits, the closest pair of all first (so one control cannot take another's partner because it came first) */
+  const take = (refs: Item[], fits: (r: Item, c: Item) => boolean, paired: (r: Item, c: Item) => void = () => {}) => {
+    const all = refs.flatMap((r) => [...free].filter((c) => c.key === r.key && fits(r, c)).map((c) => [r, c, far(r, c)] as const))
+    for (const [r, c] of all.sort((p, q) => p[2] - q[2])) if (!done.has(r) && free.has(c)) { done.add(r); free.delete(c); pairs.push([r, c]); paired(r, c) }
+  }
+  const controls = ref.filter((r) => r.kind === 'control')
+  take(controls.filter((r) => r.name !== ''), (r, c) => c.name === r.name)
+  take(controls.filter((r) => r.name === ''), () => true)
+  take(controls.filter((r) => r.name !== '' && !done.has(r)), (r, c) => far(r, c) <= 4 && Math.abs(c.w! - r.w!) <= 4 && Math.abs(c.h! - r.h!) <= 4, (r, c) => faults.push({ el: nameOf(r), prop: 'name', ours: JSON.stringify(c.name ?? ''), theirs: JSON.stringify(r.name) }))
+  missing.push(...controls.filter((r) => !done.has(r)))
   // icons: the nearest unused kit icon within 14 px of the reference's place, after the offset
   const used = new Set<Item>()
   for (const r of ref) {
@@ -203,6 +223,7 @@ export function diff(ref: Item[], got: Item[]): Fault[] {
       if (typeof r.lh === 'number' && typeof c.lh === 'number' ? Math.abs(r.lh - c.lh) > 0.5 : r.lh !== c.lh) f('line height', c.lh, r.lh)
       if (Math.abs(r.ls! - c.ls!) > 0.05) f('letter spacing', c.ls, r.ls)
       if (r.family !== c.family) f('family', c.family, r.family)
+      if (r.fs !== c.fs) f('font style', c.fs, r.fs)
       if (r.deco !== c.deco) f('decoration', c.deco, r.deco)
       if (r.tt !== c.tt) f('text transform', c.tt, r.tt)
       if (r.kind === 'control') {
@@ -299,6 +320,13 @@ export function harness(style: StyleName) {
   return { style, registry, insert, page, kitPage }
 }
 
+/** The centre of the first element a selector matches that has a box. There must be one: a click or a hover on a closed layer's element goes to the page's corner and tests nothing. */
+async function centre(p: Page, sel: string, what: string) {
+  const r = await p.eval<{ x: number; y: number } | null>(`(() => { const b = [...document.querySelectorAll(${JSON.stringify(sel)})].map((n) => n.getBoundingClientRect()).find((r) => r.width && r.height); return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null })()`)
+  assert.ok(r, `${what}: ${sel} matches no element with a box`)
+  return r
+}
+
 /** Everything the page shows in one state: the items at each width and scheme, then each text field typed into. */
 async function readPage(p: Page, file: string, click: string[] | undefined, e: Entry) {
   const out: Record<string, Item[]> = {}
@@ -309,15 +337,18 @@ async function readPage(p: Page, file: string, click: string[] | undefined, e: E
     await p.eval('document.fonts.ready.then(() => true)')
     await wait(150)
     for (const sel of click ?? []) {
-      const r = await p.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+      const r = await centre(p, sel, `${e.id} click`)
       await p.click(r.x, r.y)
       await p.hover(1, 1)
     }
     if (click?.length) await wait(e.settle ?? 300)
     await p.eval(`window.__words = ${!!e.words}`)
-    if (e.focus) await p.focusVisible(e.focus)
+    if (e.focus) {
+      await centre(p, e.focus, `${e.id} focus`)
+      await p.focusVisible(e.focus)
+    }
     if (e.hover) {
-      const r = await p.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector(${JSON.stringify(e.hover)}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+      const r = await centre(p, e.hover, `${e.id} hover`)
       await p.hover(r.x, r.y)
       await wait(150)
     }

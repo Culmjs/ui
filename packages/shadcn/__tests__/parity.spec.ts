@@ -8,6 +8,8 @@ import { join } from 'node:path'
 import ui, { makePlugin } from '../src/index.ts'
 import { previewNames } from '../../../scripts/parity/base-order.mjs'
 import { stylesBuilt } from '../../../scripts/parity/styles-built.mjs'
+import { GAPS, KNOWN } from '../__browser__/text-parity-known.ts'
+import { GAPS2, KNOWN2 } from '../__browser__/text-parity-known2.ts'
 
 type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; flavours: string[]; kitId: string | null; status: string; style: string | null; builtIn?: string[]; look: string | null; settings: string | null; note: string; needs?: string[] }
 const names: { source: string; counts: unknown; nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]; rows: Row[] } = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/names.json'), 'utf8'))
@@ -206,6 +208,12 @@ test('parity: every gap a rule or a note names is in the gap list of SOURCE.md',
   const listed = new Set([...readFileSync(REFERENCE, 'utf8').split('## Gaps')[1].matchAll(/^- \*\*([a-z0-9-]+)\.\*\*/gm)].map((m) => m[1]))
   const rules = readFileSync(join(import.meta.dirname, '../../../scripts/parity/rules.mjs'), 'utf8')
   const named = new Set([...rules.matchAll(/\(gap ([a-z][a-z0-9-]+)\)|; gap ([a-z][a-z0-9-]+)\b|\bgap ([a-z][a-z0-9-]+):/g)].map((m) => m[1] ?? m[2] ?? m[3]))
-  assert.ok(named.size > 20, `only ${named.size} gap names read from rules.mjs`)
+  assert.ok(named.size > 15, `only ${named.size} gap names read from rules.mjs`)
   assert.deepEqual([...named].filter((n) => !listed.has(n)).sort(), [], 'gaps named in rules.mjs that SOURCE.md does not list (closed or misspelt): remove them from the note')
+})
+
+test('parity: every gap of the text parity lists is in the gap list of SOURCE.md', () => {
+  const listed = new Set([...readFileSync(REFERENCE, 'utf8').split('## Gaps')[1].matchAll(/^- \*\*([^*]+)\.\*\*/gm)].map((m) => m[1]))
+  const named = new Set([...Object.values({ ...KNOWN, nova2: KNOWN2.nova, rhea2: KNOWN2.rhea, ny2: KNOWN2['new-york'] }).flat().map((k) => k.gap), ...Object.keys(GAPS), ...Object.keys(GAPS2)])
+  assert.deepEqual([...named].filter((n) => !listed.has(n)).sort(), [], 'gaps of __browser__/text-parity-known*.ts that SOURCE.md does not list')
 })
