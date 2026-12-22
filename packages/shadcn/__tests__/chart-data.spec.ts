@@ -3,7 +3,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, readSettings } from '@culmjs/core'
 import ui from '../src/index.ts'
-import { readData, readNumber, type Bounds } from '../src/blocks/chart-data.ts'
+import { readFile } from 'node:fs/promises'
+import { readData, readNumber, READER_RULES, type Bounds } from '../src/blocks/chart-data.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -168,4 +169,9 @@ test('names that are numbers never become a row (review C1)', () => {
   // a name may hold a comma, in quotes
   n = step(n, 'names', '"Sales, net", Cost')
   assert.equal(readSettings(registry, n).names, '"Sales, net", Cost')
+})
+
+test('the README prints the rules of the reader', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8')
+  for (const r of READER_RULES) assert.ok(readme.includes(`| ${r.join(' | ')} |`), r[0])
 })

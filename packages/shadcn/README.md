@@ -452,7 +452,21 @@ The list is every script-free component of shadcn at the pinned commit except th
 
 ### Chart data
 
-A chart's `data` setting is one row a line: a label, then a number for each series. A first line of words names the series (the `names` setting does too). Cells are separated by tabs, semicolons or commas (the first the line has outside quotes, in that order); a "quoted" cell may hold the separator. A number may carry `$ € £ ¥ ₹` or `%` (the number as written), a minus or brackets, thousands as `1,200` (quoted, or between other separators), `1 200`, `1'200` or `1.200,5`, and a decimal comma `12,5` where it is plain; `1,200` between semicolons could be 1.2 or 1200 and is refused. Refused, with the line and the reason (the document stays as it was, nothing is replaced by the demo's numbers): a cell that is not a number or is missing, a negative on a chart that draws from 0, a value over 1e12, rows or series too few or too many for the chart, all zeros in a pie, and data that would draw a line over 8,000 characters, a shape of over 64 marks, a text over 5,000 characters or a chart of over 1,500 parts (the message says how many rows fit). A label is cut at 40 characters with an ellipsis. Dates are read as typed (UTC), never moved by a time zone. A screen reader reads every chart's data table; `table` shows it.
+A chart's `data` setting is one row a line: a label, then a number for each series. Anything with two readings is refused with its line and the reason, and the document stays as it was: nothing is replaced by the demo's numbers.
+
+| | taken | refused |
+|---|---|---|
+| Lines | a label, then a number per series; commas, semicolons or tabs; "quoted" cells; blank lines dropped | columns that differ from line to line; `1,200` split in two cells |
+| Names of the series | the `names` setting, or a first line whose cells after the label are all words | a first line of words and numbers mixed, of years, of numbers over a label such as "Month", or of words beside a label like the rows’ own (`Jan,pending`): put the names in `names`, or take the line out |
+| Numbers | 12, -5, (5), 12.5, 12,5, 1 200, 1'200, 1,20,000, $ € £ % signs; `1.200` or `1,200` only when another cell proves it is a thousand (`1.234.567`, `1.234,5`) | `1.200` or `1,200` with no proof (both readings are named), from a spreadsheet too; `1.2k`, `n/a`, `CHF 1200`, `=A1+B1`, `0x10`: in every row, the first too; JSON |
+| Dates | ISO dates as typed; the year is shown when the rows span years | a date with a comma unquoted (`Jan 5, 2024`) |
+| Size | 1 to 5 series and the rows each chart draws; values up to 1e12; labels up to 40 characters (cut with …) | a negative on a chart that draws from 0, an all-zero pie, more than the chart draws |
+
+Also refused: all zeros in a pie, and data that would draw a line over 8,000 characters, a shape of over 64 marks, a text over 5,000 characters or a chart of over 1,500 parts (the message says how many rows fit). A "Total" row is a row like any other: a pie draws it as a sector. Dates are read as typed (UTC). A screen reader reads every chart's data table; `table` shows it. The area card calls its ranges days, so it takes ISO dates in order.
+
+**Page size.** The interactive cards are over core's 16,000 B of css a page on a new site (`culm init`): set `limits.css` to 22000 for one, 32000 with another chart. Three ordinary charts on one page may need 22000.
+
+**A page file with data that cannot be read** stops the project from opening, with only the reader's sentence (`Line 2: ...`): core does not yet say which file or block.
 
 ## License
 

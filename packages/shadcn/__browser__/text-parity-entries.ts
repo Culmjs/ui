@@ -11,6 +11,7 @@ const BUTTONS: Kid[] = [
 ]
 const col = (block: string, looks: [string, Record<string, string | boolean>?][]): Kid[] => looks.map(([l, s]) => [block, l, s])
 
+// No chart has an entry: the charts are New York only, and every one of the 70 demos has its own `exact-chart-*.spec.ts`, which compares the whole card's pixels, its text too, with the live site's capture at 1280 and 390 px in both schemes.
 export const ENTRIES: Entry[] = [
   // layers
   { id: 'sheet closed', ref: 'sheet', kids: [['shadcn.sheet', 'right']] },
