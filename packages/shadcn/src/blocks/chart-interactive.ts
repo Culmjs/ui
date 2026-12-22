@@ -16,11 +16,13 @@ export const textWidth = (s: string): number => MEASURED[s] ?? [...s].reduce((a,
 
 /** A date as typed: 2024-04-01 is Apr 1. (shadcn's captures show March 31 for it because the capture ran in New York, where `new Date('2024-04-01')` is the evening before; the demo's rows are typed here one day earlier, 2024-03-31 to 2024-06-29, so that the reference shows what is typed.) Anything else as typed. */
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-export const dayLabel = (l: string): string => {
+/** Whether the rows' ISO dates span more than one year: the axis then says the year. */
+export const years = (labels: string[]): boolean => new Set(labels.filter((l) => /^\d{4}-\d{2}-\d{2}$/.test(l)).map((l) => l.slice(0, 4))).size > 1
+export const dayLabel = (l: string, year = false): string => {
   const t = /^\d{4}-\d{2}-\d{2}$/.test(l) ? Date.parse(`${l}T00:00:00Z`) : NaN
   if (!Number.isFinite(t)) return l
   const d = new Date(t)
-  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}${year ? `, ${d.getUTCFullYear()}` : ''}`
 }
 
 export type Kind = 'bar' | 'line'
@@ -104,7 +106,7 @@ export function interactiveCard(o: { kind?: Kind; title: string; description: st
   const line = kind === 'line'
   // one value a line is a chart of one series: the other draws nothing (the parser pads rows, not series)
   const d: ChartData = { labels: o.d.labels, values: [0, 1].map((k) => o.d.values[k] ?? o.d.labels.map(() => 0)) }
-  const labels = d.labels.map(dayLabel)
+  const labels = d.labels.map((l) => dayLabel(l, years(d.labels)))
   const n = labels.length
   const name = describe(line ? 'Line chart' : 'Bar chart', o.names, d)
   const rows = LABEL_AT.map((w, k) => ({ at: w, ...keptLabels(labels, w, kind), from: k ? LABEL_AT[k] : undefined, to: k < LABEL_AT.length - 1 ? LABEL_AT[k + 1] : undefined }))

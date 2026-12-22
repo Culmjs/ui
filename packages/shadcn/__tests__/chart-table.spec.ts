@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, readSettings } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { boundsOf, ROWS } from '../src/blocks/chart-rows.ts'
-import { readData } from '../src/blocks/chart-data.ts'
+import { readData, splitNames } from '../src/blocks/chart-data.ts'
 import { checkDrawing } from './chart-table-checks.ts'
 
 const registry = createRegistry()
@@ -93,8 +93,9 @@ for (const { row, id, b } of BLOCKS.filter((x) => !process.env.ONLY || x.id.incl
         const inSeries = d && d.values.length >= b.series[0] && d.values.length <= b.series[1]
         const negative = d?.values.flat().some((v) => v < 0) && !b.signed
         const allZero = b.positive && d && !d.values[0].some((v) => v > 0)
+        if (row.name === 'chart-area-interactive' && /is not a date|date order|last 7 days/.test(out.refused)) continue // it takes days only (chart-words.spec)
         if (inRows && inSeries && !negative && !allZero) assert.match(out.refused, /too much for this chart/, `${where}: refused without a reason of size: ${out.refused}`)
-        else assert.match(out.refused, /rows|series|under 0|nothing to share|\bline \d|no data/i, `${where}: ${out.refused}`)
+        else assert.match(out.refused, /rows|series|under 0|nothing to share|\bline \d|no data/i, `${where}: ${out.refused}`) // the area card: days only
         continue
       }
       assert.ok(!set.refuse, `${where}: should have been refused, was accepted`)
@@ -109,7 +110,8 @@ for (const { row, id, b } of BLOCKS.filter((x) => !process.env.ONLY || x.id.incl
       // the drawing agrees with the numbers
       const ds = readData(text, b, row.names)
       assert.ok(ds.ok)
-      if (ds.ok) checkDrawing(row, ds.data, out.root, where)
+      // the stored text holds no names: they are the chart's own setting
+      if (ds.ok) checkDrawing(row, { ...ds.data, names: splitNames(String(readSettings(registry, out.root).names)) }, out.root, where)
     }
   })
 }
@@ -126,7 +128,7 @@ for (const { id, b } of BLOCKS.filter((x) => !process.env.ONLY || x.id.includes(
         // a refusal for size says how many rows fit: ask for that many
         for (let hop = 0; hop < 3 && 'refused' in out; hop++) { const up = /Up to (\d+) rows/.exec(out.refused); if (!up) break; n = Number(up[1]); out = attempt(id, make(n, s)) }
         const where = `${id} / ${s} series / ${kind}`
-        if ('refused' in out) { assert.match(out.refused, /too much|rows|series|under 0/, where); continue }
+        if ('refused' in out) { assert.match(out.refused, /too much|rows|series|under 0|is not a date|date order/, where); continue }
         const c = compile(out.root)
         assert.ok(c.ok, `${where}: ${n} rows accepted and the page does not compile: ${c.ok ? '' : JSON.stringify(c.problems).slice(0, 300)}`)
         if (n < b.rows[1]) {
@@ -147,7 +149,7 @@ for (const { row, id, b } of BLOCKS.filter((x) => !process.env.ONLY || x.id.incl
     for (const sr of new Set([b.series[0], b.series[1]])) {
       const names = ['Revenue', 'Cost', 'Margin', 'Tax', 'Fees'].slice(0, sr)
       const n = b.rows[0] === b.rows[1] ? b.rows[0] : Math.max(b.rows[0], row.type === 'radar' ? 4 : 5)
-      const text = [['Label', ...names].join(','), ...Array.from({ length: n }, (_, i) => [`R${i + 1}`, ...names.map((_, k) => 10 + i * 3 + k * 7)].join(','))].join('\n')
+      const text = [['Label', ...names].join(','), ...Array.from({ length: n }, (_, i) => [row.opts?.interactive === 'area' ? `2025-02-0${i + 1}` : `R${i + 1}`, ...names.map((_, k) => 10 + i * 3 + k * 7)].join(','))].join('\n')
       const out = attempt(id, text)
       assert.ok('root' in out, `${id}: ${'refused' in out ? out.refused : ''}`)
       const head = (r: import('@culmjs/core').Node) => allWords(r).filter((w) => DEMO.test(w) && !/visitors for the last/.test(w))

@@ -64,6 +64,23 @@ function formatted(id: string, tip: Tip): Node[] {
   return [...rows, { id: `${id}tt`, kind: 'row', name: 'Total', slot: {}, style: { base: { width: 'fill', gap: 8, align: 'center', margin: [8, 0, 0, 0], padding: [6, 0, 0, 0], border: { width: 1, color: c('border'), sides: ['top'] } }, phone: { direction: 'row' } }, children: [line(`${id}tl`, f.totalLabel ?? 'Total', { weight: 500, width: 'fill', lineHeight: 16 / 12 }), valueUnit(`${id}tq`, f.total, f.unit)] }]
 }
 
+/** The widest a panel of the kit's own width may be: with the point at the middle of a 390 px phone's plot, turned or not, it stays inside the card. Longer names and numbers stand on two lines. */
+const MAX_WIDTH = 160
+const tooWide = (t: Tip) => !t.width && textWidth(t) > MAX_WIDTH
+/** A row of a panel that is too wide for one line: the indicator, and the name over the value in one text that wraps. */
+function stacked(id: string, r: Row, value: string): Node {
+  return {
+    id,
+    kind: 'row',
+    name: 'Row',
+    slot: {},
+    style: { base: { width: 'fill', gap: 8, align: 'stretch' }, phone: { direction: 'row' } },
+    children: [
+      { id: `${id}m`, kind: 'box', name: 'Indicator', slot: {}, style: { base: { radius: 2, width: px(4), bg: r.colour } } },
+      { id: `${id}n`, kind: 'text', name: 'Name', slot: {}, props: { level: 'p', runs: [{ text: r.name, style: { color: c('muted-foreground') } }, { br: true }, { text: value, style: { weight: 500 } }] }, style: { base: { width: 'fill', size: 12, lineHeight: 15 / 12, margin: 0 } } },
+    ],
+  }
+}
 /** The panel: `id` prefixes every node id. It carries no position (the hover layer wraps it in a box that does), so that the panels of one chart share one css rule: the wrapper's position is the only thing that differs. */
 export function panel(id: string, tip: Tip): Node {
   const indicator = tip.indicator ?? 'dot'
@@ -75,7 +92,7 @@ export function panel(id: string, tip: Tip): Node {
     slot: {},
     style: {
       base: {
-        width: tip.width ? px(tip.width) : 'fit',
+        width: tip.width ? px(tip.width) : tooWide(tip) ? px(MAX_WIDTH) : 'fit',
         minWidth: px(128),
         padding: [6, 10, 6, 10],
         gap: 6,
@@ -85,7 +102,13 @@ export function panel(id: string, tip: Tip): Node {
         shadow: [{ x: 0, y: 20, blur: 25, spread: -5, color: '#0000001a' }, { x: 0, y: 8, blur: 10, spread: -6, color: '#0000001a' }],
       },
     },
-    children: tip.format
+    children: tooWide(tip)
+      ? [
+          ...(tip.label ? [text(`${id}t`, 'p', tip.label, { size: 12, lineHeight: 16 / 12, weight: 500, margin: 0 })] : []),
+          ...tip.rows.map((r, i) => stacked(`${id}r${i}`, r, `${r.value}${tip.format ? tip.format.unit : ''}`)),
+          ...(tip.format?.kind === 'total' ? [text(`${id}tl`, 'p', `${tip.format.totalLabel ?? 'Total'}: ${tip.format.total}${tip.format.unit}`, { size: 12, lineHeight: 16 / 12, weight: 500, margin: 0 })] : []),
+        ]
+      : tip.format
       ? formatted(id, tip)
       : [
           ...(tip.label && !nest ? [line(`${id}t`, tip.label, { weight: 500, lineHeight: 16 / 12 })] : []),
@@ -97,18 +120,16 @@ export function panel(id: string, tip: Tip): Node {
 /** Where recharts puts a tooltip: 10 px right of the active point or band, and `top` px down the chart box (read at the two widths the references were captured at: wide, phone; 38.5 and 8.5 for a tooltip with a label, 124.5 and 30.5 without; the rule between is not read: recharts places it from the pointer). It is a child of the chart box (one level less than the plot's overlay: a chart stays inside core's 12 levels of nesting in a page): its x is a percent of the chart's width drawn at the wide design, which is within a few pixels of the plot's at any other width. `move` follows no reading direction; the fractional y is a `move` (an inset snaps to a pixel). */
 export type Place = { top: [number, number]; swap: number; /** the chart's content width at the wide design, and the plot's margins */ wide: number; margin: { l: number; r: number; t: number } }
 /** The panel's width in px, estimated (12 px system text: 6.4 px a letter of a name, 6.9 of a label, 7.23 a digit of a value) and kept a few px generous: a panel that turns to the left is given this width, since its left edge is `10 + width` px left of the point. At least `min-w-[8rem]`. */
-export const panelWidth = (t: Tip): number => {
+const textWidth = (t: Tip): number => {
   const rows = t.rows.map((r) => (t.format ? Math.max(130, r.name.length * 6.4 + 8 + 7.23 * (r.value.length + (t.format.unit?.length ?? 0)) + 2) : 10 + 8 + r.name.length * 6.4 + 8 + 7.23 * r.value.length))
   const label = t.label ? t.label.length * 6.9 : 0
   return Math.max(128, t.width ?? 0, Math.ceil(20 + Math.max(label, ...rows) + 4))
 }
-/** Where recharts turns a tooltip to the other side (read live on ui.shadcn.com at 1230 and 340 px, bar-multiple and area-default): when the point's x plus 10 plus the panel's width is past the right edge of the plot, the panel stands 10 px to the left of the point (`x - 10 - width`). The content width (the chart box's, what `atWidth` asks) above which a column's panel does NOT turn: its point is `f` of the plot's width in, so the plot must be at least (10 + width) / (1 - f) wide; rounded up to 20 px (a column turns a little longer rather than leave the screen). */
-export const turnsBelow = (f: number, w: number, m: { l: number; r: number }): number => (f >= 1 ? Infinity : Math.ceil(((10 + w) / (1 - f) + m.l + m.r) / 20) * 20)
+export const panelWidth = (t: Tip): number => (tooWide(t) ? MAX_WIDTH : textWidth(t))
 type Spot = { top: [number, number]; /** px x of the unturned panel from `left` */ dx: (wide: boolean) => number; left: (wide: boolean) => ReturnType<typeof pct> }
 /** A panel's position as a style: the phone's, the wide design's, and the width at which it stops turning left. `top` is its own `top` (fractional y is a `move`). */
 function turning(spot: Spot, f: number, w: number, tipW: number | undefined, pl: Place): { base: Record<string, unknown>; atWidth: { min: number; decl: Record<string, unknown> }[] } {
   // two kinds of column, because core writes a whole class for each distinct style (a turning panel is 0.3 KB of css a chart type, a third kind 0.5, and three chart types on a page are within 1 KB of the ceiling): the columns in the first half of the plot keep their panel on the right (at 250 px of content, a 300 px card, the panel of the column at 0.42 ends inside the card), the others turn at every width. recharts turns a panel only where it would pass the plot's edge (read live: the last column of six at 1,230 px, the last three at 340); from the middle on the kit also turns where recharts does not, at the widths in between (gap chart-tooltip-turn). A panel is inside its card at every width.
-  void turnsBelow
   const below = f < 0.5 ? 0 : Infinity
   const pos = (st: { wide: boolean; flip: boolean }) => { const top = spot.top[st.wide ? 0 : 1]; const whole = Math.floor(top); return { top: px(whole), left: spot.left(st.wide), x: px(+(spot.dx(st.wide) - (st.flip ? 20 + w : 0)).toFixed(3)), y: px(+(top - whole).toFixed(3)) } }
   // the base is the unturned panel, the one class every column shares; a turned panel is a layer from the narrowest width (120 px), so the whole panel's class is not written again for it

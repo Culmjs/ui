@@ -35,7 +35,7 @@ export function pieInteractiveCard(o: { /** the series' name: the caption under 
     const sq = square(`p${k}`, `Pie chart, ${names[k]} chosen`, [...(motion ? sweep(wedges, ring) : [ring]), label], SIZE)
     return { ...sq, style: { ...sq.style, base: { ...(sq.style!.base as object), hidden: true }, when: [{ state, is: m(k), decl: { hidden: false } }] } } as Node
   }
-  const { trigger, panel } = chartSelect({ state, panel: 'panel', width: 130, size: 12, padLeft: 10, items: names.map((label, k) => ({ value: m(k), label, swatch: k })), selected: m(o.active) })
+  const { trigger, panel } = chartSelect({ label: 'Choose the month', state, panel: 'panel', width: 130, size: 12, padLeft: 10, items: names.map((label, k) => ({ value: m(k), label, swatch: k })), selected: m(o.active) })
   const head: Node = {
     id: 'head',
     kind: 'column',
@@ -54,7 +54,7 @@ export function pieInteractiveCard(o: { /** the series' name: the caption under 
     slot: {},
     state: [{ name: state, values: Array.from({ length: n }, (_, k) => m(k)), initial: m(o.active) }],
     style: { base: { padding: v.pad, gap: v.gap, radius: v.radius, border: { width: 1, color: c('border') }, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' } } },
-    children: [head, ...Array.from({ length: n }, (_, k) => panelOf(k)), panel, dataNode(o.text), dataTable(o.d, [o.name], o.tableHidden, 'none')],
+    children: [head, ...Array.from({ length: n }, (_, k) => panelOf(k)), panel, dataNode(o.text), dataTable(o.d, [o.name], o.tableHidden)],
   }
 }
 

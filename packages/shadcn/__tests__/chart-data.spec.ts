@@ -38,7 +38,7 @@ for (const block of BLOCKS) {
   test(`${block}: ${INPUTS.length} hostile and random inputs are refused in words, or compile, read back and settle`, () => {
     for (const input of INPUTS) {
       const out = attempt(block, input)
-      if (out.refused !== undefined) { assert.ok(out.refused.length > 12 && !/undefined|NaN|\[object/.test(out.refused), `${block}: ${JSON.stringify(input.slice(0, 40))} refused without a reason: ${out.refused}`); continue }
+      if (out.refused !== undefined) { assert.ok(out.refused.length > 12 && !/undefined|NaN|\[object/.test(out.refused.replace(/"[^"]*"/g, '')), `${block}: ${JSON.stringify(input.slice(0, 40))} refused without a reason: ${out.refused}`); continue }
       const site = emptySite('Ada', look)
       site.pages[0].root.children = [out.root!]
       const c = compilePage(site, 'home', { registry })
@@ -63,7 +63,7 @@ test('the reader takes what people paste', () => {
   assert.deepEqual(ok('Month\tRevenue\tCost\nJan\t10\t4\nFeb\t12\t5').values, [[10, 12], [4, 5]], 'tabs from a spreadsheet')
   assert.deepEqual(ok('Month\tRevenue\tCost\nJan\t10\t4\nFeb\t12\t5').names, ['Revenue', 'Cost'], 'the header row names the series')
   assert.deepEqual(ok('Jan;10;4\nFeb;12;5').values, [[10, 12], [4, 5]], 'semicolons')
-  assert.deepEqual(ok('Jan,$120\nFeb,$1,200'.replace('$1,200', '"$1,200"')).values, [[120, 1200]], 'a currency sign and a quoted thousand')
+  assert.deepEqual(ok('Jan,$120\nFeb,"$1,200.00"').values, [[120, 1200]], 'a currency sign and a quoted thousand with its cents')
   assert.deepEqual(ok('Jan,12%\nFeb,7.5%').values, [[12, 7.5]], 'a percent is the number as written')
   assert.deepEqual(ok('Jan;12,5\nFeb;1.250,5\nMar;9').values, [[12.5, 1250.5, 9]], 'decimal commas between semicolons')
   assert.deepEqual(ok('Jan,1 200\nFeb,2 350').values, [[1200, 2350]], 'spaces as thousands')
@@ -96,20 +96,76 @@ test('the reader refuses what it cannot read, with the line and the reason (noth
   why('x'.repeat(250_000), /characters/i)
 })
 
-test('numbers: what a cell may be', () => {
-  const v = (s: string, comma = true) => { const r = readNumber(s, comma); return 'v' in r ? r.v : r.why }
+test('numbers: what a cell may be, one reading only', () => {
+  const v = (s: string, ctx: Parameters<typeof readNumber>[1] = {}) => { const r = readNumber(s, ctx); return 'v' in r ? r.v : r.why }
   assert.equal(v('1200'), 1200)
-  assert.equal(v('1,200', true), 1200)
-  assert.equal(v('1,200', false), 'could be a decimal (1.2) or a thousand (1200): write one of them')
-  assert.equal(v('12,5', false), 12.5)
-  assert.equal(v('1.200,5', false), 1200.5)
-  assert.equal(v('1,200.5', true), 1200.5)
-  assert.equal(v('1.200.300', false), 1200300)
+  assert.equal(v('1,200', { comma: 'thousand' }), 1200)
+  assert.equal(v('1,200', { comma: 'decimal' }), 1.2)
+  assert.match(String(v('1,200')), /two readings, 1.2 or 1,200/)
+  assert.match(String(v('1.200')), /two readings, 1.2 or 1,200/)
+  assert.equal(v('1.200', { dot: 'thousand' }), 1200)
+  assert.equal(v('1.200', { dot: 'decimal' }), 1.2)
+  assert.equal(v('12,5'), 12.5)
+  assert.equal(v('1.200,5'), 1200.5)
+  assert.equal(v('1,200.5'), 1200.5)
+  assert.equal(v('1.200.300'), 1200300)
+  assert.equal(v('1’200'), 1200)
+  assert.equal(v('1,20,000'), 120000)
   assert.equal(v('$ 12'), 12)
-  assert.equal(v('€12,50', false), 12.5)
+  assert.equal(v('€12,50'), 12.5)
   assert.equal(v('−4'), -4)
   assert.equal(v('1e3'), 1000)
   assert.equal(v('2.5e-3'), 0.0025)
   assert.match(String(v('abc')), /not a number/)
   assert.match(String(v('1,2,3')), /commas/)
+})
+
+// review C2: every ordinary sheet that was misread, the bad cell on the first line too; what a refusal advises is then taken
+const SHEETS: [sheet: string, refused: RegExp, advised: string][] = [
+  ['Jan;1.200\nFeb;950\nMar;2.350', /line 1.*two readings/i, 'Jan;1200\nFeb;950\nMar;2350'],
+  ['Jan\t1.200\nFeb\t950', /line 1.*two readings/i, 'Jan\t1200\nFeb\t950'],
+  ['Region,2023,2024\nNorth,100,120', /line 1.*years/i, 'North,100,120'],
+  ['Jan,1950,2010\nFeb,1,2', /line 1.*years/i, 'Jan,1950.0,2010\nFeb,1,2'],
+  ['Month,1,2\nJan,3,4', /line 1/i, 'Jan,3,4'],
+  ['Jan,1.2k\nFeb,950', /line 1.*not a number/i, 'Jan,1200\nFeb,950'],
+  ['Jan,CHF 1200\nFeb,950', /line 1.*not a number/i, 'Jan,1200\nFeb,950'],
+  ['Jan,n/a\nFeb,950', /line 1.*not a number/i, 'Jan,0\nFeb,950'],
+  ['Jan,=SUM(B1:B2)\nFeb,950', /line 1.*not a number/i, 'Jan,3\nFeb,950'],
+  ['Jan,0x10\nFeb,950', /line 1.*not a number/i, 'Jan,16\nFeb,950'],
+  ['Jan,pending\nFeb,950', /line 1.*not a number/i, 'Jan,0\nFeb,950'],
+  ['Jan,soon\nFeb,950', /line 1.*label like the rows/i, 'Jan,0\nFeb,950'],
+  ['Q1,open sales\nQ2,950', /line 1.*label like the rows/i, 'Q1,0\nQ2,950'],
+  ['Jan,1,200\nFeb,1,350', /split at its comma/i, 'Jan,1200\nFeb,1350'],
+  ['Jan,$1,200\nFeb,$1,350', /split at its comma/i, 'Jan,"$1,200.00"\nFeb,"$1,350.00"'],
+  ['Jan,950,000\nFeb,850,500', /split at its comma/i, 'Jan,950000\nFeb,850500'],
+  ['Jan 5, 2024,10', /line 1.*date/i, '"Jan 5, 2024",10'],
+  ['[{"month":"Jan","v":10}]', /JSON/, 'Jan,10'],
+]
+test('a sheet with two readings is refused with its line, and following the advice is taken', () => {
+  for (const [sheet, refused, advised] of SHEETS) { why(sheet, refused); ok(advised) }
+})
+
+test('what is stored is read again without a doubt, by the data setting too', () => {
+  for (const [text, values] of [['A;1,2345\nB;2', [[1.2345, 2]]], ['A\t1.2340\nB\t2', [[1.234, 2]]], ['Jan,1950.0,2010\nFeb,1,2', [[1950, 1], [2010, 2]]], ['Jan,5,120.0\nFeb,7,130', [[5, 7], [120, 130]]]] as const) {
+    const r = read(text)
+    assert.ok(r.ok, `${text}: ${r.ok ? '' : r.error}`)
+    assert.deepEqual(r.data.values, values)
+    const again = read(r.text)
+    assert.ok(again.ok, `${r.text}: ${again.ok ? '' : again.error}`)
+    assert.equal(again.text, r.text)
+    assert.deepEqual(again.data.values, values)
+  }
+})
+
+test('names that are numbers never become a row (review C1)', () => {
+  const made = insertBlock(registry, 'shadcn.chart-bar-multiple', 'default', 'c1')
+  assert.ok(made.ok)
+  const step = (n: typeof made.root, k: string, v: string) => { const a = applySetting(registry, n, k, v); assert.ok(a.ok, JSON.stringify(a)); return a.root }
+  let n = step(step(made.root, 'data', 'A,1,2\nB,3,4'), 'names', '2023, 2024')
+  for (const [k, v] of [['names', '2023, 2024'], ['names', 'Last, This'], ['names', '2023, 2024'], ['title', 't']]) n = step(n, k, v)
+  assert.equal(textOf(readSettings(registry, n).data), 'A,1,2\nB,3,4')
+  assert.equal(readSettings(registry, n).names, '2023, 2024')
+  // a name may hold a comma, in quotes
+  n = step(n, 'names', '"Sales, net", Cost')
+  assert.equal(readSettings(registry, n).names, '"Sales, net", Cost')
 })

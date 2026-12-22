@@ -31,6 +31,8 @@ export type RadialOpts = {
   cr?: number
   /** the grey track of each bar (`background`), over the whole sweep */
   track?: boolean
+  /** stacked: the whole sweep is the sum (an author's data: each value its true share). shadcn's demo takes the largest value and cuts the rest off. */
+  sum?: boolean
 }
 
 /** The ring of each bar (one category a bar, as in `radial`: a band of (outer - inner) / n with 10% either side) and the angles it covers. `stack`: the values are one category's, stacked from `start`, sharing the one ring; the domain is the largest value and the stack ends at `end`. */
@@ -42,8 +44,9 @@ export function radialLayout(values: number[], o: RadialOpts, stack = false): { 
   const gap = band * 0.1
   const width = Math.floor(band - 2 * gap)
   if (stack) {
-    // the domain is the largest value, not the sum (read live: 570 and 1260 over 180 degrees put the first bar at 81.4 degrees, and the second runs out of the chart at 180)
-    const top = Math.max(...values) > 0 ? Math.max(...values) : 1
+    // the demo's domain is the largest value, not the sum (read live: 570 and 1260 over 180 degrees put the first bar at 81.4 degrees, and the second runs out of the chart at 180)
+    const whole = o.sum ? values.reduce((a, v) => a + v, 0) : Math.max(...values)
+    const top = whole > 0 ? whole : 1
     const end = start + span
     let a = start
     return values.map((v) => { const a0 = a; a = Math.min(end, a + (v / top) * span); return { r0: o.inner + gap, r1: o.inner + gap + width, a0, a1: Math.min(a, a0 + FULL) } })

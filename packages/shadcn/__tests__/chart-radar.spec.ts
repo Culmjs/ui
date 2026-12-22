@@ -2,7 +2,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { parseData } from '../src/blocks/chart-data.ts'
+import { readData } from '../src/blocks/chart-data.ts'
+
+const stored = (text: string) => { const r = readData(text, { rows: [1, 1e6], series: [1, 5], signed: true }, [], true); if (!r.ok) throw new Error(r.error); return r.data }
 import type { Prim } from '../src/blocks/chart-geometry.ts'
 import { radarParts } from '../src/blocks/chart-radar.ts'
 import { RADAR_ROWS } from '../src/blocks/chart-radar-rows.ts'
@@ -19,7 +21,7 @@ const attr = (el: string, a: string) => el.match(new RegExp(`\\s${a}="([^"]*)"`)
 for (const row of RADAR_ROWS) {
   test(`${row.name} is recharts' (${row.name}, 448)`, () => {
     const svg = capture[`${row.name}-448`].card.match(/<svg [^>]*recharts-surface.*?<\/svg>/s)![0]
-    const d = parseData(row.data, 'radar', { labels: [], values: [] }).data
+    const d = stored(row.data)
     const o = row.opts!.radar!
     const p = radarParts(d.labels, d.values, o)
     const path = (x: Prim) => x as Extract<Prim, { t: 'path' }>

@@ -1,6 +1,6 @@
 import type { BlockDef, Node, Setting, SettingFn } from '@culmjs/core'
 import { cartesian, gridCuts, SWAP, WIDE, type Cart, type Margin } from './chart-cartesian.ts'
-import { DATA_RULE, LIMITS, readData, serialise, type Bounds, type ChartData, type ChartType } from './chart-data.ts'
+import { DATA_RULE, LIMITS, joinNames, readData, serialise, splitNames, type Bounds, type ChartData, type ChartType } from './chart-data.ts'
 import { fitReport } from './chart-fit.ts'
 import { area, axisNumbers, bars, lineDots, signedDomain, topOf, type Cartesian, type Curve } from './chart-geometry.ts'
 import { hbarChart } from './chart-horizontal.ts'
@@ -9,9 +9,9 @@ import { radarVariant, type RadarOpts } from './chart-radar.ts'
 import { RADAR_ROWS } from './chart-radar-rows.ts'
 import { RADIAL_ROWS } from './chart-radial-rows.ts'
 import { radialVariant, type RadialVariant } from './chart-radial.ts'
-import { CHART, body, card, footNode, footOf, legend, dataNode, dataOf, dataTable, describe, fromRuns, frame, has, isSrOnly, named, tableSetting, type CardText } from './chart-parts.ts'
+import { CHART, body, card, footNode, footOf, legend, dataNode, dataOf, dataTable, namesNode, namesOf, type NameState, describe, fromRuns, frame, has, isSrOnly, named, tableSetting, type CardText } from './chart-parts.ts'
 import type { IconName } from './icon-shape.ts'
-import { interactiveCard, INTERACTIVE_DATA } from './chart-interactive.ts'
+import { interactiveCard, years, INTERACTIVE_DATA } from './chart-interactive.ts'
 import { areaInteractiveCard, RANGES } from './chart-area-interactive.ts'
 import { MONTHS as PIE_MONTHS, pieInteractiveCard } from './chart-pie-interactive.ts'
 import { chooseOf } from './style.ts'
@@ -114,10 +114,11 @@ const weekday = (iso: string) => { const t = Date.parse(`${iso}T00:00:00Z`); ret
 const MONTH_NAME = /^(january|february|march|april|may|june|july|august|september|october|november|december)$/i
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 /** An ISO date as typed, short: `Jul 15`. */
-const dayShort = (iso: string) => { const t = Date.parse(`${iso}T00:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : iso }
+const dayShort = (iso: string, year = false) => { const t = Date.parse(`${iso}T00:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' }) : iso }
 /** What the axis says of a row's label: the demos' formatter (`value.slice(0, 3)` of a month, the weekday of a date, a capital), and only where it still tells the row: a label that is not a month is written whole (never "Wee" for "Week 12"), a date is `Jul 15`. */
-const axisLabel = (row: Row, l: string) => (row.tick === 'capital' ? l[0].toUpperCase() + l.slice(1) : row.tick === 'weekday' && ISO.test(l) ? weekday(l) : ISO.test(l) ? dayShort(l) : row.tick === 'slice3' && MONTH_NAME.test(l) ? l.slice(0, 3) : l)
-const fmt = (n: number) => n.toLocaleString('en-US')
+const axisLabel = (row: Row, l: string, year = false) => (row.tick === 'capital' ? l[0].toUpperCase() + l.slice(1) : row.tick === 'weekday' && ISO.test(l) ? weekday(l) : ISO.test(l) ? dayShort(l, year) : row.tick === 'slice3' && MONTH_NAME.test(l) ? l.slice(0, 3) : l)
+/** A number as a tooltip says it: under 1 it keeps its digits (0.0004 is not "0"). */
+const fmt = (n: number) => n.toLocaleString('en-US', Math.abs(n) < 1 ? { maximumFractionDigits: 8 } : {})
 
 /** The date as typed, in long form. */
 const dateLong = (iso: string) => { const t = Date.parse(`${iso}T00:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : iso }
@@ -133,7 +134,7 @@ const tips = (row: Row, d: ChartData): Tip[] =>
 /** The chart node(s) of a row drawn from `d`. */
 function chart(row: Row, d: ChartData): Node[] {
   const o = row.opts ?? {}
-  const labels = d.labels.map((l) => axisLabel(row, l))
+  const labels = d.labels.map((l) => axisLabel(row, l, years(d.labels)))
   const name = describe(row.aria, row.names, d)
   const sd = { labels, values: d.values }
   const flat = (draw: (c: Cartesian) => ReturnType<typeof area>) => (w: number, h: number) => draw({ w, h: h + 30, margin: { t: 0, r: 0, b: 0, l: 0 } })
@@ -197,8 +198,17 @@ export const boundsOf = (row: Row): Bounds => {
 
 /** The series' names a chart shows: the data's (the header row's), the row's own for any the data does not name, `Series 3` after those. */
 const seriesNames = (row: Row, d: ChartData): string[] => d.values.map((_, k) => d.names?.[k] || row.names[k] || `Series ${k + 1}`)
+/** The names a chart shows: what `names` set, else the data's first line, else the chart's own, else `Series 3`. */
+const withNames = (row: Row, d: ChartData, st: NameState): ChartData => ({ ...d, set: st.set, head: st.head, names: d.values.map((_, k) => (st.set[k] || st.head[k] || row.names[k] || `Series ${k + 1}`).slice(0, 40)) })
+/** The names node goes next to the data node, in whatever card it is. */
+const addNames = (n: Node, d: ChartData): Node => { const meta = namesNode({ set: d.set ?? [], head: d.head ?? [] }); const i = n.children!.findIndex((c) => c.id === 'data'); return meta.length && i >= 0 ? { ...n, children: [...n.children!.slice(0, i + 1), ...meta, ...n.children!.slice(i + 1)] } : n }
 
 function tree(given: Row, d: ChartData, text: string, tableHidden = true, was?: { title: string; description: string; active: number }): Node {
+  return addNames(treeOf(given, d, text, tableHidden, was), d)
+}
+function treeOf(given: Row, d: ChartData, text: string, tableHidden: boolean, was?: { title: string; description: string; active: number }): Node {
+  // shadcn's stacked radial takes the larger value as the whole; with any other data each value is its true share
+  if (given.opts?.radial?.stack && text !== given.data) given = { ...given, opts: { ...given.opts, radial: { ...given.opts.radial, sum: true } } }
   const row: Row = { ...given, names: seriesNames(given, d), aria: given.aria.replace(/ of .*$/, '') } // the name says what the chart is; the subject is the author's own series and rows
   if (row.type === 'interactivepie') return pieInteractiveCard({ name: row.names[0], title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, d, text, tableHidden, active: Math.min(was?.active ?? 0, d.labels.length - 1) })
   if (row.type === 'interactive' && row.opts?.interactive === 'area') return areaInteractiveCard({ title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, names: row.names, d, text, tableHidden, active: was?.active ?? 0 })
@@ -231,9 +241,26 @@ function rebuild(row: Row, root: Node, data: ChartData, text: string): Node {
   return root
 }
 
+/** The area card's ranges are days ("Last 7 days"): its rows must be dates a day or so apart, or the name over the drawing is false. */
+function notDays(labels: string[]): string | undefined {
+  const t = labels.map((l) => (ISO.test(l) ? Date.parse(`${l}T00:00:00Z`) : NaN))
+  const i = t.findIndex((x) => !Number.isFinite(x))
+  const say = 'This card shows the last 7, 30 and 90 days: write one row a day, each with an ISO date as its label (2024-04-01).'
+  if (i >= 0) return `Line ${i + 1}: "${labels[i].slice(0, 20)}" is not a date. ${say}`
+  const back = t.findIndex((x, k) => k > 0 && x <= t[k - 1])
+  if (back >= 0) return `Line ${back + 1}: ${labels[back]} is not after ${labels[back - 1]}: the rows must be in date order. ${say}`
+  if (t.filter((x) => x >= t[t.length - 1] - 7 * 864e5).length < 2) return `Fewer than 2 rows fall in the last 7 days. ${say}`
+  return undefined
+}
+
 /** A setting never answers `ok` and then breaks the page: what is drawn is measured, and what does not fit is refused in words (a settings function that throws refuses the change; core reports the message). */
-function commit(row: Row, root: Node, data: ChartData): Node {
+function commit(row: Row, root: Node, given: ChartData, st: NameState = namesOf(root)): Node {
+  const data = withNames(row, given, st)
   const probe = (rows: number) => tree(row, { ...data, labels: data.labels.slice(0, rows), values: data.values.map((v) => v.slice(0, rows)) }, serialise({ ...data, labels: data.labels.slice(0, rows), values: data.values.map((v) => v.slice(0, rows)) }), true, { title: '', description: '', active: 0 })
+  if (row.opts?.interactive === 'area') {
+    const why = notDays(data.labels)
+    if (why) throw new Error(why)
+  }
   const why = fitReport(data.labels.length, data.values.length, boundsOf(row).rows[0], probe)
   if (why) throw new Error(why)
   return rebuild(row, root, data, serialise(data))
@@ -245,7 +272,9 @@ const dataFn = (row: Row): SettingFn => ({
   apply: (root, value) => {
     const r = readData(fromRuns(value), boundsOf(row), row.names)
     if (!r.ok) throw new Error(r.error)
-    return commit(live(row, root), root, r.data)
+    const st = namesOf(root)
+    // a first line of names is newer than what `names` said before it
+    return commit(live(row, root), root, r.data, r.head ? { set: [], head: r.head } : st)
   },
 })
 
@@ -265,7 +294,7 @@ const tipFn = (row: Row, part: 'unit' | 'total' | 'label'): SettingFn => ({
   apply: (root, value) => {
     const r = live(row, root)
     const r2 = { ...r, opts: { ...r.opts, ...(part === 'unit' ? { unit: String(value) } : part === 'total' ? { totalLabel: String(value) } : { label: String(value) }) } }
-    const d = readData(fromRuns(dataOf(root)), boundsOf(r2), r2.names)
+    const d = readData(fromRuns(dataOf(root)), boundsOf(r2), r2.names, true)
     if (!d.ok) throw new Error(d.error)
     return commit(r2, root, d.data)
   },
@@ -277,6 +306,7 @@ const footFn = (row: Row, part: 'line1' | 'line2' | 'trend'): SettingFn => ({
   apply: (root, value) => {
     const f = footOf(root)
     const v = String(value)
+    if (part === 'trend' && !['up', 'down', 'none'].includes(v.trim().toLowerCase())) throw new Error(`"${v.slice(0, 20)}" is not an arrow: write up, down or none.`)
     const next = part === 'trend' ? { ...f, trend: (v.trim().toLowerCase() === 'down' ? 'down' : v.trim().toLowerCase() === 'none' ? 'none' : 'up') as 'up' | 'down' | 'none' } : { ...f, [part]: v === '' ? undefined : v }
     const foot = footNode(next, { centred: row.footer === 'centre', top: row.footer === 'icon-top', ...(row.footPad ? { footPad: row.footPad } : {}) })
     const { head } = frame(root)
@@ -285,32 +315,46 @@ const footFn = (row: Row, part: 'line1' | 'line2' | 'trend'): SettingFn => ({
   },
 })
 
+/** The month the pie card shows first: a function, not actions, for only the data says how many there are. */
+const activeFn = (row: Row): SettingFn => ({
+  read: (root) => `row${Number(String(root.state?.[0]?.initial).slice(1)) + 1}`,
+  apply: (root, value) => {
+    const r = readData(fromRuns(dataOf(root)), boundsOf(row), row.names, true)
+    if (!r.ok) throw new Error(r.error)
+    const i = Number(String(value).slice(3))
+    const n = r.data.labels.length
+    if (i > n) throw new Error(`There is no row ${i}: the data has ${n} rows (Row 1 to Row ${n}).`)
+    root.state = [{ name: 'month', values: r.data.labels.map((_, k) => `m${k}`), initial: `m${i - 1}` }]
+    return root
+  },
+})
+
 /** The series' names, as the author names them: the data's header row says it too; this setting writes it there. */
 const namesFn = (row: Row): SettingFn => ({
   read: (root) => {
-    const r = readData(fromRuns(dataOf(root)), boundsOf(row), row.names)
-    return r.ok ? r.data.names!.join(', ') : row.names.join(', ')
+    const r = readData(fromRuns(dataOf(root)), boundsOf(row), row.names, true)
+    return r.ok ? joinNames(withNames(row, r.data, namesOf(root)).names!) : row.names.join(', ')
   },
   apply: (root, value) => {
-    const r = readData(fromRuns(dataOf(root)), boundsOf(row), row.names)
+    const r = readData(fromRuns(dataOf(root)), boundsOf(row), row.names, true)
     if (!r.ok) throw new Error(r.error)
-    const given = String(value).split(/[,;\t]/).map((x) => x.trim())
+    const given = splitNames(fromRuns(value))
     while (given.length && given[given.length - 1] === '') given.pop()
-    if (given.length > r.data.values.length) throw new Error(`${given.length} names were given and this chart has ${r.data.values.length} series (${r.data.names!.join(', ')}). Give at most ${r.data.values.length}.`)
-    const names = r.data.names!.map((old, k) => given[k] || old)
-    return commit(live(row, root), root, { ...r.data, names })
+    if (given.length > r.data.values.length) throw new Error(`${given.length} names were given and this chart has ${r.data.values.length} series (${withNames(row, r.data, namesOf(root)).names!.join(', ')}). Give at most ${r.data.values.length}.`)
+    return commit(live(row, root), root, r.data, { ...namesOf(root), set: given })
   },
 })
 
 const SHORT = 'Data: a label (a date as typed) and a number per series, a first line of names; commas, semicolons or tabs, $ and % are taken; the unreadable is refused with its line.'
-const LIMIT_CSS = 'With another chart on the page set limits.css to 22000.'
+// measured on a `culm init` site (header, footer, text styles) with this core: __tests__/chart-fit-site.spec.ts
+const LIMIT_CSS = 'Set limits.css to 22000; with another chart, 32000.'
 const areaGuide = `shadcn's chart-area-interactive: two stacked series over 2 to 120 days. From 640 px of card the Select chooses the last 90, 30 or 7 days; \`active\` picks the range first. No hover tooltip (gap chart-hover-long); a screen reader reads the data table (\`table\` shows it). ${SHORT} ${LIMIT_CSS}`
 const interactiveGuide = (row: Row) => row.opts?.interactive === 'area' ? areaGuide : `shadcn's ${row.name}: two series over 2 to 120 days. The two header buttons are tabs (arrow keys move) that choose the series drawn; \`active\` picks the first. No hover tooltip (gap chart-hover-long); a screen reader reads the data table (\`table\` shows it). ${SHORT} ${LIMIT_CSS}`
 const PIE_GUIDE = `shadcn's chart-pie-interactive: a donut of 2 to 6 rows. The Select chooses the month, its sector stands out; \`active\` picks the first. No hover tooltip (gap chart-hover-polar); the numbers are in each panel's name (\`table\` shows the table). ${SHORT} ${LIMIT_CSS}`
-const guideOf = (row: Row) => (row.type === 'interactivepie' ? PIE_GUIDE : row.type === 'interactive' ? interactiveGuide(row) : `shadcn's ${row.name}. ${DATA_RULE}${row.opts?.signed ? ' Negative values go under the zero line.' : ''}${row.footer ? ' Footer lines and arrow are settings.' : ''}`)
+const guideOf = (row: Row) => (row.type === 'interactivepie' ? PIE_GUIDE : row.type === 'interactive' ? interactiveGuide(row) : `shadcn's ${row.name}. ${DATA_RULE}${row.opts?.signed ? ' Negative values go under the zero line.' : ''}${row.footer ? ' Footer lines and arrow are settings.' : ''} Three charts on a page may need limits.css 22000.`)
 
 export function chartBlock(row: Row): BlockDef {
-  const own = readData(row.data, { ...boundsOf(row), rows: [1, 1e6] }, row.names)
+  const own = readData(row.data, { ...boundsOf(row), rows: [1, 1e6] }, row.names, true)
   if (!own.ok) throw new Error(`${row.name}: ${own.error}`)
   const fallback = own.data
   const id = `shadcn.${row.name}`
@@ -327,12 +371,12 @@ export function chartBlock(row: Row): BlockDef {
       { key: 'footer2', label: 'Footer, second line (empty: no line)', type: 'text' as const, fn: `${id}.footer2` },
       { key: 'trend', label: 'Footer arrow: up, down or none', type: 'text' as const, fn: `${id}.trend` },
     ] : []),
-    tableSetting(row.type === 'interactivepie' ? 'none' : 'sr'),
-    ...(row.type === 'interactivepie' ? [{ key: 'active', label: 'Month chosen first', type: 'select' as const, options: [1, 2, 3, 4, 5, 6].map((i) => ({ label: `Row ${i}`, value: `row${i}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`row${i}`, { '$root.state': [{ name: 'month', values: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'], initial: `m${i - 1}` }] }]))), default: 'row1' }] }] : []),
+    tableSetting(),
+    ...(row.type === 'interactivepie' ? [{ key: 'active', label: 'Month chosen first', type: 'select' as const, options: [1, 2, 3, 4, 5, 6].map((i) => ({ label: `Row ${i}`, value: `row${i}` })), fn: `${id}.active` }] : []),
     ...(row.opts?.interactive === 'area' ? [{ key: 'active', label: 'Days shown first', type: 'select' as const, options: RANGES.map((r, i) => ({ label: r.label, value: `r${i + 1}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries(RANGES.map((r, i) => [`r${i + 1}`, { '$root.state': [{ name: 'range', values: RANGES.map((x) => x.key), initial: r.key }] }]))), default: 'r1' }] }] : row.type === 'interactive' ? [{ key: 'active', label: 'Series shown first', type: 'select' as const, options: [{ label: row.names[0], value: 'first' }, { label: row.names[1], value: 'second' }], actions: [{ do: 'choose' as const, options: chooseOf({ first: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't1' }] }, second: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't2' }] } }), default: 'first' }] }] : []),
   ]
   return { id, version: 1, name: row.card.title, category: 'content', guide: guideOf(row), looks: [{ id: 'default', name: 'Default', tree: tree(row, fallback, own.text) }], settings }
 }
 
 export const chartBlocks = (): BlockDef[] => ROWS.map(chartBlock)
-export const chartSettingFns = (): Record<string, SettingFn> => ({ ...Object.fromEntries(ROWS.flatMap((r) => [[`shadcn.${r.name}.data`, dataFn(r)], [`shadcn.${r.name}.names`, namesFn(r)], ...(r.opts?.format ? [[`shadcn.${r.name}.unit`, tipFn(r, 'unit')]] : []), ...(r.opts?.format === 'total' ? [[`shadcn.${r.name}.total`, tipFn(r, 'total')]] : []), ...(typeof r.opts?.label === 'string' && r.opts.label !== 'date-long' ? [[`shadcn.${r.name}.label`, tipFn(r, 'label')]] : []), ...(r.footer ? [[`shadcn.${r.name}.footer1`, footFn(r, 'line1')], [`shadcn.${r.name}.footer2`, footFn(r, 'line2')], [`shadcn.${r.name}.trend`, footFn(r, 'trend')]] : [])]))})
+export const chartSettingFns = (): Record<string, SettingFn> => ({ ...Object.fromEntries(ROWS.flatMap((r) => [[`shadcn.${r.name}.data`, dataFn(r)], [`shadcn.${r.name}.names`, namesFn(r)], ...(r.type === 'interactivepie' ? [[`shadcn.${r.name}.active`, activeFn(r)]] : []), ...(r.opts?.format ? [[`shadcn.${r.name}.unit`, tipFn(r, 'unit')]] : []), ...(r.opts?.format === 'total' ? [[`shadcn.${r.name}.total`, tipFn(r, 'total')]] : []), ...(typeof r.opts?.label === 'string' && r.opts.label !== 'date-long' ? [[`shadcn.${r.name}.label`, tipFn(r, 'label')]] : []), ...(r.footer ? [[`shadcn.${r.name}.footer1`, footFn(r, 'line1')], [`shadcn.${r.name}.footer2`, footFn(r, 'line2')], [`shadcn.${r.name}.trend`, footFn(r, 'trend')]] : [])]))})

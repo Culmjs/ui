@@ -8,7 +8,9 @@ import { pathToFileURL } from 'node:url'
 import { openPage } from '@culmjs/ui-base'
 import { chartPage } from './exact-chart.ts'
 import { ease } from '../src/blocks/chart-motion.ts'
-import { parseData } from '../src/blocks/chart-data.ts'
+import { readData } from '../src/blocks/chart-data.ts'
+
+const stored = (text: string) => { const r = readData(text, { rows: [1, 1e6], series: [1, 5], signed: true }, [], true); if (!r.ok) throw new Error(r.error); return r.data }
 import { radialLayout } from '../src/blocks/chart-radial.ts'
 import { RADIAL_ROWS } from '../src/blocks/chart-radial-rows.ts'
 
@@ -38,7 +40,7 @@ const near = (a: number, b: number, tol: number, what: string) => assert.ok(Math
 
 for (const row of RADIAL_ROWS) {
   const o = row.opts!.radial!
-  const d = parseData(row.data, 'radial', { labels: [], values: [] }).data
+  const d = stored(row.data)
   const bars = radialLayout(o.stack ? d.values.map((s) => s[0]) : d.values[0], o, o.stack)
   test(`${row.name}: each bar grows from its own start angle on CSS ease, 1.5 s; no script, no cover`, { timeout: 180_000 }, async () => {
     const order = bars.flatMap((b, k) => (b.a1 - b.a0 > 180 ? [[k, 'u'], [k, 'l']] : [[k, 'u']])) as [number, string][]

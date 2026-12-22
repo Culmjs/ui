@@ -1,7 +1,7 @@
 // Every visible word and accessible name of a chart is the author's: a setting sets it or the data gives it. The test changes every setting of every chart block to a sentinel (and the data to rows of sentinel labels) and finds the words that are still the demo's. What is left must be on FIXED below, each with its reason (words of the kit's own controls, not of the demo).
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySetting, createRegistry, insertBlock, type Node } from '@culmjs/core'
+import { applySetting, createRegistry, insertBlock, readSettings, type Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { boundsOf, ROWS } from '../src/blocks/chart-rows.ts'
 
@@ -26,7 +26,7 @@ function words(root: Node): string[] {
 }
 
 /** The kit's own words in a control, not the demo's: the Select of the area and pie cards (its ranges are computed from the data's days), and its transparent button's name. */
-const FIXED = /^(The numbers are in the data table after it|\d+ (rows?|axes|sectors?|bars?|stacked values?)|Select a value|Last 3 months|Last 30 days|Last 7 days|Last \d+ days|Trending (up|down)|Item|[A-Za-z ]*(chart|Chart)|footprints|waves|[a-z]+(-[a-z]+)+)$/ // `Item`: the Select's menu items' role name; `… chart`: what the chart is (the spoken name's first words); `a-b`: a lucide icon's name on its drawing
+const FIXED = /^(The numbers are in the data table after it|\d+ (rows?|axes|sectors?|bars?|stacked values?)|Last 3 months|Last 30 days|Last 7 days|Last \d+ days|Choose the (month|days)|Trending (up|down)|Item|[A-Za-z ]*(chart|Chart)|footprints|waves|[a-z]+(-[a-z]+)+)$/ // `Item`: the Select's menu items' role name; `… chart`: what the chart is (the spoken name's first words); `a-b`: a lucide icon's name on its drawing
 
 const SENTINEL = (row: (typeof ROWS)[number]) => {
   const b = boundsOf(row)
@@ -94,11 +94,60 @@ test('every guide is 500 characters or fewer, and every chart has its data table
     const t = (function f(n: Node): Node | undefined { return n.id.endsWith('datatable') ? n : n.children?.map(f).find(Boolean) })(r.root)!
     assert.ok(t, `${row.name}: no table`)
     const base = t.style!.base as { hidden?: boolean; position?: string; width?: { n: number } }
-    if (row.name === 'chart-pie-interactive') { assert.ok(base.hidden, 'its table is display:none (css 15,986 B alone: a 1 px box is 52 B over core\'s 16,000), the numbers are in the panels\' names'); continue }
     assert.ok(!base.hidden && base.position === 'absolute' && base.width?.n === 1, `${row.name}: the table is not a 1 px box out of the flow`)
     const shown = applySetting(registry, r.root, 'table', 'show')
     assert.ok(shown.ok)
     const t2 = (function f(n: Node): Node | undefined { return n.id.endsWith('datatable') ? n : n.children?.map(f).find(Boolean) })(shown.root)!
     assert.equal((t2.style!.base as { position?: string }).position, undefined, `${row.name}: Show draws it in the flow`)
+    // review I8: it reads back as what it is
+    assert.equal(readSettings(registry, r.root).table, '')
+    assert.equal(readSettings(registry, shown.root).table, 'show', `${row.name}: a shown table reads back as hidden`)
   }
+})
+
+test('the month the pie shows first is a row of its own data, and reads back as the month shown (review C4, I8)', () => {
+  const r = insertBlock(registry, 'shadcn.chart-pie-interactive', 'default', 'c1')
+  assert.ok(r.ok)
+  const step = (n: Node, k: string, v: string) => { const a = applySetting(registry, n, k, v); assert.ok(a.ok, JSON.stringify(a)); return a.root }
+  // five months in the demo: a sixth is refused by name, never an empty chart
+  assert.throws(() => applySetting(registry, r.root, 'active', 'row6'), /There is no row 6: the data has 5 rows \(Row 1 to Row 5\)/)
+  const two = step(r.root, 'data', 'A,1\nB,2')
+  assert.throws(() => applySetting(registry, two, 'active', 'row4'), /no row 4: the data has 2 rows/)
+  let n = step(r.root, 'active', 'row3')
+  assert.equal(readSettings(registry, n).active, 'row3')
+  n = step(n, 'names', 'Guests')
+  assert.equal(readSettings(registry, n).active, 'row3')
+  assert.equal(readSettings(registry, step(n, 'data', 'A,1\nB,2')).active, 'row2', 'fewer rows: the last one')
+})
+
+test('an arrow that is not up, down or none is refused', () => {
+  const r = insertBlock(registry, 'shadcn.chart-bar-multiple', 'default', 'c1')
+  assert.ok(r.ok)
+  assert.throws(() => applySetting(registry, r.root, 'trend', 'sideways'), /is not an arrow/)
+})
+
+test('the area card calls its ranges days, so it takes only days (review I6)', () => {
+  const r = insertBlock(registry, 'shadcn.chart-area-interactive', 'default', 'c1')
+  assert.ok(r.ok)
+  assert.throws(() => applySetting(registry, r.root, 'data', 'Month 1,1,2\nMonth 2,3,4'), /Line 1: "Month 1" is not a date/)
+  assert.throws(() => applySetting(registry, r.root, 'data', '2024-01-01,1,2\n2024-02-01,3,4'), /Fewer than 2 rows fall in the last 7 days/)
+  assert.throws(() => applySetting(registry, r.root, 'data', '2024-01-02,1,2\n2024-01-01,3,4'), /date order/)
+})
+
+test('dates of more than one year say the year on the axis (review I5)', () => {
+  for (const name of ['chart-bar-default', 'chart-bar-interactive']) {
+    const r = insertBlock(registry, `shadcn.${name}`, 'default', 'c1')
+    assert.ok(r.ok)
+    const a = applySetting(registry, r.root, 'data', name === 'chart-bar-default' ? '2022-12-31,1\n2023-12-31,2\n2024-12-31,3' : '2022-12-31,1,2\n2023-12-31,3,4\n2024-12-31,5,6')
+    assert.ok(a.ok)
+    assert.ok(JSON.stringify(a.root).includes('Dec 31, 2023'), name)
+  }
+})
+
+test('a tooltip says a small value as it is, not 0', () => {
+  const r = insertBlock(registry, 'shadcn.chart-bar-default', 'default', 'c1')
+  assert.ok(r.ok)
+  const a = applySetting(registry, r.root, 'data', 'A,0.0004\nB,0.0002')
+  assert.ok(a.ok)
+  assert.ok(JSON.stringify(a.root).includes('"0.0004"'))
 })

@@ -73,7 +73,7 @@ export const iconNode = (id: string, name: IconName, size: number, colour: Color
   kind: 'shape',
   name: `Icon ${name}`,
   slot: {},
-  props: { geometry: { type: 'scene', view: [24, 24] }, marks: [{ path: LUCIDE[name].d, ...('filled' in LUCIDE[name] ? { fill: colour } : { fill: 'none', stroke: { color: colour, width: 2 } }) }, ...extra], label: name },
+  props: { geometry: { type: 'scene', view: [24, 24] }, marks: [{ path: LUCIDE[name].d, ...('filled' in LUCIDE[name] ? { fill: colour } : { fill: 'none', stroke: { color: colour, width: 2 } }) }, ...extra] }, // decorative: no label, core hides it from a screen reader
   style: { base: { width: px(size), height: px(size) } },
 })
 
@@ -166,6 +166,14 @@ export const fromRuns = (v: unknown): string => (Array.isArray(v) ? (v as Runs).
 /** The data the shapes were drawn from, kept as the text that was understood in a hidden node (core's shape props hold no data, and a path cannot be read back into values). One run with the line breaks inside: a list of 2 x 90 runs is over core's limit. */
 export const dataNode = (text: string): Node => ({ id: 'data', kind: 'text', name: 'Data', slot: {}, props: { level: 'p', runs: [{ text }] }, style: { base: { hidden: true } } })
 export const dataOf = (root: Node): Runs => (body(root).find((n) => has(n, 'data'))!.props as { runs: Runs }).runs
+/** The series' names live in a node of their own, never as a row of the data text: `set` is what the author's `names` says, `head` what the data's first line said. Both empty: no node. */
+export type NameState = { set: string[]; head: string[] }
+export const namesNode = (st: NameState): Node[] => (st.set.some(Boolean) || st.head.some(Boolean) ? [{ id: 'names', kind: 'text', name: 'Series names', slot: {}, props: { level: 'p', runs: [{ text: JSON.stringify(st) }] }, style: { base: { hidden: true } } }] : [])
+export const namesOf = (root: Node): NameState => {
+  const n = body(root).find((x) => has(x, 'names'))
+  if (!n) return { set: [], head: [] }
+  try { const j = JSON.parse(((n.props as { runs: { text: string }[] }).runs[0]).text) as NameState; return { set: j.set ?? [], head: j.head ?? [] } } catch { return { set: [], head: [] } }
+}
 
 /** The shape's name (core: `label`, at most 120 characters): what the chart is, its series and how many rows. Every value is in the data table, which stays in the page for a screen reader (`SR_ONLY`), after the chart. */
 export const describe = (title: string, names: string[], d: ChartData): string => short120(`${title}: ${names.slice(0, d.values.length).join(' and ')}, ${d.labels.length} ${d.labels.length === 1 ? 'row' : 'rows'}. The numbers are in the data table after it.`)
@@ -173,21 +181,21 @@ export const describe = (title: string, names: string[], d: ChartData): string =
 export const describeParts = (title: string, n: number, parts: string): string => short120(`${title}, ${n} ${n === 1 ? parts.replace(/s$/, '') : parts}. The numbers are in the data table after it.`)
 
 /** The chart's data as a table in a `details`, hidden until the `table` setting shows it: the way to every value (a screen reader gets the table, a sighted reader opens it). Every type with data has one. */
-export const dataTable = (d: ChartData, names: string[], hidden: boolean, how: 'sr' | 'none' = 'sr'): Node => {
+export const dataTable = (d: ChartData, names: string[], hidden: boolean): Node => {
   // the cells carry their text (size, padding, weight on the cell, the text inside has none of its own): one css class a kind, not two
   const cell = (id: string, words: string, head = false): Node => ({ id, kind: 'table-cell', name: 'Cell', slot: {}, style: { base: { padding: [4, 8, 4, 8], size: 12, lineHeight: 16 / 12, ...(head ? { weight: 500 } : {}) } }, children: [text(`${id}t`, 'p', words, { margin: 0 })] })
   const row = (r: number, words: string[], head = false): Node => ({ id: `row${r}`, kind: 'table-row', name: 'Row', slot: {}, style: { base: { borderBottom: { width: 1, color: c('border') } } }, children: words.map((w, k) => cell(`r${r}c${k}`, w, head)) })
   const series = d.values.map((_, k) => names[k] ?? `Series ${k + 1}`)
   // a table in a box, not a `details` (the summary's marker css is 0.4 KB a page, and a table that is hidden is no more reachable inside a closed disclosure); the box is what is hidden (a hidden `table` element is shown again by the phone's rules)
-  return { id: 'datatable', kind: 'box', name: how === 'sr' ? 'Data table' : 'Data table (display none)', slot: {}, style: { base: { ...(hidden ? (how === 'sr' ? SR_ONLY : { hidden: true }) : {}) } }, children: [{ id: 'tbl', kind: 'table', name: 'Table', slot: {}, props: { header: true }, style: { base: { width: 'fill', color: c('foreground') } }, children: [row(0, ['', ...series], true), ...d.labels.map((l, i) => row(i + 1, [l, ...d.values.map((v) => String(v[i]))]))] }] }
+  return { id: 'datatable', kind: 'box', name: 'Data table', slot: {}, style: { base: { ...(hidden ? SR_ONLY : {}) } }, children: [{ id: 'tbl', kind: 'table', name: 'Table', slot: {}, props: { header: true }, style: { base: { width: 'fill', color: c('foreground') } }, children: [row(0, ['', ...series], true), ...d.labels.map((l, i) => row(i + 1, [l, ...d.values.map((v) => String(v[i]))]))] }] }
 }
 /** Out of sight and out of the flow, in the page for a screen reader: a 1 px box that clips (no display:none, which takes the table out of the accessibility tree; no focus stop: it holds no control; no width on the page: it is out of the flow). */
 export const SR_ONLY = { position: 'absolute' as const, width: px(1), height: px(1), overflow: 'clip' as const }
 export const isSrOnly = (n: Node | undefined): boolean => { const b = n?.style?.base as { position?: string; hidden?: boolean } | undefined; return b?.position === 'absolute' || !!b?.hidden }
-/** The `table` setting: 'show' draws the table under the chart; hidden, it is still there for a screen reader (`SR_ONLY`; or display:none where `how` is 'none'). Actions, not a function: core must be able to tell that a block with the table shown is still the block as inserted (`isAsInserted`), or `check` allows nothing on it. */
-export const tableSetting = (how: 'sr' | 'none' = 'sr'): Setting => {
-  const hide: Record<string, unknown> = how === 'sr' ? { 'datatable.style.base.position': 'absolute', 'datatable.style.base.width': px(1), 'datatable.style.base.height': px(1), 'datatable.style.base.overflow': 'clip' } : { 'datatable.style.base.hidden': true }
-  return { key: 'table', label: 'Data table (a screen reader always reads it; Show draws it)', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'choose', options: chooseOf({ '': hide, show: {} }), default: '' }] }
+/** The `table` setting: 'show' draws the table under the chart; hidden, it is still there for a screen reader (`SR_ONLY`). Actions, not a function: core must be able to tell that a block with the table shown is still the block as inserted (`isAsInserted`), or `check` allows nothing on it. `show` writes a width so that it reads back as itself. */
+export const tableSetting = (): Setting => {
+  const hide: Record<string, unknown> = { 'datatable.style.base.position': 'absolute', 'datatable.style.base.width': px(1), 'datatable.style.base.height': px(1), 'datatable.style.base.overflow': 'clip' }
+  return { key: 'table', label: 'Data table (a screen reader always reads it; Show draws it)', type: 'select', options: [{ label: 'Hide', value: '' }, { label: 'Show', value: 'show' }], actions: [{ do: 'choose', options: chooseOf({ '': hide, show: { 'datatable.style.base.width': 'fill' } }), default: '' }] }
 }
 
 /** recharts' legend (ui/chart.tsx `ChartLegendContent`): a wrapper 5 px in from the chart's edges at its bottom (the wrapper is `bottom: 5px; left: 5px; width: chart - 10`), a `flex items-center justify-center pt-3` row of the items, each a 8 px dot (radius 2) and the name 12 px, 6 px apart; `basis` is the demos' `*:basis-1/4` (a percent of the row), `lift` their `-translate-y-2`, `gap` their `gap-2`. */

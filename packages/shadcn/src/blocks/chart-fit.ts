@@ -36,7 +36,6 @@ export function overBy(s: Size): string[] {
 export function fitReport(rows: number, series: number, min: number, build: (rows: number) => Node): string | undefined {
   const over = overBy(sizeOf(build(rows)))
   if (!over.length) return undefined
-  let fits = -1
   // the largest count that fits, found downward from the one that does not (a drawing grows with its rows)
   let lo = min - 1
   let hi = rows - 1
@@ -45,7 +44,7 @@ export function fitReport(rows: number, series: number, min: number, build: (row
     if (mid >= min && !overBy(sizeOf(build(mid))).length) lo = mid
     else hi = mid - 1
   }
-  fits = lo
+  const fits = lo
   const what = `${rows} rows of ${series === 1 ? '1 series' : `${series} series`}`
   return `${what} is too much for this chart: ${over.join('; ')}. ${fits >= min ? `Up to ${fits} rows of ${series === 1 ? '1 series' : `${series} series`} fit (shorter labels and fewer digits fit more).` : `Not even ${min} rows of ${series === 1 ? '1 series' : `${series} series`} fit: shorten the labels or give fewer series.`}`
 }

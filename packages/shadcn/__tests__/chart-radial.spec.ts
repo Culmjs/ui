@@ -2,7 +2,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { parseData } from '../src/blocks/chart-data.ts'
+import { readData } from '../src/blocks/chart-data.ts'
+
+const stored = (text: string) => { const r = readData(text, { rows: [1, 1e6], series: [1, 5], signed: true }, [], true); if (!r.ok) throw new Error(r.error); return r.data }
 import { radialGrid, radialLayout, roundSector } from '../src/blocks/chart-radial.ts'
 import { RADIAL_ROWS } from '../src/blocks/chart-radial-rows.ts'
 
@@ -18,7 +20,7 @@ for (const row of RADIAL_ROWS) {
   test(`${row.name} is recharts' (${row.name}, 448)`, () => {
     const svg = capture[`${row.name}-448`].card.match(/<svg [^>]*recharts-surface.*?<\/svg>/s)![0]
     const o = row.opts!.radial!
-    const d = parseData(row.data, 'radial', { labels: [], values: [] }).data
+    const d = stored(row.data)
     const v = o.stack ? d.values.map((s) => s[0]) : d.values[0]
     const bars = radialLayout(v, o, o.stack)
     const live = attrs(svg, 'recharts-radial-bar-sector', 'd')

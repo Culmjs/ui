@@ -4,7 +4,7 @@ import { cardValues } from '../styles/card.ts'
 import { cartesian } from './chart-cartesian.ts'
 import type { ChartData } from './chart-data.ts'
 import { area, type Prim } from './chart-geometry.ts'
-import { dayLabel, keptLabels } from './chart-interactive.ts'
+import { dayLabel, keptLabels, years } from './chart-interactive.ts'
 import { CHART, dataNode, dataTable, describe, legend, text } from './chart-parts.ts'
 import { chartSelect } from './chart-select.ts'
 
@@ -37,7 +37,7 @@ export function areaInteractiveCard(o: { title: string; description: string; nam
   const state = 'range'
   const sets = RANGES.map((r) => {
     const rows = rangeRows(d.labels, r.days)
-    return { r, labels: rows.map((i) => dayLabel(d.labels[i])), values: d.values.map((vs) => rows.map((i) => vs[i])) }
+    return { r, labels: rows.map((i) => dayLabel(d.labels[i], years(d.labels))), values: d.values.map((vs) => rows.map((i) => vs[i])) }
   })
   const prims = (st: (typeof sets)[number]) => flat((cc) => area(cc, { labels: st.labels, values: st.values }, 8, { stack: 'stack', gradient: true, order: [1, 0], opacity: [0.6, 0.6] }))
   const chart = cartesian({
@@ -56,7 +56,7 @@ export function areaInteractiveCard(o: { title: string; description: string; nam
     labelSets: sets.map((st) => ({ tab: st.r.key, labels: st.labels, rows: LABEL_AT.map((w, k) => ({ ...keptLabels(st.labels, w, 'line', MARGIN.l), from: k ? w : undefined, to: k < LABEL_AT.length - 1 ? LABEL_AT[k + 1] : undefined })) })),
     panels: sets.map((st) => ({ tab: st.r.key, fill: (w, h) => prims(st)(w, h).filter((p) => p.t === 'path' && p.fill), strokes: (w, h) => prims(st)(w, h).filter((p) => p.t === 'path' && p.stroke) })),
   })
-  const { trigger, panel } = chartSelect({ state, panel: 'panel', width: 160, size: 14, padLeft: 12, items: RANGES.map((r) => ({ value: r.key, label: r.label })), selected: RANGES[o.active].key })
+  const { trigger, panel } = chartSelect({ label: 'Choose the days', state, panel: 'panel', width: 160, size: 14, padLeft: 12, items: RANGES.map((r) => ({ value: r.key, label: r.label })), selected: RANGES[o.active].key })
   const head: Node = {
     id: 'head',
     kind: 'row',
@@ -82,6 +82,6 @@ export function areaInteractiveCard(o: { title: string; description: string; nam
 
 /** The ids `check` names: the labels of each range's rows, the strokes and fills (laid over each other on purpose), the Select. */
 export const areaLabelIds = (d: ChartData): string[] => RANGES.flatMap((r, k) => {
-  const labels = rangeRows(d.labels, r.days).map((i) => dayLabel(d.labels[i]))
+  const labels = rangeRows(d.labels, r.days).map((i) => dayLabel(d.labels[i], years(d.labels)))
   return LABEL_AT.flatMap((w, j) => keptLabels(labels, w, 'line', MARGIN.l).keep.map((i) => `plot${k}x${j}t${i}`))
 }).sort()
