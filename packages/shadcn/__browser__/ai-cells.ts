@@ -40,4 +40,5 @@ export const CELLS: Record<string, Cell5[]> = {
     { name: 'subagent, running', block: 'shadcn.ai.subagent', look: 'running' },
     { name: 'subagent, details', block: 'shadcn.ai.subagent', look: 'details' },
   ],
+  'ai-chat': [{ name: 'chat, empty', block: 'shadcn.ai.chat', look: 'empty' }],
 }

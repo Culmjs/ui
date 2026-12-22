@@ -1,0 +1,161 @@
+import type { BlockDef, Node, Setting } from '@culmjs/core'
+import { c } from '../palette.ts'
+import type { StyleName } from '../styles/index.ts'
+import { renamed } from './ai.ts'
+import { buttonKit } from './button.ts'
+import { menuParts, type MenuRow } from './dropdown-menu.ts'
+import { emptyKit } from './empty.ts'
+import { inputGroupKit } from './input-group.ts'
+import { anchoredPlace, expandedFill } from './popup.ts'
+import { lucideShape } from './ai.ts'
+import { rowsKit } from './ai-rows.ts'
+import { codeBlockBuilder } from './code-block.ts'
+import { messageKit } from './message.ts'
+import { write } from './ai.ts'
+
+// shadcn.ai.chat: ui.shadcn.com/docs/ai-elements/radix/chat. "The thread. Message Scroller keeps your place while the reply streams": a frame `flex h-200 w-full flex-col gap-4` (800 px) of a header (the title "New Thread", its subtitle and an outline icon button that resets), the thread (`min-h-0 flex-1`: an Empty before anything is sent, a MessageScroller of Messages after) and a form (`p-8 pt-0`) with an InputGroup: a textarea over an addon holding the "Add context" menu button and the round Send button.
+// A frame of the kit's own parts: shadcn.empty's icon look (rhea: dashed, no border drawn), shadcn.input-group's textarea, shadcn.button, shadcn.dropdown-menu's panel (opening upward), and in the thread look shadcn.message and shadcn.bubble (the user's bubble), shadcn.trace's rows and text.
+// What a static page can do instead of shadcn.message-scroller (not in the kit): the thread is a column that scrolls (`overflow scroll-y`, a scrollbar of the browser's own) with the newest message at its bottom, and an author sets the column to start at the bottom by ordering the messages; it does not keep its place while a reply grows, does not follow the reply, and has no "Scroll to end" button (gap ai-chat-scroller: a scroller that anchors to a message and to the live edge needs script).
+const px = (n: number) => ({ n, unit: 'px' as const })
+const ADD: MenuRow[] = [{ t: 'item', text: 'Add Photos & Files' }, { t: 'sep' }, { t: 'item', text: 'Deep Research' }, { t: 'item', text: 'Web Search' }]
+
+export function chatKit(style: StyleName): BlockDef {
+  const { styleOf } = buttonKit(style)
+  const m = menuParts(style)
+  const word = (id: string, name: string, words: string, base: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, props: { level: 'span', runs: [{ text: words }] }, style: { base } as never })
+
+  const header: Node = {
+    id: 'header',
+    kind: 'row',
+    name: 'Header',
+    slot: {},
+    style: { base: { width: 'fill', justify: 'between', align: 'start', gap: 16, padding: [32, 32, 16, 32] }, phone: { direction: 'row' } } as never,
+    children: [
+      { id: 'heading', kind: 'column', name: 'Heading', slot: {}, style: { base: { gap: 4 } }, children: [word('title', 'Title', 'New Thread', { size: 14, lineHeight: 20 / 14, weight: 500 }), word('subtitle', 'Subtitle', 'Ask the agent to change your code.', { size: 14, lineHeight: 20 / 14, color: c('muted-foreground') })] },
+      // the reset button: lucide's rotate-cw in shadcn, core's refresh-cw here (gap ai-icon-set)
+      { id: 'reset', kind: 'button', name: 'Reset', slot: {}, props: { label: 'Reset conversation', type: 'button', icon: 'refresh-cw', iconOnly: true } as never, style: { ...styleOf('outline', 'icon'), base: { ...(styleOf('outline', 'icon').base as object), width: px(32), height: px(32), minWidth: px(32), minHeight: px(0), radius: 16, padding: 0 } } as never },
+    ],
+  }
+
+  // the Empty of the chat: shadcn.empty's icon look without its action, filling the thread's room (`flex-1 h-full`), a dashed border that draws nothing
+  const emptyTree = (): Node => {
+    const t = renamed(structuredClone(emptyKit(style).looks![1].tree as Node), (id) => (id === 'root' ? 'empty' : `e${id}`))
+    t.children = t.children!.filter((k) => k.id !== 'econtent')
+    const media = t.children[0].children![0]
+    const icon = media.children![0]
+    media.children = [lucideShape({ ...icon, style: { base: { margin: [0, 0, 0, 0] } } } as Node, 'message-circle-dashed')]
+    media.children[0].style!.base = { ...media.children[0].style!.base, width: px(20), height: px(20), minWidth: px(20) } as never
+    t.slot = { grow: 1 }
+    t.style = { ...t.style, base: { ...t.style!.base, width: 'fill', height: 'fill' } } as never
+    const set = (id: string, words: string) => { const n = (function find(x: Node): Node | undefined { return x.id === id ? x : x.children?.map(find).find(Boolean) })(t)!; n.props = { ...n.props, level: 'p', runs: [{ text: words }] } }
+    set('etitle', 'What should we build?')
+    set('edescription', 'The agent can read your code, run commands and make changes. Press send to start.')
+    return t
+  }
+  const body = (tree: Node): Node => ({ id: 'body', kind: 'column', name: 'Thread', slot: { grow: 1 }, style: { base: { width: 'fill', minHeight: px(0) } }, children: [tree] })
+
+  // the form: the textarea over the addon (`pt-1 pb-2 px-2.5`): the Add context button (a menu upwards) and the round Send button
+  const group = inputGroupKit(style).looks!.find((l) => l.id === 'block-end')!.tree as Node
+  const ta = (inputGroupKit(style).looks!.find((l) => l.id === 'textarea')!.tree as Node).children![0]
+  ta.id = 'message'
+  ta.name = 'Message'
+  ta.props = { name: 'message', placeholder: 'Ask the agent...', value: 'Add a dark mode toggle to the settings page.' }
+  ta.style = { ...ta.style, base: { ...ta.style!.base, minHeight: px(56), padding: [8, 10, 8, 10], resize: 'none', fieldSizing: 'content', lineHeight: 20 / 14, input: { size: 14 }, placeholder: c('muted-foreground') }, md: { input: { size: 16 }, lineHeight: 24 / 16 } } as never
+  const round = (id: string, name: string, label: string, variant: 'outline' | 'default', icon: string): Node => {
+    const st = styleOf(variant, 'icon-sm')
+    st.base = { ...st.base, radius: 16, minHeight: px(0), width: px(32), height: px(32), minWidth: px(32), padding: 0, ...(variant === 'outline' ? { color: c('muted-foreground') } : {}), ...(icon === 'arrow-right' ? { rotate: -90 } : {}) } as never
+    return { id, kind: 'button', name, slot: {}, props: { label, type: 'button', icon, iconOnly: true } as never, style: st }
+  }
+  // a menu item that does nothing as inserted is type button, like every button of an AI element
+  const typeButtons = (n: Node): Node => { if (n.kind === 'button' && !n.on) n.props = { ...n.props, type: 'button' } as never; n.children?.forEach(typeButtons); return n }
+  const at = anchoredPlace('top', 'start', 4)
+  const menu: Node = {
+    id: 'contextmenu',
+    kind: 'column',
+    name: 'Context menu',
+    slot: {},
+    style: { base: { width: 'fit', minWidth: 'fit' } },
+    children: [{ ...round('context', 'Add context', 'Add context', 'outline', 'plus'), props: { label: 'Add context', type: 'button', icon: 'plus', iconOnly: true, command: 'toggle-popover', opens: 'contextpanel' } as never, style: { ...round('context', 'x', 'x', 'outline', 'plus').style, ...expandedFill(style), expanded: { ...(expandedFill(style).expanded ?? {}), color: c('foreground') } } as never }, typeButtons(m.panel(ADD, at.base, at.open, true, [], { id: 'contextpanel', width: 176, closes: true }))],
+  }
+  const addon: Node = {
+    id: 'addon',
+    kind: 'row',
+    name: 'Addon',
+    slot: {},
+    style: { base: { width: 'fill', align: 'center', justify: 'between', gap: 8, padding: [4, 10, 8, 10], size: 14, lineHeight: 20 / 14, weight: 500, color: c('muted-foreground') }, phone: { direction: 'row' } } as never,
+    children: [menu, round('send', 'Send', 'Send', 'default', 'arrow-right')],
+  }
+  group.children = [ta, addon]
+  group.name = 'Message form'
+  const form: Node = { id: 'form', kind: 'form', name: 'Form', slot: {}, props: { formId: 'chat' }, style: { base: { width: 'fill', padding: [0, 32, 32, 32] } }, children: [group] }
+
+  // the thread: a column that scrolls (`overflow scroll-y`), the user's message (shadcn.message's, no avatar, the muted bubble at the end) and the reply: a trace of two closed rows, text with inline code, a list (a bullet is a character here) and a code block
+  const thread = (): Node => {
+    const user = renamed(structuredClone(messageKit(style).looks![0].tree as Node), (id) => `u${id}`)
+    const row = user.children![0]
+    row.children = row.children!.filter((k) => k.id !== 'uavatarcol')
+    const col = row.children.find((k) => k.id === 'ubody')!
+    col.children = col.children!.filter((k) => !['uheader', 'ufooter'].includes(k.id))
+    write(user, { 'ububble.style.base.place': 'end' })
+    ;(function setText(n: Node) { if (n.id === 'ucontent') n.props = { ...n.props, runs: [{ text: 'Add a dark mode toggle to the settings page.' }] }; n.children?.forEach(setText) })(user)
+    const trace = renamed(rowsKit(style)(
+      [
+        { t: 'row', icon: 'circle-check', title: 'Thought', open: false, content: [{ t: 'text', text: 'next-themes is already set up, so the toggle only has to call setTheme.' }] },
+        { t: 'row', icon: 'terminal', title: 'Ran rg -l ThemeProvider app', open: false, content: [{ t: 'code', lines: ['app/layout.tsx'] }] },
+      ],
+      { gap: 8 },
+    ).tree, (id) => (id === 'root' ? 'trace' : id))
+    const code = (id: string, words: string): Record<string, unknown> => ({ text: words, style: { font: 'sys:mono', size: 12.6, bg: c('muted'), radius: 4 } })
+    const para = (id: string, runs: unknown[]): Node => ({ id, kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs } as never, style: { base: { size: 14, lineHeight: 22.75 / 14, margin: 0 } } })
+    const build = codeBlockBuilder(style)
+    const fixCopy = (n: Node): Node => { if (n.on?.[0]) n.on = [{ ...n.on[0], do: { copy: 'kcontent' } } as never]; n.children?.forEach(fixCopy); return n }
+    const reply: Node = {
+      id: 'reply',
+      kind: 'column',
+      name: 'Reply',
+      slot: {},
+      style: { base: { width: 'fill', gap: 10, minWidth: px(0) } },
+      children: [
+        trace,
+        { id: 'markdown', kind: 'column', name: 'Text', slot: {}, style: { base: { width: 'fill', gap: 16, minWidth: px(0) } }, children: [
+          para('p1', [{ text: 'next-themes is already set up in ' }, code('', 'app/layout.tsx'), { text: ', so the toggle only has to call ' }, code('', 'setTheme'), { text: '.' }]),
+          { id: 'changes', kind: 'column', name: 'Changes', slot: {}, style: { base: { gap: 0 } }, children: [
+            para('p2', [{ text: 'Changes', style: { weight: 600 } }]),
+            para('li1', [{ text: '•  Added ' }, code('', 'components/mode-toggle.tsx'), { text: ' with a Light and Dark option.' }]),
+            para('li2', [{ text: '•  Put ' }, code('', '<ModeToggle />'), { text: ' next to the Appearance heading in ' }, code('', 'app/settings/page.tsx'), { text: '.' }]),
+          ] },
+          fixCopy(renamed(build({ header: { title: 'tsx', copy: true }, plain: ['const { setTheme } = useTheme()'], numbered: true }), (id) => (id === 'root' ? 'code' : `k${id}`))),
+        ] },
+      ],
+    }
+    const assistant: Node = { id: 'assistant', kind: 'row', name: 'Message', slot: {}, style: { base: { width: 'fill', minWidth: px(0), size: 14, lineHeight: 20 / 14 }, phone: { direction: 'row' } } as never, children: [reply] }
+    return { id: 'thread', kind: 'column', name: 'Messages', slot: { grow: 1 }, style: { base: { width: 'fill', gap: 24, padding: [0, 32, 0, 32], overflow: 'scroll-y', minHeight: px(0) } }, children: [user, assistant] } as Node
+  }
+  const frame = (thread: Node): Node => ({ id: 'root', kind: 'column', name: 'Chat', slot: {}, style: { base: { width: 'fill', height: px(800), gap: 16 } }, children: [header, body(thread), form] })
+  const word_ = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
+  return {
+    id: 'shadcn.ai.chat',
+    version: 1,
+    name: 'Chat',
+    category: 'content',
+    guide:
+      'A chat frame, 800 px tall: a header (title, subtitle, reset button), the thread and a message form with an add-context menu and a send button. Looks: empty (as the docs load it) and thread (a conversation in a column that scrolls, newest last). Sends nothing as inserted (every button is type button): connect the form as the login screens are. No scroller that keeps its place while a reply grows (shadcn.message-scroller is not in the kit).',
+    looks: [
+      { id: 'empty', name: 'Empty', tree: frame(emptyTree()) },
+      { id: 'thread', name: 'Thread', tree: frame(thread()) },
+    ],
+    settings: [
+      word_('title', 'Title', 'title.props.runs'),
+      word_('subtitle', 'Subtitle', 'subtitle.props.runs'),
+      word_('resetName', 'Reset button name', 'reset.props.label'),
+      word_('emptyTitle', 'Empty: title', 'etitle.props.runs'),
+      word_('emptyDescription', 'Empty: description', 'edescription.props.runs'),
+      word_('message', 'Message text', 'message.props.value'),
+      word_('placeholder', 'Placeholder', 'message.props.placeholder'),
+      word_('contextName', 'Add context button name', 'context.props.label'),
+      word_('sendName', 'Send button name', 'send.props.label'),
+      ...ADD.flatMap((r): Setting[] => (r.t === 'item' ? [word_(`context_${m.id('', r.text)}`, `Add context menu: ${r.text}`, `${m.id('t', r.text)}.props.label`)] : [])),
+    ],
+  }
+}
+export const chatBlock: BlockDef = chatKit('new-york')

@@ -15,15 +15,15 @@
   },
   "byStatus": {
    "have": 206,
-   "partial": 422,
-   "missing": 271,
+   "partial": 425,
+   "missing": 268,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
     "have": 145,
-    "partial": 376,
-    "missing": 131
+    "partial": 378,
+    "missing": 129
    },
    "component": {
     "have": 22,
@@ -32,8 +32,7 @@
     "not-applicable": 1
    },
    "ai-element": {
-    "partial": 15,
-    "missing": 1,
+    "partial": 16,
     "have": 5
    },
    "block": {
@@ -15498,10 +15497,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.chat",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, dropdown-menu, empty, input-group, message, tooltip, trace; parts the kit lacks: message-scroller",
+   "note": "the frame as it loads (look empty) and with a conversation (look thread, by pictures): the thread is a column that scrolls, newest last, without a message scroller that keeps its place while a reply streams (gap ai-chat-scroller); the reply's markdown is drawn as plain text blocks (gap ai-chat-markdown)",
    "style": "rhea"
   },
   {
@@ -15519,10 +15518,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.chat",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, dropdown-menu, empty, input-group, message, message-scroller, tooltip, trace. The kit has: bubble, button, code-block, dropdown-menu, empty, input-group, message, tooltip, trace; it lacks: message-scroller",
+   "note": "an AI Element is a composition: shadcn.ai.chat draws it in one piece; 0 of 1 previews drawn today; first preview chat-demo is partial",
    "style": "rhea"
   },
   {
@@ -17672,10 +17671,10 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.ai.chat",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the chat example chat-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, dropdown-menu, empty, input-group, message, tooltip, trace; parts the kit lacks: message-scroller",
+   "note": "This is the chat example chat-demo, which this page also shows. the frame as it loads (look empty) and with a conversation (look thread, by pictures): the thread is a column that scrolls, newest last, without a message scroller that keeps its place while a reply streams (gap ai-chat-scroller); the reply's markdown is drawn as plain text blocks (gap ai-chat-markdown)",
    "style": "rhea"
   },
   {
