@@ -21,7 +21,7 @@ test('chart-pie-interactive: the first month sweeps on load, the Select swaps mo
     assert.deepEqual(s0.shown.map((x: [string, boolean, number]) => x[1]), [true, false, false, false, false])
     assert.ok(s0.shown[0][2] > 0, 'the first month sweeps on load')
     // the popover: the button at no opacity opens it, its buttons are the five months
-    await page.eval(`[...document.querySelectorAll('button')].find((b) => b.textContent === 'Select a value').click()`)
+    await page.eval(`[...document.querySelectorAll('button')].find((b) => b.textContent === 'Choose the month').click()`)
     await new Promise((r) => setTimeout(r, 300))
     const open = JSON.parse(await page.eval<string>(`JSON.stringify({ open: !!document.querySelector(':popover-open'), items: [...document.querySelectorAll(':popover-open button')].map((b) => b.textContent) })`)) as { open: boolean; items: string[] }
     assert.equal(open.open, true, 'the Select opens its popover')
@@ -34,7 +34,7 @@ test('chart-pie-interactive: the first month sweeps on load, the Select swaps mo
     const words = await page.eval<string>(`JSON.stringify({ closed: !document.querySelector(':popover-open'), value: [...document.querySelectorAll('main p')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.textContent).filter((t) => /^(January|February|March|April|May)$/.test(t)) })`)
     assert.deepEqual(JSON.parse(words), { closed: true, value: ['March'] }, 'the popover closes and the trigger says March')
     // the first month again: its panel is shown again and its sweep plays again (the gap)
-    await page.eval(`[...document.querySelectorAll('button')].find((b) => b.textContent === 'Select a value').click()`)
+    await page.eval(`[...document.querySelectorAll('button')].find((b) => b.textContent === 'Choose the month').click()`)
     await new Promise((r) => setTimeout(r, 300))
     await page.eval(`[...document.querySelectorAll(':popover-open button')].find((b) => b.textContent === 'January').click()`)
     await new Promise((r) => setTimeout(r, 200))

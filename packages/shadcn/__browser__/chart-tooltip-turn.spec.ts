@@ -11,13 +11,15 @@ import { pageAt } from './chart-widths.ts'
 const OPEN = `JSON.stringify([...document.querySelectorAll('main div')].filter((e) => getComputedStyle(e).minWidth === '128px' && e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, text: e.textContent } }))`
 const CARD = `(() => { const c = document.querySelector('main > div > :nth-child(1)').getBoundingClientRect(); const s = [...document.querySelectorAll('main svg')].find((s) => s.getBoundingClientRect().width > 100).getBoundingClientRect(); return { l: c.left, r: c.right, pl: s.left, pw: s.width, t: s.top, h: s.height } })()`
 
-const CASES: [string, 'points' | 'bands', number][] = [['shadcn.chart-bar-multiple', 'bands', 6], ['shadcn.chart-area-default', 'points', 6], ['shadcn.chart-line-multiple', 'points', 6], ['shadcn.chart-tooltip-advanced', 'bands', 6]]
+// review I3: long names over values in the millions, as an author's own data may be
+const LONG = ['Month,Returning customers total,New customers this period', ...['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((m, i) => `${m},${1234567 + i * 1000},${7654321 - i * 1000}`)].join('\n')
+const CASES: [string, 'points' | 'bands', number, string?][] = [['shadcn.chart-bar-multiple', 'bands', 6, LONG], ['shadcn.chart-area-default', 'points', 6, LONG.split('\n').map((l) => l.split(',').slice(0, 2).join(',')).join('\n')], ['shadcn.chart-tooltip-advanced', 'bands', 6, LONG], ['shadcn.chart-bar-multiple', 'bands', 6], ['shadcn.chart-area-default', 'points', 6], ['shadcn.chart-line-multiple', 'points', 6], ['shadcn.chart-tooltip-advanced', 'bands', 6]]
 // a dashboard of 300 px cards is content 250; a phone's card is 342, content 292
 for (const width of [250, 292, 398, 640, 1100]) {
   test(`every tooltip is inside its card at a content width of ${width}`, { timeout: 300_000 }, async () => {
     const dir = mkdtempSync(join(tmpdir(), 'chart-turn-'))
-    for (const [block, mode, n] of CASES) {
-      writeFileSync(join(dir, 'p.html'), pageAt(block, 'default', width))
+    for (const [block, mode, n, data] of CASES) {
+      writeFileSync(join(dir, 'p.html'), pageAt(block, 'default', width, data))
       const page = await openPage('about:blank', 1280, 900)
       try {
         await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
@@ -31,7 +33,7 @@ for (const width of [250, 292, 398, 640, 1100]) {
           const open = JSON.parse(await page.eval<string>(OPEN)) as { l: number; r: number; text: string }[]
           assert.ok(open.length >= 1, `${block} @${width}: no tooltip over column ${i}`)
           // gap chart-tooltip-turn: tooltip-advanced's panel is 180 px wide; at 250 px of content (a 300 px card) it is neither inside the card on the right nor on the left (recharts clamps it to the plot's edge; the kit does not)
-          if (block.endsWith('tooltip-advanced') && width <= 250) continue
+          if (width <= 250 && (data || block.endsWith('tooltip-advanced'))) continue
           for (const p of open) assert.ok(p.l >= c.l - 0.5 && p.r <= c.r + 0.5, `${block} @${width}: column ${i}'s tooltip is ${Math.round(p.l)} to ${Math.round(p.r)} in a card of ${Math.round(c.l)} to ${Math.round(c.r)} (${p.text.slice(0, 30)})`)
         }
       } finally {

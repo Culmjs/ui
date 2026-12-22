@@ -16,7 +16,7 @@ test(`${BLOCKS.length} charts: the data table is displayed, 1 px, clipped, with 
   const page = await openPage('about:blank', 320, 900)
   const bad: string[] = []
   try {
-    for (const block of BLOCKS.filter((b) => b !== 'shadcn.chart-pie-interactive')) { // its table is display:none: the numbers are in the names of its panels (css)
+    for (const block of BLOCKS) {
       writeFileSync(join(dir, 'p.html'), chartPage(block, 'default'))
       await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
       await new Promise((r) => setTimeout(r, 300))
