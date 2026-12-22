@@ -125,3 +125,17 @@ for (const [tag, extra] of [['one text node', ''], ['one text node, no icons', '
     cells: ['run', 'run-open', 'running', 'details'].map((look) => ({ name: `subagent, ${look}, ${tag}`, block: 'shadcn.ai.subagent', look })),
     gap: (_n, c) => (c.width === 390 ? 999999 : undefined),
   })
+
+// chat: the empty frame is 96 to 99 px over from its icons alone (the message circle stroked with butt caps, refresh-cw for rotate-cw: gap ai-icon-set): with every icon hidden on both pages it is 0 px over.
+// The thread also differs by the inline code's padding, which a run cannot take (gap ai-chat-markdown): removed on the reference, with shiki's colours (gap code-block-syntax). What stays is measured, not proved.
+cellSuite('rhea', {
+  css: ['attachment-utilities.css'],
+  page: 'ai-chat',
+  refCss: NO_MOTION + 'svg{visibility:hidden!important}main p code,main li code{padding:0!important}[data-slot=code-block-code] span{color:inherit!important}',
+  culmCss: NO_MOTION + 'svg{visibility:hidden!important}',
+  height: 2400,
+  cells: [
+    { name: 'chat, empty, no icons', block: 'shadcn.ai.chat', look: 'empty' },
+    { name: 'chat, thread, no icons, inline code without padding', block: 'shadcn.ai.chat', look: 'thread' },
+  ],
+})

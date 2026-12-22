@@ -283,3 +283,60 @@ for (const style of STYLES)
         assert.ok(after.some((t) => t.includes('High')) && !after.some((t) => t.includes('Medium')), `High is checked after the click: ${after}`)
       })
     })
+
+// shadcn.ai.plan and shadcn.ai.queue: the rows are open as inserted (the demos load open); a click closes them, Enter opens them again.
+for (const style of STYLES)
+  for (const [block, look, word] of [['shadcn.ai.plan', 'done', 'Rename asChild to render'], ['shadcn.ai.queue', 'completed', 'Update the registry snapshots']] as const)
+    test(`${style} ${block} ${look}: open as inserted; a click on the first row closes it and Enter opens it again`, { timeout: 120_000 }, async () => {
+      await withPage(style, block, look, async (page) => {
+        assert.ok((await text(page)).includes(word), 'open as inserted')
+        const box = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector('button').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+        await page.click(box.x, box.y)
+        await settle(page)
+        assert.ok(!(await text(page)).includes(word), 'a click closes it')
+        await page.focusVisible('button')
+        await press(page, 'Enter')
+        await settle(page)
+        assert.ok((await text(page)).includes(word), 'Enter opens it')
+      })
+    })
+
+// shadcn.ai.chat: the reset button's tooltip on hover and focus, the Add context menu (mouse, arrows, Escape), the reply's rows, and nothing sent.
+for (const style of STYLES)
+  test(`${style} shadcn.ai.chat: the reset tooltip opens on hover and focus, the Add context menu opens, takes the arrow keys and closes on Escape and on a choice, a reply row opens, Send sends nothing`, { timeout: 180_000 }, async () => {
+    await withPage(style, 'shadcn.ai.chat', 'thread', async (page) => {
+      const isOpen = (sel: string) => page.eval<boolean>(`document.querySelector(${JSON.stringify(sel)}).matches(':popover-open')`)
+      const until = async (sel: string, want: boolean) => { for (let i = 0; i < 100 && (await isOpen(sel)) !== want; i++) await wait(50); return (await isOpen(sel)) === want }
+      const tip = '[popover=manual]'
+      const menu = 'button[commandfor$=contextpanel]'
+      const panel = '[popover=auto]'
+      assert.ok(!(await isOpen(tip)) && !(await isOpen(panel)), 'closed as inserted')
+      const reset = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector('button').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+      await page.hover(reset.x, reset.y)
+      assert.ok(await until(tip, true), 'the pointer on the reset button opens its tooltip')
+      assert.ok((await text(page)).includes('Reset conversation'))
+      await page.hover(2, 300)
+      assert.ok(await until(tip, false), 'and leaving closes it')
+      await page.focusVisible('button')
+      assert.ok(await until(tip, true), 'focus opens it too')
+      // a reply row opens
+      assert.ok(!(await text(page)).includes('set up, so the toggle'), 'closed: no thought on the page')
+      await page.eval(`(() => { [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Thought').click(); return true })()`)
+      await settle(page)
+      assert.ok((await text(page)).includes('set up, so the toggle'), 'a reply row opens to its thought')
+      // the menu
+      await page.eval(`(() => { document.querySelector(${JSON.stringify(menu)}).scrollIntoView({ block: 'center' }); return true })()`)
+      await wait(100)
+      await click(page, menu)
+      assert.ok(await until(panel, true), 'the button opens the menu')
+      await page.key('ArrowDown', 'ArrowDown', 40)
+      assert.ok(await page.eval<boolean>(`!!document.activeElement.closest('[popover=auto]')`), 'the arrow keys are in the menu')
+      await page.key('Escape', 'Escape', 27)
+      assert.ok(await until(panel, false), 'Escape closes it')
+      await click(page, menu)
+      await click(page, '[popover=auto] button')
+      assert.ok(await until(panel, false), 'a choice closes it')
+      // nothing is sent
+      assert.equal(await page.eval<number>(`document.querySelectorAll('button:not([type=button])').length`), 0, 'every button is type button')
+    })
+  })

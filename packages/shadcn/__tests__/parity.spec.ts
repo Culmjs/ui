@@ -103,7 +103,7 @@ test('parity: one example name has one status and one kitId on every page it is 
 // Wave 2 n3: moved because the status of the drawer's, menubar's and navigation menu's rows moved (3 have, 18 partial: the drawer's six examples, the menubar's, the navigation menu's; missing to built) on top of t1's, s3's and n4's rows
 // Wave 2 t1: moved because the status of the slider's 8 rows (the page, demo and disabled to have, the other five to partial) and of the radio group's and the switch's 7 rows (partial to have) moved, on top of s3's and n4's rows
 // n3: the drawer's, menubar's and navigation menu's rows (missing to partial; the Rhea drawer demo is another drawer, so it is not have), on top of n5's: the trace, code-block and questionnaire rows, and questionnaire-animated, on top of e1's tabs, toggle and toggle-group
-const NAMES_SHA256 = '6766684a21fe6aa88526d22458f6020740b08f674f98d4b841c6f525be824c50'
+const NAMES_SHA256 = '978060659f5cc1ba737c6aac79e8afe228c076d5c05089781c5c1cf889dad52d'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -111,13 +111,13 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 206, partial: 422, missing: 271, 'not-applicable': 36 }
+const BY_STATUS = { have: 206, partial: 425, missing: 268, 'not-applicable': 36 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
-  preview: { have: 145, partial: 376, missing: 131 }, // AI elements pilot: ten previews of the six
+  preview: { have: 145, partial: 378, missing: 129 }, // AI elements pilot: ten previews of the six
 
   component: { have: 22, partial: 30, missing: 14, 'not-applicable': 1 },
-  'ai-element': { have: 5, partial: 15, missing: 1 }, // the pilot's six pages (checkpoint, confirmation, reasoning, sources, suggestion, tool)
+  'ai-element': { have: 5, partial: 16 }, // the pilot's six pages (checkpoint, confirmation, reasoning, sources, suggestion, tool)
   block: { have: 10, missing: 17, 'not-applicable': 9 }, // screens lane: login-01 to signup-05 are have
   chart: { missing: 70 },
   theme: { have: 24 }, // the 24 themes are Looks since W1.B; they were partial while the palette held no chart or sidebar colour (gap theme-chart-sidebar, closed by the opacity refs)

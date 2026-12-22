@@ -1,7 +1,7 @@
 import { cellSuite } from './exact-n5.ts'
 import { CELLS } from './ai-cells.ts'
 
-// The AI elements after the pilot (plan, task, queue, chain of thought, terminal, stack trace, file tree, context) against the radix-rhea docs previews: packages/base/gate/reference/shadcn-rhea/ai-<name>.html (SOURCE.md, AI elements).
+// The AI elements after the pilot (plan, task, queue, chain of thought, terminal, stack trace, file tree, context, chat) against the radix-rhea docs previews: packages/base/gate/reference/shadcn-rhea/ai-<name>.html (SOURCE.md, AI elements).
 // Rhea is the only style shadcn draws them in (README: Nova and New York have no reference page). Same widths (1280, 834, 390), both schemes, MAX_OVER 10; a pin has its todo.
 const NO_MOTION = '*{transition:none!important}'
 const base = { css: ['attachment-utilities.css'], refCss: NO_MOTION, culmCss: NO_MOTION, height: 2400 }
@@ -39,6 +39,8 @@ const TODOS = [
   'gap ai-code-max-height: shadcn caps an output at 256 px (`max-h-64`) with a vertical scroll and a scrollbar track; core\'s overflow is one axis, so shadcn.ai.terminal draws the cap with a vertical scroll and no track, and a long line is cut (the failed run: 2,940 px over at 1280 px)',
   'gap ai-code-wrap (test-results): the failing test\'s message is wrapped by shadcn (`data-wrap`), and the kit\'s pre is not: at 390 px the run cell is 101,244 px over; with the wrap removed on the reference it is 0 px over at 1280 and 834 px (exact-ai-proofs.rhea.spec.ts)',
   'gap ai-split-text and ai-icon-set (test-results): the titles are split text in React ("Ran ", "5 tests..."; the file name, ", ", its count) and the flask, file, check, cross and dashed circle are filled outlines of lucide\'s strokes: 201 and 275 px over at 1280 px; merged and without icons both pages are 0 px over at 1280 and 834 px (exact-ai-proofs.rhea.spec.ts: merged alone 158 and 155, with the icons hidden 46 and 0, with the wrap removed 0)',
+  'gap ai-chat-markdown (chat): a run takes no padding, so inline code has none (shadcn: px-1 py-0.5) and the text after it starts a few px earlier; the reset button draws core\'s refresh-cw for rotate-cw and the empty state\'s icon is a stroked shape (ai-icon-set). Proved by removal in exact-ai-proofs.rhea.spec.ts',
+  'gap ai-chat-scroller: no scroller that keeps its place while a reply grows (shadcn.message-scroller is not in the kit): the thread is a column that scrolls; not visible in the compared cells',
   'gap ai-split-text, ai-icon-set and tabular-nums (subagent): the run is 264 px over at 1280 from React\'s split title (merged: 0 px over), the details 142 from the "48s" (`tabular-nums`) and the check icons (without both: 0 px over; exact-ai-proofs.rhea.spec.ts). At 390 px the run open is 178,416 px over from the wrapped code (ai-code-wrap) and the running and details cells from the title\'s ellipsis, which cuts a few characters earlier than shadcn\'s',
 ]
 let first = true
