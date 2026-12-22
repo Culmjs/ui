@@ -214,8 +214,7 @@ for (const style of STYLES)
       assert.equal(dialog!.name, 'Edit profile', 'named by its title')
       const pick = (role: string) => live.filter((n) => n.role === role).map((n) => n.name)
       assert.deepEqual(pick('button').sort(), ['Close', 'Close sheet', 'Save changes'], 'the buttons: Save changes, Close and the X by its own name')
-      // core's form carries a honeypot (a text field named "Leave this empty", off screen); it is the first field the dialog focuses (gap sheet-initial-focus)
-      assert.deepEqual(pick('textbox').sort(), ['Leave this empty', 'Name', 'Username'], 'the fields are named by their labels')
+      assert.deepEqual(pick('textbox').sort(), ['Name', 'Username'], 'the fields are named by their labels')
       assert.equal(dialog!.description ?? '', '', 'the dialog has a name and no description: Radix points aria-describedby at the description (gap sheet-description)')
       assert.ok(live.some((n) => n.role === 'heading' && n.name === 'Edit profile'), 'the title is a heading')
       // the page under the sheet leaves the tree (the trigger button is not exposed while the sheet is modal)
@@ -229,14 +228,12 @@ async function tree(p: Page): Promise<{ role: string; name: string; description:
   return (r.nodes as any[]).map((n) => ({ role: n.role?.value ?? '', name: n.name?.value ?? '', description: n.description?.value ?? '', ignored: !!n.ignored }))
 }
 
-// ---------- the first focus with the fields shown (gap sheet-initial-focus) ----------
-// Radix and Base UI focus the first tabbable control of the content: the Name input. A native modal dialog focuses the first focusable thing in the tree, and core's form puts its honeypot (an off-screen text field, tabindex -1) first. Fixed in the next core pack (the trap's label becomes inert): the kit builds no workaround. This test pins the defect for the sheet and the dialog: it FAILS the day the new pack comes, and then the gap (sheet-initial-focus) and this test go.
+// ---------- the first focus with the fields shown ----------
+// Radix and Base UI focus the first tabbable control of the content. A native modal dialog focuses the first focusable thing in the tree: core's hidden spam trap comes before Name and must stay inert.
 for (const block of ['shadcn.sheet', 'shadcn.dialog'])
-  test(`${block}: with the fields shown the first focus lands on core's honeypot, not on Name (the defect core was told of)`, { timeout: 120_000 }, async () => {
+  test(`${block}: with the fields shown the first focus lands on Name`, { timeout: 120_000 }, async () => {
     await onPage(culmHtml('new-york', [{ side: 'right', id: 's1', block, settings: [['fields', 'show']] }], [], true), 800, 600, async (p) => {
       await open(p)
-      assert.equal(await p.eval<string>('document.activeElement.name'), 'website', 'the honeypot has the focus')
-      await key(p, 'Tab')
-      assert.notEqual(await p.eval<string>('document.activeElement.name'), 'website', 'one Tab leaves it for Name')
+      assert.equal(await p.eval<string>('document.activeElement.labels?.[0]?.textContent?.trim()'), 'Name', 'the first field has the focus')
     })
   })
