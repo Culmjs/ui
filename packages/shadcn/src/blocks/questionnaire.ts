@@ -9,7 +9,7 @@ import { merged } from './style.ts'
 // A questionnaire is a column of one question at a time: a progress text, an item (title, description, choices) and the actions (Previous, Next, Submit). The primitive (@shadcn/react/questionnaire) is not in the pin: its states and
 // text are the kit's own (core's states runtime, a script: `step` holds the question shown, `q1` and `q3` the choice of a single-choice question, `m1` to `m3` the choices of the multiple one).
 // A choice is shadcn's: a bordered row holding an indicator (a round dot, or a check in a square), the label and its description, and a transparent button over the whole row (`absolute inset-0 opacity-0`, shadcn's input).
-// Not drawn (gaps): the freeform input, the skip, the answer shortcuts, validation and its error, a disabled choice, and the dialog and card compositions; Next always goes on, and a pick flips at once where shadcn eases it over 150 ms (gap questionnaire-pick-ease).
+// Not drawn (gaps): the freeform input, the skip, the answer shortcuts, validation and its error, a disabled choice, and the dialog and card compositions; Next always goes on, 
 const px = (n: number) => ({ n, unit: 'px' as const })
 const TRANSPARENT = '#00000000'
 
@@ -57,7 +57,7 @@ export function questionnaireKit(style: StyleName): BlockDef {
 
   // One `when` node a choice (the checked layer) carries the whole checked look, so the row, the indicator and the label share their classes across the nine choices: css per node is what the page ceiling counts.
   // The layer lies over the row's fill and border (inset -1, drawn above the non-positioned indicator) and holds the filled indicator disc and its dot or check; the label is positioned so it paints over the layer.
-  // Picking flips the layer on at once: `hidden` is display: none, which cannot ease (shadcn's `transition-colors` eases the pick over 150 ms: gap questionnaire-pick-ease); hover still eases.
+  // A pick eases over 150 ms as shadcn's `transition-colors` does: the layer (fill, border and filled indicator) is always there at `opacity: 0` and fades in, one `when` a choice. Its fill and border come with the pick and ease with it (`all`), so half way they are fainter than shadcn's. (A layer with the fill in its base would be read by `culm check` as a fill under the words.)
   const choice = (q: number, k: number, ch: Choice, multiple: boolean): Node => {
     const state = multiple ? `m${k + 1}` : `q${q + 1}`
     const is = multiple ? 'on' : ch.value
@@ -73,8 +73,8 @@ export function questionnaireKit(style: StyleName): BlockDef {
       slot: {},
       style: {
         // a translucent fill (Rhea) stops at the border (bgClip padding): the layer's border lies over the row's own border and not over its own fill too. The row's border still shows through it, which the reference's fill hides: Rhea light is within 2 levels and dark 10 lighter along the outline, Nova is off at the rounded corners only, 3 to 10 levels (gap questionnaire-checked-border)
-        base: { position: 'absolute', inset: { top: px(-1), right: px(-1), bottom: px(-1), left: px(-1) }, radius: v.choice.radius, hidden: true, ...(v.choice.clipChecked ? { bgClip: 'padding' as const } : {}) },
-        when: [{ state, is, decl: { hidden: false, bg: v.choice.checkedBg, border: { width: 1, color: v.choice.checkedBorder } } }],
+        base: { position: 'absolute', inset: { top: px(-1), right: px(-1), bottom: px(-1), left: px(-1) }, radius: v.choice.radius, opacity: 0, transition: { what: 'all', ms: 150, ease: 'smooth' }, ...(v.choice.clipChecked ? { bgClip: 'padding' as const } : {}) },
+        when: [{ state, is, decl: { opacity: 1, bg: v.choice.checkedBg, border: { width: 1, color: v.choice.checkedBorder } } }],
         phone: { direction: 'row' },
       },
       // the disc is where the indicator is: the row's padding, and the indicator's 2 px top margin (the layer's border puts its padding box at the row's)

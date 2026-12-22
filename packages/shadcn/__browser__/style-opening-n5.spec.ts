@@ -99,9 +99,9 @@ for (const style of ['nova', 'rhea'] as const)
     })
   })
 
-// ---------- the questionnaire's choice: its fill eases in 150 ms on hover (a pick flips at once: gap questionnaire-pick-ease) ----------
+// ---------- the questionnaire's choice: its fill eases in 150 ms on hover and a pick eases its checked layer ----------
 for (const style of ['nova', 'rhea'] as const)
-  test(`${style} questionnaire: a hovered choice's fill eases in 150 ms (ease), part-way at 75 ms; a pick shows its checked layer at once`, { timeout: 120_000 }, async () => {
+  test(`${style} questionnaire: a hovered choice's fill eases in 150 ms (ease), part-way at 75 ms; a pick fades its checked layer in`, { timeout: 120_000 }, async () => {
     await withPage(style, 'shadcn.questionnaire', 'steps', async (page) => {
       // light: in Nova's dark scheme the hover fill is the resting fill (`dark:bg-input/20` wins over `hover:bg-muted/50`), so there is nothing to ease
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
@@ -126,12 +126,20 @@ for (const style of ['nova', 'rhea'] as const)
       const end = await page.eval<string>(READ)
       assert.notEqual(start, end, 'hover changes the row')
       assert.ok(mid !== start && mid !== end, `75 ms in the row is ${mid}, between ${start} and ${end}`)
-      // a pick: the checked layer is display: none, then shown in the same frame, with no animation running
+      // a pick eases over 150 ms: the checked layer (fill, border, filled indicator) fades in
       const layer = `${ROW}.firstElementChild`
-      assert.equal(await page.eval<string>(`getComputedStyle(${layer}).display`), 'none')
+      const l = await page.eval<{ o: string; d: string; f: string }>(`(() => { const c = getComputedStyle(${layer}); return { o: c.opacity, d: c.transitionDuration, f: c.transitionTimingFunction } })()`)
+      assert.deepEqual(l, { o: '0', d: '0.15s', f: 'cubic-bezier(0.4, 0, 0.2, 1)' })
+      await page.hover(1, 1)
+      await settle(page)
+      await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
       await page.eval(`(() => { ${BTN}.click(); return true })()`)
-      assert.notEqual(await page.eval<string>(`getComputedStyle(${layer}).display`), 'none')
-      assert.equal(await page.eval<number>(`${layer}.getAnimations().length`), 0)
+      for (let i = 0; i < 200 && !(await page.eval<boolean>(`${layer}.getAnimations().length > 0`)); i++) await wait(25)
+      const half = +(await page.eval<string>(`(() => { for (const a of ${layer}.getAnimations()) { a.pause(); a.currentTime = 75 } return getComputedStyle(${layer}).opacity })()`))
+      assert.ok(half > 0 && half < 1, `75 ms after the pick the checked layer is at ${half}`)
+      await page.send('Animation.setPlaybackRate', { playbackRate: 1 })
+      await page.eval(`(() => { for (const a of ${layer}.getAnimations()) a.finish(); return true })()`)
+      assert.equal(await page.eval<string>(`getComputedStyle(${layer}).opacity`), '1')
     })
   })
 
