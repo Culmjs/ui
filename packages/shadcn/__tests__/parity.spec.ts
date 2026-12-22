@@ -104,8 +104,8 @@ test('parity: one example name has one status and one kitId on every page it is 
 // Wave 2 n3: moved because the status of the drawer's, menubar's and navigation menu's rows moved (3 have, 18 partial: the drawer's six examples, the menubar's, the navigation menu's; missing to built) on top of t1's, s3's and n4's rows
 // Wave 2 t1: moved because the status of the slider's 8 rows (the page, demo and disabled to have, the other five to partial) and of the radio group's and the switch's 7 rows (partial to have) moved, on top of s3's and n4's rows
 // n3: the drawer's, menubar's and navigation menu's rows (missing to partial; the Rhea drawer demo is another drawer, so it is not have), on top of n5's: the trace, code-block and questionnaire rows, and questionnaire-animated, on top of e1's tabs, toggle and toggle-group
-// sheet: the status of the sheet's page row and its four examples moved (missing to partial: the demo's field values are the dialog's gap, the other three are other arrangements)
-const NAMES_SHA256 = '08bfe4297f84769f08eb5bc97c046ba1a63eb1c8619b260dd6ecac5a2ea57e21'
+// charts merged with parity: chart-bar-interactive is partial too; and the sheet: the status of the sheet's page row and its four examples moved (missing to partial: the demo's field values are the dialog's gap, the other three are other arrangements)
+const NAMES_SHA256 = '43c4bedd6f6eec0f4d1c56a2c367808f58616a506b2cc2e6ee3f97d21efc8036'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -113,7 +113,7 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 188, partial: 395, missing: 316, 'not-applicable': 36 }
+const BY_STATUS = { have: 221, partial: 432, missing: 246, 'not-applicable': 36 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
   preview: { have: 132, partial: 363, missing: 157 },
