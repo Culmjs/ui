@@ -2,4 +2,4 @@ import { sidebarSuite } from './exact-sidebar.ts'
 
 // rhea's sidebar-02 against packages/base/gate/reference/shadcn-rhea/sidebar-02.html and sidebar-02-collapsed.html, open and collapsed, at 1280, 834 and 390 px (the collapsed cells at 1280 and 834). The page is taller than the window (24 rows): the viewport is 1700 px.
 // Pins as in exact-sidebar.ts's header comment.
-sidebarSuite('rhea', 'sidebar-02', { height: 1700, cause: 'the closed offcanvas page\'s rail strip (exact-sidebar.ts, CAUSE_ABOVE)', pins: {open: {1280: {light: 295, dark: 382}, 834: {light: 295, dark: 382}}, collapsed: {1280: {light: 5103, dark: 5104}, 834: {light: 5103, dark: 5104}}} })
+sidebarSuite('rhea', 'sidebar-02', { height: 1700, cause: 'the closed offcanvas page\'s rail strip (exact-sidebar.ts, CAUSE_ABOVE)', pins: {open: {1280: {light: 306, dark: 391}, 834: {light: 306, dark: 391}}, collapsed: {1280: {light: 5103, dark: 5104}, 834: {light: 5103, dark: 5104}}} })

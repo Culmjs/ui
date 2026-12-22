@@ -124,7 +124,7 @@ export function sidebarBehaviour(style: StyleName) {
       assert.equal(await p.eval(`document.querySelector('${FOLD}').getAttribute('aria-expanded')`), 'false')
       const subHidden = `getComputedStyle(document.querySelector('aside ul ul:nth-of-type(1)') ?? document.body).display`
       void subHidden
-      const turned = await frozen(p, `document.querySelector('${FOLD}').click()`, `new DOMMatrix(getComputedStyle(document.querySelector('${FOLD}').querySelector('svg:last-of-type')).transform).a`)
+      const turned = await frozen(p, `document.querySelector('${FOLD}').click()`, `new DOMMatrix(getComputedStyle(document.querySelector('${FOLD}').parentElement.querySelector(':scope > svg:last-of-type')).transform).a`)
       assert.ok(turned > 0.01 && turned < 0.99, `the chevron is part-way round: cos ${turned}`)
       await wait(900)
       assert.equal(await p.eval(`document.querySelector('${FOLD}').getAttribute('aria-expanded')`), 'true')
@@ -232,6 +232,8 @@ export function sidebarBehaviour(style: StyleName) {
       if (hidden) continue
       const range = document.createRange(); range.selectNodeContents(n); const r = range.getBoundingClientRect(); if (!r.width) continue
       if (r.left < -1000) continue
+      // the button's own name for a screen reader (a visually hidden 1 px span) is not drawn
+      if (el.getBoundingClientRect().width <= 1.5 && /(clip|hidden)/.test(cs.overflowX)) continue
       // a row on or past the fold of its scrolling column is being scrolled, not clipped
       const sc = (() => { for (let a = el; a; a = a.parentElement) if (/(auto|scroll)/.test(getComputedStyle(a).overflowY)) return a })()
       if (sc) { const sb = sc.getBoundingClientRect(); if (r.bottom > sb.bottom + 0.5 || r.top < sb.top - 0.5) continue }
@@ -311,7 +313,7 @@ export function sidebarBehaviour(style: StyleName) {
   test(`${style} shadcn.sidebar-05: an item opens its sub-menu and swaps its plus for a minus; only the second starts open`, { timeout: 120_000 }, async () => {
     await withPage(html('shadcn.sidebar-05'), 1280, async (p) => {
       const BTN = (i: number) => `aside button[data-s-on="click:toggle:fg0i${i}"]`
-      const state = (i: number) => p.eval<{ open: string; sub: boolean; marks: string[] }>(`(() => { const b = document.querySelector('${BTN(i)}'); const sub = b.parentElement.querySelector('ul'); return { open: b.getAttribute('aria-expanded'), sub: !!sub && getComputedStyle(sub).display !== 'none', marks: [...b.querySelectorAll('svg')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.querySelector('path').getAttribute('d')) } })()`)
+      const state = (i: number) => p.eval<{ open: string; sub: boolean; marks: string[] }>(`(() => { const b = document.querySelector('${BTN(i)}'); const sub = b.closest('li').querySelector('ul'); return { open: b.getAttribute('aria-expanded'), sub: !!sub && getComputedStyle(sub).display !== 'none', marks: [...b.parentElement.querySelectorAll(':scope > svg')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.querySelector('path').getAttribute('d')) } })()`)
       assert.deepEqual((await Promise.all([0, 1, 2, 3, 4].map(state))).map((x) => x.open), ['false', 'true', 'false', 'false', 'false'])
       assert.deepEqual(await state(0), { open: 'false', sub: false, marks: ['M5 12h14M12 5v14'] })
       assert.deepEqual(await state(1), { open: 'true', sub: true, marks: ['M5 12h14'] })

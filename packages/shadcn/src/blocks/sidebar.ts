@@ -27,6 +27,43 @@ export const EMOJI_W = 18
 const emojiShape = (id: string, ch: string, x: number, h: number): Node => ({ id, kind: 'shape', name: 'Emoji', slot: {}, placement: { mode: 'behind', x, y: 0 }, props: { geometry: { type: 'scene', view: [EMOJI_W, h] }, marks: [{ label: ch, at: [0, h / 2 + 5], anchor: 'start', size: 14, fill: c('sidebar-foreground') }] as never }, style: { base: { width: px(EMOJI_W), height: px(h) } } as never })
 const off = [{ state: SHOWN, is: 'off' }]
 
+
+/** A row's name as a text that ends in an ellipsis (core's `clampLines`) under a button that covers the row: a button's own label cannot (gap sidebar-truncate, closed). The row (`li`) takes the fill and the text colour under the pointer and, built in, for the open page; the button keeps the click, the ring, the address and the name for a screen reader (`iconOnly`: the label is a visually hidden span, so the name is read once). The text starts where the button's label did and stops `right` px before the row's end (shadcn's `pr-8` for a row with an action or a chevron). */
+export function ellipsize(v: { button: { radius: number; ring: number }; sub: { radius: number } }, li: Node, btn: Node, o: { h: number; left: number; right: number; size?: number; weight?: number; current?: boolean; closed?: boolean; radius?: number; /** the open page is not medium: a sub-menu row (`data-[active=true]:bg-sidebar-accent` only) */ plainCurrent?: boolean; /** the open page is only medium and in the accent's colour (`data-[active=true]:bg-transparent`) */ noFill?: boolean; /** no width of 100%: the row has margins (sidebar-11's tree) */ margins?: boolean }): Node {
+  const bs = btn.style as { base: Record<string, unknown>; focus?: unknown; hover?: Record<string, unknown> }
+  const size = o.size ?? 14
+  const weight = o.current && !o.plainCurrent ? 500 : o.weight ?? 400
+  const color = bs.base.color
+  const line = size === 12 ? 16 : 20
+  // placed behind the button (core's overlap check lets a layered node cover and be covered); it starts where the label did and stops `right` px before the row's end
+  const text: Node = { id: `${btn.id}n`, kind: 'text', name: 'Name', slot: {}, placement: { mode: 'behind', x: o.left, y: (o.h - line) / 2 }, props: { level: 'span', runs: [{ text: String((btn.props as { label?: string }).label) }] } as never, style: { base: { margin: 0, inset: { right: px(o.right) }, size, lineHeight: line / size, weight, clampLines: 1 } } as never }
+  const zero = px(0)
+  // the shapes a button draws behind its label (icon, chevron, dots) are the row's: a button that holds shapes is `position: relative` whatever the style says
+  const shapes = btn.children ?? []
+  delete btn.children
+  btn.props = { ...(btn.props as object), icon: 'chevron-right', iconOnly: true } as never
+  btn.style = { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', padding: 0, radius: o.radius ?? bs.base.radius, bg: '#00000000', color: '#00000000' }, focus: bs.focus } as never
+  const ls = (li.style ?? {}) as { base?: Record<string, unknown>; hover?: Record<string, unknown>; when?: unknown[] }
+  const fill = { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }
+  // a row that holds a sub-menu is a row of its own inside the item (the fill must not reach the sub-menu): the emoji, the shapes and the name go in it
+  const split = !!li.children?.some((k) => k.kind === 'list')
+  const row: Node = split ? { id: `${li.id}r`, kind: 'column', name: 'Row', slot: {}, children: [] } : li
+  const style = {
+    ...ls,
+    base: { ...(ls.base ?? {}), position: 'relative', ...(o.margins ? {} : { width: pct(100) }), height: px(o.h), justify: 'center', radius: o.radius ?? bs.base.radius, color: o.current ? c('sidebar-accent-foreground') : (ls.base?.color ?? color), ...(o.current && !o.noFill ? { bg: c('sidebar-accent') } : {}), transition: { what: 'size', ms: 150, ease: 'smooth' } },
+    hover: ls.hover ?? fill,
+    ...(o.closed ? { when: [...(ls.when ?? []), { state: SHOWN, is: 'off', decl: { width: px(32), height: px(32) } }] } : {}),
+  }
+  row.style = style as never
+  if (split) {
+    const own = (k: Node) => k.id === btn.id || (k.kind === 'shape' && k.id.endsWith('em'))
+    row.children = [...shapes, ...li.children!.filter((k) => k.kind === 'shape' && k.id.endsWith('em')), text, btn]
+    li.children = [row, ...li.children!.filter((k) => !own(k))]
+    li.style = { base: {} } as never
+  } else li.children = [...shapes, text, ...(li.children ?? [])]
+  return li
+}
+
 /** One row of a menu: a link or a button, with a lucide icon, an optional sub-menu and a state of its own when it folds. */
 export type Item = {
   key: string
@@ -52,6 +89,8 @@ export type Item = {
   menuRows?: string[]
   /** a button with no address and the sidebar's own text colour (sidebar-08's "More") */
   plain?: boolean
+  /** a badge at the row's end (`SidebarMenuBadge`: sidebar-11's M and U), clear of the name */
+  badge?: string
   /** the muted row at the end of a group (shadcn's `text-sidebar-foreground/70`) */
   muted?: boolean
   /** the sub-menu has no rule and 6 px of side padding (sidebar-04's `SidebarMenuSub className="ml-0 border-l-0 px-1.5"`) */
@@ -67,7 +106,7 @@ export type Item = {
   action?: (menuId: string) => Node
 }
 /** `collapses`: the label is a button that folds the group (sidebar-02's `CollapsibleTrigger`): its chevron turns 90 degrees while the group is open */
-export type Group = { key: string; label?: string; /** a group with no label, fold or extra is only its rows with 8 px round them: the list takes the padding and the group's own column is not drawn (a level less: sidebar-04 needs it to stay inside core's 12) */ flat?: boolean; /** the gap between the rows (sidebar-04's `SidebarMenu className="gap-2"`) */ menuGap?: number; items: Item[]; hideWhenIcon?: boolean; /** the group takes the free height and keeps its rows at the bottom (shadcn's `mt-auto`) */ pushDown?: boolean; collapses?: boolean; extra?: (pre: string) => Node[] }
+export type Group = { key: string; /** the group's rows as one node of its own (sidebar-11's flat file tree) instead of a list of `items` */ rows?: (pre: string) => Node; label?: string; /** a group with no label, fold or extra is only its rows with 8 px round them: the list takes the padding and the group's own column is not drawn (a level less: sidebar-04 needs it to stay inside core's 12) */ flat?: boolean; /** the gap between the rows (sidebar-04's `SidebarMenu className="gap-2"`) */ menuGap?: number; items: Item[]; hideWhenIcon?: boolean; /** the group takes the free height and keeps its rows at the bottom (shadcn's `mt-auto`) */ pushDown?: boolean; collapses?: boolean; extra?: (pre: string) => Node[] }
 export type Spec = {
   /** the sidebar's width on a desktop (default 256; sidebar-04's `--sidebar-width: 19rem` is 304); the phone's sheet stays 288 */
   width?: number
@@ -82,7 +121,7 @@ export type Spec = {
   /** the inset's header and body */
   inset: Node[]
   /** the inset's header: its height (and the height while an icon sidebar is closed: sidebar-07's `group-has-data-[collapsible=icon]/sidebar-wrapper:h-12`), its side padding, the rule under it, the trigger's left margin, and whether it holds the separator and the breadcrumb */
-  bar?: { /** the header holds only the open page's name, not the parent and a separator before it (sidebar-10) */ pageOnly?: string; /** nodes at the end of the header (sidebar-10's page actions) */ after?: Node[]; /** the trigger is at the end of the header, after the breadcrumb, turned half round (sidebar-14: `-mr-1 ml-auto rotate-180`) */ end?: boolean; h: number; hClosed?: number; px: number; border: boolean; ml: number; crumbs: boolean; /** a sticky header (sidebar-02's `sticky top-0 ... bg-background`) */ sticky?: boolean; /** nova and rhea: the separator is `self-stretch` with a fixed height, so it sits at the top of its flex line: its distance from the top of the header (sidebar-01 0, -03 17.5, -07 18) */ sepTop?: number }
+  bar?: { /** the breadcrumb is three names (sidebar-11: components, ui, button.tsx) */ trail?: [string, string, string]; /** the header holds only the open page's name, not the parent and a separator before it (sidebar-10) */ pageOnly?: string; /** nodes at the end of the header (sidebar-10's page actions) */ after?: Node[]; /** the trigger is at the end of the header, after the breadcrumb, turned half round (sidebar-14: `-mr-1 ml-auto rotate-180`) */ end?: boolean; h: number; hClosed?: number; px: number; border: boolean; ml: number; crumbs: boolean; /** a sticky header (sidebar-02's `sticky top-0 ... bg-background`) */ sticky?: boolean; /** nova and rhea: the separator is `self-stretch` with a fixed height, so it sits at the top of its flex line: its distance from the top of the header (sidebar-01 0, -03 17.5, -07 18) */ sepTop?: number }
   /** the gap between the groups (sidebar-02's `SidebarContent className="gap-0"`) */
   contentGap?: number
   /** draw the items' tooltips (the look `tooltips`): about 2.8 KB of css each */
@@ -182,6 +221,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       children.push(emojiShape(`${id}em`, it.emoji, v.button.px, 32))
     }
     if (it.muted) btn.style = { ...btn.style, base: { ...btn.style!.base, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 } } } as never
+    if (it.badge) children.push({ id: `${id}bd`, kind: 'text', name: 'Badge', slot: {}, placement: { mode: 'behind', from: 'end', x: 4, y: 6 }, props: { level: 'span', runs: [{ text: it.badge }] }, style: { base: { margin: 0, width: px(20), height: px(20), padding: [2, 0, 0, 0], textAlign: 'center', size: 12, lineHeight: 16 / 12, weight: 500 } } } as Node)
     if (it.action) {
       // the action: a 20 px square at the row's end, `absolute top-1.5 right-1`; shadcn shows it on hover of the row on a desktop (gap group-hover-reveal: core has no hover layer that reaches a child), so it is always drawn
       const s = btn.style!
@@ -254,11 +294,24 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
           }],
         })) as Node[],
       }
+      // the names end in an ellipsis; the row takes the button's `-translate-x-px` (the list is moved 1 px)
+      sub.children!.forEach((li, si) => {
+        const b = li.children!.find((k) => k.kind === 'button')!
+        const bb = b.style!.base as { padding: number[] }
+        ellipsize(v, li, b, { h: 28, left: bb.padding[3], right: v.sub.px, current: it.sub![si].current, radius: v.sub.radius, plainCurrent: true })
+        li.style = { ...li.style, base: { ...li.style!.base, move: { x: px(-1), y: px(0) } } } as never
+      })
       // the sub-menu is not drawn while an icon sidebar is closed (`group-data-[collapsible=icon]:hidden`)
       if (icon) sub.style = { ...sub.style, when: [...(sub.style!.when ?? []), { ...off[0], decl: { hidden: true } }] } as never
       children.push(sub)
     }
-    return { id: `${id}`, kind: 'column', name: it.label, slot: {}, ...(fold ? { state: [{ name: fold, values: 'on-off', initial: it.open ? 'on' : 'off' } as StateDecl] } : {}), style: it.emoji ? { base: { radius: v.button.radius, color: c('sidebar-foreground') }, ...rowFill } as never : { base: {} }, children }
+    const li: Node = { id: `${id}`, kind: 'column', name: it.label, slot: {}, ...(fold ? { state: [{ name: fold, values: 'on-off', initial: it.open ? 'on' : 'off' } as StateDecl] } : {}), style: it.emoji ? { base: { radius: v.button.radius, color: c('sidebar-foreground') }, ...rowFill } as never : { base: {} }, children }
+    // the name ends in an ellipsis, clear of the chevron, the plus and the actions (`pr-8`)
+    const pad = btn.style!.base!.padding as number[]
+    const right = it.folds || it.menu || it.action || it.foldBy || it.plus || it.badge ? 32 : v.button.px
+    // a row that opens a menu keeps its button's own label and its open fill (`expanded`): a text under a transparent button cannot follow the button's state (gap sidebar-truncate)
+    if (!it.menu) ellipsize(v, li, btn, { h: it.size === 'sm' ? 28 : 32, left: pad[3], right, size: it.size === 'sm' ? 12 : 14, weight: it.bold ? 500 : 400, current: it.current, closed: spec.collapsible === 'icon' })
+    return li
   }
 
   const group = (pre: string, g: Group, gi: number): Node => {
@@ -295,7 +348,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
         } as never,
       })
     }
-    kids.push({
+    kids.push(g.rows ? g.rows(pre) : {
       id: `${id}ls`,
       kind: 'list',
       name: 'Menu',
@@ -420,10 +473,12 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     const t = structuredClone(breadcrumbKit(style).looks[0].tree) as Node
     const list = t.children![0]
     const at = (id: string) => list.children!.find((n) => n.id === id)!
-    list.children = list.children!.filter((n) => !(spec.bar?.pageOnly ? ['l1', 's1', 'l2', 's2'] : ['l2', 's2']).includes(n.id))
-    if (!spec.bar?.pageOnly) (at('l1').children![0].props as { label: string }).label = 'Build Your Application'
-    if (!spec.bar?.pageOnly) for (const id of ['l1', 's1']) at(id).style = { ...at(id).style, md: { hidden: true } } as never
-    ;(at('pg').children![0].props as { runs: unknown }).runs = [{ text: spec.bar?.pageOnly ?? 'Data Fetching' }]
+    const trail = spec.bar?.trail
+    if (!trail) list.children = list.children!.filter((n) => !(spec.bar?.pageOnly ? ['l1', 's1', 'l2', 's2'] : ['l2', 's2']).includes(n.id))
+    if (!spec.bar?.pageOnly) (at('l1').children![0].props as { label: string }).label = trail?.[0] ?? 'Build Your Application'
+    if (trail) (at('l2').children![0].props as { label: string }).label = trail[1]
+    if (!spec.bar?.pageOnly) for (const id of trail ? ['l1', 's1', 'l2', 's2'] : ['l1', 's1']) at(id).style = { ...at(id).style, md: { hidden: true } } as never
+    ;(at('pg').children![0].props as { runs: unknown }).runs = [{ text: spec.bar?.pageOnly ?? trail?.[2] ?? 'Data Fetching' }]
     const rename = (n: Node): Node => ({ ...n, id: `bc${n.id}`, ...(n.children ? { children: n.children.map(rename) } : {}) })
     return rename(t)
   })()
@@ -525,7 +580,7 @@ export function sidebarKit(style: StyleName): BlockDef {
   looks.push({ id: 'right', name: 'Right, offcanvas', tree: sidebarTree(style, { variant: 'sidebar', collapsible: 'offcanvas', side: 'right', header: () => [], groups: DEMO, inset: [], id: 'shadcn.sidebar', name: 'Sidebar', guide: '', bar: { h: 48, px: 16, border: false, ml: 0, crumbs: false } }) })
   return {
     id: 'shadcn.sidebar',
-    version: 1,
+    version: 2,
     name: 'Sidebar',
     category: 'navigation',
     guide: `shadcn's sidebar and the page beside it, a trigger that closes it, a phone sheet. Looks: sidebar, floating, inset by offcanvas (default), icon, none (none has no trigger and ignores the variant). Settings: ${settingList([...groupSettings(DEMO), ...frameSettings()])}. ${SHARED_GUIDE} Put content in the inset column.`,

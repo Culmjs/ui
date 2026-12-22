@@ -121,12 +121,16 @@ export function screenParts(style: StyleName) {
     }
     // the chevrons are at the end of the button: shadcn's `ml-auto` pushes them out of the 32 px square while an icon sidebar is closed
     if (o.chevrons) kids.push({ ...lucideShape(`${pre}${o.id}cv`, 'chevrons-up-down', 8, 16), placement: { mode: 'behind', from: 'end', x: v.button.iconPad, y: 16 }, ...(o.kind === 'icon' ? { style: { base: { width: px(16), height: px(16) }, ...gone } } : {}) } as Node)
-    b.children = kids
-    // the second line stops where the label does (no ellipsis in core: gap sidebar-truncate)
-    const second: Node = { id: `${pre}${o.id}t2`, kind: 'text', name: 'Second line', slot: {}, placement: { mode: 'behind', x: v.button.px + 40, y: o.tight ? 24.75 : 25 }, props: { level: 'span', runs: [{ text: o.sub }] }, style: { base: { size: o.small ? 12 : 14, lineHeight: o.small && o.tight ? 16 / 12 : o.tight ? 1.25 : 1, weight: 400, margin: 0, nowrap: true, overflow: 'clip', maxWidth: px((pre === 'm' ? SIDEBAR_MOBILE : SIDEBAR_WIDTH) - 16 - 40 - (o.chevrons ? 32 : v.button.px)) }, ...gone } } as Node
-    b.children = kids
-    // the item: the row the lg button fills, with the sidebar's text colour and the accent fill under the pointer; while an icon sidebar is closed it is the 32 px square
-    return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { radius: v.button.radius, color: c('sidebar-foreground') }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') } } as never, children: [b, second] }
+    // both lines end in an ellipsis (core's `clampLines` on a text; a button's label cannot): the title is a text beside the second line, and the button over the row is transparent with its label for a screen reader only
+    const max = px((pre === 'm' ? SIDEBAR_MOBILE : SIDEBAR_WIDTH) - 16 - 40 - (o.chevrons ? 32 : v.button.px))
+    const line = (id: string, name: string, words: string, y: number, st: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, placement: { mode: 'behind', x: v.button.px + 40, y }, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, clampLines: 1, maxWidth: max, ...st }, ...gone } } as Node)
+    const first = line(`${pre}${o.id}t1`, 'First line', o.title, o.tight ? 7.25 : 9, { size: 14, lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500 })
+    const second = line(`${pre}${o.id}t2`, 'Second line', o.sub, o.tight ? 24.75 : 25, { size: o.small ? 12 : 14, lineHeight: o.small && o.tight ? 16 / 12 : o.tight ? 1.25 : 1, weight: 400 })
+    const zero = px(0)
+    b.props = { ...(b.props as object), icon: 'chevron-right', iconOnly: true } as never
+    b.style = { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', padding: 0, radius: (b.style as { base: { radius: unknown } }).base.radius, bg: '#00000000', color: '#00000000' }, focus: (b.style as { focus: unknown }).focus } as never
+    // the item: the row the lg button covers, with the sidebar's text colour and the accent fill under the pointer; while an icon sidebar is closed it is the 32 px square (the shapes are the row's: a button that holds shapes is `position: relative`)
+    return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { position: 'relative', width: pct(100), height: px(48), radius: v.button.radius, color: c('sidebar-foreground'), transition: { what: 'size', ms: 150, ease: 'smooth' } }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, ...(o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { width: px(32), height: px(32) } }] } : {}) } as never, children: [...kids, first, second, b] }
   }
   return { sp, v, m, panel, lg, clean }
 }
@@ -168,7 +172,7 @@ function versionHeader(style: StyleName, p: ReturnType<typeof screenParts>) {
       sw.children!.push(p.panel(`${pre}vmenu`, VERSIONS.map((t, i) => ({ t: 'item', text: `v${t}`, check: i === 0 }) as Row), { side: 'bottom', align: 'start', width: 'button', offset: 4 }))
       return [{ id: `${pre}vsw`, kind: 'list', name: 'Version', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [sw] } as Node, searchForm(style, pre)]
     },
-    settings: [word('headerTitle', 'Header title', both('verb', 'props.label')), word('headerSub', 'Header second line', both('vert2', 'props.runs')), word('searchWords', 'Search words', both('search', 'props.placeholder')), ...VERSIONS.map((_, i) => word(`version${i + 1}`, `Version ${i + 1}`, both(`vmenu${i}b`, 'props.label')))],
+    settings: [{ key: 'headerTitle', label: 'Header title', type: 'text', fn: 'shadcn.sidebar.headerTitle' } as Setting, word('headerSub', 'Header second line', both('vert2', 'props.runs')), word('searchWords', 'Search words', both('search', 'props.placeholder')), ...VERSIONS.map((_, i) => word(`version${i + 1}`, `Version ${i + 1}`, both(`vmenu${i}b`, 'props.label')))],
   }
 }
 
@@ -229,7 +233,7 @@ export function sidebar05Kit(style: StyleName): BlockDef {
     header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Documentation', sub: 'v1.0.0', logo: 'gallery-vertical-end', link: true, chevrons: false, kind: 'offcanvas' })] } as Node, searchForm(style, pre)],
     groups: [{ key: 'nav', items: [...NAV, ['Community', ['Contribution Guide']] as [string, string[]]].map(([t, items], i) => ({ key: t, label: t, folds: true, plusMinus: true, open: i === 1, sub: items.map((x) => ({ key: x, label: x, current: x === 'Data Fetching' })) })) }],
     inset: [placeholders()],
-    settings: [word('headerTitle', 'Header title', both('docb', 'props.label')), word('headerSub', 'Header second line', both('doct2', 'props.runs')), address('headerLink', 'Header address', both('docb', 'props.link')), word('searchWords', 'Search words', both('search', 'props.placeholder'))],
+    settings: [{ key: 'headerTitle', label: 'Header title', type: 'text', fn: 'shadcn.sidebar.headerTitle' } as Setting, word('headerSub', 'Header second line', both('doct2', 'props.runs')), address('headerLink', 'Header address', both('docb', 'props.link')), word('searchWords', 'Search words', both('search', 'props.placeholder'))],
   }
   return screen(style, spec, "shadcn's sidebar-05: a header link, a search form and collapsible items with sub-menus.", `Search does nothing as inserted. ${limitSentence('shadcn.sidebar-05')}`)
 }
@@ -273,7 +277,7 @@ export function sidebar06Kit(style: StyleName): BlockDef {
     footer: (pre) => [optInForm(style, pre)],
     inset: [placeholders()],
     settings: [
-      word('headerTitle', 'Header title', both('docb', 'props.label')),
+      { key: 'headerTitle', label: 'Header title', type: 'text', fn: 'shadcn.sidebar.headerTitle' } as Setting,
       word('headerSub', 'Header second line', both('doct2', 'props.runs')),
       address('headerLink', 'Header address', both('docb', 'props.link')),
       word('optTitle', 'Newsletter title', both('otitle', 'props.runs')),
@@ -297,7 +301,7 @@ export function sidebar03Kit(style: StyleName): BlockDef {
     groups: [{ key: 'nav', items: [...NAV, ['Community', ['Contribution Guide']] as [string, string[]]].map(([t, items]) => ({ key: t, label: t, bold: true, items: [], sub: items.map((s) => ({ key: s, label: s, current: s === 'Data Fetching' })) })) as never }],
     bar: { h: 64, px: 12, border: true, ml: 0, crumbs: true, sepTop: 17.5 },
     inset: [placeholders()],
-    settings: [word('headerTitle', 'Header title', both('docb', 'props.label')), word('headerSub', 'Header second line', both('doct2', 'props.runs')), address('headerLink', 'Header address', both('docb', 'props.link'))],
+    settings: [{ key: 'headerTitle', label: 'Header title', type: 'text', fn: 'shadcn.sidebar.headerTitle' } as Setting, word('headerSub', 'Header second line', both('doct2', 'props.runs')), address('headerLink', 'Header address', both('docb', 'props.link'))],
   }
   // sidebar-03 is one group of top-level links, each with a sub-menu: the items are the top-level links and their `sub` the sub-menu
   spec.groups = [{ key: 'nav', items: [...NAV, ['Community', ['Contribution Guide']] as [string, string[]]].map(([t, items]) => ({ key: t, label: t, bold: true, sub: items.map((s) => ({ key: s, label: s, current: s === 'Data Fetching' })) })) }]
@@ -318,7 +322,7 @@ export function sidebar04Kit(style: StyleName): BlockDef {
     groups: [{ key: 'nav', flat: true, menuGap: 8, items: [...NAV, ['Community', ['Contribution Guide']] as [string, string[]]].map(([t, items]) => ({ key: t, label: t, bold: true, subPlain: true, sub: items.map((x) => ({ key: x, label: x, current: x === 'Data Fetching' })) })) }],
     bar: { h: 64, px: 16, border: false, ml: -4, crumbs: true },
     inset: [placeholders(true)],
-    settings: [word('headerTitle', 'Header title', both('docb', 'props.label')), word('headerSub', 'Header second line', both('doct2', 'props.runs')), address('headerLink', 'Header address', both('docb', 'props.link'))],
+    settings: [{ key: 'headerTitle', label: 'Header title', type: 'text', fn: 'shadcn.sidebar.headerTitle' } as Setting, word('headerSub', 'Header second line', both('doct2', 'props.runs')), address('headerLink', 'Header address', both('docb', 'props.link'))],
   }
   return screen(style, spec, "shadcn's sidebar-04: a floating sidebar, 19rem wide, with a header link and links that each hold a sub-menu.", '')
 }
@@ -386,7 +390,7 @@ export function sidebar08Kit(style: StyleName): BlockDef {
     footer: userFooter(p, 'offcanvas'),
     inset: [placeholders(true)],
     settings: [
-      word('headerTitle', 'Header title', both('docb', 'props.label')),
+      { key: 'headerTitle', label: 'Header title', type: 'text', fn: 'shadcn.sidebar.headerTitle' } as Setting,
       word('headerSub', 'Header second line', both('doct2', 'props.runs')),
       address('headerLink', 'Header address', both('docb', 'props.link')),
       ...userSettings(),
@@ -425,7 +429,7 @@ export function sidebar07Kit(style: StyleName): BlockDef {
     footer: userFooter(p, 'icon'),
     inset: [placeholders(true)],
     settings: [
-      word('headerTitle', 'Team name', both('teamb', 'props.label')),
+      { key: 'headerTitle', label: 'Team name', type: 'text', fn: 'shadcn.sidebar.headerTitle' } as Setting,
       word('headerSub', 'Team plan', both('teamt2', 'props.runs')),
       word('teamsLabel', 'Teams menu label', both('tmenu0l', 'props.runs')),
       ...teams.map((_, i) => word(`team${i + 1}`, `Team ${i + 1} name`, both(`tmenu${i + 1}b`, 'props.label'))),
@@ -440,13 +444,14 @@ export function sidebar07Kit(style: StyleName): BlockDef {
 
 /** The css ceiling the screens over it say in their guide, README row and status: the weight test (`sidebar-weight.spec.ts`) checks each against the measured page, so that none can drift. */
 export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = {
-  'shadcn.sidebar-01': { limit: 26000 },
-  'shadcn.sidebar-02': { limit: 27000 },
-  'shadcn.sidebar-05': { limit: 24000 },
-  'shadcn.sidebar-06': { limit: 38000 },
+  'shadcn.sidebar-01': { limit: 27000 },
+  'shadcn.sidebar-02': { limit: 28000 },
+  'shadcn.sidebar-05': { limit: 25000 },
+  'shadcn.sidebar-06': { limit: 39000 },
   'shadcn.sidebar-08': { limit: 40000 },
-  'shadcn.sidebar-07': { limit: 44000, tooltips: 54000 },
+  'shadcn.sidebar-07': { limit: 45000, tooltips: 54000 },
   'shadcn.sidebar-10': { limit: 66000 },
+  'shadcn.sidebar-11': { limit: 29000 },
 }
 export const limitSentence = (id: string) => {
   const l = CSS_LIMITS[id]
@@ -459,7 +464,8 @@ export function screen(style: StyleName, spec: Spec, what: string, tail: string,
   const guide = `${what} Settings: ${settingList(settings)}. ${SHARED_GUIDE} ${tail}`.trim()
   return {
     id: spec.id,
-    version: 1,
+    // 2: the rows end a long name in an ellipsis (a text under a transparent button), the settings of a row's words are functions (sidebar-11 is new: 1)
+    version: spec.id === 'shadcn.sidebar-11' ? 1 : 2,
     name: spec.name,
     category: 'screens',
     guide,

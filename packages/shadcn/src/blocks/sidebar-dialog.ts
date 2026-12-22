@@ -128,7 +128,7 @@ export function sidebar13Kit(style: StyleName): BlockDef {
   ]
   return {
     id: 'shadcn.sidebar-13',
-    version: 1,
+    version: 2,
     name: 'Sidebar 13',
     category: 'screens',
     guide: `shadcn's sidebar-13: a button that opens a settings dialog holding a sidebar of twelve links beside a scrolling main. Settings: item1 to item12 (+Link), crumb, page, openWords, dialogTitle, closeName. The sidebar is one copy (no phone sheet): a hand edit goes in one node. Two wrappers at most. Opens on a click; Escape and the close button shut it.`,

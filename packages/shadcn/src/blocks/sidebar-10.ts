@@ -4,8 +4,8 @@ import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
 import { lucideShape, type LucideName } from './lucide.ts'
 import { screen, screenParts, limitSentence, type Row } from './sidebar-screens.ts'
-import type { Group, Spec } from './sidebar.ts'
-import { address, both, word } from './sidebar-settings.ts'
+import { ellipsize, type Group, type Spec } from './sidebar.ts'
+import { address, both, rowName, word } from './sidebar-settings.ts'
 
 // shadcn's sidebar-10 (apps/v4/registry/new-york-v4/blocks/sidebar-10 at c666d3cf; Nova and Rhea take bases/base): the team switcher and the main links in the header, favourites (an emoji, a name and a menu that opens beside the row), workspaces that fold (a chevron action at the row's start, a plus at its end), a secondary list pushed to the bottom, the page header with "Edit Oct 08", a star and the three dots that open a popover holding the rows of a sidebar.
 // The emoji is the mark of a shape behind the button (core's button holds one label); the actions are drawn clear and shown while the pointer or the focus is on them (gap sidebar-group-hover-reveal); the page's popover is the kit's anchored layer.
@@ -33,6 +33,8 @@ const ACTIONS10: [string, LucideName][][] = [
 export function sidebar10Kit(style: StyleName): BlockDef {
   const p = screenParts(style)
   const { sp, v } = p
+  /** a plain row (a `column` holding one menu button): its name ends in an ellipsis */
+  const plain = (li: Node): Node => { const b = li.children![0]; return ellipsize(v, li, b, { h: 32, left: (b.style!.base as { padding: number[] }).padding[3], right: v.button.px, current: !!(b.props as { current?: boolean }).current }) }
   const teams: [string, LucideName][] = [['Acme Inc', 'command'], ['Acme Corp.', 'audio-waveform'], ['Evil Corp.', 'command']]
   const favMenu = (id: string) => p.panel(id, [{ t: 'item', text: 'Remove from Favorites', icon: 'star-off', muted: true }, { t: 'sep' }, { t: 'item', text: 'Copy Link', icon: 'link', muted: true }, { t: 'item', text: 'Open in New Tab', icon: 'arrow-up-right', muted: true }, { t: 'sep' }, { t: 'item', text: 'Delete', icon: 'trash-2', muted: true }], { side: 'right', align: 'start', width: 224, offset: 4, phoneAlign: 'end', radius: 10 })
   const more = { key: 'more', label: 'More', icon: 'ellipsis' as LucideName, muted: true }
@@ -46,7 +48,7 @@ export function sidebar10Kit(style: StyleName): BlockDef {
     tb.style = { ...tb.style, base: { ...tb.style!.base, width: 'fit', padding: [0, 6 + 16 + 8, 0, 6 + 20 + 8] } } as never
     tb.children = [...logo20(`${pre}teamlg`), { ...lucideShape(`${pre}teamcv`, 'chevron-down', 0, 8), placement: { mode: 'behind', from: 'end', x: 6, y: 8 }, style: { base: { width: px(16), height: px(16), opacity: 0.5 } } } as Node]
     tb.children.push(p.panel(`${pre}tmenu`, [{ t: 'label', text: 'Teams', muted: true }, ...teams.map(([n, i], k) => ({ t: 'item', text: n, box: i, shortcut: `⌘${k + 1}` }) as Row), { t: 'sep' }, { t: 'item', text: 'Add team', box: 'plus', boxSize: 16, strong: true } as Row], { side: 'bottom', align: 'start', width: 256, offset: 4, radius: 10 }))
-    const main: Node[] = MAIN10.map(([t, icon], i) => ({ id: `${pre}mn${i}`, kind: 'column', name: t, slot: {}, style: { base: {} }, children: [sp.button({ id: `${pre}mn${i}b`, label: t, icon, link: true, current: t === 'Home', kind: 'offcanvas' })] }) as Node)
+    const main: Node[] = MAIN10.map(([t, icon], i) => plain({ id: `${pre}mn${i}`, kind: 'column', name: t, slot: {}, style: { base: {} }, children: [sp.button({ id: `${pre}mn${i}b`, label: t, icon, link: true, current: t === 'Home', kind: 'offcanvas' })] } as Node))
     return [
       { id: `${pre}tsw`, kind: 'list', name: 'Team', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [{ id: `${pre}tli`, kind: 'column', name: 'Team', slot: {}, style: { base: {} }, children: [tb] }] } as Node,
       { id: `${pre}mnl`, kind: 'list', name: 'Main', slot: {}, props: { marker: 'none' }, style: { base: { gap: v.menuGap } }, children: main } as Node,
@@ -68,7 +70,7 @@ export function sidebar10Kit(style: StyleName): BlockDef {
       name: 'Group',
       slot: {},
       style: { base: { padding: 8, ...(gi < rows.length - 1 ? { borderBottom: { width: 1, color: c('border') } } : {}) } } as never,
-      children: [{ id: `apl${gi}`, kind: 'list', name: 'Menu', slot: {}, props: { marker: 'none' }, style: { base: { gap: v.menuGap } }, children: g.map(([t, icon], ri) => ({ id: `apg${gi}r${ri}`, kind: 'column', name: t, slot: {}, style: { base: {} }, children: [sp.button({ id: `apg${gi}r${ri}b`, label: t, icon, kind: 'none' })] }) as Node) } as Node],
+      children: [{ id: `apl${gi}`, kind: 'list', name: 'Menu', slot: {}, props: { marker: 'none' }, style: { base: { gap: v.menuGap } }, children: g.map(([t, icon], ri) => plain({ id: `apg${gi}r${ri}`, kind: 'column', name: t, slot: {}, style: { base: {} }, children: [sp.button({ id: `apg${gi}r${ri}b`, label: t, icon, kind: 'none' })] } as Node)) } as Node],
     })) as Node[],
   })
   const pop = p.panel('apop', [], { side: 'bottom', align: 'end', width: 224, offset: 4, radius: 10 })
@@ -109,7 +111,7 @@ export function sidebar10Kit(style: StyleName): BlockDef {
       ...teams.map((_, i) => word(`team${i + 1}`, `Team ${i + 1} name`, both(`tmenu${i + 1}b`, 'props.label'))),
       ...teams.map((_, i) => word(`key${i + 1}`, `Team ${i + 1} shortcut`, both(`tmenu${i + 1}h`, 'props.runs'))),
       word('addTeam', 'Add team words', both('tmenu5b', 'props.label')),
-      ...MAIN10.flatMap(([, ], i) => [word(`main${i + 1}`, `Main row ${i + 1} words`, both(`mn${i}b`, 'props.label')), address(`main${i + 1}Link`, `Main row ${i + 1} address`, both(`mn${i}b`, 'props.link'))]),
+      ...MAIN10.flatMap(([, ], i) => [rowName(`main${i + 1}`, `main${i + 1}`, `Main row ${i + 1} words`), address(`main${i + 1}Link`, `Main row ${i + 1} address`, both(`mn${i}b`, 'props.link'))]),
       ...[0, 2, 3, 5].map((k, i) => word(`favMenu${i + 1}`, `Favorite menu row ${i + 1} words`, FAVS.flatMap((_, f) => both(`g0i${f}pm${k}b`, 'props.label')))),
       ...[...FAVS.map((_, f) => `g0i${f}em`), ...WORKSPACES.flatMap(([, , pg], w) => [`g1i${w}em`, ...pg.map((_, si) => `g1i${w}s${si}em`)])].map((t, i) => word(`emoji${i + 1}`, `Emoji ${i + 1}`, both(t, 'props.marks.0.label'))),
       word('moreName', 'Favorite action name (read by a screen reader)', FAVS.flatMap((_, f) => both(`g0i${f}ai`, 'props.label'))),
@@ -117,7 +119,7 @@ export function sidebar10Kit(style: StyleName): BlockDef {
       word('editWords', 'Page action words', 'aedit.props.runs'),
       word('starName', 'Star button name (read by a screen reader)', 'astari.props.label'),
       word('pageMoreName', 'Page menu button name (read by a screen reader)', 'amorei.props.label'),
-      ...ACTIONS10.flatMap((g, gi) => g.map((_, ri) => word(`action${gi * 5 + ri + 1}`, `Page menu row ${gi * 5 + ri + 1} words`, `apg${gi}r${ri}b.props.label`))),
+      ...ACTIONS10.flatMap((g, gi) => g.map((_, ri) => rowName(`action${gi * 5 + ri + 1}`, `action${gi * 5 + ri + 1}`, `Page menu row ${gi * 5 + ri + 1} words`))),
     ],
   }
   return screen(style, spec, "shadcn's sidebar-10.", `Menus do nothing as inserted. ${limitSentence('shadcn.sidebar-10')}`)

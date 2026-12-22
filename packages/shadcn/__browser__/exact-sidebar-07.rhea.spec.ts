@@ -2,4 +2,4 @@ import { sidebarSuite } from './exact-sidebar.ts'
 
 // rhea's sidebar-07 against packages/base/gate/reference/shadcn-rhea/sidebar-07.html and sidebar-07-collapsed.html, open and collapsed, at 1280, 834 and 390 px (the collapsed cells at 1280 and 834).
 // The pins are the pixels over the noise floor that the kit does not draw as shadcn does, measured per width and scheme (CULM_PINS=1 prints them; a cell fails above pin + 10): the kit's icons are strokes of a path (gap shape-stroke-caps), the second line of the two-line buttons is placed by hand (gap sidebar-lg-text), the row actions are drawn at rest (gap sidebar-group-hover-reveal), the closed page's rail line (gap sidebar-rail-cursor).
-sidebarSuite('rhea', 'sidebar-07', { pins: {open: {1280: {light: 507, dark: 507}, 834: {light: 507, dark: 507}}, collapsed: {1280: {light: 249, dark: 247}, 834: {light: 249, dark: 247}}} })
+sidebarSuite('rhea', 'sidebar-07', { pins: {open: {1280: {light: 538, dark: 536}, 834: {light: 538, dark: 536}}, collapsed: {1280: {light: 400, dark: 445}, 834: {light: 400, dark: 445}}} })
