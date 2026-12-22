@@ -153,9 +153,9 @@ for (const style of ['new-york', 'nova', 'rhea'] as const) {
     await withPage(style, 'shadcn.tabs', 'line', [], async (page) => {
       const TAB = '[role=tab]'
       assert.equal(await page.eval<number>(`document.querySelectorAll('${TAB}').length`), 3)
-      const UL = (i: number) => `(() => { const s = document.querySelectorAll('${TAB}')[${i}].querySelector('[aria-label=indicator]'); return s ? Number(getComputedStyle(s).opacity) : -1 })()`
+      const UL = (i: number) => `(() => { const s = document.querySelectorAll('${TAB}')[${i}].querySelector('svg'); return s ? Number(getComputedStyle(s).opacity) : -1 })()`
       assert.equal(await page.eval<number>(UL(1)), 0, 'the second tab has no underline yet')
-      const timing = await page.eval<{ duration: string; ease: string }>(`(() => { const c = getComputedStyle(document.querySelectorAll('${TAB}')[1].querySelector('[aria-label=indicator]')); return { duration: c.transitionDuration, ease: c.transitionTimingFunction } })()`)
+      const timing = await page.eval<{ duration: string; ease: string }>(`(() => { const c = getComputedStyle(document.querySelectorAll('${TAB}')[1].querySelector('svg')); return { duration: c.transitionDuration, ease: c.transitionTimingFunction } })()`)
       assert.equal(timing.duration.split(', ')[0], '0.15s', JSON.stringify(timing))
       assert.ok(timing.ease.startsWith(SMOOTH), JSON.stringify(timing))
       const fading = await clickFrozen(page, `${TAB}:nth-of-type(2)`, UL(1), 75)
