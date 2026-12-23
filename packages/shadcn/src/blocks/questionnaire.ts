@@ -56,8 +56,8 @@ export function questionnaireKit(style: StyleName): BlockDef {
   const text = (id: string, name: string, words: string, base: NonNullable<Node['style']>['base'], level: 'span' | 'h3' | 'p' = 'span'): Node => ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base } })
 
   // One `when` node a choice (the checked layer) carries the whole checked look, so the row, the indicator and the label share their classes across the nine choices: css per node is what the page ceiling counts.
-  // The layer lies over the row's fill and border (inset -1, drawn above the non-positioned indicator) and holds the filled indicator disc and its dot or check; the label is positioned so it paints over the layer.
-  // A pick eases over 150 ms as shadcn's `transition-colors` does: the layer (fill, border and filled indicator) is always there at `opacity: 0` and fades in, which over the same row draws shadcn's colours part way (within a few levels at 37, 75 and 112 ms), one `when` a choice. Easing the fill and border as well (`all`) flashes the border dark part way. The disc fades with the layer, where shadcn's flips at once (gap questionnaire-disc-ease).
+  // The layer lies over the row's fill and border (inset -1, drawn above the non-positioned indicator); the filled indicator with its dot or check lies over both; the label is positioned so it paints over the layer.
+  // A pick eases over 150 ms as shadcn's `transition-colors` does: the layer (fill, border and filled indicator) is always there at `opacity: 0` and fades in, which over the same row draws shadcn's colours part way (within a few levels at 37, 75 and 112 ms), one `when` a choice. Easing the fill and border as well (`all`) flashes the border dark part way.
   const choice = (q: number, k: number, ch: Choice, multiple: boolean): Node => {
     const state = multiple ? `m${k + 1}` : `q${q + 1}`
     const is = multiple ? 'on' : ch.value
@@ -77,20 +77,19 @@ export function questionnaireKit(style: StyleName): BlockDef {
         when: [{ state, is, decl: { opacity: 1 } }],
         phone: { direction: 'row' },
       },
-      // the disc is where the indicator is: the row's padding, and the indicator's 2 px top margin (the layer's border puts its padding box at the row's)
-      children: [
-        {
-          id: `${id}f`,
-          kind: 'row',
-          name: 'Filled indicator',
-          slot: {},
-          style: {
-            base: { position: 'absolute', inset: { top: px(v.choice.py + 2), left: px(v.choice.px) }, width: px(16), height: px(16), align: 'center', justify: 'center', radius: discRadius, bg: c('primary'), border: { width: 1, color: c('primary') } },
-            phone: { direction: 'row' },
-          },
-          children: [mark],
-        },
-      ],
+    }
+    // The filled indicator is beside the layer, not in it, so it shows at once as shadcn's does (no transition on the indicator). It is placed by padding in a full-size box, which mirrors under RTL: the row's padding, and the indicator's 2 px top margin (the layer's border puts its padding box at the row's).
+    const disc: Node = {
+      id: `${id}f`,
+      kind: 'row',
+      name: 'Filled indicator',
+      slot: {},
+      style: {
+        base: { position: 'absolute', inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, padding: [v.choice.py + 2, v.choice.px, 0, v.choice.px], align: 'start', opacity: 0 },
+        when: [{ state, is, decl: { opacity: 1 } }],
+        phone: { direction: 'row' },
+      },
+      children: [{ id: `${id}g`, kind: 'row', name: 'Disc', slot: {}, style: { base: { width: px(16), height: px(16), align: 'center', justify: 'center', radius: discRadius, bg: c('primary'), border: { width: 1, color: c('primary') } }, phone: { direction: 'row' } }, children: [mark] }],
     }
     const indicator: Node = {
       id: `${id}i`,
@@ -130,6 +129,7 @@ export function questionnaireKit(style: StyleName): BlockDef {
       },
       children: [
         checked,
+        disc,
         indicator,
         {
           id: `${id}l`,
