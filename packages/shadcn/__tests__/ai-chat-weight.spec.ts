@@ -9,8 +9,8 @@ import { openProject } from '@culmjs/tools'
 import { makePlugin } from '../src/index.ts'
 import { buildKit, CULM, REPO } from './fixture.ts'
 
-// shadcn.ai.chat keeps everything shadcn shows and is over core's 16,000 B css ceiling (ruling 2026-12-22): it names the number to set. 31,000 = the thread look on a `culm init` site in Rhea (26,997 B, the largest of the three styles) plus 4,000 for the author's page, rounded up.
-const LIMIT = 31000
+// shadcn.ai.chat keeps everything shadcn shows and is over core's 16,000 B css ceiling (ruling 2026-12-22): it names the number to set. 32,000 = the thread look on a `culm init` site in Rhea (27,290 B, the largest of the three styles) plus 4,000 for the author's page, rounded up.
+const LIMIT = 32000
 const SAYS = `Set limits.css to ${LIMIT} in culm.json`
 
 test('ai chat: the guide, the README and SOURCE.md name the number', async () => {

@@ -37,7 +37,8 @@ export function chatKit(style: StyleName): BlockDef {
   // no label: a labelled shape is an image whose name would join the button's
   arrow.props = { ...arrow.props, label: undefined, stroke: { color: (resetStyle.base as { color?: unknown }).color ?? c('foreground'), width: 2 } } as never
   tip.children![0] = { id: 'reset', kind: 'button', name: 'Reset', slot: {}, props: { label: 'Reset conversation', type: 'button', icon: 'refresh-cw', iconOnly: true, command: 'show-popover', opens: 'tippanel', openOn: 'hover' } as never, style: clear as never, children: [arrow] }
-  tip.children![1].children![0].props = { level: 'p', runs: [{ text: 'Reset conversation' }] } as never
+  // the demo's tooltip says less than the button's name
+  tip.children![1].children![0].props = { level: 'p', runs: [{ text: 'Reset' }] } as never
 
   const header: Node = {
     id: 'header',
@@ -80,13 +81,28 @@ export function chatKit(style: StyleName): BlockDef {
   // a menu item that does nothing as inserted is type button, like every button of an AI element
   const typeButtons = (n: Node): Node => { if (n.kind === 'button' && !n.on) n.props = { ...n.props, type: 'button' } as never; n.children?.forEach(typeButtons); return n }
   const at = anchoredPlace('top', 'start', 4)
+  // each item's icon hangs left of its words, as the menu's check does, and the words start 8 px after it: no shortcut here, so no room is kept for one and a row is one line
+  const withIcons = (panel: Node): Node => {
+    const items = panel.children!.filter((k) => k.children?.some((x) => x.kind === 'button'))
+    ;(['paperclip', 'telescope', 'globe'] as const).forEach((name, i) => {
+      const hit = items[i].children!.find((x) => x.kind === 'button')!
+      const [t, , b, l] = hit.style!.base!.padding as number[]
+      hit.style!.base = { ...hit.style!.base, padding: [t, l, b, l + 24] } as never
+      // core has lucide's globe; the other two are shapes
+      const own: Node = { id: `micon${i + 1}`, kind: 'icon', name: 'Icon', slot: {}, props: { name }, style: { base: { size: 16, width: px(16), minWidth: px(16) } } }
+      const icon = name === 'globe' ? own : lucideShape(own, name)
+      icon.style!.base = { ...icon.style!.base, position: 'absolute', inset: { left: px(l), top: { n: 50, unit: '%' } }, margin: [-8, 0, 0, 0] } as never
+      items[i].children!.unshift(icon)
+    })
+    return panel
+  }
   const menu: Node = {
     id: 'contextmenu',
     kind: 'column',
     name: 'Context menu',
     slot: {},
     style: { base: { width: 'fit', minWidth: 'fit' } },
-    children: [{ ...round('context', 'Add context', 'Add context', 'outline', 'plus'), props: { label: 'Add context', type: 'button', icon: 'plus', iconOnly: true, command: 'toggle-popover', opens: 'contextpanel' } as never, style: { ...round('context', 'x', 'x', 'outline', 'plus').style, ...expandedFill(style), expanded: { ...(expandedFill(style).expanded ?? {}), color: c('foreground') } } as never }, typeButtons(m.panel(ADD, at.base, at.open, true, [], { id: 'contextpanel', width: 176, closes: true }))],
+    children: [{ ...round('context', 'Add context', 'Add context', 'outline', 'plus'), props: { label: 'Add context', type: 'button', icon: 'plus', iconOnly: true, command: 'toggle-popover', opens: 'contextpanel' } as never, style: { ...round('context', 'x', 'x', 'outline', 'plus').style, ...expandedFill(style), expanded: { ...(expandedFill(style).expanded ?? {}), color: c('foreground') } } as never }, withIcons(typeButtons(m.panel(ADD, at.base, at.open, true, [], { id: 'contextpanel', width: 176, closes: true })))],
   }
   const addon: Node = {
     id: 'addon',
@@ -113,7 +129,7 @@ export function chatKit(style: StyleName): BlockDef {
     ;(function setText(n: Node) { if (n.id === 'ucontent') n.props = { ...n.props, runs: [{ text: 'Add a dark mode toggle to the settings page.' }] }; n.children?.forEach(setText) })(user)
     const rows = rowsKit(style)(
       [
-        { t: 'row', icon: 'circle-check', title: 'Thought', open: false, content: [{ t: 'text', text: 'next-themes is already set up, so the toggle only has to call setTheme.' }] },
+        { t: 'row', icon: 'circle-check', title: 'Thought', open: false, content: [{ t: 'text', text: 'I need to know how themes are set up first.' }] },
         { t: 'row', icon: 'terminal', title: 'Ran rg -l ThemeProvider app', open: false, content: [{ t: 'code', lines: ['app/layout.tsx'] }] },
       ],
       { gap: 8 },
@@ -164,7 +180,7 @@ export function chatKit(style: StyleName): BlockDef {
     name: 'Chat',
     category: 'content',
     guide:
-      'A chat frame, 800 px tall: a header (title, subtitle, reset button), the thread and a message form with an add-context menu and a send button. Looks: empty (as the docs load it) and thread (a conversation in a column that scrolls, newest last). Sends nothing as inserted (every button is type button): connect the form as the login screens are. No message-scroller: the thread does not follow a growing reply. Set limits.css to 31000 in culm.json.',
+      'A chat frame, 800 px tall: a header (title, subtitle, reset button), the thread and a message form with an add-context menu and a send button. Looks: empty (as the docs load it) and thread (a conversation in a column that scrolls, newest last). Sends nothing as inserted (every button is type button): connect the form as the login screens are. No message-scroller: the thread does not follow a growing reply. Set limits.css to 32000 in culm.json.',
     looks,
     settings: [
       word_('title', 'Title', 'title.props.runs'),
