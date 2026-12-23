@@ -404,7 +404,7 @@ export const sidebar13: Entry = { note: `sidebar-13: the closed page: a button "
 export const sidebar13Open: Entry = { note: `sidebar-13 with the dialog open (the page opens it at load): DialogContent overflow-hidden p-0 md:max-h-[500px] md:max-w-[700px] lg:max-w-[800px] holding sr-only title and description and a SidebarProvider (items-start): a Sidebar collapsible="none" (hidden below md) with twelve links (Messages & media is the open page), and a main of 480px with a header (breadcrumb Settings / Messages & media) and ten placeholder boxes in a column that scrolls. The trigger under the overlay, then the overlay, then the content (R7: static markup with the open attributes).\n     Children of the column: 1 the trigger.`, from: from('blocks/sidebar-13'), source: 'sidebar', css: 'sidebar-utilities.css', page: s13(true) }
 
 // ---------- sidebar-08's open menus (nav-user.tsx and nav-projects.tsx): the DropdownMenuContent alone, as the style draws it ----------
-const menu08 = (user: boolean): Entry['page'] => (of, head, style) => {
+const menu08 = (user: boolean, width = 224, share: LucideName = 'share'): Entry['page'] => (of, head, style) => {
   const m = of('dropdown-menu')
   const av = of('avatar')
   const row = (name: LucideName, t: string, muted = false) => `<div role="menuitem" data-slot="dropdown-menu-item" tabindex="-1" class="${m.slot('dropdown-menu-item')}">${icon(name, muted ? 'text-muted-foreground' : '')}${user ? t : `<span>${t}</span>`}</div>`
@@ -413,13 +413,17 @@ const menu08 = (user: boolean): Entry['page'] => (of, head, style) => {
   const avatar = `<span data-slot="avatar" class="${of('sidebar').merge(av.slot('avatar'), 'h-8 w-8 rounded-lg')}"><span data-slot="avatar-fallback" class="${of('sidebar').merge(av.slot('avatar-fallback'), 'rounded-lg')}">CN</span></span>`
   const rows = user
     ? `<div data-slot="dropdown-menu-label" class="${of('sidebar').merge(m.slot('dropdown-menu-label'), 'p-0 font-normal')}"><div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">${avatar}<div class="grid flex-1 text-left text-sm leading-tight"><span class="truncate font-medium">shadcn</span><span class="truncate text-xs">m@example.com</span></div></div></div>${sep}${group(row('sparkles', 'Upgrade to Pro'))}${sep}${group(row('badge-check', 'Account') + row('credit-card', 'Billing') + row('bell', 'Notifications'))}${sep}${row('log-out', 'Log out')}`
-    : `${row('folder', 'View Project', true)}${row('share', 'Share Project', true)}${sep}${row('trash-2', 'Delete Project', true)}`
+    : `${row('folder', 'View Project', true)}${row(share, 'Share Project', true)}${sep}${row('trash-2', 'Delete Project', true)}`
   // the menu is as wide as the trigger (224 px: the inset sidebar's 256 less the container's and the footer's padding) with a minimum of 14rem, 12rem for a project's menu
   const cls = of('sidebar').merge(m.slot('dropdown-menu-content'), user ? 'min-w-56 rounded-lg' : 'w-48')
-  return `${head}\n<main>\n  <div class="flex flex-col">\n    <div class="relative p-6"><div role="menu" data-slot="dropdown-menu-content" data-${style === 'new-york' ? 'state="open"' : 'open'} tabindex="-1" class="${cls}" style="${user ? 'width:224px' : ''}">${rows}</div></div>\n  </div>\n</main>\n`
+  return `${head}\n<main>\n  <div class="flex flex-col">\n    <div class="relative p-6"><div role="menu" data-slot="dropdown-menu-content" data-${style === 'new-york' ? 'state="open"' : 'open'} tabindex="-1" class="${cls}" style="${user ? `width:${width}px` : ''}">${rows}</div></div>\n  </div>\n</main>\n`
 }
 export const sidebar08UserMenu: Entry = { note: `sidebar-08's user menu open (nav-user.tsx): DropdownMenuContent w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg (the trigger is 224 px wide in the inset variant: width:224px here) holding a label (avatar, name and email), Upgrade to Pro, Account, Billing, Notifications and Log out between separators.\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-08'), source: 'sidebar', css: 'sidebar-utilities.css', page: menu08(true) }
 export const sidebar08ProjectMenu: Entry = { note: `sidebar-08's project menu open (nav-projects.tsx): DropdownMenuContent w-48 (the style's own radius) holding View Project, Share Project, a separator and Delete Project, their icons muted.\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-08'), source: 'sidebar', css: 'sidebar-utilities.css', page: menu08(false) }
+
+// sidebar-07's user menu is sidebar-08's (nav-user.tsx) as wide as its own trigger (239 px); its project menu shares with lucide's `forward`
+export const sidebar07UserMenu: Entry = { note: `sidebar-07's user menu open (nav-user.tsx): DropdownMenuContent w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg (the trigger is 239 px wide: width:239px here).\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-07'), source: 'sidebar', css: 'sidebar-utilities.css', page: menu08(true, 239) }
+export const sidebar07ProjectMenu: Entry = { note: `sidebar-07's project menu open (nav-projects.tsx): DropdownMenuContent w-48 holding View Project, Share Project (lucide's forward), a separator and Delete Project, their icons muted.\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-07'), source: 'sidebar', css: 'sidebar-utilities.css', page: menu08(false, 224, 'forward') }
 
 // ---------- sidebar-07's team menu (team-switcher.tsx): the DropdownMenuContent alone, as the style draws it ----------
 const menu07Team: Entry['page'] = (of, head, style) => {
@@ -477,6 +481,8 @@ export const SIDEBAR_PAGES: Record<string, Entry> = {
   'sidebar-08': sidebar08,
   'sidebar-08-collapsed': sidebar08Collapsed,
   'sidebar-07-team-menu': sidebar07TeamMenu,
+  'sidebar-07-user-menu': sidebar07UserMenu,
+  'sidebar-07-project-menu': sidebar07ProjectMenu,
   'sidebar-08-user-menu': sidebar08UserMenu,
   'sidebar-08-project-menu': sidebar08ProjectMenu,
 }
