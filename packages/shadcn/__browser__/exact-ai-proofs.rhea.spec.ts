@@ -87,7 +87,7 @@ cellSuite('rhea', {
     { name: 'test results, run, one text node', block: 'shadcn.ai.test-results', look: 'run' },
     { name: 'test results, suites, one text node', block: 'shadcn.ai.test-results', look: 'suites' },
   ],
-  gap: (name, c) => (c.width === 390 ? (name.includes('suites') ? 9999 : 999999) : undefined),
+  gap: (name, c) => (c.width === 390 ? (name.includes('suites') ? 9999 : 999999) : name.includes('suites') ? 155 : 158),
 })
 // ... and with the icons hidden on both pages too (the flask, file, check, cross and dashed circle are filled outlines of lucide's strokes, gap ai-icon-set)
 cellSuite('rhea', {
@@ -100,7 +100,7 @@ cellSuite('rhea', {
     { name: 'test results, run, one text node, no icons', block: 'shadcn.ai.test-results', look: 'run' },
     { name: 'test results, suites, one text node, no icons', block: 'shadcn.ai.test-results', look: 'suites' },
   ],
-  gap: (name, c) => (c.width === 390 ? (name.includes('suites') ? 9999 : 999999) : undefined),
+  gap: (name, c) => (c.width === 390 ? (name.includes('suites') ? 9999 : 999999) : name.includes('suites') ? undefined : 46),
 })
 // ... and with the reference's code block not wrapped (`white-space: pre`, as the kit's pre is: gap ai-code-wrap): the run is 0 px over at 1280 and 834 px; at 390 px 435 (light) and 3,073 (dark) stay (the title's ellipsis cuts earlier than shadcn's, the known ai-ellipsis difference, and the wrapped box's scrollbar).
 cellSuite('rhea', {
@@ -123,19 +123,32 @@ for (const [tag, extra] of [['one text node', ''], ['one text node, no icons', '
     culmCss: NO_MOTION + HELD + extra.replace('[data-slot=trace-description]{font-variant-numeric:normal!important}', ''),
     height: 2400,
     cells: ['run', 'run-open', 'running', 'details'].map((look) => ({ name: `subagent, ${look}, ${tag}`, block: 'shadcn.ai.subagent', look })),
-    gap: (_n, c) => (c.width === 390 ? 999999 : undefined),
+    // the details: 142 px with the titles merged, 103 without the icons too, 0 without tabular-nums too
+    gap: (n, c) => (c.width === 390 ? 999999 : n.startsWith('subagent, details') ? (tag === 'one text node' ? 142 : tag.endsWith('no icons') ? 103 : undefined) : undefined),
   })
 
 // chat: the empty frame is 96 to 99 px over from its icons alone (the message circle stroked with butt caps, refresh-cw for rotate-cw: gap ai-icon-set): with every icon hidden on both pages it is 0 px over.
-// The thread also differs by the inline code's padding, which a run cannot take (gap ai-chat-markdown): removed on the reference, with shiki's colours (gap code-block-syntax). What stays is measured, not proved.
-cellSuite('rhea', {
-  css: ['attachment-utilities.css'],
-  page: 'ai-chat',
-  refCss: NO_MOTION + 'svg{visibility:hidden!important}main p code,main li code{padding:0!important}[data-slot=code-block-code] span{color:inherit!important}',
-  culmCss: NO_MOTION + 'svg{visibility:hidden!important}',
-  height: 2400,
-  cells: [
-    { name: 'chat, empty, no icons', block: 'shadcn.ai.chat', look: 'empty' },
-    { name: 'chat, thread, no icons, inline code without padding', block: 'shadcn.ai.chat', look: 'thread' },
-  ],
-})
+// chat thread, cause by cause (pins at 1280 px of 13,944 with everything on the page):
+// 1. icons hidden on both pages: 13,915 (the icons are about 29 px of the pin).
+// 2. plus the inline code's padding and shiki's colours off on the reference (a run takes no padding: gap ai-chat-markdown), and shiki's one span per token merged (ai-chat-merged.html, gap ai-split-text): 0 px at 1280 and 834 px, so the padding is about 13,750 px of the pin and the split runs 162.
+// 3. at 390 px 4,815 stay, the wrapped list lines: shadcn's `list-inside` puts them under the disc and the kit's row hangs them. With the reference's list outside (20 px in) 463 to 498 stay: the discs this stand-in moves, the code box's bottom edge (same 82.75 px height on both pages, one pixel row apart) and the fade over the cut word (measured, not proved).
+const ICONS = 'svg{visibility:hidden!important}'
+const PADDING = 'main p code,main li code{padding:0!important}[data-slot=code-block-code] span{color:inherit!important}'
+const LIST = 'main ul{list-style-position:outside!important;padding-left:20px!important}'
+for (const [tag, page, extra, gap] of [
+  ['no icons', 'ai-chat', '', (w: number) => (w === 390 ? 14429 : 13915)],
+  ['no icons, no code padding, one text node', 'ai-chat-merged', PADDING, (w: number) => (w === 390 ? 4815 : undefined)],
+  ['no icons, no code padding, one text node, list outside', 'ai-chat-merged', PADDING + LIST, (w: number) => (w === 390 ? 498 : 84)],
+] as const)
+  cellSuite('rhea', {
+    css: ['attachment-utilities.css'],
+    page,
+    refCss: NO_MOTION + ICONS + extra,
+    culmCss: NO_MOTION + ICONS,
+    height: 2400,
+    cells: [
+      { name: `chat, empty, ${tag}`, block: 'shadcn.ai.chat', look: 'empty' },
+      { name: `chat, thread, ${tag}`, block: 'shadcn.ai.chat', look: 'thread' },
+    ],
+    gap: (name, c) => (name.startsWith('chat, thread') ? gap(c.width) : undefined),
+  })
