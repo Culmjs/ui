@@ -45,6 +45,8 @@ test('right to left: a cartesian chart is as right as left to right (it stays le
       await new Promise((r) => setTimeout(r, 200))
       await page.eval('document.getAnimations().forEach((a) => a.finish())')
       for (const m of problems(k, JSON.parse(await page.eval<string>(PROBE(k))))) wrong.push(`${name} ${w}px rtl: ${m}`)
+      // nor does the screen reader's 1 px table widen the page when the direction turns
+      if (await page.eval<boolean>('document.documentElement.scrollWidth > innerWidth')) wrong.push(`${name} ${w}px rtl: the page scrolls sideways`)
     }
   } finally {
     await page.close()

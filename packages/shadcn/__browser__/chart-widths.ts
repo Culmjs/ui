@@ -57,7 +57,7 @@ export const PROBE = (k: Kind) => `(() => {
   const cl = cr.left + 25, cw = cr.width - 50
   const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 }
   const rectOf = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom } }
-  const labels = [...card.querySelectorAll('*')].filter((e) => e.children.length === 0 && k.labels.includes(e.textContent.trim()) && !e.closest('details') && vis(e))
+  const labels = [...card.querySelectorAll('*')].filter((e) => e.children.length === 0 && k.labels.includes(e.textContent.trim()) && !e.closest('details, table') && vis(e)) // the data table is a clipped 1 px box for a screen reader: its cells have boxes and are not drawn
   const eff = (e) => parseFloat(getComputedStyle(e).fontSize) * (e instanceof SVGElement ? e.getScreenCTM().a : 1)
   const out = { cl, cw, ct: cr.top, labels: labels.map((e) => { const r = e.getBoundingClientRect(); return { text: e.textContent.trim(), cx: (r.left + r.right) / 2, size: eff(e), l: r.left, r: r.right } }) }
   // clipping: every drawn part must be inside each ancestor that clips
