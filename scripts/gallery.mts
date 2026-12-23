@@ -203,6 +203,7 @@ for (const b of [...cells.keys()].sort()) {
   const chunks: Cell[][] = [[]]
   let used = 0
   for (const cell of cells.get(b)!) {
+    if (b === 'shadcn.accordion') cell.c = { group: `g${cell.c.id}`, ...cell.c } // one group per sample, or opening one closes the others (after the label is made)
     const z = size(cell.c) + (cell.before ? size(cell.before) : 0)
     if (used + z > 1800) (chunks.push([]), (used = 0))
     chunks[chunks.length - 1].push(cell)
