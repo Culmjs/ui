@@ -14,7 +14,7 @@ export type Tip = { label?: string; rows: Row[]; indicator?: 'dot' | 'line' | 'd
 const line = (id: string, words: string, base: Record<string, unknown>): Node => text(id, 'p', words, { size: 12, lineHeight: 1, margin: 0, nowrap: true, ...base })
 
 /** One series' row: `flex w-full gap-2` of an indicator, the name (growing) and the value. A single series with an indicator other than the dot nests the label in the row, as ui/chart.tsx does (`nestLabel`). Flat (no inner row) so that a chart stays under core's 12 levels of nesting. */
-function row(id: string, r: Row, o: { indicator: NonNullable<Tip['indicator']>; nest?: string }): Node {
+function row(id: string, r: Row, o: { indicator: NonNullable<Tip['indicator']>; nest?: string; /** the panel is as wide as its words */ tight?: boolean }): Node {
   const dot = o.indicator === 'dot'
   const mark: Node[] = r.icon ? [iconNode(`${id}m`, r.icon, 10, c('muted-foreground'))] : o.indicator === 'none' ? [] : [{
     id: `${id}m`,
@@ -32,8 +32,9 @@ function row(id: string, r: Row, o: { indicator: NonNullable<Tip['indicator']>; 
     kind: 'row',
     name: 'Row',
     slot: {},
-    style: { base: { width: 'fill', gap: 8, align: dot ? 'center' : o.nest ? 'end' : 'stretch' }, phone: { direction: 'row' } },
-    children: [...mark, name, { id: `${id}n2`, kind: 'box', name: 'Value', slot: {}, style: { base: { width: px(+(7.23 * r.value.length).toFixed(2)) } }, children: [line(`${id}n2t`, r.value, { weight: 500, font: 'sys:mono', color: c('foreground') })] }],
+    // shadcn's row has a gap after the indicator and none between the name and the value (`justify-between`): where the words set the panel's width, the gap is a box of its own (a margin would not follow a right-to-left page)
+    style: { base: { width: 'fill', gap: o.tight ? 0 : 8, align: dot ? 'center' : o.nest ? 'end' : 'stretch' }, phone: { direction: 'row' } },
+    children: [...mark, ...(o.tight && mark.length ? [{ id: `${id}g`, kind: 'box', name: 'Gap', slot: {}, style: { base: { width: px(8), height: px(1) } } } as Node] : []), name, { id: `${id}n2`, kind: 'box', name: 'Value', slot: {}, style: { base: { width: px(+(7.23 * r.value.length).toFixed(2)) } }, children: [line(`${id}n2t`, r.value, { weight: 500, font: 'sys:mono', color: c('foreground') })] }],
   }
 }
 
@@ -77,7 +78,7 @@ const drawnWidth = (t: Tip): number => {
     if (t.format) return t.format.kind === 'total' ? 10 + 8 + sansWidth(r.name) + 8 + 7.23 * (r.value.length + t.format.unit.length) + 2 : Math.max(130, sansWidth(r.name) + 8 + 7.23 * (r.value.length + t.format.unit.length) + 2)
     const mark = r.icon ? 10 : indicator === 'none' ? undefined : indicator === 'dot' ? 10 : indicator === 'line' ? 4 : 3
     const nest = t.rows.length === 1 && indicator !== 'dot' && t.label ? sansWidth(t.label) * 1.03 : 0
-    return (mark === undefined ? 0 : mark + 8) + Math.max(nest, sansWidth(r.name)) + 8 + 7.23 * r.value.length
+    return (mark === undefined ? 0 : mark + 8) + Math.max(nest, sansWidth(r.name)) + 7.23 * r.value.length
   })
   return 22 + Math.max(t.label ? sansWidth(t.label) * 1.03 : 0, ...rows)
 }
@@ -85,6 +86,8 @@ const drawnWidth = (t: Tip): number => {
 const limit = (t: Tip) => Math.max(MAX_WIDTH, t.width ?? 0)
 /** Only words that do not fit stand on two lines (half a px: a text that reaches that far shows nothing). */
 const tooWide = (t: Tip) => drawnWidth(t) > limit(t) + 0.5
+/** Whether the words, not the 128 px minimum, set the width of a panel of the plain rows: under that the value stands apart from the name whatever the gap. */
+const tight = (t: Tip) => !t.format && drawnWidth(t) + 8 > 128
 /** A row of a panel that is too wide for one line: the indicator, and the name over the value in one text that wraps. */
 function stacked(id: string, r: Row, value: string): Node {
   return {
@@ -130,7 +133,7 @@ export function panel(id: string, tip: Tip): Node {
       ? formatted(id, tip)
       : [
           ...(tip.label && !nest ? [line(`${id}t`, tip.label, { weight: 500, lineHeight: 16 / 12 })] : []),
-          ...tip.rows.map((r, i) => row(`${id}r${i}`, r, { indicator, ...(nest ? { nest: tip.label } : {}) })),
+          ...tip.rows.map((r, i) => row(`${id}r${i}`, r, { indicator, ...(nest ? { nest: tip.label } : {}), ...(tight(tip) ? { tight: true } : {}) })),
         ],
   }
 }
@@ -145,7 +148,7 @@ const contentWidth = (t: Tip): number => {
   return Math.ceil(20 + Math.max(label, ...rows) + 4)
 }
 // the estimate is generous: it never passes the panel's limit, and never falls short of the drawn words
-export const panelWidth = (t: Tip): number => (tooWide(t) ? t.width ?? MAX_WIDTH : Math.max(Math.min(Math.ceil(drawnWidth(t)), limit(t)), Math.min(textWidth(t), limit(t))))
+export const panelWidth = (t: Tip): number => (tooWide(t) ? t.width ?? MAX_WIDTH : tight(t) ? Math.max(128, Math.ceil(drawnWidth(t))) : Math.max(Math.min(Math.ceil(drawnWidth(t)), limit(t)), Math.min(textWidth(t), limit(t))))
 type Spot = { top: [number, number]; /** px x of the unturned panel from `left` */ dx: (wide: boolean) => number; left: (wide: boolean) => ReturnType<typeof pct> }
 /** A panel's position as a style: the phone's, the wide design's, and the width at which it stops turning left. `top` is its own `top` (fractional y is a `move`). */
 function turning(spot: Spot, f: number, w: number, tipW: number | undefined, pl: Place): { base: Record<string, unknown>; atWidth: { min: number; decl: Record<string, unknown> }[] } {

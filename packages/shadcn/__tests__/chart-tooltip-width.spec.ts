@@ -14,12 +14,13 @@ test('a name that fits stays on one line, as shadcn draws it', () => {
     assert.ok(!stacks(t), `${name} ${value}`)
     assert.ok(panelWidth(t) >= 128 && panelWidth(t) <= 160, `${name} ${value}: ${panelWidth(t)}`)
   }
+  assert.ok(!stacks(two('New Members', '1,234')), 'shadcn draws it 157 px wide: no gap between the name and the value')
   for (const name of ['Weekly Mail', 'Mobile Apps', 'Direct Traffic', 'Page Visitors']) assert.ok(!stacks(advanced(name)), name)
 })
 
 // gap chart-tooltip-long-names: shadcn's panel grows with a long name; the kit's holds 160 px (or the demo's width), so that it stays inside a phone's card
 test('a name really wider than the panel stands over its value', () => {
-  for (const t of [two('New Members', '1,234'), two('WWWWWWWWWWWW', '5'), two('Returning customers total', '1234567'), two('東京都の新規顧客の合計数です', '5'), advanced('Morning cross country running'), advanced('WWWWWWWWWWWW')]) {
+  for (const t of [two('Returning Visitors', '1,234'), two('WWWWWWWWWWWW', '5'), two('Returning customers total', '1234567'), two('東京都の新規顧客の合計数です', '5'), advanced('Morning cross country running'), advanced('WWWWWWWWWWWW')]) {
     assert.ok(stacks(t), t.rows[0].name)
     assert.equal(panelWidth(t), t.width ?? 160)
   }
