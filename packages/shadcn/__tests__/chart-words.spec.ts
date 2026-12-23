@@ -2,6 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { applySetting, createRegistry, insertBlock, readSettings, type Node } from '@culmjs/core'
+import { LUCIDE } from '../src/blocks/icon-shape.ts'
 import ui from '../src/index.ts'
 import { boundsOf, ROWS } from '../src/blocks/chart-rows.ts'
 
@@ -62,6 +63,15 @@ test('footer: each line and the arrow are settings; an empty line is no row; the
   n = step(n, 'trend', 'down')
   assert.match(w(n), /Revenue is down 3%/)
   assert.ok(words(n).includes('Trending down'))
+  // the arrow drawn is the one that falls, not only named so
+  const arrow = (x: Node) => JSON.stringify(x.children!.find((c) => c.id.endsWith('foot'))!.children![0].children![1].props)
+  assert.ok(arrow(n).includes(LUCIDE['trending-down'].d) && !arrow(n).includes(LUCIDE['trending-up'].d), 'the down arrow')
+  assert.ok(arrow(r.root).includes(LUCIDE['trending-up'].d), 'the demo\'s up arrow')
+  // emptying the first line keeps the arrow for when its words come back
+  const back = step(step(n, 'footer1', ''), 'footer1', 'Again')
+  assert.equal(readSettings(registry, back).trend, 'down')
+  assert.ok(arrow(back).includes(LUCIDE['trending-down'].d))
+  assert.equal(readSettings(registry, step(n, 'footer1', '')).trend, 'down', 'and reads it meanwhile')
   n = step(n, 'footer2', '')
   assert.equal(n.children!.find((c) => c.id.endsWith('foot'))!.children!.length, 1, 'an empty line removes its row')
   n = step(n, 'footer1', '')

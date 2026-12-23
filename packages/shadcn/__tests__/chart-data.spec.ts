@@ -146,6 +146,17 @@ test('a sheet with two readings is refused with its line, and following the advi
   for (const [sheet, refused, advised] of SHEETS) { why(sheet, refused); ok(advised) }
 })
 
+test('one row of a one-series chart with a split thousand is refused; with two series named it is two cells; a quoted cell with a line break says so', () => {
+  for (const sheet of ['Jan,950,000', 'Jan,1,200', 'Jan,950,100']) {
+    const one = read(sheet, B, ['Desktop'])
+    assert.ok(!one.ok && /split at its comma/.test(one.error), `${sheet}: ${one.ok ? 'accepted' : one.error}`)
+    assert.ok(read(sheet, B, ['Desktop', 'Mobile']).ok, sheet)
+  }
+  for (const sheet of ['Jan,950000', 'Jan,5,12', 'Month,Cost,Fee\nJan,1,200']) assert.ok(read(sheet, B, ['Desktop']).ok, sheet)
+  why('Jan,"1\n200"\nFeb,5', /line 1 opens a quote.*line break/i)
+  why('Jan,5\n"Feb\nMar",6', /line 2 opens a quote.*line break/i)
+})
+
 test('what is stored is read again without a doubt, by the data setting too', () => {
   for (const [text, values] of [['A;1,2345\nB;2', [[1.2345, 2]]], ['A\t1.2340\nB\t2', [[1.234, 2]]], ['Jan,1950.0,2010\nFeb,1,2', [[1950, 1], [2010, 2]]], ['Jan,5,120.0\nFeb,7,130', [[5, 7], [120, 130]]]] as const) {
     const r = read(text)

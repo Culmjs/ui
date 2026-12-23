@@ -94,6 +94,7 @@ for (const { row, id, b } of BLOCKS.filter((x) => !process.env.ONLY || x.id.incl
         const negative = d?.values.flat().some((v) => v < 0) && !b.signed
         const allZero = b.positive && d && !d.values[0].some((v) => v > 0)
         if (row.name === 'chart-area-interactive' && /is not a date|date order|last 7 days/.test(out.refused)) continue // it takes days only (chart-words.spec)
+        if (row.names.length === 1 && /^1 rows x 2 series$/.test(set.name) && /split at its comma/.test(out.refused)) continue // one row of a one-series chart: "40,111" may be 40111 (chart-data.spec)
         if (inRows && inSeries && !negative && !allZero) assert.match(out.refused, /too much for this chart/, `${where}: refused without a reason of size: ${out.refused}`)
         else assert.match(out.refused, /rows|series|under 0|nothing to share|\bline \d|no data/i, `${where}: ${out.refused}`) // the area card: days only
         continue

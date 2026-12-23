@@ -72,8 +72,8 @@ const labelKind = (t: string): string | undefined => {
 }
 
 /** A cell of a line: split at `sep`, outside double quotes (`""` is a quote inside). */
-export function cellsOf(line: string, sep: string): { text: string; quoted: boolean }[] {
-  const out: { text: string; quoted: boolean }[] = []
+export function cellsOf(line: string, sep: string): { text: string; quoted: boolean; /** the line ends inside quotes */ open?: boolean }[] {
+  const out: { text: string; quoted: boolean; open?: boolean }[] = []
   let cur = ''
   let quoted = false
   let inQ = false
@@ -83,7 +83,7 @@ export function cellsOf(line: string, sep: string): { text: string; quoted: bool
       if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++ } else inQ = false } else cur += ch
     } else if (ch === '"' && cur.trim() === '') { inQ = true; quoted = true; cur = '' } else if (ch === sep) { out.push({ text: cur, quoted }); cur = ''; quoted = false } else cur += ch
   }
-  out.push({ text: cur, quoted })
+  out.push({ text: cur, quoted, ...(inQ ? { open: true } : {}) })
   return out
 }
 /** The names of a `names` setting: tabs, semicolons or commas, a name with the separator in quotes. */
@@ -158,7 +158,7 @@ export function readNumber(raw: string, ctx: Ctx = {}): { v: number } | { why: s
   return { v }
 }
 
-type Cell = { text: string; quoted: boolean }
+type Cell = { text: string; quoted: boolean; open?: boolean }
 const stripEnd = (cs: Cell[]) => { const o = cs.slice(); while (o.length > 1 && o[o.length - 1].text.trim() === '') o.pop(); return o }
 const noQuotes = (line: string) => line.replace(/"(?:[^"]|"")*"/g, '')
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
@@ -186,6 +186,8 @@ export function readData(text: string, b: Bounds, names: string[], headless = fa
   const counts = (sep: string) => lines.map((l) => stripEnd(cellsOf(l.raw, sep)).length)
   const sep = SEPS.find((s) => probe.some((p) => p.includes(s)) && new Set(counts(s)).size === 1 && counts(s)[0] > 1) ?? SEPS.find((s) => probe.some((p) => p.includes(s))) ?? ','
   const table = lines.map((l) => ({ n: l.n, cells: cellsOf(l.raw, sep) }))
+  const open = table.find((l) => l.cells[l.cells.length - 1].open)
+  if (open) return bad(`Line ${open.n} opens a quote that does not close on that line: a cell cannot hold a line break. Put the whole row on one line.`)
   // a first line is the series' names only when it cannot be anything else
   let head: typeof table[number] | undefined
   const first = stripEnd(table[0].cells)
@@ -227,10 +229,10 @@ export function readData(text: string, b: Bounds, names: string[], headless = fa
     }
     labels.push(lone ? String(i + 1) : cut(clean(cs[0].text), MAX_LABEL) || String(i + 1))
   }
-  // a thousand split at its comma ("1,200" in a comma sheet is two cells), where nothing names the series
+  // a thousand split at its comma ("1,200" in a comma sheet is two cells), where nothing names the series. One row has no second row to compare: a chart of one series takes three more digits for the rest of the number
   if (!head && !headless && sep === ',') {
     const cells = rows.map((r) => stripEnd(r.cells).slice(1).map((c) => c.text.trim()))
-    const k = splitColumns(cells)[0]
+    const k = rows.length === 1 && names.length === 1 && width === 2 && /^\d{1,3}$/.test(cells[0][0]) && /^\d{3}$/.test(cells[0][1]) ? 0 : splitColumns(cells)[0]
     if (k !== undefined) return bad(`Columns ${k + 2} and ${k + 3} look like one number split at its comma (${cells[0][k]},${cells[0][k + 1]} is ${cells[0][k]}${cells[0][k + 1]}?). If so, write it without the comma or in quotes; if they are two series, name them: add a first line of words.`)
   }
   if (width < b.series[0] || width > b.series[1]) {

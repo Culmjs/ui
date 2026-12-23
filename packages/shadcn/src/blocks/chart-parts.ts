@@ -98,6 +98,7 @@ export function footNode(f: { line1?: string; line2?: string; trend: Trend }, o:
     kind: 'column',
     name: 'Footer',
     slot: o.centred ? { align: 'center' } : {},
+    ...(f.line1 === undefined && f.trend !== 'none' ? { name: `Footer, arrow ${f.trend}` } : {}), // the arrow is the first line's: with that line emptied it is kept here, for when the words come back
     style: { base: { gap: 8, ...(o.footPad ? { padding: [o.footPad, 0, 0, 0] as [number, number, number, number] } : {}), ...(o.centred ? { align: 'center' as const } : {}) } },
     children: [...(f.line1 !== undefined ? [line('l1', f.line1, false, true)] : []), ...(f.line2 !== undefined ? [line('l2', f.line2, true, false)] : [])],
   }
@@ -107,7 +108,8 @@ export function footOf(root: Node): { line1?: string; line2?: string; trend: Tre
   const foot = root.children?.find((n) => has(n, 'foot'))
   const w = (id: string) => { const n = foot?.children?.flatMap((l) => l.children ?? []).find((x) => has(x, id)); return n ? ((n.props as { runs?: { text?: string }[] }).runs ?? []).map((r) => r.text ?? '').join('') : undefined }
   const icon = foot?.children?.flatMap((l) => l.children ?? []).find((x) => has(x, 'trend'))
-  return { line1: w('l1t'), line2: w('l2t'), trend: icon ? ((icon.props as { label?: string }).label === 'Trending down' ? 'down' : 'up') : 'none' }
+  const kept = /arrow (up|down)$/.exec(foot?.name ?? '')?.[1] as 'up' | 'down' | undefined
+  return { line1: w('l1t'), line2: w('l2t'), trend: icon ? ((icon.props as { label?: string }).label === 'Trending down' ? 'down' : 'up') : kept ?? 'none' }
 }
 
 /** The New York card around a chart: CardHeader, CardContent, CardFooter, as card.ts draws them (the card's 24 px padding and gap; `items-start` footer rows of text-sm). `content` is the chart's own node(s). */
