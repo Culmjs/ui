@@ -1,3 +1,4 @@
+import type { State } from '@culmjs/ui-base'
 import { cellSuite } from './exact-n5.ts'
 import { CELLS } from './ai-cells.ts'
 
@@ -10,6 +11,8 @@ const base = { css: ['attachment-utilities.css'], refCss: NO_MOTION, culmCss: NO
 const PINS: Record<string, Partial<Record<number, number>>> = {
   // chat: the empty frame's icons (ai-icon-set); the thread's inline code without padding (ai-chat-markdown)
   'chat, empty|rest': { 1280: 81, 834: 81, 390: 81 },
+  'chat, empty|hover': { 1280: 81, 834: 81, 390: 81 },
+  'chat, empty|focus-visible': { 1280: 81, 834: 81, 390: 81 },
   'chat, thread|rest': { 1280: 12747, 834: 12747, 390: 13540 },
   'chain of thought, open|rest': { 1280: 26, 834: 26, 390: 22 },
   'plan, done|focus-visible': { 1280: 286, 834: 286, 390: 286 },
@@ -17,6 +20,16 @@ const PINS: Record<string, Partial<Record<number, number>>> = {
   'plan, done|rest': { 1280: 283, 834: 283, 390: 283 },
   'plan, in progress|rest': { 1280: 564, 834: 564, 390: 562 },
   'queue, completed|rest': { 1280: 11, 834: 11, 390: 11 },
+  'queue, completed|focus-visible': { 1280: 11, 834: 11, 390: 11 },
+  'queue, completed|hover': { 1280: 14, 834: 14, 390: 14 },
+  'terminal, runs|focus-visible': { 1280: 373, 834: 373, 390: 126024 },
+  'terminal, runs|hover': { 1280: 373, 834: 373, 390: 126024 },
+  'stack trace, reset|focus-visible': { 1280: 116, 834: 116, 390: 137 },
+  'stack trace, reset|hover': { 1280: 116, 834: 116, 390: 137 },
+  'test results, run|focus-visible': { 1280: 203, 834: 203, 390: 101244 },
+  'test results, run|hover': { 1280: 201, 834: 201, 390: 101244 },
+  'subagent, run|focus-visible': { 1280: 264, 834: 264, 390: 388 },
+  'subagent, run|hover': { 1280: 268, 834: 268, 390: 392 },
   'stack trace, invoice open|rest': { 1280: 102, 834: 102, 390: 96642 },
   'stack trace, invoice|rest': { 1280: 102, 834: 102, 390: 56994 },
   'stack trace, reset open|rest': { 1280: 190, 834: 190, 390: 174168 },
@@ -48,11 +61,15 @@ const TODOS = [
   'gap ai-split-text, ai-icon-set and tabular-nums (subagent): the run is 264 px over at 1280 from React\'s split title (merged: 0 px over), the details 142 from the "48s" (`tabular-nums`) and the check icons (without both: 0 px over; exact-ai-proofs.rhea.spec.ts). At 390 px the run open is 178,416 px over from the wrapped code (ai-code-wrap) and the running and details cells from the title\'s ellipsis, which cuts a few characters earlier than shadcn\'s',
 ]
 let first = true
+const HOVERED = ['ai-queue', 'ai-chain-of-thought', 'ai-terminal', 'ai-stack-trace', 'ai-test-results', 'ai-subagent', 'ai-chat']
 // subagent's third cell spins its icon and shimmers its title: both are held at their first frame
 // (paused 4 s in, a whole number of turns of the 1 s spin and of the 2 s shimmer, and past the 200 ms fade of the content that opens on load)
 const HELD = 'main > div > :nth-child(3) *{animation-play-state:paused!important;animation-delay:-4s!important}'
 for (const [page, cells] of Object.entries(CELLS)) {
   const held = page === 'ai-subagent' ? { refCss: NO_MOTION + HELD, culmCss: NO_MOTION + HELD } : {}
-  cellSuite('rhea', { ...base, ...held, gap, page, cells, todos: first ? TODOS : [] })
+  // hover and focus on the first row of each element whose cells here only had rest (plan and task have theirs in ai-cells.ts)
+  const states = HOVERED.includes(page) ? cells.map((c, i) => (i === 0 ? { ...c, states: ['rest', 'hover', 'focus-visible'] as State[], // the chat: the Add context button (the reset button opens its tooltip in the kit, which a static reference cannot)
+    part: page === 'ai-chat' ? 'form button' : 'button, a' } : c)) : cells
+  cellSuite('rhea', { ...base, ...held, gap, page, cells: states, todos: first ? TODOS : [] })
   first = false
 }
