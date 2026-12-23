@@ -940,6 +940,84 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.menubar | filetrigger | allowed | 39 x 28 px |
 | tap-target | shadcn.navigation-menu | docs | allowed | 133 x 36 px |
 | tap-target | shadcn.navigation-menu | trigger | allowed | 148 x 36 px |
+| tap-target | shadcn.ai.file-tree | r1 | allowed | 358 x 32 px |
+| tap-target | shadcn.ai.file-tree | r2 | allowed | 342 x 32 px |
+| tap-target | shadcn.ai.file-tree | r3 | allowed | 342 x 32 px |
+| tap-target | shadcn.ai.file-tree | r4 | allowed | 358 x 32 px |
+| tap-target | shadcn.ai.file-tree | r5 | allowed | 342 x 32 px |
+| tap-target | shadcn.ai.file-tree | r6 | allowed | 326 x 32 px |
+| tap-target | shadcn.ai.file-tree | r7 | allowed | 342 x 32 px |
+| tap-target | shadcn.ai.context | trigger | allowed | 102 x 32 px |
+| tap-target | shadcn.ai.inline-citation | trigger | allowed | 73 x 24 px |
+| stretched-button | shadcn.ai.file-tree | r1 | allowed | 802 px wide (the full-width row) |
+| stretched-button | shadcn.ai.file-tree | r2 | allowed | 786 px wide (the full-width row) |
+| stretched-button | shadcn.ai.file-tree | r3 | allowed | 786 px wide (the full-width row) |
+| stretched-button | shadcn.ai.file-tree | r4 | allowed | 802 px wide (the full-width row) |
+| stretched-button | shadcn.ai.file-tree | r5 | allowed | 786 px wide (the full-width row) |
+| stretched-button | shadcn.ai.file-tree | r6 | allowed | 770 px wide (the full-width row) |
+| stretched-button | shadcn.ai.file-tree | r7 | allowed | 786 px wide (the full-width row) |
+| contrast | shadcn.ai.subagent | r1description | gap contrast-pending-step | 2.6:1 |
+| tap-target | shadcn.ai.test-results | r1trigger | gap tap-floor | 170 x 20 px |
+| tap-target | shadcn.ai.test-results | r3trigger | gap tap-floor | 166 x 20 px |
+| tap-target | shadcn.ai.test-results | r8trigger | gap tap-floor | 249 x 20 px |
+| tap-target | shadcn.ai.test-results | r11trigger | gap tap-floor | 188 x 20 px |
+| tap-target | shadcn.ai.test-results | r14trigger | gap tap-floor | 210 x 20 px |
+| tap-target | shadcn.ai.test-results | r17trigger | gap tap-floor | 189 x 20 px |
+| tap-target | shadcn.ai.subagent | r1trigger | gap tap-floor | 217 x 20 px |
+| tap-target | shadcn.ai.subagent | r3trigger | gap tap-floor | 239 x 20 px |
+| tap-target | shadcn.ai.subagent | r5trigger | gap tap-floor | 330 x 20 px |
+| tap-target | shadcn.ai.subagent | r7trigger | gap tap-floor | 219 x 20 px |
+| overlap | shadcn.ai.test-results | r1line | allowed | 150 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r1trigger | allowed | 150 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r1chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r3line | allowed | 146 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r3trigger | allowed | 146 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r3chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r8line | allowed | 229 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r8trigger | allowed | 229 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r8chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r11line | allowed | 168 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r11trigger | allowed | 168 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r11chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r14line | allowed | 190 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r14trigger | allowed | 190 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r14chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r17line | allowed | 169 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r17trigger | allowed | 169 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.test-results | r17chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.subagent | r1line | allowed | 197 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.subagent | r1trigger | allowed | 197 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.subagent | r1chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.subagent | r3line | allowed | 219 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.subagent | r3trigger | allowed | 219 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.subagent | r3chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.subagent | r5line | allowed | 310 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.subagent | r5trigger | allowed | 310 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.subagent | r5chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.subagent | r7line | allowed | 199 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.subagent | r7trigger | allowed | 199 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.subagent | r7chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
+| contrast | shadcn.ai.chat | knum1 | allowed | 4.3:1 |
+| tap-target | shadcn.ai.model-selector | attach | allowed | 32 x 32 px |
+| tap-target | shadcn.ai.model-selector | modeltrigger | allowed | 92 x 32 px |
+| tap-target | shadcn.ai.model-selector | efforttrigger | allowed | 148 x 32 px |
+| tap-target | shadcn.ai.model-selector | send | allowed | 32 x 32 px |
+| tap-target | shadcn.ai.prompt-input | attach | allowed | 32 x 32 px |
+| tap-target | shadcn.ai.prompt-input | modeltrigger | allowed | 92 x 32 px |
+| tap-target | shadcn.ai.prompt-input | efforttrigger | allowed | 148 x 32 px |
+| tap-target | shadcn.ai.prompt-input | send | allowed | 32 x 32 px |
+| tap-target | shadcn.ai.chat | reset | allowed | 32 x 32 px |
+| tap-target | shadcn.ai.chat | context | allowed | 32 x 32 px |
+| tap-target | shadcn.ai.chat | send | allowed | 32 x 32 px |
+| tap-target | shadcn.ai.chat | r1trigger | gap tap-floor | 98 x 20 px |
+| tap-target | shadcn.ai.chat | r3trigger | gap tap-floor | 230 x 20 px |
+| tap-target | shadcn.ai.chat | kcopy | allowed | 24 x 24 px |
+| overlap | shadcn.ai.chat | r1line | allowed | 78 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.chat | r1trigger | allowed | 78 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.chat | r1chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.chat | r3line | allowed | 210 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.chat | r3trigger | allowed | 210 x 20 px (the transparent trigger over its row) |
+| overlap | shadcn.ai.chat | r3chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
 
 
 ## Gaps
@@ -1071,9 +1149,8 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **tabular-nums.** the questionnaire's progress text is `tabular-nums`; core has no `font-variant-numeric` declaration (the same gap as shadcn.trace's description and `shadcn.ai.reasoning`'s duration: 245 px over, 432 with the focus ring). Not a pixel gap beyond what the exact specs pin; the exact specs of `packages/shadcn/__browser__/exact-n5.ts` carry `test.todo('gap tabular-nums ...')`.
 - **trace-content-slide.** (`shadcn.trace`, `shadcn.ai.reasoning`, `.tool` and `.sources`) shadcn.trace's collapsible content slides its height in 200 ms on Tailwind's default curve cubic-bezier(0.4,0,0.2,1). Core's `details` opening slide cannot draw the row (its summary is text with one trailing icon that turns 180 degrees: no leading 16 px icon, no 90 degree chevron, no description, and `open` styles only the details itself), and a state-hidden node is display: none, which never transitions; so the detail fades in over 200 ms, on core's ease-out (a motion step takes linear, ease-out or expo-out only, written cubic-bezier(.333,.667,.667,1)). Not a pixel gap beyond what the exact specs pin; the exact specs of `packages/shadcn/__browser__/exact-n5.ts` carry `test.todo('gap trace-content-slide ...')`.
 - **ai-split-text.** shadcn's title is three text nodes ("Failed to run", " ", the command: React writes them apart) and Chrome places a split run up to half a pixel off a single run, so the "i" of "--version" in `shadcn.ai.tool`'s open error row is a pixel column off (29 px over). Merging the nodes on the reference takes it to 13 px (`exact-ai-proofs.rhea.spec.ts`); the other 13 are not explained. The same split is most of the plan's description ("4 of 4 done" is four text nodes): with the nodes merged and `tabular-nums` off the plan cells are 11 to 15 px over, the check marks (`ai-icon-set`). This replaces `ai-split-text`, which blamed the chevron: it was the text.
-- **ai-glyph-fallback.** The symbols of a command's output in `shadcn.ai.terminal` (a triangle, check marks, box-drawing characters) come from another fallback font than shadcn's page uses: 373 to 675 px over at 1280 px; the ASCII of the same lines matches. Not proved by removing it.
-- **ai-code-wrap.** At 390 px shadcn wraps a long line of a code block (`data-wrap`, pre-wrap) and the kit's `pre` does not (see `code-block-wrap`): the output boxes of `shadcn.ai.terminal` and `.stack-trace` differ in height there.
-- **ai-code-max-height.** shadcn caps an output at 256 px (`max-h-64`) with a vertical scroll and a scrollbar track; core's overflow is one axis, so `shadcn.ai.terminal` caps a long output with a vertical scroll and no track, and cuts a long line (the failed run is 197 px over at 1280 px: single ASCII characters of one text node a subpixel apart, cause not proved; removing the reference's fade mask, grid or scroll box changes nothing).
+- **ai-code-wrap.** shadcn wraps the lines of its code blocks (`data-wrap`, pre-wrap) and the kit's `pre` does not (see `code-block-wrap`). At 390 px the output boxes of `shadcn.ai.terminal` and `.stack-trace` differ in height. At 1280 px, where the lines fit, `shadcn.ai.terminal` is still 197 to 675 px over from this alone: with the reference's code not wrapped it is 0 to 13 (`exact-ai-proofs.rhea.spec.ts`). The output's symbols are not the cause.
+- **ai-code-max-height.** shadcn caps an output at 256 px (`max-h-64`) with a vertical scroll and a scrollbar track; core's overflow is one axis, so `shadcn.ai.terminal` caps a long output with a vertical scroll and no track, and cuts a long line (at 390 px; what stays in the failed run at 1280 px is `ai-code-wrap`).
 - **ai-icon-set.** (also `shadcn.ai.file-tree`'s file icons: the folded corner, 44 px, proved by hiding every icon on both pages.) Core's icon set has no circle-check and no arrow-up-right: `shadcn.ai.reasoning`'s duration look and `shadcn.ai.sources` draw them as the filled outline of lucide's round-capped stroke (a shape's stroke has butt caps), so the `icon` setting of the duration look does not exist; 213 px over on the sources' arrows, 0 on the check.
 - **ai-inline-flow.** `shadcn.ai.inline-citation` is the chip and its card; shadcn's demo sets chips inside running text. Core's text runs can be links with a background and radius, but a run is not a button and opens no card, and a button cannot sit in a line of text: so the sentence is a text block and the chip a block beside it. Closes when core can place a button inside a text flow. Also (`shadcn.ai.context`): the trigger's two text nodes are `ai-split-text`.
 - **ai-model-filter.** shadcn's old model selector had a search field (a Command); the new one is two plain menus, and its docs say "a menu has no search field", so `shadcn.ai.model-selector` draws none. A filter that narrows the list as the visitor types needs a script and core has no declarative filter of a list of items, so nothing stands in its place and no field is drawn that would look broken. Also: the button's words do not follow the chosen item (a script sets them; set the words with the `model` and `effort` settings), and the effort button's two words (a muted "Effort" and "Medium", a gap of 8) are one label with two typographic spaces between them (`ai-split-text`: 0.01 px in its width, 58 px at 1280). Closes with a filter on a list and a text bound to a state.
@@ -1082,7 +1159,7 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **prompt-can-send.** shadcn's Send button is disabled until the text area holds text (a state of the demo's script); `shadcn.ai.prompt-input` shows it disabled (half opacity) as inserted and the setting `send_state` enables it (and a button that posts must also be `type` submit: the guide says how, as the login screens do). Closes with a state of a form that is on when a field has a value.
 - **ai-chat-css-ceiling.** The chat is over core's 16,000 B of css per page, so a site that uses it moves the ceiling (ruling: the full thread look stays). shadcn.ai.chat: set limits.css to 31000 in culm.json (the thread on a `culm init` site: 25,697 B New York, 25,700 Nova, 26,181 Rhea, plus 4,000 rounded up; `empty` alone is up to 17,870).
 - **ai-chat-scroller.** `shadcn.ai.chat` is a frame of the kit's parts; shadcn.message-scroller is not in the kit. What a static page can do is a column of the messages that scrolls (`overflow scroll-y`, the browser's own scrollbar) with the newest message last: the visitor scrolls it, and an author orders the messages. It cannot keep its place while a reply grows, follow the reply while the visitor stays at the live edge, anchor to the person's turn (`scrollAnchor`), fade the edge (`scroll-fade-b`, a scrollbar gutter) or show the "Scroll to end" button: those are script (scroll position, a resize observer, state). Closes with a declarative scroll anchor (`end`) and a scroll position as a state.
-- **ai-chat-markdown.** The reply of the chat demo is streamed markdown (Streamdown): `shadcn.ai.chat`'s thread look draws it as static text. Inline code is a run with a fill and a 6 px radius and no padding (a run takes none: shadcn's `px-1 py-0.5`), so the text after each code span starts a few px earlier; the list is two rows with a 5 px disc each, and a wrapped line hangs under the text (shadcn's `list-inside` puts it under the disc; 4,800 of the thread's pixels at 390 px); the code line has no syntax colours (`code-block-syntax`: a block's colours are the Look's). The Add context menu's items have no icon (a paperclip, a telescope and a globe: a menu item holds one button and its label), the reset button draws core's refresh-cw where shadcn draws lucide's rotate-cw, and the empty state's dashed message circle is a stroked shape with butt caps (`ai-icon-set`). The pins and what removing the causes leaves are in exact-ai2.rhea.spec.ts and exact-ai-proofs.rhea.spec.ts.
+- **ai-chat-markdown.** The reply of the chat demo is streamed markdown (Streamdown): `shadcn.ai.chat`'s thread look draws it as static text. Inline code is a run with a fill and a 6 px radius and no padding (a run takes none: shadcn's `px-1 py-0.5`), so the text after each code span starts a few px earlier; the list is two rows with a 5 px disc each, and a wrapped line hangs under the text (shadcn's `list-inside` puts it under the disc; 4,800 of the thread's pixels at 390 px: core has no list marker, first-line indent or inline shape, and closes with a marker inside the text's flow); the code line has no syntax colours (`code-block-syntax`: a block's colours are the Look's). The Add context menu's items have no icon (a paperclip, a telescope and a globe: a menu item holds one button and its label), the reset button draws core's refresh-cw where shadcn draws lucide's rotate-cw, and the empty state's dashed message circle is a stroked shape with butt caps (`ai-icon-set`). The pins and what removing the causes leaves are in exact-ai2.rhea.spec.ts and exact-ai-proofs.rhea.spec.ts.
 - **ai-trigger-name.** The name of a row's button or a source's link for a screen reader is its own setting (`rowName`, `summaryName`, `name` to `name3`): a text setting writes runs and core's button label is a plain string, so one setting cannot write the visible title and the name. Edit both when you change a title.
 - **ai-checkpoint-name.** shadcn's Restore button is named "Restore to <label>"; core's button has no aria-label, so its name is its words, "Restore".
 - **ai-live.** Streaming text, the elapsed-time counter, a row that opens while the model thinks and closes itself when it finishes, and a confirmation that turns into a tool line once answered need script and live data. The kit draws each state as a look (`thought`, `duration`, `thinking`, `ran`, `failed`, `running`, `denied`, `confirmation`), and the running looks' shimmer plays in css.

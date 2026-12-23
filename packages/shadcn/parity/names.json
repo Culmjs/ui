@@ -16420,7 +16420,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the row is look row (suggestion to suggestion6); the preview also holds a prompt input (shadcn.input-group in a form: not composed here)",
+   "note": "the row is look row (suggestion to suggestion6); the preview also holds a prompt input (shadcn.ai.prompt-input: the gallery does not put the two together)",
    "style": "rhea"
   },
   {

@@ -1,3 +1,4 @@
+import { CELLS } from './ai-cells.ts'
 import { cellSuite } from './exact-n5.ts'
 import { card, nth, popupSuite } from './exact-anchored.ts'
 
@@ -128,15 +129,18 @@ for (const [tag, extra] of [['one text node', ''], ['one text node, no icons', '
   })
 
 // chat: the empty frame is 96 to 99 px over from its icons alone (the message circle stroked with butt caps, refresh-cw for rotate-cw: gap ai-icon-set): with every icon hidden on both pages it is 0 px over.
-// chat thread, cause by cause (pins at 1280 px of 13,944 with everything on the page):
-// 1. icons hidden on both pages: 13,915 (the icons are about 29 px of the pin).
-// 2. plus the inline code's padding and shiki's colours off on the reference (a run takes no padding: gap ai-chat-markdown), and shiki's one span per token merged (ai-chat-merged.html, gap ai-split-text): 0 px at 1280 and 834 px, so the padding is about 13,750 px of the pin and the split runs 162.
-// 3. at 390 px 4,815 stay, the wrapped list lines: shadcn's `list-inside` puts them under the disc and the kit's row hangs them. With the reference's list outside (20 px in) 463 to 498 stay: the discs this stand-in moves, the code box's bottom edge (same 82.75 px height on both pages, one pixel row apart) and the fade over the cut word (measured, not proved).
+// chat thread, cause by cause (13,944 px at 1280 with everything on the page):
+// 1. icons hidden on both pages: 13,915 (the icons are about 29 px).
+// 2. plus the inline code's padding off on the reference: 1,180, so the padding (a run takes none: gap ai-chat-markdown) is about 12,700 px.
+// 3. plus shiki's colours (gap code-block-syntax) and its one span per token merged (ai-chat-merged.html, gap ai-split-text): 0 px at 1280 and 834 (the spans alone are 162).
+// 4. at 390 px 4,815 stay, the wrapped list lines: shadcn's `list-inside` puts them under the disc and the kit's row hangs them. With the reference's list outside (20 px in) 463 to 498 stay: the discs this stand-in moves, the code box's bottom edge (same 82.75 px height on both pages, one pixel row apart) and the fade over the cut word (measured, not proved).
 const ICONS = 'svg{visibility:hidden!important}'
-const PADDING = 'main p code,main li code{padding:0!important}[data-slot=code-block-code] span{color:inherit!important}'
+const NO_PAD = 'main p code,main li code{padding:0!important}'
+const PADDING = NO_PAD + '[data-slot=code-block-code] span{color:inherit!important}'
 const LIST = 'main ul{list-style-position:outside!important;padding-left:20px!important}'
 for (const [tag, page, extra, gap] of [
   ['no icons', 'ai-chat', '', (w: number) => (w === 390 ? 14429 : 13915)],
+  ['no icons, no code padding', 'ai-chat', NO_PAD, (w: number) => (w === 390 ? 5718 : 1184)],
   ['no icons, no code padding, one text node', 'ai-chat-merged', PADDING, (w: number) => (w === 390 ? 4815 : undefined)],
   ['no icons, no code padding, one text node, list outside', 'ai-chat-merged', PADDING + LIST, (w: number) => (w === 390 ? 498 : 84)],
 ] as const)
@@ -151,4 +155,28 @@ for (const [tag, page, extra, gap] of [
       { name: `chat, thread, ${tag}`, block: 'shadcn.ai.chat', look: 'thread' },
     ],
     gap: (name, c) => (name.startsWith('chat, thread') ? gap(c.width) : undefined),
+  })
+
+// terminal: shadcn wraps its code (`data-wrap`, pre-wrap). With the reference's code not wrapped the three cells are 0 to 13 px at 1280 and 834 (from 197 to 675): the pins are gap ai-code-wrap, lines that fit included, not the output's glyphs.
+const NOWRAP = 'pre,pre code,[data-slot=code-block-content],[data-slot=code-block-code]{white-space:pre!important}'
+cellSuite('rhea', {
+  css: ['attachment-utilities.css'],
+  page: 'ai-terminal',
+  refCss: NO_MOTION + NOWRAP,
+  culmCss: NO_MOTION,
+  height: 2400,
+  cells: CELLS['ai-terminal']!.map((c) => ({ ...c, name: `${c.name}, not wrapped` })),
+  gap: (_n, c) => (c.width === 390 ? 466 : 13),
+})
+// stack trace and chain of thought: code not wrapped and every icon hidden on both pages. The chain of thought and the invoice's closed frames are then 0 px at 1280 (their pins are those two causes); the other frames keep 41 to 105 px, not proved.
+const ICONLESS = 'svg{visibility:hidden!important}'
+for (const page of ['ai-stack-trace', 'ai-chain-of-thought'])
+  cellSuite('rhea', {
+    css: ['attachment-utilities.css'],
+    page,
+    refCss: NO_MOTION + NOWRAP + ICONLESS,
+    culmCss: NO_MOTION + ICONLESS,
+    height: 2400,
+    cells: CELLS[page]!.map((c) => ({ ...c, name: `${c.name}, not wrapped, no icons` })),
+    gap: (name, c) => (page === 'ai-chain-of-thought' ? undefined : name.includes('reset open') ? (c.width === 390 ? 131 : 105) : name.includes('reset') ? (c.width === 390 ? 61 : 41) : name.includes('invoice open') ? (c.width === 390 ? 219 : 64) : c.width === 390 ? 173 : undefined),
   })

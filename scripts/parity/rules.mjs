@@ -414,7 +414,7 @@ export const PREVIEWS = {
   // AI Elements (the pilot): each preview is a thread or a script of states around the element; the element is one block with looks for its states
   'checkpoint-demo': partial('shadcn.ai.checkpoint', `${THREAD} (look checkpoint; label="Button renamed"); the Restore button does nothing as inserted`),
   'confirmation-demo': partial('shadcn.ai.confirmation', `${LIVE}: the asking state is look confirmation (title="Run rm -rf dist?"; description="The command runs in this project."); answering swaps it for a shadcn.ai.tool line by hand`),
-  'suggestion-demo': partial('shadcn.ai.suggestion', 'the row is look row (suggestion to suggestion6); the preview also holds a prompt input (shadcn.input-group in a form: not composed here)'),
+  'suggestion-demo': partial('shadcn.ai.suggestion', 'the row is look row (suggestion to suggestion6); the preview also holds a prompt input (shadcn.ai.prompt-input: the gallery does not put the two together)'),
   'reasoning-demo': partial('shadcn.ai.reasoning', `${LIVE}: thought (open it with a click; text = the demo's two paragraphs) and thinking (open, the title shimmers)`),
   'reasoning-duration': have('shadcn.ai.reasoning', 'duration', 'title="Thought"; duration="12s"', 'the check icon is a filled outline of lucide\'s circle-check (core has no such icon)'),
   'tool-demo': partial('shadcn.ai.tool', `${THREAD}: three rows (ran, ran, failed), each one shadcn.ai.tool block; shadcn gives them one Trace with a gap of 8`),

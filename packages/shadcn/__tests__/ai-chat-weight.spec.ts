@@ -4,7 +4,8 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createRegistry, insertBlock } from '@culmjs/core'
+import { compilePage, createRegistry, insertBlock } from '@culmjs/core'
+import { openProject } from '@culmjs/tools'
 import { makePlugin } from '../src/index.ts'
 import { buildKit, CULM, REPO } from './fixture.ts'
 
@@ -20,7 +21,31 @@ test('ai chat: the guide, the README and SOURCE.md name the number', async () =>
   for (const f of ['../README.md', '../../base/gate/reference/SOURCE.md']) assert.ok((await readFile(new URL(f, import.meta.url), 'utf8')).includes(`shadcn.ai.chat: set limits.css to ${LIMIT} in culm.json`), f)
 })
 
-// the real build of a new site with the thread on its home page: the default style (New York) is what a site gets
+// the number is measured: the largest of the three styles' thread on a `culm init` home page, plus 4,000 for the author's page, rounded up
+test('ai chat: the named number is the largest of the three styles on a new site plus 4,000, rounded up', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'ai-chat-size-'))
+  try {
+    execFileSync('node', [CULM, 'init', join(dir, 's')], { stdio: 'pipe' })
+    const doc = (await openProject(join(dir, 's'))).loaded.doc!
+    const sizes = (['new-york', 'nova', 'rhea'] as const).map((s) => {
+      const reg = createRegistry()
+      reg.use(makePlugin(s))
+      const chat = insertBlock(reg, 'shadcn.ai.chat', 'thread', 'c1')
+      assert.ok(chat.ok)
+      const site = structuredClone(doc)
+      const home = site.pages.find((p) => p.id === 'home')!
+      home.root.children = [...(home.root.children ?? []), chat.root]
+      const page = compilePage(site, 'home', { registry: reg })
+      assert.ok(page.ok)
+      return page.css.length
+    })
+    assert.equal(Math.ceil((Math.max(...sizes) + 4000) / 1000) * 1000, LIMIT, sizes.join(', '))
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+// the real build of a new site with the thread on its home page, in Rhea (the largest, and the one style shadcn shows the chat in)
 test('ai chat: a new site with the thread builds with the named limits.css and is refused without', async () => {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'ai-chat-fit-'))
@@ -30,7 +55,7 @@ test('ai chat: a new site with the thread builds with the named limits.css and i
     await mkdir(join(site, 'node_modules/@culmjs'), { recursive: true })
     await symlink(REPO, join(site, 'node_modules/@culmjs/ui-shadcn'))
     const reg = createRegistry()
-    reg.use(makePlugin('new-york'))
+    reg.use(makePlugin('rhea'))
     const chat = insertBlock(reg, 'shadcn.ai.chat', 'thread', 'c1')
     assert.ok(chat.ok)
     const file = join(site, 'pages/home.json')
@@ -41,7 +66,7 @@ test('ai chat: a new site with the thread builds with the named limits.css and i
     await writeFile(file, JSON.stringify(home))
     const config = await json(join(site, 'culm.json'))
     const build = async (limits?: { css: number }) => {
-      await writeFile(join(site, 'culm.json'), JSON.stringify({ ...config, plugins: ['@culmjs/ui-shadcn'], ...(limits ? { limits } : {}) }))
+      await writeFile(join(site, 'culm.json'), JSON.stringify({ ...config, plugins: ['@culmjs/ui-shadcn/rhea'], ...(limits ? { limits } : {}) }))
       return spawnSync('node', [CULM, 'build'], { cwd: site, encoding: 'utf8' })
     }
     const without = await build()
