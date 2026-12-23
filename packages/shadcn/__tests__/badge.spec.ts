@@ -250,3 +250,31 @@ for (const style of ['nova', 'rhea'] as const)
       assert.equal(pad(v.root), 6, `${look}: a variant change`)
     }
   })
+
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} badge: a link saved before the icon took 2 px of the padding still reads, validates and compiles, and choosing its icon again gives 6`, () => {
+    const reg = createRegistry()
+    reg.use(makePlugin(style))
+    const fresh = insertBlock(reg, 'shadcn.badge', 'link', 'bd1')
+    assert.ok(fresh.ok)
+    const old = JSON.parse(JSON.stringify(fresh.root)) as Node
+    const link = part(old, 'link')
+    link.props = { ...link.props, icon: 'check' } as Node['props']
+    ;(link.style!.base as { padding: number[] }).padding = [1, 8, 1, 8]
+    assert.equal(readSettings(reg, old).icon, 'check')
+    const site = siteWith(old)
+    assert.deepEqual(validateSite(site, reg), [])
+    const page = compilePage(site, 'home', { registry: reg })
+    assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+    const again = applySetting(reg, old, 'icon', 'check')
+    assert.ok(again.ok)
+    assert.equal((part(again.root, 'link').style!.base as { padding: number[] }).padding[3], 6)
+  })
+
+test('a surface applies the badge icon setting (an fn) with setBlockSetting', () => {
+  const made = createSurface({ registry, profile: { ...surfaceProfile, kinds: [...surfaceProfile.kinds, 'button'] }, look: LOOK })
+  assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
+  assert.ok(made.surface.apply([{ ...op, look: 'link' } as never]).ok)
+  const r = made.surface.apply([{ op: 'setBlockSetting', tree: { page: 'home' }, id: 'bd1', key: 'icon', value: 'check' } as never])
+  assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
+})

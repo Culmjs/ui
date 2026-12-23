@@ -55,7 +55,7 @@ export function questionnaireKit(style: StyleName): BlockDef {
   const ring = { x: 0, y: 0, blur: 0, spread: 3, color: { style: 'shadcn-ring', alpha: 0.5 } }
   const text = (id: string, name: string, words: string, base: NonNullable<Node['style']>['base'], level: 'span' | 'h3' | 'p' = 'span'): Node => ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base } })
 
-  // One `when` node a choice (the checked layer) carries the whole checked look, so the row, the indicator and the label share their classes across the nine choices: css per node is what the page ceiling counts.
+  // Two `when` nodes a choice (the checked layer and the filled disc) carry the whole checked look, so the row, the indicator and the label share their classes across the nine choices: css per node is what the page ceiling counts.
   // The layer lies over the row's fill and border (inset -1, drawn above the non-positioned indicator); the filled indicator with its dot or check lies over both; the label is positioned so it paints over the layer.
   // A pick eases over 150 ms as shadcn's `transition-colors` does: the layer (fill and border) is always there at `opacity: 0` and fades in, which over the same row draws shadcn's colours part way (within a few levels at 37, 75 and 112 ms); the disc is beside it and does not ease. Easing the fill and border as well (`all`) flashes the border dark part way.
   const choice = (q: number, k: number, ch: Choice, multiple: boolean): Node => {
