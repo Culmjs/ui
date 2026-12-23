@@ -4,7 +4,7 @@ import { alertBlock, alertKit } from './blocks/alert.ts'
 import { aspectRatioBlock, aspectRatioKit } from './blocks/aspect-ratio.ts'
 import { emptyBlock, emptyKit } from './blocks/empty.ts'
 import { avatarBlock, avatarGroupBlock, avatarKit } from './blocks/avatar.ts'
-import { badge, badgeKit } from './blocks/badge.ts'
+import { badge, badgeKit, badgeSettingFns } from './blocks/badge.ts'
 import { bubbleBlock, bubbleKit } from './blocks/bubble.ts'
 import { attachmentBlock, attachmentKit } from './blocks/attachment.ts'
 import { attachmentGroupBlock, attachmentGroupKit } from './blocks/attachment-group.ts'
@@ -150,7 +150,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     api: [2],
     runs: ['load', 'edit', 'build'],
     trust: 'declarative',
-    settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style), ...screenSettingFns() },
+    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns() },
     styles: palette,
     looks,
     allow: [
