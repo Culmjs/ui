@@ -66,7 +66,7 @@ function formatted(id: string, tip: Tip): Node[] {
 
 /** The widest a panel of the kit's own width may be: with the point at the middle of a 390 px phone's plot, turned or not, it stays inside the card. Longer names and numbers stand on two lines. */
 const MAX_WIDTH = 160
-const tooWide = (t: Tip) => textWidth(t) > Math.max(MAX_WIDTH, t.width ?? 0) // a demo's own width holds until its words no longer fit it
+const tooWide = (t: Tip) => contentWidth(t, wideGlyphs) > Math.max(MAX_WIDTH, t.width ?? 0) // a demo's own width holds until its words no longer fit it
 /** A row of a panel that is too wide for one line: the indicator, and the name over the value in one text that wraps. */
 function stacked(id: string, r: Row, value: string): Node {
   return {
@@ -120,11 +120,15 @@ export function panel(id: string, tip: Tip): Node {
 /** Where recharts puts a tooltip: 10 px right of the active point or band, and `top` px down the chart box (read at the two widths the references were captured at: wide, phone; 38.5 and 8.5 for a tooltip with a label, 124.5 and 30.5 without; the rule between is not read: recharts places it from the pointer). It is a child of the chart box (one level less than the plot's overlay: a chart stays inside core's 12 levels of nesting in a page): its x is a percent of the chart's width drawn at the wide design, which is within a few pixels of the plot's at any other width. `move` follows no reading direction; the fractional y is a `move` (an inset snaps to a pixel). */
 export type Place = { top: [number, number]; swap: number; /** the chart's content width at the wide design, and the plot's margins */ wide: number; margin: { l: number; r: number; t: number } }
 /** The panel's width in px, estimated (12 px system text: 6.4 px a letter of a name, 6.9 of a label, 7.23 a digit of a value) and kept a few px generous: a panel that turns to the left is given this width, since its left edge is `10 + width` px left of the point. At least `min-w-[8rem]`. */
-const textWidth = (t: Tip): number => {
-  const rows = t.rows.map((r) => (t.format ? Math.max(130, (t.format.kind === 'total' ? 18 : 0) + r.name.length * 6.4 + 8 + 7.23 * (r.value.length + t.format.unit.length) + 2) : 10 + 8 + r.name.length * 6.4 + 8 + 7.23 * r.value.length))
+const textWidth = (t: Tip): number => Math.max(128, t.width ?? 0, contentWidth(t, () => 0))
+/** What the words themselves take; `more`: px a name draws past the 6.4 a letter. */
+const contentWidth = (t: Tip, more: (name: string) => number): number => {
+  const rows = t.rows.map((r) => (t.format ? Math.max(130, (t.format.kind === 'total' ? 18 : 0) + r.name.length * 6.4 + more(r.name) + 8 + 7.23 * (r.value.length + t.format.unit.length) + 2) : 10 + 8 + r.name.length * 6.4 + more(r.name) + 8 + 7.23 * r.value.length))
   const label = t.label ? t.label.length * 6.9 : 0
-  return Math.max(128, t.width ?? 0, Math.ceil(20 + Math.max(label, ...rows) + 4))
+  return Math.ceil(20 + Math.max(label, ...rows) + 4)
 }
+/** Wide letters (W M m), CJK and capitals, which the estimate takes for narrower than they are drawn: counted only to decide the stacking, so that the shipped panels' positions stay. */
+const wideGlyphs = (s: string): number => [...s].reduce((a, ch) => a + (/[WMm@]/.test(ch) ? 5 : /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/.test(ch) ? 6 : /[A-Z]/.test(ch) ? 2 : 0), 0)
 export const panelWidth = (t: Tip): number => (tooWide(t) ? t.width ?? MAX_WIDTH : textWidth(t))
 type Spot = { top: [number, number]; /** px x of the unturned panel from `left` */ dx: (wide: boolean) => number; left: (wide: boolean) => ReturnType<typeof pct> }
 /** A panel's position as a style: the phone's, the wide design's, and the width at which it stops turning left. `top` is its own `top` (fractional y is a `move`). */

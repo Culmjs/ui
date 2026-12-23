@@ -64,12 +64,20 @@ test('gap chart-interactive-select: nothing says which item of a chart card\'s S
 test('gap chart-edited-allows: a chart a settings function redrew is not as inserted, so `culm check` reports the findings shadcn\'s own colours and layers give', () => {
   const registry = createRegistry()
   registry.use(ui)
-  for (const [block, key, value] of [['shadcn.chart-line-dots', 'trend', 'down'], ['shadcn.chart-pie-interactive', 'active', 'row3']]) {
+  // the author's own numbers, names and footer words too; a title or a shown table (core's actions) do not
+  for (const [block, key, value] of [['shadcn.chart-line-dots', 'trend', 'down'], ['shadcn.chart-pie-interactive', 'active', 'row3'], ['shadcn.chart-line-dots', 'data', 'A,1\nB,2'], ['shadcn.chart-line-dots', 'names', 'Guests'], ['shadcn.chart-line-dots', 'footer1', 'Up']]) {
     const r = insertBlock(registry, block, 'default', 'c1')
     assert.ok(r.ok)
     assert.equal(isAsInserted(registry, r.root), true)
     const a = applySetting(registry, r.root, key, value)
     assert.ok(a.ok)
-    assert.equal(isAsInserted(registry, a.root), false, block)
+    assert.equal(isAsInserted(registry, a.root), false, `${block} ${key}`)
+  }
+  const r = insertBlock(registry, 'shadcn.chart-line-dots', 'default', 'c1')
+  assert.ok(r.ok)
+  for (const [key, value] of [['title', 'x'], ['table', 'show']]) {
+    const a = applySetting(registry, r.root, key, value)
+    assert.ok(a.ok)
+    assert.equal(isAsInserted(registry, a.root), true, key)
   }
 })
