@@ -65,7 +65,7 @@ const PROBE = `(async () => {
     }
   }
   const ROLE = (el) => {
-    const r = el.getAttribute('role'); if (r) return r
+    const r = el.getAttribute('role'); if (r) return r === 'alertdialog' ? 'dialog' : r
     const t = el.tagName.toLowerCase(), ty = (el.getAttribute('type') || 'text').toLowerCase()
     if (t === 'a' || t === 'summary') return 'button'
     if (t === 'button') return 'button'
@@ -116,12 +116,12 @@ const PROBE = `(async () => {
     const vb = (s.getAttribute('viewBox') || '0 0 24 24').split(/[ ,]+/).map(Number)
     out.push({ kind: 'icon', key: stroked ? 'stroke' : 'fill', x: num(r.left), y: num(r.top), w: num(r.width), h: num(r.height), color: rgba(stroked ? cs.stroke : cs.fill, +(stroked ? cs.strokeOpacity : cs.fillOpacity) || 1), sw: stroked ? num(parseFloat(cs.strokeWidth) * r.width / (vb[2] || 24)) : 0, op: o })
   }
-  const SEL = 'button, summary, a[href], input:not([type=hidden]), textarea, select, [role=checkbox], [role=radio], [role=switch], [role=slider], [role=tab], [role=menuitem], [role=option], dialog[open], [role=dialog]'
+  const SEL = 'button, summary, a[href], input:not([type=hidden]), textarea, select, [role=checkbox], [role=radio], [role=switch], [role=slider], [role=tab], [role=menuitem], [role=option], dialog[open], [role=dialog], [role=alertdialog]'
   for (const c of document.querySelectorAll(SEL)) {
     if (!shown(c)) continue
     const r = c.getBoundingClientRect(); if (!r.width || !r.height || !ok(c, r)) continue
     const cs = getComputedStyle(c)
-    const box = c.matches('dialog, [role=dialog]'), txt = !box && c.matches('input, textarea, select')  // a button's or a link's words are the text items inside it
+    const box = c.matches('dialog, [role=dialog], [role=alertdialog]'), txt = !box && c.matches('input, textarea, select')  // a button's or a link's words are the text items inside it
     out.push({ kind: 'control', key: ROLE(c), name: box ? '' : NAME(c), x: num(r.left), y: num(r.top), w: num(r.width), h: num(r.height), op: opac(c), txt, ...look(cs, 1, {}, c) })
   }
   return out
@@ -159,7 +159,7 @@ const colourDiffers = (a: string, b: string) => {
 const median = (a: number[]) => (a.length ? [...a].sort((p, q) => p - q)[Math.floor(a.length / 2)] : 0)
 const nameOf = (i: Item) => (i.kind === 'control' ? `control ${i.key} ${JSON.stringify(i.name ?? '')}` : `${i.kind} ${JSON.stringify(i.key)}`)
 
-/** Pair the reference's items with the kit's and say what differs. Texts, placeholders and values pair by kind, key and occurrence in document order. A control pairs by role AND accessible name, the nearest of those (after the pages' offset); one the reference leaves unnamed pairs by role. One left over pairs only with a control of its role in the same place and of the same size, and the two names are then a fault. Nothing else is paired: a control that has no partner is reported as not drawn. An item the reference draws that the kit does not is a fault; the kit's own extras are not. Icons are paired by place (the kit draws one path where lucide has several, and Nova's and Rhea's icon sets differ). */
+/** Pair the reference's items with the kit's and say what differs. Texts, placeholders and values pair by kind, key and occurrence in document order. A control pairs by role AND accessible name, the nearest of those (after the pages' offset); one the reference leaves unnamed pairs by role, and its name is not compared (a name only the kit has shows nothing). One left over pairs only with a control of its role in the same place and of the same size, and the two names are then a fault. Nothing else is paired: a control that has no partner is reported as not drawn. An item the reference draws that the kit does not is a fault, and so is a control only the kit has, unless the reference draws that name there (in a role the probe does not read, or as plain words); the kit's other extras are not. Icons are paired by place (the kit draws one path where lucide has several, and Nova's and Rhea's icon sets differ). */
 export function diff(ref: Item[], got: Item[]): Fault[] {
   const faults: Fault[] = []
   const groups = new Map<string, Item[]>()
@@ -196,6 +196,9 @@ export function diff(ref: Item[], got: Item[]): Fault[] {
   take(controls.filter((r) => r.name === ''), () => true)
   take(controls.filter((r) => r.name !== '' && !done.has(r)), (r, c) => far(r, c) <= 4 && Math.abs(c.w! - r.w!) <= 4 && Math.abs(c.h! - r.h!) <= 4, (r, c) => faults.push({ el: nameOf(r), prop: 'name', ours: JSON.stringify(c.name ?? ''), theirs: JSON.stringify(r.name) }))
   missing.push(...controls.filter((r) => !done.has(r)))
+  // the reference has that name inside the kit's box (4 px of slack): a role the probe does not read, or a row whose words the kit covers with a transparent button
+  const there = (c: Item) => ref.some((r) => (r.name ?? r.key).slice(0, 40) === c.name && r.x >= c.x - dx - 4 && r.x <= c.x - dx + c.w! + 4 && r.y >= c.y - dy - 4 && r.y <= c.y - dy + c.h! + 4)
+  for (const c of free) if (!there(c)) faults.push({ el: nameOf(c), prop: 'drawn', ours: 'drawn', theirs: 'missing' })
   // icons: the nearest unused kit icon within 14 px of the reference's place, after the offset
   const used = new Set<Item>()
   for (const r of ref) {
@@ -443,6 +446,10 @@ export function textParity(style: StyleName, entries: Entry[], known: Known[] = 
     test(`${style}: the test can fail (three planted changes: colour, size, place)`, { timeout: 300_000 }, async () => {
       const label = entries.find((e) => e.id === 'label')!
       assert.deepEqual(await run(page, dir, style, label), [], 'the clean entry has no fault')
+      const button = (name: string): Item => ({ kind: 'control', key: 'button', name, x: 0, y: 0, w: 40, h: 20, op: 1, color: '0,0,0,1' })
+      assert.deepEqual(diff([], [button('extra')]).map((f) => f.ours), ['drawn'], 'a control only the kit has')
+      const words: Item = { kind: 'text', key: 'extra', x: 10, y: 4, color: '0,0,0,1' }
+      assert.deepEqual(diff([words], [words, button('extra')]).filter((f) => f.ours === 'drawn'), [], 'the reference has that name at that place')
       for (const [name, css, prop] of PLANTS) {
         const found = await run(page, dir, style, { ...label, css })
         assert.ok(found.some((f) => f.prop === prop), `planted ${name}: no ${prop} fault found (${found.map((f) => f.prop).join(', ')})`)
