@@ -71,7 +71,10 @@ export function screenParts(style: StyleName) {
       if (r.icon) kids.push({ ...lucideShape(`${k}c`, r.icon, m.item.px, (rowH - 16) / 2), props: { ...lucideShape(`${k}c`, r.icon, 0, 0).props, stroke: { color: r.muted || style === 'new-york' ? c('muted-foreground') : 'currentColor', width: 2 } } as never })
       if (r.check) kids.push({ ...lucideShape(`${k}k`, 'check', m.item.px, (rowH - 16) / 2), placement: { mode: 'behind', from: 'end', x: m.item.px, y: (rowH - 16) / 2 } } as Node)
       if (kids.length) h.children = kids
-      return itemRow(`${k}i`, r.text, false, [h, ...(r.shortcut ? [shortcut(`${k}h`, r.shortcut)] : [])])
+      // a team's row is `p-2` (8 px) in every style: its shortcut ends 8 px from the row's end where the style's items have 6 (Nova)
+      const sc = r.shortcut ? shortcut(`${k}h`, r.shortcut) : undefined
+      if (sc && r.box) sc.style = { ...sc.style, base: { ...sc.style!.base, inset: { ...(sc.style!.base as { inset: object }).inset, right: px(8) } } } as never
+      return itemRow(`${k}i`, r.text, false, [h, ...(sc ? [sc] : [])])
     })
     return {
       id,

@@ -421,6 +421,23 @@ const menu08 = (user: boolean): Entry['page'] => (of, head, style) => {
 export const sidebar08UserMenu: Entry = { note: `sidebar-08's user menu open (nav-user.tsx): DropdownMenuContent w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg (the trigger is 224 px wide in the inset variant: width:224px here) holding a label (avatar, name and email), Upgrade to Pro, Account, Billing, Notifications and Log out between separators.\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-08'), source: 'sidebar', css: 'sidebar-utilities.css', page: menu08(true) }
 export const sidebar08ProjectMenu: Entry = { note: `sidebar-08's project menu open (nav-projects.tsx): DropdownMenuContent w-48 (the style's own radius) holding View Project, Share Project, a separator and Delete Project, their icons muted.\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-08'), source: 'sidebar', css: 'sidebar-utilities.css', page: menu08(false) }
 
+// ---------- sidebar-07's team menu (team-switcher.tsx): the DropdownMenuContent alone, as the style draws it ----------
+const menu07Team: Entry['page'] = (of, head, style) => {
+  const m = of('dropdown-menu')
+  const sb = of('sidebar')
+  const box = (n: LucideName, size: string, bg = '') => `<div class="flex size-6 items-center justify-center rounded-md border${bg}">${icon(n, size)}</div>`
+  const item = (inner: string) => `<div role="menuitem" data-slot="dropdown-menu-item" tabindex="-1" class="${sb.merge(m.slot('dropdown-menu-item'), 'gap-2 p-2')}">${inner}</div>`
+  const teams: [string, LucideName][] = [['Acme Inc', 'gallery-vertical-end'], ['Acme Corp.', 'audio-waveform'], ['Evil Corp.', 'command']]
+  const rows = teams.map(([t, i], k) => item(`${box(i, 'size-3.5 shrink-0')}${t}<span data-slot="dropdown-menu-shortcut" class="${m.slot('dropdown-menu-shortcut')}">⌘${k + 1}</span>`)).join('')
+  const sep = `<div role="separator" data-slot="dropdown-menu-separator" class="${m.slot('dropdown-menu-separator')}"></div>`
+  const label = `<div data-slot="dropdown-menu-label" class="${sb.merge(m.slot('dropdown-menu-label'), 'text-xs text-muted-foreground')}">Teams</div>`
+  const add = item(`${box('plus', 'size-4', ' bg-transparent')}<div class="font-medium text-muted-foreground">Add team</div>`)
+  // the menu is as wide as the trigger (239 px: 256 less the 1 px border and the header p-2) with a minimum of 14rem
+  const cls = sb.merge(m.slot('dropdown-menu-content'), 'w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg')
+  return `${head}\n<main>\n  <div class="flex flex-col">\n    <div class="relative p-6"><div role="menu" data-slot="dropdown-menu-content" data-${style === 'new-york' ? 'state="open"' : 'open'} tabindex="-1" class="${cls}" style="width:239px">${label}${rows}${sep}${add}</div></div>\n  </div>\n</main>\n`
+}
+export const sidebar07TeamMenu: Entry = { note: `sidebar-07's team menu open (team-switcher.tsx): DropdownMenuContent w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg (the trigger is 240 px wide: width:239px here) holding the label "Teams", three teams (a 24 px bordered box with a 14 px icon, the name, a shortcut), a separator and "Add team" (a box with a 16 px plus, muted medium text).\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-07'), source: 'sidebar', css: 'sidebar-utilities.css', page: menu07Team }
+
 const variantPage = (name: string, what: string, collapsed: boolean, v: Variant, k: Kind, side: 'left' | 'right' = 'left'): [string, Entry] => [name, { note: `sidebar-demo with ${what}.\n     Children of the column: 1 the screen.`, from: from('internal/sidebar-demo.tsx'), source: 'sidebar', css: 'sidebar-utilities.css', page: demo(collapsed, v, k, side) }]
 export const SIDEBAR_PAGES: Record<string, Entry> = {
   ...Object.fromEntries([
@@ -459,6 +476,7 @@ export const SIDEBAR_PAGES: Record<string, Entry> = {
   'sidebar-07-collapsed': sidebar07Collapsed,
   'sidebar-08': sidebar08,
   'sidebar-08-collapsed': sidebar08Collapsed,
+  'sidebar-07-team-menu': sidebar07TeamMenu,
   'sidebar-08-user-menu': sidebar08UserMenu,
   'sidebar-08-project-menu': sidebar08ProjectMenu,
 }
