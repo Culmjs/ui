@@ -69,26 +69,32 @@ export function badgeKit(style: StyleName): BlockDef {
         actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(BADGE_VARIANTS.map((k) => [k, writes(variants[k])]))), default: 'default' }],
       },
       // [&>svg]:size-3 with gap-1. The span look has an icon node (12 px, hidden until named); the <a> is a button, which draws its icon at 1em (the 12 px font) beside the 4 px gap.
-      { key: 'icon', label: 'Icon', type: 'select', options: [{ label: 'none', value: '' }, ...ICON_NAMES.map((value) => ({ label: value, value }))], ...(v.iconPull ? { fn: 'shadcn.badge.icon' } : { actions: [{ do: 'set', path: ['link.props.icon', 'icon.props.name'], unsetWhenEmpty: true }, { do: 'show', nodes: ['icon'] }] }) },
+      { key: 'icon', label: 'Icon', type: 'select', options: [{ label: 'none', value: '' }, ...ICON_NAMES.map((value) => ({ label: value, value }))], fn: 'shadcn.badge.icon' }, // an fn in every style (the settings are the same in every style): Nova's and Rhea's link also writes its padding
     ],
   }
 }
 
 export const badge: BlockDef = badgeKit('new-york')
 
-export const badgeSettingFns = (style: StyleName): Record<string, SettingFn> => badgeValues[style].iconPull ? { 'shadcn.badge.icon': {
-  read: (root) => String((root.children![0].kind === 'button' ? root.children![0].props?.icon : root.children![0].children![0].props?.name) ?? ''),
-  apply: (root, value) => {
-    const n = root.children![0]
-    if (n.kind === 'button') {
-      const { icon: _i, ...props } = n.props as Record<string, unknown>
-      n.props = (value ? { ...props, icon: value } : props) as never
-      n.style!.base!.padding = [1, 8, 1, value ? 8 - badgeValues[style].iconPull : 8]
-    } else {
-      const icon = n.children![0]
-      icon.props = (value ? { name: value } : {}) as never
-      if (value) delete icon.style!.base!.hidden
-      else icon.style!.base!.hidden = true
-    }
-    return root
-  } } } : {}
+export const badgeSettingFns = (style: StyleName): Record<string, SettingFn> => {
+  const pull = badgeValues[style].iconPull
+  return {
+    'shadcn.badge.icon': {
+      read: (root) => String((root.children![0].kind === 'button' ? root.children![0].props?.icon : root.children![0].children![0].props?.name) ?? ''),
+      apply: (root, value) => {
+        const n = root.children![0]
+        if (n.kind === 'button') {
+          const { icon: _i, ...props } = n.props as Record<string, unknown>
+          n.props = (value ? { ...props, icon: value } : props) as never
+          if (pull) n.style!.base!.padding = [1, 8, 1, value ? 8 - pull : 8]
+        } else {
+          const icon = n.children![0]
+          icon.props = (value ? { name: value } : {}) as never
+          if (value) delete icon.style!.base!.hidden
+          else icon.style!.base!.hidden = true
+        }
+        return root
+      },
+    },
+  }
+}

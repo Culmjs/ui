@@ -57,7 +57,7 @@ export function questionnaireKit(style: StyleName): BlockDef {
 
   // One `when` node a choice (the checked layer) carries the whole checked look, so the row, the indicator and the label share their classes across the nine choices: css per node is what the page ceiling counts.
   // The layer lies over the row's fill and border (inset -1, drawn above the non-positioned indicator); the filled indicator with its dot or check lies over both; the label is positioned so it paints over the layer.
-  // A pick eases over 150 ms as shadcn's `transition-colors` does: the layer (fill, border and filled indicator) is always there at `opacity: 0` and fades in, which over the same row draws shadcn's colours part way (within a few levels at 37, 75 and 112 ms), one `when` a choice. Easing the fill and border as well (`all`) flashes the border dark part way.
+  // A pick eases over 150 ms as shadcn's `transition-colors` does: the layer (fill and border) is always there at `opacity: 0` and fades in, which over the same row draws shadcn's colours part way (within a few levels at 37, 75 and 112 ms); the disc is beside it and does not ease. Easing the fill and border as well (`all`) flashes the border dark part way.
   const choice = (q: number, k: number, ch: Choice, multiple: boolean): Node => {
     const state = multiple ? `m${k + 1}` : `q${q + 1}`
     const is = multiple ? 'on' : ch.value
