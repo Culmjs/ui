@@ -1,19 +1,18 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c, SHIKI, TRANSPARENT } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
-import { renamed } from './ai.ts'
+import { lucideShape, renamed, write } from './ai.ts'
+import { roundButton } from './ai-prompt.ts'
 import { buttonKit } from './button.ts'
 import { menuParts, type MenuRow } from './dropdown-menu.ts'
 import { emptyKit } from './empty.ts'
 import { iconShape } from './icon-shape.ts'
 import { inputGroupKit } from './input-group.ts'
 import { anchoredPlace, expandedFill } from './popup.ts'
-import { lucideShape } from './ai.ts'
 import { rowsKit } from './ai-rows.ts'
 import { tooltipKit } from './tooltip.ts'
 import { codeBlockBuilder } from './code-block.ts'
 import { messageKit } from './message.ts'
-import { write } from './ai.ts'
 
 // shadcn.ai.chat: ui.shadcn.com/docs/ai-elements/radix/chat. "The thread. Message Scroller keeps your place while the reply streams": a frame `flex h-200 w-full flex-col gap-4` (800 px) of a header (the title "New Thread", its subtitle and an outline icon button that resets), the thread (`min-h-0 flex-1`: an Empty before anything is sent, a MessageScroller of Messages after) and a form (`p-8 pt-0`) with an InputGroup: a textarea over an addon holding the "Add context" menu button and the round Send button.
 // A frame of the kit's own parts: shadcn.empty's icon look (rhea: dashed, no border drawn), shadcn.input-group's textarea, shadcn.button, shadcn.dropdown-menu's panel (opening upward), and in the thread look shadcn.message and shadcn.bubble (the user's bubble), shadcn.trace's rows and text.
@@ -77,11 +76,7 @@ export function chatKit(style: StyleName): BlockDef {
   ta.name = 'Message'
   ta.props = { name: 'message', placeholder: 'Ask the agent...', value }
   ta.style = { ...ta.style, base: { ...ta.style!.base, minHeight: px(56), padding: [8, 10, 8, 10], resize: 'none', fieldSizing: 'content', lineHeight: 20 / 14, input: { size: 14 }, placeholder: c('muted-foreground') }, md: { input: { size: 16 }, lineHeight: 24 / 16 } } as never
-  const round = (id: string, name: string, label: string, variant: 'outline' | 'default', icon: string): Node => {
-    const st = styleOf(variant, 'icon-sm')
-    st.base = { ...st.base, radius: 16, minHeight: px(0), width: px(32), height: px(32), minWidth: px(32), padding: 0, ...(variant === 'outline' ? { color: c('muted-foreground') } : {}), ...(icon === 'arrow-right' ? { rotate: -90 } : {}) } as never
-    return { id, kind: 'button', name, slot: {}, props: { label, type: 'button', icon, iconOnly: true } as never, style: st }
-  }
+  const round = roundButton(style)
   // a menu item that does nothing as inserted is type button, like every button of an AI element
   const typeButtons = (n: Node): Node => { if (n.kind === 'button' && !n.on) n.props = { ...n.props, type: 'button' } as never; n.children?.forEach(typeButtons); return n }
   const at = anchoredPlace('top', 'start', 4)
@@ -99,7 +94,7 @@ export function chatKit(style: StyleName): BlockDef {
     name: 'Addon',
     slot: {},
     style: { base: { width: 'fill', align: 'center', justify: 'between', gap: 8, padding: [4, 10, 8, 10], size: 14, lineHeight: 20 / 14, weight: 500, color: c('muted-foreground') }, phone: { direction: 'row' } } as never,
-    children: [menu, round('send', 'Send', 'Send', 'default', 'arrow-right')],
+    children: [menu, round('send', 'Send', 'Send', 'default', 'arrow-up')],
   }
   group.children = [ta, addon]
   group.name = 'Message form'

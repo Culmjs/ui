@@ -323,8 +323,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // the AI elements after the pilot (rows of ai-rows.ts): the same overlaps as shadcn.trace's (a row's transparent trigger, its chevron and its line; a link's icon, title and arrow under its transparent link) and the stack frames' mono text on its muted fill (shadcn's own colours)
       ...allowParts('contrast', 'shadcn.ai.stack-trace', 'f70', 'f71', 'f72', 'f73', 'f90', 'f91', 'f92', 'f93'),
       ...allowParts('overlap', 'shadcn.ai.chain-of-thought', 'k7', 'k8', 'l7a', 'l7i', 'l7t', 'l8a', 'l8i', 'l8t', 'r1chevron', 'r1line', 'r1trigger', 'r3chevron', 'r3line', 'r3trigger', 'r5chevron', 'r5line', 'r5trigger', 'r9chevron', 'r9line', 'r9trigger'),
-      // the file tree's rows are shadcn's 28 px ghost buttons, under the 44 px tap target
-      // the later AI elements (file tree, context, citation, the two composer forms, chat, test results, subagent): shadcn's own sizes (rows of 32 px, buttons of 24 to 32 px), its full-width tree rows, the transparent trigger over a row and its muted line number
+      // the later AI elements (file tree, context, citation, the two composer forms, chat, test results, subagent): shadcn's own sizes, under the 44 px tap target (tree rows of 28 px, 32 in New York; buttons of 24 to 32 px), its full-width tree rows, the transparent trigger over a row and its muted line number
       ...allowParts('tap-target', 'shadcn.ai.file-tree', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'),
       ...allowParts('tap-target', 'shadcn.ai.context', 'trigger'),
       ...allowParts('tap-target', 'shadcn.ai.inline-citation', 'trigger'),

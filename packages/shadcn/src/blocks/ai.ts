@@ -1,8 +1,11 @@
-import type { Node } from '@culmjs/core'
+import type { Node, Setting } from '@culmjs/core'
 import { LUCIDE, type IconName } from './icon-shape.ts'
 
 // Helpers of the AI elements (shadcn.ai.*): each is a composition of the kit's own blocks, so it draws the parts through their kits and renames their ids.
 export const px = (n: number) => ({ n, unit: 'px' as const })
+
+/** A text setting over one path, or the same words at several. */
+export const textSetting = (key: string, label: string, path: string | string[]): Setting => ({ key, label, type: 'text', actions: (Array.isArray(path) ? path : [path]).map((p) => ({ do: 'set' as const, path: p })) })
 
 /** A copy of a tree with every id renamed by `f` (ids are 1 to 20 lower-case letters and digits). */
 export const renamed = (n: Node, f: (id: string) => string): Node => ({ ...structuredClone({ ...n, children: undefined }), id: f(n.id), ...(n.children ? { children: n.children.map((k) => renamed(k, f)) } : {}) })

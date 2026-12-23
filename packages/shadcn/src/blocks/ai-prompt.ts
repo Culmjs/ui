@@ -21,6 +21,18 @@ const MODELS: MenuRow[] = [
 ]
 const EFFORTS: MenuRow[] = [{ t: 'label', text: 'Effort' }, { t: 'radio', text: 'Low' }, { t: 'radio', text: 'Medium', on: true }, { t: 'radio', text: 'High' }]
 
+/** InputGroupButton's round icon button: size-8 (32 px) whatever the style's button size. */
+export const roundButton = (style: StyleName) => {
+  const { styleOf } = buttonKit(style)
+  return (id: string, name: string, label: string, variant: 'outline' | 'default', icon: 'plus' | 'arrow-up', disabled = false): Node => {
+    const st = styleOf(variant, 'icon-sm')
+    st.base = { ...st.base, radius: 16, minHeight: px(0), width: px(32), height: px(32), minWidth: px(32), padding: 0, ...(variant === 'outline' ? { color: c('muted-foreground') } : {}), ...(disabled ? { opacity: 0.5 } : {}) } as never
+    // lucide's arrow-up is its arrow-right turned a quarter: core has no arrow-up, and the button turns with its icon (a round button looks the same turned)
+    if (icon === 'arrow-up') st.base = { ...(st.base as object), rotate: -90 } as never
+    return { id, kind: 'button', name, slot: {}, props: { label, type: 'button', icon: icon === 'plus' ? 'plus' : 'arrow-right', iconOnly: true, ...(disabled ? { disabled: true } : {}) } as never, style: st }
+  }
+}
+
 export function promptTree(style: StyleName, o: { formId: string; name: string }) {
   const { styleOf } = buttonKit(style)
   const m = menuParts(style)
@@ -30,14 +42,7 @@ export function promptTree(style: StyleName, o: { formId: string; name: string }
   ta.id = 'message'
   ta.props = { name: 'message', placeholder: 'Ask the agent to change your code...' }
   ta.style = { ...ta.style, base: { ...ta.style!.base, padding: [12, 12, 12, 12], resize: 'none', fieldSizing: 'content', lineHeight: 20 / 14, input: { size: 14 }, placeholder: c('muted-foreground') }, md: { input: { size: 16 }, lineHeight: 24 / 16 } } as never
-  const round = (id: string, name: string, label: string, variant: 'outline' | 'default', icon: 'plus' | 'arrow-up', disabled = false): Node => {
-    const st = styleOf(variant, 'icon-sm')
-    // InputGroupButton's own sizes: icon-sm is size-8 (32 px) whatever the style's button size
-    st.base = { ...st.base, radius: 16, minHeight: px(0), width: px(32), height: px(32), minWidth: px(32), padding: 0, ...(variant === 'outline' ? { color: c('muted-foreground') } : {}), ...(disabled ? { opacity: 0.5 } : {}) } as never
-    // lucide's arrow-up is its arrow-right turned a quarter: core has no arrow-up, and the button turns with its icon (a round button looks the same turned)
-    if (icon === 'arrow-up') st.base = { ...(st.base as object), rotate: -90 } as never
-    return { id, kind: 'button', name, slot: {}, props: { label, type: 'button', icon: icon === 'plus' ? 'plus' : 'arrow-right', iconOnly: true, ...(disabled ? { disabled: true } : {}) } as never, style: st }
-  }
+  const round = roundButton(style)
   const menu = (key: string, rows: MenuRow[], trigger: string, width: number, group_: string): Node => {
     const radios = rows.filter((r): r is MenuRow & { t: 'radio' } => r.t === 'radio')
     const states: StateDecl[] = [{ name: group_, values: radios.map((r) => m.id('', r.text)), initial: m.id('', (radios.find((r) => r.on) ?? radios[0]).text) }]

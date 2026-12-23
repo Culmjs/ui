@@ -1,6 +1,6 @@
-import type { BlockDef, Node, Setting } from '@culmjs/core'
+import type { BlockDef, Node } from '@culmjs/core'
 import type { StyleName } from '../styles/index.ts'
-import { lucideShape } from './ai.ts'
+import { lucideShape, textSetting } from './ai.ts'
 import { traceParts } from './trace.ts'
 
 // shadcn.ai.sources: ui.shadcn.com/docs/ai-elements/radix/sources. shadcn has no sources file: a `TraceCollapsible` whose trigger is "Used 3 sources" (a globe icon) and whose content is a nested `Trace` of `<a>` lines, each a title and an arrow-up-right icon (with "(opens in a new tab)" for a screen reader).
@@ -25,7 +25,6 @@ export function sourcesKit(style: StyleName): BlockDef {
   }
   const list = root('list', [source(1), source(2), source(3)])
   const tree = collapsible({ icon: 'globe', title: 'Used 3 sources', content: [list] })
-  const set = (key: string, label: string, path: string | string[]): Setting => ({ key, label, type: 'text', actions: (Array.isArray(path) ? path : [path]).map((p) => ({ do: 'set' as const, path: p })) })
   return {
     id: 'shadcn.ai.sources',
     version: 1,
@@ -35,11 +34,11 @@ export function sourcesKit(style: StyleName): BlockDef {
       'The pages an answer drew on: a row that opens to a list of links. Settings: summary, summaryName, title to title3 (link names), name to name3 (the same for a screen reader), link to link3 (addresses). Starts closed; opens on click or Enter. Set each link: inserted ones point to the home page.',
     looks: [{ id: 'sources', name: 'Sources', tree }],
     settings: [
-      set('summary', 'Summary', 'title.props.runs'),
+      textSetting('summary', 'Summary', 'title.props.runs'),
       { key: 'summaryName', label: 'Summary name (screen readers)', type: 'text', actions: [{ do: 'set', path: 'trigger.props.label' }] },
-      set('title', 'First source', 'src1title.props.runs'),
-      set('title2', 'Second source', 'src2title.props.runs'),
-      set('title3', 'Third source', 'src3title.props.runs'),
+      textSetting('title', 'First source', 'src1title.props.runs'),
+      textSetting('title2', 'Second source', 'src2title.props.runs'),
+      textSetting('title3', 'Third source', 'src3title.props.runs'),
       { key: 'name', label: 'First link name (screen readers)', type: 'text', actions: [{ do: 'set', path: 'link.props.label' }] },
       { key: 'name2', label: 'Second link name (screen readers)', type: 'text', actions: [{ do: 'set', path: 'link2.props.label' }] },
       { key: 'name3', label: 'Third link name (screen readers)', type: 'text', actions: [{ do: 'set', path: 'link3.props.label' }] },

@@ -1,7 +1,7 @@
-import type { BlockDef, Node, Setting } from '@culmjs/core'
+import type { BlockDef, Node } from '@culmjs/core'
 import { c } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
-import { renamed, write } from './ai.ts'
+import { renamed, write, textSetting } from './ai.ts'
 import { codeBlockBuilder } from './code-block.ts'
 import { traceParts } from './trace.ts'
 
@@ -24,7 +24,6 @@ export function toolKit(style: StyleName): BlockDef {
   const running = single('terminal', 'Running pnpm test')
   write(running, { 'title.style.base.animate': 'shimmer' })
   const denied = single('terminal', 'Denied rm -rf dist')
-  const set = (key: string, label: string, path: string | string[]): Setting => ({ key, label, type: 'text', actions: (Array.isArray(path) ? path : [path]).map((p) => ({ do: 'set' as const, path: p })) })
   return {
     id: 'shadcn.ai.tool',
     version: 1,
@@ -38,7 +37,7 @@ export function toolKit(style: StyleName): BlockDef {
       { id: 'running', name: 'Running', tree: running },
       { id: 'denied', name: 'Denied', tree: denied },
     ],
-    settings: [set('title', 'Title', 'title.props.runs'), { key: 'rowName', label: 'Row name (screen readers)', type: 'text', actions: [{ do: 'set', path: 'trigger.props.label' }] }, set('icon', 'Icon', 'icon.props.name'), set('output', 'Output', 'code.props.runs')],
+    settings: [textSetting('title', 'Title', 'title.props.runs'), { key: 'rowName', label: 'Row name (screen readers)', type: 'text', actions: [{ do: 'set', path: 'trigger.props.label' }] }, textSetting('icon', 'Icon', 'icon.props.name'), textSetting('output', 'Output', 'code.props.runs')],
   }
 }
 

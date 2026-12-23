@@ -1,7 +1,7 @@
-import type { BlockDef, Node, Setting } from '@culmjs/core'
+import type { BlockDef, Node } from '@culmjs/core'
 import type { StyleName } from '../styles/index.ts'
 import { chooseOf } from './style.ts'
-import { lucideShape, swap } from './ai.ts'
+import { lucideShape, swap, textSetting } from './ai.ts'
 import { traceParts } from './trace.ts'
 
 // shadcn.ai.reasoning: ui.shadcn.com/docs/ai-elements/radix/reasoning. shadcn has no reasoning file: it is a `Trace` holding a `TraceCollapsible` (trigger: a line, a chevron; content: the thinking, `whitespace-pre-wrap`).
@@ -21,7 +21,6 @@ export function reasoningKit(style: StyleName): BlockDef {
     const t = collapsible({ icon: null, title: 'Thinking', open: true, content: [body()] })
     return t
   }
-  const set = (key: string, label: string, path: string | string[]): Setting => ({ key, label, type: 'text', actions: (Array.isArray(path) ? path : [path]).map((p) => ({ do: 'set' as const, path: p })) })
   const STATUS = ['none', 'running'] as const
   return {
     id: 'shadcn.ai.reasoning',
@@ -41,11 +40,11 @@ export function reasoningKit(style: StyleName): BlockDef {
       })() },
     ],
     settings: [
-      set('title', 'Title', 'title.props.runs'),
+      textSetting('title', 'Title', 'title.props.runs'),
       // a text setting writes runs, and a button's label is a plain string: the row's name for a screen reader is its own setting
       { key: 'rowName', label: 'Row name (screen readers)', type: 'text', actions: [{ do: 'set', path: 'trigger.props.label' }] },
-      set('duration', 'Duration', 'description.props.runs'),
-      set('text', 'Thinking', 'detail.props.runs'),
+      textSetting('duration', 'Duration', 'description.props.runs'),
+      textSetting('text', 'Thinking', 'detail.props.runs'),
       { key: 'status', label: 'Status', type: 'select', options: STATUS.map((value) => ({ label: value, value })), actions: [{ do: 'choose', options: chooseOf({ none: { '$root.style.base.opacity': 1 }, running: { '$root.style.base.opacity': 1, 'title.style.base.animate': 'shimmer' } }), default: 'none' }] },
     ],
   }
