@@ -128,8 +128,9 @@ for (const style of ['nova', 'rhea'] as const)
       assert.ok(mid !== start && mid !== end, `75 ms in the row is ${mid}, between ${start} and ${end}`)
       // a pick eases over 150 ms: the checked layer (fill, border, filled indicator) fades in
       const layer = `${ROW}.firstElementChild`
-      const l = await page.eval<{ o: string; d: string; f: string }>(`(() => { const c = getComputedStyle(${layer}); return { o: c.opacity, d: c.transitionDuration, f: c.transitionTimingFunction } })()`)
-      assert.deepEqual(l, { o: '0', d: '0.15s', f: 'cubic-bezier(0.4, 0, 0.2, 1)' })
+      // only the opacity eases: with the fill and border already in the layer the colours part way are shadcn's (easing them too flashes the border dark). The disc is inside the layer, so it fades where shadcn's flips at once (gap questionnaire-disc-ease)
+      const l = await page.eval<{ o: string; p: string; d: string; f: string; w: string; n: number }>(`(() => { const c = getComputedStyle(${layer}); return { o: c.opacity, p: c.transitionProperty, d: c.transitionDuration, f: c.transitionTimingFunction, w: c.borderTopWidth, n: ${layer}.children.length } })()`)
+      assert.deepEqual(l, { o: '0', p: 'opacity', d: '0.15s', f: 'cubic-bezier(0.4, 0, 0.2, 1)', w: '1px', n: 1 })
       await page.hover(1, 1)
       await settle(page)
       await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })

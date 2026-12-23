@@ -271,6 +271,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // the code block's floating actions lie over its content; the trace's trigger and link, and the questionnaire's choice button, are transparent hit areas over their row (shadcn's `absolute inset-0` button and link), so they overlap what they cover and the choice is as wide as its parent
       ...allowParts('overlap', 'shadcn.code-block', 'actions', 'content'),
       ...allowParts('overlap', 'shadcn.trace', 'chevron', 'icon', 'line', 'link', 'title', 'trigger'),
+      // the checked layer's fill is muted and check reads it though it is invisible until picked: the description on it is shadcn's own pair (4.3:1)
+      ...[1, 2, 3].flatMap((k) => allowParts('contrast', 'shadcn.questionnaire', `c1${k}d2`)),
       ...[1, 2, 3].flatMap((k) => allowParts('overlap', 'shadcn.questionnaire', `c1${k}b`, `c1${k}i`, `c1${k}l`, `c1${k}o`)), // o: the checked layer lies over the indicator
       ...[1, 2, 3].flatMap((k) => allowParts('stretched-button', 'shadcn.questionnaire', `c1${k}b`)),
     ],
