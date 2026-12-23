@@ -1,0 +1,55 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createRegistry, insertBlock } from '@culmjs/core'
+import { makePlugin } from '../src/index.ts'
+import { buildKit, CULM, REPO } from './fixture.ts'
+
+// shadcn.ai.chat keeps everything shadcn shows and is over core's 16,000 B css ceiling (ruling 2026-12-22): it names the number to set. 31,000 = the thread look on a `culm init` site in Rhea (26,181 B, the largest of the three styles) plus 4,000 for the author's page, rounded up.
+const LIMIT = 31000
+const SAYS = `Set limits.css to ${LIMIT} in culm.json`
+
+test('ai chat: the guide, the README and SOURCE.md name the number', async () => {
+  for (const s of ['new-york', 'nova', 'rhea'] as const) {
+    const guide = makePlugin(s).blocks!.find((b) => b.id === 'shadcn.ai.chat')!.guide!
+    assert.ok(guide.includes(SAYS) && guide.length <= 500, `${s}: ${guide.length}`)
+  }
+  for (const f of ['../README.md', '../../base/gate/reference/SOURCE.md']) assert.ok((await readFile(new URL(f, import.meta.url), 'utf8')).includes(`shadcn.ai.chat: set limits.css to ${LIMIT} in culm.json`), f)
+})
+
+// the real build of a new site with the thread on its home page: the default style (New York) is what a site gets
+test('ai chat: a new site with the thread builds with the named limits.css and is refused without', async () => {
+  buildKit()
+  const dir = await mkdtemp(join(tmpdir(), 'ai-chat-fit-'))
+  try {
+    const site = join(dir, 'site')
+    execFileSync('node', [CULM, 'init', site], { stdio: 'pipe' })
+    await mkdir(join(site, 'node_modules/@culmjs'), { recursive: true })
+    await symlink(REPO, join(site, 'node_modules/@culmjs/ui-shadcn'))
+    const reg = createRegistry()
+    reg.use(makePlugin('new-york'))
+    const chat = insertBlock(reg, 'shadcn.ai.chat', 'thread', 'c1')
+    assert.ok(chat.ok)
+    const file = join(site, 'pages/home.json')
+    // `culm init` writes commented json: the comment lines go
+    const json = async (f: string) => JSON.parse((await readFile(f, 'utf8')).replace(/^\s*\/\/.*$/gm, ''))
+    const home = await json(file)
+    home.root.children.push(chat.root)
+    await writeFile(file, JSON.stringify(home))
+    const config = await json(join(site, 'culm.json'))
+    const build = async (limits?: { css: number }) => {
+      await writeFile(join(site, 'culm.json'), JSON.stringify({ ...config, plugins: ['@culmjs/ui-shadcn'], ...(limits ? { limits } : {}) }))
+      return spawnSync('node', [CULM, 'build'], { cwd: site, encoding: 'utf8' })
+    }
+    const without = await build()
+    assert.notEqual(without.status, 0)
+    assert.match(without.stdout + without.stderr, /RESOURCE_LIMIT_EXCEEDED|bytes of CSS/i)
+    const named = await build({ css: LIMIT })
+    assert.equal(named.status, 0, named.stdout + named.stderr)
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})

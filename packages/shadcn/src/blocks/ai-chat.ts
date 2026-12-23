@@ -161,7 +161,7 @@ export function chatKit(style: StyleName): BlockDef {
     name: 'Chat',
     category: 'content',
     guide:
-      'A chat frame, 800 px tall: a header (title, subtitle, reset button), the thread and a message form with an add-context menu and a send button. Looks: empty (as the docs load it) and thread (a conversation in a column that scrolls, newest last). Sends nothing as inserted (every button is type button): connect the form as the login screens are. No scroller that keeps its place while a reply grows (shadcn.message-scroller is not in the kit).',
+      'A chat frame, 800 px tall: a header (title, subtitle, reset button), the thread and a message form with an add-context menu and a send button. Looks: empty (as the docs load it) and thread (a conversation in a column that scrolls, newest last). Sends nothing as inserted (every button is type button): connect the form as the login screens are. No message-scroller: the thread does not follow a growing reply. Set limits.css to 31000 in culm.json.',
     looks,
     settings: [
       word_('title', 'Title', 'title.props.runs'),
