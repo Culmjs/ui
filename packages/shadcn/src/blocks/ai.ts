@@ -33,7 +33,7 @@ export function write(root: Node, writes: Record<string, unknown>): Node {
   return root
 }
 
-/** A lucide icon core's icon set lacks (the LUCIDE table of icon-shape.ts), as a 16 px shape painted with the text colour (core 1.14: `currentColor`): a ring and straight strokes are filled outlines of round-capped strokes, a curve is stroked with butt caps (gap ai-icon-set). It takes the place of `like` (its id and margin). */
+/** Decoration (no label: core writes `aria-hidden`). A lucide icon core's icon set lacks (the LUCIDE table of icon-shape.ts), as a 16 px shape painted with the text colour (core 1.14: `currentColor`): a ring and straight strokes are filled outlines of round-capped strokes, a curve is stroked with butt caps (gap ai-icon-set). It takes the place of `like` (its id and margin). */
 export const lucideShape = (like: Node, name: IconName): Node => {
   const l = LUCIDE[name]
   return {
@@ -41,7 +41,7 @@ export const lucideShape = (like: Node, name: IconName): Node => {
     kind: 'shape',
     name: 'Icon',
     slot: {},
-    props: { geometry: { type: 'path', d: l.d, view: [24, 24] }, ...('filled' in l ? { fill: 'currentColor' } : { fill: 'none', stroke: { color: 'currentColor', width: 2 } as never }), label: name },
+    props: { geometry: { type: 'path', d: l.d, view: [24, 24] }, ...('filled' in l ? { fill: 'currentColor' } : { fill: 'none', stroke: { color: 'currentColor', width: 2 } as never }), label: '' },
     style: { base: { margin: like.style!.base!.margin, width: px(16), height: px(16), minWidth: px(16) } as never },
   }
 }

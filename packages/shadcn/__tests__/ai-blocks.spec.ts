@@ -38,6 +38,8 @@ for (const style of STYLES) {
         assert.deepEqual(validateSite(site, registry), [], `${block} ${look.id}`)
         const page = compilePage(site, 'home', { registry })
         assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+        // every shape here is decoration, as shadcn's `aria-hidden` icons: a labelled one is read out as an image
+        assert.deepEqual(page.html!.match(/<svg[^>]*role="img"[^>]*>/g) ?? [], [], `${block} ${look.id}`)
       }
   })
   test(`${style}: a button that has no link does nothing as inserted (type button), in every look`, () => {
