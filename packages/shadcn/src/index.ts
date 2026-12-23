@@ -47,7 +47,7 @@ import { sidebarBlock, sidebarKit } from './blocks/sidebar.ts'
 import { sidebar13Kit } from './blocks/sidebar-dialog.ts'
 import { sidebar10Kit } from './blocks/sidebar-10.ts'
 import { sidebar11Kit } from './blocks/sidebar-11.ts'
-import { sidebar01Kit, sidebar02Kit, sidebar03Kit, sidebar04Kit, sidebar05Kit, sidebar06Kit, sidebar07Kit, sidebar08Kit, sidebar14Kit } from './blocks/sidebar-screens.ts'
+import { sidebar01Kit, sidebar02Kit, sidebar03Kit, sidebar04Kit, sidebar05Kit, sidebar06Kit, sidebar07Kit, sidebar08Kit, sidebar16Kit, sidebar14Kit } from './blocks/sidebar-screens.ts'
 import { switchBlock, switchKit } from './blocks/switch.ts'
 import { sliderBlock, sliderKit } from './blocks/slider.ts'
 import { skeletonBlock, skeletonKit } from './blocks/skeleton.ts'
@@ -71,7 +71,7 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar11Kit('new-york')]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york')]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -138,6 +138,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.sidebar-13': sidebar13Kit(style),
         'shadcn.sidebar-10': sidebar10Kit(style),
         'shadcn.sidebar-11': sidebar11Kit(style),
+        'shadcn.sidebar-16': sidebar16Kit(style),
         'shadcn.skeleton': skeletonKit(style),
         'shadcn.slider': sliderKit(style),
         'shadcn.spinner': spinnerKit(style),

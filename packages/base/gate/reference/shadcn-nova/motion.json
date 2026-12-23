@@ -524,6 +524,12 @@
  "sidebar-08-user-menu": [
   ["data-[side=bottom]:slide-in-from-top-2","data-[side=inline-end]:slide-in-from-left-2","data-[side=inline-start]:slide-in-from-right-2","data-[side=left]:slide-in-from-right-2","data-[side=right]:slide-in-from-left-2","data-[side=top]:slide-in-from-bottom-2","data-closed:animate-out","data-closed:fade-out-0","data-closed:zoom-out-95","data-open:animate-in","data-open:fade-in-0","data-open:zoom-in-95","duration-100"]
  ],
+ "sidebar-09": [
+  ["duration-200","ease-linear","transition-[left,right,width]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors","transition-transform"]
+ ],
+ "sidebar-09-collapsed": [
+  ["duration-200","ease-linear","transition-[left,right,width]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors","transition-transform"]
+ ],
  "sidebar-10": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all","transition-transform"]
  ],
@@ -555,6 +561,12 @@
  ],
  "sidebar-14-collapsed": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors"]
+ ],
+ "sidebar-16": [
+  ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors","transition-transform"]
+ ],
+ "sidebar-16-collapsed": [
+  ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all","transition-colors","transition-transform"]
  ],
  "sidebar-collapsed": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all"]

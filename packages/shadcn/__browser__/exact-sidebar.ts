@@ -51,7 +51,7 @@ export const CAUSE_ABOVE = 3000
  * - sidebar-13's dark cells (6.2 to 6.5 thousand): the content column's classic scrollbar, light in the kit and dark in the reference (gap sidebar-dark-scrollbar). With `scrollbar-width: none` on both pages the dark cell reads 139 (New York), as the light one does.
  * - sidebar-none, 166: shadcn draws a trigger that does nothing and the kit drops it (gap sidebar-inert-controls). With the trigger hidden on the reference the cell reads 50.
  */
-export function sidebarSuite(style: StyleName, name: string, o: { pins?: Pins; todos?: string[]; look?: string; block?: string; noCollapsed?: boolean; cause?: string; height?: number } = {}) {
+export function sidebarSuite(style: StyleName, name: string, o: { pins?: Pins; todos?: string[]; look?: string; block?: string; noCollapsed?: boolean; cause?: string; height?: number; /** where the trigger is (default: in the inset; sidebar-16's is in the site header) */ trigger?: string } = {}) {
   for (const w of Object.values(o.pins ?? {})) for (const v of Object.values(w)) for (const n of [v.light ?? 0, v.dark ?? 0]) if (n > CAUSE_ABOVE) assert.ok(o.cause, `${style} ${name}: a pin of ${n} needs a named, proved cause`)
   for (const t of [...SIDEBAR_TODOS, ...(o.todos ?? [])]) test.todo(t)
   const registry = createRegistry()
@@ -92,7 +92,7 @@ export function sidebarSuite(style: StyleName, name: string, o: { pins?: Pins; t
     assert.deepEqual(fails('open', cells), [])
   })
   if (!o.noCollapsed) test(`${style} ${block} (${name}): the collapsed page (a click on the trigger) matches shadcn in every cell`, { timeout: 300_000 }, async () => {
-    const cells = await gate({ reference: collapsed, culm: page, selector: screen, states: ['rest'], edge: true, click: [`${screen} > :nth-child(2) button[data-s-on="click:toggle:shown"]`], settle: 500, widths: [1280, 834], ...(o.height ? { height: o.height } : {}) })
+    const cells = await gate({ reference: collapsed, culm: page, selector: screen, states: ['rest'], edge: true, click: [o.trigger ? `${screen} ${o.trigger}` : `${screen} > :nth-child(2) button[data-s-on="click:toggle:shown"]`], settle: 500, widths: [1280, 834], ...(o.height ? { height: o.height } : {}) })
     assert.equal(cells.length, 4)
     assert.deepEqual(fails('collapsed', cells), [])
   })

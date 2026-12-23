@@ -13,7 +13,7 @@ const from = (what: string) => `shadcn-ui/ui apps/v4/registry/new-york-v4/${what
 
 type Variant = 'sidebar' | 'floating' | 'inset'
 type Kind = 'offcanvas' | 'icon' | 'none'
-type Shell = { variant: Variant; kind: Kind; collapsed: boolean; side?: 'left' | 'right'; /** --sidebar-width (sidebar-04: 19rem) */ width?: string; /** the page's `className` on `<Sidebar>`, merged over the container's string (sidebar-10: border-r-0) */ containerClass?: string }
+type Shell = { variant: Variant; kind: Kind; collapsed: boolean; side?: 'left' | 'right'; /** --sidebar-width (sidebar-04: 19rem) */ width?: string; /** the page's `className` on `<Sidebar>`, merged over the container's string (sidebar-10: border-r-0) */ containerClass?: string; /** markup above the row of sidebar and inset (sidebar-16's site header): the wrapper then stacks */ above?: string; wrapperClass?: string; noRail?: boolean; /** the inner column's own content instead of header, content and footer (sidebar-09's two nested sidebars) */ inner?: string }
 
 const icon = (name: LucideName, cls = '') => lucideSvg(name, cls)
 
@@ -93,7 +93,8 @@ const shell = (of: Of, style: PageStyle, o: Shell, parts: { header: string; cont
     const none = of('sidebar').expand('flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground')
     return `<div data-slot="sidebar-wrapper" style="--sidebar-width:${o.width ?? '16rem'};--sidebar-width-icon:3rem" class="${k.wrapper}"><div data-slot="sidebar" class="${none}"><div data-slot="sidebar-header" data-sidebar="header" class="${k.header}">${parts.header}</div><div data-slot="sidebar-content" data-sidebar="content" class="${contentClass(k)}">${parts.content}</div>${parts.footer ? `<div data-slot="sidebar-footer" data-sidebar="footer" class="${k.footer}">${parts.footer}</div>` : ''}</div><main data-slot="sidebar-inset" class="${k.inset}">${parts.inset}</main></div>`
   }
-  return `<div data-slot="sidebar-wrapper" style="--sidebar-width:${o.width ?? '16rem'};--sidebar-width-icon:3rem" class="${k.wrapper}"><div class="group peer hidden text-sidebar-foreground md:block" data-state="${state}" data-collapsible="${kind}" data-variant="${o.variant}" data-side="${o.side ?? 'left'}" data-slot="sidebar"><div data-slot="sidebar-gap" class="${k.gap(o.variant)}"></div><div data-slot="sidebar-container" data-side="${o.side ?? 'left'}" class="${o.containerClass ? of('sidebar').merge(k.container(o.variant, o.side ?? 'left'), o.containerClass) : k.container(o.variant, o.side ?? 'left')}"><div data-sidebar="sidebar" data-slot="sidebar-inner" class="${k.inner}"><div data-slot="sidebar-header" data-sidebar="header" class="${k.header}">${parts.header}</div><div data-slot="sidebar-content" data-sidebar="content" class="${contentClass(k)}">${parts.content}</div>${parts.footer ? `<div data-slot="sidebar-footer" data-sidebar="footer" class="${k.footer}">${parts.footer}</div>` : ''}<button data-sidebar="rail" data-slot="sidebar-rail" aria-label="Toggle Sidebar" tabindex="-1" title="Toggle Sidebar" class="${k.rail}"></button></div></div></div><main data-slot="sidebar-inset" class="${k.inset}">${parts.inset}</main></div>`
+  const all = `<div data-slot="sidebar-wrapper" style="--sidebar-width:${o.width ?? '16rem'};--sidebar-width-icon:3rem" class="${o.wrapperClass ? of('sidebar').merge(k.wrapper, o.wrapperClass) : k.wrapper}">${o.above ? `${o.above}<div class="flex flex-1">` : ''}<div class="group peer hidden text-sidebar-foreground md:block" data-state="${state}" data-collapsible="${kind}" data-variant="${o.variant}" data-side="${o.side ?? 'left'}" data-slot="sidebar"><div data-slot="sidebar-gap" class="${k.gap(o.variant)}"></div><div data-slot="sidebar-container" data-side="${o.side ?? 'left'}" class="${o.containerClass ? of('sidebar').merge(k.container(o.variant, o.side ?? 'left'), o.containerClass) : k.container(o.variant, o.side ?? 'left')}"><div data-sidebar="sidebar" data-slot="sidebar-inner" class="${k.inner}">${o.inner ?? `<div data-slot="sidebar-header" data-sidebar="header" class="${k.header}">${parts.header}</div><div data-slot="sidebar-content" data-sidebar="content" class="${contentClass(k)}">${parts.content}</div>${parts.footer ? `<div data-slot="sidebar-footer" data-sidebar="footer" class="${k.footer}">${parts.footer}</div>` : ''}`}${o.noRail ? '' : `<button data-sidebar="rail" data-slot="sidebar-rail" aria-label="Toggle Sidebar" tabindex="-1" title="Toggle Sidebar" class="${k.rail}"></button>`}</div></div></div><main data-slot="sidebar-inset" class="${k.inset}">${parts.inset}</main></div>`
+  return o.above ? all.replace(/<\/main><\/div>$/, '</main></div></div>') : all
 }
 
 const ACTIVE = (style: PageStyle) => (style === 'new-york' ? ' data-active="true"' : '')
@@ -442,6 +443,75 @@ const menu07Team: Entry['page'] = (of, head, style) => {
 }
 export const sidebar07TeamMenu: Entry = { note: `sidebar-07's team menu open (team-switcher.tsx): DropdownMenuContent w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg (the trigger is 240 px wide: width:239px here) holding the label "Teams", three teams (a 24 px bordered box with a 14 px icon, the name, a shortcut), a separator and "Add team" (a box with a 16 px plus, muted medium text).\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-07'), source: 'sidebar', css: 'sidebar-utilities.css', page: menu07Team }
 
+// ---------- sidebar-09: two nested sidebars (a rail of icons and a mail list), collapsing to the rail ----------
+const NAV09: [string, LucideName][] = [['Inbox', 'inbox'], ['Drafts', 'file'], ['Sent', 'send'], ['Junk', 'archive-x'], ['Trash', 'trash-2']]
+export const MAILS09: [string, string, string, string][] = [
+  ['William Smith', '09:34 AM', 'Meeting Tomorrow', 'Hi team, just a reminder about our meeting tomorrow at 10 AM.\nPlease come prepared with your project updates.'],
+  ['Alice Smith', 'Yesterday', 'Re: Project Update', "Thanks for the update. The progress looks great so far.\nLet's schedule a call to discuss the next steps."],
+  ['Bob Johnson', '2 days ago', 'Weekend Plans', "Hey everyone! I'm thinking of organizing a team outing this weekend.\nWould you be interested in a hiking trip or a beach day?"],
+  ['Emily Davis', '2 days ago', 'Re: Question about Budget', "I've reviewed the budget numbers you sent over.\nCan we set up a quick call to discuss some potential adjustments?"],
+  ['Michael Wilson', '1 week ago', 'Important Announcement', "Please join us for an all-hands meeting this Friday at 3 PM.\nWe have some exciting news to share about the company's future."],
+  ['Sarah Brown', '1 week ago', 'Re: Feedback on Proposal', "Thank you for sending over the proposal. I've reviewed it and have some thoughts.\nCould we schedule a meeting to discuss my feedback in detail?"],
+  ['David Lee', '1 week ago', 'New Project Idea', "I've been brainstorming and came up with an interesting project concept.\nDo you have time this week to discuss its potential impact and feasibility?"],
+  ['Olivia Wilson', '1 week ago', 'Vacation Plans', "Just a heads up that I'll be taking a two-week vacation next month.\nI'll make sure all my projects are up to date before I leave."],
+  ['James Martin', '1 week ago', 'Re: Conference Registration', "I've completed the registration for the upcoming tech conference.\nLet me know if you need any additional information from my end."],
+  ['Sophia White', '1 week ago', 'Team Dinner', "To celebrate our recent project success, I'd like to organize a team dinner.\nAre you available next Friday evening? Please let me know your preferences."],
+]
+/** SidebarInput: New York's classes are the file's, Base's are `cn-sidebar-input` */
+const sidebarInputCls = (of: Of, style: PageStyle, extra: string) => of('sidebar').merge(of('input').slot('input'), style === 'new-york' ? 'h-8 w-full bg-background shadow-none' : of('sidebar').expand('cn-sidebar-input'), extra)
+const s09 = (collapsed: boolean): Entry['page'] => (of, head, style) => {
+  const k = classesOf(of, style)
+  const av = of('avatar')
+  const sw = of('switch')
+  const lb = of('label')
+  const none = of('sidebar').expand('flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground')
+  const col = (cls: string, inner: string) => `<div data-slot="sidebar" class="${of('sidebar').merge(none, cls)}">${inner}</div>`
+  const slot = (name: string, cls: string, inner: string) => `<div data-slot="sidebar-${name}" data-sidebar="${name}" class="${cls}">${inner}</div>`
+  const li = (inner: string) => `<li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="${k.item}">${inner}</li>`
+  const menu = (inner: string) => `<ul data-slot="sidebar-menu" data-sidebar="menu" class="${k.menu}">${inner}</ul>`
+  const logo = `<div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">${icon('command', 'size-4')}</div>`
+  const names = (a: string, b: string) => `<div class="grid flex-1 text-left text-sm leading-tight"><span class="truncate font-medium">${a}</span><span class="truncate text-xs">${b}</span></div>`
+  const brand = menu(li(`<a href="#" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="lg"${activeAttr(style, false)} class="${of('sidebar').merge(k.button('lg'), 'md:h-8 md:p-0')}">${logo}${names('Acme Inc', 'Enterprise')}</a>`))
+  const nav = slot('group', k.group(), slot('group-content', of('sidebar').merge(k.groupContent, 'px-1.5 md:px-0'), menu(NAV09.map(([t, i], n) => li(`<button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default"${activeAttr(style, n === 0)} class="${of('sidebar').merge(k.button(), 'px-2.5 md:px-2')}">${icon(i)}<span>${t}</span></button>`)).join(''))))
+  const avatar = `<span data-slot="avatar" class="${of('sidebar').merge(av.slot('avatar'), 'h-8 w-8 rounded-lg')}"><span data-slot="avatar-fallback" class="${of('sidebar').merge(av.slot('avatar-fallback'), 'rounded-lg')}">CN</span></span>`
+  const user = menu(li(`<button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="lg"${activeAttr(style, false)} aria-haspopup="menu" aria-expanded="false" class="${of('sidebar').merge(k.button('lg'), 'data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground md:h-8 md:p-0')}">${avatar}${names('shadcn', 'm@example.com')}${icon('chevrons-up-down', 'ml-auto size-4')}</button>`))
+  const rail = col('w-[calc(var(--sidebar-width-icon)+1px)]! border-r', `${slot('header', k.header, brand)}${slot('content', k.content, nav)}${slot('footer', k.footer, user)}`)
+  const unread = `<label data-slot="label" class="${of('sidebar').merge(lb.slot('label'), 'flex items-center gap-2 text-sm')}"><span>Unreads</span><button type="button" role="switch" data-slot="switch" data-size="default" ${style === 'new-york' ? 'data-state="unchecked"' : 'data-unchecked=""'} class="${of('sidebar').merge(sw.slot('switch'), 'shadow-none')}"><span data-slot="switch-thumb" data-size="default" ${style === 'new-york' ? 'data-state="unchecked"' : 'data-unchecked=""'} class="${sw.slot('switch-thumb')}"></span></button></label>`
+  const search = `<input data-slot="sidebar-input" data-sidebar="input" placeholder="Type to search..." class="${sidebarInputCls(of, style, '')}">`
+  const head9 = slot('header', of('sidebar').merge(k.header, 'gap-3.5 border-b p-4'), `<div class="flex w-full items-center justify-between"><div class="text-base font-medium text-foreground">Inbox</div>${unread}</div>${search}`)
+  const mails = MAILS09.map(([n, d, sub, t]) => `<a href="#" class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"><div class="flex w-full items-center gap-2"><span>${n}</span> <span class="ml-auto text-xs">${d}</span></div><span class="font-medium">${sub}</span><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces">${t.replace('\n', '&#10;')}</span></a>`).join('')
+  const list = col('hidden flex-1 md:flex', `${head9}${slot('content', k.content, slot('group', of('sidebar').merge(k.group(), 'px-0'), slot('group-content', k.groupContent, mails)))}`)
+  const inset = insetOf(of, style, { header: '<header class="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">{trigger}{sep}{crumbs}</header>', wrap: 'flex flex-1 flex-col gap-4 p-4', body: '', ml: true, rows: 24, crumbs: ['All Inboxes', 'Inbox'] })
+  return page(head, shell(of, style, { variant: 'sidebar', kind: 'icon', collapsed, width: '350px', containerClass: 'overflow-hidden *:data-[sidebar=sidebar]:flex-row', inner: `${rail}${list}`, noRail: true }, { header: '', content: '', inset }))
+}
+export const sidebar09: Entry = { note: `sidebar-09: two nested sidebars (--sidebar-width 350px): a 49 px rail with the logo, five folders (Inbox active) and a user, and a mail list with a header (title, Unreads switch, search) and ten mails; the inset has a sticky header and 24 rows.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-09'), source: 'sidebar', css: 'sidebar-utilities.css', page: s09(false) }
+export const sidebar09Collapsed: Entry = { note: `sidebar-09 collapsed to the rail: data-state="collapsed" data-collapsible="icon".\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-09'), source: 'sidebar', css: 'sidebar-utilities.css', page: s09(true) }
+
+// ---------- sidebar-16: a site header above the sidebar, with a search form ----------
+const s16 = (collapsed: boolean): Entry['page'] => (of, head, style) => {
+  const k = classesOf(of, style)
+  const b = of('breadcrumb')
+  const sep = of('separator')
+  const btn = of('button')
+  const lb = of('label')
+  // the sidebar's own content is sidebar-08's (header link, Platform, Projects, the bottom group, the user)
+  const s8 = s08(false)(of, head, style)
+  const between = (from: string, to: string) => s8.slice(s8.indexOf('>', s8.indexOf(from)) + 1, s8.indexOf(to))
+  const header = between('<div data-slot="sidebar-header"', '</div><div data-slot="sidebar-content"')
+  const content = between('<div data-slot="sidebar-content"', '</div><div data-slot="sidebar-footer"')
+  const footer = between('<div data-slot="sidebar-footer"', '</div><button data-sidebar="rail"')
+  const trigger = `<button data-slot="button" class="${btn.merge(btn.variant('ghost', 'icon'), 'h-8 w-8')}">${icon('panel-left')}</button>`
+  const vsep = `<div data-slot="separator" role="none" data-orientation="vertical" data-vertical class="${sep.merge(sep.slot('separator'), style === 'new-york' ? 'mr-2 h-4' : 'mr-2 data-vertical:h-4 data-vertical:self-auto')}"></div>`
+  const chevron = `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>`
+  const crumbs = `<nav aria-label="breadcrumb" data-slot="breadcrumb" class="hidden sm:block"><ol data-slot="breadcrumb-list" class="${b.slot('breadcrumb-list')}"><li data-slot="breadcrumb-item" class="${b.slot('breadcrumb-item')}"><a data-slot="breadcrumb-link" class="${b.slot('breadcrumb-link')}" href="#">Build Your Application</a></li><li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" class="${b.slot('breadcrumb-separator')}">${chevron}</li><li data-slot="breadcrumb-item" class="${b.slot('breadcrumb-item')}"><span data-slot="breadcrumb-page" role="link" aria-disabled="true" aria-current="page" class="${b.slot('breadcrumb-page')}">Data Fetching</span></li></ol></nav>`
+  const search = `<form class="w-full sm:ml-auto sm:w-auto"><div class="relative"><label data-slot="label" for="search" class="${lb.slot('label')} sr-only">Search</label><input data-slot="sidebar-input" data-sidebar="input" id="search" placeholder="Type to search..." class="${sidebarInputCls(of, style, 'h-8 pl-7')}">${icon('search', 'pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50 select-none')}</div></form>`
+  const above = `<header class="sticky top-0 z-50 flex w-full items-center border-b bg-background"><div class="flex h-(--header-height) w-full items-center gap-2 px-4">${trigger}${vsep}${crumbs}${search}</div></header>`
+  const inset = insetOf(of, style, { header: '', wrap: 'flex flex-1 flex-col gap-4 p-4', body: '' })
+  return page(head, shell(of, style, { variant: 'sidebar', kind: 'offcanvas', collapsed, containerClass: 'top-(--header-height) h-[calc(100svh-var(--header-height))]!', above, wrapperClass: 'flex-col [--header-height:calc(--spacing(14))]', noRail: true }, { header, content, footer, inset }))
+}
+export const sidebar16: Entry = { note: `sidebar-16: a sticky site header (trigger, separator, breadcrumb, search) 56 px tall above a sidebar with a header link, Platform, Projects, a bottom group and a user menu.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-16'), source: 'sidebar', css: 'sidebar-utilities.css', page: s16(false) }
+export const sidebar16Collapsed: Entry = { note: `sidebar-16 with the sidebar closed (offcanvas).\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-16'), source: 'sidebar', css: 'sidebar-utilities.css', page: s16(true) }
+
 const variantPage = (name: string, what: string, collapsed: boolean, v: Variant, k: Kind, side: 'left' | 'right' = 'left'): [string, Entry] => [name, { note: `sidebar-demo with ${what}.\n     Children of the column: 1 the screen.`, from: from('internal/sidebar-demo.tsx'), source: 'sidebar', css: 'sidebar-utilities.css', page: demo(collapsed, v, k, side) }]
 export const SIDEBAR_PAGES: Record<string, Entry> = {
   ...Object.fromEntries([
@@ -481,6 +551,10 @@ export const SIDEBAR_PAGES: Record<string, Entry> = {
   'sidebar-08': sidebar08,
   'sidebar-08-collapsed': sidebar08Collapsed,
   'sidebar-07-team-menu': sidebar07TeamMenu,
+  'sidebar-09': sidebar09,
+  'sidebar-09-collapsed': sidebar09Collapsed,
+  'sidebar-16': sidebar16,
+  'sidebar-16-collapsed': sidebar16Collapsed,
   'sidebar-07-user-menu': sidebar07UserMenu,
   'sidebar-07-project-menu': sidebar07ProjectMenu,
   'sidebar-08-user-menu': sidebar08UserMenu,

@@ -113,7 +113,9 @@ export function screenParts(style: StyleName) {
     const slide = { transition: { what: 'transform', ms: 200, ease: 'linear' } }
     const closed = o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { move: { x: px(-v.button.px), y: px(-8) } } }] } : {}
     const gone = o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { hidden: true } }] } : {}
-    const box = (id: string, fill: ReturnType<typeof c>): Node => ({ id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'path', d: `M${v.avatar} 0H${32 - v.avatar}A${v.avatar} ${v.avatar} 0 0 1 32 ${v.avatar}V${32 - v.avatar}A${v.avatar} ${v.avatar} 0 0 1 ${32 - v.avatar} 32H${v.avatar}A${v.avatar} ${v.avatar} 0 0 1 0 ${32 - v.avatar}V${v.avatar}A${v.avatar} ${v.avatar} 0 0 1 ${v.avatar} 0Z`, view: [32, 32] }, fill }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed } } as Node)
+    // the logo's box is `rounded-lg`, which rhea draws at 14 px (the avatar's fallback keeps 10)
+    const r = style === 'rhea' ? 14 : v.avatar
+    const box = (id: string, fill: ReturnType<typeof c>): Node => ({ id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'path', d: `M${r} 0H${32 - r}A${r} ${r} 0 0 1 32 ${r}V${32 - r}A${r} ${r} 0 0 1 ${32 - r} 32H${r}A${r} ${r} 0 0 1 0 ${32 - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`, view: [32, 32] }, fill }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed } } as Node)
     const avatar = (id: string, letters: string): Node => ({ id, kind: 'shape', name: 'Avatar', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'scene', view: [32, 32] }, marks: avatarMarks(letters) as never }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed } } as Node)
     const kids: Node[] = [o.letters ? avatar(`${pre}${o.id}bx`, o.letters) : box(`${pre}${o.id}bx`, c('sidebar-primary'))]
     if (o.logo) {
@@ -367,8 +369,8 @@ const projectSettings = (): Setting[] => [
   word('moreName', 'Project action name (read by a screen reader)', [0, 1, 2].flatMap((n) => both(`g1i${n}ai`, 'props.label'))),
 ]
 
-/** sidebar-08: the inset variant. A header link, Platform (rows that are links, each with its own chevron action that folds its sub-menu; Playground starts open), Projects (a menu action each), a secondary group at the bottom, and sidebar-07's user menu. */
-export function sidebar08Kit(style: StyleName): BlockDef {
+/** The sidebar of sidebar-08 and -16: a header link, Platform (rows that are links, each with its own chevron action that folds its sub-menu; Playground starts open), Projects (a menu action each), a secondary group at the bottom, and sidebar-07's user menu. */
+function app08(style: StyleName) {
   const p = screenParts(style)
   const projectMenu = (id: string) => p.panel(id, [{ t: 'item', text: 'View Project', icon: 'folder', muted: true }, { t: 'item', text: 'Share Project', icon: 'share', muted: true }, { t: 'sep' }, { t: 'item', text: 'Delete Project', icon: 'trash-2', muted: true }], { side: 'right', align: 'start', width: 192, offset: 4, phoneAlign: 'end' })
   const nav: Group['items'] = [
@@ -377,13 +379,7 @@ export function sidebar08Kit(style: StyleName): BlockDef {
     { key: 'docs', label: 'Documentation', icon: 'book-open', foldBy: 'action', sub: ['Introduction', 'Get Started', 'Tutorials', 'Changelog'].map((x) => ({ key: x, label: x })) },
     { key: 'settings', label: 'Settings', icon: 'settings-2', foldBy: 'action', sub: ['General', 'Team', 'Billing', 'Limits'].map((x) => ({ key: x, label: x })) },
   ]
-  const spec: Spec = {
-    id: 'shadcn.sidebar-08',
-    name: 'Sidebar 08',
-    variant: 'inset',
-    collapsible: 'offcanvas',
-    guide: '',
-    bar: { h: 64, px: 16, border: false, ml: -4, crumbs: true, sepTop: 18 },
+  const parts: Pick<Spec, 'header' | 'groups' | 'footer' | 'settings'> = {
     header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Acme Inc', sub: 'Enterprise', logo: 'command', link: true, chevrons: false, kind: 'offcanvas', small: true, tight: true })] } as Node],
     groups: [
       { key: 'platform', label: 'Platform', items: nav },
@@ -391,7 +387,6 @@ export function sidebar08Kit(style: StyleName): BlockDef {
       { key: 'secondary', pushDown: true, items: [{ key: 'support', label: 'Support', icon: 'life-buoy', size: 'sm' }, { key: 'feedback', label: 'Feedback', icon: 'send', size: 'sm' }] },
     ],
     footer: userFooter(p, 'offcanvas'),
-    inset: [placeholders(true)],
     settings: [
       { key: 'headerTitle', label: 'Header title', type: 'text', fn: 'shadcn.sidebar.headerTitle' } as Setting,
       word('headerSub', 'Header second line', both('doct2', 'props.runs')),
@@ -400,7 +395,43 @@ export function sidebar08Kit(style: StyleName): BlockDef {
       ...projectSettings(),
     ],
   }
+  return parts
+}
+
+/** sidebar-08: the inset variant. */
+export function sidebar08Kit(style: StyleName): BlockDef {
+  const spec: Spec = {
+    id: 'shadcn.sidebar-08',
+    name: 'Sidebar 08',
+    variant: 'inset',
+    collapsible: 'offcanvas',
+    guide: '',
+    bar: { h: 64, px: 16, border: false, ml: -4, crumbs: true, sepTop: 18 },
+    ...app08(style),
+    inset: [placeholders(true)],
+  }
   return screen(style, spec, "shadcn's sidebar-08: the inset variant, rows with a fold action, projects, a bottom group, a user menu.", `Menus choose nothing as inserted. ${limitSentence('shadcn.sidebar-08')}`)
+}
+
+/** sidebar-16: sidebar-08's sidebar under a site header that holds the trigger, the breadcrumb and a search form. */
+export function sidebar16Kit(style: StyleName): BlockDef {
+  const app = app08(style)
+  const input = sidebarInput(style, 'search', { input: 'search', post: 'search', placeholder: 'Type to search...', padLeft: 28 })
+  // below 768 px the text is 16 px: with core's 5 px above and 3 px below it sits 1 px lower than shadcn's
+  input.style = { ...input.style, ...(style === 'new-york' ? {} : { base: { ...input.style!.base, padding: [5, 10, 3, 28] } }), md: { ...(input.style!.md as object), padding: [4, style === 'new-york' ? 12 : 10, 4, 28] } } as never
+  const search: Node = { id: 'sform', kind: 'form', name: 'Search form', slot: { grow: 1 }, required: false, style: { base: {} }, children: [{ id: 'swrap', kind: 'column', name: 'Search', slot: { align: 'end' }, style: { base: { position: 'relative', width: px(style === 'new-york' ? 196 : 194) }, phone: { width: 'fill' } } as never, children: [input, { ...lucideShape('sicon', 'search', 0, 0), placement: undefined, props: { ...lucideShape('sicon', 'search', 0, 0).props, stroke: { color: c('foreground'), width: 2 } }, style: { base: { position: 'absolute', inset: { top: px(8), left: px(8) }, width: px(16), height: px(16), opacity: 0.5 } } } as unknown as Node] } as Node] }
+  const spec: Spec = {
+    id: 'shadcn.sidebar-16',
+    name: 'Sidebar 16',
+    variant: 'sidebar',
+    collapsible: 'offcanvas',
+    guide: '',
+    ...app,
+    site: [search],
+    inset: [placeholders()],
+    settings: [...app.settings!, word('searchWords', 'Search words', 'search.props.placeholder')],
+  }
+  return screen(style, spec, "shadcn's sidebar-16: a site header with a search, above the sidebar.", `The search sends nothing. ${limitSentence('shadcn.sidebar-16')}`)
 }
 
 export function sidebar07Kit(style: StyleName): BlockDef {
@@ -458,6 +489,7 @@ export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = 
   'shadcn.sidebar-10': { limit: 48000 },
   'shadcn.sidebar-11': { limit: 33000 },
   'shadcn.sidebar-14': { limit: 22000 },
+  'shadcn.sidebar-16': { limit: 99000 },
 }
 export const limitSentence = (id: string) => {
   const l = CSS_LIMITS[id]
@@ -466,12 +498,12 @@ export const limitSentence = (id: string) => {
 
 /** A screen's block: the sidebar of its spec in each variant it has (one look, `default`), its settings (made from the spec, each writing both copies) and its guide (made from the same settings). */
 export function screen(style: StyleName, spec: Spec, what: string, tail: string, tips = false): BlockDef {
-  const settings = [...groupSettings(spec.groups), ...(spec.settings ?? []), ...frameSettings(), ...pageSettings(!spec.bar?.pageOnly)]
+  const settings = [...groupSettings(spec.groups), ...(spec.settings ?? []), ...frameSettings().map((x) => (spec.site && x.key === 'toggleName' ? { ...x, actions: [{ do: 'set' as const, path: ['trigic.props.label', 'mtrigic.props.label'] }] } : x)), ...pageSettings(!spec.bar?.pageOnly)]
   const guide = `${what} Settings: ${settingList(settings)}. ${SHARED_GUIDE} ${tail}`.trim()
   return {
     id: spec.id,
-    // 2: the rows end a long name in an ellipsis (a text under a transparent button), the settings of a row's words are functions (sidebar-11 is new: 1)
-    version: spec.id === 'shadcn.sidebar-11' ? 1 : 2,
+    // 2: the rows end a long name in an ellipsis (a text under a transparent button), the settings of a row's words are functions (sidebar-09, -11 and -16 are new: 1)
+    version: ['shadcn.sidebar-09', 'shadcn.sidebar-11', 'shadcn.sidebar-16'].includes(spec.id) ? 1 : 2,
     name: spec.name,
     category: 'screens',
     guide,

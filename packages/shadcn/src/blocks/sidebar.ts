@@ -22,6 +22,8 @@ const vh = (n: number) => ({ n, unit: 'vh' as const })
 export type Variant = 'sidebar' | 'floating' | 'inset'
 export type Collapsible = 'offcanvas' | 'icon' | 'none'
 const SHOWN = 'shown'
+/** sidebar-16's `--header-height` */
+const SITE_HEADER = 56
 /** the advance of a 14 px emoji in the reference page (18 px, measured in Chrome on this machine: a different emoji font lays the row out another way, gap sidebar-emoji-width) */
 export const EMOJI_W = 18
 const emojiShape = (id: string, ch: string, x: number, h: number): Node => ({ id, kind: 'shape', name: 'Emoji', slot: {}, placement: { mode: 'behind', x, y: 0 }, props: { geometry: { type: 'scene', view: [EMOJI_W, h] }, marks: [{ label: ch, at: [0, h / 2 + 5], anchor: 'start', size: 14, fill: c('sidebar-foreground') }] as never }, style: { base: { width: px(EMOJI_W), height: px(h) } } as never })
@@ -118,6 +120,8 @@ export type Spec = {
   header: (pre: string) => Node[]
   groups: Group[]
   footer?: (pre: string) => Node[]
+  /** a header across the screen, above the sidebar and the inset (sidebar-16): the trigger, a separator, the breadcrumb and then these nodes. The sidebar is then fixed below it (no rail) and the inset has no header of its own */
+  site?: Node[]
   /** the inset's header and body */
   inset: Node[]
   /** the inset's header: its height (and the height while an icon sidebar is closed: sidebar-07's `group-has-data-[collapsible=icon]/sidebar-wrapper:h-12`), its side padding, the rule under it, the trigger's left margin, and whether it holds the separator and the breadcrumb */
@@ -424,6 +428,8 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     } as never,
     children: floating && variant === 'floating' ? [floatingCard(deskInside)] : deskInside,
   }
+  // below a site header the sidebar is fixed under it (`top-(--header-height) h-[calc(100svh-var(--header-height))]`): the column beside the inset only holds its width
+  if (spec.site) panel.style = { ...panel.style, base: { ...panel.style!.base, position: 'fixed', inset: { top: px(SITE_HEADER), left: px(0), bottom: px(0) }, width: px(W) } } as never
   // SidebarRail: a 16 px strip centred on the sidebar's edge that shows a 2 px line on hover and toggles the sidebar (`absolute inset-y-0 z-20 w-4 -translate-x-1/2 transition-all ease-linear after:w-[2px] hover:after:bg-sidebar-border`). The line is a hard-stop gradient in the strip's hover layer. Core has no `w-resize` cursor (pointer stands in) and no tabindex (shadcn's is -1).
   // a clear colour is the palette's at alpha 0 (a `#` colour is a finding of `culm check`: raw-colour)
   const clear = { style: 'shadcn-sidebar', alpha: 0 }
@@ -449,20 +455,24 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     name: 'Sidebar gap',
     slot: { align: 'start' },
     style: {
-      base: { width: px(W), ...(plain ? {} : { height: vh(100), sticky: 'top', transition: { what: 'size', ms: 200, ease: 'linear' }, z: 10 }), ...(right ? { order: 1 } : {}) },
+      base: { width: px(W), ...(plain ? {} : spec.site ? { transition: { what: 'size', ms: 200, ease: 'linear' }, z: 10 } : { height: vh(100), sticky: 'top', transition: { what: 'size', ms: 200, ease: 'linear' }, z: 10 }), ...(right ? { order: 1 } : {}) },
       ...(spec.collapsible === 'none' ? {} : { md: { hidden: true } }),
       ...(spec.collapsible === 'none' ? {} : { when: [{ ...off[0], decl: { width: px(icon ? SIDEBAR_ICON + (floating ? 16 : 0) : 0) } }] }),
     } as never,
-    children: [panel, ...(spec.collapsible === 'none' ? [] : [rail])],
+    children: [panel, ...(spec.collapsible === 'none' || spec.site ? [] : [rail])],
   }
 
   // nova's and rhea's ghost icon button draws its icon 1 px right and down of new-york's (measured against the reference pages), so the shape sits at 5
   const triggerShape = (id: string) => lucideShape(id, spec.bar?.end ? 'panel-right' : 'panel-left', style === 'new-york' ? 6 : 5, style === 'new-york' ? 6 : 5)
   const trigger = (id: string, name: string, on: Node['on'], props: Record<string, unknown>, extra: Decl): Node => {
     const s = buttonKit(style).styleOf('ghost', 'icon')
-    return { id, kind: 'button', name, slot: {}, props: { label: '', ...props } as never, ...(on ? { on } : {}), style: { ...s, base: { ...s.base, width: px(28), height: px(28), ...extra } } as never, children: [{ ...triggerShape(`${id}ic`), props: { ...triggerShape(`${id}ic`).props, label: 'Toggle Sidebar' } as never }] }
+    // a site header's trigger is 32 px (`h-8 w-8`): its icon sits 2 px further in
+    const size = spec.site ? 32 : 28
+    const ic = triggerShape(`${id}ic`)
+    if (spec.site) ic.placement = { ...ic.placement!, x: (ic.placement as { x: number }).x + 2, y: (ic.placement as { y: number }).y + 2 } as never
+    return { id, kind: 'button', name, slot: {}, props: { label: '', ...props } as never, ...(on ? { on } : {}), style: { ...s, base: { ...s.base, width: px(size), height: px(size), ...extra } } as never, children: [{ ...ic, props: { ...ic.props, label: 'Toggle Sidebar' } as never }] }
   }
-  const bar = spec.bar ?? { h: 64, px: 16, border: true, ml: -4, crumbs: true }
+  const bar = spec.bar ?? { h: 64, px: 16, border: true, ml: spec.site ? 0 : -4, crumbs: true }
   // the two triggers are the same button (one class: a class carries its hover, focus and dark rules, about 1 KB) in two wrappers, one hidden below 768 px and the other above it
   const desk = trigger('trig', 'Toggle Sidebar', [{ on: 'click', do: { toggle: SHOWN } }], {}, {})
   const phone = trigger('mtrig', 'Open Sidebar', undefined, { command: 'show-modal', opens: 'sheet' }, {})
@@ -477,12 +487,12 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     if (!trail) list.children = list.children!.filter((n) => !(spec.bar?.pageOnly ? ['l1', 's1', 'l2', 's2'] : ['l2', 's2']).includes(n.id))
     if (!spec.bar?.pageOnly) (at('l1').children![0].props as { label: string }).label = trail?.[0] ?? 'Build Your Application'
     if (trail) (at('l2').children![0].props as { label: string }).label = trail[1]
-    if (!spec.bar?.pageOnly) for (const id of trail ? ['l1', 's1', 'l2', 's2'] : ['l1', 's1']) at(id).style = { ...at(id).style, md: { hidden: true } } as never
+    if (!spec.bar?.pageOnly && !spec.site) for (const id of trail ? ['l1', 's1', 'l2', 's2'] : ['l1', 's1']) at(id).style = { ...at(id).style, md: { hidden: true } } as never
     ;(at('pg').children![0].props as { runs: unknown }).runs = [{ text: spec.bar?.pageOnly ?? trail?.[2] ?? 'Data Fetching' }]
     const rename = (n: Node): Node => ({ ...n, id: `bc${n.id}`, ...(n.children ? { children: n.children.map(rename) } : {}) })
     return rename(t)
   })()
-    return {
+  const root: Node = {
     id: 'root',
     kind: 'row',
     name: 'Sidebar',
@@ -549,6 +559,14 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       } as Node]),
     ],
   }
+  if (!spec.site) return root
+  // the site header: `sticky top-0 z-50 border-b bg-background` round a row of `h-14 gap-2 px-4`; the sidebar and the inset are a row under it
+  const [rowSide, rowInset, ...layers] = root.children!
+  rowInset.children = rowInset.children!.filter((n) => n.id !== 'bar')
+  const vsep: Node = { id: 'bsep', kind: 'box', name: 'Separator', slot: {}, style: { base: { width: px(1), height: px(style === 'new-york' ? SITE_HEADER : 16), bg: c('border'), margin: [0, 8, 0, 0] } } } as Node
+  crumbs.style = { ...crumbs.style, sm: { hidden: true } } as never
+  const site: Node = { id: 'site', kind: 'row', name: 'Site header', slot: {}, style: { base: { height: px(SITE_HEADER + 1), padding: [0, 16, 0, 16], gap: 8, align: 'center', sticky: 'top', z: 50, bg: c('background'), borderBottom: { width: 1, color: c('border') } }, phone: { direction: 'row' } } as never, children: [wrap('trigw', 'Toggle', desk, false), wrap('mtrigw', 'Open', phone, true), vsep, crumbs, ...spec.site] }
+  return { ...root, kind: 'column', style: { base: root.style!.base } as never, children: [site, { id: 'under', kind: 'row', name: 'Below the header', slot: { grow: 1 }, style: { base: { gap: 0, align: 'stretch' }, phone: { direction: 'row' } } as never, children: [rowSide, rowInset] }, ...layers] }
 }
 
 // ---------- the component: shadcn's docs demo (sidebar-demo.tsx): one group "Application" with five links, and an inset with a header that holds the trigger ----------
