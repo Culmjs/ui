@@ -348,7 +348,8 @@ export function compositionPages(): Record<string, unknown>[][] {
   const pages: Record<string, unknown>[][] = [[]]
   let used = 0
   // the charts last: what is drawn on a page depends on where its cell falls (the kit tooltip's off-screen finding is one), so a chart's size must not move the other blocks' pages
-  const every = everyComposition()
+  // a chart with another footer arrow is not "as inserted" to core, so no allow covers it (gap chart-edited-allows, chart-gaps.spec); the gallery still draws it
+  const every = everyComposition().filter((c) => !(String(c.block).startsWith('shadcn.chart-') && (c.trend === 'down' || c.trend === 'none')))
   const isChart = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-')
   for (const c of [...every.filter((x) => !isChart(x)), ...every.filter(isChart)]) {
     const r = insertBlock(registry, c.block as string, c.look as string, c.id as string)

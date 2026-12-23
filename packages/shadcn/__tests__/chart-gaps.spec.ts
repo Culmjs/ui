@@ -5,9 +5,11 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import { openProject } from '@culmjs/tools'
 import ui from '../src/index.ts'
+// core does not export it: what `culm check` asks before it lets an allow cover a finding
+import { isAsInserted } from '../../../node_modules/@culmjs/core/dist/registry/block.js'
 import { buildKit, CULM, LOOK, REPO } from './fixture.ts'
 
 test('gap chart-table-name: the data table has no caption and no row headers', () => {
@@ -57,4 +59,15 @@ test('gap chart-interactive-select: nothing says which item of a chart card\'s S
     const markup = c.html.replace(/<(style|script)\b[\s\S]*?<\/\1>/g, '')
     assert.ok(markup.includes('popover') && !/aria-checked|aria-selected|aria-current|menuitemradio|role="option"/.test(markup), block)
   }
+})
+
+test('gap chart-edited-allows: a chart whose footer arrow was changed is not as inserted, so `culm check` reports the findings shadcn\'s own colours and layers give', () => {
+  const registry = createRegistry()
+  registry.use(ui)
+  const r = insertBlock(registry, 'shadcn.chart-line-dots', 'default', 'c1')
+  assert.ok(r.ok)
+  assert.equal(isAsInserted(registry, r.root), true)
+  const a = applySetting(registry, r.root, 'trend', 'down')
+  assert.ok(a.ok)
+  assert.equal(isAsInserted(registry, a.root), false)
 })
