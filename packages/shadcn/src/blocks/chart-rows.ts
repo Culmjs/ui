@@ -306,7 +306,6 @@ const footFn = (row: Row, part: 'line1' | 'line2' | 'trend'): SettingFn => ({
   apply: (root, value) => {
     const f = footOf(root)
     const v = String(value)
-    if (part === 'trend' && !['up', 'down', 'none'].includes(v.trim().toLowerCase())) throw new Error(`"${v.slice(0, 20)}" is not an arrow: write up, down or none.`)
     const next = part === 'trend' ? { ...f, trend: (v.trim().toLowerCase() === 'down' ? 'down' : v.trim().toLowerCase() === 'none' ? 'none' : 'up') as 'up' | 'down' | 'none' } : { ...f, [part]: v === '' ? undefined : v }
     const foot = footNode(next, { centred: row.footer === 'centre', top: row.footer === 'icon-top', ...(row.footPad ? { footPad: row.footPad } : {}) })
     const { head } = frame(root)
@@ -369,7 +368,7 @@ export function chartBlock(row: Row): BlockDef {
     ...(row.footer ? [
       { key: 'footer1', label: 'Footer, first line (empty: no line)', type: 'text' as const, fn: `${id}.footer1` },
       { key: 'footer2', label: 'Footer, second line (empty: no line)', type: 'text' as const, fn: `${id}.footer2` },
-      { key: 'trend', label: 'Footer arrow: up, down or none', type: 'text' as const, fn: `${id}.trend` },
+      { key: 'trend', label: 'Footer arrow', type: 'select' as const, options: ['up', 'down', 'none'].map((value) => ({ label: value, value })), fn: `${id}.trend` },
     ] : []),
     tableSetting(),
     ...(row.type === 'interactivepie' ? [{ key: 'active', label: 'Month chosen first', type: 'select' as const, options: [1, 2, 3, 4, 5, 6].map((i) => ({ label: `Row ${i}`, value: `row${i}` })), fn: `${id}.active` }] : []),

@@ -123,7 +123,7 @@ test('the month the pie shows first is a row of its own data, and reads back as 
 test('an arrow that is not up, down or none is refused', () => {
   const r = insertBlock(registry, 'shadcn.chart-bar-multiple', 'default', 'c1')
   assert.ok(r.ok)
-  assert.throws(() => applySetting(registry, r.root, 'trend', 'sideways'), /is not an arrow/)
+  assert.equal(applySetting(registry, r.root, 'trend', 'sideways').ok, false)
 })
 
 test('the area card calls its ranges days, so it takes only days (review I6)', () => {

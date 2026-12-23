@@ -308,7 +308,11 @@ export const removeSite = (site: string) => rm(dirname(site), { recursive: true,
 export function everyComposition(): Record<string, unknown>[] {
   const out: Record<string, unknown>[] = []
   let n = 0
-  const add = (block: string, look: string, extra: Record<string, unknown> = {}) => out.push({ block, id: `x${++n}`, look, ...extra })
+  const add = (block: string, look: string, extra: Record<string, unknown> = {}) => {
+    // the pie's list offers six rows and its demo has five: the sixth is refused in words (review C4), so no composition writes it
+    if (block === 'shadcn.chart-pie-interactive' && extra.active === 'row6') return
+    out.push({ block, id: `x${++n}`, look, ...extra })
+  }
   for (const b of ui.blocks ?? []) {
     const settings = (b as { settings?: { key: string; type: string; options?: { value: string }[] }[] }).settings ?? []
     const selects = settings.filter((s) => s.type === 'select')
