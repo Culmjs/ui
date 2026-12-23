@@ -138,7 +138,8 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
     // the picker: Nova draws a shorter button than New York, a theme repaints the frame, a style the kit has not drawn says so, and the pick is kept
     const frame = (name: string) => `document.querySelector('article[data-frame="${name}"] iframe')`
     const pickSet = (k: string, v: string) => cdp.eval(`(() => { const s = document.getElementById('pick-${k}'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event('change')) })()`)
-    const buttonOf = (name: string) => cdp.eval<{ src: string; h: number; bg: string } | null>(`(() => { const f = ${frame(name)}; const b = f?.contentDocument?.querySelector('main button, main a'); return b ? { src: f.src, h: Math.round(b.getBoundingClientRect().height), bg: getComputedStyle(b).backgroundColor } : null })()`)
+    // the address is the loaded document's: the frame's `src` changes at once, while `contentDocument` is still the page before
+    const buttonOf = (name: string) => cdp.eval<{ src: string; h: number; bg: string } | null>(`(() => { const f = ${frame(name)}; const b = f?.contentDocument?.querySelector('main button, main a'); return b && f.contentDocument.readyState === 'complete' ? { src: f.contentDocument.URL, h: Math.round(b.getBoundingClientRect().height), bg: getComputedStyle(b).backgroundColor } : null })()`)
     const until = async <T,>(read: () => Promise<T>, ok: (v: T) => boolean) => { let v = await read(); for (let i = 0; i < 100 && !ok(v); i++) { await wait(50); v = await read() } return v }
     await go('docs/components/button/')
     await loadFrames()
