@@ -222,6 +222,27 @@ for (const style of STYLES)
     })
   })
 
+// The composers ring for their text area only, as shadcn: a click on a button in the addon draws no ring, focus in the text area does, in every style.
+for (const style of STYLES)
+  for (const [block, look, button] of [['shadcn.ai.chat', 'empty', 'Add context'], ['shadcn.ai.prompt-input', 'prompt', 'GPT-5'], ['shadcn.ai.model-selector', 'selector', 'GPT-5']] as const)
+    test(`${style} ${block}: the composer rings for the text area, not for a click on a button under it`, { timeout: 120_000 }, async () => {
+      await withPage(style, block, look, async (page) => {
+        const ringed = () => page.eval<boolean>(`(() => { for (let e = document.querySelector('textarea'); e.tagName !== 'FORM'; e = e.parentElement) if (/0px 0px 0px 3px/.test(getComputedStyle(e).boxShadow)) return true; return false })()`)
+        // the chat's frame is taller than the window
+        await page.eval(`(() => { document.querySelector('textarea').scrollIntoView({ block: 'center' }); return true })()`)
+        const at = await page.eval<{ x: number; y: number }>(`(() => { const b = [...document.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === '${button}' || b.textContent.trim() === '${button}').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+        await page.click(at.x, at.y)
+        await wait(300)
+        await settle(page)
+        assert.equal(await ringed(), false, 'no ring after a click on the button')
+        await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+        await wait(300)
+        await click(page, 'textarea')
+        await settle(page)
+        assert.equal(await ringed(), true, 'ring while the text area has focus')
+      })
+    })
+
 // shadcn.ai.subagent running: the loader turns, and nothing else on the icons moves.
 for (const style of STYLES)
   test(`${style} shadcn.ai.subagent running: the loader turns, round and round`, { timeout: 120_000 }, async () => {
@@ -351,9 +372,6 @@ for (const style of STYLES)
       await wait(100)
       await click(page, menu)
       assert.ok(await until(panel, true), 'the button opens the menu')
-      // gap input-group-focus-scope: fails when a click on the button stops ringing the composer
-      await settle(page)
-      if (style !== 'new-york') assert.ok((await page.eval<string>(`getComputedStyle(document.querySelector('textarea').closest('form > *')).boxShadow`)).includes('3px'), 'the composer is ringed after the click')
       await settle(page)
       // shadcn's menu: every item on one line, each with its icon in the middle of it, left of the words
       const items = await page.eval<{ h: number; icons: number; off: number; left: boolean }[]>(`[...document.querySelectorAll('[popover=auto] button')].map((b) => { const row = b.parentElement; const r = row.getBoundingClientRect(); const s = [...row.querySelectorAll('svg')].filter((x) => x.getBoundingClientRect().width === 16); const i = s[0] && s[0].getBoundingClientRect(); const t = document.createRange(); t.selectNodeContents(b); return { h: r.height, icons: s.length, off: i ? Math.abs(i.top + i.height / 2 - r.top - r.height / 2) : 99, left: !!i && i.right < t.getBoundingClientRect().left } })`)

@@ -334,6 +334,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('contrast', 'shadcn.ai.chat', 'knum1'),
       ...allowParts('tap-target', 'shadcn.ai.model-selector', 'attach', 'modeltrigger', 'efforttrigger', 'send'),
       ...allowParts('tap-target', 'shadcn.ai.prompt-input', 'attach', 'modeltrigger', 'efforttrigger', 'send'),
+      // the composer's addon lies over the bottom of its text area, which carries the box and the ring (ai-prompt.ts ringTextarea)
+      ...['chat', 'prompt-input', 'model-selector'].flatMap((b) => allowParts('overlap', `shadcn.ai.${b}`, 'message', 'addon')),
       ...allowParts('tap-target', 'shadcn.ai.chat', 'reset', 'context', 'send', 'kcopy', 'xqcopy', 'xedit', 'xcopy', 'xgood', 'xbad', 'xretry'),
       ...allowParts('overlap', 'shadcn.ai.chat', 'r1line', 'r1trigger', 'r1chevron', 'r3line', 'r3trigger', 'r3chevron'),
       ...allowParts('overlap', 'shadcn.ai.plan', 'r1chevron', 'r1line', 'r1trigger'),

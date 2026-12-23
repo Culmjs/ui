@@ -2,7 +2,7 @@ import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c, SHIKI, TRANSPARENT } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
 import { lucideShape, renamed, write } from './ai.ts'
-import { roundButton } from './ai-prompt.ts'
+import { ringTextarea, roundButton } from './ai-prompt.ts'
 import { buttonKit } from './button.ts'
 import { menuParts, type MenuRow } from './dropdown-menu.ts'
 import { emptyKit } from './empty.ts'
@@ -119,6 +119,7 @@ export function chatKit(style: StyleName): BlockDef {
   }
   group.children = [ta, addon]
   group.name = 'Message form'
+  ringTextarea(group, ta, addon)
   return { id: 'form', kind: 'form', name: 'Form', slot: {}, props: { formId: 'chat' }, style: { base: { width: 'fill', padding: [0, 32, 32, 32] } }, children: [group] }
   }
 

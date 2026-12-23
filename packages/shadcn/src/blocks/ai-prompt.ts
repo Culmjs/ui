@@ -33,6 +33,27 @@ export const roundButton = (style: StyleName) => {
   }
 }
 
+/**
+ * shadcn rings the composer for its text area only (`has-[[data-slot=input-group-control]:focus-visible]`); core cannot style the group by its child. So the text area is the box (the group's
+ * fill, border, radius and shadow, and the ring on its own focus) and runs down under the addon, which is laid over its bottom padding. The sizes and places are the group's.
+ */
+export function ringTextarea(group: Node, ta: Node, addon: Node): void {
+  type Layer = Record<string, unknown>
+  const g = group.style! as Record<string, Layer>
+  const t = ta.style! as Record<string, Layer>
+  const { border, radius, shadow, bg, transition, ...rest } = g.base
+  const pad = addon.style!.base!.padding as number[]
+  const under = pad[0] + 32 + pad[2]
+  const [top, right, bottom, left] = t.base.padding as number[]
+  const min = (t.base.minHeight as { n: number } | undefined)?.n
+  t.base = { ...t.base, border, radius, ...(shadow ? { shadow } : {}), ...(bg ? { bg } : {}), ...(transition ? { transition } : {}), padding: [top, right, bottom + under, left], ...(min ? { minHeight: px(min + under + 2) } : {}) }
+  if (g.dark) t.dark = { ...t.dark, ...g.dark }
+  // New York's group has no `focusWithin` (its ring is `ring-[3px]`), the text area takes it here
+  t.focus = g.focusWithin ?? { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] }
+  group.style = { base: rest } as never
+  addon.style!.base = { ...addon.style!.base, position: 'relative', margin: [-under - 1, 0, 1, 0], padding: [pad[0], pad[1] + 1, pad[2], pad[3] + 1] } as never
+}
+
 export function promptTree(style: StyleName, o: { formId: string; name: string }) {
   const { styleOf } = buttonKit(style)
   const m = menuParts(style)
@@ -64,6 +85,7 @@ export function promptTree(style: StyleName, o: { formId: string; name: string }
   }
   group.children = [ta, addon]
   group.name = 'Prompt'
+  ringTextarea(group, ta, addon)
   return { id: 'root', kind: 'form', name: o.name, slot: {}, props: { formId: o.formId }, style: { base: { width: 'fill' } }, children: [group] } as Node
 }
 export const promptSettings = (style: StyleName): Setting[] => {
