@@ -15,7 +15,7 @@ export function terminalKit(style: StyleName): BlockDef {
     id: 'shadcn.ai.terminal',
     name: 'Terminal',
     guide:
-      'The commands an agent ran, each a row that opens to its output. Looks: runs (three commands, the last open), open (all open) and failed (a plain line, then a row in the error colour with the failing output). Settings title, title2 ... (the commands), code, code2 ... (the output), rowName ... (screen reader names, keep equal to the titles). Rows open on click or Enter.',
+      'The commands an agent ran, each a row that opens to its output. Looks: runs (three commands, the last open), open (all open) and failed (a plain line, then a row in the error colour with the failing output). Settings title, title2 ... (the commands), code, code2 ... (the output), rowName ... (screen reader names, keep equal to the titles). Rows open on click or Enter. Only an output of 12 lines or more as inserted is capped (256 px, scrolls).',
     looks: [
       { id: 'runs', name: 'Runs', built: make([run('Ran pnpm lint', LINT, false), run('Ran pnpm test', TEST, false), run('Ran pnpm build', BUILD, true)]) },
       { id: 'open', name: 'Open', built: make([run('Ran pnpm lint', LINT, true), run('Ran pnpm test', TEST, true), run('Ran pnpm build', BUILD, true)]) },
