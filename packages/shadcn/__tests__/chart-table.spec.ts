@@ -167,3 +167,27 @@ for (const { row, id, b } of BLOCKS.filter((x) => !process.env.ONLY || x.id.incl
     }
   })
 }
+
+// Review I8: the table is rebuilt with the data and the names; shown, it must still say so.
+test('a shown data table still reads back as shown after new data or names, on every chart', () => {
+  const words = (v: unknown) => (typeof v === 'string' ? v : (v as { br?: boolean; text: string }[]).map((r) => (r.br ? '\n' : r.text)).join(''))
+  let charts = 0
+  for (const b of ui.blocks!.filter((x) => x.id.startsWith('shadcn.chart-') && x.settings?.some((s) => s.key === 'table'))) {
+    const made = insertBlock(registry, b.id, 'default', 'c1')
+    assert.ok(made.ok)
+    const shown = applySetting(registry, made.root, 'table', 'show')
+    assert.ok(shown.ok, b.id)
+    const now = readSettings(registry, shown.root)
+    const changes: [string, string][] = [['data', words(now.data).replace(/,(\d+)/, (_, n) => `,${+n + 1}`)]]
+    if (b.settings!.some((s) => s.key === 'names')) changes.push(['names', `Guests, ${words(now.names).split(', ').slice(1).join(', ')}`.replace(/, $/, '')])
+    for (const [key, value] of changes) {
+      const a = applySetting(registry, shown.root, key, value)
+      assert.ok(a.ok, `${b.id} ${key}`)
+      assert.equal(readSettings(registry, a.root).table, 'show', `${b.id} after ${key}`)
+      const hid = applySetting(registry, a.root, 'table', '')
+      assert.ok(hid.ok && readSettings(registry, hid.root).table === '', `${b.id} hides after ${key}`)
+    }
+    charts++
+  }
+  assert.ok(charts >= 60, String(charts))
+})
