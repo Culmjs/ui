@@ -13,7 +13,7 @@ const CARD = `(() => { const c = document.querySelector('main > div > :nth-child
 
 // review I3: long names over values in the millions, as an author's own data may be
 const LONG = ['Month,Returning customers total,New customers this period', ...['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((m, i) => `${m},${1234567 + i * 1000},${7654321 - i * 1000}`)].join('\n')
-const CASES: [string, 'points' | 'bands', number, string?][] = [['shadcn.chart-bar-multiple', 'bands', 6, LONG], ['shadcn.chart-area-default', 'points', 6, LONG.split('\n').map((l) => l.split(',').slice(0, 2).join(',')).join('\n')], ['shadcn.chart-tooltip-advanced', 'bands', 6, LONG], ['shadcn.chart-bar-multiple', 'bands', 6], ['shadcn.chart-area-default', 'points', 6], ['shadcn.chart-line-multiple', 'points', 6], ['shadcn.chart-tooltip-advanced', 'bands', 6]]
+const CASES: [string, 'points' | 'bands', number, string?][] = [['shadcn.chart-bar-multiple', 'bands', 6, LONG], ['shadcn.chart-area-default', 'points', 6, LONG.split('\n').map((l) => l.split(',').slice(0, 2).join(',')).join('\n')], ['shadcn.chart-tooltip-advanced', 'bands', 6, LONG], ['shadcn.chart-bar-multiple', 'bands', 6], ['shadcn.chart-area-default', 'points', 6], ['shadcn.chart-line-multiple', 'points', 6], ['shadcn.chart-tooltip-advanced', 'bands', 6], ['shadcn.chart-area-default', 'points', 3, 'Month,Desktop\nJan,186\nFeb,305\nMar,237']]
 // a dashboard of 300 px cards is content 250; a phone's card is 342, content 292
 for (const width of [250, 292, 398, 640, 1100]) {
   test(`every tooltip is inside its card at a content width of ${width}`, { timeout: 300_000 }, async () => {

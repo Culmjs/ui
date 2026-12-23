@@ -47,7 +47,7 @@ export const READER_RULES: [rule: string, taken: string, refused: string][] = [
   ['Size', '1 to 5 series and the rows each chart draws; values up to 1e12; labels up to 40 characters (cut with …)', 'a negative on a chart that draws from 0, an all-zero pie, more than the chart draws'],
 ]
 /** What the setting's guide says, short; the table is in README. */
-export const DATA_RULE = 'One row a line: a label, then a number per series. Series names: `names`, or a first line of words. Commas, semicolons or tabs, "quoted" cells, $ € £ %, 12,5, 1 200. Refused with line and cell: not one number (`1.2k`, `n/a`), `1.200` or `1,200` unless another cell proves it a thousand, uneven columns, too many or too few.'
+export const DATA_RULE = 'A row a line: a label, then a number per series; names in `names` or a first line of words; commas, semicolons, tabs, quotes, $ € %, 12,5, 1 200. Refused by line and cell: not a number, an unproven `1,200`, uneven columns, too many or few.'
 
 const isYear = (t: string) => /^\d{4}$/.test(t.trim()) && +t >= 1900 && +t <= 2100
 const HEAD_WORDS = /^(month|months|date|dates|day|days|week|year|years|quarter|period|region|country|name|names|label|labels|category|categories|item|items|product|products|city|time|browser|id|key)$/i

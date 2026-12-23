@@ -205,7 +205,9 @@ const withNames = (row: Row, d: ChartData, st: NameState): ChartData => ({ ...d,
 const addNames = (n: Node, d: ChartData): Node => { const meta = namesNode({ set: d.set ?? [], head: d.head ?? [] }); const i = n.children!.findIndex((c) => c.id === 'data'); return meta.length && i >= 0 ? { ...n, children: [...n.children!.slice(0, i + 1), ...meta, ...n.children!.slice(i + 1)] } : n }
 
 function tree(given: Row, d: ChartData, text: string, tableHidden = true, was?: { title: string; description: string; active: number }): Node {
-  return layered(addNames(treeOf(given, d, text, tableHidden, was), d))
+  const made = addNames(treeOf(given, d, text, tableHidden, was), d)
+  // not the four cards with a Select or header tabs: they are within a few hundred bytes of the page ceiling their guides name, and the marks cost 0.2 to 0.8 KB (gap chart-edited-allows)
+  return given.type === 'interactive' || given.type === 'interactivepie' ? made : layered(made)
 }
 function treeOf(given: Row, d: ChartData, text: string, tableHidden: boolean, was?: { title: string; description: string; active: number }): Node {
   // shadcn's stacked radial takes the larger value as the whole; with any other data each value is its true share
@@ -345,13 +347,15 @@ const namesFn = (row: Row): SettingFn => ({
   },
 })
 
-const SHORT = 'Data: a label (a date as typed) and a number per series, a first line of names; commas, semicolons or tabs, $ and % are taken; the unreadable is refused with its line.'
+const SHORT = 'Data: a label (dates as typed), a number per series, names on a first line; commas, semicolons or tabs; unreadable lines are refused.'
+// gap chart-edited-allows
+const CHECK = ' Own data: `culm check` exits 1 (contrast, overflow, overlap); the build passes.'
 // measured on a `culm init` site (header, footer, text styles) with this core: __tests__/chart-fit-site.spec.ts
 const LIMIT_CSS = 'Set limits.css to 22000; with another chart, 32000.'
-const areaGuide = `shadcn's chart-area-interactive: two stacked series over 2 to 120 days. From 640 px of card the Select chooses the last 90, 30 or 7 days; \`active\` picks the range first. No hover tooltip (gap chart-hover-long); a screen reader reads the data table (\`table\` shows it). ${SHORT} ${LIMIT_CSS}`
-const interactiveGuide = (row: Row) => row.opts?.interactive === 'area' ? areaGuide : `shadcn's ${row.name}: two series over 2 to 120 days. The two header buttons are tabs (arrow keys move) that choose the series drawn; \`active\` picks the first. No hover tooltip (gap chart-hover-long); a screen reader reads the data table (\`table\` shows it). ${SHORT} limits.css: 22000 beside blocks, 32000 beside charts.`
-const PIE_GUIDE = `shadcn's chart-pie-interactive: a donut of 2 to 6 rows. The Select chooses the month, its sector stands out; \`active\` picks the first. No hover tooltip (gap chart-hover-polar); the numbers are in each panel's name (\`table\` shows the table). ${SHORT} ${LIMIT_CSS}`
-const guideOf = (row: Row) => (row.type === 'interactivepie' ? PIE_GUIDE : row.type === 'interactive' ? interactiveGuide(row) : `shadcn's ${row.name}. ${DATA_RULE}${row.opts?.signed ? ' Negative values go under the zero line.' : ''}${row.footer ? ' Footer lines and arrow are settings.' : ''} Three charts on a page may need limits.css 22000.`)
+const areaGuide = `shadcn's chart-area-interactive: two stacked series over 2 to 120 days. From 640 px the Select picks 90, 30 or 7 days; \`active\` sets the first. No hover tooltip; a screen reader reads the table (\`table\` shows it). ${SHORT} ${LIMIT_CSS}${CHECK}`
+const interactiveGuide = (row: Row) => row.opts?.interactive === 'area' ? areaGuide : `shadcn's ${row.name}: two series over 2 to 120 days. Two header tabs choose the series; \`active\` picks the first. No hover tooltip; a screen reader reads the table (\`table\` shows it). ${SHORT} limits.css: 22000 beside blocks, 32000 beside charts.${CHECK}`
+const PIE_GUIDE = `shadcn's chart-pie-interactive: a donut of 2 to 6 rows. The Select chooses the month, its sector stands out; \`active\` picks the first. No hover tooltip; each panel's name says the numbers (\`table\` shows them). ${SHORT} ${LIMIT_CSS}${CHECK}`
+const guideOf = (row: Row) => (row.type === 'interactivepie' ? PIE_GUIDE : row.type === 'interactive' ? interactiveGuide(row) : `shadcn's ${row.name}. ${DATA_RULE}${row.opts?.signed ? ' Negatives go below zero.' : ''}${row.footer ? ' Footer and arrow: settings.' : ''} Three a page may need limits.css 22000.${CHECK}`)
 
 export function chartBlock(row: Row): BlockDef {
   const own = readData(row.data, { ...boundsOf(row), rows: [1, 1e6] }, row.names, true)

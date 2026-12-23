@@ -21,7 +21,8 @@ function spot(n: Node): { x: number; y: number } | undefined {
 /** `root` with its stacked layers marked. A box that core makes a stacking context for its marked children is itself `position: relative` then: so only a box that is not absolute, or is marked itself (placement writes absolute last), may hold them. */
 export function layered(root: Node, marked = false): Node {
   const kids = root.children
-  if (!kids) return root
+  // inside the grid only one drawing shows at a time: nothing to say, and each mark is a css rule
+  if (!kids || root.name === 'Grid') return root
   const holds = marked || baseOf(root).position !== 'absolute'
   const stacked = kids.map((k) => baseOf(k).position === 'absolute')
   const spots = kids.map(spot)
