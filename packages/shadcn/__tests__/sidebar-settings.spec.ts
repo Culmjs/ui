@@ -7,7 +7,7 @@ import { STYLES, type StyleName } from '../src/styles/index.ts'
 import { CSS_LIMITS } from '../src/blocks/sidebar-screens.ts'
 
 // The sidebar and its screens: every visible word and address is a setting, a setting writes both copies (the page's and the phone sheet's), and the guide names only settings that exist.
-const IDS = ['shadcn.sidebar-11', 'shadcn.sidebar-10', 'shadcn.sidebar-13', 'shadcn.sidebar-14', 'shadcn.sidebar-04', 'shadcn.sidebar-08', 'shadcn.sidebar-06', 'shadcn.sidebar-05', 'shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-07']
+const IDS = ['shadcn.sidebar-09', 'shadcn.sidebar-16', 'shadcn.sidebar-11', 'shadcn.sidebar-10', 'shadcn.sidebar-13', 'shadcn.sidebar-14', 'shadcn.sidebar-04', 'shadcn.sidebar-08', 'shadcn.sidebar-06', 'shadcn.sidebar-05', 'shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-07']
 const LOOKS: Record<string, string[]> = { 'shadcn.sidebar-07': ['default', 'tooltips'] }
 const insert = (style: StyleName, id: string, look = 'default') => {
   const registry = createRegistry()
@@ -40,7 +40,8 @@ test('every setting of the sidebar blocks arrives in both copies (page and phone
           const needle = link ? `example.com/${s.key}` : `Word ${s.key}`
           // the breadcrumb is one copy by design (the phone sheet has none); sidebar-10's page header and popover are one copy too
           // sidebar-13's sidebar is a plain column (hidden below 768 px, never a sheet): one copy of everything
-          const want = s.key === 'page' || s.key === 'crumb' || s.key === 'crumb2' || id === 'shadcn.sidebar-13' || (id === 'shadcn.sidebar-10' && /^(editWords|starName|pageMoreName|action\d+)$/.test(s.key)) ? 1 : /^tip\d/.test(s.key) && look === 'default' ? 0 : 2
+          // sidebar-09's mail list is not in the phone's sheet (shadcn's `hidden md:flex`): one copy
+          const want = (id === 'shadcn.sidebar-09' && /^(mail\d|unreads|search)/.test(s.key)) || s.key === 'page' || s.key === 'crumb' || s.key === 'crumb2' || id === 'shadcn.sidebar-13' || (id === 'shadcn.sidebar-10' && /^(editWords|starName|pageMoreName|action\d+)$/.test(s.key)) ? 1 : /^tip\d/.test(s.key) && look === 'default' ? 0 : 2
           assert.ok(count(out, needle) >= want, `${style} ${id} (${look}) ${s.key}: ${count(out, needle)} copies of ${needle}, wanted ${want}`)
         }
       }
@@ -60,7 +61,7 @@ test('every visible word of the desktop copy is written by a setting', () => {
     const { root } = insert('new-york', id, id === 'shadcn.sidebar-07' ? 'tooltips' : 'default')
     const block = makePlugin('new-york').blocks!.find((b) => b.id === id)!
     // the two function settings write the user's words in a label and a text (and the initials in a scene mark)
-    const FN: Record<string, string[]> = { 'shadcn.sidebar.userName': ['userb.props.label', 'usert1.props.runs', 'umenu0vt.props.runs'], 'shadcn.sidebar.headerTitle': ['verb.props.label', 'vert1.props.runs', 'docb.props.label', 'doct1.props.runs', 'teamb.props.label', 'teamt1.props.runs'], 'shadcn.sidebar.userInitials': ['userbx.props.marks.1.label', 'umenu0va.props.marks.1.label'] }
+    const FN: Record<string, string[]> = { ...Object.fromEntries(['inbox', 'drafts', 'sent', 'junk', 'trash'].map((f, i) => [`shadcn.sidebar.folder${i + 1}`, [`g0i${i}b.props.label`, `g0i${i}t1.props.runs`, `title${f}.props.runs`]])), 'shadcn.sidebar.unreads': ['unreads.props.label', 'uword.props.runs'], 'shadcn.sidebar.userName': ['userb.props.label', 'usert1.props.runs', 'umenu0vt.props.runs'], 'shadcn.sidebar.headerTitle': ['verb.props.label', 'vert1.props.runs', 'docb.props.label', 'doct1.props.runs', 'teamb.props.label', 'teamt1.props.runs'], 'shadcn.sidebar.userInitials': ['userbx.props.marks.1.label', 'umenu0va.props.marks.1.label'] }
     const targets = new Set(block.settings.flatMap((s) => [...(s.actions ?? []).flatMap((a) => (a.do === 'set' ? [a.path].flat() : [])), ...(FN[s.fn ?? ''] ?? [])]).map((p) => p.replace(/^m/, '')))
     const missing: string[] = []
     const skip = (n: Node) => n.id.startsWith('x1.bc') || n.id.startsWith('x1.mtrig')

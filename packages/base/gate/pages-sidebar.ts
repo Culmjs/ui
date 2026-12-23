@@ -489,7 +489,6 @@ export const sidebar09Collapsed: Entry = { note: `sidebar-09 collapsed to the ra
 
 // ---------- sidebar-16: a site header above the sidebar, with a search form ----------
 const s16 = (collapsed: boolean): Entry['page'] => (of, head, style) => {
-  const k = classesOf(of, style)
   const b = of('breadcrumb')
   const sep = of('separator')
   const btn = of('button')

@@ -122,10 +122,14 @@ export type Spec = {
   footer?: (pre: string) => Node[]
   /** a header across the screen, above the sidebar and the inset (sidebar-16): the trigger, a separator, the breadcrumb and then these nodes. The sidebar is then fixed below it (no rail) and the inset has no header of its own */
   site?: Node[]
+  /** states the screen adds to the root (sidebar-09's open folder) */
+  state?: StateDecl[]
+  /** a second column inside the sidebar, beside its own (sidebar-09): the sidebar's header, groups and footer become a rail of this width with a rule at its end. The phone's sheet holds the rail only */
+  columns?: { rail: number; second: () => Node }
   /** the inset's header and body */
   inset: Node[]
   /** the inset's header: its height (and the height while an icon sidebar is closed: sidebar-07's `group-has-data-[collapsible=icon]/sidebar-wrapper:h-12`), its side padding, the rule under it, the trigger's left margin, and whether it holds the separator and the breadcrumb */
-  bar?: { /** the breadcrumb is three names (sidebar-11: components, ui, button.tsx) */ trail?: [string, string, string]; /** the header holds only the open page's name, not the parent and a separator before it (sidebar-10) */ pageOnly?: string; /** nodes at the end of the header (sidebar-10's page actions) */ after?: Node[]; /** the trigger is at the end of the header, after the breadcrumb, turned half round (sidebar-14: `-mr-1 ml-auto rotate-180`) */ end?: boolean; h: number; hClosed?: number; px: number; border: boolean; ml: number; crumbs: boolean; /** a sticky header (sidebar-02's `sticky top-0 ... bg-background`) */ sticky?: boolean; /** nova and rhea: the separator is `self-stretch` with a fixed height, so it sits at the top of its flex line: its distance from the top of the header (sidebar-01 0, -03 17.5, -07 18) */ sepTop?: number }
+  bar?: { /** the breadcrumb's two names (parent, page) where they are not the demo's */ names?: [string, string]; /** the breadcrumb is three names (sidebar-11: components, ui, button.tsx) */ trail?: [string, string, string]; /** the header holds only the open page's name, not the parent and a separator before it (sidebar-10) */ pageOnly?: string; /** nodes at the end of the header (sidebar-10's page actions) */ after?: Node[]; /** the trigger is at the end of the header, after the breadcrumb, turned half round (sidebar-14: `-mr-1 ml-auto rotate-180`) */ end?: boolean; h: number; hClosed?: number; px: number; border: boolean; ml: number; crumbs: boolean; /** a sticky header (sidebar-02's `sticky top-0 ... bg-background`) */ sticky?: boolean; /** nova and rhea: the separator is `self-stretch` with a fixed height, so it sits at the top of its flex line: its distance from the top of the header (sidebar-01 0, -03 17.5, -07 18) */ sepTop?: number }
   /** the gap between the groups (sidebar-02's `SidebarContent className="gap-0"`) */
   contentGap?: number
   /** draw the items' tooltips (the look `tooltips`): about 2.8 KB of css each */
@@ -407,11 +411,18 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     for (const n of nodes) walk(n)
     return out
   }
-  const deskInside = sidebarInside('')
+  const sidebarColumns = (pre: string): Node[] => {
+    const inside = sidebarInside(pre)
+    if (!spec.columns) return inside
+    const [title, ...own] = inside
+    const rail: Node = { id: `${pre}col`, kind: 'column', name: 'Rail', slot: {}, style: { base: { width: px(spec.columns.rail), minHeight: px(0), borderRight: { width: 1, color: c('sidebar-border') } } }, children: own }
+    return [title, { id: `${pre}cols`, kind: 'row', name: 'Columns', slot: { grow: 1 }, style: { base: { gap: 0, align: 'stretch', minHeight: px(0) }, phone: { direction: 'row' } } as never, children: [rail, ...(pre ? [] : [spec.columns.second()])] }]
+  }
+  const deskInside = sidebarColumns('')
   const deskLayers = take(deskInside)
   // the page header's layers (sidebar-10's popover) are lifted to the root too: inside the header they would be four levels deeper than they need to be
   const insetLayers = take([...spec.inset, ...(spec.bar?.after ?? [])])
-  const sheetInside = sidebarInside('m')
+  const sheetInside = sidebarColumns('m')
   const sheetLayers = take(sheetInside)
   const edge = plain ? {} : floating ? { padding: 8 } : right ? { borderLeft: { width: 1, color: c('sidebar-border') } } : { borderRight: { width: 1, color: c('sidebar-border') } }
   // `overflow: clip` keeps WebKit's width transition honest: without it Safari widens the sidebar at once (it narrows it in 200 ms), measured in the hidden window with document.timeline beside setTimeout (see the pilot's evidence)
@@ -485,10 +496,10 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     const at = (id: string) => list.children!.find((n) => n.id === id)!
     const trail = spec.bar?.trail
     if (!trail) list.children = list.children!.filter((n) => !(spec.bar?.pageOnly ? ['l1', 's1', 'l2', 's2'] : ['l2', 's2']).includes(n.id))
-    if (!spec.bar?.pageOnly) (at('l1').children![0].props as { label: string }).label = trail?.[0] ?? 'Build Your Application'
+    if (!spec.bar?.pageOnly) (at('l1').children![0].props as { label: string }).label = trail?.[0] ?? spec.bar?.names?.[0] ?? 'Build Your Application'
     if (trail) (at('l2').children![0].props as { label: string }).label = trail[1]
     if (!spec.bar?.pageOnly && !spec.site) for (const id of trail ? ['l1', 's1', 'l2', 's2'] : ['l1', 's1']) at(id).style = { ...at(id).style, md: { hidden: true } } as never
-    ;(at('pg').children![0].props as { runs: unknown }).runs = [{ text: spec.bar?.pageOnly ?? trail?.[2] ?? 'Data Fetching' }]
+    ;(at('pg').children![0].props as { runs: unknown }).runs = [{ text: spec.bar?.pageOnly ?? trail?.[2] ?? spec.bar?.names?.[1] ?? 'Data Fetching' }]
     const rename = (n: Node): Node => ({ ...n, id: `bc${n.id}`, ...(n.children ? { children: n.children.map(rename) } : {}) })
     return rename(t)
   })()
@@ -497,7 +508,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     kind: 'row',
     name: 'Sidebar',
     slot: {},
-    state: [{ name: SHOWN, values: 'on-off', initial: 'on' }],
+    state: [{ name: SHOWN, values: 'on-off', initial: 'on' }, ...(spec.state ?? [])],
     style: { base: { width: 'fill', minHeight: vh(100), gap: 0, align: 'stretch', ...(variant === 'inset' ? { bg: c('sidebar') } : {}) }, phone: { direction: 'row' } } as never,
     children: [
       side,
@@ -566,7 +577,12 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
   const vsep: Node = { id: 'bsep', kind: 'box', name: 'Separator', slot: {}, style: { base: { width: px(1), height: px(style === 'new-york' ? SITE_HEADER : 16), bg: c('border'), margin: [0, 8, 0, 0] } } } as Node
   crumbs.style = { ...crumbs.style, sm: { hidden: true } } as never
   const site: Node = { id: 'site', kind: 'row', name: 'Site header', slot: {}, style: { base: { height: px(SITE_HEADER + 1), padding: [0, 16, 0, 16], gap: 8, align: 'center', sticky: 'top', z: 50, bg: c('background'), borderBottom: { width: 1, color: c('border') } }, phone: { direction: 'row' } } as never, children: [wrap('trigw', 'Toggle', desk, false), wrap('mtrigw', 'Open', phone, true), vsep, crumbs, ...spec.site] }
-  return { ...root, kind: 'column', style: { base: root.style!.base } as never, children: [site, { id: 'under', kind: 'row', name: 'Below the header', slot: { grow: 1 }, style: { base: { gap: 0, align: 'stretch' }, phone: { direction: 'row' } } as never, children: [rowSide, rowInset] }, ...layers] }
+  // the panel is fixed, so it need not be inside the column that holds its width: beside it, the screen is one level less deep and one wrapper still fits core's 12
+  const [fixed] = rowSide.children!
+  rowSide.children = []
+  fixed.slot = {}
+  fixed.style = { ...fixed.style, base: { ...fixed.style!.base, z: 10 }, md: { hidden: true } } as never
+  return { ...root, kind: 'column', style: { base: root.style!.base } as never, children: [site, { id: 'under', kind: 'row', name: 'Below the header', slot: { grow: 1 }, style: { base: { gap: 0, align: 'stretch' }, phone: { direction: 'row' } } as never, children: [rowSide, fixed, rowInset] }, ...layers] }
 }
 
 // ---------- the component: shadcn's docs demo (sidebar-demo.tsx): one group "Application" with five links, and an inset with a header that holds the trigger ----------

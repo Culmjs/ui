@@ -38,8 +38,11 @@ export const probe = (scope?: string) => `(() => {
   const out = []
   const walker = document.createTreeWalker(ROOT, NodeFilter.SHOW_TEXT)
   for (let n; (n = walker.nextNode()); ) {
-    const key = n.textContent.replace(/\\s+/g, ' ').trim(); if (!key) continue
     const el = n.parentElement
+    // words broken by a <br> are one text (sidebar-09's teaser: the reference keeps the newline in one node)
+    const br = !!el.querySelector(':scope > br')
+    if (br && n !== [...el.childNodes].find((c) => c.nodeType === 3)) continue
+    const key = (br ? [...el.childNodes].map((c) => c.nodeName === 'BR' ? ' ' : c.textContent).join('') : n.textContent).replace(/\\s+/g, ' ').trim(); if (!key) continue
     if (!shown(el)) continue
     const o = opac(el); if (o < 0.05) continue
     const range = document.createRange(); range.selectNodeContents(n); const r = range.getBoundingClientRect(); if (!r.width) continue
@@ -164,7 +167,7 @@ export function sidebarText(style: StyleName, blocks: string[], known: string[] 
       await open(html(block), async (p) => {
         for (const state of ['open', 'collapsed']) {
           if (state === 'collapsed') {
-            const r = await p.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector('${screen} > :nth-child(2) button[data-s-on="click:toggle:shown"]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+            const r = await p.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector('${screen} > :${block === 'shadcn.sidebar-16' ? 'first-child' : 'nth-child(2)'} button[data-s-on="click:toggle:shown"]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
             await p.click(r.x, r.y)
             await p.click(1, 1)
             await wait(700)

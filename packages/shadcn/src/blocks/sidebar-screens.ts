@@ -150,7 +150,7 @@ const NAV: [string, string[]][] = [
 const links = (items: string[]): Group['items'] => items.map((t) => ({ key: t, label: t, current: t === 'Data Fetching' }))
 
 /** SidebarInput: the kit's input at 32 px with the sidebar's fill and no shadow, `text-base md:text-sm`. `post` is its own post name: core's field would otherwise be `name="name"` with `autocomplete="name"`, and a browser may offer the visitor's own name. */
-function sidebarInput(style: StyleName, id: string, o: { input: string; post: string; placeholder: string; padLeft: number }): Node {
+export function sidebarInput(style: StyleName, id: string, o: { input: string; post: string; placeholder: string; padLeft: number }): Node {
     const f = structuredClone(inputKit(style).looks[0].tree) as Node
     f.id = id
     f.required = false
@@ -199,7 +199,7 @@ export function sidebar01Kit(style: StyleName): BlockDef {
 }
 
 /** sidebar-02: sidebar-01's header with a collapsible group for each of five parents, `SidebarContent gap-0`, a sticky header and 24 rows in the inset (`aspect-video h-12 w-full rounded-lg bg-muted/50`). */
-const rows24 = (): Node => ({
+export const rows24 = (): Node => ({
   id: 'body',
   kind: 'column',
   name: 'Content',
@@ -358,7 +358,7 @@ const userFooter = (p: ReturnType<typeof screenParts>, kind: Collapsible) => (pr
 }
 
 /** The settings of `NavUser` and of the project rows (sidebar-07 and -08). */
-const userSettings = (): Setting[] => [
+export const userSettings = (): Setting[] => [
   { key: 'userName', label: 'User name', type: 'text', fn: 'shadcn.sidebar.userName' },
   word('userEmail', 'User email', [...both('usert2', 'props.runs'), ...both('umenu0ve', 'props.runs')]),
   { key: 'initials', label: 'User initials', type: 'text', fn: 'shadcn.sidebar.userInitials' },
@@ -486,10 +486,11 @@ export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = 
   'shadcn.sidebar-06': { limit: 34000 },
   'shadcn.sidebar-07': { limit: 41000, tooltips: 45000 },
   'shadcn.sidebar-08': { limit: 38000 },
+  'shadcn.sidebar-09': { limit: 37000 },
   'shadcn.sidebar-10': { limit: 48000 },
   'shadcn.sidebar-11': { limit: 33000 },
   'shadcn.sidebar-14': { limit: 22000 },
-  'shadcn.sidebar-16': { limit: 99000 },
+  'shadcn.sidebar-16': { limit: 39000 },
 }
 export const limitSentence = (id: string) => {
   const l = CSS_LIMITS[id]

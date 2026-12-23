@@ -234,7 +234,7 @@ Where this file was wrong or silent: the recipe assumed every page is a column o
 
 8. **Settings.** An address is `…Link`, words `…Label` or `…Prompt`; `passwordLabel` is a setting function (`screenSettingFns`) because a text setting cannot write a run and a placeholder together; the guide is built from the settings and a test reads it against them.
 
-## Screens built on the sidebar (sidebar-01 to -08, -10, -11, -13 and -14; -09, -12, -15 and -16 are not built)
+## Screens built on the sidebar (sidebar-01 to -11, -13, -14 and -16; -12 and -15 are not built)
 
 What the review of the sidebar lane (e612cba) taught, so the next screen copies the fixed recipe and not the first one:
 

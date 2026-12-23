@@ -60,6 +60,8 @@ const onNewSite = (style: StyleName, id: string, look = 'default') => {
 
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
+  'shadcn.sidebar-09': [27467, 28200, 28044],
+  'shadcn.sidebar-16': [30280, 30960, 30702],
   'shadcn.sidebar-13': [10252, 10809, 11474],
   'shadcn.sidebar-10': [38033, 39171, 38456],
   'shadcn.sidebar-11': [24796, 24739, 25198],
@@ -75,6 +77,8 @@ const CSS: Record<string, [number, number, number]> = {
   'shadcn.sidebar-07': [31694, 32180, 32464],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
+  'shadcn.sidebar-09': { elements: 300, depth: 11 },
+  'shadcn.sidebar-16': { elements: 651, depth: 11 },
   'shadcn.sidebar-13': { elements: 87, depth: 10 },
   'shadcn.sidebar-10': { elements: 1430, depth: 11 },
   'shadcn.sidebar-11': { elements: 598, depth: 9 },
@@ -101,7 +105,7 @@ test('sidebar weight: elements and nesting depth are pinned, depth within core\'
   assert.deepEqual(Object.fromEntries(Object.entries(got).map(([id, m]) => [id, { elements: m.elements, depth: m.depth }])), SHAPE)
   for (const m of Object.values(got)) assert.ok(m.depth <= DEPTH && m.elements < 2000)
   // nova and rhea draw Base's avatar circle: one more mark in each of the four avatars of sidebar-07 (two in the page, two in the phone sheet)
-  for (const s of ['nova', 'rhea'] as const) for (const id of Object.keys(SHAPE)) assert.deepEqual({ elements: measure(s, id).elements, depth: measure(s, id).depth }, { ...SHAPE[id], elements: SHAPE[id].elements + (id === 'shadcn.sidebar-07' || id === 'shadcn.sidebar-08' ? 4 : 0) })
+  for (const s of ['nova', 'rhea'] as const) for (const id of Object.keys(SHAPE)) assert.deepEqual({ elements: measure(s, id).elements, depth: measure(s, id).depth }, { ...SHAPE[id], elements: SHAPE[id].elements + (id === 'shadcn.sidebar-07' || id === 'shadcn.sidebar-08' || id === 'shadcn.sidebar-16' || id === 'shadcn.sidebar-09' ? 4 : 0) })
 })
 
 test('sidebar weight: the tooltips look of sidebar-07 costs about 2.8 KB a tooltip', (t) => {
@@ -132,7 +136,7 @@ test('sidebar weight: the limits.css each screen names is its page on a new site
 
 // one wrapper an author puts round a screen fits core's 12 levels; two do not (the guides say so)
 test('sidebar weight: one wrapper round sidebar-03 and sidebar-07 compiles, two are refused for depth', () => {
-  for (const id of ['shadcn.sidebar-03', 'shadcn.sidebar-04', 'shadcn.sidebar-07', 'shadcn.sidebar-14']) {
+  for (const id of ['shadcn.sidebar-03', 'shadcn.sidebar-04', 'shadcn.sidebar-07', 'shadcn.sidebar-14', 'shadcn.sidebar-16', 'shadcn.sidebar-09']) {
     assert.ok(measure('new-york', id, 'default', 1).depth <= DEPTH, `${id} with one wrapper`)
     assert.match(measure('new-york', id, 'default', 2).refused, /nested more than 12 deep/, `${id} with two`)
   }

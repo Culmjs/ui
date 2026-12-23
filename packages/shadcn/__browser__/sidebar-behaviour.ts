@@ -256,16 +256,18 @@ export function sidebarBehaviour(style: StyleName) {
   const faults = (scope: string) => TEXT_FAULTS.replace('SCOPE', JSON.stringify(scope))
 
   test(`${style} the sidebar screens: no visible text is clipped or covered (open, 1280 px, and in the phone's sheet)`, { timeout: 240_000 }, async () => {
-    for (const block of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-04', 'shadcn.sidebar-14', 'shadcn.sidebar-10']) {
+    for (const block of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-04', 'shadcn.sidebar-14', 'shadcn.sidebar-10', 'shadcn.sidebar-09', 'shadcn.sidebar-11', 'shadcn.sidebar-16']) {
       await withPage(html(block), 1280, async (p) => {
         // sidebar-10's long page names are clipped at the button's edge where shadcn draws an ellipsis (gap sidebar-truncate): those, and only those, are allowed
-        const got = (await p.eval<string[]>(faults('aside'))).filter((f) => !(block === 'shadcn.sidebar-10' && /^clipped: [^ ].{22,} by /.test(f)))
+        // sidebar-09's rail hides its buttons' names past the 32 px square, and the switch's own words are cut off beside it (both as shadcn draws them, or does not)
+        const rail = /^(clipped|covered): (Acme Inc|Inbox|Drafts|Sent|Junk|Trash|shadcn) by (\S+ 40,|P\.c|DIV\.c|A\.c|SPAN\.c)|^clipped: Unreads by (LABEL|DIV|ASIDE) 343,|^covered: Unreads by |^clipped: [^ ].* by SPAN 65,/
+        const got = (await p.eval<string[]>(faults('aside'))).filter((f) => !(block === 'shadcn.sidebar-10' && /^clipped: [^ ].{22,} by /.test(f)) && !(block === 'shadcn.sidebar-09' && rail.test(f)))
         assert.deepEqual(got, [], `${block} at 1280`)
       })
       await withPage(html(block), 390, async (p) => {
         await click(p, 'button[commandfor="w-x1.sheet"]')
         await wait(900)
-        const got = (await p.eval<string[]>(faults('dialog'))).filter((f) => !(block === 'shadcn.sidebar-10' && /^clipped: [^ ].{22,} by /.test(f)))
+        const got = (await p.eval<string[]>(faults('dialog'))).filter((f) => !(block === 'shadcn.sidebar-10' && /^clipped: [^ ].{22,} by /.test(f)) && !(block === 'shadcn.sidebar-09' && /(Acme Inc|Inbox|Drafts|Sent|Junk|Trash|shadcn) by /.test(f)))
         assert.deepEqual(got, [], `${block} in the sheet`)
       })
     }
@@ -609,6 +611,92 @@ export function sidebarBehaviour(style: StyleName) {
       assert.equal(t, '0.15s transform')
       const turned = await frozen(p, `(${B('lib')}).click()`, `new DOMMatrix(getComputedStyle((${B('lib')}).closest('li').querySelector(':scope > svg')).transform).a`)
       assert.ok(turned > 0.01 && turned < 0.99, `the chevron is part-way round: cos ${turned}`)
+    })
+  })
+
+  test(`${style} shadcn.sidebar-16: the site header's trigger slides the sidebar out under the header in 200 ms (part-way proved) and the inset takes the width; the header stays on a scroll; a phone opens the sheet from it`, { timeout: 180_000 }, async () => {
+    const PANEL = `document.querySelector('aside')`
+    const GAP = `${PANEL}.previousElementSibling`
+    const read = `[Math.round(${GAP}.getBoundingClientRect().width), Math.round(${PANEL}.getBoundingClientRect().left), Math.round(${PANEL}.nextElementSibling.getBoundingClientRect().left)]`
+    await withPage(html('shadcn.sidebar-16'), 1280, async (p) => {
+      assert.deepEqual(await p.eval(read), [256, 0, 256])
+      assert.equal(await p.eval(`Math.round(${PANEL}.getBoundingClientRect().top)`), 56, 'under the site header (top-(--header-height))')
+      const half = await frozen(p, `document.querySelector('main ${TRIGGER}').click()`, read)
+      assert.ok(half[0] > 0 && half[0] < 256 && half[1] < 0 && half[1] > -256, `part-way: ${half}`)
+      await wait(400)
+      assert.deepEqual(await p.eval(read), [0, -256, 0])
+      await click(p, `main ${TRIGGER}`)
+      await wait(500)
+      assert.deepEqual(await p.eval(read), [256, 0, 256])
+      await p.eval('window.scrollTo(0, 300)')
+      await wait(100)
+      assert.deepEqual(await p.eval(`[Math.round(document.querySelector('main ${TRIGGER}').getBoundingClientRect().top) >= 0, Math.round(${PANEL}.getBoundingClientRect().top)]`), [true, 56])
+    })
+    await withPage(html('shadcn.sidebar-16'), 390, async (p) => {
+      assert.equal(await p.eval(`getComputedStyle(${PANEL}).display`), 'none', 'no desktop sidebar on a phone')
+      await click(p, 'button[commandfor="w-x1.sheet"]')
+      await wait(800)
+      assert.equal(await p.eval(`document.querySelector('dialog').open`), true)
+      await p.key('Escape', 'Escape', 27)
+      await wait(800)
+      assert.equal(await p.eval(`document.querySelector('dialog').open`), false)
+    })
+  })
+
+  test(`${style} shadcn.sidebar-09: a folder opens the closed sidebar, takes the fill and titles the list; its tooltip shows open or closed; the switch, the user menu, a mail's hover; a phone's sheet holds the rail only`, { timeout: 180_000 }, async () => {
+    const F = (i: number) => `[...document.querySelectorAll('aside ul button')][${i}]`
+    await withPage(html('shadcn.sidebar-09'), 1280, async (p) => {
+      const rect = (e: string) => p.eval<{ x: number; y: number }>(`(() => { const b = (${e}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`)
+      const title = () => p.eval<string[]>(`[...document.querySelectorAll('aside p')].filter((e) => ['Inbox', 'Drafts', 'Sent', 'Junk', 'Trash'].includes(e.textContent) && getComputedStyle(e).display !== 'none').map((e) => e.textContent)`)
+      const fill = (i: number) => p.eval<string>(`getComputedStyle(${F(i)}).backgroundColor`)
+      const mails = () => p.eval<string>(`[...document.querySelectorAll('aside a')].filter((a) => /AM|ago|Yesterday/.test(a.textContent)).map((a) => a.textContent).join('|')`)
+      const before = await mails()
+      assert.deepEqual(await title(), ['Inbox'])
+      const rest = await fill(1)
+      await click(p, `main ${TRIGGER}`)
+      await wait(500)
+      assert.equal(await p.eval(WIDTH), 48, 'closed to the rail (--sidebar-width-icon)')
+      const { x, y } = await rect(F(1))
+      await p.hover(x, y)
+      await wait(700)
+      const tip = () => p.eval<[boolean, string]>(`(() => { const t = [...document.querySelectorAll(':popover-open')]; return [t.length === 1, t[0] ? t[0].textContent.trim() : ''] })()`)
+      assert.deepEqual(await tip(), [true, 'Drafts'], 'the tooltip, closed')
+      await p.click(x, y)
+      await wait(600)
+      assert.equal(await p.eval(WIDTH), 350, 'a folder opens the sidebar')
+      assert.deepEqual(await title(), ['Drafts'])
+      assert.notEqual(await fill(1), rest)
+      assert.equal(await fill(0), rest, 'Inbox is no longer filled')
+      // gap sidebar-mail-order: shadcn shuffles and shortens the list here; this fails when the kit can
+      assert.equal(await mails(), before)
+      await p.hover(900, 700)
+      await wait(600)
+      const two = await rect(F(2))
+      await p.hover(two.x, two.y)
+      await wait(700)
+      assert.deepEqual(await tip(), [true, 'Sent'], 'the tooltip, open')
+      await p.hover(900, 700)
+      await wait(600)
+      const sw = `document.querySelector('aside input[type=checkbox]')`
+      const { x: sx, y: sy } = await rect(sw)
+      await p.click(sx, sy)
+      await wait(400)
+      assert.equal(await p.eval(`${sw}.checked`), true)
+      const mail = `[...document.querySelectorAll('aside a')].find((a) => a.textContent.includes('Meeting Tomorrow'))`
+      const bg = () => p.eval<string>(`getComputedStyle(${mail}).backgroundColor`)
+      const off = await bg()
+      const m = await rect(mail)
+      await p.hover(m.x, m.y)
+      await wait(400)
+      assert.notEqual(await bg(), off, 'a mail fills under the pointer')
+      await click(p, '[popovertarget="w-x1.umenu"], [commandfor="w-x1.umenu"]')
+      await wait(500)
+      assert.equal(await p.eval(`document.getElementById('w-x1.umenu').matches(':popover-open')`), true)
+    })
+    await withPage(html('shadcn.sidebar-09'), 390, async (p) => {
+      await click(p, 'button[commandfor="w-x1.sheet"]')
+      await wait(900)
+      assert.deepEqual(await p.eval(`(() => { const d = document.querySelector('dialog'); return [d.open, d.querySelectorAll('input[type=checkbox]').length, /William Smith/.test(d.textContent)] })()`), [true, 0, false])
     })
   })
 }

@@ -131,6 +131,9 @@ export const USER_FNS = {
   'shadcn.sidebar.userName': wordFn([['userb', 'label'], ['usert1', 'runs'], ['umenu0vt', 'runs']]),
   /** the first line of the header's `lg` button (a label for a screen reader and the text that ends in an ellipsis): the version switcher, the documentation link, the team */
   'shadcn.sidebar.headerTitle': wordFn([['verb', 'label'], ['vert1', 'runs'], ['docb', 'label'], ['doct1', 'runs'], ['teamb', 'label'], ['teamt1', 'runs']]),
+  /** sidebar-09's folder: the button's label, its tooltip and the list's title */
+  ...Object.fromEntries(['inbox', 'drafts', 'sent', 'junk', 'trash'].map((f, i) => [`shadcn.sidebar.folder${i + 1}`, wordFn([[`g0i${i}b`, 'label'], [`g0i${i}t1`, 'runs'], [`title${f}`, 'runs']])])),
+  'shadcn.sidebar.unreads': wordFn([['unreads', 'label'], ['uword', 'runs']]),
   'shadcn.sidebar.userInitials': wordFn([['userbx', 'mark1'], ['umenu0va', 'mark1']]),
 }
 

@@ -64,6 +64,8 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   if (c === 'transition-all' && cell.includes('ease-linear')) return trees.includes('"transition":{"what":"all","ms":200,"ease":"linear"}')
   // a sidebar page's cell is the whole page: its search input and breadcrumb links keep Tailwind's default curve beside the sidebar's linear one
   if (cell.includes('ease-linear') && c === 'transition-[color,box-shadow]') return trees.includes('"transition":{"what":"all","ms":150,"ease":"smooth"')
+  // sidebar-09's "Unreads" switch: its thumb slides with the switch's own `all` transition (as below, for a cell that is not a whole sidebar page)
+  if (c === 'transition-transform' && trees.includes('"id":"unreads"')) return trees.includes('"transition":{"what":"all"')
   // the folding item's chevron turns in 200 ms (`transition-transform duration-200`; the row's action has the class and no transform to move)
   if (cell.includes('ease-linear') && c === 'transition-transform') return trees.includes('"transition":{"what":"transform","ms":200,"ease":"smooth"')
   if (cell.includes('ease-linear') && c === 'transition-colors') return trees.includes('"transition":{"what":"colour","ms":150,"ease":"smooth"')
