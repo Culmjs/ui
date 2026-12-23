@@ -14767,7 +14767,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a trace line opens a Sheet: the kit has no sheet",
+   "note": "a trace line opens a Sheet: not arranged (shadcn.sheet is on the parity branch, not on this one)",
    "style": "rhea"
   },
   {
@@ -15454,7 +15454,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn (look collapsed; look open shows every step)",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look collapsed; look open shows every step)",
    "style": "rhea"
   },
   {
@@ -15500,7 +15500,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the frame as it loads (look empty) and with a conversation (look thread, by pictures): the thread is a column that scrolls, newest last, without a message scroller that keeps its place while a reply streams (gap ai-chat-scroller); the reply's markdown is drawn as plain text blocks (gap ai-chat-markdown)",
+   "note": "the frame as it loads (look empty) and with a conversation (look thread): the thread is a column that scrolls, newest last, without a message scroller that keeps its place while a reply streams (gap ai-chat-scroller); the reply's markdown is static text, inline code without padding (gap ai-chat-markdown)",
    "style": "rhea"
   },
   {
@@ -15546,7 +15546,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn (look checkpoint; label=\"Button renamed\"); the Restore button does nothing as inserted",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look checkpoint; label=\"Button renamed\"); the Restore button does nothing as inserted",
    "style": "rhea"
   },
   {
@@ -15908,7 +15908,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn (look done)",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look done)",
    "style": "rhea"
   },
   {
@@ -16040,7 +16040,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn (look completed)",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look completed)",
    "style": "rhea"
   },
   {
@@ -16192,7 +16192,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn (look sources; open it with a click; the arrow is a filled outline of lucide's arrow-up-right)",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look sources; open it with a click; the arrow is a filled outline of lucide's arrow-up-right)",
    "style": "rhea"
   },
   {
@@ -16238,7 +16238,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn (look reset)",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look reset)",
    "style": "rhea"
   },
   {
@@ -16314,7 +16314,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn (look run)",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look run)",
    "style": "rhea"
   },
   {
@@ -16466,7 +16466,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn (look task; open it with a click, or look open)",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look task; open it with a click, or look open)",
    "style": "rhea"
   },
   {
@@ -16512,7 +16512,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn (look runs; the output streams in shadcn)",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look runs; the output streams in shadcn)",
    "style": "rhea"
   },
   {
@@ -16588,7 +16588,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn (look run)",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look run)",
    "style": "rhea"
   },
   {
@@ -16664,7 +16664,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn: three rows (ran, ran, failed), each one shadcn.ai.tool block; shadcn gives them one Trace with a gap of 8",
+   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn: three rows (ran, ran, failed), each one shadcn.ai.tool block; shadcn gives them one Trace with a gap of 8",
    "style": "rhea"
   },
   {
@@ -16714,7 +16714,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a trace line opens a Sheet: the kit has no sheet",
+   "note": "a trace line opens a Sheet: not arranged (shadcn.sheet is on the parity branch, not on this one)",
    "style": "rhea"
   },
   {
@@ -17674,7 +17674,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the chat example chat-demo, which this page also shows. the frame as it loads (look empty) and with a conversation (look thread, by pictures): the thread is a column that scrolls, newest last, without a message scroller that keeps its place while a reply streams (gap ai-chat-scroller); the reply's markdown is drawn as plain text blocks (gap ai-chat-markdown)",
+   "note": "This is the chat example chat-demo, which this page also shows. the frame as it loads (look empty) and with a conversation (look thread): the thread is a column that scrolls, newest last, without a message scroller that keeps its place while a reply streams (gap ai-chat-scroller); the reply's markdown is static text, inline code without padding (gap ai-chat-markdown)",
    "style": "rhea"
   },
   {

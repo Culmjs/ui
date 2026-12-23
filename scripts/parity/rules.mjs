@@ -92,7 +92,7 @@ const FORM = 'a control goes inside a form (core refuses one outside it)'
 const ARRANGED = 'an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit\'s field-layout values (Field 12, FieldGroup 28, FieldSet 24)'
 const TICK = "the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)"
 
-const THREAD = 'the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, which the gallery arranges as a frame); the element itself is one block, drawn'
+const THREAD = 'the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn'
 const LIVE = 'the demo streams; the kit draws the finished or the paused state as a look (the page is static)'
 
 export const PREVIEWS = {
@@ -419,7 +419,7 @@ export const PREVIEWS = {
   'reasoning-duration': have('shadcn.ai.reasoning', 'duration', 'title="Thought"; duration="12s"', 'the check icon is a filled outline of lucide\'s circle-check (core has no such icon)'),
   'tool-demo': partial('shadcn.ai.tool', `${THREAD}: three rows (ran, ran, failed), each one shadcn.ai.tool block; shadcn gives them one Trace with a gap of 8`),
   'tool-states': partial('shadcn.ai.tool', 'four rows of one Trace: ran, failed, denied and running are four blocks (looks ran, failed, denied, running); shadcn gives them one Trace with a gap of 8'),
-  'tool-sheet': partial('shadcn.ai.tool', 'a trace line opens a Sheet: the kit has no sheet'),
+  'tool-sheet': partial('shadcn.ai.tool', 'a trace line opens a Sheet: not arranged (shadcn.sheet is on the parity branch, not on this one)'),
   'tool-approval': partial('shadcn.ai.tool', `${LIVE}: the question is shadcn.ai.confirmation, the answered row is shadcn.ai.tool`),
   'sources-demo': partial('shadcn.ai.sources', `${THREAD} (look sources; open it with a click; the arrow is a filled outline of lucide's arrow-up-right)`),
 
@@ -457,7 +457,7 @@ export const PREVIEWS = {
   'trace-group': have('shadcn.trace', 'group', 'title="Searched for minimumReleaseAge"; title2="Read package.json"; title3="Ran pnpm install"'),
   'trace-demo': partial('shadcn.trace', 'the docs demo composes a whole turn (lines, a collapsible and other AI Elements); the kit has trace lines and the collapsible row, not the other parts'),
   'trace-dialog': partial('shadcn.trace', 'a trace line opens a Dialog: no nesting of shadcn.trace in shadcn.dialog'),
-  'trace-sheet': partial('shadcn.trace', 'a trace line opens a Sheet: the kit has no sheet'),
+  'trace-sheet': partial('shadcn.trace', 'a trace line opens a Sheet: not arranged (shadcn.sheet is on the parity branch, not on this one)'),
   'trace-sources': partial('shadcn.trace', 'a trace of sources composed with other AI Elements the kit does not have'),
   'trace-steps': partial('shadcn.trace', 'a chain of thought composed with a component the kit does not have'),
   'trace-commit': partial('shadcn.trace', 'a commit trace composed with a component the kit does not have'),
