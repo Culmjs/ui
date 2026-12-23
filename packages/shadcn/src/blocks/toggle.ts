@@ -141,7 +141,11 @@ const iconFn = (style: StyleName): SettingFn => ({
     Object.assign(icon.props!, paint(name))
     Object.assign(copy.props!, fillPaint(name, style === 'new-york'))
     icon.style!.base!.hidden = k === 'none'
-    if (k === 'none') icon.style!.when = copy.style!.when = []
+    if (k === 'none') {
+      icon.style!.when = copy.style!.when = []
+      // nothing is filled now: New York's pressed pill takes the variant's fill back (`pillBg` cleared it)
+      root.style!.when![0].decl = structuredClone(toggleValues[style].variants[configOf(style, root).variant].on) as never
+    }
     return nameShapes(root)
   },
 })
@@ -150,7 +154,6 @@ const iconFn = (style: StyleName): SettingFn => ({
 export const FILL_WHEN = [{ state: 'pressed', is: 'on', decl: { hidden: false } }]
 // the stroked icon gives way to the filled copy while pressed (two strokes over each other would darken the edge pixels)
 const ICON_WHEN = [{ state: 'pressed', is: 'on', decl: { hidden: true } }]
-// shortcut: a `choose` cannot write the pressed layer (it would clear it for the other options), so with fill on in New York, choosing the icon `none` leaves the pill transparent: turn fill off first; upgrade when the icon setting is an `fn`.
 /** New York's pressed pill is transparent while the icon is filled (shadcn's `data-[state=on]:bg-transparent`): the `when` layer's bg, which a rebuild of the style puts back. */
 const pillBg = (style: StyleName, root: Node) => {
   if (style !== 'new-york') return

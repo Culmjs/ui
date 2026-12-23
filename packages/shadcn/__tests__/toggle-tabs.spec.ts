@@ -148,6 +148,14 @@ for (const style of STYLES) {
     assert.match(on, /<path[^>]*d="m19 21-7-4-7 4V5/)
   })
 
+  test(`${style} shadcn.toggle: with fill on, the icon \`none\` gives the pressed pill its fill back`, () => {
+    const registry = createRegistry()
+    registry.use(makePlugin(style))
+    const pill = (settings: [string, string | boolean][]) => made(registry, 'shadcn.toggle', 'default', 't', settings).style!.when![0].decl
+    for (const variant of ['default', 'outline'])
+      assert.deepEqual(pill([['variant', variant], ['fill', true], ['icon', 'none']]), pill([['variant', variant], ['icon', 'none']]), variant)
+  })
+
   test(`${style} shadcn.toggle-group: an item holds the icon, the words or both; both is as wide as the icon, the gap and the words`, () => {
     const first = (mode: string) => {
       const registry = createRegistry()
