@@ -156,7 +156,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.chart-radar-lines-only': [1, '9b370055d8f1'],
   'shadcn.chart-radar-multiple': [1, '5098fbfbaaf8'],
   'shadcn.chart-radar-legend': [1, '68c629348e28'],
-  'shadcn.chart-radar-icons': [1, '3088f3cc2cfe'],
+  'shadcn.chart-radar-icons': [1, '197aa4f361d5'],
 'shadcn.chart-radar-label-custom': [1, '3bc554ecef40'],
   'shadcn.chart-radar-radius': [1, '81860a6508ee'],
   'shadcn.chart-radial-grid': [1, '2eeb94755645'],

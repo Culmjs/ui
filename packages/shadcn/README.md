@@ -466,7 +466,7 @@ A chart's `data` setting is one row a line: a label, then a number for each seri
 
 Also refused: all zeros in a pie, and data that would draw a line over 8,000 characters, a shape of over 64 marks, a text over 5,000 characters or a chart of over 1,500 parts (the message says how many rows fit). A "Total" row is a row like any other: a pie draws it as a sector. Dates are read as typed (UTC). A screen reader reads every chart's data table; `table` shows it. The area card calls its ranges days, so it takes ISO dates in order.
 
-**Page size.** The interactive cards are over core's 16,000 B of css a page on a new site (`culm init`): set `limits.css` to 22000 for one, 32000 with another chart. Three ordinary charts on one page may need 22000.
+**Page size.** On a new site (`culm init`) the area and pie interactive cards are over core's 16,000 B of css a page: set `limits.css` to 22000 for one, 32000 with another chart. The bar and line interactive cards build alone at 16,000; with another chart set 32000. Three ordinary charts on one page may need 22000.
 
 **A page file with data that cannot be read** stops the project from opening, with only the reader's sentence (`Line 2: ...`): core does not yet say which file or block.
 

@@ -40,3 +40,14 @@ for (const b of [PIE6, 'chart-area-interactive', 'chart-bar-interactive', 'chart
 }
 test('the two heaviest charts build together at limits.css 32000', async () => assert.deepEqual(await problems([PIE6, 'chart-area-interactive'], 32000, 'shadcn-gray'), []))
 test('three ordinary charts, the heaviest, build at limits.css 22000', async () => assert.deepEqual(await problems(['chart-area-legend', 'chart-line-dots-colors', 'chart-line-label-custom'], 22000, 'shadcn-gray'), []))
+// the gap behind those numbers (review I1): at core's own 16,000 B the pie and area cards do not build on a new site; when one does, its guide asks for too much
+for (const b of [PIE6, 'chart-area-interactive'] as Block[]) {
+  test(`gap page-css-ceiling: ${typeof b === 'string' ? b : `${b.block} with 6 rows`} alone is refused on a new site at core's 16000`, async () => assert.notDeepEqual(await problems([b], 16000), []))
+}
+// the bar and line cards build alone at core's own limit, in the heaviest Look; beside the heaviest chart they need 32000 at most
+for (const b of ['chart-bar-interactive', 'chart-line-interactive']) {
+  test(`${b} alone builds on a new site at core's 16000, and with chart-pie-interactive at 32000`, async () => {
+    assert.deepEqual(await problems([b], 16000, 'shadcn-gray'), [])
+    assert.deepEqual(await problems([b, PIE6], 32000, 'shadcn-gray'), [])
+  })
+}
