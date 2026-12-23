@@ -135,7 +135,7 @@ export function rowsKit(style: StyleName) {
         return row
       }
       if (it.t === 'frames') {
-        const frames: Node = { id: `f${k}`, kind: 'column', name: 'Frames', slot: {}, style: { base: { gap: 4, padding: 12, radius: 6, bg: c('muted'), overflow: 'scroll-x', width: 'fill' } }, children: [] }
+        const frames: Node = { id: `f${k}`, kind: 'column', name: 'Frames', slot: {}, style: { base: { gap: 4, padding: 12, radius: 8, bg: c('muted'), overflow: 'scroll-x', width: 'fill' } }, children: [] }
         it.items.forEach((words, j) => {
           frames.children!.push({ id: `f${k}${j}`, kind: 'text', name: 'Frame', slot: {}, props: { level: 'span', runs: [{ text: words }] }, style: { base: { font: 'sys:mono', size: 12, lineHeight: 16 / 12, nowrap: true } } })
           text('frame', `f${k}${j}.props.runs`, words, 'Frame')

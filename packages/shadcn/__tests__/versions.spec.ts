@@ -44,7 +44,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.ai.queue': [1, 'f8049f14b34f'],
   'shadcn.ai.chain-of-thought': [1, 'b91280827d0c'],
   'shadcn.ai.terminal': [1, '0f49dd2ec3b9'],
-  'shadcn.ai.stack-trace': [1, '86bc750d8ff1'],
+  'shadcn.ai.stack-trace': [1, '62f617ce5e6d'],
   'shadcn.alert': [1, '97f91d7f571c'],
   'shadcn.alert-dialog': [4, '557b0fa7e34d'],
   'shadcn.aspect-ratio': [1, '123c1c74a435'],

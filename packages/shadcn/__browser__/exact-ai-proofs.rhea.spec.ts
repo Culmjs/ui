@@ -165,15 +165,16 @@ cellSuite('rhea', {
   cells: CELLS['ai-terminal']!.map((c) => ({ ...c, name: `${c.name}, not wrapped` })),
   gap: (_n, c) => (c.width === 390 ? 466 : 13),
 })
-// stack trace and chain of thought: code not wrapped and every icon hidden on both pages. The chain of thought and the invoice's closed frames are then 0 px at 1280 (their pins are those two causes); the other frames keep 41 to 105 px, not proved.
+// stack trace and chain of thought: code not wrapped and every icon hidden on both pages, and the stack trace's titles merged into one text node as the kit's are (ai-stack-trace-merged.html: every `<!-- -->` removed). All frames are then 0 px at 1280: their pins are those three causes.
 const ICONLESS = 'svg{visibility:hidden!important}'
 for (const page of ['ai-stack-trace', 'ai-chain-of-thought'])
   cellSuite('rhea', {
     css: ['attachment-utilities.css'],
-    page,
+    page: page === 'ai-stack-trace' ? 'ai-stack-trace-merged' : page,
     refCss: NO_MOTION + NOWRAP + ICONLESS,
     culmCss: NO_MOTION + ICONLESS,
     height: 2400,
     cells: CELLS[page]!.map((c) => ({ ...c, name: `${c.name}, not wrapped, no icons` })),
-    gap: (name, c) => (page === 'ai-chain-of-thought' ? undefined : name.includes('reset open') ? (c.width === 390 ? 131 : 105) : name.includes('reset') ? (c.width === 390 ? 61 : 41) : name.includes('invoice open') ? (c.width === 390 ? 219 : 64) : c.width === 390 ? 173 : undefined),
+    // at 390 px the cut titles stay (core's clampLines cuts at a word: gap ai-ellipsis)
+    gap: (name, c) => (page === 'ai-chain-of-thought' || c.width !== 390 ? undefined : name.includes('reset open') ? 33 : name.includes('reset') ? 21 : 172),
   })
