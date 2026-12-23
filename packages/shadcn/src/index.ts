@@ -237,6 +237,14 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // the navigation menu's trigger and link are h-9, 36 px
       { rule: 'tap-target', block: 'shadcn.navigation-menu', part: 'trigger' },
       { rule: 'tap-target', block: 'shadcn.navigation-menu', part: 'docs' },
+      // sidebar-13's "Open Dialog" is shadcn's small button, 32 px
+      { rule: 'tap-target', block: 'shadcn.sidebar-13', part: 'open' },
+      // the sidebar screens 09, 10, 11 and 16: the phone trigger (28 px, sidebar-16's 32 px), sidebar-10's 28 px header actions, the rail's strip centred on the edge, sidebar-11's guide lines drawn out to their branch, sidebar-16's icon inside its search field
+      ...['09', '10', '11', '16'].map((n) => ({ rule: 'tap-target' as const, block: `shadcn.sidebar-${n}`, part: 'mtrig' })),
+      ...allowParts('tap-target', 'shadcn.sidebar-10', 'astar', 'amore'),
+      ...['09', '10', '11'].map((n) => ({ rule: 'overflow' as const, block: `shadcn.sidebar-${n}`, part: 'rail' })),
+      ...allowParts('overflow', 'shadcn.sidebar-11', 't9r1', 't10r1', 't10r2', 't11r1', 't11r2', 't12r1', 't13r1'),
+      ...allowParts('overlap', 'shadcn.sidebar-16', 'search', 'sicon'),
       // the alert dialog's trigger is the outline button, 36 px
       { rule: 'tap-target', block: 'shadcn.alert-dialog', part: 'trigger' },
       // Task 11: the other rules culm check measured on every composition of every block (packages/base/gate/reference/SOURCE.md, "Check exceptions"). A part under the contrast floor (3:1) has no entry: the disabled input group's addon and button (gap contrast-disabled-addon)
@@ -244,7 +252,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('contrast', 'shadcn.attachment', 'description'),
       ...allowParts('contrast', 'shadcn.avatar', 'initials', 'plateinitials'),
       // the user's initials in sidebar-07's footer button: muted-foreground on muted, shadcn's own avatar colours (4.3:1); the phone sheet's copy is hidden and not read
-      ...['shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-14'].flatMap((b) => allowParts('contrast', b, 'userbx')),
+      ...['shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-09'].flatMap((b) => allowParts('contrast', b, 'userbx')),
       ...allowParts('contrast', 'shadcn.avatar-group', 'a1t', 'a2t', 'a3t', 'countt'),
       ...allowParts('contrast', 'shadcn.bubble', 'content', 'content2', 'content3', 'link'),
       ...['field', 'label', 'native-select'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),

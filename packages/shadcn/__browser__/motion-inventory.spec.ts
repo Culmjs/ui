@@ -67,6 +67,15 @@ const KIT: Record<string, Kit> = {
   'sidebar-03-collapsed': ['shadcn.sidebar-03'],
   'sidebar-07': ['shadcn.sidebar-07'],
   'sidebar-07-collapsed': ['shadcn.sidebar-07'],
+  'sidebar-09': ['shadcn.sidebar-09'],
+  'sidebar-09-collapsed': ['shadcn.sidebar-09'],
+  'sidebar-10': ['shadcn.sidebar-10'],
+  'sidebar-10-collapsed': ['shadcn.sidebar-10'],
+  'sidebar-11': ['shadcn.sidebar-11'],
+  'sidebar-11-collapsed': ['shadcn.sidebar-11'],
+  'sidebar-16': ['shadcn.sidebar-16'],
+  'sidebar-16-collapsed': ['shadcn.sidebar-16'],
+  'sidebar-10-popover': ['shadcn.sidebar-10'],
   'sidebar-floating': ['shadcn.sidebar'],
   'sidebar-floating-collapsed': ['shadcn.sidebar'],
   'sidebar-inset': ['shadcn.sidebar'],
@@ -133,7 +142,8 @@ const GAPS: Record<string, [name: string, missing: string]> = {
 
 // pages whose markup has animate-in/out or animate-accordion-*: the reference never plays them (theme.css has no tw-animate-css), so the gap is named here, and a page of that kind with no name fails
 // the accordion's slide and the dialogs' fade, zoom and backdrop fade are drawn (core beta10's opening transition, a dialog's backdrop, opening.spec.ts), so those pages have no unseen gap left; a new page of this kind is named in unseenGap until it is drawn
-const DRAWN = (name: string) => name === 'accordion' || /^(alert-)?dialog/.test(name) || /^(drawer|menubar|navigation-menu|popover|hover-card|tooltip|dropdown-menu)/.test(name) // the drawer slides, the menus and panels fade, zoom and slide 8 px (style-opening.spec.ts and anchored-motion.spec.ts measure duration and curve part-way)
+// the sidebar screens' menus and popover, and sidebar-13's dialog, open with core's opening transition too
+const DRAWN = (name: string) => name === 'accordion' || /^sidebar-(0[78]-(project|team|user)-menu|10-popover|13-open)$/.test(name) || /^(alert-)?dialog/.test(name) || /^(drawer|menubar|navigation-menu|popover|hover-card|tooltip|dropdown-menu)/.test(name) // the drawer slides, the menus and panels fade, zoom and slide 8 px (style-opening.spec.ts and anchored-motion.spec.ts measure duration and curve part-way)
 const unseenGap = (_name: string): string | undefined => undefined
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))

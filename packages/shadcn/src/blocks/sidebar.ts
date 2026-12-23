@@ -500,8 +500,10 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     if (trail) (at('l2').children![0].props as { label: string }).label = trail[1]
     if (!spec.bar?.pageOnly && !spec.site) for (const id of trail ? ['l1', 's1', 'l2', 's2'] : ['l1', 's1']) at(id).style = { ...at(id).style, md: { hidden: true } } as never
     ;(at('pg').children![0].props as { runs: unknown }).runs = [{ text: spec.bar?.pageOnly ?? trail?.[2] ?? spec.bar?.names?.[1] ?? 'Data Fetching' }]
+    // sidebar-10's page name is `line-clamp-1` and takes the header's free space: it gives way to the actions on a narrow phone
+    if (spec.bar?.pageOnly) { const p = at('pg').children![0]; p.style = { ...p.style, base: { ...p.style?.base, clampLines: 1 } } as never }
     const rename = (n: Node): Node => ({ ...n, id: `bc${n.id}`, ...(n.children ? { children: n.children.map(rename) } : {}) })
-    return rename(t)
+    return spec.bar?.after ? { ...rename(t), slot: { grow: 1 } } : rename(t)
   })()
   const root: Node = {
     id: 'root',
@@ -530,7 +532,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
               ...(bar.hClosed ? { when: [{ ...off[0], decl: { height: px(bar.hClosed) } }] } : {}),
               phone: { direction: 'row' },
             } as never,
-            children: [...(bar.end ? [crumbs] : []), ...(spec.collapsible === 'none' ? [] : [wrap('trigw', 'Toggle', desk, false), wrap('mtrigw', 'Open', phone, true)]), ...(bar.crumbs && !bar.end ? [{ id: 'bsep', kind: 'box', name: 'Separator', slot: style === 'new-york' ? {} : { align: 'start' }, style: { base: { width: px(1), height: px(16), bg: c('border'), margin: [style === 'new-york' ? 0 : bar.sepTop ?? 0, 8, 0, 0] } } } as Node, crumbs] : []), ...(bar.after ? [{ id: 'barend', kind: 'row', name: 'Header end', slot: { grow: 1 }, style: { base: { justify: 'end', align: 'center', gap: 8 }, phone: { direction: 'row' } } as never, children: bar.after } as Node] : [])],
+            children: [...(bar.end ? [crumbs] : []), ...(spec.collapsible === 'none' ? [] : [wrap('trigw', 'Toggle', desk, false), wrap('mtrigw', 'Open', phone, true)]), ...(bar.crumbs && !bar.end ? [{ id: 'bsep', kind: 'box', name: 'Separator', slot: style === 'new-york' ? {} : { align: 'start' }, style: { base: { width: px(1), height: px(16), bg: c('border'), margin: [style === 'new-york' ? 0 : bar.sepTop ?? 0, 8, 0, 0] } } } as Node, crumbs] : []), ...(bar.after ? [{ id: 'barend', kind: 'row', name: 'Header end', slot: {}, style: { base: { justify: 'end', align: 'center', gap: 8 }, phone: { direction: 'row' } } as never, children: bar.after } as Node] : [])],
           },
           ...spec.inset,
         ],
