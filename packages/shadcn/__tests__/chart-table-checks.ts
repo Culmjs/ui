@@ -48,6 +48,7 @@ export function checkDrawing(row: Row, d: ChartData, root: Node, where: string):
     if (said) assert.equal(Number(said[1]), /stacked/.test(said[2]) ? d.values.length : n, `${where}: the chart is said to have ${said[0]}`)
   }
   keys(row, d, names, root, where)
+  written(row, d, root, where)
   totals(row, d, root, where)
   // the tooltips: one a point, each with every series' name and value
   const tips = findAll(root, (x) => x.name === 'Tooltip' && x.kind === 'column')
@@ -106,6 +107,26 @@ function keys(row: Row, d: ChartData, names: string[], root: Node, where: string
       const mark = findAll(r, (x) => x.kind === 'box' && x.name === 'Indicator')[0]
       if (mark && own) assert.equal(fillOf(mark), colour(k), `${where}: tooltip ${i}: the colour of ${name}`)
     }
+  })
+}
+
+/** The words drawn beside the sectors and round a radar are the rows' own, each at its own place. */
+function written(row: Row, d: ChartData, root: Node, where: string): void {
+  const marked = (local: string) => { const x = find(root, local); return x ? ((x.props as { marks?: { label?: string }[] }).marks ?? []).flatMap((m) => (m.label === undefined ? [] : [String(m.label)])) : [] }
+  const isLabel = (said: string, i: number) => d.labels[i] !== undefined && d.labels[i].toLowerCase().startsWith(said.replace(/…$/, '').toLowerCase())
+  if (row.type === 'radar') {
+    marked('grid').forEach((said, i) => assert.ok(isLabel(said, i), `${where}: the rim's label ${i} says ${said}, the row is ${d.labels[i]}`))
+    if (row.opts?.radar?.customLabels) d.labels.forEach((l, i) => {
+      assert.equal(words(find(root, `cl${i}`)!), `${d.values[0][i]} / ${d.values[1]?.[i] ?? ''}`.trim(), `${where}: the numbers at corner ${i}`)
+      assert.equal(words(find(root, `cl${i}n`)!), l, `${where}: the name at corner ${i}`)
+    })
+  }
+  if (row.type === 'pie' && row.opts?.pieLabels === 'list') marked('words').forEach((said, i) => assert.ok(isLabel(said, i), `${where}: sector ${i} is called ${said}, the row is ${d.labels[i]}`))
+  if (row.type === 'interactivepie') d.labels.forEach((_, i) => {
+    for (const id of [`si${i}k`, `sv${i}k`]) assert.equal(fillOf(find(root, id)!), series(i), `${where}: the swatch ${id}`)
+    const marks = marksOf(find(root, `p${i}ring`)!)
+    if (!(d.values[0][i] > 0)) return // nothing of this month is drawn
+    assert.equal((marks.at(-1)!.fill as { style?: string }).style, series(i), `${where}: the chosen sector's second ring stands on another month`)
   })
 }
 
