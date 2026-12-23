@@ -58,12 +58,11 @@ export function pieInteractiveCard(o: { /** the series' name: the caption under 
   }
 }
 
-/** What `check` names in its findings on this card as inserted: the first month's panel sweeps (the block is inserted with that month's, whatever `active` is: the setting moves the state only), so its wedge clips (an upper one for each sector, a lower one for those ending past half a turn), the sweep, and the ring and centre text of every month's panel lie over each other on purpose; and the Select (a button over its words and chevron; 34 px high). */
+/** What `check` names in its findings on this card as inserted: the first month's panel sweeps (the other months' panels are hidden as inserted, and with another `active` the block is not as inserted, so no allow applies: gap chart-edited-allows), so its wedge clips (an upper one for each sector, a lower one for those ending past half a turn), the sweep, and the ring and centre text of every month's panel lie over each other on purpose; and the Select (a button over its words and chevron; 34 px high). */
 export const pieAllowParts = (): { overlap: string[]; tap: string[] } => {
   const spans = pieSpans(MONTHS.split('\n').map((l) => Number(l.split(',')[1])))
-  const n = spans.length
   return {
-    overlap: [...spans.flatMap((s, i) => [`p0w${i}uc`, ...(s.e > 180 ? [`p0w${i}lc`] : [])]), ...Array.from({ length: n }, (_, k) => [`p${k}ring`, `p${k}text`]).flat(), 'wedges', 'selectb', 'selectc', 'selectv'].sort(),
+    overlap: [...spans.flatMap((s, i) => [`p0w${i}uc`, ...(s.e > 180 ? [`p0w${i}lc`] : [])]), 'p0ring', 'p0text', 'wedges', 'selectb', 'selectc', 'selectv'].sort(),
     tap: ['selectb'],
   }
 }

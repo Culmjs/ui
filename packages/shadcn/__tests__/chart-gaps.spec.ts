@@ -61,13 +61,15 @@ test('gap chart-interactive-select: nothing says which item of a chart card\'s S
   }
 })
 
-test('gap chart-edited-allows: a chart whose footer arrow was changed is not as inserted, so `culm check` reports the findings shadcn\'s own colours and layers give', () => {
+test('gap chart-edited-allows: a chart a settings function redrew is not as inserted, so `culm check` reports the findings shadcn\'s own colours and layers give', () => {
   const registry = createRegistry()
   registry.use(ui)
-  const r = insertBlock(registry, 'shadcn.chart-line-dots', 'default', 'c1')
-  assert.ok(r.ok)
-  assert.equal(isAsInserted(registry, r.root), true)
-  const a = applySetting(registry, r.root, 'trend', 'down')
-  assert.ok(a.ok)
-  assert.equal(isAsInserted(registry, a.root), false)
+  for (const [block, key, value] of [['shadcn.chart-line-dots', 'trend', 'down'], ['shadcn.chart-pie-interactive', 'active', 'row3']]) {
+    const r = insertBlock(registry, block, 'default', 'c1')
+    assert.ok(r.ok)
+    assert.equal(isAsInserted(registry, r.root), true)
+    const a = applySetting(registry, r.root, key, value)
+    assert.ok(a.ok)
+    assert.equal(isAsInserted(registry, a.root), false, block)
+  }
 })

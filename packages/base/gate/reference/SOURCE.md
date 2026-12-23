@@ -1906,14 +1906,6 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-pie-interactive | p0w3uc | allowed | the swept panel's layers drawn in one box on purpose |
 | overlap | shadcn.chart-pie-interactive | p0w4lc | allowed | the swept panel's layers drawn in one box on purpose |
 | overlap | shadcn.chart-pie-interactive | p0w4uc | allowed | the swept panel's layers drawn in one box on purpose |
-| overlap | shadcn.chart-pie-interactive | p1ring | allowed | the swept panel's layers drawn in one box on purpose |
-| overlap | shadcn.chart-pie-interactive | p1text | allowed | the swept panel's layers drawn in one box on purpose |
-| overlap | shadcn.chart-pie-interactive | p2ring | allowed | the swept panel's layers drawn in one box on purpose |
-| overlap | shadcn.chart-pie-interactive | p2text | allowed | the swept panel's layers drawn in one box on purpose |
-| overlap | shadcn.chart-pie-interactive | p3ring | allowed | the swept panel's layers drawn in one box on purpose |
-| overlap | shadcn.chart-pie-interactive | p3text | allowed | the swept panel's layers drawn in one box on purpose |
-| overlap | shadcn.chart-pie-interactive | p4ring | allowed | the swept panel's layers drawn in one box on purpose |
-| overlap | shadcn.chart-pie-interactive | p4text | allowed | the swept panel's layers drawn in one box on purpose |
 | overlap | shadcn.chart-pie-interactive | selectb | allowed | the Select's button laid over its words and chevron |
 | overlap | shadcn.chart-pie-interactive | selectc | allowed | the Select's button laid over its words and chevron |
 | overlap | shadcn.chart-pie-interactive | selectv | allowed | the Select's button laid over its words and chevron |
