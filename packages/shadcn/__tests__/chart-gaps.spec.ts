@@ -43,3 +43,18 @@ test('gap chart-data-page-file: unreadable data in a page file stops the project
     await rm(dir, { recursive: true, force: true })
   }
 })
+
+test('gap chart-interactive-select: nothing says which item of a chart card\'s Select is chosen, only its drawn check', () => {
+  const registry = createRegistry()
+  registry.use(ui)
+  for (const block of ['shadcn.chart-pie-interactive', 'shadcn.chart-area-interactive']) {
+    const r = insertBlock(registry, block, 'default', 'c1')
+    assert.ok(r.ok)
+    const site = emptySite('Ada', LOOK)
+    site.pages[0].root.children = [r.root]
+    const c = compilePage(site, 'home', { registry })
+    assert.ok(c.ok)
+    const markup = c.html.replace(/<(style|script)\b[\s\S]*?<\/\1>/g, '')
+    assert.ok(markup.includes('popover') && !/aria-checked|aria-selected|aria-current|menuitemradio|role="option"/.test(markup), block)
+  }
+})

@@ -26,7 +26,7 @@ function words(root: Node): string[] {
 }
 
 /** The kit's own words in a control, not the demo's: the Select of the area and pie cards (its ranges are computed from the data's days), and its transparent button's name. */
-const FIXED = /^(The numbers are in the data table after it|\d+ (rows?|axes|sectors?|bars?|stacked values?)|Last 3 months|Last 30 days|Last 7 days|Last \d+ days|Choose the (month|days)|Trending (up|down)|Item|[A-Za-z ]*(chart|Chart)|footprints|waves|[a-z]+(-[a-z]+)+)$/ // `Item`: the Select's menu items' role name; `… chart`: what the chart is (the spoken name's first words); `a-b`: a lucide icon's name on its drawing
+const FIXED = /^(The numbers are in the data table after it|\d+ (rows?|axes|sectors?|bars?|stacked values?)|Last 3 months|Last 30 days|Last 7 days|Last \d+ days|Choose the (month|days)|Trending (up|down)|Item|[A-Za-z ]*(chart|Chart))$/ // `Item`: the Select's menu items' role name; `… chart`: what the chart is (the spoken name's first words). An icon is decoration and has no name (review I7)
 
 const SENTINEL = (row: (typeof ROWS)[number]) => {
   const b = boundsOf(row)

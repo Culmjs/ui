@@ -18,6 +18,7 @@ const CASES: [string, 'points' | 'bands', number, string?][] = [['shadcn.chart-b
 for (const width of [250, 292, 398, 640, 1100]) {
   test(`every tooltip is inside its card at a content width of ${width}`, { timeout: 300_000 }, async () => {
     const dir = mkdtempSync(join(tmpdir(), 'chart-turn-'))
+    const outside: string[] = []
     for (const [block, mode, n, data] of CASES) {
       writeFileSync(join(dir, 'p.html'), pageAt(block, 'default', width, data))
       const page = await openPage('about:blank', 1280, 900)
@@ -33,13 +34,14 @@ for (const width of [250, 292, 398, 640, 1100]) {
           const open = JSON.parse(await page.eval<string>(OPEN)) as { l: number; r: number; text: string }[]
           assert.ok(open.length >= 1, `${block} @${width}: no tooltip over column ${i}`)
           // gap chart-tooltip-turn: tooltip-advanced's panel is 180 px wide; at 250 px of content (a 300 px card) it is neither inside the card on the right nor on the left (recharts clamps it to the plot's edge; the kit does not)
-          if (width <= 250 && (data || block.endsWith('tooltip-advanced'))) continue
+          if (width <= 250 && (data || block.endsWith('tooltip-advanced'))) { for (const p of open) if (p.l < c.l - 0.5 || p.r > c.r + 0.5) outside.push(`${block} ${i}`); continue }
           for (const p of open) assert.ok(p.l >= c.l - 0.5 && p.r <= c.r + 0.5, `${block} @${width}: column ${i}'s tooltip is ${Math.round(p.l)} to ${Math.round(p.r)} in a card of ${Math.round(c.l)} to ${Math.round(c.r)} (${p.text.slice(0, 30)})`)
         }
       } finally {
         await page.close()
       }
     }
+    if (width <= 250) assert.ok(outside.length > 0, 'gap chart-tooltip-turn is closed: every panel is inside its card at 250 px, so take the exception out')
   })
 }
 

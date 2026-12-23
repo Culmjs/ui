@@ -94,7 +94,7 @@ function radarLegend(names: string[], icons?: (keyof typeof LUCIDE)[]): Node {
   const l = legend(names, CHART, { gap: 16, edge: -10, sides: 0 })
   if (!icons) return l
   const row = l.children![0]
-  row.children = row.children!.map((item, i) => ({ ...item, children: [{ id: `lg${i}d`, kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: LUCIDE[icons[i]].d, view: [24, 24] }, fill: MUTED, label: icons[i] }, style: { base: { width: px(12), height: px(12) } } } as Node, item.children![1]] }))
+  row.children = row.children!.map((item, i) => ({ ...item, children: [{ id: `lg${i}d`, kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: LUCIDE[icons[i]].d, view: [24, 24] }, fill: MUTED }, style: { base: { width: px(12), height: px(12) } } } as Node, item.children![1]] }))
   return l
 }
 
