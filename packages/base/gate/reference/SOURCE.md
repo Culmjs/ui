@@ -1013,6 +1013,12 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.ai.chat | r1trigger | gap tap-floor | 98 x 20 px |
 | tap-target | shadcn.ai.chat | r3trigger | gap tap-floor | 230 x 20 px |
 | tap-target | shadcn.ai.chat | kcopy | allowed | 24 x 24 px |
+| tap-target | shadcn.ai.chat | xqcopy | allowed | 28 x 28 px |
+| tap-target | shadcn.ai.chat | xedit | allowed | 28 x 28 px |
+| tap-target | shadcn.ai.chat | xcopy | allowed | 28 x 28 px |
+| tap-target | shadcn.ai.chat | xgood | allowed | 28 x 28 px |
+| tap-target | shadcn.ai.chat | xbad | allowed | 28 x 28 px |
+| tap-target | shadcn.ai.chat | xretry | allowed | 28 x 28 px |
 | overlap | shadcn.ai.chat | r1line | allowed | 78 x 20 px (the transparent trigger over its row) |
 | overlap | shadcn.ai.chat | r1trigger | allowed | 78 x 20 px (the transparent trigger over its row) |
 | overlap | shadcn.ai.chat | r1chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
