@@ -351,6 +351,9 @@ for (const style of STYLES)
       await wait(100)
       await click(page, menu)
       assert.ok(await until(panel, true), 'the button opens the menu')
+      // gap input-group-focus-scope: fails when a click on the button stops ringing the composer
+      await settle(page)
+      if (style !== 'new-york') assert.ok((await page.eval<string>(`getComputedStyle(document.querySelector('textarea').closest('form > *')).boxShadow`)).includes('3px'), 'the composer is ringed after the click')
       await settle(page)
       // shadcn's menu: every item on one line, each with its icon in the middle of it, left of the words
       const items = await page.eval<{ h: number; icons: number; off: number; left: boolean }[]>(`[...document.querySelectorAll('[popover=auto] button')].map((b) => { const row = b.parentElement; const r = row.getBoundingClientRect(); const s = [...row.querySelectorAll('svg')].filter((x) => x.getBoundingClientRect().width === 16); const i = s[0] && s[0].getBoundingClientRect(); const t = document.createRange(); t.selectNodeContents(b); return { h: r.height, icons: s.length, off: i ? Math.abs(i.top + i.height / 2 - r.top - r.height / 2) : 99, left: !!i && i.right < t.getBoundingClientRect().left } })`)
