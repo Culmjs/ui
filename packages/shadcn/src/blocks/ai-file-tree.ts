@@ -20,9 +20,12 @@ export function fileTreeKit(style: StyleName): BlockDef {
     st.base = { ...st.base, width: 'fill', justify: 'start', weight: 400, padding: [0, 12, 0, folder ? 52 : 32] } as never
     // the icons are decoration: the row's name is its words
     const deco = (x: Node): Node => ({ ...x, props: { ...x.props, label: '' } })
+    // the icons sit in the middle of the row, whose height is the style's (inside its border, where it has one)
+    const base = st.base as { height: { n: number }; border?: unknown }
+    const y = (base.height.n - 16) / 2 - (base.border ? 1 : 0)
     const icons: Node[] = (folder
-      ? [iconShape(`k${n}`, 'chevron-right', 12, 5), iconShape(`i${n}`, 'folder', 32, 5)]
-      : [iconShape(`i${n}`, 'file', 12, 5)]).map(deco)
+      ? [iconShape(`k${n}`, 'chevron-right', 12, y), iconShape(`i${n}`, 'folder', 32, y)]
+      : [iconShape(`i${n}`, 'file', 12, y)]).map(deco)
     return { id: `r${n}`, kind: 'button', name: folder ? 'Folder' : 'File', slot: {}, props: { label: NAMES[n - 1], type: 'button' } as never, style: st, children: icons, ...extra }
   }
   const file = (n: number): Node => row(n, false)

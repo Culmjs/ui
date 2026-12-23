@@ -37,7 +37,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.ai.prompt-input': [1, '712246927a48'],
   'shadcn.ai.chat': [1, '5d8ad349abde'],
   'shadcn.ai.suggestion': [1, 'c06ccfcd8444'],
-  'shadcn.ai.file-tree': [1, '290dbc23441c'],
+  'shadcn.ai.file-tree': [1, '558fd2e275b8'],
   'shadcn.ai.tool': [1, 'aa7eadbf05c6'],
   'shadcn.ai.plan': [1, '7210ee6fef87'],
   'shadcn.ai.task': [1, 'a0aa79501a92'],
