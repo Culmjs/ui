@@ -14,9 +14,9 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 201,
+   "have": 202,
    "partial": 389,
-   "missing": 309,
+   "missing": 308,
    "not-applicable": 36
   },
   "byKindStatus": {
@@ -35,8 +35,8 @@
     "missing": 21
    },
    "block": {
-    "missing": 6,
-    "have": 21,
+    "missing": 5,
+    "have": 22,
     "not-applicable": 9
    },
    "chart": {
@@ -19386,12 +19386,17 @@
    "flavours": [],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.block.sidebar-11",
-   "status": "missing",
-   "look": null,
-   "settings": null,
+   "kitId": "shadcn.sidebar-11",
+   "status": "have",
+   "look": "default",
+   "settings": "group1, item1, item1Link, badge1, item2, item2Link, badge2, item3, item3Link, badge3, group2, crumb2, file1, file2, file3, file4, file5, file6, file7, file8, file9, file10, file11, file12, file13, file14, file15, file16, file17, file18, file19, file20, file21, file22, file23, file24, file25, sidebarName, toggleName, crumb, page",
    "note": "a page block of 2 file(s), categories sidebar/dashboard; uses breadcrumb, collapsible, separator, sidebar. The kit has: breadcrumb, collapsible, separator, sidebar; it lacks: none; packages: lucide-react",
-   "style": null
+   "style": null,
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sidebar-12",

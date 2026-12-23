@@ -32,31 +32,33 @@ const measure = (style: StyleName, id: string, look = 'default', wrappers = 0) =
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
   'shadcn.sidebar-13': [10252, 10809, 11474],
-  'shadcn.sidebar-10': [60779, 61075, 60488],
-  'shadcn.sidebar-14': [13097, 13339, 13411],
-  'shadcn.sidebar-04': [14871, 15129, 15200],
-  'shadcn.sidebar-08': [34691, 35096, 35174],
-  'shadcn.sidebar-06': [33342, 33607, 33740],
-  'shadcn.sidebar-05': [19432, 19681, 19460],
-  'shadcn.sidebar': [10822, 11173, 11183],
-  'shadcn.sidebar-01': [20736, 21100, 20796],
-  'shadcn.sidebar-02': [21919, 22349, 22044],
-  'shadcn.sidebar-03': [14810, 15072, 15143],
-  'shadcn.sidebar-07': [38978, 39299, 39585],
+  'shadcn.sidebar-10': [61138, 61436, 60723],
+  'shadcn.sidebar-11': [24499, 24442, 24910],
+  'shadcn.sidebar-14': [13449, 13691, 13765],
+  'shadcn.sidebar-04': [15540, 15798, 15869],
+  'shadcn.sidebar-08': [35456, 35737, 35821],
+  'shadcn.sidebar-06': [33881, 34146, 34278],
+  'shadcn.sidebar-05': [20174, 20423, 20193],
+  'shadcn.sidebar': [10782, 11133, 11144],
+  'shadcn.sidebar-01': [21678, 22042, 21740],
+  'shadcn.sidebar-02': [22968, 23398, 23094],
+  'shadcn.sidebar-03': [15479, 15741, 15812],
+  'shadcn.sidebar-07': [39539, 39736, 40029],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
   'shadcn.sidebar-13': { elements: 87, depth: 10 },
-  'shadcn.sidebar-10': { elements: 1040, depth: 11 },
-  'shadcn.sidebar-14': { elements: 183, depth: 11 },
-  'shadcn.sidebar-04': { elements: 197, depth: 11 },
-  'shadcn.sidebar-08': { elements: 428, depth: 11 },
-  'shadcn.sidebar-06': { elements: 234, depth: 11 },
-  'shadcn.sidebar-05': { elements: 260, depth: 11 },
-  'shadcn.sidebar': { elements: 73, depth: 10 },
-  'shadcn.sidebar-01': { elements: 228, depth: 9 },
-  'shadcn.sidebar-02': { elements: 277, depth: 9 },
-  'shadcn.sidebar-03': { elements: 198, depth: 11 },
-  'shadcn.sidebar-07': { elements: 464, depth: 11 },
+  'shadcn.sidebar-10': { elements: 1430, depth: 11 },
+  'shadcn.sidebar-11': { elements: 598, depth: 9 },
+  'shadcn.sidebar-14': { elements: 441, depth: 11 },
+  'shadcn.sidebar-04': { elements: 463, depth: 11 },
+  'shadcn.sidebar-08': { elements: 644, depth: 11 },
+  'shadcn.sidebar-06': { elements: 242, depth: 11 },
+  'shadcn.sidebar-05': { elements: 526, depth: 11 },
+  'shadcn.sidebar': { elements: 113, depth: 9 },
+  'shadcn.sidebar-01': { elements: 436, depth: 9 },
+  'shadcn.sidebar-02': { elements: 493, depth: 9 },
+  'shadcn.sidebar-03': { elements: 464, depth: 11 },
+  'shadcn.sidebar-07': { elements: 664, depth: 11 },
 }
 
 test('sidebar weight: css bytes per page are pinned; the sidebar, sidebar-03, -04 and -14 fit, sidebar-01 and sidebar-07 are over core\'s ceiling', (t) => {
@@ -64,7 +66,7 @@ test('sidebar weight: css bytes per page are pinned; the sidebar, sidebar-03, -0
   t.diagnostic(JSON.stringify(got))
   assert.deepEqual(got, CSS)
   for (const id of ['shadcn.sidebar', 'shadcn.sidebar-03', 'shadcn.sidebar-04', 'shadcn.sidebar-13', 'shadcn.sidebar-14']) assert.ok(Math.max(...CSS[id]) < CEILING, id)
-  for (const id of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-10']) assert.ok(Math.min(...CSS[id]) > CEILING, id)
+  for (const id of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-10', 'shadcn.sidebar-11']) assert.ok(Math.min(...CSS[id]) > CEILING, id)
 })
 
 test('sidebar weight: elements and nesting depth are pinned, depth within core\'s 12', () => {

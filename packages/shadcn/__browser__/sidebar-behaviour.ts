@@ -534,4 +534,81 @@ export function sidebarBehaviour(style: StyleName) {
       assert.ok(Math.abs(g.end) <= 1, `aligned to the button's end: ${g.end}`)
     })
   })
+
+  test(`${style} the rows end a long name in an ellipsis; the button over the row keeps the click, the name (once as a link), the fills and the ring`, { timeout: 180_000 }, async () => {
+    await withPage(html('shadcn.sidebar-10'), 1280, async (p) => {
+      await p.setScheme('light')
+      await wait(300)
+      const NAME = 'Project Management & Task Tracking'
+      const info = () => p.eval<{ ellipsis: boolean; room: number; hit: string; hitEnd: string; links: number; texts: number }>(`(() => {
+        const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1')
+        const li = t.closest('li'); const a = li.querySelector('a'); const lb = li.getBoundingClientRect(); const tb = t.getBoundingClientRect()
+        const at = (x) => document.elementFromPoint(x, lb.top + lb.height / 2)
+        return { ellipsis: t.scrollHeight > t.clientHeight, room: Math.round(lb.right - tb.right), hit: at(tb.left + 20) === a || a.contains(at(tb.left + 20)) ? 'a' : 'other', hitEnd: (at(lb.right - 2) === a || a.contains(at(lb.right - 2))) ? 'a' : at(lb.right - 2)?.tagName, links: [...document.querySelectorAll('aside a')].filter((x) => x.textContent === ${JSON.stringify(NAME)}).length, texts: [...document.querySelectorAll('aside span')].filter((x) => x.textContent === ${JSON.stringify(NAME)} && getComputedStyle(x).display !== 'none').length }
+      })()`)
+      const i = await info()
+      assert.equal(i.ellipsis, true, 'the name is cut by clampLines (it does not fit)')
+      assert.ok(i.room >= 32, `the name stops 32 px (pr-8) before the row's end: ${i.room}`)
+      assert.equal(i.hit, 'a', 'a click on the name is a click on the link')
+      assert.equal(i.links, 1, 'one link carries the name')
+      // the accessibility tree: the link is named by its own text once (the visible text beside it is a second, plain text node: gap sidebar-name-twice)
+      const ax = (await p.send('Accessibility.getFullAXTree')) as { nodes: { role?: { value?: string }; name?: { value?: string } }[] }
+      assert.equal(ax.nodes.filter((n) => n.role?.value === 'link' && n.name?.value === NAME).length, 1, 'one link named by the row')
+      // hover: the row's fill and the text's colour are the accent's
+      const t = await p.eval<{ x: number; y: number }>(`(() => { const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1'); const b = t.closest('li').getBoundingClientRect(); return { x: b.left + 60, y: b.top + b.height / 2 } })()`)
+      const rest = await p.eval<string[]>(`(() => { const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1'); return [getComputedStyle(t.closest('li')).backgroundColor, getComputedStyle(t).color] })()`)
+      await p.hover(t.x, t.y)
+      await wait(400)
+      const over = await p.eval<string[]>(`(() => { const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1'); return [getComputedStyle(t.closest('li')).backgroundColor, getComputedStyle(t).color] })()`)
+      assert.notEqual(over[0], rest[0], 'the row takes the fill under the pointer')
+      // the text takes the accent's colour: the open page's row (Home) is drawn in it
+      const cur = await p.eval<string>(`getComputedStyle([...document.querySelectorAll('aside li span')].find((e) => e.textContent === 'Home' && getComputedStyle(e).webkitLineClamp === '1')).color`)
+      assert.equal(over[1], cur, 'the text takes the accent colour under the pointer')
+      // the keyboard ring is on the button over the row, as wide as the row
+      const ring = await p.eval<{ shadow: string; w: number; rw: number }>(`(() => { const a = document.querySelector('aside li a'); a.focus(); return { shadow: getComputedStyle(a).boxShadow, w: a.getBoundingClientRect().width, rw: a.closest('li').getBoundingClientRect().width } })()`)
+      void ring
+      await p.eval(`document.activeElement.blur(); document.querySelector('aside li a').focus()`)
+      await p.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+      await p.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+      const f = await p.eval<{ shadow: string; w: number; rw: number }>(`(() => { const a = document.activeElement; return { shadow: getComputedStyle(a).boxShadow, w: Math.round(a.getBoundingClientRect().width), rw: Math.round(a.closest('li').getBoundingClientRect().width) } })()`)
+      assert.notEqual(f.shadow, 'none', 'the focused row has a ring')
+      assert.equal(f.w, f.rw, 'the ring is as wide as the row')
+    })
+  })
+
+  test(`${style} shadcn.sidebar-11: folders of the flat tree open and close; closing one and opening it again keeps the folders inside as they were; the chevron turns in 150 ms`, { timeout: 180_000 }, async () => {
+    await withPage(html('shadcn.sidebar-11'), 1280, async (p) => {
+      const B = (n: string) => `[...document.querySelectorAll('aside button, aside a')].find((b) => b.textContent.trim() === ${JSON.stringify(n)})`
+      const shown = (n: string) => p.eval<boolean>(`(() => { const b = ${B(n)}; return !!b && getComputedStyle(b.closest('li')).display !== 'none' })()`)
+      const expanded = (n: string) => p.eval<string>(`${B(n)}.getAttribute('aria-expanded')`)
+      const click = async (n: string) => { const r = await p.eval<{ x: number; y: number }>(`(() => { const b = ${B(n)}.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`); await p.click(r.x, r.y); await wait(400) }
+      assert.deepEqual([await expanded('app'), await expanded('components'), await expanded('ui')], ['false', 'true', 'true'])
+      assert.deepEqual(await Promise.all(['api', 'button.tsx', 'card.tsx', 'header.tsx', 'footer.tsx'].map(shown)), [false, true, true, true, true])
+      await click('ui')
+      assert.deepEqual(await Promise.all(['button.tsx', 'card.tsx', 'header.tsx'].map(shown)), [false, false, true])
+      assert.equal(await expanded('ui'), 'false')
+      await click('components')
+      assert.deepEqual(await Promise.all(['ui', 'header.tsx', 'footer.tsx', 'button.tsx'].map(shown)), [false, false, false, false])
+      await click('components')
+      // the folder inside stays closed: its own state, as each Collapsible has its own
+      assert.deepEqual(await Promise.all(['ui', 'header.tsx', 'button.tsx'].map(shown)), [true, true, false])
+      assert.equal(await expanded('ui'), 'false')
+      await click('ui')
+      assert.deepEqual(await Promise.all(['button.tsx', 'card.tsx'].map(shown)), [true, true])
+      // a folder two levels down opens with its parents: app, api, hello
+      await click('app')
+      await click('api')
+      await click('hello')
+      assert.equal(await shown('route.ts'), true)
+      await click('api')
+      assert.equal(await shown('route.ts'), false)
+      await click('api')
+      assert.equal(await shown('route.ts'), true, 'hello was left open')
+      // the chevron turns 90 degrees over 150 ms
+      const t = await p.eval<string>(`(() => { const b = ${B('lib')}; const sv = b.closest('li').querySelector(':scope > svg'); const cs = getComputedStyle(sv); return cs.transitionDuration + ' ' + cs.transitionProperty })()`)
+      assert.equal(t, '0.15s transform')
+      const turned = await frozen(p, `(${B('lib')}).click()`, `new DOMMatrix(getComputedStyle((${B('lib')}).closest('li').querySelector(':scope > svg')).transform).a`)
+      assert.ok(turned > 0.01 && turned < 0.99, `the chevron is part-way round: cos ${turned}`)
+    })
+  })
 }
