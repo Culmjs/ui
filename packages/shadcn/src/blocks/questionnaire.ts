@@ -9,7 +9,7 @@ import { merged } from './style.ts'
 // A questionnaire is a column of one question at a time: a progress text, an item (title, description, choices) and the actions (Previous, Next, Submit). The primitive (@shadcn/react/questionnaire) is not in the pin: its states and
 // text are the kit's own (core's states runtime, a script: `step` holds the question shown, `q1` and `q3` the choice of a single-choice question, `m1` to `m3` the choices of the multiple one).
 // A choice is shadcn's: a bordered row holding an indicator (a round dot, or a check in a square), the label and its description, and a transparent button over the whole row (`absolute inset-0 opacity-0`, shadcn's input).
-// Not drawn (gaps): the freeform input, the skip, the answer shortcuts, validation and its error, a disabled choice, and the dialog and card compositions; Next always goes on, 
+// Not drawn (gaps): the freeform input, the skip, the answer shortcuts, validation and its error, a disabled choice, and the dialog and card compositions; Next always goes on.
 const px = (n: number) => ({ n, unit: 'px' as const })
 const TRANSPARENT = '#00000000'
 
