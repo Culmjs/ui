@@ -48,6 +48,19 @@ for (const style of STYLES) {
         for (const n of flat(insert(block, look.id)).filter((x) => x.kind === 'button' && !(x.props as { link?: unknown }).link))
           if (!n.on) assert.equal((n.props as { type?: string }).type, 'button', `${block} ${look.id} ${n.id}`)
   })
+  test(`${style}: File in view marks the named file and no other row`, () => {
+    const rows = (value: string) => {
+      const s = applySetting(registry, insert('shadcn.ai.file-tree', 'open'), 'selected', value)
+      assert.ok(s.ok, value)
+      return flat(s.root).filter((n) => n.kind === 'button')
+    }
+    const plain = rows('none')
+    for (const file of ['layout.tsx', 'page.tsx', 'button.tsx', 'login-form.tsx']) {
+      const marked = rows(file).filter((n, i) => JSON.stringify(n.style) !== JSON.stringify(plain[i].style))
+      assert.deepEqual(marked.map((n) => (n.props as { label: string }).label), [file])
+      assert.ok(marked[0].style?.base?.bg, file)
+    }
+  })
   test(`${style}: every setting writes a node the block has (some look has it) and reads back`, () => {
     for (const block of IDS) {
       const def = registry.block(block)!

@@ -222,6 +222,16 @@ for (const style of STYLES)
     })
   })
 
+// shadcn.ai.subagent running: the loader turns, and nothing else on the icons moves.
+for (const style of STYLES)
+  test(`${style} shadcn.ai.subagent running: the loader turns, round and round`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.ai.subagent', 'running', async (page) => {
+      // the row's loader and the running line's: each turns the icon's box without end
+      const spin = await page.eval<boolean[]>(`document.getAnimations().filter((a) => a.effect.target.querySelector(':scope > svg') && a.effect.getTiming().iterations === Infinity).map((a) => { a.pause(); const at = (t) => { a.currentTime = t; return getComputedStyle(a.effect.target).transform + getComputedStyle(a.effect.target).rotate }; return at(0) !== at(250) })`)
+      assert.deepEqual(spin, [true, true])
+    })
+  })
+
 // shadcn.ai.context and shadcn.ai.inline-citation: the card is an anchored popover that the pointer resting on the button (or focus on it) opens, and that closes when both leave.
 for (const style of STYLES)
   for (const [block, look, word] of [['shadcn.ai.context', 'context', 'Reasoning'], ['shadcn.ai.inline-citation', 'citation', 'Linking and Navigating']] as const)
