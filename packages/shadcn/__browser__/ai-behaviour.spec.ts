@@ -51,7 +51,7 @@ const frozen = async (page: Page, act: string, read: string, at = 100, ready = '
 }
 const settle = async (page: Page) => {
   await page.eval(`(() => { for (const a of A()) a.play(); return true })()`)
-  for (let i = 0; i < 400 && (await page.eval<number>('A().length')) > 0; i++) await wait(25)
+  for (let i = 0; i < 400 && (await page.eval<number>(`A().filter((a) => a.playState !== 'finished').length`)) > 0; i++) await wait(25)
 }
 const strictly = (v: number, lo: number, hi: number, what: string) => assert.ok(v > lo + 0.02 * Math.abs(hi - lo) && v < hi - 0.02 * Math.abs(hi - lo), `${what}: ${v} is not part-way between ${lo} and ${hi}`)
 /** A real key press: key down, the character, key up (a button answers Enter on the key, Space on its release). */
@@ -286,7 +286,7 @@ for (const style of STYLES)
 
 // shadcn.ai.plan and shadcn.ai.queue: the rows are open as inserted (the demos load open); a click closes them, Enter opens them again.
 for (const style of STYLES)
-  for (const [block, look, word] of [['shadcn.ai.plan', 'done', 'Rename asChild to render'], ['shadcn.ai.queue', 'completed', 'Update the registry snapshots']] as const)
+  for (const [block, look, word] of [['shadcn.ai.plan', 'done', 'Rename asChild to render'], ['shadcn.ai.queue', 'completed', 'Add a dark variant to the theme tokens']] as const)
     test(`${style} ${block} ${look}: open as inserted; a click on the first row closes it and Enter opens it again`, { timeout: 120_000 }, async () => {
       await withPage(style, block, look, async (page) => {
         assert.ok((await text(page)).includes(word), 'open as inserted')
