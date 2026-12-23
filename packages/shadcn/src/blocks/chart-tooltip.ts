@@ -66,7 +66,7 @@ function formatted(id: string, tip: Tip): Node[] {
 
 /** The widest a panel of the kit's own width may be: with the point at the middle of a 390 px phone's plot, turned or not, it stays inside the card. Longer names and numbers stand on two lines. */
 const MAX_WIDTH = 160
-const tooWide = (t: Tip) => !t.width && textWidth(t) > MAX_WIDTH
+const tooWide = (t: Tip) => textWidth(t) > Math.max(MAX_WIDTH, t.width ?? 0) // a demo's own width holds until its words no longer fit it
 /** A row of a panel that is too wide for one line: the indicator, and the name over the value in one text that wraps. */
 function stacked(id: string, r: Row, value: string): Node {
   return {
@@ -121,11 +121,11 @@ export function panel(id: string, tip: Tip): Node {
 export type Place = { top: [number, number]; swap: number; /** the chart's content width at the wide design, and the plot's margins */ wide: number; margin: { l: number; r: number; t: number } }
 /** The panel's width in px, estimated (12 px system text: 6.4 px a letter of a name, 6.9 of a label, 7.23 a digit of a value) and kept a few px generous: a panel that turns to the left is given this width, since its left edge is `10 + width` px left of the point. At least `min-w-[8rem]`. */
 const textWidth = (t: Tip): number => {
-  const rows = t.rows.map((r) => (t.format ? Math.max(130, r.name.length * 6.4 + 8 + 7.23 * (r.value.length + (t.format.unit?.length ?? 0)) + 2) : 10 + 8 + r.name.length * 6.4 + 8 + 7.23 * r.value.length))
+  const rows = t.rows.map((r) => (t.format ? Math.max(130, (t.format.kind === 'total' ? 18 : 0) + r.name.length * 6.4 + 8 + 7.23 * (r.value.length + t.format.unit.length) + 2) : 10 + 8 + r.name.length * 6.4 + 8 + 7.23 * r.value.length))
   const label = t.label ? t.label.length * 6.9 : 0
   return Math.max(128, t.width ?? 0, Math.ceil(20 + Math.max(label, ...rows) + 4))
 }
-export const panelWidth = (t: Tip): number => (tooWide(t) ? MAX_WIDTH : textWidth(t))
+export const panelWidth = (t: Tip): number => (tooWide(t) ? t.width ?? MAX_WIDTH : textWidth(t))
 type Spot = { top: [number, number]; /** px x of the unturned panel from `left` */ dx: (wide: boolean) => number; left: (wide: boolean) => ReturnType<typeof pct> }
 /** A panel's position as a style: the phone's, the wide design's, and the width at which it stops turning left. `top` is its own `top` (fractional y is a `move`). */
 function turning(spot: Spot, f: number, w: number, tipW: number | undefined, pl: Place): { base: Record<string, unknown>; atWidth: { min: number; decl: Record<string, unknown> }[] } {

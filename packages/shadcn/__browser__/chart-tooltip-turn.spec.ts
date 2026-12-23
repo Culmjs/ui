@@ -42,3 +42,35 @@ for (const width of [250, 292, 398, 640, 1100]) {
     }
   })
 }
+
+// tooltip-advanced sets its own width (180): a name that no longer fits it stacks over its value inside that width, and nothing reaches past the panel
+test('a demo with its own panel width: a long name stacks inside it, light and dark, on a desk and a phone', { timeout: 300_000 }, async () => {
+  const data = ['Day,Morning cross country running,Swimming', ...['15', '16', '17', '18', '19', '20'].map((d, i) => `2024-07-${d},${380 - i * 20},${420 + i * 10}`)].join('\n')
+  const dir = mkdtempSync(join(tmpdir(), 'chart-wide-'))
+  for (const [viewport, content] of [[1280, 398], [390, 292]] as const) {
+    writeFileSync(join(dir, 'p.html'), pageAt('shadcn.chart-tooltip-advanced', 'default', content, data))
+    const page = await openPage('about:blank', viewport, 900)
+    try {
+      for (const scheme of ['light', 'dark'] as const) {
+        await page.setScheme(scheme)
+        await page.send('Page.navigate', { url: `${pathToFileURL(join(dir, 'p.html')).href}?${scheme}` })
+        await new Promise((r) => setTimeout(r, 700))
+        const c = await page.eval<{ l: number; r: number; t: number; h: number }>(CARD)
+        for (let i = 0; i < 6; i++) {
+          await page.hover(c.l + 36 + ((i + 0.5) / 6) * (c.r - c.l - 72), c.t + c.h / 2)
+          await new Promise((r) => setTimeout(r, 300))
+          const open = await page.eval<{ w: number; l: number; r: number; past: number; text: string }[]>(`[...document.querySelectorAll('main div')].filter((e) => getComputedStyle(e).minWidth === '128px' && e.getBoundingClientRect().width > 0).map((e) => { const b = e.getBoundingClientRect(); return { w: b.width, l: b.left, r: b.right, past: Math.max(0, ...[...e.querySelectorAll('*')].map((x) => x.getBoundingClientRect().right - b.right)), text: e.textContent } })`)
+          const at = `@${viewport} ${scheme} column ${i}`
+          assert.equal(open.length, 1, at)
+          assert.equal(open[0].w, 180, at)
+          assert.ok(open[0].past <= 0.5, `${at}: something reaches ${open[0].past} px past the panel`)
+          assert.ok(open[0].l >= c.l - 0.5 && open[0].r <= c.r + 0.5, `${at}: ${open[0].l} to ${open[0].r} in a card of ${c.l} to ${c.r}`)
+          assert.match(open[0].text, /Morning cross country running\d+kcal.*Swimming.*Total: \d+kcal/, at)
+          if (process.env.SHOTS && i === 3) writeFileSync(join(process.env.SHOTS, `tooltip-advanced-long-${viewport}-${scheme}.png`), Buffer.from(await page.shot({ x: c.l - 1, y: 0, width: c.r - c.l + 2, height: c.t + c.h + 100 }), 'base64'))
+        }
+      }
+    } finally {
+      await page.close()
+    }
+  }
+})
