@@ -128,7 +128,7 @@ for (const [tag, extra] of [['one text node', ''], ['one text node, no icons', '
     gap: (n, c) => (c.width === 390 ? 999999 : n.startsWith('subagent, details') ? (tag === 'one text node' ? 142 : tag.endsWith('no icons') ? 103 : undefined) : undefined),
   })
 
-// chat: the empty frame is 81 px over from its dashed circle alone (stroked with butt caps: gap ai-icon-set): with every icon hidden on both pages it is 0 px over.
+// chat: the empty frame is 81 px over from its icons (the dashed circle and the reset arrow are stroked with butt caps: gap ai-icon-set): with every icon hidden on both pages it is 0 px over.
 // chat thread, cause by cause (12,747 px at 1280 with everything on the page):
 // 1. icons hidden on both pages: 12,735 (the icons are 12 px).
 // 2. plus the inline code's padding off on the reference: 0 px at 1280 and 834, the code line's colours and split runs included. So the rest is the padding (a run takes none: gap ai-chat-markdown).

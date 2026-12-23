@@ -8,7 +8,7 @@ const base = { css: ['attachment-utilities.css'], refCss: NO_MOTION, culmCss: NO
 // Pinned (CULM_PINS=1 prints them); the cause of each is in the todo of the same name, and what is proved by removing it is in exact-ai-proofs.rhea.spec.ts.
 // plan: shadcn's `tabular-nums` on the description (gap tabular-nums, proved there). queue completed: the check marks (gap ai-icon-set). terminal, stack trace and chain of thought: gap code-block-wrap (the pre is not wrapped) and the icons; at 390 px the boxes differ in height and the whole cell reads as over.
 const PINS: Record<string, Partial<Record<number, number>>> = {
-  // chat: the empty frame's dashed circle (ai-icon-set); the thread's inline code without padding (ai-chat-markdown)
+  // chat: the empty frame's icons (ai-icon-set); the thread's inline code without padding (ai-chat-markdown)
   'chat, empty|rest': { 1280: 81, 834: 81, 390: 81 },
   'chat, thread|rest': { 1280: 12747, 834: 12747, 390: 13540 },
   'chain of thought, open|rest': { 1280: 26, 834: 26, 390: 22 },
