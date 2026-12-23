@@ -655,14 +655,17 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.trace | title | allowed | with link, trigger: 76 x 20 px |
 | overlap | shadcn.trace | trigger | allowed | with chevron, icon, line: 16 x 16 to 148 x 20 px |
 | overlap | shadcn.questionnaire | c11b | allowed | with the choice's dot and label: 16 x 16 to 460 x 60 px |
+| overlap | shadcn.questionnaire | c11f | allowed | the filled disc's box, the size of the choice, over its button and words |
 | overlap | shadcn.questionnaire | c11i | allowed | with the choice button: 16 x 16 px |
 | overlap | shadcn.questionnaire | c11l | allowed | with the choice button: 306 x 60 to 460 x 60 px |
 | overlap | shadcn.questionnaire | c11o | allowed | the checked layer over the choice's indicator: 16 x 16 px |
 | overlap | shadcn.questionnaire | c12b | allowed | with the choice's dot and label: 16 x 16 to 460 x 41 px |
+| overlap | shadcn.questionnaire | c12f | allowed | the filled disc's box, the size of the choice, over its button and words |
 | overlap | shadcn.questionnaire | c12i | allowed | with the choice button: 16 x 16 px |
 | overlap | shadcn.questionnaire | c12l | allowed | with the choice button: 306 x 41 to 460 x 41 px |
 | overlap | shadcn.questionnaire | c12o | allowed | the checked layer over the choice's indicator: 16 x 16 px |
 | overlap | shadcn.questionnaire | c13b | allowed | with the choice's dot and label: 16 x 16 to 460 x 41 px |
+| overlap | shadcn.questionnaire | c13f | allowed | the filled disc's box, the size of the choice, over its button and words |
 | overlap | shadcn.questionnaire | c13i | allowed | with the choice button: 16 x 16 px |
 | overlap | shadcn.questionnaire | c13l | allowed | with the choice button: 306 x 41 to 460 x 41 px |
 | overlap | shadcn.questionnaire | c13o | allowed | the checked layer over the choice's indicator: 16 x 16 px |
