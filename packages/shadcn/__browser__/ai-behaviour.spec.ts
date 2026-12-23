@@ -327,6 +327,10 @@ for (const style of STYLES)
       assert.ok(await until(tip, true), 'focus opens it too')
       await settle(page)
       assert.equal(await glyph(), 'rgba(0, 0, 0, 0)', 'focused')
+      // gap ai-reset-forced-colors: fails when the second arrow stops being drawn there
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+      assert.notEqual(await glyph(), 'rgba(0, 0, 0, 0)', 'forced colours draw both arrows')
+      await page.send('Emulation.setEmulatedMedia', { features: [] })
       // a reply row opens
       assert.ok(!(await text(page)).includes('how themes are set up'), 'closed: no thought on the page')
       await page.eval(`(() => { [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Thought').click(); return true })()`)

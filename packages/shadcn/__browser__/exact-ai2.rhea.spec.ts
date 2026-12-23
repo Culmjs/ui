@@ -37,6 +37,8 @@ function gap(name: string, c: { state: string; width: number }): number | undefi
 const TODOS = [
   'gap tabular-nums: shadcn.ai.plan\'s description ("4 of 4 done") is `tabular-nums`; core has no `font-variant-numeric` declaration (283 to 286 px over, 564 for "1 of 4 done"; proved in exact-ai-proofs.rhea.spec.ts)',
   'gap ai-icon-set: the check marks of shadcn.ai.queue (circle-check, circle, list-checks, list-todo) and the file, folder and layers icons of the stack trace are filled outlines or stroked shapes of lucide\'s paths, where core has no such icon (11 px over on the queue)',
+  'gap ai-ellipsis: core\'s clampLines breaks at a word, shadcn\'s truncate at a letter (390 px)',
+  'gap ai-reset-forced-colors: forced colours draw core\'s clear refresh-cw over the reset button\'s rotate-cw (asserted in ai-behaviour)',
   'gap ai-code-wrap: shadcn wraps its code (`data-wrap`, pre-wrap) and the kit\'s `pre` does not (gap code-block-wrap). At 1280 px that alone is 197 to 675 px in shadcn.ai.terminal (0 to 13 with the reference not wrapped); at 390 px the output boxes of shadcn.ai.terminal and .stack-trace differ in height and the cell reads as over (exact-ai-proofs.rhea.spec.ts)',
   'gap ai-code-max-height: shadcn caps an output at 256 px (`max-h-64`) with a vertical scroll and a scrollbar track; core\'s overflow is one axis, so shadcn.ai.terminal draws the cap with a vertical scroll and no track, and a long line is cut (at 390 px the cut lines)',
   'gap ai-code-wrap (test-results): the failing test\'s message is wrapped by shadcn (`data-wrap`), and the kit\'s pre is not: at 390 px the run cell is 101,244 px over; with the wrap removed on the reference it is 0 px over at 1280 and 834 px (exact-ai-proofs.rhea.spec.ts)',
