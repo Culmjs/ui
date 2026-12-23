@@ -1,14 +1,20 @@
 // The weight of the sidebar and its screens, a page each, in each style: css bytes against core's 16,000, the nesting depth against 12, and the elements against 2,000.
 // Measured by weight.spec.ts's method (the plain look, the style's own plug-in, an empty site). The sidebar blocks are whole pages, so they are measured alone and not paired with the other blocks (they are not in weight.spec.ts's IDS).
-// Two of the four do not fit: sidebar-01 (a version menu, a search form and a second copy of everything for the phone's sheet) and sidebar-07 (three more menus, four folding groups, a tooltip look). The breakdown is in task-w3-sidebar-pilot.md.
+// Most screens do not fit 16,000 B (a second copy of everything for the phone's sheet, menus, many rows). The breakdown of the first four is in task-w3-sidebar-pilot.md.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import type { Look } from '@culmjs/core'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { openProject } from '@culmjs/tools'
 import { makePlugin } from '../src/index.ts'
 import { CSS_LIMITS } from '../src/blocks/sidebar-screens.ts'
 import type { StyleName } from '../src/styles/index.ts'
+import { CULM } from './fixture.ts'
 
 const LOOK: Look = { id: 'plain', name: 'Plain', family: 'Minimal', brand: '#2255aa', ink: '#111111', bg: '#ffffff', headingFont: 'sys:serif', bodyFont: 'sys:sans', corners: 4, dark: 'auto' }
 const CEILING = 16_000
@@ -29,21 +35,44 @@ const measure = (style: StyleName, id: string, look = 'default', wrappers = 0) =
   return { css: page.css.length, elements: page.stats.elements, depth: page.stats.depth, refused: '' }
 }
 
+// the home page of a new site (`culm init`) with the block added: what `limits.css` has to hold before the author writes anything
+const newSite = await (async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'sidebar-fit-'))
+  try {
+    execFileSync('node', [CULM, 'init', join(dir, 's')], { stdio: 'pipe' })
+    return (await openProject(join(dir, 's'))).loaded.doc!
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})()
+const onNewSite = (style: StyleName, id: string, look = 'default') => {
+  const reg = createRegistry()
+  reg.use(makePlugin(style))
+  const r = insertBlock(reg, id, look, 'sb1')
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  const site = structuredClone(newSite)
+  const home = site.pages.find((p) => p.id === 'home')!
+  home.root.children = [...(home.root.children ?? []), r.root]
+  const page = compilePage(site, 'home', { registry: reg })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  return page.css.length
+}
+
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
   'shadcn.sidebar-13': [10252, 10809, 11474],
-  'shadcn.sidebar-10': [61138, 61436, 60723],
-  'shadcn.sidebar-11': [24499, 24442, 24910],
-  'shadcn.sidebar-14': [13449, 13691, 13765],
-  'shadcn.sidebar-04': [15540, 15798, 15869],
-  'shadcn.sidebar-08': [35456, 35737, 35821],
-  'shadcn.sidebar-06': [33881, 34146, 34278],
-  'shadcn.sidebar-05': [20174, 20423, 20193],
-  'shadcn.sidebar': [10782, 11133, 11144],
-  'shadcn.sidebar-01': [21678, 22042, 21740],
-  'shadcn.sidebar-02': [22968, 23398, 23094],
-  'shadcn.sidebar-03': [15479, 15741, 15812],
-  'shadcn.sidebar-07': [39539, 39736, 40029],
+  'shadcn.sidebar-10': [38033, 39171, 38456],
+  'shadcn.sidebar-11': [24796, 24739, 25198],
+  'shadcn.sidebar-14': [13955, 14197, 14275],
+  'shadcn.sidebar-04': [16046, 16304, 16379],
+  'shadcn.sidebar-08': [29231, 29759, 29835],
+  'shadcn.sidebar-06': [25490, 26042, 26163],
+  'shadcn.sidebar-05': [20610, 20859, 20632],
+  'shadcn.sidebar': [10935, 11286, 11297],
+  'shadcn.sidebar-01': [21178, 21583, 21284],
+  'shadcn.sidebar-02': [22468, 22939, 22638],
+  'shadcn.sidebar-03': [15985, 16247, 16322],
+  'shadcn.sidebar-07': [31694, 32180, 32464],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
   'shadcn.sidebar-13': { elements: 87, depth: 10 },
@@ -61,12 +90,10 @@ const SHAPE: Record<string, { elements: number; depth: number }> = {
   'shadcn.sidebar-07': { elements: 664, depth: 11 },
 }
 
-test('sidebar weight: css bytes per page are pinned; the sidebar, sidebar-03, -04 and -14 fit, sidebar-01 and sidebar-07 are over core\'s ceiling', (t) => {
+test('sidebar weight: css bytes per page are pinned (a bare page; what needs a higher limit on a new site is below)', (t) => {
   const got = Object.fromEntries(Object.keys(CSS).map((id) => [id, (['new-york', 'nova', 'rhea'] as const).map((s) => measure(s, id).css)]))
   t.diagnostic(JSON.stringify(got))
   assert.deepEqual(got, CSS)
-  for (const id of ['shadcn.sidebar', 'shadcn.sidebar-03', 'shadcn.sidebar-04', 'shadcn.sidebar-13', 'shadcn.sidebar-14']) assert.ok(Math.max(...CSS[id]) < CEILING, id)
-  for (const id of ['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-10', 'shadcn.sidebar-11']) assert.ok(Math.min(...CSS[id]) > CEILING, id)
 })
 
 test('sidebar weight: elements and nesting depth are pinned, depth within core\'s 12', () => {
@@ -84,18 +111,21 @@ test('sidebar weight: the tooltips look of sidebar-07 costs about 2.8 KB a toolt
   assert.ok(tips > plain)
 })
 
-// the css ceiling a screen over it tells its author (guide, README row, status): `limits.css` = the largest of the three styles the measured page plus 4,000 (room for the author's own page), rounded up to 1,000; the guide's number is CSS_LIMITS
-test('sidebar weight: the limits.css each over-ceiling screen names is the measured page plus 4,000 rounded up, in every style', () => {
+// the css ceiling a screen over it tells its author (guide, README row, status): `limits.css` = the largest of the three styles on a new site plus 4,000 (room for the author's own page), rounded up to 1,000; the guide's number is CSS_LIMITS. A screen that is under core's ceiling on a new site names none.
+test('sidebar weight: the limits.css each screen names is its page on a new site plus 4,000 rounded up, and exactly the screens over 16,000 there name one', (t) => {
+  const worst = (id: string, look: string) => Math.max(...(['new-york', 'nova', 'rhea'] as const).map((s) => onNewSite(s, id, look)))
+  const limit = (n: number) => Math.ceil((n + 4000) / 1000) * 1000
+  const got = Object.fromEntries(Object.keys(CSS).filter((id) => worst(id, 'default') > CEILING).map((id) => [id, { limit: limit(worst(id, 'default')), ...(id === 'shadcn.sidebar-07' ? { tooltips: limit(worst(id, 'tooltips')) } : {}) }]))
+  t.diagnostic(JSON.stringify(Object.fromEntries(Object.keys(CSS).map((id) => [id, worst(id, 'default')]))))
+  t.diagnostic(JSON.stringify(got))
+  assert.deepEqual(CSS_LIMITS, got)
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  const source = readFileSync(new URL('../../base/gate/reference/SOURCE.md', import.meta.url), 'utf8')
+  const todo = readFileSync(new URL('../__browser__/exact-sidebar.ts', import.meta.url), 'utf8')
   for (const [id, l] of Object.entries(CSS_LIMITS)) {
-    const worst = (look: string) => Math.max(...(['new-york', 'nova', 'rhea'] as const).map((s) => measure(s, id, look).css))
-    assert.equal(l.limit, Math.ceil((worst('default') + 4000) / 1000) * 1000, id)
-    if (l.tooltips) assert.equal(l.tooltips, Math.ceil((worst('tooltips') + 4000) / 1000) * 1000, `${id} tooltips`)
-    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
     const row = readme.split('\n').find((r) => r.startsWith(`| \`${id}\``))!
     assert.ok(row.includes(`set limits.css to ${l.limit} in culm.json`), `${id}: the README row names ${l.limit}`)
-    const source = readFileSync(new URL('../../base/gate/reference/SOURCE.md', import.meta.url), 'utf8')
     assert.ok(source.includes(`${id}: set limits.css to ${l.limit} in culm.json`), `${id}: SOURCE.md names ${l.limit}`)
-    const todo = readFileSync(new URL('../__browser__/exact-sidebar.ts', import.meta.url), 'utf8')
     assert.ok(todo.includes(`${id}: set limits.css to ${l.limit} in culm.json`), `${id}: the todo names ${l.limit}`)
   }
 })

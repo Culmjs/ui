@@ -308,7 +308,7 @@ export function sidebar03Kit(style: StyleName): BlockDef {
   }
   // sidebar-03 is one group of top-level links, each with a sub-menu: the items are the top-level links and their `sub` the sub-menu
   spec.groups = [{ key: 'nav', items: [...NAV, ['Community', ['Contribution Guide']] as [string, string[]]].map(([t, items]) => ({ key: t, label: t, bold: true, sub: items.map((s) => ({ key: s, label: s, current: s === 'Data Fetching' })) })) }]
-  return screen(style, spec, "shadcn's sidebar-03: a header link and links that each hold a sub-menu.", '')
+  return screen(style, spec, "shadcn's sidebar-03: a header link and links that each hold a sub-menu.", limitSentence('shadcn.sidebar-03'))
 }
 
 /** sidebar-04: the floating variant at 19rem: sidebar-03's header link and its five bold links with a sub-menu each, the sub-menu with no rule (`ml-0 border-l-0 px-1.5`) and `gap-2` between the links; the inset's header has no rule and the boxes no padding above. */
@@ -327,7 +327,7 @@ export function sidebar04Kit(style: StyleName): BlockDef {
     inset: [placeholders(true)],
     settings: [{ key: 'headerTitle', label: 'Header title', type: 'text', fn: 'shadcn.sidebar.headerTitle' } as Setting, word('headerSub', 'Header second line', both('doct2', 'props.runs')), address('headerLink', 'Header address', both('docb', 'props.link'))],
   }
-  return screen(style, spec, "shadcn's sidebar-04: a floating sidebar, 19rem wide, with a header link and links that each hold a sub-menu.", '')
+  return screen(style, spec, "shadcn's sidebar-04: a floating sidebar, 19rem wide, with a header link and links that each hold a sub-menu.", limitSentence('shadcn.sidebar-04'))
 }
 
 /** sidebar-14: the sidebar on the right (`side="right"`): a Table of Contents group of the same links and sub-menus as sidebar-03, and an inset whose header holds the breadcrumb and, at its end, the trigger turned half round. */
@@ -344,7 +344,7 @@ export function sidebar14Kit(style: StyleName): BlockDef {
     bar: { h: 64, px: 16, border: true, ml: -4, crumbs: true, end: true },
     inset: [placeholders()],
   }
-  return screen(style, spec, "shadcn's sidebar-14: a sidebar on the right with a table of contents, and the trigger at the end of the page's header.", '')
+  return screen(style, spec, "shadcn's sidebar-14: a sidebar on the right with a table of contents, and the trigger at the end of the page's header.", limitSentence('shadcn.sidebar-14'))
 }
 
 /** The user menu of the footer (sidebar-07 and -08: `NavUser`): the avatar button and its menu. */
@@ -447,14 +447,17 @@ export function sidebar07Kit(style: StyleName): BlockDef {
 
 /** The css ceiling the screens over it say in their guide, README row and status: the weight test (`sidebar-weight.spec.ts`) checks each against the measured page, so that none can drift. */
 export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = {
-  'shadcn.sidebar-01': { limit: 27000 },
-  'shadcn.sidebar-02': { limit: 28000 },
-  'shadcn.sidebar-05': { limit: 25000 },
-  'shadcn.sidebar-06': { limit: 39000 },
-  'shadcn.sidebar-08': { limit: 40000 },
-  'shadcn.sidebar-07': { limit: 45000, tooltips: 54000 },
-  'shadcn.sidebar-10': { limit: 66000 },
-  'shadcn.sidebar-11': { limit: 29000 },
+  'shadcn.sidebar-01': { limit: 30000 },
+  'shadcn.sidebar-02': { limit: 31000 },
+  'shadcn.sidebar-03': { limit: 25000 },
+  'shadcn.sidebar-04': { limit: 25000 },
+  'shadcn.sidebar-05': { limit: 29000 },
+  'shadcn.sidebar-06': { limit: 34000 },
+  'shadcn.sidebar-07': { limit: 41000, tooltips: 45000 },
+  'shadcn.sidebar-08': { limit: 38000 },
+  'shadcn.sidebar-10': { limit: 48000 },
+  'shadcn.sidebar-11': { limit: 33000 },
+  'shadcn.sidebar-14': { limit: 22000 },
 }
 export const limitSentence = (id: string) => {
   const l = CSS_LIMITS[id]
