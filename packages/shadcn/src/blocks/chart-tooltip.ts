@@ -66,7 +66,25 @@ function formatted(id: string, tip: Tip): Node[] {
 
 /** The widest a panel of the kit's own width may be: with the point at the middle of a 390 px phone's plot, turned or not, it stays inside the card. Longer names and numbers stand on two lines. */
 const MAX_WIDTH = 160
-const tooWide = (t: Tip) => contentWidth(t, wideGlyphs) > Math.max(MAX_WIDTH, t.width ?? 0) // a demo's own width holds until its words no longer fit it
+// Advance widths of ASCII 32 to 126 in hundredths of a px: the panel's 12 px sans (system-ui, weight 400), read by script from the glyphs Chrome drew on macOS. A sum of them is within 0.3 px under the drawn string (kerning only narrows).
+// shortcut: macOS's system font; another platform's sans may differ by a few px, so read its table too if one shows a value over its name
+const GLYPHS = [338,373,573,756,756,1110,854,356,458,458,566,756,356,566,356,366,756,557,724,752,772,742,764,705,766,764,356,356,756,756,756,615,1102,809,789,859,872,715,687,896,891,321,646,790,681,1049,891,926,762,926,784,765,761,885,809,1161,814,786,794,458,366,458,756,656,600,662,737,671,737,686,434,731,706,296,296,652,304,1044,700,709,732,731,468,617,436,700,650,929,629,652,647,458,311,458,756]
+const sansWidth = (s: string): number => [...s.normalize('NFD').replace(/\p{M}/gu, '')].reduce((a, ch) => a + (GLYPHS[ch.charCodeAt(0) - 32] ?? (/\p{Extended_Pictographic}/u.test(ch) ? 1600 : /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/.test(ch) ? 1200 : 950)), 0) / 100
+/** What the panel's words take as they are drawn, with its 10 px padding and 1 px border a side: the values are mono, 7.23 px a character; a label is medium (3% wider). */
+const drawnWidth = (t: Tip): number => {
+  const indicator = t.indicator ?? 'dot'
+  const rows = t.rows.map((r) => {
+    if (t.format) return t.format.kind === 'total' ? 10 + 8 + sansWidth(r.name) + 8 + 7.23 * (r.value.length + t.format.unit.length) + 2 : Math.max(130, sansWidth(r.name) + 8 + 7.23 * (r.value.length + t.format.unit.length) + 2)
+    const mark = r.icon ? 10 : indicator === 'none' ? undefined : indicator === 'dot' ? 10 : indicator === 'line' ? 4 : 3
+    const nest = t.rows.length === 1 && indicator !== 'dot' && t.label ? sansWidth(t.label) * 1.03 : 0
+    return (mark === undefined ? 0 : mark + 8) + Math.max(nest, sansWidth(r.name)) + 8 + 7.23 * r.value.length
+  })
+  return 22 + Math.max(t.label ? sansWidth(t.label) * 1.03 : 0, ...rows)
+}
+/** The widest the panel may be drawn: the kit's own, or a demo's own width. */
+const limit = (t: Tip) => Math.max(MAX_WIDTH, t.width ?? 0)
+/** Only words that do not fit stand on two lines (half a px: a text that reaches that far shows nothing). */
+const tooWide = (t: Tip) => drawnWidth(t) > limit(t) + 0.5
 /** A row of a panel that is too wide for one line: the indicator, and the name over the value in one text that wraps. */
 function stacked(id: string, r: Row, value: string): Node {
   return {
@@ -120,16 +138,14 @@ export function panel(id: string, tip: Tip): Node {
 /** Where recharts puts a tooltip: 10 px right of the active point or band, and `top` px down the chart box (read at the two widths the references were captured at: wide, phone; 38.5 and 8.5 for a tooltip with a label, 124.5 and 30.5 without; the rule between is not read: recharts places it from the pointer). It is a child of the chart box (one level less than the plot's overlay: a chart stays inside core's 12 levels of nesting in a page): its x is a percent of the chart's width drawn at the wide design, which is within a few pixels of the plot's at any other width. `move` follows no reading direction; the fractional y is a `move` (an inset snaps to a pixel). */
 export type Place = { top: [number, number]; swap: number; /** the chart's content width at the wide design, and the plot's margins */ wide: number; margin: { l: number; r: number; t: number } }
 /** The panel's width in px, estimated (12 px system text: 6.4 px a letter of a name, 6.9 of a label, 7.23 a digit of a value) and kept a few px generous: a panel that turns to the left is given this width, since its left edge is `10 + width` px left of the point. At least `min-w-[8rem]`. */
-const textWidth = (t: Tip): number => Math.max(128, t.width ?? 0, contentWidth(t, () => 0))
-/** What the words themselves take; `more`: px a name draws past the 6.4 a letter. */
-const contentWidth = (t: Tip, more: (name: string) => number): number => {
-  const rows = t.rows.map((r) => (t.format ? Math.max(130, (t.format.kind === 'total' ? 18 : 0) + r.name.length * 6.4 + more(r.name) + 8 + 7.23 * (r.value.length + t.format.unit.length) + 2) : 10 + 8 + r.name.length * 6.4 + more(r.name) + 8 + 7.23 * r.value.length))
+const textWidth = (t: Tip): number => Math.max(128, t.width ?? 0, contentWidth(t))
+const contentWidth = (t: Tip): number => {
+  const rows = t.rows.map((r) => (t.format ? Math.max(130, (t.format.kind === 'total' ? 18 : 0) + r.name.length * 6.4 + 8 + 7.23 * (r.value.length + t.format.unit.length) + 2) : 10 + 8 + r.name.length * 6.4 + 8 + 7.23 * r.value.length))
   const label = t.label ? t.label.length * 6.9 : 0
   return Math.ceil(20 + Math.max(label, ...rows) + 4)
 }
-/** Wide letters (W M m), CJK and capitals, which the estimate takes for narrower than they are drawn: counted only to decide the stacking, so that the shipped panels' positions stay. */
-const wideGlyphs = (s: string): number => [...s].reduce((a, ch) => a + (/[WMm@]/.test(ch) ? 5 : /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/.test(ch) ? 6 : /[A-Z]/.test(ch) ? 2 : 0), 0)
-export const panelWidth = (t: Tip): number => (tooWide(t) ? t.width ?? MAX_WIDTH : textWidth(t))
+// the estimate is generous: it never passes the panel's limit, and never falls short of the drawn words
+export const panelWidth = (t: Tip): number => (tooWide(t) ? t.width ?? MAX_WIDTH : Math.max(Math.min(Math.ceil(drawnWidth(t)), limit(t)), Math.min(textWidth(t), limit(t))))
 type Spot = { top: [number, number]; /** px x of the unturned panel from `left` */ dx: (wide: boolean) => number; left: (wide: boolean) => ReturnType<typeof pct> }
 /** A panel's position as a style: the phone's, the wide design's, and the width at which it stops turning left. `top` is its own `top` (fractional y is a `move`). */
 function turning(spot: Spot, f: number, w: number, tipW: number | undefined, pl: Place): { base: Record<string, unknown>; atWidth: { min: number; decl: Record<string, unknown> }[] } {

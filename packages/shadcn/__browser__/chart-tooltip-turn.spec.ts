@@ -80,3 +80,28 @@ for (const name of ['Morning cross country running', 'WWWWWWWWWWWW']) test(`a de
     }
   }
 })
+
+// review 2026-12-23 I1: names that are at the panel's limit stay on their line, and nothing is drawn over anything (the widths are a table of macOS's system font: chart-tooltip-width.spec)
+const LIMIT: [string, string, number, string][] = [['shadcn.chart-bar-multiple', 'Month,Email Marketing,Desktop', 160, '186,1234567'], ['shadcn.chart-bar-multiple', 'Month,New Customers,Mobile Web', 160, '186,1234'], ['shadcn.chart-tooltip-advanced', 'Day,Page Visitors,Direct Traffic', 180, '380,420']]
+test('names at the limit of the panel stay on one line, at 160 and 180 px', { timeout: 300_000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chart-limit-'))
+  for (const [block, head, most, values] of LIMIT) {
+    const days = head.startsWith('Day')
+    writeFileSync(join(dir, 'p.html'), pageAt(block, 'default', 398, [head, ...[1, 2, 3, 4, 5, 6].map((i) => `${days ? `2024-07-1${i}` : `M${i}`},${values}`)].join('\n')))
+    const page = await openPage('about:blank', 1280, 900)
+    try {
+      await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
+      await new Promise((r) => setTimeout(r, 700))
+      const c = await page.eval<{ l: number; r: number; t: number; h: number }>(CARD)
+      await page.hover(c.l + 36 + (2.5 / 6) * (c.r - c.l - 72), c.t + c.h / 2)
+      await new Promise((r) => setTimeout(r, 300))
+      const open = await page.eval<{ w: number; br: number; past: number }[]>(`[...document.querySelectorAll('main div')].filter((e) => getComputedStyle(e).minWidth === '128px' && e.getBoundingClientRect().width > 0).map((e) => { const b = e.getBoundingClientRect(); return { w: b.width, br: e.querySelectorAll('br').length, past: Math.max(0, ...(function texts(n) { return n.nodeType === 3 ? [n] : [...n.childNodes].flatMap(texts) })(e).map((t) => { const g = document.createRange(); g.selectNodeContents(t); return g.getBoundingClientRect().right - b.right })) } })`)
+      assert.equal(open.length, 1, head)
+      assert.equal(open[0].br, 0, `${head}: a row stands on two lines`)
+      assert.ok(open[0].w <= most + 0.5 && open[0].past <= 0.5, `${head}: ${open[0].w} wide, ${open[0].past} px past`)
+      assert.deepEqual(await page.eval(OVERLAID), [], `${head}: words drawn over other words`)
+    } finally {
+      await page.close()
+    }
+  }
+})
