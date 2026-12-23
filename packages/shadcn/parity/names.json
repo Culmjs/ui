@@ -9957,7 +9957,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the first message draws with look actions (copy, thumbs-up, thumbs-down); the second has a destructive 'Failed to send' text and a retry icon button (refresh-cw, not in core's icon table) in its footer, which no setting draws",
+   "note": "the first message draws with look actions (copy, thumbs-up, thumbs-down); the second has a destructive 'Failed to send' text and a retry icon button in its footer, which no setting of the message draws",
    "style": "rhea"
   },
   {
@@ -15792,11 +15792,11 @@
     "base": "base-rhea",
     "aria": "aria-rhea"
    },
-   "kitId": "shadcn.message",
+   "kitId": "shadcn.ai.chat",
    "status": "have",
-   "look": "default",
-   "settings": "two messages: align=end, avatar hidden, variant=muted, text=\"How do I add a settings dialog?\"; then look actions, avatar hidden, text=\"Install Dialog, then open it from the gear button.\"",
-   "note": "a frame of shadcn.message; the copy button swaps to a check and the tooltips are script and layers (the footer draws copy, thumbs-up and thumbs-down, shadcn.ai.message draws copy)",
+   "look": "exchange",
+   "settings": "the exchange look",
+   "note": "the question with Copy and Edit, the unbubbled reply with inline code, a code block and Copy, Good, Bad and Retry; the footer buttons do nothing as inserted and have no tooltips (shadcn's open on hover); Retry draws core's refresh-cw, which turns the other way from lucide's refresh-ccw; inline code has no padding (gap ai-chat-markdown)",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -15818,11 +15818,11 @@
    ],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.message",
+   "kitId": "shadcn.ai.chat",
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.message draws it in one piece; 1 of 1 previews drawn today; first preview message-pattern is have",
+   "note": "an AI Element is a composition: shadcn.ai.chat draws it in one piece; 1 of 1 previews drawn today; first preview message-pattern is have",
    "style": "rhea",
    "builtIn": [
     "nova",

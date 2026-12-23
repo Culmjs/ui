@@ -54,7 +54,7 @@ export const TRANSPARENT: Hex = '#00000000'
 export const OVERLAY: Hex = '#00000080'
 
 /** shiki's github-light and github-dark, the colours of shadcn's highlighted code, as [light, dark]: keyword, plain, variable, function. Literals on a code text's runs (no Look sets them on shadcn's page either). */
-export const SHIKI: Record<'keyword' | 'plain' | 'variable' | 'function', [Hex, Hex]> = { keyword: ['#d73a49', '#f97583'], plain: ['#24292e', '#e1e4e8'], variable: ['#005cc5', '#79b8ff'], function: ['#6f42c1', '#b392f0'] }
+export const SHIKI: Record<'keyword' | 'plain' | 'variable' | 'function' | 'string', [Hex, Hex]> = { keyword: ['#d73a49', '#f97583'], plain: ['#24292e', '#e1e4e8'], variable: ['#005cc5', '#79b8ff'], function: ['#6f42c1', '#b392f0'], string: ['#032f62', '#9ecbff'] }
 
 export const NAME = (k: string) => {
   const s = k === 'sidebar-primary-fg' ? 'sidebar primary foreground' : k.replace(/-/g, ' ')

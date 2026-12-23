@@ -22,21 +22,26 @@ const px = (n: number) => ({ n, unit: 'px' as const })
 const CODE = ([['const', 'keyword'], [' { ', 'plain'], ['setTheme', 'variable'], [' } ', 'plain'], ['=', 'keyword'], [' ', 'plain'], ['useTheme', 'function'], ['()', 'plain']] as const).map(([text, k]) => ({ text, style: { color: SHIKI[k][0] }, dark: SHIKI[k][1] }))
 const ADD: MenuRow[] = [{ t: 'item', text: 'Add Photos & Files' }, { t: 'sep' }, { t: 'item', text: 'Deep Research' }, { t: 'item', text: 'Web Search' }]
 
+/** An icon core does not hold: the button keeps a core icon in a clear colour (so that its label is for a screen reader only) with the shape behind it, which names the colour itself (gap ai-reset-forced-colors). */
+const shapeOver = (style: Record<string, unknown>, id: string, name: 'rotate-cw' | 'pencil', at: number, color: unknown) => {
+  const shape = iconShape(id, name, at, at)
+  // no label: a labelled shape is an image whose name would join the button's
+  shape.props = { ...shape.props, label: undefined, stroke: { color, width: 2 } } as never
+  return { shape, style: Object.fromEntries(Object.entries(style).map(([k, v]) => [k, k === 'base' || 'color' in (v as object) ? { ...(v as object), color: TRANSPARENT } : v])) }
+}
+
 export function chatKit(style: StyleName): BlockDef {
   const { styleOf } = buttonKit(style)
   const m = menuParts(style)
   const word = (id: string, name: string, words: string, base: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, props: { level: 'span', runs: [{ text: words }] }, style: { base } as never })
 
-  // lucide's rotate-cw, which core's icons do not hold: a shape behind the button's label. The button keeps a core icon, in a clear colour, so that its label stays for a screen reader only.
+  // lucide's rotate-cw, which core's icons do not hold
   const resetStyle = styleOf('outline', 'icon')
+  const clear32 = (s: Record<string, unknown>) => ({ ...s, base: { ...(s.base as object), width: px(32), height: px(32), minWidth: px(32), minHeight: px(0), radius: 16, padding: 0 } })
   const tipIds: Record<string, string> = { root: 'resettip', trigger: 'reset', panel: 'tippanel', text: 'tiptext', arrow: 'tiparrow' }
   const tip = renamed(structuredClone(tooltipKit(style).looks![0].tree as Node), (id) => tipIds[id])
-  // every layer's text colour is clear, so the core glyph is not seen; the shape names the colour itself
-  const clear = Object.fromEntries(Object.entries({ ...resetStyle, base: { ...(resetStyle.base as object), width: px(32), height: px(32), minWidth: px(32), minHeight: px(0), radius: 16, padding: 0 } }).map(([k, v]) => [k, k === 'base' || 'color' in (v as object) ? { ...(v as object), color: TRANSPARENT } : v]))
-  const arrow = iconShape('reseticon', 'rotate-cw', 7, 7)
-  // no label: a labelled shape is an image whose name would join the button's
-  arrow.props = { ...arrow.props, label: undefined, stroke: { color: (resetStyle.base as { color?: unknown }).color ?? c('foreground'), width: 2 } } as never
-  tip.children![0] = { id: 'reset', kind: 'button', name: 'Reset', slot: {}, props: { label: 'Reset conversation', type: 'button', icon: 'refresh-cw', iconOnly: true, command: 'show-popover', opens: 'tippanel', openOn: 'hover' } as never, style: clear as never, children: [arrow] }
+  const reset = shapeOver(clear32(resetStyle), 'reseticon', 'rotate-cw', 7, (resetStyle.base as { color?: unknown }).color ?? c('foreground'))
+  tip.children![0] = { id: 'reset', kind: 'button', name: 'Reset', slot: {}, props: { label: 'Reset conversation', type: 'button', icon: 'refresh-cw', iconOnly: true, command: 'show-popover', opens: 'tippanel', openOn: 'hover' } as never, style: reset.style as never, children: [reset.shape] }
   // the demo's tooltip says less than the button's name
   tip.children![1].children![0].props = { level: 'p', runs: [{ text: 'Reset' }] } as never
 
@@ -117,16 +122,34 @@ export function chatKit(style: StyleName): BlockDef {
   return { id: 'form', kind: 'form', name: 'Form', slot: {}, props: { formId: 'chat' }, style: { base: { width: 'fill', padding: [0, 32, 32, 32] } }, children: [group] }
   }
 
-  // the thread: a column that scrolls (`overflow scroll-y`), the user's message (shadcn.message's, no avatar, the muted bubble at the end) and the reply: a trace of two closed rows, text with inline code, a list (a bullet is a character here) and a code block
-  let rowSettings: Setting[] = []
-  const thread = (): Node => {
+  // `rounded-sm px-1 py-0.5 bg-muted` inline code: a run takes no padding (gap ai-chat-markdown)
+  const code = (words: string) => ({ text: words, style: { font: 'sys:mono', size: 12.6, bg: c('muted'), radius: 6 } })
+  const para = (id: string, runs: unknown[]): Node => ({ id, kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs } as never, style: { base: { size: 14, lineHeight: 20 / 14, margin: 0 } } })
+  const build = codeBlockBuilder(style)
+  const fixCopy = (n: Node): Node => { if (n.on?.[0]) n.on = [{ ...n.on[0], do: { copy: 'kcontent' } } as never]; n.children?.forEach(fixCopy); return n }
+  const codeOf = ({ title, text, runs }: { title: string; text: string; runs: unknown }): Node =>
+    fixCopy(renamed(build({ header: { title, copy: true }, lines: [{ text, runs: runs as never }], numbered: true }), (id) => (id === 'root' ? 'code' : `k${id}`)))
+  // shadcn.message's, no avatar, the muted bubble at the end
+  const userOf = (words: string): Node => {
     const user = renamed(structuredClone(messageKit(style).looks![0].tree as Node), (id) => `u${id}`)
     const row = user.children![0]
     row.children = row.children!.filter((k) => k.id !== 'uavatarcol')
     const col = row.children.find((k) => k.id === 'ubody')!
     col.children = col.children!.filter((k) => !['uheader', 'ufooter'].includes(k.id))
     write(user, { 'ububble.style.base.place': 'end' })
-    ;(function setText(n: Node) { if (n.id === 'ucontent') n.props = { ...n.props, runs: [{ text: 'Add a dark mode toggle to the settings page.' }] }; n.children?.forEach(setText) })(user)
+    ;(function setText(n: Node) { if (n.id === 'ucontent') n.props = { ...n.props, runs: [{ text: words }] }; n.children?.forEach(setText) })(user)
+    return user
+  }
+
+  // the thread: a column that scrolls (`overflow scroll-y`), the user's message (shadcn.message's, no avatar, the muted bubble at the end) and the reply: a trace of two closed rows, text with inline code, a list (a bullet is a character here) and a code block
+  let rowSettings: Setting[] = []
+  const thread = (): Node => {
+    // `list-inside list-disc` with `py-1` items: the marker is a 5 px disc, as shadcn.typography draws its list
+    const li = (id: string, runs: unknown[]): Node => ({ id, kind: 'box', name: 'Item', slot: {}, style: { base: { position: 'relative', padding: [4, 0, 4, 20] } }, children: [
+      { id: `${id}d`, kind: 'box', name: 'Marker', slot: {}, style: { base: { position: 'absolute', inset: { left: px(0), top: px(12.5) }, width: px(5), height: px(5), radius: 999, bg: c('foreground') } } },
+      para(`${id}t`, runs),
+    ] })
+    const user = userOf('Add a dark mode toggle to the settings page.')
     const rows = rowsKit(style)(
       [
         { t: 'row', icon: 'circle-check', title: 'Thought', open: false, content: [{ t: 'text', text: 'I need to know how themes are set up first.' }] },
@@ -136,16 +159,6 @@ export function chatKit(style: StyleName): BlockDef {
     )
     rowSettings = rows.settings.map((x) => ({ ...x, key: `reply_${x.key}`, label: `Reply, ${x.label}` }))
     const trace = renamed(rows.tree, (id) => (id === 'root' ? 'trace' : id))
-    // `rounded-sm px-1 py-0.5 bg-muted` inline code: a run takes no padding (gap ai-chat-markdown)
-    const code = (words: string) => ({ text: words, style: { font: 'sys:mono', size: 12.6, bg: c('muted'), radius: 6 } })
-    // `list-inside list-disc` with `py-1` items: the marker is a 5 px disc, as shadcn.typography draws its list
-    const li = (id: string, runs: unknown[]): Node => ({ id, kind: 'box', name: 'Item', slot: {}, style: { base: { position: 'relative', padding: [4, 0, 4, 20] } }, children: [
-      { id: `${id}d`, kind: 'box', name: 'Marker', slot: {}, style: { base: { position: 'absolute', inset: { left: px(0), top: px(12.5) }, width: px(5), height: px(5), radius: 999, bg: c('foreground') } } },
-      para(`${id}t`, runs),
-    ] })
-    const para = (id: string, runs: unknown[]): Node => ({ id, kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs } as never, style: { base: { size: 14, lineHeight: 20 / 14, margin: 0 } } })
-    const build = codeBlockBuilder(style)
-    const fixCopy = (n: Node): Node => { if (n.on?.[0]) n.on = [{ ...n.on[0], do: { copy: 'kcontent' } } as never]; n.children?.forEach(fixCopy); return n }
     const reply: Node = {
       id: 'reply',
       kind: 'column',
@@ -162,17 +175,43 @@ export function chatKit(style: StyleName): BlockDef {
             li('li1', [{ text: 'Added ' }, code('components/mode-toggle.tsx'), { text: ' with a Light and Dark option.' }]),
             li('li2', [{ text: 'Put ' }, code('<ModeToggle />'), { text: ' next to the Appearance heading in ' }, code('app/settings/page.tsx'), { text: '.' }]),
           ] },
-          fixCopy(renamed(build({ header: { title: 'tsx', copy: true }, lines: [{ text: CODE.map((r) => r.text).join(''), runs: CODE }], numbered: true }), (id) => (id === 'root' ? 'code' : `k${id}`))),
+          codeOf({ title: 'tsx', text: CODE.map((r) => r.text).join(''), runs: CODE }),
         ] },
       ],
     }
     return { id: 'thread', kind: 'column', name: 'Messages', slot: { grow: 1 }, style: { base: { width: 'fill', gap: 24, padding: [0, 32, 0, 32], overflow: 'scroll-y', minHeight: px(0) } }, children: [user, reply] } as Node
+  }
+  // the docs' message pattern: the question with Copy and Edit, the unbubbled reply with its code and Copy, Good, Bad and Retry (no tooltips; core's refresh-cw turns the other way from lucide's refresh-ccw)
+  const exchange = (): Node => {
+    const look = messageKit(style).looks!.find((l) => l.id === 'actions')!.tree as Node
+    const find = (n: Node, id: string): Node | undefined => (n.id === id ? n : n.children?.map((k) => find(k, id)).find(Boolean))
+    const template = find(look, 'a1')!
+    const size = { width: px(28), height: px(28), minWidth: px(28), minHeight: px(0), padding: 0 }
+    const button = (id: string, label: string, icon: string): Node => ({ ...template, id, name: label, props: { label, type: 'button', icon, iconOnly: true } as never, style: { ...template.style, base: { ...template.style!.base, ...size } } as never })
+    const footer = (id: string, inset: number, justify: 'start' | 'end', children: Node[]): Node => ({ id, kind: 'row', name: 'Footer', slot: {}, style: { base: { width: 'fill', align: 'center', justify, padding: [0, inset, 0, inset] }, phone: { direction: 'row' } } as never, children })
+    const user = userOf('How do I add a settings dialog? It should open from the gear icon in the header.')
+    const base = button('xedit', 'Edit', 'copy')
+    const edit = shapeOver(base.style as never, 'xediticon', 'pencil', 5, c('muted-foreground'))
+    find(user, 'ubody')!.children!.push(footer('ufoot', 12, 'end', [button('xqcopy', 'Copy', 'copy'), { ...base, style: edit.style as never, children: [edit.shape] }]))
+    find(user, 'ubody')!.style!.base!.gap = 8
+    const words = [['npx', 'function'], [' ', 'plain'], ['shadcn@latest', 'string'], [' ', 'plain'], ['add', 'string'], [' ', 'plain'], ['dialog', 'string']] as const
+    const runs = words.map(([text, k]) => ({ text, style: { color: SHIKI[k][0] }, dark: SHIKI[k][1] }))
+    const reply: Node = { id: 'reply', kind: 'column', name: 'Reply', slot: {}, style: { base: { width: 'fill', gap: 8, minWidth: px(0), size: 14, lineHeight: 20 / 14 } }, children: [
+      { id: 'markdown', kind: 'column', name: 'Text', slot: {}, style: { base: { width: 'fill', gap: 16, minWidth: px(0), overflow: 'clip' } }, children: [
+        para('p1', [{ text: 'Install Dialog, then open it from the gear button in ' }, code('site-header.tsx'), { text: '.' }]),
+        codeOf({ title: 'bash', text: words.map((w) => w[0]).join(''), runs }),
+        para('p2', [{ text: 'Wrap the button in a ' }, code('DialogTrigger'), { text: ' and put the settings form in ' }, code('DialogContent'), { text: '. Focus moves into the dialog when it opens, and ' }, { text: 'Esc', style: { weight: 600 } }, { text: ' closes it.' }]),
+      ] },
+      footer('rfoot', 0, 'start', [button('xcopy', 'Copy', 'copy'), button('xgood', 'Good response', 'thumbs-up'), button('xbad', 'Bad response', 'thumbs-down'), button('xretry', 'Retry', 'refresh-cw')]),
+    ] }
+    return { id: 'root', kind: 'column', name: 'Chat', slot: {}, style: { base: { width: 'fill', minWidth: px(0), gap: 32 } }, children: [user, reply] }
   }
   const frame = (middle: Node, value: string): Node => ({ id: 'root', kind: 'column', name: 'Chat', slot: {}, style: { base: { width: 'fill', height: px(800), gap: 16 } }, children: [header, middle, formOf(value)] })
   const word_ = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
   const looks = [
     { id: 'empty', name: 'Empty', tree: frame(emptyTree(), 'Add a dark mode toggle to the settings page.') },
     { id: 'thread', name: 'Thread', tree: frame(thread(), 'Make it follow the system setting by default.') },
+    { id: 'exchange', name: 'Exchange', tree: exchange() },
   ]
   return {
     id: 'shadcn.ai.chat',
@@ -180,7 +219,7 @@ export function chatKit(style: StyleName): BlockDef {
     name: 'Chat',
     category: 'content',
     guide:
-      'A chat frame, 800 px tall: a header (title, subtitle, reset button), the thread and a message form with an add-context menu and a send button. Looks: empty (as the docs load it) and thread (a conversation in a column that scrolls, newest last). Sends nothing as inserted (every button is type button): connect the form as the login screens are. No message-scroller: the thread does not follow a growing reply. Set limits.css to 32000 in culm.json.',
+      'A chat frame, 800 px tall: header with reset button, thread, message form with add-context menu and send button. Looks: empty, thread (scrolls, newest last), exchange (no frame: a question, a reply with code, their icon buttons; no tooltips). Sends nothing as inserted (every button is type button): connect the form as the login screens are. The thread does not follow a growing reply. Set limits.css to 32000 in culm.json.',
     looks,
     settings: [
       word_('title', 'Title', 'title.props.runs'),
@@ -203,6 +242,7 @@ export function chatKit(style: StyleName): BlockDef {
       word_('code', 'Thread: code', 'kcode1.props.runs'),
       word_('codeNumber', 'Thread: code line number', 'knum1.props.runs'),
       word_('copyName', 'Thread: copy button name', 'kcopy.props.label'),
+      ...[['xqcopy', 'question: copy'], ['xedit', 'question: edit'], ['xcopy', 'reply: copy'], ['xgood', 'reply: good response'], ['xbad', 'reply: bad response'], ['xretry', 'reply: retry']].map(([id, what]) => word_(`${id}Name`, `Exchange ${what} button name`, `${id}.props.label`)),
       ...ADD.flatMap((r): Setting[] => (r.t === 'item' ? [word_(`context_${m.id('', r.text)}`, `Add context menu: ${r.text}`, `${m.id('t', r.text)}.props.label`)] : [])),
     ],
   }
