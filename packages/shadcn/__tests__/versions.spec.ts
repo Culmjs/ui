@@ -35,7 +35,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.ai.subagent': [1, '292982ed5b32'],
   'shadcn.ai.model-selector': [1, '7009b85fc811'],
   'shadcn.ai.prompt-input': [1, '712246927a48'],
-  'shadcn.ai.chat': [1, '77247a53deda'],
+  'shadcn.ai.chat': [1, '5d8ad349abde'],
   'shadcn.ai.suggestion': [1, 'c06ccfcd8444'],
   'shadcn.ai.file-tree': [1, '290dbc23441c'],
   'shadcn.ai.tool': [1, 'aa7eadbf05c6'],

@@ -68,8 +68,10 @@ const MEASURE = (sel: string) => `(() => {
     const color = rgb(cs.color); if (color[3] === 0) continue
     texts.push({ t, color, opacity: Number(cs.opacity), size: parseFloat(cs.fontSize), weight: cs.fontWeight, line: cs.lineHeight === 'normal' ? 'normal' : parseFloat(cs.lineHeight), x: b.left - cr.left, y: b.top - cr.top, w: Math.min(b.width, eb.width), h: Math.min(b.height, eb.height), clip: b.width > eb.width + 1 })
   }
+  // what an svg is drawn in: its stroke, else its text colour (a shape names its stroke itself)
+  const paint = (s) => ((c) => (c === 'none' ? getComputedStyle(s).color : c))(getComputedStyle(s).stroke)
   // an inert subtree is not drawn here: shadcn's chat keeps its "scroll to end" button in one, at opacity 0
-  const icons = [...cell.querySelectorAll('svg')].filter((s) => s.getClientRects().length && !s.closest('[inert]') && s.getBoundingClientRect().width > 1.5 && rgb(getComputedStyle(s).color)[3] !== 0).map((s) => { const b = s.getBoundingClientRect(); return { x: b.left - cr.left, y: b.top - cr.top, w: b.width, h: b.height, color: rgb(getComputedStyle(s).color) } })
+  const icons = [...cell.querySelectorAll('svg')].filter((s) => s.getClientRects().length && !s.closest('[inert]') && s.getBoundingClientRect().width > 1.5 && rgb(paint(s))[3] !== 0).map((s) => { const b = s.getBoundingClientRect(); return { x: b.left - cr.left, y: b.top - cr.top, w: b.width, h: b.height, color: rgb(paint(s)) } })
   return { texts, icons, box: { w: cr.width, h: cr.height } }
 })()`
 type M = { texts: { t: string; color: number[]; opacity: number; size: number; weight: string; line: number | string; x: number; y: number; w: number; h: number; clip: boolean }[]; icons: { x: number; y: number; w: number; h: number; color: number[] }[]; box: { w: number; h: number } }
@@ -121,15 +123,7 @@ const joinEffort = (m: M): M => {
   const merged = { ...b, t: 'Effort Medium', x: a.x, w: b.x + b.w - a.x }
   return { ...m, texts: m.texts.flatMap((t, i) => (i === eff ? [] : i === med ? [merged] : [t])) }
 }
-/** The chat's code line is one run per syntax colour in shadcn (gap code-block-syntax) and one text in the kit, whose line number is a text too (shadcn's is a css counter): the reference's runs are one text in the plain colour, and the kit's number is left to the pixels. */
-const joinCode = (ref: M): M => {
-  const from = ref.texts.findIndex((t) => t.t === 'const')
-  const to = ref.texts.findIndex((t) => t.t === '()')
-  if (from < 0 || to < 0) return ref
-  const run = ref.texts.slice(from, to + 1)
-  const merged = { ...run.find((t) => t.t === '{')!, t: run.map((t) => t.t).join(''), x: run[0].x, w: run.at(-1)!.x + run.at(-1)!.w - run[0].x }
-  return { ...ref, texts: [...ref.texts.slice(0, from), merged, ...ref.texts.slice(to + 1)] }
-}
+/** The chat's line number is a text in the kit and a css counter in shadcn: the kit's is left to the pixels. */
 const noLineNumber = (m: M): M => ({ ...m, texts: m.texts.filter((t) => t.t !== '1') })
 
 for (const [pageName, cells] of Object.entries(PAGES)) {
@@ -140,8 +134,8 @@ for (const [pageName, cells] of Object.entries(PAGES)) {
     dir = await mkdtemp(join(tmpdir(), 'culm-ai-computed-'))
     const theme = [readFileSync(new URL('theme.css', REF), 'utf8'), readFileSync(new URL('attachment-utilities.css', SHARED), 'utf8')].join('\n')
     const ref = await buildReference(readFileSync(new URL(`${pageName}.html`, REF), 'utf8'), theme)
-    // the chat's reference has what core cannot draw switched off, as in the pixel proofs (gaps ai-chat-markdown, code-block-syntax): the inline code's padding, shiki's colours, and `list-inside`
-    const off = pageName === 'ai-chat' ? '<style>main p code,main li code{padding:0!important}[data-slot=code-block-code] span{color:inherit!important}main ul{list-style-position:outside!important;padding-left:20px!important}</style>' : ''
+    // the chat's reference has what core cannot draw switched off, as in the pixel proofs (gap ai-chat-markdown): the inline code's padding and `list-inside`
+    const off = pageName === 'ai-chat' ? '<style>main p code,main li code{padding:0!important}main ul{list-style-position:outside!important;padding-left:20px!important}</style>' : ''
     await writeFile(join(dir, `${pageName}-ref.html`), ref.replace('</head>', `${NO_MOTION}${off}</head>`))
     await writeFile(join(dir, `${pageName}-culm.html`), culmPage(cells).replace('</head>', `${NO_MOTION}</head>`))
     refUrl = pathToFileURL(join(dir, `${pageName}-ref.html`)).href
@@ -156,7 +150,7 @@ for (const [pageName, cells] of Object.entries(PAGES)) {
         for (const scheme of ['light', 'dark'] as const) {
           await load(page, refUrl, width, scheme)
           const refs: M[] = []
-          for (const [i] of cells.entries()) refs.push(((m) => (['ai-model-selector', 'ai-prompt-input'].includes(pageName) ? joinEffort(m) : pageName === 'ai-chat' ? joinCode(m) : m))(await page.eval<M>(MEASURE(`main > div > :nth-child(${i + 1})`))))
+          for (const [i] of cells.entries()) refs.push(((m) => (['ai-model-selector', 'ai-prompt-input'].includes(pageName) ? joinEffort(m) : m))(await page.eval<M>(MEASURE(`main > div > :nth-child(${i + 1})`))))
           for (const [i, c] of cells.entries()) {
             await load(page, culmUrl, width, scheme)
             for (const s of [...(c.before ?? []), ...(c.click ?? []).map((x) => `main > div > :nth-child(${i + 1}) ${x}`)]) {

@@ -331,6 +331,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('stretched-button', 'shadcn.ai.file-tree', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'),
       ...allowParts('overlap', 'shadcn.ai.test-results', 'r1line', 'r1trigger', 'r1chevron', 'r3line', 'r3trigger', 'r3chevron', 'r8line', 'r8trigger', 'r8chevron', 'r11line', 'r11trigger', 'r11chevron', 'r14line', 'r14trigger', 'r14chevron', 'r17line', 'r17trigger', 'r17chevron'),
       ...allowParts('overlap', 'shadcn.ai.subagent', 'r1line', 'r1trigger', 'r1chevron', 'r3line', 'r3trigger', 'r3chevron', 'r5line', 'r5trigger', 'r5chevron', 'r7line', 'r7trigger', 'r7chevron'),
+      ...allowParts('contrast', 'shadcn.ai.chat', 'kcode1'),
       ...allowParts('contrast', 'shadcn.ai.chat', 'knum1'),
       ...allowParts('tap-target', 'shadcn.ai.model-selector', 'attach', 'modeltrigger', 'efforttrigger', 'send'),
       ...allowParts('tap-target', 'shadcn.ai.prompt-input', 'attach', 'modeltrigger', 'efforttrigger', 'send'),

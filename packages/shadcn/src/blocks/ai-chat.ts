@@ -1,10 +1,11 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
-import { c } from '../palette.ts'
+import { c, SHIKI, TRANSPARENT } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
 import { renamed } from './ai.ts'
 import { buttonKit } from './button.ts'
 import { menuParts, type MenuRow } from './dropdown-menu.ts'
 import { emptyKit } from './empty.ts'
+import { iconShape } from './icon-shape.ts'
 import { inputGroupKit } from './input-group.ts'
 import { anchoredPlace, expandedFill } from './popup.ts'
 import { lucideShape } from './ai.ts'
@@ -18,6 +19,8 @@ import { write } from './ai.ts'
 // A frame of the kit's own parts: shadcn.empty's icon look (rhea: dashed, no border drawn), shadcn.input-group's textarea, shadcn.button, shadcn.dropdown-menu's panel (opening upward), and in the thread look shadcn.message and shadcn.bubble (the user's bubble), shadcn.trace's rows and text.
 // What a static page can do instead of shadcn.message-scroller (not in the kit): the thread is a column that scrolls (`overflow scroll-y`, a scrollbar of the browser's own) with the newest message at its bottom, and an author sets the column to start at the bottom by ordering the messages; it does not keep its place while a reply grows, does not follow the reply, and has no "Scroll to end" button (gap ai-chat-scroller: a scroller that anchors to a message and to the live edge needs script).
 const px = (n: number) => ({ n, unit: 'px' as const })
+// shadcn's page highlights its one line with shiki
+const CODE = ([['const', 'keyword'], [' { ', 'plain'], ['setTheme', 'variable'], [' } ', 'plain'], ['=', 'keyword'], [' ', 'plain'], ['useTheme', 'function'], ['()', 'plain']] as const).map(([text, k]) => ({ text, style: { color: SHIKI[k][0] }, dark: SHIKI[k][1] }))
 const ADD: MenuRow[] = [{ t: 'item', text: 'Add Photos & Files' }, { t: 'sep' }, { t: 'item', text: 'Deep Research' }, { t: 'item', text: 'Web Search' }]
 
 export function chatKit(style: StyleName): BlockDef {
@@ -25,11 +28,16 @@ export function chatKit(style: StyleName): BlockDef {
   const m = menuParts(style)
   const word = (id: string, name: string, words: string, base: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, props: { level: 'span', runs: [{ text: words }] }, style: { base } as never })
 
-  // lucide's rotate-cw in shadcn, core's refresh-cw here (gap ai-icon-set)
+  // lucide's rotate-cw, which core's icons do not hold: a shape behind the button's label. The button keeps a core icon, in a clear colour, so that its label stays for a screen reader only.
   const resetStyle = styleOf('outline', 'icon')
   const tipIds: Record<string, string> = { root: 'resettip', trigger: 'reset', panel: 'tippanel', text: 'tiptext', arrow: 'tiparrow' }
   const tip = renamed(structuredClone(tooltipKit(style).looks![0].tree as Node), (id) => tipIds[id])
-  tip.children![0] = { id: 'reset', kind: 'button', name: 'Reset', slot: {}, props: { label: 'Reset conversation', type: 'button', icon: 'refresh-cw', iconOnly: true, command: 'show-popover', opens: 'tippanel', openOn: 'hover' } as never, style: { ...resetStyle, base: { ...(resetStyle.base as object), width: px(32), height: px(32), minWidth: px(32), minHeight: px(0), radius: 16, padding: 0 } } as never }
+  // every layer's text colour is clear, so the core glyph is not seen; the shape names the colour itself
+  const clear = Object.fromEntries(Object.entries({ ...resetStyle, base: { ...(resetStyle.base as object), width: px(32), height: px(32), minWidth: px(32), minHeight: px(0), radius: 16, padding: 0 } }).map(([k, v]) => [k, k === 'base' || 'color' in (v as object) ? { ...(v as object), color: TRANSPARENT } : v]))
+  const arrow = iconShape('reseticon', 'rotate-cw', 7, 7)
+  // no label: a labelled shape is an image whose name would join the button's
+  arrow.props = { ...arrow.props, label: undefined, stroke: { color: (resetStyle.base as { color?: unknown }).color ?? c('foreground'), width: 2 } } as never
+  tip.children![0] = { id: 'reset', kind: 'button', name: 'Reset', slot: {}, props: { label: 'Reset conversation', type: 'button', icon: 'refresh-cw', iconOnly: true, command: 'show-popover', opens: 'tippanel', openOn: 'hover' } as never, style: clear as never, children: [arrow] }
   tip.children![1].children![0].props = { level: 'p', runs: [{ text: 'Reset conversation' }] } as never
 
   const header: Node = {
@@ -143,7 +151,7 @@ export function chatKit(style: StyleName): BlockDef {
             li('li1', [{ text: 'Added ' }, code('components/mode-toggle.tsx'), { text: ' with a Light and Dark option.' }]),
             li('li2', [{ text: 'Put ' }, code('<ModeToggle />'), { text: ' next to the Appearance heading in ' }, code('app/settings/page.tsx'), { text: '.' }]),
           ] },
-          fixCopy(renamed(build({ header: { title: 'tsx', copy: true }, lines: [{ text: 'const { setTheme } = useTheme()' }], numbered: true }), (id) => (id === 'root' ? 'code' : `k${id}`))),
+          fixCopy(renamed(build({ header: { title: 'tsx', copy: true }, lines: [{ text: CODE.map((r) => r.text).join(''), runs: CODE }], numbered: true }), (id) => (id === 'root' ? 'code' : `k${id}`))),
         ] },
       ],
     }

@@ -14,7 +14,8 @@ const px = (n: number) => ({ n, unit: 'px' as const })
 const MONO = 'sys:mono'
 const LEADING = 1.625
 
-type Line = { text: string; kind?: 'highlighted' | 'added' | 'removed' }
+/** `runs`: the line in syntax colours (a code text's run takes a light and a dark literal); `text` is then unused. */
+type Line = { text: string; kind?: 'highlighted' | 'added' | 'removed'; runs?: { text: string; style: { color: string }; dark: string }[] }
 const DIFF: Line[] = [
   { text: 'export function Greeting() {' },
   { text: '  return <h1>Hello</h1>', kind: 'removed' },
@@ -109,7 +110,7 @@ export function codeBlockBuilder(style: StyleName) {
         children: [
           ...(marked ? [{ id: `mark${i + 1}`, kind: 'text', name: 'Mark', slot: {}, props: { level: 'span', runs: [{ text: line.kind === 'added' ? '+' : '−' }] }, style: { base: { position: 'absolute', inset: { top: px(0), left: px(4) }, font: MONO, size: size.font, lineHeight: LEADING, color: line.kind === 'removed' ? c('destructive') : c('muted-foreground') } } } as Node] : []),
           ...(o.numbered ? [{ id: `num${i + 1}`, kind: 'text', name: 'Number', slot: {}, props: { level: 'span', runs: [{ text: String(i + 1) }] }, style: { base: { font: MONO, size: size.font, lineHeight: LEADING, color: c('muted-foreground'), textAlign: 'end', width: px(24), minWidth: px(24) } } } as Node] : []),
-          { id: `code${i + 1}`, name: 'Code', props: { level: 'code', runs: [{ text: line.text === '' ? ' ' : line.text }] }, ...codeText(`code${i + 1}`, size) },
+          { id: `code${i + 1}`, name: 'Code', props: { level: 'code', runs: line.runs ?? [{ text: line.text === '' ? ' ' : line.text }] } as never, ...codeText(`code${i + 1}`, size) },
         ],
       }
     }

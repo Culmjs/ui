@@ -8,9 +8,9 @@ const base = { css: ['attachment-utilities.css'], refCss: NO_MOTION, culmCss: NO
 // Pinned (CULM_PINS=1 prints them); the cause of each is in the todo of the same name, and what is proved by removing it is in exact-ai-proofs.rhea.spec.ts.
 // plan: shadcn's `tabular-nums` on the description (gap tabular-nums, proved there). queue completed: the check marks (gap ai-icon-set). terminal, stack trace and chain of thought: gap code-block-wrap (the pre is not wrapped) and the icons; at 390 px the boxes differ in height and the whole cell reads as over.
 const PINS: Record<string, Partial<Record<number, number>>> = {
-  // chat: the empty frame's icons (ai-icon-set); the thread's inline code without padding (ai-chat-markdown)
-  'chat, empty|rest': { 1280: 98, 834: 99, 390: 98 },
-  'chat, thread|rest': { 1280: 13944, 834: 13945, 390: 14458 },
+  // chat: the empty frame's dashed circle (ai-icon-set); the thread's inline code without padding (ai-chat-markdown)
+  'chat, empty|rest': { 1280: 81, 834: 81, 390: 81 },
+  'chat, thread|rest': { 1280: 12747, 834: 12747, 390: 13540 },
   'chain of thought, open|rest': { 1280: 26, 834: 26, 390: 22 },
   'plan, done|focus-visible': { 1280: 286, 834: 286, 390: 286 },
   'plan, done|hover': { 1280: 285, 834: 285, 390: 285 },
@@ -41,7 +41,7 @@ const TODOS = [
   'gap ai-code-max-height: shadcn caps an output at 256 px (`max-h-64`) with a vertical scroll and a scrollbar track; core\'s overflow is one axis, so shadcn.ai.terminal draws the cap with a vertical scroll and no track, and a long line is cut (at 390 px the cut lines)',
   'gap ai-code-wrap (test-results): the failing test\'s message is wrapped by shadcn (`data-wrap`), and the kit\'s pre is not: at 390 px the run cell is 101,244 px over; with the wrap removed on the reference it is 0 px over at 1280 and 834 px (exact-ai-proofs.rhea.spec.ts)',
   'gap ai-split-text and ai-icon-set (test-results): the titles are split text in React ("Ran ", "5 tests..."; the file name, ", ", its count) and the flask, file, check, cross and dashed circle are filled outlines of lucide\'s strokes: 201 and 275 px over at 1280 px; merged and without icons both pages are 0 px over at 1280 and 834 px (exact-ai-proofs.rhea.spec.ts: merged alone 158 and 155, with the icons hidden 46 and 0, with the wrap removed 0)',
-  'gap ai-chat-markdown (chat): a run takes no padding, so inline code has none (shadcn: px-1 py-0.5, about 12,700 of the thread\'s 13,944 px at 1280) and the text after it starts a few px earlier; at 390 px a wrapped list line hangs under the text (shadcn: under the disc); the reset button draws core\'s refresh-cw for rotate-cw and the empty state\'s icon is a stroked shape (ai-icon-set). Proved by removal in exact-ai-proofs.rhea.spec.ts',
+  'gap ai-chat-markdown (chat): a run takes no padding, so inline code has none (shadcn: px-1 py-0.5, 12,735 of the thread\'s 12,747 px at 1280) and the text after it starts a few px earlier; at 390 px a wrapped list line hangs under the text (shadcn: under the disc); the empty state\'s icon is a stroked shape (ai-icon-set). Proved by removal in exact-ai-proofs.rhea.spec.ts',
   'gap ai-chat-scroller: no scroller that keeps its place while a reply grows (shadcn.message-scroller is not in the kit): the thread is a column that scrolls; not visible in the compared cells',
   'gap ai-split-text, ai-icon-set and tabular-nums (subagent): the run is 264 px over at 1280 from React\'s split title (merged: 0 px over), the details 142 from the "48s" (`tabular-nums`) and the check icons (without both: 0 px over; exact-ai-proofs.rhea.spec.ts). At 390 px the run open is 178,416 px over from the wrapped code (ai-code-wrap) and the running and details cells from the title\'s ellipsis, which cuts a few characters earlier than shadcn\'s',
 ]

@@ -128,25 +128,22 @@ for (const [tag, extra] of [['one text node', ''], ['one text node, no icons', '
     gap: (n, c) => (c.width === 390 ? 999999 : n.startsWith('subagent, details') ? (tag === 'one text node' ? 142 : tag.endsWith('no icons') ? 103 : undefined) : undefined),
   })
 
-// chat: the empty frame is 96 to 99 px over from its icons alone (the message circle stroked with butt caps, refresh-cw for rotate-cw: gap ai-icon-set): with every icon hidden on both pages it is 0 px over.
-// chat thread, cause by cause (13,944 px at 1280 with everything on the page):
-// 1. icons hidden on both pages: 13,915 (the icons are about 29 px).
-// 2. plus the inline code's padding off on the reference: 1,180, so the padding (a run takes none: gap ai-chat-markdown) is about 12,700 px.
-// 3. plus shiki's colours (gap code-block-syntax) and its one span per token merged (ai-chat-merged.html, gap ai-split-text): 0 px at 1280 and 834 (the spans alone are 162).
-// 4. at 390 px 4,815 stay, the wrapped list lines: shadcn's `list-inside` puts them under the disc and the kit's row hangs them. With the reference's list outside (20 px in) 463 to 498 stay: the discs this stand-in moves, the code box's bottom edge (same 82.75 px height on both pages, one pixel row apart) and the fade over the cut word (measured, not proved).
+// chat: the empty frame is 81 px over from its dashed circle alone (stroked with butt caps: gap ai-icon-set): with every icon hidden on both pages it is 0 px over.
+// chat thread, cause by cause (12,747 px at 1280 with everything on the page):
+// 1. icons hidden on both pages: 12,735 (the icons are 12 px).
+// 2. plus the inline code's padding off on the reference: 0 px at 1280 and 834, the code line's colours and split runs included. So the rest is the padding (a run takes none: gap ai-chat-markdown).
+// 3. at 390 px 4,816 stay, the wrapped list lines: shadcn's `list-inside` puts them under the disc and the kit's row hangs them. With the reference's list outside (20 px in) 464 to 498 stay: the discs this stand-in moves, the code box's bottom edge (same 82.75 px height on both pages, one pixel row apart) and the fade over the cut word (measured, not proved).
 const ICONS = 'svg{visibility:hidden!important}'
 const NO_PAD = 'main p code,main li code{padding:0!important}'
-const PADDING = NO_PAD + '[data-slot=code-block-code] span{color:inherit!important}'
 const LIST = 'main ul{list-style-position:outside!important;padding-left:20px!important}'
-for (const [tag, page, extra, gap] of [
-  ['no icons', 'ai-chat', '', (w: number) => (w === 390 ? 14429 : 13915)],
-  ['no icons, no code padding', 'ai-chat', NO_PAD, (w: number) => (w === 390 ? 5718 : 1184)],
-  ['no icons, no code padding, one text node', 'ai-chat-merged', PADDING, (w: number) => (w === 390 ? 4815 : undefined)],
-  ['no icons, no code padding, one text node, list outside', 'ai-chat-merged', PADDING + LIST, (w: number) => (w === 390 ? 498 : 84)],
+for (const [tag, extra, gap] of [
+  ['no icons', '', (w: number) => (w === 390 ? 13528 : 12735)],
+  ['no icons, no code padding', NO_PAD, (w: number) => (w === 390 ? 4816 : undefined)],
+  ['no icons, no code padding, list outside', NO_PAD + LIST, (w: number) => (w === 390 ? 498 : 84)],
 ] as const)
   cellSuite('rhea', {
     css: ['attachment-utilities.css'],
-    page,
+    page: 'ai-chat',
     refCss: NO_MOTION + ICONS + extra,
     culmCss: NO_MOTION + ICONS,
     height: 2400,
