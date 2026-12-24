@@ -57,50 +57,49 @@ export function questionnaireKit(style: StyleName): BlockDef {
 
   // Two `when` nodes a choice (the checked layer and the filled disc) carry the whole checked look, so the row, the indicator and the label share their classes across the nine choices: css per node is what the page ceiling counts.
   // The layer lies over the row's fill and border (inset -1, drawn above the non-positioned indicator); the filled indicator with its dot or check lies over both; the label is positioned so it paints over the layer.
+  // The layer, the disc and the indicator are columns: each is empty or holds one child that fills it, so it draws as a row would, and a row costs about 27 B a node more for its phone rule.
   // A pick eases over 150 ms as shadcn's `transition-colors` does: the layer (fill and border) is always there at `opacity: 0` and fades in, which over the same row draws shadcn's colours part way (within a few levels at 37, 75 and 112 ms); the disc is beside it and does not ease. Easing the fill and border as well (`all`) flashes the border dark part way.
   const choice = (q: number, k: number, ch: Choice, multiple: boolean): Node => {
     const state = multiple ? `m${k + 1}` : `q${q + 1}`
     const is = multiple ? 'on' : ch.value
     const id = `c${q + 1}${k + 1}`
     const discRadius = multiple ? v.indicator.radius : 999
-    const mark: Node = multiple
-      ? { id: `${id}k`, kind: 'icon', name: 'Check', slot: {}, props: { name: 'check' }, style: { base: { size: 14, width: px(14), minWidth: px(14), color: c('primary-foreground') } } }
-      : { id: `${id}d`, kind: 'row', name: 'Dot', slot: {}, style: { base: { width: px(v.indicator.dot), height: px(v.indicator.dot), radius: 999, bg: c('primary-foreground') }, ...(v.indicator.darkDot ? { dark: { width: px(v.indicator.darkDot), height: px(v.indicator.darkDot) } } : {}), phone: { direction: 'row' } } }
     const checked: Node = {
       id: `${id}o`,
-      kind: 'row',
+      kind: 'column',
       name: 'Checked',
       slot: {},
       style: {
         // a translucent fill (Rhea) stops at the border (bgClip padding): the layer's border lies over the row's own border and not over its own fill too. The row's border still shows through it, which the reference's fill hides: Rhea light is within 2 levels and dark 10 lighter along the outline, Nova is off at the rounded corners only, 3 to 10 levels (gap questionnaire-checked-border)
         base: { position: 'absolute', inset: { top: px(-1), right: px(-1), bottom: px(-1), left: px(-1) }, radius: v.choice.radius, opacity: 0, bg: v.choice.checkedBg, border: { width: 1, color: v.choice.checkedBorder }, transition: { what: 'opacity', ms: 150, ease: 'smooth' }, ...(v.choice.clipChecked ? { bgClip: 'padding' as const } : {}) },
         when: [{ state, is, decl: { opacity: 1 } }],
-        phone: { direction: 'row' },
       },
     }
-    // The filled indicator is beside the layer, not in it, so it shows at once as shadcn's does (no transition on the indicator). It is placed by padding in a full-size box, which mirrors under RTL: the row's padding, and the indicator's 2 px top margin (the layer's border puts its padding box at the row's).
+    // The filled disc is inside the indicator, not in the layer, so it shows at once as shadcn's does (no transition) and sits where the indicator is in both directions. Its -1 margin covers the indicator's border (the column stretches it to 16 px wide); positioned, it paints over the layer.
+    // A checkbox's disc holds its check; a radio's disc is its own dot: what a thick border of primary leaves of a primary-foreground fill.
+    const rim = (dot: number) => ({ width: (16 - dot) / 2, color: c('primary') })
     const disc: Node = {
       id: `${id}f`,
-      kind: 'row',
+      kind: 'column',
       name: 'Filled indicator',
       slot: {},
       style: {
-        base: { position: 'absolute', inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, padding: [v.choice.py + 2, v.choice.px, 0, v.choice.px], align: 'start', opacity: 0 },
+        base: { position: 'relative', height: px(16), margin: -1, radius: discRadius, opacity: 0, ...(multiple ? { padding: 1, bg: c('primary') } : { bg: c('primary-foreground'), border: rim(v.indicator.dot) }) },
+        ...(!multiple && v.indicator.darkDot ? { dark: { borderWidth: (16 - v.indicator.darkDot) / 2 } } : {}),
         when: [{ state, is, decl: { opacity: 1 } }],
-        phone: { direction: 'row' },
       },
-      children: [{ id: `${id}g`, kind: 'row', name: 'Disc', slot: {}, style: { base: { width: px(16), height: px(16), align: 'center', justify: 'center', radius: discRadius, bg: c('primary'), border: { width: 1, color: c('primary') } }, phone: { direction: 'row' } }, children: [mark] }],
+      ...(multiple ? { children: [{ id: `${id}k`, kind: 'icon', name: 'Check', slot: {}, props: { name: 'check' }, style: { base: { size: 14, width: px(14), color: c('primary-foreground') } } } satisfies Node] } : {}),
     }
     const indicator: Node = {
       id: `${id}i`,
-      kind: 'row',
+      kind: 'column',
       name: 'Indicator',
       slot: {},
       style: {
-        base: { width: px(16), height: px(16), minWidth: px(16), margin: [2, 0, 0, 0], radius: discRadius, border: { width: 1, color: v.indicator.border }, ...(v.indicator.bg ? { bg: v.indicator.bg } : {}) },
+        base: { width: px(16), height: px(16), margin: [2, 0, 0, 0], radius: discRadius, border: { width: 1, color: v.indicator.border }, ...(v.indicator.bg ? { bg: v.indicator.bg } : {}) },
         dark: v.indicator.darkBg ? { bg: v.indicator.darkBg } : {},
-        phone: { direction: 'row' },
       },
+      children: [disc],
     }
     return {
       id,
@@ -129,7 +128,6 @@ export function questionnaireKit(style: StyleName): BlockDef {
       },
       children: [
         checked,
-        disc,
         indicator,
         {
           id: `${id}l`,
