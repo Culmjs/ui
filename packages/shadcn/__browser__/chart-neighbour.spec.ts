@@ -20,7 +20,7 @@ const block = (id: string, look: string, nid: string, width: number, data?: stri
 }
 
 const rows = (n: number, series = 1) => Array.from({ length: n }, (_, i) => [`2024-04-0${i + 1}`, ...Array.from({ length: series }, (_, k) => 100 + 40 * i + k)].join(',')).join('\n')
-const CASES: [string, number, number][] = [['chart-area-default', 2, 1], ['chart-area-default', 3, 1], ['chart-line-dots', 2, 1], ['chart-line-interactive', 2, 2], ['chart-area-interactive', 2, 2]]
+const CASES: [string, number, number][] = [['chart-area-default', 2, 1], ['chart-area-default', 3, 1], ['chart-line-dots', 2, 1]]
 
 test('a button in the card beside a line or area of 2 or 3 rows takes the click', { timeout: 300_000 }, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'chart-beside-'))

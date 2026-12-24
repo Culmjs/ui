@@ -9,7 +9,7 @@ import { radarVariant, type RadarOpts } from './chart-radar.ts'
 import { RADAR_ROWS } from './chart-radar-rows.ts'
 import { RADIAL_ROWS } from './chart-radial-rows.ts'
 import { radialVariant, type RadialVariant } from './chart-radial.ts'
-import { CHART, CLIP, body, card, footNode, footOf, legend, dataNode, dataOf, dataTable, namesNode, namesOf, type NameState, describe, fromRuns, frame, has, isSrOnly, named, tableSetting, type CardText } from './chart-parts.ts'
+import { CHART, body, card, footNode, footOf, legend, dataNode, dataOf, dataTable, namesNode, namesOf, type NameState, describe, fromRuns, frame, has, isSrOnly, named, tableSetting, type CardText } from './chart-parts.ts'
 import type { IconName } from './icon-shape.ts'
 import { interactiveCard, years, INTERACTIVE_DATA } from './chart-interactive.ts'
 import { areaInteractiveCard, RANGES } from './chart-area-interactive.ts'
@@ -346,7 +346,7 @@ const namesFn = (row: Row): SettingFn => ({
 
 const SHORT = 'Data: a label (dates as typed), a number per series, names on a first line; commas, semicolons or tabs; unreadable lines are refused.'
 // gap chart-edited-allows
-const CHECK = ' Own data: `culm check` exits 1 (contrast, overflow, overlap); the build passes.'
+const CHECK = ' Own data: `culm check` exits 1; the build passes.'
 // measured on a `culm init` site (header, footer, text styles) with this core: __tests__/chart-fit-site.spec.ts
 const LIMIT_CSS = 'Set limits.css to 22000; with another chart, 32000.'
 const areaGuide = `shadcn's chart-area-interactive: two stacked series over 2 to 120 days. From 640 px the Select picks 90, 30 or 7 days; \`active\` sets the first. No hover tooltip; a screen reader reads the table (\`table\` shows it). ${SHORT} ${LIMIT_CSS}${CHECK}`
@@ -374,7 +374,7 @@ export function chartBlock(row: Row): BlockDef {
     ] : []),
     tableSetting(),
     ...(row.type === 'interactivepie' ? [{ key: 'active', label: 'Month chosen first', type: 'select' as const, options: [1, 2, 3, 4, 5, 6].map((i) => ({ label: `Row ${i}`, value: `row${i}` })), fn: `${id}.active` }] : []),
-    ...(row.opts?.interactive === 'area' ? [{ key: 'active', label: 'Days shown first', type: 'select' as const, options: RANGES.map((r, i) => ({ label: r.label, value: `r${i + 1}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries(RANGES.map((r, i) => [`r${i + 1}`, { '$root.state': [{ name: 'range', values: RANGES.map((x) => x.key), initial: r.key }, CLIP.state] }]))), default: 'r1' }] }] : row.type === 'interactive' ? [{ key: 'active', label: 'Series shown first', type: 'select' as const, options: [{ label: row.names[0], value: 'first' }, { label: row.names[1], value: 'second' }], actions: [{ do: 'choose' as const, options: chooseOf({ first: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't1' }, ...(row.opts?.interactive === 'line' ? [CLIP.state] : [])] }, second: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't2' }, ...(row.opts?.interactive === 'line' ? [CLIP.state] : [])] } }), default: 'first' }] }] : []),
+    ...(row.opts?.interactive === 'area' ? [{ key: 'active', label: 'Days shown first', type: 'select' as const, options: RANGES.map((r, i) => ({ label: r.label, value: `r${i + 1}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries(RANGES.map((r, i) => [`r${i + 1}`, { '$root.state': [{ name: 'range', values: RANGES.map((x) => x.key), initial: r.key }] }]))), default: 'r1' }] }] : row.type === 'interactive' ? [{ key: 'active', label: 'Series shown first', type: 'select' as const, options: [{ label: row.names[0], value: 'first' }, { label: row.names[1], value: 'second' }], actions: [{ do: 'choose' as const, options: chooseOf({ first: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't1' }] }, second: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't2' }] } }), default: 'first' }] }] : []),
   ]
   return { id, version: 1, name: row.card.title, category: 'content', guide: guideOf(row), looks: [{ id: 'default', name: 'Default', tree: tree(row, fallback, own.text) }], settings }
 }

@@ -4,7 +4,7 @@ import { cardValues } from '../styles/card.ts'
 import { cartesian } from './chart-cartesian.ts'
 import type { ChartData } from './chart-data.ts'
 import { bars, lineDots, type Prim } from './chart-geometry.ts'
-import { CLIP, dataNode, dataTable, describe, px, text } from './chart-parts.ts'
+import { dataNode, dataTable, describe, px, text } from './chart-parts.ts'
 
 // chart-bar-interactive (round 7): a card whose two header buttons choose which series the 91 bars draw. shadcn's card is `py-0`, a header of the title and two buttons (`data-active` fills one with bg-muted/50), and a 250 px chart with no hover tooltip on the bars here (gap chart-hover-long) and no radius. The kit draws each series once, in a panel of core's tabs: the buttons are the tab list (role tablist, each tab named by its series, `aria-selected` for the one chosen, the arrow keys move between them), the panels are hidden but for the chosen one, and the panel that is shown plays recharts' rise again (a CSS animation starts when its box stops being `display: none`).
 
@@ -163,8 +163,8 @@ export function interactiveCard(o: { kind?: Kind; title: string; description: st
     kind: 'column',
     name: 'Chart card',
     slot: { grow: 1 }, // a row's card keeps its width from the row (queryWidth needs a width that is not its content's)
-    state: [{ name: 'tab', values: ['t1', 't2'], initial: `t${o.active + 1}` }, ...(line ? [CLIP.state] : [])],
-    style: { ...(line ? { when: [CLIP.when] } : {}), base: { width: 'fill', gap: v.gap, radius: v.radius, border: BORDER, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' }, queryWidth: true } },
+    state: [{ name: 'tab', values: ['t1', 't2'], initial: `t${o.active + 1}` }],
+    style: { base: { width: 'fill', gap: v.gap, radius: v.radius, border: BORDER, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' }, queryWidth: true } },
     children: [head, content, dataNode(o.text), dataTable(d, o.names, o.tableHidden)],
   }
 }

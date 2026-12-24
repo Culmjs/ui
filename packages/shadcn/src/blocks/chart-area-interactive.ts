@@ -5,7 +5,7 @@ import { cartesian } from './chart-cartesian.ts'
 import type { ChartData } from './chart-data.ts'
 import { area, type Prim } from './chart-geometry.ts'
 import { dayLabel, keptLabels, years } from './chart-interactive.ts'
-import { CLIP, CHART, dataNode, dataTable, describe, legend, text } from './chart-parts.ts'
+import { CHART, dataNode, dataTable, describe, legend, text } from './chart-parts.ts'
 import { chartSelect } from './chart-select.ts'
 
 // chart-area-interactive (round 7): a card whose Select chooses the days the stacked, gradient areas draw: the last 90, 30 or 7 days of the data (the demo keeps the rows from the last date less that many days, so 91, 31 and 8 days). The card is `pt-0`; its header a row (the title and, from `sm`, the 160 px Select, under that width none and the 90 days); the chart is 250 px, its margins 5 px and a legend row under the axis (63 px of the 250 under the plot). One panel of areas and strokes for each range, shown by the card's state `range`; the areas are drawn once, at the widest design, and the strokes at three widths. The x labels of each range are rows of their own, as in the line (the set recharts keeps changes with the width).
@@ -74,8 +74,8 @@ export function areaInteractiveCard(o: { title: string; description: string; nam
     kind: 'column',
     name: 'Chart card',
     slot: { grow: 1 },
-    state: [{ name: state, values: RANGES.map((r) => r.key), initial: RANGES[o.active].key }, CLIP.state],
-    style: { when: [CLIP.when], base: { width: 'fill', padding: [0, 0, 24, 0], gap: v.gap, radius: v.radius, border: BORDER, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' }, queryWidth: true } },
+    state: [{ name: state, values: RANGES.map((r) => r.key), initial: RANGES[o.active].key }],
+    style: { base: { width: 'fill', padding: [0, 0, 24, 0], gap: v.gap, radius: v.radius, border: BORDER, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' }, queryWidth: true } },
     children: [head, content, panel, dataNode(o.text), dataTable(d, o.names, o.tableHidden)],
   }
 }

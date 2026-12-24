@@ -113,7 +113,7 @@ export function footOf(root: Node): { line1?: string; line2?: string; trend: Tre
 }
 
 /** A line or area card draws nothing past itself: its hover columns reach half a step past the plot, over a neighbour. A layer of a state that is always on, not a base style: core then writes the card's own rule once for every chart on the page and a short rule for the clip, where a base style would be a second copy of the card (about 300 B on a mixed page) and a width layer needs a block above the card. */
-export const CLIP: { state: StateDecl; when: { state: string; is: string; decl: { overflow: 'clip' } } } = { state: { name: 'clip', values: 'on-off', initial: 'on' }, when: { state: 'clip', is: 'on', decl: { overflow: 'clip' } } }
+const CLIP: { state: StateDecl; when: { state: string; is: string; decl: { overflow: 'clip' } } } = { state: { name: 'clip', values: 'on-off', initial: 'on' }, when: { state: 'clip', is: 'on', decl: { overflow: 'clip' } } }
 /** The New York card around a chart: CardHeader, CardContent, CardFooter, as card.ts draws them (the card's 24 px padding and gap; `items-start` footer rows of text-sm). `content` is the chart's own node(s). */
 export function card(t: CardText | Pick<CardText, 'title' | 'description'>, content: Node[], o: { centred?: boolean; top?: boolean; headPad?: number; footPad?: number; /** `CLIP` */ clip?: boolean } = {}): Node {
   const v = cardValues['new-york']

@@ -181,3 +181,21 @@ test('a turned panel is as wide as its words: shadcn\'s 151.7 px, and no name ov
     }
   }
 })
+
+// gap chart-tooltip-long-names: a line or area card clips (chart-neighbour.spec), so a panel taller than the room under its top is cut at the card's bottom: five series of long names on a phone's card
+test('gap chart-tooltip-long-names: five stacked names on a phone card are cut at the foot of a line or area card', { timeout: 300_000 }, async () => {
+  const names = ['Returning customers total', 'New customers this period', 'Email Marketing campaigns', 'Direct traffic visitors', 'Organic search results']
+  const data = [['Month', ...names].join(','), ...['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((m) => [m, ...names.map(() => 1234567)].join(','))].join('\n')
+  const dir = mkdtempSync(join(tmpdir(), 'chart-tall-'))
+  const page = await open(dir, pageAt('shadcn.chart-area-stacked', 'default', 292, data))
+  try {
+    const c = await page.eval<{ l: number; r: number; t: number; h: number }>(CARD)
+    await page.hover(c.l + 37, c.t + c.h / 2)
+    await new Promise((r) => setTimeout(r, 300))
+    const at = await page.eval<{ past: number; drawn: boolean }>(`(() => { const card = document.querySelector('main > div > :nth-child(1)').getBoundingClientRect(); const p = ${PANEL}.find((e) => e.getBoundingClientRect().width > 0); const b = p.getBoundingClientRect(); window.scrollTo(0, card.bottom - 400); const y = window.scrollY; return { past: b.bottom - card.bottom, drawn: p.contains(document.elementFromPoint(b.left + 20, card.bottom - y + 8)) } })()`)
+    assert.ok(at.past > 8, `the panel ends ${at.past} px past the card: the gap has closed`)
+    assert.equal(at.drawn, false, 'the panel is drawn past the card: the gap has closed')
+  } finally {
+    await page.close()
+  }
+})
