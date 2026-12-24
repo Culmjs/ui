@@ -190,16 +190,13 @@ export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands';
   if (o.n > HOVER_MAX) return { columns: [], floating: [] }
   const t = o.place.margin.t
   const fOf = (i: number) => (o.mode === 'points' ? i / Math.max(1, o.n - 1) : (i + 0.5) / o.n)
-  // over points, a column reaches half a step to each side of its point. With 4 points or fewer that is past a phone's screen, so there the two end columns reach only inwards; with more, all columns are one css class and the row hangs over the plot's ends
-  const ends = o.mode === 'points' && o.n > 1 && o.n <= 4
-  const atPoint = (i: number) => (ends && i === 0 ? 0 : ends && i === o.n - 1 ? 100 : 50)
   const shown = (i: number): Node => {
     const p = panel(`${o.id}p${i}`, o.tips[i])
-    const t2 = turning({ top: [o.place.top[0] - t, o.place.top[1] - t], dx: () => 10, left: () => pct(atPoint(i)) }, fOf(i), panelWidth(o.tips[i]), o.tips[i].width, o.place)
+    const t2 = turning({ top: [o.place.top[0] - t, o.place.top[1] - t], dx: () => 10, left: () => pct(50) }, fOf(i), panelWidth(o.tips[i]), o.tips[i].width, o.place)
     const base = { ...(p.style!.base as object), position: 'absolute' as const, ...t2.base, hidden: true }
     return { ...p, style: { base, ...(t2.atWidth.length ? { atWidth: t2.atWidth } : {}), when: [{ state: 'hv', is: 'on', decl: { hidden: false } }] } } as Node
   }
-  const half = o.mode === 'points' && !ends ? 50 / Math.max(1, o.n - 1) : 0
+  const half = o.mode === 'points' ? 50 / Math.max(1, o.n - 1) : 0
   const row: Node = {
     id: `${o.id}rw`,
     kind: 'row',
@@ -212,7 +209,7 @@ export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands';
       name: 'Hover',
       slot: {},
       state: [{ name: 'hv', values: 'on-off', initial: 'off' }],
-      style: { base: { position: 'relative', width: ends ? pct((i === 0 || i === o.n - 1 ? 50 : 100) / (o.n - 1)) : 'fill', height: pct(100) } },
+      style: { base: { position: 'relative', width: 'fill', height: pct(100) } },
       on: [{ on: 'hover', do: { set: 'hv', to: 'on' } }, ...(o.initial !== undefined && o.initial < o.n ? [{ on: 'hover' as const, do: { set: 'idle', to: 'off' } }] : [])],
       children: [shown(i)],
     })),

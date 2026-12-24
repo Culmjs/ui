@@ -9,7 +9,6 @@ import { radarVariant, type RadarOpts } from './chart-radar.ts'
 import { RADAR_ROWS } from './chart-radar-rows.ts'
 import { RADIAL_ROWS } from './chart-radial-rows.ts'
 import { radialVariant, type RadialVariant } from './chart-radial.ts'
-import { layered } from './chart-layers.ts'
 import { CHART, body, card, footNode, footOf, legend, dataNode, dataOf, dataTable, namesNode, namesOf, type NameState, describe, fromRuns, frame, has, isSrOnly, named, tableSetting, type CardText } from './chart-parts.ts'
 import type { IconName } from './icon-shape.ts'
 import { interactiveCard, years, INTERACTIVE_DATA } from './chart-interactive.ts'
@@ -205,9 +204,7 @@ const withNames = (row: Row, d: ChartData, st: NameState): ChartData => ({ ...d,
 const addNames = (n: Node, d: ChartData): Node => { const meta = namesNode({ set: d.set ?? [], head: d.head ?? [] }); const i = n.children!.findIndex((c) => c.id === 'data'); return meta.length && i >= 0 ? { ...n, children: [...n.children!.slice(0, i + 1), ...meta, ...n.children!.slice(i + 1)] } : n }
 
 function tree(given: Row, d: ChartData, text: string, tableHidden = true, was?: { title: string; description: string; active: number }): Node {
-  const made = addNames(treeOf(given, d, text, tableHidden, was), d)
-  // not the four cards with a Select or header tabs: they are within a few hundred bytes of the page ceiling their guides name, and the marks cost 0.2 to 0.8 KB (gap chart-edited-allows)
-  return given.type === 'interactive' || given.type === 'interactivepie' ? made : layered(made)
+  return addNames(treeOf(given, d, text, tableHidden, was), d)
 }
 function treeOf(given: Row, d: ChartData, text: string, tableHidden: boolean, was?: { title: string; description: string; active: number }): Node {
   // shadcn's stacked radial takes the larger value as the whole; with any other data each value is its true share
