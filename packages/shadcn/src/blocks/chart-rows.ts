@@ -9,7 +9,7 @@ import { radarVariant, type RadarOpts } from './chart-radar.ts'
 import { RADAR_ROWS } from './chart-radar-rows.ts'
 import { RADIAL_ROWS } from './chart-radial-rows.ts'
 import { radialVariant, type RadialVariant } from './chart-radial.ts'
-import { CHART, body, card, footNode, footOf, legend, dataNode, dataOf, dataTable, namesNode, namesOf, type NameState, describe, fromRuns, frame, has, isSrOnly, named, tableSetting, type CardText } from './chart-parts.ts'
+import { CHART, CLIP, body, card, footNode, footOf, legend, dataNode, dataOf, dataTable, namesNode, namesOf, type NameState, describe, fromRuns, frame, has, isSrOnly, named, tableSetting, type CardText } from './chart-parts.ts'
 import type { IconName } from './icon-shape.ts'
 import { interactiveCard, years, INTERACTIVE_DATA } from './chart-interactive.ts'
 import { areaInteractiveCard, RANGES } from './chart-area-interactive.ts'
@@ -215,7 +215,7 @@ function treeOf(given: Row, d: ChartData, text: string, tableHidden: boolean, wa
   if (row.type === 'interactive') return interactiveCard({ kind: row.opts?.interactive === 'line' ? 'line' : 'bar', title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, names: row.names, d, text, tableHidden, active: was?.active ?? 0 })
   const f = row.footer
   const t = { ...row.card, ...(f ? { line1: row.card.line1 ?? '', line2: row.card.line2 ?? '' } : {}) }
-  return card(f ? (t as CardText) : { title: t.title, description: t.description }, [...chart(row, d), dataNode(text), ...(tipWords(row) ? [tipWordsNode(row)] : []), dataTable(d, SERIES(row), tableHidden)], { centred: f === 'centre', top: f === 'icon-top', ...(row.headPad ? { headPad: row.headPad } : {}), ...(row.footPad ? { footPad: row.footPad } : {}) })
+  return card(f ? (t as CardText) : { title: t.title, description: t.description }, [...chart(row, d), dataNode(text), ...(tipWords(row) ? [tipWordsNode(row)] : []), dataTable(d, SERIES(row), tableHidden)], { clip: row.type === 'line' || row.type === 'area', centred: f === 'centre', top: f === 'icon-top', ...(row.headPad ? { headPad: row.headPad } : {}), ...(row.footPad ? { footPad: row.footPad } : {}) })
 }
 
 /** A node of the card at any depth, by its local id (what a settings function reads of what the person set). */
@@ -374,7 +374,7 @@ export function chartBlock(row: Row): BlockDef {
     ] : []),
     tableSetting(),
     ...(row.type === 'interactivepie' ? [{ key: 'active', label: 'Month chosen first', type: 'select' as const, options: [1, 2, 3, 4, 5, 6].map((i) => ({ label: `Row ${i}`, value: `row${i}` })), fn: `${id}.active` }] : []),
-    ...(row.opts?.interactive === 'area' ? [{ key: 'active', label: 'Days shown first', type: 'select' as const, options: RANGES.map((r, i) => ({ label: r.label, value: `r${i + 1}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries(RANGES.map((r, i) => [`r${i + 1}`, { '$root.state': [{ name: 'range', values: RANGES.map((x) => x.key), initial: r.key }] }]))), default: 'r1' }] }] : row.type === 'interactive' ? [{ key: 'active', label: 'Series shown first', type: 'select' as const, options: [{ label: row.names[0], value: 'first' }, { label: row.names[1], value: 'second' }], actions: [{ do: 'choose' as const, options: chooseOf({ first: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't1' }] }, second: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't2' }] } }), default: 'first' }] }] : []),
+    ...(row.opts?.interactive === 'area' ? [{ key: 'active', label: 'Days shown first', type: 'select' as const, options: RANGES.map((r, i) => ({ label: r.label, value: `r${i + 1}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries(RANGES.map((r, i) => [`r${i + 1}`, { '$root.state': [{ name: 'range', values: RANGES.map((x) => x.key), initial: r.key }, CLIP.state] }]))), default: 'r1' }] }] : row.type === 'interactive' ? [{ key: 'active', label: 'Series shown first', type: 'select' as const, options: [{ label: row.names[0], value: 'first' }, { label: row.names[1], value: 'second' }], actions: [{ do: 'choose' as const, options: chooseOf({ first: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't1' }, ...(row.opts?.interactive === 'line' ? [CLIP.state] : [])] }, second: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't2' }, ...(row.opts?.interactive === 'line' ? [CLIP.state] : [])] } }), default: 'first' }] }] : []),
   ]
   return { id, version: 1, name: row.card.title, category: 'content', guide: guideOf(row), looks: [{ id: 'default', name: 'Default', tree: tree(row, fallback, own.text) }], settings }
 }

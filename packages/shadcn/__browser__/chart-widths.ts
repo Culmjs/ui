@@ -32,8 +32,8 @@ export const KINDS: Record<string, Kind> = {
 }
 
 /** A page with one chart card `contentWidth + 50` px wide, at the top of the page column (selector `main > div > :nth-child(1)`). */
-export function pageAt(block: string, lookId: string, contentWidth: number, data?: string): string {
-  const site = emptySite('Ada', look)
+export function pageAt(block: string, lookId: string, contentWidth: number, data?: string, bodyFont?: string): string {
+  const site = emptySite('Ada', bodyFont ? { ...look, bodyFont: bodyFont as typeof look.bodyFont } : look)
   const root = site.pages[0].root
   root.style = { base: { padding: 24, gap: 16 } }
   let r = insertBlock(registry, block, lookId, 'c1')

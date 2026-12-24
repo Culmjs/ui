@@ -1,8 +1,9 @@
 // Review 2026-12-23 I1: shadcn never stacks a tooltip row, so the kit does only when the drawn words do not fit the panel: 160 px of its own, or the demo's width (tooltip-advanced, 180).
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { panel, panelWidth, type Tip } from '../src/blocks/chart-tooltip.ts'
+import { panel, type Tip } from '../src/blocks/chart-tooltip.ts'
 
+const width = (t: Tip) => (panel('p', t).style!.base as { width: unknown }).width
 const stacks = (t: Tip) => JSON.stringify(panel('p', t)).includes('"br":true')
 const two = (name: string, value: string, more: Partial<Tip> = {}): Tip => ({ label: 'January', rows: [{ colour: '#000000', name, value }, { colour: '#000000', name: 'Desktop', value }], ...more })
 const advanced = (name: string): Tip => two(name, '380', { width: 180, format: { kind: 'total', unit: 'kcal', total: '800' } })
@@ -12,7 +13,7 @@ test('a name that fits stays on one line, as shadcn draws it', () => {
   for (const [value, names] of fits) for (const name of names) {
     const t = two(name, value)
     assert.ok(!stacks(t), `${name} ${value}`)
-    assert.ok(panelWidth(t) >= 128 && panelWidth(t) <= 160, `${name} ${value}: ${panelWidth(t)}`)
+    assert.equal(width(t), 'fit', `${name} ${value}`)
   }
   assert.ok(!stacks(two('New Members', '1,234')), 'shadcn draws it 157 px wide: no gap between the name and the value')
   for (const name of ['Weekly Mail', 'Mobile Apps', 'Direct Traffic', 'Page Visitors']) assert.ok(!stacks(advanced(name)), name)
@@ -22,6 +23,6 @@ test('a name that fits stays on one line, as shadcn draws it', () => {
 test('a name really wider than the panel stands over its value', () => {
   for (const t of [two('Returning Visitors', '1,234'), two('WWWWWWWWWWWW', '5'), two('Returning customers total', '1234567'), two('東京都の新規顧客の合計数です', '5'), advanced('Morning cross country running'), advanced('WWWWWWWWWWWW')]) {
     assert.ok(stacks(t), t.rows[0].name)
-    assert.equal(panelWidth(t), t.width ?? 160)
+    assert.deepEqual(width(t), { n: t.width ?? 160, unit: 'px' })
   }
 })

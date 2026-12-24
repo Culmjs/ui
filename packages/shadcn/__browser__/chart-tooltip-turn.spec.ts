@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { openPage } from '@culmjs/ui-base'
+import ui from '../src/index.ts'
 import { pageAt } from './chart-widths.ts'
 
 const OPEN = `JSON.stringify([...document.querySelectorAll('main div')].filter((e) => getComputedStyle(e).minWidth === '128px' && e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, text: e.textContent } }))`
@@ -100,6 +101,81 @@ test('names at the limit of the panel stay on one line, at 160 and 180 px', { ti
       assert.equal(open[0].br, 0, `${head}: a row stands on two lines`)
       assert.ok(open[0].w <= most + 0.5 && open[0].past <= 0.5, `${head}: ${open[0].w} wide, ${open[0].past} px past`)
       assert.deepEqual(await page.eval(OVERLAID), [], `${head}: words drawn over other words`)
+    } finally {
+      await page.close()
+    }
+  }
+})
+
+const PANEL = `[...document.querySelectorAll('main div')].filter((e) => getComputedStyle(e).minWidth === '128px')`
+const open = async (dir: string, html: string) => {
+  writeFileSync(join(dir, 'p.html'), html)
+  const page = await openPage('about:blank', 1280, 900)
+  await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
+  await new Promise((r) => setTimeout(r, 700))
+  return page
+}
+
+// recheck 1: a one-series row was aligned to its end, so the colour bar was drawn 4 x 0 px. Every panel of every chart is forced open and every mark in it measured
+const ONE = 'Month,Desktop\nJan,186\nFeb,305\nMar,237\nApr,73\nMay,209\nJun,214'
+test('every tooltip indicator has a height, with one series too', { timeout: 600_000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chart-mark-'))
+  const blocks = ui.blocks!.map((b) => b.id).filter((id) => /chart-(area|line|bar|tooltip)/.test(id))
+  const cases: [string, string?][] = [...blocks.map((id): [string] => [id]), ...['bar-multiple', 'tooltip-indicator-line', 'tooltip-label-custom', 'area-stacked-expand', 'area-legend'].map((n): [string, string] => [`shadcn.chart-${n}`, ONE])]
+  const flat: string[] = []
+  let marks = 0
+  for (const [block, data] of cases) {
+    const page = await open(dir, pageAt(block, 'default', 398, data))
+    try {
+      // a mark is a box with nothing in it; the 8 x 1 one is the gap between a name and its value
+      const found = await page.eval<[number, number][]>(`${PANEL}.flatMap((p) => { p.style.display = 'flex'; if (!p.getBoundingClientRect().width) return []; return [...p.querySelectorAll('div')].filter((d) => !d.children.length && !d.textContent).map((d) => { const r = d.getBoundingClientRect(); return [r.width, r.height] }) })`)
+      const real = found.filter(([w, h]) => !(w === 8 && h === 1))
+      marks += real.length
+      const low = real.filter(([, h]) => h < 10)
+      if (low.length) flat.push(`${block}${data ? ' one series' : ''}: ${low.length} of ${real.length} marks, ${low[0].join(' x ')}`)
+    } finally {
+      await page.close()
+    }
+  }
+  assert.ok(marks > 250, `only ${marks} marks found`)
+  assert.deepEqual(flat, [])
+})
+
+// recheck 1 and minor 6: shadcn's one-series panel is 128 x 44, its bar 4 x 30, its two lines 18 px apart
+test('a one-series tooltip is shadcn\'s: a 4 x 30 bar, lines 18 px apart, 128 x 44', { timeout: 300_000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chart-one-'))
+  for (const block of ['shadcn.chart-area-default', 'shadcn.chart-line-label']) {
+    const page = await open(dir, pageAt(block, 'default', 398))
+    try {
+      const c = await page.eval<{ l: number; r: number; t: number; h: number }>(CARD)
+      await page.hover(c.l + 24 + 12 + 0.22 * (c.r - c.l - 72), c.t + c.h / 2)
+      await new Promise((r) => setTimeout(r, 300))
+      const at = await page.eval(`(() => { const p = ${PANEL}.find((e) => e.getBoundingClientRect().width > 0); const b = p.getBoundingClientRect(); const bar = [...p.querySelectorAll('div')].find((d) => !d.children.length && !d.textContent).getBoundingClientRect(); const name = [...p.querySelectorAll('p')].find((e) => e.querySelector('br')); const tops = []; const walk = document.createTreeWalker(name, NodeFilter.SHOW_TEXT); for (let n; (n = walk.nextNode());) { const g = document.createRange(); g.selectNodeContents(n); tops.push(g.getBoundingClientRect().top) } const g = document.createRange(); g.selectNodeContents([...p.querySelectorAll('p')].at(-1)); const value = g.getBoundingClientRect(); g.selectNodeContents([...name.childNodes].at(-1)); const last = g.getBoundingClientRect(); return { panel: [b.width, b.height], bar: [bar.width, bar.height, bar.top - b.top], pitch: tops.at(-1) - tops[0], value: Math.abs(value.top + value.height / 2 - (last.top + last.height / 2)) <= 1 } })()`)
+      assert.deepEqual(at, { panel: [128, 44], bar: [4, 30, 7], pitch: 18, value: true }, block)
+    } finally {
+      await page.close()
+    }
+  }
+})
+
+// minor 4: shadcn's panel with these two names is 151.7 px wide (no gap between a name and its value); an 8 px gap makes it 159.7
+// minor 3: a turned panel is placed by its right edge, so its width is its words' in the page's own body font too: no name runs into its value
+test('a turned panel is as wide as its words: shadcn\'s 151.7 px, and no name over its value in a mono body font', { timeout: 300_000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chart-font-'))
+  const data = ['Day,New Customers,Email Marketing', ...['15', '16', '17', '18', '19', '20'].map((d, i) => `2024-07-${d},${[450, 380, 520, 140, 600, 480][i]},${[300, 420, 120, 550, 350, 400][i]}`)].join('\n')
+  for (const font of [undefined, 'sys:mono']) {
+    const page = await open(dir, pageAt('shadcn.chart-tooltip-default', 'default', 398, data, font))
+    try {
+      const c = await page.eval<{ l: number; r: number; t: number; h: number }>(CARD)
+      for (let i = 0; i < 6; i++) {
+        await page.hover(c.l + 36 + ((i + 0.5) / 6) * (c.r - c.l - 72), c.t + c.h / 2)
+        await new Promise((r) => setTimeout(r, 300))
+        const box = await page.eval<{ w: number; l: number; r: number }>(`(() => { const b = ${PANEL}.find((e) => e.getBoundingClientRect().width > 0).getBoundingClientRect(); return { w: b.width, l: b.left, r: b.right } })()`)
+        const at = `${font ?? 'system'} column ${i}`
+        assert.ok(box.l >= c.l - 0.5 && box.r <= c.r + 0.5, `${at}: ${box.l} to ${box.r} in a card of ${c.l} to ${c.r}`)
+        assert.deepEqual(await page.eval(OVERLAID), [], `${at}: words drawn over other words`)
+        if (!font) assert.ok(Math.abs(box.w - 151.7) < 0.3, `${at}: ${box.w} px wide`)
+      }
     } finally {
       await page.close()
     }

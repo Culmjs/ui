@@ -1,4 +1,4 @@
-import type { Color, Decl, Node, SceneMark, Setting } from '@culmjs/core'
+import type { Color, Decl, Node, SceneMark, Setting, StateDecl } from '@culmjs/core'
 import { c, CHART_AXIS, CHART_GREY } from '../palette.ts'
 import { cardValues } from '../styles/card.ts'
 import type { Ink, Prim } from './chart-geometry.ts'
@@ -112,8 +112,10 @@ export function footOf(root: Node): { line1?: string; line2?: string; trend: Tre
   return { line1: w('l1t'), line2: w('l2t'), trend: icon ? ((icon.props as { label?: string }).label === 'Trending down' ? 'down' : 'up') : kept ?? 'none' }
 }
 
+/** A line or area card draws nothing past itself: its hover columns reach half a step past the plot, over a neighbour. A layer of a state that is always on, not a base style: core then writes the card's own rule once for every chart on the page and a short rule for the clip, where a base style would be a second copy of the card (about 300 B on a mixed page) and a width layer needs a block above the card. */
+export const CLIP: { state: StateDecl; when: { state: string; is: string; decl: { overflow: 'clip' } } } = { state: { name: 'clip', values: 'on-off', initial: 'on' }, when: { state: 'clip', is: 'on', decl: { overflow: 'clip' } } }
 /** The New York card around a chart: CardHeader, CardContent, CardFooter, as card.ts draws them (the card's 24 px padding and gap; `items-start` footer rows of text-sm). `content` is the chart's own node(s). */
-export function card(t: CardText | Pick<CardText, 'title' | 'description'>, content: Node[], o: { centred?: boolean; top?: boolean; headPad?: number; footPad?: number } = {}): Node {
+export function card(t: CardText | Pick<CardText, 'title' | 'description'>, content: Node[], o: { centred?: boolean; top?: boolean; headPad?: number; footPad?: number; /** `CLIP` */ clip?: boolean } = {}): Node {
   const v = cardValues['new-york']
   const head: Node = {
     id: 'head',
@@ -131,7 +133,8 @@ export function card(t: CardText | Pick<CardText, 'title' | 'description'>, cont
     kind: 'column',
     name: 'Chart card',
     slot: {},
-    style: { base: { padding: v.pad, gap: v.gap, radius: v.radius, border: { width: 1, color: c('border') }, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' } } },
+    ...(o.clip ? { state: [CLIP.state] } : {}),
+    style: { ...(o.clip ? { when: [CLIP.when] } : {}), base: { padding: v.pad, gap: v.gap, radius: v.radius, border: { width: 1, color: c('border') }, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' } } },
     // CardContent is not a node of its own (one level less: a chart stays inside core's 12 levels of nesting in a page): the chart, the data and the table are the card's children, between the header and the footer
     children: [head, ...content, ...('line1' in t ? [footNode({ line1: (t as CardText).line1, line2: (t as CardText).line2, trend: 'up' }, o)!] : [])],
   }

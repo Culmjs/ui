@@ -25,7 +25,7 @@ test('gap chart-edited-allows: a chart with an author\'s data fails `culm check`
   assert.equal(r.built, 0)
   assert.equal(r.allowed, 0)
   // the whole list: a kind that leaves it is a fix (take it out here and in README), a kind that joins it is a new finding
-  assert.deepEqual(r.kinds, ['contrast Text "Label"', 'off-screen Row "Hover columns"', 'overflow Box "Dot" past Box "Dot place"', 'overflow Row "Hover columns" past Box "Overlay"', 'overflow Text "Label" past Column "Label"', 'overlap Box "Grid" and Box "Overlay"', 'overlap Box "Grid" and Box "Series"', 'overlap Box "Series" and Box "Overlay"'])
+  assert.deepEqual(r.kinds, ['contrast Text "Label"', 'overflow Box "Dot" past Box "Dot place"', 'overflow Row "Hover columns" past Box "Overlay"', 'overflow Text "Label" past Column "Label"', 'overlap Box "Grid" and Box "Overlay"', 'overlap Box "Grid" and Box "Series"', 'overlap Box "Series" and Box "Overlay"'])
 })
 
 test('gap chart-edited-allows: a first month other than the first row fails `culm check` too', { timeout: 300_000 }, async () => {

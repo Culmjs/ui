@@ -23,9 +23,9 @@ function row(id: string, r: Row, o: { indicator: NonNullable<Tip['indicator']>; 
     slot: {},
     style: { base: { radius: 2, ...(dot ? { width: px(10), height: px(10), bg: r.colour } : o.indicator === 'line' ? { width: px(4), bg: r.colour } : { width: px(0), margin: [o.nest ? 2 : 0, 0, o.nest ? 2 : 0, 0], border: { width: 1.5, color: r.colour, style: 'dashed' } }) } },
   }]
-  // nested: the label over the name, in one text of two runs (a column of two texts would be a level deeper); the lines are 15 px, 30 together as the two 12 px lines and their 6 px gap are
+  // nested: the label over the name, in one text of two runs (a column of two texts would be a level deeper). The lines stand 18 px apart, as shadcn's two 12 px lines and their 6 px gap do; the margin takes off the half gap over the first and under the last
   const name: Node = o.nest
-    ? { id: `${id}n`, kind: 'text', name: 'Name', slot: {}, props: { level: 'p', runs: [{ text: o.nest, style: { weight: 500 } }, { br: true }, { text: r.name, style: { color: c('muted-foreground') } }] }, style: { base: { width: 'fill', size: 12, lineHeight: 15 / 12, margin: 0 } } }
+    ? { id: `${id}n`, kind: 'text', name: 'Name', slot: {}, props: { level: 'p', runs: [{ text: o.nest, style: { weight: 500 } }, { br: true }, { text: r.name, style: { color: c('muted-foreground') } }] }, style: { base: { width: 'fill', size: 12, lineHeight: 18 / 12, nowrap: true, margin: [-3, 0, -3, 0] } } }
     : line(`${id}nm`, r.name, { color: c('muted-foreground'), width: 'fill' })
   return {
     id,
@@ -33,8 +33,8 @@ function row(id: string, r: Row, o: { indicator: NonNullable<Tip['indicator']>; 
     name: 'Row',
     slot: {},
     // shadcn's row has a gap after the indicator and none between the name and the value (`justify-between`): where the words set the panel's width, the gap is a box of its own (a margin would not follow a right-to-left page)
-    style: { base: { width: 'fill', gap: o.tight ? 0 : 8, align: dot ? 'center' : o.nest ? 'end' : 'stretch' }, phone: { direction: 'row' } },
-    children: [...mark, ...(o.tight && mark.length ? [{ id: `${id}g`, kind: 'box', name: 'Gap', slot: {}, style: { base: { width: px(8), height: px(1) } } } as Node] : []), name, { id: `${id}n2`, kind: 'box', name: 'Value', slot: {}, style: { base: { width: px(+(7.23 * r.value.length).toFixed(2)) } }, children: [line(`${id}n2t`, r.value, { weight: 500, font: 'sys:mono', color: c('foreground') })] }],
+    style: { base: { width: 'fill', gap: o.tight ? 0 : 8, align: dot ? 'center' : 'stretch' }, phone: { direction: 'row' } },
+    children: [...mark, ...(o.tight && mark.length ? [{ id: `${id}g`, kind: 'box', name: 'Gap', slot: {}, style: { base: { width: px(8), height: px(1) } } } as Node] : []), name, { id: `${id}n2`, kind: 'box', name: 'Value', slot: o.nest ? { align: 'end' } : {}, style: { base: { width: px(+(7.23 * r.value.length).toFixed(2)) } }, children: [line(`${id}n2t`, r.value, { weight: 500, font: 'sys:mono', color: c('foreground') })] }],
   }
 }
 
@@ -140,47 +140,35 @@ export function panel(id: string, tip: Tip): Node {
 
 /** Where recharts puts a tooltip: 10 px right of the active point or band, and `top` px down the chart box (read at the two widths the references were captured at: wide, phone; 38.5 and 8.5 for a tooltip with a label, 124.5 and 30.5 without; the rule between is not read: recharts places it from the pointer). It is a child of the chart box (one level less than the plot's overlay: a chart stays inside core's 12 levels of nesting in a page): its x is a percent of the chart's width drawn at the wide design, which is within a few pixels of the plot's at any other width. `move` follows no reading direction; the fractional y is a `move` (an inset snaps to a pixel). */
 export type Place = { top: [number, number]; swap: number; /** the chart's content width at the wide design, and the plot's margins */ wide: number; margin: { l: number; r: number; t: number } }
-/** The panel's width in px, estimated (12 px system text: 6.4 px a letter of a name, 6.9 of a label, 7.23 a digit of a value) and kept a few px generous: a panel that turns to the left is given this width, since its left edge is `10 + width` px left of the point. At least `min-w-[8rem]`. */
-const textWidth = (t: Tip): number => Math.max(128, t.width ?? 0, contentWidth(t))
-const contentWidth = (t: Tip): number => {
-  const rows = t.rows.map((r) => (t.format ? Math.max(130, (t.format.kind === 'total' ? 18 : 0) + r.name.length * 6.4 + 8 + 7.23 * (r.value.length + t.format.unit.length) + 2) : 10 + 8 + r.name.length * 6.4 + 8 + 7.23 * r.value.length))
-  const label = t.label ? t.label.length * 6.9 : 0
-  return Math.ceil(20 + Math.max(label, ...rows) + 4)
-}
-// the estimate is generous: it never passes the panel's limit, and never falls short of the drawn words
-export const panelWidth = (t: Tip): number => (tooWide(t) ? t.width ?? MAX_WIDTH : tight(t) ? Math.max(128, Math.ceil(drawnWidth(t))) : Math.max(Math.min(Math.ceil(drawnWidth(t)), limit(t)), Math.min(textWidth(t), limit(t))))
 type Spot = { top: [number, number]; /** px x of the unturned panel from `left` */ dx: (wide: boolean) => number; left: (wide: boolean) => ReturnType<typeof pct> }
-/** A panel's position as a style: the phone's, the wide design's, and the width at which it stops turning left. `top` is its own `top` (fractional y is a `move`). */
-function turning(spot: Spot, f: number, w: number, tipW: number | undefined, pl: Place): { base: Record<string, unknown>; atWidth: { min: number; decl: Record<string, unknown> }[] } {
+/** A panel's position as a style: the phone's, the wide design's, and whether it turns left. `top` is its own `top` (fractional y is a `move`). A turned panel is placed by its right edge (its own width back, then `10 - dx` more), so that its width fits its words whatever font draws them. */
+function turning(spot: Spot, f: number, tipW: number | undefined, pl: Place): { base: Record<string, unknown>; atWidth: { min: number; decl: Record<string, unknown> }[] } {
   // two kinds of column, because core writes a whole class for each distinct style (a turning panel is 0.3 KB of css a chart type, a third kind 0.5, and three chart types on a page are within 1 KB of the ceiling): the columns in the first half of the plot keep their panel on the right (at 250 px of content, a 300 px card, the panel of the column at 0.42 ends inside the card), the others turn at every width. recharts turns a panel only where it would pass the plot's edge (read live: the last column of six at 1,230 px, the last three at 340); from the middle on the kit also turns where recharts does not, at the widths in between (gap chart-tooltip-turn). A panel is inside its card at every width.
-  const below = f < 0.5 ? 0 : Infinity
-  const pos = (st: { wide: boolean; flip: boolean }) => { const top = spot.top[st.wide ? 0 : 1]; const whole = Math.floor(top); return { top: px(whole), left: spot.left(st.wide), x: px(+(spot.dx(st.wide) - (st.flip ? 20 + w : 0)).toFixed(3)), y: px(+(top - whole).toFixed(3)) } }
+  const flips = f >= 0.5
+  const pos = (st: { wide: boolean; flip: boolean }) => { const top = spot.top[st.wide ? 0 : 1]; const whole = Math.floor(top); const dx = +spot.dx(st.wide).toFixed(3); return { top: px(whole), left: spot.left(st.wide), x: st.flip ? pct(-100) : px(dx), y: px(+(top - whole).toFixed(3)), back: st.flip ? +(dx - 20).toFixed(3) : 0 } }
   // the base is the unturned panel, the one class every column shares; a turned panel is a layer from the narrowest width (120 px), so the whole panel's class is not written again for it
-  const bps = [...new Set([...(below ? [120] : []), pl.swap, ...(below && below < Infinity ? [below] : [])])].sort((a, b) => a - b)
-  const first = { wide: false, flip: false }
-  const p0 = pos(first)
-  let prev = first
+  const bps = [...new Set([...(flips ? [120] : []), pl.swap])].sort((a, b) => a - b)
+  const p0 = pos({ wide: false, flip: false })
+  let q = p0
   const layers = bps.map((min) => {
-    const st = { wide: min >= pl.swap, flip: min < below }
-    const p = pos(st)
-    const q = pos(prev)
+    const p = pos({ wide: min >= pl.swap, flip: flips })
     const decl: Record<string, unknown> = {
       ...(p.top.n !== q.top.n || p.left.n !== q.left.n ? { inset: { ...(p.left.n !== q.left.n ? { left: p.left } : {}), ...(p.top.n !== q.top.n ? { top: p.top } : {}) } } : {}),
-      ...(p.x.n !== q.x.n || p.y.n !== q.y.n ? { move: { x: p.x, y: p.y } } : {}),
-      ...(st.flip !== prev.flip ? (st.flip ? { width: px(w) } : { width: tipW ? px(tipW) : ('fit' as const) }) : {}),
+      ...(p.x.n !== q.x.n || p.x.unit !== q.x.unit || p.y.n !== q.y.n ? { move: { x: p.x, y: p.y } } : {}),
+      ...(p.back !== q.back ? { margin: [0, 0, 0, p.back] } : {}),
     }
-    prev = st
+    q = p
     return { min, decl }
   })
   return { base: { inset: { left: p0.left, top: p0.top }, move: { x: p0.x, y: p0.y }, ...(tipW ? { width: px(tipW) } : {}) }, atWidth: layers.filter((l) => Object.keys(l.decl).length) }
 }
 
-const at = (frac: number, pl: Place, w: number, tip?: Tip): Node['style'] & object => {
+const at = (frac: number, pl: Place, tip: Tip): Node['style'] & object => {
   // x = margin.l + frac * (W - margin.l - margin.r) = frac * W + [(1 - frac) * margin.l - frac * margin.r]: a percent of the chart's width and a constant, exact at every width. Below the swap that is how it is drawn (a fractional `move`: its edges are anti-aliased, 27 px over at the phone's card). From the swap (the wide design, W = 398, where the reference was read) the same x is a percent of 398 and a whole `move`: the box lands on its pixel (the edges stay crisp), and is exact at 398 only, within about a pixel from 345 to 398
   const phone = { left: pct(frac * 100), dx: 10 + (1 - frac) * pl.margin.l - frac * pl.margin.r }
   const wide = { left: pct(((pl.margin.l + frac * (pl.wide - pl.margin.l - pl.margin.r)) / pl.wide) * 100), dx: 10 }
-  const t = turning({ top: pl.top, dx: (isWide) => (isWide ? wide.dx : phone.dx), left: (isWide) => (isWide ? wide.left : phone.left) }, frac, tip ? panelWidth(tip) : 128, tip?.width, pl)
-  return { base: { position: 'absolute', ...(w && !tip?.width ? { width: px(w) } : {}), ...t.base }, atWidth: t.atWidth }
+  const t = turning({ top: pl.top, dx: (isWide) => (isWide ? wide.dx : phone.dx), left: (isWide) => (isWide ? wide.left : phone.left) }, frac, tip.width, pl)
+  return { base: { position: 'absolute', ...t.base }, atWidth: t.atWidth }
 }
 
 export const HOVER_MAX = 30
@@ -192,7 +180,7 @@ export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands';
   const fOf = (i: number) => (o.mode === 'points' ? i / Math.max(1, o.n - 1) : (i + 0.5) / o.n)
   const shown = (i: number): Node => {
     const p = panel(`${o.id}p${i}`, o.tips[i])
-    const t2 = turning({ top: [o.place.top[0] - t, o.place.top[1] - t], dx: () => 10, left: () => pct(50) }, fOf(i), panelWidth(o.tips[i]), o.tips[i].width, o.place)
+    const t2 = turning({ top: [o.place.top[0] - t, o.place.top[1] - t], dx: () => 10, left: () => pct(50) }, fOf(i), o.tips[i].width, o.place)
     const base = { ...(p.style!.base as object), position: 'absolute' as const, ...t2.base, hidden: true }
     return { ...p, style: { base, ...(t2.atWidth.length ? { atWidth: t2.atWidth } : {}), when: [{ state: 'hv', is: 'on', decl: { hidden: false } }] } } as Node
   }
@@ -218,7 +206,7 @@ export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands';
   // the default tooltip: placed by its own css (one box), shown until a pointer is over the plot
   const d = o.initial
   const frac = o.mode === 'points' ? d / Math.max(1, o.n - 1) : (d + 0.5) / o.n
-  const place = at(frac, o.place, 0, o.tips[d])
+  const place = at(frac, o.place, o.tips[d])
   const own = panel(`${o.id}d`, o.tips[d])
   const floating = { ...own, style: { base: { ...(own.style!.base as object), ...(place.base as object), hidden: true }, atWidth: place.atWidth, when: [{ state: 'idle', is: 'on', decl: { hidden: false } }] } } as Node
   return { columns: [row], floating: [floating], state: [{ name: 'idle', values: 'on-off', initial: 'on' }] }
