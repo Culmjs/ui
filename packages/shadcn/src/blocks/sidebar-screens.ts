@@ -257,6 +257,9 @@ function optInForm(style: StyleName, pre: string): Node {
   const { shadow, ...cardBase } = base
   const ring = Array.isArray(shadow) ? shadow.filter((x) => !(x as { style?: string }).style) : []
   root.style = { ...root.style, base: { ...cardBase, padding: [16, 0, 16, 0], gap: 8, ...(ring.length ? { shadow: ring } : {}) } } as never
+  // the card's `dark` layer draws its `shadow-sm` again (shadcn's card is `shadow-none` in both): only the ring stays
+  const dark = (root.style as { dark?: { shadow?: { style?: string }[] } }).dark
+  if (dark?.shadow) root.style = { ...root.style, dark: { ...dark, shadow: dark.shadow.filter((x) => !x.style) } } as never
   head.style = { ...head.style, base: { ...head.style!.base, padding: [0, 16, 0, 16] } } as never
   const [title, desc] = head.children!
   title.props = { ...title.props, level: 'p', runs: [{ text: 'Subscribe to our newsletter' }] } as never
