@@ -99,7 +99,7 @@ export type Item = {
   subPlain?: boolean
   /** an emoji row (sidebar-10: `<span>📊</span><span>name</span>`): the emoji is the mark of a shape placed behind the button (a button holds one label), the label starts after it and the row takes the fill under the pointer */
   emoji?: string
-  /** `showOnHover` for the row's action: drawn clear and shown while the pointer or the focus is on the action itself (core has no hover layer that reaches a child: gap sidebar-group-hover-reveal) */
+  /** `showOnHover` for the chevron and plus of sidebar-10's emoji rows: drawn clear on a desktop and shown while the pointer or the focus is on the button itself (core has no hover layer that reaches a child: gap sidebar-group-hover-reveal). A row's `action` needs no flag: it is always `showOnHover` */
   actionHidden?: boolean
   /** the fold action sits at the row's start (`left-2 bg-sidebar-accent`), over the emoji, and a plus action ends the row (sidebar-10's workspaces) */
   foldAt?: 'start'
@@ -231,18 +231,18 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     if (it.muted) btn.style = { ...btn.style, base: { ...btn.style!.base, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 } } } as never
     if (it.badge) children.push({ id: `${id}bd`, kind: 'text', name: 'Badge', slot: {}, placement: { mode: 'behind', from: 'end', x: 4, y: 6 }, props: { level: 'span', runs: [{ text: it.badge }] }, style: { base: { margin: 0, width: px(20), height: px(20), padding: [2, 0, 0, 0], textAlign: 'center', size: 12, lineHeight: 16 / 12, weight: 500 } } } as Node)
     if (it.action) {
-      // the action: a 20 px square at the row's end, `absolute top-1.5 right-1`; shadcn shows it on hover of the row on a desktop (gap group-hover-reveal: core has no hover layer that reaches a child), so it is always drawn
+      // the action: a 20 px square at the row's end, `absolute top-1.5 right-1`; shadcn's is `md:opacity-0` until the row is hovered or focused inside: clear here (the row's button draws the dots under it), solid on its own hover, focus and open menu, and always drawn in the phone's sheet
       const s = btn.style!
-      children.push({ id: `${id}ac`, kind: 'button', name: 'Action', slot: {}, placement: { mode: 'front', from: 'end', x: 4, y: 6 }, props: { label: '', command: 'toggle-popover', opens: `${id}pm` } as never, style: { base: { width: px(20), height: px(20), radius: v.button.radius, color: c('sidebar-foreground'), ...(it.actionHidden ? { opacity: 0 } : {}) }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), ...(it.actionHidden ? { opacity: 1 } : {}) }, focus: { ...(s.focus as object), ...(it.actionHidden ? { opacity: 1 } : {}) }, expanded: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), ...(it.actionHidden ? { opacity: 1 } : {}) } } as never, children: [{ ...lucideShape(`${id}ai`, 'ellipsis', 2, 2), props: { ...lucideShape('x', 'ellipsis', 0, 0).props, label: 'More' } as never }] } as Node, it.action(`${id}pm`))
+      children.push({ id: `${id}ac`, kind: 'button', name: 'Action', slot: {}, placement: { mode: 'front', from: 'end', x: 4, y: 6 }, props: { label: '', command: 'toggle-popover', opens: `${id}pm` } as never, style: { base: { width: px(20), height: px(20), radius: v.button.radius, color: c('sidebar-foreground'), ...(!pre ? { opacity: 0 } : {}) }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), ...(!pre ? { opacity: 1 } : {}) }, focus: { ...(s.focus as object), ...(!pre ? { opacity: 1 } : {}) }, expanded: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), ...(!pre ? { opacity: 1 } : {}) } } as never, children: [{ ...lucideShape(`${id}ai`, 'ellipsis', 2, 2), props: { ...lucideShape('x', 'ellipsis', 0, 0).props, label: 'More' } as never }] } as Node, it.action(`${id}pm`))
     }
     if (it.foldBy) {
       // the row's toggle: a 20 px square at its end (`SidebarMenuAction`); its chevron turns 90 degrees while the row is open (`transition-transform`, 150 ms)
       const s = btn.style!
-      children.push({ id: `${id}ac`, kind: 'button', name: 'Toggle', slot: {}, placement: { mode: 'front', from: it.foldAt === 'start' ? 'start' : 'end', x: it.foldAt === 'start' ? 8 : 4, y: 6 }, props: { label: '' } as never, on: [{ on: 'click', do: { toggle: fold! } }], style: { base: { width: px(20), height: px(20), radius: v.button.radius, color: c(it.foldAt === 'start' ? 'sidebar-accent-foreground' : 'sidebar-foreground'), ...(it.foldAt === 'start' ? { bg: c('sidebar-accent') } : {}), ...(it.actionHidden ? { opacity: 0 } : {}) }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), ...(it.actionHidden ? { opacity: 1 } : {}) }, focus: { ...(s.focus as object), ...(it.actionHidden ? { opacity: 1 } : {}) } } as never, children: [{ ...lucideShape(`${id}ai`, 'chevron-right', 2, 2), props: { ...lucideShape('x', 'chevron-right', 0, 0).props, label: 'Toggle' } as never, style: { base: { width: px(16), height: px(16), transition: { what: 'transform', ms: 150, ease: 'smooth' } }, when: [{ state: fold!, is: 'on', decl: { rotate: 90 } }] } as never }] } as Node)
+      children.push({ id: `${id}ac`, kind: 'button', name: 'Toggle', slot: {}, placement: { mode: 'front', from: it.foldAt === 'start' ? 'start' : 'end', x: it.foldAt === 'start' ? 8 : 4, y: 6 }, props: { label: '' } as never, on: [{ on: 'click', do: { toggle: fold! } }], style: { base: { width: px(20), height: px(20), radius: v.button.radius, color: c(it.foldAt === 'start' ? 'sidebar-accent-foreground' : 'sidebar-foreground'), ...(it.foldAt === 'start' ? { bg: c('sidebar-accent') } : {}), ...(it.actionHidden && !pre ? { opacity: 0 } : {}) }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), ...(it.actionHidden && !pre ? { opacity: 1 } : {}) }, focus: { ...(s.focus as object), ...(it.actionHidden && !pre ? { opacity: 1 } : {}) } } as never, children: [{ ...lucideShape(`${id}ai`, 'chevron-right', 2, 2), props: { ...lucideShape('x', 'chevron-right', 0, 0).props, label: 'Toggle' } as never, style: { base: { width: px(16), height: px(16), transition: { what: 'transform', ms: 150, ease: 'smooth' } }, when: [{ state: fold!, is: 'on', decl: { rotate: 90 } }] } as never }] } as Node)
     }
     if (it.plus) {
       const s = btn.style!
-      children.push({ id: `${id}pa`, kind: 'button', name: 'Add', slot: {}, placement: { mode: 'front', from: 'end', x: 4, y: 6 }, props: { label: '' } as never, style: { base: { width: px(20), height: px(20), radius: v.button.radius, color: c('sidebar-foreground'), ...(it.actionHidden ? { opacity: 0 } : {}) }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), ...(it.actionHidden ? { opacity: 1 } : {}) }, focus: { ...(s.focus as object), ...(it.actionHidden ? { opacity: 1 } : {}) } } as never, children: [{ ...lucideShape(`${id}pi`, 'plus', 2, 2), props: { ...lucideShape('x', 'plus', 0, 0).props, label: 'Add' } as never }] } as Node)
+      children.push({ id: `${id}pa`, kind: 'button', name: 'Add', slot: {}, placement: { mode: 'front', from: 'end', x: 4, y: 6 }, props: { label: '' } as never, style: { base: { width: px(20), height: px(20), radius: v.button.radius, color: c('sidebar-foreground'), ...(it.actionHidden && !pre ? { opacity: 0 } : {}) }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), ...(it.actionHidden && !pre ? { opacity: 1 } : {}) }, focus: { ...(s.focus as object), ...(it.actionHidden && !pre ? { opacity: 1 } : {}) } } as never, children: [{ ...lucideShape(`${id}pi`, 'plus', 2, 2), props: { ...lucideShape('x', 'plus', 0, 0).props, label: 'Add' } as never }] } as Node)
     }
     if (it.menu) {
       // the end of the button: `MoreHorizontal ml-auto`, and the menu it opens
@@ -319,6 +319,14 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     const right = it.folds || it.menu || it.action || it.foldBy || it.plus || it.badge ? 32 : v.button.px
     // a row that opens a menu keeps its button's own label and its open fill (`expanded`): a text under a transparent button cannot follow the button's state (gap sidebar-truncate)
     if (!it.menu) ellipsize(v, li, btn, { h: it.size === 'sm' ? 28 : 32, left: pad[3], right, size: it.size === 'sm' ? 12 : 14, weight: it.bold ? 500 : 400, current: it.current, closed: spec.collapsible === 'icon' })
+    // showOnHover: the row's button covers the row, so it draws the action's dots itself, clear at rest and in the accent's text colour while the row is hovered or focused; the action over them takes the pointer
+    if (it.action && !pre && !it.emoji) {
+      const b = btn.style as { base: Record<string, unknown>; focus?: object }
+      const { position: _p, inset: _i, ...base } = b.base
+      const shown = { color: c('sidebar-accent-foreground') }
+      btn.style = { ...b, base: { ...base, width: pct(100), height: px(32), padding: [0, 0, 0, pct(100)], overflow: 'clip' }, hover: shown, focus: { ...b.focus, ...shown } } as never
+      btn.children = [{ ...lucideShape(`${id}rv`, 'ellipsis', 0, 8), placement: { mode: 'behind', from: 'end', x: 6, y: 8 } } as Node]
+    }
     return li
   }
 
@@ -532,7 +540,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
               ...(bar.hClosed ? { when: [{ ...off[0], decl: { height: px(bar.hClosed) } }] } : {}),
               phone: { direction: 'row' },
             } as never,
-            children: [...(bar.end ? [crumbs] : []), ...(spec.collapsible === 'none' ? [] : [wrap('trigw', 'Toggle', desk, false), wrap('mtrigw', 'Open', phone, true)]), ...(bar.crumbs && !bar.end ? [{ id: 'bsep', kind: 'box', name: 'Separator', slot: style === 'new-york' ? {} : { align: 'start' }, style: { base: { width: px(1), height: px(16), bg: c('border'), margin: [style === 'new-york' ? 0 : bar.sepTop ?? 0, 8, 0, 0] } } } as Node, crumbs] : []), ...(bar.after ? [{ id: 'barend', kind: 'row', name: 'Header end', slot: {}, style: { base: { justify: 'end', align: 'center', gap: 8 }, phone: { direction: 'row' } } as never, children: bar.after } as Node] : [])],
+            children: [...(bar.end ? [crumbs] : []), ...(spec.collapsible === 'none' ? [] : [wrap('trigw', 'Toggle', desk, false), wrap('mtrigw', 'Open', phone, true)]), ...(bar.crumbs && !bar.end ? [{ id: 'bsep', kind: 'box', name: 'Separator', slot: style === 'new-york' ? {} : { align: 'start' }, style: { base: { width: px(1), height: px(16), bg: c('border'), margin: [style === 'new-york' ? 0 : bar.sepTop ?? 0, 8, 0, 0] }, ...(bar.hClosed && style !== 'new-york' ? { when: [{ ...off[0], decl: { margin: [(bar.sepTop ?? 0) - (bar.h - bar.hClosed) / 2, 8, 0, 0] } }] } : {}) } } as Node, crumbs] : []), ...(bar.after ? [{ id: 'barend', kind: 'row', name: 'Header end', slot: {}, style: { base: { justify: 'end', align: 'center', gap: 8, margin: [0, 0, 0, 16] }, phone: { direction: 'row' } } as never, children: bar.after } as Node] : [])],
           },
           ...spec.inset,
         ],
@@ -616,7 +624,7 @@ export function sidebarKit(style: StyleName): BlockDef {
   looks.push({ id: 'right', name: 'Right, offcanvas', tree: sidebarTree(style, { variant: 'sidebar', collapsible: 'offcanvas', side: 'right', header: () => [], groups: DEMO, inset: [], id: 'shadcn.sidebar', name: 'Sidebar', guide: '', bar: { h: 48, px: 16, border: false, ml: 0, crumbs: false } }) })
   return {
     id: 'shadcn.sidebar',
-    version: 2,
+    version: 3,
     name: 'Sidebar',
     category: 'navigation',
     guide: `shadcn's sidebar and the page beside it, a trigger that closes it, a phone sheet. Looks: sidebar, floating, inset by offcanvas (default), icon, none (none has no trigger and ignores the variant). Settings: ${settingList([...groupSettings(DEMO), ...frameSettings()])}. ${SHARED_GUIDE} Put content in the inset column.`,

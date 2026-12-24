@@ -139,7 +139,8 @@ export function switchKit(style: StyleName): BlockDef {
     weight: 500,
     input: off,
     ...(v.noBorder ? { borderWidth: 0 } : {}),
-    mark: { color: c('background'), size: v.thumb },
+    // shadcn's thumb is `bg-background` in light (white) and `bg-foreground` in dark while unchecked: one near-white literal is both (a checked layer cannot sit under `dark`)
+    mark: { color: '#fffffff9', size: v.thumb },
     ...(v.xs ? { shadow: xs } : {}),
     transition: { what: v.transition.what, ms: v.transition.ms, ease: 'smooth' },
   }
@@ -147,7 +148,7 @@ export function switchKit(style: StyleName): BlockDef {
     base,
     // shadcn's focus-visible `border-ring` is a 1 px edge in the border's place: drawn as an inset outline, since a border would move the thumb (core's padding comes on top of it; gap switch-focus-edge)
     focus: { ...(v.noBorder ? { outline: { color: c('ring'), width: 1, offset: -1 } } : { input: { border: c('ring') } }), shadow: [ring(v.ring), ...(v.xs ? [xs] : [])] },
-    checked: { input: { bg: c('primary'), ...(v.borderWidth > 1 ? { border: c('primary') } : {}) } },
+    checked: { input: { bg: c('primary'), ...(v.borderWidth > 1 ? { border: c('primary') } : {}) }, mark: { color: c('background') } },
     disabled: { opacity: 0.5 },
   }
   // new-york's switch has no aria-invalid classes: invalid only turns the label destructive there (the Field's data-invalid)
@@ -162,7 +163,7 @@ export function switchKit(style: StyleName): BlockDef {
   const sizeWrite = (w?: number, h?: number) => ({ ...(w ? { '$root.style.base.input.width': w } : {}), ...(h ? { '$root.style.base.input.height': h } : {}) })
   return {
     id: 'shadcn.switch',
-    version: 2,
+    version: 3,
     name: 'Switch',
     category: 'forms',
     guide: `An on/off setting that posts like a tick box: a 32 px track with a sliding thumb, as shadcn draws it. Settings: label, required, posts, disabled, checked (starts on), invalid and size (default, sm). ${TIER} ${TICK}`,

@@ -35,5 +35,5 @@ export const SIDEBAR_MOBILE = 288
 export const sidebarValues: Record<StyleName, SidebarValues> = {
   'new-york': { contentGap: 8, menuGap: 4, label: { px: 8, radius: 8, ring: 2 }, button: { radius: 8, px: 8, ring: 2, iconPad: 8 }, sub: { radius: 8, px: 8, ring: 2 }, floating: { radius: 10, edge: 'border' }, inset: { radius: 14 }, input: 'background', avatar: 10, avatarRing: false, noScrollbar: false },
   nova: { contentGap: 0, menuGap: 0, label: { px: 8, radius: 8, ring: 2 }, button: { radius: 8, px: 8, ring: 2, iconPad: 8 }, sub: { radius: 8, px: 8, ring: 2 }, floating: { radius: 10, edge: 'ring' }, inset: { radius: 14 }, input: 'background', avatar: 10, avatarRing: true, noScrollbar: true },
-  rhea: { contentGap: 8, menuGap: 2, label: { px: 12, radius: 14, ring: 3 }, button: { radius: 14, px: 12, ring: 3, iconPad: 10 }, sub: { radius: 14, px: 12, ring: 3 }, floating: { radius: 18, edge: 'ring' }, inset: { radius: 18 }, input: 'input-50', avatar: 10, avatarRing: true, noScrollbar: true },
+  rhea: { contentGap: 8, menuGap: 2, label: { px: 12, radius: 19.6, ring: 3 }, button: { radius: 19.6, px: 12, ring: 3, iconPad: 10 }, sub: { radius: 19.6, px: 12, ring: 3 }, floating: { radius: 18, edge: 'ring' }, inset: { radius: 18 }, input: 'input-50', avatar: 10, avatarRing: true, noScrollbar: true },
 }

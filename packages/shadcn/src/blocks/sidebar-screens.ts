@@ -132,10 +132,14 @@ export function screenParts(style: StyleName) {
     const first = line(`${pre}${o.id}t1`, 'First line', o.title, o.tight ? 7.25 : 9, { size: 14, lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500 })
     const second = line(`${pre}${o.id}t2`, 'Second line', o.sub, o.tight ? 24.75 : 25, { size: o.small ? 12 : 14, lineHeight: o.small && o.tight ? 16 / 12 : o.tight ? 1.25 : 1, weight: 400 })
     const zero = px(0)
+    // rhea's `lg` button of the footer (the user) is `rounded-xl`, 14 px, where the header's takes the menu button's 19.6 (computed by Chrome on both pages)
+    const radius = style === 'rhea' && o.letters ? 14 : v.button.radius
     b.props = { ...(b.props as object), icon: 'chevron-right', iconOnly: true } as never
-    b.style = { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', padding: 0, radius: (b.style as { base: { radius: unknown } }).base.radius, bg: '#00000000', color: '#00000000' }, focus: (b.style as { focus: unknown }).focus } as never
+    b.style = { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', padding: 0, radius, bg: '#00000000', color: '#00000000' }, focus: (b.style as { focus: unknown }).focus } as never
+    // rhea's closed 32 px button is `overflow-hidden`: it cuts the logo and the avatar to its own corners (the ring is the button's, outside the clip)
+    const clip = { id: `${pre}${o.id}cl`, kind: 'column', name: 'Clip', slot: {}, style: { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', radius, overflow: 'clip' } }, children: [...kids, first, second] } as Node
     // the item: the row the lg button covers, with the sidebar's text colour and the accent fill under the pointer; while an icon sidebar is closed it is the 32 px square (the shapes are the row's: a button that holds shapes is `position: relative`)
-    return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { position: 'relative', width: pct(100), height: px(48), radius: v.button.radius, color: c('sidebar-foreground'), transition: { what: 'size', ms: 150, ease: 'smooth' } }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, ...(o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { width: px(32), height: px(32) } }] } : {}) } as never, children: [...kids, first, second, b] }
+    return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { position: 'relative', width: pct(100), height: px(48), radius, color: c('sidebar-foreground'), transition: { what: 'size', ms: 150, ease: 'smooth' } }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, ...(o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { width: px(32), height: px(32) } }] } : {}) } as never, children: [...(style === 'rhea' && o.kind === 'icon' ? [clip] : [...kids, first, second]), b] }
   }
   return { sp, v, m, panel, lg, clean }
 }
@@ -484,13 +488,13 @@ export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = 
   'shadcn.sidebar-04': { limit: 25000 },
   'shadcn.sidebar-05': { limit: 29000 },
   'shadcn.sidebar-06': { limit: 34000 },
-  'shadcn.sidebar-07': { limit: 41000, tooltips: 45000 },
-  'shadcn.sidebar-08': { limit: 38000 },
+  'shadcn.sidebar-07': { limit: 43000, tooltips: 47000 },
+  'shadcn.sidebar-08': { limit: 40000 },
   'shadcn.sidebar-09': { limit: 37000 },
   'shadcn.sidebar-10': { limit: 48000 },
   'shadcn.sidebar-11': { limit: 33000 },
   'shadcn.sidebar-14': { limit: 22000 },
-  'shadcn.sidebar-16': { limit: 39000 },
+  'shadcn.sidebar-16': { limit: 41000 },
 }
 export const limitSentence = (id: string) => {
   const l = CSS_LIMITS[id]
@@ -503,8 +507,8 @@ export function screen(style: StyleName, spec: Spec, what: string, tail: string,
   const guide = `${what} Settings: ${settingList(settings)}. ${SHARED_GUIDE} ${tail}`.trim()
   return {
     id: spec.id,
-    // 2: the rows end a long name in an ellipsis (a text under a transparent button), the settings of a row's words are functions (sidebar-09, -11 and -16 are new: 1)
-    version: ['shadcn.sidebar-09', 'shadcn.sidebar-11', 'shadcn.sidebar-16'].includes(spec.id) ? 1 : 2,
+    // one more than at the review fixes of 2026-12-23 (rhea's corners in every screen); sidebar-09, -11 and -16 are a version behind the older screens
+    version: ['shadcn.sidebar-09', 'shadcn.sidebar-11', 'shadcn.sidebar-16'].includes(spec.id) ? 2 : 3,
     name: spec.name,
     category: 'screens',
     guide,

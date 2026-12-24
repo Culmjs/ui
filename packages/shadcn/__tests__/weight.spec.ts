@@ -365,7 +365,7 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.native-select': 4721,
   'shadcn.checkbox': 5943,
   'shadcn.radio-group': 5343,
-  'shadcn.switch': 5295,
+  'shadcn.switch': 5350,
   'shadcn.slider': 4358,
   'shadcn.carousel': 8329,
   'shadcn.toast': 7828,
@@ -433,7 +433,7 @@ test('css bytes per page: each screen alone, in each style, is pinned and under 
 // 59,040 B after the drawn tick controls (W2 t1: +4,968 over 54,097: the checkbox, radio group and switch draw their own control; alone they are +2,641, +1,954 and +1,968)
 // 58,885 B with both merged (t1 +4,968 and e3 -180 over 54,097)
 // 52,496 B on core beta10 25052801 (-6,389: shared selector lists).
-const ALL_BLOCKS_PAGE = 51791
+const ALL_BLOCKS_PAGE = 51847
 test('css bytes per page: one page holding every block is over the ceiling, pinned at its measured size', (t) => {
   // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -447,7 +447,7 @@ test('css bytes per page: one page holding every block is over the ceiling, pinn
   assert.equal(bytes, ALL_BLOCKS_PAGE)
   assert.ok(bytes > CEILING)
 })
-test.todo('gap page-css-ceiling: one page holding every block is 51791 B, 35791 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: one page holding every block is 51847 B, 35847 over core\'s 16,000 B per-page css ceiling')
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).

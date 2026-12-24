@@ -124,7 +124,7 @@ export function sidebar09Kit(style: StyleName): BlockDef {
     guide: '',
     state: [{ name: 'folder', values: FOLDERS.map(([f]) => key(f)), initial: 'inbox' }],
     columns: { rail: 49, second },
-    bar: { h: 61, px: 16, border: true, ml: -4, crumbs: true, sticky: true, names: ['All Inboxes', 'Inbox'], sepTop: 14 },
+    bar: { h: 61, px: 16, border: true, ml: -4, crumbs: true, sticky: true, names: ['All Inboxes', 'Inbox'], sepTop: 16 },
     header: (pre) => [brand(pre)],
     groups: [{ key: 'folders', items: [], rows: nav, flat: true }],
     footer: (pre) => [user(pre), userMenu(pre)],

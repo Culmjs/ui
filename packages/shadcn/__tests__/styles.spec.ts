@@ -59,11 +59,13 @@ for (const s of STYLES) {
 // is the same setting in another. A `choose` has the same option keys; what an option writes is the style's own.
 // The one exception: a node a style adds because its markup has an element New York's does not (the avatar's `after:` ring, which the message and the group draw too; Base's AlertAction). New York's tree must not change, so these ids (and the settings that show them)
 // exist only in the styles named here, listed per block and per style; every other id and setting path is still the same everywhere. The list is held to what the exception means (the tests after the shape rule).
-const STYLE_ONLY: Record<string, Partial<Record<StyleName, { ids: string[]; settings?: string[]; some?: string[] }>>> = {
+const STYLE_ONLY: Record<string, Partial<Record<StyleName, { ids: string[]; settings?: string[]; some?: string[]; wrapper?: boolean }>>> = {
   'shadcn.avatar': { nova: { ids: ['ring'] }, rhea: { ids: ['ring'] } },
   'shadcn.avatar-group': { nova: { ids: ['r1', 'r2', 'r3'] }, rhea: { ids: ['r1', 'r2', 'r3'] } },
   // ring2 is the second message of the group look only (avatar2 is there in New York too)
   'shadcn.message': { nova: { ids: ['ring', 'ring2'], some: ['ring2'] }, rhea: { ids: ['ring', 'ring2'], some: ['ring2'] } },
+  // rhea's closed lg buttons clip their logo and avatar in a box of their own; what is in it is New York's (`wrapper`)
+  'shadcn.sidebar-07': { rhea: { ids: ['teamcl', 'usercl', 'mteamcl', 'musercl'], wrapper: true } },
   'shadcn.alert': { nova: { ids: ['action', 'actionbutton'], settings: ['showAction', 'actionLabel'] }, rhea: { ids: ['action', 'actionbutton'], settings: ['showAction', 'actionLabel'] } },
 }
 const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]
@@ -96,7 +98,7 @@ const nodeOf = (path: string) => path.split('.')[0]
 const writtenIds = (st: NonNullable<BlockDef['settings']>[number]): string[] =>
   (st.actions ?? []).flatMap((a) => (a.do === 'choose' ? Object.values(a.options).flatMap((o) => Object.keys(o.write ?? {}).map((x) => nodeOf(x))) : a.do === 'show' ? ([a.nodes].flat() as string[]) : 'path' in a ? ([a.path].flat() as string[]).map((x) => nodeOf(x)) : []))
 for (const [id, byStyle] of Object.entries(STYLE_ONLY))
-  for (const [s, only] of Object.entries(byStyle) as [StyleName, { ids: string[]; settings?: string[]; some?: string[] }][])
+  for (const [s, only] of Object.entries(byStyle) as [StyleName, { ids: string[]; settings?: string[]; some?: string[]; wrapper?: boolean }][])
     test(`${id}: the style-only nodes of ${s} are leaves of the exception, in every look, and absent from New York`, () => {
       const here = makePlugin(s).blocks!.find((b) => b.id === id)!
       const ny = makePlugin('new-york').blocks!.find((b) => b.id === id)!
@@ -105,7 +107,7 @@ for (const [id, byStyle] of Object.entries(STYLE_ONLY))
         const all = ids(l.tree)
         for (const i of only.ids.filter((x) => !only.some?.includes(x))) assert.ok(all.includes(i), `${id} ${l.id} in ${s} lacks ${i}`)
         const hold = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(hold)]
-        for (const n of hold(l.tree).filter((x) => only.ids.includes(x.id))) for (const k of (n.children ?? []).flatMap(ids)) assert.ok(only.ids.includes(k), `${id} ${l.id}: ${k} is under style-only ${n.id} and is not listed`)
+        for (const n of hold(l.tree).filter((x) => !only.wrapper && only.ids.includes(x.id))) for (const k of (n.children ?? []).flatMap(ids)) assert.ok(only.ids.includes(k), `${id} ${l.id}: ${k} is under style-only ${n.id} and is not listed`)
       }
       for (const i of only.some ?? []) assert.ok(here.looks.some((l) => ids(l.tree).includes(i)), `${id} in ${s}: no look holds ${i}`)
       for (const st of here.settings ?? []) {

@@ -60,38 +60,38 @@ const onNewSite = (style: StyleName, id: string, look = 'default') => {
 
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
-  'shadcn.sidebar-09': [27467, 28200, 28044],
-  'shadcn.sidebar-16': [30280, 30960, 30702],
-  'shadcn.sidebar-13': [10252, 10809, 11474],
-  'shadcn.sidebar-10': [38130, 39268, 38553],
-  'shadcn.sidebar-11': [24796, 24739, 25198],
-  'shadcn.sidebar-14': [13955, 14197, 14275],
-  'shadcn.sidebar-04': [16046, 16304, 16379],
-  'shadcn.sidebar-08': [29231, 29759, 29835],
-  'shadcn.sidebar-06': [25490, 26042, 26163],
-  'shadcn.sidebar-05': [20610, 20859, 20632],
-  'shadcn.sidebar': [10935, 11286, 11297],
-  'shadcn.sidebar-01': [21178, 21583, 21284],
-  'shadcn.sidebar-02': [22468, 22939, 22638],
-  'shadcn.sidebar-03': [15985, 16247, 16322],
-  'shadcn.sidebar-07': [31694, 32180, 32464],
+  'shadcn.sidebar-09': [27522, 28255, 28099],
+  'shadcn.sidebar-16': [31346, 32026, 32349],
+  'shadcn.sidebar-13': [10252, 10809, 11476],
+  'shadcn.sidebar-10': [38731, 39869, 39178],
+  'shadcn.sidebar-11': [24796, 24739, 25228],
+  'shadcn.sidebar-14': [13955, 14197, 14285],
+  'shadcn.sidebar-04': [16046, 16304, 16389],
+  'shadcn.sidebar-08': [30302, 30830, 31487],
+  'shadcn.sidebar-06': [25490, 26042, 26169],
+  'shadcn.sidebar-05': [20610, 20859, 20642],
+  'shadcn.sidebar': [10935, 11286, 11303],
+  'shadcn.sidebar-01': [21178, 21583, 21294],
+  'shadcn.sidebar-02': [22468, 22939, 22648],
+  'shadcn.sidebar-03': [15985, 16247, 16332],
+  'shadcn.sidebar-07': [32761, 33338, 34545],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
   'shadcn.sidebar-09': { elements: 300, depth: 11 },
-  'shadcn.sidebar-16': { elements: 651, depth: 11 },
+  'shadcn.sidebar-16': { elements: 657, depth: 11 },
   'shadcn.sidebar-13': { elements: 87, depth: 10 },
   'shadcn.sidebar-10': { elements: 1430, depth: 11 },
   'shadcn.sidebar-11': { elements: 598, depth: 9 },
   'shadcn.sidebar-14': { elements: 441, depth: 11 },
   'shadcn.sidebar-04': { elements: 463, depth: 11 },
-  'shadcn.sidebar-08': { elements: 644, depth: 11 },
+  'shadcn.sidebar-08': { elements: 650, depth: 11 },
   'shadcn.sidebar-06': { elements: 242, depth: 11 },
   'shadcn.sidebar-05': { elements: 526, depth: 11 },
   'shadcn.sidebar': { elements: 113, depth: 9 },
   'shadcn.sidebar-01': { elements: 436, depth: 9 },
   'shadcn.sidebar-02': { elements: 493, depth: 9 },
   'shadcn.sidebar-03': { elements: 464, depth: 11 },
-  'shadcn.sidebar-07': { elements: 664, depth: 11 },
+  'shadcn.sidebar-07': { elements: 670, depth: 11 },
 }
 
 test('sidebar weight: css bytes per page are pinned (a bare page; what needs a higher limit on a new site is below)', (t) => {
@@ -104,8 +104,8 @@ test('sidebar weight: elements and nesting depth are pinned, depth within core\'
   const got = Object.fromEntries(Object.keys(SHAPE).map((id) => [id, measure('new-york', id)]))
   assert.deepEqual(Object.fromEntries(Object.entries(got).map(([id, m]) => [id, { elements: m.elements, depth: m.depth }])), SHAPE)
   for (const m of Object.values(got)) assert.ok(m.depth <= DEPTH && m.elements < 2000)
-  // nova and rhea draw Base's avatar circle: one more mark in each of the four avatars of sidebar-07 (two in the page, two in the phone sheet)
-  for (const s of ['nova', 'rhea'] as const) for (const id of Object.keys(SHAPE)) assert.deepEqual({ elements: measure(s, id).elements, depth: measure(s, id).depth }, { ...SHAPE[id], elements: SHAPE[id].elements + (id === 'shadcn.sidebar-07' || id === 'shadcn.sidebar-08' || id === 'shadcn.sidebar-16' || id === 'shadcn.sidebar-09' ? 4 : 0) })
+  // nova and rhea draw Base's avatar circle: one more mark in each of the four avatars of sidebar-07 (two in the page, two in the phone sheet); rhea's sidebar-07 also boxes its four closed lg buttons' shapes to clip them
+  for (const s of ['nova', 'rhea'] as const) for (const id of Object.keys(SHAPE)) assert.deepEqual({ elements: measure(s, id).elements, depth: measure(s, id).depth }, { ...SHAPE[id], elements: SHAPE[id].elements + (id === 'shadcn.sidebar-07' || id === 'shadcn.sidebar-08' || id === 'shadcn.sidebar-16' || id === 'shadcn.sidebar-09' ? 4 : 0) + (s === 'rhea' && id === 'shadcn.sidebar-07' ? 4 : 0) })
 })
 
 test('sidebar weight: the tooltips look of sidebar-07 costs about 2.8 KB a tooltip', (t) => {

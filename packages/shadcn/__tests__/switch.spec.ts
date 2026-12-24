@@ -26,7 +26,8 @@ test('the default is core\'s switch: a track of its own style, 16 px so that 2em
   const b = n.style!.base!
   assert.deepEqual([b.size, b.lineHeight, b.weight], [16, 1, 500])
   assert.deepEqual(b.input, { bg: c('input'), border: '#00000000', radius: 999 })
-  assert.deepEqual(b.mark, { color: c('background'), size: 16 })
+  assert.deepEqual(b.mark, { color: '#fffffff9', size: 16 })
+  assert.deepEqual(n.style!.checked!.mark, { color: c('background') })
   assert.deepEqual(n.style!.checked!.input, { bg: c('primary') })
 })
 
