@@ -49,7 +49,7 @@ export const probe = (scope?: string) => `(() => {
     const v = visibleRect(el, r); if (v.w < 2 || v.h < 2 || v.l + v.w < 0 || v.t + v.h < 0 || v.l >= innerWidth) continue
     const cs = getComputedStyle(el)
     const svg = el instanceof SVGElement
-    out.push({ kind: 'text', key, rx: Math.round((r.left - rb.left) * 10) / 10, ry: Math.round((r.top - rb.top) * 10) / 10, cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), color: rgba(svg ? cs.fill : cs.color, o), size: parseFloat(cs.fontSize), weight: cs.fontWeight, lh: svg ? 'svg' : lh(cs) })
+    out.push({ kind: 'text', key, rx: Math.round((r.left - rb.left) * 10) / 10, ry: Math.round((r.top - rb.top) * 10) / 10, cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), color: rgba(svg ? cs.fill : cs.color, o), size: parseFloat(cs.fontSize), weight: cs.fontWeight, lh: svg ? 'svg' : lh(cs), vw: Math.round(v.w) })
   }
   for (const i of ROOT.querySelectorAll('input[placeholder], textarea[placeholder]')) {
     if (!shown(i)) continue
@@ -72,7 +72,7 @@ export const probe = (scope?: string) => `(() => {
   return out
 })()`
 
-type Item = { kind: 'text' | 'placeholder' | 'icon'; key: string; cx?: number; cy?: number; rx?: number; ry?: number; color: number[]; size: number; weight: string; lh: number | string }
+type Item = { kind: 'text' | 'placeholder' | 'icon'; key: string; cx?: number; cy?: number; rx?: number; ry?: number; color: number[]; size: number; weight: string; lh: number | string; vw?: number }
 
 /** Pair the two lists (kind, key, occurrence) and say what differs. A reference item the page does not draw is a fault; the kit's own extras (its shapes, an icon the reference draws with another path) are not. */
 export function diff(ref: Item[], got: Item[], o: { positions?: boolean } = {}): string[] {
@@ -106,6 +106,8 @@ export function diff(ref: Item[], got: Item[], o: { positions?: boolean } = {}):
     // inside a menu: where it is in the panel (an icon is paired by place, so its position can only be checked against its neighbour's: the nearest within 14 px is the one)
     if (o.positions && r.kind !== 'icon' && (Math.abs(r.rx! - c.rx!) > 1.5 || Math.abs(r.ry! - c.ry!) > 1.5)) out.push(`${name}: at ${c.rx},${c.ry} for ${r.rx},${r.ry}`)
     if (o.positions && r.kind === 'icon' && (Math.abs(r.rx! - c.rx!) > 1.5 || Math.abs(r.ry! - c.ry!) > 1.5)) out.push(`${name}: at ${c.rx},${c.ry} for ${r.rx},${r.ry}`)
+    // a text the kit cuts off shows less of itself than shadcn's (a text's look alone does not see it: mail subjects cut to 40 px passed)
+    if (r.kind === 'text' && c.vw! < r.vw! * 0.75) out.push(`${name}: cut, ${c.vw} px shown for ${r.vw}`)
     if (Math.abs(r.size - c.size) > 0.5) out.push(`${name}: ${names[0]} ${c.size} for ${r.size}`)
     if (r.kind === 'icon' ? Math.abs(+r.weight - +c.weight) > 0.15 : String(r.weight) !== String(c.weight)) out.push(`${name}: ${names[1]} ${c.weight} for ${r.weight}`)
     if (r.lh === 'svg' || c.lh === 'svg') { /* an svg text has no line box */ } else if (typeof r.lh === 'number' && typeof c.lh === 'number' ? Math.abs(r.lh - c.lh) > 0.5 : r.lh !== c.lh) out.push(`${name}: ${names[2]} ${c.lh} for ${r.lh}`)
@@ -148,6 +150,9 @@ function harness(style: StyleName) {
   }
   return { html, open, read }
 }
+
+/** sidebar-10's long names end their ellipsis at a word, so less of them is shown than shadcn's cut at a letter (gap sidebar-truncate): which ones depends on the style's row padding. */
+export const longNames = (...names: string[]) => ['light', 'dark'].flatMap((s) => names.map((n) => `sidebar-10 open ${s}: text "${n}": cut,`))
 
 /** `known`: a difference that is understood and stated (a gap), as `<block> <state> <scheme>: <message>` prefixes; each must still occur, so the list only goes down. */
 export function sidebarText(style: StyleName, blocks: string[], known: string[] = []) {

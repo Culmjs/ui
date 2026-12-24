@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url'
 import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import { buildReference, openPage, type Page } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
+import { MAILS } from '../src/blocks/sidebar-09.ts'
 import type { StyleName } from '../src/styles/index.ts'
 
 // The behaviour of the sidebar with a real mouse and keyboard, in a style: the trigger, the 200 ms width motion (proved part-way, duration and easing asserted), the three collapsible kinds, the phone's sheet (focus, Escape, backdrop), the keyboard, the menus, the folding groups, and the tooltips of a closed icon sidebar.
@@ -220,6 +221,75 @@ export function sidebarBehaviour(style: StyleName) {
     })
   })
 
+  test(`${style} the project rows of 07, 08 and 16: the dots are clear at rest and drawn while the row is hovered or focused (shadcn's showOnHover)`, { timeout: 240_000 }, async () => {
+    for (const block of ['shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-16']) {
+      await withPage(html(block), 1280, async (p) => {
+        const ACT = 'aside button[commandfor$=".g1i0pm"]'
+        const ROW = `document.querySelector('${ACT}').parentElement`
+        const read = () => p.eval<[string, string]>(`(() => { const b = ${ROW}.querySelector(':scope > a, :scope > button'); const s = b.querySelector('svg'); return [getComputedStyle(s).color, getComputedStyle(document.querySelector('${ACT}')).opacity] })()`)
+        const rest = await read()
+        assert.deepEqual(rest, ['rgba(0, 0, 0, 0)', '0'], `${block} at rest`)
+        const row = await p.eval<{ x: number; y: number }>(`(() => { const b = ${ROW}.getBoundingClientRect(); return { x: b.left + 80, y: b.top + b.height / 2 } })()`)
+        await p.hover(row.x, row.y)
+        await wait(300)
+        const hovered = await read()
+        assert.notEqual(hovered[0], 'rgba(0, 0, 0, 0)', `${block}: the row is hovered`)
+        assert.equal(hovered[1], '0', 'the action itself is not hovered')
+        const c = await centre(p, ACT)
+        await p.hover(c.x, c.y)
+        await wait(300)
+        assert.equal((await read())[1], '1', `${block}: the action is hovered`)
+        await p.hover(900, 600)
+        await p.eval(`${ROW}.querySelector(':scope > a, :scope > button').focus({ focusVisible: true })`)
+        await wait(300)
+        assert.notEqual((await read())[0], 'rgba(0, 0, 0, 0)', `${block}: the row is focused`)
+      })
+    }
+  })
+
+  test(`${style} gap sidebar-switch-track-dark: the dark unchecked track of 09's switch is lighter than shadcn's input/80 (new-york, nova)`, { timeout: 120_000, skip: style === 'rhea' && 'rhea has no dark track class' }, async () => {
+    const alpha = async (page: string, sel: string) => {
+      let a = 0
+      await withPage(page, 1280, async (p) => {
+        await p.setScheme('dark')
+        await wait(500)
+        a = await p.eval<number>(`(() => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = getComputedStyle(document.querySelector('${sel}')).backgroundColor; x.fillRect(0, 0, 1, 1); return x.getImageData(0, 0, 1, 1).data[3] })()`)
+      })
+      return a
+    }
+    const kit = await alpha(html('shadcn.sidebar-09'), 'aside input[type="checkbox"]')
+    const ref = await alpha(await refPage('sidebar-09'), '[data-slot="switch"]')
+    assert.ok(kit > ref + 3, `the track still differs: ${kit} against ${ref}`)
+  })
+
+  test(`${style} gap sidebar-rail-half: the outer half of 08's rail lies under the inset card and takes no click (shadcn's does)`, { timeout: 120_000 }, async () => {
+    const hit = async (page: string, expr: string) => {
+      let r = false
+      await withPage(page, 1280, async (p) => { r = await p.eval<boolean>(expr) })
+      return r
+    }
+    assert.equal(await hit(await refPage('sidebar-08'), `!!document.elementFromPoint(259, 400)?.closest('[data-sidebar="rail"]')`), true, "shadcn's rail answers at x 259")
+    assert.equal(await hit(html('shadcn.sidebar-08'), `document.elementFromPoint(252, 400)?.closest('button[data-s-on="click:toggle:shown"]') != null`), true, "the kit's rail answers on the sidebar's side")
+    assert.equal(await hit(html('shadcn.sidebar-08'), `document.elementFromPoint(259, 400)?.closest('button[data-s-on="click:toggle:shown"]') != null`), false, 'the other half is covered')
+  })
+
+  test(`${style} gap sidebar-rtl-ends: right to left, the kit puts a row's action at the row's left edge and shadcn keeps it at the right`, { timeout: 120_000 }, async () => {
+    // where the first project row's action sits between the sidebar's edges: 0 the left, 1 the right
+    const place = async (page: string, action: string, side: string) => {
+      let r = 0
+      await withPage(page, 1280, async (p) => {
+        await p.eval(`(() => { document.documentElement.dir = 'rtl'; return true })()`)
+        await wait(400)
+        r = await p.eval<number>(`(() => { const a = document.querySelector('${action}').getBoundingClientRect(); const s = document.querySelector('${side}').getBoundingClientRect(); return (a.left + a.width / 2 - s.left) / s.width })()`)
+      })
+      return r
+    }
+    const ref = await place(await refPage('sidebar-07'), '[data-sidebar="menu-action"]', '[data-sidebar="sidebar"]')
+    const kit = await place(html('shadcn.sidebar-07'), 'aside button[commandfor$=".g1i0pm"]', 'aside')
+    assert.ok(ref > 0.7, `shadcn's action stays at the right: ${ref}`)
+    assert.ok(kit < 0.3, `the kit's action is at the left: ${kit}`)
+  })
+
   /** Every visible text of the sidebar, as a list of what is wrong with it: clipped by an ancestor's overflow, or covered by something that is not in its own row. */
   const TEXT_FAULTS = `(() => {
     const out = []
@@ -249,7 +319,7 @@ export function sidebarBehaviour(style: StyleName) {
       }
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
       const scope = el.closest('li, [role="menuitem"]') ?? el.parentElement
-      if (hit && !scope.contains(hit) && !hit.contains(el)) out.push('covered: ' + t + ' by ' + hit.tagName + '.' + hit.className)
+      if (hit && !scope.contains(hit) && !hit.contains(el)) out.push('covered: ' + t + ' by ' + hit.tagName + '.' + hit.className + ' from ' + el.tagName)
     }
     return out
   })()`
@@ -260,8 +330,11 @@ export function sidebarBehaviour(style: StyleName) {
       await withPage(html(block), 1280, async (p) => {
         // sidebar-10's long page names are clipped at the button's edge where shadcn draws an ellipsis (gap sidebar-truncate): those, and only those, are allowed
         // sidebar-09's rail hides its buttons' names past the 32 px square, and the switch's own words are cut off beside it (both as shadcn draws them, or does not)
-        const rail = /^(clipped|covered): (Acme Inc|Inbox|Drafts|Sent|Junk|Trash|shadcn) by (\S+ 40,|P\.c|DIV\.c|A\.c|SPAN\.c)|^clipped: Unreads by (LABEL|DIV|ASIDE) 343,|^covered: Unreads by |^clipped: [^ ].* by SPAN 65,/
-        const got = (await p.eval<string[]>(faults('aside'))).filter((f) => !(block === 'shadcn.sidebar-10' && /^clipped: [^ ].{22,} by /.test(f)) && !(block === 'shadcn.sidebar-09' && rail.test(f)))
+        const rail = /^(clipped|covered): (Acme Inc|Inbox|Drafts|Sent|Junk|Trash|shadcn) by (\S+ 40,|P\.c|DIV\.c|A\.c|SPAN\.c)|^clipped: Unreads by (LABEL|DIV|ASIDE) 343,/
+        // the teasers are cut after two lines (`line-clamp-2`), as shadcn's; the switch's own words are cut beside it and lie under the words drawn before it
+        const teaser = (f: string) => { const m = /^clipped: (.*) by SPAN 65,/.exec(f); return !!m && MAILS.some(([, , , t]) => t.split('\n').includes(m[1])) }
+        const unreads = (f: string) => /^covered: Unreads by .* from LABEL$/.test(f)
+        const got = (await p.eval<string[]>(faults('aside'))).filter((f) => !(block === 'shadcn.sidebar-10' && /^clipped: [^ ].{22,} by /.test(f)) && !(block === 'shadcn.sidebar-09' && (rail.test(f) || teaser(f) || unreads(f))))
         assert.deepEqual(got, [], `${block} at 1280`)
       })
       await withPage(html(block), 390, async (p) => {
@@ -528,7 +601,9 @@ export function sidebarBehaviour(style: StyleName) {
       await click(p, 'button[commandfor="w-x1.sheet"]')
       await wait(900)
       const B = 'button[commandfor="w-x1.mg0i0pm"]'
-      await p.eval(`document.querySelector('${B}').style.opacity = 1`)
+      // a phone has no hover: shadcn's `md:opacity-0` leaves every action, chevron and plus drawn in the sheet
+      const faded = await p.eval<string[]>(`[...document.querySelectorAll('dialog li button')].filter((b) => getComputedStyle(b).opacity !== '1').map((b) => b.id || b.textContent)`)
+      assert.deepEqual(faded, [])
       await click(p, B)
       await wait(700)
       const g = await p.eval<{ gap: number; end: number }>(`(() => { const m = document.getElementById('w-x1.mg0i0pm').getBoundingClientRect(); const b = document.querySelector('${B}').getBoundingClientRect(); return { gap: Math.min(Math.abs(m.top - b.bottom), Math.abs(b.top - m.bottom)), end: Math.round(m.right - b.right) } })()`)
