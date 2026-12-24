@@ -45,8 +45,10 @@ export function sidebar10Kit(style: StyleName): BlockDef {
   ]
   const header = (pre: string): Node[] => {
     const tb = sp.button({ id: `${pre}teamb`, label: 'Acme Inc', bold: true, kind: 'offcanvas', opens: `${pre}tmenu` })
-    tb.style = { ...tb.style, base: { ...tb.style!.base, width: 'fit', padding: [0, 6 + 16 + 8, 0, 6 + 20 + 8] } } as never
-    tb.children = [...logo20(`${pre}teamlg`), { ...lucideShape(`${pre}teamcv`, 'chevron-down', 0, 8), placement: { mode: 'behind', from: 'end', x: 6, y: 8 }, style: { base: { width: px(16), height: px(16), opacity: 0.5 } } } as Node]
+    // the button's end padding is 10 px in rhea; the chevron sits at it
+    const end = style === 'rhea' ? 10 : 6
+    tb.style = { ...tb.style, base: { ...tb.style!.base, width: 'fit', padding: [0, end + 16 + 8, 0, 6 + 20 + 8] } } as never
+    tb.children = [...logo20(`${pre}teamlg`), { ...lucideShape(`${pre}teamcv`, 'chevron-down', 0, 8), placement: { mode: 'behind', from: 'end', x: end, y: 8 }, style: { base: { width: px(16), height: px(16), opacity: 0.5 } } } as Node]
     tb.children.push(p.panel(`${pre}tmenu`, [{ t: 'label', text: 'Teams', muted: true }, ...teams.map(([n, i], k) => ({ t: 'item', text: n, box: i, shortcut: `⌘${k + 1}` }) as Row), { t: 'sep' }, { t: 'item', text: 'Add team', box: 'plus', boxSize: 16, strong: true } as Row], { side: 'bottom', align: 'start', width: 256, offset: 4, radius: 10 }))
     const main: Node[] = MAIN10.map(([t, icon], i) => plain({ id: `${pre}mn${i}`, kind: 'column', name: t, slot: {}, style: { base: {} }, children: [sp.button({ id: `${pre}mn${i}b`, label: t, icon, link: true, current: t === 'Home', kind: 'offcanvas' })] } as Node))
     return [
