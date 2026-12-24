@@ -3,11 +3,11 @@ import { pinTable, switchSuite } from './exact-tick.ts'
 // As nova's, plus rhea's border-2 and the thumb's shadow-sm.
 switchSuite('rhea', {
   gap: pinTable({
-    'unchecked': { 'rest': { light: 103, dark: 246 }, 'hover': { light: 103, dark: 246 }, 'focus-visible': { light: 195, dark: 358 } },
+    'unchecked': { 'rest': { light: 99, dark: 32 }, 'hover': { light: 99, dark: 32 }, 'focus-visible': { light: 191, dark: 144 } },
     'checked': { 'rest': { light: 91, dark: 332 }, 'hover': { light: 91, dark: 332 }, 'focus-visible': { light: 93, dark: 332 } },
-    'disabled': { 'rest': { light: 56, dark: 221 } },
-    'aria-invalid': { 'rest': { light: 202, dark: 338 }, 'hover': { light: 202, dark: 338 }, 'focus-visible': { light: 202, dark: 350 } },
-    'size sm': { 'rest': { light: 75, dark: 144 }, 'hover': { light: 75, dark: 144 }, 'focus-visible': { light: 142, dark: 237 } },
+    'disabled': { 'rest': { light: 53 } },
+    'aria-invalid': { 'rest': { light: 198, dark: 140 }, 'hover': { light: 198, dark: 140 }, 'focus-visible': { light: 198, dark: 144 } },
+    'size sm': { 'rest': { light: 70, dark: 29 }, 'hover': { light: 70, dark: 29 }, 'focus-visible': { light: 137, dark: 122 } },
     'size sm checked': { 'rest': { light: 65, dark: 211 }, 'hover': { light: 65, dark: 211 }, 'focus-visible': { light: 62, dark: 210 } },
   }),
   todos: [

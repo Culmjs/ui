@@ -3,11 +3,11 @@ import { pinTable, switchSuite } from './exact-tick.ts'
 // The rest cells are exact in light; what remains is the focus-visible edge, drawn as an outline (switch-focus-edge) and, in dark, the checked thumb's colour (switch-thumb-dark, dark-after-state). The pins are the largest over the widths and runs; the numbers do not move with the width.
 switchSuite('new-york', {
   gap: pinTable({
-    'unchecked': { 'focus-visible': { light: 57, dark: 475 }, 'rest': { dark: 501 }, 'hover': { dark: 501 } },
+    'unchecked': { 'focus-visible': { light: 57, dark: 295 }, 'rest': { dark: 313 }, 'hover': { dark: 313 } },
     'checked': { 'focus-visible': { light: 91, dark: 290 }, 'rest': { dark: 218 }, 'hover': { dark: 218 } },
-    'disabled': { 'rest': { dark: 479 } },
-    'aria-invalid': { 'focus-visible': { light: 54, dark: 512 }, 'rest': { dark: 523 }, 'hover': { dark: 523 } },
-    'size sm': { 'focus-visible': { light: 46, dark: 278 }, 'rest': { dark: 294 }, 'hover': { dark: 294 } },
+    'disabled': { 'rest': { dark: 271 } },
+    'aria-invalid': { 'focus-visible': { light: 54, dark: 329 }, 'rest': { dark: 334 }, 'hover': { dark: 334 } },
+    'size sm': { 'focus-visible': { light: 46, dark: 181 }, 'rest': { dark: 187 }, 'hover': { dark: 187 } },
     'size sm checked': { 'focus-visible': { light: 72, dark: 174 }, 'rest': { dark: 120 }, 'hover': { dark: 120 } },
   }),
   todos: [

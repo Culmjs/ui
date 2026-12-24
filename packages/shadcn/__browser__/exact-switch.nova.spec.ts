@@ -3,11 +3,11 @@ import { pinTable, switchSuite } from './exact-tick.ts'
 // As new-york's (the focus edge and the dark thumb), plus the invalid cell's ring (which draws the 1 px border) and the Nova track.
 switchSuite('nova', {
   gap: pinTable({
-    'unchecked': { 'focus-visible': { light: 55, dark: 475 }, 'rest': { dark: 503 }, 'hover': { dark: 503 } },
+    'unchecked': { 'focus-visible': { light: 55, dark: 295 }, 'rest': { dark: 315 }, 'hover': { dark: 315 } },
     'checked': { 'focus-visible': { light: 91, dark: 290 }, 'rest': { dark: 218 }, 'hover': { dark: 218 } },
-    'disabled': { 'rest': { dark: 479 } },
-    'aria-invalid': { 'rest': { light: 73, dark: 504 }, 'hover': { light: 73, dark: 504 }, 'focus-visible': { light: 149, dark: 535 } },
-    'size sm': { 'focus-visible': { light: 44, dark: 278 }, 'rest': { dark: 294 }, 'hover': { dark: 294 } },
+    'disabled': { 'rest': { dark: 271 } },
+    'aria-invalid': { 'rest': { light: 73, dark: 355 }, 'hover': { light: 73, dark: 355 }, 'focus-visible': { light: 149, dark: 386 } },
+    'size sm': { 'focus-visible': { light: 44, dark: 181 }, 'rest': { dark: 187 }, 'hover': { dark: 187 } },
     'size sm checked': { 'focus-visible': { light: 72, dark: 174 }, 'rest': { dark: 120 }, 'hover': { dark: 120 } },
   }),
   todos: [
