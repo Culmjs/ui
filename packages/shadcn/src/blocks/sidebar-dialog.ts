@@ -80,7 +80,7 @@ export function sidebar13Kit(style: StyleName): BlockDef {
         kind: 'column',
         name: 'Content',
         slot: { grow: 1 },
-        // (the scrollbar is a classic one: in dark it stays light where the reference's theme sets `color-scheme: dark`, gap sidebar-dark-scrollbar)
+        // (the scrollbar is a classic one: it stays light when the page turns dark while the dialog is open, gap sidebar-dark-scrollbar)
         style: { base: { padding: [0, 16, 16, 16], gap: 16, minHeight: px(0), overflow: 'scroll-y' } },
         children: Array.from({ length: 10 }, (_, i) => ({ id: `r${i}`, kind: 'box', name: 'Row', slot: {}, style: { base: { width: 'fill', maxWidth: px(768), aspect: 16 / 9, radius: 14, bg: c('muted-50') } } }) as Node),
       },

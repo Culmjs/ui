@@ -20,8 +20,10 @@ export function sidebar13Suite(style: StyleName, o: { pins?: Pins; cause?: strin
   let open: string
   let page: string
   before(async () => {
-    closed = await refPage(style, 'sidebar-13')
-    open = await refPage(style, 'sidebar-13-open')
+    // all three pages with the scrollbar hidden: after the gate's switch to dark a classic one stays light in the kit (gap sidebar-dark-scrollbar, asserted in sidebar-behaviour), 6 thousand pixels that hid other faults
+    const bare = (h: string) => h.replace('</head>', '<style>*{scrollbar-width:none!important}</style></head>')
+    closed = bare(await refPage(style, 'sidebar-13'))
+    open = bare(await refPage(style, 'sidebar-13-open'))
     const site = emptySite('Ada', look)
     site.pages[0].root.style = { base: { padding: 0, gap: 0 } }
     const r = insertBlock(registry, 'shadcn.sidebar-13', 'default', 'x1')
@@ -29,7 +31,7 @@ export function sidebar13Suite(style: StyleName, o: { pins?: Pins; cause?: strin
     site.pages[0].root.children = [r.root]
     const compiled = compilePage(site, 'home', { registry })
     assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
-    page = compiled.html
+    page = bare(compiled.html)
   })
   const fails = (label: string, cells: Cell[]) =>
     cells.flatMap((c) => {

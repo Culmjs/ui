@@ -225,7 +225,8 @@ export function sidebarBehaviour(style: StyleName) {
     for (const block of ['shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-16']) {
       await withPage(html(block), 1280, async (p) => {
         const ACT = 'aside button[commandfor$=".g1i0pm"]'
-        const ROW = `document.querySelector('${ACT}').parentElement.firstElementChild`
+        // the box round the row's own link: the element that takes the row's fill
+        const ROW = `document.querySelector('${ACT}').closest('li').querySelector('a, button').parentElement`
         const fill = () => p.eval<string>(`getComputedStyle(${ROW}).backgroundColor`)
         const read = () => p.eval<[string, string]>(`(() => { const b = ${ROW}.querySelector(':scope > a, :scope > button'); const s = b.querySelector('svg'); return [getComputedStyle(s).color, getComputedStyle(document.querySelector('${ACT}')).opacity] })()`)
         const rest = await read()
@@ -292,6 +293,51 @@ export function sidebarBehaviour(style: StyleName) {
     const kit = await place(html('shadcn.sidebar-07'), 'aside button[commandfor$=".g1i0pm"]', 'aside')
     assert.ok(ref > 0.7, `shadcn's action stays at the right: ${ref}`)
     assert.ok(kit < 0.3, `the kit's action is at the left: ${kit}`)
+  })
+
+  test(`${style} the header separators of 07 closed and of 09 are where shadcn's are (within 1 px)`, { timeout: 180_000 }, async () => {
+    // the 1 px wide box in the inset's header, from the header's top
+    const at = async (p: Page, header: string) => p.eval<number[]>(`(() => { const h = document.querySelector('${header}'); const s = [...h.querySelectorAll('*')].map((e) => e.getBoundingClientRect()).find((b) => b.width > 0 && b.width <= 1.5 && b.height >= 8); return [s.top - h.getBoundingClientRect().top, s.height] })()`)
+    for (const [name, block, close] of [['sidebar-07-collapsed', 'shadcn.sidebar-07', true], ['sidebar-09', 'shadcn.sidebar-09', false]] as const) {
+      let want: number[] = []
+      await withPage(await refPage(name), 1280, async (p) => { want = await at(p, '[data-slot="sidebar-inset"] > header') })
+      await withPage(html(block), 1280, async (p) => {
+        if (close) { await click(p, TRIGGER); await wait(700) }
+        const got = await at(p, 'main > div > div > :nth-child(2) > :first-child')
+        assert.ok(Math.abs(got[0] - want[0]) <= 1 && Math.abs(got[1] - want[1]) <= 1, `${name}: ${got} against ${want}`)
+      })
+    }
+  })
+
+  test(`${style} gap sidebar-dark-scrollbar: 13's dialog opened in light keeps a light classic scrollbar when the page turns dark, shadcn's turns dark`, { timeout: 120_000 }, async () => {
+    // [the column's color-scheme, the scrollbar's width, the red of a pixel of its track]
+    const read = async (page: string, opener?: string) => {
+      let r: [string, number, number] = ['', 0, 0]
+      await withPage(page, 1280, async (p) => {
+        await p.setScheme('light')
+        await wait(300)
+        if (opener) { await click(p, opener); await wait(700) }
+        await p.setScheme('dark')
+        await wait(700)
+        const c = await p.eval<{ scheme: string; bar: number; x: number; y: number }>(`(() => { const e = [...document.querySelectorAll('[data-slot="dialog-content"] *, dialog *')].find((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 100); const b = e.getBoundingClientRect(); return { scheme: getComputedStyle(e).colorScheme, bar: e.offsetWidth - e.clientWidth, x: b.right - 7, y: b.bottom - 20 } })()`)
+        const png = await p.shot({ x: c.x, y: c.y, width: 1, height: 1 })
+        const red = await p.eval<number>(`new Promise((done) => { const i = new Image(); i.onload = () => { const x = document.createElement('canvas').getContext('2d'); x.drawImage(i, 0, 0); done(x.getImageData(0, 0, 1, 1).data[0]) }; i.src = 'data:image/png;base64,${png}' })`)
+        r = [c.scheme, c.bar, red]
+      })
+      return r
+    }
+    // classic scrollbars, whatever the machine draws by default (macOS with no mouse draws overlay ones)
+    process.env.CULM_CHROME_ARGS = '--disable-features=OverlayScrollbar,OverlayScrollbarsMac,FluentOverlayScrollbar'
+    try {
+      const ref = await read(await refPage('sidebar-13-open'))
+      const kit = await read(html('shadcn.sidebar-13'), 'main > div > :nth-child(1) > button')
+      assert.deepEqual([ref[0], kit[0]], ['dark', 'dark'], 'both columns are color-scheme dark')
+      assert.ok(ref[1] > 0 && kit[1] > 0, `classic scrollbars: ${ref[1]} and ${kit[1]} px wide`)
+      assert.ok(ref[2] < 100, `shadcn's track turns dark: ${ref[2]}`)
+      assert.ok(kit[2] > 200, `the kit's track stays light: ${kit[2]}; if it turns dark now, close the gap`)
+    } finally {
+      delete process.env.CULM_CHROME_ARGS
+    }
   })
 
   /** Every visible text of the sidebar, as a list of what is wrong with it: clipped by an ancestor's overflow, or covered by something that is not in its own row. */
@@ -564,7 +610,7 @@ export function sidebarBehaviour(style: StyleName) {
       await p.hover(c.x, c.y)
       await wait(200)
       assert.equal(await p.eval(`getComputedStyle(document.querySelector('${ACT}')).opacity`), '1', 'shown under the pointer')
-      assert.equal(await p.eval(`getComputedStyle(document.querySelector('${ACT}').parentElement.firstElementChild).backgroundColor`), 'rgba(0, 0, 0, 0)', 'no fill on the row under the hovered action')
+      assert.equal(await p.eval(`getComputedStyle(document.querySelector('${ACT}').closest('li').querySelector('a, button').parentElement).backgroundColor`), 'rgba(0, 0, 0, 0)', 'no fill on the row under the hovered action')
       await p.click(c.x, c.y)
       await wait(700)
       const m = await p.eval<{ open: boolean; dx: number; w: number; rows: number }>(`(() => { const e = document.getElementById('w-x1.g0i1pm'); const b = document.querySelector('${ACT}'); const mr = e.getBoundingClientRect(); const row = b.parentElement.getBoundingClientRect(); return { open: e.matches(':popover-open'), dx: Math.round(mr.left - row.right), w: Math.round(mr.width), rows: e.querySelectorAll('a, button').length } })()`)

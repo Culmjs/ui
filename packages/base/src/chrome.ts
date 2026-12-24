@@ -48,7 +48,7 @@ export async function openPage(url: string, width: number, height: number): Prom
     const dir = await mkdtemp(join(tmpdir(), 'culm-ui-chrome-'))
     const proc: ChildProcess = spawn(
       exe,
-      ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank'],
+      ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', ...(process.env.CULM_CHROME_ARGS?.split(' ') ?? []), '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank'],
       { stdio: 'ignore' },
     )
     const close = async () => {
