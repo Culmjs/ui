@@ -262,7 +262,7 @@ function optInForm(style: StyleName, pre: string): Node {
   title.props = { ...title.props, level: 'p', runs: [{ text: 'Subscribe to our newsletter' }] } as never
   title.style = { ...title.style, base: { ...title.style!.base, size: 14, lineHeight: 20 / 14 } } as never
   desc.props = { ...desc.props, runs: [{ text: 'Opt-in to receive updates and news about the sidebar.' }] } as never
-  const email = sidebarInput(style, `${pre}oemail`, { input: 'email', post: 'email', placeholder: 'Email', padLeft: 12 })
+  const email = sidebarInput(style, `${pre}oemail`, { input: 'email', post: 'email', placeholder: 'Email', padLeft: style === 'new-york' ? 12 : 10 })
   const sm = buttonKit(style).styleOf('default', style === 'new-york' ? 'sm' : 'default')
   const { shadow: _s, ...smBase } = sm.base as Record<string, unknown> // shadow-none
   const submit: Node = { id: `${pre}osubmit`, kind: 'button', name: 'Subscribe', slot: {}, props: { label: 'Subscribe', type: 'button' } as never, style: { ...sm, base: { ...smBase, width: 'fill', bg: c('sidebar-primary'), color: c('sidebar-primary-foreground') } } as never }

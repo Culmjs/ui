@@ -68,7 +68,7 @@ const CSS: Record<string, [number, number, number]> = {
   'shadcn.sidebar-14': [13955, 14197, 14285],
   'shadcn.sidebar-04': [16046, 16304, 16389],
   'shadcn.sidebar-08': [30302, 30830, 31487],
-  'shadcn.sidebar-06': [25490, 26042, 26169],
+  'shadcn.sidebar-06': [25490, 26047, 26174],
   'shadcn.sidebar-05': [20610, 20859, 20642],
   'shadcn.sidebar': [10935, 11286, 11303],
   'shadcn.sidebar-01': [21178, 21583, 21294],
