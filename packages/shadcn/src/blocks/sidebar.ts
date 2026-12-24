@@ -47,8 +47,8 @@ export function ellipsize(v: { button: { radius: number; ring: number }; sub: { 
   btn.style = { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', padding: 0, radius: o.radius ?? bs.base.radius, bg: '#00000000', color: '#00000000' }, focus: bs.focus } as never
   const ls = (li.style ?? {}) as { base?: Record<string, unknown>; hover?: Record<string, unknown>; when?: unknown[] }
   const fill = { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }
-  // a row that holds a sub-menu is a row of its own inside the item (the fill must not reach the sub-menu): the emoji, the shapes and the name go in it
-  const split = !!li.children?.some((k) => k.kind === 'list')
+  // a row that holds a sub-menu or an action is a box of its own inside the item (the fill must not reach the sub-menu, and goes away while the action is hovered): the emoji, the shapes and the name go in it
+  const split = !!li.children?.some((k) => k.kind === 'list' || k.name === 'Action')
   const row: Node = split ? { id: `${li.id}r`, kind: 'column', name: 'Row', slot: {}, children: [] } : li
   const style = {
     ...ls,

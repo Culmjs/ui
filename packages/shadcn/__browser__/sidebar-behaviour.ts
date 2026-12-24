@@ -225,20 +225,24 @@ export function sidebarBehaviour(style: StyleName) {
     for (const block of ['shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-16']) {
       await withPage(html(block), 1280, async (p) => {
         const ACT = 'aside button[commandfor$=".g1i0pm"]'
-        const ROW = `document.querySelector('${ACT}').parentElement`
+        const ROW = `document.querySelector('${ACT}').parentElement.firstElementChild`
+        const fill = () => p.eval<string>(`getComputedStyle(${ROW}).backgroundColor`)
         const read = () => p.eval<[string, string]>(`(() => { const b = ${ROW}.querySelector(':scope > a, :scope > button'); const s = b.querySelector('svg'); return [getComputedStyle(s).color, getComputedStyle(document.querySelector('${ACT}')).opacity] })()`)
         const rest = await read()
         assert.deepEqual(rest, ['rgba(0, 0, 0, 0)', '0'], `${block} at rest`)
+        assert.equal(await fill(), 'rgba(0, 0, 0, 0)')
         const row = await p.eval<{ x: number; y: number }>(`(() => { const b = ${ROW}.getBoundingClientRect(); return { x: b.left + 80, y: b.top + b.height / 2 } })()`)
         await p.hover(row.x, row.y)
         await wait(300)
         const hovered = await read()
         assert.notEqual(hovered[0], 'rgba(0, 0, 0, 0)', `${block}: the row is hovered`)
         assert.equal(hovered[1], '0', 'the action itself is not hovered')
+        assert.notEqual(await fill(), 'rgba(0, 0, 0, 0)', `${block}: the hovered row is filled`)
         const c = await centre(p, ACT)
         await p.hover(c.x, c.y)
         await wait(300)
         assert.equal((await read())[1], '1', `${block}: the action is hovered`)
+        assert.equal(await fill(), 'rgba(0, 0, 0, 0)', `${block}: the row has no fill under the hovered action (shadcn fills the 20 px square alone)`)
         await p.hover(900, 600)
         await p.eval(`${ROW}.querySelector(':scope > a, :scope > button').focus({ focusVisible: true })`)
         await wait(300)
@@ -560,6 +564,7 @@ export function sidebarBehaviour(style: StyleName) {
       await p.hover(c.x, c.y)
       await wait(200)
       assert.equal(await p.eval(`getComputedStyle(document.querySelector('${ACT}')).opacity`), '1', 'shown under the pointer')
+      assert.equal(await p.eval(`getComputedStyle(document.querySelector('${ACT}').parentElement.firstElementChild).backgroundColor`), 'rgba(0, 0, 0, 0)', 'no fill on the row under the hovered action')
       await p.click(c.x, c.y)
       await wait(700)
       const m = await p.eval<{ open: boolean; dx: number; w: number; rows: number }>(`(() => { const e = document.getElementById('w-x1.g0i1pm'); const b = document.querySelector('${ACT}'); const mr = e.getBoundingClientRect(); const row = b.parentElement.getBoundingClientRect(); return { open: e.matches(':popover-open'), dx: Math.round(mr.left - row.right), w: Math.round(mr.width), rows: e.querySelectorAll('a, button').length } })()`)
@@ -633,10 +638,10 @@ export function sidebarBehaviour(style: StyleName) {
       assert.equal(ax.nodes.filter((n) => n.role?.value === 'link' && n.name?.value === NAME).length, 1, 'one link named by the row')
       // hover: the row's fill and the text's colour are the accent's
       const t = await p.eval<{ x: number; y: number }>(`(() => { const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1'); const b = t.closest('li').getBoundingClientRect(); return { x: b.left + 60, y: b.top + b.height / 2 } })()`)
-      const rest = await p.eval<string[]>(`(() => { const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1'); return [getComputedStyle(t.closest('li')).backgroundColor, getComputedStyle(t).color] })()`)
+      const rest = await p.eval<string[]>(`(() => { const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1'); return [getComputedStyle(t.parentElement).backgroundColor, getComputedStyle(t).color] })()`)
       await p.hover(t.x, t.y)
       await wait(400)
-      const over = await p.eval<string[]>(`(() => { const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1'); return [getComputedStyle(t.closest('li')).backgroundColor, getComputedStyle(t).color] })()`)
+      const over = await p.eval<string[]>(`(() => { const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1'); return [getComputedStyle(t.parentElement).backgroundColor, getComputedStyle(t).color] })()`)
       assert.notEqual(over[0], rest[0], 'the row takes the fill under the pointer')
       // the text takes the accent's colour: the open page's row (Home) is drawn in it
       const cur = await p.eval<string>(`getComputedStyle([...document.querySelectorAll('aside li span')].find((e) => e.textContent === 'Home' && getComputedStyle(e).webkitLineClamp === '1')).color`)
