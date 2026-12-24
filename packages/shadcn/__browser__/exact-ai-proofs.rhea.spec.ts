@@ -8,6 +8,8 @@ const NO_MOTION = '*{transition:none!important}'
 const NOWRAP = 'pre,pre code,[data-slot=code-block-content],[data-slot=code-block-code]{white-space:pre!important}'
 const css = ['attachment-utilities.css']
 // the third cell shimmers: its title is held at its first frame on both pages
+// the kit's fade over code lines cut at the box's edge (`mask-image` on the scroller), which the reference not wrapped does not draw: taken off the kit's page in the suites that say so
+const FADE = '*{mask-image:none!important;-webkit-mask-image:none!important}'
 const PAUSED = 'main > div > :nth-child(3) *{animation-play-state:paused!important}'
 
 // 1. tabular-nums: shadcn's `tabular-nums` on the duration "12s". Removed on the reference (`font-variant-numeric: normal`), core's digits are proportional too.
@@ -77,34 +79,36 @@ cellSuite('rhea', {
   gap: (name, c) => (c.width === 390 ? (name.includes('suites') ? 420 : 409) : name.includes('suites') ? 155 : 158),
 })
 // ... and with the icons hidden on both pages too (the flask, file, check, cross and dashed circle are filled outlines of lucide's strokes, gap ai-icon-set)
-cellSuite('rhea', {
-  css,
-  page: 'ai-test-results-merged',
-  refCss: NO_MOTION + NOWRAP + 'svg{visibility:hidden!important}',
-  culmCss: NO_MOTION + 'svg{visibility:hidden!important}',
-  height: 2400,
-  cells: [
-    { name: 'test results, run, one text node, no icons', block: 'shadcn.ai.test-results', look: 'run' },
-    { name: 'test results, suites, one text node, no icons', block: 'shadcn.ai.test-results', look: 'suites' },
-  ],
-  // at 390 px what stays is the title's ellipsis, which cuts earlier than shadcn's (gap ai-ellipsis)
-  gap: (name, c) => (c.width === 390 ? (name.includes('suites') ? 265 : 301) : name.includes('suites') ? undefined : 46),
-})
+// at 390 px: `run` (301) is the kit's fade over cut code lines (0 with it off, the second pass); `suites` (265) is the title's ellipsis, which cuts earlier than shadcn's (gap ai-ellipsis: 11 with both pages' titles clipped without one, measured 2026-12-24; the fade off changes nothing)
+for (const [tag, off] of [['', ''], [', no fade', FADE]] as const)
+  cellSuite('rhea', {
+    css,
+    page: 'ai-test-results-merged',
+    refCss: NO_MOTION + NOWRAP + 'svg{visibility:hidden!important}',
+    culmCss: NO_MOTION + 'svg{visibility:hidden!important}' + off,
+    height: 2400,
+    cells: [
+      { name: `test results, run, one text node, no icons${tag}`, block: 'shadcn.ai.test-results', look: 'run' },
+      { name: `test results, suites, one text node, no icons${tag}`, block: 'shadcn.ai.test-results', look: 'suites' },
+    ],
+    gap: (name, c) => (c.width === 390 ? (name.includes('suites') ? 265 : off ? undefined : 301) : name.includes('suites') ? undefined : 46),
+  })
 // subagent: the titles are split text in React ("Ran", " the research subagent"), the description "48s" is `tabular-nums`, and the check marks and the spinner are filled outlines of lucide's strokes (gap ai-icon-set). Merged and with the icons hidden on both pages; then also with the digits not tabular on the reference.
 const HELD = 'main > div > :nth-child(3) *{animation-play-state:paused!important;animation-delay:-4s!important}'
-for (const [tag, extra] of [['one text node', ''], ['one text node, no icons', 'svg{visibility:hidden!important}'], ['one text node, no icons, no tabular-nums', 'svg{visibility:hidden!important}[data-slot=trace-description]{font-variant-numeric:normal!important}']] as const)
+// At 390 px `run-open` (781) is the fade over the cut code lines and one cut title: with the fade off (the last pass) it is 162, as `run`. That 162 is the one title cut at a word, "Ran sed -n 13,15p scripts/optimize-images.ts" (gap ai-ellipsis): with a short command in it on both pages `run` and `run-open` are 0 px (measured 2026-12-24).
+for (const [tag, extra, off] of [['one text node', '', ''], ['one text node, no icons', 'svg{visibility:hidden!important}', ''], ['one text node, no icons, no tabular-nums', 'svg{visibility:hidden!important}[data-slot=trace-description]{font-variant-numeric:normal!important}', ''], ['one text node, no icons, no tabular-nums, no fade', 'svg{visibility:hidden!important}[data-slot=trace-description]{font-variant-numeric:normal!important}', FADE]] as const)
   cellSuite('rhea', {
     css,
     page: 'ai-subagent-merged',
     refCss: NO_MOTION + HELD + NOWRAP + extra,
-    culmCss: NO_MOTION + HELD + extra.replace('[data-slot=trace-description]{font-variant-numeric:normal!important}', ''),
+    culmCss: NO_MOTION + HELD + extra.replace('[data-slot=trace-description]{font-variant-numeric:normal!important}', '') + off,
     height: 2400,
     cells: ['run', 'run-open', 'running', 'details'].map((look) => ({ name: `subagent, ${look}, ${tag}`, block: 'shadcn.ai.subagent', look })),
     // the details: 142 px with the titles merged, 103 without the icons too, 0 without tabular-nums too
     gap: (n, c) => {
       const look = n.split(', ')[1]!
       // at 390 px, per look, as measured: with the icons; without them; without the tabular digits too (the details)
-      if (c.width === 390) return tag === 'one text node' ? { run: 169, 'run-open': 789, running: 115, details: 472 }[look] : { run: 162, 'run-open': 781, running: 107, details: tag.endsWith('no icons') ? 431 : 330 }[look]
+      if (c.width === 390) return tag === 'one text node' ? { run: 169, 'run-open': 789, running: 115, details: 472 }[look] : { run: 162, 'run-open': off ? 162 : 781, running: 107, details: tag.endsWith('no icons') ? 431 : 330 }[look]
       return look === 'details' ? (tag === 'one text node' ? 142 : tag.endsWith('no icons') ? 103 : undefined) : undefined
     },
   })
@@ -136,15 +140,17 @@ for (const [tag, extra, gap] of [
   })
 
 // terminal: shadcn wraps its code (`data-wrap`, pre-wrap). With the reference's code not wrapped the three cells are 0 to 13 px at 1280 and 834 (from 197 to 675): the pins are gap ai-code-wrap, lines that fit included, not the output's glyphs.
-cellSuite('rhea', {
-  css: ['attachment-utilities.css'],
-  page: 'ai-terminal',
-  refCss: NO_MOTION + NOWRAP,
-  culmCss: NO_MOTION,
-  height: 2400,
-  cells: CELLS['ai-terminal']!.map((c) => ({ ...c, name: `${c.name}, not wrapped` })),
-  gap: (_n, c) => (c.width === 390 ? 466 : 13),
-})
+// At 390 px (`runs` 150, `open` 171, `failed` 466) it is the kit's fade over the cut code lines: with it off (the second pass) they are 0, 14 and 0.
+for (const [tag, off, narrow] of [['', '', 466], [', no fade', FADE, 13]] as const)
+  cellSuite('rhea', {
+    css: ['attachment-utilities.css'],
+    page: 'ai-terminal',
+    refCss: NO_MOTION + NOWRAP,
+    culmCss: NO_MOTION + off,
+    height: 2400,
+    cells: CELLS['ai-terminal']!.map((c) => ({ ...c, name: `${c.name}, not wrapped${tag}` })),
+    gap: (_n, c) => (c.width === 390 ? narrow : 13),
+  })
 // stack trace and chain of thought: code not wrapped and every icon hidden on both pages, and the stack trace's titles merged into one text node as the kit's are (ai-stack-trace-merged.html: every `<!-- -->` removed). All frames are then 0 px at 1280: their pins are those three causes.
 const ICONLESS = 'svg{visibility:hidden!important}'
 for (const page of ['ai-stack-trace', 'ai-chain-of-thought'])
