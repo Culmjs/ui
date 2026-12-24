@@ -86,16 +86,23 @@ export function chatKit(style: StyleName): BlockDef {
   // a menu item that does nothing as inserted is type button, like every button of an AI element
   const typeButtons = (n: Node): Node => { if (n.kind === 'button' && !n.on) n.props = { ...n.props, type: 'button' } as never; n.children?.forEach(typeButtons); return n }
   const at = anchoredPlace('top', 'start', 4)
-  // each item's icon hangs left of its words, as the menu's check does, and the words start 8 px after it: no shortcut here, so no room is kept for one and a row is one line
+  // each item's icon hangs left of its words, as the menu's check does, and the words start the menu's gap after it: no shortcut here, so no room is kept for one and a row is one line
   const withIcons = (panel: Node): Node => {
     const items = panel.children!.filter((k) => k.children?.some((x) => x.kind === 'button'))
     ;(['paperclip', 'telescope', 'globe'] as const).forEach((name, i) => {
       const hit = items[i].children!.find((x) => x.kind === 'button')!
       const [t, , b, l] = hit.style!.base!.padding as number[]
-      hit.style!.base = { ...hit.style!.base, padding: [t, l, b, l + 24] } as never
+      // the icon is 16 px, then shadcn's gap: `gap-1.5` in Nova, `gap-2` in the others
+      hit.style!.base = { ...hit.style!.base, padding: [t, l, b, l + (style === 'nova' ? 22 : 24)] } as never
       // core has lucide's globe; the other two are shapes
       const own: Node = { id: `micon${i + 1}`, kind: 'icon', name: 'Icon', slot: {}, props: { name }, style: { base: { size: 16, width: px(16), minWidth: px(16) } } }
       const icon = name === 'globe' ? own : lucideShape(own, name)
+      // New York's `[&_svg:not([class*='text-'])]:text-muted-foreground`
+      // a shape takes its colour on its stroke, core's icon on the node
+      if (style === 'new-york') {
+        if (icon.kind === 'shape') icon.props = { ...icon.props, stroke: { ...(icon.props as { stroke: object }).stroke, color: c('muted-foreground') } } as never
+        else icon.style!.base = { ...icon.style!.base, color: c('muted-foreground') } as never
+      }
       icon.style!.base = { ...icon.style!.base, position: 'absolute', inset: { left: px(l), top: { n: 50, unit: '%' } }, margin: [-8, 0, 0, 0] } as never
       items[i].children!.unshift(icon)
     })
@@ -195,7 +202,7 @@ export function chatKit(style: StyleName): BlockDef {
     // a 16 px shape in the middle of a 28 px button: 5 from the padding box, 6 where the button has no border (New York)
     const at = style === 'new-york' ? 6 : 5
     const edit = shapeOver(base.style as never, 'xediticon', 'pencil', at, c('muted-foreground'))
-    find(user, 'ubody')!.children!.push(footer('ufoot', 12, 'end', [button('xqcopy', 'Copy', 'copy'), { ...base, style: edit.style as never, children: [edit.shape] }]))
+    find(user, 'ubody')!.children!.push(footer('ufoot', 0, 'end', [button('xqcopy', 'Copy', 'copy'), { ...base, style: edit.style as never, children: [edit.shape] }]))
     find(user, 'ubody')!.style!.base!.gap = 8
     const retry = shapeOver(button('xretry', 'Retry', 'copy').style as never, 'xretryicon', 'refresh-ccw', at, c('muted-foreground'))
     const words = [['npx', 'function'], [' ', 'plain'], ['shadcn@latest', 'string'], [' ', 'plain'], ['add', 'string'], [' ', 'plain'], ['dialog', 'string']] as const
