@@ -22,8 +22,8 @@ const refPage = (style: string, name: string, utilities?: string) =>
 /** The cells that are over their limit: the gate's MAX_OVER, or the cell's pin plus PIN_SLACK. `CULM_PINS=1` prints every cell over the gate as `PIN <label> <state> <scheme> <width> <over>`. */
 function over(cells: Cell[], pin: (c: Cell) => number | undefined, label: string): string[] {
   return cells.flatMap((c) => {
-    if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over}`)
     const p = pin(c)
+    if (process.env.CULM_PINS && (c.over > MAX_OVER || p !== undefined)) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over} pinned=${p ?? ''}`)
     const limit = p === undefined ? MAX_OVER : Math.max(MAX_OVER, p + PIN_SLACK)
     return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${p === undefined ? '' : ` (pinned ${p}, limit ${limit})`}`] : []
   })

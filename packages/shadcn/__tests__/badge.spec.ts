@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, readSettings, validateSite } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
-import ui from '../src/index.ts'
+import ui, { makePlugin } from '../src/index.ts'
 import { c, DESTRUCTIVE_TINT } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
@@ -212,4 +212,69 @@ test('a fresh badge reads Icon back as empty on both looks and draws no icon', (
     assert.doesNotMatch(page.html, /<svg/, look)
   }
   assert.equal(part(inserted('default'), 'icon').props?.name, undefined)
+})
+
+// has-data-[icon=inline-start]:pl-1.5 (nova, rhea): the padding on the icon's side is 6 with an icon and 8 without
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} badge: the icon takes 2 px of the start padding on both looks, gives it back, and a saved page opens the same`, () => {
+    const reg = createRegistry()
+    reg.use(makePlugin(style))
+    const put = (root: Node, value: string): Node => {
+      const r = applySetting(reg, root, 'icon', value)
+      assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+      return r.root
+    }
+    const compiled = (n: Node) => {
+      const site = siteWith(n)
+      assert.deepEqual(validateSite(site, reg), [])
+      const page = compilePage(site, 'home', { registry: reg })
+      assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+      return page.html
+    }
+    for (const look of ['default', 'link']) {
+      const fresh = insertBlock(reg, 'shadcn.badge', look, 'bd1')
+      assert.ok(fresh.ok)
+      const on = put(fresh.root, 'check')
+      const pad = (n: Node) => (look === 'link' ? (part(n, 'link').style!.base as { padding: number[] }).padding[3] : 8 + ((part(n, 'icon').style!.base as { margin: number[] }).margin[3] ?? 0))
+      assert.equal(pad(on), 6, `${look}: with an icon`)
+      const off = put(on, '')
+      if (look === 'link') assert.equal(pad(off), 8, `${look}: without`)
+      assert.deepEqual(off, fresh.root, `${look}: off is the fresh badge`)
+      assert.deepEqual(put(off, 'check'), on, `${look}: on again`)
+      const saved = JSON.parse(JSON.stringify(on)) as Node
+      assert.equal(readSettings(reg, saved).icon, 'check', look)
+      assert.equal(compiled(saved), compiled(on), look)
+      // a variant keeps the icon's padding
+      const v = applySetting(reg, on, 'variant', 'outline')
+      assert.ok(v.ok)
+      assert.equal(pad(v.root), 6, `${look}: a variant change`)
+    }
+  })
+
+for (const style of ['nova', 'rhea'] as const)
+  test(`${style} badge: a link saved before the icon took 2 px of the padding still reads, validates and compiles, and choosing its icon again gives 6`, () => {
+    const reg = createRegistry()
+    reg.use(makePlugin(style))
+    const fresh = insertBlock(reg, 'shadcn.badge', 'link', 'bd1')
+    assert.ok(fresh.ok)
+    const old = JSON.parse(JSON.stringify(fresh.root)) as Node
+    const link = part(old, 'link')
+    link.props = { ...link.props, icon: 'check' } as Node['props']
+    ;(link.style!.base as { padding: number[] }).padding = [1, 8, 1, 8]
+    assert.equal(readSettings(reg, old).icon, 'check')
+    const site = siteWith(old)
+    assert.deepEqual(validateSite(site, reg), [])
+    const page = compilePage(site, 'home', { registry: reg })
+    assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+    const again = applySetting(reg, old, 'icon', 'check')
+    assert.ok(again.ok)
+    assert.equal((part(again.root, 'link').style!.base as { padding: number[] }).padding[3], 6)
+  })
+
+test('a surface applies the badge icon setting (an fn) with setBlockSetting', () => {
+  const made = createSurface({ registry, profile: { ...surfaceProfile, kinds: [...surfaceProfile.kinds, 'button'] }, look: LOOK })
+  assert.ok(made.ok, JSON.stringify(!made.ok && made.problems))
+  assert.ok(made.surface.apply([{ ...op, look: 'link' } as never]).ok)
+  const r = made.surface.apply([{ op: 'setBlockSetting', tree: { page: 'home' }, id: 'bd1', key: 'icon', value: 'check' } as never])
+  assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
 })

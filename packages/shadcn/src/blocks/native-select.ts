@@ -5,6 +5,7 @@ import { label, noLine } from './field.ts'
 import { chooseOf, merged, paths } from './style.ts'
 import { postsSetting } from './control.ts'
 import type { StyleName } from '../styles/index.ts'
+import { c } from '../palette.ts'
 import { controlKit, toggle, userInvalid } from './text-control.ts'
 
 // shadcn.native-select: shadcn v4 (new-york) native-select.tsx at c666d3cf. h-9 px-3 py-2 pr-9 is 36 px, 12 px left, 36 px right (room for the chevron), 8 px top and bottom; data-[size=sm]:h-8 py-1 is 32 px and 4 px.
@@ -30,6 +31,9 @@ export function nativeSelectKit(style: StyleName): BlockDef {
   rest.base!.padding = SIZES.default.base!.padding
   // a select has no `::placeholder` (core refuses the decl on it)
   const { placeholder: _ph, ...base } = rest.base!
+  // the chevron is core's select icon (`props.icon`, a holder beside the control that lets clicks through): the browser's arrow goes, and the icon draws at 16 px in the muted colour; New York's is `opacity-50` (the same pixels with the alpha in the colour), Nova's and Rhea's whole. Core places it 14 px from the end where Nova's and Rhea's `right-2.5` is 10 (gap select-chevron-inset)
+  base.appearance = 'none'
+  base.mark = { color: style === 'new-york' ? { style: 'shadcn-muted-foreground', alpha: 0.5 } : c('muted-foreground'), size: 16 }
   const layers: Layers = { ...rest, base, phone: SIZES.default.phone }
   if (v.selectDarkHover) layers.darkHover = { bg: v.selectDarkHover }
   const nodeStyle = (): NonNullable<Node['style']> => ({ ...structuredClone(merged(label, layers, { base: { gap: fieldLayoutValues[style].field } })), invalid: structuredClone(userInvalid) })
@@ -39,12 +43,12 @@ export function nativeSelectKit(style: StyleName): BlockDef {
     name: 'Select',
     category: 'forms',
     guide:
-      `A drop-down list as shadcn draws it, at least ${s.minHeight} px tall (size sm: ${s.sm.minHeight}). Its options are one flat list: no optgroup. It goes inside a shadcn.form. Tier: site-only, a surface refuses it (surface.control). Its choices are not a setting: edit props.options on the node ({ value, label }, 1 to 50). Text fields left as named may share its name; a tick box or a Posts as choice may not. It posts as subject by default; contact uses name, email and message. It draws the browser arrow, not shadcn's chevron.`,
+      `A drop-down list as shadcn draws it, at least ${s.minHeight} px tall (size sm: ${s.sm.minHeight}). Its options are one flat list: no optgroup. It goes inside a shadcn.form. Tier: site-only, a surface refuses it (surface.control). Its choices are not a setting: edit props.options on the node ({ value, label }, 1 to 50). Text fields left as named may share its name; a tick box or a Posts as choice may not. It posts as subject by default; contact uses name, email and message. It draws shadcn's chevron.`,
     looks: [
       {
         id: 'default',
         name: 'Default',
-        tree: { id: 'root', kind: 'field', name: 'Select', slot: {}, props: { name: 'subject', input: 'select', label: 'Topic', placeholder: 'Choose one', options }, style: nodeStyle() },
+        tree: { id: 'root', kind: 'field', name: 'Select', slot: {}, props: { name: 'subject', input: 'select', icon: 'chevron-down', label: 'Topic', placeholder: 'Choose one', options }, style: nodeStyle() },
       },
     ],
     settings: [

@@ -177,8 +177,5 @@ export function badgeSuite(style: StyleName, opts: { icon?: boolean; todos?: str
       also: [{ name: `${v} as a link on focus-visible (outline removed)`, selector: anchor(BADGE_VARIANTS.length + i + 1), states: ['focus-visible'] as State[], noOutline: true }],
     })),
   ]
-  // The <a> look takes its icon from the button, which has no way to pull 2 px off the left padding (`has-data-[icon=inline-start]:pl-1.5`): with an icon it is 2 px wider than shadcn's, so every pixel of its clip is off. Pinned at the measured count (the span look is exact: its icon node has a -2 px margin).
-  const wide = (c: S1Cell) => (icon && /as a link/.test(c.name) ? 2656 : undefined)
-  const todos = icon ? [...more, "gap has-[>svg]: shadcn's badge pulls 2 px off the left padding when it holds a start icon (has-data-[icon=inline-start]:pl-1.5, nova and rhea), a button's padding that does not follow its icon; the <a> look draws its icon through the button, which takes no padding of its own, so it is 2 px wider (2656 px over, every cell). The span look is exact (the icon node has a -2 px margin)"] : more
-  return s1Suite(style, { block: 'shadcn.badge', page: icon ? 'badge-icon' : 'badge', cells, column: { padding: 24, gap: 16, align: 'start' }, gap: (cell) => wide(cell), todos, ...rest })
+  return s1Suite(style, { block: 'shadcn.badge', page: icon ? 'badge-icon' : 'badge', cells, column: { padding: 24, gap: 16, align: 'start' }, todos: more, ...rest })
 }

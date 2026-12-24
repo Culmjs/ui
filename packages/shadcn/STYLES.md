@@ -198,6 +198,10 @@ A theme is a Look, not a style: it changes colours only, in every style (Nova an
 
 A gap in a theme is pinned the way a style's is: `themeSuite(name, { gap: { 'button-default': { hover: { light: n, dark: n } } } })`, `CULM_PINS=1` prints the counts.
 
+`CULM_PINS=1` prints a cell over the gate and every pinned cell, as `PIN <label> <state> <scheme> <width> <over> pinned=<pin>` (an empty pin is a cell with none). A pin is the largest of several runs and nothing lowers it by itself: the Nova and Rhea files only fail when a difference grows. After a fix run `tools/stale-pins.sh` (SDD) over the exact files and `tools/stale-pins.py` on its output: it lists every pin more than 20 % or 20 px above the pixels over measured now. Lower those, and a pin whose cause turned out to be a text fault (text-parity names it) loses its old cause text.
+
+**The text test of the rest of the kit.** `__browser__/text-parity-entries2.ts` holds the entries of every block that has a reference page and is not in `text-parity-entries.ts`, in four families (`text-parity-display|controls|popups|chat[.nova|.rhea].spec.ts`, one Chrome a file); `text-parity-known2.ts` is what is found and understood. A new block gets an entry in its family, built as its exact spec builds it (the same kids, in the same order), and `hover` or `focus` for its interactive cells. `tools/text-table.py` makes the table of findings from `TEXT_PARITY_OUT` files. An entry the kit's page cannot hold in the reference's order fails loudly (the composition is not the reference's): fix the entry, never the engine.
+
 ## Popups on core's anchored popover layer (core beta.10, b7689593)
 
 The popover, dropdown menu, menubar, navigation menu, hover card and tooltip are anchored popover layers (`props.layer`, `style.base.anchor`). What they share, and what a new one must copy:

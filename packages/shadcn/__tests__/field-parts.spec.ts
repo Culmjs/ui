@@ -69,20 +69,24 @@ test('shadcn.field-separator: a 20 px box that pulls 8 px off each neighbour, a 
 
 test('shadcn.field-layout: the gaps and widths of FieldSet (24), FieldGroup (28), FieldContent (6) and Field (12)', () => {
   const gap = (l: string) => inserted('shadcn.field-layout', l).style!.base!.gap
-  assert.deepEqual(['set', 'group', 'content', 'vertical', 'horizontal', 'responsive'].map(gap), [24, 28, 6, 12, 12, 12])
+  assert.deepEqual(['set', 'group', 'content', 'vertical', 'horizontal', 'responsive'].map(gap), [24, 28, 6, 12, 12, 28]) // responsive is the FieldGroup that is asked, its Field inside
+  assert.equal(inserted('shadcn.field-layout', 'responsive').children![0].style!.base!.gap, 12)
   // the legend of a set carries 12 - 24 below it: the fieldset's legend is no flex item, so the gap does not follow it
   const set_ = inserted('shadcn.field-layout', 'set')
   assert.deepEqual(set_.children![0].style!.base!.margin, [0, 0, -12, 0])
   assert.deepEqual(set_.children![1].style!.base!.margin, [-6, 0, 0, 0])
 })
 
-test('shadcn.field-layout: horizontal stays a row on a phone, responsive turns to a column with a full-width button (the viewport, not shadcn\'s container)', () => {
+test('shadcn.field-layout: horizontal stays a row on a phone, responsive is a column with full-width children until its FieldGroup is 448 px wide, as shadcn\'s', () => {
   const h = inserted('shadcn.field-layout', 'horizontal')
   const r = inserted('shadcn.field-layout', 'responsive')
   assert.deepEqual([h.style!.base!.align, h.style!.phone], ['start', { direction: 'row' }])
-  assert.deepEqual([r.style!.base!.align, r.style!.phone], ['start', { direction: 'column', align: 'stretch' }])
+  const field = r.children![0]
+  assert.equal((r.style!.base as { queryWidth?: boolean }).queryWidth, true)
+  assert.deepEqual([field.style!.base!.direction, field.style!.atWidth], ['column', [{ min: 448, decl: { direction: 'row', align: 'start' } }]])
   assert.equal(h.children![1].style!.phone?.width, undefined)
-  assert.equal(r.children![1].style!.phone?.width, 'fill')
+  const save = field.children![1]
+  assert.deepEqual([save.style!.base!.width, save.style!.atWidth], ['fill', [{ min: 448, decl: { width: 'fit' } }]])
   // the button is the exact shadcn.button style
   assert.deepEqual(h.children![1].style!.base, inserted('shadcn.button', 'default').style!.base)
 })

@@ -43,8 +43,8 @@ export function panelSuite(name: string, style: StyleName, opts: { open: Record<
   }
   const fails = (part: string, cells: Cell[]) =>
     cells.flatMap((c) => {
-      if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${part} ${c.state} ${c.scheme} ${c.width} ${c.over}`)
       const pinned = gap(part, c)
+      if (process.env.CULM_PINS && (c.over > MAX_OVER || pinned !== undefined)) console.log(`PIN ${part} ${c.state} ${c.scheme} ${c.width} ${c.over} pinned=${pinned ?? ''}`)
       const limit = pinned === undefined ? MAX_OVER : Math.max(MAX_OVER, pinned + PIN_SLACK)
       return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${pinned === undefined ? '' : ` (pinned ${pinned}, limit ${limit})`}`] : []
     })

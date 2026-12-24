@@ -103,28 +103,6 @@ export const KNOWN: Record<StyleName, Known[]> = {
       ["value \"field 2\"", "line height", "22", "24"],
       ["value \"field 3\"", "line height", "22", "24"],
     ]),
-    ...K("select-chevron", "native-select", [
-      ["icon at 1226,34 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 1226,84 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 1226,134 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 1226,186 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 1226,238 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 336,34 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 336,84 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 336,134 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 336,186 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 336,238 (16x16)", "drawn", "missing", "drawn"],
-    ]),
-    ...K("field-control-weight", "native-select", [
-      ["control combobox \"Option one Option two\"", "weight", "500", "400"],
-      ["control combobox \"Option one Option two\"", "line height", "normal", "20"],
-      ["control combobox \"Choose one Option one Option two\"", "weight", "500", "400"],
-      ["control combobox \"Choose one Option one Option two\"", "line height", "normal", "20"],
-    ]),
-    ...K("field-font-floor", "native-select", [
-      ["control combobox \"Option one Option two\"", "size", "16", "14"],
-      ["control combobox \"Choose one Option one Option two\"", "size", "16", "14"],
-    ]),
     ...K("field-control-weight", "field", [
       ["control textbox \"Name\"", "weight", "500", "400"],
       ["control textbox \"Name\"", "line height", "19.25", "20"],
@@ -414,8 +392,32 @@ export const KNOWN: Record<StyleName, Known[]> = {
       ["text \"@radix-ui/colors\"", "family", "ui-monospace,sfmono-regular,menlo,consolas,monospace", "ui-monospace,sfmono-regular,menlo,monaco,consolas,liberationmono,couriernew,monospace"],
       ["text \"@stitches/react\"", "family", "ui-monospace,sfmono-regular,menlo,consolas,monospace", "ui-monospace,sfmono-regular,menlo,monaco,consolas,liberationmono,couriernew,monospace"],
     ]),
+    ...K("button-aria-label", "pagination", [
+      ["control button \"Go to previous page\"", "name", "\"Previous\"", "\"Go to previous page\""],
+      ["control button \"Go to next page\"", "name", "\"Next\"", "\"Go to next page\""],
+    ]),
+    ...K("field-control-weight", "native-select", [
+      ["control combobox \"\"", "weight", "500", "400"],
+      ["control combobox \"\"", "line height", "19.25", "20"],
+      ["control combobox \"\"", "line height", "22", "20"],
+    ]),
+    ...K("field-font-floor", "native-select", [
+      ["control combobox \"\"", "size", "16", "14"],
+    ]),
   ],
   nova: [
+    ...K("select-chevron-inset", "native-select", [
+      ["icon at 1230,32 (16x16)", "position", "1226,32", "1230,32"],
+      ["icon at 1230,78 (16x16)", "position", "1226,78", "1230,78"],
+      ["icon at 1230,124 (16x16)", "position", "1226,124", "1230,124"],
+      ["icon at 1230,172 (16x16)", "position", "1226,172", "1230,172"],
+      ["icon at 1230,220 (16x16)", "position", "1226,220", "1230,220"],
+      ["icon at 340,32 (16x16)", "position", "336,32", "340,32"],
+      ["icon at 340,78 (16x16)", "position", "336,78", "340,78"],
+      ["icon at 340,124 (16x16)", "position", "336,124", "340,124"],
+      ["icon at 340,172 (16x16)", "position", "336,172", "340,172"],
+      ["icon at 340,220 (16x16)", "position", "336,220", "340,220"],
+    ]),
     ...K("field-control-weight", "input labelled", [
       ["control textbox \"Name\"", "weight", "500", "400"],
       ["control textbox \"Name\"", "line height", "19.25", "20"],
@@ -505,28 +507,6 @@ export const KNOWN: Record<StyleName, Known[]> = {
       ["value \"field 1\"", "line height", "22", "24"],
       ["value \"field 2\"", "line height", "22", "24"],
       ["value \"field 3\"", "line height", "22", "24"],
-    ]),
-    ...K("select-chevron", "native-select", [
-      ["icon at 1230,32 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 1230,78 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 1230,124 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 1230,172 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 1230,220 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 340,32 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 340,78 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 340,124 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 340,172 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 340,220 (16x16)", "drawn", "missing", "drawn"],
-    ]),
-    ...K("field-control-weight", "native-select", [
-      ["control combobox \"Option one Option two\"", "weight", "500", "400"],
-      ["control combobox \"Option one Option two\"", "line height", "normal", "20"],
-      ["control combobox \"Choose one Option one Option two\"", "weight", "500", "400"],
-      ["control combobox \"Choose one Option one Option two\"", "line height", "normal", "20"],
-    ]),
-    ...K("field-font-floor", "native-select", [
-      ["control combobox \"Option one Option two\"", "size", "16", "14"],
-      ["control combobox \"Choose one Option one Option two\"", "size", "16", "14"],
     ]),
     ...K("field-control-weight", "field", [
       ["control textbox \"Name\"", "weight", "500", "400"],
@@ -825,8 +805,32 @@ export const KNOWN: Record<StyleName, Known[]> = {
       ["text \"@radix-ui/colors\"", "family", "ui-monospace,sfmono-regular,menlo,consolas,monospace", "ui-monospace,sfmono-regular,menlo,monaco,consolas,liberationmono,couriernew,monospace"],
       ["text \"@stitches/react\"", "family", "ui-monospace,sfmono-regular,menlo,consolas,monospace", "ui-monospace,sfmono-regular,menlo,monaco,consolas,liberationmono,couriernew,monospace"],
     ]),
+    ...K("button-aria-label", "pagination", [
+      ["control button \"Go to previous page\"", "name", "\"Previous\"", "\"Go to previous page\""],
+      ["control button \"Go to next page\"", "name", "\"Next\"", "\"Go to next page\""],
+    ]),
+    ...K("field-control-weight", "native-select", [
+      ["control combobox \"\"", "weight", "500", "400"],
+      ["control combobox \"\"", "line height", "19.25", "20"],
+      ["control combobox \"\"", "line height", "22", "20"],
+    ]),
+    ...K("field-font-floor", "native-select", [
+      ["control combobox \"\"", "size", "16", "14"],
+    ]),
   ],
   rhea: [
+    ...K("select-chevron-inset", "native-select", [
+      ["icon at 1230,32 (16x16)", "position", "1226,32", "1230,32"],
+      ["icon at 1230,78 (16x16)", "position", "1226,78", "1230,78"],
+      ["icon at 1230,124 (16x16)", "position", "1226,124", "1230,124"],
+      ["icon at 1230,172 (16x16)", "position", "1226,172", "1230,172"],
+      ["icon at 1230,220 (16x16)", "position", "1226,220", "1230,220"],
+      ["icon at 340,32 (16x16)", "position", "336,32", "340,32"],
+      ["icon at 340,78 (16x16)", "position", "336,78", "340,78"],
+      ["icon at 340,124 (16x16)", "position", "336,124", "340,124"],
+      ["icon at 340,172 (16x16)", "position", "336,172", "340,172"],
+      ["icon at 340,220 (16x16)", "position", "336,220", "340,220"],
+    ]),
     ...K("field-control-weight", "input labelled", [
       ["control textbox \"Name\"", "weight", "500", "400"],
       ["control textbox \"Name\"", "line height", "19.25", "20"],
@@ -916,28 +920,6 @@ export const KNOWN: Record<StyleName, Known[]> = {
       ["value \"field 1\"", "line height", "22", "24"],
       ["value \"field 2\"", "line height", "22", "24"],
       ["value \"field 3\"", "line height", "22", "24"],
-    ]),
-    ...K("select-chevron", "native-select", [
-      ["icon at 1230,32 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 1230,78 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 1230,124 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 1230,172 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 1230,220 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 340,32 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 340,78 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 340,124 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 340,172 (16x16)", "drawn", "missing", "drawn"],
-      ["icon at 340,220 (16x16)", "drawn", "missing", "drawn"],
-    ]),
-    ...K("field-control-weight", "native-select", [
-      ["control combobox \"Option one Option two\"", "weight", "500", "400"],
-      ["control combobox \"Option one Option two\"", "line height", "normal", "20"],
-      ["control combobox \"Choose one Option one Option two\"", "weight", "500", "400"],
-      ["control combobox \"Choose one Option one Option two\"", "line height", "normal", "20"],
-    ]),
-    ...K("field-font-floor", "native-select", [
-      ["control combobox \"Option one Option two\"", "size", "16", "14"],
-      ["control combobox \"Choose one Option one Option two\"", "size", "16", "14"],
     ]),
     ...K("field-control-weight", "field", [
       ["control textbox \"Name\"", "weight", "500", "400"],
@@ -1236,13 +1218,26 @@ export const KNOWN: Record<StyleName, Known[]> = {
       ["text \"@radix-ui/colors\"", "family", "ui-monospace,sfmono-regular,menlo,consolas,monospace", "ui-monospace,sfmono-regular,menlo,monaco,consolas,liberationmono,couriernew,monospace"],
       ["text \"@stitches/react\"", "family", "ui-monospace,sfmono-regular,menlo,consolas,monospace", "ui-monospace,sfmono-regular,menlo,monaco,consolas,liberationmono,couriernew,monospace"],
     ]),
+    ...K("button-aria-label", "pagination", [
+      ["control button \"Go to previous page\"", "name", "\"Previous\"", "\"Go to previous page\""],
+      ["control button \"Go to next page\"", "name", "\"Next\"", "\"Go to next page\""],
+    ]),
+    ...K("field-control-weight", "native-select", [
+      ["control combobox \"\"", "weight", "500", "400"],
+      ["control combobox \"\"", "line height", "19.25", "20"],
+      ["control combobox \"\"", "line height", "22", "20"],
+    ]),
+    ...K("field-font-floor", "native-select", [
+      ["control combobox \"\"", "size", "16", "14"],
+    ]),
   ],
 }
 
 /** The text of each gap named above (the gap's own text is in SOURCE.md and the README): the test lists one todo for it. */
 export const GAPS: Record<string, string> = {
+  'button-aria-label': "a core button has one label, its visible words are its accessible name: shadcn's `aria-label` beside other words (`Go to previous page` on `Previous`, `Toggle bold` on `Top`) cannot be written",
+  'select-chevron-inset': "Nova and Rhea: core draws a select's icon 14 px from the end of the control (`inset-inline-end: 14px`, fixed); the style's own is `right-2.5`, 10 px, so the chevron is 4 px too far in",
   'field-control-weight': "a core field has one type for its label and its control: the label's 14 px, weight 500 and leading-snug (19.25 px, 22 px below 768 px) reach the placeholder and the typed text, which are weight 400 on a line of 20 px (24 px below 768 px) in shadcn; New York's dialog and sheet labels are leading-none, so there the control's line is 14 px (16 px below 768 px). Core change: `input.weight` and `input.lineHeight`",
-  'select-chevron': "a select keeps the browser's arrow where shadcn draws a 16 px chevron icon: the icon is not drawn",
   'field-font-floor': "the native select is text-sm at every width in shadcn; core keeps a control at 16 px on a phone, so the selected text is 16 at 390 px",
   'date-height': "Nova and Rhea at 390 px: the date control is 34 px where shadcn's fixed h-8 is 32; core refuses `input.height` on a text control",
   'kbd-font-stack': "shadcn's kbd is `font-sans` of its theme, the kit's takes core's `sys:sans` stack: the same first font on a Mac, other fallbacks elsewhere",

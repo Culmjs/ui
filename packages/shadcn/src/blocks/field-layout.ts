@@ -58,7 +58,7 @@ export function fieldLayoutKit(style: StyleName): BlockDef {
     children: [content(), action(phone === 'column')],
   })
 
-  // nova and rhea: `flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto` in a `@container/field-group` FieldGroup: a column until the group is 448 px wide, then a row. Core's `queryWidth` marks the group and `atWidth` follows it (the viewport is not the test), so the look carries its FieldGroup (an `atWidth` with no `queryWidth` above it is refused).
+  // shadcn: `flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto` in a `@container/field-group` FieldGroup: a column until the group is 448 px wide, then a row. Core's `queryWidth` marks the group and `atWidth` follows it (the viewport is not the test), so the look carries its FieldGroup (an `atWidth` with no `queryWidth` above it is refused).
   const responsive = (): Node => {
     const field = row('field', 'Field', 'column')
     field.style = { base: { width: 'fill', gap: v.field, direction: 'column', align: 'stretch' }, atWidth: [{ min: 448, decl: { direction: 'row', align: 'start' } }] }
@@ -74,7 +74,7 @@ export function fieldLayoutKit(style: StyleName): BlockDef {
     name: 'Field layout',
     category: 'forms',
     guide:
-      `The containers of a Field with sample parts to edit: set (FieldSet), group (FieldGroup, ${v.group} px between fields), content (title over description), errors (a FieldError list) and the Field orientations vertical, horizontal and responsive. Responsive is a row from 601 px and a column on a phone; shadcn's turns at a group 448 px wide, which core cannot ask. Put field-text, field-separator and input nodes inside. Safe in a surface: needs column, text, row, list, box, button and field-layout in blocks.`,
+      `The containers of a Field with sample parts to edit: set (FieldSet), group (FieldGroup, ${v.group} px between fields), content (title over description), errors (a FieldError list) and the Field orientations vertical, horizontal and responsive. Responsive is a column until its group is 448 px wide, then a row (the look carries the FieldGroup that is asked). Put field-text, field-separator and input nodes inside. Safe in a surface: needs column, text, row, list, box, button and field-layout in blocks.`,
     looks: [
       { id: 'set', name: 'Set', tree: column('root', 'Field set', v.set, [text('legend', 'Address', { ...legendBase(16), margin: [0, 0, v.legendMb - v.set, 0] }), text('description', 'Where we send it.', { ...descriptionBase, margin: [-6, 0, 0, 0] }), column('group', 'Field group', v.group, [title('first', 'Street'), title('second', 'City')])]) },
       { id: 'group', name: 'Group', tree: column('root', 'Field group', v.group, [title('first', 'First'), title('second', 'Second')]) },
@@ -82,7 +82,7 @@ export function fieldLayoutKit(style: StyleName): BlockDef {
       { id: 'errors', name: 'Errors', tree: errors },
       { id: 'vertical', name: 'Vertical', tree: column('root', 'Field', v.field, [title('title', 'Notifications'), description()]) },
       { id: 'horizontal', name: 'Horizontal', tree: row('root', 'Field', 'row') },
-      { id: 'responsive', name: 'Responsive', tree: modern ? responsive() : row('root', 'Field', 'column') },
+      { id: 'responsive', name: 'Responsive', tree: responsive() },
     ],
     settings: [],
   }

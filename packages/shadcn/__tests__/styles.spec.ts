@@ -65,6 +65,8 @@ const STYLE_ONLY: Record<string, Partial<Record<StyleName, { ids: string[]; sett
   // ring2 is the second message of the group look only (avatar2 is there in New York too)
   'shadcn.message': { nova: { ids: ['ring', 'ring2'], some: ['ring2'] }, rhea: { ids: ['ring', 'ring2'], some: ['ring2'] } },
   'shadcn.alert': { nova: { ids: ['action', 'actionbutton'], settings: ['showAction', 'actionLabel'] }, rhea: { ids: ['action', 'actionbutton'], settings: ['showAction', 'actionLabel'] } },
+  // Rhea's radios hold their dot as a node (its size differs in dark); New York's and Nova's disc is the dot itself
+  'shadcn.questionnaire': { rhea: { ids: ['c11d', 'c12d', 'c13d', 'c31d', 'c32d', 'c33d'] } },
 }
 const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]
 // Nova's and Rhea's responsive Field look carries a FieldGroup above the Field (`root`), because an `atWidth` follows the `queryWidth` block above it: the Field there is `field`, an id New York's tree (where the Field is the root) does not hold.

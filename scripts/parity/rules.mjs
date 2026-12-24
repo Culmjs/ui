@@ -245,7 +245,7 @@ export const PREVIEWS = {
 
   // dialog
   // sheet: four looks (right, left, top, bottom) of one block; the demo's fields are an optional part and carry no default values
-  'sheet-demo': partial('shadcn.sheet', "look=right; label=\"Open\"; title; description; saveLabel; closeLabel; fields=show draws the Name and Username fields, but not their values \"Pedro Duarte\" and \"@peduarte\" (gap dialog-field-value)"),
+  'sheet-demo': partial('shadcn.sheet', "look=right; label=\"Open\"; title; description; saveLabel; closeLabel; fields=show draws the Name and Username fields with their values \"Pedro Duarte\" and \"@peduarte\""),
   'sheet-side': partial('shadcn.sheet', 'four sheets, one per look (top, right, bottom, left), each with its own button; the example\'s body is a 4-column grid (right-aligned labels, 3-column controls) and one Save changes button, where the kit\'s body is the demo\'s two stacked fields and its footer Save changes and Close; the sides, the slide and the box are the example\'s'),
   'sheet-no-close-button': partial('shadcn.sheet', 'showClose="" hides the X; the example\'s sheet has a header and no body or footer, where the kit\'s keeps its Save changes and Close footer'),
   'sheet-rtl': partial('shadcn.sheet', 'a sheet on a right-to-left page: the kit has no direction setting (gap rtl); the right side is placed by `margin-inline-start: auto`, which follows the page\'s direction'),
@@ -271,7 +271,7 @@ export const PREVIEWS = {
   'menubar-rtl': partial('shadcn.menubar', 'a menubar in a right-to-left page: the kit has no direction setting (gap rtl)'),
   'navigation-menu-demo': partial('shadcn.navigation-menu', 'the docs demo has Home, Components and List panels beside a Docs link, with panels that slide between items: the kit draws one panel (Getting started, three links) and a Documentation link, opened by a click (gap navigation-menu-panels)'),
   'navigation-menu-rtl': partial('shadcn.navigation-menu', 'a navigation menu in a right-to-left page: the kit has no direction setting (gap rtl)'),
-  'dialog-demo': partial('shadcn.dialog', 'fields=show draws Name and Username, but not their values "Pedro Duarte" and "@peduarte" (gap dialog-field-value); label="Open Dialog", title="Edit profile", saveLabel="Save changes" all exist'),
+  'dialog-demo': partial('shadcn.dialog', 'fields=show draws Name and Username with their values "Pedro Duarte" and "@peduarte"; label="Open Dialog", title="Edit profile", saveLabel="Save changes" all exist'),
   'dialog-close-button': partial('shadcn.dialog', 'a Share dialog with one Link field holding a value and a Close button: fields draws two empty fields; footerClose=show draws the Close button'),
   'dialog-no-close-button': partial('shadcn.dialog', 'showClose="" hides the X, but the kit footer always draws Cancel and Save; this preview has no footer'),
   'dialog-sticky-footer': partial('shadcn.dialog', 'a scrolling body with a sticky footer holding one Close button: the kit footer is Cancel and Save'),
@@ -336,7 +336,7 @@ export const PREVIEWS = {
   'message-header-footer': partial('shadcn.message', 'two messages (look header-footer: muted with header "Olivia"; align=end with footer "Read Yesterday") match, except that the start message\'s bubble sits centred in its column on a centreMaxWidth site, where shadcn puts it at the left: bubble align=start writes nothing (bubble.ts:142)'),
 
   // native-select
-  'native-select-demo': have('shadcn.native-select', 'default', 'placeholder="Select status"; options on props.options: todo "Todo", in-progress "In Progress", done "Done", cancelled "Cancelled"', `${FORM}; the kit draws the browser arrow, not shadcn's chevron (gap select-chevron)`),
+  'native-select-demo': have('shadcn.native-select', 'default', 'placeholder="Select status"; options on props.options: todo "Todo", in-progress "In Progress", done "Done", cancelled "Cancelled"', FORM),
   'native-select-disabled': have('shadcn.native-select', 'default', 'disabled=true; placeholder="Disabled"; options apple, banana, blueberry', FORM),
   'native-select-invalid': have('shadcn.native-select', 'default', 'invalid=true; placeholder="Error state"; options apple, banana, blueberry', FORM),
   'native-select-groups': partial('shadcn.native-select', 'three optgroups: the kit options are one flat list (gap select-optgroup)'),
@@ -488,7 +488,7 @@ export const PREVIEWS = {
   'field-switch': partial('shadcn.field', 'a Switch beside its label inside a Field: the switch is shadcn.switch, the arrangement is field-layout\'s'),
   'field-choice-card': partial('shadcn.field', 'radio items inside bordered label cards, the first checked (value=): no bordered choice card'),
   'field-group': partial('shadcn.field', 'a checkbox that starts checked and disabled (checked=true, disabled=true), a description holding a link, and a FieldSeparator: the kit description holds text only'),
-  'field-responsive': partial('shadcn.field', 'a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting and core has no container query (gap container-query)'),
+  'field-responsive': partial('shadcn.field', 'a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting'),
   'input-file': partial('shadcn.input', 'type=file: the kit input type is text, email, password, search, number or date'),
   'input-input-group': partial('shadcn.input', 'an input group with \'https://\' at the start and an info icon at the end: the kit input-group looks hold one addon each'),
   'input-button-group': partial('shadcn.input', 'a button group holding an input and a button: the kit button-group holds buttons only'),

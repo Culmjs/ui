@@ -25,11 +25,11 @@ export const nth = (n: number) => `main > div > :nth-child(${n})`
 /** A gap cell is pinned: the pixels over measured when the gap was recorded. It fails above `max(MAX_OVER, pinned + PIN_SLACK)`, so a regression in a gap cell fails and the gap stays recorded. A cell with no pin fails above MAX_OVER. */
 export const PIN_SLACK = 10
 export type Pin = number | undefined
-/** `CULM_PINS=1` prints every cell over the limit as `PIN <label> <state> <scheme> <width> <over>`: how the pins are measured (STYLES.md). */
+/** `CULM_PINS=1` prints every cell over the limit, and every pinned cell, as `PIN <label> <state> <scheme> <width> <over> pinned=<pin>`: how the pins are measured (STYLES.md). */
 export const fails = (cells: Cell[], pin: (c: Cell) => Pin = () => undefined, label = '') =>
   cells.flatMap((c) => {
-    if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over}`)
     const pinned = pin(c)
+    if (process.env.CULM_PINS && (c.over > MAX_OVER || pinned !== undefined)) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over} pinned=${pinned ?? ''}`)
     const limit = pinned === undefined ? MAX_OVER : Math.max(MAX_OVER, pinned + PIN_SLACK)
     return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${pinned === undefined ? '' : ` (pinned ${pinned}, limit ${limit})`}`] : []
   })
@@ -430,7 +430,7 @@ export function textareaSuite(style: StyleName, opts: { gap?: Gap; todos?: strin
 }
 
 export function nativeSelectSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
-  // native-select.html: children 1 rest, 2 data-size=sm, 3 disabled, 4 aria-invalid, 5 the first option reads "Choose one". The reference's chevron is hidden and the Culm select's browser arrow removed (gap select-chevron).
+  // native-select.html: children 1 rest, 2 data-size=sm, 3 disabled, 4 aria-invalid, 5 the first option reads "Choose one".
   const BL: [string, string][] = [['placeholder', ' '], ['label', '']] // no label text: its glyphs would fall in the gate's 6 px clip above the control
   controlSuite(style, {
     block: 'shadcn.native-select',
@@ -443,9 +443,7 @@ export function nativeSelectSuite(style: StyleName, opts: { gap?: Gap; todos?: s
       { name: 'invalid', n: 4, settings: [...BL, ['invalid', true]], states: ALL3 },
       { name: 'choose-one', n: 5, settings: [['placeholder', 'Choose one'], ['label', '']], states: ALL3 },
     ],
-    selector: (n) => `main > div > div:nth-child(${n}) > select, main form > label:nth-child(${n + 2}) > select`,
-    refCss: '[data-slot=native-select-icon]{display:none!important}',
-    culmCss: 'select{appearance:none!important}',
+    selector: (n) => `main > div > div:nth-child(${n}) > select, main form > label:nth-child(${n + 2}) > span > select`,
     ...opts,
   })
 }

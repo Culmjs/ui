@@ -334,78 +334,48 @@ test('css bytes per page: every pair of blocks, in each of the three styles, sta
 
 // every pair of blocks that core refuses, per style (the pair test measures the three styles): a todo each
 
-test.todo('gap page-css-ceiling: new-york: shadcn.dialog + shadcn.questionnaire on one page is 16309 B, 309 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.alert-dialog + shadcn.questionnaire on one page is 16008 B, 8 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.pagination + shadcn.questionnaire on one page is 17054 B, 1054 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.accordion + shadcn.questionnaire on one page is 17279 B, 1279 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.navigation-menu + shadcn.questionnaire on one page is 18372 B, 2372 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.menubar + shadcn.questionnaire on one page is 18087 B, 2087 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.drawer + shadcn.questionnaire on one page is 18582 B, 2582 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.sheet + shadcn.questionnaire on one page is 17198 B, 1198 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.attachment + shadcn.questionnaire on one page is 16237 B, 237 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.attachment-group + shadcn.questionnaire on one page is 18282 B, 2282 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.checkbox + shadcn.questionnaire on one page is 16090 B, 90 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.carousel + shadcn.questionnaire on one page is 17618 B, 1618 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.toast + shadcn.questionnaire on one page is 16484 B, 484 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.tabs + shadcn.questionnaire on one page is 17362 B, 1362 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.toggle-group + shadcn.questionnaire on one page is 16096 B, 96 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.code-block + shadcn.questionnaire on one page is 16983 B, 983 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: new-york: shadcn.questionnaire + shadcn.dropdown-menu on one page is 18673 B, 2673 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.dialog + shadcn.questionnaire on one page is 16948 B, 948 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.alert-dialog + shadcn.questionnaire on one page is 16481 B, 481 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.pagination + shadcn.questionnaire on one page is 18733 B, 2733 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: new-york: shadcn.navigation-menu + shadcn.questionnaire on one page is 16898 B, 898 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: new-york: shadcn.menubar + shadcn.questionnaire on one page is 16607 B, 607 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: new-york: shadcn.drawer + shadcn.questionnaire on one page is 17097 B, 1097 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: new-york: shadcn.attachment-group + shadcn.questionnaire on one page is 16797 B, 797 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: new-york: shadcn.carousel + shadcn.questionnaire on one page is 16141 B, 141 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: new-york: shadcn.questionnaire + shadcn.dropdown-menu on one page is 17220 B, 1220 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: nova: shadcn.pagination + shadcn.questionnaire on one page is 17253 B, 1253 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
 test.todo('gap page-css-ceiling: nova: shadcn.pagination + shadcn.dropdown-menu on one page is 16004 B, 4 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.accordion + shadcn.questionnaire on one page is 17159 B, 1159 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.navigation-menu + shadcn.questionnaire on one page is 18200 B, 2200 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.menubar + shadcn.questionnaire on one page is 18036 B, 2036 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.drawer + shadcn.questionnaire on one page is 18919 B, 2919 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.sheet + shadcn.questionnaire on one page is 17830 B, 1830 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.attachment + shadcn.questionnaire on one page is 16594 B, 594 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.attachment-group + shadcn.questionnaire on one page is 18739 B, 2739 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.form + shadcn.questionnaire on one page is 16067 B, 67 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.checkbox + shadcn.questionnaire on one page is 16246 B, 246 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.carousel + shadcn.questionnaire on one page is 17469 B, 1469 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.toast + shadcn.questionnaire on one page is 16713 B, 713 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.tabs + shadcn.questionnaire on one page is 17377 B, 1377 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.code-block + shadcn.questionnaire on one page is 16682 B, 682 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: nova: shadcn.questionnaire + shadcn.dropdown-menu on one page is 19092 B, 3092 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.dialog + shadcn.questionnaire on one page is 17399 B, 1399 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.alert-dialog + shadcn.questionnaire on one page is 16769 B, 769 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.pagination + shadcn.questionnaire on one page is 18773 B, 2773 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: nova: shadcn.navigation-menu + shadcn.questionnaire on one page is 16726 B, 726 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: nova: shadcn.menubar + shadcn.questionnaire on one page is 16556 B, 556 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: nova: shadcn.drawer + shadcn.questionnaire on one page is 17434 B, 1434 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: nova: shadcn.sheet + shadcn.questionnaire on one page is 16356 B, 356 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: nova: shadcn.attachment-group + shadcn.questionnaire on one page is 17254 B, 1254 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: nova: shadcn.questionnaire + shadcn.dropdown-menu on one page is 17643 B, 1643 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: rhea: shadcn.pagination + shadcn.questionnaire on one page is 17153 B, 1153 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
 test.todo('gap page-css-ceiling: rhea: shadcn.pagination + shadcn.dropdown-menu on one page is 16169 B, 169 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.accordion + shadcn.questionnaire on one page is 17191 B, 1191 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.navigation-menu + shadcn.questionnaire on one page is 18556 B, 2556 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.menubar + shadcn.questionnaire on one page is 18549 B, 2549 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.drawer + shadcn.questionnaire on one page is 19225 B, 3225 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: rhea: shadcn.navigation-menu + shadcn.questionnaire on one page is 16940 B, 940 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: rhea: shadcn.menubar + shadcn.questionnaire on one page is 16929 B, 929 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: rhea: shadcn.drawer + shadcn.questionnaire on one page is 17599 B, 1599 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
 test.todo('gap page-css-ceiling: rhea: shadcn.drawer + shadcn.dropdown-menu on one page is 16271 B, 271 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.sheet + shadcn.questionnaire on one page is 17950 B, 1950 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.attachment + shadcn.questionnaire on one page is 16714 B, 714 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.attachment-group + shadcn.questionnaire on one page is 18781 B, 2781 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.carousel + shadcn.questionnaire on one page is 17924 B, 1924 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.toast + shadcn.questionnaire on one page is 16756 B, 756 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.tabs + shadcn.questionnaire on one page is 17053 B, 1053 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.toggle-group + shadcn.questionnaire on one page is 16030 B, 30 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.code-block + shadcn.questionnaire on one page is 17126 B, 1126 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.questionnaire + shadcn.hover-card on one page is 16293 B, 293 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
-test.todo('gap page-css-ceiling: rhea: shadcn.questionnaire + shadcn.dropdown-menu on one page is 19477 B, 3477 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: rhea: shadcn.sheet + shadcn.questionnaire on one page is 16334 B, 334 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: rhea: shadcn.attachment-group + shadcn.questionnaire on one page is 17155 B, 1155 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: rhea: shadcn.carousel + shadcn.questionnaire on one page is 16312 B, 312 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
+test.todo('gap page-css-ceiling: rhea: shadcn.questionnaire + shadcn.dropdown-menu on one page is 17888 B, 1888 over core\'s 16,000 B per-page css ceiling; pinned by ruling, nothing trimmed; the answer is a lighter questionnaire')
 
 // Task 12 pins, re-measured on beta.9: the three over-ceiling pages above did not move since Task 10's fix round 1 (19,112, 43,327 and 21,115 B). The empty page, the heaviest pair and each block alone are pinned here for the first time. The README quotes only the pins of this file.
 const EMPTY_PAGE = 2_430
 // Two pairs are over the ceiling since the dialog's fade and its demo fields' transition (task M2): core refuses a page that holds them together. Pinned as the over-ceiling pages are, with a todo each; the heaviest pair under it is below.
 const OVER_PAIRS: Record<StyleName, Record<string, number>> = {
-  'new-york': { 'shadcn.dialog + shadcn.questionnaire': 16309, 'shadcn.alert-dialog + shadcn.questionnaire': 16008, 'shadcn.pagination + shadcn.questionnaire': 17054, 'shadcn.accordion + shadcn.questionnaire': 17279, 'shadcn.navigation-menu + shadcn.questionnaire': 18372, 'shadcn.menubar + shadcn.questionnaire': 18087, 'shadcn.drawer + shadcn.questionnaire': 18582, 'shadcn.sheet + shadcn.questionnaire': 17198, 'shadcn.attachment + shadcn.questionnaire': 16237, 'shadcn.attachment-group + shadcn.questionnaire': 18282, 'shadcn.checkbox + shadcn.questionnaire': 16090, 'shadcn.carousel + shadcn.questionnaire': 17618, 'shadcn.toast + shadcn.questionnaire': 16484, 'shadcn.tabs + shadcn.questionnaire': 17362, 'shadcn.toggle-group + shadcn.questionnaire': 16096, 'shadcn.code-block + shadcn.questionnaire': 16983, 'shadcn.questionnaire + shadcn.dropdown-menu': 18673 },
-  'nova': { 'shadcn.dialog + shadcn.questionnaire': 16948, 'shadcn.alert-dialog + shadcn.questionnaire': 16481, 'shadcn.pagination + shadcn.questionnaire': 18733, 'shadcn.pagination + shadcn.dropdown-menu': 16004, 'shadcn.accordion + shadcn.questionnaire': 17159, 'shadcn.navigation-menu + shadcn.questionnaire': 18200, 'shadcn.menubar + shadcn.questionnaire': 18036, 'shadcn.drawer + shadcn.questionnaire': 18919, 'shadcn.sheet + shadcn.questionnaire': 17830, 'shadcn.attachment + shadcn.questionnaire': 16594, 'shadcn.attachment-group + shadcn.questionnaire': 18739, 'shadcn.form + shadcn.questionnaire': 16067, 'shadcn.checkbox + shadcn.questionnaire': 16246, 'shadcn.carousel + shadcn.questionnaire': 17469, 'shadcn.toast + shadcn.questionnaire': 16713, 'shadcn.tabs + shadcn.questionnaire': 17377, 'shadcn.code-block + shadcn.questionnaire': 16682, 'shadcn.questionnaire + shadcn.dropdown-menu': 19092 },
-  'rhea': { 'shadcn.dialog + shadcn.questionnaire': 17399, 'shadcn.alert-dialog + shadcn.questionnaire': 16769, 'shadcn.pagination + shadcn.questionnaire': 18773, 'shadcn.pagination + shadcn.dropdown-menu': 16169, 'shadcn.accordion + shadcn.questionnaire': 17191, 'shadcn.navigation-menu + shadcn.questionnaire': 18556, 'shadcn.menubar + shadcn.questionnaire': 18549, 'shadcn.drawer + shadcn.questionnaire': 19225, 'shadcn.drawer + shadcn.dropdown-menu': 16271, 'shadcn.sheet + shadcn.questionnaire': 17950, 'shadcn.attachment + shadcn.questionnaire': 16714, 'shadcn.attachment-group + shadcn.questionnaire': 18781, 'shadcn.carousel + shadcn.questionnaire': 17924, 'shadcn.toast + shadcn.questionnaire': 16756, 'shadcn.tabs + shadcn.questionnaire': 17053, 'shadcn.toggle-group + shadcn.questionnaire': 16030, 'shadcn.code-block + shadcn.questionnaire': 17126, 'shadcn.questionnaire + shadcn.hover-card': 16293, 'shadcn.questionnaire + shadcn.dropdown-menu': 19477 },
+  'new-york': { 'shadcn.navigation-menu + shadcn.questionnaire': 16898, 'shadcn.menubar + shadcn.questionnaire': 16607, 'shadcn.drawer + shadcn.questionnaire': 17097, 'shadcn.attachment-group + shadcn.questionnaire': 16797, 'shadcn.carousel + shadcn.questionnaire': 16141, 'shadcn.questionnaire + shadcn.dropdown-menu': 17220 },
+  'nova': { 'shadcn.pagination + shadcn.questionnaire': 17253, 'shadcn.pagination + shadcn.dropdown-menu': 16004, 'shadcn.navigation-menu + shadcn.questionnaire': 16726, 'shadcn.menubar + shadcn.questionnaire': 16556, 'shadcn.drawer + shadcn.questionnaire': 17434, 'shadcn.sheet + shadcn.questionnaire': 16356, 'shadcn.attachment-group + shadcn.questionnaire': 17254, 'shadcn.questionnaire + shadcn.dropdown-menu': 17643 },
+  'rhea': { 'shadcn.pagination + shadcn.questionnaire': 17153, 'shadcn.pagination + shadcn.dropdown-menu': 16169, 'shadcn.navigation-menu + shadcn.questionnaire': 16940, 'shadcn.menubar + shadcn.questionnaire': 16929, 'shadcn.drawer + shadcn.questionnaire': 17599, 'shadcn.drawer + shadcn.dropdown-menu': 16271, 'shadcn.sheet + shadcn.questionnaire': 16334, 'shadcn.attachment-group + shadcn.questionnaire': 17155, 'shadcn.carousel + shadcn.questionnaire': 16312, 'shadcn.questionnaire + shadcn.dropdown-menu': 17888 },
 }
 const HEAVIEST_PAIR: Record<StyleName, [string, number]> = {
-  'new-york': ['shadcn.sonner + shadcn.questionnaire', 15961],
-  'nova': ['shadcn.message + shadcn.questionnaire', 15945],
-  'rhea': ['shadcn.form + shadcn.questionnaire', 15991],
+  'new-york': ['shadcn.tabs + shadcn.questionnaire', 15896],
+  'nova': ['shadcn.carousel + shadcn.questionnaire', 15992],
+  'rhea': ['shadcn.attachment-group + shadcn.dropdown-menu', 15885],
 }
 // each block's page from `pageOf([id])`: its plain look, or the look `PLAIN` and `CONTROLS` name (a control in the form `pageOf` builds), css bytes
 // task M3: the dialog 12,000 to 11,871 and the alert dialog 9,278 to 9,149 (-129 each: the dialog is the panel itself, no full-screen layer and no overlay node)
 const BLOCK_BYTES: Record<string, number> = {
-  'shadcn.questionnaire': 13324,
+  'shadcn.questionnaire': 11871,
   'shadcn.trace': 5293,
   'shadcn.code-block': 7063,
   'shadcn.button': 3576,
@@ -441,7 +411,7 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.separator': 2679,
   'shadcn.skeleton': 2873,
   'shadcn.spinner': 2696,
-  'shadcn.field-layout': 4104,
+  'shadcn.field-layout': 4306,
   'shadcn.field-text': 2708,
   'shadcn.field-separator': 3152,
   'shadcn.form': 6243,
@@ -449,7 +419,7 @@ const BLOCK_BYTES: Record<string, number> = {
   'shadcn.textarea': 5157,
   'shadcn.input-group': 4702,
   'shadcn.input': 5157,
-  'shadcn.native-select': 4936,
+  'shadcn.native-select': 5462,
   'shadcn.checkbox': 5952,
   'shadcn.radio-group': 5343,
   'shadcn.switch': 5303,
@@ -521,7 +491,7 @@ test('css bytes per page: each screen alone, in each style, is pinned and under 
 // 59,040 B after the drawn tick controls (W2 t1: +4,968 over 54,097: the checkbox, radio group and switch draw their own control; alone they are +2,641, +1,954 and +1,968)
 // 58,885 B with both merged (t1 +4,968 and e3 -180 over 54,097)
 // 52,496 B on core beta10 25052801 (-6,389: shared selector lists).
-const ALL_BLOCKS_PAGE = 51927
+const ALL_BLOCKS_PAGE = 52526
 test('css bytes per page: one page holding every block is over the ceiling, pinned at its measured size', (t) => {
   // three forms: a form has only four posted names, and a tick box or radio group needs one no other control uses
   const f1 = block('shadcn.form', 'contact', 'f1')
@@ -535,7 +505,7 @@ test('css bytes per page: one page holding every block is over the ceiling, pinn
   assert.equal(bytes, ALL_BLOCKS_PAGE)
   assert.ok(bytes > CEILING)
 })
-test.todo('gap page-css-ceiling: one page holding every block is 51927 B, 35927 over core\'s 16,000 B per-page css ceiling')
+test.todo('gap page-css-ceiling: one page holding every block is 52526 B, 36526 over core\'s 16,000 B per-page css ceiling')
 
 // The kit's folder-site page with two cards (with-card-action and with-action) and the small button is over the ceiling: core refuses to build it. The size is read from the refusal itself.
 // It is pinned so growth shows; an equal number is not a pass of the ceiling. Fix: a higher ceiling in core, or rule dedupe across instances (stable plan, Core next steps).
@@ -604,7 +574,7 @@ test('every page-css-ceiling todo of this file quotes a pinned size and the byte
 })
 
 // The questionnaire nearly fills a page, in every style and look (css bytes, compilePage on a blank site). `animated` adds the entry motion (+629 B). On core beta10 25052801 (shared selector lists) Rhea's animated page leaves 1,855 B of the 16,000 (it left 32); 15 blocks beside it are still over the ceiling.
-const QUESTIONNAIRE_PAGES: Record<string, number> = { 'new-york steps': 13_324, 'new-york animated': 13_785, 'nova steps': 13_335, 'nova animated': 13_796, 'rhea steps': 13_377, 'rhea animated': 13_838 }
+const QUESTIONNAIRE_PAGES: Record<string, number> = { 'new-york steps': 11_871, 'new-york animated': 12_332, 'nova steps': 11_886, 'nova animated': 12_347, 'rhea steps': 11_788, 'rhea animated': 12_249 }
 test('css bytes per page: the questionnaire alone, by style and look, and what is left of the ceiling', async () => {
   const { makePlugin } = await import('../src/index.ts')
   const got: Record<string, number> = {}

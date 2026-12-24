@@ -78,10 +78,11 @@ const tree = (style: StyleName, look: TabsLook): Node => {
     const ul: Node[] = [{
           id: `ul${i}`, kind: 'shape', name: 'Indicator', slot: {},
           placement: vertical ? { mode: 'behind', x: -4, y: 0, from: 'end' } : { mode: 'behind', x: 0, y: (tabH ?? 0) - 2 + 5 - 2 },
-          props: { geometry: { type: 'rect' }, fill: c('foreground'), label: 'indicator' },
+          props: { geometry: { type: 'rect' }, fill: c('foreground') }, // no label: a labelled shape is read as part of the tab's name
           style: { base: { width: vertical ? px(2) : { n: 100, unit: '%' }, height: vertical ? { n: 100, unit: '%' } : px(2), opacity: 0, transition: { what: 'opacity', ms: 150, ease } }, ...(line ? { when: [{ state: 'tab', is: own, decl: { opacity: 1 } }] } : {}) },
         } as Node]
-    const ic: Node[] = hasIcon ? [iconShape(`ic${i}`, ICONS[i - 1], v.tab.px, ((tabH ?? v.tab.line + 2 * v.tab.py + 2) - 16) / 2 - 1, 16)] : []
+    // the icon is decoration beside the tab's words, as shadcn's svg is: no label
+    const ic: Node[] = hasIcon ? [iconShape(`ic${i}`, ICONS[i - 1], v.tab.px, ((tabH ?? v.tab.line + 2 * v.tab.py + 2) - 16) / 2 - 1, 16)].map((n) => ({ ...n, props: { ...n.props, label: '' } }) as Node) : []
     const padLeft = v.tab.px + (vertical ? v.tab.pxVertical - v.tab.px : 0)
     return {
       id: own,
