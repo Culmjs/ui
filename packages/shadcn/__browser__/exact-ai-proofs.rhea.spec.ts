@@ -141,7 +141,7 @@ for (const [tag, extra, gap] of [
 
 // terminal: shadcn wraps its code (`data-wrap`, pre-wrap). With the reference's code not wrapped the three cells are 0 to 13 px at 1280 and 834 (from 197 to 675): the pins are gap ai-code-wrap, lines that fit included, not the output's glyphs.
 // At 390 px (`runs` 150, `open` 171, `failed` 466) it is the kit's fade over the cut code lines: with it off (the second pass) they are 0, 14 and 0.
-for (const [tag, off, narrow] of [['', '', 466], [', no fade', FADE, 13]] as const)
+for (const [tag, off] of [['', ''], [', no fade', FADE]] as const)
   cellSuite('rhea', {
     css: ['attachment-utilities.css'],
     page: 'ai-terminal',
@@ -149,7 +149,7 @@ for (const [tag, off, narrow] of [['', '', 466], [', no fade', FADE, 13]] as con
     culmCss: NO_MOTION + off,
     height: 2400,
     cells: CELLS['ai-terminal']!.map((c) => ({ ...c, name: `${c.name}, not wrapped${tag}` })),
-    gap: (_n, c) => (c.width === 390 ? narrow : 13),
+    gap: (name, c) => (c.width !== 390 ? 13 : !off ? 466 : name.includes('open') ? 14 : undefined),
   })
 // stack trace and chain of thought: code not wrapped and every icon hidden on both pages, and the stack trace's titles merged into one text node as the kit's are (ai-stack-trace-merged.html: every `<!-- -->` removed). All frames are then 0 px at 1280: their pins are those three causes.
 const ICONLESS = 'svg{visibility:hidden!important}'
