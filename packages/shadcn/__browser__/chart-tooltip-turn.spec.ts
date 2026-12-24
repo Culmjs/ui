@@ -199,3 +199,19 @@ test('gap chart-tooltip-long-names: five stacked names on a phone card are cut a
     await page.close()
   }
 })
+
+// gap chart-tooltip-long-names: a turned panel is as wide as its words, so on a phone's card one at the middle of the plot can reach past the card's left edge, where a line or area card cuts it
+test('gap chart-tooltip-long-names: with a mono body font the middle panel of a 5-row line reaches past a phone card', { timeout: 300_000 }, async () => {
+  const data = ['Month,New Customers,Email Marketing', ...['Jan', 'Feb', 'Mar', 'Apr', 'May'].map((m) => `${m},186,305`)].join('\n')
+  const dir = mkdtempSync(join(tmpdir(), 'chart-mid-'))
+  const page = await open(dir, pageAt('shadcn.chart-line-multiple', 'default', 292, data, 'sys:mono'))
+  try {
+    const c = await page.eval<{ l: number; r: number; t: number; h: number }>(CARD)
+    await page.hover(c.l + (c.r - c.l) / 2, c.t + c.h / 2)
+    await new Promise((r) => setTimeout(r, 300))
+    const past = await page.eval<number>(`document.querySelector('main > div > :nth-child(1)').getBoundingClientRect().left - ${PANEL}.find((e) => e.getBoundingClientRect().width > 0).getBoundingClientRect().left`)
+    assert.ok(past > 5 && past < 12, `${past} px past the card: the gap has moved or closed`)
+  } finally {
+    await page.close()
+  }
+})
