@@ -89,7 +89,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.toast': [1, '2210fda79963'],
   'shadcn.trace': [1, '18c13011c83c'],
   'shadcn.code-block': [1, 'f457097f18ed'],
-  'shadcn.questionnaire': [1, 'fc86fb88b5bf'],
+  'shadcn.questionnaire': [1, '98b36402802e'],
   'shadcn.typography': [1, 'cd5548e76ad4'],
   'shadcn.tabs': [1, '02293101a0c5'],
   'shadcn.toggle': [1, '15a36fe731aa'],

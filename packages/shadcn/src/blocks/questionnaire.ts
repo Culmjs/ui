@@ -84,7 +84,7 @@ export function questionnaireKit(style: StyleName): BlockDef {
       name: 'Filled indicator',
       slot: {},
       style: {
-        base: { position: 'relative', height: px(16), margin: -1, radius: discRadius, opacity: 0, ...(multiple ? { padding: 1, bg: c('primary') } : { bg: c('primary-foreground'), border: rim(v.indicator.dot) }) },
+        base: { position: 'relative', margin: -1, radius: discRadius, opacity: 0, ...(multiple ? { bg: c('primary'), border: { width: 1, color: c('primary') } } : { height: px(16), bg: c('primary-foreground'), border: rim(v.indicator.dot) }) },
         ...(!multiple && v.indicator.darkDot ? { dark: { borderWidth: (16 - v.indicator.darkDot) / 2 } } : {}),
         when: [{ state, is, decl: { opacity: 1 } }],
       },

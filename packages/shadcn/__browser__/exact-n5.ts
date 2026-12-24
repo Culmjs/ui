@@ -209,16 +209,17 @@ export function codeBlockSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
 const NEXT = 'step:step:1.1.2.3'
 const on = (action: string) => `[data-s-on="click:${action}"]`
 // pinned (CULM_PINS=1 prints the numbers). Causes: (1) the progress text "Question N of 3", `tabular-nums` on shadcn's page, where core has no `font-variant-numeric` (gap tabular-nums): 216 px in every cell with the text. (2) a checked row's edge (gap questionnaire-checked-border): shadcn draws the border and the fill in one box, the kit's Checked layer lies over the row's own border. Nova: only the four rounded corners of each checked row, 3 to 10 levels (a probe's diff has no straight-edge pixel): 273 and 262 are the 216 plus about 57 px a checked row. Rhea: its translucent border over the row's own: light 2 levels, dark 10 levels lighter, along the whole outline: 1,406 and 2,490. The last cell is `before`-clicked (cell 3 to its second question) because the kit's cells above sit in a state of their own: without it cell 4 is half a pixel lower than the reference's (y 1452.0 against 1413.5) and 7,121 / 7,132 px at 390.
+// Also in 'the first choice chosen' (Nova +65 px over the old 273, Rhea dark +28): the radio's disc is one node whose thick border is the ring round its dot, and its anti-aliased edges differ by some levels from a filled disc with a dot on it (same shape at 10x). Proved in Nova by drawing the dot as a child instead (257 and 273 px); that node costs about 250 B a page, which takes pairs of blocks over the ceiling.
 const QUESTIONNAIRE_PINS: Partial<Record<StyleName, Pins>> = {
   nova: {
     'the first question': everywhere(216),
-    'the first choice chosen': everywhere(273),
+    'the first choice chosen': everywhere(338),
     'the multiple question with two chosen': everywhere(262),
     'the last question with Submit': everywhere(56),
   },
   rhea: {
     'the first question': everywhere(216),
-    'the first choice chosen': { 1280: 1406, 834: 1406, 390: 1106 },
+    'the first choice chosen': { 1280: 1434, 834: 1434, 390: 1134 },
     'the multiple question with two chosen': { 1280: 2490, 834: 2490, 390: 1807 },
     'the last question with Submit': everywhere(52),
   },
