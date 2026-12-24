@@ -23,7 +23,7 @@ const CODE = ([['const', 'keyword'], [' { ', 'plain'], ['setTheme', 'variable'],
 const ADD: MenuRow[] = [{ t: 'item', text: 'Add Photos & Files' }, { t: 'sep' }, { t: 'item', text: 'Deep Research' }, { t: 'item', text: 'Web Search' }]
 
 /** An icon core does not hold: the button keeps a core icon in a clear colour (so that its label is for a screen reader only) with the shape behind it, which names the colour itself (gap ai-reset-forced-colors). */
-const shapeOver = (style: Record<string, unknown>, id: string, name: 'rotate-cw' | 'pencil', at: number, color: unknown) => {
+const shapeOver = (style: Record<string, unknown>, id: string, name: 'rotate-cw' | 'pencil' | 'refresh-ccw', at: number, color: unknown) => {
   const shape = iconShape(id, name, at, at)
   // no label: a labelled shape is an image whose name would join the button's
   shape.props = { ...shape.props, label: undefined, stroke: { color, width: 2 } } as never
@@ -182,7 +182,7 @@ export function chatKit(style: StyleName): BlockDef {
     }
     return { id: 'thread', kind: 'column', name: 'Messages', slot: { grow: 1 }, style: { base: { width: 'fill', gap: 24, padding: [0, 32, 0, 32], overflow: 'scroll-y', minHeight: px(0) } }, children: [user, reply] } as Node
   }
-  // the docs' message pattern: the question with Copy and Edit, the unbubbled reply with its code and Copy, Good, Bad and Retry (no tooltips; core's refresh-cw turns the other way from lucide's refresh-ccw)
+  // the docs' message pattern: the question with Copy and Edit, the unbubbled reply with its code and Copy, Good, Bad and Retry (no tooltips; the pencil and the retry arrows are shapes, core has neither)
   const exchange = (): Node => {
     const look = messageKit(style).looks!.find((l) => l.id === 'actions')!.tree as Node
     const find = (n: Node, id: string): Node | undefined => (n.id === id ? n : n.children?.map((k) => find(k, id)).find(Boolean))
@@ -192,9 +192,12 @@ export function chatKit(style: StyleName): BlockDef {
     const footer = (id: string, inset: number, justify: 'start' | 'end', children: Node[]): Node => ({ id, kind: 'row', name: 'Footer', slot: {}, style: { base: { width: 'fill', align: 'center', justify, padding: [0, inset, 0, inset] }, phone: { direction: 'row' } } as never, children })
     const user = userOf('How do I add a settings dialog? It should open from the gear icon in the header.')
     const base = button('xedit', 'Edit', 'copy')
-    const edit = shapeOver(base.style as never, 'xediticon', 'pencil', 5, c('muted-foreground'))
+    // a 16 px shape in the middle of a 28 px button: 5 from the padding box, 6 where the button has no border (New York)
+    const at = style === 'new-york' ? 6 : 5
+    const edit = shapeOver(base.style as never, 'xediticon', 'pencil', at, c('muted-foreground'))
     find(user, 'ubody')!.children!.push(footer('ufoot', 12, 'end', [button('xqcopy', 'Copy', 'copy'), { ...base, style: edit.style as never, children: [edit.shape] }]))
     find(user, 'ubody')!.style!.base!.gap = 8
+    const retry = shapeOver(button('xretry', 'Retry', 'copy').style as never, 'xretryicon', 'refresh-ccw', at, c('muted-foreground'))
     const words = [['npx', 'function'], [' ', 'plain'], ['shadcn@latest', 'string'], [' ', 'plain'], ['add', 'string'], [' ', 'plain'], ['dialog', 'string']] as const
     const runs = words.map(([text, k]) => ({ text, style: { color: SHIKI[k][0] }, dark: SHIKI[k][1] }))
     const reply: Node = { id: 'reply', kind: 'column', name: 'Reply', slot: {}, style: { base: { width: 'fill', gap: 8, minWidth: px(0), size: 14, lineHeight: 20 / 14 } }, children: [
@@ -203,7 +206,7 @@ export function chatKit(style: StyleName): BlockDef {
         codeOf({ title: 'bash', text: words.map((w) => w[0]).join(''), runs }),
         para('p2', [{ text: 'Wrap the button in a ' }, code('DialogTrigger'), { text: ' and put the settings form in ' }, code('DialogContent'), { text: '. Focus moves into the dialog when it opens, and ' }, { text: 'Esc', style: { weight: 600 } }, { text: ' closes it.' }]),
       ] },
-      footer('rfoot', 0, 'start', [button('xcopy', 'Copy', 'copy'), button('xgood', 'Good response', 'thumbs-up'), button('xbad', 'Bad response', 'thumbs-down'), button('xretry', 'Retry', 'refresh-cw')]),
+      footer('rfoot', 0, 'start', [button('xcopy', 'Copy', 'copy'), button('xgood', 'Good response', 'thumbs-up'), button('xbad', 'Bad response', 'thumbs-down'), { ...button('xretry', 'Retry', 'copy'), style: retry.style as never, children: [retry.shape] }]),
     ] }
     return { id: 'root', kind: 'column', name: 'Chat', slot: {}, style: { base: { width: 'fill', minWidth: px(0), gap: 32 } }, children: [user, reply] }
   }

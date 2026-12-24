@@ -432,7 +432,7 @@ export const PREVIEWS = {
   'chain-of-thought-demo': partial('shadcn.ai.chain-of-thought', `${THREAD} (look collapsed; look open shows every step)`),
   'terminal-demo': partial('shadcn.ai.terminal', `${THREAD} (look runs; the output streams in shadcn)`),
   'terminal-error': have('shadcn.ai.terminal', 'failed', 'title="Ran pnpm install"; title2="pnpm lint exited with code 1"; code = the output', 'the output is not wrapped (gap code-block-wrap)'),
-  'message-pattern': have('shadcn.ai.chat', 'exchange', 'the exchange look', 'the question with Copy and Edit, the unbubbled reply with inline code, a code block and Copy, Good, Bad and Retry; the footer buttons do nothing as inserted and have no tooltips (shadcn\'s open on hover); Retry draws core\'s refresh-cw, which turns the other way from lucide\'s refresh-ccw; inline code has no padding (gap ai-chat-markdown)'),
+  'message-pattern': have('shadcn.ai.chat', 'exchange', 'the exchange look', 'the question with Copy and Edit, the unbubbled reply with inline code, a code block and Copy, Good, Bad and Retry; the footer buttons do nothing as inserted and have no tooltips (shadcn\'s open on hover); inline code has no padding (gap ai-chat-markdown)'),
   'inline-citation-demo': partial('shadcn.ai.inline-citation', 'the preview is running text with chips inside it; the kit draws the chip and its card (look citation: label, title, description, source, sourceLink), not the flow (gap ai-inline-flow: core has no button inside a line of text)'),
   'context-demo': have('shadcn.ai.context', 'context', 'label="8% context"; title; usage; value=8', 'the card opens on hover (an anchored popover)'),
   'test-results-demo': partial('shadcn.ai.test-results', `${THREAD} (look run)`),

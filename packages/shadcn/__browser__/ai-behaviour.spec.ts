@@ -101,6 +101,25 @@ for (const style of STYLES)
       })
     })
 
+for (const style of STYLES)
+  test(`${style} ai chat exchange: Edit and Retry draw their shapes in the middle of the button, which stay muted under the pointer`, { timeout: 120_000 }, async () => {
+    await withPage(style, 'shadcn.ai.chat', 'exchange', async (page) => {
+      const of = (name: string) => `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === '${name}')`
+      for (const name of ['Edit', 'Retry']) {
+        const off = await page.eval<number[]>(`(() => { const b = ${of(name)}, r = b.getBoundingClientRect(), g = b.querySelector('svg').getBoundingClientRect(); return [g.x + g.width / 2 - r.x - r.width / 2, g.y + g.height / 2 - r.y - r.height / 2] })()`)
+        assert.deepEqual(off.map((n) => Math.abs(n) < 0.5), [true, true], `${name}: ${off}`)
+      }
+      // gap ai-reset-forced-colors: fails when the shape starts to follow its button's hover
+      const stroke = () => page.eval<string>(`(() => { const p = ${of('Retry')}.querySelector('svg path'); return getComputedStyle(p).stroke })()`)
+      const rest = await stroke()
+      const at = await page.eval<{ x: number; y: number }>(`(() => { const r = ${of('Retry')}.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+      await page.hover(at.x, at.y)
+      await wait(400)
+      assert.ok(await page.eval<boolean>(`${of('Retry')}.matches(':hover')`), 'the pointer is on Retry')
+      assert.equal(await stroke(), rest)
+    })
+  })
+
 for (const style of STYLES) {
   test(`${style} ai rows: the chevron turns to 90 degrees in 150 ms on Tailwind's curve (part-way at 75 ms), the content fades in over 200 ms (part-way at 100 ms), reduced motion is at once`, { timeout: 180_000 }, async () => {
     for (const [block, look] of [['shadcn.ai.reasoning', 'thought'], ['shadcn.ai.tool', 'ran'], ['shadcn.ai.sources', 'sources'], ['shadcn.ai.task', 'task'], ['shadcn.ai.terminal', 'runs'], ['shadcn.ai.test-results', 'closed'], ['shadcn.ai.subagent', 'closed']])

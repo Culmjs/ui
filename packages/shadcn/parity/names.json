@@ -15796,7 +15796,7 @@
    "status": "have",
    "look": "exchange",
    "settings": "the exchange look",
-   "note": "the question with Copy and Edit, the unbubbled reply with inline code, a code block and Copy, Good, Bad and Retry; the footer buttons do nothing as inserted and have no tooltips (shadcn's open on hover); Retry draws core's refresh-cw, which turns the other way from lucide's refresh-ccw; inline code has no padding (gap ai-chat-markdown)",
+   "note": "the question with Copy and Edit, the unbubbled reply with inline code, a code block and Copy, Good, Bad and Retry; the footer buttons do nothing as inserted and have no tooltips (shadcn's open on hover); inline code has no padding (gap ai-chat-markdown)",
    "style": "rhea",
    "builtIn": [
     "nova",
