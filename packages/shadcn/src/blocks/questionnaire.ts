@@ -57,8 +57,8 @@ export function questionnaireKit(style: StyleName): BlockDef {
 
   // Two `when` nodes a choice (the checked layer and the filled disc) carry the whole checked look, so the row, the indicator and the label share their classes across the nine choices: css per node is what the page ceiling counts.
   // The layer lies over the row's fill and border (inset -1, drawn above the non-positioned indicator); the filled indicator with its dot or check lies over both; the label is positioned so it paints over the layer.
-  // The layer, the disc and the indicator are columns: each is empty or holds one child that fills it, so it draws as a row would, and a row costs about 27 B a node more for its phone rule.
-  // A pick eases over 150 ms as shadcn's `transition-colors` does: the layer (fill and border) is always there at `opacity: 0` and fades in, which over the same row draws shadcn's colours part way (within a few levels at 37, 75 and 112 ms); the disc is beside it and does not ease. Easing the fill and border as well (`all`) flashes the border dark part way.
+  // The layer, the disc, the dot and the indicator are columns: each is empty or holds one child that fills it, so it draws as a row would, and a row costs about 27 B a node more for its phone rule.
+  // A pick eases over 150 ms as shadcn's `transition-colors` does: the layer (fill and border) is always there at `opacity: 0` and fades in, which over the same row draws shadcn's colours part way (within a few levels at 37, 75 and 112 ms); the disc is above it, in the indicator, and does not ease. Easing the fill and border as well (`all`) flashes the border dark part way.
   const choice = (q: number, k: number, ch: Choice, multiple: boolean): Node => {
     const state = multiple ? `m${k + 1}` : `q${q + 1}`
     const is = multiple ? 'on' : ch.value
@@ -76,19 +76,24 @@ export function questionnaireKit(style: StyleName): BlockDef {
       },
     }
     // The filled disc is inside the indicator, not in the layer, so it shows at once as shadcn's does (no transition) and sits where the indicator is in both directions. Its -1 margin covers the indicator's border (the column stretches it to 16 px wide); positioned, it paints over the layer.
-    // A checkbox's disc holds its check; a radio's disc is its own dot: what a thick border of primary leaves of a primary-foreground fill.
-    const rim = (dot: number) => ({ width: (16 - dot) / 2, color: c('primary') })
+    // A checkbox's disc holds its check. A radio's disc is its own dot, what a thick border of primary leaves of a primary-foreground fill: one node less, which pairs of blocks need under the page ceiling (gap questionnaire-radio-ring).
+    // Where dark has its own dot size (Rhea) the dot is a child: its two sizes are then written once, and not on each choice's own class.
+    const mark: Node | undefined = multiple
+      ? { id: `${id}k`, kind: 'icon', name: 'Check', slot: {}, props: { name: 'check' }, style: { base: { size: 14, width: px(14), color: c('primary-foreground') } } }
+      : v.indicator.darkDot
+        ? { id: `${id}d`, kind: 'column', name: 'Dot', slot: {}, style: { base: { width: px(v.indicator.dot), height: px(v.indicator.dot), radius: 999, bg: c('primary-foreground') }, dark: { width: px(v.indicator.darkDot), height: px(v.indicator.darkDot) } } }
+        : undefined
+    const filled = { bg: c('primary'), border: { width: 1, color: c('primary') } }
     const disc: Node = {
       id: `${id}f`,
       kind: 'column',
       name: 'Filled indicator',
       slot: {},
       style: {
-        base: { position: 'relative', margin: -1, radius: discRadius, opacity: 0, ...(multiple ? { bg: c('primary'), border: { width: 1, color: c('primary') } } : { height: px(16), bg: c('primary-foreground'), border: rim(v.indicator.dot) }) },
-        ...(!multiple && v.indicator.darkDot ? { dark: { borderWidth: (16 - v.indicator.darkDot) / 2 } } : {}),
+        base: { position: 'relative', margin: -1, radius: discRadius, opacity: 0, ...(multiple ? filled : mark ? { height: px(16), align: 'center' as const, justify: 'center' as const, ...filled } : { height: px(16), bg: c('primary-foreground'), border: { width: (16 - v.indicator.dot) / 2, color: c('primary') } }) },
         when: [{ state, is, decl: { opacity: 1 } }],
       },
-      ...(multiple ? { children: [{ id: `${id}k`, kind: 'icon', name: 'Check', slot: {}, props: { name: 'check' }, style: { base: { size: 14, width: px(14), color: c('primary-foreground') } } } satisfies Node] } : {}),
+      ...(mark ? { children: [mark] } : {}),
     }
     const indicator: Node = {
       id: `${id}i`,

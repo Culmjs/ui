@@ -131,7 +131,7 @@ for (const style of ['nova', 'rhea'] as const)
       // only the opacity eases: with the fill and border already in the layer the colours part way are shadcn's (easing them too flashes the border dark).
       const l = await page.eval<{ o: string; p: string; d: string; f: string; w: string }>(`(() => { const c = getComputedStyle(${layer}); return { o: c.opacity, p: c.transitionProperty, d: c.transitionDuration, f: c.transitionTimingFunction, w: c.borderTopWidth } })()`)
       assert.deepEqual(l, { o: '0', p: 'opacity', d: '0.15s', f: 'cubic-bezier(0.4, 0, 0.2, 1)', w: '1px' })
-      // the filled indicator is beside the layer and never eases: shadcn's flips at once
+      // the filled disc is in the indicator, above the layer, and never eases: shadcn's flips at once
       const disc = `${ROW}.children[1]`
       const DISC = `(() => { let o = 1; const d = ${disc}.firstElementChild; for (let e = d; e && e !== ${ROW}; e = e.parentElement) o *= +getComputedStyle(e).opacity; return { o, t: getComputedStyle(${disc}).transitionDuration, t2: getComputedStyle(d).transitionDuration, bg: getComputedStyle(d).backgroundColor !== 'rgba(0, 0, 0, 0)' } })()`
       assert.deepEqual(await page.eval(DISC), { o: 0, t: '0s', t2: '0s', bg: true })
