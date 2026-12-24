@@ -39,7 +39,7 @@ export function sidebar10Kit(style: StyleName): BlockDef {
   const favMenu = (id: string) => p.panel(id, [{ t: 'item', text: 'Remove from Favorites', icon: 'star-off', muted: true }, { t: 'sep' }, { t: 'item', text: 'Copy Link', icon: 'link', muted: true }, { t: 'item', text: 'Open in New Tab', icon: 'arrow-up-right', muted: true }, { t: 'sep' }, { t: 'item', text: 'Delete', icon: 'trash-2', muted: true }], { side: 'right', align: 'start', width: 224, offset: 4, phoneAlign: 'end', radius: 10 })
   const more = { key: 'more', label: 'More', icon: 'ellipsis' as LucideName, muted: true }
   const logo20 = (id: string): Node[] => [
-    { id, kind: 'shape', name: 'Logo', slot: {}, placement: { mode: 'behind', x: 6, y: 6 }, props: { geometry: { type: 'path', d: 'M6 0H14A6 6 0 0 1 20 6V14A6 6 0 0 1 14 20H6A6 6 0 0 1 0 14V6A6 6 0 0 1 6 0Z', view: [20, 20] }, fill: c('sidebar-primary') }, style: { base: { width: px(20), height: px(20) } } } as Node,
+    { id, kind: 'shape', name: 'Logo', slot: {}, placement: { mode: 'behind', x: 6, y: 6 }, props: { geometry: { type: 'path', d: style === 'rhea' ? 'M10 0A10 10 0 0 1 10 20A10 10 0 0 1 10 0Z' : 'M8 0H12A8 8 0 0 1 20 8V12A8 8 0 0 1 12 20H8A8 8 0 0 1 0 12V8A8 8 0 0 1 8 0Z', view: [20, 20] }, fill: c('sidebar-primary') }, style: { base: { width: px(20), height: px(20) } } } as Node,
     // new-york's logo is `size-3` (12 px); Base's has no size and takes the button's 16 px
     { ...(style === 'new-york' ? lucideShape(`${id}i`, 'command', 10, 10, 12) : lucideShape(`${id}i`, 'command', 8, 8)), props: { ...lucideShape(`${id}i`, 'command', 0, 0).props, stroke: { color: c('sidebar-primary-foreground'), width: 2 } } as never } as Node,
   ]
