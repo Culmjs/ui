@@ -494,7 +494,7 @@ export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = 
   'shadcn.sidebar-07': { limit: 43000, tooltips: 47000 },
   'shadcn.sidebar-08': { limit: 40000 },
   'shadcn.sidebar-09': { limit: 37000 },
-  'shadcn.sidebar-10': { limit: 48000 },
+  'shadcn.sidebar-10': { limit: 47000 },
   'shadcn.sidebar-11': { limit: 33000 },
   'shadcn.sidebar-14': { limit: 22000 },
   'shadcn.sidebar-16': { limit: 41000 },
@@ -510,8 +510,8 @@ export function screen(style: StyleName, spec: Spec, what: string, tail: string,
   const guide = `${what} Settings: ${settingList(settings)}. ${SHARED_GUIDE} ${tail}`.trim()
   return {
     id: spec.id,
-    // one more than at the review fixes of 2026-12-23 (rhea's corners in every screen); sidebar-09, -11 and -16 are a version behind the older screens
-    version: ['shadcn.sidebar-09', 'shadcn.sidebar-11', 'shadcn.sidebar-16'].includes(spec.id) ? 2 : 3,
+    // one more than at the review fixes of 2026-12-23 (rhea's corners in every screen), and one more again for the screens the recheck's fixes changed (06, 07, 08, 10, 16); sidebar-09, -11 and -16 are a version behind the older screens
+    version: (['shadcn.sidebar-09', 'shadcn.sidebar-11', 'shadcn.sidebar-16'].includes(spec.id) ? 2 : 3) + (['shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-10', 'shadcn.sidebar-16'].includes(spec.id) ? 1 : 0),
     name: spec.name,
     category: 'screens',
     guide,
