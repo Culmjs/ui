@@ -6,7 +6,7 @@ type Value = string | number | boolean | { url: string }
 /** How a part sits in its parent, as the source's classes say: a width (px, or the parent's), a cap on it, flex-1, an own margin. A block's own settings never change; this is the arrangement's. */
 export type Fit = { width?: number | 'fill' | `${number}%`; maxWidth?: number; grow?: boolean; margin?: [number, number, number, number] }
 export type Block = Fit & { block: string; look: string; set?: Record<string, Value>; options?: [string, string][] }
-export type Text = Fit & { text: string; level?: string; muted?: boolean; destructive?: boolean; bold?: boolean; size?: number }
+export type Text = Fit & { text: string; level?: string; muted?: boolean; destructive?: boolean; bold?: boolean; size?: number; line?: number }
 export type Group = Fit & { group: 'row' | 'column'; parts: Part[]; gap?: number; height?: number; align?: 'start' | 'center' | 'end' | 'stretch' }
 export type Part = Block | Text | Group
 
@@ -41,8 +41,28 @@ const fieldGroup = (parts: Part[], fit: Omit<Partial<Group>, 'group' | 'parts' |
 const description = (text: string, look = 'description') => b('shadcn.field-text', look, { text })
 const control = (set: Record<string, Value>) => b('shadcn.input', 'default', set)
 
+// The AI demos that are a thread, drawn as they load (every demo but tool-sheet starts on its finished transcript): `flex max-w-sm flex-col gap-4 text-sm` of the question (a muted bubble at the end), the answer (the element, `gap-4` from its words) and the demo's Replay button, which does nothing here.
+const user = (text: string): Block => b('shadcn.bubble', 'default', { text, variant: 'muted', align: 'end' })
+const said = (text: string): Text => t(text, { line: 20 })
+const thread = (...parts: Part[]): Group => ({ group: 'column', gap: 16, maxWidth: 384, parts })
+const replay: Group = { group: 'row', parts: [b('shadcn.button', 'default', { variant: 'outline', size: 'sm', label: 'Replay' })] }
+const turn = (question: string, element: Block, answer: string): Group => thread(user(question), col(16, [element, said(answer)]), replay)
+const el = (name: string, look: string, set: Record<string, Value> = {}): Block => b(`shadcn.ai.${name}`, look, set)
+const tool = (look: string, title: string, output?: string): Block => el('tool', look, { title, ...(look === 'ran' || look === 'failed' ? { rowName: title, output: output! } : {}) })
+
 /** Keyed by the example's name in names.json. */
 export const HAVE: Record<string, Group> = {
+  // AI Elements: one Trace with `gap-2` is the element's blocks 8 px apart
+  'tool-states': col(8, [tool('ran', 'Ran git status --short', ' M app/api/chat/route.ts\n M components/chat.tsx'), tool('failed', 'Failed to run pnpm dev', 'Command timed out after 120 seconds.'), tool('denied', 'Denied rm -rf dist'), tool('running', 'Running pnpm test')], { maxWidth: 384 }),
+  'checkpoint-demo': thread(user('Rename the button component to action.'), said('Renamed Button to Action in components/ui/button.tsx.'), el('checkpoint', 'checkpoint'), user('Update the docs to match.'), said('Updated the Button page to say Action.')),
+  'plan-demo': turn('Migrate the dialog components to Base UI.', el('plan', 'done'), 'Migrated Dialog and AlertDialog. The type checker passes.'),
+  'task-demo': turn('Add Open Graph metadata to the home page.', el('task', 'task'), 'Added Open Graph defaults to app/layout.tsx and a title, description and image for the home page in app/page.tsx.'),
+  'queue-demo': turn('Add dark mode to the settings page.', el('queue', 'completed'), 'Dark mode is in. The toggle is under Settings, Appearance.'),
+  'chain-of-thought-demo': turn('Why is the checkout deploy so slow?', el('chain-of-thought', 'collapsed'), 'Image optimization takes almost four minutes because its cache key includes the commit hash. Key it on the image directory instead.'),
+  'terminal-demo': turn('Run the checks, then build the app.', el('terminal', 'runs'), 'Lint and tests pass, and the build compiled both routes.'),
+  'stack-trace-demo': turn('Reset the database and seed it.', el('stack-trace', 'reset'), 'The migrations ran, but the seed failed in seedUsers. One fixture has no profile, so profile.email is undefined.'),
+  'test-results-demo': turn('Run the checkout tests.', el('test-results', 'run'), 'One test failed. The payment client does not retry a declined card, so the second charge attempt never happens.'),
+  'subagent-demo': turn('Why does image optimization rerun on every deploy?', el('subagent', 'run'), 'Image optimization reruns because its cache is keyed on the commit SHA, which changes on every deploy. Key the cache on a hash of public/images instead, and unchanged images will be skipped.'),
   // screens (blocks of shadcn's /blocks): the whole screen, as the block draws it
   'login-01': one('shadcn.login-01', 'default'),
   'login-02': one('shadcn.login-02', 'default'),
@@ -228,6 +248,15 @@ export const HAVE: Record<string, Group> = {
   'model-selector-demo': one('shadcn.ai.model-selector', 'selector'),
   'prompt-input-demo': one('shadcn.ai.prompt-input', 'prompt'),
   'context-demo': one('shadcn.ai.context', 'context'),
+  'chain-of-thought': turn('Why is the checkout deploy so slow?', el('chain-of-thought', 'collapsed'), 'Image optimization takes almost four minutes because its cache key includes the commit hash. Key it on the image directory instead.'),
+  checkpoint: thread(user('Rename the button component to action.'), said('Renamed Button to Action in components/ui/button.tsx.'), el('checkpoint', 'checkpoint'), user('Update the docs to match.'), said('Updated the Button page to say Action.')),
+  plan: turn('Migrate the dialog components to Base UI.', el('plan', 'done'), 'Migrated Dialog and AlertDialog. The type checker passes.'),
+  queue: turn('Add dark mode to the settings page.', el('queue', 'completed'), 'Dark mode is in. The toggle is under Settings, Appearance.'),
+  'stack-trace': turn('Reset the database and seed it.', el('stack-trace', 'reset'), 'The migrations ran, but the seed failed in seedUsers. One fixture has no profile, so profile.email is undefined.'),
+  subagent: turn('Why does image optimization rerun on every deploy?', el('subagent', 'run'), 'Image optimization reruns because its cache is keyed on the commit SHA, which changes on every deploy. Key the cache on a hash of public/images instead, and unchanged images will be skipped.'),
+  task: turn('Add Open Graph metadata to the home page.', el('task', 'task'), 'Added Open Graph defaults to app/layout.tsx and a title, description and image for the home page in app/page.tsx.'),
+  terminal: turn('Run the checks, then build the app.', el('terminal', 'runs'), 'Lint and tests pass, and the build compiled both routes.'),
+  'test-results': turn('Run the checkout tests.', el('test-results', 'run'), 'One test failed. The payment client does not retry a declined card, so the second charge attempt never happens.'),
   context: one('shadcn.ai.context', 'context'),
   'file-tree-demo': one('shadcn.ai.file-tree', 'open'),
   'file-tree': one('shadcn.ai.file-tree', 'open'),

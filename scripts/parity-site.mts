@@ -117,7 +117,7 @@ const fitted = (node: Node, p: Fit): Node => {
 }
 const partNode = (registry: ReturnType<typeof createRegistry>, id: string, p: Part): Node => {
   if ('block' in p) return fitted(inserted(registry, id, p), p)
-  if ('text' in p) return fitted({ id, kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: p.text }] }, style: css({ size: p.size ?? 14, ...(p.muted ? { color: 'muted' } : {}), ...(p.destructive ? { color: { style: 'shadcn-destructive' } } : {}), ...(p.bold ? { weight: 600 } : {}) }) } as Node, p)
+  if ('text' in p) return fitted({ id, kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: p.text }] }, style: css({ size: p.size ?? 14, ...(p.muted ? { color: 'muted' } : {}), ...(p.destructive ? { color: { style: 'shadcn-destructive' } } : {}), ...(p.bold ? { weight: 600 } : {}), ...(p.line ? { lineHeight: p.line / (p.size ?? 14) } : {}) }) } as Node, p)
   return fitted({
     id,
     kind: p.group,

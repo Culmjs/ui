@@ -14,15 +14,15 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 239,
-   "partial": 468,
+   "have": 258,
+   "partial": 449,
    "missing": 192,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 145,
-    "partial": 383,
+    "have": 155,
+    "partial": 373,
     "missing": 124
    },
    "component": {
@@ -32,8 +32,8 @@
     "not-applicable": 1
    },
    "ai-element": {
-    "partial": 16,
-    "have": 5
+    "have": 14,
+    "partial": 7
    },
    "block": {
     "missing": 17,
@@ -15452,11 +15452,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.chain-of-thought",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look collapsed; look open shows every step)",
-   "style": "rhea"
+   "status": "have",
+   "look": "collapsed",
+   "settings": "the collapsed look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "chain-of-thought",
@@ -15473,11 +15478,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.chain-of-thought",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.chain-of-thought draws it in one piece; 0 of 1 previews drawn today; first preview chain-of-thought-demo is partial",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.chain-of-thought draws it in one piece; 1 of 1 previews drawn today; first preview chain-of-thought-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "chat-demo",
@@ -15544,11 +15554,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.checkpoint",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look checkpoint; label=\"Button renamed\"); the Restore button does nothing as inserted",
-   "style": "rhea"
+   "status": "have",
+   "look": "checkpoint",
+   "settings": "the checkpoint look in the thread, with shadcn.bubble (the two questions)",
+   "note": "the thread as the preview loads: two turns around the checkpoint; Restore does nothing as inserted (scripts/parity-have.mts)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "checkpoint",
@@ -15565,11 +15580,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.checkpoint",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.checkpoint draws it in one piece; 0 of 1 previews drawn today; first preview checkpoint-demo is partial",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.checkpoint draws it in one piece; 1 of 1 previews drawn today; first preview checkpoint-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "confirmation-demo",
@@ -15906,11 +15926,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.plan",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look done)",
-   "style": "rhea"
+   "status": "have",
+   "look": "done",
+   "settings": "the done look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "plan-description",
@@ -15957,11 +15982,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.plan",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.plan draws it in one piece; 1 of 2 previews drawn today; first preview plan-demo is partial",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.plan draws it in one piece; 2 of 2 previews drawn today; first preview plan-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "prompt-input-demo",
@@ -16038,11 +16068,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.queue",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look completed)",
-   "style": "rhea"
+   "status": "have",
+   "look": "completed",
+   "settings": "the completed look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "queue-descriptions",
@@ -16089,11 +16124,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.queue",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.queue draws it in one piece; 1 of 2 previews drawn today; first preview queue-demo is partial",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.queue draws it in one piece; 2 of 2 previews drawn today; first preview queue-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "reasoning-demo",
@@ -16193,7 +16233,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look sources; open it with a click; the arrow is a filled outline of lucide's arrow-up-right)",
+   "note": "its list loads open, and the sources look loads closed with no setting that opens it; the thread around it is not arranged",
    "style": "rhea"
   },
   {
@@ -16236,11 +16276,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.stack-trace",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look reset)",
-   "style": "rhea"
+   "status": "have",
+   "look": "reset",
+   "settings": "the reset look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); the failed line's title is cut at a word (gap ai-ellipsis)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "stack-trace-frames",
@@ -16287,11 +16332,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.stack-trace",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.stack-trace draws it in one piece; 1 of 2 previews drawn today; first preview stack-trace-demo is partial",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.stack-trace draws it in one piece; 2 of 2 previews drawn today; first preview stack-trace-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "subagent-demo",
@@ -16312,11 +16362,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.subagent",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look run)",
-   "style": "rhea"
+   "status": "have",
+   "look": "run",
+   "settings": "the run look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "subagent-running",
@@ -16393,11 +16448,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.subagent",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.subagent draws it in one piece; 2 of 3 previews drawn today; first preview subagent-demo is partial",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.subagent draws it in one piece; 3 of 3 previews drawn today; first preview subagent-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "suggestion-demo",
@@ -16421,7 +16481,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the row is look row (suggestion to suggestion6); the preview also holds a prompt input (shadcn.ai.prompt-input: the gallery does not put the two together)",
+   "note": "the row is look row (suggestion to suggestion6); the preview puts a composer of an attach and a Send button under it, and no block is that composer (shadcn.ai.prompt-input has a model and an effort menu that no setting takes out)",
    "style": "rhea"
   },
   {
@@ -16464,11 +16524,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.task",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look task; open it with a click, or look open)",
-   "style": "rhea"
+   "status": "have",
+   "look": "task",
+   "settings": "the task look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "task",
@@ -16485,11 +16550,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.task",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.task draws it in one piece; 0 of 1 previews drawn today; first preview task-demo is partial",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.task draws it in one piece; 1 of 1 previews drawn today; first preview task-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "terminal-demo",
@@ -16510,11 +16580,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.terminal",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look runs; the output streams in shadcn)",
-   "style": "rhea"
+   "status": "have",
+   "look": "runs",
+   "settings": "the runs look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); a long output line is not wrapped (gap code-block-wrap)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "terminal-error",
@@ -16561,11 +16636,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.terminal",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.terminal draws it in one piece; 1 of 2 previews drawn today; first preview terminal-demo is partial",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.terminal draws it in one piece; 2 of 2 previews drawn today; first preview terminal-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "test-results-demo",
@@ -16586,11 +16666,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.test-results",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn (look run)",
-   "style": "rhea"
+   "status": "have",
+   "look": "run",
+   "settings": "the run look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); the failure's long line is not wrapped, its end is under the fade (gap code-block-wrap)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "test-results-suites",
@@ -16637,11 +16722,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.test-results",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.test-results draws it in one piece; 1 of 2 previews drawn today; first preview test-results-demo is partial",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.test-results draws it in one piece; 2 of 2 previews drawn today; first preview test-results-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "tool-demo",
@@ -16665,7 +16755,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn: three rows (ran, ran, failed), each one shadcn.ai.tool block; shadcn gives them one Trace with a gap of 8",
+   "note": "the thread is arranged for other demos, not this one: its failed row loads open, and the failed look loads closed with no setting that opens it",
    "style": "rhea"
   },
   {
@@ -16687,11 +16777,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.tool",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "four rows of one Trace: ran, failed, denied and running are four blocks (looks ran, failed, denied, running); shadcn gives them one Trace with a gap of 8",
-   "style": "rhea"
+   "status": "have",
+   "look": "ran",
+   "settings": "four blocks, 8 px apart: looks ran, failed, denied, running",
+   "note": "scripts/parity-have.mts holds the arrangement; shadcn gives the four rows one Trace",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "tool-sheet",
@@ -16715,7 +16810,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a trace line opens a Sheet: not arranged (shadcn.sheet is on the parity branch, not on this one)",
+   "note": "a trace line opens a Sheet: shadcn.sheet opens from its own button only, a trace row cannot be its trigger; as loaded the preview is one Send message button, with no element",
    "style": "rhea"
   },
   {
@@ -16761,7 +16856,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.tool draws it in one piece; 0 of 4 previews drawn today; first preview tool-demo is partial",
+   "note": "an AI Element is a composition: shadcn.ai.tool draws it in one piece; 1 of 4 previews drawn today; first preview tool-demo is partial",
    "style": "rhea"
   },
   {

@@ -93,7 +93,6 @@ const FORM = 'a control goes inside a form (core refuses one outside it)'
 const ARRANGED = 'an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit\'s field-layout values (Field 12, FieldGroup 28, FieldSet 24)'
 const TICK = "the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)"
 
-const THREAD = 'the docs preview is a whole thread (shadcn.message and shadcn.bubble blocks around it, not arranged here); the element itself is one block, drawn'
 const LIVE = 'the demo streams; the kit draws the finished or the paused state as a look (the page is static)'
 
 export const PREVIEWS = {
@@ -419,39 +418,39 @@ export const PREVIEWS = {
   'table-footer': partial('shadcn.table', 'look full draws header, three rows, a total row and a caption; this preview has seven invoice rows: four rows must be added on <id>.tbl and every cell set'),
 
   // AI Elements (the pilot): each preview is a thread or a script of states around the element; the element is one block with looks for its states
-  'checkpoint-demo': partial('shadcn.ai.checkpoint', `${THREAD} (look checkpoint; label="Button renamed"); the Restore button does nothing as inserted`),
+  'checkpoint-demo': have('shadcn.ai.checkpoint', 'checkpoint', 'the checkpoint look in the thread, with shadcn.bubble (the two questions)', 'the thread as the preview loads: two turns around the checkpoint; Restore does nothing as inserted (scripts/parity-have.mts)'),
   'confirmation-demo': partial('shadcn.ai.confirmation', `${LIVE}: the asking state is look confirmation (title="Run rm -rf dist?"; description="The command runs in this project."); answering swaps it for a shadcn.ai.tool line by hand`),
-  'suggestion-demo': partial('shadcn.ai.suggestion', 'the row is look row (suggestion to suggestion6); the preview also holds a prompt input (shadcn.ai.prompt-input: the gallery does not put the two together)'),
+  'suggestion-demo': partial('shadcn.ai.suggestion', 'the row is look row (suggestion to suggestion6); the preview puts a composer of an attach and a Send button under it, and no block is that composer (shadcn.ai.prompt-input has a model and an effort menu that no setting takes out)'),
   'reasoning-demo': partial('shadcn.ai.reasoning', `${LIVE}: thought (open it with a click; text = the demo's two paragraphs) and thinking (open, the title shimmers)`),
   'reasoning-duration': have('shadcn.ai.reasoning', 'duration', 'title="Thought"; duration="12s"', 'the check icon is a filled outline of lucide\'s circle-check (core has no such icon)'),
-  'tool-demo': partial('shadcn.ai.tool', `${THREAD}: three rows (ran, ran, failed), each one shadcn.ai.tool block; shadcn gives them one Trace with a gap of 8`),
-  'tool-states': partial('shadcn.ai.tool', 'four rows of one Trace: ran, failed, denied and running are four blocks (looks ran, failed, denied, running); shadcn gives them one Trace with a gap of 8'),
-  'tool-sheet': partial('shadcn.ai.tool', 'a trace line opens a Sheet: not arranged (shadcn.sheet is on the parity branch, not on this one)'),
+  'tool-demo': partial('shadcn.ai.tool', `the thread is arranged for other demos, not this one: its failed row loads open, and the failed look loads closed with no setting that opens it`),
+  'tool-states': have('shadcn.ai.tool', 'ran', 'four blocks, 8 px apart: looks ran, failed, denied, running', 'scripts/parity-have.mts holds the arrangement; shadcn gives the four rows one Trace'),
+  'tool-sheet': partial('shadcn.ai.tool', 'a trace line opens a Sheet: shadcn.sheet opens from its own button only, a trace row cannot be its trigger; as loaded the preview is one Send message button, with no element'),
   'tool-approval': partial('shadcn.ai.tool', `${LIVE}: the question is shadcn.ai.confirmation, the answered row is shadcn.ai.tool`),
-  'sources-demo': partial('shadcn.ai.sources', `${THREAD} (look sources; open it with a click; the arrow is a filled outline of lucide's arrow-up-right)`),
+  'sources-demo': partial('shadcn.ai.sources', `its list loads open, and the sources look loads closed with no setting that opens it; the thread around it is not arranged`),
 
   // AI Elements after the pilot (plan, task, queue, chain of thought, terminal, stack trace): a preview that is the element alone is have, a thread around it is partial
-  'plan-demo': partial('shadcn.ai.plan', `${THREAD} (look done)`),
+  'plan-demo': have('shadcn.ai.plan', 'done', 'the done look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)'),
   'plan-description': have('shadcn.ai.plan', 'in-progress', 'title="Plan: add dark mode"; description="1 of 4 done"; text = the note; title2 to title5 = the steps', 'the steps\' icons are filled outlines of lucide\'s circle-check and circle (core has neither)'),
-  'task-demo': partial('shadcn.ai.task', `${THREAD} (look task; open it with a click, or look open)`),
-  'queue-demo': partial('shadcn.ai.queue', `${THREAD} (look completed)`),
+  'task-demo': have('shadcn.ai.task', 'task', 'the task look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)'),
+  'queue-demo': have('shadcn.ai.queue', 'completed', 'the completed look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)'),
   'queue-descriptions': have('shadcn.ai.queue', 'backlog', 'title="3 to do"; title2 to title4 = the items; text, text2 = the notes; title5 = "2 completed"'),
-  'chain-of-thought-demo': partial('shadcn.ai.chain-of-thought', `${THREAD} (look collapsed; look open shows every step)`),
-  'terminal-demo': partial('shadcn.ai.terminal', `${THREAD} (look runs; the output streams in shadcn)`),
+  'chain-of-thought-demo': have('shadcn.ai.chain-of-thought', 'collapsed', 'the collapsed look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)'),
+  'terminal-demo': have('shadcn.ai.terminal', 'runs', 'the runs look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); a long output line is not wrapped (gap code-block-wrap)'),
   'terminal-error': have('shadcn.ai.terminal', 'failed', 'title="Ran pnpm install"; title2="pnpm lint exited with code 1"; code = the output', 'the output is not wrapped (gap code-block-wrap)'),
   'message-pattern': have('shadcn.ai.chat', 'exchange', 'the exchange look', 'the question with Copy and Edit, the unbubbled reply with inline code, a code block and Copy, Good, Bad and Retry; the footer buttons do nothing as inserted and have no tooltips (shadcn\'s open on hover); inline code has no padding (gap ai-chat-markdown)'),
   'inline-citation-demo': partial('shadcn.ai.inline-citation', 'the preview is running text with chips inside it; the kit draws the chip and its card (look citation: label, title, description, source, sourceLink), not the flow (gap ai-inline-flow: core has no button inside a line of text)'),
   'context-demo': have('shadcn.ai.context', 'context', 'label="8% context"; title; usage; value=8', 'the card opens on hover (an anchored popover)'),
-  'test-results-demo': partial('shadcn.ai.test-results', `${THREAD} (look run)`),
+  'test-results-demo': have('shadcn.ai.test-results', 'run', 'the run look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); the failure\'s long line is not wrapped, its end is under the fade (gap code-block-wrap)'),
   'test-results-suites': have('shadcn.ai.test-results', 'suites', 'title to title9 = the words in order; code, code2 = the messages', 'every row is a button that opens on click or Enter; the run arrives as the tests finish in shadcn (looks)'),
-  'subagent-demo': partial('shadcn.ai.subagent', `${THREAD} (look run)`),
+  'subagent-demo': have('shadcn.ai.subagent', 'run', 'the run look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)'),
   'subagent-running': have('shadcn.ai.subagent', 'running', 'title, title2, title3 = the words', 'a spinner and a shimmering title (css loops); the calls arrive as the agent works in shadcn (looks)'),
   'subagent-details': have('shadcn.ai.subagent', 'details', 'title, description, badge, badge2, text, text2, title2, title3', 'the badges are the model and the tool'),
   'model-selector-demo': have('shadcn.ai.model-selector', 'selector', 'placeholder; the words of the two buttons (model, effort) and of each menu (model1 to model4, effort1 to effort3)', 'the menus are anchored popovers; the buttons\' words do not follow the choice and there is no search (gap ai-model-filter)'),
   'prompt-input-demo': have('shadcn.ai.prompt-input', 'prompt', 'placeholder; attach, send and the menu words', 'sends nothing as inserted; Enter adds a line, attach does nothing, Send enables by setting (gaps prompt-enter-send, prompt-attach, prompt-can-send)'),
   'chat-demo': partial('shadcn.ai.chat', 'the frame as it loads (look empty) and with a conversation (look thread): the thread is a column that scrolls, newest last, without a message scroller that keeps its place while a reply streams (gap ai-chat-scroller); the reply\'s markdown is static text, inline code without padding (gap ai-chat-markdown)'),
   'file-tree-demo': have('shadcn.ai.file-tree', 'open', 'name to name7 = the words; selected = the file in view', 'a tree of three levels (a deeper one is more rows of the same shape)'),
-  'stack-trace-demo': partial('shadcn.ai.stack-trace', `${THREAD} (look reset)`),
+  'stack-trace-demo': have('shadcn.ai.stack-trace', 'reset', 'the reset look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); the failed line\'s title is cut at a word (gap ai-ellipsis)'),
   'stack-trace-frames': have('shadcn.ai.stack-trace', 'invoice', 'text = the message; link and link2 = the frames\' addresses', 'the frames are links to the home page as inserted'),
 
   // trace: the kit's trace has the five looks of the docs' first examples (line, with-description, collapsible, group, link) and a `status` setting; the other examples compose other AI Elements the kit does not have
