@@ -44,11 +44,12 @@ export async function openPage(url: string, width: number, height: number): Prom
   const exe = CHROMES.find(existsSync)
   if (!exe) throw new Error('No Chrome found: set CULM_CHROME to a Chrome or Chromium executable')
   // Under heavy load Chrome sometimes never writes DevToolsActivePort, and a longer wait does not cure it: a second launch, in a fresh profile, does.
+  // Scrollbars take no room unless CULM_CHROME_ARGS says otherwise: with a mouse connected macOS draws 15 px classic scrollbars and headless Chrome follows it, which moves every pin of a page with a scrolling area (sidebar-10 in new-york: 1085 px over becomes 1497).
   const launch = async () => {
     const dir = await mkdtemp(join(tmpdir(), 'culm-ui-chrome-'))
     const proc: ChildProcess = spawn(
       exe,
-      ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank'],
+      ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', ...(process.env.CULM_CHROME_ARGS ?? '--hide-scrollbars').split(' ').filter(Boolean), '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank'],
       { stdio: 'ignore' },
     )
     const close = async () => {
