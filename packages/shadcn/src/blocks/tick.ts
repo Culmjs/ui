@@ -2,6 +2,7 @@ import type { BlockDef, Color, Node } from '@culmjs/core'
 import { c, DESTRUCTIVE_TINT } from '../palette.ts'
 import { DESTRUCTIVE_50_DARK, checkboxValues, radioValues, switchValues, type BoxValues } from '../styles/tick.ts'
 import type { StyleName } from '../styles/index.ts'
+import { fieldLayoutValues } from '../styles/field-layout.ts'
 import { postsSetting } from './control.ts'
 import { chooseOf, type Decl } from './style.ts'
 
@@ -102,7 +103,8 @@ export function checkboxKit(style: StyleName): BlockDef {
     name: 'Checkbox',
     category: 'forms',
     guide: `A single tick box, e.g. "I agree": a 16 px box drawn from its own style with a check mark, as shadcn draws it. ${TIER} ${TICK}`,
-    looks: [tickTree('default', 'Checkbox', { input: 'checkbox', label: 'I agree' }, mergedLayers(rest))],
+    // checkbox-demo's `gap-3` (12 px); nova's and rhea's horizontal Field is the style's Field gap (8 and 12). Core's own is 0.6em, 8.4 px
+    looks: [tickTree('default', 'Checkbox', { input: 'checkbox', label: 'I agree' }, { ...mergedLayers(rest), base: { ...mergedLayers(rest).base, gap: fieldLayoutValues[style].field } } as NonNullable<Node['style']>)],
     settings: [
       ...tickSettings([checkedSetting, tickToggle('invalid', 'Invalid', invalid, valid)]),
     ],
@@ -166,7 +168,8 @@ export function switchKit(style: StyleName): BlockDef {
     name: 'Switch',
     category: 'forms',
     guide: `An on/off setting that posts like a tick box: a 32 px track with a sliding thumb, as shadcn draws it. Settings: label, required, posts, disabled, checked (starts on), invalid and size (default, sm). ${TIER} ${TICK}`,
-    looks: [tickTree('default', 'Switch', { input: 'switch', label: 'Airplane mode' }, mergedLayers(layers))],
+    // new-york's `space-x-2` is 8 px; nova's and rhea's horizontal Field is the style's Field gap (8 and 12). Core's own is 0.6em of the row's 16 px, 9.6 px
+    looks: [tickTree('default', 'Switch', { input: 'switch', label: 'Airplane mode' }, { ...mergedLayers(layers), base: { ...mergedLayers(layers).base, gap: style === 'new-york' ? 8 : fieldLayoutValues[style].field } } as NonNullable<Node['style']>)],
     settings: [
       ...tickSettings([
         checkedSetting,

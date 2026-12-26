@@ -62,7 +62,7 @@ export function navigationMenuKit(style: StyleName): BlockDef {
     slot: {},
     // behind, from the end edge: the 12 px chevron sits `ml-1` (4 px) after the label, which is where the end padding (16 more than the start's) leaves room; 1 px down (`top-[1px]`)
     placement: { mode: 'behind', x: v.trigger.px, y: 13, from: 'end' },
-    props: { geometry: { type: 'path', d: CHEVRON, view: [24, 24] }, fill: c('foreground') },  // no label: the chevron is the trigger's decoration, so the trigger's name is its words
+    props: { geometry: { type: 'path', d: CHEVRON, view: [24, 24] }, fill: 'currentColor' },  // the trigger's text colour, as shadcn's svg; no label: the chevron is the trigger's decoration, so the trigger's name is its words
     style: {
       base: { width: px(12), height: px(12), transition: { what: 'transform', ms: 300, ease: 'smooth' } },
       when: [{ state: 'menu', is: 'on', decl: { rotate: 180 } }],

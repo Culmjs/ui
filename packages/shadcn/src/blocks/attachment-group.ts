@@ -19,6 +19,7 @@ export function attachmentGroupKit(style: StyleName): BlockDef {
   const { root, sizeWrites } = attachmentKit(style)
   const item = (k: number, kind: 'icon' | 'image', title: string, description: string, vertical: boolean): Node => {
     const n = numbered(root(kind, title, description), k)
+    write(n, k, 'a2.props.label', `Remove ${title}`) // shadcn's aria-label: each card's button names its file
     if (vertical) {
       // the size's media writes and the orientation's: the settings' own, as a choose leaves them
       for (const [path, v] of Object.entries({ ...sizeWrites('default'), ...orientationWrites('vertical') })) if (!/^(\$root\.style\.base\.(size|lineHeight|gap|padding|radius)|title|media|photo|icon|spinner)\./.test(path)) write(n, k, path, v)

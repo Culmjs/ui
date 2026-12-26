@@ -22,6 +22,8 @@ const GAPS = [
   { name: 'contrast-disabled-tab', line: /contrast Text "Disabled tab text" has text at (2|2\.5):1 in the (light|dark) scheme; body text/ },
   { name: 'contrast-disabled-addon', line: /contrast (Text "Addon"|Button "Action") has text at (1\.9|2\.6):1 in the (light|dark) scheme; body text/ },
   { name: 'contrast-pending-step', line: /contrast Text "(Title|Description)" has text at (1\.7|2\.2|2\.6|3\.3|4):1 in the (light|dark) scheme; body text/ },
+  // a chart's value label (bar-label, line-label) over a grid line: shadcn draws the same (fill-foreground over recharts' grid), `check` samples the line behind the text as a picture
+  { name: 'contrast-chart-grid', line: /contrast (Shape "Chart"|Text "(Value [^"]+|Lg\dt)") has text at [1-3](\.\d)?:1 in the (dark|light) scheme \(sampled over a picture or gradient\); body text/ }, // a bound, not a list (re-review): which pixels lie behind a label moves with the page it is on; the todo below says what they are
 ]
 const findingLines = (stderr: string) => stderr.split('\n').filter((l) => l.startsWith('pages/'))
 const check = (site: string) => spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 300_000 })
@@ -30,6 +32,7 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
   const pages = compositionPages()
   assert.ok(pages.length >= 2, 'every composition does not fit on one page of 2,000 elements')
   const seen = new Map<string, number>(GAPS.map((g) => [g.name, 0]))
+  const stray: string[] = []
   let allowed = 0
   for (const [i, blocks] of pages.entries()) {
     const site = await blocksSite(blocks)
@@ -40,7 +43,7 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
       allowed += findingLines(r.stderr).length - unallowed.length
       for (const l of unallowed) {
         const gap = GAPS.find((g) => g.line.test(l))
-        assert.ok(gap, `a finding the plug-in neither allows nor records as a gap (page ${i}): ${l}`)
+        if (!gap) { stray.push(`page ${i}: ${l}`); continue } // all of them, not the first
         seen.set(gap.name, seen.get(gap.name)! + 1)
       }
       // exit 1 is the findings no allow covers (all gaps here); any other finding of class 1 or 2 would have failed above
@@ -49,6 +52,7 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
       await removeSite(site)
     }
   }
+  assert.deepEqual(stray, [], 'findings the plug-in neither allows nor records as a gap')
   assert.ok(allowed > 0)
   // a gap that is no longer found is fixed: its todo and its SOURCE.md bullet go
   for (const [name, n] of seen) assert.ok(n > 0, `gap ${name} is not found on any page any more`)
@@ -60,6 +64,7 @@ test.todo('gap contrast-disabled-addon: the disabled input group draws shadcn\'s
 test.todo('gap contrast-disabled-tab: the disabled tab (the disabled look) draws shadcn\'s text-foreground/60 at 50% opacity, 2:1 light and 2.5:1 dark, under the 3:1 floor no allow goes below; check leaves out only a :disabled control and a tab here is a row with a text (core refuses a button that sets nothing), so it cannot be one')
 
 test.todo('gap contrast-pending-step: shadcn.trace\'s pending step is `opacity-60` on `text-muted-foreground` and its description is `/70` on that (shadcn\'s own colours, kept): the title reads 2.2:1 in light and 3.3:1 in dark, the description 1.7 to 2.6:1 in light and 2.2 to 4:1 in dark, under core\'s 3:1 floor, so check reports them and no allow can cover them')
+test.todo('gap contrast-chart-grid: the legend of pie-legend (over the square the pie is drawn in: `check` samples the svg as a picture, 2.5:1 on a white card) and the names inside the sectors of pie-label-list (shadcn\'s own `fill-background` on the light chart colours, 1.4:1) and the month names over the bars of bar-negative (shadcn\'s own: the label is the bar\'s light chart colour, 1.4:1) and the value labels of bar-label and line-label (the 186 and 237 over the grid line behind them) read 1.7:1 and 2.8:1 in dark, `check` samples the grid line as a picture and no allow goes below 3:1; shadcn draws the same labels over the same lines (SOURCE.md chart-label-contrast)')
 test('after the owner sets an inserted button\'s base bg, its tap-target finding fails', { timeout: 300_000 }, async () => {
   const site = await blocksSite([{ block: 'shadcn.button', id: 'b1', label: 'Go' }, { block: 'shadcn.button', id: 'b2', label: 'Stay' }])
   try {
@@ -156,8 +161,9 @@ test('the allow list equals the measured list in SOURCE.md: one entry per (rule,
     }
   }
   const readKeys = (under: boolean) => [...read].filter(([, v]) => v.under === under).map(([k]) => k).sort()
+  if (process.env.CHECK_OUT) writeFileSync(process.env.CHECK_OUT, JSON.stringify({ allowed: readKeys(false), under: readKeys(true) }))
   assert.deepEqual(readKeys(false), rowsWith(/^allowed$/), 'the findings check reads over their floor are not the allowed rows')
   assert.deepEqual(readKeys(true), rows.filter((r) => /^gap [\w-]+$/.test(r.status)).map(keyOf).sort(), 'the findings check reads under their floor are not the gap rows')
-  // the one part check does not read is the closed dialog's close X (a gap: no entry)
-  assert.deepEqual(rows.filter((r) => /not read/.test(r.status)).map((r) => `${keyOf(r)} ${r.status}`), ['tap-target shadcn.dialog close gap tap-floor, not read'])
+  // the one part check does not read is the closed dialog's close X (a gap: no entry); and the x labels of bar-interactive's other label rows (a row of labels is shown for a range of widths, and check's three cells see three of the seven: the others are allowed for a card of another width)
+  assert.deepEqual(rows.filter((r) => /not read/.test(r.status) && !(/^shadcn\.chart-(bar|line)-interactive$/.test(r.block) && /^plot[1246]t\d+$/.test(r.part))).map((r) => `${keyOf(r)} ${r.status}`), ['tap-target shadcn.dialog close gap tap-floor, not read'])
 })

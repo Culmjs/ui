@@ -12,7 +12,7 @@ const look = ui.looks!.find((l) => l.id === 'shadcn-neutral')!
 
 const REF = new URL('../../base/gate/reference/shadcn/', import.meta.url)
 // native-select.html: children 1 rest, 2 data-size=sm, 3 disabled, 4 aria-invalid, 5 the first option reads "Choose one"
-const nth = (n: number) => `main > div > div:nth-child(${n}) > select, main form > label:nth-child(${n + 2}) > select`
+const nth = (n: number) => `main > div > div:nth-child(${n}) > select, main form > label:nth-child(${n + 2}) > span > select`
 const ALL: State[] = ['rest', 'hover', 'focus-visible']
 
 let reference: string
@@ -55,13 +55,11 @@ function culmPage(): string {
   return compiled.html
 }
 
-// The same test setup as exact-input.spec.ts: the browser outline removed from both pages (outline-none). Plus two for the select: the reference's chevron icon is hidden and the Culm select's browser arrow is removed (`appearance: none`; a node has no appearance decl and core draws no icon: gap select-chevron).
+// The same test setup as exact-input.spec.ts: the browser outline removed from both pages (outline-none). The select's chevron is drawn on both (core's select icon).
 const BASE = '*:focus-visible{outline:none!important}'
-const NO_CHEVRON_REF = '[data-slot=native-select-icon]{display:none!important}'
-const NO_ARROW_CULM = 'select{appearance:none!important}'
 const pages = () => ({
-  reference: reference.replace('</head>', `<style>${BASE}${NO_CHEVRON_REF}</style></head>`),
-  culm: culmPage().replace('</head>', `<style>${BASE}${NO_ARROW_CULM}</style></head>`),
+  reference: reference.replace('</head>', `<style>${BASE}</style></head>`),
+  culm: culmPage().replace('</head>', `<style>${BASE}</style></head>`),
 })
 const desc = (c: Cell) => `${c.width}px ${c.scheme} ${c.state}: ${c.over} px over`
 const fails = (cells: Cell[]) => cells.filter((c) => c.over > MAX_OVER).map(desc)
@@ -106,16 +104,9 @@ test('shadcn.native-select with a selected "Choose one" is over the gate in ever
   pinned(cells, () => true)
 })
 
-// As rendered: the browser arrow where shadcn draws its chevron (select-chevron) and the browser outline on focus (outline-none).
-test('shadcn.native-select as rendered (browser arrow, browser outline): every rest cell is over the gate', { timeout: 180_000 }, async (t) => {
-  const kept = await gate({ reference, culm: culmPage(), selector: nth(1), states: ['rest', 'focus-visible'] })
-  t.diagnostic(`as rendered: ${kept.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', ')}`)
-  assert.ok(kept.every((c) => c.over > MAX_OVER))
-})
-
-test.todo('gap select-chevron: a node has no appearance decl and a field draws no icon, so the control keeps the browser arrow where shadcn draws a 16 px lucide chevron-down at 50% (right-3.5, muted-foreground); as rendered every rest cell is over the gate (see SOURCE.md)')
 test.todo('gap select-optgroup: shadcn\'s NativeSelectOptGroup is an <optgroup label>; core\'s select options are a flat props.options list ({ value, label }) and its compiler writes no <optgroup>, so a grouped list cannot be drawn: the options of every group are one list')
 test.todo('gap dark-after-state: dark:hover:bg-input/50 and dark:aria-invalid:ring-destructive/40 sit on a state; core writes the dark layer after the hover and focus layers, so the dark hover fill stays input/30 and the dark invalid focus ring is the light one')
-test.todo('gap field-font-floor: the control is at least 16 px; shadcn is text-sm, 14 px at every width: the selected text differs in every cell')
+test.todo('gap field-control-weight (native-select): the select takes its label\'s type (14 px, weight 500, leading-snug), so the selected text is weight 500 for 400 where shadcn\'s is 400: the choose-one cell is over the gate in every cell')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable')
-test.todo('gap outline-none: the browser draws its focus outline over the ring (a node has no outline decl)')
+test.todo('gap field-font-floor (native-select, 390 px): shadcn\'s select is text-sm at every width, 14 px; core\'s phone floor keeps a control at 16 px, so the selected text is 16 at 390 px')
+test.todo('gap outline-none: the browser draws its focus outline over the ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected))')

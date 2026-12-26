@@ -23,8 +23,8 @@ export const pinTable = (table: Record<string, Partial<Record<State, { light?: n
 
 export const fails = (cells: Cell[], pin: (c: Cell) => number | undefined = () => undefined, label = '') =>
   cells.flatMap((c) => {
-    if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over}`)
     const pinned = pin(c)
+    if (process.env.CULM_PINS && (c.over > MAX_OVER || pinned !== undefined)) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over} pinned=${pinned ?? ''}`)
     const limit = pinned === undefined ? MAX_OVER : Math.max(MAX_OVER, pinned + PIN_SLACK)
     return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${pinned === undefined ? '' : ` (pinned ${pinned}, limit ${limit})`}`] : []
   })

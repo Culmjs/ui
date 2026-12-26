@@ -37,7 +37,7 @@ const px = (n: number) => ({ n, unit: 'px' })
 test('the default is a named field: at least 36 px tall, px-3 py-1, rounded-md, border-input, shadow-xs, a clear fill (dark: input/30)', () => {
   const n = inserted()
   assert.deepEqual([n.kind, n.name, n.slot, n.props?.input], ['field', 'Input', {}, 'text'])
-  assert.deepEqual(n.style!.base, { minHeight: px(36), lineHeight: 1, padding: [4, 12, 4, 12], border: { width: 1, color: c('input') }, radius: 8, bg: TRANSPARENT, shadow: { style: 'shadcn-shadow-xs' }, transition: { what: 'all', ms: 150, ease: 'smooth' } })
+  assert.deepEqual(n.style!.base, { gap: 12, size: 14, lineHeight: 1.375, weight: 500, minHeight: px(36), input: { size: 14 }, placeholder: c('muted-foreground'), padding: [4, 12, 4, 12], border: { width: 1, color: c('input') }, radius: 8, bg: TRANSPARENT, shadow: { style: 'shadcn-shadow-xs' }, transition: { what: 'all', ms: 150, ease: 'smooth' } })
   assert.deepEqual(n.style!.dark, { bg: c('input-30') })
 })
 
@@ -84,7 +84,7 @@ test('the minimum height and padding reach the <input> (36 px, 4 px 12 px) with 
   const css = (centre: boolean) => {
     const page = compilePage(siteWith(inForm(inserted()), centre), 'home', { registry })
     assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
-    const cls = /<input name="name" class="(\w+)"/.exec(page.html)![1]
+    const cls = /<input name="name" class="(\w+)(?: \w+)?"/.exec(page.html)![1]
     return page.css.split('}').filter((r) => r.startsWith(`.${cls}{`) || r.startsWith(`.${cls}:`)).join('}')
   }
   assert.match(css(true), /min-height:36px;padding:4px 12px;background-color:#00000000/)

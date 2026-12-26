@@ -407,6 +407,42 @@
   [],
   []
  ],
+ "sheet": [
+  ["transition-all"],
+  ["transition-all"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=open]:animate-in","data-[state=open]:fade-in-0"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:duration-300","data-[state=closed]:slide-out-to-right","data-[state=open]:animate-in","data-[state=open]:duration-500","data-[state=open]:slide-in-from-right","ease-in-out","transition","transition-all","transition-opacity"]
+ ],
+ "sheet-bottom-open": [
+  ["transition-all"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=open]:animate-in","data-[state=open]:fade-in-0"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:duration-300","data-[state=closed]:slide-out-to-bottom","data-[state=open]:animate-in","data-[state=open]:duration-500","data-[state=open]:slide-in-from-bottom","ease-in-out","transition","transition-all","transition-opacity"]
+ ],
+ "sheet-form-open": [
+  ["transition-all"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=open]:animate-in","data-[state=open]:fade-in-0"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:duration-300","data-[state=closed]:slide-out-to-right","data-[state=open]:animate-in","data-[state=open]:duration-500","data-[state=open]:slide-in-from-right","ease-in-out","transition","transition-[color,box-shadow]","transition-all","transition-opacity"]
+ ],
+ "sheet-left-open": [
+  ["transition-all"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=open]:animate-in","data-[state=open]:fade-in-0"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:duration-300","data-[state=closed]:slide-out-to-left","data-[state=open]:animate-in","data-[state=open]:duration-500","data-[state=open]:slide-in-from-left","ease-in-out","transition","transition-all","transition-opacity"]
+ ],
+ "sheet-no-x-open": [
+  ["transition-all"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=open]:animate-in","data-[state=open]:fade-in-0"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:duration-300","data-[state=closed]:slide-out-to-right","data-[state=open]:animate-in","data-[state=open]:duration-500","data-[state=open]:slide-in-from-right","ease-in-out","transition","transition-all"]
+ ],
+ "sheet-open": [
+  ["transition-all"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=open]:animate-in","data-[state=open]:fade-in-0"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:duration-300","data-[state=closed]:slide-out-to-right","data-[state=open]:animate-in","data-[state=open]:duration-500","data-[state=open]:slide-in-from-right","ease-in-out","transition","transition-all","transition-opacity"]
+ ],
+ "sheet-top-open": [
+  ["transition-all"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:fade-out-0","data-[state=open]:animate-in","data-[state=open]:fade-in-0"],
+  ["data-[state=closed]:animate-out","data-[state=closed]:duration-300","data-[state=closed]:slide-out-to-top","data-[state=open]:animate-in","data-[state=open]:duration-500","data-[state=open]:slide-in-from-top","ease-in-out","transition","transition-all","transition-opacity"]
+ ],
  "signup-01": [
   ["transition-[color,box-shadow]","transition-all"]
  ],

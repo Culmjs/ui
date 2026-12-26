@@ -138,7 +138,7 @@ const PANEL_ROOM: Record<string, [number, number, number, number]> = {}
 // The popover and the dropdown menu are anchored popover layers: closed at load (core refuses an auto popover open at load), so their open samples are pages a click opens, like the dialog's (below).
 const NOTE = 'opened by the gallery: core has no static open dialog; a toast has its open switch on'
 const POPUPS = ['shadcn.toast', 'shadcn.sonner'] // a manual popover: its `open` switch shows it at load, so an open page needs no click (the click on its trigger is then a no-op)
-const OVERLAYS = ['shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.dropdown-menu', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.menubar', 'shadcn.navigation-menu', ...POPUPS]
+const OVERLAYS = ['shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.dropdown-menu', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.sheet', 'shadcn.menubar', 'shadcn.navigation-menu', ...POPUPS]
 const overlays: [string, Comp, string][] = [] // block, composition, label
 const opened = (block: string, look = 'default') => {
   n++
@@ -146,6 +146,7 @@ const opened = (block: string, look = 'default') => {
 }
 opened('shadcn.dialog')
 opened('shadcn.alert-dialog')
+for (const look of ['right', 'left', 'top', 'bottom']) opened('shadcn.sheet', look) // a sheet is a dialog layer placed at its side: open on a page of its own, sliding in
 opened('shadcn.drawer') // a drawer is a dialog layer pinned to the bottom edge: open on a page of its own, sliding in
 opened('shadcn.menubar') // the menus are state panels: the page's first button (the File trigger, Getting started) is clicked open, as for a dialog
 opened('shadcn.navigation-menu')
@@ -160,7 +161,7 @@ for (const b of POPUPS) {
 // A closed dialog draws only its trigger. So a cell whose settings do not change the trigger would look the same as the plain one: it is drawn open instead, on a page of its own;
 // a cell that changes the trigger stays on the closed page (and a cell that changes both is on both).
 const applied = (block: string, own: Comp) => {
-  let root = inserted({ block, look: 'default', id: 'a' })
+  let root = inserted({ block, look: registry.block(block)!.looks[0].id, id: 'a' }) // the first look: a sheet has four sides, no `default`
   for (const [k, v] of Object.entries(own)) {
     const r = applySetting(registry, root, k, v as string | boolean)
     if (r.ok) root = r.root
@@ -192,18 +193,19 @@ const page = (id: string, title: string, slug: string, children: unknown[]) => (
 })
 // at 390 px a centred hover card (320) and tooltip stay whole only when their trigger is in the middle; a popover and a menu hang from the trigger's start, so it is at the left (no anchor yet: the other placements are cut by the screen, gap popup-anchor)
 const CENTRED = new Set(['shadcn.hover-card', 'shadcn.tooltip'])
-const WIDE = new Set(['shadcn.table', 'shadcn.typography', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.pagination'])
+const WIDE = new Set(['shadcn.table', 'shadcn.typography', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.sheet', 'shadcn.pagination'])
 await mkdir(join(out, 'pages'), { recursive: true })
 const pageFiles: string[] = []
 const pageLinks: [string, number][] = []
-for (const [n, b] of [...cells.keys()].sort().entries()) {
+for (const b of [...cells.keys()].sort()) {
   const short = b.replace('shadcn.', '').replace(/\./g, '-')
-  const letters = short.replace(/[^a-z0-9]/g, '')
-  // a node id is at most 20 characters and gets `root` and a chunk suffix: a long block name is cut, with its place in the list to keep it apart
-  const pid = `p${letters.length <= 12 ? letters : letters.slice(0, 9) + n}`
+  // a page id is at most 20 characters (and `x<n>` is added for a second chunk): a long block name (the 70 chart demos) keeps its first 7 letters and a hash of the whole (its root is `<id>root`, and a second chunk adds `x<n>`: 20 characters at most)
+  const alnum = short.replace(/[^a-z0-9]/g, '')
+  const pid = alnum.length <= 12 ? `p${alnum}` : `p${alnum.slice(0, 7)}${[...short].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7).toString(36).slice(0, 5)}`
   const chunks: Cell[][] = [[]]
   let used = 0
   for (const cell of cells.get(b)!) {
+    if (b === 'shadcn.accordion') cell.c = { group: `g${cell.c.id}`, ...cell.c } // one group per sample, or opening one closes the others (after the label is made)
     const z = size(cell.c) + (cell.before ? size(cell.before) : 0)
     if (used + z > 1800) (chunks.push([]), (used = 0))
     chunks[chunks.length - 1].push(cell)

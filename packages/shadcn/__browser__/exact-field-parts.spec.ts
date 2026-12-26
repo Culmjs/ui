@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
-import { buildReference, gate, openPage, type Cell } from '@culmjs/ui-base'
-import { desc, fails, line, pinned } from './pins.ts'
+import { buildReference, gate, openPage } from '@culmjs/ui-base'
+import { fails, line } from './pins.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -75,16 +75,16 @@ PARTS.forEach(([name, ], i) =>
   }),
 )
 
-// field-orientations.html: 1 Field vertical, 2 Field horizontal, 3 Field responsive in a FieldGroup, 4 the same in a group of 400 px
+// field-orientations.html: 1 Field vertical, 2 Field horizontal, 3 Field responsive in a FieldGroup, 4 the same in a group of 400 px. The responsive look carries its own FieldGroup (the queryWidth block its atWidth layers follow).
 const narrow = (): Node => {
-  const g = group(layout('responsive'))
+  const g = layout('responsive')
   g.style = { base: { ...g.style!.base, maxWidth: { n: 400, unit: 'px' } } } as Node['style']
   return g
 }
 const ORIENTATIONS: [string, () => Node][] = [
   ['Field vertical', () => layout('vertical')],
   ['Field horizontal', () => layout('horizontal')],
-  ['Field responsive in a FieldGroup', () => group(layout('responsive'))],
+  ['Field responsive in a FieldGroup', () => layout('responsive')],
   ['Field responsive in a FieldGroup 400 px wide', narrow],
 ]
 let orientationsPage: string
@@ -92,7 +92,7 @@ before(() => {
   orientationsPage = culmPage(ORIENTATIONS.map(([, make]) => make()), 32)
 })
 
-ORIENTATIONS.slice(0, 3).forEach(([name], i) =>
+ORIENTATIONS.forEach(([name], i) =>
   test(`${name} matches shadcn in every cell`, { timeout: 180_000 }, async (t) => {
     const cells = await gate({ reference: orientations, culm: orientationsPage, selector: `main > div > :nth-child(${i + 1})`, states: ['rest'] })
     assert.equal(cells.length, 6)
@@ -101,18 +101,9 @@ ORIENTATIONS.slice(0, 3).forEach(([name], i) =>
   }),
 )
 
-// shadcn's responsive Field turns on its FieldGroup's width (`@md/field-group`, 448 px), core's only conditional layer is the viewport (`phone`, 600 px): a group under 448 px wide on a wide page is a column in shadcn and a row here.
-test('Field responsive in a FieldGroup 400 px wide is a column in shadcn at every width and a row here above a phone (gap container-query)', { timeout: 180_000 }, async (t) => {
-  const cells = await gate({ reference: orientations, culm: orientationsPage, selector: 'main > div > :nth-child(4)', states: ['rest'] })
-  assert.equal(cells.length, 6)
-  t.diagnostic(line(cells))
-  pinned(cells, (c: Cell) => c.width !== 390)
-  assert.ok(cells.filter((c) => c.width === 390).every((c) => c.over <= 10), cells.filter((c) => c.width === 390).map(desc).join())
-})
-
 // A clip below the gate's 900 px viewport shoots blank (two blank clips read 0): the gate itself now throws on one (packages/base `gate.spec.ts`), so a page that grows past the fold fails here.
 
-test('the responsive Field is a row at 1280 and 834 and a column at 390 on both pages; at 520 px shadcn\'s group (472 px, over 448) is a row and the Culm phone layer a column', { timeout: 180_000 }, async () => {
+test('the responsive Field is a row at 1280 and 834 and a column at 390 on both pages; and at 520 px, where the group (472 px) is over 448, a row on both', { timeout: 180_000 }, async () => {
   // the responsive Field's flex direction, read from the browser
   const direction = async (html: string, w: number) => {
     const page = await openPage(`data:text/html;base64,${Buffer.from(html).toString('base64')}`, w, 900)
@@ -127,7 +118,5 @@ test('the responsive Field is a row at 1280 and 834 and a column at 390 on both 
     assert.equal(await direction(orientationsPage, w), want, `Culm ${w}`)
   }
   assert.equal(await direction(orientations, 520), 'row')
-  assert.equal(await direction(orientationsPage, 520), 'column')
+  assert.equal(await direction(orientationsPage, 520), 'row')
 })
-
-test.todo('gap container-query: shadcn\'s responsive Field turns from a column to a row when its FieldGroup is 448 px wide (an @container query); core has no container query, only the viewport (`phone`, 600 px), so the Field is a row from 601 px and a column below, which matches at a full-width group at 1280, 834 and 390 px but not in a group narrower than 448 px on a wide page, nor between 496 and 600 px of viewport (see SOURCE.md)')

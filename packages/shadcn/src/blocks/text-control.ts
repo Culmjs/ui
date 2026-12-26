@@ -29,6 +29,9 @@ export function controlKit(style: StyleName): ControlKit {
       ...(size.minHeight ? { minHeight: { n: size.minHeight, unit: 'px' } } : {}),
       // The control inherits the wrapper's line. 1 is 16 px at the control's 16 px floor: the 26 px content box of h-9 has room to centre the text, as a fixed height does, and the number spin buttons are the size shadcn's are (they take the line's height; the page's 1.6 makes them 24 px). A whole number keeps a 15 px label above it on whole pixels (the gate clips at the control's position).
       lineHeight: size.lineHeight ?? 1,
+      // `text-base md:text-sm`: 14 px from 768 px up and 16 below (the md layer; core's phone floor is 16 as well), and `placeholder:text-muted-foreground` (the browser's own grey is 117, not 115 or 161 in dark)
+      input: { size: 14 },
+      placeholder: c('muted-foreground'),
       padding: size.padding,
       border: { width: 1, color: v.border },
       radius: v.radius,
@@ -38,6 +41,7 @@ export function controlKit(style: StyleName): ControlKit {
       // Nova's `transition-colors` is `colour`: its ring appears at once, as shadcn's does.
       transition: { what: v.transition.what, ms: v.transition.ms, ease: 'smooth' },
     },
+    md: { input: { size: 16 } },
     focus: { borderColor: c('ring'), shadow: [ring(v.ring), ...(v.xs ? [xs] : [])] },
     ...(v.fill.dark ? { dark: { bg: v.fill.dark } } : {}),
   })

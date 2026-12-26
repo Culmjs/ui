@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 206,
-   "partial": 425,
-   "missing": 268,
+   "have": 239,
+   "partial": 468,
+   "missing": 192,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
     "have": 145,
-    "partial": 378,
-    "missing": 129
+    "partial": 383,
+    "missing": 124
    },
    "component": {
     "have": 22,
-    "partial": 30,
-    "missing": 14,
+    "partial": 31,
+    "missing": 13,
     "not-applicable": 1
    },
    "ai-element": {
@@ -41,7 +41,8 @@
     "not-applicable": 9
    },
    "chart": {
-    "missing": 70
+    "have": 33,
+    "partial": 37
    },
    "theme": {
     "have": 24
@@ -6316,7 +6317,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "fields=show draws Name and Username, but not their values \"Pedro Duarte\" and \"@peduarte\" (gap dialog-field-value); label=\"Open Dialog\", title=\"Edit profile\", saveLabel=\"Save changes\" all exist",
+   "note": "fields=show draws Name and Username with their values \"Pedro Duarte\" and \"@peduarte\"; label=\"Open Dialog\", title=\"Edit profile\", saveLabel=\"Save changes\" all exist",
    "style": "nova"
   },
   {
@@ -7615,7 +7616,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting and core has no container query (gap container-query)",
+   "note": "a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting",
    "style": "nova"
   },
   {
@@ -10324,7 +10325,7 @@
    "status": "have",
    "look": "default",
    "settings": "placeholder=\"Select status\"; options on props.options: todo \"Todo\", in-progress \"In Progress\", done \"Done\", cancelled \"Cancelled\"",
-   "note": "a control goes inside a form (core refuses one outside it); the kit draws the browser arrow, not shadcn's chevron (gap select-chevron)",
+   "note": "a control goes inside a form (core refuses one outside it)",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -12156,10 +12157,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, input, label",
+   "note": "look=right; label=\"Open\"; title; description; saveLabel; closeLabel; fields=show draws the Name and Username fields with their values \"Pedro Duarte\" and \"@peduarte\"",
    "style": "nova"
   },
   {
@@ -12181,10 +12182,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "four sheets, one per look (top, right, bottom, left), each with its own button; the example's body is a 4-column grid (right-aligned labels, 3-column controls) and one Save changes button, where the kit's body is the demo's two stacked fields and its footer Save changes and Close; the sides, the slide and the box are the example's",
    "style": "nova"
   },
   {
@@ -12206,10 +12207,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "showClose=\"\" hides the X; the example's sheet has a header and no body or footer, where the kit's keeps its Save changes and Close footer",
    "style": "nova"
   },
   {
@@ -12231,10 +12232,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "a sheet on a right-to-left page: the kit has no direction setting (gap rtl); the right side is placed by `margin-inline-start: auto`, which follows the page's direction",
    "style": "nova"
   },
   {
@@ -12252,10 +12253,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.sheet; 0 of 4 previews drawn today; first preview sheet-demo is partial",
    "style": "nova"
   },
   {
@@ -14767,7 +14768,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a trace line opens a Sheet: not arranged (shadcn.sheet is on the parity branch, not on this one)",
+   "note": "a trace line opens a Sheet: shadcn.sheet exists, but a trace row has no link to open a layer",
    "style": "rhea"
   },
   {
@@ -16814,10 +16815,10 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the sheet example sheet-side, which this page also shows. no block; kit inventory tier: island; parts the kit has: button",
+   "note": "This is the sheet example sheet-side, which this page also shows. four sheets, one per look (top, right, bottom, left), each with its own button; the example's body is a 4-column grid (right-aligned labels, 3-column controls) and one Save changes button, where the kit's body is the demo's two stacked fields and its footer Save changes and Close; the sides, the slide and the box are the example's",
    "style": "new-york"
   },
   {
@@ -17308,7 +17309,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the field example field-responsive, which this page also shows. a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting and core has no container query (gap container-query)",
+   "note": "This is the field example field-responsive, which this page also shows. a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting",
    "style": "new-york"
   },
   {
@@ -19967,11 +19968,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-axes",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-default",
@@ -19984,11 +19988,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-default",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-gradient",
@@ -20001,11 +20008,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-gradient",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-icons",
@@ -20018,11 +20028,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-icons",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-interactive",
@@ -20035,10 +20048,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-interactive",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card, select; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn and revealed; the Select chooses 90, 30 or 7 days (from 640 px of card, as shadcn's); no hover tooltip on its points (gap chart-hover-long) and the Select is a menu of buttons (gap chart-interactive-select)",
    "style": null
   },
   {
@@ -20052,11 +20065,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-legend",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-linear",
@@ -20069,11 +20085,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-linear",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-stacked-expand",
@@ -20086,11 +20105,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-stacked-expand",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-stacked",
@@ -20103,11 +20125,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-stacked",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-step",
@@ -20120,11 +20145,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-step",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-bar-active",
@@ -20137,11 +20165,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-active",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-bar-default",
@@ -20154,11 +20185,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-default",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-bar-horizontal",
@@ -20171,10 +20205,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-horizontal",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)",
    "style": null
   },
   {
@@ -20188,10 +20222,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-interactive",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn, drawn in, and the header buttons choose the series; no hover tooltip on its 91 bars (gap chart-hover-long)",
    "style": null
   },
   {
@@ -20205,10 +20239,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-label-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)",
    "style": null
   },
   {
@@ -20222,11 +20256,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-label",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-bar-mixed",
@@ -20239,10 +20276,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-mixed",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)",
    "style": null
   },
   {
@@ -20256,11 +20293,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-multiple",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-bar-negative",
@@ -20273,11 +20313,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-negative",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-bar-stacked",
@@ -20290,11 +20333,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-stacked",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-default",
@@ -20307,11 +20353,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-default",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-dots-colors",
@@ -20324,11 +20373,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-dots-colors",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-dots-custom",
@@ -20341,11 +20393,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-dots-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-dots",
@@ -20358,11 +20413,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-dots",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-interactive",
@@ -20375,10 +20433,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-interactive",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn, drawn in, and the header buttons choose the series; no hover tooltip on its 91 points (gap chart-hover-long)",
    "style": null
   },
   {
@@ -20392,11 +20450,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-label-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-label",
@@ -20409,11 +20470,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-label",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-linear",
@@ -20426,11 +20490,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-linear",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-multiple",
@@ -20443,11 +20510,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-multiple",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-step",
@@ -20460,11 +20530,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-step",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-pie-donut-active",
@@ -20477,10 +20550,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-donut-active",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20494,10 +20567,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-donut-text",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20511,10 +20584,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-donut",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20528,10 +20601,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-interactive",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card, select; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn, the active month stands out, the Select under the title chooses it; no hover tooltip (gap chart-hover-polar) and the Select is a menu of buttons (gap chart-interactive-select)",
    "style": null
   },
   {
@@ -20545,10 +20618,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-label-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20562,10 +20635,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-label-list",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20579,10 +20652,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-label",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20596,10 +20669,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-legend",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20613,10 +20686,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-separator-none",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20630,10 +20703,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-simple",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20647,10 +20720,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-stacked",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20664,10 +20737,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-default",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20681,10 +20754,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-dots",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20698,10 +20771,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-circle-fill",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20715,10 +20788,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-circle-no-lines",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20732,10 +20805,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-circle",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20749,10 +20822,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20766,10 +20839,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-fill",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20783,10 +20856,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-none",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20800,10 +20873,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-icons",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20817,10 +20890,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-label-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20834,10 +20907,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-legend",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20851,10 +20924,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-lines-only",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20868,10 +20941,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-multiple",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20885,10 +20958,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-radius",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20902,10 +20975,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-grid",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20919,10 +20992,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-label",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20936,10 +21009,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-shape",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20953,10 +21026,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-simple",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20970,10 +21043,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-stacked",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20987,10 +21060,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-text",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -21004,11 +21077,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-default",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-indicator-line",
@@ -21021,11 +21097,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-indicator-line",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-indicator-none",
@@ -21038,11 +21117,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-indicator-none",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-label-none",
@@ -21055,11 +21137,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-label-none",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-label-custom",
@@ -21072,11 +21157,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-label-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-label-formatter",
@@ -21089,11 +21177,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-label-formatter",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-formatter",
@@ -21106,11 +21197,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-formatter",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-icons",
@@ -21123,11 +21217,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-icons",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-advanced",
@@ -21140,11 +21237,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-advanced",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "neutral",

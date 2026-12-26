@@ -76,3 +76,7 @@ export const palette: PluginStyles = {
 /** sonner 2.0.7's own literals (shadcn's Toaster does not override them): the toast's `box-shadow: 0 4px 12px rgba(0,0,0,.1)` and its description, `#3f3f3f` in light and `#e8e8e8` in dark. Literals like OVERLAY, not palette slots (the palette is at core's cap of 32). */
 export const SONNER_SHADOW: Hex = '#0000001a'
 export const SONNER_DESCRIPTION: { light: Hex; dark: Hex } = { light: '#3f3f3f', dark: '#e8e8e8' }
+
+/** The charts pilot's colours (task-w3-charts-pilot.md), literals like OVERLAY and not palette slots (the palette is at core's cap of 32): the site's chart-1..5 read live (a blue ramp, the same in light and dark: oklch(0.809 0.105 251.813), (0.623 0.214 259.815), (0.546 0.245 262.881), (0.488 0.243 264.376), (0.424 0.199 265.638)), the `#666` recharts leaves on an axis label (ui/chart.tsx's selector finds no text in recharts 3, so the site shows #666 in both schemes) and the `#808080` of a radar's labels. When the palette holds chart-1..5 (SOURCE.md gap theme-chart-sidebar) the first goes and blocks read `c('chart-1')`. */
+export const CHART_AXIS: Hex = '#666666'
+export const CHART_GREY: Hex = '#808080'

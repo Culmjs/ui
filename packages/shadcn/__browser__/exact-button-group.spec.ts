@@ -85,4 +85,4 @@ test('a group whose buttons keep their own corners is over the gate (sensitivity
   assert.ok(cells.every((c) => c.over > 10), line(cells))
 })
 
-test.todo('gap outline-none: a button of the group draws the browser\'s own focus outline over its ring (a node has no outline decl), as shadcn.button does; the cells above are measured with the outline removed on both pages')
+test.todo('gap outline-none: a button of the group draws the browser\'s own focus outline over its ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected)), as shadcn.button does; the cells above are measured with the outline removed on both pages')

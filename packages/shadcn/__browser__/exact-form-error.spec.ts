@@ -16,8 +16,7 @@ const WHOLE = 'main > div > div:nth-child(1), main form > div'
 const ERROR = 'main > div > div > div[role=alert], main form > div > p'
 const CONTROL = 'main > div > div > input, main form input[name=email]'
 const ALL: State[] = ['rest', 'hover', 'focus-visible']
-// Test setup, as for the field (exact-field.spec.ts): the browser outline and the caret removed; the label to control gap-3 is 4 px (core fixes it: field-label-gap) with the 12 px to the error kept, so the reference's label and error margins are changed; a blank placeholder so the control draws only its box.
-const GAP_4 = '[data-slot=field]{gap:4px!important}[data-slot=field-error]{margin-top:8px!important}'
+// Test setup, as for the field (exact-field.spec.ts): the browser outline and the caret removed; a blank placeholder so the control draws only its box.
 
 let reference: string
 before(async () => {
@@ -39,7 +38,7 @@ function culmPage(): string {
   assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
   return compiled.html
 }
-const run = (selector: string, states: State[]) => gate({ reference: withCss(reference, TEST_CSS + GAP_4), culm: withCss(culmPage()), selector, states })
+const run = (selector: string, states: State[]) => gate({ reference: withCss(reference, TEST_CSS), culm: withCss(culmPage()), selector, states })
 // dark:aria-invalid:ring-destructive/40 is a focus-only ring in dark (gap dark-after-state), as for the field
 const darkInvalidRing = (c: Cell) => c.scheme === 'dark' && c.state === 'focus-visible'
 
@@ -48,14 +47,6 @@ test('shadcn.form with-error: the field and its FieldError (12 px under the cont
   assert.equal(cells.length, 6) // 3 widths x 2 schemes
   t.diagnostic(line(cells))
   assert.deepEqual(fails(cells), [])
-})
-
-// As rendered (the reference's gap-3 kept) the column is 8 px shorter than shadcn's, so every cell is over (field-label-gap): this pins the transform above.
-test('shadcn.form with-error as rendered (reference gap-3): the field and its error are over the gate in every cell', { timeout: 180_000 }, async (t) => {
-  const cells = await gate({ reference: withCss(reference), culm: withCss(culmPage()), selector: WHOLE, states: ['rest'] })
-  assert.equal(cells.length, 6)
-  t.diagnostic(line(cells))
-  pinned(cells, () => true)
 })
 
 test('shadcn.form with-error: the error alone is FieldError in every cell', { timeout: 180_000 }, async (t) => {
@@ -82,10 +73,8 @@ test('shadcn.form with-error: the error sits 12 px under the control on both pag
     }
   }
   assert.equal(await gapOf(reference, 'input', '[role=alert]'), 12) // gap-3
-  assert.equal(await gapOf(withCss(reference, GAP_4), 'input', '[role=alert]'), 12) // label gap 4, error margin 8
   assert.equal(await gapOf(culmPage(), 'form input[name=email]', 'form > div > p'), 12)
 })
 
 test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest (the failed control, dark focus-visible)')
-test.todo('gap field-label-gap: core puts a fixed 4 px between a field\'s label and its control; shadcn\'s Field is gap-3, 12 px: the whole field above is compared with the reference\'s label gap set to 4 px (see SOURCE.md)')
 test.todo('note form-error (not a gap): core has no role="alert" and no aria-invalid attribute on a field: the error is a paragraph and the failed control is drawn by its border and ring (an invalid setting), not announced')

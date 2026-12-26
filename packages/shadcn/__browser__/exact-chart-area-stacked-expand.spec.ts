@@ -1,0 +1,4 @@
+import { chartSuite } from './exact-chart.ts'
+
+// Pins (round 5): the pixels over the gate's noise floor that are left at each width, measured per scheme (in the blue Look) and rounded up 5%. What they are: stacked areas anti-aliased on a stretched shape (chart-stroke-stretch), the top stroke on the plot's edge, which recharts clips and the kit draws whole, the trending icon (chart-icon-caps). Review pass 2026-12-20: each area's fill is now drawn before its own line and over the line of the area before it, as recharts does (the lines were all over the fills, which was not `chart-stroke-stretch`): the pins fell to the measured counts +5% (stacked 566 to 191, gradient 345 to 75, legend 576 to 143, expanded 1,315 to 502, axes 1,136 to 811 with the scale fix).
+chartSuite('chart-area-stacked-expand', { pins: { light: { 1280: 480, 834: 480, 390: 350 }, dark: { 1280: 502, 834: 502, 390: 338 } } })

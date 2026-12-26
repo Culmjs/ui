@@ -71,7 +71,8 @@ const iconY = (style: StyleName, variant: ToggleVariant, size: ToggleSize, look:
 /** The icon of item `i`. */
 const itemIcon = (style: StyleName, variant: ToggleVariant, size: ToggleSize, look: GroupLook, i: number): Node => {
   const t = toggleValues[style].sizes[baseSize(size)]
-  return iconShape(`ic${i + 1}`, ICONS[i], iconX(style, variant, size, look, i), iconY(style, variant, size, look, i), t.icon)
+  const n = iconShape(`ic${i + 1}`, ICONS[i], iconX(style, variant, size, look, i), iconY(style, variant, size, look, i), t.icon)
+  return { ...n, props: { ...n.props, label: `Toggle ${ICONS[i]}` } } as Node // shadcn's aria-label of an icon-only item
 }
 
 // shadcn's font-weight selector (a custom example): the items are outline, large, two apart, each with its own font weight; the example's two stacked lines and its Field are not drawn: gap toggle-group-font-weight-selector
@@ -126,6 +127,18 @@ const configOf = (style: StyleName, root: Node): { variant: ToggleVariant; size:
   }
 }
 
+/** A labelled shape is read as part of the button's name: beside words the icon has no label, alone it is the name (shadcn's aria-label). */
+const iconName = (item: Node, i: number) => (item.props?.label ? '' : `Toggle ${ICONS[i]}`)
+const labelFn = (i: number): SettingFn => ({
+  read: (root) => root.children![i].props?.label as string,
+  apply: (root, value) => {
+    const item = root.children![i]
+    item.props!.label = String(value)
+    item.children![0].props!.label = iconName(item, i)
+    return root
+  },
+})
+
 /** The group with `variant`, `size` and `mode`: every item's style and its icon's place rebuilt from the style's numbers, its click, its half opacity (disabled) and its hidden icon kept. A choose cannot do this: the padding that holds the icon and the border of the item that is not first depend on the spacing, the size and the words together. */
 const restyle = (style: StyleName, root: Node, variant: ToggleVariant, size: 'default' | 'sm' | 'lg', mode: IconMode): Node => {
   const { look } = configOf(style, root)
@@ -140,6 +153,8 @@ const restyle = (style: StyleName, root: Node, variant: ToggleVariant, size: 'de
     icon.style!.base!.width = px(t.icon)
     icon.style!.base!.height = px(t.icon)
     icon.style!.base!.hidden = mode === 'hide'
+    // beside the words the icon is decoration (a labelled shape is read as part of the button's name); alone it is the name
+    icon.props!.label = iconName(item, i)
   }
   return root
 }
@@ -152,7 +167,7 @@ const fn = (pick: 'variant' | 'size' | 'mode', style: StyleName): SettingFn => (
   },
 })
 /** The settings that rebuild the items (`fn` settings): registered by the plug-in under these names. */
-export const groupSettingFns = (style: StyleName): Record<string, SettingFn> => ({ 'shadcn.toggle-group.variant': fn('variant', style), 'shadcn.toggle-group.size': fn('size', style), 'shadcn.toggle-group.icons': fn('mode', style) })
+export const groupSettingFns = (style: StyleName): Record<string, SettingFn> => ({ ...Object.fromEntries(ITEMS.map((n, i) => [`shadcn.toggle-group.label${n}`, labelFn(i)])), 'shadcn.toggle-group.variant': fn('variant', style), 'shadcn.toggle-group.size': fn('size', style), 'shadcn.toggle-group.icons': fn('mode', style) })
 
 export function toggleGroupKit(style: StyleName): BlockDef {
   return {
@@ -163,7 +178,7 @@ export function toggleGroupKit(style: StyleName): BlockDef {
     guide: `A row of three icon toggles as shadcn's ToggleGroup (core's states runtime, a script: site only). Looks: multiple (each item on or off), single (one selected at a time), spaced (eight pixels between the items), disabled (half opaque, no click) and vertical (a column: Base's orientation; New York's toggle group has none, so there it is the same column with no page to match). Settings: label1 to label3, icons (the icons, the words, or both), variant (${TOGGLE_VARIANTS.join(', ')}) and size (default, sm, lg).`,
     looks: GROUP_LOOKS.map((id) => ({ id, name: id, tree: tree(style, id) })),
     settings: [
-      ...ITEMS.map((n): Setting => ({ key: `label${n}`, label: `Label ${n}`, type: 'text', actions: [{ do: 'set', path: `i${n}.props.label` }] })),
+      ...ITEMS.map((n): Setting => ({ key: `label${n}`, label: `Label ${n}`, type: 'text', fn: `shadcn.toggle-group.label${n}` })),
       { key: 'icons', label: 'Icons', type: 'select', options: [{ label: 'icons', value: 'show' }, { label: 'words', value: 'hide' }, { label: 'icons and words', value: 'both' }], fn: 'shadcn.toggle-group.icons' },
       { key: 'variant', label: 'Variant', type: 'select', options: labels(Object.fromEntries(TOGGLE_VARIANTS.map((k) => [k, 0]))), fn: 'shadcn.toggle-group.variant' },
       { key: 'size', label: 'Size', type: 'select', options: labels({ default: 0, sm: 0, lg: 0 }), fn: 'shadcn.toggle-group.size' },
