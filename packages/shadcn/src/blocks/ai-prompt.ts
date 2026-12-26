@@ -60,10 +60,10 @@ export function promptTree(style: StyleName, o: { formId: string; name: string }
   const m = menuParts(style)
   const group = inputGroupKit(style).looks!.find((l) => l.id === 'block-end')!.tree as Node
   const ta = (inputGroupKit(style).looks!.find((l) => l.id === 'textarea')!.tree as Node).children![0]
-  // InputGroupTextarea with `p-3`; text-base from 768 px down and md:text-sm above (the screens' way: the control's size on `input`, the md layer for the phone)
+  // InputGroupTextarea with `p-3`; text-base from 768 px down and md:text-sm above (shadcn.input-group's text area sets both sizes and the muted placeholder)
   ta.id = 'message'
   ta.props = { name: 'message', placeholder: 'Ask the agent to change your code...' }
-  ta.style = { ...ta.style, base: { ...ta.style!.base, padding: [12, 12, 12, 12], resize: 'none', fieldSizing: 'content', lineHeight: 20 / 14, input: { size: 14 }, placeholder: c('muted-foreground') }, md: { input: { size: 16 }, lineHeight: 24 / 16 } } as never
+  ta.style = { ...ta.style, base: { ...ta.style!.base, padding: [12, 12, 12, 12], resize: 'none', fieldSizing: 'content', lineHeight: 20 / 14 }, md: { ...ta.style!.md, lineHeight: 24 / 16 } } as never
   const round = roundButton(style)
   const menu = (key: string, rows: MenuRow[], trigger: string, width: number, group_: string): Node => {
     const radios = rows.filter((r): r is MenuRow & { t: 'radio' } => r.t === 'radio')

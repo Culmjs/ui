@@ -81,7 +81,7 @@ export function chatKit(style: StyleName): BlockDef {
   ta.id = 'message'
   ta.name = 'Message'
   ta.props = { name: 'message', placeholder: 'Ask the agent...', value }
-  ta.style = { ...ta.style, base: { ...ta.style!.base, minHeight: px(56), padding: [8, 10, 8, 10], resize: 'none', fieldSizing: 'content', lineHeight: 20 / 14, input: { size: 14 }, placeholder: c('muted-foreground') }, md: { input: { size: 16 }, lineHeight: 24 / 16 } } as never
+  ta.style = { ...ta.style, base: { ...ta.style!.base, minHeight: px(56), padding: [8, 10, 8, 10], resize: 'none', fieldSizing: 'content', lineHeight: 20 / 14 }, md: { ...ta.style!.md, lineHeight: 24 / 16 } } as never
   const round = roundButton(style)
   // a menu item that does nothing as inserted is type button, like every button of an AI element
   const typeButtons = (n: Node): Node => { if (n.kind === 'button' && !n.on) n.props = { ...n.props, type: 'button' } as never; n.children?.forEach(typeButtons); return n }
