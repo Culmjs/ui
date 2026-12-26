@@ -229,6 +229,11 @@ export function sidebarBehaviour(style: StyleName) {
         const ROW = `document.querySelector('${ACT}').closest('li').querySelector('a, button').parentElement`
         const fill = () => p.eval<string>(`getComputedStyle(${ROW}).backgroundColor`)
         const read = () => p.eval<[string, string]>(`(() => { const b = ${ROW}.querySelector(':scope > a, :scope > button'); const s = b.querySelector('svg'); return [getComputedStyle(s).color, getComputedStyle(document.querySelector('${ACT}')).opacity] })()`)
+        const dots = () => p.eval<[string, string]>(`[getComputedStyle(document.querySelector('${ACT}')).backgroundColor, getComputedStyle(document.querySelector('${ACT} svg')).color]`)
+        // light: in dark `accent-foreground` and `sidebar-foreground` are one colour
+        await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
+        await wait(300)
+        const restDots = await dots()
         const rest = await read()
         assert.deepEqual(rest, ['rgba(0, 0, 0, 0)', '0'], `${block} at rest`)
         assert.equal(await fill(), 'rgba(0, 0, 0, 0)')
@@ -248,6 +253,12 @@ export function sidebarBehaviour(style: StyleName) {
         await p.eval(`${ROW}.querySelector(':scope > a, :scope > button').focus({ focusVisible: true })`)
         await wait(300)
         assert.notEqual((await read())[0], 'rgba(0, 0, 0, 0)', `${block}: the row is focused`)
+        // the open menu, pointer away: no fill behind the dots and no colour of their own (shadcn's action has neither for data-state=open)
+        await click(p, ACT)
+        await p.hover(900, 600)
+        await wait(700)
+        assert.ok(await p.eval(`!!document.querySelector('[popover]:popover-open')`), `${block}: the menu is open`)
+        assert.deepEqual(await dots(), ['rgba(0, 0, 0, 0)', restDots[1]], `${block}: the open menu's dots have no fill and keep the sidebar's text colour`)
       })
     }
   })
@@ -601,6 +612,18 @@ export function sidebarBehaviour(style: StyleName) {
       assert.equal(await p.eval(`${DLG}.open`), false)
     })
   })
+
+  if (style === 'rhea')
+    test(`rhea shadcn.sidebar-10: the team button is as wide as shadcn's (end padding 10, within 1 px)`, { timeout: 180_000 }, async () => {
+      let want = 0
+      await withPage(await refPage('sidebar-10'), 1280, async (p) => {
+        want = await p.eval<number>(`[...document.querySelectorAll('[data-sidebar="menu-button"]')].find((e) => e.textContent.includes('Acme Inc')).getBoundingClientRect().width`)
+      })
+      await withPage(html('shadcn.sidebar-10'), 1280, async (p) => {
+        const got = await p.eval<number>(`document.querySelector('aside button[commandfor$=".tmenu"]').getBoundingClientRect().width`)
+        assert.ok(want > 0 && Math.abs(got - want) <= 1, `the team button is ${got} px wide, shadcn's ${want}`)
+      })
+    })
 
   test(`${style} shadcn.sidebar-10: the favourite's action is clear until it is hovered or focused and opens a menu beside the row; a workspace folds (chevron turning in 150 ms, part-way proved); the team menu and the page popover open at 4 px`, { timeout: 300_000 }, async () => {
     await withPage(html('shadcn.sidebar-10'), 1280, async (p) => {
