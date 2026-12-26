@@ -218,13 +218,15 @@ test('gap chart-tooltip-long-names: with a mono body font the middle panel of a 
 
 // a line's dots are boxes in the hover columns: a later column's dot was painted over an earlier column's open panel
 // per column whose panel is showing: the dots inside the panel's box, how many of them paint over it, and whether each dot still paints over the lines when no panel covers it
-const DOTS = `(() => { const p = [...document.querySelectorAll('main div')].find((e) => getComputedStyle(e).minWidth === '128px' && e.getBoundingClientRect().width > 0); const r = p.getBoundingClientRect(); let inside = 0, over = 0, sunk = 0; for (const col of p.parentElement.parentElement.children) { const dot = col.firstElementChild.firstElementChild; const d = dot.getBoundingClientRect(); const x = d.left + d.width / 2, y = d.top + d.height / 2; const stack = document.elementsFromPoint(x, y); const at = stack.indexOf(dot); const line = stack.findIndex((e) => e instanceof SVGElement && !dot.contains(e)); if (at < 0 || (line >= 0 && line < at)) sunk++; if (x > r.left && x < r.right && y > r.top && y < r.bottom) { inside++; if (at < stack.indexOf(p)) over++ } } return { inside, over, sunk } })()`
+const DOTS = `(() => { const p = [...document.querySelectorAll('main div')].find((e) => getComputedStyle(e).minWidth === '128px' && e.getBoundingClientRect().width > 0); const r = p.getBoundingClientRect(); let inside = 0, over = 0, sunk = 0; const cols = [...p.parentElement.parentElement.children]; for (const col of cols) { const dot = col.firstElementChild.firstElementChild; const d = dot.getBoundingClientRect(); const x = d.left + d.width / 2, y = d.top + d.height / 2; const stack = document.elementsFromPoint(x, y); const at = stack.indexOf(dot); const line = stack.findIndex((e) => e instanceof SVGElement && !dot.contains(e)); if (at < 0 || (line >= 0 && line < at)) sunk++; if (x > r.left && x < r.right && y > r.top && y < r.bottom) { if (cols.indexOf(col) > cols.indexOf(p.parentElement)) inside++; if (at < stack.indexOf(p)) over++ } } return { inside, over, sunk } })()`
+// line-dots-colors' own values put no later dot under a panel: five equal ones do, all at the top of the plot
+const LEVEL: Record<string, string> = { 'shadcn.chart-line-dots-colors': 'Browser,Visitors\nChrome,200\nSafari,200\nFirefox,200\nEdge,200\nOther,200' }
 test('a line\'s dots paint under the open tooltip, a later column\'s dot too', { timeout: 120_000 }, async () => {
   for (const block of ['shadcn.chart-line-label', 'shadcn.chart-line-dots', 'shadcn.chart-line-dots-colors', 'shadcn.chart-line-dots-custom']) {
+    let inside = 0
     for (const [width, screen] of [[292, 390], [398, 1280]] as const) {
-      let inside = 0
       const dir = mkdtempSync(join(tmpdir(), 'chart-dots-'))
-      writeFileSync(join(dir, 'p.html'), pageAt(block, 'default', width))
+      writeFileSync(join(dir, 'p.html'), pageAt(block, 'default', width, LEVEL[block]))
       const page = await openPage('about:blank', screen, 900)
       try {
         await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
@@ -240,7 +242,8 @@ test('a line\'s dots paint under the open tooltip, a later column\'s dot too', {
       } finally {
         await page.close()
       }
-      if (block.endsWith('line-label')) assert.ok(inside > 0, `${block} @${width}: no dot under any tooltip, so nothing was asked`)
     }
+    // at one width or the other a panel lies over a later column's dot: without one nothing was asked
+    assert.ok(inside > 0, `${block}: no dot under any tooltip, so nothing was asked`)
   }
 })
