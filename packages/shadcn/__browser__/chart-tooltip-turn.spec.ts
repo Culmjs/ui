@@ -215,3 +215,32 @@ test('gap chart-tooltip-long-names: with a mono body font the middle panel of a 
     await page.close()
   }
 })
+
+// a line's dots are boxes in the hover columns: a later column's dot was painted over an earlier column's open panel
+// per column whose panel is showing: the dots inside the panel's box, how many of them paint over it, and whether each dot still paints over the lines when no panel covers it
+const DOTS = `(() => { const p = [...document.querySelectorAll('main div')].find((e) => getComputedStyle(e).minWidth === '128px' && e.getBoundingClientRect().width > 0); const r = p.getBoundingClientRect(); let inside = 0, over = 0, sunk = 0; for (const col of p.parentElement.parentElement.children) { const dot = col.firstElementChild.firstElementChild; const d = dot.getBoundingClientRect(); const x = d.left + d.width / 2, y = d.top + d.height / 2; const stack = document.elementsFromPoint(x, y); const at = stack.indexOf(dot); const line = stack.findIndex((e) => e instanceof SVGElement && !dot.contains(e)); if (at < 0 || (line >= 0 && line < at)) sunk++; if (x > r.left && x < r.right && y > r.top && y < r.bottom) { inside++; if (at < stack.indexOf(p)) over++ } } return { inside, over, sunk } })()`
+test('a line\'s dots paint under the open tooltip, a later column\'s dot too', { timeout: 120_000 }, async () => {
+  for (const block of ['shadcn.chart-line-label', 'shadcn.chart-line-dots', 'shadcn.chart-line-dots-colors', 'shadcn.chart-line-dots-custom']) {
+    for (const [width, screen] of [[292, 390], [398, 1280]] as const) {
+      let inside = 0
+      const dir = mkdtempSync(join(tmpdir(), 'chart-dots-'))
+      writeFileSync(join(dir, 'p.html'), pageAt(block, 'default', width))
+      const page = await openPage('about:blank', screen, 900)
+      try {
+        await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
+        await new Promise((r) => setTimeout(r, 700))
+        const c = await page.eval<{ l: number; r: number; t: number; h: number }>(CARD)
+        for (let i = 0; i < 6; i++) {
+          await page.hover(c.l + 36 + (i / 5) * (c.r - c.l - 72) * 0.98, c.t + c.h / 2)
+          await new Promise((r) => setTimeout(r, 300))
+          const d = await page.eval<{ inside: number; over: number; sunk: number }>(DOTS)
+          inside += d.inside
+          assert.deepEqual([d.over, d.sunk], [0, 0], `${block} @${width}, column ${i}: dots over the tooltip, dots under the lines`)
+        }
+      } finally {
+        await page.close()
+      }
+      if (block.endsWith('line-label')) assert.ok(inside > 0, `${block} @${width}: no dot under any tooltip, so nothing was asked`)
+    }
+  }
+})

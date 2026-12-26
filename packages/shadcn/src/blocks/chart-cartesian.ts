@@ -102,6 +102,7 @@ export function cartesian(f: Cart): Node {
   const SW = SWAP
   const plotBox = (id: string, name: string, children: Node[], extra: Decl = {}): Node => ({ id, kind: 'box', name, slot: {}, style: { base: { position: 'absolute', inset: edges(f.margin, slack(PHONE, f.fixed)), ...extra }, ...(f.fixed ? {} : { atWidth: [{ min: SW, decl: { inset: edges(f.margin, slack(WIDE, f.fixed)) } }] }) }, children })
   const fillBox = { position: 'absolute' as const, inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) } }
+  // a dot paints under every column's tooltip, a later column's dot too (recharts' tooltip is over its whole svg), and still over the lines
   // a line's dots are round whatever the width: boxes in the hover columns (x is the column's middle: one class for all; only the height is a class of its own), and where the chart has no hover columns they are circles of the stretched drawing (an ellipse a little off a circle away from the design's width: up to 16% at 340 px)
   const dp0 = plotOf(f.margin, WIDE, f.fixed)
   const allCircles = f.dotsOf ? f.dotsOf(dp0.w, dp0.h).filter((q): q is Extract<Prim, { t: 'circle' }> => q.t === 'circle') : []
@@ -109,8 +110,12 @@ export function cartesian(f: Cart): Node {
   const circles = allCircles.length <= 40 ? allCircles : []
   const colRow = f.over?.[0]
   const dotsInSvg = !!f.dotsOf && circles.length > 0 && !(colRow?.children && colRow.children.length === circles.length && circles.length > 0)
+  // below zero inside the row of columns' own layer (chart-tooltip.ts). Dots of one colour share a class, so it is said there once; dots of six colours have six, and each place (11 B) is cheaper than each dot (29 B)
+  const oneInk = new Set(circles.map((d) => JSON.stringify(d.fill))).size < 2
+  const onDot = oneInk ? ({ position: 'relative', z: -1 } as const) : {}
+  const onPlace = oneInk ? {} : ({ z: -1 } as const)
   const overNodes: Node[] | undefined = f.over && f.dotsOf && circles.length > 0 && !dotsInSvg && colRow?.children
-    ? [{ ...colRow, children: colRow.children.map((col, i): Node => { const d = circles[i]; const R = d.r + d.sw / 2; return { ...col, children: [{ id: `${f.id}d${i}`, kind: 'box', name: 'Dot place', slot: {}, style: { base: { position: 'absolute', inset: { left: pct(50), top: pct((100 * d.cy) / dp0.h) } } }, children: [f.dotIcon ? (() => { const ic = iconNode(`${f.id}e${i}`, f.dotIcon.name, 24, CHART[d.fill && typeof d.fill === 'object' ? d.fill.series % CHART.length : 0], f.dotIcon.extra); return { ...ic, style: { base: { ...(ic.style!.base as Decl), move: { x: px(-12), y: px(-12) } } } } })() : { id: `${f.id}e${i}`, kind: 'box', name: 'Dot', slot: {}, style: { base: { move: { x: px(-R), y: px(-R) }, width: px(2 * R), height: px(2 * R), radius: R, border: { width: R, color: CHART[d.fill && typeof d.fill === 'object' ? d.fill.series % CHART.length : 0] } } } }] }, ...(col.children ?? [])] } }) }, ...f.over.slice(1)]
+    ? [{ ...colRow, children: colRow.children.map((col, i): Node => { const d = circles[i]; const R = d.r + d.sw / 2; return { ...col, children: [{ id: `${f.id}d${i}`, kind: 'box', name: 'Dot place', slot: {}, style: { base: { position: 'absolute', ...onPlace, inset: { left: pct(50), top: pct((100 * d.cy) / dp0.h) } } }, children: [f.dotIcon ? (() => { const ic = iconNode(`${f.id}e${i}`, f.dotIcon.name, 24, CHART[d.fill && typeof d.fill === 'object' ? d.fill.series % CHART.length : 0], f.dotIcon.extra); return { ...ic, style: { base: { ...(ic.style!.base as Decl), ...onDot, move: { x: px(-12), y: px(-12) } } } } })() : { id: `${f.id}e${i}`, kind: 'box', name: 'Dot', slot: {}, style: { base: { ...onDot, move: { x: px(-R), y: px(-R) }, width: px(2 * R), height: px(2 * R), radius: R, border: { width: R, color: CHART[d.fill && typeof d.fill === 'object' ? d.fill.series % CHART.length : 0] } } } }] }, ...(col.children ?? [])] } }) }, ...f.over.slice(1)]
     : f.over
 
   // the grid: 3, 4 or 5 lines by the plot's height (gridCuts), each drawn at a width in its range that the card widths of the demos fall at (292, 340, 398), so that a line is as thick as recharts' at them; an svg that does not clip the half of a line that straddles the plot's edge

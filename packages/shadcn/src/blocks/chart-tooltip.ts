@@ -190,7 +190,8 @@ export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands';
     kind: 'row',
     name: 'Hover columns',
     slot: {},
-    style: { phone: { direction: 'row' }, base: { position: 'absolute', inset: { left: pct(-half), right: pct(-half), top: px(0), bottom: px(0) } } },
+    // `z: 0` makes the row a layer of its own, so a line's dot can be below the panels and still over the lines (chart-cartesian.ts). On every line and area chart, dots or none: they then still share one rule (on the dotted ones alone it is a second copy of it, about 100 B on a mixed page)
+    style: { phone: { direction: 'row' }, base: { position: 'absolute', inset: { left: pct(-half), right: pct(-half), top: px(0), bottom: px(0) }, ...(o.mode === 'points' ? { z: 0 } : {}) } },
     children: o.tips.map((_, i): Node => ({
       id: `${o.id}h${i}`,
       kind: 'box',
