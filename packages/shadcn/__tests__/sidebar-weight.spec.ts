@@ -60,7 +60,7 @@ const onNewSite = (style: StyleName, id: string, look = 'default') => {
 
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
-  'shadcn.sidebar-09': [27530, 28263, 28108],
+  'shadcn.sidebar-09': [27522, 28255, 28099],
   'shadcn.sidebar-16': [30233, 30913, 31236],
   'shadcn.sidebar-13': [10252, 10809, 11476],
   'shadcn.sidebar-10': [35022, 36160, 35462],

@@ -92,7 +92,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.sidebar-05': [3, 'f391817f7358'],
   'shadcn.sidebar-06': [4, 'ffd28531f052'],
   'shadcn.sidebar-04': [3, 'c0f55a3ba98c'],
-  'shadcn.sidebar-09': [2, 'fcb03c8d04d6'],
+  'shadcn.sidebar-09': [2, '8bb621579203'],
   'shadcn.sidebar-16': [3, '3e6aba243abd'],
   'shadcn.sidebar-14': [3, '0f6c90b5b0d2'],
   'shadcn.sidebar-10': [4, '26963ac8403d'],

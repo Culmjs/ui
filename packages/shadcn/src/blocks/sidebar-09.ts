@@ -100,6 +100,7 @@ export function sidebar09Kit(style: StyleName): BlockDef {
   // core draws a field's words after its control, shadcn's Label has them before: the words are a text, and the switch's own are cut off beside it (they name it)
   unreads.style = { ...unreads.style, base: { ...unreads.style!.base, width: px(32), overflow: 'clip' } } as never
   delete (unreads.style as { base: { shadow?: unknown } }).base.shadow
+  delete (unreads.style as { base: { gap?: unknown } }).base.gap // the Switch's Field gap; its own words are cut off here
   const search = sidebarInput(style, 'search', { input: 'search', post: 'search', placeholder: 'Type to search...', padLeft: 12 })
   if (style !== 'new-york') search.style = { ...search.style, base: { ...search.style!.base, padding: [5, 10, 3, 10] } } as never
 
