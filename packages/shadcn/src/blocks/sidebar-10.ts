@@ -35,13 +35,15 @@ export function sidebar10Kit(style: StyleName): BlockDef {
   const { sp, v } = p
   /** a plain row (a `column` holding one menu button): its name ends in an ellipsis */
   const plain = (li: Node): Node => { const b = li.children![0]; return ellipsize(v, li, b, { h: 32, left: (b.style!.base as { padding: number[] }).padding[3], right: v.button.px, current: !!(b.props as { current?: boolean }).current }) }
-  const teams: [string, LucideName][] = [['Acme Inc', 'command'], ['Acme Corp.', 'audio-waveform'], ['Evil Corp.', 'command']]
+  // Base's block: TerminalIcon and AudioLines where New York's has Command and AudioWaveform
+  const logo: LucideName = style === 'new-york' ? 'command' : 'terminal'
+  const teams: [string, LucideName][] = [['Acme Inc', logo], ['Acme Corp.', style === 'new-york' ? 'audio-waveform' : 'audio-lines'], ['Evil Corp.', logo]]
   const favMenu = (id: string) => p.panel(id, [{ t: 'item', text: 'Remove from Favorites', icon: 'star-off', muted: true }, { t: 'sep' }, { t: 'item', text: 'Copy Link', icon: 'link', muted: true }, { t: 'item', text: 'Open in New Tab', icon: 'arrow-up-right', muted: true }, { t: 'sep' }, { t: 'item', text: 'Delete', icon: 'trash-2', muted: true }], { side: 'right', align: 'start', width: 224, offset: 4, phoneAlign: 'end', radius: 10 })
   const more = { key: 'more', label: 'More', icon: 'ellipsis' as LucideName, muted: true }
   const logo20 = (id: string): Node[] => [
     { id, kind: 'shape', name: 'Logo', slot: {}, placement: { mode: 'behind', x: 6, y: 6 }, props: { geometry: { type: 'path', d: style === 'rhea' ? 'M10 0A10 10 0 0 1 10 20A10 10 0 0 1 10 0Z' : 'M8 0H12A8 8 0 0 1 20 8V12A8 8 0 0 1 12 20H8A8 8 0 0 1 0 12V8A8 8 0 0 1 8 0Z', view: [20, 20] }, fill: c('sidebar-primary') }, style: { base: { width: px(20), height: px(20) } } } as Node,
     // new-york's logo is `size-3` (12 px); Base's has no size and takes the button's 16 px
-    { ...(style === 'new-york' ? lucideShape(`${id}i`, 'command', 10, 10, 12) : lucideShape(`${id}i`, 'command', 8, 8)), props: { ...lucideShape(`${id}i`, 'command', 0, 0).props, stroke: { color: c('sidebar-primary-foreground'), width: 2 } } as never } as Node,
+    { ...(style === 'new-york' ? lucideShape(`${id}i`, 'command', 10, 10, 12) : lucideShape(`${id}i`, logo, 8, 8)), props: { ...lucideShape(`${id}i`, logo, 0, 0).props, stroke: { color: c('sidebar-primary-foreground'), width: 2 } } as never } as Node,
   ]
   const header = (pre: string): Node[] => {
     const tb = sp.button({ id: `${pre}teamb`, label: 'Acme Inc', bold: true, kind: 'offcanvas', opens: `${pre}tmenu` })
@@ -105,7 +107,7 @@ export function sidebar10Kit(style: StyleName): BlockDef {
     guide: '',
     header,
     groups,
-    bar: { h: 56, px: 12, border: false, ml: 0, crumbs: true, sepTop: 14, pageOnly: 'Project Management & Task Tracking', after: [actions] },
+    bar: { h: 56, px: 12, border: false, ml: 0, crumbs: true, pageOnly: 'Project Management & Task Tracking', after: [actions] },
     inset: [{ id: 'body', kind: 'column', name: 'Content', slot: { grow: 1 }, style: { base: { padding: [40, 16, 40, 16], gap: 16, align: 'center' } }, children: [{ id: 'b1', kind: 'box', name: 'Box', slot: {}, style: { base: { width: 'fill', maxWidth: px(768), height: px(83.5), radius: 14, bg: c('muted-50') } } }, { id: 'b2', kind: 'box', name: 'Box', slot: { grow: 1 }, style: { base: { width: 'fill', maxWidth: px(768), radius: 14, bg: c('muted-50') } } }] } as Node],
     settings: [
       word('teamName', 'Team name', both('teamb', 'props.label')),
