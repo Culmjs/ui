@@ -168,6 +168,11 @@ test('parity site: a frame opens light whatever the reader\'s scheme, and holds 
   for (const st of STYLES) assert.match(await readFile(join(dist, 'view', st, 'tool-states', 'index.html'), 'utf8'), /:where\(\.s-site\.s-scheme-dark\) \.[\w-]+\{background-image/)
 })
 
+test('parity site: the trace Status frame has shadcn\'s four lines, not one line four times', async () => {
+  const html = await readFile(join(dist, 'view/rhea/trace-status/index.html'), 'utf8')
+  for (const title of ['Searched for minimumReleaseAge', 'Running pnpm build', 'Failed to run pnpm lint', 'Run pnpm test']) assert.ok(html.includes(title), `no line "${title}"`)
+})
+
 test('parity site: the sidebar is the one docs-sidebar.tsx draws, in meta.json\'s order; the other pages stay reachable', async () => {
   const html = await readFile(join(dist, 'docs/components/button/index.html'), 'utf8')
   const groups = [...html.matchAll(/<ul data-group="([^"]+)">(.*?)<\/ul>(?=<h2>|<\/nav>)/gs)].map((m) => ({ id: m[1], hrefs: [...m[2].matchAll(/href="((?:\.\.\/)*)([^"]+)"/g)].map((h) => h[2]) }))

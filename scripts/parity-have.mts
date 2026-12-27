@@ -266,7 +266,7 @@ export const HAVE: Record<string, Group> = {
   'stack-trace-frames': one('shadcn.ai.stack-trace', 'invoice'),
   'reasoning-duration': one('shadcn.ai.reasoning', 'duration', { title: 'Thought', duration: '12s' }),
   'trace-static': one('shadcn.trace', 'line'),
-  'trace-status': colOf(...['none', 'running', 'error', 'pending'].map((status) => b('shadcn.trace', 'line', { status }))),
+  'trace-status': col(8, ([['none', 'Searched for minimumReleaseAge', 'search'], ['running', 'Running pnpm build', 'terminal'], ['error', 'Failed to run pnpm lint', 'terminal'], ['pending', 'Run pnpm test', 'terminal']] as const).map(([status, title, icon]) => b('shadcn.trace', 'line', { status, title, icon }))),
   'trace-description': one('shadcn.trace', 'with-description'),
   'trace-collapsible': one('shadcn.trace', 'collapsible'),
   'trace-link': one('shadcn.trace', 'link'),
