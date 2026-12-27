@@ -144,7 +144,8 @@ export function attachmentKit(style: StyleName): AttachmentKit {
     id: 'root',
     kind: 'row',
     name: 'Attachment',
-    slot: {},
+    // `w-fit max-w-full` at the start: with no align of its own a `centreMaxWidth` site puts a max-width block in the middle (centred-site.spec)
+    slot: { align: 'start' },
     style: {
       base: { position: 'relative', wrap: true, width: 'fit', maxWidth: pct(100), minWidth: px(160), gap: 8, align: 'center', size: 14, lineHeight: 20 / 14, color: c('card-foreground'), bg: c('card'), radius: v.radius.default, border: rest, padding: [8, 8, 8, 8], transition: { what: 'colour', ms: 150, ease: 'smooth' } },
       ...phoneRow(),

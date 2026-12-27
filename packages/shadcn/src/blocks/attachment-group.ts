@@ -19,6 +19,7 @@ export function attachmentGroupKit(style: StyleName): BlockDef {
   const { root, sizeWrites } = attachmentKit(style)
   const item = (k: number, kind: 'icon' | 'image', title: string, description: string, vertical: boolean): Node => {
     const n = numbered(root(kind, title, description), k)
+    n.slot = {} // the single card's `align: start` is for a column: in the group's row it would move the card's cross axis, and its bytes put rhea's group with a menu over the css ceiling
     write(n, k, 'a2.props.label', `Remove ${title}`) // shadcn's aria-label: each card's button names its file
     if (vertical) {
       // the size's media writes and the orientation's: the settings' own, as a choose leaves them
