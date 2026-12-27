@@ -200,6 +200,8 @@ const CENTRED = new Set(['shadcn.hover-card', 'shadcn.tooltip'])
 // A look that opens to the left of its trigger (left*), or whose panel ends at its trigger's end (top-end, bottom-end), needs room on that side. At the page's left edge the browser flips it,
 // so the gallery showed another look than the one named (and a flipped tooltip's arrow points away from its button: gap tooltip-arrow-flip). Its trigger goes to the cell's end.
 const SIDED = new Set(['shadcn.tooltip', 'shadcn.hover-card', 'shadcn.popover'])
+// A panel that opens below its trigger needs room under the page's last row, or the browser flips it upward and the cell shows another side than its label says.
+const FOOT_ROOM = new Set([...SIDED, 'shadcn.dropdown-menu'])
 const opensLeft = (b: string, c: Comp) => SIDED.has(b) && /^left(-|$)|^(top|bottom)-end$/.test(String(c.look))
 const atStart = <T extends { slot: object }>(n: T): T => ({ ...n, slot: { ...n.slot, align: 'start' } })
 // A vertical separator takes its parent's height: alone in a cell's column it is 0 px tall, as shadcn's is, and the cell showed nothing. So it stands in shadcn's demo row (h-5, items centred, words either side).
@@ -239,7 +241,7 @@ for (const b of [...cells.keys()].sort()) {
       children: [opensLeft(b, c) ? atStart(label(`l${c.id}`, w)) : label(`l${c.id}`, w), ...(before ? [withForm(before)] : []), inDemoRow(c, tree ?? withForm(c))],
     }))
     const head = text(`${pid}${i}h`, 'h1', [{ text: b + (chunks.length > 1 ? ` (${i + 1}/${chunks.length})` : '') }])
-    const row = { kind: 'row', id: `${pid}${i}r`, style: { base: { gap: 32, wrap: true, align: 'start' } }, children: cellNodes }
+    const row = { kind: 'row', id: `${pid}${i}r`, style: { base: { gap: 32, wrap: true, align: 'start', ...(FOOT_ROOM.has(b) ? { padding: [0, 0, 400, 0] } : {}) } }, children: cellNodes }
     await writeFile(join(out, 'pages', `${short}${suffix}.json`), JSON.stringify(page(pid + (i ? `x${i}` : ''), short + suffix, `/${short}${suffix}`, WHOLE_PAGE.has(b) ? [head, ...cellNodes] : [head, row]), null, 1))
     pageFiles.push(`${short}${suffix}.json`)
     pageLinks.push([`${short}${suffix}`, chunk.length])

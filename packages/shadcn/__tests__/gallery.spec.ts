@@ -27,7 +27,7 @@ test('gallery: refuses an out folder that is not empty and has no marker, and le
   }
 })
 
-test('gallery: every block has a page, every composition a labelled cell, the site builds', { timeout: 600_000 }, async () => {
+test('gallery: every block has a page, every composition a labelled cell, the site builds', { timeout: 1_800_000 }, async () => { // the build of some 680 pages takes 450 s alone on a quiet machine and three times that on a loaded one
   const dir = await mkdtemp(join(tmpdir(), 'culm-gallery-'))
   const site = join(dir, 'site')
   try {
