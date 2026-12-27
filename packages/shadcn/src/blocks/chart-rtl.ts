@@ -1,0 +1,18 @@
+import type { Node, Plugin } from '@culmjs/core'
+
+// gap chart-rtl: on a right-to-left page core mirrors a row, so the x labels and the hover columns of a chart run against its drawing. `culm check` says so: a chart root (by its origin) holding either row is a finding.
+const mirrored = (n: Node): boolean => (n.kind === 'row' && (n.name === 'Axis labels' || n.name === 'Hover columns') && (n.children?.length ?? 0) > 1) || !!n.children?.some(mirrored)
+
+export const chartRtlMeasure: NonNullable<Plugin['measure']> = {
+  rules: { 'chart-rtl': { class: 2, fix: 'Do not use this chart on a right-to-left page: its values stand over the wrong labels. A pie, radar, radial or horizontal bar chart without hover columns reads right.' } },
+  checks: ({ dir, trees }) => {
+    if (dir !== 'rtl') return []
+    const hits: ReturnType<NonNullable<Plugin['measure']>['checks']> = []
+    const walk = (n: Node): void => {
+      if (n.origin?.block.startsWith('shadcn.chart-') && mirrored(n)) hits.push({ rule: 'chart-rtl', nodes: [n.id], observed: 'right to left', expected: 'a left-to-right page', message: `${n.name ?? n.origin.block}: on a right-to-left page the labels and tooltips run against the drawing, so a value stands over the wrong label` })
+      else n.children?.forEach(walk)
+    }
+    trees.forEach(walk)
+    return hits
+  },
+}
