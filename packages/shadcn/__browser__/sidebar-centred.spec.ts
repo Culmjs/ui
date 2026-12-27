@@ -25,7 +25,8 @@ const MEASURE = `(() => {
       const s = getComputedStyle(el), r = el.getBoundingClientRect()
       if ((el.matches('a, button') && s.position === 'absolute' && clear(el)) || (r.width <= 1 && r.height <= 1 && r.width + r.height > 0 && s.overflow !== 'visible')) for (const d of el.querySelectorAll('*')) noInk.add(d)
     }
-    // what a clipping ancestor leaves of a box: a closed sidebar's second column is 0 px wide, and nothing in it is painted
+    // A named exception, `unpainted`: what a clipping ancestor leaves of a box. sidebar-09's closed mail list is 0 px wide, and its words still size differently in it on the two sites (80 element differences after a click on its rail or trigger).
+    // Proof that nothing of it shows: screenshots of the two closed pages differ in 0 pixels, in the three styles, closed by either control (2026-12-27).
     const painted = (el) => {
       let { left, right, top, bottom } = el.getBoundingClientRect()
       for (let a = el.parentElement; a && a !== main && getComputedStyle(el).position !== 'fixed'; a = a.parentElement) {

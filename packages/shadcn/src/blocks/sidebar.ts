@@ -38,7 +38,7 @@ export function ellipsize(v: { button: { radius: number; ring: number }; sub: { 
   const color = bs.base.color
   const line = size === 12 ? 16 : 20
   // placed behind the button (core's overlap check lets a layered node cover and be covered); it starts where the label did and stops `right` px before the row's end
-  const text: Node = { id: `${btn.id}n`, kind: 'text', name: 'Name', slot: {}, placement: { mode: 'behind', x: o.left, y: (o.h - line) / 2 }, props: { level: 'span', runs: [{ text: String((btn.props as { label?: string }).label) }] } as never, style: { base: { margin: 0, minWidth: px(0), inset: { right: px(o.right) }, size, lineHeight: line / size, weight, clampLines: 1 } } as never }
+  const text: Node = { id: `${btn.id}n`, kind: 'text', name: 'Name', slot: {}, placement: { mode: 'behind', x: o.left, y: (o.h - line) / 2 }, props: { level: 'span', runs: [{ text: String((btn.props as { label?: string }).label) }] } as never, style: { base: { margin: 0, ...(o.closed ? { minWidth: px(0) } : {}), inset: { right: px(o.right) }, size, lineHeight: line / size, weight, clampLines: 1 } } as never }
   const zero = px(0)
   // the shapes a button draws behind its label (icon, chevron, dots) are the row's: a button that holds shapes is `position: relative` whatever the style says
   const shapes = btn.children ?? []
@@ -361,7 +361,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
         slot: {},
         props: { level: 'p', runs: [{ text: g.label }] },
         style: {
-          base: { padding: [8, v.label.px, 8, v.label.px], size: 12, lineHeight: 16 / 12, weight: 500, radius: v.label.radius, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 }, margin: 0, minWidth: px(0), nowrap: true, overflow: 'clip', transition: { what: 'all', ms: 200, ease: 'linear' } },
+          base: { padding: [8, v.label.px, 8, v.label.px], size: 12, lineHeight: 16 / 12, weight: 500, radius: v.label.radius, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 }, margin: 0, ...(icon ? { minWidth: px(0) } : {}), nowrap: true, overflow: 'clip', transition: { what: 'all', ms: 200, ease: 'linear' } },
           ...(icon ? { when: [{ ...off[0], decl: { margin: [-32, 0, 0, 0], opacity: 0 } }] } : {}),
         } as never,
       })
