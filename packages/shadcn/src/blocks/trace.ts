@@ -62,12 +62,14 @@ export function traceParts(style: StyleName) {
   type Collapsible = { /** the state's name: a row inside another row's content needs its own (core refuses a state held by a node around it) */ state?: string; icon?: string | null; title?: string; description?: string; open?: boolean; content?: Node[]; contentStyle?: NonNullable<Node['style']>['base'] }
   const collapsible = (o: Collapsible = {}): Node => {
     const S = o.state ?? 'expanded'
+    // A row that loads open keys its fade on a second state that only its own click sets: keyed on S it also ran on load, where shadcn's Radix content does not fade
+    const F = o.open ? S.replace('expanded', 'seen') : S
     return {
     id: 'root',
     kind: 'column',
     name: 'Trace',
     slot: {},
-    state: [{ name: S, values: 'on-off', initial: o.open ? 'on' : 'off' }],
+    state: [{ name: S, values: 'on-off', initial: o.open ? 'on' : 'off' }, ...(o.open ? [{ name: F, values: 'on-off' as const, initial: 'off' }] : [])],
     // the head and the content sit with no gap: the content's own margin is shadcn's space
     style: { base: { width: 'fill', gap: 0, color: MUTED, opacity: 1 } },
     children: [
@@ -85,7 +87,7 @@ export function traceParts(style: StyleName) {
             return l
           })(),
           icon('chevron', 'chevron-right', { transition: { what: 'transform', ms: 150, ease: 'smooth' } }, [{ state: S, is: 'on', decl: { rotate: 90 } }]),
-          overlay('trigger', o.title ?? 'Ran node --version', { on: [{ on: 'click', do: { toggle: S } }] }),
+          overlay('trigger', o.title ?? 'Ran node --version', { on: [{ on: 'click', do: { toggle: S } }, ...(o.open ? [{ on: 'click' as const, do: { set: F, to: 'on' } }] : [])] }),
         ],
       },
       {
@@ -95,7 +97,7 @@ export function traceParts(style: StyleName) {
         slot: {},
         style: { base: { hidden: true, ...WORD, color: MUTED, margin: [v.inner.top, 0, v.inner.bottom, v.inner.left], padding: [0, v.inner.padRight, 0, v.inner.padLeft], borderLeft: { width: 1, color: c('border') }, ...o.contentStyle }, when: [{ state: S, is: 'on', decl: { hidden: false } }] },
         // shadcn's panel slides its height in `slideMs` on Tailwind's default curve. Core's `details` opening slide cannot draw this row (the summary is text and one trailing icon that turns 180 degrees: no leading icon, no 90 degree chevron, and `open` styles the details alone), and a state-hidden node is display: none, which never transitions: so the detail fades in over the same time, on a motion step's ease-out, the only curve besides linear and expo-out (gap trace-content-slide)
-        motion: { trigger: { state: S, is: 'on' }, steps: [{ target: 'self', from: { opacity: 0 }, to: { opacity: 1 }, durationMs: v.slideMs, ease: 'ease-out' }] },
+        motion: { trigger: { state: F, is: 'on' }, steps: [{ target: 'self', from: { opacity: 0 }, to: { opacity: 1 }, durationMs: v.slideMs, ease: 'ease-out' }] },
         children: o.content ?? [text('detail', 'Detail', 'v24.18.0', { size: 16, lineHeight: v.inner.leading })],
       },
     ],
