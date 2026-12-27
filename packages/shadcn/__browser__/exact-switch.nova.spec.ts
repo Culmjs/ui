@@ -6,7 +6,7 @@ switchSuite('nova', {
     'unchecked': { 'focus-visible': { light: 55, dark: 295 }, 'rest': { dark: 315 }, 'hover': { dark: 315 } },
     'checked': { 'focus-visible': { light: 91, dark: 290 }, 'rest': { dark: 218 }, 'hover': { dark: 218 } },
     'disabled': { 'rest': { dark: 271 } },
-    'aria-invalid': { 'rest': { light: 73, dark: 355 }, 'hover': { light: 73, dark: 355 }, 'focus-visible': { light: 149, dark: 386 } },
+    'aria-invalid': { 'rest': { light: 74, dark: 355 }, 'hover': { light: 74, dark: 355 }, 'focus-visible': { light: 150, dark: 410 } },
     'size sm': { 'focus-visible': { light: 44, dark: 181 }, 'rest': { dark: 187 }, 'hover': { dark: 187 } },
     'size sm checked': { 'focus-visible': { light: 72, dark: 174 }, 'rest': { dark: 120 }, 'hover': { dark: 120 } },
   }),

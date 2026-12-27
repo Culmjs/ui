@@ -6,7 +6,7 @@ switchSuite('new-york', {
     'unchecked': { 'focus-visible': { light: 57, dark: 295 }, 'rest': { dark: 313 }, 'hover': { dark: 313 } },
     'checked': { 'focus-visible': { light: 91, dark: 290 }, 'rest': { dark: 218 }, 'hover': { dark: 218 } },
     'disabled': { 'rest': { dark: 271 } },
-    'aria-invalid': { 'focus-visible': { light: 54, dark: 329 }, 'rest': { dark: 334 }, 'hover': { dark: 334 } },
+    'aria-invalid': { 'focus-visible': { light: 55, dark: 329 }, 'rest': { dark: 334 }, 'hover': { dark: 334 } },
     'size sm': { 'focus-visible': { light: 46, dark: 181 }, 'rest': { dark: 187 }, 'hover': { dark: 187 } },
     'size sm checked': { 'focus-visible': { light: 72, dark: 174 }, 'rest': { dark: 120 }, 'hover': { dark: 120 } },
   }),

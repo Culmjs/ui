@@ -6,7 +6,7 @@ switchSuite('rhea', {
     'unchecked': { 'rest': { light: 99, dark: 32 }, 'hover': { light: 99, dark: 32 }, 'focus-visible': { light: 191, dark: 144 } },
     'checked': { 'rest': { light: 91, dark: 332 }, 'hover': { light: 91, dark: 332 }, 'focus-visible': { light: 93, dark: 332 } },
     'disabled': { 'rest': { light: 53 } },
-    'aria-invalid': { 'rest': { light: 198, dark: 140 }, 'hover': { light: 198, dark: 140 }, 'focus-visible': { light: 198, dark: 144 } },
+    'aria-invalid': { 'rest': { light: 198, dark: 140 }, 'hover': { light: 198, dark: 140 }, 'focus-visible': { light: 198, dark: 147 } },
     'size sm': { 'rest': { light: 70, dark: 29 }, 'hover': { light: 70, dark: 29 }, 'focus-visible': { light: 137, dark: 122 } },
     'size sm checked': { 'rest': { light: 65, dark: 211 }, 'hover': { light: 65, dark: 211 }, 'focus-visible': { light: 62, dark: 210 } },
   }),
