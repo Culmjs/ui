@@ -206,7 +206,7 @@ const atStart = <T extends { slot: object }>(n: T): T => ({ ...n, slot: { ...n.s
 const demoWord = (id: string, word: string) => ({ id, kind: 'text', name: 'Word', slot: {}, props: { level: 'p', runs: [{ text: word }] }, style: { base: { margin: 0, size: 14, lineHeight: 20 / 14 } } })
 const inDemoRow = (c: Comp, node: unknown) =>
   c.block === 'shadcn.separator' && c.orientation === 'vertical'
-    ? { kind: 'row', id: `dr${c.id}`, name: 'Row', slot: {}, style: { base: { gap: 16, align: 'center', height: { n: 20, unit: 'px' } } }, children: [demoWord(`da${c.id}`, 'Blog'), node, demoWord(`db${c.id}`, 'Docs')] }
+    ? { kind: 'row', id: `dr${c.id}`, name: 'Row', slot: {}, style: { base: { gap: 16, align: 'center', height: { n: 20, unit: 'px' } }, phone: { direction: 'row' } }, children: [demoWord(`da${c.id}`, 'Blog'), node, demoWord(`db${c.id}`, 'Docs')] }
     : node
 // whole pages (the sidebar and its screens) put their cells straight under the page, with no row around them: core's 12 levels leave no room for it (the block is 10 or 11 deep)
 const WHOLE_PAGE = new Set(['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-08', 'shadcn.sidebar-04', 'shadcn.sidebar-14', 'shadcn.sidebar-16', 'shadcn.sidebar-09', 'shadcn.sidebar-10', 'shadcn.sidebar-11', 'shadcn.sidebar-13', 'shadcn.sidebar-03', 'shadcn.sidebar-07'])
