@@ -1,4 +1,5 @@
 import test, { before } from 'node:test'
+import { lightScheme } from './exact-style.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
@@ -44,10 +45,6 @@ function culmPage(icon?: string): string {
   return compiled.html
 }
 
-// The <a> draws a focus outline on :focus-visible. shadcn's badge has no outline-none: its outline is the UA outline in the colour of the base rule `* { outline-ring/50 }`; Culm's is the UA default colour, and the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) (SOURCE.md, Gaps: badge-focus-outline).
-// The ring, border and background, which the block does set, are compared on pages where a test stylesheet removes the outline from BOTH pages. That is not shadcn's focus look as rendered: the as-rendered cells are measured in their own test below.
-const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}</style></head>')
-
 const fails = (cells: Cell[]) => cells.filter((c) => c.over > MAX_OVER).map((c) => `${c.width}px ${c.scheme} ${c.state}: ${c.over} px over`)
 
 // Cells core cannot express (SOURCE.md, Gaps: dark-after-state): a node's dark layer is written after its hover and focus layers, so a property set in dark cannot also change on hover or focus.
@@ -67,28 +64,14 @@ for (const [i, variant] of VARIANTS.entries()) {
     t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
     assert.deepEqual(fails(cells.filter((c) => !GAP(variant, c))), [])
   })
-  test(`shadcn.badge ${variant} as a link: focus ring, border and background match shadcn with the outline removed from both pages (not the as-rendered look)`, { timeout: 180_000 }, async (t) => {
-    const cells = await gate({ reference: noOutline(reference), culm: noOutline(culmPage()), selector: anchor(VARIANTS.length + i + 1), states: ['focus-visible'] })
+  test(`shadcn.badge ${variant} as a link: focus-visible matches shadcn (ring, border, background and the outline in ring/50)`, { timeout: 180_000 }, async (t) => {
+    const cells = await gate({ reference, culm: lightScheme(culmPage()), selector: anchor(VARIANTS.length + i + 1), states: ['focus-visible'] })
     assert.equal(cells.length, 6)
     t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
     assert.deepEqual(fails(cells.filter((c) => !GAP(variant, c))), [])
   })
 }
 
-// Without the stripping: shadcn's outline (ring/50) against the browser's default colour on Culm's <a>. Measured, not gated.
-const AS_RENDERED = { default: '346/491', secondary: '348/496', destructive: '348/646', outline: '348/496', ghost: '348/496', link: '348/496' } as Record<string, string>
-test('shadcn.badge as a link, focus-visible as rendered (outline kept): the measured gap badge-focus-outline, every variant', { timeout: 400_000 }, async (t) => {
-  const out: string[] = []
-  for (const [i, variant] of VARIANTS.entries()) {
-    const cells = await gate({ reference, culm: culmPage(), selector: anchor(VARIANTS.length + i + 1), states: ['focus-visible'] })
-    out.push(`${variant}: ${cells.map((c) => `${c.width} ${c.scheme} ${c.over}`).join(', ')}`)
-    // the outline colour differs in every cell: a cell inside the gate means the gap closed and the todo below is stale
-    assert.ok(cells.every((c) => c.over > MAX_OVER), `${variant}: a focus cell is within the gate as rendered`)
-  }
-  t.diagnostic(out.join(' | '))
-})
-
-test.todo(`gap badge-focus-outline: shadcn's badge <a> keeps its focus outline in ring/50 (base rule \`* { outline-ring/50 }\`, no outline-none); Culm's <a> draws the browser default colour and the focus layer writes no outline decl (the decl exists: gap outline-none, corrected). Pixels over, light/dark, the same at 1280, 834 and 390 px: ${Object.entries(AS_RENDERED).map(([k, v]) => `${k} ${v}`).join(', ')} (destructive dark includes the dark-after-state ring)`)
 test.todo('gap dark-after-state: the destructive badge as an <a> shows no hover change in dark ([a&]:hover:bg-destructive/90 outweighs dark:bg-destructive/60 in shadcn)')
 test.todo('gap dark-after-state: the destructive badge as an <a> in dark keeps the light focus ring (dark:focus-visible:ring-destructive/40)')
 

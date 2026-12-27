@@ -42,7 +42,13 @@ export const pinsOf = (table: PinTable): Gap => (variant, c) => table[variant]?.
 
 // The pages' carets are hidden: the blink must not decide a cell. Outlines are compared as the pages draw them.
 export const noCaret = (html: string) => html.replace('</head>', '<style>*{caret-color:transparent!important}</style></head>')
-// Also no :focus-visible outline on either page, only where one of the two draws its own on purpose (__browser__/focus-walk.ts, KEPT, and tabs: each page draws its own line), so the ring under it is compared.
+/**
+ * For the focus cells of a plain link, on the Culm page. Its outline is `auto`, and Chrome draws that ring by the page's colour scheme:
+ * the Culm page declares `color-scheme: dark`, the reference declares none. Under one scheme the two outlines are compared; as each
+ * page draws them, the dark ring differs (gap link-focus-dark).
+ */
+export const lightScheme = (html: string) => html.replace('</head>', '<style>*{color-scheme:light!important}</style></head>')
+// Also no :focus-visible outline on either page: tabs only, where each page draws its own line (the ring under it is compared).
 export const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}*{caret-color:transparent!important}</style></head>')
 
 async function withPage(html: string, width: number, run: (page: Awaited<ReturnType<typeof openPage>>) => Promise<void>) {
@@ -764,6 +770,7 @@ export function typographySuite(style: StyleName, opts: { gap?: Gap; todos?: str
 // ---------- the content blocks: progress, separator, skeleton, spinner, marker ----------
 type Setting = [string, string | number | boolean]
 export type Item = {
+  lightScheme?: boolean
   name: string
   look?: string
   settings?: Setting[]
@@ -814,7 +821,7 @@ export function contentSuite(
   for (const [i, item] of o.items.entries()) {
     const states = item.states ?? (['rest'] as State[])
     test(`${style} ${o.block} ${item.name} matches shadcn in ${states.length === 1 ? `its ${states[0]} cell` : 'every cell'}`, { timeout: 180_000 }, async (t) => {
-      const cells = await gate({ reference, culm: culmPage(), selector: item.selector ?? nth(i + 1), states, pause: item.pause })
+      const cells = await gate({ reference, culm: item.lightScheme ? lightScheme(culmPage()) : culmPage(), selector: item.selector ?? nth(i + 1), states, pause: item.pause })
       assert.equal(cells.length, 6 * states.length) // 3 widths x 2 schemes x states
       t.diagnostic(cells.map((x) => `${x.width} ${x.scheme} ${x.state}: ${x.over}`).join(', '))
       assert.deepEqual(fails(cells, (x) => gap(item.name, x), `${style} ${o.block} ${item.name}`), [])
@@ -916,10 +923,6 @@ export function spinnerSuite(style: StyleName, opts: { gap?: Gap; todos?: string
   })
 }
 
-/** The marker's link focus ring, as rendered (gap marker-focus-outline): the pixels over per width, light and dark, the same in New York, Nova and Rhea. */
-const MARKER_FOCUS: Record<number, { light: number; dark: number }> = { 1280: { light: 5032, dark: 7556 }, 834: { light: 3248, dark: 4880 }, 390: { light: 1472, dark: 2216 } }
-export const MARKER_GAP: Gap = (name, c) => (name === 'link form focus' ? MARKER_FOCUS[c.width]?.[c.scheme] : undefined)
-
 export function markerSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] } = {}) {
   // marker.html: children 1-4 are the default, the default with an icon, the separator and the border variants; 5 is the default as an <a href> (the render form)
   // the <a> itself: in the reference it is the child, in Culm it sits in the block's wrapper
@@ -933,8 +936,8 @@ export function markerSuite(style: StyleName, opts: { gap?: Gap; todos?: string[
       { name: 'separator', look: 'separator', settings: [['label', 'New messages']] },
       { name: 'border', look: 'border', settings: [['label', 'Yesterday']] },
       { name: 'link form', look: 'link', settings: [['linkLabel', 'Jump to latest']], selector: anchor, states: ['rest', 'hover'] },
-      // the <a> has no focus classes and no outline-none: shadcn keeps the UA outline in ring/50 (the base rule `* { outline-ring/50 }`), Culm draws the browser's default colour (gap marker-focus-outline): measured as rendered, pinned
-      { name: 'link form focus', look: 'link', settings: [['linkLabel', 'Jump to latest']], selector: anchor, states: ['focus-visible'] },
+      // the <a> has no outline-none: both pages draw the browser's outline in ring/50 (the base rule `* { outline-ring/50 }`)
+      { name: 'link form focus', look: 'link', settings: [['linkLabel', 'Jump to latest']], selector: anchor, states: ['focus-visible'], lightScheme: true },
     ],
     ...opts,
   })
@@ -1505,10 +1508,13 @@ export function compositionSuite(
     })
     for (const part of c.parts ?? [])
       test(`${style} ${o.block} ${c.name}: ${part.name} matches shadcn on ${part.states.join(', ')}`, { timeout: 240_000 }, async () => {
-        const css = / (forgot|sign up|sign in) link$/.test(part.name) ? noOutline : noCaret // a plain link keeps its outline on both pages
-        const cells = await gate({ reference: css(only(reference)), culm: css(only(page)), selector: `${nth(i + 1)} ${part.sel}`, referenceSelector: part.ref ? `${nth(i + 1)} ${part.ref}` : undefined, states: part.states, click: c.click, widths: c.widths })
+        const cells = await gate({ reference: noCaret(only(reference)), culm: /(forgot|sign up|sign in) link$/.test(part.name) ? lightScheme(noCaret(only(page))) : noCaret(only(page)), selector: `${nth(i + 1)} ${part.sel}`, referenceSelector: part.ref ? `${nth(i + 1)} ${part.ref}` : undefined, states: part.states, click: c.click, widths: c.widths })
         assert.equal(cells.length, 2 * (c.widths ?? [1280, 834, 390]).length * part.states.length)
-        assert.deepEqual(fails(cells, (cell) => gap(`${c.name} ${part.name}`, cell), `${style} ${o.block} ${c.name} ${part.name}`), [])
+        // a link run in a text takes no focus style (gap run-link-focus-outline): its outline is the browser's colour, measured in both directions so that no looser pin hides it
+        const run = part.sel.startsWith('p a')
+        const recorded = RUN_LINK_FOCUS[o.block.includes('signup') ? 'signup' : 'login']
+        if (run) for (const cell of cells.filter((x) => x.state === 'focus-visible')) assert.ok(Math.abs(cell.over - recorded) <= PIN_SLACK, `${cell.width}px ${cell.scheme} focus-visible: ${cell.over} px over, recorded ${recorded}`)
+        assert.deepEqual(fails(cells.filter((x) => !(run && x.state === 'focus-visible')), (cell) => gap(`${c.name} ${part.name}`, cell), `${style} ${o.block} ${c.name} ${part.name}`), [])
       })
   }
   return { culmPage, registry, pages: () => ({ reference, page }) }
@@ -1517,6 +1523,8 @@ export function compositionSuite(
 // ---------- the screens (login-01 to signup-05): the whole page of the screen against the style's page ----------
 /** The pins of a screen by cell label ("the screen" or "the screen <part>"), width and scheme: measured per width, so a regression at one width is not hidden by a looser one (CULM_PINS=1 prints them). */
 export type ScreenPins = Record<string, Record<number, { light: number; dark: number }>>
+/** The pixels a run link's focus outline is over, by its words ("Sign up" on a login screen, "Sign in" on a sign-up one): the browser's blue against shadcn's ring/50 (gap run-link-focus-outline). */
+const RUN_LINK_FOCUS = { login: 288, signup: 264 }
 /** The parts a screen shoots in their states. `sel` is the Culm page's, `ref` the reference's where the element is not the same (a provider with a mark is a link here and a button there). Every selector is below the screen. */
 export const SCREEN_PARTS = {
   name: { name: 'the name input', sel: 'input:not([type]):not([tabindex])', ref: 'input[type=text]', states: ['focus-visible'] },
@@ -1529,10 +1537,11 @@ export const SCREEN_PARTS = {
   provider: { name: 'the provider button', sel: 'a:has(> svg)', ref: 'button:has(> svg)', states: ['hover', 'focus-visible'] },
   // login-05 and signup-05: the logo is a link with an svg too
   provider5: { name: 'the provider button', sel: 'a:has(> svg):not(:has(> svg[aria-label="Acme Inc."]))', ref: 'button:has(> svg)', states: ['hover', 'focus-visible'] },
-  forgot: { name: 'the forgot link', sel: 'a[href="/"]:not(:has(svg)):not(:has(div))', ref: 'a.ml-auto', states: ['hover', 'focus-visible'] },
-  prompt: { name: 'the sign up link', sel: 'p a', states: ['hover', 'focus-visible'] },
+  forgot: { name: 'the forgot link', sel: 'a[href="/"]:not(:has(svg)):not(:has(div)):not(p a)', ref: 'a.ml-auto', states: ['hover', 'focus-visible'] },
+  prompt: { name: 'the sign up link', sel: 'p a:only-of-type', states: ['hover', 'focus-visible'] },
 } as const
 export const SCREEN_TODOS = [
+  "gap run-link-focus-outline: a link run in a text has no focus style, so under keyboard focus it shows the browser's blue outline where shadcn's `a` shows it in ring/50; the focus cells of the link assert that difference",
   "gap field-control-weight: the control inherits the label's weight (500), so a placeholder or typed text is 500 where shadcn's is 400 (`font-medium` is on the label only); the cells that show a placeholder are pinned",
   "gap run-link-hover: a link run in a text has no hover style (core's run style is weight, italic, underline, colour and a few more, no state), so the link under the buttons stays muted on hover where shadcn's FieldDescription turns its `a` to `text-primary`; the hover cells of the link are pinned",
   "gap min-height-svh: shadcn's screen is `min-h-svh`; core's `minHeight` takes px, %, ch, vh and vw, so the kit writes 100vh, which on a phone is the page with its address bar hidden: the screen can scroll by the bar's height. The gate's viewport has no bars, so no cell sees it",

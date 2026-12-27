@@ -24,7 +24,7 @@ test('the README names every gap of SOURCE.md and a status for every block', () 
   }
   // a status names only gaps that exist
   const named = [...README.matchAll(/not exact yet: ([^|]+)\|/g)].flatMap((m) => [...m[1].split(' (')[0].matchAll(/`([^`]+)`/g)].map((x) => x[1]))
-  assert.deepEqual([...new Set(named)].filter((n) => !gaps.includes(n) && n !== 'marker-focus-outline'), [])
+  assert.deepEqual([...new Set(named)].filter((n) => !gaps.includes(n)), [])
 })
 
 // A block's row lists the gaps of every node its looks draw, an embedded shadcn.button included: dark-after-state for outline, ghost and destructive, marked "via shadcn.button".

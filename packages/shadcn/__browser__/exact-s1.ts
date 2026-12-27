@@ -5,7 +5,7 @@ import type { Node } from '@culmjs/core'
 import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 import { gate, type Cell, type State } from '@culmjs/ui-base'
-import { fails, nth, noOutline, refPage, type Pin } from './exact-style.ts'
+import { fails, nth, lightScheme, refPage, type Pin } from './exact-style.ts'
 import { PLACEHOLDER, withPhoto } from './photo.ts'
 
 // The exact specs of the blocks of lane s1 in Nova and Rhea (alert, aspect-ratio, avatar, avatar-group, badge, breadcrumb): the kit's page in the style against the style's reference page (STYLES.md, step 8).
@@ -18,12 +18,10 @@ export type S1Cell = {
   selector?: string
   /** default: rest */
   states?: State[]
-  /** remove the browser's focus outline from both pages (a badge link: each page draws its own): the ring, the border and the fill are what is compared */
-  noOutline?: boolean
   /** the column position of the cell; default: its place in the list */
   at?: number
   /** more measurements inside this cell's block (its links, its parts): the selector is a whole one, `states` as for a cell */
-  also?: { name: string; selector: string; states: State[]; noOutline?: boolean }[]
+  also?: { name: string; selector: string; states: State[]; lightScheme?: boolean }[]
 }
 
 export function s1Suite(
@@ -80,11 +78,10 @@ export function s1Suite(
     page = culmPage()
   })
   for (const [i, c] of o.cells.entries()) {
-    const measures = [{ name: c.name, selector: c.selector ?? (o.selector ?? nth)(c.at ?? i + 1), states: c.states ?? ['rest'], noOutline: c.noOutline }, ...(c.also ?? [])]
+    const measures = [{ name: c.name, selector: c.selector ?? (o.selector ?? nth)(c.at ?? i + 1), states: c.states ?? ['rest'], lightScheme: false }, ...(c.also ?? [])]
     for (const m of measures)
       test(`${style} ${o.block} ${m.name} matches shadcn in every cell`, { timeout: 240_000 }, async (t) => {
-        const [ref, culm] = m.noOutline ? [noOutline(reference), noOutline(page)] : [reference, page]
-        const cells = await gate({ reference: ref, culm, selector: m.selector, states: m.states })
+        const cells = await gate({ reference, culm: m.lightScheme ? lightScheme(page) : page, selector: m.selector, states: m.states })
         assert.equal(cells.length, 6 * m.states.length) // 3 widths x 2 schemes x states
         t.diagnostic(cells.map((x) => `${x.width} ${x.scheme} ${x.state}: ${x.over}`).join(', '))
         assert.deepEqual(fails(cells, (x) => o.gap?.({ ...c, name: m.name }, x), `${style} ${o.block} ${m.name}`), [])
@@ -112,8 +109,8 @@ export function aspectRatioSuite(style: StyleName, opts: { gap?: (cell: S1Cell, 
 // ---------- breadcrumb: breadcrumb.html, 1 Home / Components / the page; 2 Home / ellipsis / Components / the page; 3 the first with long labels ----------
 export function breadcrumbSuite(style: StyleName, opts: { gap?: (cell: S1Cell, c: Cell) => Pin; todos?: string[] } = {}) {
   const LONG: [string, string][] = [['label2', 'A section with a rather long name'], ['page', 'A page whose name is long enough to wrap onto a second line']]
-  // the links to hover and focus: the nth item of the list holds each link (shadcn: ol > li > a; here ul > li > a); focus-visible shows nothing of its own, so with the outline removed on both pages it is the link as it was
-  const links = (c: number, ...items: number[]) => items.map((li) => ({ name: `link in item ${li} on hover and focus-visible`, selector: `${nth(c)} li:nth-child(${li}) a`, states: ['hover', 'focus-visible'] as State[], noOutline: true }))
+  // the links to hover and focus: the nth item of the list holds each link (shadcn: ol > li > a; here ul > li > a); focus-visible shows the browser's outline in ring/50 on both pages
+  const links = (c: number, ...items: number[]) => items.map((li) => ({ name: `link in item ${li} on hover and focus-visible`, selector: `${nth(c)} li:nth-child(${li}) a`, states: ['hover', 'focus-visible'] as State[], lightScheme: true }))
   return s1Suite(style, {
     block: 'shadcn.breadcrumb',
     page: 'breadcrumb',
@@ -173,8 +170,7 @@ export function badgeSuite(style: StyleName, opts: { icon?: boolean; todos?: str
       set: withIcon([['variant', v]]),
       selector: anchor(BADGE_VARIANTS.length + i + 1),
       states: ['rest', 'hover'] as State[],
-      // focus-visible with the browser's outline removed on both pages (gap badge-focus-outline): the ring, the border and the fill are what is compared
-      also: [{ name: `${v} as a link on focus-visible (outline removed)`, selector: anchor(BADGE_VARIANTS.length + i + 1), states: ['focus-visible'] as State[], noOutline: true }],
+      also: [{ name: `${v} as a link on focus-visible`, selector: anchor(BADGE_VARIANTS.length + i + 1), states: ['focus-visible'] as State[], lightScheme: true }],
     })),
   ]
   return s1Suite(style, { block: 'shadcn.badge', page: icon ? 'badge-icon' : 'badge', cells, column: { padding: 24, gap: 16, align: 'start' }, todos: more, ...rest })

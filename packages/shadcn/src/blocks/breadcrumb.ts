@@ -1,5 +1,5 @@
 import type { BlockDef, Color, Node } from '@culmjs/core'
-import { c } from '../palette.ts'
+import { c, LINK_OUTLINE } from '../palette.ts'
 import { breadcrumbValues } from '../styles/breadcrumb.ts'
 import type { StyleName } from '../styles/index.ts'
 
@@ -35,7 +35,7 @@ export function breadcrumbKit(style: StyleName): BlockDef {
     slot: {},
     // a link defaults to the home page: a button with no link compiles to an <a> with no href on a site
     props: { label, link: { page: '/' } },
-    style: { base: { ...T, color: c('muted-foreground'), transition: { what: 'colour', ms: 150, ease: 'smooth' } }, hover: { color: c('foreground') } },
+    style: { base: { ...T, color: c('muted-foreground'), transition: { what: 'colour', ms: 150, ease: 'smooth' } }, hover: { color: c('foreground') }, focus: { outline: LINK_OUTLINE } },
   })
 
   // The page is the open one: aria-current, and no underline (core underlines [aria-current=page]).

@@ -1,6 +1,6 @@
 import type { BlockDef, Color, Node, SettingFn } from '@culmjs/core'
 import { buttonKit } from './button.ts'
-import { c, TRANSPARENT } from '../palette.ts'
+import { c, TRANSPARENT, LINK_OUTLINE } from '../palette.ts'
 import { cardKit } from './card.ts'
 import { fieldKit } from './field.ts'
 import { fieldSeparatorKit } from './field-separator.ts'
@@ -129,7 +129,7 @@ export function partsOf(style: StyleName) {
       rowOf('passwordrow', 'Label row', { width: 'fill', align: 'center', justify: 'between' }, [
         text('passwordlabel', 'Label', 'span', [{ text: o.label }], word),
         { id: 'forgot', kind: 'button', name: 'Forgot link', slot: {}, // type: 'button': a button in a form with no link and no type is a submit button, and an author who deletes the link (a site with no reset page) would post the password
-        props: { label: o.forgot, link: { page: '/' }, type: 'button' }, style: { base: { size: 14, lineHeight: 20 / 14, weight: 400, padding: 0, minHeight: px(0), color: c('foreground'), underlineOffset: o.underline }, hover: { underline: true } } },
+        props: { label: o.forgot, link: { page: '/' }, type: 'button' }, style: { base: { size: 14, lineHeight: 20 / 14, weight: 400, padding: 0, minHeight: px(0), color: c('foreground'), underlineOffset: o.underline }, hover: { underline: true }, focus: { outline: LINK_OUTLINE } } },
       ]),
       f,
     ])
@@ -176,7 +176,7 @@ export function partsOf(style: StyleName) {
     const mark = rowOf('logomark', 'Mark', { width: px(24), height: px(24), align: 'center', justify: 'center', radius: 8, bg: c('primary') }, [gallery('logoicon', 16, c('primary-foreground'))])
     return withLink(rowOf('logo', 'Logo', { align: 'center', gap: 8, weight: 500, color: c('foreground') }, [mark, text('logoname', 'Name', 'span', [{ text: 'Acme Inc.' }], { size: 16, lineHeight: 1.5, weight: 500 })]))
   }
-  const withLink = (n: Node): Node => ({ ...n, props: { ...n.props, link } })
+  const withLink = (n: Node): Node => ({ ...n, props: { ...n.props, link }, style: { ...n.style, focus: { outline: LINK_OUTLINE } } })
   /** lucide's GalleryVerticalEnd as a shape, stroked `color`. */
   const gallery = (id: string, size: number, color: Color): Node => ({
     id,

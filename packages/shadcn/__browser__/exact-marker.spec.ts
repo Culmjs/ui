@@ -1,4 +1,5 @@
 import test, { before } from 'node:test'
+import { lightScheme } from './exact-style.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
@@ -63,12 +64,10 @@ for (const [i, c] of COMPOSITIONS.entries()) {
 
 test.todo('gap tap-floor: the marker as an <a> is 20 px tall, under the 24 px floor of a tap-target allow, so culm check reports it (SOURCE.md Gaps)')
 
-// The marker as an <a> has no focus classes and no outline-none: shadcn draws the UA outline in ring/50 (base rule `* { outline-ring/50 }`), Culm draws the browser default colour (SOURCE.md, Gaps: marker-focus-outline).
-// An outline-removed comparison would be 0 and prove nothing (nothing else changes on focus), so only the as-rendered cells are measured; the link is full width, so the count follows the width.
-test('shadcn.marker as a link, focus-visible as rendered: the measured gap marker-focus-outline', { timeout: 180_000 }, async (t) => {
-  const cells = await gate({ reference, culm: culmPage(), selector: anchor(5), states: ['focus-visible'] })
+// The marker as an <a> has no outline-none: both pages draw the browser's outline in ring/50 (the base rule `* { outline-ring/50 }`).
+test('shadcn.marker as a link, focus-visible matches shadcn', { timeout: 180_000 }, async (t) => {
+  const cells = await gate({ reference, culm: lightScheme(culmPage()), selector: anchor(5), states: ['focus-visible'] })
   t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
-  assert.ok(cells.every((c) => c.over > MAX_OVER), 'a focus cell is within the gate as rendered')
+  assert.deepEqual(cells.filter((c) => c.over > MAX_OVER).map((c) => `${c.width} ${c.scheme}: ${c.over}`), [])
 })
 
-test.todo("gap marker-focus-outline: shadcn's marker <a> keeps its focus outline in ring/50 (no outline-none); Culm's <a> draws the browser default colour and the focus layer writes no outline decl (the decl exists: gap outline-none, corrected). Pixels over, light/dark: 1280 px 5032/7556, 834 px 3248/4880, 390 px 1472/2216")
