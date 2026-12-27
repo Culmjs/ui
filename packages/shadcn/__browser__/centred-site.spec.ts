@@ -246,7 +246,8 @@ for (const style of styles) {
     let used = 0
     for (const item of items) {
       const size = compile([item], false).stats.elements - empty
-      if (used + size > 1900) (pages.push([]), (used = 0))
+      // a long-word copy keeps its composition's ids, so the copies start a page of their own
+      if (used + size > 1900 || (item.settings === LONG && used && pages.at(-1)![0].settings !== LONG)) (pages.push([]), (used = 0))
       pages.at(-1)!.push(item)
       used += size
     }
