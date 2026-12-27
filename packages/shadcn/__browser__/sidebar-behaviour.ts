@@ -221,8 +221,22 @@ export function sidebarBehaviour(style: StyleName) {
     })
   })
 
+  /** The fill shadcn's action takes while its menu is open, from the style's own reference page (new-york's has none). */
+  const openDotsFill = async () => {
+    let fill = ''
+    await withPage(await refPage('sidebar-07'), 1280, async (p) => {
+      await p.setScheme('light')
+      await wait(300)
+      fill = await p.eval<string>(`(() => { const a = document.querySelector('[data-sidebar="menu-action"]'); a.setAttribute('aria-expanded', 'true'); a.setAttribute('data-state', 'open'); a.style.transition = 'none'; return getComputedStyle(a).backgroundColor })()`)
+    })
+    return fill
+  }
+  /** Any css colour as its drawn bytes: the two pages write one colour in two ways. */
+  const bytes = (p: Page, colour: string) => p.eval<number[]>(`(() => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = ${JSON.stringify(colour)}; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data] })()`)
+
   test(`${style} the project rows of 07, 08 and 16: the dots are clear at rest and drawn while the row is hovered or focused (shadcn's showOnHover)`, { timeout: 240_000 }, async () => {
     for (const block of ['shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-16']) {
+      const want = await openDotsFill()
       await withPage(html(block), 1280, async (p) => {
         const ACT = 'aside button[commandfor$=".g1i0pm"]'
         // the box round the row's own link: the element that takes the row's fill
@@ -253,12 +267,14 @@ export function sidebarBehaviour(style: StyleName) {
         await p.eval(`${ROW}.querySelector(':scope > a, :scope > button').focus({ focusVisible: true })`)
         await wait(300)
         assert.notEqual((await read())[0], 'rgba(0, 0, 0, 0)', `${block}: the row is focused`)
-        // the open menu, pointer away: no fill behind the dots and no colour of their own (shadcn's action has neither for data-state=open)
+        // the open menu, pointer away: shadcn's fill behind the dots (Base's `aria-expanded:bg-muted`; new-york's action has none) and no colour of their own
         await click(p, ACT)
         await p.hover(900, 600)
         await wait(700)
         assert.ok(await p.eval(`!!document.querySelector('[popover]:popover-open')`), `${block}: the menu is open`)
-        assert.deepEqual(await dots(), ['rgba(0, 0, 0, 0)', restDots[1]], `${block}: the open menu's dots have no fill and keep the sidebar's text colour`)
+        const open = await dots()
+        assert.deepEqual(await bytes(p, open[0]), await bytes(p, want), `${block}: the open menu's dots are filled as shadcn's (${open[0]} against ${want})`)
+        assert.equal(open[1], restDots[1], `${block}: the open menu's dots keep the sidebar's text colour`)
       })
     }
   })
@@ -306,18 +322,45 @@ export function sidebarBehaviour(style: StyleName) {
     assert.ok(kit < 0.3, `the kit's action is at the left: ${kit}`)
   })
 
-  test(`${style} the header separators of 07 closed and of 09 are where shadcn's are (within 1 px)`, { timeout: 180_000 }, async () => {
-    // the 1 px wide box in the inset's header, from the header's top
-    const at = async (p: Page, header: string) => p.eval<number[]>(`(() => { const h = document.querySelector('${header}'); const s = [...h.querySelectorAll('*')].map((e) => e.getBoundingClientRect()).find((b) => b.width > 0 && b.width <= 1.5 && b.height >= 8); return [s.top - h.getBoundingClientRect().top, s.height] })()`)
-    for (const [name, block, close] of [['sidebar-07-collapsed', 'shadcn.sidebar-07', true], ['sidebar-09', 'shadcn.sidebar-09', false]] as const) {
-      let want: number[] = []
-      await withPage(await refPage(name), 1280, async (p) => { want = await at(p, '[data-slot="sidebar-inset"] > header') })
+  test(`${style} the header separators of 01 to 11 (and 07 closed) are where shadcn's are (within 1 px)`, { timeout: 600_000 }, async () => {
+    // the 1 px wide box right of the trigger: [from the trigger's right, its middle from the trigger's middle, its height]; null when none is drawn (new-york's 03)
+    const at = (p: Page, trigger: string) => p.eval<number[] | null>(`(() => { const t = [...document.querySelectorAll('${trigger}')].map((e) => e.getBoundingClientRect()).find((b) => b.width > 0 && b.height < 60); const s = [...document.querySelectorAll('body *')].map((e) => e.getBoundingClientRect()).find((b) => b.width > 0 && b.width <= 1.5 && b.height >= 8 && b.left >= t.right && b.left < t.right + 40 && b.top < t.bottom && b.bottom > t.top); return s ? [s.left - t.right, s.top + s.height / 2 - t.top - t.height / 2, s.height] : null })()`)
+    const off: string[] = []
+    const screens = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'].map((n) => [`sidebar-${n}`, `shadcn.sidebar-${n}`, false] as const)
+    for (const [name, block, close] of [...screens, ['sidebar-07-collapsed', 'shadcn.sidebar-07', true] as const]) {
+      let want: number[] | null = null
+      await withPage(await refPage(name), 1280, async (p) => { want = await at(p, '[data-sidebar="trigger"]') })
       await withPage(html(block), 1280, async (p) => {
         if (close) { await click(p, TRIGGER); await wait(700) }
-        const got = await at(p, 'main > div > div > :nth-child(2) > :first-child')
-        assert.ok(Math.abs(got[0] - want[0]) <= 1 && Math.abs(got[1] - want[1]) <= 1, `${name}: ${got} against ${want}`)
+        const got = await at(p, TRIGGER)
+        const w = want as number[] | null
+        if (!(got === w || (got && w && got.every((v, i) => Math.abs(v - w[i]) <= 1)))) off.push(`${name}: ${got} against ${w}`)
       })
     }
+    assert.deepEqual(off, [])
+  })
+
+  test(`${style} shadcn.sidebar-09: the Unreads switch's focus ring is whole (the box that cuts off its words leaves it room)`, { timeout: 120_000 }, async () => {
+    await withPage(html('shadcn.sidebar-09'), 1280, async (p) => {
+      await p.setScheme('light')
+      await wait(300)
+      const b = await p.eval<{ l: number; r: number; t: number; b: number }>(`(() => { const e = document.querySelector('aside input[role=switch]').getBoundingClientRect(); return { l: e.left, r: e.right, t: e.top, b: e.bottom } })()`)
+      // 2 px outside each side of the switch
+      const points = [[(b.l + b.r) / 2, b.t - 2], [(b.l + b.r) / 2, b.b + 1], [b.l - 2, (b.t + b.b) / 2], [b.r + 1, (b.t + b.b) / 2]]
+      const read = async () => {
+        const out: string[] = []
+        for (const [x, y] of points) {
+          const png = await p.shot({ x: Math.floor(x), y: Math.floor(y), width: 1, height: 1 })
+          out.push(await p.eval<string>(`new Promise((done) => { const i = new Image(); i.onload = () => { const x = document.createElement('canvas').getContext('2d'); x.drawImage(i, 0, 0); done(x.getImageData(0, 0, 1, 1).data.join()) }; i.src = 'data:image/png;base64,${png}' })`))
+        }
+        return out
+      }
+      const rest = await read()
+      await p.eval(`(() => { document.querySelector('aside input[role=switch]').focus({ focusVisible: true }); return true })()`)
+      await wait(500)
+      const ring = await read()
+      assert.deepEqual(ring.map((v, i) => v !== rest[i]), [true, true, true, true], `ring drawn above, below, left, right: ${rest} -> ${ring}`)
+    })
   })
 
   test(`${style} gap sidebar-dark-scrollbar: 13's dialog opened in light keeps a light classic scrollbar when the page turns dark, shadcn's turns dark`, { timeout: 120_000 }, async () => {
@@ -350,6 +393,24 @@ export function sidebarBehaviour(style: StyleName) {
       delete process.env.CULM_CHROME_ARGS
     }
   })
+
+  if (style === 'new-york')
+    test(`${style} gap sidebar-classic-mail-width: with classic scrollbars shadcn's Unreads switch in 09 sits 7 px right of the kit's`, { timeout: 120_000 }, async () => {
+      // classic scrollbars, whatever the machine draws by default
+      process.env.CULM_CHROME_ARGS = '--disable-features=OverlayScrollbar,OverlayScrollbarsMac,FluentOverlayScrollbar'
+      try {
+        const right = async (page: string, sel: string) => {
+          let r = 0
+          await withPage(page, 1280, async (p) => { r = await p.eval<number>(`document.querySelector('${sel}').getBoundingClientRect().right`) })
+          return r
+        }
+        const ref = await right(await refPage('sidebar-09'), '[data-slot="switch"]')
+        const kit = await right(html('shadcn.sidebar-09'), 'aside input[role=switch]')
+        assert.ok(Math.abs(ref - kit - 7) <= 1, `shadcn ${ref}, the kit ${kit}: if they agree now, close the gap`)
+      } finally {
+        delete process.env.CULM_CHROME_ARGS
+      }
+    })
 
   /** Every visible text of the sidebar, as a list of what is wrong with it: clipped by an ancestor's overflow, or covered by something that is not in its own row. */
   const TEXT_FAULTS = `(() => {

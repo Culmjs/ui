@@ -89,6 +89,7 @@ test('a page animated by core\'s motion runtime: pause 0 holds its first frame i
 })
 
 // A box that scrolls, and one that keeps a gutter, draw as a box that does not: scrollbars take no room in the gate's pages, whatever the machine's setting (with a mouse connected macOS draws them 15 px wide, and every pin of a scrolling page moves).
+// The test can fail only where the browser draws classic bars: with overlay bars it passes with the rule or without.
 const scroller = (css: string) => `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff"><div id="box" style="position:absolute;left:24px;top:24px;width:120px;height:36px;${css}"><div style="height:36px;background:#171717"></div></div>`
 test('scrollbars and their gutters take no room in a page of the gate', async () => {
   for (const css of ['overflow-y:scroll', 'overflow-y:auto;scrollbar-gutter:stable', 'overflow-y:scroll;scrollbar-width:thin']) for (const c of await run(scroller(css), scroller('overflow:hidden'))) assert.equal(c.over, 0, `${css} ${JSON.stringify(c)}`)
