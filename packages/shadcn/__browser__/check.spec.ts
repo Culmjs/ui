@@ -74,7 +74,8 @@ test('on a right-to-left site culm check reports a cartesian chart (shadcn.chart
     const file = join(site, 'site.json')
     writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8').replace(/^\s*\/\/.*$/gm, '')), languages: [{ code: 'ar', dir: 'rtl' }] }, null, 1))
     const lines = rtl()
-    assert.ok(lines.length > 0 && !lines.some((l) => /Pie/i.test(l)), lines.join('\n'))
+    // two charts on the page, one finding: the area chart's
+    assert.equal(lines.length, 1, lines.join('\n'))
     assert.equal(check(site).status, 1)
   } finally {
     await removeSite(site)

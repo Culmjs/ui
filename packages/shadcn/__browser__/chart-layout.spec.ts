@@ -53,7 +53,8 @@ test('gap chart-rtl: on a right-to-left page the month under each value and unde
         const got = await page.eval<{ x: string[]; tip: string; past: number }>(READ(k.labels))
         const want = rtl ? [...k.labels].reverse() : k.labels
         assert.deepEqual(got.x, want, `${name} rtl=${rtl}: labels left to right`)
-        assert.ok(got.tip.startsWith(want[0]), `${name} rtl=${rtl}: the left column opens ${got.tip}`)
+        // and its value: the first row's 186, or on a right-to-left page the last row's 214, over the point drawn for 186
+        assert.ok(got.tip.startsWith(want[0]) && got.tip.includes(rtl ? '214' : '186'), `${name} rtl=${rtl}: the left column opens ${got.tip}`)
         if (rtl) assert.ok(got.past > 20, `${name}: the panel is ${got.past} px past the card: the gap has moved`)
         else assert.ok(got.past <= 0.5, `${name}: the panel is ${got.past} px past the card`)
       }
