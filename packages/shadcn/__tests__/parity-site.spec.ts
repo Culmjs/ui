@@ -161,6 +161,13 @@ test('parity site: the pages are shadcn\'s routes, every row has one cell on its
   for (const m of sections) for (const s of STATUSES) assert.equal(Number(new RegExp(`data-${s}="(\\d+)"`).exec(m[2])?.[1]), tallyOf(names.rows.filter(bySection[m[1]]))[s], `index.html ${m[1]} ${s}`)
 })
 
+test('parity site: a frame opens light whatever the reader\'s scheme, and holds the dark-only rules the Mode switch needs', async () => {
+  const frames = (await Promise.all(STYLES.map(async (st) => (await readdir(join(dist, 'view', st))).map((n) => join(dist, 'view', st, n, 'index.html'))))).flat()
+  for (const f of frames) assert.ok((await readFile(f, 'utf8')).includes('class="s-site s-scheme-light'), `${f} does not open light`)
+  // the shimmer's brighter band is the rule core leaves out of a page compiled light only
+  for (const st of STYLES) assert.match(await readFile(join(dist, 'view', st, 'tool-states', 'index.html'), 'utf8'), /:where\(\.s-site\.s-scheme-dark\) \.[\w-]+\{background-image/)
+})
+
 test('parity site: the sidebar is the one docs-sidebar.tsx draws, in meta.json\'s order; the other pages stay reachable', async () => {
   const html = await readFile(join(dist, 'docs/components/button/index.html'), 'utf8')
   const groups = [...html.matchAll(/<ul data-group="([^"]+)">(.*?)<\/ul>(?=<h2>|<\/nav>)/gs)].map((m) => ({ id: m[1], hrefs: [...m[2].matchAll(/href="((?:\.\.\/)*)([^"]+)"/g)].map((h) => h[2]) }))
