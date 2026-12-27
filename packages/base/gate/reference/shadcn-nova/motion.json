@@ -458,6 +458,42 @@
   [],
   []
  ],
+ "sheet": [
+  ["transition-all"],
+  ["transition-all"],
+  ["duration-150","transition-opacity"],
+  ["duration-200","ease-in-out","transition","transition-all"]
+ ],
+ "sheet-bottom-open": [
+  ["transition-all"],
+  ["duration-150","transition-opacity"],
+  ["duration-200","ease-in-out","transition","transition-all"]
+ ],
+ "sheet-form-open": [
+  ["transition-all"],
+  ["duration-150","transition-opacity"],
+  ["duration-200","ease-in-out","transition","transition-all","transition-colors"]
+ ],
+ "sheet-left-open": [
+  ["transition-all"],
+  ["duration-150","transition-opacity"],
+  ["duration-200","ease-in-out","transition","transition-all"]
+ ],
+ "sheet-no-x-open": [
+  ["transition-all"],
+  ["duration-150","transition-opacity"],
+  ["duration-200","ease-in-out","transition","transition-all"]
+ ],
+ "sheet-open": [
+  ["transition-all"],
+  ["duration-150","transition-opacity"],
+  ["duration-200","ease-in-out","transition","transition-all"]
+ ],
+ "sheet-top-open": [
+  ["transition-all"],
+  ["duration-150","transition-opacity"],
+  ["duration-200","ease-in-out","transition","transition-all"]
+ ],
  "sidebar": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all"]
  ],
@@ -591,42 +627,6 @@
  ],
  "sidebar-right-collapsed": [
   ["duration-200","ease-linear","transition-[left,right,width]","transition-[margin,opacity]","transition-[width,height,padding]","transition-[width]","transition-all"]
- ],
- "sheet": [
-  ["transition-all"],
-  ["transition-all"],
-  ["duration-150","transition-opacity"],
-  ["duration-200","ease-in-out","transition","transition-all"]
- ],
- "sheet-bottom-open": [
-  ["transition-all"],
-  ["duration-150","transition-opacity"],
-  ["duration-200","ease-in-out","transition","transition-all"]
- ],
- "sheet-form-open": [
-  ["transition-all"],
-  ["duration-150","transition-opacity"],
-  ["duration-200","ease-in-out","transition","transition-all","transition-colors"]
- ],
- "sheet-left-open": [
-  ["transition-all"],
-  ["duration-150","transition-opacity"],
-  ["duration-200","ease-in-out","transition","transition-all"]
- ],
- "sheet-no-x-open": [
-  ["transition-all"],
-  ["duration-150","transition-opacity"],
-  ["duration-200","ease-in-out","transition","transition-all"]
- ],
- "sheet-open": [
-  ["transition-all"],
-  ["duration-150","transition-opacity"],
-  ["duration-200","ease-in-out","transition","transition-all"]
- ],
- "sheet-top-open": [
-  ["transition-all"],
-  ["duration-150","transition-opacity"],
-  ["duration-200","ease-in-out","transition","transition-all"]
  ],
  "signup-01": [
   ["transition-all","transition-colors"]
