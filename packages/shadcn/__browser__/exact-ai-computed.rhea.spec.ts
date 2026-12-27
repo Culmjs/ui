@@ -134,8 +134,8 @@ for (const [pageName, cells] of Object.entries(PAGES)) {
     dir = await mkdtemp(join(tmpdir(), 'culm-ai-computed-'))
     const theme = [readFileSync(new URL('theme.css', REF), 'utf8'), readFileSync(new URL('attachment-utilities.css', SHARED), 'utf8')].join('\n')
     const ref = await buildReference(readFileSync(new URL(`${pageName}.html`, REF), 'utf8'), theme)
-    // the chat's reference has what core cannot draw switched off, as in the pixel proofs: the inline code's padding and `list-inside` (gap ai-chat-markdown), and the stable scrollbar gutter (gap ai-chat-scroller, asserted below)
-    const off = pageName === 'ai-chat' ? '<style>main p code,main li code{padding:0!important}main ul{list-style-position:outside!important;padding-left:20px!important}*{scrollbar-gutter:auto!important}</style>' : ''
+    // the chat's reference has what core cannot draw switched off, as in the pixel proofs (gap ai-chat-markdown): the inline code's padding and `list-inside`
+    const off = pageName === 'ai-chat' ? '<style>main p code,main li code{padding:0!important}main ul{list-style-position:outside!important;padding-left:20px!important}</style>' : ''
     await writeFile(join(dir, `${pageName}-ref.html`), ref.replace('</head>', `${NO_MOTION}${off}</head>`))
     await writeFile(join(dir, `${pageName}-culm.html`), culmPage(cells).replace('</head>', `${NO_MOTION}</head>`))
     refUrl = pathToFileURL(join(dir, `${pageName}-ref.html`)).href
@@ -196,23 +196,3 @@ for (const [pageName, cells] of Object.entries(PAGES)) {
     assert.deepEqual(problems, [])
   })
 }
-
-// gap ai-chat-scroller: the thread the two chat references are compared without. It fails when the kit's thread keeps a gutter too: then the references keep theirs.
-test("gap ai-chat-scroller: shadcn's thread keeps a scrollbar gutter, the kit's does not", { timeout: 240_000 }, async () => {
-  const theme = readFileSync(new URL('theme.css', REF), 'utf8')
-  const dir = await mkdtemp(join(tmpdir(), 'culm-ai-gutter-'))
-  const page = await openPage('about:blank', 1280, 1400)
-  try {
-    await writeFile(join(dir, 'ref.html'), await buildReference(readFileSync(new URL('ai-chat.html', REF), 'utf8'), theme))
-    await writeFile(join(dir, 'culm.html'), culmPage(PAGES['ai-chat']))
-    const gutters = async (file: string) => {
-      await load(page, pathToFileURL(join(dir, file)).href, 1280, 'light')
-      return page.eval<number[]>(`[...document.querySelectorAll('main *')].filter((e) => getComputedStyle(e).overflowY === 'auto' || getComputedStyle(e).overflowY === 'scroll').filter((e) => e.clientHeight > 200).map((e) => e.offsetWidth - e.clientWidth)`)
-    }
-    assert.deepEqual(await gutters('ref.html'), [11])
-    assert.deepEqual(await gutters('culm.html'), [0])
-  } finally {
-    await page.close()
-    await rm(dir, { recursive: true, force: true })
-  }
-})
