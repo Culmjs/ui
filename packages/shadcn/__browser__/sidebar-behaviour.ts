@@ -454,17 +454,39 @@ export function sidebarBehaviour(style: StyleName) {
     }
   }
 
-  for (const block of ['shadcn.sidebar', 'shadcn.sidebar-07', 'shadcn.sidebar-16']) {
-    test(`${style} ${block} right to left: the sidebar is at the right, leaves by the right when closed, and no closed page scrolls sideways`, { timeout: 120_000 }, async () => {
-      await withPage(html(block, 'default', 'rtl'), 1280, async (p) => {
+  for (const [block, lookId] of [['shadcn.sidebar', 'default'], ['shadcn.sidebar-07', 'default'], ['shadcn.sidebar-16', 'default'], ['shadcn.sidebar', 'right']] as const) {
+    const right = lookId === 'right'
+    test(`${style} ${block}${right ? ' right' : ''} right to left: the sidebar is at the ${right ? 'left' : 'right'}, leaves by that side when closed, and no closed page scrolls sideways`, { timeout: 120_000 }, async () => {
+      await withPage(html(block, lookId, 'rtl'), 1280, async (p) => {
         const at = () => p.eval<number[]>(`(() => { const a = document.querySelector('aside').getBoundingClientRect(); return [Math.round(a.left), Math.round(a.right), document.documentElement.scrollWidth] })()`)
-        assert.deepEqual(await at(), [1024, 1280, 1280])
+        assert.deepEqual(await at(), right ? [0, 256, 1280] : [1024, 1280, 1280])
         await p.eval(`(() => { [...document.querySelectorAll('${TRIGGER}')].find((e) => e.checkVisibility()).click(); return true })()`)
         await wait(700)
-        const [left, , width] = await at()
-        // closed to icons (07) 48 px of it stay at the right edge; offcanvas, nothing does
-        assert.equal(left, block === 'shadcn.sidebar-07' ? 1232 : 1280)
+        const [left, edge, width] = await at()
         assert.equal(width, 1280)
+        // closed to icons (07) 48 px of it stay at the right edge; offcanvas, nothing does
+        if (right) assert.ok(edge <= 0, `the closed sidebar ends at ${edge}`)
+        else assert.equal(left, block === 'shadcn.sidebar-07' ? 1232 : 1280)
+        if (block !== 'shadcn.sidebar-07') return
+        // the closed rail holds its icons at its middle and not one letter of a row's name
+        const [off, names] = await p.eval<number[]>(`(() => { const all = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.checkVisibility()); return [Math.max(...all('aside ul li svg').map((e) => e.getBoundingClientRect()).filter((b) => b.width === 16).map((b) => Math.abs(b.left + 8 - 1256))), Math.max(...all('aside ul li span').map((e) => e.getBoundingClientRect().width))] })()`)
+        assert.ok(off <= 1, `an icon is ${off} px off the rail's middle`)
+        // a button's own label stays as the 1 px a screen reader reads
+        assert.ok(names <= 1, `a row name is ${names} px wide in the closed rail`)
+      })
+    })
+  }
+
+  for (const lookId of ['default', 'right'] as const) {
+    test(`${style} shadcn.sidebar ${lookId} right to left: the phone sheet slides in from the side it rests at`, { timeout: 120_000 }, async () => {
+      await withPage(html('shadcn.sidebar', lookId, 'rtl'), 390, async (p) => {
+        const x = `Math.round(document.querySelector('dialog[id$=".sheet"]').getBoundingClientRect().x)`
+        const start = await frozen(p, `[...document.querySelectorAll('button[commandfor$=".sheet"]')].find((e) => e.checkVisibility()).click()`, x, 1)
+        await p.eval(`(() => { for (const a of document.getAnimations()) a.finish(); return true })()`)
+        const rest = await p.eval<number>(x)
+        // 390 wide, the sheet 288: the start side of an rtl page is the right one, and a right sheet is at the other
+        if (lookId === 'right') assert.ok(rest === 0 && (start as number) < -250, `from ${start} to ${rest}`)
+        else assert.ok(rest === 102 && (start as number) > 350, `from ${start} to ${rest}`)
       })
     })
   }
