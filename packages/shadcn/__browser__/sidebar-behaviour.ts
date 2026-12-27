@@ -424,6 +424,36 @@ export function sidebarBehaviour(style: StyleName) {
     })
   })
 
+  for (const closed of [false, true]) {
+    for (const by of ['click', 'tap'] as const) {
+      // while the menu is open the button is under its own words and icons (to show the open fill): a press there must still close the menu and leave it closed
+      test(`${style} shadcn.sidebar-07${closed ? ' closed to icons' : ''}: a ${by} on the words of the open user button closes the menu, and the pointer there is the button's`, { timeout: 120_000 }, async () => {
+        await withPage(html('shadcn.sidebar-07'), 1280, async (p) => {
+          if (closed) { await click(p, TRIGGER); await wait(700) }
+          if (by === 'tap') await p.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+          const BUTTON = 'aside button[commandfor$=".umenu"]'
+          const isOpen = `document.querySelector('[popover][id$=".umenu"]').matches(':popover-open')`
+          // the name while the sidebar is open, the avatar while it is closed to icons
+          const at = await p.eval<{ x: number; y: number }>(`(() => { const row = document.querySelector('${BUTTON}').parentElement; const b = [...row.querySelectorAll('${closed ? 'svg' : 'span'}')].find((e) => !e.closest('button')).getBoundingClientRect(); return { x: b.left + Math.min(b.width, 40) / 2, y: b.top + b.height / 2 } })()`)
+          const press = async () => {
+            if (by === 'click') await p.click(at.x, at.y)
+            else {
+              await p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] })
+              await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+            }
+            await wait(600)
+          }
+          await press()
+          assert.equal(await p.eval(isOpen), true, 'the first press opens it')
+          const [hit, button] = await p.eval<string[]>(`[getComputedStyle(document.elementFromPoint(${at.x}, ${at.y})).cursor, getComputedStyle(document.querySelector('${BUTTON}')).cursor]`)
+          await press()
+          assert.equal(await p.eval(isOpen), false, 'the second press closes it')
+          assert.equal(hit, button, 'the cursor over the words of the open button')
+        })
+      })
+    }
+  }
+
   test(`${style} the header separators of 01 to 11 (and 07 closed) are where shadcn's are (within 1 px)`, { timeout: 600_000 }, async () => {
     // the 1 px wide box right of the trigger: [from the trigger's right, its middle from the trigger's middle, its height]; null when none is drawn (new-york's 03)
     const at = (p: Page, trigger: string) => p.eval<number[] | null>(`(() => { const t = [...document.querySelectorAll('${trigger}')].map((e) => e.getBoundingClientRect()).find((b) => b.width > 0 && b.height < 60); const s = [...document.querySelectorAll('body *')].map((e) => e.getBoundingClientRect()).find((b) => b.width > 0 && b.width <= 1.5 && b.height >= 8 && b.left >= t.right && b.left < t.right + 40 && b.top < t.bottom && b.bottom > t.top); return s ? [s.left - t.right, s.top + s.height / 2 - t.top - t.height / 2, s.height] : null })()`)
