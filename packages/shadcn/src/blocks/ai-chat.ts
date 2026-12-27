@@ -16,7 +16,7 @@ import { messageKit } from './message.ts'
 
 // shadcn.ai.chat: ui.shadcn.com/docs/ai-elements/radix/chat. "The thread. Message Scroller keeps your place while the reply streams": a frame `flex h-200 w-full flex-col gap-4` (800 px) of a header (the title "New Thread", its subtitle and an outline icon button that resets), the thread (`min-h-0 flex-1`: an Empty before anything is sent, a MessageScroller of Messages after) and a form (`p-8 pt-0`) with an InputGroup: a textarea over an addon holding the "Add context" menu button and the round Send button.
 // A frame of the kit's own parts: shadcn.empty's icon look (rhea: dashed, no border drawn), shadcn.input-group's textarea, shadcn.button, shadcn.dropdown-menu's panel (opening upward), and in the thread look shadcn.message and shadcn.bubble (the user's bubble), shadcn.trace's rows and text.
-// What a static page can do instead of shadcn.message-scroller (not in the kit): the thread is a column that scrolls (`overflow scroll-y`, a scrollbar of the browser's own) with the newest message at its bottom, and an author sets the column to start at the bottom by ordering the messages; it does not keep its place while a reply grows, does not follow the reply, and has no "Scroll to end" button (gap ai-chat-scroller: a scroller that anchors to a message and to the live edge needs script).
+// What a static page can do instead of shadcn.message-scroller (not in the kit): the thread is a column that scrolls (`overflow scroll-y`, a thin scrollbar of the browser's own; no `scrollbar-gutter: stable` in core, so an always-drawn bar takes its room only once the thread overflows) with the newest message at its bottom, and an author sets the column to start at the bottom by ordering the messages; it does not keep its place while a reply grows, does not follow the reply, and has no "Scroll to end" button (gap ai-chat-scroller: a scroller that anchors to a message and to the live edge needs script).
 const px = (n: number) => ({ n, unit: 'px' as const })
 // shadcn's page highlights its one line with shiki
 const CODE = ([['const', 'keyword'], [' { ', 'plain'], ['setTheme', 'variable'], [' } ', 'plain'], ['=', 'keyword'], [' ', 'plain'], ['useTheme', 'function'], ['()', 'plain']] as const).map(([text, k]) => ({ text, style: { color: SHIKI[k][0] }, dark: SHIKI[k][1] }))
@@ -187,7 +187,7 @@ export function chatKit(style: StyleName): BlockDef {
         ] },
       ],
     }
-    return { id: 'thread', kind: 'column', name: 'Messages', slot: { grow: 1 }, style: { base: { width: 'fill', gap: 24, padding: [0, 32, 0, 32], overflow: 'scroll-y', minHeight: px(0) } }, children: [user, reply] } as Node
+    return { id: 'thread', kind: 'column', name: 'Messages', slot: { grow: 1 }, style: { base: { width: 'fill', gap: 24, padding: [0, 32, 0, 32], overflow: 'scroll-y', scrollbar: 'thin', minHeight: px(0) } }, children: [user, reply] } as Node
   }
   // the docs' message pattern: the question with Copy and Edit, the unbubbled reply with its code and Copy, Good, Bad and Retry (no tooltips; the pencil and the retry arrows are shapes, core has neither)
   const exchange = (): Node => {
