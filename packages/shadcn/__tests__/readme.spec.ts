@@ -27,7 +27,7 @@ test('the README names every gap of SOURCE.md and a status for every block', () 
   assert.deepEqual([...new Set(named)].filter((n) => !gaps.includes(n) && n !== 'marker-focus-outline'), [])
 })
 
-// A block's row lists the gaps of every node its looks draw, an embedded shadcn.button included: outline-none for every variant, dark-after-state for outline, ghost and destructive, marked "via shadcn.button".
+// A block's row lists the gaps of every node its looks draw, an embedded shadcn.button included: dark-after-state for outline, ghost and destructive, marked "via shadcn.button".
 // A button node is one with the button's base (weight 500, centred, no wrap, a height) whose hover layer and focus shadow are a variant's; other blocks' buttons may change other paths (radius, colour, minHeight).
 type N = { kind: string; style?: { base?: Record<string, unknown>; hover?: unknown; focus?: { shadow?: unknown } }; children?: N[] }
 const buttonVariants = (n: N, out = new Set<string>()): Set<string> => {
@@ -51,9 +51,9 @@ test('a block that embeds a shadcn.button lists its gaps, marked via shadcn.butt
     assert.ok(embedding.has(`shadcn.${id}`), id)
   for (const [id, variants] of embedding) {
     const row = README.split('\n').find((l) => l.startsWith(`| \`${id}\` |`))!
+    if (!variants.some((v) => ['outline', 'ghost', 'destructive'].includes(v))) continue // a default or link button has no gap left to name
     assert.ok(row.includes('via shadcn.button'), `${id}: not marked via shadcn.button`)
-    assert.ok(row.includes('`outline-none`'), `${id} lists no outline-none`)
-    if (variants.some((v) => ['outline', 'ghost', 'destructive'].includes(v))) assert.ok(row.includes('`dark-after-state`'), `${id} (${variants}) lists no dark-after-state`)
+    assert.ok(row.includes('`dark-after-state`'), `${id} (${variants}) lists no dark-after-state`)
   }
 })
 
