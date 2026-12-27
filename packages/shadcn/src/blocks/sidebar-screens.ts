@@ -62,7 +62,7 @@ export function screenParts(style: StyleName) {
       if (r.t === 'user') {
         const avatar = avatarBox(`${k}va`, r.letters, r.round)
         return { id: `${k}u`, kind: 'row', name: 'Account', slot: {}, style: { base: { padding: [6, 4, 6, 4], gap: 8, align: 'center' }, phone: { direction: 'row' } }, children: [avatar, { id: `${k}vn`, kind: 'column', name: 'Names', slot: { grow: 1 }, style: { base: {} }, children: [{ id: `${k}vt`, kind: 'text', name: 'Name', slot: {}, props: { level: 'p', runs: [{ text: r.name }] }, // Base's DropdownMenuLabel is `text-muted-foreground`, and the user's label (`p-0 font-normal`) keeps it: the name and the email are muted there, not in new-york
-        style: { base: { margin: 0, size: 14, lineHeight: 1.25, weight: 500, ...(m.label.muted ? { color: c('muted-foreground') } : {}) } } }, { id: `${k}ve`, kind: 'text', name: 'Email', slot: {}, props: { level: 'p', runs: [{ text: r.email }] }, style: { base: { margin: 0, size: 12, lineHeight: 16 / 12, weight: 400, ...(m.label.muted ? { color: c('muted-foreground') } : {}) } } }] } as Node] } as Node
+        style: { base: { margin: 0, minWidth: px(0), clampLines: 1, size: 14, lineHeight: 1.25, weight: 500, ...(m.label.muted ? { color: c('muted-foreground') } : {}) } } }, { id: `${k}ve`, kind: 'text', name: 'Email', slot: {}, props: { level: 'p', runs: [{ text: r.email }] }, style: { base: { margin: 0, minWidth: px(0), clampLines: 1, size: 12, lineHeight: 16 / 12, weight: 400, ...(m.label.muted ? { color: c('muted-foreground') } : {}) } } }] } as Node] } as Node
       }
       // a row with a box (the team menu) is shadcn's `gap-2 p-2` over a 24 px box: 40 px tall in every style
       const left = r.icon ? m.item.px + 16 + m.item.gap : r.box ? 8 + 24 + 8 : m.item.px
@@ -139,7 +139,7 @@ export function screenParts(style: StyleName) {
     if (o.chevrons) kids.push({ ...lucideShape(`${pre}${o.id}cv`, 'chevrons-up-down', 8, 16), placement: { mode: 'behind', from: 'end', x: v.button.iconPad, y: 16 }, ...(o.kind === 'icon' ? { style: { base: { width: px(16), height: px(16) }, ...gone } } : {}) } as Node)
     // both lines end in an ellipsis (core's `clampLines` on a text; a button's label cannot): the title is a text beside the second line, and the button over the row is transparent with its label for a screen reader only
     const max = px((pre === 'm' ? SIDEBAR_MOBILE : SIDEBAR_WIDTH) - 16 - 40 - (o.chevrons ? 32 : v.button.px))
-    const line = (id: string, name: string, words: string, y: number, st: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, placement: { mode: 'behind', x: v.button.px + 40, y }, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, clampLines: 1, maxWidth: max, ...st }, ...gone } } as Node)
+    const line = (id: string, name: string, words: string, y: number, st: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, placement: { mode: 'behind', x: v.button.px + 40, y }, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, clampLines: 1, minWidth: px(0), maxWidth: max, ...st }, ...gone } } as Node)
     const first = line(`${pre}${o.id}t1`, 'First line', o.title, o.tight ? 7.25 : 9, { size: 14, lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500 })
     const second = line(`${pre}${o.id}t2`, 'Second line', o.sub, o.tight ? 24.75 : 25, { size: o.small ? 12 : 14, lineHeight: o.small && o.tight ? 16 / 12 : o.tight ? 1.25 : 1, weight: 400 })
     const zero = px(0)

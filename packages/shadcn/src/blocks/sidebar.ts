@@ -38,7 +38,7 @@ export function ellipsize(v: { button: { radius: number; ring: number }; sub: { 
   const color = bs.base.color
   const line = size === 12 ? 16 : 20
   // placed behind the button (core's overlap check lets a layered node cover and be covered); it starts where the label did and stops `right` px before the row's end
-  const text: Node = { id: `${btn.id}n`, kind: 'text', name: 'Name', slot: {}, placement: { mode: 'behind', x: o.left, y: (o.h - line) / 2 }, props: { level: 'span', runs: [{ text: String((btn.props as { label?: string }).label) }] } as never, style: { base: { margin: 0, ...(o.closed ? { minWidth: px(0) } : {}), inset: { right: px(o.right) }, size, lineHeight: line / size, weight, clampLines: 1 } } as never }
+  const text: Node = { id: `${btn.id}n`, kind: 'text', name: 'Name', slot: {}, placement: { mode: 'behind', x: o.left, y: (o.h - line) / 2 }, props: { level: 'span', runs: [{ text: String((btn.props as { label?: string }).label) }] } as never, style: { base: { margin: 0, minWidth: px(0), inset: { right: px(o.right) }, size, lineHeight: line / size, weight, clampLines: 1 } } as never }
   const zero = px(0)
   // the shapes a button draws behind its label (icon, chevron, dots) are the row's: a button that holds shapes is `position: relative` whatever the style says
   const shapes = btn.children ?? []
@@ -513,7 +513,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     if (!spec.bar?.pageOnly && !spec.site) for (const id of trail ? ['l1', 's1', 'l2', 's2'] : ['l1', 's1']) at(id).style = { ...at(id).style, md: { hidden: true } } as never
     ;(at('pg').children![0].props as { runs: unknown }).runs = [{ text: spec.bar?.pageOnly ?? trail?.[2] ?? spec.bar?.names?.[1] ?? 'Data Fetching' }]
     // sidebar-10's page name is `line-clamp-1` and takes the header's free space: it gives way to the actions on a narrow phone
-    if (spec.bar?.pageOnly) { const p = at('pg').children![0]; p.style = { ...p.style, base: { ...p.style?.base, clampLines: 1 } } as never }
+    if (spec.bar?.pageOnly) { const p = at('pg').children![0]; p.style = { ...p.style, base: { ...p.style?.base, minWidth: px(0), clampLines: 1 } } as never }
     const rename = (n: Node): Node => ({ ...n, id: `bc${n.id}`, ...(n.children ? { children: n.children.map(rename) } : {}) })
     return spec.bar?.after ? { ...rename(t), slot: { grow: 1 } } : rename(t)
   })()

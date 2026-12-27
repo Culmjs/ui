@@ -93,7 +93,7 @@ export function sidebar09Kit(style: StyleName): BlockDef {
     children: [
       { id: `post${i}r`, kind: 'row', name: 'Sender', slot: {}, style: { base: { gap: 8, align: 'center', justify: 'between' }, phone: { direction: 'row' } } as never, children: [line(`post${i}f`, 'From', from, { nowrap: true }), line(`post${i}d`, 'Date', date, { size: 12, lineHeight: 16 / 12, nowrap: true })] },
       line(`post${i}s`, 'Subject', subject, { weight: 500, nowrap: true }),
-      line(`post${i}t`, 'Teaser', teaser, { size: 12, lineHeight: 16 / 12, width: px(260), clampLines: 2 } as Decl),
+      line(`post${i}t`, 'Teaser', teaser, { size: 12, lineHeight: 16 / 12, minWidth: px(0), width: px(260), clampLines: 2 } as Decl),
     ],
   })
   const unreads = structuredClone(switchKit(style).looks[0].tree) as Node
