@@ -42,8 +42,12 @@ const kitBlocks = new Map((ui.blocks ?? []).map((b) => [b.id, b as typeof b & { 
 const rows = names.rows
 const frames = new Map<string, Group>() // name -> what it draws
 // A closed dialog draws only its trigger, so two dialogs with other settings would look the same. Its frame is opened on load (core has no static open dialog), as gallery-all.sh does. The drawer is opened the same way.
-const hasDialog = (p: Part): boolean => ('block' in p ? ['shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer'].includes(p.block) : 'group' in p ? p.parts.some(hasDialog) : false)
+const hasDialog = (p: Part): boolean => ('block' in p ? ['shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.sheet', 'shadcn.sidebar-13'].includes(p.block) : 'group' in p ? p.parts.some(hasDialog) : false)
 const opened = new Set<string>()
+// A layer that covers the window (the sheet, dialogs, the drawer, sidebar-13: opened above; the toast and sonner are open at load) needs a frame in which it can be judged: 480 px at least
+const LAYERS = ['shadcn.toast', 'shadcn.sonner']
+const isLayer = (p: Part): boolean => ('block' in p ? LAYERS.includes(p.block) : 'group' in p ? p.parts.some(isLayer) : false)
+const tall = new Set<string>()
 // An open popover, menu, hover card or tooltip draws outside its trigger's box, which a frame sized to its body does not grow: a menu's or popover's frame is opened on load by a click on its trigger, a hover card and a tooltip are opened by a click too (a hover card is a popover that toggles, a tooltip a manual one that stays open while the button keeps the focus), and each has a floor height, and its page room above and to the left (a tooltip above or to the left of its trigger). core has no anchor yet, so a panel is not moved into view: a trigger at the left of a 390 px frame keeps a 288 px popover, a 224 px menu and a start-aligned 320 px hover card whole.
 const POPUPS = ['shadcn.popover', 'shadcn.dropdown-menu', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.menubar', 'shadcn.navigation-menu']
 const popupOf = (p: Part): string | undefined => ('block' in p ? (POPUPS.includes(p.block) ? p.block : undefined) : 'group' in p ? p.parts.map(popupOf).find(Boolean) : undefined)
@@ -54,6 +58,7 @@ const rooms = new Map<string, [number, number]>() // frame -> [top, left] paddin
 const frameFor = (name: string, group: Group) => {
   frames.set(name, group)
   if (hasDialog(group)) opened.add(name)
+  if (isLayer(group)) tall.add(name)
   const pop = popupOf(group)
   if (pop) {
     opened.add(name)
@@ -78,7 +83,7 @@ for (const r of rows) {
     if (!r.kitId || !block) continue // a theme or an icon library: no block to show
     const look = block.looks.find((l) => l.id === r.look)?.id ?? (r.kitId === 'shadcn.hover-card' && block.looks.some((l) => l.id === 'bottom-start') ? 'bottom-start' : block.looks[0].id)
     nearest.set(r, r.look ? `${r.kitId} · ${look}` : r.kitId)
-    frameOf.set(r, frameFor(`near-${r.kitId.replace('shadcn.', '')}-${look}`, { group: 'column', parts: [{ block: r.kitId, look }] }))
+    frameOf.set(r, frameFor(`near-${r.kitId.replace('shadcn.', '').replace(/\./g, '-')}-${look}`, { group: 'column', parts: [{ block: r.kitId, look }] }))
   }
 }
 for (const name of Object.keys(HAVE)) if (!rows.some((r) => r.status === 'have' && r.kind !== 'theme' && r.shadcn === name)) throw new Error(`scripts/parity-have.mts holds "${name}", which names.json does not mark have`)
@@ -112,7 +117,7 @@ const fitted = (node: Node, p: Fit): Node => {
 }
 const partNode = (registry: ReturnType<typeof createRegistry>, id: string, p: Part): Node => {
   if ('block' in p) return fitted(inserted(registry, id, p), p)
-  if ('text' in p) return fitted({ id, kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: p.text }] }, style: css({ size: p.size ?? 14, ...(p.muted ? { color: 'muted' } : {}), ...(p.destructive ? { color: { style: 'shadcn-destructive' } } : {}), ...(p.bold ? { weight: 600 } : {}) }) } as Node, p)
+  if ('text' in p) return fitted({ id, kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: p.text }] }, style: css({ size: p.size ?? 14, ...(p.muted ? { color: 'muted' } : {}), ...(p.destructive ? { color: { style: 'shadcn-destructive' } } : {}), ...(p.bold ? { weight: 600 } : {}), ...(p.line ? { lineHeight: p.line / (p.size ?? 14) } : {}) }) } as Node, p)
   return fitted({
     id,
     kind: p.group,
@@ -178,6 +183,6 @@ const blocksOf = (p: Part): string[] => ('block' in p ? [p.block] : 'group' in p
 const drawn = new Map([...frames].map(([name, group]) => [name, ['new-york', ...(blocksOf(group).some((id) => !NOT_YET.includes(id)) ? ['nova', 'rhea'] : [])]]))
 await cp(join(REPO, 'THIRD_PARTY_NOTICES'), join(dist, 'THIRD_PARTY_NOTICES.txt'))
 const guides = new Map([...kitBlocks].filter(([, b]) => b.guide).map(([id, b]) => [id, b.guide!]))
-const done = await writeDocs({ dist, names, order: loadOrder(REPO), looks: ui.looks ?? [], frameOf, nearest, opened, heights, wide, drawn, guides, firstPreview })
+const done = await writeDocs({ dist, names, order: loadOrder(REPO), looks: ui.looks ?? [], frameOf, nearest, opened, tall, heights, wide, drawn, guides, firstPreview })
 console.log(`${done.pages} pages, ${done.cells} cells, ${frames.size} frames in ${STYLES.length} styles (${frameOf.size} cells show one), source ${names.source.slice(0, 8)}`)
 console.log(`serve it:  cd "${dist}" && python3 -m http.server 8765 --bind 127.0.0.1`)

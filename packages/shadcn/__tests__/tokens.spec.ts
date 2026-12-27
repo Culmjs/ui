@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import ui from '../src/index.ts'
 import { BLUE_500 } from '../src/blocks/icon-shape.ts'
-import { DESTRUCTIVE_TINT, OVERLAY, palette, SONNER_DESCRIPTION, SONNER_SHADOW, TRANSPARENT } from '../src/palette.ts'
+import { CHART_AXIS, CHART_GREY, DESTRUCTIVE_TINT, OVERLAY, palette, SONNER_DESCRIPTION, SHIKI, SONNER_SHADOW, TRANSPARENT } from '../src/palette.ts'
 
 type Block = NonNullable<typeof ui.blocks>[number]
 
@@ -17,7 +17,7 @@ const problems = (blocks: Block[]): string[] => {
   // `text-white` is Tailwind's #fff, not a theme variable
   // #fffffff9: the unchecked switch thumb, 250,250,250 over shadcn's dark track and white over the light one (blocks/tick.ts)
   // BLUE_500: New York's pressed toggle icon, Tailwind's blue-500 (the palette has no blue token)
-  const allowed = new Set<string>(['#ffffff', '#fffffff9', '#000000', '#0000001a', BLUE_500, TRANSPARENT, OVERLAY, SONNER_SHADOW, SONNER_DESCRIPTION.light, SONNER_DESCRIPTION.dark, ...Object.values(DESTRUCTIVE_TINT).flatMap(t => [t.light, t.dark])])
+  const allowed = new Set<string>(['#ffffff', '#fffffff9', '#000000', '#0000001a', BLUE_500, CHART_AXIS, CHART_GREY, TRANSPARENT, OVERLAY, SONNER_SHADOW, SONNER_DESCRIPTION.light, SONNER_DESCRIPTION.dark, ...Object.values(SHIKI).flat(), ...Object.values(DESTRUCTIVE_TINT).flatMap(t => [t.light, t.dark])])
   const styles = new Set([...palette.colors!, ...palette.shadows!].map(x => x.id))
   return blocks.flatMap(b =>
     parts(b).flatMap(p => {

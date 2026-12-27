@@ -57,7 +57,12 @@ const px = (n: number) => ({ n, unit: 'px' as const })
 /** the right padding of every item of the fixed-width menu: room for the longest shortcut, so one padding (and one rule) serves them all */
 const SHORTCUT_PAD = 44
 const pct = (n: number) => ({ n, unit: '%' as const })
-export function dropdownMenuKit(style: StyleName): BlockDef {
+export type MenuRow = Row
+export type MenuParts = { panel: (rows: Row[], base: Decl, open: Decl, main: boolean, states: StateDecl[], o?: { id?: string; group?: string; width?: number; closes?: boolean }) => Node; at: ReturnType<typeof anchoredPlace>; id: (p: string, key?: string) => string }
+/** What shadcn.ai.model-selector and .prompt-input draw their menus from: a menu's panel on core's anchored layer (with its own panel id, radio group and width), placed under its trigger as the dropdown menu's is. */
+export const menuParts = (style: StyleName): MenuParts => build(style).parts
+export const dropdownMenuKit = (style: StyleName): BlockDef => build(style).block
+function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
   const v = menuValues[style]
   const { styleOf } = buttonKit(style)
   // a row's parts are named by the row's words (`tprofile`, `kprofile`), so changing one row never renumbers another; 1 to 20 letters and digits
@@ -65,15 +70,15 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
   const body = { size: 14, lineHeight: 20 / 14 }
   /** a row's height: the line and the padding, at least the style's minimum (the item's button, in the flow, gives the row its height) */
   const rowH = Math.max(v.item.minH, 20 + 2 * v.item.py)
-  const stateOf = (r: Row & { t: 'check' | 'radio' }) => (r.t === 'check' ? id('c', r.text) : 'position')
+  const stateOf = (r: Row & { t: 'check' | 'radio' }, group = 'position') => (r.t === 'check' ? id('c', r.text) : group)
   /** the indicator of a check or radio item: a 16 px check (nova and rhea draw a check for both), or new-york's 8 px dot for a radio, 8 px in from the item's edge. Shown by the state of its item: hidden in base. */
-  const indicator = (row: Row & { t: 'check' | 'radio' }): Node => {
+  const indicator = (row: Row & { t: 'check' | 'radio' }, group = 'position'): Node => {
     const dot = style === 'new-york' && row.t === 'radio'
     const size = dot ? 8 : 16
     // new-york: a 14 px box at left-2 holds the icon centred; the others hang the icon 8 px from the right edge
     const x = v.check.side === 'left' ? { left: px(v.check.offset + (14 - size) / 2) } : { right: px(v.check.offset) }
     const common = { hidden: true, position: 'absolute' as const, inset: { ...x, top: pct(50) }, margin: [-size / 2, 0, 0, 0] as [number, number, number, number] }
-    const when = [{ state: stateOf(row), is: row.t === 'check' ? 'on' : id('', row.text), decl: { hidden: false } }]
+    const when = [{ state: stateOf(row, group), is: row.t === 'check' ? 'on' : id('', row.text), decl: { hidden: false } }]
     return dot
       ? { id: id('x', row.text), kind: 'column', name: 'Indicator', slot: {}, style: { base: { ...common, width: px(size), height: px(size), radius: size / 2, bg: c('popover-foreground') }, when } }
       : { id: id('x', row.text), kind: 'icon', name: 'Indicator', slot: {}, props: { name: 'check' }, style: { base: { ...common, size, width: px(size) }, when } }
@@ -85,11 +90,11 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
   const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
   const darkOf = (shadow: any[]) => (rg.dark ? { dark: { shadow: [{ ...ring, color: rg.dark }, ...shadow] } } : {})
   /** a menu panel: an anchored popover layer. `states` are the on-off and choice states of its check and radio items. */
-  const panel = (rows: Row[], base: Decl, open: Decl, main: boolean, states: StateDecl[]): Node => {
+  const panel = (rows: Row[], base: Decl, open: Decl, main: boolean, states: StateDecl[], o: { id?: string; group?: string; width?: number; closes?: boolean } = {}): Node => {
     const lg = !main || v.shadow === 'lg'
     const shadow = shadowOf(lg ? 'lg' : 'md')
     return {
-      id: main ? 'panel' : 'subpanel',
+      id: o.id ?? (main ? 'panel' : 'subpanel'),
       kind: 'column',
       name: main ? 'Content' : 'Submenu',
       slot: {},
@@ -98,7 +103,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
       style: {
         base: {
           ...base,
-          width: main ? px(v.width) : 'fit',
+          width: main ? px(o.width ?? v.width) : 'fit',
           ...(main ? {} : { minWidth: px(96) }),
           padding: 4,
           radius: v.radius,
@@ -110,10 +115,10 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
         ...(v.edge === 'ring' ? darkOf(shadow) : {}),
         open,
       },
-      children: rows.map((r, i) => row(r, rows[i + 1], main)),
+      children: rows.map((r, i) => row(r, rows[i + 1], main, o.id ?? 'panel', o.group ?? 'position', o.closes ?? style === 'new-york')),
     }
   }
-  const row = (r: Row, next: Row | undefined, main: boolean): Node => {
+  const row = (r: Row, next: Row | undefined, main: boolean, pid = 'panel', group = 'position', closes = style === 'new-york'): Node => {
     switch (r.t) {
       case 'label':
         return { id: id('lab', (r as { text: string }).text), kind: 'text', name: 'Label', slot: {}, props: { level: 'p', runs: [{ text: r.text }] }, style: { base: { margin: 0, padding: [v.label.py, v.label.px, v.label.py, v.label.px], size: v.label.size, lineHeight: v.label.line / v.label.size, weight: v.label.weight, ...(v.label.muted ? { color: c('muted-foreground') } : {}) } } }
@@ -121,17 +126,17 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
         return { id: id('sep', next && 'text' in next ? next.text : 'end'), kind: 'column', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, -4, 4, -4], bg: v.separator.alpha === 1 ? c('border') : { style: 'shadcn-border', alpha: v.separator.alpha } } } }
       case 'item':
         return itemRow(id('i', r.text), r.text, r.disabled, [
-          hit(id('t', r.text), r.text, { command: 'hide-popover', opens: 'panel' }, [0, main ? SHORTCUT_PAD : v.item.px, 0, v.item.px], r.disabled),
+          hit(id('t', r.text), r.text, { command: 'hide-popover', opens: pid }, [0, main ? SHORTCUT_PAD : v.item.px, 0, v.item.px], r.disabled),
           ...(r.shortcut ? [shortcut(id('k', r.text), r.shortcut)] : []),
         ])
       case 'check':
       case 'radio': {
         const pad = (v.check.side === 'left' ? [0, v.item.px, 0, v.check.pad] : [0, v.check.pad, 0, v.item.px]) as [number, number, number, number]
         const off = r.t === 'check' && r.disabled
-        const act: TriggerDo = r.t === 'check' ? { step: stateOf(r), by: 1 as const, over: ['off', 'on'] } : { set: 'position', to: id('', r.text) }
+        const act: TriggerDo = r.t === 'check' ? { step: stateOf(r), by: 1 as const, over: ['off', 'on'] } : { set: group, to: id('', r.text) }
         return itemRow(id('i', r.text), r.text, off, [
-          indicator(r),
-          hit(id('t', r.text), r.text, style === 'new-york' ? { command: 'hide-popover', opens: 'panel' } : {}, pad, off, off ? undefined : [{ on: 'click', do: act }]),
+          indicator(r, group),
+          hit(id('t', r.text), r.text, closes ? { command: 'hide-popover', opens: pid } : {}, pad, off, off ? undefined : [{ on: 'click', do: act }]),
         ])
       }
       case 'sub': {
@@ -174,7 +179,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
     }
   }
   const t = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
-  return {
+  const block: BlockDef = {
     id: 'shadcn.dropdown-menu',
     version: 1,
     name: 'Dropdown menu',
@@ -186,6 +191,7 @@ export function dropdownMenuKit(style: StyleName): BlockDef {
       t('label', 'Trigger label', 'trigger.props.label'),
     ],
   }
+  return { block, parts: { panel, at: anchoredPlace('bottom', 'start', 4), id } }
 }
 
 export const dropdownMenuBlock: BlockDef = dropdownMenuKit('new-york')

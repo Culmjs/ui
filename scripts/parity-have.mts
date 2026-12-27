@@ -6,7 +6,7 @@ type Value = string | number | boolean | { url: string }
 /** How a part sits in its parent, as the source's classes say: a width (px, or the parent's), a cap on it, flex-1, an own margin. A block's own settings never change; this is the arrangement's. */
 export type Fit = { width?: number | 'fill' | `${number}%`; maxWidth?: number; grow?: boolean; margin?: [number, number, number, number] }
 export type Block = Fit & { block: string; look: string; set?: Record<string, Value>; options?: [string, string][] }
-export type Text = Fit & { text: string; level?: string; muted?: boolean; destructive?: boolean; bold?: boolean; size?: number }
+export type Text = Fit & { text: string; level?: string; muted?: boolean; destructive?: boolean; bold?: boolean; size?: number; line?: number }
 export type Group = Fit & { group: 'row' | 'column'; parts: Part[]; gap?: number; height?: number; align?: 'start' | 'center' | 'end' | 'stretch' }
 export type Part = Block | Text | Group
 
@@ -41,6 +41,15 @@ const fieldGroup = (parts: Part[], fit: Omit<Partial<Group>, 'group' | 'parts' |
 const description = (text: string, look = 'description') => b('shadcn.field-text', look, { text })
 const control = (set: Record<string, Value>) => b('shadcn.input', 'default', set)
 
+// The AI demos that are a thread, drawn as they load (every demo but tool-sheet starts on its finished transcript): `flex max-w-sm flex-col gap-4 text-sm` of the question (a muted bubble at the end), the answer (the element, `gap-4` from its words) and the demo's Replay button, which does nothing here.
+const user = (text: string): Block => b('shadcn.bubble', 'default', { text, variant: 'muted', align: 'end' })
+const said = (text: string): Text => t(text, { line: 20 })
+const thread = (...parts: Part[]): Group => ({ group: 'column', gap: 16, maxWidth: 384, parts })
+const replay: Group = { group: 'row', parts: [b('shadcn.button', 'default', { variant: 'outline', size: 'sm', label: 'Replay' })] }
+const turn = (question: string, element: Block, answer: string): Group => thread(user(question), col(16, [element, said(answer)]), replay)
+const el = (name: string, look: string, set: Record<string, Value> = {}): Block => b(`shadcn.ai.${name}`, look, set)
+const tool = (look: string, title: string, output?: string): Block => el('tool', look, { title, ...(look === 'ran' || look === 'failed' ? { rowName: title, output: output! } : {}) })
+
 /** Keyed by the example's name in names.json. */
 export const HAVE: Record<string, Group> = {
   // the sidebar: the docs' demo, and the screens that are built (sidebar-01, -03, -07; the other 13 wait for the pilot's review)
@@ -59,6 +68,17 @@ export const HAVE: Record<string, Group> = {
   'sidebar-16': one('shadcn.sidebar-16', 'default'),
   'sidebar-03': one('shadcn.sidebar-03', 'default'),
   'sidebar-07': one('shadcn.sidebar-07', 'default'),
+  // AI Elements: one Trace with `gap-2` is the element's blocks 8 px apart
+  'tool-states': col(8, [tool('ran', 'Ran git status --short', ' M app/api/chat/route.ts\n M components/chat.tsx'), tool('failed', 'Failed to run pnpm dev', 'Command timed out after 120 seconds.'), tool('denied', 'Denied rm -rf dist'), tool('running', 'Running pnpm test')], { maxWidth: 384 }),
+  'checkpoint-demo': thread(user('Rename the button component to action.'), said('Renamed Button to Action in components/ui/button.tsx.'), el('checkpoint', 'checkpoint'), user('Update the docs to match.'), said('Updated the Button page to say Action.')),
+  'plan-demo': turn('Migrate the dialog components to Base UI.', el('plan', 'done'), 'Migrated Dialog and AlertDialog. The type checker passes.'),
+  'task-demo': turn('Add Open Graph metadata to the home page.', el('task', 'task'), 'Added Open Graph defaults to app/layout.tsx and a title, description and image for the home page in app/page.tsx.'),
+  'queue-demo': turn('Add dark mode to the settings page.', el('queue', 'completed'), 'Dark mode is in. The toggle is under Settings, Appearance.'),
+  'chain-of-thought-demo': turn('Why is the checkout deploy so slow?', el('chain-of-thought', 'collapsed'), 'Image optimization takes almost four minutes because its cache key includes the commit hash. Key it on the image directory instead.'),
+  'terminal-demo': turn('Run the checks, then build the app.', el('terminal', 'runs'), 'Lint and tests pass, and the build compiled both routes.'),
+  'stack-trace-demo': turn('Reset the database and seed it.', el('stack-trace', 'reset'), 'The migrations ran, but the seed failed in seedUsers. One fixture has no profile, so profile.email is undefined.'),
+  'test-results-demo': turn('Run the checkout tests.', el('test-results', 'run'), 'One test failed. The payment client does not retry a declined card, so the second charge attempt never happens.'),
+  'subagent-demo': turn('Why does image optimization rerun on every deploy?', el('subagent', 'run'), 'Image optimization reruns because its cache is keyed on the commit SHA, which changes on every deploy. Key the cache on a hash of public/images instead, and unchanged images will be skipped.'),
   // screens (blocks of shadcn's /blocks): the whole screen, as the block draws it
   'login-01': one('shadcn.login-01', 'default'),
   'login-02': one('shadcn.login-02', 'default'),
@@ -81,6 +101,40 @@ export const HAVE: Record<string, Group> = {
   'carousel-size': one('shadcn.carousel', 'size'),
   'carousel-spacing': one('shadcn.carousel', 'spacing'),
   'carousel-orientation': one('shadcn.carousel', 'vertical'),
+  // the chart demos built so far (round 3): one block each, New York only; the pies, radar and radial are partial rows (no hover tooltip) and show their nearest block
+  'chart-area-default': one('shadcn.chart-area-default', 'default'),
+  'chart-bar-default': one('shadcn.chart-bar-default', 'default'),
+  'chart-bar-label': one('shadcn.chart-bar-label', 'default'),
+  'chart-bar-multiple': one('shadcn.chart-bar-multiple', 'default'),
+  'chart-line-default': one('shadcn.chart-line-default', 'default'),
+  'chart-line-dots': one('shadcn.chart-line-dots', 'default'),
+  'chart-line-label': one('shadcn.chart-line-label', 'default'),
+  'chart-tooltip-default': one('shadcn.chart-tooltip-default', 'default'),
+  'chart-tooltip-indicator-line': one('shadcn.chart-tooltip-indicator-line', 'default'),
+  'chart-tooltip-indicator-none': one('shadcn.chart-tooltip-indicator-none', 'default'),
+  'chart-tooltip-label-none': one('shadcn.chart-tooltip-label-none', 'default'),
+  'chart-tooltip-label-custom': one('shadcn.chart-tooltip-label-custom', 'default'),
+  'chart-tooltip-label-formatter': one('shadcn.chart-tooltip-label-formatter', 'default'),
+  'chart-area-icons': one('shadcn.chart-area-icons', 'default'),
+  'chart-line-dots-custom': one('shadcn.chart-line-dots-custom', 'default'),
+  'chart-tooltip-advanced': one('shadcn.chart-tooltip-advanced', 'default'),
+  'chart-tooltip-formatter': one('shadcn.chart-tooltip-formatter', 'default'),
+  'chart-tooltip-icons': one('shadcn.chart-tooltip-icons', 'default'),
+  'chart-area-axes': one('shadcn.chart-area-axes', 'default'),
+  'chart-bar-active': one('shadcn.chart-bar-active', 'default'),
+  'chart-bar-negative': one('shadcn.chart-bar-negative', 'default'),
+  'chart-line-dots-colors': one('shadcn.chart-line-dots-colors', 'default'),
+  'chart-area-gradient': one('shadcn.chart-area-gradient', 'default'),
+  'chart-area-legend': one('shadcn.chart-area-legend', 'default'),
+  'chart-area-linear': one('shadcn.chart-area-linear', 'default'),
+  'chart-area-stacked-expand': one('shadcn.chart-area-stacked-expand', 'default'),
+  'chart-area-stacked': one('shadcn.chart-area-stacked', 'default'),
+  'chart-area-step': one('shadcn.chart-area-step', 'default'),
+  'chart-bar-stacked': one('shadcn.chart-bar-stacked', 'default'),
+  'chart-line-label-custom': one('shadcn.chart-line-label-custom', 'default'),
+  'chart-line-linear': one('shadcn.chart-line-linear', 'default'),
+  'chart-line-multiple': one('shadcn.chart-line-multiple', 'default'),
+  'chart-line-step': one('shadcn.chart-line-step', 'default'),
   'sonner-demo': one('shadcn.sonner', 'default', { label: 'Show Toast', title: 'Event has been created', description: 'Sunday, December 03, 2023 at 9:00 AM', actionLabel: 'Undo' }),
   'sonner-description': one('shadcn.sonner', 'default', { label: 'Show Toast', title: 'Event has been created', description: 'Monday, January 3rd at 6:00pm', showAction: '' }),
   'sonner-position': rowOf(...[['top-left', 'Top Left'], ['top-center', 'Top Center'], ['top-right', 'Top Right'], ['bottom-left', 'Bottom Left'], ['bottom-center', 'Bottom Center'], ['bottom-right', 'Bottom Right']].map(([position, label]) => b('shadcn.sonner', 'default', { position, label, title: 'Event has been created', showDescription: '', showAction: '' }))),
@@ -200,6 +254,33 @@ export const HAVE: Record<string, Group> = {
   'code-block-size': colOf(b('shadcn.code-block', 'default'), b('shadcn.code-block', 'small')),
   'code-block-destructive': one('shadcn.code-block', 'destructive'),
   'questionnaire-animated': one('shadcn.questionnaire', 'animated'),
+  'message-pattern': { group: 'column', parts: [b('shadcn.ai.chat', 'exchange')], maxWidth: 448 },
+  message: { group: 'column', parts: [b('shadcn.ai.chat', 'exchange')], maxWidth: 448 },
+  'test-results-suites': one('shadcn.ai.test-results', 'suites'),
+  'subagent-running': one('shadcn.ai.subagent', 'running'),
+  'subagent-details': one('shadcn.ai.subagent', 'details'),
+  'model-selector': one('shadcn.ai.model-selector', 'selector'),
+  'prompt-input': one('shadcn.ai.prompt-input', 'prompt'),
+  'model-selector-demo': one('shadcn.ai.model-selector', 'selector'),
+  'prompt-input-demo': one('shadcn.ai.prompt-input', 'prompt'),
+  'context-demo': one('shadcn.ai.context', 'context'),
+  'chain-of-thought': turn('Why is the checkout deploy so slow?', el('chain-of-thought', 'collapsed'), 'Image optimization takes almost four minutes because its cache key includes the commit hash. Key it on the image directory instead.'),
+  checkpoint: thread(user('Rename the button component to action.'), said('Renamed Button to Action in components/ui/button.tsx.'), el('checkpoint', 'checkpoint'), user('Update the docs to match.'), said('Updated the Button page to say Action.')),
+  plan: turn('Migrate the dialog components to Base UI.', el('plan', 'done'), 'Migrated Dialog and AlertDialog. The type checker passes.'),
+  queue: turn('Add dark mode to the settings page.', el('queue', 'completed'), 'Dark mode is in. The toggle is under Settings, Appearance.'),
+  'stack-trace': turn('Reset the database and seed it.', el('stack-trace', 'reset'), 'The migrations ran, but the seed failed in seedUsers. One fixture has no profile, so profile.email is undefined.'),
+  subagent: turn('Why does image optimization rerun on every deploy?', el('subagent', 'run'), 'Image optimization reruns because its cache is keyed on the commit SHA, which changes on every deploy. Key the cache on a hash of public/images instead, and unchanged images will be skipped.'),
+  task: turn('Add Open Graph metadata to the home page.', el('task', 'task'), 'Added Open Graph defaults to app/layout.tsx and a title, description and image for the home page in app/page.tsx.'),
+  terminal: turn('Run the checks, then build the app.', el('terminal', 'runs'), 'Lint and tests pass, and the build compiled both routes.'),
+  'test-results': turn('Run the checkout tests.', el('test-results', 'run'), 'One test failed. The payment client does not retry a declined card, so the second charge attempt never happens.'),
+  context: one('shadcn.ai.context', 'context'),
+  'file-tree-demo': one('shadcn.ai.file-tree', 'open'),
+  'file-tree': one('shadcn.ai.file-tree', 'open'),
+  'plan-description': one('shadcn.ai.plan', 'in-progress'),
+  'queue-descriptions': one('shadcn.ai.queue', 'backlog'),
+  'terminal-error': one('shadcn.ai.terminal', 'failed'),
+  'stack-trace-frames': one('shadcn.ai.stack-trace', 'invoice'),
+  'reasoning-duration': one('shadcn.ai.reasoning', 'duration', { title: 'Thought', duration: '12s' }),
   'trace-static': one('shadcn.trace', 'line'),
   'trace-status': colOf(...['none', 'running', 'error', 'pending'].map((status) => b('shadcn.trace', 'line', { status }))),
   'trace-description': one('shadcn.trace', 'with-description'),

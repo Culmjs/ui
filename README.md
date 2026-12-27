@@ -17,7 +17,7 @@ What beta.9 cannot draw is a named gap in `SOURCE.md`, and the block that has it
 
 ## Develop
 
-Core, surface and tools are pinned to `0.0.1-beta.9`. Node 22.18 or later, and Chrome for the browser tests.
+Core, surface and tools are pinned to `0.0.1-beta.10`. Node 22.18 or later, and Chrome for the browser tests.
 
 ```
 npm install

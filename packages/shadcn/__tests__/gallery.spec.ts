@@ -42,7 +42,7 @@ test('gallery: every block has a page, every composition a labelled cell, the si
     assert.ok(existsSync(join(site, '.culm-gallery')), 'the marker that lets a later run replace this folder')
     // one page per block, each linked from home
     for (const b of ui.blocks ?? []) {
-      const short = b.id.replace('shadcn.', '')
+      const short = b.id.replace('shadcn.', '').replace(/\./g, '-') // a page slug has no dot: shadcn.ai.tool is ai-tool
       assert.ok(pages.includes(`${short}.json`), `a page for ${b.id}`)
       assert.ok(home.includes(`"page":"/${short}"`), `home links ${b.id}`)
     }

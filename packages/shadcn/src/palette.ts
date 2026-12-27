@@ -53,6 +53,9 @@ export const TRANSPARENT: Hex = '#00000000'
 /** shadcn's `bg-black/50`, the overlay of a dialog, as a literal like TRANSPARENT and not a palette slot (the palette is at core's cap of 32). It is the dialog's `backdrop` (core beta.10 paints and fades the browser's `::backdrop` with it, over the whole screen), exactly `#00000080`: the browser's own `rgba(0,0,0,.1)` dim is replaced by it, not stacked under it (it was `#00000071` while the overlay was a node over that dim, task 10). */
 export const OVERLAY: Hex = '#00000080'
 
+/** shiki's github-light and github-dark, the colours of shadcn's highlighted code, as [light, dark]: keyword, plain, variable, function. Literals on a code text's runs (no Look sets them on shadcn's page either). */
+export const SHIKI: Record<'keyword' | 'plain' | 'variable' | 'function' | 'string', [Hex, Hex]> = { keyword: ['#d73a49', '#f97583'], plain: ['#24292e', '#e1e4e8'], variable: ['#005cc5', '#79b8ff'], function: ['#6f42c1', '#b392f0'], string: ['#032f62', '#9ecbff'] }
+
 export const NAME = (k: string) => {
   const s = k === 'sidebar-primary-fg' ? 'sidebar primary foreground' : k.replace(/-/g, ' ')
   return `${s[0].toUpperCase()}${s.slice(1)}`
@@ -73,3 +76,7 @@ export const palette: PluginStyles = {
 /** sonner 2.0.7's own literals (shadcn's Toaster does not override them): the toast's `box-shadow: 0 4px 12px rgba(0,0,0,.1)` and its description, `#3f3f3f` in light and `#e8e8e8` in dark. Literals like OVERLAY, not palette slots (the palette is at core's cap of 32). */
 export const SONNER_SHADOW: Hex = '#0000001a'
 export const SONNER_DESCRIPTION: { light: Hex; dark: Hex } = { light: '#3f3f3f', dark: '#e8e8e8' }
+
+/** The charts pilot's colours (task-w3-charts-pilot.md), literals like OVERLAY and not palette slots (the palette is at core's cap of 32): the site's chart-1..5 read live (a blue ramp, the same in light and dark: oklch(0.809 0.105 251.813), (0.623 0.214 259.815), (0.546 0.245 262.881), (0.488 0.243 264.376), (0.424 0.199 265.638)), the `#666` recharts leaves on an axis label (ui/chart.tsx's selector finds no text in recharts 3, so the site shows #666 in both schemes) and the `#808080` of a radar's labels. When the palette holds chart-1..5 (SOURCE.md gap theme-chart-sidebar) the first goes and blocks read `c('chart-1')`. */
+export const CHART_AXIS: Hex = '#666666'
+export const CHART_GREY: Hex = '#808080'

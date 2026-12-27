@@ -81,5 +81,5 @@ test('a collapsible that shows its content closed is over the gate (sensitivity)
 })
 
 test.todo('gap dark-after-state: the ghost trigger in dark shows no hover change (dark:hover:bg-accent/50), via shadcn.button: 972 px over at 1280, 834 and 390 px')
-test.todo('gap outline-none: the trigger draws the browser\'s focus outline over its ring (a node has no outline decl), via shadcn.button; the cells above are measured with the outline removed on both pages')
+test.todo('gap outline-none: the trigger draws the browser\'s focus outline over its ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected)), via shadcn.button; the cells above are measured with the outline removed on both pages')
 test.todo('gap collapsible-chevron-hover: the chevrons are a shape (no hover layer, no currentColor paint): on a light hover the button turns accent-foreground and the chevrons keep foreground: 40 px over at 1280, 834 and 390 px')

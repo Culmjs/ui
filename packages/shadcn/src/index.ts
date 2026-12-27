@@ -4,7 +4,7 @@ import { alertBlock, alertKit } from './blocks/alert.ts'
 import { aspectRatioBlock, aspectRatioKit } from './blocks/aspect-ratio.ts'
 import { emptyBlock, emptyKit } from './blocks/empty.ts'
 import { avatarBlock, avatarGroupBlock, avatarKit } from './blocks/avatar.ts'
-import { badge, badgeKit } from './blocks/badge.ts'
+import { badge, badgeKit, badgeSettingFns } from './blocks/badge.ts'
 import { bubbleBlock, bubbleKit } from './blocks/bubble.ts'
 import { attachmentBlock, attachmentKit } from './blocks/attachment.ts'
 import { attachmentGroupBlock, attachmentGroupKit } from './blocks/attachment-group.ts'
@@ -20,9 +20,12 @@ import { buttonGroup, buttonGroupKit } from './blocks/button-group.ts'
 import { cardBlock, cardKit } from './blocks/card.ts'
 import { carousel, carouselKit } from './blocks/carousel.ts'
 import { alertDialog, alertDialogKit } from './blocks/alert-dialog.ts'
+import { chartBlocks, chartSettingFns } from './blocks/chart.ts'
+import { chartAllows } from './blocks/chart-allows.ts'
 import { collapsible, collapsibleKit } from './blocks/collapsible.ts'
 import { dialog, dialogKit } from './blocks/dialog.ts'
 import { drawer, drawerKit } from './blocks/drawer.ts'
+import { sheet, sheetKit } from './blocks/sheet.ts'
 import { menubar, menubarKit } from './blocks/menubar.ts'
 import { navigationMenu, navigationMenuKit } from './blocks/navigation-menu.ts'
 import { checkboxBlock, checkboxKit } from './blocks/checkbox.ts'
@@ -64,6 +67,26 @@ import { groupSettingFns, toggleGroup, toggleGroupKit } from './blocks/toggle-gr
 import { sonner, sonnerKit } from './blocks/sonner.ts'
 import { toast, toastKit } from './blocks/toast.ts'
 import { traceBlock, traceKit } from './blocks/trace.ts'
+import { checkpointBlock, checkpointKit } from './blocks/ai-checkpoint.ts'
+import { stackTraceBlock, stackTraceKit } from './blocks/ai-stack-trace.ts'
+import { chatBlock, chatKit } from './blocks/ai-chat.ts'
+import { promptInputBlock, promptInputKit } from './blocks/ai-prompt-input.ts'
+import { modelSelectorBlock, modelSelectorKit } from './blocks/ai-model-selector.ts'
+import { subagentBlock, subagentKit } from './blocks/ai-subagent.ts'
+import { testResultsBlock, testResultsKit } from './blocks/ai-test-results.ts'
+import { terminalBlock, terminalKit } from './blocks/ai-terminal.ts'
+import { chainOfThoughtBlock, chainOfThoughtKit } from './blocks/ai-chain-of-thought.ts'
+import { queueBlock, queueKit } from './blocks/ai-queue.ts'
+import { taskBlock, taskKit } from './blocks/ai-task.ts'
+import { planBlock, planKit } from './blocks/ai-plan.ts'
+import { confirmationBlock, confirmationKit } from './blocks/ai-confirmation.ts'
+import { reasoningBlock, reasoningKit } from './blocks/ai-reasoning.ts'
+import { sourcesBlock, sourcesKit } from './blocks/ai-sources.ts'
+import { suggestionBlock, suggestionKit } from './blocks/ai-suggestion.ts'
+import { toolBlock, toolKit } from './blocks/ai-tool.ts'
+import { fileTreeBlock, fileTreeKit } from './blocks/ai-file-tree.ts'
+import { contextBlock, contextKit } from './blocks/ai-context.ts'
+import { inlineCitationBlock, inlineCitationKit } from './blocks/ai-inline-citation.ts'
 import { typography, typographyKit } from './blocks/typography.ts'
 import type { StyleName } from './styles/index.ts'
 import { palette } from './palette.ts'
@@ -72,7 +95,7 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, checkboxBlock, collapsible, dialog, drawer, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york')]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -93,6 +116,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.button-group': buttonGroupKit(style).block,
         'shadcn.card': cardKit(style),
         'shadcn.drawer': drawerKit(style),
+        'shadcn.sheet': sheetKit(style),
         'shadcn.collapsible': collapsibleKit(style),
         'shadcn.empty': emptyKit(style),
         'shadcn.carousel': carouselKit(style),
@@ -156,21 +180,47 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.toggle-group': toggleGroupKit(style),
       }
 
+/** The AI elements (shadcn.ai.*) in a style: compositions of converted blocks (trace, marker, item, button, code-block), so they take the style from those kits and have no table or reference page of their own per style. Not CONVERTED, and not NOT_YET: they differ per style. */
+const composedIn = (style: StyleName): Record<string, BlockDef> => ({
+  'shadcn.ai.checkpoint': checkpointKit(style),
+  'shadcn.ai.confirmation': confirmationKit(style),
+  'shadcn.ai.reasoning': reasoningKit(style),
+  'shadcn.ai.sources': sourcesKit(style),
+  'shadcn.ai.suggestion': suggestionKit(style),
+  'shadcn.ai.tool': toolKit(style),
+  'shadcn.ai.file-tree': fileTreeKit(style),
+  'shadcn.ai.context': contextKit(style),
+  'shadcn.ai.inline-citation': inlineCitationKit(style),
+  'shadcn.ai.plan': planKit(style),
+  'shadcn.ai.task': taskKit(style),
+  'shadcn.ai.queue': queueKit(style),
+  'shadcn.ai.chain-of-thought': chainOfThoughtKit(style),
+  'shadcn.ai.terminal': terminalKit(style),
+  'shadcn.ai.stack-trace': stackTraceKit(style),
+  'shadcn.ai.test-results': testResultsKit(style),
+  'shadcn.ai.subagent': subagentKit(style),
+  'shadcn.ai.model-selector': modelSelectorKit(style),
+  'shadcn.ai.prompt-input': promptInputKit(style),
+  'shadcn.ai.chat': chatKit(style),
+})
+/** The ids of `composedIn`. */
+export const COMPOSED: readonly string[] = Object.keys(composedIn('nova'))
+
 /** The blocks converted to style tables (src/styles/): each is built per style, and has a reference page, an exact spec and a digest in every style but New York (`__tests__/styles.spec.ts` checks the files). */
 export const CONVERTED: readonly string[] = Object.keys(inStyle('nova'))
 /** The blocks still the New York ones in every style, so the fan-out can see what is left. */
-export const NOT_YET: readonly string[] = BLOCKS.map((b) => b.id).filter((id) => !CONVERTED.includes(id))
+export const NOT_YET: readonly string[] = BLOCKS.map((b) => b.id).filter((id) => !CONVERTED.includes(id) && !COMPOSED.includes(id))
 
 /** The Culm UI kit in one shadcn style: components as blocks. Data only, no functions. A site registers one style; block ids stay `shadcn.<name>`. */
 export function makePlugin(style: StyleName = 'new-york'): Plugin {
-  const own = inStyle(style)
+  const own = { ...inStyle(style), ...composedIn(style) }
   return {
     name: '@culmjs/ui-shadcn',
     version: 1,
     api: [2],
     runs: ['load', 'edit', 'build'],
     trust: 'declarative',
-    settingFns: { ...toggleSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style) },
+    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns() },
     styles: palette,
     looks,
     allow: [
@@ -227,6 +277,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.toggle-group', 'i1', 'i2', 'i3'),
       // the dialog's trigger is shadcn's outline button, 36 px. The closed dialog's other buttons (Cancel, Save changes, Close, Continue: 36 px) are not drawn, so check never reads them and they have no entry; the close X is a 16 px square, under the 24 px floor (gap tap-floor)
       { rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' },
+      // the sheet's trigger is the outline button, 36 px (the footer's buttons and the close X are in the closed sheet, never read)
+      { rule: 'tap-target', block: 'shadcn.sheet', part: 'trigger' },
       // the drawer's trigger is the outline button, 36 px (the stepper's 32 px buttons and the footer's are in the closed drawer, never read)
       { rule: 'tap-target', block: 'shadcn.drawer', part: 'trigger' },
       // the drawer demo's bar chart is painted #000000 in both schemes: shadcn's own `hsl(var(--foreground))` is invalid over the v4 oklch variables, so its page draws it black (the drawer's exact spec compares both schemes)
@@ -306,8 +358,39 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // the code block's floating actions lie over its content; the trace's trigger and link, and the questionnaire's choice button, are transparent hit areas over their row (shadcn's `absolute inset-0` button and link), so they overlap what they cover and the choice is as wide as its parent
       ...allowParts('overlap', 'shadcn.code-block', 'actions', 'content'),
       ...allowParts('overlap', 'shadcn.trace', 'chevron', 'icon', 'line', 'link', 'title', 'trigger'),
-      ...[1, 2, 3].flatMap((k) => allowParts('overlap', 'shadcn.questionnaire', `c1${k}b`, `c1${k}i`, `c1${k}l`)),
+      // the checked layer's fill is muted and check reads it though it is invisible until picked: the description on it is shadcn's own pair (4.3:1)
+      ...[1, 2, 3].flatMap((k) => allowParts('contrast', 'shadcn.questionnaire', `c1${k}d2`)),
+      ...[1, 2, 3].flatMap((k) => allowParts('overlap', 'shadcn.questionnaire', `c1${k}b`, `c1${k}i`, `c1${k}l`, `c1${k}o`)), // o: the checked layer lies over the indicator
       ...[1, 2, 3].flatMap((k) => allowParts('stretched-button', 'shadcn.questionnaire', `c1${k}b`)),
+      // the AI elements (pilot): shadcn's Restore is the xs button (24 px), Deny and Approve the sm button (32 px) and each suggestion the sm button (32 px), all under the 44 px tap target (shadcn's own sizes); a row's transparent trigger and its chevron lie over the row's line (shadcn's `absolute inset-0` trigger)
+      ...allowParts('tap-target', 'shadcn.ai.checkpoint', 'restore'),
+      ...allowParts('tap-target', 'shadcn.ai.confirmation', 'deny', 'approve'),
+      ...allowParts('tap-target', 'shadcn.ai.suggestion', 's1', 's2', 's3', 's4', 's5', 's6'),
+      ...['reasoning', 'tool', 'sources'].flatMap((b) => allowParts('overlap', `shadcn.ai.${b}`, 'chevron', 'line', 'trigger')),
+      // the AI elements after the pilot (rows of ai-rows.ts): the same overlaps as shadcn.trace's (a row's transparent trigger, its chevron and its line; a link's icon, title and arrow under its transparent link) and the stack frames' mono text on its muted fill (shadcn's own colours)
+      ...allowParts('contrast', 'shadcn.ai.stack-trace', 'f70', 'f71', 'f72', 'f73', 'f90', 'f91', 'f92', 'f93'),
+      ...allowParts('overlap', 'shadcn.ai.chain-of-thought', 'k7', 'k8', 'l7a', 'l7i', 'l7t', 'l8a', 'l8i', 'l8t', 'r1chevron', 'r1line', 'r1trigger', 'r3chevron', 'r3line', 'r3trigger', 'r5chevron', 'r5line', 'r5trigger', 'r9chevron', 'r9line', 'r9trigger'),
+      // the later AI elements (file tree, context, citation, the two composer forms, chat, test results, subagent): shadcn's own sizes, under the 44 px tap target (tree rows of 28 px, 32 in New York; buttons of 24 to 32 px), its full-width tree rows, the transparent trigger over a row and its muted line number
+      ...allowParts('tap-target', 'shadcn.ai.file-tree', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'),
+      ...allowParts('tap-target', 'shadcn.ai.context', 'trigger'),
+      ...allowParts('tap-target', 'shadcn.ai.inline-citation', 'trigger'),
+      ...allowParts('stretched-button', 'shadcn.ai.file-tree', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'),
+      ...allowParts('overlap', 'shadcn.ai.test-results', 'r1line', 'r1trigger', 'r1chevron', 'r3line', 'r3trigger', 'r3chevron', 'r8line', 'r8trigger', 'r8chevron', 'r11line', 'r11trigger', 'r11chevron', 'r14line', 'r14trigger', 'r14chevron', 'r17line', 'r17trigger', 'r17chevron'),
+      ...allowParts('overlap', 'shadcn.ai.subagent', 'r1line', 'r1trigger', 'r1chevron', 'r3line', 'r3trigger', 'r3chevron', 'r5line', 'r5trigger', 'r5chevron', 'r7line', 'r7trigger', 'r7chevron'),
+      ...allowParts('contrast', 'shadcn.ai.chat', 'kcode1'),
+      ...allowParts('contrast', 'shadcn.ai.chat', 'knum1'),
+      ...allowParts('tap-target', 'shadcn.ai.model-selector', 'attach', 'modeltrigger', 'efforttrigger', 'send'),
+      ...allowParts('tap-target', 'shadcn.ai.prompt-input', 'attach', 'modeltrigger', 'efforttrigger', 'send'),
+      // the composer's addon lies over the bottom of its text area, which carries the box and the ring (ai-prompt.ts ringTextarea)
+      ...['chat', 'prompt-input', 'model-selector'].flatMap((b) => allowParts('overlap', `shadcn.ai.${b}`, 'message', 'addon')),
+      ...allowParts('tap-target', 'shadcn.ai.chat', 'reset', 'context', 'send', 'kcopy', 'xqcopy', 'xedit', 'xcopy', 'xgood', 'xbad', 'xretry'),
+      ...allowParts('overlap', 'shadcn.ai.chat', 'r1line', 'r1trigger', 'r1chevron', 'r3line', 'r3trigger', 'r3chevron'),
+      ...allowParts('overlap', 'shadcn.ai.plan', 'r1chevron', 'r1line', 'r1trigger'),
+      ...allowParts('overlap', 'shadcn.ai.queue', 'r10chevron', 'r10line', 'r10trigger', 'r1chevron', 'r1line', 'r1trigger', 'r3chevron', 'r3line', 'r3trigger', 'r6chevron', 'r6line', 'r6trigger', 'r8chevron', 'r8line', 'r8trigger'),
+      ...allowParts('overlap', 'shadcn.ai.stack-trace', 'k4', 'k5', 'k6', 'k7', 'l4i', 'l4t', 'l5i', 'l5t', 'l6i', 'l6t', 'l7i', 'l7t', 'r1chevron', 'r1line', 'r1trigger', 'r3chevron', 'r3line', 'r3trigger', 'r6chevron', 'r6line', 'r6trigger', 'r8chevron', 'r8line', 'r8trigger'),
+      ...allowParts('overlap', 'shadcn.ai.task', 'r1chevron', 'r1line', 'r1trigger', 'r6chevron', 'r6line', 'r6trigger'),
+      ...allowParts('overlap', 'shadcn.ai.terminal', 'r1chevron', 'r1line', 'r1trigger', 'r2chevron', 'r2line', 'r2trigger', 'r3chevron', 'r3line', 'r3trigger', 'r5chevron', 'r5line', 'r5trigger'),
+      ...chartAllows(),
     ],
     blocks: BLOCKS.map((b) => own[b.id] ?? b),
   }

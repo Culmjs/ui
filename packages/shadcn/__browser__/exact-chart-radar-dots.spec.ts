@@ -1,0 +1,4 @@
+import { chartSuite } from './exact-chart.ts'
+
+// Pins (round 6): the pixels over the gate's noise floor at each width, per scheme, 5% over the measured count. What they are (looked at: the diff at 8x, a few scattered pixels): the trending icon (chart-icon-caps, 12 px), and edge pixels of the faint rings and of the polygon's scaled layer a few levels over the floor.
+chartSuite('chart-radar-dots', { pins: { light: { 1280: 44, 834: 44, 390: 83 }, dark: { 1280: 102, 834: 102, 390: 196 } } })

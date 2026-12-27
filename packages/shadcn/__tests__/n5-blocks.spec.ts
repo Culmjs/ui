@@ -77,7 +77,7 @@ for (const style of STYLES) {
     assert.deepEqual(all.filter((n) => /\.mark\d$/.test(n.id)).map((n) => (n.props as { runs: { text: string }[] }).runs[0].text).sort(), ['+', '−'])
     assert.equal(all.filter((n) => /\.num\d+$/.test(n.id)).length, 4)
   })
-  test(`${style} questionnaire: one Previous and one Next step by one, a single choice sets its state, a multiple one toggles, one when node a choice`, () => {
+  test(`${style} questionnaire: one Previous and one Next step by one, a single choice sets its state, a multiple one toggles, two when nodes a choice`, () => {
     const root = insert('shadcn.questionnaire', 'steps')
     const by = (id: string) => walk(root).find((n) => n.id === 'b1.' + id)!
     assert.deepEqual(by('next').on, [{ on: 'click', do: { step: 'step', by: 1, over: ['1', '2', '3'] } }])
@@ -92,7 +92,7 @@ for (const style of STYLES) {
     assert.equal(by('panel2').style?.base?.hidden, true)
     for (const id of ['c11', 'c12', 'c13', 'c21', 'c22', 'c23', 'c31', 'c32', 'c33']) {
       const withWhen = walk(by(id)).filter((n) => n.style?.when?.length)
-      assert.deepEqual(withWhen.map((n) => n.id), ['b1.' + id + 'o'], id)
+      assert.deepEqual(withWhen.map((n) => n.id), ['b1.' + id + 'o', 'b1.' + id + 'f'], id) // the fading layer and the disc that shows at once
     }
   })
   test(`${style} questionnaire: the animated look enters each question on its step, and the default look has no motion`, () => {

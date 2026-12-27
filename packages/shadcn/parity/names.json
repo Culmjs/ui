@@ -14,25 +14,26 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 204,
-   "partial": 389,
-   "missing": 306,
+   "have": 274,
+   "partial": 449,
+   "missing": 176,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 133,
-    "partial": 358,
-    "missing": 161
+    "have": 156,
+    "partial": 373,
+    "missing": 123
    },
    "component": {
     "have": 23,
-    "partial": 30,
-    "missing": 13,
+    "partial": 31,
+    "missing": 12,
     "not-applicable": 1
    },
    "ai-element": {
-    "missing": 21
+    "have": 14,
+    "partial": 7
    },
    "block": {
     "missing": 3,
@@ -40,7 +41,8 @@
     "not-applicable": 9
    },
    "chart": {
-    "missing": 70
+    "have": 33,
+    "partial": 37
    },
    "theme": {
     "have": 24
@@ -6315,7 +6317,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "fields=show draws Name and Username, but not their values \"Pedro Duarte\" and \"@peduarte\" (gap dialog-field-value); label=\"Open Dialog\", title=\"Edit profile\", saveLabel=\"Save changes\" all exist",
+   "note": "fields=show draws Name and Username with their values \"Pedro Duarte\" and \"@peduarte\"; label=\"Open Dialog\", title=\"Edit profile\", saveLabel=\"Save changes\" all exist",
    "style": "nova"
   },
   {
@@ -7614,7 +7616,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting and core has no container query (gap container-query)",
+   "note": "a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting",
    "style": "nova"
   },
   {
@@ -9956,7 +9958,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the first message draws with look actions (copy, thumbs-up, thumbs-down); the second has a destructive 'Failed to send' text and a retry icon button (refresh-cw, not in core's icon table) in its footer, which no setting draws",
+   "note": "the first message draws with look actions (copy, thumbs-up, thumbs-down); the second has a destructive 'Failed to send' text and a retry icon button in its footer, which no setting of the message draws",
    "style": "rhea"
   },
   {
@@ -10323,7 +10325,7 @@
    "status": "have",
    "look": "default",
    "settings": "placeholder=\"Select status\"; options on props.options: todo \"Todo\", in-progress \"In Progress\", done \"Done\", cancelled \"Cancelled\"",
-   "note": "a control goes inside a form (core refuses one outside it); the kit draws the browser arrow, not shadcn's chevron (gap select-chevron)",
+   "note": "a control goes inside a form (core refuses one outside it)",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -12155,10 +12157,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, input, label",
+   "note": "look=right; label=\"Open\"; title; description; saveLabel; closeLabel; fields=show draws the Name and Username fields with their values \"Pedro Duarte\" and \"@peduarte\"",
    "style": "nova"
   },
   {
@@ -12180,10 +12182,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "four sheets, one per look (top, right, bottom, left), each with its own button; the example's body is a 4-column grid (right-aligned labels, 3-column controls) and one Save changes button, where the kit's body is the demo's two stacked fields and its footer Save changes and Close; the sides, the slide and the box are the example's",
    "style": "nova"
   },
   {
@@ -12205,10 +12207,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "showClose=\"\" hides the X; the example's sheet has a header and no body or footer, where the kit's keeps its Save changes and Close footer",
    "style": "nova"
   },
   {
@@ -12230,10 +12232,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "a sheet on a right-to-left page: the kit has no direction setting (gap rtl); the right side is placed by `margin-inline-start: auto`, which follows the page's direction",
    "style": "nova"
   },
   {
@@ -12251,10 +12253,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.sheet; 0 of 4 previews drawn today; first preview sheet-demo is partial",
    "style": "nova"
   },
   {
@@ -14776,7 +14778,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "a trace line opens a Sheet: the kit has no sheet",
+   "note": "a trace line opens a Sheet: shadcn.sheet exists, but a trace row has no link to open a layer",
    "style": "rhea"
   },
   {
@@ -15460,11 +15462,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.chain-of-thought",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: badge, bubble, button, code-block, message, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "collapsed",
+   "settings": "the collapsed look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "chain-of-thought",
@@ -15481,11 +15488,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.chain-of-thought",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: badge, bubble, button, code-block, message, trace. The kit has: badge, bubble, button, code-block, message, trace; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.chain-of-thought draws it in one piece; 1 of 1 previews drawn today; first preview chain-of-thought-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "chat-demo",
@@ -15506,10 +15518,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.chat",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, dropdown-menu, empty, input-group, message, tooltip, trace; parts the kit lacks: message-scroller",
+   "note": "the frame as it loads (look empty) and with a conversation (look thread): the thread is a column that scrolls, newest last, without a message scroller that keeps its place while a reply streams (gap ai-chat-scroller); the reply's markdown is static text, inline code without padding (gap ai-chat-markdown)",
    "style": "rhea"
   },
   {
@@ -15527,10 +15539,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.chat",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, dropdown-menu, empty, input-group, message, message-scroller, tooltip, trace. The kit has: bubble, button, code-block, dropdown-menu, empty, input-group, message, tooltip, trace; it lacks: message-scroller",
+   "note": "an AI Element is a composition: shadcn.ai.chat draws it in one piece; 0 of 1 previews drawn today; first preview chat-demo is partial",
    "style": "rhea"
   },
   {
@@ -15552,11 +15564,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.checkpoint",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, marker, message",
-   "style": "rhea"
+   "status": "have",
+   "look": "checkpoint",
+   "settings": "the checkpoint look in the thread, with shadcn.bubble (the two questions)",
+   "note": "the thread as the preview loads: two turns around the checkpoint; Restore does nothing as inserted (scripts/parity-have.mts)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "checkpoint",
@@ -15573,11 +15590,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.checkpoint",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, marker, message. The kit has: bubble, button, marker, message; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.checkpoint draws it in one piece; 1 of 1 previews drawn today; first preview checkpoint-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "confirmation-demo",
@@ -15598,10 +15620,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.confirmation",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, item, message, trace",
+   "note": "the demo streams; the kit draws the finished or the paused state as a look (the page is static): the asking state is look confirmation (title=\"Run rm -rf dist?\"; description=\"The command runs in this project.\"); answering swaps it for a shadcn.ai.tool line by hand",
    "style": "rhea"
   },
   {
@@ -15619,10 +15641,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.confirmation",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, item, message, trace. The kit has: bubble, button, item, message, trace; it lacks: none",
+   "note": "an AI Element is a composition: shadcn.ai.confirmation draws it in one piece; 0 of 1 previews drawn today; first preview confirmation-demo is partial",
    "style": "rhea"
   },
   {
@@ -15644,11 +15666,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.context",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, hover-card, progress",
-   "style": "rhea"
+   "status": "have",
+   "look": "context",
+   "settings": "label=\"8% context\"; title; usage; value=8",
+   "note": "the card opens on hover (an anchored popover)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context",
@@ -15665,11 +15692,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.context",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: button, hover-card, progress. The kit has: button, hover-card, progress; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.context draws it in one piece; 1 of 1 previews drawn today; first preview context-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "file-tree-demo",
@@ -15690,11 +15722,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.file-tree",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, collapsible",
-   "style": "rhea"
+   "status": "have",
+   "look": "open",
+   "settings": "name to name7 = the words; selected = the file in view",
+   "note": "a tree of three levels (a deeper one is more rows of the same shape)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "file-tree",
@@ -15711,11 +15748,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.file-tree",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: button, collapsible. The kit has: button, collapsible; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.file-tree draws it in one piece; 1 of 1 previews drawn today; first preview file-tree-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "inline-citation-demo",
@@ -15736,10 +15778,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.inline-citation",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, hover-card",
+   "note": "the preview is running text with chips inside it; the kit draws the chip and its card (look citation: label, title, description, source, sourceLink), not the flow (gap ai-inline-flow: core has no button inside a line of text)",
    "style": "rhea"
   },
   {
@@ -15757,10 +15799,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.inline-citation",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: button, hover-card. The kit has: button, hover-card; it lacks: none",
+   "note": "an AI Element is a composition: shadcn.ai.inline-citation draws it in one piece; 0 of 1 previews drawn today; first preview inline-citation-demo is partial",
    "style": "rhea"
   },
   {
@@ -15781,12 +15823,17 @@
     "base": "base-rhea",
     "aria": "aria-rhea"
    },
-   "kitId": "shadcn.ai.message",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: script-free; parts the kit has: bubble, button, tooltip",
-   "style": "rhea"
+   "kitId": "shadcn.ai.chat",
+   "status": "have",
+   "look": "exchange",
+   "settings": "the exchange look",
+   "note": "the question with Copy and Edit, the unbubbled reply with inline code, a code block and Copy, Good, Bad and Retry; the footer buttons do nothing as inserted and have no tooltips (shadcn's open on hover); inline code has no padding (gap ai-chat-markdown)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "message",
@@ -15802,12 +15849,17 @@
    ],
    "onlyIn": null,
    "styleNames": {},
-   "kitId": "shadcn.ai.message",
-   "status": "missing",
+   "kitId": "shadcn.ai.chat",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, tooltip. The kit has: bubble, button, message, tooltip; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.chat draws it in one piece; 1 of 1 previews drawn today; first preview message-pattern is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "model-selector-demo",
@@ -15828,11 +15880,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.model-selector",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: dropdown-menu, input-group",
-   "style": "rhea"
+   "status": "have",
+   "look": "selector",
+   "settings": "placeholder; the words of the two buttons (model, effort) and of each menu (model1 to model4, effort1 to effort3)",
+   "note": "the menus are anchored popovers; the buttons' words do not follow the choice and there is no search (gap ai-model-filter)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "model-selector",
@@ -15849,11 +15906,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.model-selector",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: dropdown-menu, input-group. The kit has: dropdown-menu, input-group; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.model-selector draws it in one piece; 1 of 1 previews drawn today; first preview model-selector-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "plan-demo",
@@ -15874,11 +15936,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.plan",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "done",
+   "settings": "the done look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "plan-description",
@@ -15899,11 +15966,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.plan",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "in-progress",
+   "settings": "title=\"Plan: add dark mode\"; description=\"1 of 4 done\"; text = the note; title2 to title5 = the steps",
+   "note": "the steps' icons are filled outlines of lucide's circle-check and circle (core has neither)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "plan",
@@ -15920,11 +15992,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.plan",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message, trace; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.plan draws it in one piece; 2 of 2 previews drawn today; first preview plan-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "prompt-input-demo",
@@ -15945,11 +16022,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.prompt-input",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: attachment, dropdown-menu, input-group",
-   "style": "rhea"
+   "status": "have",
+   "look": "prompt",
+   "settings": "placeholder; attach, send and the menu words",
+   "note": "sends nothing as inserted; Enter adds a line, attach does nothing, Send enables by setting (gaps prompt-enter-send, prompt-attach, prompt-can-send)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "prompt-input",
@@ -15966,11 +16048,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.prompt-input",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: attachment, dropdown-menu, input-group. The kit has: attachment, dropdown-menu, input-group; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.prompt-input draws it in one piece; 1 of 1 previews drawn today; first preview prompt-input-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "queue-demo",
@@ -15991,11 +16078,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.queue",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "completed",
+   "settings": "the completed look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "queue-descriptions",
@@ -16016,11 +16108,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.queue",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "backlog",
+   "settings": "title=\"3 to do\"; title2 to title4 = the items; text, text2 = the notes; title5 = \"2 completed\"",
+   "note": "",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "queue",
@@ -16037,11 +16134,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.queue",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message, trace; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.queue draws it in one piece; 2 of 2 previews drawn today; first preview queue-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "reasoning-demo",
@@ -16062,10 +16164,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.reasoning",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message, trace",
+   "note": "the demo streams; the kit draws the finished or the paused state as a look (the page is static): thought (open it with a click; text = the demo's two paragraphs) and thinking (open, the title shimmers)",
    "style": "rhea"
   },
   {
@@ -16087,11 +16189,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.reasoning",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "duration",
+   "settings": "title=\"Thought\"; duration=\"12s\"",
+   "note": "the check icon is a filled outline of lucide's circle-check (core has no such icon)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "reasoning",
@@ -16108,10 +16215,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.reasoning",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message, trace; it lacks: none",
+   "note": "an AI Element is a composition: shadcn.ai.reasoning draws it in one piece; 1 of 2 previews drawn today; first preview reasoning-demo is partial",
    "style": "rhea"
   },
   {
@@ -16133,10 +16240,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.sources",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message, trace",
+   "note": "its list loads open, and the sources look loads closed with no setting that opens it; the thread around it is not arranged",
    "style": "rhea"
   },
   {
@@ -16154,10 +16261,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.sources",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message, trace; it lacks: none",
+   "note": "an AI Element is a composition: shadcn.ai.sources draws it in one piece; 0 of 1 previews drawn today; first preview sources-demo is partial",
    "style": "rhea"
   },
   {
@@ -16179,11 +16286,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.stack-trace",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "reset",
+   "settings": "the reset look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); the failed line's title is cut at a word (gap ai-ellipsis)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "stack-trace-frames",
@@ -16204,11 +16316,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.stack-trace",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "invoice",
+   "settings": "text = the message; link and link2 = the frames' addresses",
+   "note": "the frames are links to the home page as inserted",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "stack-trace",
@@ -16225,11 +16342,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.stack-trace",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace. The kit has: bubble, button, code-block, message, trace; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.stack-trace draws it in one piece; 2 of 2 previews drawn today; first preview stack-trace-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "subagent-demo",
@@ -16250,11 +16372,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.subagent",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "run",
+   "settings": "the run look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "subagent-running",
@@ -16275,11 +16402,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.subagent",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "running",
+   "settings": "title, title2, title3 = the words",
+   "note": "a spinner and a shimmering title (css loops); the calls arrive as the agent works in shadcn (looks)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "subagent-details",
@@ -16300,11 +16432,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.subagent",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: badge, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "details",
+   "settings": "title, description, badge, badge2, text, text2, title2, title3",
+   "note": "the badges are the model and the tool",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "subagent",
@@ -16321,11 +16458,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.subagent",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace, badge. The kit has: bubble, button, code-block, message, trace, badge; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.subagent draws it in one piece; 3 of 3 previews drawn today; first preview subagent-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "suggestion-demo",
@@ -16346,10 +16488,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.suggestion",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, input-group, message",
+   "note": "the row is look row (suggestion to suggestion6); the preview puts a composer of an attach and a Send button under it, and no block is that composer (shadcn.ai.prompt-input has a model and an effort menu that no setting takes out)",
    "style": "rhea"
   },
   {
@@ -16367,10 +16509,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.suggestion",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, input-group, message. The kit has: bubble, button, input-group, message; it lacks: none",
+   "note": "an AI Element is a composition: shadcn.ai.suggestion draws it in one piece; 0 of 1 previews drawn today; first preview suggestion-demo is partial",
    "style": "rhea"
   },
   {
@@ -16392,11 +16534,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.task",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, message, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "task",
+   "settings": "the task look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "task",
@@ -16413,11 +16560,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.task",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, message, trace. The kit has: bubble, button, message, trace; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.task draws it in one piece; 1 of 1 previews drawn today; first preview task-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "terminal-demo",
@@ -16438,11 +16590,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.terminal",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "runs",
+   "settings": "the runs look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); a long output line is not wrapped (gap code-block-wrap)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "terminal-error",
@@ -16463,11 +16620,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.terminal",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: code-block, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "failed",
+   "settings": "title=\"Ran pnpm install\"; title2=\"pnpm lint exited with code 1\"; code = the output",
+   "note": "the output is not wrapped (gap code-block-wrap)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "terminal",
@@ -16484,11 +16646,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.terminal",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace. The kit has: bubble, button, code-block, message, trace; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.terminal draws it in one piece; 2 of 2 previews drawn today; first preview terminal-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "test-results-demo",
@@ -16509,11 +16676,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.test-results",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "run",
+   "settings": "the run look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); the failure's long line is not wrapped, its end is under the fade (gap code-block-wrap)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "test-results-suites",
@@ -16534,11 +16706,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.test-results",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: code-block, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "suites",
+   "settings": "title to title9 = the words in order; code, code2 = the messages",
+   "note": "every row is a button that opens on click or Enter; the run arrives as the tests finish in shadcn (looks)",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "test-results",
@@ -16555,11 +16732,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.test-results",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace. The kit has: bubble, button, code-block, message, trace; it lacks: none",
-   "style": "rhea"
+   "note": "an AI Element is a composition: shadcn.ai.test-results draws it in one piece; 2 of 2 previews drawn today; first preview test-results-demo is have",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "tool-demo",
@@ -16580,10 +16762,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.tool",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace",
+   "note": "the thread is arranged for other demos, not this one: its failed row loads open, and the failed look loads closed with no setting that opens it",
    "style": "rhea"
   },
   {
@@ -16605,11 +16787,16 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.tool",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: code-block, trace",
-   "style": "rhea"
+   "status": "have",
+   "look": "ran",
+   "settings": "four blocks, 8 px apart: looks ran, failed, denied, running",
+   "note": "scripts/parity-have.mts holds the arrangement; shadcn gives the four rows one Trace",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "tool-sheet",
@@ -16630,10 +16817,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.tool",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, message, trace; parts the kit lacks: sheet",
+   "note": "a trace line opens a Sheet: shadcn.sheet opens from its own button only, a trace row cannot be its trigger; as loaded the preview is one Send message button, with no element",
    "style": "rhea"
   },
   {
@@ -16655,10 +16842,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.ai.tool",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, item, message, trace",
+   "note": "the demo streams; the kit draws the finished or the paused state as a look (the page is static): the question is shadcn.ai.confirmation, the answered row is shadcn.ai.tool",
    "style": "rhea"
   },
   {
@@ -16676,10 +16863,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.ai.tool",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition; no block. Built from: bubble, button, code-block, message, trace, sheet, item. The kit has: bubble, button, code-block, message, trace, item; it lacks: sheet",
+   "note": "an AI Element is a composition: shadcn.ai.tool draws it in one piece; 1 of 4 previews drawn today; first preview tool-demo is partial",
    "style": "rhea"
   },
   {
@@ -16733,10 +16920,10 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.sheet",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the sheet example sheet-side, which this page also shows. no block; kit inventory tier: island; parts the kit has: button",
+   "note": "This is the sheet example sheet-side, which this page also shows. four sheets, one per look (top, right, bottom, left), each with its own button; the example's body is a 4-column grid (right-aligned labels, 3-column controls) and one Save changes button, where the kit's body is the demo's two stacked fields and its footer Save changes and Close; the sides, the slide and the box are the example's",
    "style": "new-york"
   },
   {
@@ -17227,7 +17414,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the field example field-responsive, which this page also shows. a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting and core has no container query (gap container-query)",
+   "note": "This is the field example field-responsive, which this page also shows. a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting",
    "style": "new-york"
   },
   {
@@ -17590,10 +17777,10 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.ai.chat",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the chat example chat-demo, which this page also shows. no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: bubble, button, code-block, dropdown-menu, empty, input-group, message, tooltip, trace; parts the kit lacks: message-scroller",
+   "note": "This is the chat example chat-demo, which this page also shows. the frame as it loads (look empty) and with a conversation (look thread): the thread is a column that scrolls, newest last, without a message scroller that keeps its place while a reply streams (gap ai-chat-scroller); the reply's markdown is static text, inline code without padding (gap ai-chat-markdown)",
    "style": "rhea"
   },
   {
@@ -19956,11 +20143,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-axes",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-default",
@@ -19973,11 +20163,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-default",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-gradient",
@@ -19990,11 +20183,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-gradient",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-icons",
@@ -20007,11 +20203,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-icons",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-interactive",
@@ -20024,10 +20223,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-interactive",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card, select; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn and revealed; the Select chooses 90, 30 or 7 days (from 640 px of card, as shadcn's); no hover tooltip on its points (gap chart-hover-long) and the Select is a menu of buttons (gap chart-interactive-select)",
    "style": null
   },
   {
@@ -20041,11 +20240,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-legend",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-linear",
@@ -20058,11 +20260,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-linear",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-stacked-expand",
@@ -20075,11 +20280,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-stacked-expand",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-stacked",
@@ -20092,11 +20300,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-stacked",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-area-step",
@@ -20109,11 +20320,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-area-step",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "area chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "area chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-bar-active",
@@ -20126,11 +20340,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-active",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-bar-default",
@@ -20143,11 +20360,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-default",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-bar-horizontal",
@@ -20160,10 +20380,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-horizontal",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)",
    "style": null
   },
   {
@@ -20177,10 +20397,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-interactive",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn, drawn in, and the header buttons choose the series; no hover tooltip on its 91 bars (gap chart-hover-long)",
    "style": null
   },
   {
@@ -20194,10 +20414,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-label-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)",
    "style": null
   },
   {
@@ -20211,11 +20431,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-label",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-bar-mixed",
@@ -20228,10 +20451,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-mixed",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)",
    "style": null
   },
   {
@@ -20245,11 +20468,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-multiple",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-bar-negative",
@@ -20262,11 +20488,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-negative",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-bar-stacked",
@@ -20279,11 +20508,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-bar-stacked",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "bar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "bar chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-default",
@@ -20296,11 +20528,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-default",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-dots-colors",
@@ -20313,11 +20548,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-dots-colors",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-dots-custom",
@@ -20330,11 +20568,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-dots-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-dots",
@@ -20347,11 +20588,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-dots",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-interactive",
@@ -20364,10 +20608,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-interactive",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn, drawn in, and the header buttons choose the series; no hover tooltip on its 91 points (gap chart-hover-long)",
    "style": null
   },
   {
@@ -20381,11 +20625,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-label-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-label",
@@ -20398,11 +20645,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-label",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-linear",
@@ -20415,11 +20665,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-linear",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-multiple",
@@ -20432,11 +20685,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-multiple",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-line-step",
@@ -20449,11 +20705,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-line-step",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "line chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "line chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-pie-donut-active",
@@ -20466,10 +20725,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-donut-active",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20483,10 +20742,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-donut-text",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20500,10 +20759,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-donut",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20517,10 +20776,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-interactive",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card, select; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn, the active month stands out, the Select under the title chooses it; no hover tooltip (gap chart-hover-polar) and the Select is a menu of buttons (gap chart-interactive-select)",
    "style": null
   },
   {
@@ -20534,10 +20793,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-label-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20551,10 +20810,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-label-list",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20568,10 +20827,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-label",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20585,10 +20844,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-legend",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20602,10 +20861,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-separator-none",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20619,10 +20878,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-simple",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20636,10 +20895,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-pie-stacked",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "pie chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "pie chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20653,10 +20912,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-default",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20670,10 +20929,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-dots",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20687,10 +20946,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-circle-fill",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20704,10 +20963,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-circle-no-lines",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20721,10 +20980,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-circle",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20738,10 +20997,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20755,10 +21014,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-fill",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20772,10 +21031,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-grid-none",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20789,10 +21048,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-icons",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20806,10 +21065,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-label-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20823,10 +21082,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-legend",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20840,10 +21099,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-lines-only",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20857,10 +21116,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-multiple",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20874,10 +21133,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radar-radius",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radar chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radar chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20891,10 +21150,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-grid",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20908,10 +21167,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-label",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20925,10 +21184,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-shape",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20942,10 +21201,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-simple",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20959,10 +21218,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-stacked",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20976,10 +21235,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-radial-text",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "radial chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
+   "status": "partial",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "radial chart, one block of its own name; drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)",
    "style": null
   },
   {
@@ -20993,11 +21252,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-default",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-indicator-line",
@@ -21010,11 +21272,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-indicator-line",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-indicator-none",
@@ -21027,11 +21292,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-indicator-none",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-label-none",
@@ -21044,11 +21312,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-label-none",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-label-custom",
@@ -21061,11 +21332,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-label-custom",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-label-formatter",
@@ -21078,11 +21352,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-label-formatter",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-formatter",
@@ -21095,11 +21372,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-formatter",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-icons",
@@ -21112,11 +21392,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-icons",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip-advanced",
@@ -21129,11 +21412,14 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart-tooltip-advanced",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "tooltip chart; needs chart (recharts: an island in the kit's plan) and card; the kit has no chart",
-   "style": null
+   "status": "have",
+   "look": "default",
+   "settings": "title, description, data (label,value per line), table",
+   "note": "tooltip chart, one block of its own name; drawn at any card width, drawn in on load, hover tooltip up to 30 points",
+   "style": null,
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "neutral",

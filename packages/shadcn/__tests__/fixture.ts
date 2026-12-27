@@ -308,7 +308,11 @@ export const removeSite = (site: string) => rm(dirname(site), { recursive: true,
 export function everyComposition(): Record<string, unknown>[] {
   const out: Record<string, unknown>[] = []
   let n = 0
-  const add = (block: string, look: string, extra: Record<string, unknown> = {}) => out.push({ block, id: `x${++n}`, look, ...extra })
+  const add = (block: string, look: string, extra: Record<string, unknown> = {}) => {
+    // the pie's list offers six rows and its demo has five: the sixth is refused in words (review C4), so no composition writes it
+    if (block === 'shadcn.chart-pie-interactive' && extra.active === 'row6') return
+    out.push({ block, id: `x${++n}`, look, ...extra })
+  }
   for (const b of ui.blocks ?? []) {
     const settings = (b as { settings?: { key: string; type: string; options?: { value: string }[] }[] }).settings ?? []
     const selects = settings.filter((s) => s.type === 'select')
@@ -343,7 +347,12 @@ export function compositionPages(): Record<string, unknown>[][] {
   const base = elements([])
   const pages: Record<string, unknown>[][] = [[]]
   let used = 0
-  for (const c of everyComposition()) {
+  // the charts last: what is drawn on a page depends on where its cell falls (the kit tooltip's off-screen finding is one), so a chart's size must not move the other blocks' pages
+  // a chart a settings function redrew (another footer arrow, another month of the pie) is not "as inserted" to core, so no allow covers it (gap chart-edited-allows, chart-gaps.spec); the gallery still draws it
+  const redrawn = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-') && (c.trend === 'down' || c.trend === 'none' || (c.block === 'shadcn.chart-pie-interactive' && /^row[2-6]$/.test(String(c.active))))
+  const every = everyComposition().filter((c) => !redrawn(c))
+  const isChart = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-')
+  for (const c of [...every.filter((x) => !isChart(x)), ...every.filter(isChart)]) {
     const r = insertBlock(registry, c.block as string, c.look as string, c.id as string)
     if (!r.ok) throw new Error(JSON.stringify(r.problems))
     // the composition's settings count too: an Icon setting adds an svg, a shown part adds its nodes (counting the plain look undercounted by up to 600 elements)

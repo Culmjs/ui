@@ -16,7 +16,7 @@ const REF = new URL('../../base/gate/reference/shadcn-themes/', import.meta.url)
 const registry = createRegistry()
 registry.use(ui)
 
-// shadcn's input has `outline-none` and a 3 px ring; a node has no outline decl (SOURCE.md, Gaps: outline-none), so the browser's own focus outline is removed from both pages. The caret is hidden on both.
+// shadcn's input has `outline-none` and a 3 px ring; the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) (SOURCE.md, Gaps: outline-none), so the browser's own focus outline is removed from both pages. The caret is hidden on both.
 const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
 const withCss = (html: string) => html.replace('</head>', `<style>${TEST_CSS}</style></head>`)
 
@@ -30,8 +30,8 @@ const INPUT = 'main > div > form > input:only-child, main > div > form > label:n
 
 const fails = (cells: Cell[], gap: Gap, label: string) =>
   cells.flatMap((c) => {
-    if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over}`)
     const pinned = gap(label, c)
+    if (process.env.CULM_PINS && (c.over > MAX_OVER || pinned !== undefined)) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over} pinned=${pinned ?? ''}`)
     const limit = pinned === undefined ? MAX_OVER : Math.max(MAX_OVER, pinned + PIN_SLACK)
     return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${pinned === undefined ? '' : ` (pinned ${pinned}, limit ${limit})`}`] : []
   })

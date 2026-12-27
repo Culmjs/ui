@@ -83,6 +83,7 @@ const KIT: Record<string, Kit> = {
   'sidebar-none': ['shadcn.sidebar'],
   'sidebar-right': ['shadcn.sidebar'],
   'sidebar-right-collapsed': ['shadcn.sidebar'],
+  sheet: ['shadcn.sheet'],
   menubar: ['shadcn.menubar'],
   'navigation-menu': ['shadcn.navigation-menu'],
   // the -open pages (dialog-open, alert-dialog-sm-media-open ...) are the open markup of a dialog: the kit dialog keeps its content in the page, closed
@@ -142,8 +143,11 @@ const GAPS: Record<string, [name: string, missing: string]> = {
 
 // pages whose markup has animate-in/out or animate-accordion-*: the reference never plays them (theme.css has no tw-animate-css), so the gap is named here, and a page of that kind with no name fails
 // the accordion's slide and the dialogs' fade, zoom and backdrop fade are drawn (core beta10's opening transition, a dialog's backdrop, opening.spec.ts), so those pages have no unseen gap left; a new page of this kind is named in unseenGap until it is drawn
+// the charts (round 3): each demo's reference page is the live site's card, and its kit page the block of the same name
+import { ROWS } from '../src/blocks/chart.ts'
+for (const r of ROWS) KIT[r.name] = [`shadcn.${r.name}`]
 // the sidebar screens' menus and popover, and sidebar-13's dialog, open with core's opening transition too
-const DRAWN = (name: string) => name === 'accordion' || /^sidebar-(0[78]-(project|team|user)-menu|10-popover|13-open)$/.test(name) || /^(alert-)?dialog/.test(name) || /^(drawer|menubar|navigation-menu|popover|hover-card|tooltip|dropdown-menu)/.test(name) // the drawer slides, the menus and panels fade, zoom and slide 8 px (style-opening.spec.ts and anchored-motion.spec.ts measure duration and curve part-way)
+const DRAWN = (name: string) => name === 'accordion' || /^sidebar-(0[78]-(project|team|user)-menu|10-popover|13-open)$/.test(name) || /^(alert-)?dialog/.test(name) || /^(drawer|sheet|menubar|navigation-menu|popover|hover-card|tooltip|dropdown-menu)/.test(name) // the drawer and the sheet slide, the menus and panels fade, zoom and slide 8 px (style-opening.spec.ts and anchored-motion.spec.ts measure duration and curve part-way)
 const unseenGap = (_name: string): string | undefined => undefined
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -219,6 +223,11 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
   try {
     for (const file of readdirSync(REF).filter((f) => f.endsWith('.html')).sort()) {
       const name = file.slice(0, -5)
+      // a chart demo the kit has not built yet: its reference page is there (the live capture), the block is not
+      if (name.startsWith('chart-') && !ROWS.some((r) => r.name === name)) {
+        rows.push(`${name} | not built yet`)
+        continue
+      }
       if (UNPAIRED.includes(name)) {
         rows.push(`${name} | not paired (no kit block)`)
         continue
@@ -234,7 +243,7 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
         rows.push(`${name} | - | | no motion${unseen}`)
         continue
       }
-      const kit = KIT[name] ?? KIT[name.match(/^((?:alert-)?dialog|drawer|menubar|navigation-menu)(-.*)?-open$/)?.[1] ?? '']
+      const kit = KIT[name] ?? KIT[name.match(/^((?:alert-)?dialog|drawer|sheet|menubar|navigation-menu)(-.*)?-open$/)?.[1] ?? '']
       if (!kit) {
         bad.push(`${name}: shadcn moves and no kit page is named in KIT`)
         continue

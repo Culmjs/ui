@@ -148,6 +148,14 @@ for (const style of STYLES) {
     assert.match(on, /<path[^>]*d="m19 21-7-4-7 4V5/)
   })
 
+  test(`${style} shadcn.toggle: with fill on, the icon \`none\` gives the pressed pill its fill back`, () => {
+    const registry = createRegistry()
+    registry.use(makePlugin(style))
+    const pill = (settings: [string, string | boolean][]) => made(registry, 'shadcn.toggle', 'default', 't', settings).style!.when![0].decl
+    for (const variant of ['default', 'outline'])
+      assert.deepEqual(pill([['variant', variant], ['fill', true], ['icon', 'none']]), pill([['variant', variant], ['icon', 'none']]), variant)
+  })
+
   test(`${style} shadcn.toggle-group: an item holds the icon, the words or both; both is as wide as the icon, the gap and the words`, () => {
     const first = (mode: string) => {
       const registry = createRegistry()
@@ -195,3 +203,32 @@ for (const style of STYLES) {
     assert.equal(JSON.stringify(root).includes('"label":"Team"'), false, 'no third tab')
   })
 }
+
+// A labelled shape is part of its button's accessible name (role=img): an icon beside words is decoration (no label), an icon alone names the button.
+for (const style of STYLES)
+  test(`${style}: an icon or an indicator beside words is not part of the button's name; alone it is the name`, () => {
+    const registry = createRegistry()
+    registry.use(makePlugin(style))
+    const said = (n: Node): string[] => [...(n.kind === 'shape' && n.props?.label && !n.style?.base?.hidden ? [String(n.props.label)] : []), ...(n.children ?? []).flatMap(said)]
+    const change = (n: Node, k: string, v: string | boolean): Node => {
+      const r = applySetting(registry, n, k, v)
+      assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+      return r.root
+    }
+    let t = made(registry, 'shadcn.toggle', 'default', 't')
+    assert.deepEqual(said(t), [], 'words and an icon')
+    t = change(t, 'label', '')
+    assert.deepEqual(said(t), ['Toggle italic'], 'an icon alone')
+    t = change(t, 'icon', 'bold')
+    assert.deepEqual(said(t), ['Toggle bold'], 'the name follows the icon')
+    assert.deepEqual(said(change(t, 'label', 'Bold')), [])
+    assert.deepEqual(said(change(made(registry, 'shadcn.toggle', 'default', 'u'), 'icon', 'bookmark')), [])
+    const g = made(registry, 'shadcn.toggle-group', 'multiple', 'g')
+    assert.deepEqual(said(g), ['Toggle bold', 'Toggle italic', 'Toggle underline'], "shadcn's aria-labels")
+    assert.deepEqual(said(change(change(g, 'label1', 'Top'), 'icons', 'both')), ['Toggle italic', 'Toggle underline'])
+    const words = change(change(g, 'icons', 'both'), 'label1', 'Top') // the words set after the icons
+    assert.deepEqual(said(words), ['Toggle italic', 'Toggle underline'])
+    assert.deepEqual(said(change(words, 'label1', '')), ['Toggle bold', 'Toggle italic', 'Toggle underline'])
+    assert.deepEqual(said(made(registry, 'shadcn.tabs', 'default', 'a')), [])
+    assert.deepEqual(said(made(registry, 'shadcn.tabs', 'icons', 'b')), [])
+  })

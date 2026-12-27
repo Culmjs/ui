@@ -87,7 +87,7 @@ for (const it of ITEMS)
     figures(cells, it.rest, (c) => !it.gap(c))
   })
 
-// shadcn's link has `outline-none`; Culm's <a> draws the browser's own focus outline over the ring (a node has no outline decl), so the focus-visible cells with the outline kept are over the gate. Measured
+// shadcn's link has `outline-none`; Culm's <a> draws the browser's own focus outline over the ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected)), so the focus-visible cells with the outline kept are over the gate. Measured
 // for each item, the same in light and dark: pinned both ways.
 const OUTLINE: { name: string; select: string; over: number[] }[] = [
   { name: 'Previous', select: link(1, 1), over: [856, 854, 856, 854, 488, 486] },
@@ -130,7 +130,7 @@ test('a pagination whose Previous and Next keep their word button on a phone is 
 })
 
 test.todo('gap dark-after-state: a ghost link of the pagination (Previous, Next, a number) in dark shows no hover change (dark:hover:bg-accent/50) (the active outline link\'s dark hover is exact now): 1,233 to 3,412 px over at 1280 and 834 px (Next 2,550), 1,233 to 1,392 at 390 px, light exact for the numbers; a per-scheme palette fill would need two more slots and the palette is at the cap of 32')
-test.todo('gap outline-none: a pagination link draws the browser\'s own focus outline over its ring (a node has no outline decl): 462 to 856 px over per item; the cells above are measured with the outline removed on both pages')
+test.todo('gap outline-none: a pagination link draws the browser\'s own focus outline over its ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected)): 462 to 856 px over per item; the cells above are measured with the outline removed on both pages')
 test.todo('gap pagination-sm-breakpoint: shadcn hides the words of Previous and Next below 640 px (hidden sm:block); core\'s layers end at 600 px (phone) and 1024 px (tablet), so 601 to 639 px shows them: Previous is 101 px wide and Next 75 px at 620 px where shadcn\'s are 40 px; the gate\'s widths 1280, 834 and 390 px are exact')
 test.todo('gap pagination-chevron-hover: the chevron of Previous and Next is a shape behind the word (a button\'s icon is 1em, 14 px beside a 14 px word, where shadcn draws 16 px); a shape has no hover layer and no currentColor paint, so on a light hover the word turns accent-foreground and the chevron keeps foreground: 28 px over at 1280 and 834 px (the 390 px icon button, which turns with its button, is exact)')
 test.todo('gap pagination-aria-current: shadcn marks the active link aria-current="page"; a button has no `current` prop (core writes aria-current on a link to the open page of a repeated item only), so the active outline link draws the same pixels and no aria-current')

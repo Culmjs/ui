@@ -33,8 +33,8 @@ export type Cell5 = {
 
 const fails = (cells: Cell[], pin: (c: Cell) => number | undefined = () => undefined, label = '') =>
   cells.flatMap((c) => {
-    if (process.env.CULM_PINS && c.over > MAX_OVER) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over}`)
     const pinned = pin(c)
+    if (process.env.CULM_PINS && (c.over > MAX_OVER || pinned !== undefined)) console.log(`PIN ${label} ${c.state} ${c.scheme} ${c.width} ${c.over} pinned=${pinned ?? ''}`)
     const limit = pinned === undefined ? MAX_OVER : Math.max(MAX_OVER, pinned + PIN_SLACK)
     return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${pinned === undefined ? '' : ` (pinned ${pinned}, limit ${limit})`}`] : []
   })
@@ -96,6 +96,8 @@ export function cellSuite(
     const sel = `main > div > :nth-child(${c.at ?? i + 1})`
     const states = c.states ?? ['rest']
     test(`${style} ${c.block} ${c.name} matches shadcn in ${states.length === 1 ? 'its rest cell' : 'every cell'}`, { timeout: 240_000 }, async (t) => {
+      // CULM_SHEETS=<dir>: each cell's shots go to <dir>/<page>/<cell>/ (the gate's CULM_DUMP), where ai-sheets.py puts the two side by side
+      if (process.env.CULM_SHEETS) process.env.CULM_DUMP = `${process.env.CULM_SHEETS}/${o.page}/${c.name.replace(/[^a-z0-9]+/gi, '-')}`
       const cells = await gate({
         reference: withCss(reference, o.refCss ?? ''),
         culm: withCss(culm, o.culmCss ?? ''),
@@ -209,10 +211,11 @@ export function codeBlockSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
 const NEXT = 'step:step:1.1.2.3'
 const on = (action: string) => `[data-s-on="click:${action}"]`
 // pinned (CULM_PINS=1 prints the numbers). Causes: (1) the progress text "Question N of 3", `tabular-nums` on shadcn's page, where core has no `font-variant-numeric` (gap tabular-nums): 216 px in every cell with the text. (2) a checked row's edge (gap questionnaire-checked-border): shadcn draws the border and the fill in one box, the kit's Checked layer lies over the row's own border. Nova: only the four rounded corners of each checked row, 3 to 10 levels (a probe's diff has no straight-edge pixel): 273 and 262 are the 216 plus about 57 px a checked row. Rhea: its translucent border over the row's own: light 2 levels, dark 10 levels lighter, along the whole outline: 1,406 and 2,490. The last cell is `before`-clicked (cell 3 to its second question) because the kit's cells above sit in a state of their own: without it cell 4 is half a pixel lower than the reference's (y 1452.0 against 1413.5) and 7,121 / 7,132 px at 390.
+// Also in Nova's 'the first choice chosen', +65 px over the 273 of a dot drawn as a child: gap questionnaire-radio-ring.
 const QUESTIONNAIRE_PINS: Partial<Record<StyleName, Pins>> = {
   nova: {
     'the first question': everywhere(216),
-    'the first choice chosen': everywhere(273),
+    'the first choice chosen': everywhere(338),
     'the multiple question with two chosen': everywhere(262),
     'the last question with Submit': everywhere(56),
   },
@@ -233,9 +236,9 @@ export function questionnaireSuite(style: StyleName, opts: { gap?: Gap; todos?: 
     gap: pinned(QUESTIONNAIRE_PINS[style], opts.gap),
     todos: [
       'gap tabular-nums: the questionnaire\'s progress text is `tabular-nums`; core has no `font-variant-numeric` declaration (the same gap as shadcn.trace\'s description)',
-      'gap questionnaire-checked-border: shadcn draws a checked choice\'s border and fill as one box (the fill under the border); the kit draws the row\'s own border and a Checked layer above it, so the checked edge is a few levels off: Nova at the four corners only (3 to 10 levels), Rhea along the outline (light 2 levels, dark 10 lighter). Fix path (the re-review, measured at 1280 on Rhea\'s first-choice cell): an opaque border colour on the layer, primary/40 over primary/10 over the background composited in sRGB, takes Rhea dark from 1,183 to 196 px a checked row (corners only); Rhea light keeps the translucent border (59 px against 207 px opaque). A hex fit is tied to the neutral base, so the composite is a palette value per base, light and dark, used in the layer\'s dark layer; the palette is at its cap, so it is not built. Or one box with a border that changes by state (a `when` on the row: nine more rule sets) or core rule dedupe (beta.10 Task 1.33)',
+      ...(style === 'nova' ? ["gap questionnaire-radio-ring: shadcn draws a picked radio as a filled disc with its dot on it; in Nova and New York the kit draws one box whose thick primary border is the ring round a primary-foreground dot. Same shape, at once, with anti-aliased edges some levels apart (+65 px over a picked row in Nova; 10x shows no difference of shape). Rhea, whose dot has its own size in dark, draws the dot as a child. Reason: the child dot costs about 250 B a page in Nova, which takes pairs of blocks that fit over core's 16,000 B ceiling."] : []),
+      'gap questionnaire-checked-border: shadcn draws a checked choice\'s border and fill as one box (the fill under the border); the kit draws the row\'s own border and a Checked layer above it, so the checked edge is a few levels off: Nova at the four corners only (3 to 10 levels), Rhea along the outline (light 2 levels, dark 10 lighter). Fix path (the re-review, measured at 1280 on Rhea\'s first-choice cell): an opaque border colour on the layer, primary/40 over primary/10 over the background composited in sRGB, takes Rhea dark from 1,183 to 196 px a checked row (corners only); Rhea light keeps the translucent border (59 px against 207 px opaque). A hex fit is tied to the neutral base, so the composite is a palette value per base, light and dark, used in the layer\'s dark layer; the palette is at its cap, so it is not built. Or one box with a border that changes by state (a `when` on the row: nine more rule sets) or a lighter flow',
       'gap questionnaire-step-focus: shadcn focuses the newly active question after Next or Previous; core has no focus action. The kit has one Previous and one Next outside the panels (stepping by one), so a keyboard user\'s focus stays on the button they pressed, except where it gives way: Next on stepping to question 3 (Submit takes its place) and Previous on stepping to question 1, where focus falls to the page. Needs a focus action or a `focus` target on a step trigger',
-      'gap questionnaire-pick-ease: shadcn\'s choice has `transition-colors`, so a pick eases the row\'s fill and border and the indicator over 150 ms; the kit flips one `when` layer per choice (display: none to shown, which cannot ease) so the nine choices share their css and the flow fits core\'s 16,000 B page ceiling (14.9 to 15.3 KB (the `steps` look; `animated` is 15.5 to 16.0 KB)). Hover still eases 150 ms. Returns with core rule dedupe (beta.10 Task 1.33)',
       'gap questionnaire-submit: shadcn.questionnaire\'s Root is a native form that validates every enabled item and, on failure, keeps or opens the invalid one; its Submit posts the answers. The kit\'s Submit is a link (`submitLink`): it neither validates nor sends the answers, so Next, Next, Submit with nothing answered leaves the page and no answer is ever sent. Needs form fields that hold the answers (see gap questionnaire-answer-state) and a form submit core can run while the panels step',
       'gap questionnaire-answer-state: shadcn.questionnaire\'s choices are native radios and checkboxes, so the chosen answer is exposed to a screen reader as checked. The kit\'s choices are buttons that set a page state: a single choice has no checked or pressed state, and a multiple one gets core\'s aria-expanded from its toggle. The look is exact; the semantics are not',
       'gap questionnaire-freeform: shadcn.questionnaire has a freeform input among the choices, a skip, answer shortcuts, validation with an error and a disabled choice; the kit draws the choices, Previous, Next and Submit only',

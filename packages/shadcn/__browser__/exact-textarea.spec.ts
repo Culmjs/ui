@@ -90,20 +90,20 @@ test('shadcn.textarea aria-invalid matches shadcn in every cell but the dark foc
   assert.equal(cells.length, 18)
   pinned(cells, (c) => c.scheme === 'dark' && c.state === 'focus-visible')
 })
-// md:text-sm is 14 px from 768 px, the control's floor is 16 px (field-font-floor); the dark placeholder colour is the browser's (placeholder-colour)
-test('shadcn.textarea with a placeholder matches shadcn at 390 px in light; the font floor and the dark placeholder colour are the gaps', { timeout: 180_000 }, async () => {
+// the size (14 px from 768 px) and the colour of the placeholder are shadcn's; its weight is the label's, 500 (field-control-weight): every cell is over the gate
+test('shadcn.textarea with a placeholder is over the gate in every cell, by the weight of its text (field-control-weight)', { timeout: 180_000 }, async () => {
   const cells = await run(4, ALL)
   assert.equal(cells.length, 18)
-  pinned(cells, (c) => c.width >= 768 || c.scheme === 'dark')
+  pinned(cells, () => true)
 })
 
 // As rendered: a core textarea has three rows, so its box is taller than shadcn's and every cell is over the gate (textarea-rows); the browser outline shows on focus (outline-none).
-test('shadcn.textarea as rendered is 90 px against shadcn\'s 64 and over the gate in every cell: the three rows of core\'s textarea (a gap)', { timeout: 180_000 }, async () => {
+test('shadcn.textarea as rendered is 75.75 px (three rows of 19.25 px and its padding) against shadcn\'s 64 and over the gate in every cell: the three rows of core\'s textarea (a gap)', { timeout: 180_000 }, async () => {
   const cells = await gate({ reference, culm: culmPage(), selector: nth(1), states: ['rest'] })
   assert.ok(cells.every((c) => c.over > MAX_OVER), cells.map(desc).join(', '))
   const page = await openPage(`data:text/html;base64,${Buffer.from(culmPage()).toString('base64')}`, 1280, 900)
   try {
-    assert.equal(await page.eval<number>(`document.querySelector('form textarea').getBoundingClientRect().height`), 90)
+    assert.equal(await page.eval<number>(`document.querySelector('form textarea').getBoundingClientRect().height`), 75.75)
   } finally {
     await page.close()
   }
@@ -115,8 +115,7 @@ test('shadcn.textarea as rendered: the browser outline shows over the ring, so t
 })
 
 test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest')
-test.todo('gap field-font-floor: the control is at least 16 px; shadcn is text-base md:text-sm, 14 px from 768 px: the placeholder text differs at 1280 and 834 px')
-test.todo('gap placeholder-colour: a node has no ::placeholder decl; the browser draws its own placeholder colour (dark: 471 px over at 390 px)')
-test.todo('gap textarea-rows: shadcn sizes an empty textarea by field-sizing-content (min-h-16, 64 px) and grows it with its text; core writes rows=3 and has no field-sizing decl, so the control is 90 px tall at a 24 px line and scrolls past that')
+test.todo('gap field-control-weight (textarea): the control takes its label\'s type (14 px, weight 500, leading-snug 19.25 px; 22 px below 768 px), so the placeholder and typed text are weight 500 for 400 and a line of 19.25 / 22 for 20 / 24: the placeholder cells are over the gate')
+test.todo('gap textarea-rows: shadcn sizes an empty textarea by field-sizing-content (min-h-16, 64 px) and grows it with its text; core writes rows=3 and has no field-sizing decl, so the control is 75.75 px tall at a 19.25 px line (90 at 24) and scrolls past that')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable')
-test.todo('gap outline-none: the browser draws its focus outline over the ring (a node has no outline decl)')
+test.todo('gap outline-none: the browser draws its focus outline over the ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected))')

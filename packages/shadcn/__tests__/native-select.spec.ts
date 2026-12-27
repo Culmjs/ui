@@ -35,9 +35,11 @@ const px = (n: number) => ({ n, unit: 'px' })
 
 test('the default is a named select field: at least 36 px tall, py-2 pl-3 pr-9, rounded-md, border-input, shadow-xs, three options', () => {
   const n = inserted()
-  assert.deepEqual([n.kind, n.name, n.props?.input, n.props?.name], ['field', 'Select', 'select', 'subject'])
-  assert.deepEqual(n.style!.base, { minHeight: px(36), lineHeight: 1, padding: [8, 36, 8, 12], border: { width: 1, color: c('input') }, radius: 8, bg: TRANSPARENT, shadow: { style: 'shadcn-shadow-xs' }, transition: { what: 'all', ms: 150, ease: 'smooth' } })
+  assert.deepEqual([n.kind, n.name, n.props?.input, n.props?.name, n.props?.icon], ['field', 'Select', 'select', 'subject', 'chevron-down'])
+  assert.deepEqual(n.style!.base, { gap: 12, size: 14, lineHeight: 1.375, weight: 500, minHeight: px(36), input: { size: 14 }, padding: [7.375, 36, 7.375, 12], border: { width: 1, color: c('input') }, radius: 8, bg: TRANSPARENT, shadow: { style: 'shadcn-shadow-xs' }, transition: { what: 'all', ms: 150, ease: 'smooth' }, appearance: 'none', mark: { color: { style: 'shadcn-muted-foreground', alpha: 0.5 }, size: 16 } }) // the chevron is core's select icon: New York's at opacity-50 as a colour alpha
   assert.deepEqual(n.style!.dark, { bg: c('input-30') })
+  // the padding gives way to the label's line (19.25 px, 22 px at the phone's 16 px floor) so that the box is 36 px at every width
+  assert.deepEqual(n.style!.phone, { padding: [6, 36, 6, 12] })
   assert.deepEqual(n.style!.focus, { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }] })
   assert.equal((n.props?.options as unknown[]).length, 3)
 })
@@ -65,6 +67,6 @@ test('it compiles to a <select> with its options, 36 px under centreMaxWidth', (
   assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
   assert.match(page.html, /<select[^>]*name="subject"/)
   assert.match(page.html, /Pick one/)
-  assert.match(page.css, /min-height:36px;padding:8px 36px 8px 12px/)
+  assert.match(page.css, /min-height:36px;padding:7.375px 36px 7.375px 12px/)
   assert.deepEqual(validateSite(siteWith(inForm(inserted())), registry), [])
 })

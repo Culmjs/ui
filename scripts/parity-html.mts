@@ -17,6 +17,8 @@ export type Ctx = {
   nearest: Map<Row, string>
   /** frames a click opens on load (a closed dialog draws only its trigger) */
   opened: Set<string>
+  /** frames of a layer that is open at load and covers the window (toast, sonner): 480 px high at least */
+  tall?: Set<string>
   /** the floor height of an opened popup frame, by frame name (a dialog's is 640) */
   heights?: Map<string, number>
   /** the popup frames whose cell takes the whole row, by frame name */
@@ -169,7 +171,7 @@ export async function writeDocs(ctx: Ctx): Promise<{ pages: number; cells: numbe
     const frame = ctx.frameOf.get(r as Row)
     const shows = r.style ?? 'new-york'
     let body: string, cap = ''
-    const iframe = frame && `<div class=frame><iframe data-src="${r0}view/${shows}/${frame}/" title="${esc(r.shadcn)}"${ctx.opened.has(frame) ? ' data-open' : ''}${ctx.heights?.has(frame) ? ` data-popup${ctx.wide?.has(frame) ? '=wide' : ''}` : ''}${ctx.opened.has(frame) || ctx.heights?.has(frame) ? ` style="min-height:${ctx.heights?.get(frame) ?? 640}px"` : ''}></iframe></div>`
+    const iframe = frame && `<div class=frame><iframe data-src="${r0}view/${shows}/${frame}/" title="${esc(r.shadcn)}"${ctx.opened.has(frame) ? ' data-open' : ''}${ctx.heights?.has(frame) ? ` data-popup${ctx.wide?.has(frame) ? '=wide' : ''}` : ''}${ctx.opened.has(frame) || ctx.heights?.has(frame) ? ` style="min-height:${ctx.heights?.get(frame) ?? 640}px"` : ctx.tall?.has(frame) ? ' style="min-height:480px"' : ''}></iframe></div>`
     if (frame && r.status === 'have') {
       body = iframe!
       cap = `<p class=cap><code>${esc(r.kitId)}${r.look ? ` · ${esc(r.look)}` : ''}</code>${r.settings ? `<br>${esc(r.settings)}` : ''}</p>`

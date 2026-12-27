@@ -22,6 +22,7 @@ export const KIT_FOR = {
   drawer: ['shadcn.drawer'],
   sidebar: ['shadcn.sidebar'],
   'dropdown-menu': ['shadcn.dropdown-menu'],
+  sheet: ['shadcn.sheet'],
   empty: ['shadcn.empty'],
   field: ['shadcn.field', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator'],
   form: ['shadcn.form'],
@@ -59,6 +60,31 @@ export const KIT_FOR = {
   typography: ['shadcn.typography'],
 }
 
+// The AI Elements built so far (the pilot of six): the page's slug to its block. An AI Element is a composition of kit blocks and has no file in shadcn (the docs name the parts it is built from), so each block is that composition in one piece; its id is `shadcn.ai.<slug>` (own id space: `message` there is not the kit's message).
+export const AI_KIT_FOR = {
+  checkpoint: ['shadcn.ai.checkpoint'],
+  confirmation: ['shadcn.ai.confirmation'],
+  reasoning: ['shadcn.ai.reasoning'],
+  sources: ['shadcn.ai.sources'],
+  suggestion: ['shadcn.ai.suggestion'],
+  tool: ['shadcn.ai.tool'],
+  plan: ['shadcn.ai.plan'],
+  task: ['shadcn.ai.task'],
+  queue: ['shadcn.ai.queue'],
+  'chain-of-thought': ['shadcn.ai.chain-of-thought'],
+  terminal: ['shadcn.ai.terminal'],
+  'stack-trace': ['shadcn.ai.stack-trace'],
+  'file-tree': ['shadcn.ai.file-tree'],
+  message: ['shadcn.ai.chat'],
+  context: ['shadcn.ai.context'],
+  'inline-citation': ['shadcn.ai.inline-citation'],
+  'test-results': ['shadcn.ai.test-results'],
+  subagent: ['shadcn.ai.subagent'],
+  'model-selector': ['shadcn.ai.model-selector'],
+  'prompt-input': ['shadcn.ai.prompt-input'],
+  chat: ['shadcn.ai.chat'],
+}
+
 // One line per judgement. have(kitId, look, settings, note?) / partial(kitId, why).
 const have = (kitId, look, settings, note) => ({ status: 'have', kitId, look, settings, note: note ?? null })
 const partial = (kitId, note) => ({ status: 'partial', kitId, note })
@@ -67,6 +93,8 @@ const FORM = 'a control goes inside a form (core refuses one outside it)'
 // an example that is several kit blocks side by side: the blocks keep their own settings, scripts/parity-have.mts holds the arrangement (container gaps are the kit's own shadcn.field-layout values, new-york)
 const ARRANGED = 'an arrangement of kit blocks (scripts/parity-have.mts); container gaps are the kit\'s field-layout values (Field 12, FieldGroup 28, FieldSet 24)'
 const TICK = "the kit draws shadcn's own control (core 1.5 draws a tick box from its style: appearance none, a border, a fill, a check, dot or sliding thumb)"
+
+const LIVE = 'the demo streams; the kit draws the finished or the paused state as a look (the page is static)'
 
 export const PREVIEWS = {
   // popover, hover-card, tooltip, dropdown-menu (wave 2, lane n2): anchored popover layers (the hover card and the tooltip open on hover), so every example is judged against what the layer is, closed as the docs previews show them
@@ -245,6 +273,12 @@ export const PREVIEWS = {
   'collapsible-demo': partial('shadcn.collapsible', 'the kit draws the old demo (a heading, a chevrons button, an always-visible first item and two more); this preview has a heading, a bordered Status row and two bordered two-line panels'),
 
   // dialog
+  // sheet: four looks (right, left, top, bottom) of one block; the demo's fields are an optional part and carry no default values
+  'sheet-demo': partial('shadcn.sheet', "look=right; label=\"Open\"; title; description; saveLabel; closeLabel; fields=show draws the Name and Username fields with their values \"Pedro Duarte\" and \"@peduarte\""),
+  'sheet-side': partial('shadcn.sheet', 'four sheets, one per look (top, right, bottom, left), each with its own button; the example\'s body is a 4-column grid (right-aligned labels, 3-column controls) and one Save changes button, where the kit\'s body is the demo\'s two stacked fields and its footer Save changes and Close; the sides, the slide and the box are the example\'s'),
+  'sheet-no-close-button': partial('shadcn.sheet', 'showClose="" hides the X; the example\'s sheet has a header and no body or footer, where the kit\'s keeps its Save changes and Close footer'),
+  'sheet-rtl': partial('shadcn.sheet', 'a sheet on a right-to-left page: the kit has no direction setting (gap rtl); the right side is placed by `margin-inline-start: auto`, which follows the page\'s direction'),
+
   // drawer
   // the site shows this example in Rhea (Base UI), where the demo is "Pick a delivery time": a secondary trigger, radio cards (Standard, Express, Pickup) and Submit and Cancel in a panel that opens from the right on a desktop. Move Goal is the Radix demo (Nova and New York), which the kit draws exactly. The radio cards are arranged from shadcn.radio-group and the buttons from shadcn.button, but the kit drawer holds Move Goal only (no slot for other content: gap drawer-content) and a layer cannot be pinned to the right (gap drawer-side-pins)
   'drawer-demo': partial('shadcn.drawer', 'Rhea (Base UI) shows "Pick a delivery time" (a secondary trigger, radio cards, a panel from the right on a desktop); the kit draws Move Goal, the Radix demo of Nova and New York, from the bottom edge, in all three styles (gaps drawer-content, drawer-side-pins). The delivery content is radio cards and buttons the kit already has, so only the drawer slot and the side are missing'),
@@ -266,7 +300,7 @@ export const PREVIEWS = {
   'menubar-rtl': partial('shadcn.menubar', 'a menubar in a right-to-left page: the kit has no direction setting (gap rtl)'),
   'navigation-menu-demo': partial('shadcn.navigation-menu', 'the docs demo has Home, Components and List panels beside a Docs link, with panels that slide between items: the kit draws one panel (Getting started, three links) and a Documentation link, opened by a click (gap navigation-menu-panels)'),
   'navigation-menu-rtl': partial('shadcn.navigation-menu', 'a navigation menu in a right-to-left page: the kit has no direction setting (gap rtl)'),
-  'dialog-demo': partial('shadcn.dialog', 'fields=show draws Name and Username, but not their values "Pedro Duarte" and "@peduarte" (gap dialog-field-value); label="Open Dialog", title="Edit profile", saveLabel="Save changes" all exist'),
+  'dialog-demo': partial('shadcn.dialog', 'fields=show draws Name and Username with their values "Pedro Duarte" and "@peduarte"; label="Open Dialog", title="Edit profile", saveLabel="Save changes" all exist'),
   'dialog-close-button': partial('shadcn.dialog', 'a Share dialog with one Link field holding a value and a Close button: fields draws two empty fields; footerClose=show draws the Close button'),
   'dialog-no-close-button': partial('shadcn.dialog', 'showClose="" hides the X, but the kit footer always draws Cancel and Save; this preview has no footer'),
   'dialog-sticky-footer': partial('shadcn.dialog', 'a scrolling body with a sticky footer holding one Close button: the kit footer is Cancel and Save'),
@@ -331,7 +365,7 @@ export const PREVIEWS = {
   'message-header-footer': partial('shadcn.message', 'two messages (look header-footer: muted with header "Olivia"; align=end with footer "Read Yesterday") match, except that the start message\'s bubble sits centred in its column on a centreMaxWidth site, where shadcn puts it at the left: bubble align=start writes nothing (bubble.ts:142)'),
 
   // native-select
-  'native-select-demo': have('shadcn.native-select', 'default', 'placeholder="Select status"; options on props.options: todo "Todo", in-progress "In Progress", done "Done", cancelled "Cancelled"', `${FORM}; the kit draws the browser arrow, not shadcn's chevron (gap select-chevron)`),
+  'native-select-demo': have('shadcn.native-select', 'default', 'placeholder="Select status"; options on props.options: todo "Todo", in-progress "In Progress", done "Done", cancelled "Cancelled"', FORM),
   'native-select-disabled': have('shadcn.native-select', 'default', 'disabled=true; placeholder="Disabled"; options apple, banana, blueberry', FORM),
   'native-select-invalid': have('shadcn.native-select', 'default', 'invalid=true; placeholder="Error state"; options apple, banana, blueberry', FORM),
   'native-select-groups': partial('shadcn.native-select', 'three optgroups: the kit options are one flat list (gap select-optgroup)'),
@@ -385,6 +419,42 @@ export const PREVIEWS = {
   'table-demo': partial('shadcn.table', 'look full draws header, three rows, a total row and a caption; this preview has seven invoice rows: four rows must be added on <id>.tbl and every cell set'),
   'table-footer': partial('shadcn.table', 'look full draws header, three rows, a total row and a caption; this preview has seven invoice rows: four rows must be added on <id>.tbl and every cell set'),
 
+  // AI Elements (the pilot): each preview is a thread or a script of states around the element; the element is one block with looks for its states
+  'checkpoint-demo': have('shadcn.ai.checkpoint', 'checkpoint', 'the checkpoint look in the thread, with shadcn.bubble (the two questions)', 'the thread as the preview loads: two turns around the checkpoint; Restore does nothing as inserted (scripts/parity-have.mts)'),
+  'confirmation-demo': partial('shadcn.ai.confirmation', `${LIVE}: the asking state is look confirmation (title="Run rm -rf dist?"; description="The command runs in this project."); answering swaps it for a shadcn.ai.tool line by hand`),
+  'suggestion-demo': partial('shadcn.ai.suggestion', 'the row is look row (suggestion to suggestion6); the preview puts a composer of an attach and a Send button under it, and no block is that composer (shadcn.ai.prompt-input has a model and an effort menu that no setting takes out)'),
+  'reasoning-demo': partial('shadcn.ai.reasoning', `${LIVE}: thought (open it with a click; text = the demo's two paragraphs) and thinking (open, the title shimmers)`),
+  'reasoning-duration': have('shadcn.ai.reasoning', 'duration', 'title="Thought"; duration="12s"', 'the check icon is a filled outline of lucide\'s circle-check (core has no such icon)'),
+  'tool-demo': partial('shadcn.ai.tool', `the thread is arranged for other demos, not this one: its failed row loads open, and the failed look loads closed with no setting that opens it`),
+  'tool-states': have('shadcn.ai.tool', 'ran', 'four blocks, 8 px apart: looks ran, failed, denied, running', 'scripts/parity-have.mts holds the arrangement; shadcn gives the four rows one Trace'),
+  'tool-sheet': partial('shadcn.ai.tool', 'a trace line opens a Sheet: shadcn.sheet opens from its own button only, a trace row cannot be its trigger; as loaded the preview is one Send message button, with no element'),
+  'tool-approval': partial('shadcn.ai.tool', `${LIVE}: the question is shadcn.ai.confirmation, the answered row is shadcn.ai.tool`),
+  'sources-demo': partial('shadcn.ai.sources', `its list loads open, and the sources look loads closed with no setting that opens it; the thread around it is not arranged`),
+
+  // AI Elements after the pilot (plan, task, queue, chain of thought, terminal, stack trace): a preview that is the element alone is have, a thread around it is partial
+  'plan-demo': have('shadcn.ai.plan', 'done', 'the done look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)'),
+  'plan-description': have('shadcn.ai.plan', 'in-progress', 'title="Plan: add dark mode"; description="1 of 4 done"; text = the note; title2 to title5 = the steps', 'the steps\' icons are filled outlines of lucide\'s circle-check and circle (core has neither)'),
+  'task-demo': have('shadcn.ai.task', 'task', 'the task look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)'),
+  'queue-demo': have('shadcn.ai.queue', 'completed', 'the completed look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)'),
+  'queue-descriptions': have('shadcn.ai.queue', 'backlog', 'title="3 to do"; title2 to title4 = the items; text, text2 = the notes; title5 = "2 completed"'),
+  'chain-of-thought-demo': have('shadcn.ai.chain-of-thought', 'collapsed', 'the collapsed look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)'),
+  'terminal-demo': have('shadcn.ai.terminal', 'runs', 'the runs look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); a long output line is not wrapped (gap code-block-wrap)'),
+  'terminal-error': have('shadcn.ai.terminal', 'failed', 'title="Ran pnpm install"; title2="pnpm lint exited with code 1"; code = the output', 'the output is not wrapped (gap code-block-wrap)'),
+  'message-pattern': have('shadcn.ai.chat', 'exchange', 'the exchange look', 'the question with Copy and Edit, the unbubbled reply with inline code, a code block and Copy, Good, Bad and Retry; the footer buttons do nothing as inserted and have no tooltips (shadcn\'s open on hover); inline code has no padding (gap ai-chat-markdown)'),
+  'inline-citation-demo': partial('shadcn.ai.inline-citation', 'the preview is running text with chips inside it; the kit draws the chip and its card (look citation: label, title, description, source, sourceLink), not the flow (gap ai-inline-flow: core has no button inside a line of text)'),
+  'context-demo': have('shadcn.ai.context', 'context', 'label="8% context"; title; usage; value=8', 'the card opens on hover (an anchored popover)'),
+  'test-results-demo': have('shadcn.ai.test-results', 'run', 'the run look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); the failure\'s long line is not wrapped, its end is under the fade (gap code-block-wrap)'),
+  'test-results-suites': have('shadcn.ai.test-results', 'suites', 'title to title9 = the words in order; code, code2 = the messages', 'every row is a button that opens on click or Enter; the run arrives as the tests finish in shadcn (looks)'),
+  'subagent-demo': have('shadcn.ai.subagent', 'run', 'the run look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)'),
+  'subagent-running': have('shadcn.ai.subagent', 'running', 'title, title2, title3 = the words', 'a spinner and a shimmering title (css loops); the calls arrive as the agent works in shadcn (looks)'),
+  'subagent-details': have('shadcn.ai.subagent', 'details', 'title, description, badge, badge2, text, text2, title2, title3', 'the badges are the model and the tool'),
+  'model-selector-demo': have('shadcn.ai.model-selector', 'selector', 'placeholder; the words of the two buttons (model, effort) and of each menu (model1 to model4, effort1 to effort3)', 'the menus are anchored popovers; the buttons\' words do not follow the choice and there is no search (gap ai-model-filter)'),
+  'prompt-input-demo': have('shadcn.ai.prompt-input', 'prompt', 'placeholder; attach, send and the menu words', 'sends nothing as inserted; Enter adds a line, attach does nothing, Send enables by setting (gaps prompt-enter-send, prompt-attach, prompt-can-send)'),
+  'chat-demo': partial('shadcn.ai.chat', 'the frame as it loads (look empty) and with a conversation (look thread): the thread is a column that scrolls, newest last, without a message scroller that keeps its place while a reply streams (gap ai-chat-scroller); the reply\'s markdown is static text, inline code without padding (gap ai-chat-markdown)'),
+  'file-tree-demo': have('shadcn.ai.file-tree', 'open', 'name to name7 = the words; selected = the file in view', 'a tree of three levels (a deeper one is more rows of the same shape)'),
+  'stack-trace-demo': have('shadcn.ai.stack-trace', 'reset', 'the reset look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)', 'the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); the failed line\'s title is cut at a word (gap ai-ellipsis)'),
+  'stack-trace-frames': have('shadcn.ai.stack-trace', 'invoice', 'text = the message; link and link2 = the frames\' addresses', 'the frames are links to the home page as inserted'),
+
   // trace: the kit's trace has the five looks of the docs' first examples (line, with-description, collapsible, group, link) and a `status` setting; the other examples compose other AI Elements the kit does not have
   'trace-static': have('shadcn.trace', 'line', 'title="Searched for minimumReleaseAge"; icon=search'),
   'trace-status': have('shadcn.trace', 'line', 'four lines in a column (gap 8): status=none (title="Searched for minimumReleaseAge"), status=running (title="Running pnpm build", icon=terminal), status=error (title="Failed to run pnpm lint", icon=terminal), status=pending (title="Run pnpm test", icon=terminal)', ARRANGED),
@@ -395,7 +465,7 @@ export const PREVIEWS = {
   'trace-group': have('shadcn.trace', 'group', 'title="Searched for minimumReleaseAge"; title2="Read package.json"; title3="Ran pnpm install"'),
   'trace-demo': partial('shadcn.trace', 'the docs demo composes a whole turn (lines, a collapsible and other AI Elements); the kit has trace lines and the collapsible row, not the other parts'),
   'trace-dialog': partial('shadcn.trace', 'a trace line opens a Dialog: no nesting of shadcn.trace in shadcn.dialog'),
-  'trace-sheet': partial('shadcn.trace', 'a trace line opens a Sheet: the kit has no sheet'),
+  'trace-sheet': partial('shadcn.trace', 'a trace line opens a Sheet: shadcn.sheet exists, but a trace row has no link to open a layer'),
   'trace-sources': partial('shadcn.trace', 'a trace of sources composed with other AI Elements the kit does not have'),
   'trace-steps': partial('shadcn.trace', 'a chain of thought composed with a component the kit does not have'),
   'trace-commit': partial('shadcn.trace', 'a commit trace composed with a component the kit does not have'),
@@ -483,7 +553,7 @@ export const PREVIEWS = {
   'field-switch': partial('shadcn.field', 'a Switch beside its label inside a Field: the switch is shadcn.switch, the arrangement is field-layout\'s'),
   'field-choice-card': partial('shadcn.field', 'radio items inside bordered label cards, the first checked (value=): no bordered choice card'),
   'field-group': partial('shadcn.field', 'a checkbox that starts checked and disabled (checked=true, disabled=true), a description holding a link, and a FieldSeparator: the kit description holds text only'),
-  'field-responsive': partial('shadcn.field', 'a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting and core has no container query (gap container-query)'),
+  'field-responsive': partial('shadcn.field', 'a responsive Field: its row (label and description, then an input at its natural width) turns to a column below a container width of 448 px, and the buttons row does the same: the kit input has no width setting'),
   'input-file': partial('shadcn.input', 'type=file: the kit input type is text, email, password, search, number or date'),
   'input-input-group': partial('shadcn.input', 'an input group with \'https://\' at the start and an info icon at the end: the kit input-group looks hold one addon each'),
   'input-button-group': partial('shadcn.input', 'a button group holding an input and a button: the kit button-group holds buttons only'),
@@ -503,7 +573,7 @@ export const PREVIEWS = {
   'message-avatar': partial('shadcn.message', 'three messages whose avatars are pictures (/avatars/03.png): the kit message avatar is initials only (setting initials); the third message holds a two-bubble group (look bubbles exists)'),
   'message-group': partial('shadcn.message', 'a MessageGroup of two messages whose first avatar is empty and second is a picture: the kit group look draws two initials avatars and sets text for the first message only'),
   'message-attachment': partial('shadcn.message', 'an image attachment and a PDF attachment inside messages: no nesting of shadcn.attachment in shadcn.message'),
-  'message-actions': partial('shadcn.message', 'the first message draws with look actions (copy, thumbs-up, thumbs-down); the second has a destructive \'Failed to send\' text and a retry icon button (refresh-cw, not in core\'s icon table) in its footer, which no setting draws'),
+  'message-actions': partial('shadcn.message', 'the first message draws with look actions (copy, thumbs-up, thumbs-down); the second has a destructive \'Failed to send\' text and a retry icon button in its footer, which no setting of the message draws'),
   'radio-group-description': partial('shadcn.radio-group', 'three items each with a description, the second checked (value=): the kit radio group draws one label, not an item each with a description'),
   'radio-group-choice-card': partial('shadcn.radio-group', 'three radio items inside bordered cards with a title and a description, the first checked (value=): no bordered choice card'),
   'radio-group-fieldset': partial('shadcn.radio-group', 'a legend, a description and three items, the first checked (value=): the kit radio group draws one label, not a legend and a description'),
@@ -569,3 +639,77 @@ export const KIT_ONLY = [
   { kitId: 'shadcn.empty', looks: ['default', 'icon'], why: 'the two EmptyMedia variants (default, icon)', shadcnNames: { default: 'EmptyMedia variant="default"', icon: 'EmptyMedia variant="icon"' }, rename: 'none' },
   { kitId: '(looks)', looks: ['shadcn-gray', 'shadcn-slate'], why: 'the plug-in ships five Looks; `gray` and `slate` are not base colours of the pinned themes.ts (neutral, stone, zinc, mauve, olive, mist, taupe); they come from the older registry/_legacy-base-colors.ts', shadcnNames: { 'shadcn-gray': 'legacy base colour gray', 'shadcn-slate': 'legacy base colour slate' }, rename: 'keep as legacy colours; the new base colours mauve, olive, mist and taupe are missing' },
 ]
+
+// The chart demos the kit draws (round 3): each is a block of its own name, `shadcn.<demo>`, look `default`, with the settings title, description, data (one `label,value` row per line) and table. A cartesian chart is `have`: drawn at any card width, drawn in on load, the hover tooltip up to 30 points. A round chart (pie, radar, radial) is `partial` until its hover tooltip is drawn (its hit areas are wedges, gap chart-hover-polar). The gaps every chart has (the arrow keys, the literal colours) are the README's, not each row's.
+export const CHART_BUILT = {
+  'chart-area-icons': { status: 'have' },
+  'chart-line-dots-custom': { status: 'have' },
+  'chart-tooltip-advanced': { status: 'have' },
+  'chart-tooltip-formatter': { status: 'have' },
+  'chart-tooltip-icons': { status: 'have' },
+  'chart-pie-donut-active': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-pie-stacked': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-bar-active': { status: 'have' },
+  'chart-bar-negative': { status: 'have' },
+  'chart-line-dots-colors': { status: 'have' },
+  'chart-bar-horizontal': { status: 'partial', note: 'drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)' },
+  'chart-bar-mixed': { status: 'partial', note: 'drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)' },
+  'chart-bar-label-custom': { status: 'partial', note: 'drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)' },
+  'chart-area-axes': { status: 'have' },
+  'chart-line-interactive': { status: 'partial', note: 'drawn, drawn in, and the header buttons choose the series; no hover tooltip on its 91 points (gap chart-hover-long)' },
+  'chart-area-interactive': { status: 'partial', note: 'drawn and revealed; the Select chooses 90, 30 or 7 days (from 640 px of card, as shadcn\'s); no hover tooltip on its points (gap chart-hover-long) and the Select is a menu of buttons (gap chart-interactive-select)' },
+  'chart-pie-interactive': { status: 'partial', note: 'drawn, the active month stands out, the Select under the title chooses it; no hover tooltip (gap chart-hover-polar) and the Select is a menu of buttons (gap chart-interactive-select)' },
+  'chart-bar-interactive': { status: 'partial', note: 'drawn, drawn in, and the header buttons choose the series; no hover tooltip on its 91 bars (gap chart-hover-long)' },
+  'chart-pie-legend': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-pie-label': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-pie-label-custom': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-pie-label-list': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-bar-stacked': { status: 'have' },
+  'chart-line-label-custom': { status: 'have' },
+  'chart-area-linear': { status: 'have' },
+  'chart-area-step': { status: 'have' },
+  'chart-line-linear': { status: 'have' },
+  'chart-line-step': { status: 'have' },
+  'chart-line-multiple': { status: 'have' },
+  'chart-area-stacked': { status: 'have' },
+  'chart-area-stacked-expand': { status: 'have' },
+  'chart-area-gradient': { status: 'have' },
+  'chart-area-legend': { status: 'have' },
+  'chart-area-default': { status: 'have' },
+  'chart-bar-default': { status: 'have' },
+  'chart-bar-label': { status: 'have' },
+  'chart-bar-multiple': { status: 'have' },
+  'chart-line-default': { status: 'have' },
+  'chart-line-dots': { status: 'have' },
+  'chart-line-label': { status: 'have' },
+  'chart-pie-donut': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-pie-donut-text': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-pie-separator-none': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-pie-simple': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-default': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-grid-none': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-grid-circle': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-grid-circle-fill': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-grid-circle-no-lines': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-grid-custom': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-grid-fill': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-dots': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-lines-only': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-multiple': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-legend': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-icons': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-label-custom': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radar-radius': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radial-simple': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radial-grid': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radial-label': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radial-text': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radial-shape': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-radial-stacked': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
+  'chart-tooltip-default': { status: 'have' },
+  'chart-tooltip-indicator-line': { status: 'have' },
+  'chart-tooltip-indicator-none': { status: 'have' },
+  'chart-tooltip-label-custom': { status: 'have' },
+  'chart-tooltip-label-formatter': { status: 'have' },
+  'chart-tooltip-label-none': { status: 'have' },
+}

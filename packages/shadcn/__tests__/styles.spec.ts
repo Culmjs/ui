@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { createRegistry } from '@culmjs/core'
 import { existsSync } from 'node:fs'
 import type { BlockDef, Node } from '@culmjs/core'
-import ui, { CONVERTED, makePlugin, NOT_YET } from '../src/index.ts'
+import ui, { COMPOSED, CONVERTED, makePlugin, NOT_YET } from '../src/index.ts'
 import { buttonKit } from '../src/blocks/button.ts'
 import { BUTTON_SIZES, BUTTON_VARIANTS, buttonValues, type ButtonValues } from '../src/styles/button.ts'
 import { cardValues } from '../src/styles/card.ts'
@@ -15,7 +15,7 @@ const others = STYLES.filter((s): s is Exclude<StyleName, 'new-york'> => s !== '
 
 // What the fan-out reads: the converted blocks, and the ones still New York in every style.
 test('NOT_YET and the converted blocks are every block, once', () => {
-  assert.deepEqual([...CONVERTED, ...NOT_YET].sort(), (ui.blocks ?? []).map((b) => b.id).sort())
+  assert.deepEqual([...CONVERTED, ...COMPOSED, ...NOT_YET].sort(), (ui.blocks ?? []).map((b) => b.id).sort())
 })
 
 // A converted block is converted all the way: in every style but New York it has a reference page, an exact spec and a recorded digest (STYLES.md, "Converting a block").
@@ -67,6 +67,8 @@ const STYLE_ONLY: Record<string, Partial<Record<StyleName, { ids: string[]; sett
   // rhea's closed lg buttons clip their logo and avatar in a box of their own; what is in it is New York's (`wrapper`)
   'shadcn.sidebar-07': { rhea: { ids: ['teamcl', 'usercl', 'mteamcl', 'musercl'], wrapper: true } },
   'shadcn.alert': { nova: { ids: ['action', 'actionbutton'], settings: ['showAction', 'actionLabel'] }, rhea: { ids: ['action', 'actionbutton'], settings: ['showAction', 'actionLabel'] } },
+  // Rhea's radios hold their dot as a node (its size differs in dark); New York's and Nova's disc is the dot itself
+  'shadcn.questionnaire': { rhea: { ids: ['c11d', 'c12d', 'c13d', 'c31d', 'c32d', 'c33d'] } },
 }
 const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]
 // Nova's and Rhea's responsive Field look carries a FieldGroup above the Field (`root`), because an `atWidth` follows the `queryWidth` block above it: the Field there is `field`, an id New York's tree (where the Field is the root) does not hold.

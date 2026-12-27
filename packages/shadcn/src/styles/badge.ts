@@ -65,23 +65,24 @@ const newYork: Record<BadgeVariant, BadgeVariantLayers> = {
 // .cn-badge: h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all; the base cva adds focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50.
 // transition-all would animate a padding that gives back what a border takes (new-york's trick), so the 1 px border is there at rest, transparent, and focus only changes its colour: the box never moves. The fill paints under it.
 const edge = { border: { width: 1, color: TRANSPARENT }, padding: [1, 8, 1, 8] as [number, number, number, number] }
+const linkEdge = { border: edge.border }
 const focus = (shadow: Color): Layers['focus'] => ({ borderColor: c('ring'), shadow: [ring(shadow)] })
 const hoverMuted = { bg: c('muted'), color: c('muted-foreground') }
 const base: Record<BadgeVariant, BadgeVariantLayers> = {
   // bg-primary text-primary-foreground [a]:hover:bg-primary/80
   default: {
     badge: { base: { bg: c('primary'), color: c('primary-foreground'), ...edge } },
-    link: { base: { bg: c('primary'), color: c('primary-foreground'), ...edge }, hover: { bg: c('primary-80') }, focus: focus(c('ring-50')) },
+    link: { base: { bg: c('primary'), color: c('primary-foreground'), ...linkEdge }, hover: { bg: c('primary-80') }, focus: focus(c('ring-50')) },
   },
   secondary: {
     badge: { base: { bg: c('secondary'), color: c('secondary-foreground'), ...edge } },
-    link: { base: { bg: c('secondary'), color: c('secondary-foreground'), ...edge }, hover: { bg: c('secondary-80') }, focus: focus(c('ring-50')) },
+    link: { base: { bg: c('secondary'), color: c('secondary-foreground'), ...linkEdge }, hover: { bg: c('secondary-80') }, focus: focus(c('ring-50')) },
   },
   // bg-destructive/10 text-destructive dark:bg-destructive/20 [a]:hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 (core's darkFocus: the dark ring changes on focus where the dark fill is set)
   destructive: {
     badge: { base: { bg: tint[10].light, color: c('destructive'), ...edge }, dark: { bg: tint[20].dark } },
     link: {
-      base: { bg: tint[10].light, color: c('destructive'), ...edge },
+      base: { bg: tint[10].light, color: c('destructive'), ...linkEdge },
       hover: { bg: tint[20].light },
       focus: focus(tint[20].light),
       dark: { bg: tint[20].dark },
@@ -92,7 +93,7 @@ const base: Record<BadgeVariant, BadgeVariantLayers> = {
   outline: {
     badge: { base: { color: c('foreground'), ...edge, border: { width: 1, color: c('border') } } },
     link: {
-      base: { color: c('foreground'), ...edge, border: { width: 1, color: c('border') } },
+      base: { color: c('foreground'), ...linkEdge, border: { width: 1, color: c('border') } },
       hover: hoverMuted,
       focus: focus(c('ring-50')),
     },
@@ -100,12 +101,12 @@ const base: Record<BadgeVariant, BadgeVariantLayers> = {
   // hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50: on the span too (it is not [a]:)
   ghost: {
     badge: { base: { ...edge }, hover: hoverMuted, darkHover: { bg: c('muted-50') } },
-    link: { base: { color: 'ink', ...edge }, hover: hoverMuted, darkHover: { bg: c('muted-50') }, focus: focus(c('ring-50')) },
+    link: { base: { color: 'ink', ...linkEdge }, hover: hoverMuted, darkHover: { bg: c('muted-50') }, focus: focus(c('ring-50')) },
   },
   // text-primary underline-offset-4 hover:underline: on the span too
   link: {
     badge: { base: { color: c('primary'), underlineOffset: 4, ...edge }, hover: { underline: true } },
-    link: { base: { color: c('primary'), underlineOffset: 4, ...edge }, hover: { underline: true }, focus: focus(c('ring-50')) },
+    link: { base: { color: c('primary'), underlineOffset: 4, ...linkEdge }, hover: { underline: true }, focus: focus(c('ring-50')) },
   },
 }
 

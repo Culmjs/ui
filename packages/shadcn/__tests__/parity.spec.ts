@@ -8,6 +8,8 @@ import { join } from 'node:path'
 import ui, { makePlugin } from '../src/index.ts'
 import { previewNames } from '../../../scripts/parity/base-order.mjs'
 import { stylesBuilt } from '../../../scripts/parity/styles-built.mjs'
+import { GAPS, KNOWN } from '../__browser__/text-parity-known.ts'
+import { GAPS2, KNOWN2 } from '../__browser__/text-parity-known2.ts'
 
 type Row = { shadcn: string; kind: string; section: string; page: string; order: number; heading: string | null; flavours: string[]; kitId: string | null; status: string; style: string | null; builtIn?: string[]; look: string | null; settings: string | null; note: string; needs?: string[] }
 const names: { source: string; counts: unknown; nav: { id: string; title: string; pages: { slug: string; title: string }[] }[]; rows: Row[] } = JSON.parse(readFileSync(join(import.meta.dirname, '../parity/names.json'), 'utf8'))
@@ -100,10 +102,12 @@ test('parity: one example name has one status and one kitId on every page it is 
 
 // The names themselves, not only how many: a name that is renamed, dropped, duplicated at another order or moved to another page changes this.
 // To see what moved, regenerate (scripts/parity/README.md) and read `git diff packages/shadcn/parity/names.json`. Change the hash on purpose only.
+// Round 6 (charts, radar lane): moved because the 13 radar demos (8 grids, 5 more) and the 5 radials (grid, label, text, shape, stacked) went from missing to partial (the hover tooltip is not drawn: chart-hover-polar).
 // Wave 2 n3: moved because the status of the drawer's, menubar's and navigation menu's rows moved (3 have, 18 partial: the drawer's six examples, the menubar's, the navigation menu's; missing to built) on top of t1's, s3's and n4's rows
 // Wave 2 t1: moved because the status of the slider's 8 rows (the page, demo and disabled to have, the other five to partial) and of the radio group's and the switch's 7 rows (partial to have) moved, on top of s3's and n4's rows
 // n3: the drawer's, menubar's and navigation menu's rows (missing to partial; the Rhea drawer demo is another drawer, so it is not have), on top of n5's: the trace, code-block and questionnaire rows, and questionnaire-animated, on top of e1's tabs, toggle and toggle-group
-const NAMES_SHA256 = 'd758457ff920133aa858a8a4028a12dc53b4d0dd9c97ee0209d569979d0977c1'
+// charts merged with parity: chart-bar-interactive is partial too; and the sheet: the status of the sheet's page row and its four examples moved (missing to partial: the demo's field values are the dialog's gap, the other three are other arrangements)
+const NAMES_SHA256 = '88e54c561a128a6dbddde0e33ab83cb25b3f3fb5ff0a47f8bd286fd008fa37c0'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -111,14 +115,14 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 204, partial: 389, missing: 306, 'not-applicable': 36 }
+const BY_STATUS = { have: 274, partial: 449, missing: 176, 'not-applicable': 36 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
-  preview: { have: 133, partial: 358, missing: 161 },
-  component: { have: 23, partial: 30, missing: 13, 'not-applicable': 1 },
-  'ai-element': { missing: 21 },
+  preview: { have: 156, partial: 373, missing: 123 }, // AI elements: the previews of its pages
+  component: { have: 23, partial: 31, missing: 12, 'not-applicable': 1 },
+  'ai-element': { have: 14, partial: 7 }, // a page takes its first preview's status
   block: { have: 24, missing: 3, 'not-applicable': 9 }, // screens lane: login-01 to signup-05 are have
-  chart: { missing: 70 },
+  chart: { have: 33, partial: 37 }, // all 70 chart demos built (the area-interactive: partial like the other interactive ones); before it: the 69 chart demos built (the pie-interactive: partial, no hover and its Select is a menu of buttons) (radar and radial merged from the radar lane: 13 radars and 6 radials, partial until their hover tooltip is drawn, gap chart-hover-polar); the two missing are area-interactive and pie-interactive; before that: the 50 chart demos built (round 3: 19; round 4: 15 more; round 5 batch (a): 7 more; round 6: 7 more; round 7: bar-interactive and line-interactive, partial until its 91 bars have a hover tooltip, gap chart-hover-long; none of them a radar or radial): the cartesian ones have, the pies, radar and radial are partial until their hover tooltip is drawn (gap chart-hover-polar)
   theme: { have: 24 }, // the 24 themes are Looks since W1.B; they were partial while the palette held no chart or sidebar colour (gap theme-chart-sidebar, closed by the opacity refs)
   palette: { 'not-applicable': 26 }, // the Tailwind palettes of /colors: no kit block, the parity site draws them from scripts/parity/tailwind-colors.json
   style: { missing: 8 },
@@ -149,8 +153,8 @@ test('parity: every row has a place in nav (its section and page), and every pag
 
 // The style shadcn shows a row in (nova, rhea, new-york) against the styles the kit draws its block in (scripts/parity/styles-built.mjs).
 // A built example counts as built only when the kit draws it in the style shadcn shows. These numbers move on purpose: when a block gains a style, or a page changes its style.
-const HAVE_BY_STYLE = { preview: { nova: 108, rhea: 18, 'new-york': 7 }, component: { nova: 23 } }
-const HAVE_MATCHING = 180 // screens lane: login-01 to signup-05 (block rows, style null); the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card; W2 s3: typography, whose 13 examples are the same classes in every style; W2 n4: carousel, sonner and toast (15 rows); W3 e3: attachment, attachment-group, bubble, message; W2 t1: checkbox, radio-group, switch, slider), plus the New York rows
+const HAVE_BY_STYLE = { preview: { nova: 108, rhea: 41, 'new-york': 7 }, component: { nova: 23 } }
+const HAVE_MATCHING = 250 // AI elements: tool-states and nine threads with their page rows; model-selector and prompt-input (previews and page rows), test-results-suites, subagent-running and subagent-details, context, inline-citation, message, file-tree-demo and its page row, reasoning-duration; screens lane: login-01 to signup-05 (block rows, style null); the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card; W2 s3: typography, whose 13 examples are the same classes in every style; W2 n4: carousel, sonner and toast (15 rows); W3 e3: attachment, attachment-group, bubble, message; W2 t1: checkbox, radio-group, switch, slider), plus the New York rows
 const HAVE_OTHER_STYLE = 0
 const have = names.rows.filter((r) => r.status === 'have' && r.kind !== 'theme') // the 24 theme rows are have too (a Look each), counted by status below
 const matches = (r: Row) => r.style === null || (r.builtIn ?? []).includes(r.style)
@@ -199,4 +203,18 @@ test('parity: blocks carry their categories, as shadcn\'s lib/blocks.ts keeps th
   assert.deepEqual(Object.fromEntries(n.blockCategories.map((c) => [c.slug, under(c.slug)])), { sidebar: 16, dashboard: 17, authentication: 10, login: 5, signup: 5 })
   assert.deepEqual(blocksRows.filter((r) => !r.categories.length).map((r) => r.status), Array(9).fill('not-applicable'))
   assert.ok(blocksRows.every((r) => r.categories.length || r.heading === null), 'a block with no category has a heading')
+})
+
+test('parity: every gap a rule or a note names is in the gap list of SOURCE.md', () => {
+  const listed = new Set([...readFileSync(REFERENCE, 'utf8').split('## Gaps')[1].matchAll(/^- \*\*([a-z0-9-]+)\.\*\*/gm)].map((m) => m[1]))
+  const rules = readFileSync(join(import.meta.dirname, '../../../scripts/parity/rules.mjs'), 'utf8')
+  const named = new Set([...rules.matchAll(/\(gap ([a-z][a-z0-9-]+)\)|; gap ([a-z][a-z0-9-]+)\b|\bgap ([a-z][a-z0-9-]+):/g)].map((m) => m[1] ?? m[2] ?? m[3]))
+  assert.ok(named.size > 15, `only ${named.size} gap names read from rules.mjs`)
+  assert.deepEqual([...named].filter((n) => !listed.has(n)).sort(), [], 'gaps named in rules.mjs that SOURCE.md does not list (closed or misspelt): remove them from the note')
+})
+
+test('parity: every gap of the text parity lists is in the gap list of SOURCE.md', () => {
+  const listed = new Set([...readFileSync(REFERENCE, 'utf8').split('## Gaps')[1].matchAll(/^- \*\*([^*]+)\.\*\*/gm)].map((m) => m[1]))
+  const named = new Set([...Object.values({ ...KNOWN, nova2: KNOWN2.nova, rhea2: KNOWN2.rhea, ny2: KNOWN2['new-york'] }).flat().map((k) => k.gap), ...Object.keys(GAPS), ...Object.keys(GAPS2)])
+  assert.deepEqual([...named].filter((n) => !listed.has(n)).sort(), [], 'gaps of __browser__/text-parity-known*.ts that SOURCE.md does not list')
 })

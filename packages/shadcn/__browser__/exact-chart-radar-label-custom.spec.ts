@@ -1,0 +1,5 @@
+import { chartSuite } from './exact-chart.ts'
+
+// Pins (round 6): the pixels over the gate's noise floor, 5% over the measured count. Light 1,060 / 1,009 (1280 / 390), dark 1,567 / 1,522.
+// What is left, proved by removing causes one at a time (a trial build, not kept): the month names were drawn regular where shadcn's inherit the text's weight 500 (2,097 px light; fixed, 1,060). The numbers' colour is the rest: shadcn's are a svg text with no fill, so pure black in both schemes; the kit draws them in the foreground colour (near-black in light, white in dark, a deliberate difference: black on the dark card is nearly invisible). Trial with `NUMBERS = '#000000'` (chart-radar.ts): 104 / 53 light, 117 / 72 dark, and that is the trending icon (chart-icon-caps, about 12 px) and the antialiasing of HTML text on whole pixels against svg text at fractional places. So the colour is 950 px of the light pin and 1,450 of the dark; the text placement about 90.
+chartSuite('chart-radar-label-custom', { pins: { light: { 1280: 1113, 834: 1113, 390: 1060 }, dark: { 1280: 1646, 834: 1646, 390: 1599 } } })
