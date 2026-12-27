@@ -1,7 +1,6 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c, ringOf } from '../palette.ts'
 import { menuValues } from '../styles/dropdown-menu.ts'
-import { SIDEBAR_MOBILE, SIDEBAR_WIDTH } from '../styles/sidebar.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
 import { cardKit } from './card.ts'
@@ -517,14 +516,14 @@ export function sidebar07Kit(style: StyleName): BlockDef {
 
 /** The css ceiling the screens over it say in their guide, README row and status: the weight test (`sidebar-weight.spec.ts`) checks each against the measured page, so that none can drift. */
 export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = {
-  'shadcn.sidebar-01': { limit: 30000 },
+  'shadcn.sidebar-01': { limit: 29000 },
   'shadcn.sidebar-02': { limit: 31000 },
   'shadcn.sidebar-03': { limit: 24000 },
   'shadcn.sidebar-04': { limit: 24000 },
-  'shadcn.sidebar-05': { limit: 29000 },
-  'shadcn.sidebar-06': { limit: 34000 },
-  'shadcn.sidebar-07': { limit: 42000, tooltips: 46000 },
-  'shadcn.sidebar-08': { limit: 40000 },
+  'shadcn.sidebar-05': { limit: 28000 },
+  'shadcn.sidebar-06': { limit: 33000 },
+  'shadcn.sidebar-07': { limit: 41000, tooltips: 46000 },
+  'shadcn.sidebar-08': { limit: 39000 },
   'shadcn.sidebar-09': { limit: 37000 },
   'shadcn.sidebar-10': { limit: 46000 },
   'shadcn.sidebar-11': { limit: 34000 },
