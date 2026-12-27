@@ -84,7 +84,8 @@ export function formKit(style: StyleName): BlockDef {
             kind: 'row',
             name: 'Line',
             slot: {},
-            style: { base: { gap: 12, align: 'end', wrap: true } },
+            // the row stays a row on a phone, as a `centreMaxWidth` site already draws it
+            style: { base: { gap: 12, align: 'end', wrap: true }, phone: { direction: 'row' } },
             children: [{ ...email(), slot: { grow: 1 } }, submit()],
           },
         ]),
