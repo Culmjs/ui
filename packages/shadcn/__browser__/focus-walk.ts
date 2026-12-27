@@ -83,8 +83,19 @@ export function focusWalk(style: StyleName) {
   const looks = new Set<string>()
   for (const c of everyComposition(plugin)) {
     const root = build(c)
+    // what a setting hides is not on the page (a `when` shows what a state hides: that stays)
+    const prune = (n: Node) => {
+      if (n.children) n.children = n.children.filter((k) => !(k.style?.base?.hidden && !(k.style as { when?: unknown }).when && !JSON.stringify(k).includes('"opens":'))).map((k) => (prune(k), k))
+    }
+    prune(root)
+    // a focusable node's style, with the rings its ancestors draw for it
     const styles: string[] = []
-    walk(root, (n) => { if (n.kind === 'button' || n.kind === 'field' || n.kind === 'details' || (n.props as { link?: unknown })?.link) styles.push(JSON.stringify([n.kind, n.style, (n.props as { input?: string }).input])) })
+    const visit = (n: Node, above: unknown[]) => {
+      if (n.kind === 'button' || n.kind === 'field' || n.kind === 'details' || (n.props as { link?: unknown })?.link) styles.push(JSON.stringify([n.kind, n.style, (n.props as { input?: string })?.input, above]))
+      const within = (n.style as { focusWithin?: unknown })?.focusWithin
+      n.children?.forEach((k) => visit(k, within ? [...above, within] : above))
+    }
+    visit(root, [])
     const fresh = styles.filter((s) => !seen.has(s))
     fresh.forEach((s) => seen.add(s))
     const look = `${c.block} ${c.look}`
@@ -134,7 +145,7 @@ export function focusWalk(style: StyleName) {
         document.documentElement.style.caretColor = 'transparent'; e.style.caretColor = 'transparent'
         if (${read.browser}) e.style.setProperty('outline', 'none', 'important')
         // RING_ELSEWHERE is not a mark: the one an ancestor draws has to be there
-        if (getComputedStyle(e).boxShadow.includes('/ 0.01)')) e.style.setProperty('box-shadow', 'none', 'important')
+        if (getComputedStyle(e).boxShadow.includes('rgba(0, 0, 0, 0.004)')) e.style.setProperty('box-shadow', 'none', 'important')
         const r = e.getBoundingClientRect()
         return { look: look(e), x: Math.max(0, r.x + scrollX - 8), y: Math.max(0, r.y + scrollY - 8), width: r.width + 16, height: r.height + 16 }
       })()`)

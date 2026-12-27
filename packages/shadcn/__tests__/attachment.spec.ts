@@ -4,7 +4,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock, vali
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
-import { c, DESTRUCTIVE_TINT, TRANSPARENT } from '../src/palette.ts'
+import { c, DESTRUCTIVE_TINT, TRANSPARENT, RING_ELSEWHERE } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -148,7 +148,7 @@ test('the trigger is a transparent link over the whole card (the card draws the 
   const root = inserted()
   const t = find(root, 'trigger')
   assert.deepEqual([t.kind, t.style!.base!.hidden, t.style!.base!.position, t.style!.base!.color, t.style!.base!.inset], ['button', true, 'absolute', TRANSPARENT, { top: px(0), right: px(0), bottom: px(0), left: px(0) }])
-  assert.equal(t.style!.focus, undefined)
+  assert.deepEqual(t.style!.focus, RING_ELSEWHERE) // shadcn's outline-none: the card's ring is the mark
   assert.deepEqual((root.style!.focusWithin!.shadow as { spread: number; color: unknown }[]).map((l) => [l.spread, l.color]), [[1, c('ring-50')]])
   assert.deepEqual([t.props!.icon, t.props!.iconOnly], ['chevron-right', true])
   const shown = set(set(root, 'trigger', 'show'), 'triggerLabel', 'Open report')

@@ -122,7 +122,8 @@ export function inputGroupKit(style: StyleName): BlockDef {
   }
   // the group's ring at rest (nova, rhea) does not change on focus, as in shadcn: the input of an invalid group keeps the browser's line, in the ring's colour
   const groupInvalid = toggle('invalid', 'Invalid', invalidOn, invalidOff)
-  const invalid = v.focus && v.invalidRing ? { ...groupInvalid, actions: [...groupInvalid.actions!, ...toggle('invalid', 'Invalid', { focus: { outline: { color: c('ring') } } }, { focus: { outline: 'none' } }, 'input').actions!] } : groupInvalid
+  const lineOf = (outline: unknown) => (v.focus && v.invalidRing ? paths({ focus: { outline } } as Layers, 'input') : {})
+  const invalid: typeof groupInvalid = { ...groupInvalid, actions: [{ do: 'choose', options: chooseOf({ true: { ...paths(invalidOn, '$root'), ...lineOf({ color: c('ring') }) }, false: { ...paths(invalidOff, '$root'), ...lineOf('none') } }), default: 'false' }] }
   // the old layers were `{ base: { border: { width: 1, color: c('input') } } }` in new-york: v.border is c('input') there
 
   const kids = toggle('disabled', 'Disabled', DISABLED, {}, ['addon', 'iconaddon', 'input', 'action'])

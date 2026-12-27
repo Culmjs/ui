@@ -40,7 +40,7 @@ test('the default is a named select field: at least 36 px tall, py-2 pl-3 pr-9, 
   assert.deepEqual(n.style!.dark, { bg: c('input-30') })
   // the padding gives way to the label's line (19.25 px, 22 px at the phone's 16 px floor) so that the box is 36 px at every width
   assert.deepEqual(n.style!.phone, { padding: [6, 36, 6, 12] })
-  assert.deepEqual(n.style!.focus, { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }] })
+  assert.deepEqual(n.style!.focus, { borderColor: c('ring'), outline: 'none', shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }] })
   assert.equal((n.props?.options as unknown[]).length, 3)
 })
 
