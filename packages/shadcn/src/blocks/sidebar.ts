@@ -37,8 +37,8 @@ export function ellipsize(v: { button: { radius: number; ring: number }; sub: { 
   const weight = o.current && !o.plainCurrent ? 500 : o.weight ?? 400
   const color = bs.base.color
   const line = size === 12 ? 16 : 20
-  // placed behind the button (core's overlap check lets a layered node cover and be covered); it starts where the label did and stops `right` px before the row's end
-  const text: Node = { id: `${btn.id}n`, kind: 'text', name: 'Name', slot: {}, placement: { mode: 'behind', x: o.left, y: (o.h - line) / 2 }, props: { level: 'span', runs: [{ text: String((btn.props as { label?: string }).label) }] } as never, style: { base: { margin: 0, minWidth: px(0), inset: { right: px(o.right) }, size, lineHeight: line / size, weight, clampLines: 1 } } as never }
+  // placed behind the button (core's overlap check lets a layered node cover and be covered); it starts where the label did and stops `right` px before the row's end. Core mirrors a margin and keeps an inset physical: both insets are the end's, and the margin is the rest of the start's.
+  const text: Node = { id: `${btn.id}n`, kind: 'text', name: 'Name', slot: {}, placement: { mode: 'behind', x: o.right, y: (o.h - line) / 2 }, props: { level: 'span', runs: [{ text: String((btn.props as { label?: string }).label) }] } as never, style: { base: { margin: [0, 0, 0, o.left - o.right], minWidth: px(0), inset: { left: px(o.right), right: px(o.right) }, size, lineHeight: line / size, weight, clampLines: 1 } } as never }
   const zero = px(0)
   // the shapes a button draws behind its label (icon, chevron, dots) are the row's: a button that holds shapes is `position: relative` whatever the style says
   const shapes = btn.children ?? []
@@ -206,6 +206,20 @@ export function sidebarParts(style: StyleName) {
 
 /** shadcn.sidebar in a style: the tree of a spec (a look is a variant and a collapsible kind), and the block. */
 export function sidebarTree(style: StyleName, spec: Spec): Node {
+  return shrinkTexts(buildTree(style, spec))
+}
+
+/** A centred site gives every text `min-width: min-content`, so one long word pushes its row or card wider than shadcn's: every text may shrink (a badge keeps its own floor). */
+const shrinkTexts = (n: Node): Node => {
+  const base = (n.style as { base?: Record<string, unknown> } | undefined)?.base
+  return {
+    ...n,
+    ...(n.kind === 'text' && base?.minWidth === undefined ? { style: { ...n.style, base: { ...base, minWidth: px(0) } } as never } : {}),
+    ...(n.children ? { children: n.children.map(shrinkTexts) } : {}),
+  }
+}
+
+function buildTree(style: StyleName, spec: Spec): Node {
   const { v, button, ring } = sidebarParts(style)
   const icon = spec.collapsible === 'icon'
   const offcanvas = spec.collapsible === 'offcanvas'
@@ -562,8 +576,8 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
         style: {
           base: {
             position: 'fixed',
-            // a dialog's own `inset: 0` pins both sides and a width then puts it on the left; a right sheet starts at the screen's right edge (left 100%) and slides in by its own width
-            inset: right ? { top: px(0), left: pct(100) } : { top: px(0) },
+            // a dialog's own `inset: 0` pins both sides and a width then puts it at the start side. A right sheet starts outside the far side and slides in by a margin: `left` and `right` at 100 % are physical, and core mirrors the margin, so right to left it is at the left
+            inset: right ? { top: px(0), left: pct(100), right: pct(100) } : { top: px(0) },
             // the left sheet sits at the start side (the dialog's own `inset-inline: 0`), and waits outside it by a margin, which core mirrors
             margin: right ? 0 : [0, 0, 0, -SIDEBAR_MOBILE],
             padding: 0,
@@ -577,11 +591,10 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
             shadow: [{ style: 'shadcn-shadow-lg' }],
             overflow: 'clip',
             backdrop: '#00000080',
-            ...(right ? { move: { x: px(0), y: px(0) } } : {}),
             // shadcn's Sheet: `transition ease-in-out`, open 500 ms and close 300 ms (core has one length: gap sheet-close-duration); Tailwind's ease-in-out is core's `smooth`
             transition: { what: 'all', ms: 500, ease: 'smooth', opening: true },
           },
-          open: right ? { move: { x: pct(-100), y: px(0) } } : { margin: 0 },
+          open: { margin: right ? [0, 0, 0, -SIDEBAR_MOBILE] : 0 },
         } as never,
         children: [...sheetInside, ...sheetLayers],
       } as Node]),

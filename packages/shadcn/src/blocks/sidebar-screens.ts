@@ -140,8 +140,9 @@ export function screenParts(style: StyleName) {
     // the chevrons are at the end of the button: shadcn's `ml-auto` pushes them out of the 32 px square while an icon sidebar is closed
     if (o.chevrons) kids.push({ ...lucideShape(`${pre}${o.id}cv`, 'chevrons-up-down', 8, 16), placement: { mode: 'behind', from: 'end', x: v.button.iconPad, y: 16 }, ...(o.kind === 'icon' ? { style: { base: { width: px(16), height: px(16) }, ...gone } } : {}) } as Node)
     // both lines end in an ellipsis (core's `clampLines` on a text; a button's label cannot): the title is a text beside the second line, and the button over the row is transparent with its label for a screen reader only
-    const max = px((pre === 'm' ? SIDEBAR_MOBILE : SIDEBAR_WIDTH) - 16 - 40 - (o.chevrons ? 32 : v.button.px))
-    const line = (id: string, name: string, words: string, y: number, st: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, placement: { mode: 'behind', x: v.button.px + 40, y }, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, clampLines: 1, minWidth: px(0), maxWidth: max, ...st }, ...gone } } as Node)
+    // each line stops at the chevrons, or at the row's end: a stop both ways (below), so a narrower panel (inset, floating) cuts it too
+    const stop = o.chevrons ? 32 - v.button.px : 0
+    const line = (id: string, name: string, words: string, y: number, st: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, placement: { mode: 'behind', x: v.button.px + 40, y }, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, clampLines: 1, minWidth: px(0), ...st }, ...gone } } as Node)
     const first = line(`${pre}${o.id}t1`, 'First line', o.title, o.tight ? 7.25 : 9, { size: 14, lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500 })
     const second = line(`${pre}${o.id}t2`, 'Second line', o.sub, o.tight ? 24.75 : 25, { size: o.small ? 12 : 14, lineHeight: o.small && o.tight ? 16 / 12 : o.tight ? 1.25 : 1, weight: 400 })
     const zero = px(0)
@@ -157,7 +158,10 @@ export function screenParts(style: StyleName) {
       const { placement, ...rest } = n
       const at = placement as { x: number; y: number; from?: string }
       const end = at.from === 'end'
-      return { ...rest, slot: { ...rest.slot, ...(end ? { align: 'end' } : {}) }, style: { ...rest.style, base: { ...(rest.style?.base as object), position: 'absolute', inset: { top: px(at.y) }, margin: [0, end ? at.x : 0, 0, end ? 0 : at.x] } } } as Node
+      // a line is stretched between two equal stops, the rest of its start offset in the margin: symmetric, so it mirrors
+      const inset = n.kind === 'text' ? { top: px(at.y), left: px(stop), right: px(stop) } : { top: px(at.y) }
+      const x = n.kind === 'text' ? at.x - stop : at.x
+      return { ...rest, slot: { ...rest.slot, ...(end ? { align: 'end' } : {}) }, style: { ...rest.style, base: { ...(rest.style?.base as object), position: 'absolute', inset, margin: [0, end ? x : 0, 0, end ? 0 : x] } } } as Node
     }
     // rhea's closed 32 px button is `overflow-hidden`: it cuts the logo and the avatar to its own corners (the ring is the button's, outside the clip)
     const clip = { id: `${pre}${o.id}cl`, kind: 'column', name: 'Clip', slot: {}, style: { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', radius, overflow: 'clip' } }, children: [...kids, first, second].map(flat) } as Node
