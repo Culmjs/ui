@@ -412,6 +412,28 @@ export function sidebarBehaviour(style: StyleName) {
       }
     })
 
+  if (style !== 'new-york')
+    test(`${style} gap sidebar-destructive-hover-dark: in dark the focused Delete Project is filled at 10 %, shadcn's at 20 %`, { timeout: 120_000 }, async () => {
+      const alpha = async (page: string, row: string, filled: string) => {
+        let a = 0
+        await withPage(page, 1280, async (p) => {
+          await p.setScheme('dark')
+          await wait(300)
+          await p.eval(`(() => { document.getElementById('w-x1.g1i0pm')?.showPopover(); return true })()`)
+          await wait(500)
+          await p.eval(`(() => { const e = document.querySelector('${row}'); e.tabIndex = 0; e.focus({ focusVisible: true }); return true })()`)
+          await wait(500)
+          const colour = await p.eval<string>(`(() => { const e = document.querySelector('${row}'); return getComputedStyle(${filled}).backgroundColor })()`)
+          a = (await bytes(p, colour))[3] / 255
+        })
+        return a
+      }
+      const ref = await alpha(await refPage('sidebar-07-project-menu'), '[data-variant="destructive"]', 'e')
+      // the kit's menu is shown first, and its row takes the fill round the focused button
+      const kit = await alpha(html('shadcn.sidebar-07'), '[id="w-x1.g1i0pm"] > :last-child button', 'e.parentElement')
+      assert.ok(Math.abs(ref - 0.2) < 0.02 && Math.abs(kit - 0.1) < 0.02, `shadcn ${ref}, the kit ${kit}: if they agree now, close the gap`)
+    })
+
   /** Every visible text of the sidebar, as a list of what is wrong with it: clipped by an ancestor's overflow, or covered by something that is not in its own row. */
   const TEXT_FAULTS = `(() => {
     const out = []
