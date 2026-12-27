@@ -41,10 +41,10 @@ before(async () => {
 }, { timeout: 600_000 })
 after(async () => { if (dir) await rm(dir, { recursive: true, force: true }) })
 
-/** The capture without the preview's own padding box and the demo's py-6 and min-h-72: the page's room, not the cell's. */
+/** The capture without the `.preview` wrapper (its `p-10` centring box is the docs page's room, not the demo's). Every class of the demo stays: its height, padding and Replay at the foot are the cell's. */
 const referenceOf = (name: string, css: string) => {
   const inner = readFileSync(new URL(`shadcn-rhea/ai-demo-${name}.html`, REF), 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').trim()
-    .replace(/^<div[^>]*class="preview[^"]*"[^>]*>/, '').replace(/<\/div>$/, '').replace('min-h-72 ', '').replace(' py-6', '').replace('mt-auto ', '').replace('mx-auto ', '')
+    .replace(/^<div[^>]*class="preview[^"]*"[^>]*>/, '').replace(/<\/div>$/, '')
   return buildReference(`<main><div class="flex flex-col gap-4 p-4">${inner}</div></main>`, theme).then((html) => html.replace('</head>', `<style>${css}</style></head>`))
 }
 

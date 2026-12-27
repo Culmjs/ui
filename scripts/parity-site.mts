@@ -122,7 +122,7 @@ const partNode = (registry: ReturnType<typeof createRegistry>, id: string, p: Pa
     id,
     kind: p.group,
     name: 'Group',
-    style: css({ gap: p.gap ?? 12, ...(p.group === 'row' ? { wrap: true } : {}), ...(p.group === 'row' || p.align ? { align: p.align ?? 'start' } : {}), ...(p.height ? { height: { n: p.height, unit: 'px' } } : {}) }),
+    style: css({ gap: p.gap ?? 12, ...(p.group === 'row' ? { wrap: true } : {}), ...(p.group === 'row' || p.align ? { align: p.align ?? 'start' } : {}), ...(p.height ? { height: { n: p.height, unit: 'px' } } : {}), ...(p.minHeight ? { minHeight: { n: p.minHeight, unit: 'px' } } : {}), ...(p.padding ? { padding: p.padding } : {}) }),
     children: p.parts.map((q, i) => partNode(registry, `${id}p${i}`, q)),
   } as Node, p)
 }
