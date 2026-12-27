@@ -5,7 +5,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock } fro
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { buildReference, gate, openPage } from '@culmjs/ui-base'
-import { ALL, fails, figures, line, pinned, LINK_CSS, withCss } from './pins.ts'
+import { ALL, fails, figures, line, pinned, KEPT_CSS, withCss } from './pins.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -66,7 +66,7 @@ for (const [i, c] of COMPOSITIONS.entries()) {
 // A link hovered turns foreground (`hover:text-foreground`); focus-visible shows nothing of its own, so with the browser's focus outline removed on both pages the cell is the link as it was.
 for (const [c, li] of LINKS)
   test(`shadcn.breadcrumb ${COMPOSITIONS[c - 1].name}, link in item ${li} matches shadcn on hover and focus-visible in every cell`, { timeout: 180_000 }, async (t) => {
-    const cells = await gate({ reference: withCss(reference, LINK_CSS), culm: withCss(page, LINK_CSS), selector: linkOf(c, li), states: ['hover', 'focus-visible'] })
+    const cells = await gate({ reference: withCss(reference, KEPT_CSS), culm: withCss(page, KEPT_CSS), selector: linkOf(c, li), states: ['hover', 'focus-visible'] })
     assert.equal(cells.length, 12)
     t.diagnostic(line(cells))
     assert.deepEqual(fails(cells), [])

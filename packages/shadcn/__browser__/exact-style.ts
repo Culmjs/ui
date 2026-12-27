@@ -12,6 +12,7 @@ import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 import { PHOTO } from './photo.ts'
 import { buildReference, compare, gate, MAX_OVER, openPage, type Cell, type State } from '@culmjs/ui-base'
+import { invalidKept } from './pins.ts'
 
 // The exact specs of a style other than New York: the kit's build for the style against the style's reference page (packages/base/gate/reference/shadcn-<style>/),
 // the same cells, widths and limit as the New York specs (exact-button.spec.ts, exact-card.spec.ts). One thin spec file per style and block calls these.
@@ -383,7 +384,7 @@ export function controlSuite(
   const withCss = (html: string, css = '') => html.replace('</head>', `<style>${CONTROL_CSS}${css}</style></head>`)
   for (const c of o.cells)
     test(`${style} ${o.block} ${c.name} matches shadcn in ${c.states.length === 1 ? 'its rest cell' : 'every cell'}`, { timeout: 240_000 }, async (t) => {
-      const cells = await gate({ reference: withCss(reference, o.refCss ?? ''), culm: withCss(culmPage(), o.culmCss), selector: (c.box ? o.boxSelector! : o.selector)(c.n), states: c.states })
+      const cells = await gate({ reference: withCss(reference, o.refCss ?? ''), culm: withCss(culmPage(), (o.culmCss ?? '') + invalidKept(style, c.settings)), selector: (c.box ? o.boxSelector! : o.selector)(c.n), states: c.states })
       assert.equal(cells.length, 6 * c.states.length) // 3 widths x 2 schemes x states
       t.diagnostic(cells.map((x) => `${x.width} ${x.scheme} ${x.state}: ${x.over}`).join(', '))
       assert.deepEqual(fails(cells, (x) => gap(c.name, x), `${style} ${o.block} ${c.name}`), [])
@@ -1122,7 +1123,7 @@ export function formSuite(style: StyleName, opts: { gap?: NamedGap; todos?: stri
       assert.equal(cells.length, 18) // 3 widths x 2 schemes x 3 states
       assert.deepEqual(fails(cells, (c) => gap('submit', c), `${style} form ${formLook} submit`), [])
     })
-  const run = (selector: string, states: State[]) => gate({ reference: css(failed), culm: css(errorPage()), selector, states })
+  const run = (selector: string, states: State[]) => gate({ reference: css(failed), culm: css(errorPage(), invalidKept(style, [['invalid', true]])), selector, states })
   test(`${style} shadcn.form with-error: the field and its FieldError (${opts.errorGap} px under the control) match shadcn's invalid Field in every cell`, { timeout: 180_000 }, async (t) => {
     const cells = await run(WHOLE, ['rest'])
     assert.equal(cells.length, 6)
