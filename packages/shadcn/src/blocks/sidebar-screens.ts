@@ -160,7 +160,8 @@ export function sidebarInput(style: StyleName, id: string, o: { input: string; p
     f.required = false
     f.props = { ...f.props, input: o.input, post: o.post, placeholder: o.placeholder } as never
     const base = f.style!.base!
-    const { shadow: _shadow, ...rest } = base as Record<string, unknown>
+    // `gap`, `size` and `weight` are the Field label's; SidebarInput has no label
+    const { shadow: _shadow, gap: _gap, size: _size, weight: _weight, ...rest } = base as Record<string, unknown>
     // text-base md:text-sm: 14 px from 768 px, 16 px below it (core's `md` layer is up to 767 px)
     f.style = { ...f.style, base: { ...rest, minHeight: px(32), padding: [5, 12, 3, o.padLeft], lineHeight: 20 / 14, input: { size: 14 }, placeholder: c('muted-foreground'), bg: style === 'rhea' ? c('input-50') : c('background') }, md: { input: { size: 16 } } } as never
     return f
