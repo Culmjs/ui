@@ -1,5 +1,5 @@
 // The gallery: a Culm site with one page per shadcn.* block, each cell one composition (a look with its settings), labelled, for inspecting by eye.
-// Run: npm run gallery [-- <outDir> <lookId>]   (defaults: a new folder under the OS temp dir, shadcn-neutral)
+// Run: npm run gallery [-- <outDir> <lookId> <style>]   (defaults: a new folder under the OS temp dir, shadcn-neutral, new-york; the other styles are nova and rhea)
 // A cell is every composition of `everyComposition()`, plus labelled "sample:" cells for what that list never draws: text settings with a sample value,
 // switches off, the settings that only show in combination (bubble reactions, typography spacing).
 import { execFileSync } from 'node:child_process'
@@ -8,7 +8,7 @@ import { mkdir, mkdtemp, readdir, rm, symlink, writeFile, readFile } from 'node:
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, walk, type Node } from '@culmjs/core'
-import ui from '../packages/shadcn/src/index.ts'
+import { makePlugin } from '../packages/shadcn/src/index.ts'
 import { buildKit, everyComposition, CULM, REPO } from '../packages/shadcn/__tests__/fixture.ts'
 import { PHOTO } from '../packages/shadcn/__browser__/photo.ts'
 
@@ -19,6 +19,10 @@ type Cell = { c: Comp; words: string; before?: Comp; tree?: Node; own?: Comp }
 
 // no outDir: a fresh private folder, never a fixed path that is then deleted
 const out = process.argv[2] ?? join(await mkdtemp(join(tmpdir(), 'culm-ui-gallery-')), 'site')
+// the style's own plug-in, loaded by the site the way an author writes it ("@culmjs/ui-shadcn/nova")
+const STYLE = process.argv[4] ?? 'new-york'
+if (STYLE !== 'new-york' && STYLE !== 'nova' && STYLE !== 'rhea') throw new Error(`no style ${STYLE}; the kit has new-york, nova, rhea`)
+const ui = makePlugin(STYLE)
 const look = (ui.looks ?? []).find((l) => l.id === (process.argv[3] ?? 'shadcn-neutral'))
 if (!look) throw new Error(`no look ${process.argv[3]}; the kit has ${(ui.looks ?? []).map((l) => l.id).join(', ')}`)
 
@@ -32,7 +36,7 @@ buildKit() // the site imports the kit from dist/
 await rm(out, { recursive: true, force: true })
 execFileSync('node', [CULM, 'init', out], { stdio: 'pipe' })
 await writeFile(join(out, MARK), 'made by scripts/gallery.mts: it may delete this folder\n')
-await writeFile(join(out, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits: { css: false } }))
+await writeFile(join(out, 'culm.json'), JSON.stringify({ plugins: [STYLE === 'new-york' ? '@culmjs/ui-shadcn' : `@culmjs/ui-shadcn/${STYLE}`], out: 'dist', limits: { css: false } }))
 await mkdir(join(out, 'node_modules/@culmjs'), { recursive: true })
 await symlink(REPO, join(out, 'node_modules/@culmjs/ui-shadcn'))
 // core takes no data: address for an image, so the gate's sample picture is a site asset
@@ -84,7 +88,7 @@ const cells = new Map<string, Cell[]>()
 const add = (cell: Cell) => cells.set(cell.c.block as string, [...(cells.get(cell.c.block as string) ?? []), cell])
 
 // every composition; an image look gets the sample picture
-for (const c of everyComposition()) {
+for (const c of everyComposition(ui)) {
   const withPicture = settingsOf(c.block as string).some((s) => s.key === 'src') && changes(c, 'src', PICTURE) ? { ...c, src: PICTURE } : c
   const { block: _b, id: _i, look: _l, ...own } = c
   add({ c: withPicture, words: words(withPicture), own })
@@ -262,6 +266,6 @@ site.look = look
 await writeFile(sitePath, JSON.stringify(site, null, 1))
 
 const total = [...cells.values()].reduce((sum, v) => sum + v.length, 0)
-console.log(`${cells.size} blocks, ${pageFiles.length} pages, ${total} cells (${n} samples), look ${look.id} of ${(ui.looks ?? []).map((l) => l.id).join(', ')}`)
+console.log(`${cells.size} blocks, ${pageFiles.length} pages, ${total} cells (${n} samples), look ${look.id} of ${(ui.looks ?? []).map((l) => l.id).join(', ')}, style ${STYLE}`)
 console.log(`build it:  cd "${out}" && node "${CULM}" build && bash "${join(REPO, '../../scripts/gallery-all.sh')}" "${out}"   (dist/all.html: every page in one)`)
 console.log(`serve it:  cd "${out}" && node "${CULM}" dev`)
