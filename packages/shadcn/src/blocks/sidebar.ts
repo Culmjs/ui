@@ -175,8 +175,9 @@ export function sidebarParts(style: StyleName) {
     const children: Node[] = []
     if (o.icon) {
       const ic = lucideShape(`${o.id}ic`, o.icon, v.button.iconPad, (h - 16) / 2)
+      // closing moves are margins: core mirrors a margin right to left and keeps a `move` physical
       // the closed button is the 32 px square and its icon is centred in it (8 px in): a style whose open icon is further in (rhea: 10) moves it back as the square closes
-      if (o.kind === 'icon' && v.button.iconPad !== 8) ic.style = { base: { ...ic.style!.base, transition: { what: 'transform', ms: 200, ease: 'linear' } }, when: [{ ...off[0], decl: { move: { x: px(8 - v.button.iconPad), y: px(0) } } }] } as never
+      if (o.kind === 'icon' && v.button.iconPad !== 8) ic.style = { base: { ...ic.style!.base, transition: { what: 'all', ms: 200, ease: 'linear' } }, when: [{ ...off[0], decl: { margin: [0, 0, 0, 8 - v.button.iconPad] } }] } as never
       children.push(ic)
     }
     return {
@@ -444,13 +445,14 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     slot: { grow: 1 },
     props: { as: 'aside', labelledBy: 'ttl' } as never,
     style: {
-      base: { ...panelBox, ...(offcanvas ? { transition: { what: 'transform', ms: 200, ease: 'linear' } } : {}) },
-      ...(offcanvas ? { when: [{ ...off[0], decl: { move: { x: pct(100 * sign), y: px(0) } } }] } : {}),
+      base: { ...panelBox, ...(offcanvas ? { transition: { what: 'all', ms: 200, ease: 'linear' } } : {}) },
+      // closed, it leaves by its start side: a margin, which core mirrors right to left (a `move` it keeps physical)
+      ...(offcanvas ? { when: [{ ...off[0], decl: { margin: [0, 0, 0, W * sign] } }] } : {}),
     } as never,
     children: floating && variant === 'floating' ? [floatingCard(deskInside)] : deskInside,
   }
   // below a site header the sidebar is fixed under it (`top-(--header-height) h-[calc(100svh-var(--header-height))]`): the column beside the inset only holds its width
-  if (spec.site) panel.style = { ...panel.style, base: { ...panel.style!.base, position: 'fixed', inset: { top: px(SITE_HEADER), left: px(0), bottom: px(0) }, width: px(W) } } as never
+  if (spec.site) panel.style = { ...panel.style, base: { ...panel.style!.base, position: 'fixed', inset: { top: px(SITE_HEADER), bottom: px(0) }, width: px(W) } } as never
   // SidebarRail: a 16 px strip centred on the sidebar's edge that shows a 2 px line on hover and toggles the sidebar (`absolute inset-y-0 z-20 w-4 -translate-x-1/2 transition-all ease-linear after:w-[2px] hover:after:bg-sidebar-border`). The line is a hard-stop gradient in the strip's hover layer. Core has no `w-resize` cursor (pointer stands in) and no tabindex (shadcn's is -1).
   // a clear colour is the palette's at alpha 0 (a `#` colour is a finding of `culm check`: raw-colour)
   const clear = { style: 'shadcn-sidebar', alpha: 0 }
@@ -561,8 +563,9 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
           base: {
             position: 'fixed',
             // a dialog's own `inset: 0` pins both sides and a width then puts it on the left; a right sheet starts at the screen's right edge (left 100%) and slides in by its own width
-            inset: right ? { top: px(0), left: pct(100) } : { top: px(0), left: px(0) },
-            margin: 0,
+            inset: right ? { top: px(0), left: pct(100) } : { top: px(0) },
+            // the left sheet sits at the start side (the dialog's own `inset-inline: 0`), and waits outside it by a margin, which core mirrors
+            margin: right ? 0 : [0, 0, 0, -SIDEBAR_MOBILE],
             padding: 0,
             width: px(SIDEBAR_MOBILE),
             height: vh(100),
@@ -574,11 +577,11 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
             shadow: [{ style: 'shadcn-shadow-lg' }],
             overflow: 'clip',
             backdrop: '#00000080',
-            move: right ? { x: px(0), y: px(0) } : { x: pct(-100), y: px(0) },
+            ...(right ? { move: { x: px(0), y: px(0) } } : {}),
             // shadcn's Sheet: `transition ease-in-out`, open 500 ms and close 300 ms (core has one length: gap sheet-close-duration); Tailwind's ease-in-out is core's `smooth`
             transition: { what: 'all', ms: 500, ease: 'smooth', opening: true },
           },
-          open: { move: right ? { x: pct(-100), y: px(0) } : { x: px(0), y: px(0) } },
+          open: right ? { move: { x: pct(-100), y: px(0) } } : { margin: 0 },
         } as never,
         children: [...sheetInside, ...sheetLayers],
       } as Node]),

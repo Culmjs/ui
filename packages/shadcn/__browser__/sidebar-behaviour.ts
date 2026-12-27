@@ -454,6 +454,21 @@ export function sidebarBehaviour(style: StyleName) {
     }
   }
 
+  for (const block of ['shadcn.sidebar', 'shadcn.sidebar-07', 'shadcn.sidebar-16']) {
+    test(`${style} ${block} right to left: the sidebar is at the right, leaves by the right when closed, and no closed page scrolls sideways`, { timeout: 120_000 }, async () => {
+      await withPage(html(block, 'default', 'rtl'), 1280, async (p) => {
+        const at = () => p.eval<number[]>(`(() => { const a = document.querySelector('aside').getBoundingClientRect(); return [Math.round(a.left), Math.round(a.right), document.documentElement.scrollWidth] })()`)
+        assert.deepEqual(await at(), [1024, 1280, 1280])
+        await p.eval(`(() => { [...document.querySelectorAll('${TRIGGER}')].find((e) => e.checkVisibility()).click(); return true })()`)
+        await wait(700)
+        const [left, , width] = await at()
+        // closed to icons (07) 48 px of it stay at the right edge; offcanvas, nothing does
+        assert.equal(left, block === 'shadcn.sidebar-07' ? 1232 : 1280)
+        assert.equal(width, 1280)
+      })
+    })
+  }
+
   test(`${style} the header separators of 01 to 11 (and 07 closed) are where shadcn's are (within 1 px)`, { timeout: 600_000 }, async () => {
     // the 1 px wide box right of the trigger: [from the trigger's right, its middle from the trigger's middle, its height]; null when none is drawn (new-york's 03)
     const at = (p: Page, trigger: string) => p.eval<number[] | null>(`(() => { const t = [...document.querySelectorAll('${trigger}')].map((e) => e.getBoundingClientRect()).find((b) => b.width > 0 && b.height < 60); const s = [...document.querySelectorAll('body *')].map((e) => e.getBoundingClientRect()).find((b) => b.width > 0 && b.width <= 1.5 && b.height >= 8 && b.left >= t.right && b.left < t.right + 40 && b.top < t.bottom && b.bottom > t.top); return s ? [s.left - t.right, s.top + s.height / 2 - t.top - t.height / 2, s.height] : null })()`)

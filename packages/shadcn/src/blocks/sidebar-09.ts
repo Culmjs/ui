@@ -60,7 +60,7 @@ export function sidebar09Kit(style: StyleName): BlockDef {
   // the icon sits `iconPad` in while the sidebar is open and 8 px in once it is closed (`group-data-[collapsible=icon]:p-2!`): rhea's moves 2 px as it closes
   const folderIcon = (id: string, icon: LucideName): Node => {
     const ic = lucideShape(id, icon, v.button.iconPad, 8) as Node
-    if (v.button.iconPad !== 8) ic.style = { base: { ...ic.style!.base, transition: { what: 'transform', ms: 200, ease: 'linear' } }, when: [{ state: 'shown', is: 'off', decl: { move: { x: px(8 - v.button.iconPad), y: px(0) } } }] } as never
+    if (v.button.iconPad !== 8) ic.style = { base: { ...ic.style!.base, transition: { what: 'all', ms: 200, ease: 'linear' } }, when: [{ state: 'shown', is: 'off', decl: { margin: [0, 0, 0, 8 - v.button.iconPad] } }] } as never
     return ic
   }
   // the kit's own tooltip, side right, as sidebar-07's `tooltips` look draws it

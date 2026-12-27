@@ -122,18 +122,19 @@ export function screenParts(style: StyleName) {
     const { color: _c, ...base } = b.style!.base as Record<string, unknown>
     // a link takes core's link colour (primary): the title is the sidebar's text, and its accent colour under the pointer is the row's
     b.style = { ...rest, ...(o.link ? { hover: { color: c('sidebar-accent-foreground') } } : {}), base: { ...base, ...(o.link ? { color: c('sidebar-foreground') } : {}), align: 'start', padding: [o.tight ? 7.25 : 9, v.button.px, 0, v.button.px + 40], lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500, size: 14 } } as never
-    const slide = { transition: { what: 'transform', ms: 200, ease: 'linear' } }
-    const closed = o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { move: { x: px(-v.button.px), y: px(-8) } } }] } : {}
+    const slide = { transition: { what: 'all', ms: 200, ease: 'linear' } }
+    // closing, the drawing goes back by the button's padding (a margin, which core mirrors) and up by 8
+    const closed = (x: number) => (o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { margin: [0, 0, 0, x - v.button.px], move: { x: px(0), y: px(-8) } } }] } : {})
     const gone = o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { hidden: true } }] } : {}
     // the logo's box is `rounded-lg`, which rhea draws at 14 px (the avatar's fallback keeps 10)
     const r = style === 'rhea' ? 14 : v.avatar
-    const box = (id: string, fill: ReturnType<typeof c>): Node => ({ id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'path', d: `M${r} 0H${32 - r}A${r} ${r} 0 0 1 32 ${r}V${32 - r}A${r} ${r} 0 0 1 ${32 - r} 32H${r}A${r} ${r} 0 0 1 0 ${32 - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`, view: [32, 32] }, fill }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed } } as Node)
-    const avatar = (id: string, letters: string): Node => ({ id, kind: 'shape', name: 'Avatar', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'scene', view: [32, 32] }, marks: avatarMarks(letters, o.round) as never }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed } } as Node)
+    const box = (id: string, fill: ReturnType<typeof c>): Node => ({ id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'path', d: `M${r} 0H${32 - r}A${r} ${r} 0 0 1 32 ${r}V${32 - r}A${r} ${r} 0 0 1 ${32 - r} 32H${r}A${r} ${r} 0 0 1 0 ${32 - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`, view: [32, 32] }, fill }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed(v.button.px) } } as Node)
+    const avatar = (id: string, letters: string): Node => ({ id, kind: 'shape', name: 'Avatar', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'scene', view: [32, 32] }, marks: avatarMarks(letters, o.round) as never }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed(v.button.px) } } as Node)
     const kids: Node[] = [o.letters ? avatar(`${pre}${o.id}bx`, o.letters) : box(`${pre}${o.id}bx`, c('sidebar-primary'))]
     if (o.logo) {
       const ic = lucideShape(`${pre}${o.id}lg`, o.logo, v.button.px + 8, 16)
       ic.props = { ...ic.props, stroke: { color: c('sidebar-primary-foreground'), width: 2 } } as never
-      ic.style = { base: { ...ic.style!.base, ...slide }, ...closed } as never
+      ic.style = { base: { ...ic.style!.base, ...slide }, ...closed(v.button.px + 8) } as never
       kids.push(ic)
     }
     // the chevrons are at the end of the button: shadcn's `ml-auto` pushes them out of the 32 px square while an icon sidebar is closed
