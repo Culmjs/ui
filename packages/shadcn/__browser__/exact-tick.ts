@@ -141,8 +141,11 @@ export const radioSuite = (style: StyleName, o: Opts = {}) =>
   })
 
 // switch.html: children 1 unchecked, 2 checked, 3 disabled, 4 aria-invalid, 5 size sm, 6 size sm checked.
-export const switchSuite = (style: StyleName, o: Opts = {}) =>
-  tickSuite(style, {
+export const switchSuite = (style: StyleName, o: Opts = {}) => {
+  // Chrome's partial raster draws the corner pixels of the invalid focus ring differently from run to run (nova 386 to 410 px over, rhea 140 to 156, on both pages); without it every shot is the same.
+  // shortcut: setting CULM_CHROME_ARGS also leaves scrollbars in the page (base chrome.ts); the switch pages scroll nothing. Move the flag into chrome.ts if another spec shows the same noise.
+  process.env.CULM_CHROME_ARGS = [process.env.CULM_CHROME_ARGS, '--disable-partial-raster'].filter(Boolean).join(' ')
+  return tickSuite(style, {
     block: 'shadcn.switch',
     page: 'switch',
     cells: [
@@ -158,6 +161,7 @@ export const switchSuite = (style: StyleName, o: Opts = {}) =>
     keepOutline: style !== 'rhea',
     ...o,
   })
+}
 
 // slider.html: children 1 value 50, 2 value 25, 3 value 100, 4 disabled at 50. The reference's element is the track (the thumb overflows it by less than the gate's 6 px padding); the Culm control is the track too.
 export const sliderSuite = (style: StyleName, o: Opts = {}) =>

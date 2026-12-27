@@ -1,12 +1,13 @@
 import { pinTable, switchSuite } from './exact-tick.ts'
 
 // As new-york's (the focus edge and the dark thumb), plus the invalid cell's ring (which draws the 1 px border) and the Nova track.
+// The aria-invalid light cells are 1 px over what they were with a `background` thumb (new-york focus 54, nova 73 and 149): the near-white literal `#fffffff9` of the unchecked thumb (switch-thumb-dark).
 switchSuite('nova', {
   gap: pinTable({
     'unchecked': { 'focus-visible': { light: 55, dark: 295 }, 'rest': { dark: 315 }, 'hover': { dark: 315 } },
     'checked': { 'focus-visible': { light: 91, dark: 290 }, 'rest': { dark: 218 }, 'hover': { dark: 218 } },
     'disabled': { 'rest': { dark: 271 } },
-    'aria-invalid': { 'rest': { light: 74, dark: 355 }, 'hover': { light: 74, dark: 355 }, 'focus-visible': { light: 150, dark: 410 } },
+    'aria-invalid': { 'rest': { light: 74, dark: 355 }, 'hover': { light: 74, dark: 355 }, 'focus-visible': { light: 150, dark: 386 } },
     'size sm': { 'focus-visible': { light: 44, dark: 181 }, 'rest': { dark: 187 }, 'hover': { dark: 187 } },
     'size sm checked': { 'focus-visible': { light: 72, dark: 174 }, 'rest': { dark: 120 }, 'hover': { dark: 120 } },
   }),
