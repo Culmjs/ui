@@ -213,7 +213,8 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
       const mine = await probe(page, kitPage(kit), ref.animated.length > 0)
       const noTransition = ref.transitions.length > 0 && !mine.transitions.length && !mine.animated.length
       const noAnimation = ref.animated.filter((p) => !mine.animated.includes(p))
-      // a slide is a transition: an entrance animation of `transform` (the bars') does not stand in for it
+      // a slide is a transition: an entrance animation of `transform` (the bars') does not stand in for it.
+      // shortcut: any `all` on the kit's page counts, also on an element that does not move, so an unrelated one would hide a missing slide; the probe keeps no element to pair with shadcn's. Pair them by a selector per page when a slide is lost this way.
       const noSlide = ref.transitions.some((x) => x.startsWith('transform ')) && !mine.transitions.some((x) => /^(all|transform|translate) /.test(x))
       const need = noTransition || noSlide || noAnimation.length > 0
       if (need) needed.add(name)

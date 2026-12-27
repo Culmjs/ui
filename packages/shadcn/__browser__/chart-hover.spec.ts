@@ -152,7 +152,7 @@ test('bar-stacked: a muted band behind the hovered column, under the bars, gone 
 })
 
 test.todo('gap chart-active-dot: recharts draws a dot on the hovered point (`activeDot`, 6 px on line-dots, line-label and line-label-custom, 4 px on the other line and area charts); the kit draws none. A disc a column and series is a css class each: about 245 B a chart that has dot places, 575 B one that has none')
-test.todo('gap chart-tooltip-glide: shadcn\'s tooltip slides to the next column (motion-inventory.spec.ts holds it open); core ask: one shared panel, as chart-hover-long')
+test.todo('gap chart-tooltip-glide: shadcn\'s tooltip slides to the next column (motion-inventory.spec.ts holds it open for 9 of the 33 charts that have it: the captures of the other 24 are closed and show no motion); core ask: one shared panel, as chart-hover-long')
 
 // gap chart-hover-horizontal: the hover layer is a row of columns over a vertical plot; the three horizontal bar charts have rows and none is built. Fails when one is.
 test('gap chart-hover-horizontal: the three horizontal bar charts open no tooltip under the pointer', { timeout: 180_000 }, async () => {

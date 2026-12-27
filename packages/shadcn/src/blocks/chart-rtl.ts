@@ -1,6 +1,7 @@
 import type { Node, Plugin } from '@culmjs/core'
 
 // gap chart-rtl: on a right-to-left page core mirrors a row, so the x labels and the hover columns of a chart run against its drawing. `culm check` says so: a chart root (by its origin) holding either row is a finding.
+// The two rows are found by their names (nothing else on a compiled node says what a row is, and the plug-in is given no better) and the chart by `origin` (the walk has to name the block): a renamed row, or a tree without `origin`, gives no finding.
 const mirrored = (n: Node): boolean => (n.kind === 'row' && (n.name === 'Axis labels' || n.name === 'Hover columns') && (n.children?.length ?? 0) > 1) || !!n.children?.some(mirrored)
 
 export const chartRtlMeasure: NonNullable<Plugin['measure']> = {
