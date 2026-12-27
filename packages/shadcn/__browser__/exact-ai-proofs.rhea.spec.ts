@@ -119,6 +119,8 @@ for (const [tag, extra, off] of [['one text node', '', ''], ['one text node, no 
 // 2. plus the inline code's padding off on the reference: 0 px at 1280 and 834, the code line's colours and split runs included. So the rest is the padding (a run takes none: gap ai-chat-markdown).
 // 3. at 390 px 4,816 stay, the wrapped list lines: shadcn's `list-inside` puts them under the disc and the kit's row hangs them. With the reference's list outside (20 px in) 464 to 498 stay: the discs this stand-in moves, the code box's bottom edge (same 82.75 px height on both pages, one pixel row apart) and the fade over the cut word (measured, not proved).
 const ICONS = 'svg{visibility:hidden!important}'
+// shadcn's thread has `scrollbar-gutter: stable`, which keeps its room even where the test browser hides scrollbars; core has no such declaration (gap ai-chat-scroller), so the reference's is taken off. exact-ai-computed asserts the gap.
+const NO_GUTTER = '*{scrollbar-gutter:auto!important}'
 const NO_PAD = 'main p code,main li code{padding:0!important}'
 const LIST = 'main ul{list-style-position:outside!important;padding-left:20px!important}'
 for (const [tag, extra, gap] of [
@@ -129,7 +131,7 @@ for (const [tag, extra, gap] of [
   cellSuite('rhea', {
     css: ['attachment-utilities.css'],
     page: 'ai-chat',
-    refCss: NO_MOTION + ICONS + extra,
+    refCss: NO_MOTION + ICONS + NO_GUTTER + extra,
     culmCss: NO_MOTION + ICONS,
     height: 2400,
     cells: [

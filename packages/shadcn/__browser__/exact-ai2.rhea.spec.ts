@@ -5,6 +5,8 @@ import { CELLS } from './ai-cells.ts'
 // The AI elements after the pilot (plan, task, queue, chain of thought, terminal, stack trace, file tree, context, chat) against the radix-rhea docs previews: packages/base/gate/reference/shadcn-rhea/ai-<name>.html (SOURCE.md, AI elements).
 // Rhea is the only style shadcn draws them in (README: Nova and New York have no reference page). Same widths (1280, 834, 390), both schemes, MAX_OVER 10; a pin has its todo.
 const NO_MOTION = '*{transition:none!important}'
+// shadcn's thread has `scrollbar-gutter: stable`, which keeps its room even where the test browser hides scrollbars; core has no such declaration (gap ai-chat-scroller), so the reference's is taken off. exact-ai-computed asserts the gap.
+const NO_GUTTER = '*{scrollbar-gutter:auto!important}'
 const base = { css: ['attachment-utilities.css'], refCss: NO_MOTION, culmCss: NO_MOTION, height: 2400 }
 // Pinned (CULM_PINS=1 prints them); the cause of each is in the todo of the same name, and what is proved by removing it is in exact-ai-proofs.rhea.spec.ts.
 // plan: shadcn's `tabular-nums` on the description (gap tabular-nums, proved there). queue completed: the check marks (gap ai-icon-set). terminal, stack trace and chain of thought: gap code-block-wrap (the pre is not wrapped) and the icons; at 390 px the boxes differ in height and the whole cell reads as over.
@@ -70,6 +72,7 @@ for (const [page, cells] of Object.entries(CELLS)) {
   // hover and focus on the first row of each element whose cells here only had rest (plan and task have theirs in ai-cells.ts)
   const states = HOVERED.includes(page) ? cells.map((c, i) => (i === 0 ? { ...c, states: ['rest', 'hover', 'focus-visible'] as State[], // the chat: the Add context button (the reset button opens its tooltip in the kit, which a static reference cannot)
     part: page === 'ai-chat' ? 'form button' : 'button, a' } : c)) : cells
-  cellSuite('rhea', { ...base, ...held, gap, page, cells: states, todos: first ? TODOS : [] })
+  const gutter = page === 'ai-chat' ? { refCss: NO_MOTION + NO_GUTTER } : {}
+  cellSuite('rhea', { ...base, ...held, ...gutter, gap, page, cells: states, todos: first ? TODOS : [] })
   first = false
 }
