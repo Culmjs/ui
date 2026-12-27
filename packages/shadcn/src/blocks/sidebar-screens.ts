@@ -510,17 +510,17 @@ export function sidebar07Kit(style: StyleName): BlockDef {
 export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = {
   'shadcn.sidebar-01': { limit: 30000 },
   'shadcn.sidebar-02': { limit: 31000 },
-  'shadcn.sidebar-03': { limit: 25000 },
-  'shadcn.sidebar-04': { limit: 25000 },
-  'shadcn.sidebar-05': { limit: 29000 },
+  'shadcn.sidebar-03': { limit: 24000 },
+  'shadcn.sidebar-04': { limit: 24000 },
+  'shadcn.sidebar-05': { limit: 28000 },
   'shadcn.sidebar-06': { limit: 34000 },
-  'shadcn.sidebar-07': { limit: 42000, tooltips: 46000 },
+  'shadcn.sidebar-07': { limit: 42000, tooltips: 47000 },
   'shadcn.sidebar-08': { limit: 40000 },
   'shadcn.sidebar-09': { limit: 37000 },
-  'shadcn.sidebar-10': { limit: 47000 },
+  'shadcn.sidebar-10': { limit: 48000 },
   'shadcn.sidebar-11': { limit: 34000 },
   'shadcn.sidebar-14': { limit: 23000 },
-  'shadcn.sidebar-16': { limit: 40000 },
+  'shadcn.sidebar-16': { limit: 41000 },
 }
 export const limitSentence = (id: string) => {
   const l = CSS_LIMITS[id]
