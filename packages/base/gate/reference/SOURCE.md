@@ -1213,12 +1213,12 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-bar-label | plotov | allowed | 276 x 105 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-label | plotpl | allowed | 276 x 105 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-label | plotvl | allowed | 276 x 105 px covered (layers drawn in one box on purpose) |
-| contrast | shadcn.chart-bar-label-custom | plotn0 | allowed | 4.1:1 (dark) |
-| contrast | shadcn.chart-bar-label-custom | plotn1 | allowed | 4.1:1 (dark) |
-| contrast | shadcn.chart-bar-label-custom | plotn2 | allowed | 4.1:1 (dark) |
-| contrast | shadcn.chart-bar-label-custom | plotn3 | allowed | 4.1:1 (dark) |
-| contrast | shadcn.chart-bar-label-custom | plotn4 | allowed | 4.1:1 (dark) |
-| contrast | shadcn.chart-bar-label-custom | plotn5 | allowed | 4.1:1 (dark) |
+| contrast | shadcn.chart-bar-label-custom | plotn0 | allowed | 3.7:1 (light) |
+| contrast | shadcn.chart-bar-label-custom | plotn1 | allowed | 3.7:1 (light) |
+| contrast | shadcn.chart-bar-label-custom | plotn2 | allowed | 3.7:1 (light) |
+| contrast | shadcn.chart-bar-label-custom | plotn3 | allowed | 3.7:1 (light) |
+| contrast | shadcn.chart-bar-label-custom | plotn4 | allowed | 3.7:1 (light) |
+| contrast | shadcn.chart-bar-label-custom | plotn5 | allowed | 3.7:1 (light) |
 | overflow | shadcn.chart-bar-label-custom | plotq1 | allowed | 18 px past the chart |
 | overlap | shadcn.chart-bar-label-custom | plotpl | allowed | 260 x 155 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-label-custom | plottx | allowed | 260 x 155 px covered (layers drawn in one box on purpose) |
@@ -1236,12 +1236,12 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-bar-multiple | plotgr | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-multiple | plotov | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-multiple | plotpl | allowed | 266 x 115 px covered (layers drawn in one box on purpose) |
-| contrast | shadcn.chart-bar-negative | plotu0 | gap contrast-chart-grid | 1.4:1 (dark, over a grid line) |
-| contrast | shadcn.chart-bar-negative | plotu1 | gap contrast-chart-grid | 1.4:1 (dark, over a grid line) |
-| contrast | shadcn.chart-bar-negative | plotu2 | allowed | 3.7:1 (dark) |
-| contrast | shadcn.chart-bar-negative | plotu3 | gap contrast-chart-grid | 1.4:1 (dark, over a grid line) |
-| contrast | shadcn.chart-bar-negative | plotu4 | allowed | 3.7:1 (dark) |
-| contrast | shadcn.chart-bar-negative | plotu5 | gap contrast-chart-grid | 1.4:1 (dark, over a grid line) |
+| contrast | shadcn.chart-bar-negative | plotu0 | gap contrast-chart-grid | 1.8:1 (light) |
+| contrast | shadcn.chart-bar-negative | plotu1 | gap contrast-chart-grid | 1.8:1 (light) |
+| contrast | shadcn.chart-bar-negative | plotu2 | allowed | 3.7:1 (light) |
+| contrast | shadcn.chart-bar-negative | plotu3 | gap contrast-chart-grid | 1.8:1 (light) |
+| contrast | shadcn.chart-bar-negative | plotu4 | allowed | 3.7:1 (light) |
+| contrast | shadcn.chart-bar-negative | plotu5 | gap contrast-chart-grid | 1.8:1 (light) |
 | overlap | shadcn.chart-bar-negative | plotgr | allowed | 266 x 145 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-negative | plotov | allowed | 266 x 145 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-bar-negative | plotpl | allowed | 266 x 145 px covered (layers drawn in one box on purpose) |
@@ -1312,8 +1312,8 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | contrast | shadcn.chart-line-label | plott3 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-label | plott4 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-label | plott5 | allowed | 3.1:1 (dark) |
-| contrast | shadcn.chart-line-label | plotu0 | gap contrast-chart-grid | 2.3:1, 1.4:1, 2:1 (dark, over a grid line) |
-| contrast | shadcn.chart-line-label | plotu2 | gap contrast-chart-grid | 3.2:1, 1.4:1 (dark, over a grid line) |
+| contrast | shadcn.chart-line-label | plotu0 | gap contrast-chart-grid | 2.7:1, 2.5:1 (dark, over a grid line) |
+| contrast | shadcn.chart-line-label | plotu2 | gap contrast-chart-grid | 1.7:1 (dark, over a grid line) |
 | overflow | shadcn.chart-line-label | hrw | allowed | 25 px past the chart |
 | overflow | shadcn.chart-line-label | plote0 | allowed | 4 px past the chart |
 | overflow | shadcn.chart-line-label | plote1 | allowed | 4 px past the chart |
@@ -1415,6 +1415,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-pie-donut-text | w4lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-donut-text | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-donut-text | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
+| contrast | shadcn.chart-pie-label | words | allowed | 3.9:1 (dark): the values beside the pie, over the square it is drawn in |
 | overlap | shadcn.chart-pie-label | lines | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-label | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-label | w0uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
@@ -1440,7 +1441,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-pie-label-custom | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-label-custom | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-label-custom | words | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
-| contrast | shadcn.chart-pie-label-list | words | gap contrast-chart-grid | 1.4:1, 1.3:1 (dark, over a grid line) |
+| contrast | shadcn.chart-pie-label-list | words | gap contrast-chart-grid | 2.2:1 (dark), 1.8:1 (light) |
 | overlap | shadcn.chart-pie-label-list | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-label-list | w0uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-label-list | w1lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
@@ -1453,9 +1454,9 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-pie-label-list | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-label-list | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-label-list | words | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
-| contrast | shadcn.chart-pie-legend | lg0t | gap contrast-chart-grid | 2.5:1 (dark, over a grid line) |
-| contrast | shadcn.chart-pie-legend | lg1t | gap contrast-chart-grid | 1.9:1 (dark, over a grid line) |
-| contrast | shadcn.chart-pie-legend | lg2t | gap contrast-chart-grid | 1.9:1 (dark, over a grid line) |
+| contrast | shadcn.chart-pie-legend | lg0t | allowed | 3.7:1 (light), 3.6:1 (dark) |
+| contrast | shadcn.chart-pie-legend | lg1t | gap contrast-chart-grid | 2.8:1 (light, over the pie's square) |
+| contrast | shadcn.chart-pie-legend | lg2t | gap contrast-chart-grid | 2.8:1, 2.9:1 (light, over the pie's square) |
 | overflow | shadcn.chart-pie-legend | lg0d | allowed | 13 px past the chart |
 | overflow | shadcn.chart-pie-legend | lg0t | allowed | 13 px past the chart |
 | overflow | shadcn.chart-pie-legend | lg1d | allowed | 7 px past the chart |
@@ -1543,7 +1544,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-radar-label-custom | cl | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radar-label-custom | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radar-label-custom | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
-| contrast | shadcn.chart-radar-radius | axis | allowed | 4.1:1 (light), 3.1:1 (dark): the radius axis numbers lie over the polygons, as shadcn draws them |
+| contrast | shadcn.chart-radar-radius | axis | allowed | 3.6:1 (dark): the radius axis numbers lie over the polygons, as shadcn draws them |
 | overlap | shadcn.chart-radar-radius | axis | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radar-radius | grid | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radar-radius | poly | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
@@ -1571,7 +1572,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-radial-grid | w3uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-grid | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-grid | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
-| contrast | shadcn.chart-radial-label | arcs | gap contrast-chart-grid | shadcn's own `fill-background` words on the bars' chart colours, 1 to 2.5:1 (light); shown at rest since the review pass (they were 0 until the end of the motion, and 0 under reduced motion) |
+| contrast | shadcn.chart-radial-label | arcs | gap contrast-chart-grid | shadcn's own `fill-background` words on the bars' chart colours, 1:1 (light) and 1.8:1 (dark); shown at rest since the review pass (they were 0 until the end of the motion, and 0 under reduced motion) |
 | overlap | shadcn.chart-radial-label | arcs | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-label | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-radial-label | tracks | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
@@ -2175,7 +2176,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 
 ## Charts
 
-The 70 chart demos (`new-york-v4/charts/*.tsx`), one kit block each of shadcn's name (`shadcn.chart-area-default`), from one table of rows (`src/blocks/chart-rows.ts`). New York only: the site shows charts in no other style. Reference pages: `reference/shadcn/chart-*.html`, generated by `gate/build-chart-reference.ts` from `reference/charts/live-capture.json`, which holds each demo's card as ui.shadcn.com rendered it (Chromium, 2026-12-19, at a 448 and a 342 px viewport, 2.8 s after load, the DOM unedited). recharts is not installed: the geometry is `src/blocks/chart-geometry.ts`, checked number by number against the capture. Colours are the site's blue ramp (`CHART_COLOURS`) over the kit's neutral theme; the axis labels are `#666` in both schemes (read live: ui/chart.tsx's selector finds no text in recharts 3). 19 demos are built; the other 51 are rows to add.
+The 70 chart demos (`new-york-v4/charts/*.tsx`), one kit block each of shadcn's name (`shadcn.chart-area-default`), from one table of rows (`src/blocks/chart-rows.ts`). New York only: the site shows charts in no other style. Reference pages: `reference/shadcn/chart-*.html`, generated by `gate/build-chart-reference.ts` from `reference/charts/live-capture.json`, which holds each demo's card as ui.shadcn.com rendered it (Chromium, 2026-12-19, at a 448 and a 342 px viewport, 2.8 s after load, the DOM unedited). recharts is not installed: the geometry is `src/blocks/chart-geometry.ts`, checked number by number against the capture. Colours are the site's blue ramp (`CHART_COLOURS`) over shadcn's neutral theme. The kit's `shadcn-neutral` Look has the same ramp as its `chart-1..5`, a chosen difference from shadcn's registry, which gives a neutral project greys (`reference/shadcn-themes/neutral.theme.css` keeps them): the website shows blue, and the owner chose the website (2026-12-27; `scripts/parity/build-themes.mjs`, `NEUTRAL_CHARTS`). The axis labels are `#666` in both schemes (read live: ui/chart.tsx's selector finds no text in recharts 3). 19 demos are built; the other 51 are rows to add.
 
 ## Gaps
 
@@ -2425,11 +2426,11 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **chart-active-dot.** shadcn draws a dot on the hovered point of a line or area chart (`activeDot`: 6 px on line-dots, line-label and line-label-custom, 4 px on the others, which show no dot at rest). The kit draws nothing new on hover: a disc for each column and series is a css class of its own, about 245 B a chart that already places dots and 575 B one that does not (growing the drawn dot instead: 206 B on line-dots, none shown at rest elsewhere).
 - **chart-tooltip-glide.** shadcn's tooltip slides from column to column (`transition: transform 400ms`); the kit's jumps, because it has a panel for each column. Core ask: a hover that picks a value, one shared panel (the same as chart-hover-long).
 - **chart-legend-wraps.** shadcn's legend is one row (`flex`, no wrap): a long name wraps inside its own item. The kit's puts whole names on lines of their own and keeps one line's room under the plot, so five long names in a 342 px card are drawn over the axis labels and the bars.
-- **contrast-chart-grid.** `culm check` reads words drawn over a line, a bar or a sector as under 3:1 and no allow goes below that: the value labels of line-label over a grid line (dark), the legend of pie-legend (dark), the names in the sectors of pie-label-list and of radial-label (light), the month names of bar-negative. shadcn draws the same words in the same colours.
+- **contrast-chart-grid.** `culm check` reads words drawn over a line, a bar or a sector as under 3:1 and no allow goes below that: the value labels of line-label over a grid line (dark), the second and third names of pie-legend's legend (light), the names in the sectors of pie-label-list and of radial-label (light and dark), the month names of bar-negative (light). shadcn draws the same words in the same colours.
 - **chart-stroke-stretch.** A shape that stretches thickens its strokes (core has no non-scaling stroke): a curve is drawn at four widths and shown by `atWidth`, within about 20% of its 2 px from 250 to 900 px; the bars' 4 px corners stretch to about 9 px in a 900 px card. Core ask: `nonScalingStroke` on a shape. The dots of a line are circles of the same drawings, so a dot is an ellipse a little off a circle away from 398 px (about 16% at 340 px). Radar (round 6): a dot (4 px) and the 2 px lines of `radar-lines-only` are marks of the polygon's shape, so they grow with its scale during the 1.5 s (a dot from 0 to 4 px, a line from 0 to 2 px); exact at rest. A motion of its own for each dot is 1.8 KB of css a radar (core writes a rule and keyframes for every motion), so the same core ask covers it (`nonScalingStroke`, or equal keyframes as one).
 - **chart-polar-small.** A pie, radar or radial chart in a card with under 250 px of content is the 250 square scaled (`aspect-square`), where recharts lays the chart out again at the card's size and keeps its text at 12 px and its dots at 4 px: read live at 192 px of content, the radar's rim is 72.8 px (kit 73.7) and its labels 12 px (kit 9.2 px). From 250 px up, the nine card widths, the chart is exact. Keeping the text and the rim right means HTML labels placed in percent of the square and a rim of `0.4 x width - 4` px, which a viewBox shape cannot draw: about 400 B of css a radar (a class a label) and a second drawing, over the 150 B that was the bar for doing it. Not done. The radar's `Februa` (its label cut at the card's right edge) is shadcn's own: its svg clips 13.9 px of the word on the live page. Radar custom label (`radar-label-custom`): shadcn draws the numbers (`186/80`) as a svg `text` with no fill, so they are black in light and dark, nearly invisible on the dark card; the kit draws them in the foreground colour (`NUMBERS` in `chart-radar.ts`: `'#000000'` is the one-word switch to shadcn's own). Measured: that colour is 950 px of the light pin and 1,450 of the dark.
 - **chart-hover-horizontal.** The horizontal bar charts (`bar-horizontal`, `bar-mixed`, `bar-label-custom`) draw no hover tooltip: the hover layer is a row of columns over a vertical plot, and these have rows; recharts places the tooltip at the pointer. The row-wise layer is the same function turned.
-- **chart-label-contrast.** `check` finds the value labels of bar-label and line-label (the 186 and 237 over the grid line behind them) at 1.7:1 and 2.8:1 in dark, under the 3:1 floor no allow goes below: it samples the grid line behind the text as a picture. shadcn draws the same labels over the same lines (fill-foreground). A fix is a hole in the grid behind each label, or a core allow below 3:1 with a named floor. The legend of `chart-pie-legend` (over the square its pie is drawn in, 2.5:1 on a white card: `check` samples the svg as a picture) and the names inside the sectors of `chart-pie-label-list` (shadcn's own `fill-background` text on the light chart colours, 1.4:1) are read the same way. The month names over `chart-bar-negative`'s bars are the bar's own light colour on the card (1.4:1, shadcn's `fill` of the label), read the same way.
+- **chart-label-contrast.** `check` finds the value labels of bar-label and line-label (the 186 and 237 over the grid line behind them) at 1.7:1 to 2.7:1 in dark, under the 3:1 floor no allow goes below: it samples the grid line behind the text as a picture. shadcn draws the same labels over the same lines (fill-foreground). A fix is a hole in the grid behind each label, or a core allow below 3:1 with a named floor. The legend of `chart-pie-legend` (its second and third names, over the square its pie is drawn in, 2.8:1 on a white card: `check` samples the svg as a picture) and the names inside the sectors of `chart-pie-label-list` (shadcn's own `fill-background` text on the chart colours, 1.8:1 and 2.2:1) are read the same way. The month names over `chart-bar-negative`'s bars are the bar's own light colour on the card (1.8:1, shadcn's `fill` of the label), read the same way.
 - **code-inner-font.** Core draws a code block as `pre > code` and leaves the browser's `code { font-family: monospace }` on the inner `code`, so the font set on the block (`sys:mono`) is not inherited: the words are in the generic monospace. Fixed by `pre > code { font: inherit }` in core's base css.
 - **control-role.** A control the kit draws as another element than shadcn: a menu item is a button and not `role=menuitem`, a popover's content has no `role=dialog`, a questionnaire's choices are buttons and not native radios and checkboxes (see questionnaire-answer-state). The text test compares the words inside them, not their box as a control or a disabled item's opacity.
 - **drawer-dialog-box.** The drawer's `dialog` element is the full-width frame and the panel is inside it; shadcn's `role=dialog` is the panel (Rhea's is also inset 8 px). The box of the control differs; the panel's pixels are the exact specs'.

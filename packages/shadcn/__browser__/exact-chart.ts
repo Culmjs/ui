@@ -9,7 +9,7 @@ import { buildReference, gate, MAX_OVER, type Cell } from '@culmjs/ui-base'
 
 const registry = createRegistry()
 registry.use(ui)
-// the blue Look: the reference's chart colours are the site's blue ramp, which is the blue theme's chart-1..5 (the neutral Look's are greys: the owner has not chosen between them), so the exact specs run in it; chart-looks.spec.ts checks three Looks
+// the blue Look: the reference's chart colours are the site's blue ramp, which is the blue theme's chart-1..5 and, by the owner's choice of 2026-12-27, the neutral Look's too; these specs stay in the blue Look, chart-looks.spec.ts checks neutral's
 const look = ui.looks!.find((l) => l.id === 'shadcn-blue')!
 const REF = new URL('../../base/gate/reference/shadcn/', import.meta.url)
 

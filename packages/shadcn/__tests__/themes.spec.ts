@@ -40,12 +40,21 @@ test('there is a reference theme.css for each of the 24 themes, and no other', (
   assert.deepEqual(readdirSync(REF).filter((f) => f.endsWith('.theme.css')).map((f) => f.replace('.theme.css', '')).sort(), [...BASE_COLOURS, ...COLOUR_THEMES].sort())
 })
 
-test('every palette entry of each of the 26 Looks is the oklch to hex of shadcn\'s value (the 24 themes from their theme.css, gray and slate from SOURCE.md)', () => {
+// The one chosen difference (the owner, 2026-12-27): neutral's charts are the blue ramp shadcn's website paints, not the registry's greys.
+const RAMP = ['#8ec5ff', '#2b7fff', '#155dfc', '#1447e6', '#193cb8']
+const chosen = (name: string) => ({ ...expected(name), ...(name === 'neutral' && Object.fromEntries(RAMP.map((hex, i) => [`chart-${i + 1}`, [hex, hex]]))) })
+
+test('neutral\'s chart-1..5 are the website\'s blue ramp in light and dark, where its theme.css keeps the registry\'s greys', () => {
+  RAMP.forEach((hex, i) => assert.deepEqual(VALUES.neutral[`chart-${i + 1}` as 'chart-1'], [hex, hex]))
+  for (const mode of ['light', 'dark'] as const) assert.match(refVars('neutral')[mode]['chart-1'], /^oklch\([\d.]+ 0 0\)$/)
+})
+
+test('every palette entry of each of the 26 Looks is the oklch to hex of shadcn\'s value (the 24 themes from their theme.css, gray and slate from SOURCE.md), neutral\'s charts excepted', () => {
   assert.deepEqual([...LOOK_ORDER], [...BASE_COLOURS, ...COLOUR_THEMES, 'gray', 'slate'])
   for (const name of LOOK_ORDER) {
-    assert.deepEqual(VALUES[name], expected(name), name)
+    assert.deepEqual(VALUES[name], chosen(name), name)
     const look = looks.find((l) => l.id === `shadcn-${name}`)!
-    assert.deepEqual(look.styles!.colors!.map((c) => [c.id.slice(7), [c.value, c.darkValue]]), Object.entries(expected(name)), `${name} look colours`)
+    assert.deepEqual(look.styles!.colors!.map((c) => [c.id.slice(7), [c.value, c.darkValue]]), Object.entries(chosen(name)), `${name} look colours`)
   }
 })
 
