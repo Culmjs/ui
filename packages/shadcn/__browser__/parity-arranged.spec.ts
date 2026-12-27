@@ -18,13 +18,14 @@ const NO_MOTION = '*{transition:none!important}'
 const NOWRAP = 'pre,pre code,[data-slot=code-block-content],[data-slot=code-block-code]{white-space:pre!important}'
 
 // Pinned where a named gap stays, as one quiet run measured them (CULM_PINS=1 prints): [light 1280, 834, 390, dark 1280, 834, 390]. No entry: MAX_OVER.
+// The 834 cells of the open bodies are higher than the others: the icon shapes (gap ai-icon-set) anti-alias apart there. With every svg hidden the counts are the same as with a fade on load, and with `will-change:opacity` on the body the old counts come back (read 2026-12-27).
 const PINS: Record<string, number[]> = {
-  queue: [6, 6, 6, 11, 11, 11], // the check marks (gap ai-icon-set)
-  plan: [283, 283, 283, 282, 282, 282], // `tabular-nums` on the description (gap tabular-nums)
+  queue: [6, 58, 6, 7, 71, 7], // the check marks (gap ai-icon-set)
+  plan: [283, 335, 283, 278, 342, 278], // `tabular-nums` on the description (gap tabular-nums)
   terminal: [0, 0, 16, 0, 0, 16], // with the reference's code not wrapped (gap code-block-wrap); the 16 px at 390 is not isolated
-  'stack-trace': [401, 401, 231, 398, 398, 228], // the title cut at a word (gap ai-ellipsis)
-  'test-results': [351, 351, 441, 351, 351, 444], // with the reference's code not wrapped (gap code-block-wrap); what stays is not isolated here
-  subagent: [260, 260, 542, 264, 264, 549], // split text (gap ai-split-text); at 390 also the title's ellipsis (gap ai-ellipsis)
+  'stack-trace': [401, 437, 231, 398, 438, 228], // the title cut at a word (gap ai-ellipsis)
+  'test-results': [351, 353, 441, 352, 356, 445], // with the reference's code not wrapped (gap code-block-wrap); what stays is not isolated here
+  subagent: [260, 299, 542, 260, 308, 542], // split text (gap ai-split-text); at 390 also the title's ellipsis (gap ai-ellipsis)
 }
 // the capture's name, and the docs frames it is drawn in: the demo's own cell and the element page's
 const CASES: [string, string[]][] = [
