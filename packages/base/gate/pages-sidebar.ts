@@ -408,7 +408,7 @@ const s13 = (open: boolean): Entry['page'] => (of, head, style) => {
   const close = `<button type="button" data-slot="dialog-close" class="${style === 'new-york' ? "absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4" : d.merge(btn.variant('ghost', 'icon-sm'), d.expand('cn-dialog-close'))}">${X}<span class="sr-only">Close</span></button>`
   const content = `<div role="dialog" id="content" aria-describedby="desc" aria-labelledby="title" data-${style === 'new-york' ? 'state="open"' : 'open'} data-slot="dialog-content" class="${d.merge(d.slot('dialog-content'), 'overflow-hidden p-0 md:max-h-[500px] md:max-w-[700px] lg:max-w-[800px]')}" tabindex="-1" style="pointer-events: auto;"><h2 id="title" data-slot="dialog-title" class="${d.merge(d.slot('dialog-title'), 'sr-only')}">Settings</h2><p id="desc" data-slot="dialog-description" class="${d.merge(d.slot('dialog-description'), 'sr-only')}">Customize your settings here.</p>${body}${close}</div>`
   const overlay = `<div data-${style === 'new-york' ? 'state="open"' : 'open'} data-slot="dialog-overlay" class="${d.slot('dialog-overlay')}" style="pointer-events: auto;" aria-hidden="true"></div>`
-  return `${head}\n<main>\n  <div class="flex flex-col">\n    <div class="flex h-svh items-center justify-center"><button type="button" aria-haspopup="dialog" aria-expanded="${open}" aria-controls="content" data-slot="dialog-trigger" class="${btn.variant('default', 'sm')}">Open Dialog</button></div>\n  </div>\n</main>\n${open ? `    ${overlay}\n    ${content}\n` : ''}`
+  return `${head}\n<main>\n  <div class="flex flex-col">\n    <div class="flex h-svh items-center justify-center"><button type="button" aria-haspopup="dialog" aria-expanded="${open}" data-state="${open ? 'open' : 'closed'}" aria-controls="content" data-slot="dialog-trigger" class="${btn.variant('default', 'sm')}">Open Dialog</button></div>\n  </div>\n</main>\n${open ? `    ${overlay}\n    ${content}\n` : ''}`
 }
 export const sidebar13: Entry = { note: `sidebar-13: the closed page: a button "Open Dialog" (size sm) centred in a page the height of the screen.\n     Children of the column: 1 the screen.`, from: from('blocks/sidebar-13'), source: 'sidebar', css: 'sidebar-utilities.css', page: s13(false) }
 export const sidebar13Open: Entry = { note: `sidebar-13 with the dialog open (the page opens it at load): DialogContent overflow-hidden p-0 md:max-h-[500px] md:max-w-[700px] lg:max-w-[800px] holding sr-only title and description and a SidebarProvider (items-start): a Sidebar collapsible="none" (hidden below md) with twelve links (Messages & media is the open page), and a main of 480px with a header (breadcrumb Settings / Messages & media) and ten placeholder boxes in a column that scrolls. The trigger under the overlay, then the overlay, then the content (R7: static markup with the open attributes).\n     Children of the column: 1 the trigger.`, from: from('blocks/sidebar-13'), source: 'sidebar', css: 'sidebar-utilities.css', page: s13(true) }
@@ -575,7 +575,7 @@ const PAGES: Record<string, Entry> = {
 /**
  * Nova and Rhea are Base: its parts write other state attributes than the Radix strings above (measured on ui.shadcn.com/preview/base, 2026-12-27).
  * A collapsible and its content: `data-open` / `data-closed`. A collapsible's button: `data-panel-open` while open, nothing while closed. A menu's button: nothing while closed.
- * A popover's button: `data-popup-open` while open; its content `data-open`. The sidebar's own `data-state` (expanded, collapsed) is the same on both.
+ * A popover's or dialog's button: `data-popup-open` while open; its content `data-open`. The sidebar's own `data-state` (expanded, collapsed) is the same on both.
  */
 const baseState = (html: string) =>
   html.replace(/<[a-z]+(?:\s+[\w-]+(?:="[^"]*")?)*\s*>/g, (tag) =>
@@ -583,7 +583,7 @@ const baseState = (html: string) =>
       const open = state === 'open'
       if (/data-slot="(collapsible|collapsible-content|popover-content)"/.test(tag)) return open ? ' data-open=""' : ' data-closed=""'
       if (!open) return ''
-      return /data-slot="popover-trigger"/.test(tag) ? ' data-popup-open=""' : ' data-panel-open=""'
+      return /data-slot="(popover|dialog)-trigger"/.test(tag) ? ' data-popup-open=""' : ' data-panel-open=""'
     }),
   )
 
