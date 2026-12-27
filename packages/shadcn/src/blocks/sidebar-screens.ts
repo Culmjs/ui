@@ -55,6 +55,8 @@ export function screenParts(style: StyleName) {
     // `ring-1 ring-foreground/10` (rhea /5, /10 in dark), as `dropdown-menu.ts` draws it
     const rg = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
     const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
+    // rhea's ring is twice as strong in dark: a second fixed near-white 5 % ring gives that (next to nothing on a light ground) without a `dark` layer, which core writes once per panel and scheme
+    const rings = rg.dark ? [ring, { ...ring, color: '#fafafa0d' as const }] : [ring]
     const nodes = rows.map((r, i): Node => {
       const k = `${id}${i}`
       if (r.t === 'sep') return { id: `${k}s`, kind: 'column', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, -4, 4, -4], bg: c('border') } } }
@@ -100,14 +102,13 @@ export function screenParts(style: StyleName) {
           radius: o.radius ?? m.radius,
           bg: c('popover'),
           color: c('popover-foreground'),
-          ...(m.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow: [ring, ...shadow] }),
+          ...(m.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow: [...rings, ...shadow] }),
           transition: { what: 'all', ms: m.ms, ease: 'ease', opening: true },
         } as Decl,
         // below 768 px the panel opens under its button (shadcn's `side={isMobile ? "bottom" : "right"}`); a panel that opens below on a desktop too needs no second layer (core writes a layer's whole opening again for it)
         // (no `move` here: core writes the `md` layer after `open`, so a move in it would be the resting transform and the panel would rest 8 px high)
         ...(o.side === 'bottom' ? {} : { md: { anchor: o.width === 'button' ? { ...bottom.base.anchor!, width: 'button' } : bottom.base.anchor } as never }),
         open: at.open,
-        ...(m.edge === 'ring' && rg.dark ? { dark: { shadow: [{ ...ring, color: rg.dark }, ...shadow] } } : {}),
       },
       children: nodes,
     }
