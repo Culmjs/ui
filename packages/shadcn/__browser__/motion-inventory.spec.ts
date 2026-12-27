@@ -98,7 +98,9 @@ const FORM_BLOCKS = ['shadcn.slider', 'shadcn.checkbox', 'shadcn.field', 'shadcn
 
 // page -> [gap name, what is missing]. A gap has its todo (here or in the spec that names it), a SOURCE.md bullet, a README mark and a bullet in the stable plan (R1).
 // the tick controls are drawn since W2 t1 (core 1.5): their fade and the switch's slide are measured, so no gap is left here
+const GLIDE: [string, string] = ['chart-tooltip-glide', "the tooltip slides from column to column (transform 400ms); the kit has a panel a column, so it jumps (core ask: one shared panel, as chart-hover-long)"]
 const GAPS: Record<string, [name: string, missing: string]> = {
+  ...Object.fromEntries(['advanced', 'default', 'formatter', 'icons', 'indicator-line', 'indicator-none', 'label-custom', 'label-formatter', 'label-none'].map((n) => [`chart-tooltip-${n}`, GLIDE])),
   slider: ['slider-thumb', "the thumb's ring fades in on hover and focus (transition-[color,box-shadow]); core's range thumb has a fixed ring and no hover or focus layer"],
 }
 
@@ -211,14 +213,16 @@ test('every shadcn reference page that moves has a kit page that moves, or its g
       const mine = await probe(page, kitPage(kit), ref.animated.length > 0)
       const noTransition = ref.transitions.length > 0 && !mine.transitions.length && !mine.animated.length
       const noAnimation = ref.animated.filter((p) => !mine.animated.includes(p))
-      const need = noTransition || noAnimation.length > 0
+      // a slide is a transition: an entrance animation of `transform` (the bars') does not stand in for it
+      const noSlide = ref.transitions.some((x) => x.startsWith('transform ')) && !mine.transitions.some((x) => /^(all|transform|translate) /.test(x))
+      const need = noTransition || noSlide || noAnimation.length > 0
       if (need) needed.add(name)
       const gap = GAPS[name]
       // the same duration set on both sides, or a mismatch (printed, not failed: the transitions' properties differ by design)
       const dur = (m: Motion) => [...new Set(m.transitions.map((x) => x.split(' ').pop()))].join(',')
       const verdict = (need ? (gap ? `gap ${gap[0]}` : 'FAIL') : 'ok') + (ref.transitions.length && mine.transitions.length && dur(ref) !== dur(mine) ? ` (durations ${dur(ref)} vs ${dur(mine)})` : '')
       rows.push(`${name} | ${show(ref)} | ${show(mine)} | ${verdict}${unseen}`)
-      if (need && !gap) bad.push(`${name}: ${[noTransition && 'shadcn has a transition and the kit page has no motion', noAnimation.length && `the kit page does not animate ${noAnimation.join(', ')}`].filter(Boolean).join('; ')}`)
+      if (need && !gap) bad.push(`${name}: ${[noTransition && 'shadcn has a transition and the kit page has no motion', noSlide && 'shadcn slides (a transform transition) and the kit page has none', noAnimation.length && `the kit page does not animate ${noAnimation.join(', ')}`].filter(Boolean).join('; ')}`)
       if (!need && gap) bad.push(`${name}: the gap ${gap[0]} (${gap[1]}) is closed, remove its entry`)
     }
   } finally {

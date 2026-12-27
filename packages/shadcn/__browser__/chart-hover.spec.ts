@@ -150,3 +150,6 @@ test('bar-stacked: a muted band behind the hovered column, under the bars, gone 
     await page.close()
   }
 })
+
+test.todo('gap chart-active-dot: recharts draws a dot on the hovered point (`activeDot`, 6 px on line-dots, line-label and line-label-custom, 4 px on the other line and area charts); the kit draws none. A disc a column and series is a css class each: about 245 B a chart that has dot places, 575 B one that has none')
+test.todo('gap chart-tooltip-glide: shadcn\'s tooltip slides to the next column (motion-inventory.spec.ts holds it open); core ask: one shared panel, as chart-hover-long')
