@@ -23,8 +23,10 @@ export function sidebarBehaviour(style: StyleName) {
   const plugin = makePlugin(style)
   registry.use(plugin)
   const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
-  const html = (block: string, lookId = 'default') => {
+  const html = (block: string, lookId = 'default', dir: 'ltr' | 'rtl' = 'ltr') => {
     const site = emptySite('Ada', look)
+    // a right-to-left language: core mirrors paddings and insets as it compiles, which `dir` set on a finished page does not
+    if (dir === 'rtl') site.languages = [{ code: 'ar', dir: 'rtl' }]
     site.pages[0].root.style = { base: { padding: 0, gap: 0 } }
     const r = insertBlock(registry, block, lookId, 'x1')
     assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
@@ -359,6 +361,17 @@ export function sidebarBehaviour(style: StyleName) {
     })
   })
 
+  test(`${style} shadcn.sidebar-10: the star and the dots buttons of the page header have shadcn's size and corner`, { timeout: 120_000 }, async () => {
+    const boxes = async (page: string, sel: string) => {
+      let r: unknown[] = []
+      await withPage(page, 1280, async (p) => { r = await p.eval<unknown[]>(`[...document.querySelectorAll('${sel}')].map((b) => { const s = getComputedStyle(b), r = b.getBoundingClientRect(); return [r.width, r.height, s.borderTopLeftRadius] })`) })
+      return r
+    }
+    const want = await boxes(await refPage('sidebar-10'), '[data-slot=button].h-7.w-7, [data-slot=popover-trigger]')
+    assert.equal(want.length, 2)
+    assert.deepEqual(await boxes(html('shadcn.sidebar-10'), 'main button:has(> [aria-label="Star"]), main button[commandfor$=".apop"]'), want)
+  })
+
   test(`${style} gap sidebar-switch-track-dark: the dark unchecked track of 09's switch is lighter than shadcn's input/80 (new-york, nova)`, { timeout: 120_000, skip: style === 'rhea' && 'rhea has no dark track class' }, async () => {
     const alpha = async (page: string, sel: string) => {
       let a = 0
@@ -392,12 +405,13 @@ export function sidebarBehaviour(style: StyleName) {
       await withPage(page, 1280, async (p) => {
         await p.eval(`(() => { document.documentElement.dir = 'rtl'; return true })()`)
         await wait(400)
+        assert.equal(await p.eval(`getComputedStyle(document.querySelector('${side}')).direction`), 'rtl')
         r = await p.eval<number>(`(() => { const a = document.querySelector('${action}').getBoundingClientRect(); const s = document.querySelector('${side}').getBoundingClientRect(); return (a.left + a.width / 2 - s.left) / s.width })()`)
       })
       return r
     }
     const ref = await place(await refPage('sidebar-07'), '[data-sidebar="menu-action"]', '[data-sidebar="sidebar"]')
-    const kit = await place(html('shadcn.sidebar-07'), 'aside button[commandfor$=".g1i0pm"]', 'aside')
+    const kit = await place(html('shadcn.sidebar-07', 'default', 'rtl'), 'aside button[commandfor$=".g1i0pm"]', 'aside')
     assert.ok(ref > 0.7, `shadcn's action stays at the right: ${ref}`)
     assert.ok(kit < 0.3, `the kit's action is at the left: ${kit}`)
   })
@@ -461,7 +475,8 @@ export function sidebarBehaviour(style: StyleName) {
       return r
     }
     // classic scrollbars, whatever the machine draws by default (macOS with no mouse draws overlay ones)
-    process.env.CULM_CHROME_ARGS = '--disable-features=OverlayScrollbar,OverlayScrollbarsMac,FluentOverlayScrollbar'
+    const chromeArgs = process.env.CULM_CHROME_ARGS
+      process.env.CULM_CHROME_ARGS = '--disable-features=OverlayScrollbar,OverlayScrollbarsMac,FluentOverlayScrollbar'
     try {
       const ref = await read(await refPage('sidebar-13-open'))
       const kit = await read(html('shadcn.sidebar-13'), 'main > div > :nth-child(1) > button')
@@ -470,13 +485,15 @@ export function sidebarBehaviour(style: StyleName) {
       assert.ok(ref[2] < 100, `shadcn's track turns dark: ${ref[2]}`)
       assert.ok(kit[2] > 200, `the kit's track stays light: ${kit[2]}; if it turns dark now, close the gap`)
     } finally {
-      delete process.env.CULM_CHROME_ARGS
+      if (chromeArgs === undefined) delete process.env.CULM_CHROME_ARGS
+        else process.env.CULM_CHROME_ARGS = chromeArgs
     }
   })
 
   if (style === 'new-york')
     test(`${style} gap sidebar-classic-mail-width: with classic scrollbars shadcn's Unreads switch in 09 sits 7 px right of the kit's`, { timeout: 120_000 }, async () => {
       // classic scrollbars, whatever the machine draws by default
+      const chromeArgs = process.env.CULM_CHROME_ARGS
       process.env.CULM_CHROME_ARGS = '--disable-features=OverlayScrollbar,OverlayScrollbarsMac,FluentOverlayScrollbar'
       try {
         const right = async (page: string, sel: string) => {
@@ -488,7 +505,8 @@ export function sidebarBehaviour(style: StyleName) {
         const kit = await right(html('shadcn.sidebar-09'), 'aside input[role=switch]')
         assert.ok(Math.abs(ref - kit - 7) <= 1, `shadcn ${ref}, the kit ${kit}: if they agree now, close the gap`)
       } finally {
-        delete process.env.CULM_CHROME_ARGS
+        if (chromeArgs === undefined) delete process.env.CULM_CHROME_ARGS
+        else process.env.CULM_CHROME_ARGS = chromeArgs
       }
     })
 

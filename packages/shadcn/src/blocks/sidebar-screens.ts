@@ -20,7 +20,7 @@ const pct = (n: number) => ({ n, unit: '%' as const })
 export type Row =
   | { t: 'label'; text: string; muted?: boolean }
   | { t: 'sep' }
-  | { t: 'item'; link?: boolean; text: string; icon?: LucideName; muted?: boolean; check?: boolean; shortcut?: string; box?: LucideName; boxSize?: number; strong?: boolean; /** `variant="destructive"`: the words and the icon in the destructive colour */ danger?: boolean }
+  | { t: 'item'; link?: boolean; text: string; icon?: LucideName; muted?: boolean; check?: boolean; shortcut?: string; box?: LucideName; boxSize?: number; /** `rounded-xs` (2 px) on sidebar-10's team boxes; the others are `rounded-md` */ boxRadius?: number; strong?: boolean; /** `variant="destructive"`: the words and the icon in the destructive colour */ danger?: boolean }
   /** shadcn's user label: the avatar, the name and the email (`DropdownMenuLabel p-0 font-normal`) */
   | { t: 'user'; name: string; email: string; letters: string; round?: boolean }
 
@@ -33,10 +33,11 @@ export function screenParts(style: StyleName) {
   const { hit, itemRow, shortcut } = menuItemParts(m.item, Math.max(m.item.minH, 20 + 2 * m.item.py), body, { bg: c('accent'), fg: c('accent-foreground') })
 
   /** the 24 px box of a team row (`flex size-6 rounded-md border`) with a lucide icon of `size` px in its middle; `y` is the row's centre less 12 */
-  const boxOf = (id: string, icon: LucideName, size: number): Node[] => {
+  const boxOf = (id: string, icon: LucideName, size: number, radius = 8): Node[] => {
     const y = 8
+    const a = radius - 0.5, b = 24 - radius, e = 24 - 0.5
     return [
-      { id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: 8, y }, props: { geometry: { type: 'path', d: 'M8 .5H16A7.5 7.5 0 0 1 23.5 8V16A7.5 7.5 0 0 1 16 23.5H8A7.5 7.5 0 0 1 .5 16V8A7.5 7.5 0 0 1 8 .5Z', view: [24, 24] }, fill: 'none', stroke: { color: c('border'), width: 1 } as never }, style: { base: { width: px(24), height: px(24) } } } as Node,
+      { id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: 8, y }, props: { geometry: { type: 'path', d: `M${radius} .5H${b}A${a} ${a} 0 0 1 ${e} ${radius}V${b}A${a} ${a} 0 0 1 ${b} ${e}H${radius}A${a} ${a} 0 0 1 .5 ${b}V${radius}A${a} ${a} 0 0 1 ${radius} .5Z`, view: [24, 24] }, fill: 'none', stroke: { color: c('border'), width: 1 } as never }, style: { base: { width: px(24), height: px(24) } } } as Node,
       // new-york's menu item greys every svg that has no text- class (`[&_svg:not([class*='text-'])]:text-muted-foreground`); Base's does not
       { ...lucideShape(`${id}i`, icon, 8 + (24 - size) / 2, y + (24 - size) / 2, size), props: { ...lucideShape(`${id}i`, icon, 0, 0).props, stroke: { color: style === 'new-york' ? c('muted-foreground') : c('popover-foreground'), width: 2 } } as never } as Node,
     ]
@@ -71,8 +72,8 @@ export function screenParts(style: StyleName) {
       // the shortcut lies over the button's end: a panel as wide as its words (`fit`) keeps its room (the gap of 8 and the shortcut's width) in the padding
       if (r.box) h.style = { ...h.style, base: { ...h.style!.base, padding: [8, o.width === 'fit' && r.shortcut ? 36 : 8, 8, left], minHeight: px(40) } } as never
       if (r.strong) h.style = { ...h.style, base: { ...h.style!.base, color: c('muted-foreground'), weight: 500 } } as never
-      if (r.box) kids.push(...boxOf(`${k}x`, r.box, r.boxSize ?? 14))
-      if (r.icon) kids.push({ ...lucideShape(`${k}c`, r.icon, m.item.px, (rowH - 16) / 2), props: { ...lucideShape(`${k}c`, r.icon, 0, 0).props, stroke: { color: r.danger ? c('destructive') : r.muted || style === 'new-york' ? c('muted-foreground') : 'currentColor', width: 2 } } as never })
+      if (r.box) kids.push(...boxOf(`${k}x`, r.box, r.boxSize ?? 14, r.boxRadius))
+      if (r.icon) kids.push({ ...lucideShape(`${k}c`, r.icon, m.item.px, (rowH - 16) / 2), props: { ...lucideShape(`${k}c`, r.icon, 0, 0).props, stroke: { color: r.muted || style === 'new-york' ? c('muted-foreground') : 'currentColor', width: 2 } } as never })
       if (r.check) kids.push({ ...lucideShape(`${k}k`, 'check', m.item.px, (rowH - 16) / 2), placement: { mode: 'behind', from: 'end', x: m.item.px, y: (rowH - 16) / 2 } } as Node)
       if (kids.length) h.children = kids
       // a team's row is `p-2` (8 px) in every style: its shortcut ends 8 px from the row's end where the style's items have 6 (Nova)
