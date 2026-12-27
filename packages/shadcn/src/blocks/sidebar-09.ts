@@ -31,7 +31,8 @@ export function sidebar09Kit(style: StyleName): BlockDef {
   const { v, ring } = sidebarParts(style)
   // rhea's 32 px buttons are round (19.6 px, more than half of 32), and the brand's clips its box round too
   const radius = style === 'rhea' ? 16 : v.button.radius
-  const square = (extra: Decl = {}): Decl => ({ width: px(32), height: px(32), padding: [0, 0, 0, 32], overflow: 'clip', nowrap: true, radius, ...extra })
+  // `justify` is written: a centred site (`centreMaxWidth`) centres a button's words, and the label that the padding pushes out of the square comes back into it
+  const square = (extra: Decl = {}): Decl => ({ width: px(32), height: px(32), padding: [0, 0, 0, 32], justify: 'start', overflow: 'clip', nowrap: true, radius, ...extra })
   const states = { hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, focus: { outline: 'none' as const, shadow: [ring(v.button.ring)] } }
   const logoRadius = style === 'rhea' ? 16 : v.avatar
   const logo = style === 'new-york' ? 'command' : 'terminal'
