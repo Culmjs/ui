@@ -414,7 +414,7 @@ export const sidebar13: Entry = { note: `sidebar-13: the closed page: a button "
 export const sidebar13Open: Entry = { note: `sidebar-13 with the dialog open (the page opens it at load): DialogContent overflow-hidden p-0 md:max-h-[500px] md:max-w-[700px] lg:max-w-[800px] holding sr-only title and description and a SidebarProvider (items-start): a Sidebar collapsible="none" (hidden below md) with twelve links (Messages & media is the open page), and a main of 480px with a header (breadcrumb Settings / Messages & media) and ten placeholder boxes in a column that scrolls. The trigger under the overlay, then the overlay, then the content (R7: static markup with the open attributes).\n     Children of the column: 1 the trigger.`, from: from('blocks/sidebar-13'), source: 'sidebar', css: 'sidebar-utilities.css', page: s13(true) }
 
 // ---------- sidebar-08's open menus (nav-user.tsx and nav-projects.tsx): the DropdownMenuContent alone, as the style draws it ----------
-const menu08 = (user: boolean, width = 224, s07 = false): Entry['page'] => (of, head, style) => {
+const menu08 = (user: boolean, width = 224, s07 = false, square = false): Entry['page'] => (of, head, style) => {
   const m = of('dropdown-menu')
   // Base's sidebar-07 writes its own menus: `w-fit`, and in the project's menu plain icons, an arrow to the right for Share and a destructive Delete (its other screens keep New York's)
   const own = s07 && style !== 'new-york'
@@ -422,7 +422,7 @@ const menu08 = (user: boolean, width = 224, s07 = false): Entry['page'] => (of, 
   const row = (name: LucideName, t: string, muted = false, variant = '') => `<div role="menuitem" data-slot="dropdown-menu-item"${variant && ` data-variant="${variant}"`} tabindex="-1" class="${m.slot('dropdown-menu-item')}">${icon(name, muted && !own ? 'text-muted-foreground' : '')}${user ? t : `<span>${t}</span>`}</div>`
   const sep = `<div role="separator" data-slot="dropdown-menu-separator" class="${m.slot('dropdown-menu-separator')}"></div>`
   const group = (rows: string) => `<div role="group" data-slot="dropdown-menu-group">${rows}</div>`
-  const avatar = userAvatar(of, style)
+  const avatar = userAvatar(of, square ? 'new-york' : style)
   const rows = user
     ? `<div data-slot="dropdown-menu-label" class="${of('sidebar').merge(m.slot('dropdown-menu-label'), 'p-0 font-normal')}"><div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">${avatar}<div class="grid flex-1 text-left text-sm leading-tight"><span class="truncate font-medium">shadcn</span><span class="truncate text-xs">m@example.com</span></div></div></div>${sep}${group(row('sparkles', 'Upgrade to Pro'))}${sep}${group(row('badge-check', 'Account') + row('credit-card', 'Billing') + row('bell', 'Notifications'))}${sep}${row('log-out', 'Log out')}`
     : `${row('folder', 'View Project', true)}${row(share, 'Share Project', true)}${sep}${row('trash-2', 'Delete Project', true, own ? 'destructive' : '')}`
@@ -438,22 +438,35 @@ export const sidebar07UserMenu: Entry = { note: `sidebar-07's user menu open (na
 export const sidebar07ProjectMenu: Entry = { note: `sidebar-07's project menu open (nav-projects.tsx): DropdownMenuContent w-48 holding View Project, Share Project (lucide's forward), a separator and Delete Project, their icons muted. The classes named here are New York's; in nova and rhea the page carries those of the same file in bases/base.\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-07'), source: 'sidebar', css: 'sidebar-utilities.css', page: menu08(false, 224, true) }
 
 // ---------- sidebar-07's team menu (team-switcher.tsx): the DropdownMenuContent alone, as the style draws it ----------
-const menu07Team: Entry['page'] = (of, head, style) => {
+const teamMenu = (ten: boolean): Entry['page'] => (of, head, style) => {
   const m = of('dropdown-menu')
   const sb = of('sidebar')
   const ny = style === 'new-york'
-  const box = (n: LucideName, size: string, bg = '') => `<div class="flex size-6 items-center justify-center rounded-md border${bg}">${icon(n, size)}</div>`
+  const box = (n: LucideName, size: string, bg = '') => `<div class="flex size-6 items-center justify-center ${ten && !bg ? 'rounded-xs' : 'rounded-md'} border${bg}">${icon(n, size)}</div>`
   const item = (inner: string) => `<div role="menuitem" data-slot="dropdown-menu-item" tabindex="-1" class="${sb.merge(m.slot('dropdown-menu-item'), 'gap-2 p-2')}">${inner}</div>`
   const teams: [string, LucideName][] = [['Acme Inc', 'gallery-vertical-end'], ['Acme Corp.', ny ? 'audio-waveform' : 'audio-lines'], ['Evil Corp.', ny ? 'command' : 'terminal']]
-  const rows = teams.map(([t, i], k) => item(`${box(i, ny ? 'size-3.5 shrink-0' : '')}${t}<span data-slot="dropdown-menu-shortcut" class="${m.slot('dropdown-menu-shortcut')}">⌘${k + 1}</span>`)).join('')
+  const rows = teams.map(([t, i], k) => item(`${box(i, ten ? (ny ? 'size-4 shrink-0' : '') : ny ? 'size-3.5 shrink-0' : '')}${t}<span data-slot="dropdown-menu-shortcut" class="${m.slot('dropdown-menu-shortcut')}">⌘${k + 1}</span>`)).join('')
   const sep = `<div role="separator" data-slot="dropdown-menu-separator" class="${m.slot('dropdown-menu-separator')}"></div>`
   const label = `<div data-slot="dropdown-menu-label" class="${sb.merge(m.slot('dropdown-menu-label'), 'text-xs text-muted-foreground')}">Teams</div>`
-  const add = item(`${box('plus', 'size-4', ' bg-transparent')}<div class="font-medium text-muted-foreground">Add team</div>`)
+  const add = item(`${box('plus', 'size-4', ten ? ' bg-background' : ' bg-transparent')}<div class="font-medium text-muted-foreground">Add team</div>`)
   // the menu is as wide as the trigger (239 px: 256 less the 1 px border and the header p-2) with a minimum of 14rem
-  const cls = sb.merge(m.slot('dropdown-menu-content'), ny ? 'w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg' : 'w-fit')
-  return `${head}\n<main>\n  <div class="flex flex-col">\n    <div class="relative p-6"><div role="menu" data-slot="dropdown-menu-content" data-${style === 'new-york' ? 'state="open"' : 'open'} tabindex="-1" class="${cls}"${ny ? ' style="width:239px"' : ''}>${label}${rows}${sep}${add}</div></div>\n  </div>\n</main>\n`
+  const cls = sb.merge(m.slot('dropdown-menu-content'), ten ? 'w-64 rounded-lg' : ny ? 'w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg' : 'w-fit')
+  return `${head}\n<main>\n  <div class="flex flex-col">\n    <div class="relative p-6"><div role="menu" data-slot="dropdown-menu-content" data-${style === 'new-york' ? 'state="open"' : 'open'} tabindex="-1" class="${cls}"${ny && !ten ? ' style="width:239px"' : ''}>${label}${rows}${sep}${add}</div></div>\n  </div>\n</main>\n`
 }
-export const sidebar07TeamMenu: Entry = { note: `sidebar-07's team menu open (team-switcher.tsx): DropdownMenuContent w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg (the trigger is 240 px wide: width:239px here) holding the label "Teams", three teams (a 24 px bordered box with a 14 px icon, the name, a shortcut), a separator and "Add team" (a box with a 16 px plus, muted medium text). The classes named here are New York's; in nova and rhea the page carries those of the same file in bases/base.\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-07'), source: 'sidebar', css: 'sidebar-utilities.css', page: menu07Team }
+export const sidebar07TeamMenu: Entry = { note: `sidebar-07's team menu open (team-switcher.tsx): DropdownMenuContent w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg (the trigger is 240 px wide: width:239px here) holding the label "Teams", three teams (a 24 px bordered box with a 14 px icon, the name, a shortcut), a separator and "Add team" (a box with a 16 px plus, muted medium text). The classes named here are New York's; in nova and rhea the page carries those of the same file in bases/base.\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-07'), source: 'sidebar', css: 'sidebar-utilities.css', page: teamMenu(false) }
+export const sidebar10TeamMenu: Entry = { note: `sidebar-10's team menu open (team-switcher.tsx): DropdownMenuContent w-64 rounded-lg holding the label "Teams", three teams (a 24 px rounded-xs bordered box with a 16 px icon, the name, a shortcut), a separator and "Add team".\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-10'), source: 'sidebar', css: 'sidebar-utilities.css', page: teamMenu(true) }
+// sidebar-01's version menu (version-switcher.tsx; 02's is the same) and the first row's menu of sidebar-06 (nav-main.tsx)
+const rowsMenu = (extra: string, width: number, rows: (item: (tag: string, inner: string) => string) => string): Entry['page'] => (of, head, style) => {
+  const m = of('dropdown-menu')
+  const item = (tag: string, inner: string) => `<${tag} role="menuitem" data-slot="dropdown-menu-item" tabindex="-1" class="${m.slot('dropdown-menu-item')}">${inner}</${tag}>`
+  const cls = extra ? of('sidebar').merge(m.slot('dropdown-menu-content'), extra) : m.slot('dropdown-menu-content')
+  return `${head}\n<main>\n  <div class="flex flex-col">\n    <div class="relative p-6"><div role="menu" data-slot="dropdown-menu-content" data-${style === 'new-york' ? 'state="open"' : 'open'} tabindex="-1" class="${cls}" style="width:${width}px">${rows(item)}</div></div>\n  </div>\n</main>\n`
+}
+export const sidebar01VersionMenu: Entry = { note: `sidebar-01's version menu open (version-switcher.tsx): DropdownMenuContent as wide as its trigger (239 px), three versions, a check at the end of the first.\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-01'), source: 'sidebar', css: 'sidebar-utilities.css', page: rowsMenu('', 239, (item) => ['1.0.1', '1.1.0-alpha', '2.0.0-beta1'].map((v, i) => item('div', `v${v} ${i ? '' : icon('check', 'ml-auto')}`)).join('')) }
+export const sidebar06NavMenu: Entry = { note: `sidebar-06's first row's menu open (nav-main.tsx): DropdownMenuContent min-w-56 rounded-lg holding its links.\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-06'), source: 'sidebar', css: 'sidebar-utilities.css', page: rowsMenu('min-w-56 rounded-lg', 224, (item) => NAV02[0][1].map((t) => item('a', t)).join('')) }
+// sidebar-09's user menu: rounded-lg avatars in bases/base too, min-w-56. sidebar-16's is sidebar-07's in width, its project menu is sidebar-08's (the same nav-projects.tsx)
+export const sidebar09UserMenu: Entry = { note: `sidebar-09's user menu open (nav-user.tsx): DropdownMenuContent min-w-56 rounded-lg (224 px: the trigger is narrower), a rounded-lg avatar. shadcn's Base preview breaks when this menu is opened, so its open state is checked on the New York page only.\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-09'), source: 'sidebar', css: 'sidebar-utilities.css', page: menu08(true, 224, false, true) }
+export const sidebar16UserMenu: Entry = { note: `sidebar-16's user menu open (nav-user.tsx): sidebar-08's, as wide as its own trigger (239 px).\n     Children of the column: 1 the menu.`, from: from('blocks/sidebar-16'), source: 'sidebar', css: 'sidebar-utilities.css', page: menu08(true, 239) }
 
 // ---------- sidebar-09: two nested sidebars (a rail of icons and a mail list), collapsing to the rail ----------
 const NAV09: [string, LucideName][] = [['Inbox', 'inbox'], ['Drafts', 'file'], ['Sent', 'send'], ['Junk', 'archive-x'], ['Trash', 'trash-2']]
@@ -561,7 +574,12 @@ const PAGES: Record<string, Entry> = {
   'sidebar-07-collapsed': sidebar07Collapsed,
   'sidebar-08': sidebar08,
   'sidebar-08-collapsed': sidebar08Collapsed,
+  'sidebar-01-version-menu': sidebar01VersionMenu,
+  'sidebar-06-nav-menu': sidebar06NavMenu,
   'sidebar-07-team-menu': sidebar07TeamMenu,
+  'sidebar-09-user-menu': sidebar09UserMenu,
+  'sidebar-10-team-menu': sidebar10TeamMenu,
+  'sidebar-16-user-menu': sidebar16UserMenu,
   'sidebar-09': sidebar09,
   'sidebar-09-collapsed': sidebar09Collapsed,
   'sidebar-16': sidebar16,

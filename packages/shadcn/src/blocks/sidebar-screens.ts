@@ -71,10 +71,12 @@ export function screenParts(style: StyleName) {
       const kids: Node[] = []
       // the shortcut lies over the button's end: a panel as wide as its words (`fit`) keeps its room (the gap of 8 and the shortcut's width) in the padding
       if (r.box) h.style = { ...h.style, base: { ...h.style!.base, padding: [8, o.width === 'fit' && r.shortcut ? 36 : 8, 8, left], minHeight: px(40) } } as never
+      // a link would take core's link colour: shadcn's is the menu's own
+      if (r.link) h.style = { ...h.style, base: { ...h.style!.base, color: c('popover-foreground') } } as never
       if (r.strong) h.style = { ...h.style, base: { ...h.style!.base, color: c('muted-foreground'), weight: 500 } } as never
       if (r.box) kids.push(...boxOf(`${k}x`, r.box, r.boxSize ?? 14, r.boxRadius))
       if (r.icon) kids.push({ ...lucideShape(`${k}c`, r.icon, m.item.px, (rowH - 16) / 2), props: { ...lucideShape(`${k}c`, r.icon, 0, 0).props, stroke: { color: r.muted || style === 'new-york' ? c('muted-foreground') : 'currentColor', width: 2 } } as never })
-      if (r.check) kids.push({ ...lucideShape(`${k}k`, 'check', m.item.px, (rowH - 16) / 2), placement: { mode: 'behind', from: 'end', x: m.item.px, y: (rowH - 16) / 2 } } as Node)
+      if (r.check) kids.push({ ...lucideShape(`${k}k`, 'check', m.item.px, (rowH - 16) / 2), ...(style === 'new-york' ? { props: { ...lucideShape(`${k}k`, 'check', 0, 0).props, stroke: { color: c('muted-foreground'), width: 2 } } as never } : {}), placement: { mode: 'behind', from: 'end', x: m.item.px, y: (rowH - 16) / 2 } } as Node)
       if (kids.length) h.children = kids
       // a team's row is `p-2` (8 px) in every style: its shortcut ends 8 px from the row's end where the style's items have 6 (Nova)
       const sc = r.shortcut ? shortcut(`${k}h`, r.shortcut) : undefined
@@ -303,7 +305,7 @@ export function sidebar06Kit(style: StyleName): BlockDef {
     collapsible: 'offcanvas',
     guide: '',
     header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Documentation', sub: 'v1.0.0', logo: 'gallery-vertical-end', link: true, chevrons: false, kind: 'offcanvas' })] } as Node],
-    groups: [{ key: 'nav', items: nav.map(([t, rows]) => ({ key: t, label: t, menuRows: rows, menu: (id: string) => p.panel(id, rows.map((r) => ({ t: 'item', text: r, link: true }) as Row), { side: 'right', align: 'start', width: 224, offset: 4, phoneAlign: 'end' }) })) }],
+    groups: [{ key: 'nav', items: nav.map(([t, rows]) => ({ key: t, label: t, menuRows: rows, menu: (id: string) => p.panel(id, rows.map((r) => ({ t: 'item', text: r, link: true }) as Row), { side: 'right', align: 'start', width: 224, radius: 10, offset: 4, phoneAlign: 'end' }) })) }],
     footer: (pre) => [optInForm(style, pre)],
     inset: [placeholders()],
     settings: [
