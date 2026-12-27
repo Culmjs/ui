@@ -150,10 +150,12 @@ export function screenParts(style: StyleName) {
       // the open fill (New York: every button; Base: only the user's, since the others wait for `data-open`, which its trigger never writes). The button lies over the words, so while its menu is open it drops under them (`z`) to show the fill
       ...(o.opens && (style === 'new-york' || o.id === 'user') ? { expanded: { z: -1, bg: style === 'new-york' ? c('sidebar-accent') : c('muted') } } : {}) } as never
     // the words and icons are positioned with no z-index of their own (core's `behind` writes -20000), so an open button at z -1 lies under them; the item's z 0 keeps the button above the sidebar's fill
+    // the offset is a margin and the side is the static position (`align`): core mirrors margins right to left, and keeps an `inset` physical
     const flat = (n: Node): Node => {
       const { placement, ...rest } = n
       const at = placement as { x: number; y: number; from?: string }
-      return { ...rest, style: { ...rest.style, base: { ...(rest.style?.base as object), position: 'absolute', inset: { top: px(at.y), [at.from === 'end' ? 'right' : 'left']: px(at.x) } } } } as Node
+      const end = at.from === 'end'
+      return { ...rest, slot: { ...rest.slot, ...(end ? { align: 'end' } : {}) }, style: { ...rest.style, base: { ...(rest.style?.base as object), position: 'absolute', inset: { top: px(at.y) }, margin: [0, end ? at.x : 0, 0, end ? 0 : at.x] } } } as Node
     }
     // rhea's closed 32 px button is `overflow-hidden`: it cuts the logo and the avatar to its own corners (the ring is the button's, outside the clip)
     const clip = { id: `${pre}${o.id}cl`, kind: 'column', name: 'Clip', slot: {}, style: { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', radius, overflow: 'clip' } }, children: [...kids, first, second].map(flat) } as Node

@@ -416,6 +416,14 @@ export function sidebarBehaviour(style: StyleName) {
     assert.ok(kit < 0.3, `the kit's action is at the left: ${kit}`)
   })
 
+  test(`${style} shadcn.sidebar-07 right to left: the two-line rows are mirrored (the box or avatar at the right, the chevrons at the left)`, { timeout: 120_000 }, async () => {
+    await withPage(html('shadcn.sidebar-07', 'default', 'rtl'), 1280, async (p) => {
+      // for the team row and the user row: where the first and the last drawing sit between the row's edges, 0 the left, 1 the right
+      const got = await p.eval<number[][]>(`['tmenu', 'umenu'].map((m) => { const row = document.querySelector('aside button[commandfor$=".' + m + '"]').parentElement; const r = row.getBoundingClientRect(); const s = [...row.querySelectorAll('svg')].filter((e) => !e.closest('button')); return [s[0], s.at(-1)].map((e) => { const b = e.getBoundingClientRect(); return (b.left + b.width / 2 - r.left) / r.width }) })`)
+      for (const [box, chevrons] of got) assert.ok(box > 0.8 && chevrons < 0.2, JSON.stringify(got))
+    })
+  })
+
   test(`${style} the header separators of 01 to 11 (and 07 closed) are where shadcn's are (within 1 px)`, { timeout: 600_000 }, async () => {
     // the 1 px wide box right of the trigger: [from the trigger's right, its middle from the trigger's middle, its height]; null when none is drawn (new-york's 03)
     const at = (p: Page, trigger: string) => p.eval<number[] | null>(`(() => { const t = [...document.querySelectorAll('${trigger}')].map((e) => e.getBoundingClientRect()).find((b) => b.width > 0 && b.height < 60); const s = [...document.querySelectorAll('body *')].map((e) => e.getBoundingClientRect()).find((b) => b.width > 0 && b.width <= 1.5 && b.height >= 8 && b.left >= t.right && b.left < t.right + 40 && b.top < t.bottom && b.bottom > t.top); return s ? [s.left - t.right, s.top + s.height / 2 - t.top - t.height / 2, s.height] : null })()`)
