@@ -305,7 +305,7 @@ export function sidebar06Kit(style: StyleName): BlockDef {
     collapsible: 'offcanvas',
     guide: '',
     header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Documentation', sub: 'v1.0.0', logo: 'gallery-vertical-end', link: true, chevrons: false, kind: 'offcanvas' })] } as Node],
-    groups: [{ key: 'nav', items: nav.map(([t, rows]) => ({ key: t, label: t, menuRows: rows, menu: (id: string) => p.panel(id, rows.map((r) => ({ t: 'item', text: r, link: true }) as Row), { side: 'right', align: 'start', width: 224, radius: 10, offset: 4, phoneAlign: 'end' }) })) }],
+    groups: [{ key: 'nav', items: nav.map(([t, rows]) => ({ key: t, label: t, menuRows: rows, menu: (id: string) => p.panel(id, rows.map((r) => ({ t: 'item', text: r, link: true }) as Row), { side: 'right', align: 'start', width: style === 'new-york' ? 224 : 239, radius: 10, offset: 4, phoneAlign: 'end' }) })) }],
     footer: (pre) => [optInForm(style, pre)],
     inset: [placeholders()],
     settings: [
