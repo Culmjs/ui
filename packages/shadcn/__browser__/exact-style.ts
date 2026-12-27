@@ -1505,7 +1505,8 @@ export function compositionSuite(
     })
     for (const part of c.parts ?? [])
       test(`${style} ${o.block} ${c.name}: ${part.name} matches shadcn on ${part.states.join(', ')}`, { timeout: 240_000 }, async () => {
-        const cells = await gate({ reference: noCaret(only(reference)), culm: noCaret(only(page)), selector: `${nth(i + 1)} ${part.sel}`, referenceSelector: part.ref ? `${nth(i + 1)} ${part.ref}` : undefined, states: part.states, click: c.click, widths: c.widths })
+        const css = / (forgot|sign up|sign in) link$/.test(part.name) ? noOutline : noCaret // a plain link keeps its outline on both pages
+        const cells = await gate({ reference: css(only(reference)), culm: css(only(page)), selector: `${nth(i + 1)} ${part.sel}`, referenceSelector: part.ref ? `${nth(i + 1)} ${part.ref}` : undefined, states: part.states, click: c.click, widths: c.widths })
         assert.equal(cells.length, 2 * (c.widths ?? [1280, 834, 390]).length * part.states.length)
         assert.deepEqual(fails(cells, (cell) => gap(`${c.name} ${part.name}`, cell), `${style} ${o.block} ${c.name} ${part.name}`), [])
       })
