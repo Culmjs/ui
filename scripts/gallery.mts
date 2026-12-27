@@ -199,7 +199,8 @@ const page = (id: string, title: string, slug: string, children: unknown[]) => (
 const CENTRED = new Set(['shadcn.hover-card', 'shadcn.tooltip'])
 // whole pages (the sidebar and its screens) put their cells straight under the page, with no row around them: core's 12 levels leave no room for it (the block is 10 or 11 deep)
 const WHOLE_PAGE = new Set(['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-08', 'shadcn.sidebar-04', 'shadcn.sidebar-14', 'shadcn.sidebar-16', 'shadcn.sidebar-09', 'shadcn.sidebar-10', 'shadcn.sidebar-11', 'shadcn.sidebar-13', 'shadcn.sidebar-03', 'shadcn.sidebar-07'])
-const WIDE = new Set(['shadcn.table', 'shadcn.typography', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.sheet', 'shadcn.pagination'])
+// the two-column login and signup screens switch on the window's width, as shadcn's do: in a 420 px cell of a wide window the form and the picture share 240 px
+const WIDE = new Set(['shadcn.table', 'shadcn.typography', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.sheet', 'shadcn.pagination', 'shadcn.login-02', 'shadcn.login-04', 'shadcn.signup-02', 'shadcn.signup-04'])
 await mkdir(join(out, 'pages'), { recursive: true })
 const pageFiles: string[] = []
 const pageLinks: [string, number][] = []
