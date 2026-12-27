@@ -48,7 +48,8 @@ export function sidebar09Kit(style: StyleName): BlockDef {
   const user = (pre: string): Node => {
     const b: Node = {
       id: `${pre}userb`, kind: 'button', name: 'User', slot: {}, props: { label: 'shadcn', command: 'toggle-popover', opens: `${pre}umenu` } as never,
-      style: { base: square(), focus: states.focus } as never,
+      // New York fills the open button (`data-[state=open]:bg-sidebar-accent`), Base's does not; `z` makes the button keep its avatar over the fill
+      style: { base: square(), focus: states.focus, ...(style === 'new-york' ? { expanded: { z: 0, bg: c('sidebar-accent') } } : {}) } as never,
       children: [{ id: `${pre}userbx`, kind: 'shape', name: 'Avatar', slot: {}, placement: { mode: 'behind', x: 0, y: 0 }, props: { geometry: { type: 'scene', view: [32, 32] }, marks: marks as never }, style: { base: { width: px(32), height: px(32) } } } as Node],
     }
     return b

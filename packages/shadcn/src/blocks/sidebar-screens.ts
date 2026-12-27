@@ -143,11 +143,19 @@ export function screenParts(style: StyleName) {
     // rhea's `lg` button of the footer (the user) is `rounded-xl`, 14 px, where the header's takes the menu button's 19.6 (computed by Chrome on both pages)
     const radius = style === 'rhea' && o.letters ? 14 : v.button.radius
     b.props = { ...(b.props as object), icon: 'chevron-right', iconOnly: true } as never
-    b.style = { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', padding: 0, radius, bg: '#00000000', color: '#00000000' }, focus: (b.style as { focus: unknown }).focus } as never
+    b.style = { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', padding: 0, radius, bg: '#00000000', color: '#00000000' }, focus: (b.style as { focus: unknown }).focus,
+      // the open fill (New York: every button; Base: only the user's, since the others wait for `data-open`, which its trigger never writes). The button lies over the words, so while its menu is open it drops under them (`z`) to show the fill
+      ...(o.opens && (style === 'new-york' || o.id === 'user') ? { expanded: { z: -1, bg: style === 'new-york' ? c('sidebar-accent') : c('muted') } } : {}) } as never
+    // the words and icons are positioned with no z-index of their own (core's `behind` writes -20000), so an open button at z -1 lies under them; the item's z 0 keeps the button above the sidebar's fill
+    const flat = (n: Node): Node => {
+      const { placement, ...rest } = n
+      const at = placement as { x: number; y: number; from?: string }
+      return { ...rest, style: { ...rest.style, base: { ...(rest.style?.base as object), position: 'absolute', inset: { top: px(at.y), [at.from === 'end' ? 'right' : 'left']: px(at.x) } } } } as Node
+    }
     // rhea's closed 32 px button is `overflow-hidden`: it cuts the logo and the avatar to its own corners (the ring is the button's, outside the clip)
-    const clip = { id: `${pre}${o.id}cl`, kind: 'column', name: 'Clip', slot: {}, style: { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', radius, overflow: 'clip' } }, children: [...kids, first, second] } as Node
+    const clip = { id: `${pre}${o.id}cl`, kind: 'column', name: 'Clip', slot: {}, style: { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', radius, overflow: 'clip' } }, children: [...kids, first, second].map(flat) } as Node
     // the item: the row the lg button covers, with the sidebar's text colour and the accent fill under the pointer; while an icon sidebar is closed it is the 32 px square (the shapes are the row's: a button that holds shapes is `position: relative`)
-    return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { position: 'relative', width: pct(100), height: px(48), radius, color: c('sidebar-foreground'), transition: { what: 'size', ms: 150, ease: 'smooth' } }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, ...(o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { width: px(32), height: px(32) } }] } : {}) } as never, children: [...(style === 'rhea' && o.kind === 'icon' ? [clip] : [...kids, first, second]), b] }
+    return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { position: 'relative', z: 0, width: pct(100), height: px(48), radius, color: c('sidebar-foreground'), transition: { what: 'size', ms: 150, ease: 'smooth' } }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, ...(o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { width: px(32), height: px(32) } }] } : {}) } as never, children: [...(style === 'rhea' && o.kind === 'icon' ? [clip] : [...kids, first, second].map(flat)), b] }
   }
   return { style, sp, v, m, panel, lg, clean }
 }

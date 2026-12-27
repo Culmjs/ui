@@ -279,6 +279,53 @@ export function sidebarBehaviour(style: StyleName) {
     }
   })
 
+  // Each large opener, its menu open and the pointer away: shadcn's fill, or none. Both sides are held to the expectation, so kit and reference cannot be wrong together.
+  // New York's class fills every one but sidebar-10's team button. Base's triggers write `data-popup-open` and never `data-open`, so only the user's `aria-expanded:bg-muted` fills.
+  const ny = style === 'new-york'
+  const openers: [name: string, block: string, menu: string, ref: string, pick: 'first' | 'last', filled: boolean][] = [
+    ['01 version', 'sidebar-01', 'vmenu', 'sidebar-01', 'first', ny],
+    ['02 version', 'sidebar-02', 'vmenu', 'sidebar-02', 'first', ny],
+    ['07 team', 'sidebar-07', 'tmenu', 'sidebar-07', 'first', ny],
+    ['07 user', 'sidebar-07', 'umenu', 'sidebar-07', 'last', true],
+    ['08 user', 'sidebar-08', 'umenu', 'sidebar-08', 'last', true],
+    ['09 user', 'sidebar-09', 'umenu', 'sidebar-09', 'last', ny],
+    ['10 team', 'sidebar-10', 'tmenu', 'sidebar-10', 'first', false],
+    ['16 user', 'sidebar-16', 'umenu', 'sidebar-16', 'last', true],
+  ]
+  for (const [name, block, menu, ref, pick, filled] of openers)
+    test(`${style} ${name}: the open menu's button is ${filled ? 'filled' : 'not filled'}, as shadcn's (pointer away, light and dark)`, { timeout: 180_000 }, async () => {
+      const attrs: [string, string][] = ny ? [['data-state', 'open'], ['aria-expanded', 'true']] : [['aria-expanded', 'true'], ['data-popup-open', ''], ['data-pressed', '']]
+      const want: number[][] = []
+      await withPage(await refPage(ref), 1280, async (p) => {
+        for (const scheme of ['light', 'dark'] as const) {
+          await p.setScheme(scheme)
+          await wait(300)
+          const colour = await p.eval<string>(`(() => { const all = [...document.querySelectorAll('[data-slot=sidebar-menu-button][aria-haspopup=menu]')]; const b = all[${pick === 'first' ? 0 : 'all.length - 1'}]; b.style.transition = 'none'; for (const [k, v] of ${JSON.stringify(attrs)}) b.setAttribute(k, v); return getComputedStyle(b).backgroundColor })()`)
+          want.push(await bytes(p, colour))
+        }
+      })
+      await withPage(html(`shadcn.${block}`), 1280, async (p) => {
+        const sel = `aside button[commandfor$=".${menu}"]`
+        await click(p, sel)
+        await p.hover(900, 600)
+        await wait(900)
+        assert.ok(await p.eval(`!!document.querySelector('[popover]:popover-open')`), 'the menu is open')
+        for (const [i, scheme] of (['light', 'dark'] as const).entries()) {
+          await p.setScheme(scheme)
+          await wait(500)
+          const got = await bytes(p, await p.eval<string>(`getComputedStyle(document.querySelector('${sel}')).backgroundColor`))
+          assert.equal(want[i][3] > 0, filled, `${scheme}: the reference page's fill (${want[i]})`)
+          assert.equal(got[3] > 0, filled, `${scheme}: the kit's fill (${got})`)
+          if (filled) assert.deepEqual(got, want[i], `${scheme}: the kit's fill is shadcn's`)
+          // the fill is under the words and the icons: plenty of pixels still stand out from the one in the button's left padding
+          const b = await p.eval<{ x: number; y: number; width: number; height: number }>(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) } })()`)
+          const png = await p.shot(b)
+          const ink = await p.eval<number>(`new Promise((done) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, i.width, i.height).data; const at = (Math.floor(i.height / 2) * i.width + 4) * 4; let n = 0; for (let k = 0; k < d.length; k += 4) if (Math.max(Math.abs(d[k] - d[at]), Math.abs(d[k + 1] - d[at + 1]), Math.abs(d[k + 2] - d[at + 2])) > 60) n++; done(n) }; i.src = 'data:image/png;base64,${png}' })`)
+          assert.ok(ink > 40, `${scheme}: words and icons show over the fill (${ink} pixels)`)
+        }
+      })
+    })
+
   test(`${style} gap sidebar-switch-track-dark: the dark unchecked track of 09's switch is lighter than shadcn's input/80 (new-york, nova)`, { timeout: 120_000, skip: style === 'rhea' && 'rhea has no dark track class' }, async () => {
     const alpha = async (page: string, sel: string) => {
       let a = 0
@@ -549,6 +596,8 @@ export function sidebarBehaviour(style: StyleName) {
     await withPage(html('shadcn.sidebar-06'), 1280, async (p) => {
       const B = 'button[commandfor="w-x1.g0i1pm"]'
       await click(p, B)
+      // the pointer away: a hovered button is filled anyway
+      await p.hover(900, 600)
       await wait(700)
       const r = await p.eval<{ open: boolean; x: number; gap: number; w: number; links: number; expanded: string | null; fill: string }>(`(() => { const m = document.getElementById('w-x1.g0i1pm'); const b = document.querySelector('${B}'); const mr = m.getBoundingClientRect(), br = b.getBoundingClientRect(); return { open: m.matches(':popover-open'), x: Math.round(mr.x - br.right), gap: Math.round(mr.top - br.top), w: Math.round(mr.width), links: m.querySelectorAll('a').length, expanded: b.getAttribute('aria-expanded'), fill: getComputedStyle(b).backgroundColor } })()`)
       assert.equal(r.open, true)
@@ -556,6 +605,11 @@ export function sidebarBehaviour(style: StyleName) {
       assert.ok(r.w >= 224, `min-w-56: ${r.w}`)
       assert.equal(r.links, 12, 'the twelve links of Build Your Application')
       assert.notEqual(r.fill, 'rgba(0, 0, 0, 0)', 'the open item keeps its fill')
+      let want = ''
+      await withPage(await refPage('sidebar-06'), 1280, async (q) => {
+        want = await q.eval<string>(`(() => { const b = document.querySelectorAll('[data-sidebar=menu] [aria-haspopup=menu]')[1]; b.style.transition = 'none'; for (const [k, v] of ${JSON.stringify(style === 'new-york' ? [['data-state', 'open'], ['aria-expanded', 'true']] : [['aria-expanded', 'true'], ['data-popup-open', ''], ['data-pressed', '']])}) b.setAttribute(k, v); return getComputedStyle(b).backgroundColor })()`)
+      })
+      assert.deepEqual(await bytes(p, r.fill), await bytes(p, want), `the open item's fill is shadcn's (${r.fill} against ${want})`)
       await p.key('Escape', 'Escape', 27)
       await wait(500)
       assert.equal(await p.eval(`document.getElementById('w-x1.g0i1pm').matches(':popover-open')`), false)
