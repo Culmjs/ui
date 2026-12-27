@@ -14,6 +14,5 @@ switchSuite('rhea', {
     'gap switch-label-size: the exact cells blank the label, so they cannot see it: the row is 16 px (core\'s 1.15em track is 18.4 px only at a 16 px row, and a field takes no fractional height) where shadcn\'s Label is text-sm, 14 px',
     'gap switch-border: rhea\'s thumb has `shadow-sm`, which a mark cannot take; and the track\'s `border-2` is core\'s 1 px border plus its 1 px padding (core adds the padding on top of any border, so a `borderWidth: 2` would inset the thumb 3 px): the thumb\'s inset is right (2 px)',
     'gap switch-thumb-dark: Shadcn\'s dark checked thumb is `primary-foreground`; the kit has `background` (a few levels in the neutral bases, a lot in the 17 colour looks, whose `primary-foreground` is a light tint). The unchecked thumb is one near-white literal (`#fffffff9`), shadcn\'s in both schemes. A `dark` layer on the thumb\'s `mark` would repaint the unchecked thumb too, because core writes `checked` before `dark` at the same weight and has no checked layer that holds a dark value. Needs core: a checked layer written after `dark` (or `darkChecked`).',
-    'gap outline-none: the focus layer writes no outline decl (the decl exists: gap outline-none, corrected); the browser outline is removed from both pages in the spec',
   ],
 })

@@ -196,3 +196,29 @@ for (const [pageName, cells] of Object.entries(PAGES)) {
     assert.deepEqual(problems, [])
   })
 }
+
+
+// gap ai-chat-scroller, its gutter: shadcn's thread keeps the room of its scrollbar while nothing overflows (`scrollbar-gutter: stable`) and core has no such declaration, so where scrollbars are always drawn (a Mac with a mouse, Windows) the kit's thread is 11 px wider. The test browser gives scrollbars no room, so this test turns them on; where the browser still draws overlay ones there is nothing to see and the test is skipped.
+test("gap ai-chat-scroller: with classic scrollbars shadcn's thread keeps an 11 px gutter and the kit's none", { timeout: 240_000 }, async (t) => {
+  const theme = readFileSync(new URL('theme.css', REF), 'utf8')
+  const dir = await mkdtemp(join(tmpdir(), 'culm-ai-gutter-'))
+  process.env.CULM_CHROME_ARGS = '--disable-features=OverlayScrollbar,OverlayScrollbarsMac,FluentOverlayScrollbar'
+  let page: Page | undefined
+  try {
+    page = await openPage('about:blank', 1280, 1400)
+    const bar = await page.eval<number>(`(() => { const d = document.body.appendChild(document.createElement('div')); d.style.cssText = 'overflow-y:scroll;width:100px;height:100px'; return d.offsetWidth - d.clientWidth })()`)
+    if (bar === 0) return t.skip('this browser draws overlay scrollbars: a gutter takes no room here')
+    await writeFile(join(dir, 'ref.html'), await buildReference(readFileSync(new URL('ai-chat.html', REF), 'utf8'), theme))
+    await writeFile(join(dir, 'culm.html'), culmPage(PAGES['ai-chat']))
+    const threads = async (file: string) => {
+      await load(page!, pathToFileURL(join(dir, file)).href, 1280, 'light')
+      return page!.eval<[number, string][]>(`[...document.querySelectorAll('main *')].filter((e) => ['auto', 'scroll'].includes(getComputedStyle(e).overflowY) && e.clientHeight > 200).map((e) => [e.offsetWidth - e.clientWidth, getComputedStyle(e).scrollbarWidth])`)
+    }
+    assert.deepEqual(await threads('ref.html'), [[11, 'thin']])
+    assert.deepEqual(await threads('culm.html'), [[0, 'thin']], 'if the kit keeps a gutter now, close the gap')
+  } finally {
+    delete process.env.CULM_CHROME_ARGS
+    await page?.close()
+    await rm(dir, { recursive: true, force: true })
+  }
+})

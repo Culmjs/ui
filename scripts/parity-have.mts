@@ -7,7 +7,7 @@ type Value = string | number | boolean | { url: string }
 export type Fit = { width?: number | 'fill' | `${number}%`; maxWidth?: number; grow?: boolean; margin?: [number, number, number, number] }
 export type Block = Fit & { block: string; look: string; set?: Record<string, Value>; options?: [string, string][] }
 export type Text = Fit & { text: string; level?: string; muted?: boolean; destructive?: boolean; bold?: boolean; size?: number; line?: number }
-export type Group = Fit & { group: 'row' | 'column'; parts: Part[]; gap?: number; height?: number; align?: 'start' | 'center' | 'end' | 'stretch' }
+export type Group = Fit & { group: 'row' | 'column'; parts: Part[]; gap?: number; height?: number; minHeight?: number; padding?: [number, number, number, number]; align?: 'start' | 'center' | 'end' | 'stretch' }
 export type Part = Block | Text | Group
 
 /** The sample picture is a site asset (core takes no data: address), set by the site script. */
@@ -41,12 +41,12 @@ const fieldGroup = (parts: Part[], fit: Omit<Partial<Group>, 'group' | 'parts' |
 const description = (text: string, look = 'description') => b('shadcn.field-text', look, { text })
 const control = (set: Record<string, Value>) => b('shadcn.input', 'default', set)
 
-// The AI demos that are a thread, drawn as they load (every demo but tool-sheet starts on its finished transcript): `flex max-w-sm flex-col gap-4 text-sm` of the question (a muted bubble at the end), the answer (the element, `gap-4` from its words) and the demo's Replay button, which does nothing here.
+// The AI demos that are a thread, drawn as they load (the ones arranged here start on their finished transcript; confirmation-demo, tool-sheet and tool-approval load as a lone "Send message" button): `flex min-h-72 max-w-sm flex-col gap-4 py-6 text-sm` of the question (a muted bubble at the end), the answer (the element, `gap-4` from its words) and the demo's Replay button, which does nothing here. Replay is `mt-auto`: the kit has no auto margin, so the answer takes the room that is left.
 const user = (text: string): Block => b('shadcn.bubble', 'default', { text, variant: 'muted', align: 'end' })
 const said = (text: string): Text => t(text, { line: 20 })
-const thread = (...parts: Part[]): Group => ({ group: 'column', gap: 16, maxWidth: 384, parts })
+const thread = (...parts: Part[]): Group => ({ group: 'column', gap: 16, maxWidth: 384, minHeight: 288, padding: [24, 0, 24, 0], parts })
 const replay: Group = { group: 'row', parts: [b('shadcn.button', 'default', { variant: 'outline', size: 'sm', label: 'Replay' })] }
-const turn = (question: string, element: Block, answer: string): Group => thread(user(question), col(16, [element, said(answer)]), replay)
+const turn = (question: string, element: Block, answer: string): Group => thread(user(question), col(16, [element, said(answer)], { grow: true }), replay)
 const el = (name: string, look: string, set: Record<string, Value> = {}): Block => b(`shadcn.ai.${name}`, look, set)
 const tool = (look: string, title: string, output?: string): Block => el('tool', look, { title, ...(look === 'ran' || look === 'failed' ? { rowName: title, output: output! } : {}) })
 
@@ -282,7 +282,7 @@ export const HAVE: Record<string, Group> = {
   'stack-trace-frames': one('shadcn.ai.stack-trace', 'invoice'),
   'reasoning-duration': one('shadcn.ai.reasoning', 'duration', { title: 'Thought', duration: '12s' }),
   'trace-static': one('shadcn.trace', 'line'),
-  'trace-status': colOf(...['none', 'running', 'error', 'pending'].map((status) => b('shadcn.trace', 'line', { status }))),
+  'trace-status': col(8, ([['none', 'Searched for minimumReleaseAge', 'search'], ['running', 'Running pnpm build', 'terminal'], ['error', 'Failed to run pnpm lint', 'terminal'], ['pending', 'Run pnpm test', 'terminal']] as const).map(([status, title, icon]) => b('shadcn.trace', 'line', { status, title, icon }))),
   'trace-description': one('shadcn.trace', 'with-description'),
   'trace-collapsible': one('shadcn.trace', 'collapsible'),
   'trace-link': one('shadcn.trace', 'link'),

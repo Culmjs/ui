@@ -247,3 +247,63 @@ test('a line\'s dots paint under the open tooltip, a later column\'s dot too', {
     assert.ok(inside > 0, `${block}: no dot under any tooltip, so nothing was asked`)
   }
 })
+
+// a turned panel ends 10 px left of its point (the middle of its column), as an unturned one starts 10 px right of it
+test('a turned panel ends 10 px left of its point', { timeout: 300_000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chart-ten-'))
+  for (const block of ['shadcn.chart-line-multiple', 'shadcn.chart-bar-multiple']) {
+    const page = await open(dir, pageAt(block, 'default', 398))
+    try {
+      const c = await page.eval<{ l: number; r: number; t: number; h: number }>(CARD)
+      for (const i of [3, 4, 5]) {
+        await page.hover(c.l + 36 + (block.includes('line') ? (i / 5) * 0.98 : (i + 0.5) / 6) * (c.r - c.l - 72), c.t + c.h / 2)
+        await new Promise((r) => setTimeout(r, 300))
+        const gap = await page.eval<number>(`(() => { const p = ${PANEL}.find((e) => e.getBoundingClientRect().width > 0); const col = p.parentElement.getBoundingClientRect(); return col.left + col.width / 2 - p.getBoundingClientRect().right })()`)
+        assert.ok(Math.abs(gap - 10) < 0.5, `${block} column ${i}: the panel ends ${gap} px left of its point`)
+      }
+    } finally {
+      await page.close()
+    }
+  }
+})
+
+// only line and area cards clip: a bar card's panel that reaches past a narrow card is still drawn (tooltip-advanced's 180 px in a 300 px card)
+test('a panel that reaches past a bar card is drawn there, not cut', { timeout: 300_000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chart-uncut-'))
+  const page = await open(dir, pageAt('shadcn.chart-tooltip-advanced', 'default', 250))
+  try {
+    const c = await page.eval<{ l: number; r: number; t: number; h: number }>(CARD)
+    let most = 0
+    for (let i = 0; i < 6; i++) {
+      await page.hover(c.l + 36 + ((i + 0.5) / 6) * (c.r - c.l - 72), c.t + c.h / 2)
+      await new Promise((r) => setTimeout(r, 300))
+      // how far past a side of the card the open panel reaches, and whether it is what is painted there
+      const at = await page.eval<{ past: number; drawn: boolean }>(`(() => { const card = document.querySelector('main > div > :nth-child(1)').getBoundingClientRect(); const p = ${PANEL}.find((e) => e.getBoundingClientRect().width > 0); const b = p.getBoundingClientRect(); const left = card.left - b.left, right = b.right - card.right; const x = left > right ? card.left - 2 : card.right + 2; return { past: Math.max(left, right), drawn: p.contains(document.elementFromPoint(x, b.top + b.height / 2)) } })()`)
+      if (at.past > 4) assert.ok(at.drawn, `column ${i}: the panel reaches ${at.past} px past the card and is cut`)
+      most = Math.max(most, at.past)
+    }
+    assert.ok(most > 4, `no panel reaches past the card (${most} px): nothing was asked`)
+  } finally {
+    await page.close()
+  }
+})
+
+// gap chart-legend-wraps: recharts gives the legend the height it measures and draws the plot shorter; the kit keeps one line's room, so a legend that wraps is drawn over the labels and the bars
+test('gap chart-legend-wraps: five long series names on a phone card are drawn over the bars', { timeout: 300_000 }, async () => {
+  // how far the legend's top is above the drawing's foot; only the drawing is wider than 100 px (the footer's icon is an svg too, and lies lower)
+  const over = async (names: string[]) => {
+    const data = [['Month', ...names].join(','), ...['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((m) => [m, ...[186, 80, 60, 40, 50].slice(0, names.length)].join(','))].join('\n')
+    const dir = mkdtempSync(join(tmpdir(), 'chart-legend-'))
+    const page = await open(dir, pageAt('shadcn.chart-bar-stacked', 'default', 292, data))
+    try {
+      return await page.eval<number>(`(() => { document.getAnimations().forEach((a) => a.finish()); const card = document.querySelector('main > div > :nth-child(1)'); const first = [...card.querySelectorAll('p')].find((e) => e.textContent === ${JSON.stringify(names[0])} && !e.closest('table, details') && e.getBoundingClientRect().width > 0).getBoundingClientRect(); const foot = [...card.querySelectorAll('svg[role=img]')].find((s) => s.getBoundingClientRect().width > 100).getBoundingClientRect().bottom; return foot - first.top })()`)
+    } finally {
+      await page.close()
+    }
+  }
+  // the control: two short names stand on one line under the drawing
+  const one = await over(['Desktop', 'Mobile'])
+  assert.ok(one <= 0, `a one-line legend starts ${one} px above the drawing's foot: nothing is measured`)
+  const five = await over(['Returning customers total', 'New customers this period', 'Email Marketing campaigns', 'Direct traffic visitors', 'Organic search results'])
+  assert.ok(five > 20, `the legend starts ${five} px above the drawing's foot: the gap has closed or moved`)
+})

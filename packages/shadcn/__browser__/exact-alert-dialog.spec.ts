@@ -52,18 +52,10 @@ const REST: State[] = ['rest']
 const STATES: State[] = ['rest', 'hover', 'focus-visible']
 
 const ZERO = [0, 0, 0, 0, 0, 0]
-const OUTLINE = (c: { state: string }) => c.state === 'focus-visible'
 
-// Closed: the trigger is the outline button (the same cells as the dialog's trigger: 696 px over in focus-visible, 3,759 in dark hover).
-test('closed alert dialog: the trigger as rendered (dark hover and the outline over the ring are the gaps)', { timeout: 180_000 }, async (t) => {
+// Closed: the trigger is the outline button .
+test('closed alert dialog: the trigger is exact in every cell', { timeout: 180_000 }, async (t) => {
   const cells = await run(closed, page, TRIGGER, STATES)
-  t.diagnostic(line(cells))
-  pinned(cells, OUTLINE)
-  figures(cells, [696, 696, 696, 696, 696, 696], OUTLINE)
-  figures(cells, Array(12).fill(0), (c) => !OUTLINE(c))
-})
-test('closed alert dialog: with the outline removed on both pages only the dark hover is over', { timeout: 180_000 }, async (t) => {
-  const cells = await run(withCss(closed), withCss(page), TRIGGER, STATES)
   t.diagnostic(line(cells))
   assert.deepEqual(fails(cells), [])
 })
@@ -78,31 +70,16 @@ for (const name of ['content', 'header', 'description', 'footer'] as const)
     figures(cells, ZERO)
   })
 
-// Cancel is the exact outline button, Continue the exact default button: rest, hover and focus-visible. As rendered the gaps are the outline over the ring (outline-none) and, for the outline button, the dark hover (exact now: core's darkHover).
-test('open alert dialog: Cancel as rendered (the outline over the ring and the dark hover are the gaps)', { timeout: 180_000 }, async (t) => {
+// Cancel is the exact outline button, Continue the exact default button: rest, hover and focus-visible. Every cell is exact.
+test('open alert dialog: Cancel is exact in every cell', { timeout: 180_000 }, async (t) => {
   const cells = await run(open, page, SEL.cancel, STATES, { click: OPEN })
   t.diagnostic(line(cells))
-  pinned(cells, OUTLINE)
-  figures(cells, [548, 548, 548, 548, 1464, 1464], OUTLINE)
-  figures(cells, Array(12).fill(0), (c) => !OUTLINE(c))
-})
-test('open alert dialog: Cancel with the outline removed on both pages: only the dark hover is over', { timeout: 180_000 }, async (t) => {
-  const cells = await run(withCss(open), withCss(page), SEL.cancel, STATES, { click: OPEN })
-  t.diagnostic(line(cells))
   assert.deepEqual(fails(cells), [])
 })
-test('open alert dialog: Continue as rendered (the outline over the ring is the gap)', { timeout: 180_000 }, async (t) => {
+test('open alert dialog: Continue is exact in every cell', { timeout: 180_000 }, async (t) => {
   const cells = await run(open, page, SEL.action, STATES, { click: OPEN })
   t.diagnostic(line(cells))
-  pinned(cells, OUTLINE)
-  figures(cells, [800, 797, 800, 797, 2096, 2093], OUTLINE)
-  figures(cells, Array(12).fill(0), (c) => !OUTLINE(c))
-})
-test('open alert dialog: Continue is exact in every cell with the outline removed on both pages', { timeout: 180_000 }, async (t) => {
-  const cells = await run(withCss(open), withCss(page), SEL.action, STATES, { click: OPEN })
-  t.diagnostic(line(cells))
   assert.deepEqual(fails(cells), [])
-  figures(cells, Array(18).fill(0))
 })
 
 // Size sm, the media, and both together (settings `size` and `media`): alert-dialog-sm-open.html, alert-dialog-media-open.html, alert-dialog-sm-media-open.html. Every rest cell of the content, the header, the description, the footer and the media is exact.
@@ -133,16 +110,16 @@ for (const [file, settings, parts] of [
       figures(cells, ZERO)
     })
 
-// Size sm's buttons fill a column each (a grid's `1fr`): rest, hover and focus-visible, with the outline removed on both pages. Only the outline button's dark hover is over (dark-after-state).
+// Size sm's buttons fill a column each (a grid's `1fr`): rest, hover and focus-visible,. Only the outline button's dark hover is over (dark-after-state).
 const SM_REF = 'alert-dialog-sm-open.html'
-test('open alert dialog size sm: Cancel with the outline removed on both pages: only the dark hover is over', { timeout: 180_000 }, async (t) => {
+test('open alert dialog size sm: Cancel: only the dark hover is over', { timeout: 180_000 }, async (t) => {
   const theme = readFileSync(new URL('theme.css', REF), 'utf8')
   const reference = await buildReference(readFileSync(new URL(SM_REF, REF), 'utf8'), theme)
   const cells = await run(withCss(reference), withCss(settingsPage({ size: 'sm' })), SEL.cancel, STATES, { click: OPEN })
   t.diagnostic(line(cells))
   assert.deepEqual(fails(cells), [])
 })
-test('open alert dialog size sm: Continue is exact in every cell with the outline removed on both pages', { timeout: 180_000 }, async (t) => {
+test('open alert dialog size sm: Continue is exact in every cell', { timeout: 180_000 }, async (t) => {
   const theme = readFileSync(new URL('theme.css', REF), 'utf8')
   const reference = await buildReference(readFileSync(new URL(SM_REF, REF), 'utf8'), theme)
   const cells = await run(withCss(reference), withCss(settingsPage({ size: 'sm' })), SEL.action, STATES, { click: OPEN })
@@ -197,7 +174,7 @@ test('size sm is 320 px wide down to a 320 px screen and the screen wide below i
   }
 })
 
-// actionVariant `destructive` (alert-dialog-destructive-open.html: Continue is button.html's destructive string): the open dialog, in every rest cell, and Continue in each state with the outline removed on both pages.
+// actionVariant `destructive` (alert-dialog-destructive-open.html: Continue is button.html's destructive string): the open dialog, in every rest cell, and Continue in each state.
 const DESTRUCTIVE = (block: Node) => {
   const r = applySetting(registry, block, 'actionVariant', 'destructive')
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
@@ -214,7 +191,7 @@ for (const name of ['content', 'header', 'footer', 'cancel', 'action'] as const)
   })
 // dark focus-visible is the dark-after-state gap: dark:focus-visible:ring-destructive/40 over the light ring (exact-button.spec.ts: the same cell of the destructive button); the dark hover is exact, as the button's is.
 const DARK_RING = (c: { scheme: string; state: string }) => c.scheme === 'dark' && c.state === 'focus-visible'
-test('open alert dialog with a destructive Continue: hover and focus-visible with the outline removed on both pages (the dark ring is the gap)', { timeout: 180_000 }, async (t) => {
+test('open alert dialog with a destructive Continue: hover and focus-visible (the dark ring is the gap)', { timeout: 180_000 }, async (t) => {
   const cells = await run(withCss(await destructiveRef()), withCss(culmPage(DESTRUCTIVE)), SEL.action, STATES, { click: OPEN })
   t.diagnostic(line(cells))
   pinned(cells, DARK_RING)
@@ -252,7 +229,6 @@ const FIG_SM_FOOTER = [899, 815, 899, 815, 899, 815]
 const FIG_SM_CANCEL = [6864, 6864, 6864, 6864, 6864, 6864]
 const FIG_SM_ACTION = [6912, 6912, 6912, 6912, 6912, 6912]
 
-test.todo('gap outline-none: Cancel, Continue and the trigger draw the browser\'s own focus outline over the ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected)): 548 px over at Cancel, 800 / 797 (light / dark) at Continue, a link (the UA outline) and 696 at the trigger, at 1280 and 834 px, 1,464 and 2,096 / 2,093 at 390 px; the cells above are measured with the outline removed on both pages')
 test.todo('gap dark-after-state: Cancel and the trigger are the outline button, whose dark hover (dark:hover:bg-input/50, dark:bg-input/30) is written after the hover layer: 2,618 px over at Cancel at 1280 and 834 px, 10,844 at 390 px (the button is full width), and 3,759 at the trigger; and the destructive Continue (actionVariant) in dark focus-visible, the light ring over dark:focus-visible:ring-destructive/40: 817 px over at 1280 and 834 px, 2,113 at 390 px')
 test.todo('gap alert-dialog-sm-breakpoint: shadcn\'s content is calc(100% - 2rem) wide to 639 px and sm:max-w-lg (512 px) from 640, its header is centred and its footer stacked (Continue first) below 640 px, left aligned and a row from it; core\'s layers end at 600 px (phone) and 1024 px (tablet), so the content is 512 px at most from 545 px: 568 px in shadcn and 512 here at 600 px, 607 and 512 at 639 px, and from 601 to 639 px the header is left aligned and the footer a row; the gate\'s widths 1280, 834 and 390 px are exact')
 test.todo('gap alert-dialog-cancel-link: a button that has a command cannot also have a link (core validate/tree.ts:2013), so Cancel has a label setting and no link setting; Continue is a link (the home page at first) and does not close the dialog by itself, where shadcn\'s AlertDialogAction does; not a pixel gap, the cells above are exact')

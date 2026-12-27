@@ -2,7 +2,8 @@
 // The palette values (palette.ts: VALUES) of the 26 Looks: the base colours, the 17 colour themes (each on the neutral base) and the two legacy base colours gray and slate.
 // A colour theme is neutral's variables with the theme's primary, primary-foreground, secondary and secondary-foreground over them (create page: { ...neutral, ...theme }); every entry
 // derived from one of those (the opacity entries, tinted) follows. Literal hex like palette.ts, oklch converted by packages/base/src/oklch.ts. [light, dark]. Checked against the
-// committed reference/shadcn-themes/<name>.theme.css by __tests__/themes.spec.ts.
+// committed reference/shadcn-themes/<name>.theme.css by __tests__/themes.spec.ts. One exception, the owner's choice: neutral's chart-1..5 are the blue ramp of
+// shadcn's website, not the registry's greys (build-themes.mjs, NEUTRAL_CHARTS).
 type Pair = readonly [`#${string}`, `#${string}`]
 
 export const THEME_VALUES = {
@@ -26,11 +27,11 @@ export const THEME_VALUES = {
     input: ['#e5e5e5', '#ffffff26'],
     ring: ['#a1a1a1', '#737373'],
     tinted: ['#e8e8e8', '#2e2e2e'],
-    'chart-1': ['#d4d4d4', '#d4d4d4'],
-    'chart-2': ['#737373', '#737373'],
-    'chart-3': ['#525252', '#525252'],
-    'chart-4': ['#404040', '#404040'],
-    'chart-5': ['#262626', '#262626'],
+    'chart-1': ['#8ec5ff', '#8ec5ff'],
+    'chart-2': ['#2b7fff', '#2b7fff'],
+    'chart-3': ['#155dfc', '#155dfc'],
+    'chart-4': ['#1447e6', '#1447e6'],
+    'chart-5': ['#193cb8', '#193cb8'],
     sidebar: ['#fafafa', '#171717'],
     'sidebar-foreground': ['#0a0a0a', '#fafafa'],
     'sidebar-primary': ['#171717', '#1447e6'],

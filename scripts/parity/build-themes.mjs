@@ -81,15 +81,15 @@ const tinted = (primary, lightness) => {
   const [, , C, H] = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(primary)
   return oklchToHex(`oklch(${lightness} ${Number(C) * 0.4} ${H})`)
 }
-// The neutral Look's chart-1..5: themes.ts has greys (oklch 0.87 to 0.269); shadcn's live site draws its charts in a blue ramp on neutral. Open question for the owner: to take the ramp, set
-// NEUTRAL_CHARTS to five hex colours (the same in light and dark, as in themes.ts) and run this script again; null keeps themes.ts. Nothing else reads the choice.
-const NEUTRAL_CHARTS = null
+// The owner's choice of 2026-12-27, and the one named exception to themes.ts: the neutral Look's chart-1..5 are the blue ramp ui.shadcn.com paints its own charts in (light and dark alike);
+// shadcn's registry gives a neutral project greys, which reference/shadcn-themes/neutral.theme.css keeps. __tests__/themes.spec.ts asserts both.
+const NEUTRAL_CHARTS = ['oklch(0.809 0.105 251.813)', 'oklch(0.623 0.214 259.815)', 'oklch(0.546 0.245 262.881)', 'oklch(0.488 0.243 264.376)', 'oklch(0.424 0.199 265.638)'].map((v) => oklchToHex(v))
 function values(t) {
   const out = {}
   // shadcn-sidebar-primary-foreground is 33 characters, one over core's id limit: the palette calls it sidebar-primary-fg
   const VAR = { 'sidebar-primary-fg': 'sidebar-primary-foreground' }
   for (const k of NAMES) out[k] = k === 'tinted' ? [tinted(t.light.primary, 0.93), tinted(t.dark.primary, 0.3)] : [oklchToHex(t.light[VAR[k] ?? k]), oklchToHex(t.dark[VAR[k] ?? k])]
-  if (NEUTRAL_CHARTS && t.name === 'neutral') NEUTRAL_CHARTS.forEach((hex, i) => (out[`chart-${i + 1}`] = [hex, hex]))
+  if (t.name === 'neutral') NEUTRAL_CHARTS.forEach((hex, i) => (out[`chart-${i + 1}`] = [hex, hex]))
   return out
 }
 const NEW = themes.filter((t) => !['neutral', 'stone', 'zinc'].includes(t.name)) // the Looks whose brand may need another colour (THEME_BRANDS)
@@ -122,7 +122,8 @@ fs.writeFileSync(path.join(KIT_ROOT, 'packages/shadcn/src/theme-values.ts'), `//
 // The palette values (palette.ts: VALUES) of the 26 Looks: the base colours, the 17 colour themes (each on the neutral base) and the two legacy base colours gray and slate.
 // A colour theme is neutral's variables with the theme's primary, primary-foreground, secondary and secondary-foreground over them (create page: { ...neutral, ...theme }); every entry
 // derived from one of those (the opacity entries, tinted) follows. Literal hex like palette.ts, oklch converted by packages/base/src/oklch.ts. [light, dark]. Checked against the
-// committed reference/shadcn-themes/<name>.theme.css by __tests__/themes.spec.ts.
+// committed reference/shadcn-themes/<name>.theme.css by __tests__/themes.spec.ts. One exception, the owner's choice: neutral's chart-1..5 are the blue ramp of
+// shadcn's website, not the registry's greys (build-themes.mjs, NEUTRAL_CHARTS).
 type Pair = readonly [\`#\${string}\`, \`#\${string}\`]
 
 export const THEME_VALUES = {

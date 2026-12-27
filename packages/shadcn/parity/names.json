@@ -15939,7 +15939,7 @@
    "status": "have",
    "look": "done",
    "settings": "the done look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
-   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); the description's digits are proportional (gap tabular-nums)",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -16167,7 +16167,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the demo streams; the kit draws the finished or the paused state as a look (the page is static): thought (open it with a click; text = the demo's two paragraphs) and thinking (open, the title shimmers)",
+   "note": "the preview loads finished, its \"Thought for 5s\" open, and the thought look loads closed with no setting that opens it (text = the demo's two paragraphs); thinking (open, the title shimmers) is the other state",
    "style": "rhea"
   },
   {
@@ -16375,7 +16375,7 @@
    "status": "have",
    "look": "run",
    "settings": "the run look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
-   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); React's split title sits up to half a pixel off (gap ai-split-text), and at 390 px the title is cut at a word (gap ai-ellipsis)",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -16593,7 +16593,7 @@
    "status": "have",
    "look": "runs",
    "settings": "the runs look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
-   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); a long output line is not wrapped (gap code-block-wrap)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); a long output line is not wrapped (gap code-block-wrap); where scrollbars are always drawn the code box shows a horizontal bar that shadcn's, which wraps, does not (at 390 px)",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -16623,7 +16623,7 @@
    "status": "have",
    "look": "failed",
    "settings": "title=\"Ran pnpm install\"; title2=\"pnpm lint exited with code 1\"; code = the output",
-   "note": "the output is not wrapped (gap code-block-wrap)",
+   "note": "the output is not wrapped (gap code-block-wrap); where scrollbars are always drawn the code box shows a horizontal bar that shadcn's, which wraps, does not (at 390 px)",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -16679,7 +16679,7 @@
    "status": "have",
    "look": "run",
    "settings": "the run look in the thread, with shadcn.bubble (the question) and shadcn.button (Replay)",
-   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); the failure's long line is not wrapped, its end is under the fade (gap code-block-wrap)",
+   "note": "the thread as the preview loads: the question, the element, the answer and Replay, which does nothing as inserted (scripts/parity-have.mts); the failure's long line is not wrapped, its end is under the fade (gap code-block-wrap); where scrollbars are always drawn the code box shows a horizontal bar that shadcn's, which wraps, does not",
    "style": "rhea",
    "builtIn": [
     "nova",

@@ -122,7 +122,7 @@ const partNode = (registry: ReturnType<typeof createRegistry>, id: string, p: Pa
     id,
     kind: p.group,
     name: 'Group',
-    style: css({ gap: p.gap ?? 12, ...(p.group === 'row' ? { wrap: true } : {}), ...(p.group === 'row' || p.align ? { align: p.align ?? 'start' } : {}), ...(p.height ? { height: { n: p.height, unit: 'px' } } : {}) }),
+    style: css({ gap: p.gap ?? 12, ...(p.group === 'row' ? { wrap: true } : {}), ...(p.group === 'row' || p.align ? { align: p.align ?? 'start' } : {}), ...(p.height ? { height: { n: p.height, unit: 'px' } } : {}), ...(p.minHeight ? { minHeight: { n: p.minHeight, unit: 'px' } } : {}), ...(p.padding ? { padding: p.padding } : {}) }),
     children: p.parts.map((q, i) => partNode(registry, `${id}p${i}`, q)),
   } as Node, p)
 }
@@ -133,6 +133,14 @@ const page = (id: string, title: string, slug: string, children: unknown[], room
   // 56 px at the sides on a wide window (the gutter culm check asks for); a frame in a docs cell is narrower than the tablet layer and keeps 16
   root: { id: `${id}root`, kind: 'column', name: 'Page', style: whole ? { base: { padding: 0, gap: 0 }, tablet: { padding: 0 } } : { base: room ? { padding: [room[0], 16, 16, room[1]], gap: 12 } : { padding: [16, 56, 16, 56], gap: 12 }, tablet: { padding: room ? [room[0], 16, 16, room[1]] : [16, 16, 16, 16] } }, children },
 })
+
+/** A cell opens light whatever the reader's system scheme: core writes the site's scheme as a class, and the picker (parity-html.mts) swaps it. */
+async function opensLight(file: string) {
+  const html = await readFile(file, 'utf8')
+  const parts = html.split('class="s-site s-scheme-auto')
+  if (parts.length !== 2) throw new Error(`${file}: ${parts.length - 1} site elements with the auto scheme, expected 1`)
+  await writeFile(file, parts.join('class="s-site s-scheme-light'))
+}
 
 buildKit() // the sites import the kit from dist/
 await rm(out, { recursive: true, force: true })
@@ -166,13 +174,16 @@ for (const style of STYLES) {
   const site = JSON.parse((await readFile(sitePath, 'utf8')).replace(/^\/\/.*\n/, ''))
   site.pages = pageFiles
   site.centreMaxWidth = true
-  site.look = { ...(plugin.looks ?? []).find((l) => l.id === 'shadcn-neutral'), dark: 'light' } // a cell is a light rendering, whatever the reader's scheme; the picker's Mode switches it
+  site.look = { ...(plugin.looks ?? []).find((l) => l.id === 'shadcn-neutral'), dark: 'auto' } // 'light' would leave dark-only rules (the shimmer's bright band) out of the frame; `opensLight` keeps a cell light until the picker's Mode says dark
   const hidden = { desktop: true, tablet: true, phone: true } // a frame holds the block, not the blank site's header and footer
   site.header = { ...site.header, hide: hidden }
   site.footer = { ...site.footer, hide: hidden }
   await writeFile(sitePath, JSON.stringify(site, null, 1))
   execFileSync('node', [CULM, 'build'], { cwd: dir, stdio: 'pipe' }) // throws on a non-zero exit
-  for (const name of frames.keys()) await cp(join(dir, 'dist', name), join(dist, 'view', style, name), { recursive: true })
+  for (const name of frames.keys()) {
+    await cp(join(dir, 'dist', name), join(dist, 'view', style, name), { recursive: true })
+    await opensLight(join(dist, 'view', style, name, 'index.html'))
+  }
   // core's own scripts (the copy button's): a frame asks for them at the root, and every style has the same ones
   await cp(join(dir, 'dist', '_culm'), join(dist, '_culm'), { recursive: true })
 }

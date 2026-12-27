@@ -57,7 +57,7 @@ function culmPage(): string {
   return compiled.html
 }
 
-// The same test setup as exact-input.spec.ts: the browser outline and the caret removed from both pages (outline-none).
+// The same test setup as exact-input.spec.ts: the caret removed from both pages.
 const TEST_CSS = '*:focus-visible{outline:none!important}input{caret-color:transparent!important}'
 const pages = () => ({
   reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),
@@ -159,4 +159,3 @@ test.todo('gap input-group-submit: the end look\'s button is a <button type="sub
 test.todo('gap dark-after-state: the ghost button\'s dark:hover:bg-accent/50 and the dark:has-[aria-invalid]:ring-destructive/40 sit on a state; core writes the dark layer after the hover layer, so the button\'s dark fill does not change on hover')
 test.todo('gap has-child-layout: shadcn\'s input pads by its siblings (has-[>[data-align=inline-start]]:[&>input]:pl-2, pr-2 at the end, and the button\'s negative margin has-[>button]:mr-[-0.45rem]); the look sets each padding itself, so adding or removing an addon does not move the input\'s padding')
 test.todo('gap disabled-attribute: core has no disabled prop on a field or a button here; the disabled setting draws the 50% opacity and the input stays editable and focusable')
-test.todo('gap outline-none: the browser draws its focus outline over the input and button (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected))')

@@ -192,10 +192,11 @@ test('restore undoes it', async () => {
 // The five Looks the plug-in had before W1.B (neutral, stone, zinc, gray, slate) are byte for byte what they were, in each style: a digest of each Look as `makePlugin(style)` lists it, recorded from e801d98.
 // This is why New York's plug-in digest moved with a README Migration line and no block version bump: only the Looks list grew.
 // re-recorded in the palette swap round (the 13 opacity entries left the palette, chart-1..5 and the sidebar colours joined it)
+// neutral re-recorded on 2026-12-27: its chart-1..5 are the website's blue ramp, the owner's choice (themes.spec.ts)
 const OLD_FIVE: Record<StyleName, Record<string, string>> = {
-  'new-york': { 'shadcn-neutral': '4e699e4e2b79', 'shadcn-stone': 'c8143336129a', 'shadcn-zinc': '4b10fd0d6966', 'shadcn-gray': '4a139083baec', 'shadcn-slate': '4a74a33c70fe' },
-  nova: { 'shadcn-neutral': '4e699e4e2b79', 'shadcn-stone': 'c8143336129a', 'shadcn-zinc': '4b10fd0d6966', 'shadcn-gray': '4a139083baec', 'shadcn-slate': '4a74a33c70fe' },
-  rhea: { 'shadcn-neutral': '4e699e4e2b79', 'shadcn-stone': 'c8143336129a', 'shadcn-zinc': '4b10fd0d6966', 'shadcn-gray': '4a139083baec', 'shadcn-slate': '4a74a33c70fe' },
+  'new-york': { 'shadcn-neutral': '748773a92113', 'shadcn-stone': 'c8143336129a', 'shadcn-zinc': '4b10fd0d6966', 'shadcn-gray': '4a139083baec', 'shadcn-slate': '4a74a33c70fe' },
+  nova: { 'shadcn-neutral': '748773a92113', 'shadcn-stone': 'c8143336129a', 'shadcn-zinc': '4b10fd0d6966', 'shadcn-gray': '4a139083baec', 'shadcn-slate': '4a74a33c70fe' },
+  rhea: { 'shadcn-neutral': '748773a92113', 'shadcn-stone': 'c8143336129a', 'shadcn-zinc': '4b10fd0d6966', 'shadcn-gray': '4a139083baec', 'shadcn-slate': '4a74a33c70fe' },
 }
 test('looks: the five Looks of before the themes round are unchanged in every style (so a plug-in that only added Looks needs no block version bump)', () => {
   for (const [style, expected] of Object.entries(OLD_FIVE) as [StyleName, Record<string, string>][]) {

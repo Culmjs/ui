@@ -48,6 +48,7 @@ export const JUDGED: [RegExp, string][] = [
   [/^origin-top-center$/, 'not a Tailwind class (shadcn writes it in navigation-menu.tsx); no rule on the live site either'],
   [/^(recharts-[\w-]+|xAxis|yAxis|angleAxis|radiusAxis|undefined)$/, "recharts' own class names on a captured chart (the charts lane's pages; the lane that merges them uses this entry)"],
   [/^(cell|toaster)$/, "the sonner reference page's own hooks (gate/build-style-reference.ts), read by sonner's css"],
+  [/^preview$/, "the docs site's own name for its preview box, on a whole captured preview (shadcn-rhea/ai-demo-*.html); no rule of its own"],
 ]
 
 export type Finding = { dir: string; page: string; cls: string; supplied?: string }

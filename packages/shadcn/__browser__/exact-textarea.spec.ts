@@ -54,8 +54,8 @@ function culmPage(): string {
   return compiled.html
 }
 
-// The same test setup as exact-input.spec.ts: the browser outline and the caret removed from both pages (outline-none). A core textarea has `rows="3"`, so at its 24 px line it is 90 px tall under the 64 px minimum where an empty `field-sizing-content` one is 64 (SOURCE.md, Gaps: textarea-rows): the Culm page pins its height to 64 so the cells measure the box, the fill and the ring; the as-rendered test below pins the height gap itself.
-const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
+// The same test setup as exact-input.spec.ts: the caret removed from both pages. A core textarea has `rows="3"`, so at its 24 px line it is 90 px tall under the 64 px minimum where an empty `field-sizing-content` one is 64 (SOURCE.md, Gaps: textarea-rows): the Culm page pins its height to 64 so the cells measure the box, the fill and the ring; the as-rendered test below pins the height gap itself.
+const TEST_CSS = 'input,textarea{caret-color:transparent!important}'
 const FIT = 'form textarea{height:64px!important}'
 const pages = () => ({
   reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),
@@ -97,7 +97,7 @@ test('shadcn.textarea with a placeholder is over the gate in every cell, by the 
   pinned(cells, () => true)
 })
 
-// As rendered: a core textarea has three rows, so its box is taller than shadcn's and every cell is over the gate (textarea-rows); the browser outline shows on focus (outline-none).
+// As rendered: a core textarea has three rows, so its box is taller than shadcn's and every cell is over the gate (textarea-rows).
 test('shadcn.textarea as rendered is 75.75 px (three rows of 19.25 px and its padding) against shadcn\'s 64 and over the gate in every cell: the three rows of core\'s textarea (a gap)', { timeout: 180_000 }, async () => {
   const cells = await gate({ reference, culm: culmPage(), selector: nth(1), states: ['rest'] })
   assert.ok(cells.every((c) => c.over > MAX_OVER), cells.map(desc).join(', '))
@@ -108,14 +108,8 @@ test('shadcn.textarea as rendered is 75.75 px (three rows of 19.25 px and its pa
     await page.close()
   }
 })
-test('shadcn.textarea as rendered: the browser outline shows over the ring, so the focus cells are over the gate', { timeout: 180_000 }, async () => {
-  const p = { reference, culm: culmPage().replace('</head>', `<style>input,textarea{caret-color:transparent!important}${FIT}</style></head>`) }
-  const cells = await gate({ ...p, selector: nth(1), states: ['focus-visible'] })
-  assert.ok(cells.every((c) => c.over > MAX_OVER), cells.map(desc).join(', '))
-})
 
 test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest')
 test.todo('gap field-control-weight (textarea): the control takes its label\'s type (14 px, weight 500, leading-snug 19.25 px; 22 px below 768 px), so the placeholder and typed text are weight 500 for 400 and a line of 19.25 / 22 for 20 / 24: the placeholder cells are over the gate')
 test.todo('gap textarea-rows: shadcn sizes an empty textarea by field-sizing-content (min-h-16, 64 px) and grows it with its text; core writes rows=3 and has no field-sizing decl, so the control is 75.75 px tall at a 19.25 px line (90 at 24) and scrolls past that')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable')
-test.todo('gap outline-none: the browser draws its focus outline over the ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected))')

@@ -147,19 +147,15 @@ for (const [what, find] of [['the trigger', `[...card.querySelectorAll('a, butto
       assert.equal(mine.focused, ref.focused)
     })
 
-// gap attachment-trigger-outline: shadcn's trigger is `outline-none`; core refuses `outline: 'none'` on a node that draws no mark of its own (the card's ring is the ancestor's focusWithin), so the trigger keeps the browser's outline. Shot as rendered, the way outline-none was measured: no stylesheet takes the outline off either page.
-// pixels over: 1280, 834 and 390 px, light then dark (the same two runs agreed)
-const TRIGGER_OUTLINE = [5193, 7740, 3409, 5064, 1633, 2400]
-test('shadcn.attachment trigger, focus-visible as rendered: the browser outline is the whole difference (gap attachment-trigger-outline)', { timeout: 240_000 }, async (t) => {
+test('shadcn.attachment trigger, focus-visible as rendered (no stylesheet takes an outline off either page): the card\'s ring and no outline, as shadcn\'s `outline-none` trigger', { timeout: 240_000 }, async (t) => {
   const items = [{ set: { ...fill, trigger: 'show', copy: 'show', title: 'research-summary.pdf', description: 'Open preview dialog', a1Label: 'Copy link', a2Label: 'Remove research-summary.pdf' } }]
   const cells = await gate({ reference: refs['attachment-trigger'], culm: culmPage(items, true), selector: nth(1) + ' > :last-child', states: ['focus-visible'], pause: 0 })
   t.diagnostic(line(cells))
-  pinned(cells, () => true)
-  figures(cells, TRIGGER_OUTLINE)
+  assert.equal(cells.length, 6)
+  assert.deepEqual(fails(cells), [])
 })
 
 test.todo('gap shimmer-rtl: in right-to-left shadcn\'s shimmer sweeps the other way; core\'s `animate: \'shimmer\'` does not (read from both sources, not measured)')
 
-test.todo(`gap attachment-trigger-outline: shadcn's AttachmentTrigger is outline-none and the card rings by focus-within; core refuses outline 'none' on a node that draws no mark of its own (validate/focusMark.js reads only the node's layers), so the trigger keeps the browser's focus outline. Shot as rendered (nothing removes the outline), trigger focus-visible, pixels over, light then dark at 1280, 834, 390 px: ${TRIGGER_OUTLINE.join(', ')}. Core ask: count an ancestor's focusWithin ring as the mark only for a node that covers that ancestor (position absolute, inset 0).`)
 
 // Gaps (R1: each also has a SOURCE.md Gaps bullet, a README mark and a stable-plan bullet). The figures are pixels over the gate, measured on this page; a clip of a different size counts every pixel.

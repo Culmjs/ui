@@ -48,7 +48,7 @@ export function boxLayers(v: BoxValues, input: 'checkbox' | 'radio'): { rest: Ti
   const rest: TickLayers = {
     // the row's words are a FieldLabel: text-sm leading-none font-medium
     base: { size: 14, lineHeight: 1, weight: 500, appearance: 'none', input: edge, mark: { color: v.checked.mark, size: v.mark }, ...(v.xs ? { shadow: xs } : {}), ...transition },
-    focus: { input: { border: c('ring') }, shadow: [ring(v.ring), ...(v.xs ? [xs] : [])] },
+    focus: { input: { border: c('ring') }, outline: 'none', shadow: [ring(v.ring), ...(v.xs ? [xs] : [])] },
     // the checked layer is written after the focus and invalid ones: an edge it only repeats (new-york's radio, rhea's) would win over their border, so it is left out
     ...(v.checked.bg || JSON.stringify(v.checked.border) !== JSON.stringify(v.border) ? { checked: { input: { ...(v.checked.bg ? { bg: v.checked.bg } : {}), ...(JSON.stringify(v.checked.border) !== JSON.stringify(v.border) ? { border: v.checked.border } : {}) } } } : {}),
     disabled: { opacity: 0.5 },
@@ -68,7 +68,8 @@ export function boxLayers(v: BoxValues, input: 'checkbox' | 'radio'): { rest: Ti
   const invalidRing = [ring(DESTRUCTIVE_TINT[20].light)]
   const invalid: TickLayers = {
     base: { color: c('destructive'), input: { border: c('destructive') }, ...(v.invalidRing === 'rest' ? { shadow: [...invalidRing, ...(v.xs ? [xs] : [])] } : {}) },
-    focus: { input: { border: c('destructive') }, shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
+    // ring at rest: focus changes nothing, as in shadcn, so the browser's line stays, in the ring's colour
+    focus: { input: { border: c('destructive') }, outline: v.invalidRing === 'rest' ? { color: c('ring') } : 'none', shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
     ...(v.invalidDark ? { dark: { input: { border: DESTRUCTIVE_50_DARK }, shadow: [ring(tintOf(40, 'dark'))] } } : {}),
   }
   // what `invalid: false` writes back: the border, and the focus layer's own edge and ring
@@ -149,7 +150,7 @@ export function switchKit(style: StyleName): BlockDef {
   const layers: TickLayers = {
     base,
     // shadcn's focus-visible `border-ring` is a 1 px edge in the border's place: drawn as an inset outline, since a border would move the thumb (core's padding comes on top of it; gap switch-focus-edge)
-    focus: { ...(v.noBorder ? { outline: { color: c('ring'), width: 1, offset: -1 } } : { input: { border: c('ring') } }), shadow: [ring(v.ring), ...(v.xs ? [xs] : [])] },
+    focus: { ...(v.noBorder ? { outline: { color: c('ring'), width: 1, offset: -1 } } : { input: { border: c('ring') }, outline: 'none' as const }), shadow: [ring(v.ring), ...(v.xs ? [xs] : [])] },
     checked: { input: { bg: c('primary'), ...(v.borderWidth > 1 ? { border: c('primary') } : {}) }, mark: { color: c('background') } },
     disabled: { opacity: 0.5 },
   }
@@ -159,7 +160,7 @@ export function switchKit(style: StyleName): BlockDef {
         // rhea: `data-unchecked:border-transparent` is written after `aria-invalid:border-destructive`, so in light the unchecked track keeps its clear edge and only the ring is destructive
         base: { color: c('destructive'), input: { border: style === 'rhea' ? v.borderOff : c('destructive') }, ...(v.noBorder ? { borderWidth: 1 } : {}), ...(v.invalidRing === 'rest' ? { shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] } : {}) },
         // aria-invalid:border-destructive beats focus-visible:border-ring: the destructive border is already drawn, so the ring outline turns destructive (core refuses 'none', a transparent colour and a width of 0: a focus layer needs a mark), which draws one pixel inside the border, where shadcn draws none (Nova invalid focus, gap switch-focus-edge)
-        focus: { input: { border: style === 'rhea' ? v.borderOff : c('destructive') }, ...(v.noBorder ? { outline: { color: c('destructive'), width: 1, offset: -1 } } : {}), shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
+        focus: { input: { border: style === 'rhea' ? v.borderOff : c('destructive') }, ...(v.noBorder ? { outline: { color: c('destructive'), width: 1, offset: -1 } } : v.invalidRing === 'rest' ? { outline: { color: c('ring') } } : {}), shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
         ...(v.invalidDark ? { dark: { input: { border: DESTRUCTIVE_50_DARK }, shadow: [ring(tintOf(40, 'dark'))] } } : {}),
       }
     : { base: { color: c('destructive') } }

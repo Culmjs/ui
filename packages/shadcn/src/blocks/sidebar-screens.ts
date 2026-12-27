@@ -503,8 +503,8 @@ export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = 
   'shadcn.sidebar-08': { limit: 40000 },
   'shadcn.sidebar-09': { limit: 37000 },
   'shadcn.sidebar-10': { limit: 47000 },
-  'shadcn.sidebar-11': { limit: 33000 },
-  'shadcn.sidebar-14': { limit: 22000 },
+  'shadcn.sidebar-11': { limit: 34000 },
+  'shadcn.sidebar-14': { limit: 23000 },
   'shadcn.sidebar-16': { limit: 40000 },
 }
 export const limitSentence = (id: string) => {

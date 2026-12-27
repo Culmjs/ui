@@ -269,6 +269,19 @@ for (const style of STYLES)
       })
     })
 
+// shadcn's composers are `text-base md:text-sm`: 16 px up to 767 px wide, 14 from 768 (under 601 core's own floor gives 16 whatever the block says).
+for (const style of STYLES)
+  for (const [block, look] of [['shadcn.ai.chat', 'empty'], ['shadcn.ai.prompt-input', 'prompt'], ['shadcn.ai.model-selector', 'selector']] as const)
+    test(`${style} ${block}: the composer's text is 16 px below 768 px and 14 from there`, { timeout: 120_000 }, async () => {
+      await withPage(style, block, look, async (page) => {
+        for (const [width, size] of [[700, '16px'], [767, '16px'], [768, '14px']] as const) {
+          await page.send('Emulation.setDeviceMetricsOverride', { width, height: 600, deviceScaleFactor: 1, mobile: false })
+          await settle(page) // Rhea's text area eases every property, its font size too
+          assert.equal(await page.eval<string>(`getComputedStyle(document.querySelector('textarea')).fontSize`), size, `at ${width} px`)
+        }
+      })
+    })
+
 // shadcn.ai.subagent running: the loader turns, and nothing else on the icons moves.
 for (const style of STYLES)
   test(`${style} shadcn.ai.subagent running: the loader turns, round and round`, { timeout: 120_000 }, async () => {

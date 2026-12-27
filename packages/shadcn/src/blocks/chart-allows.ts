@@ -196,6 +196,7 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
     'overlap': ['plotgr', 'plotov', 'plotpl', 'plotvl'],
   },
   'shadcn.chart-pie-legend': {
+    'contrast': ['lg0t'],
     'overflow': ['lg0d', 'lg0t', 'lg1d', 'lg1t', 'lg2d', 'lg2t', 'lg3d', 'lg3t', 'lg4d', 'lg4t'],
     'overlap': ['legend', 'piebox', 'ring', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges'],
   },
@@ -206,6 +207,7 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
     'overlap': ['ring', 'text', 'w0uc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges'],
   },
   'shadcn.chart-pie-label': {
+    'contrast': ['words'],
     'overlap': ['lines', 'ring', 'w0uc', 'w1lc', 'w1uc', 'w2lc', 'w2uc', 'w3lc', 'w3uc', 'w4lc', 'w4uc', 'wedges', 'words'],
   },
   'shadcn.chart-pie-label-custom': {

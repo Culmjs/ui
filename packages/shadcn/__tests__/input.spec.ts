@@ -43,7 +43,7 @@ test('the default is a named field: at least 36 px tall, px-3 py-1, rounded-md, 
 
 test('focus-visible is a 3 px ring-ring/50 shadow layer after the xs shadow and the ring border; the user-invalid layer is the destructive border', () => {
   const n = inserted()
-  assert.deepEqual(n.style!.focus, { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }] })
+  assert.deepEqual(n.style!.focus, { borderColor: c('ring'), outline: 'none', shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }] })
   assert.deepEqual(n.style!.invalid, { borderColor: c('destructive') })
 })
 
@@ -73,7 +73,7 @@ test('disabled draws opacity 0.5 and false clears it; invalid writes the destruc
   assert.deepEqual(set(d, 'disabled', false), inserted())
   const i = set(inserted(), 'invalid', true)
   assert.deepEqual(i.style!.base!.border, { width: 1, color: c('destructive') })
-  assert.deepEqual(i.style!.focus, { borderColor: c('destructive'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: DESTRUCTIVE_TINT[20].light }, { style: 'shadcn-shadow-xs' }] })
+  assert.deepEqual(i.style!.focus, { borderColor: c('destructive'), outline: 'none', shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: DESTRUCTIVE_TINT[20].light }, { style: 'shadcn-shadow-xs' }] })
   assert.equal(readSettings(registry, i).invalid, true)
   assert.deepEqual(set(i, 'invalid', false), inserted())
   assert.ok(isAsInserted(registry, set(inserted(), 'placeholder', 'Other')))

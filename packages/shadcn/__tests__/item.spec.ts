@@ -115,7 +115,7 @@ test('the cover is a hidden transparent link over the item\'s border box with th
   // the icon puts the label in a visually hidden span: culm check reads no text of colour alpha 0 (core compile/elementsText.ts:339-345)
   assert.deepEqual(cover.props, { label: 'Open', link: { page: '/' }, icon: 'chevron-right', iconOnly: true })
   assert.deepEqual(cover.style!.base, { hidden: true, position: 'absolute', inset: { top: px(-1), right: px(-1), bottom: px(-1), left: px(-1) }, radius: 8, border: { width: 1, color: TRANSPARENT }, color: TRANSPARENT })
-  assert.deepEqual(cover.style!.focus, { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] })
+  assert.deepEqual(cover.style!.focus, { borderColor: c('ring'), outline: 'none', shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] })
   assert.equal(root.style!.hover, undefined)
   assert.equal(readSettings(registry, root).linked, 'none')
   const on = set(root, 'linked', 'link')

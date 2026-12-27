@@ -2,6 +2,7 @@ import type { BlockDef, Node, SettingFn } from '@culmjs/core'
 import { ICON_NAMES } from './button.ts'
 import { badgeValues, BADGE_VARIANTS, type BadgeVariantLayers } from '../styles/badge.ts'
 import type { StyleName } from '../styles/index.ts'
+import { LINK_OUTLINE } from '../palette.ts'
 import { chooseOf, labels, merged, paths } from './style.ts'
 
 // shadcn.badge: shadcn v4 (new-york) badge.tsx at c666d3cf; nova and rhea from bases/base/ui/badge.tsx (styles/badge.ts holds the numbers). Every number is one of its Tailwind classes (px-2 is 8, py-0.5 is 2, gap-1 is 4, text-xs is 12 over 16).
@@ -40,6 +41,7 @@ export function badgeKit(style: StyleName): BlockDef {
     props: { label: 'Badge', link: { page: '/' } },
     style: structuredClone(merged({ ...common, base: { ...common.base, transition, ...(v.iconPull ? { padding: [1, 8, 1, 8] as [number, number, number, number] } : {}) } }, variants.default.link)),
   }
+  linkNode.style!.focus = { ...linkNode.style!.focus, outline: LINK_OUTLINE }
   // An invisible wrapper: the variant's paths name the `badge` or the `link` node, and a setting skips a node its look lacks.
   const wrap = (child: Node): Node => ({ id: 'root', kind: 'row', name: 'Badge', slot: {}, style: { base: { width: 'fit' } }, children: [child] })
 

@@ -39,9 +39,9 @@ const fails = (cells: Cell[], pin: (c: Cell) => number | undefined = () => undef
     return c.over > limit ? [`${c.width}px ${c.scheme} ${c.state}: ${c.over} px over${pinned === undefined ? '' : ` (pinned ${pinned}, limit ${limit})`}`] : []
   })
 
-/** The browser outline and the caret are removed from both pages (gap outline-none), and the pages' own animations are left alone: a cell that must not move is paused by `pause`. */
-const NO_OUTLINE = '*:focus-visible{outline:none!important}*{caret-color:transparent!important}'
-const withCss = (html: string, css: string) => html.replace('</head>', `<style>${NO_OUTLINE}${css}</style></head>`)
+/** The carets are removed from both pages, and the pages' own animations are left alone: a cell that must not move is paused by `pause`. */
+const NO_CARET = '*{caret-color:transparent!important}'
+const withCss = (html: string, css: string) => html.replace('</head>', `<style>${NO_CARET}${css}</style></head>`)
 
 export function cellSuite(
   style: StyleName,

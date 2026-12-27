@@ -120,3 +120,48 @@ test('new charts: a stacked area, a legend bar, a bar of colours, a curve and a 
 })
 
 test.todo('gap chart-hover-long: the 90-point interactive demos (bar-interactive and line-interactive built) have no hover tooltip on a bar or a point: a panel for each of 91 points is a css class of its own, and the card is 10.4 KB of css already, of the page\'s 16,000 B; every number is in the data table and the guide says so. Core ask: a hover that picks a value and a bound text, one shared panel')
+
+// chart-bar-stacked alone keeps recharts' cursor (every other cartesian demo says `cursor={false}`; the interactive ones have no hover, gap chart-hover-long): a muted band a category wide and the plot high, under the bars
+test('bar-stacked: a muted band behind the hovered column, under the bars, gone when the pointer leaves', { timeout: 120_000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chart-cursor-'))
+  writeFileSync(join(dir, 'p.html'), pageAt('shadcn.chart-bar-stacked', 'default', 398))
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
+    await new Promise((r) => setTimeout(r, 900))
+    // the painted boxes with a background that are as tall as the plot, and whether a bar's middle is still the bar
+    const read = `(() => { const card = document.querySelector('main > div > :nth-child(1)'); const bands = [...card.querySelectorAll('div')].filter((e) => { const b = e.getBoundingClientRect(); return !e.children.length && b.height > 100 && b.width > 30 && getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)' }).map((e) => { const b = e.getBoundingClientRect(); return { w: b.width, h: b.height, z: getComputedStyle(e).zIndex } }); const s = [...card.querySelectorAll('svg[role=img]')].find((s) => s.getBoundingClientRect().width > 100).getBoundingClientRect(); return { bands, l: s.left, w: s.width, t: s.top, h: s.height } })()`
+    type At = { bands: { w: number; h: number; z: string }[]; l: number; w: number; t: number; h: number }
+    const rest = await page.eval<At>(read)
+    assert.deepEqual(rest.bands, [])
+    await page.hover(rest.l + (1.5 / 6) * rest.w, rest.t + rest.h / 2)
+    await new Promise((r) => setTimeout(r, 350))
+    const on = await page.eval<At>(read)
+    assert.equal(on.bands.length, 1)
+    const [band] = on.bands
+    // drawn over the card (under the card's background it is not seen) and under the bar
+    const order = await page.eval<boolean[]>(`(() => { const card = document.querySelector('main > div > :nth-child(1)'); const band = [...card.querySelectorAll('div')].find((e) => !e.children.length && e.getBoundingClientRect().height > 100 && getComputedStyle(e).zIndex === '-1'); const b = band.getBoundingClientRect(); band.style.pointerEvents = 'auto'; const at = (y) => document.elementsFromPoint(b.left + b.width / 2, y); const top = at(b.top + 3), foot = at(b.bottom - 8); return [top.indexOf(band) >= 0 && top.indexOf(band) < top.indexOf(card), foot.some((e) => e.tagName === 'path') && foot.findIndex((e) => e.tagName === 'path') < foot.indexOf(band)] })()`)
+    assert.deepEqual(order, [true, true], 'the band over the card, under the bar')
+    assert.ok(Math.abs(band.w - rest.w / 6) < 1 && Math.abs(band.h - rest.h) < 2 && band.z === '-1', `${band.w} x ${band.h} z ${band.z}, the plot ${rest.w} x ${rest.h}`)
+    await page.hover(5, 5)
+    await new Promise((r) => setTimeout(r, 350))
+    assert.deepEqual((await page.eval<At>(read)).bands, [])
+  } finally {
+    await page.close()
+  }
+})
+
+test.todo('gap chart-active-dot: recharts draws a dot on the hovered point (`activeDot`, 6 px on line-dots, line-label and line-label-custom, 4 px on the other line and area charts); the kit draws none. A disc a column and series is a css class each: about 245 B a chart that has dot places, 575 B one that has none')
+test.todo('gap chart-tooltip-glide: shadcn\'s tooltip slides to the next column (motion-inventory.spec.ts holds it open for 9 of the 33 charts that have it: the captures of the other 24 are closed and show no motion); core ask: one shared panel, as chart-hover-long')
+
+// gap chart-hover-horizontal: the hover layer is a row of columns over a vertical plot; the three horizontal bar charts have rows and none is built. Fails when one is.
+test('gap chart-hover-horizontal: the three horizontal bar charts open no tooltip under the pointer', { timeout: 180_000 }, async () => {
+  for (const block of ['shadcn.chart-bar-horizontal', 'shadcn.chart-bar-mixed', 'shadcn.chart-bar-label-custom']) {
+    await withChart(block, undefined, async (hover, showing) => {
+      for (const i of [0, 2, 5]) {
+        await hover(i, 6, 5, 'bands')
+        assert.deepEqual(await showing(), [], `${block}: a tooltip opened: the gap has moved`)
+      }
+    })
+  }
+})

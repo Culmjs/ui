@@ -305,7 +305,7 @@ export const removeSite = (site: string) => rm(dirname(site), { recursive: true,
  * and in that arrangement each other option of each select again (so a card with its trigger shown is also drawn at every size). Number and text settings keep their defaults.
  * Ids are `x1`, `x2`, ...; a block's parts are `x1.<part>`.
  */
-export function everyComposition(): Record<string, unknown>[] {
+export function everyComposition(plugin = ui): Record<string, unknown>[] {
   const out: Record<string, unknown>[] = []
   let n = 0
   const add = (block: string, look: string, extra: Record<string, unknown> = {}) => {
@@ -313,7 +313,7 @@ export function everyComposition(): Record<string, unknown>[] {
     if (block === 'shadcn.chart-pie-interactive' && extra.active === 'row6') return
     out.push({ block, id: `x${++n}`, look, ...extra })
   }
-  for (const b of ui.blocks ?? []) {
+  for (const b of plugin.blocks ?? []) {
     const settings = (b as { settings?: { key: string; type: string; options?: { value: string }[] }[] }).settings ?? []
     const selects = settings.filter((s) => s.type === 'select')
     const links = settings.filter((s) => s.type === 'link')
