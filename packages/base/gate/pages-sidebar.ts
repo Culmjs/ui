@@ -444,7 +444,9 @@ const teamMenu = (ten: boolean): Entry['page'] => (of, head, style) => {
   const ny = style === 'new-york'
   const box = (n: LucideName, size: string, bg = '') => `<div class="flex size-6 items-center justify-center ${ten && !bg ? 'rounded-xs' : 'rounded-md'} border${bg}">${icon(n, size)}</div>`
   const item = (inner: string) => `<div role="menuitem" data-slot="dropdown-menu-item" tabindex="-1" class="${sb.merge(m.slot('dropdown-menu-item'), 'gap-2 p-2')}">${inner}</div>`
-  const teams: [string, LucideName][] = [['Acme Inc', 'gallery-vertical-end'], ['Acme Corp.', ny ? 'audio-waveform' : 'audio-lines'], ['Evil Corp.', ny ? 'command' : 'terminal']]
+  // the two screens' own data (app-sidebar.tsx): 10's first team has the third's logo
+  const mark: LucideName = ny ? 'command' : 'terminal'
+  const teams: [string, LucideName][] = [['Acme Inc', ten ? mark : 'gallery-vertical-end'], ['Acme Corp.', ny ? 'audio-waveform' : 'audio-lines'], ['Evil Corp.', mark]]
   const rows = teams.map(([t, i], k) => item(`${box(i, ten ? (ny ? 'size-4 shrink-0' : '') : ny ? 'size-3.5 shrink-0' : '')}${t}<span data-slot="dropdown-menu-shortcut" class="${m.slot('dropdown-menu-shortcut')}">⌘${k + 1}</span>`)).join('')
   const sep = `<div role="separator" data-slot="dropdown-menu-separator" class="${m.slot('dropdown-menu-separator')}"></div>`
   const label = `<div data-slot="dropdown-menu-label" class="${sb.merge(m.slot('dropdown-menu-label'), 'text-xs text-muted-foreground')}">Teams</div>`
