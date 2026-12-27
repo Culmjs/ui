@@ -67,12 +67,25 @@ export const probe = (scope?: string) => `(() => {
     if (!g) continue
     const cs = getComputedStyle(g)
     const vb = (s.getAttribute('viewBox') || '0 0 24 24').split(/[ ,]+/).map(Number)
-    out.push({ kind: 'icon', key: ds, rx: Math.round((r.left - rb.left) * 10) / 10, ry: Math.round((r.top - rb.top) * 10) / 10, cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), color: rgba(cs.stroke, o * (+cs.strokeOpacity || 1)), size: Math.round(r.width * 2) / 2, weight: String(Math.round(parseFloat(cs.strokeWidth) * r.width / (vb[2] || 24) * 100) / 100), lh: Math.round(r.height * 2) / 2 })
+    // the drawing itself, as points every quarter unit of a 24 box: the kit writes one path where lucide has lines, rects and circles, so the path data cannot be compared as words
+    const shape = []
+    for (const e of s.querySelectorAll('path,circle,rect,line,polyline,polygon,ellipse')) {
+      const len = e.getTotalLength()
+      for (let at = 0; ; at += 0.25) {
+        const q = e.getPointAtLength(Math.min(at, len))
+        shape.push([Math.round((q.x - (vb[0] || 0)) * 2400 / (vb[2] || 24)) / 100, Math.round((q.y - (vb[1] || 0)) * 2400 / (vb[3] || 24)) / 100])
+        if (at >= len) break
+      }
+    }
+    out.push({ kind: 'icon', shape, key: ds, rx: Math.round((r.left - rb.left) * 10) / 10, ry: Math.round((r.top - rb.top) * 10) / 10, cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), color: rgba(cs.stroke, o * (+cs.strokeOpacity || 1)), size: Math.round(r.width * 2) / 2, weight: String(Math.round(parseFloat(cs.strokeWidth) * r.width / (vb[2] || 24) * 100) / 100), lh: Math.round(r.height * 2) / 2 })
   }
   return out
 })()`
 
-type Item = { kind: 'text' | 'placeholder' | 'icon'; key: string; cx?: number; cy?: number; rx?: number; ry?: number; color: number[]; size: number; weight: string; lh: number | string; vw?: number }
+type Item = { kind: 'text' | 'placeholder' | 'icon'; shape?: [number, number][]; key: string; cx?: number; cy?: number; rx?: number; ry?: number; color: number[]; size: number; weight: string; lh: number | string; vw?: number }
+
+/** how far, in units of a 24 box, the farthest point of one drawing is from the other drawing */
+const apart = (a: [number, number][], b: [number, number][]) => Math.max(...[[a, b], [b, a]].map(([from, to]) => Math.max(0, ...from.map(([x, y]) => Math.min(...to.map(([u, v]) => Math.hypot(x - u, y - v)))))))
 
 /** Pair the two lists (kind, key, occurrence) and say what differs. A reference item the page does not draw is a fault; the kit's own extras (its shapes, an icon the reference draws with another path) are not. */
 export function diff(ref: Item[], got: Item[], o: { positions?: boolean } = {}): string[] {
@@ -101,6 +114,11 @@ export function diff(ref: Item[], got: Item[], o: { positions?: boolean } = {}):
     const name = r.kind === 'icon' ? `icon ${JSON.stringify(r.key.slice(0, 24))} at ${r.cx},${r.cy}` : `${r.kind} ${JSON.stringify(r.key)}${n ? ` #${n + 1}` : ''}`
     if (!c) { out.push(`${name}: missing`); continue }
     const rc = r.color, cc = c.color
+    // an icon is paired by place, which says nothing of which icon it is (a menu with a wrong logo passed)
+    if (o.positions && r.kind === 'icon') {
+      const d = apart(r.shape!, c.shape!)
+      if (d > 0.6) out.push(`${name}: another drawing (${d.toFixed(1)} of 24 apart)`)
+    }
     if (Math.abs(rc[0] - cc[0]) > 1 || Math.abs(rc[1] - cc[1]) > 1 || Math.abs(rc[2] - cc[2]) > 1 || Math.abs(rc[3] - cc[3]) > 0.03) out.push(`${name}: colour ${cc.join(',')} for ${rc.join(',')}`)
     const names = r.kind === 'icon' ? ['size', 'stroke', 'height'] : ['size', 'weight', 'line height']
     // inside a menu: where it is in the panel (an icon is paired by place, so its position can only be checked against its neighbour's: the nearest within 14 px is the one)
