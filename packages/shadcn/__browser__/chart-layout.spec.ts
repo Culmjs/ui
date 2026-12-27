@@ -63,3 +63,22 @@ test('gap chart-rtl: on a right-to-left page the month under each value and unde
     await page.close()
   }
 })
+
+// gap chart-polar-small: a pie, radar or radial under 250 px of content is the 250 square scaled, its text with it; recharts lays it out again and keeps 12 px. Fails when the text is kept.
+test('gap chart-polar-small: the radar\'s 12 px labels are drawn smaller in a 200 px card', { timeout: 60_000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chart-polar-'))
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    const size = async (width: number) => {
+      writeFileSync(join(dir, `${width}.html`), pageAt('shadcn.chart-radar-default', 'default', width))
+      await page.send('Page.navigate', { url: pathToFileURL(join(dir, `${width}.html`)).href })
+      await new Promise((r) => setTimeout(r, 600))
+      return page.eval<number>(`(() => { const t = document.querySelector('main svg text'); return parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a })()`)
+    }
+    const wide = await size(398), small = await size(200)
+    assert.ok(Math.abs(wide - 12) < 0.5, `at 398 px the label is ${wide} px`)
+    assert.ok(small < 10, `at 200 px the label is ${small} px: the gap has moved`)
+  } finally {
+    await page.close()
+  }
+})
