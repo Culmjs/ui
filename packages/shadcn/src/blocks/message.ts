@@ -29,7 +29,8 @@ const edge = (id: string, name: string, words: string): Node => ({
   kind: 'row',
   name,
   slot: {},
-  style: { base: { hidden: true, maxWidth: { n: 100, unit: '%' }, minWidth: px(0), align: 'center', padding: [0, 12, 0, 12] }, ...phoneRow },
+  // no `max-w-full`: the column already holds it to its width, and on a `centreMaxWidth` site a max width puts the row in the middle and stretches it (centred-site.spec)
+  style: { base: { hidden: true, minWidth: px(0), align: 'center', padding: [0, 12, 0, 12] }, ...phoneRow },
   children: [text(`${id}text`, `${name} text`, words)],
 })
 
