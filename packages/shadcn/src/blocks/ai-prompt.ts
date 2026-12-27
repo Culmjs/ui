@@ -34,7 +34,7 @@ export const roundButton = (style: StyleName) => {
 }
 
 /**
- * shadcn rings the composer for its text area only (`has-[[data-slot=input-group-control]:focus-visible]`); core cannot style the group by its child. So the text area is the box (the group's
+ * shadcn rings the composer for its text area only (`has-[[data-slot=input-group-control]:focus-visible]`); core's `focusWithin` on the group would also ring it while a button of the composer has focus. So the text area is the box (the group's
  * fill, border, radius and shadow, and the ring on its own focus) and runs down under the addon, which is laid over its bottom padding. The sizes and places are the group's.
  */
 export function ringTextarea(group: Node, ta: Node, addon: Node): void {
