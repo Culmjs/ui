@@ -134,6 +134,7 @@ export function attachmentKit(style: StyleName): AttachmentKit {
     props: { label: 'Open', link: { page: '/' }, icon: 'chevron-right', iconOnly: true },
     style: {
       base: { hidden: true, position: 'absolute', z: 10, inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, radius: v.radius.default - 1, color: TRANSPARENT },
+      // shortcut: a ring nothing shows, so core lets the outline go while an ancestor draws the real one (gap focus-mark-on-ancestor); drop it when core counts an ancestor's focusWithin ring
       focus: RING_ELSEWHERE,
     },
   })

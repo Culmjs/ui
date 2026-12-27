@@ -376,7 +376,8 @@ export function chartBlock(row: Row): BlockDef {
     ...(row.type === 'interactivepie' ? [{ key: 'active', label: 'Month chosen first', type: 'select' as const, options: [1, 2, 3, 4, 5, 6].map((i) => ({ label: `Row ${i}`, value: `row${i}` })), fn: `${id}.active` }] : []),
     ...(row.opts?.interactive === 'area' ? [{ key: 'active', label: 'Days shown first', type: 'select' as const, options: RANGES.map((r, i) => ({ label: r.label, value: `r${i + 1}` })), actions: [{ do: 'choose' as const, options: chooseOf(Object.fromEntries(RANGES.map((r, i) => [`r${i + 1}`, { '$root.state': [{ name: 'range', values: RANGES.map((x) => x.key), initial: r.key }] }]))), default: 'r1' }] }] : row.type === 'interactive' ? [{ key: 'active', label: 'Series shown first', type: 'select' as const, options: [{ label: row.names[0], value: 'first' }, { label: row.names[1], value: 'second' }], actions: [{ do: 'choose' as const, options: chooseOf({ first: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't1' }] }, second: { '$root.state': [{ name: 'tab', values: ['t1', 't2'], initial: 't2' }] } }), default: 'first' }] }] : []),
   ]
-  return { id, version: 1, name: row.card.title, category: 'content', guide: guideOf(row), looks: [{ id: 'default', name: 'Default', tree: tree(row, fallback, own.text) }], settings }
+  // the two with the Select are at 2 (its button's tree)
+  return { id, version: row.type === 'interactivepie' || row.opts?.interactive === 'area' ? 2 : 1, name: row.card.title, category: 'content', guide: guideOf(row), looks: [{ id: 'default', name: 'Default', tree: tree(row, fallback, own.text) }], settings }
 }
 
 export const chartBlocks = (): BlockDef[] => ROWS.map(chartBlock)

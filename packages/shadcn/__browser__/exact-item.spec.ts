@@ -66,7 +66,7 @@ for (const [i, c] of COMPOSITIONS.entries()) {
 }
 
 // The link form (`asChild` on an `a`): the item as a link, hovered to `bg-accent/50` and focused to `border-ring` with a 3 px `ring-ring/50`. Core's containers take no link, so `linked` puts a transparent link over the whole item
-// (the cover, inset -1 px so it is the border box) and gives the item the hover fill. The gate shoots the item on the reference and the cover on the Culm page (the same box), with the browser's focus outline taken off (outline-none).
+// (the cover, inset -1 px so it is the border box) and gives the item the hover fill. The gate shoots the item on the reference and the cover on the Culm page (the same box), with no outline removed (outline-none).
 const LINK = 'main > div > a, main > div > :nth-child(7) > a'
 
 test('the link form matches shadcn at rest and hovered in every cell', { timeout: 240_000 }, async (t) => {

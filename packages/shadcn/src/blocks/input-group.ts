@@ -9,7 +9,7 @@ import { toggle } from './text-control.ts'
 
 // shadcn.input-group: InputGroup with an InputGroupAddon text and an InputGroupInput, or the input and an InputGroupButton, shadcn v4 (new-york) input-group.tsx at c666d3cf; nova and rhea are bases/base/ui/input-group.tsx with their style css. The numbers are the style's table (styles/input-group.ts).
 // The group is a row: h-9 (36), rounded-md border border-input shadow-xs, dark:bg-input/30. The input is inside it with no border, radius, shadow or ring (rounded-none border-0 shadow-none focus-visible:ring-0).
-// New York cannot do `has-[:focus-visible]` (the ring and the ring border of the group when its input has focus: SOURCE.md, Gaps, group-focus). Nova and Rhea draw it with core's `focusWithin` layer (the group, while anything inside has focus).
+// shadcn's `has-[:focus-visible]` ring and ring border of the group are core's `focusWithin` layer (the group, while anything inside has focus: SOURCE.md, Gaps, input-group-focus-scope).
 const px = (n: number) => ({ n, unit: 'px' as const })
 const LINE_20 = 20 / 14
 const ring = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 3, color })
@@ -17,6 +17,8 @@ const ring = (color: Color) => ({ x: 0, y: 0, blur: 0, spread: 3, color })
 export function inputGroupKit(style: StyleName): BlockDef {
   const v = inputGroupValues[style]
   const { styleOf } = buttonKit(style)
+  // focusWithin's shadow replaces the rest one, so new-york's shadow-xs is written again beside the ring
+  const rings = (color: Color) => [ring(color), ...(v.xs ? [{ style: 'shadcn-shadow-xs' }] : [])]
 
   // a group is h-9 with one line of controls: a minimum of 36 (a fixed height would let core's 44 px control spill out of the row without centreMaxWidth), with a 34 px control inside it under centreMaxWidth; has-[>[data-align=block-*]]:h-auto:flex-col and has-[>textarea]:h-auto make it as tall as its content
   const rest = (fit?: 'column' | 'textarea'): Layers => ({
@@ -29,11 +31,12 @@ export function inputGroupKit(style: StyleName): BlockDef {
       radius: v.radius,
       ...(v.xs ? { shadow: { style: 'shadcn-shadow-xs' } } : {}),
       ...(v.fill.light ? { bg: v.fill.light } : {}),
-      ...(v.focus ? { transition: { what: v.focus.transition.what, ms: v.focus.transition.ms, ease: 'smooth' as const } } : {}),
+      transition: { what: v.focus.transition.what, ms: v.focus.transition.ms, ease: 'smooth' as const },
     },
     ...(v.fill.dark ? { dark: { bg: v.fill.dark } } : {}),
+    // spread: `Layers` has no focusWithin key
     // has-[[data-slot=input-group-control]:focus-visible]:border-ring ring-3 ring-ring/50: while anything in the group has focus (the button too, where shadcn's ring is for the input only)
-    ...(v.focus ? { focusWithin: { borderColor: c('ring'), shadow: [ring(v.focus.ring)] } } : {}),
+    ...{ focusWithin: { borderColor: c('ring'), shadow: rings(v.focus.ring) } },
   })
   const group = (fit?: 'column' | 'textarea'): Node['style'] => rest(fit) as Node['style']
 
@@ -71,7 +74,8 @@ export function inputGroupKit(style: StyleName): BlockDef {
     slot: { grow: 1 },
     props: { name: 'name', placeholder },
     // `text-base md:text-sm` (14 px from 768 px up, the md layer is 16) and `placeholder:text-muted-foreground`
-    style: { base: { minHeight: px(tight && !column ? v.height : v.height - 2), ...(tight && !column ? lap : {}), ...(column || tight ? { lineHeight: 1 } : {}), input: { size: 14 }, placeholder: c('muted-foreground'), padding, border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT }, md: { input: { size: 16 } }, ...(v.focus ? { focus: RING_ELSEWHERE } : {}) },
+    // shortcut: a ring nothing shows, so core lets the outline go while an ancestor draws the real one (gap focus-mark-on-ancestor); drop it when core counts an ancestor's focusWithin ring
+    style: { base: { minHeight: px(tight && !column ? v.height : v.height - 2), ...(tight && !column ? lap : {}), ...(column || tight ? { lineHeight: 1 } : {}), input: { size: 14 }, placeholder: c('muted-foreground'), padding, border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT }, md: { input: { size: 16 } }, focus: RING_ELSEWHERE },
   })
 
   // InputGroupTextarea: the textarea's string with flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none: min-h-16, px-3 py-3, no border or radius; core's textarea has three rows (SOURCE.md, Gaps: textarea-rows)
@@ -81,7 +85,7 @@ export function inputGroupKit(style: StyleName): BlockDef {
     name: 'Textarea',
     slot: { grow: 1 },
     props: { name: 'message', placeholder: 'Message' },
-    style: { base: { minHeight: px(64), lineHeight: 24 / 16, input: { size: 14 }, placeholder: c('muted-foreground'), padding: [v.textarea.py, v.textarea.px, v.textarea.py, v.textarea.px], border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT }, md: { input: { size: 16 } }, ...(v.focus ? { focus: RING_ELSEWHERE } : {}) },
+    style: { base: { minHeight: px(64), lineHeight: 24 / 16, input: { size: 14 }, placeholder: c('muted-foreground'), padding: [v.textarea.py, v.textarea.px, v.textarea.py, v.textarea.px], border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT }, md: { input: { size: 16 } }, focus: RING_ELSEWHERE },
   })
 
   // InputGroupButton: variant ghost, h-6 gap-1 px-2 rounded-[calc(var(--radius)-5px)] text-sm, and the default size's py-2 (new-york; nova and rhea have none); the addon's pr-3 and has-[>button]:mr-[-0.45rem] leave it 4.8 px from the edge (nova and rhea: pr-2 and -0.3rem, 3.2 px)
@@ -114,17 +118,16 @@ export function inputGroupKit(style: StyleName): BlockDef {
   const invalidOn: Layers = {
     base: { border: { width: 1, color: c('destructive') }, ...(v.invalidRing ? { shadow: [ring(DESTRUCTIVE_TINT[20].light)] } : {}) },
     ...(v.invalidRing ? { dark: { shadow: [ring(DESTRUCTIVE_TINT[40].dark)] } } : {}),
-    ...(v.focus ? { focusWithin: { borderColor: c('destructive'), shadow: [ring(DESTRUCTIVE_TINT[20].light)] } } : {}),
+    ...{ focusWithin: { borderColor: c('destructive'), shadow: rings(DESTRUCTIVE_TINT[20].light) } },
   }
   const invalidOff: Layers = {
     base: { border: { width: 1, color: v.border } },
-    ...(v.focus ? { focusWithin: { borderColor: c('ring'), shadow: [ring(v.focus.ring)] } } : {}),
+    ...{ focusWithin: { borderColor: c('ring'), shadow: rings(v.focus.ring) } },
   }
   // the group's ring at rest (nova, rhea) does not change on focus, as in shadcn: the input of an invalid group keeps the browser's line, in the ring's colour
   const groupInvalid = toggle('invalid', 'Invalid', invalidOn, invalidOff)
-  const lineOf = (outline: unknown) => (v.focus && v.invalidRing ? paths({ focus: { outline } } as Layers, 'input') : {})
+  const lineOf = (outline: unknown) => (v.invalidRing ? paths({ focus: { outline } } as Layers, 'input') : {})
   const invalid: typeof groupInvalid = { ...groupInvalid, actions: [{ do: 'choose', options: chooseOf({ true: { ...paths(invalidOn, '$root'), ...lineOf({ color: c('ring') }) }, false: { ...paths(invalidOff, '$root'), ...lineOf('none') } }), default: 'false' }] }
-  // the old layers were `{ base: { border: { width: 1, color: c('input') } } }` in new-york: v.border is c('input') there
 
   const kids = toggle('disabled', 'Disabled', DISABLED, {}, ['addon', 'iconaddon', 'input', 'action'])
   // the group's own fill rides on the input's action (every look has an input), so the setting has the same four actions as New York's
@@ -144,11 +147,11 @@ export function inputGroupKit(style: StyleName): BlockDef {
 
   return {
     id: 'shadcn.input-group',
-    version: 2,
+    version: 3,
     name: 'Input group',
     category: 'forms',
     guide:
-      `An input with an addon, as shadcn draws them, in a form. Looks: start (text then input), end (input then button), icon, block-start and block-end (text over or under the input), textarea. Settings: placeholder, required, posts, addon text, button label, disabled, invalid (they draw the look only). ${v.focus ? 'The group takes its ring while anything in it has focus' : 'No focus ring on the group (core cannot style a parent by its child)'} and a click on the addon does not focus the input. The button submits the form.`,
+      `An input with an addon, as shadcn draws them, in a form. Looks: start (text then input), end (input then button), icon, block-start and block-end (text over or under the input), textarea. Settings: placeholder, required, posts, addon text, button label, disabled, invalid (they draw the look only). The group takes its ring while anything in it has focus and a click on the addon does not focus the input. The button submits the form.`,
     looks: [
       { id: 'start', name: 'Text at the start', tree: row([addon(), input([ipy, ipx, ipy, near], 'example.com')]) },
       { id: 'end', name: 'Button at the end', tree: row([input([ipy, near, ipy, ipx], 'Search...'), action()]) },

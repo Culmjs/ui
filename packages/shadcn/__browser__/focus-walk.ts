@@ -23,7 +23,6 @@ const KEPT: [RegExp, string][] = [
   [/ shadcn\.(?!(login|signup)-04 .* a "")(breadcrumb|marker|login-0\d|signup-0\d) .* a "(?!Login with|Continue with|Sign up with)/, 'shadcn draws the browser outline on a plain link'],
   [/^rhea shadcn\.accordion /, 'shadcn draws nothing: kept, a deliberate difference'],
   [/^(nova|rhea) .*(invalid=true .*(input|select|textarea)\[|form with-error input\[email\])/, 'the ring of an invalid control is drawn at rest, so focus changes nothing in shadcn: kept, in the ring colour'],
-  [/^new-york shadcn\.input-group (?!.* button)/, 'gap group-focus: New York\'s group draws no ring'],
   [/ shadcn\.menubar .*"(File|Edit|View|Profiles)"/, 'gap menubar-focus-outline: the open fill is no mark to core'],
   [/ shadcn\.slider /, 'gap outline-none: the ring of the browser\'s range thumb cannot be drawn'],
   [/ shadcn\.sonner .*"Undo"/, 'the toast library draws its own ring; no reference page, the kit draws none'],

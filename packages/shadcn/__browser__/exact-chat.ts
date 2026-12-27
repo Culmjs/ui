@@ -214,7 +214,7 @@ export function bubbleSuite(style: StyleName, opts: Opts = {}) {
   const PLAIN: Part[] = [...VARIANTS.map((variant) => ({ set: { variant } })), { set: { align: 'end' } }, { set: { variant: 'outline', align: 'end' } }, { set: { variant: 'ghost', align: 'end' } }]
   for (const [i, name] of [...VARIANTS.map((v) => `${v}, align start`), 'default, align end', 'outline, align end', 'ghost, align end'].entries())
     test(`${style} shadcn.bubble ${name} matches shadcn in every cell`, { timeout: 180_000 }, () => run('bubble', PLAIN, nth(i + 1), ['rest'], name))
-  // bubble-link.html: 1 to 7 the variants as a link at align start, 8 default at align end. The browser's focus outline is taken off both pages (SOURCE.md, Gaps: outline-none).
+  // bubble-link.html: 1 to 7 the variants as a link at align start, 8 default at align end. No outline is removed from either page (SOURCE.md, Gaps: outline-none).
   const LINKS: Part[] = [...VARIANTS.map((variant) => ({ look: 'link', set: { variant } })), { look: 'link', set: { align: 'end' } }]
   for (const [i, name] of [...VARIANTS.map((v) => `${v}, align start`), 'default, align end'].entries())
     test(`${style} shadcn.bubble link ${name} matches shadcn at rest, hover and focus-visible`, { timeout: 240_000 }, () => run('bubble-link', LINKS, `main > div > :nth-child(${i + 1}) a`, ['rest', 'hover', 'focus-visible'], `link ${name}`, true))

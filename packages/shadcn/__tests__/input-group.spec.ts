@@ -4,7 +4,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAs
 import type { Node } from '@culmjs/core'
 import { createSurface } from '@culmjs/surface'
 import ui from '../src/index.ts'
-import { c, TRANSPARENT } from '../src/palette.ts'
+import { c, RING_ELSEWHERE, TRANSPARENT } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -34,10 +34,12 @@ const siteWith = (n: Node, centre = false) => {
 }
 const kid = (n: Node, part: string): Node => n.children!.find((k) => k.id.endsWith(part))!
 
-test('the group is a row of at least 36 px: border-input, rounded-md, shadow-xs, with the dark fill on the group and none on the children', () => {
+test('the group is a row of at least 36 px: border-input, rounded-md, shadow-xs, ringed while anything in it has focus, with the dark fill on the group and none on the children', () => {
   const n = inserted('start')
   assert.equal(n.kind, 'row')
-  assert.deepEqual(n.style!.base, { width: 'fill', minHeight: { n: 36, unit: 'px' }, gap: 0, align: 'center', border: { width: 1, color: c('input') }, radius: 8, shadow: { style: 'shadcn-shadow-xs' } })
+  assert.deepEqual(n.style!.base, { width: 'fill', minHeight: { n: 36, unit: 'px' }, gap: 0, align: 'center', border: { width: 1, color: c('input') }, radius: 8, shadow: { style: 'shadcn-shadow-xs' }, transition: { what: 'all', ms: 150, ease: 'smooth' } })
+  // the ring, with shadow-xs kept beside it
+  assert.deepEqual((n.style as { focusWithin?: unknown }).focusWithin, { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }, { style: 'shadcn-shadow-xs' }] })
   assert.deepEqual(n.style!.dark, { bg: c('input-30') })
   assert.equal(kid(n, 'addon').style!.dark, undefined)
   assert.equal(kid(n, 'input').style!.dark, undefined)
@@ -50,7 +52,8 @@ test('start: a muted 14 px medium addon, then an input with pl-2, a clear fill a
   assert.deepEqual([a.size, a.weight, a.color, a.padding], [14, 500, c('muted-foreground'), [6, 0, 6, 12]])
   const i = kid(n, 'input')
   assert.deepEqual([i.style!.base!.padding, i.style!.base!.border, i.style!.base!.radius, i.style!.base!.minHeight, i.style!.base!.bg], [[4, 12, 4, 8], { width: 0, color: c('input') }, 0, { n: 34, unit: 'px' }, TRANSPARENT])
-  assert.equal(i.style!.focus, undefined)
+  // shadcn's `focus-visible:ring-0`: a ring nothing shows (gap focus-mark-on-ancestor)
+  assert.deepEqual(i.style!.focus, RING_ELSEWHERE)
   assert.deepEqual(i.slot, { grow: 1 })
 })
 
@@ -140,8 +143,8 @@ test('tier: surface-safe with the form, field, row, text and button kinds (the i
   assert.ok(!noIcon.surface.apply([{ op: 'insertBlock', tree: { page: 'home' }, parent: 'f1', index: 0, block: 'shadcn.input-group', look: 'icon', id: 'g0' } as never]).ok)
 })
 
-test('the guide is at most 500 characters and says the group has no focus ring and the addon does not focus the input', () => {
+test('the guide is at most 500 characters and says the group takes its ring and the addon does not focus the input', () => {
   const g = registry.blocks().find((b) => b.id === 'shadcn.input-group')!.guide!
   assert.ok(g.length <= 500, String(g.length))
-  assert.ok(/No focus ring/.test(g) && /does not focus the input/.test(g) && !/centreMaxWidth/.test(g))
+  assert.ok(/takes its ring while anything in it has focus/.test(g) && /does not focus the input/.test(g) && !/centreMaxWidth/.test(g))
 })

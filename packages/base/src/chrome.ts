@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { constants, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 // A minimal Chrome DevTools Protocol client over Node's global WebSocket. @culmjs/tools does not export its driver.
@@ -40,7 +40,10 @@ export async function retryUntil<T>(fn: () => Promise<T>, until: number, pause =
   }
 }
 
-export async function openPage(url: string, width: number, height: number): Promise<Page> {
+// A signal ends node without its 'exit' handlers: exit by hand, so each launch's handler stops its Chrome.
+for (const s of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const) process.once(s, () => process.exit(128 + constants.signals[s]))
+
+export async function openPage(url: string, width: number, height: number, portWait = 30_000): Promise<Page> {
   const exe = CHROMES.find(existsSync)
   if (!exe) throw new Error('No Chrome found: set CULM_CHROME to a Chrome or Chromium executable')
   // Under heavy load Chrome sometimes never writes DevToolsActivePort, and a longer wait does not cure it: a second launch, in a fresh profile, does.
@@ -51,13 +54,17 @@ export async function openPage(url: string, width: number, height: number): Prom
       ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', ...(process.env.CULM_CHROME_ARGS?.split(' ').filter(Boolean) ?? []), '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank'],
       { stdio: 'ignore' },
     )
+    // SIGKILL: a Chrome hung at start outlives SIGTERM, and a headless one on a temp profile has nothing to save.
+    const kill = () => proc.kill('SIGKILL')
+    process.once('exit', kill)
     const close = async () => {
-      proc.kill()
+      process.off('exit', kill)
+      if (kill()) await new Promise((r) => proc.once('exit', r))
       await rm(dir, { recursive: true, force: true, maxRetries: 3 })
     }
     // Chrome writes the port it picked to <profile>/DevToolsActivePort.
     let port = ''
-    for (let i = 0; i < 300 && !port; i++) {
+    for (let i = 0; i < portWait / 100 && !port; i++) {
       port = (await readFile(join(dir, 'DevToolsActivePort'), 'utf8').catch(() => '')).split('\n')[0]
       if (!port) await new Promise((r) => setTimeout(r, 100))
     }
@@ -69,7 +76,7 @@ export async function openPage(url: string, width: number, height: number): Prom
     ;({ port, close } = await launch())
   }
   try {
-    if (!port) throw new Error('Chrome did not open a DevTools port in 30 s')
+    if (!port) throw new Error(`Chrome did not open a DevTools port in ${portWait / 1000} s`)
     // Under load Chrome has opened its DevTools port but does not answer within undici's 10 s connect timeout: ask again, for up to 60 s in all (the last error is thrown as it is).
     const until = Date.now() + 60_000
     const target = await retryUntil(async () => {

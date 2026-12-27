@@ -16,7 +16,7 @@ const WHOLE = 'main > div > div:nth-child(1), main form > div'
 const ERROR = 'main > div > div > div[role=alert], main form > div > p'
 const CONTROL = 'main > div > div > input, main form input[name=email]'
 const ALL: State[] = ['rest', 'hover', 'focus-visible']
-// Test setup, as for the field (exact-field.spec.ts): the browser outline and the caret removed; a blank placeholder so the control draws only its box.
+// Test setup, as for the field (exact-field.spec.ts): the caret removed; a blank placeholder so the control draws only its box.
 
 let reference: string
 before(async () => {

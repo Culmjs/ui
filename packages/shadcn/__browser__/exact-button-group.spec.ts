@@ -55,7 +55,7 @@ before(() => {
   page = culmPage()
 })
 
-// The whole group at rest, in the ring-less gate (the browser's focus outline taken off on both pages, as the button's cells are).
+// The whole group at rest.
 for (const [i, c] of COMPOSITIONS.entries()) {
   test(`shadcn.button-group ${c.name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
     const cells = await gate({ reference: withCss(reference), culm: page, selector: nth(i + 1), states: ['rest'] })

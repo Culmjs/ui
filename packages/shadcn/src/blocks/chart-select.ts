@@ -1,11 +1,11 @@
 import type { Node } from '@culmjs/core'
-import { c } from '../palette.ts'
+import { c, RING_ELSEWHERE, TRANSPARENT } from '../palette.ts'
 import { menuValues } from '../styles/dropdown-menu.ts'
 import { CHART, iconNode, px, text } from './chart-parts.ts'
 import { menuItemParts } from './menu-item.ts'
 import { anchoredPlace, shadowOf, type Decl } from './popup.ts'
 
-// The Select of the area and pie demos (ui/select.tsx at c666d3cf, `SelectTrigger`: `flex items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-xs dark:bg-input/30`, a chevron at 16 px and 50%): the kit has no select, so it is drawn from what it has (gap chart-interactive-select). The trigger is a row with the chosen item's words (one of them shown by the card's state, `when`); over it lies a button, drawn at no opacity (its text is only its name: a transparent text is a 1:1 finding no allow covers), whose focus ring is the row's (`focusWithin`), named for what it chooses, that opens a popover of buttons, one for each item, that set the state (core's anchored popover: Escape and a click outside close it, the arrow keys move). Radix's Select is a listbox with a typeahead and the chosen item announced; this is a menu of buttons and the chosen one is marked by its check only.
+// The Select of the area and pie demos (ui/select.tsx at c666d3cf, `SelectTrigger`: `flex items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-xs dark:bg-input/30`, a chevron at 16 px and 50%): the kit has no select, so it is drawn from what it has (gap chart-interactive-select). The trigger is a row with the chosen item's words (one of them shown by the card's state, `when`); over it lies a button with no words of its own, drawn at no opacity until it has keyboard focus, whose focus ring is the row's (`focusWithin`), named for what it chooses, that opens a popover of buttons, one for each item, that set the state (core's anchored popover: Escape and a click outside close it, the arrow keys move). Radix's Select is a listbox with a typeahead and the chosen item announced; this is a menu of buttons and the chosen one is marked by its check only.
 
 export type SelectItem = { value: string; label: string; swatch?: number }
 const ring = { x: 0, y: 0, blur: 0, spread: 3, color: { style: 'shadcn-ring', alpha: 0.5 } }
@@ -13,7 +13,8 @@ const ring = { x: 0, y: 0, blur: 0, spread: 3, color: { style: 'shadcn-ring', al
 /** `state`: the card's state the items set; `width`: the trigger's; `size`: the words' (14, or 12 where the item holds a swatch); `padLeft`: 12, or 10 (pie: `pl-2.5`). */
 export function chartSelect(o: { /** what it chooses: the button's name */ label: string; state: string; panel: string; width: number; size: 12 | 14; padLeft: number; items: SelectItem[]; selected: string }): { trigger: Node; panel: Node } {
   const v = menuValues['new-york']
-  // the trigger's words are one group for each item, shown while the card's state is that item; over them lies one button (a layer can be opened by one button only) at no opacity: its text is only its name (a transparent text is a 1:1 contrast finding no allow covers; at no opacity check does not read it), and the row draws the focus ring for it (`focusWithin`)
+  // the trigger's words are one group for each item, shown while the card's state is that item; over them lies one button (a layer can be opened by one button only), at no opacity, and the row draws the focus ring for it (`focusWithin`)
+  // forced colours drop that ring and repaint clear text, so the button holds no words (`iconOnly`: the label is its name), only a clear chevron over the row's, and shows itself on keyboard focus: core's outline then has opacity, and nothing changes at rest
   const word = (it: SelectItem, id: string): Node => ({
     id,
     kind: 'row',
@@ -36,7 +37,9 @@ export function chartSelect(o: { /** what it chooses: the button's name */ label
     children: [
       { id: 'selectv', kind: 'row', name: 'Value', slot: {}, style: { phone: { direction: 'row' }, base: { direction: 'row', align: 'center' } }, children: o.items.map((it, i) => word(it, `sv${i}`)) },
       (() => { const ic = iconNode('selectc', 'chevron-down', 16, c('muted-foreground')); return { ...ic, style: { base: { ...(ic.style!.base as object), opacity: 0.5 } } } as Node })(),
-      { id: 'selectb', kind: 'button', name: o.label, slot: {}, props: { label: o.label, command: 'toggle-popover', opens: o.panel }, style: { base: { position: 'absolute', inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) }, radius: 10, opacity: 0 }, focus: { outline: 'none', shadow: [ring] } } },
+      // shortcut: a ring nothing shows, so core lets the outline go while the row draws the real one (gap focus-mark-on-ancestor); drop it when core counts an ancestor's focusWithin ring
+      // padding 11 puts the 16 px chevron on the row's (its 12 px padding, inside the 1 px border)
+      { id: 'selectb', kind: 'button', name: o.label, slot: {}, props: { label: o.label, command: 'toggle-popover', opens: o.panel, icon: 'chevron-down', iconOnly: true }, style: { base: { position: 'absolute', inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) }, radius: 10, opacity: 0, color: TRANSPARENT, justify: 'end', padding: [0, 11, 0, 0], iconSize: 16 }, focus: { ...RING_ELSEWHERE, opacity: 1 } } },
     ],
   }
   const body = { size: 14, lineHeight: 20 / 14 }
