@@ -12,6 +12,5 @@ radioSuite('new-york', {
   todos: [
     'gap radio-dot-snap: shadcn\'s dot is an svg circle of 7.33 px, anti-aliased; core draws it as a css box whose size Chrome snaps to whole pixels (about 8 px, anti-aliased by its radius, against the svg disc\'s 7.2): the ring of the dot differs (34 to 37 px over)',
     'gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest',
-    'gap outline-none: the focus layer writes no outline decl (the decl exists: gap outline-none, corrected); the browser outline is removed from both pages in the spec',
   ],
 })

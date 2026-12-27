@@ -50,8 +50,7 @@ function culmPage(linked = true): string {
   return compiled.html
 }
 
-// The browser draws its own focus outline on :focus-visible (an <a>'s auto outline; core's 2px brand outline on a <button>), and the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) to turn it off.
-// So the cells are measured on a page where a test stylesheet removes it: the ring, border and shadow, which the block does set, are what is compared.
+// The focus cells are measured as rendered: the kit's button draws shadcn's ring and no outline.
 
 const fails = (cells: Cell[]) => cells.filter((c) => c.over > MAX_OVER).map((c) => `${c.width}px ${c.scheme} ${c.state}: ${c.over} px over`)
 
@@ -67,8 +66,7 @@ for (const [i, variant] of VARIANTS.entries()) {
     assert.equal(cells.length, 12)
     assert.deepEqual(fails(cells.filter((c) => !GAP(variant, c))), [])
   })
-  // the focus cells on a page where a test stylesheet removes the browser's own outline (gap outline-none)
-  test(`shadcn.button ${variant} focus ring and border match shadcn with the browser outline removed`, { timeout: 180_000 }, async () => {
+  test(`shadcn.button ${variant} focus ring and border match shadcn`, { timeout: 180_000 }, async () => {
     const cells = await gate({ reference, culm: culmPage(), selector: nth(i + 1), states: ['focus-visible'] })
     assert.equal(cells.length, 6)
     assert.deepEqual(fails(cells.filter((c) => !GAP(variant, c))), [])
@@ -77,7 +75,6 @@ for (const [i, variant] of VARIANTS.entries()) {
 
 test.todo('gap dark-after-state: outline and ghost show no hover change in dark (dark:hover:bg-input/50, dark:hover:bg-accent/50)')
 test.todo('gap dark-after-state: destructive in dark keeps the light focus ring (dark:focus-visible:ring-destructive/40)')
-test.todo('gap outline-none: the browser draws its focus outline over the ring on every variant (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected))')
 test.todo('gap has-[>svg]: a button holding an icon and a label keeps px-4, not px-3, and the icon adds its own 0.5em margin to the 8px gap')
 
 for (const [i, size] of SIZES.entries()) {

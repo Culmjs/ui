@@ -50,7 +50,7 @@ for (const [c, name] of [[1, 'closed'], [2, 'open']] as const)
     figures(cells, REST)
   })
 
-// The trigger is shadcn's ghost icon button at size-8: hover and focus-visible are the button's own, measured on the button as the other blocks measure theirs, with the browser's focus outline removed on both pages (gap outline-none, SOURCE.md).
+// The trigger is shadcn's ghost icon button at size-8: hover and focus-visible are the button's own, measured on the button as the other blocks measure theirs.
 // A ghost button in dark has no hover change here (gap dark-after-state), and the chevrons are a shape, which has no hover layer: on a light hover shadcn's turn accent-foreground and ours keep foreground (gap collapsible-chevron-hover).
 // Cells in gate order (width, scheme, state): the gap cells are the dark hovers and the light hovers.
 const GAP = (c: { scheme: string; state: string }) => c.state === 'hover'
@@ -81,5 +81,4 @@ test('a collapsible that shows its content closed is over the gate (sensitivity)
 })
 
 test.todo('gap dark-after-state: the ghost trigger in dark shows no hover change (dark:hover:bg-accent/50), via shadcn.button: 972 px over at 1280, 834 and 390 px')
-test.todo('gap outline-none: the trigger draws the browser\'s focus outline over its ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected)), via shadcn.button; the cells above are measured with the outline removed on both pages')
 test.todo('gap collapsible-chevron-hover: the chevrons are a shape (no hover layer, no currentColor paint): on a light hover the button turns accent-foreground and the chevrons keep foreground: 40 px over at 1280, 834 and 390 px')

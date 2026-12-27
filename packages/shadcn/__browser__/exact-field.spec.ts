@@ -54,7 +54,7 @@ function culmPage(centre = true): string {
   return compiled.html
 }
 
-// The same test setup as exact-input.spec.ts: the browser outline and the caret removed from both pages (outline-none), . The label gap is the style's own (core's `gap` on a field), so the box (label and control) is measured as rendered; the control cells' clip is the control alone.
+// The same test setup as exact-input.spec.ts: the caret removed from both pages. The label gap is the style's own (core's `gap` on a field), so the box (label and control) is measured as rendered; the control cells' clip is the control alone.
 const TEST_CSS = 'input,textarea{caret-color:transparent!important}'
 const pages = () => ({
   reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),
@@ -112,4 +112,3 @@ test('shadcn.field on a site without centreMaxWidth: the control is shadcn\'s 36
 test.todo('note field-parts (not a gap): the Field parts are built as shadcn.field-text, shadcn.field-separator and shadcn.field-layout and gated in exact-field-parts.spec.ts')
 test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable')
-test.todo('gap outline-none: the browser draws its focus outline over the ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected))')

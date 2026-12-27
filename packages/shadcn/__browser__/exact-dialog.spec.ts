@@ -73,31 +73,16 @@ for (const [name, figs] of [['content', ZERO], ['header', ZERO], ['title', ZERO]
     figures(cells, [...figs])
   })
 
-// The close X: rest and hover are exact; focus-visible keeps the browser's outline over the ring (gap outline-none: the button's `focus:outline-hidden` has no equivalent), and is exact with the outline removed on both pages.
-const OUTLINE = (c: { state: string }) => c.state === 'focus-visible'
-test('open dialog: the close X at rest, hover and focus-visible, as rendered (the outline gap)', { timeout: 180_000 }, async (t) => {
+// The close X.
+test('open dialog: the close X is exact at rest, hover and focus-visible', { timeout: 180_000 }, async (t) => {
   const cells = await run(open, page, SEL.close, STATES, { click: OPEN })
-  t.diagnostic(line(cells))
-  pinned(cells, OUTLINE)
-  figures(cells, Array(6).fill(184), OUTLINE)
-  figures(cells, Array(12).fill(0), (c) => !OUTLINE(c))
-})
-test('open dialog: the close X is exact in every cell with the outline removed on both pages', { timeout: 180_000 }, async (t) => {
-  const cells = await run(withCss(open), withCss(page), SEL.close, STATES, { click: OPEN })
   t.diagnostic(line(cells))
   assert.deepEqual(fails(cells), [])
 })
 
-// Closed: the trigger is the outline button. Dark hover is the dark-after-state gap and focus-visible the outline gap (692 px over at the trigger's size); each is exact otherwise.
-test('closed dialog: the trigger as rendered (dark hover and the outline over the ring are the gaps)', { timeout: 180_000 }, async (t) => {
+// Closed: the trigger is the outline button. Dark hover is the dark-after-state gap and each cell is exact otherwise.
+test('closed dialog: the trigger is exact in every cell', { timeout: 180_000 }, async (t) => {
   const cells = await run(closed, page, TRIGGER, STATES)
-  t.diagnostic(line(cells))
-  pinned(cells, OUTLINE)
-  figures(cells, [692, 692, 692, 692, 692, 692], OUTLINE)
-  figures(cells, Array(12).fill(0), (c) => !OUTLINE(c))
-})
-test('closed dialog: with the outline removed on both pages only the dark hover is over', { timeout: 180_000 }, async (t) => {
-  const cells = await run(withCss(closed), withCss(page), TRIGGER, STATES)
   t.diagnostic(line(cells))
   assert.deepEqual(fails(cells), [])
 })
@@ -147,7 +132,6 @@ test('the content is 512 px at most and the header and footer change at 600 px h
   }
 })
 
-test.todo('gap outline-none: the close X of the dialog (`focus:outline-hidden`) and the trigger draw the browser\'s own focus outline over the ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected)): 184 px over at the X and 692 at the trigger; the cells above are measured with the outline removed on both pages')
 test.todo('gap dialog-sm-breakpoint: shadcn\'s content is calc(100% - 2rem) wide to 639 px and sm:max-w-lg (512 px) from 640; its header is centred and its footer stacked (Save first) below 640 px, left aligned and a row from it; core\'s layers end at 600 px (phone) and 1024 px (tablet), so the content is 512 px at most from 545 px: 568 px in shadcn and 512 here at 600 px, 607 and 512 at 639 px, and from 601 to 639 px the header is left aligned and the footer a row; the gate\'s widths 1280, 834 and 390 px are exact')
 test.todo('gap dialog-close-link: Cancel and Save changes have a label setting and no link setting. Core allows a link on a button that closes a dialog since pack 25052801 (the button is written as the link and shuts the dialog on the click), so a link setting can be added; the kit has not. A click outside closes the dialog (`closedBy: any`). Not a pixel gap.')
 test.todo('gap tap-floor: the close X is a 16 px square button (shadcn\'s `[&_svg]:size-4` over no padding), under the 24 px floor of a tap-target allow, so culm check would report it; it does not while the dialog is closed (kit.spec.ts, the overlays page measures the trigger only), and an open dialog is not a page state check reaches')
@@ -164,7 +148,6 @@ const settingsPage = (settings: Record<string, string>): string =>
     Object.assign(block, root)
   })
 const referenceOf = async (file: string) => buildReference(readFileSync(new URL(file, REF), 'utf8'), readFileSync(new URL('theme.css', REF), 'utf8'))
-const FIGS_DISMISS = [516, 516, 516, 516, 1464, 1464]
 const DISMISS = '[data-slot=dialog-footer] > :nth-child(3), dialog > :nth-last-child(2) > :nth-child(3)'
 for (const name of ['content', 'footer', 'cancel', 'save'] as const)
   test(`open dialog with the footer close button: ${name} matches shadcn at rest in every cell`, { timeout: 180_000 }, async (t) => {
@@ -174,15 +157,8 @@ for (const name of ['content', 'footer', 'cancel', 'save'] as const)
     assert.deepEqual(fails(cells), [])
     figures(cells, ZERO)
   })
-test('open dialog with the footer close button: the Close button as rendered (the outline over the ring and the dark hover are the gaps)', { timeout: 180_000 }, async (t) => {
+test('open dialog with the footer close button: the Close button is exact in every cell', { timeout: 180_000 }, async (t) => {
   const cells = await run(await referenceOf('dialog-footer-close-open.html'), settingsPage({ footerClose: 'show' }), DISMISS, STATES, { click: OPEN })
-  t.diagnostic(line(cells))
-  pinned(cells, OUTLINE)
-  figures(cells, FIGS_DISMISS, OUTLINE)
-  figures(cells, Array(12).fill(0), (c) => !OUTLINE(c))
-})
-test('open dialog with the footer close button: the Close button with the outline removed on both pages: only the dark hover is over', { timeout: 180_000 }, async (t) => {
-  const cells = await run(withCss(await referenceOf('dialog-footer-close-open.html')), withCss(settingsPage({ footerClose: 'show' })), DISMISS, STATES, { click: OPEN })
   t.diagnostic(line(cells))
   assert.deepEqual(fails(cells), [])
 })

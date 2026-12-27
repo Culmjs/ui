@@ -57,7 +57,7 @@ function culmPage(): string {
   return compiled.html
 }
 
-// shadcn's input has `outline-none` and a 3 px ring; the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) (SOURCE.md, Gaps: outline-none), so the browser's own focus outline is removed from both pages. The caret is hidden on both, so a blink cannot decide a cell.
+// shadcn's input has `outline-none` and a 3 px ring, and so has the kit's: nothing touches either page's outline. The caret is hidden on both, so a blink cannot decide a cell.
 const TEST_CSS = 'input,textarea{caret-color:transparent!important}'
 const pages = () => ({
   reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),
@@ -127,16 +127,8 @@ test('shadcn.input with a placeholder is over the gate in every cell by the weig
   pinned(cells, EVERY)
 })
 
-// As rendered, the browser outline shows over the ring on focus (outline-none): the light focus cells are over the gate.
-test('shadcn.input as rendered (browser outline kept): the focus ring is over the gate', { timeout: 180_000 }, async (t) => {
-  const cells = await gate({ reference, culm: culmPage(), selector: nth(1), states: ALL })
-  t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
-  assert.ok(cells.filter((c) => c.state === 'focus-visible' && c.scheme === 'light').every((c) => c.over > MAX_OVER))
-})
-
 test.todo('gap dark-after-state: dark:aria-invalid:ring-destructive/40 is the focus ring in dark; core writes the dark layer after the focus layer, so it would show at rest')
 test.todo('gap field-control-weight (input): the control takes its label\'s type (14 px, weight 500, leading-snug 19.25 px; 22 px below 768 px), so the placeholder and typed text are weight 500 for 400 and a line of 19.25 / 22 for 20 / 24, and the number spin buttons scale with that line: the placeholder cells and the hover and focus cells of the number are over the gate')
 test.todo('gap placeholder-colour (date): a date\'s empty text is not a ::placeholder (core refuses the decl on a date), so it draws in the control colour where shadcn\'s is muted: the date cells are over the gate in every cell')
 test.todo('gap color-scheme: `.s-scheme-dark` sets color-scheme: dark, so UA parts (the number spin buttons) are drawn dark where shadcn keeps them light')
 test.todo('gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable')
-test.todo('gap outline-none: the browser draws its focus outline over the ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected))')

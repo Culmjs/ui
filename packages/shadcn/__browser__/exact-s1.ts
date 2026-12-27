@@ -18,7 +18,7 @@ export type S1Cell = {
   selector?: string
   /** default: rest */
   states?: State[]
-  /** remove the browser's focus outline from both pages (gap outline-none): the ring, the border and the fill are what is compared */
+  /** remove the browser's focus outline from both pages (a badge link: each page draws its own): the ring, the border and the fill are what is compared */
   noOutline?: boolean
   /** the column position of the cell; default: its place in the list */
   at?: number

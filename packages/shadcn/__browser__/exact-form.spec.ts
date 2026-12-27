@@ -48,5 +48,4 @@ for (const formLook of ['contact', 'signup']) {
   })
 }
 
-test.todo('gap outline-none: the browser draws its focus outline over the submit\'s ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected))')
 test.todo('note form-layout (not a gap): shadcn\'s form.tsx is react-hook-form\'s context with no markup or class of its own (FormItem is `grid gap-2`); the form\'s 12 px gap and the signup row are the kit\'s own, with no shadcn counterpart to measure')
