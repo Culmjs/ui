@@ -94,8 +94,8 @@ export function itemKit(style: StyleName): ItemKit {
     slot: { grow: 1 },
     style: { base: { gap: 4 } },
     children: [
-      // Nova's and Rhea's ItemTitle is `line-clamp-1`; New York's wraps
-      text('title', 'Title', 'Project update', { size: 14, lineHeight: 1.375, weight: 500, ...(style === 'new-york' ? {} : { clampLines: 1, minWidth: { n: 0, unit: 'px' as const } }) }),
+      // Nova's and Rhea's ItemTitle says `line-clamp-1 flex`: `flex` sets the display, so nothing is clamped and a long title wraps (exact-item's long title)
+      text('title', 'Title', 'Project update', { size: 14, lineHeight: 1.375, weight: 500 }),
       text('description', 'Description', 'A short note about the project, long enough to take a second line on a narrow screen.', { size: 14, lineHeight: v.description.lineHeight, color: c('muted-foreground'), clampLines: 2, minWidth: { n: 0, unit: 'px' }, ...(v.description.balance ? { balance: true } : {}) }),
     ],
   })
@@ -151,7 +151,7 @@ export function itemKit(style: StyleName): ItemKit {
 
   const block: BlockDef = {
     id: 'shadcn.item',
-    version: 4,
+    version: 3,
     name: 'Item',
     category: 'content',
     guide:
