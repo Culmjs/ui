@@ -276,7 +276,7 @@ for (const style of STYLES)
       await withPage(style, block, look, async (page) => {
         for (const [width, size] of [[700, '16px'], [767, '16px'], [768, '14px']] as const) {
           await page.send('Emulation.setDeviceMetricsOverride', { width, height: 600, deviceScaleFactor: 1, mobile: false })
-          await wait(400) // Rhea's text area eases every property, its font size too
+          await settle(page) // Rhea's text area eases every property, its font size too
           assert.equal(await page.eval<string>(`getComputedStyle(document.querySelector('textarea')).fontSize`), size, `at ${width} px`)
         }
       })

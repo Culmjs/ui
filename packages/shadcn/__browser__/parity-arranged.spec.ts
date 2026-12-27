@@ -23,7 +23,7 @@ const PINS: Record<string, number[]> = {
   plan: [283, 283, 283, 282, 282, 282], // `tabular-nums` on the description (gap tabular-nums)
   terminal: [0, 0, 16, 0, 0, 16], // with the reference's code not wrapped (gap code-block-wrap); the 16 px at 390 is not isolated
   'stack-trace': [401, 401, 231, 398, 398, 228], // the title cut at a word (gap ai-ellipsis)
-  'test-results': [351, 351, 441, 351, 351, 444], // with the reference's code not wrapped; split text and filled icons (gaps ai-split-text, ai-icon-set)
+  'test-results': [351, 351, 441, 351, 351, 444], // with the reference's code not wrapped (gap code-block-wrap); what stays is not isolated here
   subagent: [260, 260, 542, 264, 264, 549], // split text (gap ai-split-text); at 390 also the title's ellipsis (gap ai-ellipsis)
 }
 // the capture's name, and the docs frames it is drawn in: the demo's own cell and the element page's
@@ -95,7 +95,7 @@ test("gap code-block-wrap: with classic scrollbars the kit's code boxes show a h
       }
     }
     // [shadcn's, the kit's]
-    assert.deepEqual(got, { 'test-results 1280': [[], [11]], 'test-results 390': [[], [11]], 'terminal 1280': [[], []], 'terminal 390': [[], [11]] }, 'if the kit shows no bar now, close the gap')
+    assert.deepEqual(got, { 'test-results 1280': [[], [11]], 'test-results 390': [[], [11]], 'terminal 1280': [[], []], 'terminal 390': [[], [11]] }, `the bars drawn are now ${JSON.stringify(got)}: if the kit shows none, close the gap`)
   } finally {
     delete process.env.CULM_CHROME_ARGS
     await page?.close()
