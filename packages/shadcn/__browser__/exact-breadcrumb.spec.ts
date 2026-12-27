@@ -5,7 +5,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock } fro
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { buildReference, gate, openPage } from '@culmjs/ui-base'
-import { ALL, fails, figures, line, pinned, withCss } from './pins.ts'
+import { ALL, fails, figures, line, pinned, LINK_CSS, withCss } from './pins.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -66,13 +66,13 @@ for (const [i, c] of COMPOSITIONS.entries()) {
 // A link hovered turns foreground (`hover:text-foreground`); focus-visible shows nothing of its own, so with the browser's focus outline removed on both pages the cell is the link as it was.
 for (const [c, li] of LINKS)
   test(`shadcn.breadcrumb ${COMPOSITIONS[c - 1].name}, link in item ${li} matches shadcn on hover and focus-visible in every cell`, { timeout: 180_000 }, async (t) => {
-    const cells = await gate({ reference: withCss(reference), culm: withCss(page), selector: linkOf(c, li), states: ['hover', 'focus-visible'] })
+    const cells = await gate({ reference: withCss(reference, LINK_CSS), culm: withCss(page, LINK_CSS), selector: linkOf(c, li), states: ['hover', 'focus-visible'] })
     assert.equal(cells.length, 12)
     t.diagnostic(line(cells))
     assert.deepEqual(fails(cells), [])
   })
 
-// shadcn's link has no `outline-none`: it keeps the browser's focus outline, in the colour of the base rule `* { outline-ring/50 }`. Culm's <a> draws the browser's default colour and the focus layer writes no `outline` decl (the decl exists: gap outline-none, corrected) (gap
+// shadcn's link has no `outline-none`: it keeps the browser's focus outline, in the colour of the base rule `* { outline-ring/50 }`. Culm's <a> draws the browser's default colour (gap
 // breadcrumb-focus-outline, the marker's and the badge's again). Measured with the outline kept on both pages, light then dark, the same at 1280, 834 and 390 px; each link, both looks. Pinned both ways.
 const OUTLINE: Record<string, number[]> = {
   '1.1': [256, 392, 256, 392, 256, 392],

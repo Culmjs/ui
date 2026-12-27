@@ -11,7 +11,9 @@ export const pinned = (cells: Cell[], gap: (c: Cell) => boolean) => {
 }
 export const NONE = () => false
 export const ALL = () => true
-/** The browser's focus outline and the caret removed (outline-none), so the ring is what is compared. */
+/** For a link: shadcn draws the browser's outline there too, each page in its own colour (gap breadcrumb-focus-outline), so it is taken off both to compare what is under it. */
+export const LINK_CSS = '*:focus-visible{outline:none!important}'
+/** The caret removed, so a blink cannot decide a cell. */
 export const TEST_CSS = 'input,textarea{caret-color:transparent!important}'
 export const withCss = (html: string, css = TEST_CSS) => html.replace('</head>', `<style>${css}</style></head>`)
 export const line = (cells: Cell[]) => cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', ')
