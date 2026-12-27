@@ -326,6 +326,39 @@ export function sidebarBehaviour(style: StyleName) {
       })
     })
 
+  // Named difference (sidebar-chevron-turn): in Nova and Rhea shadcn's chevrons of sidebar-11's folders and sidebar-10's workspaces never turn; the kit's do.
+  test(`${style} gap sidebar-chevron-turn: the kit turns an open folder's and workspace's chevron, shadcn's Base page does not`, { timeout: 180_000, skip: style === 'new-york' && 'new-york turns them on both sides' }, async () => {
+    const turned = (root: string) => `[...document.querySelector('${root}').querySelectorAll('*')].filter((e) => { const s = getComputedStyle(e); return s.rotate === '90deg' || s.transform.startsWith('matrix(0, 1, -1, 0') || s.transform.startsWith('matrix(6.12') }).length`
+    const REF = '[data-slot=sidebar]'
+    await withPage(await refPage('sidebar-11'), 1280, async (p) => {
+      await wait(500)
+      assert.ok(await p.eval<number>(`document.querySelectorAll('[data-slot=collapsible][data-open]').length`) >= 2, 'folders are open')
+      assert.equal(await p.eval(turned(REF)), 0, "shadcn's open folders keep their chevrons")
+      // the rule is in the page: with New York's attribute it turns
+      await p.eval(`document.querySelector('[data-slot=collapsible][data-open]').setAttribute('data-state', 'open')`)
+      await wait(500)
+      assert.equal(await p.eval(turned(REF)), 1)
+    })
+    await withPage(await refPage('sidebar-10'), 1280, async (p) => {
+      await p.eval(`(() => { const c = document.querySelector('[data-slot=collapsible]'); c.removeAttribute('data-closed'); c.setAttribute('data-open', ''); const b = c.querySelector('[data-sidebar=menu-action]'); b.setAttribute('aria-expanded', 'true'); b.setAttribute('data-panel-open', '') })()`)
+      await wait(500)
+      assert.equal(await p.eval(turned(REF)), 0, "shadcn's open workspace keeps its chevron")
+      await p.eval(`document.querySelector('[data-slot=collapsible] [data-sidebar=menu-action]').setAttribute('data-open', '')`)
+      await wait(500)
+      assert.equal(await p.eval(turned(REF)), 1)
+    })
+    await withPage(html('shadcn.sidebar-11'), 1280, async (p) => {
+      await wait(500)
+      assert.ok(await p.eval<number>(turned('aside')) >= 2, 'the kit turns its open folders')
+    })
+    await withPage(html('shadcn.sidebar-10'), 1280, async (p) => {
+      const before = await p.eval<number>(turned('aside'))
+      await p.eval(`document.querySelector('aside button[data-s-on^="click:toggle:"]').click()`)
+      await wait(600)
+      assert.equal(await p.eval(turned('aside')), before + 1, 'the kit turns an open workspace')
+    })
+  })
+
   test(`${style} gap sidebar-switch-track-dark: the dark unchecked track of 09's switch is lighter than shadcn's input/80 (new-york, nova)`, { timeout: 120_000, skip: style === 'rhea' && 'rhea has no dark track class' }, async () => {
     const alpha = async (page: string, sel: string) => {
       let a = 0
