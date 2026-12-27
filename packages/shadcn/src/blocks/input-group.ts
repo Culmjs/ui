@@ -1,5 +1,5 @@
 import type { BlockDef, Color, Node } from '@culmjs/core'
-import { c, DESTRUCTIVE_TINT, TRANSPARENT } from '../palette.ts'
+import { c, DESTRUCTIVE_TINT, TRANSPARENT, RING_ELSEWHERE } from '../palette.ts'
 import { inputGroupValues } from '../styles/input-group.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
@@ -71,7 +71,7 @@ export function inputGroupKit(style: StyleName): BlockDef {
     slot: { grow: 1 },
     props: { name: 'name', placeholder },
     // `text-base md:text-sm` (14 px from 768 px up, the md layer is 16) and `placeholder:text-muted-foreground`
-    style: { base: { minHeight: px(tight && !column ? v.height : v.height - 2), ...(tight && !column ? lap : {}), ...(column || tight ? { lineHeight: 1 } : {}), input: { size: 14 }, placeholder: c('muted-foreground'), padding, border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT }, md: { input: { size: 16 } } },
+    style: { base: { minHeight: px(tight && !column ? v.height : v.height - 2), ...(tight && !column ? lap : {}), ...(column || tight ? { lineHeight: 1 } : {}), input: { size: 14 }, placeholder: c('muted-foreground'), padding, border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT }, md: { input: { size: 16 } }, ...(v.focus ? { focus: RING_ELSEWHERE } : {}) },
   })
 
   // InputGroupTextarea: the textarea's string with flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none: min-h-16, px-3 py-3, no border or radius; core's textarea has three rows (SOURCE.md, Gaps: textarea-rows)
@@ -81,7 +81,7 @@ export function inputGroupKit(style: StyleName): BlockDef {
     name: 'Textarea',
     slot: { grow: 1 },
     props: { name: 'message', placeholder: 'Message' },
-    style: { base: { minHeight: px(64), lineHeight: 24 / 16, input: { size: 14 }, placeholder: c('muted-foreground'), padding: [v.textarea.py, v.textarea.px, v.textarea.py, v.textarea.px], border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT }, md: { input: { size: 16 } } },
+    style: { base: { minHeight: px(64), lineHeight: 24 / 16, input: { size: 14 }, placeholder: c('muted-foreground'), padding: [v.textarea.py, v.textarea.px, v.textarea.py, v.textarea.px], border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT }, md: { input: { size: 16 } }, ...(v.focus ? { focus: RING_ELSEWHERE } : {}) },
   })
 
   // InputGroupButton: variant ghost, h-6 gap-1 px-2 rounded-[calc(var(--radius)-5px)] text-sm, and the default size's py-2 (new-york; nova and rhea have none); the addon's pr-3 and has-[>button]:mr-[-0.45rem] leave it 4.8 px from the edge (nova and rhea: pr-2 and -0.3rem, 3.2 px)
@@ -120,6 +120,10 @@ export function inputGroupKit(style: StyleName): BlockDef {
     base: { border: { width: 1, color: v.border } },
     ...(v.focus ? { focusWithin: { borderColor: c('ring'), shadow: [ring(v.focus.ring)] } } : {}),
   }
+  // the group's ring at rest (nova, rhea) does not change on focus, as in shadcn: the input of an invalid group keeps the browser's line, in the ring's colour
+  const groupInvalid = toggle('invalid', 'Invalid', invalidOn, invalidOff)
+  const lineOf = (outline: unknown) => (v.focus && v.invalidRing ? paths({ focus: { outline } } as Layers, 'input') : {})
+  const invalid: typeof groupInvalid = { ...groupInvalid, actions: [{ do: 'choose', options: chooseOf({ true: { ...paths(invalidOn, '$root'), ...lineOf({ color: c('ring') }) }, false: { ...paths(invalidOff, '$root'), ...lineOf('none') } }), default: 'false' }] }
   // the old layers were `{ base: { border: { width: 1, color: c('input') } } }` in new-york: v.border is c('input') there
 
   const kids = toggle('disabled', 'Disabled', DISABLED, {}, ['addon', 'iconaddon', 'input', 'action'])
@@ -161,7 +165,7 @@ export function inputGroupKit(style: StyleName): BlockDef {
       { key: 'addon', label: 'Addon text', type: 'text', actions: [{ do: 'set', path: 'addon.props.runs' }] },
       { key: 'action', label: 'Button label', type: 'text', actions: [{ do: 'set', path: 'action.props.label' }] },
       disabled,
-      toggle('invalid', 'Invalid', invalidOn, invalidOff),
+      invalid,
     ],
   }
 }

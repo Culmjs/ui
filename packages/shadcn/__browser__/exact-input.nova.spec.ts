@@ -16,6 +16,5 @@ inputSuite('nova', {
     "gap date-height (input, 390 px): the date control is 34 px (a 22 px line, its 2 px of inner padding, 4 + 4 of padding and the border) where shadcn's fixed `h-8` is 32 and clips it; core refuses `input.height` on a text control: every date cell at 390 px is a size mismatch (16,284 px)",
     "gap color-scheme: `.s-scheme-dark` sets color-scheme: dark, so UA parts (the number spin buttons) are drawn dark where shadcn keeps them light",
     "gap disabled-attribute: core has no disabled prop on a field; the disabled setting draws the 50% opacity and the control stays editable and focusable",
-    "gap outline-none: the browser draws its focus outline over the ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected))",
   ],
 })

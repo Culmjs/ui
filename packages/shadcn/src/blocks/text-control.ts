@@ -42,7 +42,7 @@ export function controlKit(style: StyleName): ControlKit {
       transition: { what: v.transition.what, ms: v.transition.ms, ease: 'smooth' },
     },
     md: { input: { size: 16 } },
-    focus: { borderColor: c('ring'), shadow: [ring(v.ring), ...(v.xs ? [xs] : [])] },
+    focus: { borderColor: c('ring'), outline: 'none', shadow: [ring(v.ring), ...(v.xs ? [xs] : [])] },
     ...(v.fill.dark ? { dark: { bg: v.fill.dark } } : {}),
   })
 
@@ -51,7 +51,8 @@ export function controlKit(style: StyleName): ControlKit {
   const invalidRing = [ring(DESTRUCTIVE_TINT[20].light)]
   const invalidLayers: Layers = {
     base: { border: { width: 1, color: c('destructive') }, ...(v.invalidRing === 'rest' ? { shadow: invalidRing } : {}) },
-    focus: { borderColor: c('destructive'), shadow: [ring(DESTRUCTIVE_TINT[20].light), ...(v.xs ? [xs] : [])] },
+    // Where the ring is drawn at rest (nova, rhea), focus changes nothing, as in shadcn: the field keeps the browser's line there, in the ring's colour, so keyboard focus still shows.
+    focus: { borderColor: c('destructive'), outline: v.invalidRing === 'rest' ? { color: c('ring') } : 'none', shadow: [ring(DESTRUCTIVE_TINT[20].light), ...(v.xs ? [xs] : [])] },
     ...(v.invalidDark ? { dark: { borderColor: DESTRUCTIVE_50_DARK, shadow: [ring(DESTRUCTIVE_TINT[40].dark)] } } : {}),
   }
   /** What `invalid: false` writes back: the border and the ring that `invalid: true` replaced. */

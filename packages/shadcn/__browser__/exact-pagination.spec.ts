@@ -5,7 +5,7 @@ import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/cor
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { buildReference, gate, openPage } from '@culmjs/ui-base'
-import { ALL, fails, figures, line, pinned, withCss } from './pins.ts'
+import { fails, figures, line, pinned, withCss } from './pins.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -87,20 +87,12 @@ for (const it of ITEMS)
     figures(cells, it.rest, (c) => !it.gap(c))
   })
 
-// shadcn's link has `outline-none`; Culm's <a> draws the browser's own focus outline over the ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected)), so the focus-visible cells with the outline kept are over the gate. Measured
-// for each item, the same in light and dark: pinned both ways.
-const OUTLINE: { name: string; select: string; over: number[] }[] = [
-  { name: 'Previous', select: link(1, 1), over: [856, 854, 856, 854, 488, 486] },
-  { name: 'Next', select: link(1, 6), over: [700, 698, 700, 698, 488, 486] },
-  { name: 'number 1 (ghost)', select: link(1, 2), over: [464, 462, 464, 462, 464, 462] },
-  { name: 'number 2 (active, outline)', select: link(1, 3), over: [462, 462, 462, 462, 462, 462] },
-]
-for (const it of OUTLINE)
-  test(`shadcn.pagination ${it.name}, focus-visible with the browser outline kept: the measured gap outline-none`, { timeout: 180_000 }, async (t) => {
-    const cells = await gate({ reference: visibleOnly(reference), culm: visibleOnly(page), selector: it.select, states: ['focus-visible'] })
+// Keyboard focus draws shadcn's ring and no outline: every focus-visible cell is exact.
+for (const [name, select] of [['Previous', link(1, 1)], ['Next', link(1, 6)], ['number 1 (ghost)', link(1, 2)], ['number 2 (active, outline)', link(1, 3)]] as const)
+  test(`shadcn.pagination ${name}, focus-visible matches shadcn`, { timeout: 180_000 }, async (t) => {
+    const cells = await gate({ reference: visibleOnly(reference), culm: visibleOnly(page), selector: select, states: ['focus-visible'] })
     t.diagnostic(line(cells))
-    pinned(cells, ALL)
-    figures(cells, it.over)
+    assert.deepEqual(fails(cells), [])
   })
 
 // `hidden sm:block` hides the word from below 640 px; core's width layers are phone (600 px) and tablet (1024 px): the word is hidden to 600 px and shown above, so 601 to 639 px shows it 39 px early
@@ -130,7 +122,6 @@ test('a pagination whose Previous and Next keep their word button on a phone is 
 })
 
 test.todo('gap dark-after-state: a ghost link of the pagination (Previous, Next, a number) in dark shows no hover change (dark:hover:bg-accent/50) (the active outline link\'s dark hover is exact now): 1,233 to 3,412 px over at 1280 and 834 px (Next 2,550), 1,233 to 1,392 at 390 px, light exact for the numbers; a per-scheme palette fill would need two more slots and the palette is at the cap of 32')
-test.todo('gap outline-none: a pagination link draws the browser\'s own focus outline over its ring (the focus layer writes no outline decl (the decl exists: gap outline-none, corrected)): 462 to 856 px over per item; the cells above are measured with the outline removed on both pages')
 test.todo('gap pagination-sm-breakpoint: shadcn hides the words of Previous and Next below 640 px (hidden sm:block); core\'s layers end at 600 px (phone) and 1024 px (tablet), so 601 to 639 px shows them: Previous is 101 px wide and Next 75 px at 620 px where shadcn\'s are 40 px; the gate\'s widths 1280, 834 and 390 px are exact')
 test.todo('gap pagination-chevron-hover: the chevron of Previous and Next is a shape behind the word (a button\'s icon is 1em, 14 px beside a 14 px word, where shadcn draws 16 px); a shape has no hover layer and no currentColor paint, so on a light hover the word turns accent-foreground and the chevron keeps foreground: 28 px over at 1280 and 834 px (the 390 px icon button, which turns with its button, is exact)')
 test.todo('gap pagination-aria-current: shadcn marks the active link aria-current="page"; a button has no `current` prop (core writes aria-current on a link to the open page of a repeated item only), so the active outline link draws the same pixels and no aria-current')

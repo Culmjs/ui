@@ -149,7 +149,7 @@ export function questionnaireKit(style: StyleName): BlockDef {
           slot: {},
           props: { label: ch.title, icon: 'chevron-right', iconOnly: true }, // iconOnly: the label is a visually hidden span, so culm check reads no transparent text (as shadcn.item's cover)
           on: [{ on: 'click', do: multiple ? { toggle: state } : { set: state, to: ch.value } }],
-          style: { base: { position: 'absolute', z: 10, inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, width: 'fill', height: 'fill', padding: 0, bg: TRANSPARENT, color: TRANSPARENT, radius: v.choice.radius }, focus: { shadow: [ring] } },
+          style: { base: { position: 'absolute', z: 10, inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, width: 'fill', height: 'fill', padding: 0, bg: TRANSPARENT, color: TRANSPARENT, radius: v.choice.radius }, focus: { outline: 'none', shadow: [ring] } },
         },
       ],
     }

@@ -52,7 +52,7 @@ test('the link look holds the content as a button (an <a> with a link to the hom
   assert.equal(link.kind, 'button')
   assert.deepEqual(link.props, { label: 'Hello! How can I help you today?', link: { page: '/' } })
   assert.deepEqual(link.style!.hover, { bg: c('primary-80') })
-  assert.deepEqual(link.style!.focus, { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] })
+  assert.deepEqual(link.style!.focus, { borderColor: c('ring'), outline: 'none', shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] })
   assert.equal(find(inserted('default'), 'content').style!.hover, undefined)
 })
 

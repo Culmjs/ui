@@ -45,7 +45,7 @@ export function bubbleKit(style: StyleName): BubbleKit {
   const t = bubbleValues[style]
   const { styleOf } = buttonKit(style)
   const frame: Decl = { radius: t.radius, padding: [t.padY, 12, t.padY, 12], border: clear }
-  const FOCUS: Layers['focus'] = { borderColor: c('ring'), shadow: [ring(c(t.ring))] }
+  const FOCUS: Layers['focus'] = { borderColor: c('ring'), outline: 'none', shadow: [ring(c(t.ring))] }
 
   // Each variant writes every path it owns; the hover and focus layers exist on the link only (`:is(button,a):hover`, `[button,a]:focus-visible`).
   // `text` colour names: a variant without a text colour takes the page's (a link takes the brand colour unless told: `ink`).

@@ -1,5 +1,5 @@
 import type { BlockDef, Node } from '@culmjs/core'
-import { c, DESTRUCTIVE_TINT, TRANSPARENT } from '../palette.ts'
+import { c, DESTRUCTIVE_TINT, TRANSPARENT, RING_ELSEWHERE } from '../palette.ts'
 import { attachmentValues } from '../styles/attachment.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
@@ -125,7 +125,7 @@ export function attachmentKit(style: StyleName): AttachmentKit {
     children: [action('a1', 'Copy link', 'copy', true), action('a2', 'Remove', 'close')],
   })
   // AttachmentTrigger: a transparent link over the card's padding box (`absolute inset-0`, its label its accessible name: an `iconOnly` icon, drawn transparent, puts the label in a visually hidden span, so culm check reads no text at 1:1). The ring is the card's `focus-within:ring-1 ring-ring/50`, the root's `focusWithin` layer (core 1.18), so it rings when the trigger or an action has focus.
-  // shadcn's trigger is `outline-none`; here it keeps the browser's outline too, because core's check refuses `outline: 'none'` on a node that draws no mark of its own and the mark is the ancestor's (gap attachment-trigger-outline).
+  // shadcn's trigger is `outline-none`, and so is this one (`RING_ELSEWHERE`).
   const trigger = (): Node => ({
     id: 'trigger',
     kind: 'button',
@@ -134,6 +134,7 @@ export function attachmentKit(style: StyleName): AttachmentKit {
     props: { label: 'Open', link: { page: '/' }, icon: 'chevron-right', iconOnly: true },
     style: {
       base: { hidden: true, position: 'absolute', z: 10, inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, radius: v.radius.default - 1, color: TRANSPARENT },
+      focus: RING_ELSEWHERE,
     },
   })
 

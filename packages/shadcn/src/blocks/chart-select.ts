@@ -36,7 +36,7 @@ export function chartSelect(o: { /** what it chooses: the button's name */ label
     children: [
       { id: 'selectv', kind: 'row', name: 'Value', slot: {}, style: { phone: { direction: 'row' }, base: { direction: 'row', align: 'center' } }, children: o.items.map((it, i) => word(it, `sv${i}`)) },
       (() => { const ic = iconNode('selectc', 'chevron-down', 16, c('muted-foreground')); return { ...ic, style: { base: { ...(ic.style!.base as object), opacity: 0.5 } } } as Node })(),
-      { id: 'selectb', kind: 'button', name: o.label, slot: {}, props: { label: o.label, command: 'toggle-popover', opens: o.panel }, style: { base: { position: 'absolute', inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) }, radius: 10, opacity: 0 }, focus: { shadow: [ring] } } },
+      { id: 'selectb', kind: 'button', name: o.label, slot: {}, props: { label: o.label, command: 'toggle-popover', opens: o.panel }, style: { base: { position: 'absolute', inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) }, radius: 10, opacity: 0 }, focus: { outline: 'none', shadow: [ring] } } },
     ],
   }
   const body = { size: 14, lineHeight: 20 / 14 }

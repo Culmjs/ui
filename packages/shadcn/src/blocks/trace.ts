@@ -40,7 +40,7 @@ export function traceParts(style: StyleName) {
     slot: {},
     props: { label, icon: 'chevron-right', iconOnly: true, ...more.props }, // iconOnly: the label is a visually hidden span, so culm check reads no transparent text (as shadcn.item's cover and shadcn.attachment's trigger)
     ...(more.on ? { on: more.on } : {}),
-    style: { base: { position: 'absolute', z: 10, inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, width: 'fill', height: 'fill', padding: 0, bg: '#00000000', color: '#00000000', radius: v.radius }, focus: { shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: v.ring }] } },
+    style: { base: { position: 'absolute', z: 10, inset: { top: px(0), right: px(0), bottom: px(0), left: px(0) }, width: 'fill', height: 'fill', padding: 0, bg: '#00000000', color: '#00000000', radius: v.radius }, focus: { outline: 'none', shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: v.ring }] } },
   })
   // TraceLine: the icon, the title and the description, each a node of its own so a setting reaches it
   type Ids = { line: string; icon: string; title: string; description: string }

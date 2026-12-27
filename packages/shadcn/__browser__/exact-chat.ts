@@ -154,8 +154,8 @@ export function attachmentSuite(style: StyleName, opts: Opts = {}) {
         assert.equal(mine.focused, ref.focused)
       })
 
-  // gap attachment-trigger-outline, shot as rendered: nothing removes the browser's outline on either page (shadcn's trigger is outline-none, ours keeps the outline, see exact-attachment.spec.ts).
-  test(`${style} shadcn.attachment trigger, focus-visible as rendered (gap attachment-trigger-outline)`, { timeout: 240_000 }, async () => {
+  // shot as rendered: nothing removes an outline on either page
+  test(`${style} shadcn.attachment trigger, focus-visible as rendered: the card's ring and no outline`, { timeout: 240_000 }, async () => {
     const items = TRIGGER_CARDS.slice(0, 1)
     const cells = await gate({ reference: refs['attachment-trigger'], culm: page(items.map(([, p]) => p), col(true), true), selector: nth(1) + ' > :last-child', states: ['focus-visible'], pause: 0 })
     assert.equal(cells.length, 6)
@@ -279,9 +279,3 @@ export function messageSuite(style: StyleName, opts: Opts = {}) {
       assert.deepEqual(over(cells, (c) => gap(`footer ${name} hover`, c), `${style} footer ${name} hover`), [])
     })
 }
-
-/** gap attachment-trigger-outline: the trigger's focus-visible cell as rendered, pixels over at 1280, 834, 390 px, light then dark (Rhea's corners are 4 px rounder). */
-const OUTLINE: Record<string, number[]> = { nova: [5193, 7740, 3409, 5064, 1633, 2400], rhea: [5213, 7742, 3429, 5066, 1653, 2402] }
-export const ATTACHMENT_GAP = (style: 'nova' | 'rhea'): Gap => (name, c) =>
-  name === 'trigger outline' ? OUTLINE[style][[1280, 834, 390].indexOf(c.width) * 2 + (c.scheme === 'dark' ? 1 : 0)] : undefined
-export const ATTACHMENT_TODO = `gap attachment-trigger-outline: the trigger keeps the browser's focus outline (core's focusMark refuses outline none on a node that draws no mark of its own); as rendered, trigger focus-visible, pixels over at 1280, 834, 390 px light then dark: nova ${OUTLINE.nova.join(', ')}; rhea ${OUTLINE.rhea.join(', ')}.`

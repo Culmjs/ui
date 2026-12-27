@@ -16,8 +16,8 @@ const REF = new URL('../../base/gate/reference/shadcn-themes/', import.meta.url)
 const registry = createRegistry()
 registry.use(ui)
 
-// shadcn's input has `outline-none` and a 3 px ring; the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) (SOURCE.md, Gaps: outline-none), so the browser's own focus outline is removed from both pages. The caret is hidden on both.
-const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
+// shadcn's input has `outline-none` and a 3 px ring, and so has the kit's. The caret is hidden on both.
+const TEST_CSS = 'input,textarea{caret-color:transparent!important}'
 const withCss = (html: string) => html.replace('</head>', `<style>${TEST_CSS}</style></head>`)
 
 const BUTTONS = ['default', 'secondary']

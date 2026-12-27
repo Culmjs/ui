@@ -1,5 +1,5 @@
 import type { BlockDef, Node } from '@culmjs/core'
-import { c } from '../palette.ts'
+import { c, LINK_OUTLINE } from '../palette.ts'
 import { markerValues } from '../styles/marker.ts'
 import type { StyleName } from '../styles/index.ts'
 
@@ -63,6 +63,7 @@ export function markerKit(style: StyleName): BlockDef {
     style: {
       base: { width: 'fill', minHeight, align: 'center', gap: v.gap, size: v.font, lineHeight: v.line / v.font, color: c('muted-foreground'), underline: true, underlineOffset: v.underlineOffset },
       hover: { color: c('foreground') },
+      focus: { outline: LINK_OUTLINE },
     },
   }
 
