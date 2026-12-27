@@ -33,7 +33,7 @@ export function attachmentGroupKit(style: StyleName): BlockDef {
 
   return {
     id: 'shadcn.attachment-group',
-    version: 3,
+    version: 4,
     name: 'Attachment group',
     category: 'content',
     guide:

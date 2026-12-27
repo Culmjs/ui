@@ -13,7 +13,7 @@ const IDS = ['shadcn.ai.checkpoint', 'shadcn.ai.confirmation', 'shadcn.ai.reason
 test('the AI elements are the composed blocks (the pilot of six and the nine after it)', () => assert.deepEqual([...COMPOSED].sort(), [...IDS].sort()))
 
 for (const style of STYLES) {
-  test(`${style}: the AI blocks' trees and definitions match their recorded digests (version 1 in every style)`, () => {
+  test(`${style}: the AI blocks' trees and definitions match their recorded digests (one version for every style)`, () => {
     assert.deepEqual(Object.keys(COMPOSED_TREES[style]).sort(), [...IDS].sort())
     for (const id of IDS) {
       assert.equal(treeDigest(style, id), COMPOSED_TREES[style][id], `${id} in ${style}: the inserted tree changed: bump its version, add a README Migration line, re-record (style-digests.ts)`)

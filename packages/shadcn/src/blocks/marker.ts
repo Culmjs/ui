@@ -73,7 +73,7 @@ export function markerKit(style: StyleName): BlockDef {
 
   return {
     id: 'shadcn.marker',
-    version: 1,
+    version: 2,
     name: 'Marker',
     category: 'content',
     guide:

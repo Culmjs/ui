@@ -226,7 +226,7 @@ export function attachmentKit(style: StyleName): AttachmentKit {
 
   const block: BlockDef = {
     id: 'shadcn.attachment',
-    version: 4,
+    version: 5,
     name: 'Attachment',
     category: 'content',
     guide:

@@ -138,7 +138,7 @@ export function messageKit(style: StyleName): BlockDef {
 
   const block: BlockDef = {
     id: 'shadcn.message',
-    version: 4,
+    version: 5,
     name: 'Message',
     category: 'content',
     guide:

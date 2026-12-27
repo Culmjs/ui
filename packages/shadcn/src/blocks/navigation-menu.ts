@@ -159,7 +159,7 @@ export function navigationMenuKit(style: StyleName): BlockDef {
   const label = (key: string, name: string, path: string): Setting => ({ key, label: name, type: 'text', actions: [{ do: 'set', path }] })
   return {
     id: 'shadcn.navigation-menu',
-    version: 1,
+    version: 2,
     name: 'Navigation menu',
     category: 'navigation',
     guide:

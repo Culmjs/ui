@@ -124,7 +124,7 @@ export function bubbleKit(style: StyleName): BubbleKit {
   })
   const block: BlockDef = {
     id: 'shadcn.bubble',
-    version: 3,
+    version: 4,
     name: 'Bubble',
     category: 'content',
     guide:

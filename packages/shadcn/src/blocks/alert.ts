@@ -86,7 +86,7 @@ export function alertKit(style: StyleName): BlockDef {
 
   return {
     id: 'shadcn.alert',
-    version: 1,
+    version: 2,
     name: 'Alert',
     category: 'content',
     guide:

@@ -75,7 +75,7 @@ export function tooltipKit(style: StyleName): BlockDef {
   const t = (id: string, label: string, path: string): Setting => ({ key: id, label, type: 'text', actions: [{ do: 'set', path }] })
   return {
     id: 'shadcn.tooltip',
-    version: 1,
+    version: 2,
     name: 'Tooltip',
     category: 'containers',
     guide:
