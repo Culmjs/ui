@@ -94,7 +94,8 @@ export function itemKit(style: StyleName): ItemKit {
     slot: { grow: 1 },
     style: { base: { gap: 4 } },
     children: [
-      text('title', 'Title', 'Project update', { size: 14, lineHeight: 1.375, weight: 500 }),
+      // Nova's and Rhea's ItemTitle is `line-clamp-1`; New York's wraps
+      text('title', 'Title', 'Project update', { size: 14, lineHeight: 1.375, weight: 500, ...(style === 'new-york' ? {} : { clampLines: 1, minWidth: { n: 0, unit: 'px' as const } }) }),
       text('description', 'Description', 'A short note about the project, long enough to take a second line on a narrow screen.', { size: 14, lineHeight: v.description.lineHeight, color: c('muted-foreground'), clampLines: 2, minWidth: { n: 0, unit: 'px' }, ...(v.description.balance ? { balance: true } : {}) }),
     ],
   })
