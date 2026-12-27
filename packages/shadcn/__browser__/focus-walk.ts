@@ -85,7 +85,7 @@ export function focusWalk(style: StyleName) {
     const root = build(c)
     // what a setting hides is not on the page (a `when` shows what a state hides: that stays)
     const prune = (n: Node) => {
-      if (n.children) n.children = n.children.filter((k) => !(k.style?.base?.hidden && !(k.style as { when?: unknown }).when && !JSON.stringify(k).includes('"opens":'))).map((k) => (prune(k), k))
+      if (n.children) n.children = n.children.filter((k) => !(k.style?.base?.hidden && !JSON.stringify(k.style).includes('"hidden":false') && !(k.style as { when?: unknown }).when && !JSON.stringify(k).includes('"opens":'))).map((k) => (prune(k), k))
     }
     prune(root)
     // a focusable node's style, with the rings its ancestors draw for it

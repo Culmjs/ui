@@ -39,7 +39,9 @@ export type Gap = (variant: string, cell: Cell) => Pin
 export type PinTable = Record<string, Partial<Record<State, { light: number; dark: number }>>>
 export const pinsOf = (table: PinTable): Gap => (variant, c) => table[variant]?.[c.state]?.[c.scheme]
 
-// The browser draws its own focus outline on :focus-visible and the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) to turn it off (SOURCE.md, gap outline-none): the focus cells are measured with it removed on both pages.
+// The pages' carets are hidden: the blink must not decide a cell. Outlines are compared as the pages draw them.
+export const noCaret = (html: string) => html.replace('</head>', '<style>*{caret-color:transparent!important}</style></head>')
+// Also no :focus-visible outline on either page, only where one of the two draws its own on purpose (__browser__/focus-walk.ts, KEPT, and tabs: each page draws its own line), so the ring under it is compared.
 export const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}*{caret-color:transparent!important}</style></head>')
 
 async function withPage(html: string, width: number, run: (page: Awaited<ReturnType<typeof openPage>>) => Promise<void>) {
@@ -56,9 +58,8 @@ async function withPage(html: string, width: number, run: (page: Awaited<ReturnT
 
 
 /** `gap`: the cells core cannot draw in this style (each has a `test.todo`, a SOURCE.md bullet and a README mark): they are measured against their pinned count, not dropped. */
-export function buttonSuite(style: StyleName, opts: { gap?: Gap; defaultHeight: number; todos?: string[]; keepOutline?: boolean }) {
-  // New York has no outline decl in its focus layer, so the browser's own shows over the ring and the spec removes it on both pages (gap outline-none); Nova and Rhea write `outline: 'none'`, so their focus cells are measured with the outline kept: a regression to core's 2 px outline is seen
-  const bare = opts.keepOutline ? (h: string) => h : noOutline
+export function buttonSuite(style: StyleName, opts: { gap?: Gap; defaultHeight: number; todos?: string[] }) {
+  const bare = noCaret
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
@@ -320,8 +321,8 @@ export function kbdSuite(style: StyleName, opts: { gap?: Gap; todos?: string[] }
 // ---------- the text controls: input, textarea, native-select, field, label ----------
 type ControlCell = { name: string; n: number; settings: [string, string | boolean][]; states: State[]; box?: boolean }
 const ALL3: State[] = ['rest', 'hover', 'focus-visible']
-// the browser outline and the caret are removed from both pages (outline-none: SOURCE.md, Gaps); the caret blink must not decide a cell
-const CONTROL_CSS = '*:focus-visible{outline:none!important}*{caret-color:transparent!important}'
+// the caret is removed from both pages: its blink must not decide a cell
+const CONTROL_CSS = '*{caret-color:transparent!important}'
 
 /** The shared body of the text-control suites: the cells of the New York page (same order), a form of the kit's blocks with `centreMaxWidth` on (only then do a field's height and padding reach its control: no-centre.spec.ts),
  * and the gate on each cell against the style's reference page. `gap(cell.name, c)` is the pinned count of a gap cell. */
@@ -538,7 +539,7 @@ export function accordionSuite(style: StyleName, opts: { gap?: Gap; todos?: stri
     assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
     return compiled.html
   }
-  // the reference's trigger has `outline-none` and the kit's focus draws no outline of its own where it has a ring: both pages lose the browser's outline (SOURCE.md, Gaps: outline-none)
+  // rhea keeps the browser's outline on its trigger (a deliberate difference) and draws no ring, so its cells compare the box only
   const bare = noOutline
   // the theme defines the animate-accordion-* keyframes (a class with no rule fails the generator), so the static reference would play the open panel's slide at load and the first shot would catch it mid-way: the page is shot at its end state, which the animation ends in
   const still = (html: string) => html.replace('</head>', '<style>[data-slot=accordion-content]{animation:none!important}</style></head>')
@@ -986,8 +987,8 @@ export function inputGroupSuite(style: StyleName, opts: { gap?: NamedGap; todos?
   const BLANK: [string, string][] = [['placeholder', ' ']]
   const mainPage = () => culmPage([group('g1', 'start', BLANK), group('g2', 'end', BLANK), group('g3', 'start', [...BLANK, ['disabled', true]]), group('g4', 'start', [...BLANK, ['invalid', true]])])
   const blocksPage = () => culmPage([group('g1', 'block-start'), group('g2', 'block-end'), group('g3', 'textarea'), group('g4', 'icon')])
-  // the outline and the caret removed from both pages (outline-none); the blocks page also hides the placeholders, so the gate measures the boxes (the font floor and the placeholder colour are the input gaps), and a core textarea has three rows (textarea-rows), so the Culm one is 64 px
-  const CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
+  // the caret removed from both pages; the blocks page also hides the placeholders, so the gate measures the boxes (the font floor and the placeholder colour are the input gaps), and a core textarea has three rows (textarea-rows), so the Culm one is 64 px
+  const CSS = 'input,textarea{caret-color:transparent!important}'
   const BLOCKS_CSS = `${CSS}input::placeholder,textarea::placeholder{color:transparent!important}`
   const withCss = (html: string, css: string) => html.replace('</head>', `<style>${css}</style></head>`)
   const run = (reference: string, culm: string, css: string, selector: string, states: State[], culmCss = '') => gate({ reference: withCss(reference, css), culm: withCss(culm, css + culmCss), selector, states })
@@ -1064,7 +1065,7 @@ export function inputGroupSuite(style: StyleName, opts: { gap?: NamedGap; todos?
 }
 
 // ---------- the form: its submit (button.html's first button) and a failed field with its error (form.html) ----------
-export function formSuite(style: StyleName, opts: { gap?: NamedGap; todos?: string[]; errorGap: number; keepOutline?: boolean } = { errorGap: 12 }) {
+export function formSuite(style: StyleName, opts: { gap?: NamedGap; todos?: string[]; errorGap: number } = { errorGap: 12 }) {
   for (const t of opts.todos ?? []) test.todo(t)
   const registry = createRegistry()
   const plugin = makePlugin(style)
@@ -1080,7 +1081,7 @@ export function formSuite(style: StyleName, opts: { gap?: NamedGap; todos?: stri
   before(async () => {
     ;[button, failed] = await Promise.all([refPage(style, 'button'), refPage(style, 'form')])
   })
-  const bare = opts.keepOutline ? (h: string) => h : noOutline
+  const bare = noCaret
   // The form with the submit alone in it: the fields above the submit are 59.25 px tall (a 19.25 px label, the style's gap and a 36 px control), which puts the submit on a fraction of a pixel and makes its clip a pixel taller than the reference's. The fields are the field block's, measured in the field specs; the layout between them is the form's own (a 12 px gap), which shadcn's form does not have.
   function submitPage(formLook: string): string {
     const site = emptySite('Ada', look)
@@ -1258,7 +1259,7 @@ async function dialogBox(html: string, w: number) {
 
 export function dialogSuite(
   style: StyleName,
-  opts: { gap?: NamedGap; todos?: string[]; width: number; backdrop: string; keepOutline?: boolean },
+  opts: { gap?: NamedGap; todos?: string[]; width: number; backdrop: string },
 ) {
   for (const t of opts.todos ?? []) test.todo(t)
   const registry = createRegistry()
@@ -1299,7 +1300,7 @@ export function dialogSuite(
     username: '[data-slot=field-group] > :nth-child(2), dialog > form > :nth-last-child(1)',
   }
   const REST: State[] = ['rest']
-  const bare = opts.keepOutline ? (h: string) => h : noOutline
+  const bare = noCaret
   const run = (name: string, reference: () => string, culm: string, selector: string, states: State[]) =>
     test(`${style} shadcn.dialog ${name}`, { timeout: 180_000 }, async (t) => {
       const cells = await gate({ reference: bare(reference()), culm: bare(culm), selector, states, click: OPEN })
@@ -1353,7 +1354,7 @@ export function dialogSuite(
 
 export function alertDialogSuite(
   style: StyleName,
-  opts: { gap?: NamedGap; todos?: string[]; width: number; backdrop: string; keepOutline?: boolean },
+  opts: { gap?: NamedGap; todos?: string[]; width: number; backdrop: string },
 ) {
   for (const t of opts.todos ?? []) test.todo(t)
   const registry = createRegistry()
@@ -1388,7 +1389,7 @@ export function alertDialogSuite(
     media: '[data-slot=alert-dialog-media], dialog > :nth-child(1) > :nth-child(1)',
   }
   const REST: State[] = ['rest']
-  const bare = opts.keepOutline ? (h: string) => h : noOutline
+  const bare = noCaret
   let closed: string
   before(async () => {
     closed = await refPage(style, 'alert-dialog')
@@ -1503,7 +1504,7 @@ export function compositionSuite(
     })
     for (const part of c.parts ?? [])
       test(`${style} ${o.block} ${c.name}: ${part.name} matches shadcn on ${part.states.join(', ')}`, { timeout: 240_000 }, async () => {
-        const cells = await gate({ reference: noOutline(only(reference)), culm: noOutline(only(page)), selector: `${nth(i + 1)} ${part.sel}`, referenceSelector: part.ref ? `${nth(i + 1)} ${part.ref}` : undefined, states: part.states, click: c.click, widths: c.widths })
+        const cells = await gate({ reference: noCaret(only(reference)), culm: noCaret(only(page)), selector: `${nth(i + 1)} ${part.sel}`, referenceSelector: part.ref ? `${nth(i + 1)} ${part.ref}` : undefined, states: part.states, click: c.click, widths: c.widths })
         assert.equal(cells.length, 2 * (c.widths ?? [1280, 834, 390]).length * part.states.length)
         assert.deepEqual(fails(cells, (cell) => gap(`${c.name} ${part.name}`, cell), `${style} ${o.block} ${c.name} ${part.name}`), [])
       })

@@ -55,7 +55,7 @@ function culmPage(): string {
 }
 
 // The same test setup as exact-input.spec.ts: the browser outline and the caret removed from both pages (outline-none). A core textarea has `rows="3"`, so at its 24 px line it is 90 px tall under the 64 px minimum where an empty `field-sizing-content` one is 64 (SOURCE.md, Gaps: textarea-rows): the Culm page pins its height to 64 so the cells measure the box, the fill and the ring; the as-rendered test below pins the height gap itself.
-const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
+const TEST_CSS = 'input,textarea{caret-color:transparent!important}'
 const FIT = 'form textarea{height:64px!important}'
 const pages = () => ({
   reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),

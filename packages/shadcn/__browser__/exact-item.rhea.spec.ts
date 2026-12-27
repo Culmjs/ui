@@ -26,11 +26,10 @@ const suite = compositionSuite('rhea', {
 
 // The link form: hover turns the fill ([a]:hover:bg-muted) and focus-visible draws the ring. Core's containers take no link, so the Culm link is laid over the item (the cover): the shot is the cover on the Culm page and the item on the reference.
 const LINK = 'main > div > a, main > div > :nth-child(7) > a'
-const noOutline = (h: string) => h.replace('</head>', '<style>*:focus-visible{outline:none!important}</style></head>')
 // The ring is `focusWithin` on the item, written by the `link` option, as shadcn's is on the item itself: exact. Limit: `:focus-within` also shows on a mouse press on the link, where shadcn's `focus-visible` does not.
 test('rhea: the link form matches shadcn on hover and focus-visible (the ring is focusWithin)', { timeout: 240_000 }, async () => {
   const { reference, page } = suite.pages()
-  const cells = await gate({ reference: noOutline(reference), culm: noOutline(page), selector: LINK, states: ['hover', 'focus-visible'] })
+  const cells = await gate({ reference: reference, culm: page, selector: LINK, states: ['hover', 'focus-visible'] })
   assert.equal(cells.length, 12)
   assert.deepEqual(fails(cells, () => undefined, 'rhea item link'), [])
 })

@@ -4,7 +4,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock } fro
 import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 import { gate, type State } from '@culmjs/ui-base'
-import { fails, noOutline, refPage, type NamedGap } from './exact-style.ts'
+import { fails, noCaret, refPage, type NamedGap } from './exact-style.ts'
 
 // The exact spec of shadcn.sheet in a style: the kit's open sheet against the style's sheet*-open.html (new-york: reference/shadcn/, Radix; nova and rhea: Base UI), on each side. The sheet is flush with the viewport's edges, so the gate clips with its padding stopped at the edge (`edge`), and the slide takes up to 500 ms, so it reads the box 700 ms after the click (`settle`).
 // A part is `reference selector, culm selector` (each page matches only its own). The Culm sheet IS the content: dialog > header, footer, close X (the body is an optional part, absent at first, a form between header and footer when shown).
@@ -49,10 +49,10 @@ const TODOS = (style: StyleName) => [
   "gap rtl (sheet): no direction setting. On a page compiled for a right-to-left language core also moves the border to the facing side, and the right sheet rests at the left edge (`margin-inline-start: auto` and the dialog's inset follow the direction) where shadcn's `right-0` is physical; its slide is not mirrored: a `move` is physical, so the right sheet enters from inside the page (New York x 384 to 0, Nova and Rhea 40 to 0) and the left one does the reverse. Whether shadcn's own RTL example mirrors them was not run. Ask core: mirror `move`'s x with the direction (see task-text-parity.md, the document for core)",
   "gap dialog-form-save (sheet): the footer buttons are commands that close the sheet; Save changes does not submit the form (the dialog's gap dialog-form-save)",
 ]
-export function sheetSuite(style: StyleName, opts: { gap?: NamedGap; todos?: string[]; keepOutline?: boolean } = {}) {
+export function sheetSuite(style: StyleName, opts: { gap?: NamedGap; todos?: string[] } = {}) {
   for (const t of [...TODOS(style), ...(opts.todos ?? [])]) test.todo(t)
   const gap = opts.gap ?? (() => undefined)
-  const bare = opts.keepOutline ? (h: string) => h : noOutline
+  const bare = noCaret
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)

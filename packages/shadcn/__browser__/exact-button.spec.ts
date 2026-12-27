@@ -52,8 +52,6 @@ function culmPage(linked = true): string {
 
 // The browser draws its own focus outline on :focus-visible (an <a>'s auto outline; core's 2px brand outline on a <button>), and the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) to turn it off.
 // So the cells are measured on a page where a test stylesheet removes it: the ring, border and shadow, which the block does set, are what is compared.
-// The outline itself is a gap (SOURCE.md, Gaps: outline-none) and has its todo below.
-const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}</style></head>')
 
 const fails = (cells: Cell[]) => cells.filter((c) => c.over > MAX_OVER).map((c) => `${c.width}px ${c.scheme} ${c.state}: ${c.over} px over`)
 
@@ -71,7 +69,7 @@ for (const [i, variant] of VARIANTS.entries()) {
   })
   // the focus cells on a page where a test stylesheet removes the browser's own outline (gap outline-none)
   test(`shadcn.button ${variant} focus ring and border match shadcn with the browser outline removed`, { timeout: 180_000 }, async () => {
-    const cells = await gate({ reference, culm: noOutline(culmPage()), selector: nth(i + 1), states: ['focus-visible'] })
+    const cells = await gate({ reference, culm: culmPage(), selector: nth(i + 1), states: ['focus-visible'] })
     assert.equal(cells.length, 6)
     assert.deepEqual(fails(cells.filter((c) => !GAP(variant, c))), [])
   })
@@ -129,7 +127,7 @@ test("a linkless button compiles to <button type=button>, takes Tab focus, and m
     assert.equal(await page.eval<boolean>(`document.querySelector(${JSON.stringify(nth(1))}).matches(':focus-visible')`), true)
   })
   const states: State[] = ['rest', 'hover', 'focus-visible']
-  const cells = await gate({ reference: noOutline(culmPage(true)), culm: noOutline(culmPage(false)), selector: nth(1), states })
+  const cells = await gate({ reference: culmPage(true), culm: culmPage(false), selector: nth(1), states })
   assert.deepEqual(fails(cells), [])
 })
 
@@ -179,7 +177,7 @@ test("a hover or a focus is mid-transition at once and settled after the gate's 
   const sel = JSON.stringify(nth(1))
   const probe = `(() => { const b = document.querySelector(${sel}); const cs = getComputedStyle(b); return { running: document.getAnimations().filter((a) => a instanceof CSSTransition && a.playState === 'running' && a.effect.target === b).length, bg: cs.backgroundColor, shadow: cs.boxShadow } })()`
   type Probe = { running: number; bg: string; shadow: string }
-  await withPage(noOutline(culmPage(false)), 1280, async (page) => {
+  await withPage(culmPage(false), 1280, async (page) => {
     const rect = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector(${sel}).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })()`)
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
     const rest = await page.eval<Probe>(probe)

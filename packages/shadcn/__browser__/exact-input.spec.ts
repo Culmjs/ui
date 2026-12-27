@@ -58,7 +58,7 @@ function culmPage(): string {
 }
 
 // shadcn's input has `outline-none` and a 3 px ring; the focus layer writes no outline decl (the decl exists: gap outline-none, corrected) (SOURCE.md, Gaps: outline-none), so the browser's own focus outline is removed from both pages. The caret is hidden on both, so a blink cannot decide a cell.
-const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
+const TEST_CSS = 'input,textarea{caret-color:transparent!important}'
 const pages = () => ({
   reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),
   culm: culmPage().replace('</head>', `<style>${TEST_CSS}</style></head>`),

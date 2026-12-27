@@ -14,8 +14,8 @@ const refDir = (style: StyleName) => new URL(`../../base/gate/reference/${style 
 const refPage = (style: StyleName, name: string) => buildReference(readFileSync(new URL(`${name}.html`, refDir(style)), 'utf8'), readFileSync(new URL('theme.css', refDir(style)), 'utf8'))
 
 export const ALL3: State[] = ['rest', 'hover', 'focus-visible']
-// the browser outline and the caret are removed from both pages (outline-none: SOURCE.md, Gaps); the caret blink must not decide a cell
-export const TICK_CSS = '*:focus-visible{outline:none!important}*{caret-color:transparent!important}'
+// the caret is removed from both pages: its blink must not decide a cell
+export const TICK_CSS = '*{caret-color:transparent!important}'
 
 /** A gap cell is pinned (largest of three runs, see STYLES.md): it fails above `max(MAX_OVER, pin + PIN_SLACK)`; a cell with no pin fails above MAX_OVER. `CULM_PINS=1` prints `PIN <label> <state> <scheme> <width> <over>`. */
 export type TickGap = (cell: string, c: Cell) => number | undefined
@@ -45,7 +45,6 @@ export function tickSuite(
     refCss?: string
     culmCss?: string
     /** leave the kit's own focus outline on the Culm page (the switch's focus edge) */
-    keepOutline?: boolean
     gap?: TickGap
     todos?: string[]
   },
@@ -88,11 +87,10 @@ export function tickSuite(
     assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
     return compiled.html
   }
-  // the switch keeps the kit's own focus outline on the Culm page (its focus edge is an outline): only the reference's is stripped
-  const withCss = (html: string, css = '', keep = false) => html.replace('</head>', `<style>${keep ? TICK_CSS.replace('*:focus-visible{outline:none!important}', '') : TICK_CSS}${css}</style></head>`)
+  const withCss = (html: string, css = '') => html.replace('</head>', `<style>${TICK_CSS}${css}</style></head>`)
   for (const c of o.cells)
     test(`${style} ${o.block} ${c.name} matches shadcn in ${c.states.length === 1 ? 'its rest cell' : 'every cell'}`, { timeout: 300_000 }, async (t) => {
-      const cells = await gate({ reference: withCss(reference, o.refCss), culm: withCss(culmPage(), (o.culmCss ?? '') + (c.culmCss ?? ''), o.keepOutline), selector: `${(c.refSel ?? o.ref)(c.n)}, ${(c.culmSel ?? o.culm)(c.n)}`, states: c.states })
+      const cells = await gate({ reference: withCss(reference, o.refCss), culm: withCss(culmPage(), (o.culmCss ?? '') + (c.culmCss ?? '')), selector: `${(c.refSel ?? o.ref)(c.n)}, ${(c.culmSel ?? o.culm)(c.n)}`, states: c.states })
       assert.equal(cells.length, 6 * c.states.length) // 3 widths x 2 schemes x states
       t.diagnostic(cells.map((x) => `${x.width} ${x.scheme} ${x.state}: ${x.over}`).join(', '))
       assert.deepEqual(fails(cells, (x) => gap(c.name, x), `${style} ${o.block} ${c.name}`), [])
@@ -155,7 +153,6 @@ export const switchSuite = (style: StyleName, o: Opts = {}) =>
     ],
     ref: (n) => `main > div > button:nth-child(${n})`,
     culm: (n) => `main form > label:nth-child(${n + 2}) > input`,
-    keepOutline: style !== 'rhea',
     ...o,
   })
 

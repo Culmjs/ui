@@ -12,7 +12,7 @@ export const pinned = (cells: Cell[], gap: (c: Cell) => boolean) => {
 export const NONE = () => false
 export const ALL = () => true
 /** The browser's focus outline and the caret removed (outline-none), so the ring is what is compared. */
-export const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
+export const TEST_CSS = 'input,textarea{caret-color:transparent!important}'
 export const withCss = (html: string, css = TEST_CSS) => html.replace('</head>', `<style>${css}</style></head>`)
 export const line = (cells: Cell[]) => cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', ')
 /** Each cell's over-count is the recorded figure, within 2% or 2 pixels (the figure is a measurement, not a constant of the page). Cells in gate order: width, then light and dark, then state. */

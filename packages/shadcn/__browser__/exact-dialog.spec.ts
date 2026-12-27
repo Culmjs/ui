@@ -205,7 +205,7 @@ const formPage = (): string => withCss(culmPage((block) => {
 }, true))
 // the rows' label gap is core's `gap` on each field, 12 px as shadcn's `grid gap-3`: nothing is changed on the reference
 const formReference = async () => withCss(await referenceOf(FORM_REF), TEST_CSS_NOCARET)
-const TEST_CSS_NOCARET = 'input{caret-color:transparent!important}*:focus-visible{outline:none!important}'
+const TEST_CSS_NOCARET = 'input{caret-color:transparent!important}'
 const FORM_SEL = {
   content: SEL.content,
   header: SEL.header,

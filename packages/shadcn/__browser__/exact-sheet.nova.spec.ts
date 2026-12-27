@@ -14,7 +14,6 @@ const PINS: Record<string, number> = {
   'bottom footer|390|dark|rest': 21,
 }
 sheetSuite('nova', {
-  keepOutline: true,
   gap: pinByKey(maxOf(SHEET_PINS.nova, PINS)),
   todos: [
     "gap sheet-scroll-snap (nova sheet): a sheet that scrolls (`overflow: scroll-y`, so one taller than the window can be read) paints its content on whole pixels, where shadcn's panel, which is no scroll container, paints it at its 97.5 px left edge (75% of 390): the text anti-aliases the other way. Nova and Rhea at 390 px only: 16 to 44 px over in the content, header, title, footer, buttons and the X (pinned in `exact-sheet-pins.ts`); New York is exact. Closest form: the scroll stays. Nothing for core to change.",

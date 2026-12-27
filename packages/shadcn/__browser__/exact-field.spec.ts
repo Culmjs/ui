@@ -55,7 +55,7 @@ function culmPage(centre = true): string {
 }
 
 // The same test setup as exact-input.spec.ts: the browser outline and the caret removed from both pages (outline-none), . The label gap is the style's own (core's `gap` on a field), so the box (label and control) is measured as rendered; the control cells' clip is the control alone.
-const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}'
+const TEST_CSS = 'input,textarea{caret-color:transparent!important}'
 const pages = () => ({
   reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),
   culm: culmPage().replace('</head>', `<style>${TEST_CSS}</style></head>`),

@@ -56,7 +56,7 @@ function culmPage(): string {
 }
 
 // The same test setup as exact-input.spec.ts: the browser outline removed from both pages (outline-none). The select's chevron is drawn on both (core's select icon).
-const BASE = '*:focus-visible{outline:none!important}'
+const BASE = ''
 const pages = () => ({
   reference: reference.replace('</head>', `<style>${BASE}</style></head>`),
   culm: culmPage().replace('</head>', `<style>${BASE}</style></head>`),
