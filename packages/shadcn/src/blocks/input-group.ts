@@ -71,6 +71,7 @@ export function inputGroupKit(style: StyleName): BlockDef {
     slot: { grow: 1 },
     props: { name: 'name', placeholder },
     // `text-base md:text-sm` (14 px from 768 px up, the md layer is 16) and `placeholder:text-muted-foreground`
+    // shortcut: a ring nothing shows, so core lets the outline go while an ancestor draws the real one (gap focus-mark-on-ancestor); drop it when core counts an ancestor's focusWithin ring
     style: { base: { minHeight: px(tight && !column ? v.height : v.height - 2), ...(tight && !column ? lap : {}), ...(column || tight ? { lineHeight: 1 } : {}), input: { size: 14 }, placeholder: c('muted-foreground'), padding, border: { width: 0, color: c('input') }, radius: 0, bg: TRANSPARENT }, md: { input: { size: 16 } }, ...(v.focus ? { focus: RING_ELSEWHERE } : {}) },
   })
 

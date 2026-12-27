@@ -53,6 +53,7 @@ const cover = (radius: number, ring: boolean): Node => ({
   props: { label: 'Open', link: { page: '/' }, icon: 'chevron-right', iconOnly: true },
   style: {
     base: { hidden: true, position: 'absolute', inset: { top: px(-1), right: px(-1), bottom: px(-1), left: px(-1) }, radius, border: { width: 1, color: TRANSPARENT }, color: TRANSPARENT },
+    // shortcut: a ring nothing shows, so core lets the outline go while an ancestor draws the real one (gap focus-mark-on-ancestor); drop it when core counts an ancestor's focusWithin ring
     focus: ring ? { borderColor: c('ring'), outline: 'none', shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] } : RING_ELSEWHERE,
   },
 })
