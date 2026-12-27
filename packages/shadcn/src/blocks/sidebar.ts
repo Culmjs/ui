@@ -628,7 +628,7 @@ export function sidebarKit(style: StyleName): BlockDef {
   looks.push({ id: 'right', name: 'Right, offcanvas', tree: sidebarTree(style, { variant: 'sidebar', collapsible: 'offcanvas', side: 'right', header: () => [], groups: DEMO, inset: [], id: 'shadcn.sidebar', name: 'Sidebar', guide: '', bar: { h: 48, px: 16, border: false, ml: 0, crumbs: false } }) })
   return {
     id: 'shadcn.sidebar',
-    version: 3,
+    version: 4,
     name: 'Sidebar',
     category: 'navigation',
     guide: `shadcn's sidebar and the page beside it, a trigger that closes it, a phone sheet. Looks: sidebar, floating, inset by offcanvas (default), icon, none (none has no trigger and ignores the variant). Settings: ${settingList([...groupSettings(DEMO), ...frameSettings()])}. ${SHARED_GUIDE} Put content in the inset column.`,
