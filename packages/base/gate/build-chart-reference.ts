@@ -8,7 +8,7 @@ const here = new URL('./reference/', import.meta.url)
 const capture = JSON.parse(readFileSync(new URL('charts/live-capture.json', here), 'utf8')) as { charts: Record<string, { card: string }> }
 const theme = readFileSync(new URL('shadcn/theme.css', here), 'utf8')
 
-/** The site's chart colours as read live (the same in light and dark). Appended after the kit's neutral theme, which has chart-1..5 greys. */
+/** The site's chart colours as read live (the same in light and dark). Appended after shadcn's neutral theme, whose chart-1..5 are greys (the kit's neutral Look takes these colours too). */
 const CHART_COLOURS = ':root,.dark{--chart-1:#8ec5ff;--chart-2:#2b7fff;--chart-3:#155dfc;--chart-4:#1447e6;--chart-5:#193cb8}\n'
 
 /** Every demo in the capture (a name with `-448` and `-342`). */

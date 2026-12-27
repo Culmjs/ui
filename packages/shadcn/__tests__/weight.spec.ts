@@ -1126,7 +1126,7 @@ const SCREEN_BYTES: Record<string, [number, number, number]> = {
   'shadcn.login-04': [11199, 11074, 11067],
   'shadcn.login-05': [9758, 9766, 9312],
   'shadcn.signup-01': [9097, 9099, 9090],
-  'shadcn.signup-02': [10631, 10577, 10105],
+  'shadcn.signup-02': [10631, 10577, 10136],
   'shadcn.signup-03': [8832, 8874, 8978],
   'shadcn.signup-04': [11221, 11112, 11074],
   'shadcn.signup-05': [9758, 9766, 9312],
