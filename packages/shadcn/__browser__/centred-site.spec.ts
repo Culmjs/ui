@@ -1,8 +1,10 @@
-// The exact specs shoot a site without `centreMaxWidth`; every `culm init` site has it, and core then lays some things out differently (compile/styles.js).
+// Many exact specs shoot a site without `centreMaxWidth` (the field, input, textarea, native-select, form, input-group and tick specs, and parts of dialog and sheet, set it);
+// every `culm init` site has it, and core then lays some things out differently (compile/styles.js).
 // So every composition of every block is compiled on both kinds of site and measured at 1280 and at 390, at rest and with each closed layer (details, popover, dialog)
-// opened alone: every element's size and place inside its parent, and for each button, link and summary its border widths, weight and where its first words sit.
-// Then each visible click control (data-s-on click:toggle, set or step) is clicked and the composition measured again. Not seen: a control not visible at rest, a state only the pointer or the keyboard gives, other widths.
-// Beyond the compositions: shadcn's separator demo row, and a long word in every clamped text. A layer's own box is compared against its trigger and against the window: it differs only if it differs from both.
+// opened alone: every element's size and place inside its parent, and for each button, link, summary and field its border widths, weight and where its first words sit.
+// Then each visible click control (data-s-on click:toggle, set or step) is clicked and the composition measured again, and after it each control the click brought into view (one level deep).
+// Not seen: a control two clicks or more away or in a closed layer, more than 3 controls of one value, a state only the pointer or the keyboard gives, other widths, colour.
+// Beyond the compositions: shadcn's separator demo row, a long word in every clamped text and in every text shadcn breaks, and a long tooltip. A layer's own box is compared against its trigger and against the window: it differs only if it differs from both.
 // A difference fails unless EXCEPTIONS names it. While fixing one block: CENTRED_STYLE=nova CENTRED_BLOCK=tooltip CENTRED_WIDTHS=390 narrow the run.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -17,30 +19,28 @@ import { everyComposition } from '../__tests__/fixture.ts'
 
 type Comp = Record<string, unknown>
 type Item = { block: string; look: string; settings: string; node: Node }
-type El = { tag: string; text: string; w: number; h: number; x: number; y: number; vx?: number; vy?: number; ink: boolean; painted?: boolean; press?: { bw: string; fw: string; at?: [number, number] } }
+type El = { tag: string; text: string; w: number; h: number; x: number; y: number; pw: number; vx?: number; vy?: number; ink: boolean; painted?: boolean; press?: { bw: string; fw: string; at?: [number, number] } }
 type Layer = { name: string; els: El[]; undrawn?: string }
-type Cell = { rest: El[]; layers: Layer[]; open: number; clicks: Layer[] }
+type Click = Layer & { changed: boolean; toggle: boolean }
+type Cell = { rest: El[]; layers: Layer[]; open: number; clicks: Click[]; expand: { all: number; missed: Record<string, number> } }
 
 /**
  * Differences that stay, matched against `<width> <look> <settings> <place>: <what>`. An entry that matches nothing fails the test, so it goes when its cause goes.
  * A size-only entry says `$` straight after the two sizes, so a box that paints something (`painted`) or also moves is not excused.
  */
-const EXCEPTIONS: { block: string; style?: string; what: RegExp; why: string }[] = [
-  // the lead's ruling (2026-12-27), not yet put to the owner: a block's own box with a max width sits in the middle of its column on a centred site (core `centred()`); the author changes it with the slot's align
-  ...['shadcn.carousel', 'shadcn.collapsible', 'shadcn.attachment', 'shadcn.questionnaire'].map((block) => ({ block, what: / rest root .*: place [^;]*$/, why: 'a max-width block sits in the middle of its column' })),
+const EXCEPTIONS: { block: string; style?: string; what: RegExp; why: string; holds?: (a: El, b: El) => boolean }[] = [
+  // the lead's ruling (2026-12-27), not yet put to the owner: a block's own box with a max width sits in the middle of its column on a centred site (core `centred()`); the author changes it with the slot's align.
+  // `holds`: excused only when the box really is in the middle (the two side gaps within 1 px) and has not moved up or down
+  ...['shadcn.carousel', 'shadcn.collapsible', 'shadcn.questionnaire'].map((block) => ({ block, what: / rest root [^;]*: place [^;]*$/, why: 'a max-width block sits in the middle of its column', holds: (a: El, b: El) => Math.abs(b.x - (b.pw - b.w - b.x)) <= 1 && near(a.y, b.y) })),
   // a code line is as wide as its column on a centred site (core's rule for code text, `width:100%`) and as wide as its words on a bare one: the box paints nothing and its words start at the same place
   ...['shadcn.code-block', 'shadcn.ai.chat'].map((block) => ({ block, what: / rest pre ".*": size [\d.]+x([\d.]+) -> [\d.]+x\1$/, why: 'an unpainted code line is wider, its words unmoved' })),
   // a `nowrap` stack frame in a scroller: on a centred site its box is its words' width (core: a text's min width is its longest word), on a bare one the column's, and the words run past it; the same ink
-  { block: 'shadcn.ai.stack-trace', what: /^390 .* rest span "at .*": size [\d.]+x16 -> [\d.]+x16$/, why: 'an unpainted nowrap span is as wide as its words' },
-  // only the bare page differs, and no `culm init` site is bare: core stacks a row on a phone by itself there and not on a centred site, where the row stays as shadcn's does
-  { block: 'shadcn.form', what: /^390 signup .* rest .*: (size|place) /, why: 'the bare page stacks the email and its button; the row is the kit\'s own (shadcn has no form markup)' },
-  { block: 'shadcn.input-group', what: /^390 .* rest .*: (size|place) /, why: 'the bare page stacks the group; exact-input-group*.spec.ts hold the centred one to shadcn at 390, the bare one is 25,000 px and more over' },
-  // New York's alone: its value is a second line there
-  { block: 'shadcn.progress', style: 'new-york', what: /^390 static .* rest .*: (size|place) /, why: 'the bare page stacks the label and the value; New York has no labelled Progress, the row is the kit\'s own' },
-  // named gap: a trace row is `width: fit` rows round its title, which a word with no place to break stretches past the column (bare truncates it, as shadcn does); the clamped titles of other blocks are held
-  ...['plan', 'task', 'queue', 'chain-of-thought', 'chat', 'stack-trace', 'subagent', 'terminal', 'test-results'].map((b) => `shadcn.ai.${b}`).map((block) => ({ block, what: /^390 .* long word (rest|click#).*: wider with a long word /, why: 'an unbroken word widens a fit-width trace row' })),
+  { block: 'shadcn.ai.stack-trace', what: /^390 .* (rest|click#\d+ [^ ]+) span "at [^"]*": size [\d.]+x16 -> [\d.]+x16$/, why: 'an unpainted nowrap span is as wide as its words' },
+  { block: 'shadcn.ai.stack-trace', what: /^390 .* long word (rest|click#\d+ [^ ]+) span "at [^"]*": wider with a long word [\d.]+ -> [\d.]+$/, why: 'the same frames in the long-word copy' },
+  // a bare page squeezes a `nowrap` description under its own words when the title beside it is long; a centred one keeps it whole and cuts the title, as shadcn's flex item does
+  ...['shadcn.trace', 'shadcn.ai.plan', 'shadcn.ai.subagent', 'shadcn.ai.reasoning'].map((block) => ({ block, what: /^390 .* long word rest span "(\+12 -3|[14] of 4 done|48s|12s)": wider with a long word [\d.]+ -> [\d.]+$/, why: 'the bare page squeezes the description' })),
   // `scroll: fit` wraps a cell's words: a bare page breaks a word in the middle, a centred site keeps it whole (core's rule), which is what an author's site shows
-  { block: 'shadcn.table', what: /^390 .*"scroll":"fit".* rest .*: (size|place) /, why: 'the bare page splits words' },
+  { block: 'shadcn.table', what: /^390 .*"scroll":"fit".* rest (root )?[a-z]+ "[^"]*": (size [^;]*; place [^;]*|size [^;]*|place [^;]*)$/, why: 'the bare page splits words' },
 ]
 
 const MEASURE = `(async () => {
@@ -53,16 +53,22 @@ const MEASURE = `(async () => {
     if ((el.matches('a, button') && s.position === 'absolute' && clear(el)) || (r.width <= 1 && r.height <= 1 && r.width + r.height > 0 && s.overflow !== 'visible')) for (const d of el.querySelectorAll('*')) noInk.add(d)
   } }
   const subtree = (root) => [root, ...root.querySelectorAll('*')].filter((el) => !(el.parentElement && el.parentElement.closest('svg')) && !/^(script|style|template)$/i.test(el.tagName))
+  const painted = (s) => s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || parseFloat(s.borderTopWidth) + parseFloat(s.borderLeftWidth) > 0 || s.boxShadow !== 'none'
   const one = (el) => {
     // a fixed box is placed by the window, not by its parent
     const r = el.getBoundingClientRect(), p = getComputedStyle(el).position === 'fixed' ? { left: 0, top: 0 } : el.parentElement.getBoundingClientRect()
-    const o = { tag: el.tagName.toLowerCase(), text: (el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 18), w: r.width, h: r.height, x: r.left - p.left, y: r.top - p.top,
+    const s = getComputedStyle(el)
+    const o = { pw: p.width, painted: painted(s), tag: el.tagName.toLowerCase(), text: (el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 18), w: r.width, h: r.height, x: r.left - p.left, y: r.top - p.top,
       // a box of one pixel is a screen reader's words
       ink: (r.width > 1 || r.height > 1) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !noInk.has(el) }
-    if (!el.matches('button, a, summary, pre')) return o
-    const s = getComputedStyle(el)
-    if (el.matches('pre') && (s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || parseFloat(s.borderTopWidth) + parseFloat(s.borderLeftWidth) > 0 || s.boxShadow !== 'none')) o.painted = true
+    if (!el.matches('button, a, summary, pre, input, select, textarea')) return o
     o.press = { bw: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth].join(' '), fw: s.fontWeight }
+    // a field's words are no text node: they start inside its border and padding, at the side its text-align names
+    if (el.matches('input, select, textarea')) {
+      o.press.fw += ' ' + s.textAlign
+      o.press.at = [parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft), parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop)]
+      return o
+    }
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const host = n.parentElement
@@ -129,21 +135,38 @@ const MEASURE = `(async () => {
       for (const c of close.reverse()) c()
       still()
     }
-    // core's click controls (a tab, an expanded section, a collapsed rail): each visible one is clicked, the whole composition measured, a pure toggle clicked back; at most 3 of one value
-    const clicks = [], seen = {}
-    for (const el of wrap.querySelectorAll('[data-s-on]')) {
-      const v = el.getAttribute('data-s-on')
-      if (!/(^| )click:(toggle|set|step):/.test(v) || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
-      if ((seen[v] = (seen[v] || 0) + 1) > 3) continue
-      el.click()
-      void wrap.offsetWidth; still(); void wrap.offsetWidth
+    // core's click controls (a tab, an expanded section, a collapsed rail): each visible one is clicked and the whole composition measured, then each one the click brought into view (one level deep);
+    // a value that toggles is clicked back, so a row that loads open is not left shut; at most 3 of one value at each level
+    const clicks = [], seen = {}, inner = {}, reached = new Set()
+    const controls = [...wrap.querySelectorAll('[data-s-on]')].filter((el) => /(^| )click:(toggle|set|step):/.test(el.getAttribute('data-s-on')))
+    const visible = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    // what a click may change: core's state attributes, and every box
+    const look = () => [wrap, ...wrap.querySelectorAll('*')].map((e) => { const r = e.getBoundingClientRect(); return [...e.attributes].filter((a) => /^data-s-(?!on$)/.test(a.name)).map((a) => a.name + '=' + a.value).join() + [r.x, r.y, r.width, r.height].map(Math.round).join() }).join(';')
+    const settle = () => { void wrap.offsetWidth; still(); void wrap.offsetWidth }
+    const press = (el, count, path, deeper) => {
+      const v = el.getAttribute('data-s-on'), toggle = /(^| )click:toggle:/.test(v)
+      if ((count[v] = (count[v] || 0) + 1) > 3) return
+      const hidden = controls.filter((c) => !visible(c))
+      const before = look()
+      el.click(); settle(); reached.add(el)
       noInk.clear(); inkless(wrap)
-      clicks.push({ name: 'click#' + clicks.length + ' ' + v.slice(0, 44), els: subtree(wrap).slice(1).map(one) })
-      if (!/(^| )click:(set|step):/.test(v)) { el.click(); void wrap.offsetWidth; still() }
+      const name = path + 'click#' + clicks.length + ' ' + v.slice(0, 44)
+      clicks.push({ name, toggle, changed: look() !== before, els: subtree(wrap).slice(1).map(one) })
+      if (deeper) for (const sub of hidden.filter(visible)) if (visible(sub)) press(sub, inner, name.split(' ')[0] + '>', false)
+      if (toggle) { el.click(); settle() }
+    }
+    for (const el of controls) if (visible(el)) press(el, seen, '', true)
+    const expand = { all: 0, missed: {} }
+    for (const el of controls) {
+      if (!/(^| )click:toggle:/.test(el.getAttribute('data-s-on'))) continue
+      expand.all++
+      if (reached.has(el)) continue
+      const why = el.closest(LAYER) ? 'in a closed layer' : visible(el) ? 'past the cap of 3 of one value' : 'not in view after one click'
+      expand.missed[why] = (expand.missed[why] || 0) + 1
     }
     window.scrollTo(0, 0)
     // every layer is either open at load (measured at rest) or opened here
-    out.push({ rest, layers, open: all.length - shut, clicks })
+    out.push({ rest, layers, open: all.length - shut, clicks, expand })
   }
   return out
 })()`
@@ -196,6 +219,8 @@ const longWord = (item: Item): Item | undefined => {
 const env = (k: string) => process.env[k] || undefined
 const styles = (['new-york', 'nova', 'rhea'] as const).filter((s) => !env('CENTRED_STYLE') || s === env('CENTRED_STYLE'))
 const widths = (env('CENTRED_WIDTHS') ?? '1280,390').split(',').map(Number)
+// a full run must not pass on nothing: floors a little under what it measured on 2026-12-27
+const FLOORS = { 'new-york': { compositions: 1950, elements: 280_000, layers: 355, clicked: 1220, changed: 1180 }, nova: { compositions: 1960, elements: 281_000, layers: 355, clicked: 1220, changed: 1180 }, rhea: { compositions: 1960, elements: 281_000, layers: 355, clicked: 1220, changed: 1180 } }
 const only = new RegExp(env('CENTRED_BLOCK') ?? '.')
 
 for (const style of styles) {
@@ -235,6 +260,7 @@ for (const style of styles) {
 
     const items = everyComposition(plugin).filter((c) => only.test(c.block as string)).map(itemOf)
     if (only.test('shadcn.separator')) items.push(separatorDemo(registry))
+    assert.ok(items.length, `CENTRED_BLOCK=${env('CENTRED_BLOCK')} matches no block: nothing was measured`)
     const perLook = new Map(items.map((i) => [`${i.block} ${i.look} ${i.node.kind}`, i]))
     for (const item of [...perLook.values()]) {
       const long = longWord(item)
@@ -279,6 +305,9 @@ for (const style of styles) {
     let opened = 0
     let loadOpen = 0
     let clicked = 0
+    let changed = 0
+    let expand = 0
+    const missed: Record<string, number> = {}
     try {
       for (const [p, page] of pages.entries()) {
         await writeFile(join(dir, `bare-${p}.html`), compile(page, false).html)
@@ -289,8 +318,8 @@ for (const style of styles) {
           assert.equal(bare.length, page.length)
           assert.equal(centred.length, page.length)
           for (const [c, { block, look: lk, settings }] of page.entries()) {
-            const note = (what: string) => {
-              const skip = EXCEPTIONS.findIndex((x) => x.block === block && (x.style ?? style) === style && x.what.test(`${width} ${lk} ${settings} ${what}`))
+            const note = (what: string, x?: El, y?: El) => {
+              const skip = EXCEPTIONS.findIndex((e) => e.block === block && (e.style ?? style) === style && e.what.test(`${width} ${lk} ${settings} ${what}`) && (!e.holds || (!!x && !!y && e.holds(x, y))))
               if (skip >= 0) return void hit.add(skip)
               const key = `${width} ${block} ${lk}: ${what}`
               const seen = found.get(key)
@@ -307,19 +336,25 @@ for (const style of styles) {
                 // the block's own box at rest is `root`: the first element of its wrapper, past the form this test puts round a bare field
                 if (!what.length) continue
                 if (name === 'rest') atRest.add(`${i}:${what.join('; ')}`)
-                else if (name.startsWith('click#') && atRest.has(`${i}:${what.join('; ')}`)) continue
-                note(`${name} ${i === 0 && name === 'rest' ? 'root ' : ''}${x.tag} "${x.text}": ${what.join('; ')}`)
+                else if (name.includes('click#') && atRest.has(`${i}:${what.join('; ')}`)) continue
+                note(`${name} ${i === 0 && name === 'rest' ? 'root ' : ''}${x.tag} "${x.text}": ${what.join('; ')}`, x, b[i])
               }
             }
             const [a, b] = [bare[c], centred[c]]
             loadOpen += a.open
             if (a.open !== b.open) note(`${a.open} layers open at load -> ${b.open}`)
             scope('rest', a.rest, b.rest)
+            expand += a.expand.all
+            for (const [why, n] of Object.entries(a.expand.missed)) missed[why] = (missed[why] ?? 0) + n
             if (a.clicks.length !== b.clicks.length) note(`${a.clicks.length} controls to click -> ${b.clicks.length}`)
             else
               for (const [k, state] of a.clicks.entries()) {
                 clicked++
-                scope(state.name, state.els, b.clicks[k].els)
+                const other = b.clicks[k]
+                if (state.changed) changed++
+                // a toggle that changes nothing on either site means core's script did not run; a `set` to the value already set changes nothing
+                if (state.changed !== other.changed || (state.toggle && !state.changed)) note(`${state.name}: the click changed the page: bare ${state.changed}, centred ${other.changed}`)
+                scope(state.name, state.els, other.els)
               }
             if (a.layers.length !== b.layers.length) note(`${a.layers.length} closed layers -> ${b.layers.length}`)
             else
@@ -337,10 +372,139 @@ for (const style of styles) {
       await browser?.close()
       await rm(dir, { recursive: true, force: true })
     }
-    console.log(`${style}: ${items.length} compositions on ${pages.length} pages at ${widths.join(' and ')}, ${elements} element pairs, ${opened} closed layers opened, ${loadOpen} open at load and measured at rest, ${clicked} controls clicked, ${[...undrawn.values()].reduce((s, n) => s + n, 0)} drew nothing on both sites`)
+    console.log(`${style}: ${items.length} compositions on ${pages.length} pages at ${widths.join(' and ')}, ${elements} element pairs, ${opened} closed layers opened, ${loadOpen} open at load and measured at rest, ${clicked} controls clicked (${changed} changed the page), ${expand} expand controls of which not reached ${JSON.stringify(missed)}, ${[...undrawn.values()].reduce((s, n) => s + n, 0)} drew nothing on both sites`)
     for (const [k, n] of undrawn) console.log(`  drew nothing: ${k} (${n})`)
     assert.deepEqual([...found].map(([key, v]) => `${key} (${v.n}, first ${v.first})`), [])
-    // unused exceptions only mean something on an unfiltered run
+    // unused exceptions and the floors only mean something on an unfiltered run
+    if (!env('CENTRED_BLOCK') && !env('CENTRED_WIDTHS')) {
+      const measured = { compositions: items.length, elements, layers: opened, clicked, changed }
+      for (const [k, floor] of Object.entries(FLOORS[style])) assert.ok(measured[k as keyof typeof measured] >= floor && floor > 0, `${k}: measured ${measured[k as keyof typeof measured]}, floor ${floor}`)
+    }
     if (!env('CENTRED_BLOCK') && !env('CENTRED_WIDTHS')) assert.deepEqual(EXCEPTIONS.filter((x, i) => (x.style ?? style) === style && !hit.has(i)).map((x) => `unused exception: ${x.block} ${x.what}`), [])
   })
+}
+
+// ---- what core cannot do on a `centreMaxWidth` site, held so that each fails when it closes, and the long tooltip
+
+const URL_WORD = `https://example.com/${'salesdashboardreport'.repeat(5)}`
+const WORD = 'salesdashboardreport'.repeat(6)
+type Probe = { block: string; look: string; ids: string[]; /** the words are in a closed row: its trigger is clicked first */ click?: true }
+// shadcn says `wrap-break-word` or `break-words` on: BubbleContent, MessageContent (so its header and footer too), MarkerContent, BreadcrumbList and a trace's collapsible content (the AI traces' text rows)
+const BROKEN: Probe[] = [
+  { block: 'shadcn.bubble', look: 'default', ids: ['content'] },
+  { block: 'shadcn.message', look: 'default', ids: ['content'] },
+  { block: 'shadcn.message', look: 'header-footer', ids: ['headertext'] },
+  { block: 'shadcn.message', look: 'header-footer', ids: ['footertext'] },
+  { block: 'shadcn.marker', look: 'default', ids: ['label'] },
+  { block: 'shadcn.breadcrumb', look: 'default', ids: ['pga'] },
+  { block: 'shadcn.trace', look: 'collapsible', ids: ['detail'], click: true },
+  { block: 'shadcn.ai.plan', look: 'in-progress', ids: ['x2'] },
+]
+// shadcn says `truncate` on an attachment's title and description and on a trace's title: it draws "…"
+const TRUNCATED: Probe[] = [
+  { block: 'shadcn.attachment', look: 'default', ids: ['title', 'description'] },
+  { block: 'shadcn.attachment-group', look: 'group', ids: ['title1', 'description1'] },
+  { block: 'shadcn.trace', look: 'line', ids: ['title'] },
+  ...['plan done r1title', 'task open r1title', 'queue completed r1title', 'chain-of-thought collapsed r1title', 'chat thread r1title', 'stack-trace reset r1title', 'subagent run-open r1title', 'terminal open r1title', 'test-results run-open r1title'].map((x) => {
+    const [b, look, id] = x.split(' ')
+    return { block: `shadcn.ai.${b}`, look, ids: [id] }
+  }),
+]
+
+/** One block with `words` in the named nodes, on one kind of site, measured in a page of its own; `run` reads the page. */
+const probe = async <T>(browser: Page, dir: string, style: (typeof styles)[number], p: Probe, words: string, centre: boolean, width: number, run: string): Promise<T> => {
+  const plugin = makePlugin(style)
+  const registry = createRegistry()
+  registry.use(plugin)
+  const inserted = insertBlock(registry, p.block, p.look, 'p')
+  assert.ok(inserted.ok, `${p.block} ${p.look}`)
+  let node = inserted.root
+  const found = new Set<string>()
+  walk(node, (n) => {
+    const id = p.ids.find((i) => n.id === `p.${i}` || n.id === `p${i}` || n.id === i)
+    if (!id) return
+    found.add(id)
+    if (n.kind === 'text') n.props = { ...n.props, runs: [{ text: words }] }
+  })
+  assert.deepEqual([...found].sort(), [...p.ids].sort(), `${p.block} ${p.look}: nodes`)
+  if (!Object.keys(node.slot).length) node = { ...node, slot: { grow: 0, align: 'stretch' } }
+  const site = emptySite('Ada', plugin.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  site.centreMaxWidth = centre
+  site.pages[0].root.style = { base: { padding: [200, 24, 24, 24] } }
+  site.pages[0].root.children = [{ kind: 'column', id: 'cell', name: 'Cell', slot: {}, style: { base: { width: 'fill' } }, children: [node] } as Node]
+  const page = compilePage(site, 'home', { registry })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  const file = join(dir, `probe.html`)
+  await writeFile(file, page.html)
+  const url = `${pathToFileURL(file).href}?${Math.random()}`
+  await browser.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false })
+  await browser.send('Page.navigate', { url })
+  let ready = false
+  for (let i = 0; i < 1200 && !ready; i++) {
+    ready = await browser.eval<boolean>(`location.href === ${JSON.stringify(url)} && document.readyState === 'complete'`).catch(() => false)
+    if (!ready) await new Promise((r) => setTimeout(r, 50))
+  }
+  assert.ok(ready, 'the probe page did not load')
+  await browser.eval(`document.fonts.ready.then(() => true)`)
+  return browser.eval<T>(run)
+}
+
+// the elements that hold `words`: how each runs out of its box or its column, and how it is cut
+const READ = (words: string, click = false) => `${click ? `document.querySelector('[data-s-on*="click:toggle"]').click(), ` : ''}[...document.querySelectorAll('main *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.includes(${JSON.stringify(words)}))).map((e) => {
+  const s = getComputedStyle(e), r = e.getBoundingClientRect()
+  return { out: (e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1) || r.right > document.querySelector('main').getBoundingClientRect().right + 1, clamp: s.webkitLineClamp, ellipsis: s.textOverflow }
+})`
+type Read = { out: boolean; clamp: string; ellipsis: string }[]
+
+const withBrowser = async (run: (browser: Page, dir: string) => Promise<void>) => {
+  const dir = await mkdtemp(join(tmpdir(), 'culm-ui-centred-'))
+  const browser = await openPage('about:blank', 390, 900)
+  try {
+    await run(browser, dir)
+  } finally {
+    await browser.close()
+    await rm(dir, { recursive: true, force: true })
+  }
+}
+
+for (const style of styles) {
+  // gap centred-word-break: core writes `overflow-wrap: normal; word-break: normal` on every text of a `centreMaxWidth` site and has no key for either
+  test(`${style}: gap centred-word-break: a long URL where shadcn breaks it runs out on a centreMaxWidth site`, { timeout: 300_000 }, () =>
+    withBrowser(async (browser, dir) => {
+      for (const p of BROKEN.filter((x) => only.test(x.block))) {
+        const out = async (centre: boolean) => (await probe<Read>(browser, dir, style, p, URL_WORD, centre, 390, READ(URL_WORD, p.click))).map((r) => r.out)
+        assert.deepEqual([p.block, p.ids, await out(false), await out(true)], [p.block, p.ids, [false], [true]])
+      }
+    }))
+
+  // gap centred-truncate-ellipsis: the clamp draws "…" only where a second line exists, a `centreMaxWidth` site never makes one out of a single word, and core has no `text-overflow`
+  test(`${style}: gap centred-truncate-ellipsis: a long word shadcn truncates with an ellipsis is cut without one on a centreMaxWidth site`, { timeout: 300_000 }, () =>
+    withBrowser(async (browser, dir) => {
+      for (const p of TRUNCATED.filter((x) => only.test(x.block))) {
+        const cut = async (centre: boolean) => (await probe<Read>(browser, dir, style, p, WORD, centre, 390, READ(WORD))).map((r) => ({ out: r.out, ellipsis: r.ellipsis }))
+        // bare: the word breaks into lines, so the clamp has a second line to cut and draws "…"; centred: one line, wider than its box
+        assert.deepEqual([p.block, await cut(false), await cut(true)], [p.block, p.ids.map(() => ({ out: false, ellipsis: 'clip' })), p.ids.map(() => ({ out: true, ellipsis: 'clip' }))])
+      }
+    }))
+
+  // the long tooltip: at most `max-w-xs` (320 px) with its padding, wrapped, on its trigger (New York's source has no limit: the kit's own there)
+  test(`${style}: a long tooltip is at most 320 px wide, wraps and touches its trigger on both kinds of site`, { timeout: 120_000 }, () =>
+    withBrowser(async (browser, dir) => {
+      if (!only.test('shadcn.tooltip')) return
+      const long = 'Add this file to your library so that every member of the team can find it and open it from anywhere. '.repeat(2)
+      for (const centre of [false, true])
+        for (const width of [1280, 390]) {
+          const got = await probe<{ w: number; h: number; above: number; over: boolean }>(browser, dir, style, { block: 'shadcn.tooltip', look: 'default', ids: ['text'] }, long, centre, width, `(() => {
+            const tip = document.querySelector('[popover]'), by = document.querySelector('[popovertarget="' + tip.id + '"], [commandfor="' + tip.id + '"], [interestfor="' + tip.id + '"]')
+            tip.showPopover({ source: by })
+            for (const a of document.getAnimations()) a.finish()
+            const r = tip.getBoundingClientRect(), t = by.getBoundingClientRect()
+            return { w: r.width, h: r.height, above: t.top - r.bottom, over: r.left < t.right && r.right > t.left }
+          })()`)
+          const what = `${centre ? 'centred' : 'bare'} ${width}: ${JSON.stringify(got)}`
+          assert.ok(got.w <= 320 && got.w > 250, what)
+          assert.ok(got.h > 40, `wrapped, ${what}`)
+          assert.ok(got.over && got.above >= -1 && got.above <= 8, `on its trigger, ${what}`)
+        }
+    }))
 }
