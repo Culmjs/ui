@@ -45,7 +45,8 @@ export const noCaret = (html: string) => html.replace('</head>', '<style>*{caret
 /**
  * For the focus cells of a plain link, on the Culm page. Its outline is `auto`, and Chrome draws that ring by the page's colour scheme:
  * the Culm page declares `color-scheme: dark`, the reference declares none. Under one scheme the two outlines are compared; as each
- * page draws them, the dark ring differs (gap link-focus-dark).
+ * page draws them, the dark ring differs (gap link-focus-dark). The kit's page is the true one: ui.shadcn.com declares
+ * `color-scheme: dark` and draws the same faint ring (measured on the live login-01, 2026-12-27); the reference pages should declare it too.
  */
 export const lightScheme = (html: string) => html.replace('</head>', '<style>*{color-scheme:light!important}</style></head>')
 // Also no :focus-visible outline on either page: tabs only, where each page draws its own line (the ring under it is compared).

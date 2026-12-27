@@ -7,7 +7,7 @@ import ui from '../src/index.ts'
 import { c, DESTRUCTIVE_TINT, TRANSPARENT } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
 import { textControlValues } from '../src/styles/text-control.ts'
-import { TRANSITIONS } from '../node_modules/@culmjs/core/dist/style/decl.js'
+import { TRANSITIONS } from '../../../node_modules/@culmjs/core/dist/style/decl.js'
 
 const registry = createRegistry()
 registry.use(ui)
