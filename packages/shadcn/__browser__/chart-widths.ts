@@ -32,8 +32,9 @@ export const KINDS: Record<string, Kind> = {
 }
 
 /** A page with one chart card `contentWidth + 50` px wide, at the top of the page column (selector `main > div > :nth-child(1)`). */
-export function pageAt(block: string, lookId: string, contentWidth: number, data?: string, bodyFont?: string): string {
+export function pageAt(block: string, lookId: string, contentWidth: number, data?: string, bodyFont?: string, rtl?: boolean): string {
   const site = emptySite('Ada', bodyFont ? { ...look, bodyFont: bodyFont as typeof look.bodyFont } : look)
+  if (rtl) site.languages = [{ code: 'ar', dir: 'rtl' }]
   const root = site.pages[0].root
   root.style = { base: { padding: 24, gap: 16 } }
   let r = insertBlock(registry, block, lookId, 'c1')
@@ -45,7 +46,7 @@ export function pageAt(block: string, lookId: string, contentWidth: number, data
   }
   r.root.style = { ...r.root.style, base: { ...r.root.style!.base, width: { n: contentWidth + 50, unit: 'px' } } }
   root.children = [r.root]
-  const compiled = compilePage(site, 'home', { registry })
+  const compiled = compilePage(site, 'home', { registry, ...(rtl ? { lang: 'ar' } : {}) })
   assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
   return compiled.html
 }
@@ -88,7 +89,9 @@ export function problems(k: Kind, p: Probe): string[] {
   const n = k.labels.length
   const ideal = (i: number) => (k.mode === 'points' ? x0 + (i * w) / (n - 1) : x0 + ((i + 0.5) * w) / n)
   if (p.labels.length !== n) out.push(`${p.labels.length} labels drawn, ${n} expected`)
-  p.labels.sort((a, b) => a.cx - b.cx).forEach((l, i) => {
+  // in the data's order (the DOM's), never sorted by x: a mirrored axis is wrong
+  p.labels.forEach((l, i) => {
+    if (l.text !== k.labels[i]) out.push(`label ${i} reads ${l.text}, not ${k.labels[i]}`)
     if (Math.abs(l.cx - ideal(i)) > 1) out.push(`label ${l.text} is centred ${l.cx.toFixed(1)}, its ${k.mode === 'points' ? 'point' : 'band'} is at ${ideal(i).toFixed(1)}`)
     if (Math.abs(l.size - 12) > 0.3) out.push(`label ${l.text} is ${l.size.toFixed(1)} px, not 12`)
   })

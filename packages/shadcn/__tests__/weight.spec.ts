@@ -262,7 +262,7 @@ const CHART_BYTES: Record<string, number> = {
   'shadcn.chart-pie-label': 7036,
   'shadcn.chart-pie-label-custom': 7036,
   'shadcn.chart-pie-label-list': 7132,
-  'shadcn.chart-bar-stacked': 8434,
+  'shadcn.chart-bar-stacked': 8761,
   'shadcn.chart-line-label-custom': 9297,
   'shadcn.chart-area-linear': 8640,
   'shadcn.chart-area-step': 8640,

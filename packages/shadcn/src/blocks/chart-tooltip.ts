@@ -174,7 +174,7 @@ const at = (frac: number, pl: Place, tip: Tip): Node['style'] & object => {
 export const HOVER_MAX = 30
 
 /** The hover layer: `columns` is one row of equal columns over the plot (a band's own width; for points the row reaches half a column past each edge, so each column is centred on its point), each holding the panel that its pointer opens: the columns are one css class, the panels another, whatever the point. A column holds the state `hv` (on while the pointer is over it; every column names it alike, so the rule that shows a panel is one rule). A chart with a `defaultIndex` shows that point's tooltip until the pointer enters the plot (the state `idle` of the chart box, `floating`). */
-export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands'; tips: Tip[]; initial?: number; place: Place }): { columns: Node[]; floating: Node[]; state?: StateDecl[] } {
+export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands'; tips: Tip[]; initial?: number; place: Place; /** recharts' cursor band */ cursor?: boolean }): { columns: Node[]; floating: Node[]; state?: StateDecl[] } {
   if (o.n > HOVER_MAX) return { columns: [], floating: [] }
   const t = o.place.margin.t
   const fOf = (i: number) => (o.mode === 'points' ? i / Math.max(1, o.n - 1) : (i + 0.5) / o.n)
@@ -200,7 +200,8 @@ export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands';
       state: [{ name: 'hv', values: 'on-off', initial: 'off' }],
       style: { base: { position: 'relative', width: 'fill', height: pct(100) } },
       on: [{ on: 'hover', do: { set: 'hv', to: 'on' } }, ...(o.initial !== undefined && o.initial < o.n ? [{ on: 'hover' as const, do: { set: 'idle', to: 'off' } }] : [])],
-      children: [shown(i)],
+      // under the grid and the bars, over the card: the chart box is a layer of its own (`z: 0`, chart-cartesian.ts)
+      children: [...(o.cursor ? [{ id: `${o.id}c${i}`, kind: 'box', name: 'Cursor', slot: {}, style: { base: { position: 'absolute', z: -1, inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) }, bg: c('muted'), hidden: true }, when: [{ state: 'hv', is: 'on', decl: { hidden: false } }] } } as Node] : []), shown(i)],
     })),
   }
   if (o.initial === undefined || o.initial >= o.n) return { columns: [row], floating: [] }

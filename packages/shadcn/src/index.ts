@@ -22,6 +22,7 @@ import { carousel, carouselKit } from './blocks/carousel.ts'
 import { alertDialog, alertDialogKit } from './blocks/alert-dialog.ts'
 import { chartBlocks, chartSettingFns } from './blocks/chart.ts'
 import { chartAllows } from './blocks/chart-allows.ts'
+import { chartRtlMeasure } from './blocks/chart-rtl.ts'
 import { collapsible, collapsibleKit } from './blocks/collapsible.ts'
 import { dialog, dialogKit } from './blocks/dialog.ts'
 import { drawer, drawerKit } from './blocks/drawer.ts'
@@ -200,6 +201,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     trust: 'declarative',
     settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...chartSettingFns() },
     styles: palette,
+    measure: chartRtlMeasure,
     looks,
     allow: [
       { rule: 'tap-target', block: 'shadcn.button', part: '$root' },

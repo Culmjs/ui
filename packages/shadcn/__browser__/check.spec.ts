@@ -65,6 +65,23 @@ test.todo('gap contrast-disabled-tab: the disabled tab (the disabled look) draws
 
 test.todo('gap contrast-pending-step: shadcn.trace\'s pending step is `opacity-60` on `text-muted-foreground` and its description is `/70` on that (shadcn\'s own colours, kept): the title reads 2.2:1 in light and 3.3:1 in dark, the description 1.7 to 2.6:1 in light and 2.2 to 4:1 in dark, under core\'s 3:1 floor, so check reports them and no allow can cover them')
 test.todo('gap contrast-chart-grid: the legend of pie-legend (over the square the pie is drawn in: `check` samples the svg as a picture, 2.5:1 on a white card) and the names inside the sectors of pie-label-list (shadcn\'s own `fill-background` on the light chart colours, 1.4:1) and the month names over the bars of bar-negative (shadcn\'s own: the label is the bar\'s light chart colour, 1.4:1) and the value labels of bar-label and line-label (the 186 and 237 over the grid line behind them) read 1.7:1 and 2.8:1 in dark, `check` samples the grid line as a picture and no allow goes below 3:1; shadcn draws the same labels over the same lines (SOURCE.md chart-label-contrast)')
+// gap chart-rtl: the site says its language runs right to left, and `culm check` names the chart that would read wrong
+test('on a right-to-left site culm check reports a cartesian chart (shadcn.chart-rtl) and no pie', { timeout: 300_000 }, async () => {
+  const site = await blocksSite([{ block: 'shadcn.chart-area-default', id: 'a1' }, { block: 'shadcn.chart-pie-simple', id: 'p1' }])
+  try {
+    const rtl = () => findingLines(check(site).stderr).filter((l) => l.includes('shadcn.chart-rtl'))
+    assert.deepEqual(rtl(), [])
+    const file = join(site, 'site.json')
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8').replace(/^\s*\/\/.*$/gm, '')), languages: [{ code: 'ar', dir: 'rtl' }] }, null, 1))
+    const lines = rtl()
+    // two charts on the page, one finding: the area chart's
+    assert.equal(lines.length, 1, lines.join('\n'))
+    assert.equal(check(site).status, 1)
+  } finally {
+    await removeSite(site)
+  }
+})
+
 test('after the owner sets an inserted button\'s base bg, its tap-target finding fails', { timeout: 300_000 }, async () => {
   const site = await blocksSite([{ block: 'shadcn.button', id: 'b1', label: 'Go' }, { block: 'shadcn.button', id: 'b2', label: 'Stay' }])
   try {

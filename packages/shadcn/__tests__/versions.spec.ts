@@ -137,7 +137,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.chart-pie-label': [1, 'ef4c0904e883'],
   'shadcn.chart-pie-label-custom': [1, '8fc5da56616f'],
   'shadcn.chart-pie-label-list': [1, '7a9c436cb04a'],
-  'shadcn.chart-bar-stacked': [1, 'b7fc5e5499a0'],
+  'shadcn.chart-bar-stacked': [1, '5c930e054a5f'],
   'shadcn.chart-line-label-custom': [1, '19ac6348cf1f'],
   'shadcn.chart-area-linear': [1, 'ef6291969c46'],
   'shadcn.chart-area-step': [1, 'a28b7f266233'],
