@@ -1,5 +1,5 @@
 import type { BlockDef, Node } from '@culmjs/core'
-import { TRANSPARENT, c } from '../palette.ts'
+import { TRANSPARENT, c, RING_ELSEWHERE } from '../palette.ts'
 import { buttonKit } from './button.ts'
 import { chooseOf, labels, paths } from './style.ts'
 import type { Decl, Layers } from './style.ts'
@@ -44,6 +44,7 @@ const band = (id: 'header' | 'footer', name: string, left: string, right: string
 })
 
 // The link of the link form, hidden until `linked` is on. Its label is its accessible name: an `iconOnly` icon (drawn transparent, like the link) puts the label in a visually hidden span, so culm check reads no text at 1:1 (core compile/elementsText.ts:339-345).
+// `ring`: the cover draws the ring itself (new-york); else the item does (`focusWithin`)
 const cover = (radius: number, ring: boolean): Node => ({
   id: 'cover',
   kind: 'button',
@@ -52,7 +53,7 @@ const cover = (radius: number, ring: boolean): Node => ({
   props: { label: 'Open', link: { page: '/' }, icon: 'chevron-right', iconOnly: true },
   style: {
     base: { hidden: true, position: 'absolute', inset: { top: px(-1), right: px(-1), bottom: px(-1), left: px(-1) }, radius, border: { width: 1, color: TRANSPARENT }, color: TRANSPARENT },
-    ...(ring ? { focus: { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] } } : {}),
+    focus: ring ? { borderColor: c('ring'), outline: 'none', shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] } : RING_ELSEWHERE,
   },
 })
 

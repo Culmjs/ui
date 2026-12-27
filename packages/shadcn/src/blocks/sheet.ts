@@ -47,7 +47,7 @@ export function sheetKit(style: StyleName): BlockDef {
         style: {
           base: { position: 'absolute', inset: { top: px(v.closeInset), right: px(v.closeInset) }, size: 16, width: px(16), height: px(16), padding: 0, radius: 2, color: c('foreground'), opacity: 0.7, transition: { what: 'opacity', ms: 150, ease: 'smooth' } },
           hover: { opacity: 1 },
-          focus: { shadow: [{ x: 0, y: 0, blur: 0, spread: 2, color: c('background') }, { x: 0, y: 0, blur: 0, spread: 4, color: c('ring') }] },
+          focus: { outline: 'none', shadow: [{ x: 0, y: 0, blur: 0, spread: 2, color: c('background') }, { x: 0, y: 0, blur: 0, spread: 4, color: c('ring') }] },
         },
       }
     const st = styleOf('ghost', 'icon-sm')

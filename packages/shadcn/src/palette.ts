@@ -26,6 +26,12 @@ export const ringOf = (ring: 'card-ring' | 'card-ring-rhea'): { light: Color; da
 /** A palette colour at an alpha (0 to 1), as shadcn's `/N` writes it. */
 export const alpha = (name: string, a: number): Color => ({ style: `shadcn-${name}`, alpha: a })
 
+/**
+ * The focus layer of a control whose ring is an ancestor's (`focusWithin`): shadcn's `outline-none`. Core refuses `outline: 'none'` on a node with no mark of its own, so this one has a 1 px ring at 1% of the
+ * ring colour, which nothing shows; the mark seen is the ancestor's, and the focus walk (__browser__/focus-walk.ts) reads it with this ring taken off. Forced colours still get core's outline.
+ */
+export const RING_ELSEWHERE = { outline: 'none' as const, shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: { style: 'shadcn-ring', alpha: 0.01 } }] }
+
 export type Hex = `#${string}`
 
 /** Per Look (all 26, generated in theme-values.ts): the colours of NAMES, each as [light, dark]. */

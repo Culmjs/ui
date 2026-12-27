@@ -41,18 +41,18 @@ const newYork: ButtonValues = {
     default: {
       base: { bg: c('primary'), color: c('primary-foreground') },
       hover: { bg: c('primary-90') },
-      focus: { shadow: [ring(c('ring-50'))] },
+      focus: { outline: 'none' as const, shadow: [ring(c('ring-50'))] },
     },
     secondary: {
       base: { bg: c('secondary'), color: c('secondary-foreground') },
       hover: { bg: c('secondary-80') },
-      focus: { shadow: [ring(c('ring-50'))] },
+      focus: { outline: 'none' as const, shadow: [ring(c('ring-50'))] },
     },
     // dark:border-input is `input` in both schemes (light --border and --input are one value), so the border colour needs no dark layer at rest.
     outline: {
       base: { bg: c('background'), color: c('foreground'), border: { width: 1, color: c('input') }, shadow: xs },
       hover: { bg: c('accent'), color: c('accent-foreground') },
-      focus: { borderColor: c('ring'), shadow: [ring(c('ring-50')), xs] },
+      focus: { borderColor: c('ring'), outline: 'none' as const, shadow: [ring(c('ring-50')), xs] },
       // in dark, dark:border-input comes after focus-visible:border-ring at the same weight, so the border stays `input` on focus; a dark layer is written after the focus layer, the same
       dark: { bg: c('input-30'), borderColor: c('input') },
       // dark:hover:bg-input/50 (new-york-v4 button.tsx), after `dark` by core's darkHover layer
@@ -61,18 +61,18 @@ const newYork: ButtonValues = {
     ghost: {
       base: { color: c('foreground') },
       hover: { bg: c('accent'), color: c('accent-foreground') },
-      focus: { shadow: [ring(c('ring-50'))] },
+      focus: { outline: 'none' as const, shadow: [ring(c('ring-50'))] },
     },
     destructive: {
       base: { bg: c('destructive'), color: '#ffffff' },
       hover: { bg: tint[90].light },
-      focus: { shadow: [ring(tint[20].light)] },
+      focus: { outline: 'none' as const, shadow: [ring(tint[20].light)] },
       dark: { bg: tint[60].dark },
     },
     link: {
       base: { color: c('primary'), underlineOffset: 4 },
       hover: { underline: true },
-      focus: { shadow: [ring(c('ring-50'))] },
+      focus: { outline: 'none' as const, shadow: [ring(c('ring-50'))] },
     },
   },
   sizes: {
