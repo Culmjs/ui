@@ -218,7 +218,8 @@ for (const b of [...cells.keys()].sort()) {
     const cellNodes = chunk.map(({ c, words: w, before, tree }) => ({
       kind: 'column',
       id: `w${c.id}`,
-      style: { base: { gap: 8, width: 'fill', ...(WIDE.has(b) ? {} : { maxWidth: { n: 420 + (c.state === 'on' && PANEL_ROOM[b] ? PANEL_ROOM[b][1] + PANEL_ROOM[b][3] : 0), unit: 'px' } }), ...(c.state === 'on' && PANEL_ROOM[b] ? { padding: PANEL_ROOM[b] } : {}) }, ...(c.state === 'on' && PANEL_ROOM[b] ? { phone: { padding: [PANEL_ROOM[b][0], 0, PANEL_ROOM[b][2], 16], align: CENTRED.has(b) ? 'center' : 'start' } } : {}) },
+      // a whole page takes the page's width: capped at 420 px its header's words ran into each other
+      style: { base: { gap: 8, width: 'fill', ...(WIDE.has(b) || WHOLE_PAGE.has(b) ? {} : { maxWidth: { n: 420 + (c.state === 'on' && PANEL_ROOM[b] ? PANEL_ROOM[b][1] + PANEL_ROOM[b][3] : 0), unit: 'px' } }), ...(c.state === 'on' && PANEL_ROOM[b] ? { padding: PANEL_ROOM[b] } : {}) }, ...(c.state === 'on' && PANEL_ROOM[b] ? { phone: { padding: [PANEL_ROOM[b][0], 0, PANEL_ROOM[b][2], 16], align: CENTRED.has(b) ? 'center' : 'start' } } : {}) },
       children: [label(`l${c.id}`, w), ...(before ? [withForm(before)] : []), tree ?? withForm(c)],
     }))
     const head = text(`${pid}${i}h`, 'h1', [{ text: b + (chunks.length > 1 ? ` (${i + 1}/${chunks.length})` : '') }])
