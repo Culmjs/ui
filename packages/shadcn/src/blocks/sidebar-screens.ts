@@ -20,9 +20,9 @@ const pct = (n: number) => ({ n, unit: '%' as const })
 export type Row =
   | { t: 'label'; text: string; muted?: boolean }
   | { t: 'sep' }
-  | { t: 'item'; link?: boolean; text: string; icon?: LucideName; muted?: boolean; check?: boolean; shortcut?: string; box?: LucideName; boxSize?: number; strong?: boolean }
+  | { t: 'item'; link?: boolean; text: string; icon?: LucideName; muted?: boolean; check?: boolean; shortcut?: string; box?: LucideName; boxSize?: number; strong?: boolean; /** `variant="destructive"`: the words and the icon in the destructive colour */ danger?: boolean }
   /** shadcn's user label: the avatar, the name and the email (`DropdownMenuLabel p-0 font-normal`) */
-  | { t: 'user'; name: string; email: string; letters: string }
+  | { t: 'user'; name: string; email: string; letters: string; round?: boolean }
 
 export function screenParts(style: StyleName) {
   const sp = sidebarParts(style)
@@ -42,12 +42,12 @@ export function screenParts(style: StyleName) {
     ]
   }
   /** the marks of an avatar: the muted square, its initials in the muted text colour, and (nova, rhea) the circle of Base's Avatar */
-  const avatarMarks = (letters: string) => [{ rect: [0, 0, 32, 32, v.avatar], fill: c('muted') }, { label: letters, at: [16, 21], anchor: 'middle', size: 14, weight: 400, fill: c('muted-foreground') }, ...(v.avatarRing ? [{ circle: [16, 16, 15.5], fill: 'none', stroke: { color: c('border'), width: 1 } }] : [])]
+  const avatarMarks = (letters: string, round = false) => [{ rect: [0, 0, 32, 32, round ? 16 : v.avatar], fill: c('muted') }, { label: letters, at: [16, 21], anchor: 'middle', size: 14, weight: 400, fill: c('muted-foreground') }, ...(v.avatarRing ? [{ circle: [16, 16, 15.5], fill: 'none', stroke: { color: c('border'), width: 1 } }] : [])]
   /** shadcn's avatar in a menu's label (a shape in the flow) */
-  const avatarBox = (id: string, letters: string): Node => ({ id, kind: 'shape', name: 'Avatar', slot: {}, props: { geometry: { type: 'scene', view: [32, 32] }, marks: avatarMarks(letters) as never }, style: { base: { width: px(32), height: px(32) } } as never } as Node)
+  const avatarBox = (id: string, letters: string, round?: boolean): Node => ({ id, kind: 'shape', name: 'Avatar', slot: {}, props: { geometry: { type: 'scene', view: [32, 32] }, marks: avatarMarks(letters, round) as never }, style: { base: { width: px(32), height: px(32) } } as never } as Node)
 
   /** A dropdown menu panel: an anchored popover layer opened by the button `opens`. `side` is the desktop side; below 768 px it opens below the button (shadcn's `side={isMobile ? "bottom" : "right"}`). */
-  const panel = (id: string, rows: Row[], o: { side: 'bottom' | 'right'; align: 'start' | 'end'; width: number | 'button'; offset: number; minWidth?: number; phoneAlign?: 'start' | 'end'; /** `rounded-lg` on the content (the user menu): 10 px, where the style's own is `rounded-md` */ radius?: number }): Node => {
+  const panel = (id: string, rows: Row[], o: { side: 'bottom' | 'right'; align: 'start' | 'end'; /** `fit`: Base's `w-fit` over `min-w-32` */ width: number | 'button' | 'fit'; offset: number; minWidth?: number; phoneAlign?: 'start' | 'end'; /** `rounded-lg` on the content (the user menu): 10 px, where the style's own is `rounded-md` */ radius?: number }): Node => {
     const at = anchoredPlace(o.side, o.align, o.offset)
     const bottom = anchoredPlace('bottom', o.phoneAlign ?? o.align, o.offset)
     const shadow = shadowOf(m.shadow)
@@ -56,7 +56,7 @@ export function screenParts(style: StyleName) {
       if (r.t === 'sep') return { id: `${k}s`, kind: 'column', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, -4, 4, -4], bg: c('border') } } }
       if (r.t === 'label') return { id: `${k}l`, kind: 'text', name: 'Label', slot: {}, props: { level: 'p', runs: [{ text: r.text }] }, style: { base: { margin: 0, padding: [m.label.py, m.label.px, m.label.py, m.label.px], size: r.muted ? 12 : m.label.size, lineHeight: r.muted ? 16 / 12 : m.label.line / m.label.size, weight: m.label.weight, ...(r.muted || m.label.muted ? { color: c('muted-foreground') } : {}) } } }
       if (r.t === 'user') {
-        const avatar = avatarBox(`${k}va`, r.letters)
+        const avatar = avatarBox(`${k}va`, r.letters, r.round)
         return { id: `${k}u`, kind: 'row', name: 'Account', slot: {}, style: { base: { padding: [6, 4, 6, 4], gap: 8, align: 'center' }, phone: { direction: 'row' } }, children: [avatar, { id: `${k}vn`, kind: 'column', name: 'Names', slot: { grow: 1 }, style: { base: {} }, children: [{ id: `${k}vt`, kind: 'text', name: 'Name', slot: {}, props: { level: 'p', runs: [{ text: r.name }] }, // Base's DropdownMenuLabel is `text-muted-foreground`, and the user's label (`p-0 font-normal`) keeps it: the name and the email are muted there, not in new-york
         style: { base: { margin: 0, size: 14, lineHeight: 1.25, weight: 500, ...(m.label.muted ? { color: c('muted-foreground') } : {}) } } }, { id: `${k}ve`, kind: 'text', name: 'Email', slot: {}, props: { level: 'p', runs: [{ text: r.email }] }, style: { base: { margin: 0, size: 12, lineHeight: 16 / 12, weight: 400, ...(m.label.muted ? { color: c('muted-foreground') } : {}) } } }] } as Node] } as Node
       }
@@ -65,16 +65,20 @@ export function screenParts(style: StyleName) {
       const h = hit(`${k}b`, r.text, r.link ? { link: { page: '/' } } : { command: 'hide-popover', opens: id }, [0, m.item.px, 0, left])
       const rowH = Math.max(m.item.minH, 20 + 2 * m.item.py)
       const kids: Node[] = []
-      if (r.box) h.style = { ...h.style, base: { ...h.style!.base, padding: [8, 8, 8, left], minHeight: px(40) } } as never
+      // the shortcut lies over the button's end: a panel as wide as its words (`fit`) keeps its room (the gap of 8 and the shortcut's width) in the padding
+      if (r.box) h.style = { ...h.style, base: { ...h.style!.base, padding: [8, o.width === 'fit' && r.shortcut ? 36 : 8, 8, left], minHeight: px(40) } } as never
       if (r.strong) h.style = { ...h.style, base: { ...h.style!.base, color: c('muted-foreground'), weight: 500 } } as never
       if (r.box) kids.push(...boxOf(`${k}x`, r.box, r.boxSize ?? 14))
-      if (r.icon) kids.push({ ...lucideShape(`${k}c`, r.icon, m.item.px, (rowH - 16) / 2), props: { ...lucideShape(`${k}c`, r.icon, 0, 0).props, stroke: { color: r.muted || style === 'new-york' ? c('muted-foreground') : 'currentColor', width: 2 } } as never })
+      if (r.icon) kids.push({ ...lucideShape(`${k}c`, r.icon, m.item.px, (rowH - 16) / 2), props: { ...lucideShape(`${k}c`, r.icon, 0, 0).props, stroke: { color: r.danger ? c('destructive') : r.muted || style === 'new-york' ? c('muted-foreground') : 'currentColor', width: 2 } } as never })
       if (r.check) kids.push({ ...lucideShape(`${k}k`, 'check', m.item.px, (rowH - 16) / 2), placement: { mode: 'behind', from: 'end', x: m.item.px, y: (rowH - 16) / 2 } } as Node)
       if (kids.length) h.children = kids
       // a team's row is `p-2` (8 px) in every style: its shortcut ends 8 px from the row's end where the style's items have 6 (Nova)
       const sc = r.shortcut ? shortcut(`${k}h`, r.shortcut) : undefined
       if (sc && r.box) sc.style = { ...sc.style, base: { ...sc.style!.base, inset: { ...(sc.style!.base as { inset: object }).inset, right: px(8) } } } as never
-      return itemRow(`${k}i`, r.text, false, [h, ...(sc ? [sc] : [])])
+      const row = itemRow(`${k}i`, r.text, false, [h, ...(sc ? [sc] : [])])
+      // `data-[variant=destructive]:text-destructive`, and its fill under the pointer and the keyboard `bg-destructive/10` (shadcn's dark is /20: core's focusWithin has no dark layer)
+      if (r.danger) row.style = { ...row.style, base: { ...row.style!.base, color: c('destructive') }, focusWithin: { bg: { style: 'shadcn-destructive', alpha: 0.1 }, color: c('destructive') } } as never
+      return row
     })
     return {
       id,
@@ -85,7 +89,7 @@ export function screenParts(style: StyleName) {
       style: {
         base: {
           ...at.base,
-          ...(o.width === 'button' ? { anchor: { ...at.base.anchor!, width: 'button' }, ...(o.minWidth ? { minWidth: px(o.minWidth) } : {}) } : { width: px(o.width) }),
+          ...(o.width === 'button' ? { anchor: { ...at.base.anchor!, width: 'button' }, ...(o.minWidth ? { minWidth: px(o.minWidth) } : {}) } : o.width === 'fit' ? { minWidth: px(128) } : { width: px(o.width) }),
           padding: 4,
           radius: o.radius ?? m.radius,
           bg: c('popover'),
@@ -103,7 +107,7 @@ export function screenParts(style: StyleName) {
   }
 
   /** The two-line lg button: the box (a rounded square in the primary colour with a 16 px lucide icon, or the avatar's muted square with its letters), the first line as the label, the second line beside it, and the chevrons at the end. While an icon sidebar is closed the button is the 32 px square of `size-8! p-0!`: the box, the icon and the letters move to its corner (`closed`) and the chevrons and the second line are gone. */
-  const lg = (pre: string, o: { id: string; title: string; sub: string; logo?: LucideName; letters?: string; opens?: string; link?: boolean; chevrons: boolean; kind: Collapsible; titleWeight?: number; small?: boolean; tight?: boolean }): Node => {
+  const lg = (pre: string, o: { id: string; title: string; sub: string; logo?: LucideName; letters?: string; opens?: string; link?: boolean; chevrons: boolean; kind: Collapsible; titleWeight?: number; small?: boolean; tight?: boolean; round?: boolean }): Node => {
     const b = sp.button({ id: `${pre}${o.id}b`, label: o.title, size: 'lg', link: o.link, opens: o.opens, kind: o.kind })
     // the fill under the pointer is the row's (`hover` of the item), so the second line, placed behind the transparent button, stays visible and the whole control is the button's click; the button keeps the ring and the label
     const { hover: _h, pressed: _p, expanded: _e, ...rest } = b.style as Record<string, unknown>
@@ -116,7 +120,7 @@ export function screenParts(style: StyleName) {
     // the logo's box is `rounded-lg`, which rhea draws at 14 px (the avatar's fallback keeps 10)
     const r = style === 'rhea' ? 14 : v.avatar
     const box = (id: string, fill: ReturnType<typeof c>): Node => ({ id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'path', d: `M${r} 0H${32 - r}A${r} ${r} 0 0 1 32 ${r}V${32 - r}A${r} ${r} 0 0 1 ${32 - r} 32H${r}A${r} ${r} 0 0 1 0 ${32 - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`, view: [32, 32] }, fill }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed } } as Node)
-    const avatar = (id: string, letters: string): Node => ({ id, kind: 'shape', name: 'Avatar', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'scene', view: [32, 32] }, marks: avatarMarks(letters) as never }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed } } as Node)
+    const avatar = (id: string, letters: string): Node => ({ id, kind: 'shape', name: 'Avatar', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'scene', view: [32, 32] }, marks: avatarMarks(letters, o.round) as never }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed } } as Node)
     const kids: Node[] = [o.letters ? avatar(`${pre}${o.id}bx`, o.letters) : box(`${pre}${o.id}bx`, c('sidebar-primary'))]
     if (o.logo) {
       const ic = lucideShape(`${pre}${o.id}lg`, o.logo, v.button.px + 8, 16)
@@ -141,7 +145,7 @@ export function screenParts(style: StyleName) {
     // the item: the row the lg button covers, with the sidebar's text colour and the accent fill under the pointer; while an icon sidebar is closed it is the 32 px square (the shapes are the row's: a button that holds shapes is `position: relative`)
     return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { position: 'relative', width: pct(100), height: px(48), radius, color: c('sidebar-foreground'), transition: { what: 'size', ms: 150, ease: 'smooth' } }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, ...(o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { width: px(32), height: px(32) } }] } : {}) } as never, children: [...(style === 'rhea' && o.kind === 'icon' ? [clip] : [...kids, first, second]), b] }
   }
-  return { sp, v, m, panel, lg, clean }
+  return { style, sp, v, m, panel, lg, clean }
 }
 
 
@@ -224,7 +228,7 @@ export function sidebar02Kit(style: StyleName): BlockDef {
     header: vh.header,
     contentGap: 0,
     groups: [...NAV, ['Community', ['Contribution Guide']] as [string, string[]]].map(([t, items]) => ({ key: t, label: t, collapses: true, items: links(items) })),
-    bar: { h: 64, px: 16, border: true, ml: -4, crumbs: true, sticky: true },
+    bar: { h: 64, px: 16, border: true, ml: -4, crumbs: true, sticky: true, nySep: 63 },
     inset: [rows24()],
     settings: vh.settings,
   }
@@ -312,7 +316,7 @@ export function sidebar03Kit(style: StyleName): BlockDef {
     guide: '',
     header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Documentation', sub: 'v1.0.0', logo: 'gallery-vertical-end', link: true, chevrons: false, kind: 'offcanvas' })] } as Node],
     groups: [{ key: 'nav', items: [...NAV, ['Community', ['Contribution Guide']] as [string, string[]]].map(([t, items]) => ({ key: t, label: t, bold: true, items: [], sub: items.map((s) => ({ key: s, label: s, current: s === 'Data Fetching' })) })) as never }],
-    bar: { h: 64, px: 12, border: true, ml: 0, crumbs: true, sepTop: 17.5 },
+    bar: { h: 64, px: 12, border: true, ml: 0, crumbs: true, nySep: 0 },
     inset: [placeholders()],
     settings: [{ key: 'headerTitle', label: 'Header title', type: 'text', fn: 'shadcn.sidebar.headerTitle' } as Setting, word('headerSub', 'Header second line', both('doct2', 'props.runs')), address('headerLink', 'Header address', both('docb', 'props.link'))],
   }
@@ -358,9 +362,10 @@ export function sidebar14Kit(style: StyleName): BlockDef {
 }
 
 /** The user menu of the footer (sidebar-07 and -08: `NavUser`): the avatar button and its menu. */
-const userFooter = (p: ReturnType<typeof screenParts>, kind: Collapsible) => (pre: string): Node[] => {
-      const u = p.lg(pre, { id: 'user', title: 'shadcn', sub: 'm@example.com', letters: 'CN', opens: `${pre}umenu`, chevrons: true, kind, titleWeight: 500, small: true, tight: true })
-      u.children!.push(p.panel(`${pre}umenu`, [{ t: 'user', name: 'shadcn', email: 'm@example.com', letters: 'CN' }, { t: 'sep' }, { t: 'item', text: 'Upgrade to Pro', icon: 'sparkles' }, { t: 'sep' }, { t: 'item', text: 'Account', icon: 'badge-check' }, { t: 'item', text: 'Billing', icon: 'credit-card' }, { t: 'item', text: 'Notifications', icon: 'bell' }, { t: 'sep' }, { t: 'item', text: 'Log out', icon: 'log-out' }], { side: 'right', align: 'end', width: 'button', minWidth: 224, offset: 4, radius: 10 }))
+const userFooter = (p: ReturnType<typeof screenParts>, kind: Collapsible, /** Base's sidebar-07 menu is `w-fit` with the style's own corners */ fit = false) => (pre: string): Node[] => {
+      const round = p.style !== 'new-york'
+      const u = p.lg(pre, { id: 'user', title: 'shadcn', sub: 'm@example.com', letters: 'CN', round, opens: `${pre}umenu`, chevrons: true, kind, titleWeight: 500, small: true, tight: true })
+      u.children!.push(p.panel(`${pre}umenu`, [{ t: 'user', name: 'shadcn', email: 'm@example.com', letters: 'CN', round }, { t: 'sep' }, { t: 'item', text: 'Upgrade to Pro', icon: 'sparkles' }, { t: 'sep' }, { t: 'item', text: 'Account', icon: 'badge-check' }, { t: 'item', text: 'Billing', icon: 'credit-card' }, { t: 'item', text: 'Notifications', icon: 'bell' }, { t: 'sep' }, { t: 'item', text: 'Log out', icon: 'log-out' }], fit ? { side: 'right', align: 'end', width: 'fit', offset: 4 } : { side: 'right', align: 'end', width: 'button', minWidth: 224, offset: 4, radius: 10 }))
       return [{ id: `${pre}usr`, kind: 'list', name: 'User', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [u] } as Node]
     
 }
@@ -388,7 +393,7 @@ function app08(style: StyleName) {
     { key: 'settings', label: 'Settings', icon: 'settings-2', foldBy: 'action', sub: ['General', 'Team', 'Billing', 'Limits'].map((x) => ({ key: x, label: x })) },
   ]
   const parts: Pick<Spec, 'header' | 'groups' | 'footer' | 'settings'> = {
-    header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Acme Inc', sub: 'Enterprise', logo: 'command', link: true, chevrons: false, kind: 'offcanvas', small: true, tight: true })] } as Node],
+    header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Acme Inc', sub: 'Enterprise', logo: style === 'new-york' ? 'command' : 'terminal', link: true, chevrons: false, kind: 'offcanvas', small: true, tight: true })] } as Node],
     groups: [
       { key: 'platform', label: 'Platform', items: nav },
       { key: 'projects', label: 'Projects', items: [{ key: 'design', label: 'Design Engineering', icon: 'frame', action: projectMenu }, { key: 'sales', label: 'Sales & Marketing', icon: 'chart-pie', action: projectMenu }, { key: 'travel', label: 'Travel', icon: 'map', action: projectMenu }, { key: 'more', label: 'More', icon: 'ellipsis', plain: true }] },
@@ -414,7 +419,7 @@ export function sidebar08Kit(style: StyleName): BlockDef {
     variant: 'inset',
     collapsible: 'offcanvas',
     guide: '',
-    bar: { h: 64, px: 16, border: false, ml: -4, crumbs: true, sepTop: 18 },
+    bar: { h: 64, px: 16, border: false, ml: -4, crumbs: true },
     ...app08(style),
     inset: [placeholders(true)],
   }
@@ -444,31 +449,33 @@ export function sidebar16Kit(style: StyleName): BlockDef {
 
 export function sidebar07Kit(style: StyleName): BlockDef {
   const p = screenParts(style)
-  const teams = [['Acme Inc', 'Enterprise', 'gallery-vertical-end'], ['Acme Corp.', 'Startup', 'audio-waveform'], ['Evil Corp.', 'Free', 'command']] as const
+  // Base's block writes its own menus: `w-fit`, AudioLines and Terminal for the teams, and in the project's menu plain icons, ArrowRight and a destructive Delete
+  const base = style !== 'new-york'
+  const teams = [['Acme Inc', 'Enterprise', 'gallery-vertical-end'], ['Acme Corp.', 'Startup', base ? 'audio-lines' : 'audio-waveform'], ['Evil Corp.', 'Free', base ? 'terminal' : 'command']] as const
   const nav: Group['items'] = [
     { key: 'playground', label: 'Playground', icon: 'square-terminal', folds: true, open: true, tip: true, sub: ['History', 'Starred', 'Settings'].map((s) => ({ key: s, label: s })) },
     { key: 'models', label: 'Models', tip: true, icon: 'bot', folds: true, sub: ['Genesis', 'Explorer', 'Quantum'].map((s) => ({ key: s, label: s })) },
     { key: 'docs', label: 'Documentation', tip: true, icon: 'book-open', folds: true, sub: ['Introduction', 'Get Started', 'Tutorials', 'Changelog'].map((s) => ({ key: s, label: s })) },
     { key: 'settings', label: 'Settings', tip: true, icon: 'settings-2', folds: true, sub: ['General', 'Team', 'Billing', 'Limits'].map((s) => ({ key: s, label: s })) },
   ]
-  const projectMenu = (id: string) => p.panel(id, [{ t: 'item', text: 'View Project', icon: 'folder', muted: true }, { t: 'item', text: 'Share Project', icon: 'forward', muted: true }, { t: 'sep' }, { t: 'item', text: 'Delete Project', icon: 'trash-2', muted: true }], { side: 'right', align: 'start', width: 192, offset: 4, phoneAlign: 'end' })
+  const projectMenu = (id: string) => p.panel(id, [{ t: 'item', text: 'View Project', icon: 'folder', muted: !base }, { t: 'item', text: 'Share Project', icon: base ? 'arrow-right' : 'forward', muted: !base }, { t: 'sep' }, { t: 'item', text: 'Delete Project', icon: 'trash-2', muted: !base, danger: base }], { side: 'right', align: 'start', width: base ? 'fit' : 192, offset: 4, phoneAlign: 'end', ...(base ? {} : { radius: 10 }) })
   const spec: Spec = {
     id: 'shadcn.sidebar-07',
     name: 'Sidebar 07',
     variant: 'sidebar',
     collapsible: 'icon',
     guide: '',
-    bar: { h: 64, hClosed: 48, px: 16, border: false, ml: -4, crumbs: true, sepTop: 18 },
+    bar: { h: 64, hClosed: 48, px: 16, border: false, ml: -4, crumbs: true },
     header: (pre) => {
       const sw = p.lg(pre, { id: 'team', title: 'Acme Inc', sub: 'Enterprise', logo: 'gallery-vertical-end', opens: `${pre}tmenu`, chevrons: true, kind: 'icon', small: true, tight: true })
-      sw.children!.push(p.panel(`${pre}tmenu`, [{ t: 'label', text: 'Teams', muted: true }, ...teams.map(([n, , i]) => ({ t: 'item', text: n, box: i, shortcut: `⌘${teams.findIndex((x) => x[0] === n) + 1}` }) as Row), { t: 'sep' }, { t: 'item', text: 'Add team', box: 'plus', boxSize: 16, strong: true } as Row], { side: 'right', align: 'start', width: 'button', minWidth: 224, offset: 4, radius: 10 }))
+      sw.children!.push(p.panel(`${pre}tmenu`, [{ t: 'label', text: 'Teams', muted: true }, ...teams.map(([n, , i]) => ({ t: 'item', text: n, box: i, ...(base ? { boxSize: 16 } : {}), shortcut: `⌘${teams.findIndex((x) => x[0] === n) + 1}` }) as Row), { t: 'sep' }, { t: 'item', text: 'Add team', box: 'plus', boxSize: 16, strong: true } as Row], base ? { side: 'right', align: 'start', width: 'fit', offset: 4 } : { side: 'right', align: 'start', width: 'button', minWidth: 224, offset: 4, radius: 10 }))
       return [{ id: `${pre}tsw`, kind: 'list', name: 'Team', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [sw] } as Node]
     },
     groups: [
       { key: 'platform', label: 'Platform', items: nav },
       { key: 'projects', label: 'Projects', hideWhenIcon: true, items: [{ key: 'design', label: 'Design Engineering', icon: 'frame', action: projectMenu }, { key: 'sales', label: 'Sales & Marketing', icon: 'chart-pie', action: projectMenu }, { key: 'travel', label: 'Travel', icon: 'map', action: projectMenu }, { key: 'more', label: 'More', icon: 'ellipsis', muted: true }] },
     ],
-    footer: userFooter(p, 'icon'),
+    footer: userFooter(p, 'icon', base),
     inset: [placeholders(true)],
     settings: [
       { key: 'headerTitle', label: 'Team name', type: 'text', fn: 'shadcn.sidebar.headerTitle' } as Setting,
@@ -493,9 +500,9 @@ export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = 
   'shadcn.sidebar-05': { limit: 29000 },
   'shadcn.sidebar-06': { limit: 34000 },
   'shadcn.sidebar-07': { limit: 42000, tooltips: 46000 },
-  'shadcn.sidebar-08': { limit: 39000 },
+  'shadcn.sidebar-08': { limit: 40000 },
   'shadcn.sidebar-09': { limit: 37000 },
-  'shadcn.sidebar-10': { limit: 45000 },
+  'shadcn.sidebar-10': { limit: 47000 },
   'shadcn.sidebar-11': { limit: 33000 },
   'shadcn.sidebar-14': { limit: 22000 },
   'shadcn.sidebar-16': { limit: 40000 },

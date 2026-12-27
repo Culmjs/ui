@@ -156,9 +156,10 @@ export function switchKit(style: StyleName): BlockDef {
   // new-york's switch has no aria-invalid classes: invalid only turns the label destructive there (the Field's data-invalid)
   const invalid: TickLayers = v.invalidControl
     ? {
-        base: { color: c('destructive'), input: { border: c('destructive') }, ...(v.noBorder ? { borderWidth: 1 } : {}), ...(v.invalidRing === 'rest' ? { shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] } : {}) },
+        // rhea: `data-unchecked:border-transparent` is written after `aria-invalid:border-destructive`, so in light the unchecked track keeps its clear edge and only the ring is destructive
+        base: { color: c('destructive'), input: { border: style === 'rhea' ? v.borderOff : c('destructive') }, ...(v.noBorder ? { borderWidth: 1 } : {}), ...(v.invalidRing === 'rest' ? { shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] } : {}) },
         // aria-invalid:border-destructive beats focus-visible:border-ring: the destructive border is already drawn, so the ring outline turns destructive (core refuses 'none', a transparent colour and a width of 0: a focus layer needs a mark), which draws one pixel inside the border, where shadcn draws none (Nova invalid focus, gap switch-focus-edge)
-        focus: { input: { border: c('destructive') }, ...(v.noBorder ? { outline: { color: c('destructive'), width: 1, offset: -1 } } : {}), shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
+        focus: { input: { border: style === 'rhea' ? v.borderOff : c('destructive') }, ...(v.noBorder ? { outline: { color: c('destructive'), width: 1, offset: -1 } } : {}), shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
         ...(v.invalidDark ? { dark: { input: { border: DESTRUCTIVE_50_DARK }, shadow: [ring(tintOf(40, 'dark'))] } } : {}),
       }
     : { base: { color: c('destructive') } }

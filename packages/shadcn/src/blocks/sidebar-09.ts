@@ -34,13 +34,14 @@ export function sidebar09Kit(style: StyleName): BlockDef {
   const square = (extra: Decl = {}): Decl => ({ width: px(32), height: px(32), padding: [0, 0, 0, 32], overflow: 'clip', nowrap: true, radius, ...extra })
   const states = { hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, focus: { outline: 'none' as const, shadow: [ring(v.button.ring)] } }
   const logoRadius = style === 'rhea' ? 16 : v.avatar
+  const logo = style === 'new-york' ? 'command' : 'terminal'
   const rounded = (r: number) => `M${r} 0H${32 - r}A${r} ${r} 0 0 1 32 ${r}V${32 - r}A${r} ${r} 0 0 1 ${32 - r} 32H${r}A${r} ${r} 0 0 1 0 ${32 - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`
   const brand = (pre: string): Node => ({
     id: `${pre}docb`, kind: 'button', name: 'Brand', slot: {}, props: { label: 'Acme Inc', link: { page: '/' } } as never,
     style: { base: { ...square(), color: c('sidebar-foreground') }, focus: states.focus } as never,
     children: [
       { id: `${pre}docbx`, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: 0, y: 0 }, props: { geometry: { type: 'path', d: rounded(logoRadius), view: [32, 32] }, fill: c('sidebar-primary') }, style: { base: { width: px(32), height: px(32) } } } as Node,
-      { ...lucideShape(`${pre}doclg`, 'command', 8, 8), props: { ...lucideShape('x', 'command', 0, 0).props, stroke: { color: c('sidebar-primary-foreground'), width: 2 } } as never } as Node,
+      { ...lucideShape(`${pre}doclg`, logo, 8, 8), props: { ...lucideShape('x', logo, 0, 0).props, stroke: { color: c('sidebar-primary-foreground'), width: 2 } } as never } as Node,
     ],
   })
   const marks = [{ rect: [0, 0, 32, 32, v.avatar], fill: c('muted') }, { label: 'CN', at: [16, 21], anchor: 'middle', size: 14, weight: 400, fill: c('muted-foreground') }, ...(v.avatarRing ? [{ circle: [16, 16, 15.5], fill: 'none', stroke: { color: c('border'), width: 1 } }] : [])]
@@ -97,8 +98,8 @@ export function sidebar09Kit(style: StyleName): BlockDef {
   unreads.id = 'unreads'
   unreads.name = 'Unreads'
   unreads.props = { ...unreads.props, label: 'Unreads' } as never
-  // core draws a field's words after its control, shadcn's Label has them before: the words are a text, and the switch's own are cut off beside it (they name it)
-  unreads.style = { ...unreads.style, base: { ...unreads.style!.base, width: px(32), overflow: 'clip' } } as never
+  // core draws a field's words after its control, shadcn's Label has them before: the words are a text, and the switch's own are cut off beside it (they name it). The box is 3 px wider than the switch all round (padding, taken back by the margin): the focus ring is 3 px and a clipped box cuts it
+  unreads.style = { ...unreads.style, base: { ...unreads.style!.base, width: px(38), padding: 3, margin: [-3, -3, -3, -3], overflow: 'clip' } } as never
   delete (unreads.style as { base: { shadow?: unknown } }).base.shadow
   delete (unreads.style as { base: { gap?: unknown } }).base.gap // the Switch's Field gap; its own words are cut off here
   const search = sidebarInput(style, 'search', { input: 'search', post: 'search', placeholder: 'Type to search...', padLeft: 12 })
@@ -125,7 +126,7 @@ export function sidebar09Kit(style: StyleName): BlockDef {
     guide: '',
     state: [{ name: 'folder', values: FOLDERS.map(([f]) => key(f)), initial: 'inbox' }],
     columns: { rail: 49, second },
-    bar: { h: 61, px: 16, border: true, ml: -4, crumbs: true, sticky: true, names: ['All Inboxes', 'Inbox'], sepTop: 16 },
+    bar: { h: 61, px: 16, border: true, ml: -4, crumbs: true, sticky: true, names: ['All Inboxes', 'Inbox'] },
     header: (pre) => [brand(pre)],
     groups: [{ key: 'folders', items: [], rows: nav, flat: true }],
     footer: (pre) => [user(pre), userMenu(pre)],

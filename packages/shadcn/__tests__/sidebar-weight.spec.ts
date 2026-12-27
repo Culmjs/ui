@@ -60,21 +60,21 @@ const onNewSite = (style: StyleName, id: string, look = 'default') => {
 
 // [css bytes in New York, Nova, Rhea]
 const CSS: Record<string, [number, number, number]> = {
-  'shadcn.sidebar-09': [27522, 28255, 28099],
-  'shadcn.sidebar-16': [30233, 30913, 31236],
+  'shadcn.sidebar-09': [27546, 28261, 28105],
+  'shadcn.sidebar-16': [30233, 31672, 31995],
   'shadcn.sidebar-13': [10252, 10809, 11476],
-  'shadcn.sidebar-10': [35022, 36160, 35462],
-  'shadcn.sidebar-11': [24796, 24739, 25228],
+  'shadcn.sidebar-10': [35022, 38554, 37856],
+  'shadcn.sidebar-11': [24796, 24722, 25211],
   'shadcn.sidebar-14': [13955, 14197, 14285],
-  'shadcn.sidebar-04': [16046, 16304, 16389],
-  'shadcn.sidebar-08': [29189, 29717, 30374],
-  'shadcn.sidebar-06': [25490, 26047, 26039],
-  'shadcn.sidebar-05': [20610, 20859, 20642],
+  'shadcn.sidebar-04': [16046, 16287, 16372],
+  'shadcn.sidebar-08': [29189, 30458, 31115],
+  'shadcn.sidebar-06': [25490, 25558, 25550],
+  'shadcn.sidebar-05': [20610, 20842, 20625],
   'shadcn.sidebar': [10935, 11286, 11303],
-  'shadcn.sidebar-01': [21178, 21583, 21294],
-  'shadcn.sidebar-02': [22468, 22939, 22648],
-  'shadcn.sidebar-03': [15985, 16247, 16332],
-  'shadcn.sidebar-07': [31839, 32416, 33619],
+  'shadcn.sidebar-01': [21178, 21566, 21277],
+  'shadcn.sidebar-02': [22468, 22922, 22631],
+  'shadcn.sidebar-03': [15984, 16227, 16312],
+  'shadcn.sidebar-07': [31840, 31912, 33116],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
   'shadcn.sidebar-09': { elements: 300, depth: 11 },

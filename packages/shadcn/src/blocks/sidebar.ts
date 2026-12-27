@@ -129,7 +129,7 @@ export type Spec = {
   /** the inset's header and body */
   inset: Node[]
   /** the inset's header: its height (and the height while an icon sidebar is closed: sidebar-07's `group-has-data-[collapsible=icon]/sidebar-wrapper:h-12`), its side padding, the rule under it, the trigger's left margin, and whether it holds the separator and the breadcrumb */
-  bar?: { /** the breadcrumb's two names (parent, page) where they are not the demo's */ names?: [string, string]; /** the breadcrumb is three names (sidebar-11: components, ui, button.tsx) */ trail?: [string, string, string]; /** the header holds only the open page's name, not the parent and a separator before it (sidebar-10) */ pageOnly?: string; /** nodes at the end of the header (sidebar-10's page actions) */ after?: Node[]; /** the trigger is at the end of the header, after the breadcrumb, turned half round (sidebar-14: `-mr-1 ml-auto rotate-180`) */ end?: boolean; h: number; hClosed?: number; px: number; border: boolean; ml: number; crumbs: boolean; /** a sticky header (sidebar-02's `sticky top-0 ... bg-background`) */ sticky?: boolean; /** nova and rhea: the separator is `self-stretch` with a fixed height, so it sits at the top of its flex line: its distance from the top of the header (sidebar-01 0, -03 17.5, -07 18) */ sepTop?: number }
+  bar?: { /** the breadcrumb's two names (parent, page) where they are not the demo's */ names?: [string, string]; /** the breadcrumb is three names (sidebar-11: components, ui, button.tsx) */ trail?: [string, string, string]; /** the header holds only the open page's name, not the parent and a separator before it (sidebar-10) */ pageOnly?: string; /** nodes at the end of the header (sidebar-10's page actions) */ after?: Node[]; /** the trigger is at the end of the header, after the breadcrumb, turned half round (sidebar-14: `-mr-1 ml-auto rotate-180`) */ end?: boolean; h: number; hClosed?: number; px: number; border: boolean; ml: number; crumbs: boolean; /** a sticky header (sidebar-02's `sticky top-0 ... bg-background`) */ sticky?: boolean; /** New York's separator height where it is not 16: sidebar-02's and -03's plain `h-4` loses to the separator's `data-[orientation=vertical]:h-full` */ nySep?: number }
   /** the gap between the groups (sidebar-02's `SidebarContent className="gap-0"`) */
   contentGap?: number
   /** draw the items' tooltips (the look `tooltips`): about 2.8 KB of css each */
@@ -191,7 +191,8 @@ export function sidebarParts(style: StyleName) {
         pressed: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') },
         current: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), weight: 500 },
         focus: { outline: 'none', shadow: [ring(v.button.ring)] },
-        ...(o.opens ? { expanded: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') } } : {}),
+        // Base's blocks fill an open menu's button `aria-expanded:bg-muted` and keep its text colour
+        ...(o.opens ? { expanded: style === 'new-york' ? { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') } : { bg: c('muted') } } : {}),
         ...(o.kind === 'icon' ? { when: [{ ...off[0], decl: closedBox }] } : {}),
         ...(o.extra ?? {}),
       } as never,
@@ -233,7 +234,8 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     if (it.action) {
       // the action: a 20 px square at the row's end, `absolute top-1.5 right-1`; shadcn's is `md:opacity-0` until the row is hovered or focused inside: clear here (the row's button draws the dots under it), solid on its own hover, focus and open menu, and always drawn in the phone's sheet
       const s = btn.style!
-      children.push({ id: `${id}ac`, kind: 'button', name: 'Action', slot: {}, placement: { mode: 'front', from: 'end', x: 4, y: 6 }, props: { label: '', command: 'toggle-popover', opens: `${id}pm` } as never, style: { base: { width: px(20), height: px(20), radius: v.button.radius, color: c('sidebar-foreground'), ...(!pre ? { opacity: 0 } : {}) }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), ...(!pre ? { opacity: 1 } : {}) }, focus: { ...(s.focus as object), ...(!pre ? { opacity: 1 } : {}) }, ...(!pre ? { expanded: { opacity: 1 } } : {}) } as never, children: [{ ...lucideShape(`${id}ai`, 'ellipsis', 2, 2), props: { ...lucideShape('x', 'ellipsis', 0, 0).props, label: 'More' } as never }] } as Node, it.action(`${id}pm`))
+      children.push({ id: `${id}ac`, kind: 'button', name: 'Action', slot: {}, placement: { mode: 'front', from: 'end', x: 4, y: 6 }, props: { label: '', command: 'toggle-popover', opens: `${id}pm` } as never, style: { base: { width: px(20), height: px(20), radius: v.button.radius, color: c('sidebar-foreground'), ...(!pre ? { opacity: 0 } : {}) }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground'), ...(!pre ? { opacity: 1 } : {}) }, focus: { ...(s.focus as object), ...(!pre ? { opacity: 1 } : {}) }, // Base's blocks give the open menu's action `aria-expanded:bg-muted`; New York's none
+        ...(style !== 'new-york' ? { expanded: { ...(!pre ? { opacity: 1 } : {}), bg: c('muted') } } : !pre ? { expanded: { opacity: 1 } } : {}) } as never, children: [{ ...lucideShape(`${id}ai`, 'ellipsis', 2, 2), props: { ...lucideShape('x', 'ellipsis', 0, 0).props, label: 'More' } as never }] } as Node, it.action(`${id}pm`))
     }
     if (it.foldBy) {
       // the row's toggle: a 20 px square at its end (`SidebarMenuAction`); its chevron turns 90 degrees while the row is open (`transition-transform`, 150 ms)
@@ -540,7 +542,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
               ...(bar.hClosed ? { when: [{ ...off[0], decl: { height: px(bar.hClosed) } }] } : {}),
               phone: { direction: 'row' },
             } as never,
-            children: [...(bar.end ? [crumbs] : []), ...(spec.collapsible === 'none' ? [] : [wrap('trigw', 'Toggle', desk, false), wrap('mtrigw', 'Open', phone, true)]), ...(bar.crumbs && !bar.end ? [{ id: 'bsep', kind: 'box', name: 'Separator', slot: style === 'new-york' ? {} : { align: 'start' }, style: { base: { width: px(1), height: px(16), bg: c('border'), margin: [style === 'new-york' ? 0 : bar.sepTop ?? 0, 8, 0, 0] }, ...(bar.hClosed && style !== 'new-york' ? { when: [{ ...off[0], decl: { margin: [(bar.sepTop ?? 0) - (bar.h - bar.hClosed) / 2, 8, 0, 0] } }] } : {}) } } as Node, crumbs] : []), ...(bar.after ? [{ id: 'barend', kind: 'row', name: 'Header end', slot: {}, style: { base: { justify: 'end', align: 'center', gap: 8, margin: [0, 0, 0, 16] }, phone: { direction: 'row' } } as never, children: bar.after } as Node] : [])],
+            children: [...(bar.end ? [crumbs] : []), ...(spec.collapsible === 'none' ? [] : [wrap('trigw', 'Toggle', desk, false), wrap('mtrigw', 'Open', phone, true)]), ...(bar.crumbs && !bar.end ? [{ id: 'bsep', kind: 'box', name: 'Separator', slot: {}, style: { base: { width: px(1), height: px(style === 'new-york' ? bar.nySep ?? 16 : 16), bg: c('border'), margin: [0, 8, 0, 0] } } } as Node, crumbs] : []), ...(bar.after ? [{ id: 'barend', kind: 'row', name: 'Header end', slot: {}, style: { base: { justify: 'end', align: 'center', gap: 8, margin: [0, 0, 0, 16] }, phone: { direction: 'row' } } as never, children: bar.after } as Node] : [])],
           },
           ...spec.inset,
         ],
