@@ -216,7 +216,7 @@ export async function writeDocs(ctx: Ctx): Promise<{ pages: number; cells: numbe
     if (INTRO[p.path]) return INTRO[p.path]
     if (p.path === 'docs/components/sonner/') return 'shadcn\'s Base docs redirect this page to <a href="../toast/">Toast</a>; only the Radix and Aria docs have it. It is not in the sidebar.'
     if (p.path.startsWith('blocks/')) return `The ${p.rows.length} screens with the ${p.title.toLowerCase()} category, in shadcn's order. A screen is under every category it has. It is built when the kit can draw all of it; each unbuilt one names what it needs.`
-    if (p.path.startsWith('charts/')) return `The ${p.rows.length} ${p.title.toLowerCase()}, in shadcn's order. The kit draws no chart yet.`
+    if (p.path.startsWith('charts/')) return `The ${p.rows.length} ${p.title.toLowerCase()}, in shadcn's order. A chart is built when the kit draws all of it; each part-built one names what is missing.`
     if (p.path.startsWith('examples/')) return 'One of shadcn\'s example apps. It is built when every block it uses is built.'
     const comp = p.rows.find((r) => r.kind === 'component' || r.kind === 'ai-element')
     const block = comp?.kitId ? ctx.guides.has(comp.kitId) : false
