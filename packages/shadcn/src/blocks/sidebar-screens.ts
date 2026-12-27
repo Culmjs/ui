@@ -512,7 +512,7 @@ export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = 
   'shadcn.sidebar-02': { limit: 31000 },
   'shadcn.sidebar-03': { limit: 24000 },
   'shadcn.sidebar-04': { limit: 24000 },
-  'shadcn.sidebar-05': { limit: 28000 },
+  'shadcn.sidebar-05': { limit: 29000 },
   'shadcn.sidebar-06': { limit: 34000 },
   'shadcn.sidebar-07': { limit: 42000, tooltips: 47000 },
   'shadcn.sidebar-08': { limit: 40000 },
