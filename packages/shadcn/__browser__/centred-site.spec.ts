@@ -33,10 +33,10 @@ const EXCEPTIONS: { block: string; style?: string; what: RegExp; why: string }[]
   // a `nowrap` stack frame in a scroller: on a centred site its box is its words' width (core: a text's min width is its longest word), on a bare one the column's, and the words run past it; the same ink
   { block: 'shadcn.ai.stack-trace', what: /^390 .* rest span "at .*": size [\d.]+x16 -> [\d.]+x16$/, why: 'an unpainted nowrap span is as wide as its words' },
   // only the bare page differs, and no `culm init` site is bare: core stacks a row on a phone by itself there and not on a centred site, where the row stays as shadcn's does
-  { block: 'shadcn.form', what: /^390 signup .* rest .*: (size|place) /, why: 'the bare page stacks the email and its button' },
-  { block: 'shadcn.input-group', what: /^390 .* rest .*: (size|place) /, why: 'the bare page stacks the group' },
+  { block: 'shadcn.form', what: /^390 signup .* rest .*: (size|place) /, why: 'the bare page stacks the email and its button; the row is the kit\'s own (shadcn has no form markup)' },
+  { block: 'shadcn.input-group', what: /^390 .* rest .*: (size|place) /, why: 'the bare page stacks the group; exact-input-group*.spec.ts hold the centred one to shadcn at 390, the bare one is 25,000 px and more over' },
   // New York's alone: its value is a second line there
-  { block: 'shadcn.progress', style: 'new-york', what: /^390 static .* rest .*: (size|place) /, why: 'the bare page stacks the label and the value' },
+  { block: 'shadcn.progress', style: 'new-york', what: /^390 static .* rest .*: (size|place) /, why: 'the bare page stacks the label and the value; New York has no labelled Progress, the row is the kit\'s own' },
   // named gap: a trace row is `width: fit` rows round its title, which a word with no place to break stretches past the column (bare truncates it, as shadcn does); the clamped titles of other blocks are held
   ...['plan', 'task', 'queue', 'chain-of-thought', 'chat', 'stack-trace', 'subagent', 'terminal', 'test-results'].map((b) => `shadcn.ai.${b}`).map((block) => ({ block, what: /^390 .* long word (rest|click#).*: wider with a long word /, why: 'an unbroken word widens a fit-width trace row' })),
   // `scroll: fit` wraps a cell's words: a bare page breaks a word in the middle, a centred site keeps it whole (core's rule), which is what an author's site shows
