@@ -110,7 +110,8 @@ export function bubbleKit(style: StyleName): BubbleKit {
     id: bubbleId(n),
     kind: 'column',
     name: 'Bubble',
-    slot: {},
+    // `w-fit max-w-[80%]` at the start: with no align of its own, a `centreMaxWidth` site puts a max-width column in the middle (centred-site.spec); `align` end's `place` still wins
+    slot: { align: 'start' },
     style: { base: { position: 'relative', gap: 4, width: 'fit', minWidth: px(0), maxWidth: pct(80) } },
     children: [middle, ...tail],
   })
