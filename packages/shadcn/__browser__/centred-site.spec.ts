@@ -26,7 +26,7 @@ type Cell = { rest: El[]; layers: Layer[]; open: number; clicks: Layer[] }
  * A size-only entry says `$` straight after the two sizes, so a box that paints something (`painted`) or also moves is not excused.
  */
 const EXCEPTIONS: { block: string; style?: string; what: RegExp; why: string }[] = [
-  // the owner's ruling: a block's own box with a max width sits in the middle of its column on a centred site (core `centred()`); the author changes it with the slot's align
+  // the lead's ruling (2026-12-27), not yet put to the owner: a block's own box with a max width sits in the middle of its column on a centred site (core `centred()`); the author changes it with the slot's align
   ...['shadcn.carousel', 'shadcn.collapsible', 'shadcn.attachment', 'shadcn.questionnaire'].map((block) => ({ block, what: / rest root .*: place [^;]*$/, why: 'a max-width block sits in the middle of its column' })),
   // a code line is as wide as its column on a centred site (core's rule for code text, `width:100%`) and as wide as its words on a bare one: the box paints nothing and its words start at the same place
   ...['shadcn.code-block', 'shadcn.ai.chat'].map((block) => ({ block, what: / rest pre ".*": size [\d.]+x([\d.]+) -> [\d.]+x\1$/, why: 'an unpainted code line is wider, its words unmoved' })),
