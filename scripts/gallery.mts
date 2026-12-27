@@ -197,6 +197,11 @@ const page = (id: string, title: string, slug: string, children: unknown[]) => (
 })
 // at 390 px a centred hover card (320) and tooltip stay whole only when their trigger is in the middle; a popover and a menu hang from the trigger's start, so it is at the left (no anchor yet: the other placements are cut by the screen, gap popup-anchor)
 const CENTRED = new Set(['shadcn.hover-card', 'shadcn.tooltip'])
+// A look that opens to the left of its trigger (left*), or whose panel ends at its trigger's end (top-end, bottom-end), needs room on that side. At the page's left edge the browser flips it,
+// so the gallery showed another look than the one named (and a flipped tooltip's arrow points away from its button: gap tooltip-arrow-flip). Its trigger goes to the cell's end.
+const SIDED = new Set(['shadcn.tooltip', 'shadcn.hover-card', 'shadcn.popover'])
+const opensLeft = (b: string, c: Comp) => SIDED.has(b) && /^left(-|$)|^(top|bottom)-end$/.test(String(c.look))
+const atStart = <T extends { slot: object }>(n: T): T => ({ ...n, slot: { ...n.slot, align: 'start' } })
 // whole pages (the sidebar and its screens) put their cells straight under the page, with no row around them: core's 12 levels leave no room for it (the block is 10 or 11 deep)
 const WHOLE_PAGE = new Set(['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-08', 'shadcn.sidebar-04', 'shadcn.sidebar-14', 'shadcn.sidebar-16', 'shadcn.sidebar-09', 'shadcn.sidebar-10', 'shadcn.sidebar-11', 'shadcn.sidebar-13', 'shadcn.sidebar-03', 'shadcn.sidebar-07'])
 // the two-column login and signup screens switch on the window's width, as shadcn's do: in a 420 px cell of a wide window the form and the picture share 240 px
@@ -224,8 +229,8 @@ for (const b of [...cells.keys()].sort()) {
       kind: 'column',
       id: `w${c.id}`,
       // a whole page takes the page's width: capped at 420 px its header's words ran into each other
-      style: { base: { gap: 8, width: 'fill', ...(WIDE.has(b) || WHOLE_PAGE.has(b) ? {} : { maxWidth: { n: 420 + (c.state === 'on' && PANEL_ROOM[b] ? PANEL_ROOM[b][1] + PANEL_ROOM[b][3] : 0), unit: 'px' } }), ...(c.state === 'on' && PANEL_ROOM[b] ? { padding: PANEL_ROOM[b] } : {}) }, ...(c.state === 'on' && PANEL_ROOM[b] ? { phone: { padding: [PANEL_ROOM[b][0], 0, PANEL_ROOM[b][2], 16], align: CENTRED.has(b) ? 'center' : 'start' } } : {}) },
-      children: [label(`l${c.id}`, w), ...(before ? [withForm(before)] : []), tree ?? withForm(c)],
+      style: { base: { gap: 8, width: 'fill', ...(opensLeft(b, c) ? { align: 'end' } : {}), ...(WIDE.has(b) || WHOLE_PAGE.has(b) ? {} : { maxWidth: { n: 420 + (c.state === 'on' && PANEL_ROOM[b] ? PANEL_ROOM[b][1] + PANEL_ROOM[b][3] : 0), unit: 'px' } }), ...(c.state === 'on' && PANEL_ROOM[b] ? { padding: PANEL_ROOM[b] } : {}) }, ...(c.state === 'on' && PANEL_ROOM[b] ? { phone: { padding: [PANEL_ROOM[b][0], 0, PANEL_ROOM[b][2], 16], align: CENTRED.has(b) ? 'center' : 'start' } } : {}) },
+      children: [opensLeft(b, c) ? atStart(label(`l${c.id}`, w)) : label(`l${c.id}`, w), ...(before ? [withForm(before)] : []), tree ?? withForm(c)],
     }))
     const head = text(`${pid}${i}h`, 'h1', [{ text: b + (chunks.length > 1 ? ` (${i + 1}/${chunks.length})` : '') }])
     const row = { kind: 'row', id: `${pid}${i}r`, style: { base: { gap: 32, wrap: true, align: 'start' } }, children: cellNodes }
@@ -240,7 +245,8 @@ for (const [i, [b, c, w]] of overlays.entries()) {
   const k = (openCount.get(b) ?? 0) + 1
   openCount.set(b, k)
   const short = `${b.replace('shadcn.', '').replace(/\./g, '-')}-open-${k}`
-  const cell = { kind: 'column', id: `w${c.id}`, style: { base: { gap: 8, width: 'fill' } }, children: [label(`l${c.id}`, w), withForm(c)] }
+  // an open page's one cell is as wide as a closed one where the look opens to the left, so its trigger has the same room
+  const cell = { kind: 'column', id: `w${c.id}`, style: { base: { gap: 8, width: 'fill', ...(opensLeft(b, c) ? { align: 'end', maxWidth: { n: 420, unit: 'px' } } : {}) } }, children: [opensLeft(b, c) ? atStart(label(`l${c.id}`, w)) : label(`l${c.id}`, w), withForm(c)] }
   await writeFile(join(out, 'pages', `${short}.json`), JSON.stringify(page(`po${i}`, short, `/${short}`, [text(`po${i}h`, 'h1', [{ text: `${b} (open)` }]), cell]), null, 1))
   pageFiles.push(`${short}.json`)
   pageLinks.push([short, 1])
