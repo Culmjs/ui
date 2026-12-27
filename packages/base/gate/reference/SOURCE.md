@@ -1415,7 +1415,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-pie-donut-text | w4lc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-donut-text | w4uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-donut-text | wedges | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
-| contrast | shadcn.chart-pie-label | words | allowed | 3.9:1 (dark): the values beside the pie, over the square it is drawn in |
+| contrast | shadcn.chart-pie-label | words | allowed | 3.9:1 (dark, a card 326 px wide): not words over a sector. `check` samples the edge of the box of the value `200`, where that label's own leader line (chart-2) ends; the words stand on the card (17:1), as on shadcn's page |
 | overlap | shadcn.chart-pie-label | lines | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-label | ring | allowed | 250 x 250 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-pie-label | w0uc | allowed | 250 x 125 px covered (layers drawn in one box on purpose) |
