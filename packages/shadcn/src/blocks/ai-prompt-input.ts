@@ -8,7 +8,7 @@ import { promptSettings, promptTree } from './ai-prompt.ts'
 export function promptInputKit(style: StyleName): BlockDef {
   return {
     id: 'shadcn.ai.prompt-input',
-    version: 1,
+    version: 2,
     name: 'Prompt input',
     category: 'forms',
     guide:

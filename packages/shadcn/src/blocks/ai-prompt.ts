@@ -48,9 +48,9 @@ export function ringTextarea(group: Node, ta: Node, addon: Node): void {
   const min = (t.base.minHeight as { n: number } | undefined)?.n
   t.base = { ...t.base, border, radius, ...(shadow ? { shadow } : {}), ...(bg ? { bg } : {}), ...(transition ? { transition } : {}), padding: [top, right, bottom + under, left], ...(min ? { minHeight: px(min + under + 2) } : {}) }
   if (g.dark) t.dark = { ...t.dark, ...g.dark }
-  // New York's group has no `focusWithin` (its ring is `ring-[3px]`), the text area takes it here
+  // the group's own `focusWithin` moves to the text area
   // `outline-none`: the composer's own ring is what focus draws, not the browser's line round the box (core still draws one in forced colours)
-  t.focus = { ...(g.focusWithin ?? { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] }), outline: 'none' }
+  t.focus = { ...g.focusWithin, outline: 'none' }
   group.style = { base: rest } as never
   addon.style!.base = { ...addon.style!.base, position: 'relative', margin: [-under - 1, 0, 1, 0], padding: [pad[0], pad[1] + 1, pad[2], pad[3] + 1] } as never
 }

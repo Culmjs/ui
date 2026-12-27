@@ -16,8 +16,8 @@ export type InputGroupValues = {
   fill: { light?: Color; dark?: Color }
   /** `shadow-xs` (new-york only) */
   xs: boolean
-  /** the group's ring while its input has focus (`has-[[data-slot=input-group-control]:focus-visible]:ring-3` ring-ring/50 or /30): drawn by core's `focusWithin` layer in nova and rhea; new-york keeps gap group-focus (its ring is `ring-[3px]`, not drawn) */
-  focus?: { ring: Color; transition: { what: 'all' | 'colour'; ms: number } }
+  /** the group's ring while its input has focus (`has-[[data-slot=input-group-control]:focus-visible]:ring-3` ring-ring/50 or /30): drawn by core's `focusWithin` layer (new-york's class is `ring-[3px]`) */
+  focus: { ring: Color; transition: { what: 'all' | 'colour'; ms: number } }
   /** `has-[[data-slot][aria-invalid=true]]:ring-3`: the invalid ring at rest (nova, rhea); new-york has the colour class only, so no ring */
   invalidRing: boolean
   /** `has-disabled:bg-input/50 dark:has-disabled:bg-input/80 has-disabled:opacity-50` on the group (nova) */
@@ -40,6 +40,7 @@ const newYork: InputGroupValues = {
   border: c('input'),
   fill: { dark: c('input-30') },
   xs: true,
+  focus: { ring: c('ring-50'), transition: { what: 'all', ms: 150 } },
   invalidRing: false,
   addon: { py: 6, inline: 12, blockX: 12, blockStart: 10, blockEnd: 10 },
   input: { px: 12, near: 8, py: 4, blockGap: 12 },

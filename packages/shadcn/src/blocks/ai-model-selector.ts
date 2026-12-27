@@ -8,7 +8,7 @@ import { promptSettings, promptTree } from './ai-prompt.ts'
 export function modelSelectorKit(style: StyleName): BlockDef {
   return {
     id: 'shadcn.ai.model-selector',
-    version: 1,
+    version: 2,
     name: 'Model selector',
     category: 'forms',
     guide:

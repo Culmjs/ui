@@ -48,8 +48,8 @@ function culmPage(): string {
   return compiled.html
 }
 
-// The same test setup as exact-input-group.spec.ts: the outline and the caret removed. The placeholders are hidden on both pages, so the gate measures the boxes (the font floor and the placeholder colour are the input gaps). A core textarea has three rows: the Culm one is pinned to 64 px (SOURCE.md, Gaps: textarea-rows).
-const TEST_CSS = '*:focus-visible{outline:none!important}input,textarea{caret-color:transparent!important}input::placeholder,textarea::placeholder{color:transparent!important}'
+// The same test setup as exact-input-group.spec.ts: the caret removed. The placeholders are hidden on both pages, so the gate measures the boxes (the font floor and the placeholder colour are the input gaps). A core textarea has three rows: the Culm one is pinned to 64 px (SOURCE.md, Gaps: textarea-rows).
+const TEST_CSS = 'input,textarea{caret-color:transparent!important}input::placeholder,textarea::placeholder{color:transparent!important}'
 const FIT = 'form textarea{height:64px!important}'
 const pages = () => ({
   reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),

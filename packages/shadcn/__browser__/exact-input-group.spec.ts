@@ -58,7 +58,7 @@ function culmPage(): string {
 }
 
 // The same test setup as exact-input.spec.ts: the caret removed from both pages.
-const TEST_CSS = '*:focus-visible{outline:none!important}input{caret-color:transparent!important}'
+const TEST_CSS = 'input{caret-color:transparent!important}'
 const pages = () => ({
   reference: reference.replace('</head>', `<style>${TEST_CSS}</style></head>`),
   culm: culmPage().replace('</head>', `<style>${TEST_CSS}</style></head>`),
@@ -101,15 +101,16 @@ test('shadcn.input-group invalid matches shadcn at rest (the destructive border)
   pinned(cells, NONE)
 })
 // InputGroupButton (ghost, xs): 24 px, text-sm, rounded 5 px, muted-foreground; its hover is the ghost's accent fill
+// focus-visible: the group's `focusWithin` ring shows while the button has focus, where shadcn's rings the group for the input only (gap input-group-focus-scope; without the group's focusWithin the six cells are 0 px over)
 // the dark hover fill: dark:hover:bg-accent/50 sits on a state and core writes the dark layer after the hover layer (SOURCE.md, Gaps: dark-after-state)
-test('shadcn.input-group button matches shadcn\'s InputGroupButton in every cell but the dark hover fill', { timeout: 180_000 }, async (t) => {
+test('shadcn.input-group button matches shadcn\'s InputGroupButton in every cell but the dark hover fill and the group\'s ring on focus', { timeout: 180_000 }, async (t) => {
   const cells = await run(button, ['rest', 'hover', 'focus-visible'])
   assert.equal(cells.length, 18)
   t.diagnostic(cells.map((c) => `${c.width} ${c.scheme} ${c.state}: ${c.over}`).join(', '))
-  pinned(cells, (c) => c.scheme === 'dark' && c.state === 'hover')
+  pinned(cells, (c) => c.state === 'focus-visible' || (c.scheme === 'dark' && c.state === 'hover'))
 })
 
-// The group's ring when its input has focus (gap group-focus): the gate focuses the element it clips, and a group cannot be focused, so this test focuses the input and clips the group. The cells that compare the two are over the gate: shadcn rings the group, Culm does not.
+// The group's ring when its input has focus: the gate focuses the element it clips, and a group cannot be focused, so this test focuses the input and clips the group.
 const GROUP = 'main > div > div:nth-of-type(1), main form > div:nth-of-type(1)'
 const INPUT = 'main > div > div:nth-of-type(1) input, main form > div:nth-of-type(1) input'
 async function focusedGroup(): Promise<Cell[]> {
@@ -146,14 +147,14 @@ async function focusedGroup(): Promise<Cell[]> {
   }
   return cells
 }
-test('shadcn.input-group with the input focused: shadcn rings the group, Culm does not, so every cell is over the gate (a gap)', { timeout: 180_000 }, async (t) => {
+test('shadcn.input-group with the input focused: the group takes its ring, as shadcn\'s does', { timeout: 180_000 }, async (t) => {
   const cells = await focusedGroup()
   assert.equal(cells.length, 6)
   t.diagnostic(cells.map((c) => `${c.width} ${c.scheme}: ${c.over}`).join(', '))
-  pinned(cells, () => true)
+  pinned(cells, NONE)
 })
 
-test.todo('gap group-focus: shadcn rings the group (border-ring and a 3 px ring-ring/50) when its input has focus-visible (has-[[data-slot=input-group-control]:focus-visible]); a node cannot style a parent by its child\'s focus, so the group does not change (every cell of the focused-input test is over the gate)')
+test.todo('gap input-group-focus-scope: core has no layer that scopes the group\'s focus ring to the input: `focusWithin` rings the group while anything in it has focus, so a focused Search button rings the group where shadcn\'s `has-[[data-slot=input-group-control]:focus-visible]` does not (the InputGroupButton focus-visible cells)')
 test.todo('gap addon-focus: shadcn\'s InputGroupAddon focuses the group\'s input on a click (cursor-text, an onClick handler); core\'s field kind draws the label above its control in a column and no layout key reaches it, so the addon text cannot be the input\'s own <label>, and a click on the addon text does nothing without a script (the group looks the same; only a click on the input itself focuses it)')
 test.todo('gap input-group-submit: the end look\'s button is a <button type="submit"> because core makes every link-less button in a form a submit (shadcn\'s InputGroupButton is type="button"): clicking "Search" posts the form. A state with a click trigger gives type="button" at the cost of a script, and probably of the surface tier; the owner decides')
 test.todo('gap dark-after-state: the ghost button\'s dark:hover:bg-accent/50 and the dark:has-[aria-invalid]:ring-destructive/40 sit on a state; core writes the dark layer after the hover layer, so the button\'s dark fill does not change on hover')
