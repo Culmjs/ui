@@ -49,7 +49,7 @@ export const noCaret = (html: string) => html.replace('</head>', '<style>*{caret
  * `color-scheme: dark` and draws the same faint ring (measured on the live login-01, 2026-12-27); the reference pages should declare it too.
  */
 export const lightScheme = (html: string) => html.replace('</head>', '<style>*{color-scheme:light!important}</style></head>')
-// Also no :focus-visible outline on either page: tabs only, where each page draws its own line (the ring under it is compared).
+// Also no :focus-visible outline on either page: the accordion only, where Rhea keeps the browser's line on its trigger.
 export const noOutline = (html: string) => html.replace('</head>', '<style>*:focus-visible{outline:none!important}*{caret-color:transparent!important}</style></head>')
 
 async function withPage(html: string, width: number, run: (page: Awaited<ReturnType<typeof openPage>>) => Promise<void>) {
@@ -114,7 +114,7 @@ export function buttonSuite(style: StyleName, opts: { gap?: Gap; defaultHeight: 
       assert.equal(cells.length, 12)
       assert.deepEqual(fails(cells, (c) => gap(variant, c), `${style} ${variant}`), [])
     })
-    test(`${style} shadcn.button ${variant} focus ring and border match shadcn with the browser outline removed`, { timeout: 180_000 }, async () => {
+    test(`${style} shadcn.button ${variant} focus ring and border match shadcn`, { timeout: 180_000 }, async () => {
       const cells = await gate({ reference, culm: bare(culmPage()), selector: nth(i + 1), focus: inner(i + 1), states: ['focus-visible'] })
       assert.equal(cells.length, 6)
       assert.deepEqual(fails(cells, (c) => gap(variant, c), `${style} ${variant}`), [])
