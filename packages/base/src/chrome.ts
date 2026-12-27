@@ -44,12 +44,11 @@ export async function openPage(url: string, width: number, height: number): Prom
   const exe = CHROMES.find(existsSync)
   if (!exe) throw new Error('No Chrome found: set CULM_CHROME to a Chrome or Chromium executable')
   // Under heavy load Chrome sometimes never writes DevToolsActivePort, and a longer wait does not cure it: a second launch, in a fresh profile, does.
-  // Scrollbars take no room unless CULM_CHROME_ARGS says otherwise: with a mouse connected macOS draws 15 px classic scrollbars and headless Chrome follows it, which moves every pin of a page with a scrolling area (sidebar-10 in new-york: 1085 px over becomes 1497).
   const launch = async () => {
     const dir = await mkdtemp(join(tmpdir(), 'culm-ui-chrome-'))
     const proc: ChildProcess = spawn(
       exe,
-      ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', ...(process.env.CULM_CHROME_ARGS ?? '--hide-scrollbars').split(' ').filter(Boolean), '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank'],
+      ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', ...(process.env.CULM_CHROME_ARGS?.split(' ').filter(Boolean) ?? []), '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank'],
       { stdio: 'ignore' },
     )
     const close = async () => {
@@ -106,6 +105,8 @@ export async function openPage(url: string, width: number, height: number): Prom
       return r.result.value as T
     }
     await send('Page.enable')
+    // Scrollbars and their gutters take no room in any page, unless CULM_CHROME_ARGS is set: with a mouse connected macOS draws classic scrollbars and headless Chrome follows it, which moves every pin of a page with a scrolling area (sidebar-10 in new-york: 1085 px over becomes 1497). `--hide-scrollbars` is not enough: it leaves the room of `scrollbar-gutter: stable` (11 px in shadcn's chat thread).
+    if (process.env.CULM_CHROME_ARGS === undefined) await send('Page.addScriptToEvaluateOnNewDocument', { source: "{const s=new CSSStyleSheet();s.replaceSync('*{scrollbar-width:none!important}');document.adoptedStyleSheets=[...document.adoptedStyleSheets,s]}" })
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
     await send('Emulation.setFocusEmulationEnabled', { enabled: true })
     await send('Page.navigate', { url })
