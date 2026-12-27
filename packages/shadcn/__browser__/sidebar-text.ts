@@ -70,10 +70,13 @@ export const probe = (scope?: string) => `(() => {
     // the drawing itself, as points every quarter unit of a 24 box: the kit writes one path where lucide has lines, rects and circles, so the path data cannot be compared as words
     const shape = []
     for (const e of s.querySelectorAll('path,circle,rect,line,polyline,polygon,ellipse')) {
-      const len = e.getTotalLength()
-      for (let at = 0; ; at += 0.25) {
-        const q = e.getPointAtLength(Math.min(at, len))
-        shape.push([Math.round((q.x - (vb[0] || 0)) * 2400 / (vb[2] || 24)) / 100, Math.round((q.y - (vb[1] || 0)) * 2400 / (vb[3] || 24)) / 100])
+      // each subpath is walked from its own start: lucide's dots are .01 long, and a walk of the whole path steps over them
+      const d = e.getAttribute('d')
+      const parts = d ? d.split(/(?=M)/).map((part) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', part); return p }) : [e]
+      for (const part of parts) for (let at = 0, len = part.getTotalLength(); ; at += 0.25) {
+        // through the screen's matrix, so a turn (CSS rotate, a transform) is part of the drawing; then back to a 24 box round the icon's middle
+        const q = part.getPointAtLength(Math.min(at, len)).matrixTransform(e.getScreenCTM())
+        shape.push([Math.round((q.x - r.left - r.width / 2) * 2400 / r.width + 1200) / 100, Math.round((q.y - r.top - r.height / 2) * 2400 / r.width + 1200) / 100])
         if (at >= len) break
       }
     }
@@ -88,7 +91,7 @@ type Item = { kind: 'text' | 'placeholder' | 'icon'; shape?: [number, number][];
 const apart = (a: [number, number][], b: [number, number][]) => Math.max(...[[a, b], [b, a]].map(([from, to]) => Math.max(0, ...from.map(([x, y]) => Math.min(...to.map(([u, v]) => Math.hypot(x - u, y - v)))))))
 
 /** Pair the two lists (kind, key, occurrence) and say what differs. A reference item the page does not draw is a fault; the kit's own extras (its shapes, an icon the reference draws with another path) are not. */
-export function diff(ref: Item[], got: Item[], o: { positions?: boolean } = {}): string[] {
+export function diff(ref: Item[], got: Item[], o: { positions?: boolean; /** gap sidebar-chevron-turn: Nova's and Rhea's sidebar-10 and -11, where shadcn's chevrons never turn and the kit's open ones do */ turned?: boolean } = {}): string[] {
   const out: string[] = []
   const g = new Map<string, Item[]>()
   for (const i of got) { const k = `${i.kind}|${i.key}`; g.set(k, [...(g.get(k) ?? []), i]) }
@@ -115,8 +118,10 @@ export function diff(ref: Item[], got: Item[], o: { positions?: boolean } = {}):
     if (!c) { out.push(`${name}: missing`); continue }
     const rc = r.color, cc = c.color
     // an icon is paired by place, which says nothing of which icon it is (a menu with a wrong logo passed)
-    if (o.positions && r.kind === 'icon') {
-      const d = apart(r.shape!, c.shape!)
+    if (r.kind === 'icon') {
+      let d = apart(r.shape!, c.shape!)
+      // the named gap alone: shadcn's still chevron-right, the kit's the same turned 90 degrees
+      if (d > 0.6 && o.turned && r.key === 'm9 18 6-6-6-6') d = Math.min(d, apart(r.shape!, c.shape!.map(([x, y]) => [y, 24 - x])))
       if (d > 0.6) out.push(`${name}: another drawing (${d.toFixed(1)} of 24 apart)`)
     }
     if (Math.abs(rc[0] - cc[0]) > 1 || Math.abs(rc[1] - cc[1]) > 1 || Math.abs(rc[2] - cc[2]) > 1 || Math.abs(rc[3] - cc[3]) > 0.03) out.push(`${name}: colour ${cc.join(',')} for ${rc.join(',')}`)
@@ -198,7 +203,7 @@ export function sidebarText(style: StyleName, blocks: string[], known: string[] 
           for (const s of ['light', 'dark'] as const) {
             const got = await read(p, s)
             assert.ok(refs[`${state} ${s}`].length >= 3, `the reference page has its texts: ${refs[`${state} ${s}`].length}`)
-            for (const f of diff(refs[`${state} ${s}`], got)) faults.push(`${name} ${state} ${s}: ${f}`)
+            for (const f of diff(refs[`${state} ${s}`], got, { turned: style !== 'new-york' && /-1[01]$/.test(block) })) faults.push(`${name} ${state} ${s}: ${f}`)
           }
         }
       })

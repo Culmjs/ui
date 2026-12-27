@@ -7,8 +7,10 @@ import { STYLES } from '../src/styles/index.ts'
 // A `d` the browser cannot parse is cut off at the fault and reported on the console: the icon loses its tail and nothing else says so.
 // The grammar is SVG's path data, read command by command: how many numbers each takes, the two arc flags as single digits, and a moveto first.
 const ARGS: Record<string, string> = { m: 'nn', l: 'nn', h: 'n', v: 'n', c: 'nnnnnn', s: 'nnnn', q: 'nnnn', t: 'nn', a: 'nnnffnn', z: '' }
-const NUMBER = /[\s,]*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/iy
-const FLAG = /[\s,]*([01])/y
+// SVG's grammar: no number ends in a point, one comma at most between two numbers and none after a command
+const NUMBER = /\s*(?:,\s*)?([-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[-+]?\d+)?)/iy
+const FIRST = /\s*([-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[-+]?\d+)?)/iy
+const FLAG = /\s*(?:,\s*)?([01])/y
 const COMMAND = /\s*([mlhvcsqtaz])/iy
 
 /** where the path stops being readable, or -1 */
@@ -26,8 +28,12 @@ function fault(d: string): number {
     if (cmd === undefined) return at
     const args = ARGS[cmd]
     // a command repeats as long as numbers follow
+    let first = true
     do {
-      for (const a of args) if (read(a === 'f' ? FLAG : NUMBER) === undefined) return at
+      for (const a of args) {
+        if (read(a === 'f' ? FLAG : first ? FIRST : NUMBER) === undefined) return at
+        first = false
+      }
       NUMBER.lastIndex = at
     } while (args && NUMBER.test(d))
   }
@@ -41,7 +47,7 @@ const report = (from: string, d: string) => {
 
 test('the reader of path data finds the faults a browser finds', () => {
   for (const good of ['M0 0l1 1z', 'M17.945 17.945l.43 2.505', 'm1-1.5.5.5a2 2 0 011 1', 'M2 2L1e-3 4h5v-5']) assert.equal(fault(good), -1, good)
-  for (const bad of ['M17.945 17.945.43l 2.505', 'M2 2la1 1 0 0 1 1 1', 'L1 1', 'M1', 'M0 0a1 1 0 2 0 1 1']) assert.notEqual(fault(bad), -1, bad)
+  for (const bad of ['M17.945 17.945.43l 2.505', 'M2 2la1 1 0 0 1 1 1', 'L1 1', 'M1', 'M0 0a1 1 0 2 0 1 1', 'M1. 2L3 4', 'M,1 1', 'M1,,1']) assert.notEqual(fault(bad), -1, bad)
 })
 
 test('every lucide drawing the kit ships parses as a path', () => {
