@@ -1,5 +1,5 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
-import { c } from '../palette.ts'
+import { c, ringOf } from '../palette.ts'
 import { menuValues } from '../styles/dropdown-menu.ts'
 import { SIDEBAR_MOBILE, SIDEBAR_WIDTH } from '../styles/sidebar.ts'
 import type { StyleName } from '../styles/index.ts'
@@ -51,6 +51,9 @@ export function screenParts(style: StyleName) {
     const at = anchoredPlace(o.side, o.align, o.offset)
     const bottom = anchoredPlace('bottom', o.phoneAlign ?? o.align, o.offset)
     const shadow = shadowOf(m.shadow)
+    // `ring-1 ring-foreground/10` (rhea /5, /10 in dark), as `dropdown-menu.ts` draws it
+    const rg = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
+    const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
     const nodes = rows.map((r, i): Node => {
       const k = `${id}${i}`
       if (r.t === 'sep') return { id: `${k}s`, kind: 'column', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, -4, 4, -4], bg: c('border') } } }
@@ -94,13 +97,14 @@ export function screenParts(style: StyleName) {
           radius: o.radius ?? m.radius,
           bg: c('popover'),
           color: c('popover-foreground'),
-          ...(m.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow }),
+          ...(m.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow: [ring, ...shadow] }),
           transition: { what: 'all', ms: m.ms, ease: 'ease', opening: true },
         } as Decl,
         // below 768 px the panel opens under its button (shadcn's `side={isMobile ? "bottom" : "right"}`); a panel that opens below on a desktop too needs no second layer (core writes a layer's whole opening again for it)
         // (no `move` here: core writes the `md` layer after `open`, so a move in it would be the resting transform and the panel would rest 8 px high)
         ...(o.side === 'bottom' ? {} : { md: { anchor: o.width === 'button' ? { ...bottom.base.anchor!, width: 'button' } : bottom.base.anchor } as never }),
         open: at.open,
+        ...(m.edge === 'ring' && rg.dark ? { dark: { shadow: [{ ...ring, color: rg.dark }, ...shadow] } } : {}),
       },
       children: nodes,
     }
