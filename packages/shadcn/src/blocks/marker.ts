@@ -53,6 +53,7 @@ export function markerKit(style: StyleName): BlockDef {
     children: [line('before', 'before'), { ...label(), props: { level: 'span', runs: [{ text: 'New messages' }] }, style: { base: { size: v.font, lineHeight: v.line / v.font, color: c('muted-foreground') } } }, line('after', 'after')],
   }
 
+  // `justify: start` is written because a `centreMaxWidth` site centres a button's words (centred-site.spec).
   // The <a> form: [a]:underline [a]:underline-offset-3 [a]:hover:text-foreground. A button compiles to an <a>; its link defaults to the home page (no link is an <a> with no href on a site).
   const link: Node = {
     id: 'link',
@@ -61,7 +62,7 @@ export function markerKit(style: StyleName): BlockDef {
     slot: {},
     props: { label: 'Jump to latest', link: { page: '/' } },
     style: {
-      base: { width: 'fill', minHeight, align: 'center', gap: v.gap, size: v.font, lineHeight: v.line / v.font, color: c('muted-foreground'), underline: true, underlineOffset: v.underlineOffset },
+      base: { width: 'fill', minHeight, align: 'center', justify: 'start', gap: v.gap, size: v.font, lineHeight: v.line / v.font, color: c('muted-foreground'), underline: true, underlineOffset: v.underlineOffset },
       hover: { color: c('foreground') },
       focus: { outline: LINK_OUTLINE },
     },
@@ -72,7 +73,7 @@ export function markerKit(style: StyleName): BlockDef {
 
   return {
     id: 'shadcn.marker',
-    version: 1,
+    version: 2,
     name: 'Marker',
     category: 'content',
     guide:

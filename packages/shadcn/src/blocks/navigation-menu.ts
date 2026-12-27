@@ -99,7 +99,7 @@ export function navigationMenuKit(style: StyleName): BlockDef {
     },
     children: [
       text(`${id}t`, `${title} title`, 'p', title, { size: 14, lineHeight: v.link.titleLine / 14, weight: 500, margin: 0 }),
-      text(`${id}d`, `${title} text`, 'p', words, { size: 14, lineHeight: v.link.textLine / 14, weight: 400, margin: 0, color: c('muted-foreground'), clampLines: 2 }),
+      text(`${id}d`, `${title} text`, 'p', words, { size: 14, lineHeight: v.link.textLine / 14, weight: 400, margin: 0, color: c('muted-foreground'), clampLines: 2, minWidth: { n: 0, unit: 'px' } }),
       {
         id: `${id}link`,
         kind: 'button',
@@ -159,7 +159,7 @@ export function navigationMenuKit(style: StyleName): BlockDef {
   const label = (key: string, name: string, path: string): Setting => ({ key, label: name, type: 'text', actions: [{ do: 'set', path }] })
   return {
     id: 'shadcn.navigation-menu',
-    version: 1,
+    version: 2,
     name: 'Navigation menu',
     category: 'navigation',
     guide:

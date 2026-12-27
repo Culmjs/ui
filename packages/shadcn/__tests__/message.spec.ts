@@ -71,7 +71,7 @@ test('the bubble is shadcn.bubble\'s muted bubble: the same nodes with the muted
 test('header and footer are hidden rows of 12 px sides, 12 px medium muted-foreground text over 16; header and footer shown in the header-footer look and the avatar hidden', () => {
   const root = inserted()
   for (const k of ['header', 'footer']) {
-    assert.deepEqual(find(root, k).style!.base, { hidden: true, maxWidth: { n: 100, unit: '%' }, minWidth: px(0), align: 'center', padding: [0, 12, 0, 12] })
+    assert.deepEqual(find(root, k).style!.base, { hidden: true, minWidth: px(0), align: 'center', padding: [0, 12, 0, 12] })
     assert.deepEqual(find(root, `${k}text`).style!.base, { size: 12, lineHeight: 16 / 12, weight: 500, color: c('muted-foreground') })
   }
   assert.equal(find(root, 'avatarcol').style!.base!.hidden, undefined)

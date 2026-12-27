@@ -19,7 +19,7 @@ export function confirmationKit(style: StyleName): BlockDef {
   actions.children = [button('deny', 'Deny', 'outline'), button('approve', 'Approve', 'default')]
   return {
     id: 'shadcn.ai.confirmation',
-    version: 1,
+    version: 2,
     name: 'Confirmation',
     category: 'content',
     guide:

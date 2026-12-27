@@ -95,7 +95,7 @@ export function itemKit(style: StyleName): ItemKit {
     style: { base: { gap: 4 } },
     children: [
       text('title', 'Title', 'Project update', { size: 14, lineHeight: 1.375, weight: 500 }),
-      text('description', 'Description', 'A short note about the project, long enough to take a second line on a narrow screen.', { size: 14, lineHeight: v.description.lineHeight, color: c('muted-foreground'), clampLines: 2, ...(v.description.balance ? { balance: true } : {}) }),
+      text('description', 'Description', 'A short note about the project, long enough to take a second line on a narrow screen.', { size: 14, lineHeight: v.description.lineHeight, color: c('muted-foreground'), clampLines: 2, minWidth: { n: 0, unit: 'px' }, ...(v.description.balance ? { balance: true } : {}) }),
     ],
   })
 
@@ -150,7 +150,7 @@ export function itemKit(style: StyleName): ItemKit {
 
   const block: BlockDef = {
     id: 'shadcn.item',
-    version: 2,
+    version: 3,
     name: 'Item',
     category: 'content',
     guide:

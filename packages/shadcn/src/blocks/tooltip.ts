@@ -8,7 +8,7 @@ const px = (n: number) => ({ n, unit: 'px' as const })
 
 // shadcn.tooltip: shadcn v4 tooltip.tsx at c666d3cf in the style's numbers (styles/tooltip.ts), with the docs demo's trigger (an outline button) and its text.
 // The tooltip is core's anchored manual popover opened on hover (beta.10: `props.openOn: "hover"` and `command: 'show-popover'` on the trigger, `layer: 'popover-manual'`, `anchor`): the browser places it against the trigger and flips it at the window's edge; core opens it when the pointer rests on the trigger for 150 ms (shadcn's provider has delay 0: gap tooltip-delay) or the keyboard focus comes to it, closes it 300 ms after the pointer or the focus has left, and at Escape or a press elsewhere; a screen reader gets its words as the trigger's description (`aria-describedby`).
-// The bubble is the layer itself: `maxWidth` 320 px (`max-w-xs`) wraps a long text, centred on its trigger. The arrow is a 10 px square rotated 45 degrees with 2 px corners (`size-2.5 rotate-45 rounded-[2px]`), 2 px inside the bubble's edge, as core's `rotate` draws it. When the browser flips the tooltip the arrow stays on the authored side (gap tooltip-arrow-flip). A tooltip is always centred on its trigger.
+// The bubble is the layer itself, at most 320 px wide (`max-w-xs`): the limit is on its words, 320 less the 12 px padding either side, because a `centreMaxWidth` site writes `align-self:center` on a max-width column and an anchored layer then leaves its trigger (centred-site.spec). The arrow is a 10 px square rotated 45 degrees with 2 px corners (`size-2.5 rotate-45 rounded-[2px]`), 2 px inside the bubble's edge, as core's `rotate` draws it. When the browser flips the tooltip the arrow stays on the authored side (gap tooltip-arrow-flip). A tooltip is always centred on its trigger.
 // Looks: `default` (above) and bottom, left, right.
 const SIDE_LOOKS: Side[] = ['top', 'bottom', 'left', 'right']
 export function tooltipKit(style: StyleName): BlockDef {
@@ -47,7 +47,6 @@ export function tooltipKit(style: StyleName): BlockDef {
             base: {
               ...at.base,
               width: 'fit',
-              maxWidth: px(320),
               overflow: 'visible',
               padding: [6, 12, 6, 12],
               radius: v.radius,
@@ -60,7 +59,7 @@ export function tooltipKit(style: StyleName): BlockDef {
             open: at.open,
           },
           children: [
-            { id: 'text', kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: 'Add to library' }] }, style: { base: { margin: 0 } } },
+            { id: 'text', kind: 'text', name: 'Text', slot: {}, props: { level: 'p', runs: [{ text: 'Add to library' }] }, style: { base: { margin: 0, maxWidth: px(296) } } },
             {
               id: 'arrow',
               kind: 'column',
@@ -76,7 +75,7 @@ export function tooltipKit(style: StyleName): BlockDef {
   const t = (id: string, label: string, path: string): Setting => ({ key: id, label, type: 'text', actions: [{ do: 'set', path }] })
   return {
     id: 'shadcn.tooltip',
-    version: 1,
+    version: 2,
     name: 'Tooltip',
     category: 'containers',
     guide:

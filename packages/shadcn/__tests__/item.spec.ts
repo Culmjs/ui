@@ -55,7 +55,7 @@ test('the content grows and stacks a 14 px medium title and a 2-line balanced mu
   const content = find(inserted('icon'), 'it1.content')
   assert.deepEqual([content.slot, content.style!.base], [{ grow: 1 }, { gap: 4 }])
   assert.deepEqual(find(content, 'it1.title').style!.base, { size: 14, lineHeight: 1.375, weight: 500 })
-  assert.deepEqual(find(content, 'it1.description').style!.base, { size: 14, lineHeight: 1.5, color: c('muted-foreground'), clampLines: 2, balance: true })
+  assert.deepEqual(find(content, 'it1.description').style!.base, { size: 14, lineHeight: 1.5, color: c('muted-foreground'), clampLines: 2, balance: true, minWidth: { n: 0, unit: 'px' } })
 })
 
 // R6: the action is shadcn.button's default, cloned.

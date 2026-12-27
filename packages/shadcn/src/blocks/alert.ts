@@ -20,7 +20,7 @@ export function alertKit(style: StyleName): BlockDef {
     name: 'Title',
     slot: {},
     props: { level: 'p', runs: [{ text: 'Heads up!' }] },
-    style: { base: { size: 14, lineHeight: 20 / 14, weight: 500, ...(v.titleClamp ? { letterSpacing: -0.025, clampLines: 1 } : {}) } },
+    style: { base: { size: 14, lineHeight: 20 / 14, weight: 500, ...(v.titleClamp ? { letterSpacing: -0.025, clampLines: 1, minWidth: { n: 0, unit: 'px' as const } } : {}) } },
   }
   // `dark` is always present, empty where the variant sets nothing there: choosing a variant clears paths but leaves the layer, so the tree must start with it.
   const body: Node = {
@@ -86,7 +86,7 @@ export function alertKit(style: StyleName): BlockDef {
 
   return {
     id: 'shadcn.alert',
-    version: 1,
+    version: 2,
     name: 'Alert',
     category: 'content',
     guide:
