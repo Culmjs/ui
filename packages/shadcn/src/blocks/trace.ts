@@ -127,7 +127,7 @@ export function traceKit(style: StyleName): BlockDef {
   const { single, collapsible, group, link } = traceParts(style)
   return {
     id: 'shadcn.trace',
-    version: 1,
+    version: 2,
     name: 'Trace',
     category: 'content',
     guide:

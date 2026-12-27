@@ -151,7 +151,7 @@ export function itemKit(style: StyleName): ItemKit {
 
   const block: BlockDef = {
     id: 'shadcn.item',
-    version: 3,
+    version: 4,
     name: 'Item',
     category: 'content',
     guide:

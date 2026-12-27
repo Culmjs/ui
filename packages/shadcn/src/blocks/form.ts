@@ -59,7 +59,7 @@ export function formKit(style: StyleName): BlockDef {
 
   return {
     id: 'shadcn.form',
-    version: 3,
+    version: 4,
     name: 'Form',
     category: 'forms',
     guide:

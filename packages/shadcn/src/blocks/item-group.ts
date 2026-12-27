@@ -43,7 +43,7 @@ export function itemGroupKit(style: StyleName): { block: BlockDef } {
 
   const block: BlockDef = {
     id: 'shadcn.item-group',
-    version: 3,
+    version: 4,
     name: 'Item group',
     category: 'content',
     guide: 'Three shadcn items stacked in a column; look separated puts a 1 px rule between them. Settings: variant (default, outline, muted) and size (default, sm) for all three. Edit the words on each item (i1title, i1description, i2title, ...). Safe in a surface: the profile needs the column, row, box, icon, text and button kinds and shadcn.item-group in blocks.',

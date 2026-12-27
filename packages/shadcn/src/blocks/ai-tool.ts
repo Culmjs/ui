@@ -26,7 +26,7 @@ export function toolKit(style: StyleName): BlockDef {
   const denied = single('terminal', 'Denied rm -rf dist')
   return {
     id: 'shadcn.ai.tool',
-    version: 1,
+    version: 2,
     name: 'Tool',
     category: 'content',
     guide:

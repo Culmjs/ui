@@ -183,5 +183,5 @@ export function rowsBlock(o: { id: string; name: string; guide: string; looks: {
       if (have) have.actions[0].path.push(path)
       else seen.set(s.key, { ...s, actions: [{ do: 'set', path: [path] }] })
     }
-  return { id: o.id, version: 1, name: o.name, category: 'content', guide: o.guide, looks: o.looks.map((l) => ({ id: l.id, name: l.name, tree: l.built.tree })), settings: [...seen.values()] }
+  return { id: o.id, version: 2, name: o.name, category: 'content', guide: o.guide, looks: o.looks.map((l) => ({ id: l.id, name: l.name, tree: l.built.tree })), settings: [...seen.values()] }
 }

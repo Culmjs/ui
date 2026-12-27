@@ -145,7 +145,7 @@ export function inputGroupKit(style: StyleName): BlockDef {
 
   return {
     id: 'shadcn.input-group',
-    version: 2,
+    version: 3,
     name: 'Input group',
     category: 'forms',
     guide:

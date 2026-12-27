@@ -44,7 +44,7 @@ export function progressKit(style: StyleName): BlockDef {
 
   return {
     id: 'shadcn.progress',
-    version: 2,
+    version: 3,
     name: 'Progress',
     category: 'content',
     guide:

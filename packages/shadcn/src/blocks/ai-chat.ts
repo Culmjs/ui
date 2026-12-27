@@ -226,7 +226,7 @@ export function chatKit(style: StyleName): BlockDef {
   ]
   return {
     id: 'shadcn.ai.chat',
-    version: 2,
+    version: 4,
     name: 'Chat',
     category: 'content',
     guide:

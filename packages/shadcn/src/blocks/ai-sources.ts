@@ -27,7 +27,7 @@ export function sourcesKit(style: StyleName): BlockDef {
   const tree = collapsible({ icon: 'globe', title: 'Used 3 sources', content: [list] })
   return {
     id: 'shadcn.ai.sources',
-    version: 1,
+    version: 2,
     name: 'Sources',
     category: 'content',
     guide:
