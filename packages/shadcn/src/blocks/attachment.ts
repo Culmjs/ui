@@ -65,6 +65,7 @@ const box = (id: string, vertical: boolean, kind: 'icon' | 'image'): Node => ({
   children: [media(kind, vertical)],
 })
 
+// `minWidth: 0` on a clamped text, here and in the other blocks: a `centreMaxWidth` site makes a text as wide as its longest word, so a long file name runs out of the card (centred-site.spec)
 const content = (title: string, description: string): Node => ({
   id: 'content',
   kind: 'column',
@@ -72,8 +73,8 @@ const content = (title: string, description: string): Node => ({
   slot: { grow: 1 },
   style: { base: { maxWidth: pct(100), minWidth: px(0) } },
   children: [
-    text('title', 'Title', title, { size: 14, lineHeight: 1.25, weight: 500, clampLines: 1 }),
-    text('description', 'Description', description, { size: 12, lineHeight: 16 / 12, color: c('muted-foreground'), margin: [2, 0, 0, 0], clampLines: 1 }),
+    text('title', 'Title', title, { size: 14, lineHeight: 1.25, weight: 500, clampLines: 1, minWidth: px(0) }),
+    text('description', 'Description', description, { size: 12, lineHeight: 16 / 12, color: c('muted-foreground'), margin: [2, 0, 0, 0], clampLines: 1, minWidth: px(0) }),
   ],
 })
 

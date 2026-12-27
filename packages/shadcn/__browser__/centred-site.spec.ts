@@ -1,7 +1,7 @@
 // The exact specs shoot a site without `centreMaxWidth`; every `culm init` site has it, and core then lays some things out differently (compile/styles.js).
 // So every composition of every block is compiled on both kinds of site and measured at 1280 and at 390, at rest and with each closed layer (details, popover, dialog)
 // opened alone: every element's size and place inside its parent, and for each button, link and summary its border widths, weight and where its first words sit.
-// A layer's own box is compared against its trigger and against the window: it differs only if it differs from both.
+// Beyond the compositions: shadcn's separator demo row, and a long word in every clamped text. A layer's own box is compared against its trigger and against the window: it differs only if it differs from both.
 // A difference fails unless EXCEPTIONS names it. While fixing one block: CENTRED_STYLE=nova CENTRED_BLOCK=tooltip CENTRED_WIDTHS=390 narrow the run.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -16,14 +16,29 @@ import { everyComposition } from '../__tests__/fixture.ts'
 
 type Comp = Record<string, unknown>
 type Item = { block: string; look: string; settings: string; node: Node }
-type El = { tag: string; text: string; w: number; h: number; x: number; y: number; vx?: number; vy?: number; ink: boolean; press?: { bw: string; fw: string; at?: [number, number] } }
+type El = { tag: string; text: string; w: number; h: number; x: number; y: number; vx?: number; vy?: number; ink: boolean; painted?: boolean; press?: { bw: string; fw: string; at?: [number, number] } }
 type Layer = { name: string; els: El[]; undrawn?: string }
 type Cell = { rest: El[]; layers: Layer[]; open: number }
 
-/** Differences that stay. An entry that matches nothing fails the test, so it goes when its cause goes. */
+/**
+ * Differences that stay, matched against `<width> <look> <settings> <place>: <what>`. An entry that matches nothing fails the test, so it goes when its cause goes.
+ * A size-only entry says `$` straight after the two sizes, so a box that paints something (`painted`) or also moves is not excused.
+ */
 const EXCEPTIONS: { block: string; what: RegExp; why: string }[] = [
   // the owner's ruling: a block's own box with a max width sits in the middle of its column on a centred site (core `centred()`); the author changes it with the slot's align
-  ...['shadcn.carousel', 'shadcn.collapsible', 'shadcn.attachment'].map((block) => ({ block, what: /^rest root .*: place /, why: 'a max-width block sits in the middle of its column' })),
+  ...['shadcn.carousel', 'shadcn.collapsible', 'shadcn.attachment', 'shadcn.questionnaire'].map((block) => ({ block, what: / rest root .*: place [^;]*$/, why: 'a max-width block sits in the middle of its column' })),
+  // a code line is as wide as its column on a centred site (core's rule for code text, `width:100%`) and as wide as its words on a bare one: the box paints nothing and its words start at the same place
+  ...['shadcn.code-block', 'shadcn.ai.chat'].map((block) => ({ block, what: / rest pre ".*": size [\d.]+x([\d.]+) -> [\d.]+x\1$/, why: 'an unpainted code line is wider, its words unmoved' })),
+  // a `nowrap` stack frame in a scroller: on a centred site its box is its words' width (core: a text's min width is its longest word), on a bare one the column's, and the words run past it; the same ink
+  { block: 'shadcn.ai.stack-trace', what: /^390 .* rest span "at .*": size [\d.]+x16 -> [\d.]+x16$/, why: 'an unpainted nowrap span is as wide as its words' },
+  // only the bare page differs, and no `culm init` site is bare: core stacks a row on a phone by itself there and not on a centred site, where the row stays as shadcn's does
+  { block: 'shadcn.form', what: /^390 signup .* rest .*: (size|place) /, why: 'the bare page stacks the email and its button' },
+  { block: 'shadcn.input-group', what: /^390 .* rest .*: (size|place) /, why: 'the bare page stacks the group' },
+  { block: 'shadcn.progress', what: /^390 static .* rest .*: (size|place) /, why: 'the bare page stacks the label and the value' },
+  // named gap: a trace row is `width: fit` rows round its title, which a word with no place to break stretches past the column (bare truncates it, as shadcn does); the clamped titles of other blocks are held
+  ...['plan', 'task', 'queue', 'chain-of-thought', 'chat', 'stack-trace', 'subagent', 'terminal', 'test-results'].map((b) => `shadcn.ai.${b}`).map((block) => ({ block, what: /^390 .* long word rest .*: wider with a long word /, why: 'an unbroken word widens a fit-width trace row' })),
+  // `scroll: fit` wraps a cell's words: a bare page breaks a word in the middle, a centred site keeps it whole (core's rule), which is what an author's site shows
+  { block: 'shadcn.table', what: /^390 .*"scroll":"fit".* rest .*: (size|place) /, why: 'the bare page splits words' },
 ]
 
 const MEASURE = `(async () => {
@@ -42,8 +57,9 @@ const MEASURE = `(async () => {
     const o = { tag: el.tagName.toLowerCase(), text: (el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 18), w: r.width, h: r.height, x: r.left - p.left, y: r.top - p.top,
       // a box of one pixel is a screen reader's words
       ink: (r.width > 1 || r.height > 1) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !noInk.has(el) }
-    if (!el.matches('button, a, summary')) return o
+    if (!el.matches('button, a, summary, pre')) return o
     const s = getComputedStyle(el)
+    if (el.matches('pre') && (s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || parseFloat(s.borderTopWidth) + parseFloat(s.borderLeftWidth) > 0 || s.boxShadow !== 'none')) o.painted = true
     o.press = { bw: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth].join(' '), fw: s.fontWeight }
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -125,7 +141,7 @@ function differs(a: El, b: El): string[] {
   if (/^(p|span|h[1-6])$/.test(a.tag) && Math.min(a.w, a.h) <= 1 && Math.min(b.w, b.h) <= 1) return []
   const what: string[] = []
   if (a.ink !== b.ink) what.push(`ink ${a.ink} -> ${b.ink}`)
-  if (!near(a.w, b.w) || !near(a.h, b.h)) what.push(`size ${n1(a.w)}x${n1(a.h)} -> ${n1(b.w)}x${n1(b.h)}`)
+  if (!near(a.w, b.w) || !near(a.h, b.h)) what.push(`size ${n1(a.w)}x${n1(a.h)} -> ${n1(b.w)}x${n1(b.h)}${a.painted || b.painted ? ' painted' : ''}`)
   if ((!near(a.x, b.x) || !near(a.y, b.y)) && (a.vx === undefined || !near(a.vx, b.vx!) || !near(a.vy!, b.vy!))) what.push(`place ${n1(a.x)},${n1(a.y)} -> ${n1(b.x)},${n1(b.y)}`)
   if (a.press && b.press) {
     if (a.press.bw !== b.press.bw) what.push(`border ${a.press.bw} -> ${b.press.bw}`)
@@ -145,6 +161,20 @@ const separatorDemo = (registry: ReturnType<typeof createRegistry>): Item => {
   const word = (id: string, text: string): Node => ({ id, kind: 'text', name: 'Word', slot: {}, props: { level: 'p', runs: [{ text }] }, style: { base: { margin: 0, size: 14, lineHeight: 20 / 14 } } })
   const row: Node = { id: 'seprow', kind: 'row', name: 'Row', slot: {}, style: { base: { gap: 16, align: 'center', height: { n: 20, unit: 'px' }, width: 'fill' }, phone: { direction: 'row' } }, children: [word('sepw1', 'Blog'), set.root, word('sepw2', 'Docs')] }
   return { block: 'shadcn.separator', look: 'default', settings: 'demo row', node: row }
+}
+
+// No composition has a long word: in every look with a clamped text, a word with no place to break must not run out of its box. A centred site never splits a word (core), so
+// only the widths are held: nothing may be wider than on the bare page.
+const LONG = 'long word'
+const longWord = (item: Item): Item | undefined => {
+  const node = structuredClone(item.node)
+  let clamped = 0
+  walk(node, (n) => {
+    if (n.kind !== 'text' || !n.style?.base?.clampLines) return
+    n.props = { ...n.props, runs: [{ text: 'salesdashboardreport'.repeat(6) }] }
+    clamped++
+  })
+  return clamped ? { ...item, settings: LONG, node } : undefined
 }
 
 const env = (k: string) => process.env[k] || undefined
@@ -189,6 +219,11 @@ for (const style of styles) {
 
     const items = everyComposition(plugin).filter((c) => only.test(c.block as string)).map(itemOf)
     if (only.test('shadcn.separator')) items.push(separatorDemo(registry))
+    const perLook = new Map(items.map((i) => [`${i.block} ${i.look} ${i.node.kind}`, i]))
+    for (const item of [...perLook.values()]) {
+      const long = longWord(item)
+      if (long) items.push(long)
+    }
     // pages of at most 1,900 elements (core's ceiling is 2,000)
     const empty = compile([], false).stats.elements
     const pages: Item[][] = [[]]
@@ -237,7 +272,7 @@ for (const style of styles) {
           assert.equal(centred.length, page.length)
           for (const [c, { block, look: lk, settings }] of page.entries()) {
             const note = (what: string) => {
-              const skip = EXCEPTIONS.findIndex((x) => x.block === block && x.what.test(what))
+              const skip = EXCEPTIONS.findIndex((x) => x.block === block && x.what.test(`${width} ${lk} ${settings} ${what}`))
               if (skip >= 0) return void hit.add(skip)
               const key = `${width} ${block} ${lk}: ${what}`
               const seen = found.get(key)
@@ -248,7 +283,7 @@ for (const style of styles) {
               if (a.length !== b.length) return note(`${name}: ${a.length} elements -> ${b.length}`)
               for (const [i, x] of a.entries()) {
                 elements++
-                const what = differs(x, b[i])
+                const what = settings === LONG ? (x.ink && x.tag !== 'pre' && b[i].w > x.w + 0.5 ? [`wider with a long word ${n1(x.w)} -> ${n1(b[i].w)}`] : []) : differs(x, b[i])
                 // the block's own box at rest is `root`: the first element of its wrapper, past the form this test puts round a bare field
                 if (what.length) note(`${name} ${i === 0 && name === 'rest' ? 'root ' : ''}${x.tag} "${x.text}": ${what.join('; ')}`)
               }
