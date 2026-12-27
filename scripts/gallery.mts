@@ -202,6 +202,12 @@ const CENTRED = new Set(['shadcn.hover-card', 'shadcn.tooltip'])
 const SIDED = new Set(['shadcn.tooltip', 'shadcn.hover-card', 'shadcn.popover'])
 const opensLeft = (b: string, c: Comp) => SIDED.has(b) && /^left(-|$)|^(top|bottom)-end$/.test(String(c.look))
 const atStart = <T extends { slot: object }>(n: T): T => ({ ...n, slot: { ...n.slot, align: 'start' } })
+// A vertical separator takes its parent's height: alone in a cell's column it is 0 px tall, as shadcn's is, and the cell showed nothing. So it stands in shadcn's demo row (h-5, items centred, words either side).
+const demoWord = (id: string, word: string) => ({ id, kind: 'text', name: 'Word', slot: {}, props: { level: 'p', runs: [{ text: word }] }, style: { base: { margin: 0, size: 14, lineHeight: 20 / 14 } } })
+const inDemoRow = (c: Comp, node: unknown) =>
+  c.block === 'shadcn.separator' && c.orientation === 'vertical'
+    ? { kind: 'row', id: `dr${c.id}`, name: 'Row', slot: {}, style: { base: { gap: 16, align: 'center', height: { n: 20, unit: 'px' } } }, children: [demoWord(`da${c.id}`, 'Blog'), node, demoWord(`db${c.id}`, 'Docs')] }
+    : node
 // whole pages (the sidebar and its screens) put their cells straight under the page, with no row around them: core's 12 levels leave no room for it (the block is 10 or 11 deep)
 const WHOLE_PAGE = new Set(['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-08', 'shadcn.sidebar-04', 'shadcn.sidebar-14', 'shadcn.sidebar-16', 'shadcn.sidebar-09', 'shadcn.sidebar-10', 'shadcn.sidebar-11', 'shadcn.sidebar-13', 'shadcn.sidebar-03', 'shadcn.sidebar-07'])
 // the two-column login and signup screens switch on the window's width, as shadcn's do: in a 420 px cell of a wide window the form and the picture share 240 px
@@ -230,7 +236,7 @@ for (const b of [...cells.keys()].sort()) {
       id: `w${c.id}`,
       // a whole page takes the page's width: capped at 420 px its header's words ran into each other
       style: { base: { gap: 8, width: 'fill', ...(opensLeft(b, c) ? { align: 'end' } : {}), ...(WIDE.has(b) || WHOLE_PAGE.has(b) ? {} : { maxWidth: { n: 420 + (c.state === 'on' && PANEL_ROOM[b] ? PANEL_ROOM[b][1] + PANEL_ROOM[b][3] : 0), unit: 'px' } }), ...(c.state === 'on' && PANEL_ROOM[b] ? { padding: PANEL_ROOM[b] } : {}) }, ...(c.state === 'on' && PANEL_ROOM[b] ? { phone: { padding: [PANEL_ROOM[b][0], 0, PANEL_ROOM[b][2], 16], align: CENTRED.has(b) ? 'center' : 'start' } } : {}) },
-      children: [opensLeft(b, c) ? atStart(label(`l${c.id}`, w)) : label(`l${c.id}`, w), ...(before ? [withForm(before)] : []), tree ?? withForm(c)],
+      children: [opensLeft(b, c) ? atStart(label(`l${c.id}`, w)) : label(`l${c.id}`, w), ...(before ? [withForm(before)] : []), inDemoRow(c, tree ?? withForm(c))],
     }))
     const head = text(`${pid}${i}h`, 'h1', [{ text: b + (chunks.length > 1 ? ` (${i + 1}/${chunks.length})` : '') }])
     const row = { kind: 'row', id: `${pid}${i}r`, style: { base: { gap: 32, wrap: true, align: 'start' } }, children: cellNodes }
