@@ -7,7 +7,7 @@ import { CELLS } from './ai-cells.ts'
 const NO_MOTION = '*{transition:none!important}'
 const base = { css: ['attachment-utilities.css'], refCss: NO_MOTION, culmCss: NO_MOTION, height: 2400 }
 // Pinned (CULM_PINS=1 prints them); the cause of each is in the todo of the same name, and what is proved by removing it is in exact-ai-proofs.rhea.spec.ts.
-// plan: shadcn's `tabular-nums` on the description (gap tabular-nums, proved there). queue completed: the check marks (gap ai-icon-set). terminal, stack trace and chain of thought: gap code-block-wrap (the pre is not wrapped) and the icons; at 390 px the boxes differ in height and the whole cell reads as over.
+// plan: shadcn's `tabular-nums` on the description (gap tabular-nums, proved there). queue completed and open: the check marks (gap ai-icon-set; the open look's dark cells read 11 once the open rows stopped fading in on load, and are within 10 again with `will-change:opacity` on the rows, read 2026-12-27). terminal, stack trace and chain of thought: gap code-block-wrap (the pre is not wrapped) and the icons; at 390 px the boxes differ in height and the whole cell reads as over.
 const PINS: Record<string, Partial<Record<number, number>>> = {
   // chat: the empty frame's icons (ai-icon-set); the thread's inline code without padding (ai-chat-markdown)
   'chat, empty|rest': { 1280: 81, 834: 81, 390: 81 },
@@ -19,6 +19,7 @@ const PINS: Record<string, Partial<Record<number, number>>> = {
   'plan, done|hover': { 1280: 285, 834: 285, 390: 285 },
   'plan, done|rest': { 1280: 283, 834: 283, 390: 283 },
   'plan, in progress|rest': { 1280: 564, 834: 564, 390: 562 },
+  'queue, open|rest': { 1280: 11, 834: 11, 390: 11 },
   'queue, completed|rest': { 1280: 11, 834: 11, 390: 11 },
   'queue, completed|focus-visible': { 1280: 11, 834: 11, 390: 11 },
   'queue, completed|hover': { 1280: 14, 834: 14, 390: 14 },
@@ -63,7 +64,7 @@ const TODOS = [
 let first = true
 const HOVERED = ['ai-queue', 'ai-chain-of-thought', 'ai-terminal', 'ai-stack-trace', 'ai-test-results', 'ai-subagent', 'ai-chat']
 // subagent's third cell spins its icon and shimmers its title: both are held at their first frame
-// (paused 4 s in, a whole number of turns of the 1 s spin and of the 2 s shimmer, and past the 200 ms fade of the content that opens on load)
+// (paused 4 s in, a whole number of turns of the 1 s spin and of the 2 s shimmer)
 const HELD = 'main > div > :nth-child(3) *{animation-play-state:paused!important;animation-delay:-4s!important}'
 for (const [page, cells] of Object.entries(CELLS)) {
   const held = page === 'ai-subagent' ? { refCss: NO_MOTION + HELD, culmCss: NO_MOTION + HELD } : {}
