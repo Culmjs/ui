@@ -290,14 +290,20 @@ test('a panel that reaches past a bar card is drawn there, not cut', { timeout: 
 
 // gap chart-legend-wraps: recharts gives the legend the height it measures and draws the plot shorter; the kit keeps one line's room, so a legend that wraps is drawn over the labels and the bars
 test('gap chart-legend-wraps: five long series names on a phone card are drawn over the bars', { timeout: 300_000 }, async () => {
-  const names = ['Returning customers total', 'New customers this period', 'Email Marketing campaigns', 'Direct traffic visitors', 'Organic search results']
-  const data = [['Month', ...names].join(','), ...['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((m) => [m, 186, 80, 60, 40, 50].join(','))].join('\n')
-  const dir = mkdtempSync(join(tmpdir(), 'chart-legend-'))
-  const page = await open(dir, pageAt('shadcn.chart-bar-stacked', 'default', 292, data))
-  try {
-    const over = await page.eval<number>(`(() => { document.getAnimations().forEach((a) => a.finish()); const card = document.querySelector('main > div > :nth-child(1)'); const first = [...card.querySelectorAll('p')].find((e) => e.textContent === ${JSON.stringify('Returning customers total')} && !e.closest('table, details') && e.getBoundingClientRect().width > 0).getBoundingClientRect(); const foot = Math.max(...[...card.querySelectorAll('svg[role=img] path')].map((e) => e.getBoundingClientRect().bottom)); return foot - first.top })()`)
-    assert.ok(over > 20, `the legend starts ${over} px above the bars' foot: the gap has closed or moved`)
-  } finally {
-    await page.close()
+  // how far the legend's top is above the drawing's foot; only the drawing is wider than 100 px (the footer's icon is an svg too, and lies lower)
+  const over = async (names: string[]) => {
+    const data = [['Month', ...names].join(','), ...['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((m) => [m, ...[186, 80, 60, 40, 50].slice(0, names.length)].join(','))].join('\n')
+    const dir = mkdtempSync(join(tmpdir(), 'chart-legend-'))
+    const page = await open(dir, pageAt('shadcn.chart-bar-stacked', 'default', 292, data))
+    try {
+      return await page.eval<number>(`(() => { document.getAnimations().forEach((a) => a.finish()); const card = document.querySelector('main > div > :nth-child(1)'); const first = [...card.querySelectorAll('p')].find((e) => e.textContent === ${JSON.stringify(names[0])} && !e.closest('table, details') && e.getBoundingClientRect().width > 0).getBoundingClientRect(); const foot = [...card.querySelectorAll('svg[role=img]')].find((s) => s.getBoundingClientRect().width > 100).getBoundingClientRect().bottom; return foot - first.top })()`)
+    } finally {
+      await page.close()
+    }
   }
+  // the control: two short names stand on one line under the drawing
+  const one = await over(['Desktop', 'Mobile'])
+  assert.ok(one <= 0, `a one-line legend starts ${one} px above the drawing's foot: nothing is measured`)
+  const five = await over(['Returning customers total', 'New customers this period', 'Email Marketing campaigns', 'Direct traffic visitors', 'Organic search results'])
+  assert.ok(five > 20, `the legend starts ${five} px above the drawing's foot: the gap has closed or moved`)
 })
