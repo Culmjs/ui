@@ -118,3 +118,11 @@ for (const style of STYLES) {
     assert.deepEqual(restore.style?.base?.height, { n: 24, unit: 'px' })
   })
 }
+
+// Named gaps of the AI elements that no pixel can hold (README, Gaps).
+test.todo('gap ai-inline-flow: no citation chip inside running text: a button cannot sit in a line and a text run opens no card (shadcn.ai.inline-citation is the chip and its card)')
+test.todo('gap ai-model-filter: the model menu has no search field and the button\'s words do not follow the chosen item: core has no filter of a list as the visitor types')
+test.todo('gap prompt-attach: the attach button opens no file picker and lists nothing: core has no file field')
+test.todo('gap prompt-can-send: Send does not enable itself when the text area holds text: core has no form state for a field with a value')
+test.todo('gap prompt-enter-send: Enter adds a line and does not send: core has no key trigger on a field')
+test.todo('gap ai-composer-field-sizing: in a browser without `field-sizing` the composers\' text area does not grow and a long text runs under the buttons')

@@ -46,7 +46,7 @@ test('ai chat: the named number is the largest of the three styles on a new site
 })
 
 // the real build of a new site with the thread on its home page, in Rhea (the largest, and the one style shadcn shows the chat in)
-test('ai chat: a new site with the thread builds with the named limits.css and is refused without', async () => {
+test('gap ai-chat-css-ceiling: a new site with the thread builds with the named limits.css and is refused without', async () => {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'ai-chat-fit-'))
   try {

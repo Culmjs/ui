@@ -41,7 +41,7 @@ const fieldGroup = (parts: Part[], fit: Omit<Partial<Group>, 'group' | 'parts' |
 const description = (text: string, look = 'description') => b('shadcn.field-text', look, { text })
 const control = (set: Record<string, Value>) => b('shadcn.input', 'default', set)
 
-// The AI demos that are a thread, drawn as they load (every demo but tool-sheet starts on its finished transcript): `flex max-w-sm flex-col gap-4 text-sm` of the question (a muted bubble at the end), the answer (the element, `gap-4` from its words) and the demo's Replay button, which does nothing here.
+// The AI demos that are a thread, drawn as they load (the ones arranged here start on their finished transcript; confirmation-demo, tool-sheet and tool-approval load as a lone "Send message" button): `flex max-w-sm flex-col gap-4 text-sm` of the question (a muted bubble at the end), the answer (the element, `gap-4` from its words) and the demo's Replay button, which does nothing here.
 const user = (text: string): Block => b('shadcn.bubble', 'default', { text, variant: 'muted', align: 'end' })
 const said = (text: string): Text => t(text, { line: 20 })
 const thread = (...parts: Part[]): Group => ({ group: 'column', gap: 16, maxWidth: 384, parts })
