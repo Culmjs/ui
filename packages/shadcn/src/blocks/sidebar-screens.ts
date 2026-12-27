@@ -20,7 +20,7 @@ const pct = (n: number) => ({ n, unit: '%' as const })
 export type Row =
   | { t: 'label'; text: string; muted?: boolean }
   | { t: 'sep' }
-  | { t: 'item'; link?: boolean; text: string; icon?: LucideName; muted?: boolean; check?: boolean; shortcut?: string; box?: LucideName; boxSize?: number; /** `rounded-xs` (2 px) on sidebar-10's team boxes; the others are `rounded-md` */ boxRadius?: number; strong?: boolean; /** `variant="destructive"`: the words and the icon in the destructive colour */ danger?: boolean }
+  | { t: 'item'; link?: boolean; text: string; icon?: LucideName; muted?: boolean; check?: boolean; shortcut?: string; box?: LucideName; boxSize?: number; /** `rounded-xs` (2 px) on sidebar-10's team boxes; the others are `rounded-md` */ boxRadius?: number; /** the box filled `bg-background` (sidebar-10's "Add team") */ boxFill?: boolean; strong?: boolean; /** `variant="destructive"`: the words and the icon in the destructive colour */ danger?: boolean }
   /** shadcn's user label: the avatar, the name and the email (`DropdownMenuLabel p-0 font-normal`) */
   | { t: 'user'; name: string; email: string; letters: string; round?: boolean }
 
@@ -33,11 +33,11 @@ export function screenParts(style: StyleName) {
   const { hit, itemRow, shortcut } = menuItemParts(m.item, Math.max(m.item.minH, 20 + 2 * m.item.py), body, { bg: c('accent'), fg: c('accent-foreground') })
 
   /** the 24 px box of a team row (`flex size-6 rounded-md border`) with a lucide icon of `size` px in its middle; `y` is the row's centre less 12 */
-  const boxOf = (id: string, icon: LucideName, size: number, radius = 8): Node[] => {
+  const boxOf = (id: string, icon: LucideName, size: number, radius = 8, filled = false): Node[] => {
     const y = 8
     const a = radius - 0.5, b = 24 - radius, e = 24 - 0.5
     return [
-      { id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: 8, y }, props: { geometry: { type: 'path', d: `M${radius} .5H${b}A${a} ${a} 0 0 1 ${e} ${radius}V${b}A${a} ${a} 0 0 1 ${b} ${e}H${radius}A${a} ${a} 0 0 1 .5 ${b}V${radius}A${a} ${a} 0 0 1 ${radius} .5Z`, view: [24, 24] }, fill: 'none', stroke: { color: c('border'), width: 1 } as never }, style: { base: { width: px(24), height: px(24) } } } as Node,
+      { id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: 8, y }, props: { geometry: { type: 'path', d: `M${radius} .5H${b}A${a} ${a} 0 0 1 ${e} ${radius}V${b}A${a} ${a} 0 0 1 ${b} ${e}H${radius}A${a} ${a} 0 0 1 .5 ${b}V${radius}A${a} ${a} 0 0 1 ${radius} .5Z`, view: [24, 24] }, fill: filled ? c('background') : 'none', stroke: { color: c('border'), width: 1 } as never }, style: { base: { width: px(24), height: px(24) } } } as Node,
       // new-york's menu item greys every svg that has no text- class (`[&_svg:not([class*='text-'])]:text-muted-foreground`); Base's does not
       { ...lucideShape(`${id}i`, icon, 8 + (24 - size) / 2, y + (24 - size) / 2, size), props: { ...lucideShape(`${id}i`, icon, 0, 0).props, stroke: { color: style === 'new-york' ? c('muted-foreground') : c('popover-foreground'), width: 2 } } as never } as Node,
     ]
@@ -74,7 +74,7 @@ export function screenParts(style: StyleName) {
       // a link would take core's link colour: shadcn's is the menu's own
       if (r.link) h.style = { ...h.style, base: { ...h.style!.base, color: c('popover-foreground') } } as never
       if (r.strong) h.style = { ...h.style, base: { ...h.style!.base, color: c('muted-foreground'), weight: 500 } } as never
-      if (r.box) kids.push(...boxOf(`${k}x`, r.box, r.boxSize ?? 14, r.boxRadius))
+      if (r.box) kids.push(...boxOf(`${k}x`, r.box, r.boxSize ?? 14, r.boxRadius, r.boxFill))
       if (r.icon) kids.push({ ...lucideShape(`${k}c`, r.icon, m.item.px, (rowH - 16) / 2), props: { ...lucideShape(`${k}c`, r.icon, 0, 0).props, stroke: { color: r.muted || style === 'new-york' ? c('muted-foreground') : 'currentColor', width: 2 } } as never })
       if (r.check) kids.push({ ...lucideShape(`${k}k`, 'check', m.item.px, (rowH - 16) / 2), ...(style === 'new-york' ? { props: { ...lucideShape(`${k}k`, 'check', 0, 0).props, stroke: { color: c('muted-foreground'), width: 2 } } as never } : {}), placement: { mode: 'behind', from: 'end', x: m.item.px, y: (rowH - 16) / 2 } } as Node)
       if (kids.length) h.children = kids
