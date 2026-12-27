@@ -120,3 +120,33 @@ test('new charts: a stacked area, a legend bar, a bar of colours, a curve and a 
 })
 
 test.todo('gap chart-hover-long: the 90-point interactive demos (bar-interactive and line-interactive built) have no hover tooltip on a bar or a point: a panel for each of 91 points is a css class of its own, and the card is 10.4 KB of css already, of the page\'s 16,000 B; every number is in the data table and the guide says so. Core ask: a hover that picks a value and a bound text, one shared panel')
+
+// chart-bar-stacked alone keeps recharts' cursor (every other cartesian demo says `cursor={false}`; the interactive ones have no hover, gap chart-hover-long): a muted band a category wide and the plot high, under the bars
+test('bar-stacked: a muted band behind the hovered column, under the bars, gone when the pointer leaves', { timeout: 120_000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chart-cursor-'))
+  writeFileSync(join(dir, 'p.html'), pageAt('shadcn.chart-bar-stacked', 'default', 398))
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    await page.send('Page.navigate', { url: pathToFileURL(join(dir, 'p.html')).href })
+    await new Promise((r) => setTimeout(r, 900))
+    // the painted boxes with a background that are as tall as the plot, and whether a bar's middle is still the bar
+    const read = `(() => { const card = document.querySelector('main > div > :nth-child(1)'); const bands = [...card.querySelectorAll('div')].filter((e) => { const b = e.getBoundingClientRect(); return !e.children.length && b.height > 100 && b.width > 30 && getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)' }).map((e) => { const b = e.getBoundingClientRect(); return { w: b.width, h: b.height, z: getComputedStyle(e).zIndex } }); const s = [...card.querySelectorAll('svg[role=img]')].find((s) => s.getBoundingClientRect().width > 100).getBoundingClientRect(); return { bands, l: s.left, w: s.width, t: s.top, h: s.height } })()`
+    type At = { bands: { w: number; h: number; z: string }[]; l: number; w: number; t: number; h: number }
+    const rest = await page.eval<At>(read)
+    assert.deepEqual(rest.bands, [])
+    await page.hover(rest.l + (1.5 / 6) * rest.w, rest.t + rest.h / 2)
+    await new Promise((r) => setTimeout(r, 350))
+    const on = await page.eval<At>(read)
+    assert.equal(on.bands.length, 1)
+    const [band] = on.bands
+    // drawn over the card (under the card's background it is not seen) and under the bar
+    const order = await page.eval<boolean[]>(`(() => { const card = document.querySelector('main > div > :nth-child(1)'); const band = [...card.querySelectorAll('div')].find((e) => !e.children.length && e.getBoundingClientRect().height > 100 && getComputedStyle(e).zIndex === '-1'); const b = band.getBoundingClientRect(); band.style.pointerEvents = 'auto'; const at = (y) => document.elementsFromPoint(b.left + b.width / 2, y); const top = at(b.top + 3), foot = at(b.bottom - 8); return [top.indexOf(band) >= 0 && top.indexOf(band) < top.indexOf(card), foot.some((e) => e.tagName === 'path') && foot.findIndex((e) => e.tagName === 'path') < foot.indexOf(band)] })()`)
+    assert.deepEqual(order, [true, true], 'the band over the card, under the bar')
+    assert.ok(Math.abs(band.w - rest.w / 6) < 1 && Math.abs(band.h - rest.h) < 2 && band.z === '-1', `${band.w} x ${band.h} z ${band.z}, the plot ${rest.w} x ${rest.h}`)
+    await page.hover(5, 5)
+    await new Promise((r) => setTimeout(r, 350))
+    assert.deepEqual((await page.eval<At>(read)).bands, [])
+  } finally {
+    await page.close()
+  }
+})

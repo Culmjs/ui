@@ -48,6 +48,8 @@ export type Cart = {
   dotIcon?: { name: IconName; extra: SceneMark[] }
   /** a label over each point or bar (LabelList position top, offset 12): `x` and `y` are fractions of the plot's width and of its height from the top */
   valueLabels?: { x: number; y: number; text: string; below?: boolean; ink?: number; off?: number }[]
+  /** the hover columns hold recharts' cursor band at `z: -1`: the chart box is then a stacking context, so the band stays over the card */
+  cursor?: boolean
   /** the hover columns, in the plot's box */
   over?: Node[]
   /** the tooltip panels, children of the chart box, drawn under the hover columns (the pointer then always reaches a column: a panel takes none) */
@@ -218,5 +220,5 @@ export function cartesian(f: Cart): Node {
   const yLabels: Node[] = f.yAxis
     ? [{ id: `${f.id}yx`, kind: 'column', name: 'Y axis', slot: {}, style: { base: { position: 'absolute', justify: 'between', inset: { left: px(0), top: px(f.margin.t), bottom: px(30 + f.margin.b - slack(PHONE, f.fixed)) }, width: px(Math.max(0, f.margin.l - f.yAxis.gap)), align: 'end' }, atWidth: [{ min: SW, decl: { inset: { left: px(0), top: px(f.margin.t), bottom: px(30 + f.margin.b - slack(WIDE, f.fixed)) } } }] }, children: f.yAxis.texts.map((t, i): Node => ({ id: `${f.id}yy${i}`, kind: 'column', name: 'Tick', slot: {}, style: { base: { height: px(0), width: 'fill', align: 'end', justify: 'center' } }, children: [{ id: `${f.id}yt${i}`, kind: 'text', name: `Tick ${t}`, slot: {}, props: { level: 'p', runs: [{ text: t }] }, style: { base: { margin: 0, size: 12, lineHeight: 15 / 12, color: CHART_AXIS, nowrap: true, move: { x: px(0), y: px(i === 0 && f.margin.t < 8 ? 8.26 - f.margin.t : -0.74) } } } }] })) }]
     : []
-  return { id: `${f.id}ch`, kind: 'box', name: 'Chart', slot: {}, ...(f.state ? { state: f.state } : {}), style: { base: { width: 'fill', ...(f.fixed ? { height: px(f.fixed) } : { aspect: 16 / 9 }), position: 'relative', queryWidth: true } }, children: [...(grids.length ? [plotBox(`${f.id}gr`, 'Grid', grids)] : []), layer, ...(f.noLabels ? [] : labels), ...yLabels, ...values, ...(f.legend ? [f.legend] : []), ...(f.floating ?? []), ...(overNodes?.length ? [plotBox(`${f.id}ov`, 'Overlay', overNodes)] : [])] }
+  return { id: `${f.id}ch`, kind: 'box', name: 'Chart', slot: {}, ...(f.state ? { state: f.state } : {}), style: { base: { width: 'fill', ...(f.fixed ? { height: px(f.fixed) } : { aspect: 16 / 9 }), position: 'relative', queryWidth: true, ...(f.cursor ? { z: 0 } : {}) } }, children: [...(grids.length ? [plotBox(`${f.id}gr`, 'Grid', grids)] : []), layer, ...(f.noLabels ? [] : labels), ...yLabels, ...values, ...(f.legend ? [f.legend] : []), ...(f.floating ?? []), ...(overNodes?.length ? [plotBox(`${f.id}ov`, 'Overlay', overNodes)] : [])] }
 }
