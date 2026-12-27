@@ -14,6 +14,9 @@ const MUTED = c('muted-foreground')
 // transition-colors: Tailwind's default 150 ms over cubic-bezier(0.4,0,0.2,1), core's `smooth`
 const colour = { what: 'colour', ms: 150, ease: 'smooth' } as const
 const ICON = 16
+// shadcn's `w-fit max-w-full`: `align: start` sizes the row by its words (and keeps a `centreMaxWidth` site from putting a max-width row in the middle, centred-site.spec), the max width keeps it inside its column. No `width: 'fit'` beside them: it says the same in more bytes, and pages of AI rows are at core's css ceiling
+const HELD_ROW = { slot: { align: 'start' as const } }
+const pct = (n: number) => ({ n, unit: '%' as const })
 const WORD = { size: 14, lineHeight: 20 / 14 } as const
 
 const text = (id: string, name: string, words: string, base: NonNullable<Node['style']>['base'] = {}): Node => ({ id, kind: 'text', name, slot: {}, props: { level: 'span', runs: [{ text: words }] }, style: { base: { ...WORD, ...base } } })
@@ -44,15 +47,17 @@ export function traceParts(style: StyleName) {
   })
   // TraceLine: the icon, the title and the description, each a node of its own so a setting reaches it
   type Ids = { line: string; icon: string; title: string; description: string }
+  // no type of its own: each word in it sets the size, and the bytes keep AI pages under core's css ceiling
   const line = (ids: Ids, iconName: string, title: string, description?: string): Node => ({
     id: ids.line,
     kind: 'row',
     name: 'Line',
-    slot: {},
-    style: { base: { width: 'fit', align: 'center', gap: v.lineGap, transition: colour, ...WORD }, phone: { direction: 'row' } },
+    ...HELD_ROW,
+    style: { base: { maxWidth: pct(100), align: 'center', gap: v.lineGap, transition: colour }, phone: { direction: 'row' } },
     children: [
       icon(ids.icon, iconName),
-      text(ids.title, 'Title', title),
+      // `min-w-0 truncate`: one line, cut at the row's edge
+      text(ids.title, 'Title', title, { clampLines: 1, minWidth: px(0) }),
       ...(description ? [text(ids.description, 'Description', description, { color: { style: 'shadcn-muted-foreground', alpha: 0.7 }, nowrap: true })] : []),
     ],
   })
@@ -77,8 +82,8 @@ export function traceParts(style: StyleName) {
         id: 'head',
         kind: 'row',
         name: 'Trigger',
-        slot: {},
-        style: { base: { position: 'relative', width: 'fit', align: 'center', gap: v.triggerGap, radius: v.radius, transition: colour, ...WORD }, hover: { color: c('foreground') }, phone: { direction: 'row' } },
+        ...HELD_ROW,
+        style: { base: { position: 'relative', maxWidth: pct(100), align: 'center', gap: v.triggerGap, radius: v.radius, transition: colour, ...WORD }, hover: { color: c('foreground') }, phone: { direction: 'row' } },
         children: [
           // `icon: null` is a line with no icon before its title (the reasoning line)
           (() => {
@@ -122,7 +127,7 @@ export function traceKit(style: StyleName): BlockDef {
   const { single, collapsible, group, link } = traceParts(style)
   return {
     id: 'shadcn.trace',
-    version: 1,
+    version: 2,
     name: 'Trace',
     category: 'content',
     guide:

@@ -44,7 +44,7 @@ export function progressKit(style: StyleName): BlockDef {
 
   return {
     id: 'shadcn.progress',
-    version: 2,
+    version: 3,
     name: 'Progress',
     category: 'content',
     guide:
@@ -67,7 +67,8 @@ export function progressKit(style: StyleName): BlockDef {
               kind: 'row',
               name: 'Label and value',
               slot: {},
-              style: { base: { width: 'fill', justify: 'between', gap: 8 }, ...(v.headStaysRow ? { phone: { direction: 'row' as const } } : {}) },
+              // label and value stay on one line on a phone (Base: `flex-wrap` wraps only the track; New York's static look is the kit's own and does the same); a core row folds to a column there unless its phone layer says row
+              style: { base: { width: 'fill', justify: 'between', gap: 8 }, phone: { direction: 'row' } },
               children: [
                 text('label', 'Label', 'Progress', { ...small, color: v.label.color, ...(v.label.weight ? { weight: v.label.weight } : {}) }),
                 text('pct', 'Value', '70%', { ...small, color: v.value.color }),

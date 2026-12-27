@@ -24,7 +24,7 @@ export function reasoningKit(style: StyleName): BlockDef {
   const STATUS = ['none', 'running'] as const
   return {
     id: 'shadcn.ai.reasoning',
-    version: 1,
+    version: 2,
     name: 'Reasoning',
     category: 'content',
     guide:

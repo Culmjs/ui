@@ -12,15 +12,13 @@ export type ProgressValues = {
   track: Color
   /** the labelled look: the gap between the head and the bar (Base's root is `flex flex-wrap gap-3`; new-york's static look is the kit's own), and the label and the value */
   gap: number
-  /** Base's label and value stay on one line on a phone (`flex-wrap` wraps only the track); a core row folds to a column unless its phone layer says row. New York's static look folds (the kit's own). */
-  headStaysRow?: boolean
   label: { color: Color; weight?: number }
   value: { color: Color }
 }
 
 const newYork: ProgressValues = { height: 8, radius: 999, track: c('primary-20'), gap: 8, label: { color: c('muted-foreground') }, value: { color: c('foreground') } }
 // nova: .cn-progress-track `bg-muted h-1 rounded-full`; .cn-progress-label `text-sm font-medium`; .cn-progress-value `text-muted-foreground ml-auto text-sm tabular-nums`.
-const nova: ProgressValues = { height: 4, radius: 999, track: c('muted'), gap: 12, headStaysRow: true, label: { color: c('foreground'), weight: 500 }, value: { color: c('muted-foreground') } }
+const nova: ProgressValues = { height: 4, radius: 999, track: c('muted'), gap: 12, label: { color: c('foreground'), weight: 500 }, value: { color: c('muted-foreground') } }
 // rhea: the same with `h-2 rounded-2xl`.
 const rhea: ProgressValues = { ...nova, height: 8, radius: 18 }
 

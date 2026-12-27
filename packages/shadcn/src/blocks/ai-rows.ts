@@ -69,7 +69,6 @@ export function rowsKit(style: StyleName) {
       else glyph(node, l.icon, ids.icon)
       if (l.icon === 'loader-circle') write(node, { [`${ids.icon}.style.base.animate`]: 'spin' })
       status(node, l.status, ids.title)
-      write(node, { [`${ids.title}.style.base.clampLines`]: 1 })
       text('title', `${ids.title}.props.runs`, l.title, 'Line')
       if (l.description) text('description', `${ids.description}.props.runs`, l.description, 'Description')
       return node
@@ -104,7 +103,6 @@ export function rowsKit(style: StyleName) {
         const over = P.overlay(`k${k}`, it.title, { props: { link: { page: '/' } } })
         l.children!.push(over)
         l.style = { ...l.style, base: { ...l.style!.base, position: 'relative', radius: v.radius }, hover: { color: c('foreground') } }
-        write(l, { [`${ids.title}.style.base.clampLines`]: 1 })
         text('title', `${ids.title}.props.runs`, it.title, 'Link')
         text('linkName', `k${k}.props.label`, it.title, 'Link name (screen readers)')
         settings.push({ key: key('link'), label: `Link ${count.link}: address`, type: 'link', actions: [{ do: 'set', path: `k${k}.props.link` }] })
@@ -154,7 +152,6 @@ export function rowsKit(style: StyleName) {
         glyph(line, it.icon, `r${k}icon`)
       }
       if (it.icon === 'loader-circle') write(t, { [`r${k}icon.style.base.animate`]: 'spin' })
-      write(t, { [`r${k}title.style.base.clampLines`]: 1 })
       text('title', `r${k}title.props.runs`, it.title, 'Row')
       if (it.description) text('description', `r${k}description.props.runs`, it.description, 'Description')
       text('rowName', `r${k}trigger.props.label`, it.title, 'Row name (screen readers)')
@@ -186,5 +183,5 @@ export function rowsBlock(o: { id: string; name: string; guide: string; looks: {
       if (have) have.actions[0].path.push(path)
       else seen.set(s.key, { ...s, actions: [{ do: 'set', path: [path] }] })
     }
-  return { id: o.id, version: 1, name: o.name, category: 'content', guide: o.guide, looks: o.looks.map((l) => ({ id: l.id, name: l.name, tree: l.built.tree })), settings: [...seen.values()] }
+  return { id: o.id, version: 2, name: o.name, category: 'content', guide: o.guide, looks: o.looks.map((l) => ({ id: l.id, name: l.name, tree: l.built.tree })), settings: [...seen.values()] }
 }

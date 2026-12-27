@@ -105,7 +105,7 @@ export function inputGroupKit(style: StyleName): BlockDef {
     }
   }
 
-  const row = (children: Node[], fit?: 'column' | 'textarea'): Node => ({ id: 'root', kind: fit === 'column' ? 'column' : 'row', name: 'Input group', slot: {}, style: group(fit), children })
+  const row = (children: Node[], fit?: 'column' | 'textarea'): Node => ({ id: 'root', kind: fit === 'column' ? 'column' : 'row', name: 'Input group', slot: {}, style: fit === 'column' ? group(fit) : { ...group(fit), phone: { direction: 'row' } }, children })
 
   const { px: ipx, near, py: ipy, blockGap } = v.input
   const A = v.addon
@@ -147,7 +147,7 @@ export function inputGroupKit(style: StyleName): BlockDef {
 
   return {
     id: 'shadcn.input-group',
-    version: 3,
+    version: 4,
     name: 'Input group',
     category: 'forms',
     guide:
