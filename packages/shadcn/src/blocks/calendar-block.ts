@@ -39,7 +39,10 @@ function footerOf(style: StyleName, kind: 'presets' | 'time', width: number): No
   const base = { padding: 12, gap: 8, width: { n: width, unit: 'px' }, borderTop: top }
   if (kind === 'presets') {
     const button = buttonKit(style).styleOf('outline', 'sm')
-    return { id: 'foot', kind: 'row', name: 'Presets', slot: {}, style: { base: { ...base, wrap: true }, phone: { direction: 'row' } }, children: PRESETS.map((label, i): Node => ({ id: `pre${i}`, kind: 'button', name: label, slot: {}, props: { label, type: 'button' }, style: { ...button, base: { ...button.base, width: 'fill' } } })) } as Node
+    // shadcn's `flex-wrap` with `flex-1` as the card breaks it: three buttons and two, each row filled
+    const presets = PRESETS.map((label, i): Node => ({ id: `pre${i}`, kind: 'button', name: label, slot: {}, props: { label, type: 'button' }, style: { ...button, base: { ...button.base, width: 'fill' } } }))
+    const line = (id: string, children: Node[]): Node => ({ id, kind: 'row', name: 'Presets', slot: {}, style: { base: { gap: 8 }, phone: { direction: 'row' } }, children })
+    return { id: 'foot', kind: 'column', name: 'Presets', slot: {}, style: { base }, children: [line('foot1', presets.slice(0, 3)), line('foot2', presets.slice(3))] } as Node
   }
   const v = inputGroupValues[style]
   const field = (i: number, label: string, value: string): Node => ({
