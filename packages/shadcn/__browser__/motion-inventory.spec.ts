@@ -37,6 +37,7 @@ const KIT: Record<string, Kit> = {
   'bubble-group': ['shadcn.bubble'],
   'bubble-link': ['shadcn.bubble'],
   button: ['shadcn.button'],
+  calendar: ['shadcn.calendar'],
   'button-group': ['shadcn.button-group'],
   card: ['shadcn.card'],
   carousel: ['shadcn.carousel'],
