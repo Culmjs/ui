@@ -25,5 +25,5 @@ test('every look scrolls on its own axis, with no scrollbar of the browser and t
 })
 
 for (const gap of [
-  'scroll-area-focus: core takes no focus layer on a scrolling column, so shadcn\'s ring is not drawn',
+  'scroll-area-noscript: without script no scrollbar, the wheel stays in the box at its end, and the browser\'s focus outline',
 ]) test.todo(`gap ${gap}`)

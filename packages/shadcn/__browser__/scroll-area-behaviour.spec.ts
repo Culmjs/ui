@@ -192,7 +192,7 @@ for (const style of STYLES as readonly StyleName[]) {
       await page.eval(`${$(view)}.scrollTop = 400`)
       await wait(100)
       assert.ok((await ends(page))[0]! > 20, 'the vertical thumb moved')
-    }, { edit: (root) => { (texts(root)[1] as { props: { runs: { text: string }[] } }).props.runs[0]!.text = 'one-long-line-'.repeat(30); (texts(root)[1]!.style!.base as Record<string, unknown>).nowrap = true } })
+    }, { edit: (root) => { (texts(root)[1] as unknown as { props: { runs: { text: string }[] } }).props.runs[0]!.text = 'one-long-line-'.repeat(30); (texts(root)[1]!.style!.base as Record<string, unknown>).nowrap = true } })
   })
 
   test(`${style}: a horizontal area that fits at first gets its bar when the window narrows`, { timeout: 120_000 }, async () => {
