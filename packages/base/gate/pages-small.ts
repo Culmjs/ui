@@ -91,7 +91,45 @@ ${RESIZABLE.map(([, height, held, g], i) => `    <div data-cell="${i + 1}" style
   },
 }
 
-/** Layout hooks with no rule in any style: the classes are in the component. */
-export const SMALL_HOOKS = ['cn-resizable-panel-group', 'cn-resizable-handle']
+/** The looks of shadcn.input-otp in the block's order: slot groups, value, then label, description, disabled, invalid. */
+export const OTPS: [string, number[], string, { label?: string; description?: string; disabled?: boolean; invalid?: boolean }?][] = [
+  ['default', [6], '123456'],
+  ['digits', [6], '', { label: 'Digits Only' }],
+  ['separator', [2, 2, 2], ''],
+  ['pattern', [3, 3], '123456'],
+  ['disabled', [3, 3], '123456', { disabled: true }],
+  ['controlled', [6], '', { description: 'Enter your one-time password.' }],
+  ['invalid', [2, 2, 2], '000000', { invalid: true }],
+  ['four-digits', [4], ''],
+  ['alphanumeric', [3, 3], ''],
+]
 
-export const SMALL_PAGES: Record<string, Entry> = { 'context-menu': contextMenu, resizable }
+const inputOtp: Entry = {
+  note: `Children of a flex flex-col items-start gap-4 p-6 column: one field per look of shadcn.input-otp, each in a [data-cell] wrapper, in the order ${OTPS.map((o) => o[0]).join(', ')}. The input-otp library is not run: the slots are written with their characters, the input over them is left out.`,
+  flavour: { 'new-york': 'radix' },
+  page: (of, head, style) => {
+    const m = of('input-otp')
+    const ny = style === 'new-york'
+    const slot = (name: string) => m.slot(`input-otp${name}`)
+    const cell = ([, groups, value, o = {}]: (typeof OTPS)[number]) => {
+      let at = 0
+      const bad = o.invalid ? ' aria-invalid="true"' : ''
+      const group = (n: number) => `<div data-slot="input-otp-group" class="${slot('-group')}">${Array.from({ length: n }, () => `<div data-slot="input-otp-slot"${bad} class="${slot('-slot')}">${value[at++] ?? ''}</div>`).join('')}</div>`
+      const separator = `<div data-slot="input-otp-separator" role="separator" class="${ny ? '' : slot('-separator')}"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${ny ? '' : m.expand('size-4')}"><path d="M5 12h14"/></svg></div>`
+      const row = `<div class="${m.expand(ny ? 'flex items-center gap-2' : 'cn-input-otp flex items-center')}"${o.disabled ? ' style="opacity:0.5"' : ''}>${groups.map(group).join(separator)}</div>`
+      return `<div style="display:flex;flex-direction:column;gap:8px">${o.label ? `<span class="${m.expand('text-sm font-medium leading-snug')}">${o.label}</span>` : ''}${row}${o.description ? `<div class="${m.expand('text-center text-sm')}">${o.description}</div>` : ''}</div>`
+    }
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+${OTPS.map((o, i) => `    <div data-cell="${i + 1}">${cell(o)}</div>`).join('\n')}
+  </div>
+</main>
+`
+  },
+}
+
+/** Layout hooks with no rule in any style: the classes are in the component. */
+export const SMALL_HOOKS = ['cn-resizable-panel-group', 'cn-resizable-handle', 'cn-input-otp-input', 'cn-input-otp-caret']
+
+export const SMALL_PAGES: Record<string, Entry> = { 'context-menu': contextMenu, resizable, 'input-otp': inputOtp }

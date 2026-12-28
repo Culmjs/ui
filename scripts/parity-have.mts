@@ -52,6 +52,15 @@ const tool = (look: string, title: string, output?: string): Block => el('tool',
 
 /** Keyed by the example's name in names.json. */
 export const HAVE: Record<string, Group> = {
+  // input otp
+  'input-otp-demo': one('shadcn.input-otp', 'default'),
+  'input-otp-pattern': one('shadcn.input-otp', 'pattern'),
+  'input-otp-separator': one('shadcn.input-otp', 'separator'),
+  'input-otp-disabled': one('shadcn.input-otp', 'disabled'),
+  'input-otp-controlled': one('shadcn.input-otp', 'controlled'),
+  'input-otp-invalid': one('shadcn.input-otp', 'invalid'),
+  'input-otp-four-digits': one('shadcn.input-otp', 'four-digits'),
+  'input-otp-alphanumeric': one('shadcn.input-otp', 'alphanumeric'),
   // resizable
   'resizable-demo': one('shadcn.resizable', 'default'),
   'resizable-handle': one('shadcn.resizable', 'handle'),

@@ -348,6 +348,17 @@
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"]
  ],
+ "input-otp": [
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"]
+ ],
  "item": [
   ["[a]:transition-colors","duration-100","transition-all","transition-colors"],
   ["[a]:transition-colors","duration-100","transition-all","transition-colors"],

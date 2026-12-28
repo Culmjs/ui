@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 290,
-   "partial": 451,
-   "missing": 158,
+   "have": 300,
+   "partial": 453,
+   "missing": 146,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 170,
-    "partial": 375,
-    "missing": 107
+    "have": 179,
+    "partial": 377,
+    "missing": 96
    },
    "component": {
-    "have": 25,
+    "have": 26,
     "partial": 31,
-    "missing": 10,
+    "missing": 9,
     "not-applicable": 1
    },
    "ai-element": {
@@ -8662,11 +8662,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted (123456)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-pattern",
@@ -8687,11 +8692,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: field",
-   "style": "nova"
+   "status": "have",
+   "look": "pattern",
+   "settings": "digits, 3 and 3",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-separator",
@@ -8712,11 +8722,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "separator",
+   "settings": "2, 2, 2",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-disabled",
@@ -8737,11 +8752,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "disabled",
+   "settings": "disabled",
+   "note": " The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-controlled",
@@ -8762,11 +8782,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "controlled",
+   "settings": "with its line below",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-invalid",
@@ -8787,11 +8812,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "invalid",
+   "settings": "invalid, 000000",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-four-digits",
@@ -8812,11 +8842,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "four-digits",
+   "settings": "four slots",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-alphanumeric",
@@ -8837,11 +8872,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "alphanumeric",
+   "settings": "letters and digits",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-form",
@@ -8862,10 +8902,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, field",
+   "note": "the card with 44x48 slots, a resend button and links: a composition that is not drawn",
    "style": "nova"
   },
   {
@@ -8887,10 +8927,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "right-to-left text and placement: the kit has no direction setting",
    "style": "nova"
   },
   {
@@ -8908,11 +8948,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.input-otp",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.input-otp; 8 of 10 previews drawn today; its first preview, input-otp-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "item-demo",
@@ -17148,11 +17193,16 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "This is the input-otp example input-otp-demo, which this page also shows. no block; kit inventory tier: island",
-   "style": "new-york"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted (123456)",
+   "note": "This is the input-otp example input-otp-demo, which this page also shows.",
+   "style": "new-york",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "spinner-basic",

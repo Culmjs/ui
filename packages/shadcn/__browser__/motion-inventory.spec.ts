@@ -88,6 +88,7 @@ const KIT: Record<string, Kit> = {
   'navigation-menu': ['shadcn.navigation-menu'],
   // the -open pages (dialog-open, alert-dialog-sm-media-open ...) are the open markup of a dialog: the kit dialog keeps its content in the page, closed
   'context-menu': ['shadcn.context-menu'],
+  'input-otp': ['shadcn.input-otp'],
   'dropdown-menu': ['shadcn.dropdown-menu'],
   'dropdown-menu-sets': ['shadcn.dropdown-menu'],
   empty: ['shadcn.empty'],
@@ -134,7 +135,7 @@ const KIT: Record<string, Kit> = {
 }
 // a reference page with no kit block: none since the slider (W2 t1)
 const UNPAIRED: string[] = []
-const FORM_BLOCKS = ['shadcn.slider', 'shadcn.checkbox', 'shadcn.field', 'shadcn.input', 'shadcn.input-group', 'shadcn.native-select', 'shadcn.radio-group', 'shadcn.switch', 'shadcn.textarea']
+const FORM_BLOCKS = ['shadcn.slider', 'shadcn.checkbox', 'shadcn.field', 'shadcn.input', 'shadcn.input-group', 'shadcn.input-otp', 'shadcn.native-select', 'shadcn.radio-group', 'shadcn.switch', 'shadcn.textarea']
 
 // page -> [gap name, what is missing]. A gap has its todo (here or in the spec that names it), a SOURCE.md bullet, a README mark and a bullet in the stable plan (R1).
 // the tick controls are drawn since W2 t1 (core 1.5): their fade and the switch's slide are measured, so no gap is left here
