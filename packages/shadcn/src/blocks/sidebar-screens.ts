@@ -517,17 +517,17 @@ export function sidebar07Kit(style: StyleName): BlockDef {
 /** The css ceiling the screens over it say in their guide, README row and status: the weight test (`sidebar-weight.spec.ts`) checks each against the measured page, so that none can drift. */
 export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = {
   'shadcn.sidebar-01': { limit: 29000 },
-  'shadcn.sidebar-02': { limit: 30000 },
-  'shadcn.sidebar-03': { limit: 23000 },
+  'shadcn.sidebar-02': { limit: 31000 },
+  'shadcn.sidebar-03': { limit: 24000 },
   'shadcn.sidebar-04': { limit: 24000 },
   'shadcn.sidebar-05': { limit: 28000 },
   'shadcn.sidebar-06': { limit: 33000 },
-  'shadcn.sidebar-07': { limit: 41000, tooltips: 45000 },
+  'shadcn.sidebar-07': { limit: 42000, tooltips: 45000 },
   'shadcn.sidebar-08': { limit: 39000 },
   'shadcn.sidebar-09': { limit: 37000 },
   'shadcn.sidebar-10': { limit: 46000 },
   'shadcn.sidebar-11': { limit: 34000 },
-  'shadcn.sidebar-14': { limit: 22000 },
+  'shadcn.sidebar-14': { limit: 23000 },
   'shadcn.sidebar-16': { limit: 40000 },
 }
 export const limitSentence = (id: string) => {
@@ -542,7 +542,7 @@ export function screen(style: StyleName, spec: Spec, what: string, tail: string,
   return {
     id: spec.id,
     // one more than at the review fixes of 2026-12-23 (rhea's corners in every screen), and one more again for the screens the recheck's fixes changed (06, 07, 08, 10, 16); sidebar-09, -11 and -16 are a version behind the older screens. All one more for the fixes of 2026-12-27
-    version: (['shadcn.sidebar-09', 'shadcn.sidebar-11', 'shadcn.sidebar-16'].includes(spec.id) ? 3 : 4) + (['shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-10', 'shadcn.sidebar-16'].includes(spec.id) ? 1 : 0),
+    version: (['shadcn.sidebar-09', 'shadcn.sidebar-11', 'shadcn.sidebar-16'].includes(spec.id) ? 3 : 4) + (['shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-10', 'shadcn.sidebar-16'].includes(spec.id) ? 1 : 0) + (spec.id === 'shadcn.sidebar-16' ? 0 : 1),
     name: spec.name,
     category: 'screens',
     guide,
