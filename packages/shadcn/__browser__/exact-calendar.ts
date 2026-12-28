@@ -22,7 +22,7 @@ const SHOTS: [string, 'border' | 'card', CalendarPicture][] = [
 /** The drawn month of each shot against the style's reference page, rest, at 1280, 834 and 390, light and dark. */
 export function calendarSuite(style: StyleName) {
   test.todo('gap calendar-static: without the script the month is drawn and nothing moves (calendar-behaviour.spec.ts)')
-  test.todo('gap calendar-css: two calendars do not fit core’s 16,000 bytes of css')
+  test.todo('gap calendar-css: a calendar takes 9,000 to 11,000 of a page’s 16,000 bytes of css')
   test.todo('gap calendar-time-field: core has no time field (calendar-site.spec.ts posts the script’s own)')
   let reference: string
   let page: string
@@ -41,6 +41,29 @@ export function calendarSuite(style: StyleName) {
     test(`${style} calendar, ${name}: matches shadcn`, { timeout: 300_000 }, async (t) => {
       // tall: the last shots are below 1400 px. No phone cell for the 48 px cells: that box is 384 px wide and its shot would leave a 390 px viewport
       const cells = await gate({ reference, culm: page, selector: nth(i + 1), states: ['rest'], height: 2000, ...(SHOTS[i][2].cell === 48 && { widths: [1280, 834] }) })
+      t.diagnostic(line(cells))
+      assert.deepEqual(fails(cells), [])
+    })
+  }
+
+  // a selector both pages answer: the pointer and the Tab key go to the first match, inside the shot's clip
+  // the drawn weekdays are a row of the one tbody, shadcn's are in a thead
+  const day = (week: number, column: number) => `:is(thead + tbody > tr:nth-child(${week}), tbody:first-child > tr:nth-child(${week + 1})) td:nth-child(${column}) button`
+  const PARTS: [string, number, string][] = [
+    ['the previous-month button', 0, 'button'],
+    ['a day', 0, day(3, 4)],
+    ['the chosen day', 0, day(3, 2)],
+    ['the start of a range', 1, day(3, 2)],
+    ['inside a range', 1, day(4, 3)],
+    ['today', 2, day(5, 4)],
+  ]
+  for (const [name, i, part] of PARTS) {
+    test(`${style} calendar, ${name}: hover and focus-visible match shadcn`, { timeout: 300_000 }, async (t) => {
+      const selector = nth(i + 1)
+      const inner = `${selector} ${part}`
+      // only this shot: the Tab key then reaches the part within the gate's 40 presses
+      const only = (html: string) => html.replace('</head>', `<style>main > div > :not(:nth-child(${i + 1})) { display: none !important }</style></head>`)
+      const cells = await gate({ reference: only(reference), culm: only(page), selector: `main > div > :nth-child(${i + 1})`, hover: inner, focus: inner, states: ['hover', 'focus-visible'], height: 2000 })
       t.diagnostic(line(cells))
       assert.deepEqual(fails(cells), [])
     })

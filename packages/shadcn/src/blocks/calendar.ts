@@ -9,7 +9,7 @@ import type { Decl } from './style.ts'
 
 // The picture of shadcn.calendar and of the calendar in shadcn.date-picker's popover: real nodes for one fixed month, which is what shows without script.
 // The module (islands/calendar.ts) finds them by id and writes text, `display` and classes: a hidden row of swatches draws each of the looks a day can take (DAY_KINDS), and the module gives a cell the classes of the swatch.
-// Classes and not `state` and `when`: a `when` layer per look costs 23 KB of css a month (core writes two long selectors a value), a class per look 3. Ids: `m<month>`, `w<week>`, then `c` cell, `x` box, `d` day button, `p` price and the column; `n` the week number; `sw<kind>` a swatch.
+// Classes and not `state` and `when`: a `when` layer per look costs 23 KB of css a month (core writes two long selectors a value), a class per look about 450 B. Ids: `m<month>`, `w<week>`, then `c` cell, `x` box, `d` day button, `p` price and the column; `n` the week number; `sw<kind>` a swatch.
 const px = (n: number) => ({ n, unit: 'px' as const })
 const FULL = { n: 100, unit: '%' } as const
 const CLEAR: Color = '#00000000'
@@ -93,7 +93,8 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     // shadcn halves the cell and the button both
     off: { box: { opacity: 0.5 }, btn: { ...open, color: muted, opacity: 0.5 } },
     booked: { btn: { ...open, color: muted, opacity: 0.5, strike: true } },
-    gone: { box: { opacity: 0 }, btn: open },
+    // no button at all: it takes no focus and is not read out; the box keeps the place
+    gone: { btn: { ...open, hidden: true } },
     on: { btn: { ...chosen, radius: corner }, ...picks },
     ontoday: { box: { bg: soft, radius: none }, btn: { ...chosen, radius: corner }, ...picks },
     from: { box: { bg: soft, radius: startSide }, btn: { ...chosen, radius: all }, ...picks },
@@ -105,7 +106,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
   /** A day: its box paints today and the ends of a range, the button the day itself. */
   const dayBox = (boxId: string, btnId: string, kind: DayKind, words: string, price?: { id: string; words: string }): Node => {
     const look = looks[kind]
-    const button = square(btnId, 'Day', words, {}, {})
+    const button = square(btnId, 'Day', words, {}, {}, kind === 'gone' || kind === 'booked' ? { disabled: true } : {})
     // the custom-days price: text-xs gives it a 16px line under the number, so number, 4px, price
     const room = price && kind !== 'outside' && kind !== 'off' && kind !== 'gone' ? { padding: [0, 0, 20, 0] as [number, number, number, number] } : undefined
     button.style = {
@@ -116,6 +117,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
       darkHover: look.darkHover,
       focus: { outline: 'none', shadow: [ring] },
     }
+    delete button.style.disabled
     if (!look.hover) delete button.style.hover
     if (!look.darkHover) delete button.style.darkHover
     const inner: Node[] = [button]
@@ -141,7 +143,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
       const shown = dir === 'prev' ? i === 0 : i === count - 1
       if (!shown) return box(`${p}${dir}`, 'Space', { width: px(cell), height: px(cell) }, [])
       const icon = (dir === 'prev') !== !!o.rtl ? 'chevron-left' : 'chevron-right'
-      return square(`${p}${dir}`, dir === 'prev' ? 'Previous month' : 'Next month', dir === 'prev' ? 'Go to the Previous Month' : 'Go to the Next Month', { iconSize: 16 }, {}, { icon, iconOnly: true })
+      return square(`${p}${dir}`, dir === 'prev' ? 'Previous month' : 'Next month', dir === 'prev' ? 'Go to the Previous Month' : 'Go to the Next Month', { iconSize: 16 }, { darkHover: { bg: hoverDark } }, { icon, iconOnly: true })
     }
     const pill = (id: string, name: string, words: string): Node =>
       box(id, name, {

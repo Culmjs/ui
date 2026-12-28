@@ -198,3 +198,39 @@ test('the module takes its listeners back', { timeout: 60_000 }, async () => {
   await press('[id$=".m0next"]')
   assert.equal((await state()).title, 'January 2026')
 })
+
+test('keyboard and screen reader: hidden days and swatches take no focus and are not in the tree; a day is named by its full date', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01', months: 2, mode: 'range', booked: ['2026-01-08'] }, { mode: 'range', month: '2026-01', booked: '2026-01-08' })
+  const names = async () => ((await page.send('Accessibility.getFullAXTree')) as { nodes: { ignored: boolean; role?: { value: string }; name?: { value: string } }[] }).nodes.filter((n) => !n.ignored && n.role?.value === 'button').map((n) => n.name!.value)
+  const check = async (title: string) => {
+    const all = await names()
+    // two nav buttons and one button a day of the two months shown, each named once by its date
+    assert.equal(all.length, 2 + 31 + 28, `${title}: ${all.join(' | ')}`)
+    assert.ok(all.includes('Thursday, January 8, 2026'), `${title}: ${all.slice(0, 12).join(' | ')}`)
+    assert.ok(!all.includes('1'), 'a swatch is read out')
+    const focusable = await page.eval<number>(`[...document.querySelectorAll('button')].filter((b) => { b.focus(); return document.activeElement === b && (b.closest('[id$=".sw"]') || !b.getClientRects().length) }).length`)
+    assert.equal(focusable, 0)
+  }
+  await check('as mounted')
+  await press('[id$=".m0next"]')
+  await press('[id$=".m0prev"]')
+  await check('after turning the month and back')
+})
+
+// the module gives a day the classes of a hidden swatch: should core ever rename or merge them away, a look is lost here
+test('each swatch is a look of its own, and a chosen day computes as the one drawn chosen', { timeout: 60_000 }, async () => {
+  const seen = () =>
+    page.eval<Record<string, string>>(`Object.fromEntries([...document.querySelectorAll('[id$=".sw"] > *')].map((box) => {
+      const of = (e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.color, s.borderRadius, s.opacity, s.textDecorationLine, s.display].join() }
+      return [box.id.split('.sw')[1].slice(0, -1), of(box) + ';' + of(box.querySelector('button'))]
+    }))`)
+  await mount({ month: '2026-01', mode: 'range', caption: 'dropdown', booked: ['2026-01-08'] }, { mode: 'range', month: '2026-01', booked: '2026-01-08' })
+  const looks = await seen()
+  assert.equal(Object.keys(looks).length, 13)
+  assert.equal(new Set(Object.values(looks)).size, 13, JSON.stringify(looks, null, 1))
+  await press(at('2026-01-20'))
+  await press(at('2026-01-22'))
+  // the box and the button together: the two ends of a range wear one button class and two box classes
+  const worn = await page.eval(`['20', '21', '22'].map((d) => { const e = document.querySelector('[data-day="2026-01-' + d + '"] button'); return [...document.querySelectorAll('[id$=".sw"] > *')].find((x) => x.className === e.parentElement.className && x.querySelector('button').className === e.className)?.id.split('.sw')[1] })`)
+  assert.deepEqual(worn, ['fromx', 'midx', 'tox'])
+})

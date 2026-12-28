@@ -69,7 +69,8 @@ async function shoot(page: Page, selector: string, states: State[], width: numbe
   for (const scheme of SCHEMES) {
     await page.setScheme(scheme)
     for (const state of states) {
-      await page.eval('document.activeElement && document.activeElement.blur()')
+      // blur alone leaves the Tab key's starting point where it was: the second scheme's focus-visible would walk on from there
+      await page.eval('(() => { const b = document.body; b.tabIndex = -1; b.focus({ preventScroll: true }); b.blur(); b.removeAttribute("tabindex") })()')
       await page.hover(1, 1)
       if (state === 'focus-visible') await page.focusVisible(focus)
       const r = await page.eval<{ x: number; y: number; w: number; h: number }>(
