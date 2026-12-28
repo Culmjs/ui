@@ -18,6 +18,8 @@ export const KIT_FOR = {
   card: ['shadcn.card'],
   checkbox: ['shadcn.checkbox'],
   collapsible: ['shadcn.collapsible'],
+  command: ['shadcn.command'],
+  combobox: ['shadcn.combobox'],
   dialog: ['shadcn.dialog'],
   drawer: ['shadcn.drawer'],
   sidebar: ['shadcn.sidebar'],
@@ -271,6 +273,20 @@ export const PREVIEWS = {
   'toggle-group-disabled': have('shadcn.toggle-group', 'disabled', 'the three icons (bold, italic, underline), disabled'),
   'toggle-group-font-weight-selector': partial('shadcn.toggle-group', "four 64 px squares in a Field, each holding two lines (Aa in its own weight at 24 px, and the weight's name at 12 px), a label above and a description with code below: the kit's weights look has three outline large items, two apart, each in its own weight with the words Aa; a button holds one line in one size, so the two lines, the 64 px square and the Field are not drawn (gap toggle-group-font-weight-selector)"),
 
+  // combobox
+  'combobox-basic': have('shadcn.combobox', 'default', 'none', 'shadcn.combobox is an island: it posts no form value, and without script it chooses nothing'),
+  'combobox-popup': have('shadcn.combobox', 'popup', 'none', 'shadcn.combobox is an island: it posts no form value, and without script it chooses nothing'),
+  'combobox-clear': have('shadcn.combobox', 'clear', 'none', 'shadcn.combobox is an island: it posts no form value, and without script it chooses nothing'),
+  'combobox-auto-highlight': have('shadcn.combobox', 'auto-highlight', 'none', 'shadcn.combobox is an island: it posts no form value, and without script it chooses nothing'),
+  'combobox-disabled': have('shadcn.combobox', 'disabled', 'none', 'shadcn.combobox is an island: it posts no form value, and without script it chooses nothing'),
+  'combobox-invalid': have('shadcn.combobox', 'invalid', 'none', 'shadcn.combobox is an island: it posts no form value, and without script it chooses nothing'),
+  // command
+  'command-demo': have('shadcn.command', 'default', 'none', 'shadcn.command is an island: without the script the list is whole and cannot be searched'),
+  'command-basic': have('shadcn.command', 'basic', 'none', 'shadcn.command is an island: without the script the list is whole and cannot be searched'),
+  'command-shortcuts': have('shadcn.command', 'shortcuts', 'none', 'shadcn.command is an island: without the script the list is whole and cannot be searched'),
+  'command-groups': have('shadcn.command', 'groups', 'none', 'shadcn.command is an island: without the script the list is whole and cannot be searched'),
+  'command-scrollable': have('shadcn.command', 'scrollable', 'none', 'shadcn.command is an island: without the script the list is whole and cannot be searched'),
+  'command-rtl': partial('shadcn.command', 'right-to-left Arabic demo: the words are item text a site writes; the kit has no look that holds them and it was not measured'),
   // collapsible
   'collapsible-demo': partial('shadcn.collapsible', 'the kit draws the old demo (a heading, a chevrons button, an always-visible first item and two more); this preview has a heading, a bordered Status row and two bordered two-line panels'),
 

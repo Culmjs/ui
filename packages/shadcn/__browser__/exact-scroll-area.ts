@@ -6,7 +6,7 @@ export function scrollAreaSuite(style: StyleName) {
   popupSuite(style, {
     block: 'shadcn.scroll-area',
     page: 'scroll-area',
-    blocks: [{ look: 'vertical' }, { look: 'horizontal', set: { width: 340 } }],
+    blocks: [{ look: 'vertical' }, { look: 'horizontal', set: { width: '340' } }],
     cells: [
       { name: 'vertical', selector: nth(1) },
       { name: 'horizontal', selector: nth(2) },
