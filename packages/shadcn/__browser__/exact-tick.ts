@@ -91,7 +91,7 @@ export function tickSuite(
   const withCss = (html: string, css = '') => html.replace('</head>', `<style>${TICK_CSS}${css}</style></head>`)
   for (const c of o.cells)
     test(`${style} ${o.block} ${c.name} matches shadcn in ${c.states.length === 1 ? 'its rest cell' : 'every cell'}`, { timeout: 300_000 }, async (t) => {
-      const cells = await gate({ reference: withCss(reference, o.refCss), culm: withCss(culmPage(), (o.culmCss ?? '') + (c.culmCss ?? '') + invalidKept(style, c.settings, o.block)), selector: `${(c.refSel ?? o.ref)(c.n)}, ${(c.culmSel ?? o.culm)(c.n)}`, states: c.states })
+      const cells = await gate({ reference: withCss(reference, o.refCss), culm: withCss(culmPage(), (o.culmCss ?? '') + (c.culmCss ?? '') + invalidKept(style, c.settings)), selector: `${(c.refSel ?? o.ref)(c.n)}, ${(c.culmSel ?? o.culm)(c.n)}`, states: c.states })
       assert.equal(cells.length, 6 * c.states.length) // 3 widths x 2 schemes x states
       t.diagnostic(cells.map((x) => `${x.width} ${x.scheme} ${x.state}: ${x.over}`).join(', '))
       assert.deepEqual(fails(cells, (x) => gap(c.name, x), `${style} ${o.block} ${c.name}`), [])

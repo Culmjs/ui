@@ -186,6 +186,30 @@ export function sidebarBehaviour(style: StyleName) {
     })
   })
 
+  test(`${style} the rail under keyboard focus shows a 2 px line at its middle in the ring's colour, no box round the rail`, { timeout: 180_000 }, async () => {
+    await withPage(html('shadcn.sidebar-01'), 1280, async (p) => {
+      for (const type of ['rawKeyDown', 'keyUp']) await p.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+      const got = await p.eval<{ visible: boolean; image: string; ring: string; spread: number[] }>(`(() => { const e = [...document.querySelectorAll('button')].find((b) => b.querySelector('[aria-label="Toggle Sidebar"]') && b.getBoundingClientRect().width === 16); e.focus({ focusVisible: true }); e.style.transition = 'none'; const s = getComputedStyle(e); const probe = document.createElement('i'); probe.style.color = 'var(--s-c-shadcn-sidebar-ring)'; e.append(probe); const ring = getComputedStyle(probe).color; probe.remove(); return { visible: e.matches(':focus-visible'), image: s.backgroundImage, ring, spread: [...s.boxShadow.matchAll(/(-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px/g)].map((m) => Number(m[4])) } })()`)
+      assert.ok(got.visible)
+      assert.ok(got.image.includes(`${got.ring} 43.75%, ${got.ring} 56.25%`), `${got.image} against ${got.ring}`)
+      // what core asks for beside `outline: none` is a 1 px shadow at 1/255 (RING_ELSEWHERE)
+      assert.ok(got.spread.every((n) => n <= 1), `a box of ${got.spread} px`)
+    })
+  })
+
+  test(`${style} gap sidebar-mail-sender: a long sender on sidebar-09 ends in an ellipsis; shadcn's row runs over and its list scrolls sideways`, { timeout: 180_000 }, async () => {
+    const LONG = 'Maximiliana Alexandra von Hohenberg-Wolfenstein of the Western Office'
+    // the list is the first box round the name that scrolls or clips
+    const read = `(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.trim() === 'William Smith' && n.parentElement.getBoundingClientRect().width) break; n.nodeValue = ${JSON.stringify(LONG)}; const name = n.parentElement; let list = name.parentElement; while (getComputedStyle(list).overflowY === 'visible') list = list.parentElement; return { over: list.scrollWidth - list.clientWidth, ellipsis: getComputedStyle(name).textOverflow === 'ellipsis' || getComputedStyle(name).webkitLineClamp === '1' } })()`
+    await withPage(await refPage('sidebar-09'), 1280, async (p) => {
+      const got = await p.eval<{ over: number; ellipsis: boolean }>(read)
+      assert.ok(got.over > 100 && !got.ellipsis, JSON.stringify(got))
+    })
+    await withPage(html('shadcn.sidebar-09'), 1280, async (p) => {
+      assert.deepEqual(await p.eval(read), { over: 0, ellipsis: true })
+    })
+  })
+
   // ---- the closed sidebar against shadcn's (the page's positions, not pixels: where the logo, the icons and the avatar are), the phone menus' gap, the text, the motion ----
   const dirOf = new URL(`../../base/gate/reference/${style === 'new-york' ? 'shadcn' : `shadcn-${style}`}/`, import.meta.url)
   const refPage = (name: string) => buildReference(readFileSync(new URL(`${name}.html`, dirOf), 'utf8'), readFileSync(new URL('theme.css', dirOf), 'utf8') + '\n' + readFileSync(new URL('sidebar-utilities.css', new URL('../../base/gate/reference/shadcn/', import.meta.url)), 'utf8'))

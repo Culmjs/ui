@@ -1,5 +1,5 @@
-import type { BlockDef, Node, Setting, StateDecl } from '@culmjs/core'
-import { c } from '../palette.ts'
+import type { BlockDef, Color, Node, Setting, StateDecl } from '@culmjs/core'
+import { c, RING_ELSEWHERE } from '../palette.ts'
 import { SIDEBAR_ICON, SIDEBAR_MOBILE, SIDEBAR_WIDTH, sidebarValues } from '../styles/sidebar.ts'
 import type { StyleName } from '../styles/index.ts'
 import { breadcrumbKit } from './breadcrumb.ts'
@@ -470,6 +470,8 @@ function buildTree(style: StyleName, spec: Spec): Node {
   // SidebarRail: a 16 px strip centred on the sidebar's edge that shows a 2 px line on hover and toggles the sidebar (`absolute inset-y-0 z-20 w-4 -translate-x-1/2 transition-all ease-linear after:w-[2px] hover:after:bg-sidebar-border`). The line is a hard-stop gradient in the strip's hover layer. Core has no `w-resize` cursor (pointer stands in) and no tabindex (shadcn's is -1).
   // a clear colour is the palette's at alpha 0 (a `#` colour is a finding of `culm check`: raw-colour)
   const clear = { style: 'shadcn-sidebar', alpha: 0 }
+  // the rail's line: 2 px at the strip's centre
+  const line = (color: Color) => ({ angle: 90, stops: [{ color, alpha: 0, at: 43.75 }, { color, at: 43.75 }, { color, at: 56.25 }, { color, alpha: 0, at: 56.25 }] })
   const rail: Node = {
     id: 'rail',
     kind: 'button',
@@ -482,9 +484,9 @@ function buildTree(style: StyleName, spec: Spec): Node {
       base: { width: px(16), height: pct(100), z: 20, padding: 0, cursor: 'pointer', transition: { what: 'all', ms: 200, ease: 'linear' } },
       // while an offcanvas sidebar is closed the rail is a strip at the screen's edge that takes the sidebar's colour under the pointer (`hover:group-data-[collapsible=offcanvas]:bg-sidebar`)
       ...(offcanvas ? { when: [{ ...off[0], decl: {}, hover: { bg: c('sidebar') } }] } : {}),
-      // shadcn's rail is out of the Tab order (tabIndex -1); core's is in it, so it takes the sidebar's ring
-      focus: { outline: 'none', shadow: [ring(v.button.ring)] },
-      hover: { gradient: { angle: 90, stops: [{ color: c('sidebar-border'), alpha: 0, at: 43.75 }, { color: c('sidebar-border'), at: 43.75 }, { color: c('sidebar-border'), at: 56.25 }, { color: c('sidebar-border'), alpha: 0, at: 56.25 }] } },
+      // shadcn's rail is out of the Tab order (tabIndex -1); core's is in it, so its line shows, in the sidebar's ring colour
+      focus: { ...RING_ELSEWHERE, gradient: line(c('sidebar-ring')) },
+      hover: { gradient: line(c('sidebar-border')) },
     } as never,
     children: [{ id: 'railic', kind: 'shape', name: 'Toggle Sidebar', slot: {}, placement: { mode: 'behind', x: 0, y: 0 }, props: { geometry: { type: 'path', d: 'M0 0H1V1H0Z', view: [1, 1] }, fill: clear, label: 'Toggle Sidebar' }, style: { base: { width: px(1), height: px(1) } } }],
   }
@@ -644,7 +646,7 @@ export function sidebarKit(style: StyleName): BlockDef {
   looks.push({ id: 'right', name: 'Right, offcanvas', tree: sidebarTree(style, { variant: 'sidebar', collapsible: 'offcanvas', side: 'right', header: () => [], groups: DEMO, inset: [], id: 'shadcn.sidebar', name: 'Sidebar', guide: '', bar: { h: 48, px: 16, border: false, ml: 0, crumbs: false } }) })
   return {
     id: 'shadcn.sidebar',
-    version: 4,
+    version: 5,
     name: 'Sidebar',
     category: 'navigation',
     guide: `shadcn's sidebar and the page beside it, a trigger that closes it, a phone sheet. Looks: sidebar, floating, inset by offcanvas (default), icon, none (none has no trigger and ignores the variant). Settings: ${settingList([...groupSettings(DEMO), ...frameSettings()])}. ${SHARED_GUIDE} Put content in the inset column.`,
