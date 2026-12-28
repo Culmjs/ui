@@ -120,9 +120,10 @@ export function partsOf(style: StyleName) {
   /** Field: a stack of parts under one another with the style's gap (`[&>*]:w-full`). */
   const stack = (id: string, children: Node[]): Node => column(id, 'Field', { width: 'fill', gap: layout.field }, children)
 
-  /** The password with "Forgot your password?" at the end of its label's line: a row of the label's words and the link, which wraps as shadcn's flex row does, and then a field with no label of its own whose placeholder is the word, so core writes `aria-label` (the word is read twice by a screen reader and a click on it does not focus the field: gap field-label-end). */
+  /** The password with "Forgot your password?" at the end of its label's line: a row of the label's words and the link, which shrink as shadcn's flex row does, and then a field with no label of its own whose placeholder is the word, so core writes `aria-label` (the word is read twice by a screen reader and a click on it does not focus the field: gap field-label-end). */
   const passwordRow = (o: { label: string; forgot: string; underline: number }): Node => {
-    const word: Base = { size: labelBase.size as number, lineHeight: labelBase.lineHeight as number, weight: labelBase.weight as number, minWidth: 'fit' }
+    // no `minWidth: 'fit'`: the words wrap, so a site's long label and link share the line, as shadcn's flex row does
+    const word: Base = { size: labelBase.size as number, lineHeight: labelBase.lineHeight as number, weight: labelBase.weight as number }
     const f = field('password', 'Password', { input: 'password', placeholder: o.label, required: true })
     f.style!.base = { ...f.style!.base, placeholder: TRANSPARENT as unknown as Color }
     return column('passwordgroup', 'Password', { width: 'fill', gap: layout.field }, [
@@ -297,6 +298,7 @@ export const login01Kit = make(
       ]),
     ]),
   [...account(), ...emailPassword, submitSetting, ...providerSettings('provider', 'provider', 'Provider', 'button'), ...promptSettings('signup', 'signup', 'Sign up')],
+  2,
 )
 
 export const login02Kit = make(
@@ -321,6 +323,7 @@ export const login02Kit = make(
       p.photo('width'),
     ]),
   [...account(), ...emailPassword, submitSetting, ...providerSettings('github', 'github', 'GitHub'), ...promptSettings('signup', 'signup', 'Sign up'), ...imageSettings(), ...logoSettings(), separatorSetting],
+  2,
 )
 
 const providers2 = (p: ReturnType<typeof partsOf>, verb: string) => [p.provider('apple', `${verb} with Apple`, 'apple'), p.provider('google', `${verb} with Google`, 'google')]
@@ -349,6 +352,7 @@ export const login03Kit = make(
       ], { gap: 24, centre: true }),
     ]),
   [...account(), ...emailPassword, submitSetting, ...appleGoogle(), ...promptSettings('signup', 'signup', 'Sign up'), ...termsSettings(), ...logoSettings(), separatorSetting],
+  2,
 )
 
 export const login04Kit = make(
@@ -375,6 +379,7 @@ export const login04Kit = make(
       ], { wide: 896, gap: 24 }),
     ]),
   [...account(), ...emailPassword, submitSetting, ...appleGoogleMeta(), ...promptSettings('signup', 'signup', 'Sign up'), ...termsSettings(), ...imageSettings(), separatorSetting],
+  2,
 )
 
 export const login05Kit = make(
