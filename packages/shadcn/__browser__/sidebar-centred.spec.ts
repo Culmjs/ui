@@ -10,7 +10,7 @@ import { makePlugin } from '../src/index.ts'
 import { STYLES } from '../src/styles/index.ts'
 
 // Every `culm init` site sets `centreMaxWidth`; the exact specs' page does not, and core compiles another css with it (dist/compile/styles.js: `min-width: min-content` on a text item, among others).
-// So every look of every sidebar block is built both ways and compared: at 1280 px every element's size and place at rest and after each visible click control and menu opener, and at 390 px with the phone's sheet open.
+// So every look of every sidebar block is built both ways and compared: at 1280 px every element's size and place at rest and after each visible click control and menu opener (and each control such a click brings into view, at any depth), and at 390 px with the phone's sheet open.
 // The demo's own words fit their rows, so each is built once more with one long unbroken word in EVERY text, label and placeholder. There only widths are held (nothing wider than on the bare page):
 // a bare page breaks a word and a centred site never does (core gap centred-word-break), so heights and places differ by design. The bare page is the one the exact specs pin against shadcn.
 const BLOCKS = ['sidebar', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 16].map((n) => `sidebar-${String(n).padStart(2, '0')}`)].map((n) => `shadcn.${n}`)
@@ -60,18 +60,27 @@ const measureScript = (clickToo = true) => `(() => {
   const state = () => JSON.stringify(measure()) + main.outerHTML
   const scopes = [{ name: 'rest', els: measure() }]
   const still = []
-  for (const el of ${clickToo} ? main.querySelectorAll('[data-s-on], button[command="toggle-popover"]') : []) {
-    const popover = el.getAttribute('command') === 'toggle-popover'
-    const v = el.getAttribute('data-s-on') || el.getAttribute('commandfor')
-    if (!(popover || /(^| )click:(toggle|set):/.test(v)) || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
-    const before = state()
-    el.click(); finish()
-    const name = 'click#' + scopes.length + ' ' + v.slice(0, 40)
-    // a set to the value already held changes nothing by design
-    if (state() === before && !/(^| )click:set:/.test(v)) still.push(name)
-    scopes.push({ name, els: measure() })
-    if (popover || !/(^| )click:set:/.test(v)) { el.click(); finish() }
+  const controls = () => [...main.querySelectorAll('[data-s-on], button[command="toggle-popover"]')].filter((el) => {
+    const v = el.getAttribute('data-s-on') || ''
+    return (el.getAttribute('command') === 'toggle-popover' || /(^| )click:(toggle|set):/.test(v)) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+  })
+  // a control a click brought into view (a folder in a folder) is clicked too, while its parent is open
+  const visit = (list, path) => {
+    for (const el of list) {
+      const popover = el.getAttribute('command') === 'toggle-popover'
+      const v = el.getAttribute('data-s-on') || el.getAttribute('commandfor')
+      const seen = controls()
+      const before = state()
+      el.click(); finish()
+      const name = path + 'click#' + scopes.length + ' ' + v.slice(0, 40)
+      // a set to the value already held changes nothing by design
+      if (state() === before && !/(^| )click:set:/.test(v)) still.push(name)
+      scopes.push({ name, els: measure() })
+      if (!popover && /(^| )click:toggle:/.test(v)) visit(controls().filter((c) => !seen.includes(c)), name + ' > ')
+      if (popover || !/(^| )click:set:/.test(v)) { el.click(); finish() }
+    }
   }
+  if (${clickToo}) visit(controls(), '')
   return { scopes, still }
 })()`
 
