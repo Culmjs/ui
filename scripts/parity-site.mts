@@ -102,7 +102,10 @@ for (const name of frames.keys()) {
   const users = rows.filter((r) => frameOf.get(r) === name && r.kind !== 'chart' && r.kind !== 'block')
   if (!users.length || WHOLE_PAGE.test(name)) continue
   const theirs = HAVE[name] ? [boxOf(tags[name])] : users.filter((r) => r.kind === 'preview').map((r) => boxOf(tags[r.shadcn]))
-  boxes.set(name, new Set(theirs.map((b) => JSON.stringify(b))).size === 1 ? theirs[0] : boxOf())
+  const box = new Set(theirs.map((b) => JSON.stringify(b))).size === 1 ? theirs[0] : boxOf()
+  // the arrangement's own cap (parity-have.mts) makes it a box too
+  const cap = Math.min(box.cap ?? Infinity, frames.get(name)!.maxWidth ?? Infinity)
+  boxes.set(name, cap === Infinity ? box : { ...box, cap })
 }
 
 // ---------------------------------------------------------------- the Culm site of frames, one per style

@@ -33,12 +33,14 @@ export function boxOf(tag: Tag = {}): Box {
   return { height: Math.max(h, min), top, bottom, justify: align === 'start' ? 'flex-start' : align === 'end' ? 'flex-end' : 'center', ...(cap ? { cap } : {}) }
 }
 
+// A capped arrangement is a box, and CSS centres it as shadcn centres its `max-w-*` child. Any other fills the frame's width, so:
 // justify-center: what is drawn is moved to the middle of the frame and no box changes width. A flex parent cannot do it: it would shrink every full-width part to its words.
 // shortcut: one shift for the whole arrangement (parts of a column keep their common left edge); centre part by part only if a preview shows they differ.
 const CENTRE = `(() => {
   const box = document.querySelector('main>div>*')
   const place = () => {
-    box.style.left = '0px'
+    // a part that needs no move is not touched: position alone changes how Chrome rasters its text
+    box.style.position = box.style.left = ''
     const edge = box.getBoundingClientRect()
     let l = Infinity, r = -Infinity
     const add = (q) => { const a = Math.max(q.left, edge.left), b = Math.min(q.right, edge.right); if (q.height && b - a > 1) { l = Math.min(l, a); r = Math.max(r, b) } }
@@ -50,9 +52,9 @@ const CENTRE = `(() => {
       for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(n); add(g.getBoundingClientRect()) }
     }
     // never leftwards: a popup frame's left room (parity-site.mts) is where a left tooltip opens
-    if (l < r) box.style.left = Math.max(0, Math.round((document.documentElement.clientWidth - l - r) / 2)) + 'px'
+    const dx = l < r ? Math.max(0, Math.round((document.documentElement.clientWidth - l - r) / 2)) : 0
+    if (dx) Object.assign(box.style, { position: 'relative', left: dx + 'px' })
   }
-  box.style.position = 'relative'
   place()
   addEventListener('resize', place)
   new ResizeObserver(place).observe(box)
@@ -60,9 +62,10 @@ const CENTRE = `(() => {
 
 /** A built frame's html with its box. */
 export function boxed(html: string, b: Box): string {
-  const css = `html{overflow-x:clip}main>div[class]{min-height:${b.height}px;padding-top:${b.top}px;padding-bottom:${b.bottom}px;justify-content:${b.justify}}${b.cap ? `main>div[class]>*{max-width:${b.cap}px}` : ''}`
+  const css = `html{overflow-x:clip}main>div[class]{min-height:${b.height}px;padding-top:${b.top}px;padding-bottom:${b.bottom}px;justify-content:${b.justify}}${b.cap ? `main>div[class]>*{align-self:center;width:100%;max-width:${b.cap}px}` : ''}`
   if (!html.includes('</head>') || !html.includes('</body>') || !html.includes('script-src ')) throw new Error('a frame has no head, body or script policy to put its box in')
   // the page's policy allows scripts by hash only
   const hash = createHash('sha256').update(CENTRE).digest('base64')
+  if (b.cap) return html.replace('</head>', () => `<style data-box>${css}</style></head>`)
   return html.replace('script-src ', () => `script-src &#39;sha256-${hash}&#39; `).replace('</head>', () => `<style data-box>${css}</style></head>`).replace('</body>', () => `<script data-box>${CENTRE}</script></body>`)
 }

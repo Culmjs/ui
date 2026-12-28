@@ -84,8 +84,9 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
       await wait(300) // a dialog frame is opened by a click after its load
       const cells = await cdp.eval<{ row: number; status: string; loaded: boolean; main: boolean; open: boolean | null; cut: number; errors: string[]; title: string }[]>(`[...document.querySelectorAll('article.cell')].filter((c) => c.querySelector('iframe')).map((c) => {
         const f = c.querySelector('iframe'); const d = f.contentDocument
-        return { row: Number(c.dataset.row), status: c.dataset.status, loaded: !!f.dataset.loaded, main: !!d?.querySelector('main'), open: f.hasAttribute('data-popup') ? [...d.querySelectorAll('main *')].some((e) => (getComputedStyle(e).position === 'absolute' || e.matches(':popover-open')) && e.checkVisibility() && e.getBoundingClientRect().height > 20) : f.hasAttribute('data-open') ? !!d?.querySelector('dialog[open]') : null, cut: f.hasAttribute('data-popup') ? [...d.querySelectorAll('main *')].filter((e) => e.checkVisibility() && e.textContent.trim()).map((e) => e.getBoundingClientRect()).filter((b) => b.left < 0 || b.top < 0 || b.right > f.clientWidth || b.bottom > f.clientHeight).length : 0, errors: f.contentWindow.__errs ?? ['no collector in the frame'], title: f.title }
+        return { row: Number(c.dataset.row), status: c.dataset.status, loaded: !!f.dataset.loaded, main: !!d?.querySelector('main'), open: f.hasAttribute('data-popup') ? [...d.querySelectorAll('main *')].some((e) => (getComputedStyle(e).position === 'absolute' || e.matches(':popover-open')) && e.checkVisibility() && e.getBoundingClientRect().height > 20) : f.hasAttribute('data-open') ? !!d?.querySelector('dialog[open]') : null, cut: f.hasAttribute('data-popup') ? [...d.querySelectorAll('main *')].filter((e) => !e.matches('main>div>*') && e.checkVisibility() && e.textContent.trim()).map((e) => e.getBoundingClientRect()).filter((b) => b.left < 0 || b.top < 0 || b.right > f.clientWidth || b.bottom > f.clientHeight).length : 0, errors: f.contentWindow.__errs ?? ['no collector in the frame'], title: f.title }
       })`)
+      // (the arrangement's own box, `main>div>*`, is not judged: it draws nothing, and it is moved, not narrowed, to centre what it holds; everything in it is judged)
       for (const c of cells) {
         frames++
         assert.ok(c.loaded, `${p}: the frame of "${c.title}" (${c.status}) did not load`)
@@ -134,6 +135,32 @@ test('parity site in Chrome: every built cell\'s frame is a Culm page with no er
       assert.ok(await cdp.eval<boolean>(`!!document.querySelector('main')`), `/view/${st}/${n}/ is not a Culm page`)
       assert.deepEqual(await cdp.eval('window.__errs'), [], `/view/${st}/${n}/ logged errors`)
     }
+
+    // where a frame puts its block, on a frame's own page 900 px wide (wider than a cell, so a cap shows). The numbers are shadcn's: `justify-center`, and the h-72, p-10, align and `*:max-w-*` of component-preview-tabs.tsx and the preview's mdx tag
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 900, height: 800, deviceScaleFactor: 1, mobile: false })
+    const placed = async (name: string, of: string) => {
+      await go(`view/new-york/${name}/`)
+      await cdp.eval('document.fonts.ready.then(() => true)')
+      await wait(100)
+      return cdp.eval<{ frame: number; top: number; bottom: number; mid: number; width: number }>(`(() => { const b = document.querySelector(${JSON.stringify(of)}).getBoundingClientRect(); return { frame: Math.round(document.querySelector('main>div').getBoundingClientRect().height), top: Math.round(b.top), bottom: Math.round(b.bottom), mid: Math.round((b.left + b.right) / 2), width: Math.round(b.width) } })()`)
+    }
+    const near = (got: number, want: number, what: string) => assert.ok(Math.abs(got - want) <= 1, `${what}: ${got}, not ${want}`)
+    // no attributes: h-72, centred both ways
+    const hover = await placed('tooltip-demo', 'main button')
+    near(hover.frame, 288, 'tooltip-demo box height')
+    near(hover.mid, 450, 'tooltip-demo centred across')
+    near((hover.top + hover.bottom) / 2, 144, 'tooltip-demo centred down')
+    // align="start" h-[300px] *:max-w-sm
+    const acc = await placed('accordion-demo', 'main>div>*')
+    assert.deepEqual([acc.frame, acc.top, acc.width, acc.mid], [300, 40, 384, 450], 'accordion-demo starts at the top of a 300 px box, capped and centred')
+    // h-auto: the box is the block and its p-10
+    const code = await placed('code-block-basic', 'main>div>*')
+    assert.deepEqual([code.top, code.frame - code.bottom, code.mid], [40, 40, 450], 'code-block-basic: 40 px above and below, centred')
+    // *:max-w-xs
+    const input = await placed('input-demo', 'main>div>*')
+    assert.deepEqual([input.width, input.mid], [320, 450], 'input-demo is capped at 320 and centred')
+    near((input.top + input.bottom) / 2, 144, 'input-demo centred down')
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
 
     // the picker: Nova draws a shorter button than New York, a theme repaints the frame, a style the kit has not drawn says so, and the pick is kept
     const frame = (name: string) => `document.querySelector('article[data-frame="${name}"] iframe')`
