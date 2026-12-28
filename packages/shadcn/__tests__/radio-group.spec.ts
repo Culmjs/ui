@@ -5,6 +5,7 @@ import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { c } from '../src/palette.ts'
 import { LOOK } from './fixture.ts'
+import { radioGroupKit } from '../src/blocks/radio-group.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -36,6 +37,22 @@ test('the default is a core radio group drawn from its own style: 16 px circles,
   assert.deepEqual(b.input, { radius: 999, border: c('input'), width: 16, height: 16, bg: '#00000000' })
   assert.deepEqual(b.mark, { color: c('primary'), size: 8 })
   assert.equal((n.props?.options as unknown[]).length, 3)
+})
+
+test('the label stands off the first option by the style\'s FieldLegend gap (mb-3, nova mb-1.5), and a blank label leaves no space', () => {
+  for (const [style, gap] of [['new-york', 12], ['nova', 6], ['rhea', 12]] as const) {
+    const r = createRegistry()
+    r.use({ ...ui, blocks: [radioGroupKit(style)], allow: [] })
+    const i = insertBlock(r, 'shadcn.radio-group', 'default', 'rg1')
+    assert.ok(i.ok)
+    assert.deepEqual(i.root.style!.base!.padding, [gap, 0, 0, 0], style)
+    const blank = applySetting(r, i.root, 'label', '')
+    assert.ok(blank.ok)
+    assert.equal(blank.root.style!.base!.padding, undefined, style)
+    const named = applySetting(r, blank.root, 'label', 'Plan')
+    assert.ok(named.ok)
+    assert.deepEqual([named.root.props!.label, named.root.style!.base!.padding], ['Plan', [gap, 0, 0, 0]], style)
+  }
 })
 
 test('disabled, the option it starts on and invalid round trip', () => {

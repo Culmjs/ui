@@ -64,13 +64,13 @@ export function tickSuite(
     const r = insertBlock(registry, o.block, 'default', id)
     assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
     let root = r.root
-    for (const [k, v] of settings) {
+    for (const [k, v] of [['label', ''], ...settings] as TickCell['settings']) {
       const s = applySetting(registry, root, k, v)
       assert.ok(s.ok, s.ok ? '' : JSON.stringify(s.problems))
       root = s.root
     }
     // test setup: the control alone, with no words (a bare field has a placeholder for its name), and a posted name of its own (a form posts a tick box under a name no other field has)
-    root.props = { ...root.props, label: '', placeholder: 'Agree', post: id, ...(o.props?.(id) ?? {}) }
+    root.props = { ...root.props, placeholder: 'Agree', post: id, ...(o.props?.(id) ?? {}) }
     return root
   }
   /** One control per page position, in a form with `centreMaxWidth` on as on every `culm init` site. */

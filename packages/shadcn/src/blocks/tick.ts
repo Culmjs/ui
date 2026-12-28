@@ -3,6 +3,7 @@ import { c, DESTRUCTIVE_TINT } from '../palette.ts'
 import { DESTRUCTIVE_50_DARK, checkboxValues, radioValues, switchValues, type BoxValues } from '../styles/tick.ts'
 import type { StyleName } from '../styles/index.ts'
 import { fieldLayoutValues } from '../styles/field-layout.ts'
+import { fieldTextValues } from '../styles/field-text.ts'
 import { postsSetting } from './control.ts'
 import { chooseOf, type Decl } from './style.ts'
 
@@ -118,15 +119,19 @@ const options = ['one', 'two', 'three'].map((value) => ({ value, label: `Option 
 export function radioGroupKit(style: StyleName): BlockDef {
   const v = radioValues[style]
   const { rest, invalid, valid } = boxLayers(v, 'radio')
+  // core's <legend> takes no style of its own; a fieldset's top padding falls below its legend, so it is FieldLegend's margin
+  const underLabel = [fieldTextValues[style].legendGap, 0, 0, 0]
+  const [label, ...others] = tickSettings([{ key: 'value', label: 'Starts on', type: 'select', options: [{ label: 'None', value: '' }, ...options.map((o) => ({ label: o.label, value: o.value }))], actions: [{ do: 'set', path: '$root.props.value', unsetWhenEmpty: true }] }, tickToggle('invalid', 'Invalid', invalid, valid)])
   return {
     id: 'shadcn.radio-group',
     version: 2,
     name: 'Radio group',
     category: 'forms',
     guide: `A group of radio buttons, one choice: 16 px circles drawn from their own style with a dot, as shadcn draws them. ${TIER} ${OPTIONS} ${TICK}`,
-    looks: [tickTree('default', 'Radio group', { input: 'radio', label: 'Choose one', options }, { ...mergedLayers(rest), base: { ...rest.base, gap: v.gap } } as NonNullable<Node['style']>)],
+    looks: [tickTree('default', 'Radio group', { input: 'radio', label: 'Choose one', options }, { ...mergedLayers(rest), base: { ...rest.base, gap: v.gap, padding: underLabel } } as NonNullable<Node['style']>)],
     settings: [
-      ...tickSettings([{ key: 'value', label: 'Starts on', type: 'select', options: [{ label: 'None', value: '' }, ...options.map((o) => ({ label: o.label, value: o.value }))], actions: [{ do: 'set', path: '$root.props.value', unsetWhenEmpty: true }] }, tickToggle('invalid', 'Invalid', invalid, valid)]),
+      { ...label, actions: [...label.actions!, { do: 'choose', options: { '': {}, named: { write: { '$root.style.base.padding': underLabel } } }, default: 'named' }] },
+      ...others,
     ],
   }
 }

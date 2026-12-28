@@ -112,7 +112,7 @@ export const DISPLAY: Entry[] = [
 ]
 
 // ---------- controls ----------
-const tick = (block: string, settings: Setting[], extra: Record<string, unknown> = {}, i = 0): Kid => kid(block, 'default', settings, { label: '', placeholder: 'Agree', post: `c${i + 1}`, ...extra })
+const tick = (block: string, settings: Setting[], extra: Record<string, unknown> = {}, i = 0): Kid => kid(block, 'default', [['label', ''], ...settings], { placeholder: 'Agree', post: `c${i + 1}`, ...extra })
 const CHECK: Setting[][] = [[], [['checked', true]], [['disabled', true]], [['invalid', true]], [['checked', true], ['invalid', true]], [['checked', true], ['disabled', true]]]
 const RADIO: Setting[][] = [[], [['value', 'one']], [['disabled', true]], [['invalid', true]], [['value', 'one'], ['invalid', true]]]
 const SWITCH: Setting[][] = [[], [['checked', true]], [['disabled', true]], [['invalid', true]], [['size', 'sm']], [['size', 'sm'], ['checked', true]]]
