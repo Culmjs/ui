@@ -1,0 +1,224 @@
+// shadcn.data-table's module on a built site, with a real mouse and keyboard: the demo, the table as another site might have it (other words,
+// other column order, a row gone, no rows), and dashboard-01's 68 rows in pages of 10. Then forced colours, and the page without script.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { applySetting, createRegistry, insertBlock, type Node } from '@culmjs/core'
+import { openPage, retryUntil, serveDir } from '@culmjs/ui-base'
+import { blocksSite, CULM, removeSite } from '../__tests__/fixture.ts'
+import { dataTableRow } from '../src/blocks/data-table.ts'
+import ui from '../src/index.ts'
+import { SETTLE } from './settle.ts'
+
+const registry = createRegistry()
+registry.use(ui)
+const find = (n: Node, id: string): Node => (n.id.endsWith(id) ? n : (n.children ?? []).map((c) => find(c, id)).find(Boolean)!)
+const demo = (id: string): Node => {
+  const r = insertBlock(registry, 'shadcn.data-table', 'default', id)
+  assert.ok(r.ok, JSON.stringify(r))
+  return structuredClone(r.root)
+}
+const set = (root: Node, key: string, value: string): Node => {
+  const r = applySetting(registry, root, key, value)
+  assert.ok(r.ok, key + JSON.stringify(r))
+  return r.root
+}
+/** `root` with `n` rows of dataTableRow, ids made the block's own. */
+const withRows = (root: Node, n: number): Node => {
+  const p = `${root.id}.`
+  const own = (x: any): any => ({ ...x, id: p + x.id, ...(x.on ? { on: x.on.map((t: any) => (t.do.copy ? { ...t, do: { copy: p + t.do.copy } } : t)) } : {}), ...(x.props?.opens ? { props: { ...x.props, opens: p + x.props.opens } } : {}), ...(x.children ? { children: x.children.map(own) } : {}) })
+  const table = find(root, '.tbl')
+  const none = table.children!.pop()!
+  table.children = [table.children![0], ...Array.from({ length: n }, (_, i) => own(dataTableRow('new-york', i + 1, { id: `pay${i + 1}`, status: 'Success', email: `user${String(i + 1).padStart(2, '0')}@example.com`, amount: '$1.00' }, undefined, i === n - 1))), none]
+  return root
+}
+const TURKISH = { columns: 'Sütunlar', status: 'Durum', email: 'E-posta', amount: 'Tutar', previous: 'Önceki', next: 'Sonraki', count: '{total} satırdan {selected} tanesi seçildi.', empty: 'Sonuç yok.', actions: 'İşlemler', copy: 'Kimliği kopyala', customer: 'Müşteri', details: 'Ayrıntılar', open: 'Menüyü aç', selectAll: 'Tümünü seç', selectRow: 'Satırı seç' }
+
+/** A site with the demo and its variants on `/`, and 68 rows on `/big`. */
+async function tableSite(): Promise<string> {
+  const site = await blocksSite([])
+  const turkish = Object.entries(TURKISH).reduce((t, [k, v]) => set(t, k, v), demo('tr'))
+  const moved = demo('mv')
+  for (const r of find(moved, '.tbl').children!) if (r.children!.length === 5) r.children!.splice(1, 0, ...r.children!.splice(2, 1))
+  const gone = demo('dl')
+  find(gone, '.tbl').children = find(gone, '.tbl').children!.filter((r) => !r.id.endsWith('.r3'))
+  const none = demo('no')
+  find(none, '.tbl').children = [find(none, '.tbl').children![0], find(none, '.tbl').children!.at(-1)!]
+  const home = JSON.parse(await readFile(join(site, 'pages/home.json'), 'utf8'))
+  const page = (id: string, slug: string, children: Node[]) => ({ ...home, id, slug, title: id, root: { id: `${id}root`, kind: 'column', name: 'Page', style: { base: { gap: 32 } }, children } })
+  await writeFile(join(site, 'pages/home.json'), JSON.stringify(page('home', '/', [demo('t1'), turkish, moved, gone, none])))
+  await writeFile(join(site, 'pages/big.json'), JSON.stringify(page('big', '/big', [withRows(demo('bg'), 68)])))
+  const json = await readFile(join(site, 'site.json'), 'utf8')
+  await writeFile(join(site, 'site.json'), json.replace('"home.json"', '"home.json", "big.json"'))
+  return site
+}
+
+test('data table: the module, and what is left without it', { timeout: 500_000 }, async () => {
+  const site = await tableSite()
+  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  const server = await serveDir(join(site, 'dist'))
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)),true);addEventListener('securitypolicyviolation',e=>__bad.push('csp '+e.violatedDirective));window.__copied=[];navigator.clipboard.writeText=t=>(__copied.push(t),Promise.resolve())` })
+    const until = (expression: string) => retryUntil(async () => assert.ok(await page.eval(expression), expression), Date.now() + 10_000, 50)
+    const go = async (path: string, t: string) => {
+      await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}${path}` })
+      await until(`document.readyState === 'complete' && !!${q(`${t}.tbl`)}`)
+      await until(`${q(`${t}.boxall`)}.getAttribute('role') === 'checkbox'`)
+    }
+    const q = (id: string) => `document.querySelector('[id$="-${id}"]')`
+    const click = async (id: string) => {
+      const [x, y] = await page.eval<number[]>(`(()=>{const e=${q(id)};e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`)
+      await page.click(x, y)
+      // off the rows, so a hover's fill is never read as a tick's
+      await page.hover(2, 2)
+      await page.eval(SETTLE)
+    }
+    const type = async (text: string) => {
+      await page.send('Input.insertText', { text })
+      await page.eval(SETTLE)
+    }
+    const erase = async (n: number) => {
+      for (let i = 0; i < n; i++) await page.key('Backspace', 'Backspace', 8)
+      await page.eval(SETTLE)
+    }
+    /** The rows drawn, in order: number, `*` when filled, `x` when its box says ticked, `_` when it draws no line under it. */
+    const rows = (t: string) =>
+      page.eval<string>(`[...${q(`${t}.tbl`)}.rows].filter(r=>r.hasAttribute('data-s-sel')&&r.offsetHeight).map(r=>{const s=getComputedStyle(r);return r.id.split('.r').pop()+(s.backgroundColor==='rgba(0, 0, 0, 0)'?'':'*')+(r.querySelector('button').getAttribute('aria-checked')==='true'?'x':'')+(parseFloat(s.borderBottomWidth)?'':'_')}).join(' ')`)
+    const count = (t: string) => page.eval<string>(`${q(`${t}.count`)}.textContent.trim()`)
+    const all = (t: string) => page.eval<string>(`${q(`${t}.boxall`)}.getAttribute('aria-checked')`)
+
+    await go('/', 't1')
+    assert.equal(await rows('t1'), '1 2 3 4 5_')
+    assert.equal(await count('t1'), '0 of 5 row(s) selected.')
+
+    // a tick fills its own row and no other, through a sort and an untick
+    await click('t1.box1')
+    assert.equal(await rows('t1'), '1*x 2 3 4 5_')
+    assert.equal(await all('t1'), 'mixed')
+    await click('t1.box3')
+    await page.eval(`window.__row = ${q('t1.r1')}`)
+    await click('t1.sort')
+    assert.equal(await rows('t1'), '2 5 1*x 3*x 4_')
+    assert.equal(await page.eval(`window.__row === ${q('t1.r1')}`), true, 'the same row node')
+    await click('t1.box3')
+    assert.equal(await rows('t1'), '2 5 1*x 3 4_')
+    await click('t1.sort')
+    assert.equal(await rows('t1'), '4 3 1*x 5 2_')
+    await click('t1.sort')
+    assert.equal(await rows('t1'), '2 5 1*x 3 4_', 'a third press sorts again')
+
+    // copy takes the id of the menu's own row
+    await click('t1.more3')
+    await until(`${q('t1.menu3')}.matches(':popover-open')`)
+    await click('t1.tcopypaymentid3')
+    assert.deepEqual(await page.eval('window.__copied'), ['derv1ws0'])
+    assert.equal(await page.eval(`${q('t1.more3')}.getAttribute('aria-label')`), 'Open menu')
+    assert.equal(await page.eval(`${q('t1.more3')}.querySelector('svg').getAttribute('aria-hidden')`), 'true')
+
+    // the filter matches inside an email; select all ticks only what it shows
+    await click('t1.box1')
+    await click('t1.filter')
+    await type('45@')
+    assert.equal(await rows('t1'), '2_')
+    await click('t1.boxall')
+    assert.equal(await count('t1'), '1 of 1 row(s) selected.')
+    assert.equal(await all('t1'), 'true')
+    await click('t1.filter')
+    await erase(3)
+    assert.equal(await count('t1'), '1 of 5 row(s) selected.')
+    assert.equal(await rows('t1'), '2*x 5 1 3 4_')
+    await type('nobody')
+    await until(`${q('t1.nonec')}.offsetHeight > 0`)
+    assert.equal(await count('t1'), '0 of 0 row(s) selected.')
+    await erase(6)
+    assert.equal(await page.eval(`${q('t1.nonec')}.offsetHeight`), 0)
+
+    // the Columns menu says which columns show, to the eye and to a screen reader
+    const items = () => page.eval<string>(`[...${q('t1.colpanel')}.querySelectorAll('button')].map(b=>b.getAttribute('role')+' '+b.getAttribute('aria-checked')).join()`)
+    await click('t1.colsbtn')
+    assert.equal(await items(), 'menuitemcheckbox true,menuitemcheckbox true,menuitemcheckbox true')
+    await click('t1.tstatus')
+    await until(`${q('t1.r1status')}.offsetHeight === 0`)
+    assert.equal(await items(), 'menuitemcheckbox false,menuitemcheckbox true,menuitemcheckbox true')
+
+    // another language: the count's two numbers where its words put them, every word the site's
+    await click('tr.box2')
+    assert.equal(await count('tr'), '5 satırdan 1 tanesi seçildi.')
+    for (const [id, word] of [['colsbtn', 'Sütunlar'], ['h1t', 'Durum'], ['sort', 'E-posta'], ['prev', 'Önceki'], ['next', 'Sonraki'], ['labactions5', 'İşlemler'], ['tviewpaymentdetails1', 'Ayrıntılar']]) assert.equal(await page.eval(`${q(`tr.${id}`)}.textContent.trim()`), word, id)
+    // the buttons are as wide as their words, and the arrows stand after them
+    assert.ok(await page.eval(`(b=>{const r=document.createRange();r.selectNodeContents(b.lastChild);const t=r.getBoundingClientRect(),i=b.querySelector('svg').getBoundingClientRect(),o=b.getBoundingClientRect();return i.left>=t.right+4&&i.right<=o.right-4})(${q('tr.colsbtn')})`), 'Sütunlar and its chevron fit')
+
+    // columns in another order, a row gone, no rows
+    await click('mv.sort')
+    assert.equal(await rows('mv'), '2 5 1 3 4_')
+    await click('mv.filter')
+    await type('abe')
+    assert.equal(await rows('mv'), '2_')
+    await click('dl.box5')
+    assert.equal(await count('dl'), '1 of 4 row(s) selected.')
+    assert.equal(await all('dl'), 'mixed')
+    await click('dl.boxall')
+    assert.equal(await count('dl'), '4 of 4 row(s) selected.')
+    assert.equal(await all('dl'), 'true')
+    assert.equal(await count('no'), '0 of 0 row(s) selected.')
+    assert.ok(await page.eval(`${q('no.nonec')}.offsetHeight > 0`), 'No results with no rows')
+
+    // forced colours: an empty box draws nothing, a ticked one its check, and the chosen row keeps a mark
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+    const drawn = (n: number) => page.eval<string>(`getComputedStyle(${q(`t1.box${n}i`)}).opacity + ' ' + ${q(`t1.mark${n}`)}.getBoundingClientRect().width`)
+    assert.equal(await drawn(3), '0 0')
+    assert.equal(await drawn(2), '1 4')
+    await page.send('Emulation.setEmulatedMedia', { features: [] })
+
+    // 68 rows of their own, in pages of 10
+    await go('/big/', 'bg')
+    const ids = (from: number, to: number, mark = '') => Array.from({ length: to - from + 1 }, (_, i) => `${from + i}${mark}${from + i === to ? '_' : ''}`).join(' ')
+    const off = (id: string) => page.eval<boolean>(`${q(`bg.${id}`)}.disabled`)
+    assert.equal(await rows('bg'), ids(1, 10))
+    assert.equal(await off('prev'), true)
+    await click('bg.boxall')
+    assert.equal(await count('bg'), '10 of 68 row(s) selected.')
+    await click('bg.next')
+    assert.equal(await rows('bg'), ids(11, 20))
+    assert.equal(await all('bg'), 'false')
+    await click('bg.box12')
+    assert.equal(await count('bg'), '11 of 68 row(s) selected.')
+    for (let i = 0; i < 5; i++) await click('bg.next')
+    assert.equal(await rows('bg'), ids(61, 68))
+    assert.equal(await off('next'), true)
+    await click('bg.box68')
+    assert.equal(await count('bg'), '12 of 68 row(s) selected.')
+    // a filter goes back to the first page
+    await click('bg.filter')
+    await type('user')
+    assert.equal(await rows('bg'), ids(1, 10, '*x'), 'page 1 of 68 results, not the page it was on')
+    await type('1')
+    assert.equal(await rows('bg'), '10*x 11 12*x 13 14 15 16 17 18 19_')
+    await erase(5)
+    assert.equal(await rows('bg'), ids(1, 10, '*x'))
+    assert.deepEqual(await page.eval('window.__bad'), [], 'no error and nothing the policy refused')
+
+    // the page's language gives the digits
+    const lang = (await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `document.addEventListener('readystatechange',()=>document.documentElement.lang='fa')` })) as { identifier: string }
+    await go('/big/', 'bg')
+    assert.equal(await count('bg'), '۰ of ۶۸ row(s) selected.')
+    await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: lang.identifier })
+
+    // without script: the whole table, readable, its empty boxes empty
+    await page.send('Emulation.setScriptExecutionDisabled', { value: true })
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+    await until(`document.readyState === 'complete' && !!${q('t1.tbl')}`)
+    assert.equal(await rows('t1').catch(() => ''), '1 2 3 4 5_')
+    assert.equal(await page.eval(`${q('t1.nonec')}.offsetHeight`), 0)
+    assert.equal(await page.eval(`getComputedStyle(${q('t1.box1i')}).opacity`), '0')
+    assert.equal(await count('tr'), '5 satırdan 0 tanesi seçildi.')
+  } finally {
+    await page.close()
+    await server.close()
+    if (process.env.ISLANDS_KEEP) console.log('kept', site)
+    else await removeSite(site)
+  }
+})
