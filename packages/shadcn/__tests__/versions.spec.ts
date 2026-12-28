@@ -118,7 +118,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.radio-group': [2, 'bf444211ce6f'],
   'shadcn.native-select': [2, 'c6daccaf6265'],
   'shadcn.scroll-area': [1, '032e93556de4'],
-  'shadcn.select': [1, 'ef62531e6ac8'],
+  'shadcn.select': [1, 'f25186b2ec19'],
   'shadcn.pagination': [2, '1e45e79026f9'],
   'shadcn.slider': [1, 'b3333fb442ce'],
   'shadcn.switch': [4, '90ff6ed1e8fc'],

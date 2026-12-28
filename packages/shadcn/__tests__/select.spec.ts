@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, validateSite, walk } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
+import { itemsOf } from '../src/blocks/select.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -17,62 +18,58 @@ const set = (root: Node, key: string, value: Parameters<typeof applySetting>[3])
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
   return r.root
 }
-const node = (root: Node, id: string) => { let out: Node | undefined; walk(root, (n) => { if (n.id === `s1.${id}`) out = n }); return out! }
-const style = (root: Node, id: string) => node(root, id).style as { base: Record<string, any>; open?: object; when?: { state: string; is: string; decl: Record<string, any> }[] }
-const compiled = (n: Node) => {
+const nodes = (root: Node) => { const out: Node[] = []; walk(root, (n) => { out.push(n) }); return out }
+const node = (root: Node, id: string) => nodes(root).find((n) => n.id === `s1.${id}`)
+const words = (root: Node, id: string) => JSON.stringify(node(root, id)!.props)
+const compiled = (n: Node, form = false) => {
   const site = emptySite('Ada', LOOK)
-  site.pages[0].root.children = [n]
+  site.pages[0].root.children = [form ? { id: 'fm1', kind: 'form', name: 'Form', slot: {}, props: { formId: 'order' }, children: [{ id: 'wrap', kind: 'column', name: 'Wrap', slot: {}, children: [n] }] } : n]
   assert.deepEqual(validateSite(site, registry), [])
   const out = compilePage(site, 'home', { registry })
-  assert.ok(out.ok)
+  assert.ok(out.ok, out.ok ? '' : JSON.stringify(out.problems))
   return out.html
 }
 
-test('the list is moved up by where the chosen item sits in it: one `when` layer for each item', () => {
-  const at = style(make(), 'panel').when!.map((w) => [w.is, w.decl.move.y.n])
-  // the trigger is 36 px, an item 32, the panel's border, padding and label 33: item n's top is 65 + 32 n (the placeholder is no item in new-york)
-  assert.deepEqual(at, [['apple', -67], ['banana', -99], ['blueberry', -131], ['grapes', -163], ['pineapple', -195]])
-  assert.equal(style(make(), 'list').when!.length, 5)
+test('items: one a line, "# Group" and "value = Words"; a value is a slug and never twice', () => {
+  assert.deepEqual(itemsOf('# Fruit\nApple\nApple\n\nb = Banana split'), [
+    { value: 'apple', label: 'Apple', group: 'Fruit' },
+    { value: 'apple-2', label: 'Apple', group: 'Fruit' },
+    { value: 'b', label: 'Banana split', group: 'Fruit' },
+  ])
 })
 
-test('size, position and width write the place again; popper and a list over 16 items have no `when`', () => {
-  assert.equal(style(set(make(), 'size', 'sm'), 'panel').when![0]!.decl.move.y.n, -65)
-  const popper = set(make(), 'position', 'popper')
-  assert.equal(style(popper, 'panel').when, undefined)
-  assert.equal(style(popper, 'list').base.anchor.gap, 4)
-  assert.deepEqual(style(set(popper, 'position', 'aligned'), 'panel'), style(make(), 'panel'))
-  assert.equal(style(set(popper, 'size', 'sm'), 'panel').when, undefined)
-  assert.equal(style(set(make(), 'width', 100), 'list').base.width.n, 144)
-  const long = make('scrollable')
-  assert.equal(style(long, 'panel').when, undefined)
-  assert.equal(style(set(long, 'position', 'aligned'), 'panel').when, undefined)
+test('an owner changes the items, the value, the label and the words', () => {
+  let n = set(make(), 'items', '# Zones\nUTC\nCET')
+  n = set(set(set(n, 'value', 'cet'), 'label', 'Zone'), 'placeholder', 'Pick one')
+  assert.equal(nodes(n).filter((x) => /\.r\d+$/.test(x.id!)).length, 2, 'two items; new-york has no blank one')
+  assert.match(words(n, 'chosen'), /CET/)
+  assert.match(words(n, 'lb'), /Zone/)
+  assert.match(words(n, 'g0l'), /Zones/)
+  assert.match(words(n, 'ph'), /Pick one/)
+  compiled(n)
 })
 
-test('value, placeholder and label', () => {
-  const chosen = set(make('groups'), 'value', 'carrot')
-  assert.deepEqual(chosen.state!.map((s) => s.initial), ['none', 'carrot'])
-  assert.ok(compiled(set(set(chosen, 'placeholder', 'Pick one'), 'label', 'Food')).includes('Pick one'))
+test('without a name nothing is posted; with one the trigger is a real select that is', () => {
+  for (const look of ['default', 'popper', 'groups', 'scrollable', 'rtl']) assert.ok(!/<select|<input/.test(compiled(make(look))), look)
+  const html = compiled(set(set(set(make(), 'name', 'fruit'), 'value', 'apple'), 'required', true), true)
+  assert.match(html, /<select[^>]*name="fruit"[^>]*required|<select[^>]*required[^>]*name="fruit"/)
+  assert.match(html, /<option value="apple" selected/)
 })
 
-test('every look compiles; it posts nothing (gap select-no-post: no field, no select, no name)', () => {
-  for (const look of ['default', 'popper', 'groups', 'scrollable']) {
-    const html = compiled(make(look))
-    assert.ok(!/<select|<input|\sname="s1/.test(html), look)
-  }
+test('invalid shows the error, disabled disables the button', () => {
+  const bad = set(make(), 'invalid', true)
+  assert.equal((node(bad, 'err')!.style as { base: { hidden?: boolean } }).base.hidden, undefined)
+  assert.equal((node(make(), 'err')!.style as { base: { hidden?: boolean } }).base.hidden, true)
+  assert.equal((node(set(make(), 'disabled', true), 'btn')!.props as { disabled?: boolean }).disabled, true)
 })
 
 for (const gap of [
-  'select-no-post: a choice sets no field, a form posts nothing of it; needs a script, planned',
-  'select-no-typeahead: a letter does not move to the item that starts with it',
-  'select-open-keys: no item is focused on open, and ArrowDown on the closed trigger opens nothing',
-  'select-name-value: the trigger button is named by the placeholder, not by the chosen value',
-  'select-scroll-arrows: a long list has a scrollbar, not shadcn\'s up and down arrows',
-  'select-align-long: over 16 items the list opens under the trigger',
-  'select-align-top: near the window\'s top the part of the list above the trigger runs out of the window',
   'contrast-disabled-select: a disabled select\'s placeholder is 1.9:1, shadcn\'s own; no allow entry lowers the 3:1 floor',
+  'select-field-text: with a name the select\'s words are 16 px (core\'s floor) and its placeholder is in the ink colour (core writes no `when` colour on a field)',
+  'select-field-rtl: with a name the closed select follows the page\'s direction, not the Right to left setting',
+  'select-field-50: core takes at most 50 options, so a select with a name holds at most 50 items',
 ]) test.todo(`gap ${gap}`)
 
-test('gap select-edited-allows: a setting written by a function leaves the block not as inserted; a switch does not', () => {
-  assert.equal(isAsInserted(registry, set(make(), 'disabled', true)), true)
+test('gap select-edited-allows: a setting writes the block again, so it is no longer as inserted', () => {
   assert.equal(isAsInserted(registry, set(make(), 'value', 'apple')), false)
 })
