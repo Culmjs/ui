@@ -26,6 +26,8 @@ const GAPS = [
   { name: 'contrast-chart-grid', line: /contrast (Shape "Chart"|Text "(Value [^"]+|Lg\dt)") has text at [1-3](\.\d)?:1 in the (dark|light) scheme \(sampled over a picture or gradient\); body text/ }, // a bound, not a list (re-review): which pixels lie behind a label moves with the page it is on; the todo below says what they are
 ]
 const findingLines = (stderr: string) => stderr.split('\n').filter((l) => l.startsWith('pages/'))
+// a page of every block holds every module: more script than one site's default
+const ALL = { css: false, appScripts: 48_000 }
 const check = (site: string) => spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 300_000 })
 
 test('a page holding every shadcn.* block in every composition, as inserted: no class 1/2 finding fails; each allowed finding names @culmjs/ui-shadcn', { timeout: 1_800_000 }, async () => {
@@ -35,7 +37,7 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
   const stray: string[] = []
   let allowed = 0
   for (const [i, blocks] of pages.entries()) {
-    const site = await blocksSite(blocks)
+    const site = await blocksSite(blocks, ALL)
     try {
       const r = check(site)
       assert.match(r.stdout, /Measured 6 cells: \d+ findings( \(\d+ allowed\))?, 0 not measured\./, r.stdout + r.stderr)
@@ -149,7 +151,7 @@ test('the allow list equals the measured list in SOURCE.md: one entry per (rule,
   // what check reads, on every page
   const read = new Map<string, { under: boolean }>()
   for (const blocks of compositionPages()) {
-    const site = await blocksSite(blocks)
+    const site = await blocksSite(blocks, ALL)
     try {
       const project = await openProject(site)
       assert.deepEqual(project.loaded.problems, [])
