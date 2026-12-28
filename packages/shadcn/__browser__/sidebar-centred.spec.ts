@@ -53,7 +53,7 @@ const measureScript = (clickToo = true) => `(() => {
         const t = range.getBoundingClientRect()
         wx = Math.round(t.left - r.left); wy = Math.round(t.top - r.top)
       }
-      return { wx, wy, t: el.tagName.toLowerCase(), w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.left - p.left), y: Math.round(r.top - p.top), s: (r.width > 1 || r.height > 1) && el.checkVisibility() && !noInk.has(el) && painted(el), txt: (el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 18) }
+      return { d: !!el.closest('dialog[id$=".sheet"]'), wx, wy, t: el.tagName.toLowerCase(), w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.left - p.left), y: Math.round(r.top - p.top), s: (r.width > 1 || r.height > 1) && el.checkVisibility() && !noInk.has(el) && painted(el), txt: (el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 18) }
     })
   }
   finish()
@@ -62,7 +62,8 @@ const measureScript = (clickToo = true) => `(() => {
   const still = []
   const controls = () => [...main.querySelectorAll('[data-s-on], button[command="toggle-popover"]')].filter((el) => {
     const v = el.getAttribute('data-s-on') || ''
-    return (el.getAttribute('command') === 'toggle-popover' || /(^| )click:(toggle|set):/.test(v)) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    // a control shown only on hover (opacity 0 at rest) is clicked too
+    return (el.getAttribute('command') === 'toggle-popover' || /(^| )click:(toggle|set):/.test(v)) && el.checkVisibility({ visibilityProperty: true })
   })
   // a control a click brought into view (a folder in a folder) is clicked too, while its parent is open
   const visit = (list, path) => {
@@ -84,9 +85,14 @@ const measureScript = (clickToo = true) => `(() => {
   return { scopes, still }
 })()`
 
+const byBlock = (o: Record<string, number>): Record<string, number> => Object.fromEntries(Object.entries(o).map(([n, v]) => [n === 'sidebar' ? 'shadcn.sidebar' : `shadcn.sidebar-${n}`, v]))
 /** the fewest elements a screen shows at rest, in every look of its block: a screen that draws little compares little */
-const SHOWN: Record<string, number> = Object.fromEntries(Object.entries({ sidebar: 30, '01': 90, '02': 110, '03': 100, '04': 95, '05': 90, '06': 55, '07': 100, '08': 110, '09': 110, '10': 160, '11': 110, '13': 4, '14': 95, '16': 115 }).map(([n, v]) => [n === 'sidebar' ? 'shadcn.sidebar' : `shadcn.sidebar-${n}`, v]))
-type El = { wx?: number; wy?: number; t: string; w: number; h: number; x: number; y: number; s: boolean; txt: string }
+const SHOWN = byBlock({ sidebar: 30, '01': 90, '02': 110, '03': 100, '04': 95, '05': 90, '06': 55, '07': 100, '08': 110, '09': 110, '10': 160, '11': 110, '13': 4, '14': 95, '16': 115 })
+/** the fewest states a screen's clicks must reach (every composition of the block, but the `none` looks, which have no control): a walk blind to core's controls reaches the menu openers only */
+const STATES = byBlock({ sidebar: 2, '01': 3, '02': 8, '03': 2, '04': 2, '05': 7, '06': 6, '07': 11, '08': 10, '09': 8, '10': 19, '11': 10, '13': 0, '14': 2, '16': 9 })
+/** the fewest elements the phone's sheet shows (sidebar-13 has none) */
+const IN_SHEET = byBlock({ sidebar: 25, '01': 70, '02': 75, '03': 80, '04': 80, '05': 75, '06': 35, '07': 80, '08': 90, '09': 25, '10': 130, '11': 90, '14': 75, '16': 90 })
+type El = { d: boolean; wx?: number; wy?: number; t: string; w: number; h: number; x: number; y: number; s: boolean; txt: string }
 type Scope = { name: string; els: El[] }
 
 function differences(centred: Scope[], bare: Scope[], long: boolean): string[] {
@@ -188,6 +194,13 @@ for (const style of STYLES) {
             const phone = await page!.eval<{ scopes: Scope[] }>(measureScript(false))
             m.scopes.push({ name: 'phone sheet', els: phone.scopes[0].els })
           }
+          const states = m.scopes.length - 1 - (sheet ? 1 : 0)
+          const floor = variant.endsWith('-none') ? 0 : (STATES[block] ?? Infinity)
+          assert.ok(states >= floor, `${name}: ${states} states after rest, fewer than ${floor}`)
+          if (sheet) {
+            const inSheet = m.scopes.at(-1)!.els.filter((e) => e.s && e.d).length
+            assert.ok(inSheet >= (IN_SHEET[block] ?? Infinity), `${name}: ${inSheet} elements shown in the phone sheet, fewer than ${IN_SHEET[block]}`)
+          }
           got.push(m.scopes)
         }
         const [c, b] = got
@@ -206,7 +219,6 @@ for (const style of STYLES) {
     console.log(`COVERAGE ${style}: ${compositions.length} compositions, ${clicks} states after rest, ${elements} element measurements, ${failed.length} differences`)
     // the whole list in the file named by CULM_CENTRED_OUT: the assert message is cut
     if (process.env.CULM_CENTRED_OUT) await writeFile(`${process.env.CULM_CENTRED_OUT}.${style}`, failed.join('\n') + '\n')
-    assert.ok(clicks > 0, 'no control was clicked')
     assert.deepEqual(failed.slice(0, 40), [], `${failed.length} differences`)
   })
 }
