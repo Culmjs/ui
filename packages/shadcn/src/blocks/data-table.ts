@@ -323,7 +323,7 @@ export function dataTableKit(style: StyleName): BlockDef {
     name: 'Data table',
     category: 'content',
     guide:
-      'A payments table with a filter box, a Columns menu, a tick box per row, a menu per row and Previous and Next. Five rows, each a status, an email, an amount and a payment id (r1status, r1email, r1amount, r1id and so on). Sorting by email, filtering, select all, the count and pages of 10 come from the kit\'s script; a tick and the Columns menu work without it. Looks: default, rtl. Site only.',
+      'A payments table: filter box, Columns menu, a tick box and a menu per row, Previous and Next. Rows r1status, r1email, r1amount, r1id and so on. Sorting, filtering, select all, the count and pages of 10 come from the kit\'s script; a tick and Columns work without it. Every word is a setting. Up to 68 rows, with limits.css raised in culm.json. Looks: default, rtl. Site only.',
     looks: [
       { id: 'default', name: 'Default', tree: tree(style, EN, DATA) },
       { id: 'rtl', name: 'Right to left', tree: tree(style, AR, DATA.map((p) => ({ ...p, status: AR_STATUS[p.status], amount: `\u200f${p.amount.slice(1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]).replace('.', '٫')}\u00a0US$` }))) },

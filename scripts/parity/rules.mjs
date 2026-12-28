@@ -439,7 +439,7 @@ export const PREVIEWS = {
   'message-scroller-streaming': partial('shadcn.message-scroller', 'look streaming draws its first, empty state; the preview is filled by a live source'),
   'message-scroller-visibility': partial('shadcn.message-scroller', 'look visibility draws the card and its messages; opening position, following, the jump button and history need the script'),
   'data-table-demo': partial('shadcn.data-table', 'look default draws the demo; a tick fills its row and Columns hides a column; sorting by email, filtering, select all, the count and the pages need the script'),
-  'data-table-rtl': partial('shadcn.data-table', 'look rtl draws it with the Arabic words; the same behaviour waits for the script'),
+  'data-table-rtl': partial('shadcn.data-table', 'look rtl draws it with the Arabic words; a tick and the Columns menu work without the script, and the kit\'s script does the rest as in the default look'),
   'table-demo': partial('shadcn.table', 'look full draws header, three rows, a total row and a caption; this preview has seven invoice rows: four rows must be added on <id>.tbl and every cell set'),
   'table-footer': partial('shadcn.table', 'look full draws header, three rows, a total row and a caption; this preview has seven invoice rows: four rows must be added on <id>.tbl and every cell set'),
 

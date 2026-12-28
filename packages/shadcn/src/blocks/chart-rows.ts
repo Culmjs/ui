@@ -18,6 +18,8 @@ import { chooseOf } from './style.ts'
 import { c } from '../palette.ts'
 import { tooltipsTree } from './chart-page.ts'
 import { hoverLayer, type Place, type Tip } from './chart-tooltip.ts'
+const pct = (n: number) => ({ n: +n.toFixed(3), unit: '%' as const })
+const px = (n: number) => ({ n, unit: 'px' as const })
 
 // shadcn's charts, one block per demo with shadcn's name (`shadcn.chart-area-default`), from one table of rows and one `chartBlock(row)` (round 3). A demo is a row, a capture of the live site and a spec line. The `data` setting is a settings function of the same block, so a stacked or horizontal demo is never redrawn as a grouped one.
 
@@ -37,7 +39,7 @@ export type Row = {
   tick?: 'slice3' | 'weekday' | 'capital' | 'first3'
   /** the name a screen reader hears */
   aria: string
-  opts?: { /** recharts' cursor: a muted band behind the hovered column (the demo's tooltip has no `cursor={false}`) */ cursor?: boolean; /** an interactive card (header buttons choose the series, a Select the days) drawing bars, a line or areas */ interactive?: 'bar' | 'line' | 'area'; /** a demo's own tooltip formatter: values with `kcal`, and under the last row a total */ format?: 'plain' | 'total'; /** the unit after each value and the name of the total's row (settings `unit`, `total`) */ unit?: string; totalLabel?: string; /** a width on the tooltip panel (px) */ tipWidth?: number; /** series a pie draws (pie-stacked: two rings) */ series?: number; /** the sector drawn 10 px out */ activeSector?: number; /** stacked pie: each series a ring [inner, outer] */ rings?: [number, number][]; icons?: IconName[]; dotIcon?: IconName; yAxis?: number; horizontal?: { margin: Margin; axisW: number; vgrid?: boolean; inside?: boolean }; signed?: boolean; pointColours?: boolean; active?: number; dotColours?: boolean; curve?: Curve; stack?: 'stack' | 'expand'; gradient?: boolean; areaOrder?: number[]; areaOpacity?: number[]; tipOrder?: number[]; noAxis?: boolean; colour?: number; labelNames?: boolean; size?: number; pieLabels?: 'line' | 'custom' | 'list'; legend?: boolean; dots?: boolean; stacked?: boolean; radius?: number; inner?: number; grid?: boolean; centreText?: string; margin?: Margin; valueLabels?: boolean; indicator?: 'dot' | 'line' | 'dashed' | 'none'; hideLabel?: boolean; hideIndicator?: boolean; /** the tooltip's label: a fixed text (`labelKey`) or the date as `toLocaleDateString` formats it (`labelFormatter`) */ label?: string | 'date-long'; defaultIndex?: number; /** where the tooltip sits (px from the chart box's top: wide, phone) */ tipTop?: [number, number]; noHover?: boolean; radar?: RadarOpts; radial?: RadialVariant; /** a chart of the `chart` component page (PAGE_ROWS): no card around it; this is its look */ bare?: string; /** literal colours for the series (the page's examples write hex) */ hex?: string[]; /** drawn for a right-to-left page: the categories from the right (recharts' `reversed`), core mirrors the labels and hover columns */ rtl?: boolean }
+  opts?: { /** recharts' cursor: a muted band behind the hovered column (the demo's tooltip has no `cursor={false}`) */ cursor?: boolean; /** an interactive card (header buttons choose the series, a Select the days) drawing bars, a line or areas */ interactive?: 'bar' | 'line' | 'area'; /** a demo's own tooltip formatter: values with `kcal`, and under the last row a total */ format?: 'plain' | 'total'; /** the unit after each value and the name of the total's row (settings `unit`, `total`) */ unit?: string; totalLabel?: string; /** a width on the tooltip panel (px) */ tipWidth?: number; /** series a pie draws (pie-stacked: two rings) */ series?: number; /** the sector drawn 10 px out */ activeSector?: number; /** stacked pie: each series a ring [inner, outer] */ rings?: [number, number][]; icons?: IconName[]; dotIcon?: IconName; yAxis?: number; horizontal?: { margin: Margin; axisW: number; vgrid?: boolean; inside?: boolean }; signed?: boolean; pointColours?: boolean; active?: number; dotColours?: boolean; curve?: Curve; stack?: 'stack' | 'expand'; gradient?: boolean; areaOrder?: number[]; areaOpacity?: number[]; tipOrder?: number[]; noAxis?: boolean; colour?: number; labelNames?: boolean; size?: number; pieLabels?: 'line' | 'custom' | 'list'; legend?: boolean; dots?: boolean; stacked?: boolean; radius?: number; inner?: number; grid?: boolean; centreText?: string; margin?: Margin; valueLabels?: boolean; indicator?: 'dot' | 'line' | 'dashed' | 'none'; hideLabel?: boolean; hideIndicator?: boolean; /** the tooltip's label: a fixed text (`labelKey`) or the date as `toLocaleDateString` formats it (`labelFormatter`) */ label?: string | 'date-long'; defaultIndex?: number; /** where the tooltip sits (px from the chart box's top: wide, phone) */ tipTop?: [number, number]; noHover?: boolean; radar?: RadarOpts; radial?: RadialVariant; /** a chart of the `chart` component page (PAGE_ROWS): no card around it; this is its look */ bare?: string; /** literal colours for the series (the page's examples write hex) */ hex?: string[]; /** for a right-to-left page (recharts' `reversed`): the bars are boxes, so they, the labels and the hover columns all follow the page's direction */ rtl?: boolean }
 }
 
 const MONTHS = 'January,186\nFebruary,305\nMarch,237\nApril,73\nMay,209\nJune,214'
@@ -147,7 +149,7 @@ function chart(row: Row, d: ChartData): Node[] {
   const n = d.labels.length
   const [lo, hi] = o.signed ? signedDomain(Math.min(0, ...d.values.flat()), Math.max(0, ...d.values.flat())) : [0, max]
   const valueLabels = o.valueLabels ? d.values[0].map((v, i) => ({ x: row.type === 'bar' ? (i + 0.5) / n : i / Math.max(1, n - 1), y: 1 - (v - lo) / (hi - lo), ...(v < 0 ? { below: true } : {}), ...(o.signed ? { off: 5 } : {}), ...(o.signed ? { ink: v < 0 ? 1 : 0 } : {}), text: o.labelNames ? d.labels[i][0].toUpperCase() + d.labels[i].slice(1) : String(v) })) : undefined
-  const base = { id: 'plot', labels, name, ...(o.cursor ? { cursor: true } : {}), over: hover.columns, floating: hover.floating, ...(hover.state ? { state: hover.state } : {}) } as const
+  const base = { id: 'plot', ...(o.bare ? { bare: true } : {}), labels, name, ...(o.cursor ? { cursor: true } : {}), over: hover.columns, floating: hover.floating, ...(hover.state ? { state: hover.state } : {}) } as const
   if (o.horizontal) return [hbarChart({ id: 'plot', name, labels: o.horizontal.inside ? d.labels : labels, values: d.values[0], colours: d.labels.map((_, i) => (o.pointColours ? i : o.colour ?? 0)), radius: o.radius ?? 4, margin: o.horizontal.margin, axisW: o.horizontal.axisW, ...(o.horizontal.vgrid ? { vgrid: true } : {}), ...(o.horizontal.inside ? { inside: true } : {}) })]
   let cart: Cart | undefined
   if (row.type === 'area') {
@@ -161,8 +163,8 @@ function chart(row: Row, d: ChartData): Node[] {
     const prims = flat((cc) => recolour(lineDots(cc, sd, 8, { ...(o.curve ? { curve: o.curve } : {}), dots: !!o.dots || !!o.valueLabels })))
     cart = { ...base, ...(o.noAxis ? { noLabels: true } : {}), margin, mode: 'points', tickMargin: 8, how: 'reveal', gridCuts: gridCuts(margin), ...(valueLabels ? { valueLabels } : {}), strokes: (w, h) => prims(w, h).filter((p) => p.t === 'path'), ...(o.dots ? { dotsOf: (w: number, h: number) => prims(w, h).filter((p) => p.t === 'circle') } : {}), ...(o.dotIcon ? { dotIcon: { name: o.dotIcon, extra: [{ path: 'M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z', fill: '#000000' }] } } : {}) }
   } else if (row.type === 'bar') {
-    const prims = flat((cc) => bars(cc, o.rtl ? { labels: [...labels].reverse(), values: d.values.map((v) => [...v].reverse()) } : sd, { stacked: o.stacked, radius: o.radius, grid: o.grid, ...(o.pointColours ? { pointSeries: d.labels.map((_, i) => i) } : {}), ...(o.active !== undefined ? { active: o.active } : {}), ...(o.signed ? { signed: true } : {}), ...(o.noAxis ? { noAxis: true } : {}) }))
-    cart = { ...base, ...(o.noAxis ? { noLabels: true } : {}), margin, mode: 'bands', tickMargin: 10, how: 'rise', ...(o.legend ? { legend: legend(row.names, CHART, { gap: 16 }) } : {}), ...(valueLabels ? { valueLabels } : {}), ...(o.grid === false ? {} : { gridCuts: gridCuts(margin) }), bars: (w, h) => prims(w, h).filter((p) => p.t === 'path') }
+    const prims = flat((cc) => bars(cc, sd, { stacked: o.stacked, radius: o.radius, grid: o.grid, ...(o.pointColours ? { pointSeries: d.labels.map((_, i) => i) } : {}), ...(o.active !== undefined ? { active: o.active } : {}), ...(o.signed ? { signed: true } : {}), ...(o.noAxis ? { noAxis: true } : {}) }))
+    cart = { ...base, ...(o.noAxis ? { noLabels: true } : {}), margin, mode: 'bands', tickMargin: 10, how: 'rise', ...(o.legend ? { legend: legend(row.names, CHART, { gap: 16 }) } : {}), ...(valueLabels ? { valueLabels } : {}), ...(o.grid === false ? {} : { gridCuts: gridCuts(margin) }), ...(o.rtl ? { boxBars: boxBars(sd, o.radius ?? 4) } : { bars: (w: number, h: number) => prims(w, h).filter((p) => p.t === 'path') }) }
   }
   if (cart) {
     return [cartesian(cart)]
@@ -174,6 +176,14 @@ function chart(row: Row, d: ChartData): Node[] {
   const caption = (was: string) => (row.names.join() === ROWS.find((r) => r.name === row.name)?.names.join() ? was : row.names.join(' + ').length > 14 ? 'Total' : row.names.join(' + '))
   if (o.radial) return [radialVariant(d.values, d.labels, row.names, { title: row.aria, ...o.radial, ...(o.radial.centre ? { centre: { ...o.radial.centre, caption: caption(o.radial.centre.caption) } } : {}) })]
   return [radialChart(v, d.labels, { title: row.aria })]
+}
+
+/** The bars as boxes: a column per category holding a bar per series, 80% of the column and 4 px apart as recharts draws them, each as tall as its share of the axis. A row follows the page's direction, so a right-to-left page draws the categories from the right and a left-to-right page from the left, the labels and tooltips with them either way (a drawing does not mirror). Inside a pair recharts keeps the first series on the left on a right-to-left page too, so the pair is written last series first. */
+function boxBars(d: ChartData, radius: number): Node {
+  const top = topOf(d, false)
+  const bar = (i: number, s: number): Node => ({ id: `rb${i}s${s}`, kind: 'box', name: 'Bar', slot: {}, style: { base: { width: 'fill', height: pct((100 * d.values[s][i]) / top), bg: CHART[s], radius } } })
+  const group = (i: number): Node => ({ id: `rb${i}`, kind: 'column', name: 'Bar group', slot: {}, style: { base: { width: 'fill', height: 'fill', align: 'center' } }, children: [{ id: `rbr${i}`, kind: 'row', name: 'Bar pair', slot: {}, style: { base: { width: pct(80), height: 'fill', align: 'end', gap: 4 }, phone: { direction: 'row' } }, children: d.values.map((_, s) => bar(i, s)).reverse() }] })
+  return { id: 'rbars', kind: 'row', name: 'Bar groups', slot: {}, style: { base: { position: 'absolute', inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) } }, phone: { direction: 'row' } }, children: d.labels.map((_, i) => group(i)) }
 }
 
 /** A row's order of series (the stack's, the tooltip's) for the data a person typed: the row's own where the series exist, then any other, as typed. */
@@ -396,7 +406,7 @@ export const PAGE_ROWS: Row[] = [
   page('axis', 'With an axis', { noHover: true, margin: AXIS.margin }),
   page('tooltip', 'With a tooltip', AXIS),
   page('legend', 'With a legend', LEGEND),
-  page('rtl', 'Right to left', { ...LEGEND, rtl: true }, { tick: 'first3', names: ['سطح المكتب', 'الجوال'], data: 'يناير,186,80\nفبراير,305,200\nمارس,237,120\nأبريل,73,190\nمايو,209,130\nيونيو,214,140' }),
+  page('rtl', 'Right to left', { ...LEGEND, rtl: true, hex: ['#2b7fff', '#8ec5ff'], tipWidth: 150 }, { tick: 'first3', names: ['سطح المكتب', 'الجوال'], data: 'يناير,186,80\nفبراير,305,200\nمارس,237,120\nأبريل,73,190\nمايو,209,130\nيونيو,214,140' }),
 ]
 const PAGE_LOOKS: [string, string][] = [['default', 'Bars'], ['grid', 'Grid'], ['axis', 'Axis'], ['tooltip', 'Tooltip'], ['legend', 'Legend'], ['rtl', 'Right to left']]
 export function chartPageBlock(): BlockDef {
