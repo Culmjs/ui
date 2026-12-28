@@ -292,3 +292,21 @@ Charts are New York only (the site shows them in no other style): no style table
 8. **Weight**: `weight.spec` pairs only the heaviest chart of each type (the pair test would grow from 2,145 to 8,000 pairs) and pins every chart alone (`CHART_BYTES`).
 9. **Share, do not place** (round 3b): css is a class per different declaration, so what repeats is built to be equal: the axis labels, the hover zones and the tooltip panels are columns of one flex row (one class each, whatever the point; the state `hv` has one name in every column), a data-dependent position (a value label's height) is the only unique class, a hidden step of a motion is a `delayMs` and not a keyframe, frame values are rounded to 2 decimals, a line's dots are circles of its drawing. A page of charts is priced in `weight.spec.ts` ("three charts on a page", "six charts on a page", "a second area chart").
 10. **Radar** (round 6, `chart-radar.ts`, rows in `chart-radar-rows.ts`; kept out of `chart-polar.ts` and `chart-rows.ts` so the merge with the cartesian lane stays small): `radarParts` is the geometry (rings as polygons or circles at the quarters of the 96 px radius or at `radii`, spokes, a polygon a series, the dots as one path of circles in the polygon's shape, the labels), checked ring by ring against the capture in `__tests__/chart-radar.spec.ts`; `radarVariant` the nodes (a grid layer, one polygon layer scaled in 1.5 s). A demo is a row with `opts.radar`. **Read the live site's motion before building it** (`probe-live`-style: `Page.addScriptToEvaluateOnNewDocument` with a `requestAnimationFrame` logger, then navigate): recharts' dots travel with the polygon's vertices. A motion of their own costs a rule and keyframes each (core does not merge equal ones: 1.8 KB a radar), so the dots are marks of the polygon's own shape and their radius grows with its scale (gap `chart-stroke-stretch`, radar part). A second radar on a page costs 0.2 to 0.3 KB of css (`weight.spec`). `__browser__/chart-radar-widths.spec.ts` reads the DOM at the nine card widths against the numbers of the capture, `chart-radar-motion.spec.ts` the scale part-way.
+
+## Islands
+
+A module of the kit, for a block core cannot make work without a script.
+
+1. `src/islands/<name>.ts` default-exports a `Mount` (`islands/types.ts`). Shared code goes in `src/islands/lib/`; it is bundled into each module that imports it (the page's policy lets a module import no other).
+2. `node --import tsx scripts/gen-islands.mts` (from the repo root) writes `islands/generated.ts` and prints the bytes.
+3. One line in `ISLANDS` (`islands/index.ts`): `island('<name>', <bytes>, { size: { h: 0 } })`. Every change of the module re-pins the bytes (`__tests__/islands.spec.ts`).
+4. The block's look tree is `{ kind: 'island', props: { island: 'shadcn-<name>' }, children: [the picture] }`. Draw all of it with real nodes: it is what shows without script.
+
+In the module:
+
+- Find nodes by id suffix: a block's parts are `w-<block id>.<part>`, so `el.querySelector('[id$=".input"]')`. Never by class (core's classes are shared and renamed).
+- A look the script switches (active, selected) is a state, not a style the module writes: `state: [{ name: 'x-mark', values: ['off','on'], initial: 'off' }]` on the island node, `when: [{ state: 'x-mark', is: 'on', decl: {...} }]` on the item, and `item.setAttribute('data-s-x-mark', 'on')`. A declared state also loads core's states script (3,453 B, not counted in `appScripts`).
+- Hide with `el.style.display = 'none'` (a class's `display` beats `hidden`). Set styles through `el.style`, not `setAttribute('style')`.
+- Return a clean-up that takes back every listener on `document` or `window` (a page changed in place drops the island). Listeners on `el` and inside it go with it.
+- A layer inside `el` (a popover, a dialog) works as usual: `showPopover()`, `showModal()`.
+
