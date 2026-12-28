@@ -148,6 +148,7 @@ for (const style of STYLES as readonly StyleName[]) {
       assert.equal(await words('lb'), 'Fruit')
       assert.equal(await words('err'), 'Please select a fruit.')
       assert.equal(await shows(page), 'Pick one')
+      assert.deepEqual(await page.eval(`(() => { const b = document.querySelector('${btn}'); return [b.getAttribute('aria-label') ?? b.textContent.trim(), b.getAttribute('aria-labelledby').split(' ').map((id) => document.getElementById(id).textContent).join(' ')] })()`), ['Fruit', 'Fruit Pick one'])
       assert.deepEqual(await page.eval(`(() => { const b = document.querySelector('${btn}'); return [b.getAttribute('aria-invalid'), document.getElementById(b.getAttribute('aria-describedby')).textContent] })()`), ['true', 'Please select a fruit.'])
     })
     // sixteen in one group, and a long word: the list grows to it and the choice stays on the trigger
