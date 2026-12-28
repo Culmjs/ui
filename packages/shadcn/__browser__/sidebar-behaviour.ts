@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
+import { compilePage, createRegistry, emptySite, insertBlock, walk } from '@culmjs/core'
 import { buildReference, openPage, type Page } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import { MAILS } from '../src/blocks/sidebar-09.ts'
@@ -23,13 +23,18 @@ export function sidebarBehaviour(style: StyleName) {
   const plugin = makePlugin(style)
   registry.use(plugin)
   const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
-  const html = (block: string, lookId = 'default', dir: 'ltr' | 'rtl' = 'ltr') => {
+  // `words`: a site's own longer text runs in place of the demo's; `centre`: every `culm init` site's `centreMaxWidth`
+  const html = (block: string, lookId = 'default', dir: 'ltr' | 'rtl' = 'ltr', { centre = false, words = {} as Record<string, string> } = {}) => {
     const site = emptySite('Ada', look)
+    site.centreMaxWidth = centre
     // a right-to-left language: core mirrors paddings and insets as it compiles, which `dir` set on a finished page does not
     if (dir === 'rtl') site.languages = [{ code: 'ar', dir: 'rtl' }]
     site.pages[0].root.style = { base: { padding: 0, gap: 0 } }
     const r = insertBlock(registry, block, lookId, 'x1')
     assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+    walk(r.root, (n) => {
+      if (n.kind === 'text') for (const run of (n.props as { runs: { text?: string }[] }).runs) if (run.text && words[run.text]) run.text = words[run.text]
+    })
     site.pages[0].root.children = [r.root]
     const c = compilePage(site, 'home', { registry })
     assert.ok(c.ok, c.ok ? '' : JSON.stringify(c))
@@ -516,6 +521,40 @@ export function sidebarBehaviour(style: StyleName) {
         })
       })
     }
+  }
+
+  for (const centre of [true, false]) {
+    test(`${style} shadcn.sidebar-09 on a ${centre ? 'centred' : 'bare'} site: a long sender name ends before the date, and a long title stays clear of "Unreads"`, { timeout: 120_000 }, async () => {
+      const words = { 'William Smith': 'Alexandria Montgomery-Fitzgerald', 'Alice Smith': 'Customer Success Team at Northwind', Yesterday: 'Yesterday at 10:30 AM', Inbox: 'Quarterly planning and hiring' }
+      await withPage(html('shadcn.sidebar-09', 'default', 'ltr', { centre, words }), 1280, async (p) => {
+        // what a text paints: the boxes of its words, cut to its own box where that clips
+        const got = await p.eval<Record<string, number[][]>>(`(() => {
+          const ink = (el) => {
+            const g = document.createRange(); g.selectNodeContents(el)
+            const b = el.getBoundingClientRect(), cut = getComputedStyle(el).overflow !== 'visible'
+            return [...g.getClientRects()].map((r) => cut ? [Math.max(r.left, b.left), Math.min(r.right, b.right), Math.max(r.top, b.top), Math.min(r.bottom, b.bottom)] : [r.left, r.right, r.top, r.bottom]).filter((r) => r[1] - r[0] > 0.5 && r[3] - r[2] > 0.5)
+          }
+          const say = (t) => [...document.querySelectorAll('aside span, aside p')].find((e) => e.textContent === t && e.checkVisibility())
+          const out = {}
+          for (const t of ['Alexandria Montgomery-Fitzgerald', 'Customer Success Team at Northwind']) {
+            const name = say(t), b = name.getBoundingClientRect()
+            out[t] = ink(name)
+            out[t + ' date'] = ink(name.nextElementSibling)
+            out[t + ' box'] = [[b.height, name.scrollHeight, name.scrollWidth - name.clientWidth, getComputedStyle(name).webkitLineClamp]]
+          }
+          out.title = ink(say('Quarterly planning and hiring'))
+          out.unreads = ink(say('Unreads'))
+          return out
+        })()`)
+        const meet = (a: number[][], b: number[][]) => a.some((p) => b.some((q) => p[0] < q[1] - 0.5 && q[0] < p[1] - 0.5 && p[2] < q[3] - 0.5 && q[2] < p[3] - 0.5))
+        for (const t of ['Alexandria Montgomery-Fitzgerald', 'Customer Success Team at Northwind']) {
+          assert.ok(!meet(got[t], got[`${t} date`]), `${t}: ${JSON.stringify(got[t])} under its date ${JSON.stringify(got[`${t} date`])}`)
+          const [height, full, , clamp] = got[`${t} box`][0] as unknown as [number, number, number, string]
+          assert.ok(height < 20 && clamp === '1' && full > height, `${t}: one line cut with "…": ${got[`${t} box`]}`)
+        }
+        assert.ok(!meet(got.title, got.unreads), `the title ${JSON.stringify(got.title)} under Unreads ${JSON.stringify(got.unreads)}`)
+      })
+    })
   }
 
   for (const lookId of ['default', 'right'] as const) {

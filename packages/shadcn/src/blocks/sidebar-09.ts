@@ -86,12 +86,13 @@ export function sidebar09Kit(style: StyleName): BlockDef {
   })
 
   const title = (name: string): Node => ({ id: `title${key(name)}`, kind: 'text', name: `${name} title`, slot: {}, props: { level: 'p', runs: [{ text: name }] }, style: { base: { margin: 0, size: 16, lineHeight: 1.5, weight: 500, color: c('foreground'), ...(name === 'Inbox' ? {} : { hidden: true }) }, when: FOLDERS.map(([f]) => ({ state: 'folder', is: key(f), decl: { hidden: f !== name } })) } as never })
-  const line = (id: string, name: string, text: string, base: Decl): Node => ({ id, kind: 'text', name, slot: {}, props: { level: 'span', runs: text.split('\n').flatMap((t, i) => (i ? [{ br: true as const }, { text: t }] : [{ text: t }])) }, style: { base: { margin: 0, size: 14, lineHeight: 1.25, ...base } } as never })
+  const line = (id: string, name: string, text: string, base: Decl, slot: Node['slot'] = {}): Node => ({ id, kind: 'text', name, slot, props: { level: 'span', runs: text.split('\n').flatMap((t, i) => (i ? [{ br: true as const }, { text: t }] : [{ text: t }])) }, style: { base: { margin: 0, size: 14, lineHeight: 1.25, ...base } } as never })
+  // the sender takes the row's free width and ends in "…" before the date, and the title wraps before "Unreads": shadcn's rows run out past the edge there
   const mail = ([from, date, subject, teaser]: (typeof MAILS)[number], i: number): Node => ({
     id: `post${i}`, kind: 'column', name: 'Mail', slot: {}, props: { link: { page: '/' } } as never,
     style: { base: { gap: 8, padding: 16, ...(i < MAILS.length - 1 ? { borderBottom: { width: 1, color: c('sidebar-border') } } : {}), color: c('sidebar-foreground') }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, focus: states.focus } as never,
     children: [
-      { id: `post${i}r`, kind: 'row', name: 'Sender', slot: {}, style: { base: { gap: 8, align: 'center', justify: 'between' }, phone: { direction: 'row' } } as never, children: [line(`post${i}f`, 'From', from, { nowrap: true }), line(`post${i}d`, 'Date', date, { size: 12, lineHeight: 16 / 12, nowrap: true })] },
+      { id: `post${i}r`, kind: 'row', name: 'Sender', slot: {}, style: { base: { gap: 8, align: 'center', justify: 'between' }, phone: { direction: 'row' } } as never, children: [line(`post${i}f`, 'From', from, { clampLines: 1 }, { grow: 1 }), line(`post${i}d`, 'Date', date, { size: 12, lineHeight: 16 / 12, nowrap: true })] },
       line(`post${i}s`, 'Subject', subject, { weight: 500, nowrap: true }),
       line(`post${i}t`, 'Teaser', teaser, { size: 12, lineHeight: 16 / 12, minWidth: px(0), width: px(260), clampLines: 2 } as Decl),
     ],
@@ -111,7 +112,7 @@ export function sidebar09Kit(style: StyleName): BlockDef {
     id: 'mails', kind: 'column', name: 'Mail list', slot: { grow: 1 }, style: { base: { minWidth: px(0), minHeight: px(0), overflow: 'clip' }, md: { hidden: true } } as never,
     children: [
       { id: 'mhead', kind: 'column', name: 'List header', slot: {}, style: { base: { padding: 16, gap: 14, borderBottom: { width: 1, color: c('sidebar-border') } } }, children: [
-        { id: 'mtop', kind: 'row', name: 'Title row', slot: {}, style: { base: { justify: 'between', align: 'center', gap: 8 }, phone: { direction: 'row' } } as never, children: [{ id: 'titles', kind: 'column', name: 'Title', slot: {}, style: { base: {} }, children: FOLDERS.map(([f]) => title(f)) }, { id: 'uform', kind: 'form', name: 'Unreads form', slot: {}, required: false, style: { base: {} }, children: [{ id: 'urow', kind: 'row', name: 'Unreads row', slot: {}, style: { base: { gap: 8, align: 'center' }, phone: { direction: 'row' } } as never, children: [// the Label's `leading-none` is overridden by `text-sm`'s 20 px in all three styles
+        { id: 'mtop', kind: 'row', name: 'Title row', slot: {}, style: { base: { justify: 'between', align: 'center', gap: 8 }, phone: { direction: 'row' } } as never, children: [{ id: 'titles', kind: 'column', name: 'Title', slot: { grow: 1 }, style: { base: {} }, children: FOLDERS.map(([f]) => title(f)) }, { id: 'uform', kind: 'form', name: 'Unreads form', slot: {}, required: false, style: { base: {} }, children: [{ id: 'urow', kind: 'row', name: 'Unreads row', slot: {}, style: { base: { gap: 8, align: 'center' }, phone: { direction: 'row' } } as never, children: [// the Label's `leading-none` is overridden by `text-sm`'s 20 px in all three styles
  line('uword', 'Unreads words', 'Unreads', { weight: 500, lineHeight: 10 / 7, color: c('foreground') }), unreads] } as Node] } as Node] },
         { id: 'sform', kind: 'form', name: 'Search form', slot: {}, required: false, style: { base: {} }, children: [search] } as Node,
       ] },
