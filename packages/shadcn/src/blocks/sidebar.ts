@@ -37,8 +37,8 @@ export function ellipsize(v: { button: { radius: number; ring: number }; sub: { 
   const weight = o.current && !o.plainCurrent ? 500 : o.weight ?? 400
   const color = bs.base.color
   const line = size === 12 ? 16 : 20
-  // placed behind the button (core's overlap check lets a layered node cover and be covered); it starts where the label did and stops `right` px before the row's end
-  const text: Node = { id: `${btn.id}n`, kind: 'text', name: 'Name', slot: {}, placement: { mode: 'behind', x: o.left, y: (o.h - line) / 2 }, props: { level: 'span', runs: [{ text: String((btn.props as { label?: string }).label) }] } as never, style: { base: { margin: 0, inset: { right: px(o.right) }, size, lineHeight: line / size, weight, clampLines: 1 } } as never }
+  // placed behind the button (core's overlap check lets a layered node cover and be covered); it starts where the label did and stops `right` px before the row's end. Core mirrors a margin and keeps an inset physical: both insets are the end's, and the margin is the rest of the start's.
+  const text: Node = { id: `${btn.id}n`, kind: 'text', name: 'Name', slot: {}, placement: { mode: 'behind', x: o.right, y: (o.h - line) / 2 }, props: { level: 'span', runs: [{ text: String((btn.props as { label?: string }).label) }] } as never, style: { base: { margin: [0, 0, 0, o.left - o.right], minWidth: px(0), inset: { left: px(o.right), right: px(o.right) }, size, lineHeight: line / size, weight, clampLines: 1 } } as never }
   const zero = px(0)
   // the shapes a button draws behind its label (icon, chevron, dots) are the row's: a button that holds shapes is `position: relative` whatever the style says
   const shapes = btn.children ?? []
@@ -175,8 +175,9 @@ export function sidebarParts(style: StyleName) {
     const children: Node[] = []
     if (o.icon) {
       const ic = lucideShape(`${o.id}ic`, o.icon, v.button.iconPad, (h - 16) / 2)
+      // closing moves are margins: core mirrors a margin right to left and keeps a `move` physical
       // the closed button is the 32 px square and its icon is centred in it (8 px in): a style whose open icon is further in (rhea: 10) moves it back as the square closes
-      if (o.kind === 'icon' && v.button.iconPad !== 8) ic.style = { base: { ...ic.style!.base, transition: { what: 'transform', ms: 200, ease: 'linear' } }, when: [{ ...off[0], decl: { move: { x: px(8 - v.button.iconPad), y: px(0) } } }] } as never
+      if (o.kind === 'icon' && v.button.iconPad !== 8) ic.style = { base: { ...ic.style!.base, transition: { what: 'all', ms: 200, ease: 'linear' } }, when: [{ ...off[0], decl: { margin: [0, 0, 0, 8 - v.button.iconPad] } }] } as never
       children.push(ic)
     }
     return {
@@ -205,6 +206,20 @@ export function sidebarParts(style: StyleName) {
 
 /** shadcn.sidebar in a style: the tree of a spec (a look is a variant and a collapsible kind), and the block. */
 export function sidebarTree(style: StyleName, spec: Spec): Node {
+  return shrinkTexts(buildTree(style, spec))
+}
+
+/** A centred site gives every text `min-width: min-content`, so one long word pushes its row or card wider than shadcn's: every text may shrink (a badge keeps its own floor). */
+const shrinkTexts = (n: Node): Node => {
+  const base = (n.style as { base?: Record<string, unknown> } | undefined)?.base
+  return {
+    ...n,
+    ...(n.kind === 'text' && base?.minWidth === undefined ? { style: { ...n.style, base: { ...base, minWidth: px(0) } } as never } : {}),
+    ...(n.children ? { children: n.children.map(shrinkTexts) } : {}),
+  }
+}
+
+function buildTree(style: StyleName, spec: Spec): Node {
   const { v, button, ring } = sidebarParts(style)
   const icon = spec.collapsible === 'icon'
   const offcanvas = spec.collapsible === 'offcanvas'
@@ -361,7 +376,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
         slot: {},
         props: { level: 'p', runs: [{ text: g.label }] },
         style: {
-          base: { padding: [8, v.label.px, 8, v.label.px], size: 12, lineHeight: 16 / 12, weight: 500, radius: v.label.radius, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 }, margin: 0, nowrap: true, overflow: 'clip', transition: { what: 'all', ms: 200, ease: 'linear' } },
+          base: { padding: [8, v.label.px, 8, v.label.px], size: 12, lineHeight: 16 / 12, weight: 500, radius: v.label.radius, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 }, margin: 0, ...(icon ? { minWidth: px(0) } : {}), nowrap: true, overflow: 'clip', transition: { what: 'all', ms: 200, ease: 'linear' } },
           ...(icon ? { when: [{ ...off[0], decl: { margin: [-32, 0, 0, 0], opacity: 0 } }] } : {}),
         } as never,
       })
@@ -444,13 +459,14 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     slot: { grow: 1 },
     props: { as: 'aside', labelledBy: 'ttl' } as never,
     style: {
-      base: { ...panelBox, ...(offcanvas ? { transition: { what: 'transform', ms: 200, ease: 'linear' } } : {}) },
-      ...(offcanvas ? { when: [{ ...off[0], decl: { move: { x: pct(100 * sign), y: px(0) } } }] } : {}),
+      base: { ...panelBox, ...(offcanvas ? { transition: { what: 'all', ms: 200, ease: 'linear' } } : {}) },
+      // closed, it leaves by its start side: a margin, which core mirrors right to left (a `move` it keeps physical)
+      ...(offcanvas ? { when: [{ ...off[0], decl: { margin: [0, 0, 0, W * sign] } }] } : {}),
     } as never,
     children: floating && variant === 'floating' ? [floatingCard(deskInside)] : deskInside,
   }
   // below a site header the sidebar is fixed under it (`top-(--header-height) h-[calc(100svh-var(--header-height))]`): the column beside the inset only holds its width
-  if (spec.site) panel.style = { ...panel.style, base: { ...panel.style!.base, position: 'fixed', inset: { top: px(SITE_HEADER), left: px(0), bottom: px(0) }, width: px(W) } } as never
+  if (spec.site) panel.style = { ...panel.style, base: { ...panel.style!.base, position: 'fixed', inset: { top: px(SITE_HEADER), bottom: px(0) }, width: px(W) } } as never
   // SidebarRail: a 16 px strip centred on the sidebar's edge that shows a 2 px line on hover and toggles the sidebar (`absolute inset-y-0 z-20 w-4 -translate-x-1/2 transition-all ease-linear after:w-[2px] hover:after:bg-sidebar-border`). The line is a hard-stop gradient in the strip's hover layer. Core has no `w-resize` cursor (pointer stands in) and no tabindex (shadcn's is -1).
   // a clear colour is the palette's at alpha 0 (a `#` colour is a finding of `culm check`: raw-colour)
   const clear = { style: 'shadcn-sidebar', alpha: 0 }
@@ -466,6 +482,8 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
       base: { width: px(16), height: pct(100), z: 20, padding: 0, cursor: 'pointer', transition: { what: 'all', ms: 200, ease: 'linear' } },
       // while an offcanvas sidebar is closed the rail is a strip at the screen's edge that takes the sidebar's colour under the pointer (`hover:group-data-[collapsible=offcanvas]:bg-sidebar`)
       ...(offcanvas ? { when: [{ ...off[0], decl: {}, hover: { bg: c('sidebar') } }] } : {}),
+      // shadcn's rail is out of the Tab order (tabIndex -1); core's is in it, so it takes the sidebar's ring
+      focus: { outline: 'none', shadow: [ring(v.button.ring)] },
       hover: { gradient: { angle: 90, stops: [{ color: c('sidebar-border'), alpha: 0, at: 43.75 }, { color: c('sidebar-border'), at: 43.75 }, { color: c('sidebar-border'), at: 56.25 }, { color: c('sidebar-border'), alpha: 0, at: 56.25 }] } },
     } as never,
     children: [{ id: 'railic', kind: 'shape', name: 'Toggle Sidebar', slot: {}, placement: { mode: 'behind', x: 0, y: 0 }, props: { geometry: { type: 'path', d: 'M0 0H1V1H0Z', view: [1, 1] }, fill: clear, label: 'Toggle Sidebar' }, style: { base: { width: px(1), height: px(1) } } }],
@@ -511,7 +529,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
     if (!spec.bar?.pageOnly && !spec.site) for (const id of trail ? ['l1', 's1', 'l2', 's2'] : ['l1', 's1']) at(id).style = { ...at(id).style, md: { hidden: true } } as never
     ;(at('pg').children![0].props as { runs: unknown }).runs = [{ text: spec.bar?.pageOnly ?? trail?.[2] ?? spec.bar?.names?.[1] ?? 'Data Fetching' }]
     // sidebar-10's page name is `line-clamp-1` and takes the header's free space: it gives way to the actions on a narrow phone
-    if (spec.bar?.pageOnly) { const p = at('pg').children![0]; p.style = { ...p.style, base: { ...p.style?.base, clampLines: 1 } } as never }
+    if (spec.bar?.pageOnly) { const p = at('pg').children![0]; p.style = { ...p.style, base: { ...p.style?.base, minWidth: px(0), clampLines: 1 } } as never }
     const rename = (n: Node): Node => ({ ...n, id: `bc${n.id}`, ...(n.children ? { children: n.children.map(rename) } : {}) })
     return spec.bar?.after ? { ...rename(t), slot: { grow: 1 } } : rename(t)
   })()
@@ -558,9 +576,10 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
         style: {
           base: {
             position: 'fixed',
-            // a dialog's own `inset: 0` pins both sides and a width then puts it on the left; a right sheet starts at the screen's right edge (left 100%) and slides in by its own width
-            inset: right ? { top: px(0), left: pct(100) } : { top: px(0), left: px(0) },
-            margin: 0,
+            // a dialog's own `inset: 0` pins both sides and a width then puts it at the start side. A right sheet starts outside the far side and slides in by a margin: `left` and `right` at 100 % are physical, and core mirrors the margin, so right to left it is at the left
+            inset: right ? { top: px(0), left: pct(100), right: pct(100) } : { top: px(0) },
+            // the left sheet sits at the start side (the dialog's own `inset-inline: 0`), and waits outside it by a margin, which core mirrors
+            margin: right ? 0 : [0, 0, 0, -SIDEBAR_MOBILE],
             padding: 0,
             width: px(SIDEBAR_MOBILE),
             height: vh(100),
@@ -572,11 +591,10 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
             shadow: [{ style: 'shadcn-shadow-lg' }],
             overflow: 'clip',
             backdrop: '#00000080',
-            move: right ? { x: px(0), y: px(0) } : { x: pct(-100), y: px(0) },
             // shadcn's Sheet: `transition ease-in-out`, open 500 ms and close 300 ms (core has one length: gap sheet-close-duration); Tailwind's ease-in-out is core's `smooth`
             transition: { what: 'all', ms: 500, ease: 'smooth', opening: true },
           },
-          open: { move: right ? { x: pct(-100), y: px(0) } : { x: px(0), y: px(0) } },
+          open: { margin: right ? [0, 0, 0, -SIDEBAR_MOBILE] : 0 },
         } as never,
         children: [...sheetInside, ...sheetLayers],
       } as Node]),
@@ -626,7 +644,7 @@ export function sidebarKit(style: StyleName): BlockDef {
   looks.push({ id: 'right', name: 'Right, offcanvas', tree: sidebarTree(style, { variant: 'sidebar', collapsible: 'offcanvas', side: 'right', header: () => [], groups: DEMO, inset: [], id: 'shadcn.sidebar', name: 'Sidebar', guide: '', bar: { h: 48, px: 16, border: false, ml: 0, crumbs: false } }) })
   return {
     id: 'shadcn.sidebar',
-    version: 3,
+    version: 4,
     name: 'Sidebar',
     category: 'navigation',
     guide: `shadcn's sidebar and the page beside it, a trigger that closes it, a phone sheet. Looks: sidebar, floating, inset by offcanvas (default), icon, none (none has no trigger and ignores the variant). Settings: ${settingList([...groupSettings(DEMO), ...frameSettings()])}. ${SHARED_GUIDE} Put content in the inset column.`,

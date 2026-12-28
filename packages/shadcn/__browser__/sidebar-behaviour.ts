@@ -23,8 +23,10 @@ export function sidebarBehaviour(style: StyleName) {
   const plugin = makePlugin(style)
   registry.use(plugin)
   const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
-  const html = (block: string, lookId = 'default') => {
+  const html = (block: string, lookId = 'default', dir: 'ltr' | 'rtl' = 'ltr') => {
     const site = emptySite('Ada', look)
+    // a right-to-left language: core mirrors paddings and insets as it compiles, which `dir` set on a finished page does not
+    if (dir === 'rtl') site.languages = [{ code: 'ar', dir: 'rtl' }]
     site.pages[0].root.style = { base: { padding: 0, gap: 0 } }
     const r = insertBlock(registry, block, lookId, 'x1')
     assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
@@ -279,6 +281,97 @@ export function sidebarBehaviour(style: StyleName) {
     }
   })
 
+  // Each large opener, its menu open and the pointer away: shadcn's fill, or none. Both sides are held to the expectation, so kit and reference cannot be wrong together.
+  // New York's class fills every one but sidebar-10's team button. Base's triggers write `data-popup-open` and never `data-open`, so only the user's `aria-expanded:bg-muted` fills.
+  const ny = style === 'new-york'
+  const openers: [name: string, block: string, menu: string, ref: string, pick: 'first' | 'last', filled: boolean][] = [
+    ['01 version', 'sidebar-01', 'vmenu', 'sidebar-01', 'first', ny],
+    ['02 version', 'sidebar-02', 'vmenu', 'sidebar-02', 'first', ny],
+    ['07 team', 'sidebar-07', 'tmenu', 'sidebar-07', 'first', ny],
+    ['07 user', 'sidebar-07', 'umenu', 'sidebar-07', 'last', true],
+    ['08 user', 'sidebar-08', 'umenu', 'sidebar-08', 'last', true],
+    ['09 user', 'sidebar-09', 'umenu', 'sidebar-09', 'last', ny],
+    ['10 team', 'sidebar-10', 'tmenu', 'sidebar-10', 'first', false],
+    ['16 user', 'sidebar-16', 'umenu', 'sidebar-16', 'last', true],
+  ]
+  for (const [name, block, menu, ref, pick, filled] of openers)
+    test(`${style} ${name}: the open menu's button is ${filled ? 'filled' : 'not filled'}, as shadcn's (pointer away, light and dark)`, { timeout: 180_000 }, async () => {
+      const attrs: [string, string][] = ny ? [['data-state', 'open'], ['aria-expanded', 'true']] : [['aria-expanded', 'true'], ['data-popup-open', ''], ['data-pressed', '']]
+      const want: number[][] = []
+      await withPage(await refPage(ref), 1280, async (p) => {
+        for (const scheme of ['light', 'dark'] as const) {
+          await p.setScheme(scheme)
+          await wait(300)
+          const colour = await p.eval<string>(`(() => { const all = [...document.querySelectorAll('[data-slot=sidebar-menu-button][aria-haspopup=menu]')]; const b = all[${pick === 'first' ? 0 : 'all.length - 1'}]; b.style.transition = 'none'; for (const [k, v] of ${JSON.stringify(attrs)}) b.setAttribute(k, v); return getComputedStyle(b).backgroundColor })()`)
+          want.push(await bytes(p, colour))
+        }
+      })
+      await withPage(html(`shadcn.${block}`), 1280, async (p) => {
+        const sel = `aside button[commandfor$=".${menu}"]`
+        await click(p, sel)
+        await p.hover(900, 600)
+        await wait(900)
+        assert.ok(await p.eval(`!!document.querySelector('[popover]:popover-open')`), 'the menu is open')
+        for (const [i, scheme] of (['light', 'dark'] as const).entries()) {
+          await p.setScheme(scheme)
+          await wait(500)
+          const got = await bytes(p, await p.eval<string>(`getComputedStyle(document.querySelector('${sel}')).backgroundColor`))
+          assert.equal(want[i][3] > 0, filled, `${scheme}: the reference page's fill (${want[i]})`)
+          assert.equal(got[3] > 0, filled, `${scheme}: the kit's fill (${got})`)
+          if (filled) assert.deepEqual(got, want[i], `${scheme}: the kit's fill is shadcn's`)
+          // the fill is under the words and the icons: plenty of pixels still stand out from the one in the button's left padding
+          const b = await p.eval<{ x: number; y: number; width: number; height: number }>(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) } })()`)
+          const png = await p.shot(b)
+          const ink = await p.eval<number>(`new Promise((done) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, i.width, i.height).data; const at = (Math.floor(i.height / 2) * i.width + 4) * 4; let n = 0; for (let k = 0; k < d.length; k += 4) if (Math.max(Math.abs(d[k] - d[at]), Math.abs(d[k + 1] - d[at + 1]), Math.abs(d[k + 2] - d[at + 2])) > 60) n++; done(n) }; i.src = 'data:image/png;base64,${png}' })`)
+          assert.ok(ink > 40, `${scheme}: words and icons show over the fill (${ink} pixels)`)
+        }
+      })
+    })
+
+  // Named difference (sidebar-chevron-turn): in Nova and Rhea shadcn's chevrons of sidebar-11's folders and sidebar-10's workspaces never turn; the kit's do.
+  test(`${style} gap sidebar-chevron-turn: the kit turns an open folder's and workspace's chevron, shadcn's Base page does not`, { timeout: 180_000, skip: style === 'new-york' && 'new-york turns them on both sides' }, async () => {
+    const turned = (root: string) => `[...document.querySelector('${root}').querySelectorAll('*')].filter((e) => { const s = getComputedStyle(e); return s.rotate === '90deg' || s.transform.startsWith('matrix(0, 1, -1, 0') || s.transform.startsWith('matrix(6.12') }).length`
+    const REF = '[data-slot=sidebar]'
+    await withPage(await refPage('sidebar-11'), 1280, async (p) => {
+      await wait(500)
+      assert.ok(await p.eval<number>(`document.querySelectorAll('[data-slot=collapsible][data-open]').length`) >= 2, 'folders are open')
+      assert.equal(await p.eval(turned(REF)), 0, "shadcn's open folders keep their chevrons")
+      // the rule is in the page: with New York's attribute it turns
+      await p.eval(`document.querySelector('[data-slot=collapsible][data-open]').setAttribute('data-state', 'open')`)
+      await wait(500)
+      assert.equal(await p.eval(turned(REF)), 1)
+    })
+    await withPage(await refPage('sidebar-10'), 1280, async (p) => {
+      await p.eval(`(() => { const c = document.querySelector('[data-slot=collapsible]'); c.removeAttribute('data-closed'); c.setAttribute('data-open', ''); const b = c.querySelector('[data-sidebar=menu-action]'); b.setAttribute('aria-expanded', 'true'); b.setAttribute('data-panel-open', '') })()`)
+      await wait(500)
+      assert.equal(await p.eval(turned(REF)), 0, "shadcn's open workspace keeps its chevron")
+      await p.eval(`document.querySelector('[data-slot=collapsible] [data-sidebar=menu-action]').setAttribute('data-open', '')`)
+      await wait(500)
+      assert.equal(await p.eval(turned(REF)), 1)
+    })
+    await withPage(html('shadcn.sidebar-11'), 1280, async (p) => {
+      await wait(500)
+      assert.ok(await p.eval<number>(turned('aside')) >= 2, 'the kit turns its open folders')
+    })
+    await withPage(html('shadcn.sidebar-10'), 1280, async (p) => {
+      const before = await p.eval<number>(turned('aside'))
+      await p.eval(`document.querySelector('aside button[data-s-on^="click:toggle:"]').click()`)
+      await wait(600)
+      assert.equal(await p.eval(turned('aside')), before + 1, 'the kit turns an open workspace')
+    })
+  })
+
+  test(`${style} shadcn.sidebar-10: the star and the dots buttons of the page header have shadcn's size and corner`, { timeout: 120_000 }, async () => {
+    const boxes = async (page: string, sel: string) => {
+      let r: unknown[] = []
+      await withPage(page, 1280, async (p) => { r = await p.eval<unknown[]>(`[...document.querySelectorAll('${sel}')].map((b) => { const s = getComputedStyle(b), r = b.getBoundingClientRect(); return [r.width, r.height, s.borderTopLeftRadius] })`) })
+      return r
+    }
+    const want = await boxes(await refPage('sidebar-10'), '[data-slot=button].h-7.w-7, [data-slot=popover-trigger]')
+    assert.equal(want.length, 2)
+    assert.deepEqual(await boxes(html('shadcn.sidebar-10'), 'main button:has(> [aria-label="Star"]), main button[commandfor$=".apop"]'), want)
+  })
+
   test(`${style} gap sidebar-switch-track-dark: the dark unchecked track of 09's switch is lighter than shadcn's input/80 (new-york, nova)`, { timeout: 120_000, skip: style === 'rhea' && 'rhea has no dark track class' }, async () => {
     const alpha = async (page: string, sel: string) => {
       let a = 0
@@ -312,15 +405,91 @@ export function sidebarBehaviour(style: StyleName) {
       await withPage(page, 1280, async (p) => {
         await p.eval(`(() => { document.documentElement.dir = 'rtl'; return true })()`)
         await wait(400)
+        assert.equal(await p.eval(`getComputedStyle(document.querySelector('${side}')).direction`), 'rtl')
         r = await p.eval<number>(`(() => { const a = document.querySelector('${action}').getBoundingClientRect(); const s = document.querySelector('${side}').getBoundingClientRect(); return (a.left + a.width / 2 - s.left) / s.width })()`)
       })
       return r
     }
     const ref = await place(await refPage('sidebar-07'), '[data-sidebar="menu-action"]', '[data-sidebar="sidebar"]')
-    const kit = await place(html('shadcn.sidebar-07'), 'aside button[commandfor$=".g1i0pm"]', 'aside')
+    const kit = await place(html('shadcn.sidebar-07', 'default', 'rtl'), 'aside button[commandfor$=".g1i0pm"]', 'aside')
     assert.ok(ref > 0.7, `shadcn's action stays at the right: ${ref}`)
     assert.ok(kit < 0.3, `the kit's action is at the left: ${kit}`)
   })
+
+  test(`${style} shadcn.sidebar-07 right to left: the two-line rows are mirrored (the box or avatar at the right, the chevrons at the left)`, { timeout: 120_000 }, async () => {
+    await withPage(html('shadcn.sidebar-07', 'default', 'rtl'), 1280, async (p) => {
+      // for the team row and the user row: where the first and the last drawing sit between the row's edges, 0 the left, 1 the right
+      const got = await p.eval<number[][]>(`['tmenu', 'umenu'].map((m) => { const row = document.querySelector('aside button[commandfor$=".' + m + '"]').parentElement; const r = row.getBoundingClientRect(); const s = [...row.querySelectorAll('svg')].filter((e) => !e.closest('button')); return [s[0], s.at(-1)].map((e) => { const b = e.getBoundingClientRect(); return (b.left + b.width / 2 - r.left) / r.width }) })`)
+      for (const [box, chevrons] of got) assert.ok(box > 0.8 && chevrons < 0.2, JSON.stringify(got))
+    })
+  })
+
+  for (const closed of [false, true]) {
+    for (const by of ['click', 'tap'] as const) {
+      // while the menu is open the button is under its own words and icons (to show the open fill): a press there must still close the menu and leave it closed
+      test(`${style} shadcn.sidebar-07${closed ? ' closed to icons' : ''}: a ${by} on the words of the open user button closes the menu, and the pointer there is the button's`, { timeout: 120_000 }, async () => {
+        await withPage(html('shadcn.sidebar-07'), 1280, async (p) => {
+          if (closed) { await click(p, TRIGGER); await wait(700) }
+          if (by === 'tap') await p.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+          const BUTTON = 'aside button[commandfor$=".umenu"]'
+          const isOpen = `document.querySelector('[popover][id$=".umenu"]').matches(':popover-open')`
+          // the name while the sidebar is open, the avatar while it is closed to icons
+          const at = await p.eval<{ x: number; y: number }>(`(() => { const row = document.querySelector('${BUTTON}').parentElement; const b = [...row.querySelectorAll('${closed ? 'svg' : 'span'}')].find((e) => !e.closest('button')).getBoundingClientRect(); return { x: b.left + Math.min(b.width, 40) / 2, y: b.top + b.height / 2 } })()`)
+          const press = async () => {
+            if (by === 'click') await p.click(at.x, at.y)
+            else {
+              await p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] })
+              await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+            }
+            await wait(600)
+          }
+          await press()
+          assert.equal(await p.eval(isOpen), true, 'the first press opens it')
+          const [hit, button] = await p.eval<string[]>(`[getComputedStyle(document.elementFromPoint(${at.x}, ${at.y})).cursor, getComputedStyle(document.querySelector('${BUTTON}')).cursor]`)
+          await press()
+          assert.equal(await p.eval(isOpen), false, 'the second press closes it')
+          assert.equal(hit, button, 'the cursor over the words of the open button')
+        })
+      })
+    }
+  }
+
+  for (const [block, lookId] of [['shadcn.sidebar', 'default'], ['shadcn.sidebar-07', 'default'], ['shadcn.sidebar-16', 'default'], ['shadcn.sidebar', 'right']] as const) {
+    const right = lookId === 'right'
+    test(`${style} ${block}${right ? ' right' : ''} right to left: the sidebar is at the ${right ? 'left' : 'right'}, leaves by that side when closed, and no closed page scrolls sideways`, { timeout: 120_000 }, async () => {
+      await withPage(html(block, lookId, 'rtl'), 1280, async (p) => {
+        const at = () => p.eval<number[]>(`(() => { const a = document.querySelector('aside').getBoundingClientRect(); return [Math.round(a.left), Math.round(a.right), document.documentElement.scrollWidth] })()`)
+        assert.deepEqual(await at(), right ? [0, 256, 1280] : [1024, 1280, 1280])
+        await p.eval(`(() => { [...document.querySelectorAll('${TRIGGER}')].find((e) => e.checkVisibility()).click(); return true })()`)
+        await wait(700)
+        const [left, edge, width] = await at()
+        assert.equal(width, 1280)
+        // closed to icons (07) 48 px of it stay at the right edge; offcanvas, nothing does
+        if (right) assert.ok(edge <= 0, `the closed sidebar ends at ${edge}`)
+        else assert.equal(left, block === 'shadcn.sidebar-07' ? 1232 : 1280)
+        if (block !== 'shadcn.sidebar-07') return
+        // the closed rail holds its icons at its middle and not one letter of a row's name
+        const [off, names] = await p.eval<number[]>(`(() => { const all = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.checkVisibility()); return [Math.max(...all('aside ul li svg').map((e) => e.getBoundingClientRect()).filter((b) => b.width === 16).map((b) => Math.abs(b.left + 8 - 1256))), Math.max(...all('aside ul li span').map((e) => e.getBoundingClientRect().width))] })()`)
+        assert.ok(off <= 1, `an icon is ${off} px off the rail's middle`)
+        // a button's own label stays as the 1 px a screen reader reads
+        assert.ok(names <= 1, `a row name is ${names} px wide in the closed rail`)
+      })
+    })
+  }
+
+  for (const lookId of ['default', 'right'] as const) {
+    test(`${style} shadcn.sidebar ${lookId} right to left: the phone sheet slides in from the side it rests at`, { timeout: 120_000 }, async () => {
+      await withPage(html('shadcn.sidebar', lookId, 'rtl'), 390, async (p) => {
+        const x = `Math.round(document.querySelector('dialog[id$=".sheet"]').getBoundingClientRect().x)`
+        const start = await frozen(p, `[...document.querySelectorAll('button[commandfor$=".sheet"]')].find((e) => e.checkVisibility()).click()`, x, 1)
+        await p.eval(`(() => { for (const a of document.getAnimations()) a.finish(); return true })()`)
+        const rest = await p.eval<number>(x)
+        // 390 wide, the sheet 288: the start side of an rtl page is the right one, and a right sheet is at the other
+        if (lookId === 'right') assert.ok(rest === 0 && (start as number) < -250, `from ${start} to ${rest}`)
+        else assert.ok(rest === 102 && (start as number) > 350, `from ${start} to ${rest}`)
+      })
+    })
+  }
 
   test(`${style} the header separators of 01 to 11 (and 07 closed) are where shadcn's are (within 1 px)`, { timeout: 600_000 }, async () => {
     // the 1 px wide box right of the trigger: [from the trigger's right, its middle from the trigger's middle, its height]; null when none is drawn (new-york's 03)
@@ -381,7 +550,8 @@ export function sidebarBehaviour(style: StyleName) {
       return r
     }
     // classic scrollbars, whatever the machine draws by default (macOS with no mouse draws overlay ones)
-    process.env.CULM_CHROME_ARGS = '--disable-features=OverlayScrollbar,OverlayScrollbarsMac,FluentOverlayScrollbar'
+    const chromeArgs = process.env.CULM_CHROME_ARGS
+      process.env.CULM_CHROME_ARGS = '--disable-features=OverlayScrollbar,OverlayScrollbarsMac,FluentOverlayScrollbar'
     try {
       const ref = await read(await refPage('sidebar-13-open'))
       const kit = await read(html('shadcn.sidebar-13'), 'main > div > :nth-child(1) > button')
@@ -390,13 +560,15 @@ export function sidebarBehaviour(style: StyleName) {
       assert.ok(ref[2] < 100, `shadcn's track turns dark: ${ref[2]}`)
       assert.ok(kit[2] > 200, `the kit's track stays light: ${kit[2]}; if it turns dark now, close the gap`)
     } finally {
-      delete process.env.CULM_CHROME_ARGS
+      if (chromeArgs === undefined) delete process.env.CULM_CHROME_ARGS
+        else process.env.CULM_CHROME_ARGS = chromeArgs
     }
   })
 
   if (style === 'new-york')
     test(`${style} gap sidebar-classic-mail-width: with classic scrollbars shadcn's Unreads switch in 09 sits 7 px right of the kit's`, { timeout: 120_000 }, async () => {
       // classic scrollbars, whatever the machine draws by default
+      const chromeArgs = process.env.CULM_CHROME_ARGS
       process.env.CULM_CHROME_ARGS = '--disable-features=OverlayScrollbar,OverlayScrollbarsMac,FluentOverlayScrollbar'
       try {
         const right = async (page: string, sel: string) => {
@@ -408,7 +580,8 @@ export function sidebarBehaviour(style: StyleName) {
         const kit = await right(html('shadcn.sidebar-09'), 'aside input[role=switch]')
         assert.ok(Math.abs(ref - kit - 7) <= 1, `shadcn ${ref}, the kit ${kit}: if they agree now, close the gap`)
       } finally {
-        delete process.env.CULM_CHROME_ARGS
+        if (chromeArgs === undefined) delete process.env.CULM_CHROME_ARGS
+        else process.env.CULM_CHROME_ARGS = chromeArgs
       }
     })
 
@@ -549,6 +722,8 @@ export function sidebarBehaviour(style: StyleName) {
     await withPage(html('shadcn.sidebar-06'), 1280, async (p) => {
       const B = 'button[commandfor="w-x1.g0i1pm"]'
       await click(p, B)
+      // the pointer away: a hovered button is filled anyway
+      await p.hover(900, 600)
       await wait(700)
       const r = await p.eval<{ open: boolean; x: number; gap: number; w: number; links: number; expanded: string | null; fill: string }>(`(() => { const m = document.getElementById('w-x1.g0i1pm'); const b = document.querySelector('${B}'); const mr = m.getBoundingClientRect(), br = b.getBoundingClientRect(); return { open: m.matches(':popover-open'), x: Math.round(mr.x - br.right), gap: Math.round(mr.top - br.top), w: Math.round(mr.width), links: m.querySelectorAll('a').length, expanded: b.getAttribute('aria-expanded'), fill: getComputedStyle(b).backgroundColor } })()`)
       assert.equal(r.open, true)
@@ -556,6 +731,11 @@ export function sidebarBehaviour(style: StyleName) {
       assert.ok(r.w >= 224, `min-w-56: ${r.w}`)
       assert.equal(r.links, 12, 'the twelve links of Build Your Application')
       assert.notEqual(r.fill, 'rgba(0, 0, 0, 0)', 'the open item keeps its fill')
+      let want = ''
+      await withPage(await refPage('sidebar-06'), 1280, async (q) => {
+        want = await q.eval<string>(`(() => { const b = document.querySelectorAll('[data-sidebar=menu] [aria-haspopup=menu]')[1]; b.style.transition = 'none'; for (const [k, v] of ${JSON.stringify(style === 'new-york' ? [['data-state', 'open'], ['aria-expanded', 'true']] : [['aria-expanded', 'true'], ['data-popup-open', ''], ['data-pressed', '']])}) b.setAttribute(k, v); return getComputedStyle(b).backgroundColor })()`)
+      })
+      assert.deepEqual(await bytes(p, r.fill), await bytes(p, want), `the open item's fill is shadcn's (${r.fill} against ${want})`)
       await p.key('Escape', 'Escape', 27)
       await wait(500)
       assert.equal(await p.eval(`document.getElementById('w-x1.g0i1pm').matches(':popover-open')`), false)

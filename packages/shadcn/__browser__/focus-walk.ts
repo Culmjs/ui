@@ -21,6 +21,7 @@ import type { StyleName } from '../src/styles/index.ts'
 const KEPT: [RegExp, string][] = [
   [/ shadcn\.badge link.* a "/, 'shadcn draws the browser outline on a badge link'],
   [/ shadcn\.(?!(login|signup)-04 .* a "")(breadcrumb|marker|login-0\d|signup-0\d) .* a "(?!Login with|Continue with|Sign up with)/, 'shadcn draws the browser outline on a plain link'],
+  [/ shadcn\.sidebar(-\d\d)? .* crumb a /, 'a breadcrumb link: shadcn keeps the browser outline on it, in ring/50'],
   [/^rhea shadcn\.accordion /, 'shadcn draws nothing: kept, a deliberate difference'],
   [/^(nova|rhea) .*(invalid=true .*(input|select|textarea)\[|form with-error input\[email\])/, 'the ring of an invalid control is drawn at rest, so focus changes nothing in shadcn: kept, in the ring colour'],
   [/ shadcn\.menubar .*"(File|Edit|View|Profiles)"/, 'gap menubar-focus-outline: the open fill is no mark to core'],
@@ -133,7 +134,7 @@ export function focusWalk(style: StyleName) {
       const name = (e.getAttribute('aria-label') || e.textContent || e.name || '').trim().replace(/\\s+/g, ' ').slice(0, 30)
       const outline = s.outlineStyle === 'none' || parseFloat(s.outlineWidth) === 0 ? 'none' : s.outlineStyle + ' ' + s.outlineWidth + ' ' + s.outlineOffset
       // the browser's own ring, or core's button rule (2px brand, 2px off): any other outline is the block's own focus style
-      return { el: e.tagName.toLowerCase() + (e.type ? '[' + e.type + ']' : '') + ' "' + name + '"', outline, visible: e.matches(':focus-visible'), browser: outline !== 'none' && (s.outlineStyle === 'auto' || (s.outlineStyle === 'solid' && s.outlineWidth === '2px' && s.outlineOffset === '2px')) }
+      return { el: (e.closest('nav li') ? 'crumb ' : '') + e.tagName.toLowerCase() + (e.type ? '[' + e.type + ']' : '') + ' "' + name + '"', outline, visible: e.matches(':focus-visible'), browser: outline !== 'none' && (s.outlineStyle === 'auto' || (s.outlineStyle === 'solid' && s.outlineWidth === '2px' && s.outlineOffset === '2px')) }
     })()`)
     assert.ok(read.visible, `${at} ${read.el}: not focus-visible`)
     const marks: string[] = []

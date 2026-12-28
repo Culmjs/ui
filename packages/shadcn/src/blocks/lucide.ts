@@ -85,7 +85,8 @@ export function toPath(svg: string): string {
   for (const m of svg.matchAll(/<(path|line|polyline|circle|rect)\b[^>]*>/g)) {
     const [tag, kind] = m
     // a leading relative `m` is absolute when a path starts the drawing (and is a move from the last point when it follows another path): turn it into `M x y l ...`
-    if (kind === 'path') out.push(attr(tag, 'd')!.replace(/^m\s*(-?[\d.]+)[\s,]*(-?[\d.]+)(.*)$/s, (_, x, y, rest) => `M${x} ${y}${rest.trim() ? `l${rest}` : ''}`))
+    // a number is one point at most (`17.945.43` is two numbers), and only numbers after the move are lines: a command keeps its own letter
+    if (kind === 'path') out.push(attr(tag, 'd')!.replace(/^m\s*(-?(?:\d+(?:\.\d+)?|\.\d+))[\s,]*(-?(?:\d+(?:\.\d+)?|\.\d+))(.*)$/s, (_, x, y, rest) => `M${x} ${y}${/^[\s,]*[-.\d]/.test(rest) ? `l${rest}` : rest}`))
     else if (kind === 'line') out.push(`M${attr(tag, 'x1')} ${attr(tag, 'y1')}L${attr(tag, 'x2')} ${attr(tag, 'y2')}`)
     else if (kind === 'polyline') {
       const n = attr(tag, 'points')!.trim().split(/[\s,]+/)

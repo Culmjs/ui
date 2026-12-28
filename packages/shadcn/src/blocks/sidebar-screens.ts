@@ -1,7 +1,6 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
-import { c } from '../palette.ts'
+import { c, ringOf } from '../palette.ts'
 import { menuValues } from '../styles/dropdown-menu.ts'
-import { SIDEBAR_MOBILE, SIDEBAR_WIDTH } from '../styles/sidebar.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
 import { cardKit } from './card.ts'
@@ -20,7 +19,7 @@ const pct = (n: number) => ({ n, unit: '%' as const })
 export type Row =
   | { t: 'label'; text: string; muted?: boolean }
   | { t: 'sep' }
-  | { t: 'item'; link?: boolean; text: string; icon?: LucideName; muted?: boolean; check?: boolean; shortcut?: string; box?: LucideName; boxSize?: number; strong?: boolean; /** `variant="destructive"`: the words and the icon in the destructive colour */ danger?: boolean }
+  | { t: 'item'; link?: boolean; text: string; icon?: LucideName; muted?: boolean; check?: boolean; shortcut?: string; box?: LucideName; boxSize?: number; /** `rounded-xs` (2 px) on sidebar-10's team boxes; the others are `rounded-md` */ boxRadius?: number; /** the box filled `bg-background` (sidebar-10's "Add team") */ boxFill?: boolean; strong?: boolean; /** `variant="destructive"`: the words and the icon in the destructive colour */ danger?: boolean }
   /** shadcn's user label: the avatar, the name and the email (`DropdownMenuLabel p-0 font-normal`) */
   | { t: 'user'; name: string; email: string; letters: string; round?: boolean }
 
@@ -33,10 +32,11 @@ export function screenParts(style: StyleName) {
   const { hit, itemRow, shortcut } = menuItemParts(m.item, Math.max(m.item.minH, 20 + 2 * m.item.py), body, { bg: c('accent'), fg: c('accent-foreground') })
 
   /** the 24 px box of a team row (`flex size-6 rounded-md border`) with a lucide icon of `size` px in its middle; `y` is the row's centre less 12 */
-  const boxOf = (id: string, icon: LucideName, size: number): Node[] => {
+  const boxOf = (id: string, icon: LucideName, size: number, radius = 8, filled = false): Node[] => {
     const y = 8
+    const a = radius - 0.5, b = 24 - radius, e = 24 - 0.5
     return [
-      { id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: 8, y }, props: { geometry: { type: 'path', d: 'M8 .5H16A7.5 7.5 0 0 1 23.5 8V16A7.5 7.5 0 0 1 16 23.5H8A7.5 7.5 0 0 1 .5 16V8A7.5 7.5 0 0 1 8 .5Z', view: [24, 24] }, fill: 'none', stroke: { color: c('border'), width: 1 } as never }, style: { base: { width: px(24), height: px(24) } } } as Node,
+      { id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: 8, y }, props: { geometry: { type: 'path', d: `M${radius} .5H${b}A${a} ${a} 0 0 1 ${e} ${radius}V${b}A${a} ${a} 0 0 1 ${b} ${e}H${radius}A${a} ${a} 0 0 1 .5 ${b}V${radius}A${a} ${a} 0 0 1 ${radius} .5Z`, view: [24, 24] }, fill: filled ? c('background') : 'none', stroke: { color: c('border'), width: 1 } as never }, style: { base: { width: px(24), height: px(24) } } } as Node,
       // new-york's menu item greys every svg that has no text- class (`[&_svg:not([class*='text-'])]:text-muted-foreground`); Base's does not
       { ...lucideShape(`${id}i`, icon, 8 + (24 - size) / 2, y + (24 - size) / 2, size), props: { ...lucideShape(`${id}i`, icon, 0, 0).props, stroke: { color: style === 'new-york' ? c('muted-foreground') : c('popover-foreground'), width: 2 } } as never } as Node,
     ]
@@ -51,6 +51,11 @@ export function screenParts(style: StyleName) {
     const at = anchoredPlace(o.side, o.align, o.offset)
     const bottom = anchoredPlace('bottom', o.phoneAlign ?? o.align, o.offset)
     const shadow = shadowOf(m.shadow)
+    // `ring-1 ring-foreground/10` (rhea /5, /10 in dark), as `dropdown-menu.ts` draws it
+    const rg = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
+    const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
+    // rhea's ring is twice as strong in dark: a second fixed near-white 5 % ring gives that (next to nothing on a light ground) without a `dark` layer, which core writes once per panel and scheme
+    const rings = rg.dark ? [ring, { ...ring, color: '#fafafa0d' as const }] : [ring]
     const nodes = rows.map((r, i): Node => {
       const k = `${id}${i}`
       if (r.t === 'sep') return { id: `${k}s`, kind: 'column', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, -4, 4, -4], bg: c('border') } } }
@@ -58,7 +63,7 @@ export function screenParts(style: StyleName) {
       if (r.t === 'user') {
         const avatar = avatarBox(`${k}va`, r.letters, r.round)
         return { id: `${k}u`, kind: 'row', name: 'Account', slot: {}, style: { base: { padding: [6, 4, 6, 4], gap: 8, align: 'center' }, phone: { direction: 'row' } }, children: [avatar, { id: `${k}vn`, kind: 'column', name: 'Names', slot: { grow: 1 }, style: { base: {} }, children: [{ id: `${k}vt`, kind: 'text', name: 'Name', slot: {}, props: { level: 'p', runs: [{ text: r.name }] }, // Base's DropdownMenuLabel is `text-muted-foreground`, and the user's label (`p-0 font-normal`) keeps it: the name and the email are muted there, not in new-york
-        style: { base: { margin: 0, size: 14, lineHeight: 1.25, weight: 500, ...(m.label.muted ? { color: c('muted-foreground') } : {}) } } }, { id: `${k}ve`, kind: 'text', name: 'Email', slot: {}, props: { level: 'p', runs: [{ text: r.email }] }, style: { base: { margin: 0, size: 12, lineHeight: 16 / 12, weight: 400, ...(m.label.muted ? { color: c('muted-foreground') } : {}) } } }] } as Node] } as Node
+        style: { base: { margin: 0, minWidth: px(0), clampLines: 1, size: 14, lineHeight: 1.25, weight: 500, ...(m.label.muted ? { color: c('muted-foreground') } : {}) } } }, { id: `${k}ve`, kind: 'text', name: 'Email', slot: {}, props: { level: 'p', runs: [{ text: r.email }] }, style: { base: { margin: 0, minWidth: px(0), clampLines: 1, size: 12, lineHeight: 16 / 12, weight: 400, ...(m.label.muted ? { color: c('muted-foreground') } : {}) } } }] } as Node] } as Node
       }
       // a row with a box (the team menu) is shadcn's `gap-2 p-2` over a 24 px box: 40 px tall in every style
       const left = r.icon ? m.item.px + 16 + m.item.gap : r.box ? 8 + 24 + 8 : m.item.px
@@ -67,10 +72,12 @@ export function screenParts(style: StyleName) {
       const kids: Node[] = []
       // the shortcut lies over the button's end: a panel as wide as its words (`fit`) keeps its room (the gap of 8 and the shortcut's width) in the padding
       if (r.box) h.style = { ...h.style, base: { ...h.style!.base, padding: [8, o.width === 'fit' && r.shortcut ? 36 : 8, 8, left], minHeight: px(40) } } as never
+      // a link would take core's link colour: shadcn's is the menu's own
+      if (r.link) h.style = { ...h.style, base: { ...h.style!.base, color: c('popover-foreground') } } as never
       if (r.strong) h.style = { ...h.style, base: { ...h.style!.base, color: c('muted-foreground'), weight: 500 } } as never
-      if (r.box) kids.push(...boxOf(`${k}x`, r.box, r.boxSize ?? 14))
-      if (r.icon) kids.push({ ...lucideShape(`${k}c`, r.icon, m.item.px, (rowH - 16) / 2), props: { ...lucideShape(`${k}c`, r.icon, 0, 0).props, stroke: { color: r.danger ? c('destructive') : r.muted || style === 'new-york' ? c('muted-foreground') : 'currentColor', width: 2 } } as never })
-      if (r.check) kids.push({ ...lucideShape(`${k}k`, 'check', m.item.px, (rowH - 16) / 2), placement: { mode: 'behind', from: 'end', x: m.item.px, y: (rowH - 16) / 2 } } as Node)
+      if (r.box) kids.push(...boxOf(`${k}x`, r.box, r.boxSize ?? 14, r.boxRadius, r.boxFill))
+      if (r.icon) kids.push({ ...lucideShape(`${k}c`, r.icon, m.item.px, (rowH - 16) / 2), props: { ...lucideShape(`${k}c`, r.icon, 0, 0).props, stroke: { color: r.muted || style === 'new-york' ? c('muted-foreground') : 'currentColor', width: 2 } } as never })
+      if (r.check) kids.push({ ...lucideShape(`${k}k`, 'check', m.item.px, (rowH - 16) / 2), ...(style === 'new-york' ? { props: { ...lucideShape(`${k}k`, 'check', 0, 0).props, stroke: { color: c('muted-foreground'), width: 2 } } as never } : {}), placement: { mode: 'behind', from: 'end', x: m.item.px, y: (rowH - 16) / 2 } } as Node)
       if (kids.length) h.children = kids
       // a team's row is `p-2` (8 px) in every style: its shortcut ends 8 px from the row's end where the style's items have 6 (Nova)
       const sc = r.shortcut ? shortcut(`${k}h`, r.shortcut) : undefined
@@ -94,7 +101,7 @@ export function screenParts(style: StyleName) {
           radius: o.radius ?? m.radius,
           bg: c('popover'),
           color: c('popover-foreground'),
-          ...(m.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow }),
+          ...(m.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow: [...rings, ...shadow] }),
           transition: { what: 'all', ms: m.ms, ease: 'ease', opening: true },
         } as Decl,
         // below 768 px the panel opens under its button (shadcn's `side={isMobile ? "bottom" : "right"}`); a panel that opens below on a desktop too needs no second layer (core writes a layer's whole opening again for it)
@@ -114,36 +121,52 @@ export function screenParts(style: StyleName) {
     const { color: _c, ...base } = b.style!.base as Record<string, unknown>
     // a link takes core's link colour (primary): the title is the sidebar's text, and its accent colour under the pointer is the row's
     b.style = { ...rest, ...(o.link ? { hover: { color: c('sidebar-accent-foreground') } } : {}), base: { ...base, ...(o.link ? { color: c('sidebar-foreground') } : {}), align: 'start', padding: [o.tight ? 7.25 : 9, v.button.px, 0, v.button.px + 40], lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500, size: 14 } } as never
-    const slide = { transition: { what: 'transform', ms: 200, ease: 'linear' } }
-    const closed = o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { move: { x: px(-v.button.px), y: px(-8) } } }] } : {}
+    const slide = { transition: { what: 'all', ms: 200, ease: 'linear' } }
+    // closing, the drawing goes back by the button's padding (a margin, which core mirrors) and up by 8
+    const closed = (x: number) => (o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { margin: [0, 0, 0, x - v.button.px], move: { x: px(0), y: px(-8) } } }] } : {})
     const gone = o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { hidden: true } }] } : {}
     // the logo's box is `rounded-lg`, which rhea draws at 14 px (the avatar's fallback keeps 10)
     const r = style === 'rhea' ? 14 : v.avatar
-    const box = (id: string, fill: ReturnType<typeof c>): Node => ({ id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'path', d: `M${r} 0H${32 - r}A${r} ${r} 0 0 1 32 ${r}V${32 - r}A${r} ${r} 0 0 1 ${32 - r} 32H${r}A${r} ${r} 0 0 1 0 ${32 - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`, view: [32, 32] }, fill }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed } } as Node)
-    const avatar = (id: string, letters: string): Node => ({ id, kind: 'shape', name: 'Avatar', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'scene', view: [32, 32] }, marks: avatarMarks(letters, o.round) as never }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed } } as Node)
+    const box = (id: string, fill: ReturnType<typeof c>): Node => ({ id, kind: 'shape', name: 'Box', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'path', d: `M${r} 0H${32 - r}A${r} ${r} 0 0 1 32 ${r}V${32 - r}A${r} ${r} 0 0 1 ${32 - r} 32H${r}A${r} ${r} 0 0 1 0 ${32 - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`, view: [32, 32] }, fill }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed(v.button.px) } } as Node)
+    const avatar = (id: string, letters: string): Node => ({ id, kind: 'shape', name: 'Avatar', slot: {}, placement: { mode: 'behind', x: v.button.px, y: 8 }, props: { geometry: { type: 'scene', view: [32, 32] }, marks: avatarMarks(letters, o.round) as never }, style: { base: { width: px(32), height: px(32), ...slide }, ...closed(v.button.px) } } as Node)
     const kids: Node[] = [o.letters ? avatar(`${pre}${o.id}bx`, o.letters) : box(`${pre}${o.id}bx`, c('sidebar-primary'))]
     if (o.logo) {
       const ic = lucideShape(`${pre}${o.id}lg`, o.logo, v.button.px + 8, 16)
       ic.props = { ...ic.props, stroke: { color: c('sidebar-primary-foreground'), width: 2 } } as never
-      ic.style = { base: { ...ic.style!.base, ...slide }, ...closed } as never
+      ic.style = { base: { ...ic.style!.base, ...slide }, ...closed(v.button.px + 8) } as never
       kids.push(ic)
     }
     // the chevrons are at the end of the button: shadcn's `ml-auto` pushes them out of the 32 px square while an icon sidebar is closed
     if (o.chevrons) kids.push({ ...lucideShape(`${pre}${o.id}cv`, 'chevrons-up-down', 8, 16), placement: { mode: 'behind', from: 'end', x: v.button.iconPad, y: 16 }, ...(o.kind === 'icon' ? { style: { base: { width: px(16), height: px(16) }, ...gone } } : {}) } as Node)
     // both lines end in an ellipsis (core's `clampLines` on a text; a button's label cannot): the title is a text beside the second line, and the button over the row is transparent with its label for a screen reader only
-    const max = px((pre === 'm' ? SIDEBAR_MOBILE : SIDEBAR_WIDTH) - 16 - 40 - (o.chevrons ? 32 : v.button.px))
-    const line = (id: string, name: string, words: string, y: number, st: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, placement: { mode: 'behind', x: v.button.px + 40, y }, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, clampLines: 1, maxWidth: max, ...st }, ...gone } } as Node)
+    // each line stops at the chevrons, or at the row's end: a stop both ways (below), so a narrower panel (inset, floating) cuts it too
+    const stop = o.chevrons ? 32 - v.button.px : 0
+    const line = (id: string, name: string, words: string, y: number, st: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, placement: { mode: 'behind', x: v.button.px + 40, y }, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, clampLines: 1, minWidth: px(0), ...st }, ...gone } } as Node)
     const first = line(`${pre}${o.id}t1`, 'First line', o.title, o.tight ? 7.25 : 9, { size: 14, lineHeight: o.tight ? 1.25 : 1, weight: o.titleWeight ?? 500 })
     const second = line(`${pre}${o.id}t2`, 'Second line', o.sub, o.tight ? 24.75 : 25, { size: o.small ? 12 : 14, lineHeight: o.small && o.tight ? 16 / 12 : o.tight ? 1.25 : 1, weight: 400 })
     const zero = px(0)
     // rhea's `lg` button of the footer (the user) is `rounded-xl`, 14 px, where the header's takes the menu button's 19.6 (computed by Chrome on both pages)
     const radius = style === 'rhea' && o.letters ? 14 : v.button.radius
     b.props = { ...(b.props as object), icon: 'chevron-right', iconOnly: true } as never
-    b.style = { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', padding: 0, radius, bg: '#00000000', color: '#00000000' }, focus: (b.style as { focus: unknown }).focus } as never
+    b.style = { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', padding: 0, radius, bg: '#00000000', color: '#00000000' }, focus: (b.style as { focus: unknown }).focus,
+      // the open fill (New York: every button; Base: only the user's, since the others wait for `data-open`, which its trigger never writes). The button lies over the words, so while its menu is open it drops under them (`z`) to show the fill
+      ...(o.opens && (style === 'new-york' || o.id === 'user') ? { expanded: { z: -1, bg: style === 'new-york' ? c('sidebar-accent') : c('muted') } } : {}) } as never
+    // the words and icons are positioned with no z-index of their own (core's `behind` writes -20000), so an open button at z -1 lies under them; the item's z 0 keeps the button above the sidebar's fill
+    // the offset is a margin and the side is the static position (`align`): core mirrors margins right to left, and keeps an `inset` physical
+    const flat = (n: Node): Node => {
+      const { placement, ...rest } = n
+      const at = placement as { x: number; y: number; from?: string }
+      const end = at.from === 'end'
+      // a line is stretched between two equal stops, the rest of its start offset in the margin: symmetric, so it mirrors
+      const inset = n.kind === 'text' ? { top: px(at.y), left: px(stop), right: px(stop) } : { top: px(at.y) }
+      const x = n.kind === 'text' ? at.x - stop : at.x
+      return { ...rest, slot: { ...rest.slot, ...(end ? { align: 'end' } : {}) }, style: { ...rest.style, base: { ...(rest.style?.base as object), position: 'absolute', inset, margin: [0, end ? x : 0, 0, end ? 0 : x] } } } as Node
+    }
     // rhea's closed 32 px button is `overflow-hidden`: it cuts the logo and the avatar to its own corners (the ring is the button's, outside the clip)
-    const clip = { id: `${pre}${o.id}cl`, kind: 'column', name: 'Clip', slot: {}, style: { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', radius, overflow: 'clip' } }, children: [...kids, first, second] } as Node
+    const clip = { id: `${pre}${o.id}cl`, kind: 'column', name: 'Clip', slot: {}, style: { base: { position: 'absolute', inset: { top: zero, right: zero, bottom: zero, left: zero }, width: 'fill', height: 'fill', radius, overflow: 'clip' } }, children: [...kids, first, second].map(flat) } as Node
+    // while its menu is open the button lies under the words and icons (above): they take the row's cursor, or the pointer over a name turns into a text caret
     // the item: the row the lg button covers, with the sidebar's text colour and the accent fill under the pointer; while an icon sidebar is closed it is the 32 px square (the shapes are the row's: a button that holds shapes is `position: relative`)
-    return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { position: 'relative', width: pct(100), height: px(48), radius, color: c('sidebar-foreground'), transition: { what: 'size', ms: 150, ease: 'smooth' } }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, ...(o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { width: px(32), height: px(32) } }] } : {}) } as never, children: [...(style === 'rhea' && o.kind === 'icon' ? [clip] : [...kids, first, second]), b] }
+    return { id: `${pre}${o.id}li`, kind: 'column', name: o.title, slot: {}, style: { base: { position: 'relative', z: 0, ...(o.opens && (style === 'new-york' || o.id === 'user') ? { cursor: 'pointer' } : {}), width: pct(100), height: px(48), radius, color: c('sidebar-foreground'), transition: { what: 'size', ms: 150, ease: 'smooth' } }, hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, ...(o.kind === 'icon' ? { when: [{ state: 'shown', is: 'off', decl: { width: px(32), height: px(32) } }] } : {}) } as never, children: [...(style === 'rhea' && o.kind === 'icon' ? [clip] : [...kids, first, second].map(flat)), b] }
   }
   return { style, sp, v, m, panel, lg, clean }
 }
@@ -290,7 +313,7 @@ export function sidebar06Kit(style: StyleName): BlockDef {
     collapsible: 'offcanvas',
     guide: '',
     header: (pre) => [{ id: `${pre}hl`, kind: 'list', name: 'Header link', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [p.lg(pre, { id: 'doc', title: 'Documentation', sub: 'v1.0.0', logo: 'gallery-vertical-end', link: true, chevrons: false, kind: 'offcanvas' })] } as Node],
-    groups: [{ key: 'nav', items: nav.map(([t, rows]) => ({ key: t, label: t, menuRows: rows, menu: (id: string) => p.panel(id, rows.map((r) => ({ t: 'item', text: r, link: true }) as Row), { side: 'right', align: 'start', width: 224, offset: 4, phoneAlign: 'end' }) })) }],
+    groups: [{ key: 'nav', items: nav.map(([t, rows]) => ({ key: t, label: t, menuRows: rows, menu: (id: string) => p.panel(id, rows.map((r) => ({ t: 'item', text: r, link: true }) as Row), { side: 'right', align: 'start', width: style === 'new-york' ? 224 : 239, radius: 10, offset: 4, phoneAlign: 'end' }) })) }],
     footer: (pre) => [optInForm(style, pre)],
     inset: [placeholders()],
     settings: [
@@ -493,16 +516,16 @@ export function sidebar07Kit(style: StyleName): BlockDef {
 
 /** The css ceiling the screens over it say in their guide, README row and status: the weight test (`sidebar-weight.spec.ts`) checks each against the measured page, so that none can drift. */
 export const CSS_LIMITS: Record<string, { limit: number; tooltips?: number }> = {
-  'shadcn.sidebar-01': { limit: 30000 },
+  'shadcn.sidebar-01': { limit: 29000 },
   'shadcn.sidebar-02': { limit: 31000 },
-  'shadcn.sidebar-03': { limit: 25000 },
-  'shadcn.sidebar-04': { limit: 25000 },
-  'shadcn.sidebar-05': { limit: 29000 },
-  'shadcn.sidebar-06': { limit: 34000 },
-  'shadcn.sidebar-07': { limit: 42000, tooltips: 45000 },
-  'shadcn.sidebar-08': { limit: 40000 },
+  'shadcn.sidebar-03': { limit: 24000 },
+  'shadcn.sidebar-04': { limit: 24000 },
+  'shadcn.sidebar-05': { limit: 28000 },
+  'shadcn.sidebar-06': { limit: 33000 },
+  'shadcn.sidebar-07': { limit: 41000, tooltips: 45000 },
+  'shadcn.sidebar-08': { limit: 39000 },
   'shadcn.sidebar-09': { limit: 37000 },
-  'shadcn.sidebar-10': { limit: 47000 },
+  'shadcn.sidebar-10': { limit: 46000 },
   'shadcn.sidebar-11': { limit: 34000 },
   'shadcn.sidebar-14': { limit: 23000 },
   'shadcn.sidebar-16': { limit: 40000 },
@@ -518,8 +541,8 @@ export function screen(style: StyleName, spec: Spec, what: string, tail: string,
   const guide = `${what} Settings: ${settingList(settings)}. ${SHARED_GUIDE} ${tail}`.trim()
   return {
     id: spec.id,
-    // one more than at the review fixes of 2026-12-23 (rhea's corners in every screen), and one more again for the screens the recheck's fixes changed (06, 07, 08, 10, 16); sidebar-09, -11 and -16 are a version behind the older screens
-    version: (['shadcn.sidebar-09', 'shadcn.sidebar-11', 'shadcn.sidebar-16'].includes(spec.id) ? 2 : 3) + (['shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-10', 'shadcn.sidebar-16'].includes(spec.id) ? 1 : 0),
+    // one more than at the review fixes of 2026-12-23 (rhea's corners in every screen), and one more again for the screens the recheck's fixes changed (06, 07, 08, 10, 16); sidebar-09, -11 and -16 are a version behind the older screens. All one more for the fixes of 2026-12-27
+    version: (['shadcn.sidebar-09', 'shadcn.sidebar-11', 'shadcn.sidebar-16'].includes(spec.id) ? 3 : 4) + (['shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-10', 'shadcn.sidebar-16'].includes(spec.id) ? 1 : 0),
     name: spec.name,
     category: 'screens',
     guide,

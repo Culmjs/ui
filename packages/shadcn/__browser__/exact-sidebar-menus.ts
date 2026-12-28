@@ -14,7 +14,7 @@ import { diff, probe } from './sidebar-text.ts'
 // The open menus of a sidebar screen beside shadcn's own (reference/<style>/<name>-user-menu.html and -project-menu.html: a DropdownMenuContent; sidebar-10's popover: its PopoverContent), after a real click on the opener, light and dark.
 // The pixel gate cannot compare a floating panel: the 6 px round it is the page behind it, which is not the same page (a menu in the kit is over the sidebar). So the panel is compared by what it is made of: its box (width, height, radius, fill, border, shadow, padding) and every text and icon in it (colour, size, weight, line height, and where it is in the panel, within 1.5 px).
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
-const BOX = (sel: string) => `(() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true }); const col = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); return [...cx.getImageData(0, 0, 1, 1).data].join(','); }; const e = document.querySelector(${JSON.stringify(sel)}); const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return { w: Math.round(b.width * 2) / 2, h: Math.round(b.height * 2) / 2, radius: s.borderTopLeftRadius, bg: col(s.backgroundColor), border: s.borderTopWidth + ' ' + col(s.borderTopColor), pad: s.paddingTop + ' ' + s.paddingLeft }})()`
+const BOX = (sel: string) => `(() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true }); const col = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); return [...cx.getImageData(0, 0, 1, 1).data].join(','); }; const e = document.querySelector(${JSON.stringify(sel)}); const b = e.getBoundingClientRect(); const s = getComputedStyle(e); const shadow = s.boxShadow === 'none' ? [] : s.boxShadow.split(/,(?![^()]*\\))/).map((l) => { const m = l.trim().match(/^(.*?\\))\\s+(.*)$/); return { c: col(m[1]).split(',').map(Number), at: m[2] } }).filter((l) => l.c[3] > 0 && /[1-9]/.test(l.at)); return { shadow, w: Math.round(b.width * 2) / 2, h: Math.round(b.height * 2) / 2, radius: s.borderTopLeftRadius, bg: col(s.backgroundColor), border: s.borderTopWidth + ' ' + col(s.borderTopColor), pad: s.paddingTop + ' ' + s.paddingLeft }})()`
 export function sidebarMenusSuite(style: StyleName, block: string, name: string, menus: { label: string; ref: string; opener: string; /** the reference page's element (default: a dropdown menu's content) */ refSel?: string }[]) {
   const registry = createRegistry()
   const plugin = makePlugin(style)
@@ -69,7 +69,18 @@ export function sidebarMenusSuite(style: StyleName, block: string, name: string,
           const sel = '[popover]:popover-open'
           const box = await p.eval<Record<string, unknown>>(BOX(sel))
           const wantBox = want[s].box as Record<string, unknown>
-          for (const k of Object.keys(wantBox)) {
+          // the shadow's layers (the ring is one of them): the same geometry, and each colour within the canvas's rounding of a translucent one
+          const [ws, gs] = [wantBox.shadow, box.shadow] as { c: number[]; at: string }[][]
+          // layers of one geometry are one edge: rhea's dark ring is drawn as two (sidebar-screens.ts), so where the counts differ they are compared as laid over the panel's fill
+          const ground = String(wantBox.bg).split(',').map(Number)
+          const laid = (ls: { c: number[] }[]) => ls.reduceRight((under, { c }) => under.map((u, j) => u + ((c[j] - u) * c[3]) / 255), ground.slice(0, 3))
+          const same = (at: string) => {
+            const [w, g] = [ws, gs].map((ls) => ls.filter((l) => l.at === at))
+            if (w.length === 1 && g.length === 1) return w[0].c.every((v, j) => Math.abs(v - g[0].c[j]) <= (j === 3 ? 2 : 14))
+            return w.length > 0 && g.length > 0 && laid(w).every((v, j) => Math.abs(v - laid(g)[j]) <= 2)
+          }
+          if (![...ws, ...gs].every((l) => same(l.at))) faults.push(`${m.ref} ${s}: panel shadow ${JSON.stringify(gs)} for ${JSON.stringify(ws)}`)
+          for (const k of Object.keys(wantBox).filter((k) => k !== 'shadow')) {
             const a = wantBox[k]
             const b = box[k]
             // a translucent colour (the dark border, 10% white) comes back from the canvas with its rgb rounded by its alpha: compare it by alpha

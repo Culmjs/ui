@@ -49,9 +49,11 @@ export function sidebar10Kit(style: StyleName): BlockDef {
     const tb = sp.button({ id: `${pre}teamb`, label: 'Acme Inc', bold: true, kind: 'offcanvas', opens: `${pre}tmenu` })
     // the button's end padding is 10 px in rhea; the chevron sits at it
     const end = style === 'rhea' ? 10 : 6
+    // no open fill: New York's class has none, and Base's waits for `data-open`, which its trigger never writes
+    delete (tb.style as { expanded?: unknown }).expanded
     tb.style = { ...tb.style, base: { ...tb.style!.base, width: 'fit', padding: [0, end + 16 + 8, 0, 6 + 20 + 8] } } as never
     tb.children = [...logo20(`${pre}teamlg`), { ...lucideShape(`${pre}teamcv`, 'chevron-down', 0, 8), placement: { mode: 'behind', from: 'end', x: end, y: 8 }, style: { base: { width: px(16), height: px(16), opacity: 0.5 } } } as Node]
-    tb.children.push(p.panel(`${pre}tmenu`, [{ t: 'label', text: 'Teams', muted: true }, ...teams.map(([n, i], k) => ({ t: 'item', text: n, box: i, shortcut: `⌘${k + 1}` }) as Row), { t: 'sep' }, { t: 'item', text: 'Add team', box: 'plus', boxSize: 16, strong: true } as Row], { side: 'bottom', align: 'start', width: 256, offset: 4, radius: 10 }))
+    tb.children.push(p.panel(`${pre}tmenu`, [{ t: 'label', text: 'Teams', muted: true }, ...teams.map(([n, i], k) => ({ t: 'item', text: n, box: i, boxSize: 16, boxRadius: 2, shortcut: `⌘${k + 1}` }) as Row), { t: 'sep' }, { t: 'item', text: 'Add team', box: 'plus', boxSize: 16, boxFill: true, strong: true } as Row], { side: 'bottom', align: 'start', width: 256, offset: 4, radius: 10 }))
     const main: Node[] = MAIN10.map(([t, icon], i) => plain({ id: `${pre}mn${i}`, kind: 'column', name: t, slot: {}, style: { base: {} }, children: [sp.button({ id: `${pre}mn${i}b`, label: t, icon, link: true, current: t === 'Home', kind: 'offcanvas' })] } as Node))
     return [
       { id: `${pre}tsw`, kind: 'list', name: 'Team', slot: {}, props: { marker: 'none' }, style: { base: {} }, children: [{ id: `${pre}tli`, kind: 'column', name: 'Team', slot: {}, style: { base: {} }, children: [tb] }] } as Node,
@@ -59,7 +61,7 @@ export function sidebar10Kit(style: StyleName): BlockDef {
     ]
   }
   // the page header's actions: "Edit Oct 08", a star and the three dots that open a popover holding a sidebar's rows
-  const ghost = buttonKit(style).styleOf('ghost', style === 'new-york' ? 'icon' : 'icon-sm')
+  const ghost = buttonKit(style).styleOf('ghost', 'icon')
   const small = (id: string, name: string, icon: LucideName, extra: Record<string, unknown> = {}): Node => ({ id, kind: 'button', name, slot: {}, props: { label: '', ...extra } as never, style: { ...ghost, base: { ...ghost.base, width: px(28), height: px(28) }, ...(extra.opens ? { expanded: { bg: c('accent') } } : {}) } as never, children: [{ ...lucideShape(`${id}i`, icon, style === 'new-york' ? 6 : 5, style === 'new-york' ? 6 : 5), props: { ...lucideShape('x', icon, 0, 0).props, label: name } as never }] })
   const none = (rows: [string, LucideName][][]): Node => ({
     id: 'apin',

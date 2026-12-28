@@ -31,7 +31,8 @@ export function sidebar09Kit(style: StyleName): BlockDef {
   const { v, ring } = sidebarParts(style)
   // rhea's 32 px buttons are round (19.6 px, more than half of 32), and the brand's clips its box round too
   const radius = style === 'rhea' ? 16 : v.button.radius
-  const square = (extra: Decl = {}): Decl => ({ width: px(32), height: px(32), padding: [0, 0, 0, 32], overflow: 'clip', nowrap: true, radius, ...extra })
+  // `justify` is written: a centred site (`centreMaxWidth`) centres a button's words, and the label that the padding pushes out of the square comes back into it
+  const square = (extra: Decl = {}): Decl => ({ width: px(32), height: px(32), padding: [0, 0, 0, 32], justify: 'start', overflow: 'clip', nowrap: true, radius, ...extra })
   const states = { hover: { bg: c('sidebar-accent'), color: c('sidebar-accent-foreground') }, focus: { outline: 'none' as const, shadow: [ring(v.button.ring)] } }
   const logoRadius = style === 'rhea' ? 16 : v.avatar
   const logo = style === 'new-york' ? 'command' : 'terminal'
@@ -48,7 +49,8 @@ export function sidebar09Kit(style: StyleName): BlockDef {
   const user = (pre: string): Node => {
     const b: Node = {
       id: `${pre}userb`, kind: 'button', name: 'User', slot: {}, props: { label: 'shadcn', command: 'toggle-popover', opens: `${pre}umenu` } as never,
-      style: { base: square(), focus: states.focus } as never,
+      // New York fills the open button (`data-[state=open]:bg-sidebar-accent`), Base's does not; `z` makes the button keep its avatar over the fill
+      style: { base: square(), focus: states.focus, ...(style === 'new-york' ? { expanded: { z: 0, bg: c('sidebar-accent') } } : {}) } as never,
       children: [{ id: `${pre}userbx`, kind: 'shape', name: 'Avatar', slot: {}, placement: { mode: 'behind', x: 0, y: 0 }, props: { geometry: { type: 'scene', view: [32, 32] }, marks: marks as never }, style: { base: { width: px(32), height: px(32) } } } as Node],
     }
     return b
@@ -58,7 +60,7 @@ export function sidebar09Kit(style: StyleName): BlockDef {
   // the icon sits `iconPad` in while the sidebar is open and 8 px in once it is closed (`group-data-[collapsible=icon]:p-2!`): rhea's moves 2 px as it closes
   const folderIcon = (id: string, icon: LucideName): Node => {
     const ic = lucideShape(id, icon, v.button.iconPad, 8) as Node
-    if (v.button.iconPad !== 8) ic.style = { base: { ...ic.style!.base, transition: { what: 'transform', ms: 200, ease: 'linear' } }, when: [{ state: 'shown', is: 'off', decl: { move: { x: px(8 - v.button.iconPad), y: px(0) } } }] } as never
+    if (v.button.iconPad !== 8) ic.style = { base: { ...ic.style!.base, transition: { what: 'all', ms: 200, ease: 'linear' } }, when: [{ state: 'shown', is: 'off', decl: { margin: [0, 0, 0, 8 - v.button.iconPad] } }] } as never
     return ic
   }
   // the kit's own tooltip, side right, as sidebar-07's `tooltips` look draws it
@@ -91,7 +93,7 @@ export function sidebar09Kit(style: StyleName): BlockDef {
     children: [
       { id: `post${i}r`, kind: 'row', name: 'Sender', slot: {}, style: { base: { gap: 8, align: 'center', justify: 'between' }, phone: { direction: 'row' } } as never, children: [line(`post${i}f`, 'From', from, { nowrap: true }), line(`post${i}d`, 'Date', date, { size: 12, lineHeight: 16 / 12, nowrap: true })] },
       line(`post${i}s`, 'Subject', subject, { weight: 500, nowrap: true }),
-      line(`post${i}t`, 'Teaser', teaser, { size: 12, lineHeight: 16 / 12, width: px(260), clampLines: 2 } as Decl),
+      line(`post${i}t`, 'Teaser', teaser, { size: 12, lineHeight: 16 / 12, minWidth: px(0), width: px(260), clampLines: 2 } as Decl),
     ],
   })
   const unreads = structuredClone(switchKit(style).looks[0].tree) as Node
