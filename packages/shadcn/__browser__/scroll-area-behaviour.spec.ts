@@ -129,4 +129,101 @@ for (const style of STYLES as readonly StyleName[]) {
       await until(async () => (await shown(page)) === '0', 'gone after the pointer left')
     })
   })
+
+  const texts = (root: Node) => root.children![0]!.children![0]!.children!
+  const run1 = (f: (page: Page) => Promise<void>, o: Parameters<typeof run>[3] = {}, look = 'vertical') => run(style, look, f, o)
+  const shownBar = (page: Page, sel: string) => page.eval<string>(`getComputedStyle(${$(sel)}).display`)
+  const wheel = async (page: Page, sel: string, dy: number) => {
+    const r = await rect(page, sel)
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: r.x + r.w / 2, y: r.y + r.h / 2, deltaX: 0, deltaY: dy })
+    await wait(300)
+  }
+  /** room for the page itself to scroll */
+  const tallPage = (root: Node) => { (root.style!.base as Record<string, unknown>).margin = [0, 0, 400, 0] }
+
+  test(`${style}: the wheel over the track scrolls the box, and at the end of the list the page goes on`, { timeout: 120_000 }, async () => {
+    await run1(async (page) => {
+      await wheel(page, bar, 120)
+      assert.deepEqual([await num(page, 'scrollTop'), await page.eval('scrollY')], [120, 0])
+      await page.eval(`${$(view)}.scrollTop = 1e6`)
+      await wheel(page, view, 200)
+      assert.ok((await page.eval<number>('scrollY')) > 0, 'the page goes on')
+    }, { edit: tallPage })
+  })
+
+  test(`${style}: a finger drags the thumb`, { timeout: 120_000 }, async () => {
+    await run1(async (page) => {
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+      // New York's track shows once a finger has been on the box, as Radix's
+      const v = await rect(page, view)
+      await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: v.x + 50, y: v.y + 50 }] })
+      await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      const t = await rect(page, thumb)
+      const touch = (type: string, y?: number) => page.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: t.x + 3, y }] })
+      await touch('touchStart', t.y + 10)
+      for (let dy = 20; dy <= 100; dy += 20) { await touch('touchMove', t.y + 10 + dy); await wait(30) }
+      await touch('touchEnd')
+      await wait(200)
+      const [client, scroll] = [await num(page, 'clientHeight'), await num(page, 'scrollHeight')]
+      near(await num(page, 'scrollTop'), (100 / (284 - (284 * client) / scroll)) * (scroll - client))
+    })
+  })
+
+  test(`${style}: the thumb follows content that grows or is added later, and is never shorter than 18 px`, { timeout: 120_000 }, async () => {
+    await run1(async (page) => {
+      const [, , size] = await ends(page)
+      await page.eval(`${$(view)}.firstElementChild.append(Object.assign(document.createElement('div'), { style: 'height: 40000px; flex: none' }))`)
+      await until(async () => (await ends(page))[2]! < size!, 'shorter after the content grew')
+      near((await ends(page))[2]!, 18)
+    })
+    await run1(async (page) => {
+      assert.equal(await shownBar(page, bar), 'none')
+      await page.eval(`${$(view)}.append(Object.assign(document.createElement('div'), { style: 'height: 900px; flex: none' }))`)
+      await until(async () => (await shownBar(page, bar)) === 'block', 'a track for what was added')
+    }, { edit: (root) => { texts(root).splice(3) } })
+  })
+
+  test(`${style}: a line that does not wrap leaves the vertical bar vertical, and both bars stand when it runs over both ways`, { timeout: 120_000 }, async () => {
+    await run1(async (page) => {
+      await until(async () => (await shownBar(page, barx)) === 'block', 'a horizontal bar too')
+      const y = await rect(page, bar), x = await rect(page, barx)
+      assert.deepEqual([Math.round(y.w), Math.round(x.h)], [10, 10])
+      assert.ok(y.b <= x.y + 1 && x.r <= y.x + 1, 'neither runs into the corner')
+      await page.eval(`${$(view)}.scrollTop = 400`)
+      await wait(100)
+      assert.ok((await ends(page))[0]! > 20, 'the vertical thumb moved')
+    }, { edit: (root) => { (texts(root)[1] as { props: { runs: { text: string }[] } }).props.runs[0]!.text = 'one-long-line-'.repeat(30); (texts(root)[1]!.style!.base as Record<string, unknown>).nowrap = true } })
+  })
+
+  test(`${style}: a horizontal area that fits at first gets its bar when the window narrows`, { timeout: 120_000 }, async () => {
+    await withBlocks(style, [{ block: 'shadcn.scroll-area', look: 'horizontal', id: 'b1', set: { width: 1100 as never } }], { align: 'start', width: 1280, html: mounted('scrollbar') }, async (page) => {
+      assert.equal(await shownBar(page, barx), 'none')
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 700, deviceScaleFactor: 1, mobile: false })
+      await until(async () => (await shownBar(page, barx)) === 'block', 'a bar at 390')
+    })
+  })
+
+  if (style === 'new-york') {
+    const out = async (page: Page) => { const v = await rect(page, view); return { inside: () => page.hover(v.x + 50, v.y + 50), away: () => page.hover(600, 600) } }
+    test(`${style}: a pointer back within 600 ms keeps the thumb, and a drag released outside lets it go`, { timeout: 120_000 }, async () => {
+      await run1(async (page) => {
+        const p = await out(page)
+        await p.inside(); await p.away(); await wait(200); await p.inside(); await wait(800)
+        assert.equal(await shown(page), '1')
+        const t = await rect(page, thumb)
+        await drag(page, t.x + 3, t.y + 5, 500, 100)
+        await until(async () => (await shown(page)) === '0', 'gone after a release outside')
+      })
+    })
+    test(`${style}: a tap where the clear track would be does not move the list`, { timeout: 120_000 }, async () => {
+      await run1(async (page) => {
+        const v = await rect(page, view)
+        await page.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+        await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: v.r - 5, y: v.y + 250 }] })
+        await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        await wait(200)
+        assert.equal(await num(page, 'scrollTop'), 0)
+      })
+    })
+  }
 }
