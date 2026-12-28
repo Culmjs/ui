@@ -1,0 +1,384 @@
+// The message scroller's two modules (src/islands/message-scroller.ts and message-replay.ts) on a built site with a real mouse and keyboard: one behaviour a test.
+import { after, before, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { openPage, retryUntil, serveDir } from '@culmjs/ui-base'
+import { blocksSite, CULM, removeSite } from '../__tests__/fixture.ts'
+import { SETTLE } from './settle.ts'
+
+const LOOKS = ['demo', 'anchoring', 'group-chat', 'previous-context', 'streaming', 'opening-position', 'load-history', 'animation', 'commands', 'visibility', 'scrollable']
+const id = (look: string) => look.replace('-', '')
+const block = (look: string) => ({ block: 'shadcn.message-scroller', id: id(look), look })
+/** New York's transcript padding; a turn settles under it, the one before peeking 64 px (read from the live page) */
+const PAD = 24
+
+let site: string
+let server: Awaited<ReturnType<typeof serveDir>>
+let page: Awaited<ReturnType<typeof openPage>>
+
+before(async () => {
+  // all eleven looks on one page are over every ceiling; a look alone is not (the last test)
+  site = await blocksSite(LOOKS.map(block), { css: false, appScripts: 48_000 })
+  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  server = await serveDir(join(site, 'dist'))
+  page = await openPage('about:blank', 1280, 900)
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)),true);addEventListener('securitypolicyviolation',e=>__bad.push('csp '+e.violatedDirective))` })
+})
+after(async () => {
+  await page?.close()
+  await server?.close()
+  if (site) await removeSite(site)
+})
+
+const q = (at: string) => `document.querySelector('[id$="-${at}"]')`
+const until = (expression: string) => retryUntil(async () => assert.ok(await page.eval(expression), expression), Date.now() + 10_000, 50)
+let visit = 0
+async function load() {
+  await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/?${++visit}` })
+  await until(`location.search === '?${visit}' && ${q('scrollable.body')}?.getAttribute('role') === 'log' && ${q('visibility.body')}?.getAttribute('role') === 'log'`)
+}
+const point = (expression: string) => page.eval<number[]>(`(()=>{const e=${expression};e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`)
+async function press(expression: string) {
+  const [x, y] = await point(expression)
+  await page.click(x, y)
+  await page.eval(SETTLE)
+}
+const click = (at: string) => press(q(at))
+async function pick(menu: string, words: string) {
+  await until(`${q(menu)}.offsetHeight > 0`)
+  await page.eval(SETTLE)
+  await press(`[...${q(menu)}.querySelectorAll('button')].find(b=>b.textContent.includes(${JSON.stringify(words)}))`)
+}
+const messages = (look: string) => `[...${q(id(look) + '.body')}.children].filter(m=>!m.id.endsWith('.empty')&&m.offsetHeight)`
+const count = (look: string) => page.eval<number>(`${messages(look)}.length`)
+const words = (at: string) => page.eval<string>(`${q(at)}.textContent.trim()`)
+const off = (at: string) => page.eval<boolean>(`${q(at)}.disabled`)
+const topOf = (look: string, n: number) => page.eval<number>(`${messages(look)}.at(${n}).getBoundingClientRect().top-${q(id(look) + '.body')}.getBoundingClientRect().top`)
+async function near(look: string, n: number, want: number) {
+  const got = await topOf(look, n)
+  assert.ok(Math.abs(got - want) <= 2, `${look}: message ${n} at ${got}, not ${want}`)
+}
+const atEnd = (look: string) => `(v=>v.scrollHeight-v.clientHeight-v.scrollTop<2)(${q(id(look) + '.body')})`
+const visibility = (at: string) => `getComputedStyle(${q(at)}).visibility`
+const clean = async () => assert.deepEqual(await page.eval('window.__bad'), [], 'no error and nothing the policy refused')
+
+test('a transcript with a status line opens at the top and says where the reader is', async () => {
+  await load()
+  assert.equal(await page.eval(`${q('scrollable.body')}.scrollTop`), 0)
+  assert.equal(await words('scrollable.status'), 'You are at the top. You can only scroll down.')
+  assert.match(await page.eval<string>(`${q('scrollable.body')}.style.maskImage`), /gradient/, 'more below fades')
+  await page.eval(`${q('scrollable.body')}.scrollTop = 100`)
+  await until(`${q('scrollable.status')}.textContent.trim() === 'You can scroll both ways.'`)
+  await clean()
+})
+
+test('the jump button goes to the end, then hides, and the fade goes with it', async () => {
+  await load()
+  await until(`${visibility('scrollable.latest')} === 'visible'`)
+  await click('scrollable.latest')
+  await until(atEnd('scrollable'))
+  await until(`${visibility('scrollable.latest')} === 'hidden'`)
+  assert.equal(await words('scrollable.status'), 'You are at the bottom. You can only scroll up.')
+  assert.equal(await page.eval(`${q('scrollable.body')}.style.maskImage`), '')
+})
+
+const add = (where: 'append' | 'prepend') => page.eval(`(()=>{const v=${q('scrollable.body')},n=v.lastElementChild.cloneNode(true);n.removeAttribute('id');for(const c of n.querySelectorAll('[id]'))c.removeAttribute('id');v.${where}(n)})()`)
+
+test('new text is followed at the end, and not while the reader is above', async () => {
+  await load()
+  await page.eval(`${q('scrollable.body')}.scrollTop = 1e6`)
+  await until(`${visibility('scrollable.latest')} === 'hidden'`)
+  await add('append')
+  await until(atEnd('scrollable'))
+  await page.eval(`${q('scrollable.body')}.scrollTop = 100`)
+  await until(`${visibility('scrollable.latest')} === 'visible'`)
+  await add('append')
+  await page.eval(SETTLE)
+  assert.equal(await page.eval(`${q('scrollable.body')}.scrollTop`), 100)
+})
+
+test('text put in above keeps what is read where it is', async () => {
+  await load()
+  await page.eval(`(window.__kept = ${q('scrollable.body')}.children[1], ${q('scrollable.body')}.scrollTop = 100)`)
+  await page.eval(SETTLE)
+  const where = () => page.eval<number>(`window.__kept.getBoundingClientRect().top - ${q('scrollable.body')}.getBoundingClientRect().top`)
+  const before = await where()
+  await add('prepend')
+  await page.eval(SETTLE)
+  assert.ok(Math.abs((await where()) - before) <= 1, `moved ${(await where()) - before}`)
+})
+
+test('the jump menu goes to the turn its row names, also after the rows are reordered', async () => {
+  await load()
+  assert.ok(await page.eval(atEnd('commands')), 'opens at the newest')
+  await click('commands.jump')
+  await pick('commands.jumpmenu', 'What should I compare')
+  await near('commands', 2, PAD)
+  await load()
+  await page.eval(`(m=>{const b=m.querySelectorAll('button');b[0].closest('[id$="${'.jumpmenu'}"] > *').before(b[2].closest('[id$=".jumpmenu"] > *'))})(${q('commands.jumpmenu')})`)
+  await click('commands.jump')
+  await pick('commands.jumpmenu', 'Can you turn that')
+  await near('commands', 4, PAD)
+})
+
+test('the outline opens under the pointer, stays on a click and goes to a turn', async () => {
+  await load()
+  const [x, y] = await point(q('visibility.rail'))
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
+  await until(`${q('visibility.railmenu')}.offsetHeight > 0`)
+  await page.click(x, y)
+  await page.eval(SETTLE)
+  assert.ok(await page.eval(`${q('visibility.railmenu')}.offsetHeight > 0`), 'the click does not close it')
+  await pick('visibility.railmenu', 'What was the customer impact?')
+  await near('visibility', 2, PAD)
+  const bars = await page.eval<string[]>(`[...document.querySelectorAll('[id*="-visibility.bar"]')].map(b=>b.style.opacity)`)
+  assert.equal(bars.filter((o) => o === '1').length, 1, 'one bar is the current turn')
+})
+
+test('the three position tabs open the transcript at the start, the end and the last turn', async () => {
+  await load()
+  const top = () => page.eval<number>(`${q('openingposition.body')}.scrollTop`)
+  const last = await top()
+  assert.ok(last > 0, 'opens at the last turn')
+  const chosen = () => page.eval<string[]>(`[...${q('openingposition.choices')}.querySelectorAll('button')].filter(b=>b.offsetHeight&&getComputedStyle(b).backgroundColor!=='rgba(0, 0, 0, 0)').map(b=>b.textContent.trim())`)
+  assert.deepEqual(await chosen(), ['last-anchor'])
+  await click('openingposition.pos1')
+  assert.equal(await top(), 0)
+  assert.deepEqual(await chosen(), ['start'])
+  assert.equal(await page.eval('document.activeElement.textContent.trim()'), 'start')
+  await click('openingposition.pos2')
+  assert.ok(await page.eval(atEnd('opening-position')))
+  await click('openingposition.pos3')
+  assert.ok(Math.abs((await top()) - last) <= 1)
+})
+
+test('Send adds the written message, streams the reply after it, and waits for it', async () => {
+  await load()
+  assert.equal(await count('demo'), 0)
+  assert.ok(!(await off('demo.reload')) && (await off('streaming.reload')), 'as shadcn: the demo’s Restart is on, the stream’s waits')
+  await click('demo.send')
+  assert.equal(await count('demo'), 1)
+  assert.ok(await off('demo.send'))
+  await until(`${messages('demo')}.length === 2`)
+  const early = await page.eval<number>(`${messages('demo')}[1].textContent.length`)
+  await until(`!${q('demo.send')}.disabled`)
+  assert.ok(early < (await page.eval<number>(`${messages('demo')}[1].textContent.length`)), 'it streams')
+  assert.match(await words('demo.body'), /arrive, so users always see/)
+  assert.match(await words('demo.draft'), /^Okay, but when someone/)
+  await near('demo', 0, PAD)
+  await click('demo.send')
+  await until(`!${q('demo.send')}.disabled`)
+  await near('demo', 2, PAD + 64)
+  await clean()
+})
+
+test('after the last message Send is off and the draft says so; Restart starts over', async () => {
+  await load()
+  for (let i = 0; i < 4; i++) {
+    await click('demo.send')
+    if (i < 3) await until(`!${q('demo.send')}.disabled`)
+  }
+  await until(`${q('demo.draft')}.textContent.trim() === 'No messages queued. Reset the conversation.'`)
+  assert.ok(await off('demo.send'))
+  await click('demo.reload')
+  assert.equal(await count('demo'), 0)
+  assert.match(await words('demo.draft'), /^I'm building/)
+  assert.ok(await page.eval(`${q('demo.empty')}.offsetHeight > 0`))
+})
+
+test('Restart while a reply streams stops it', async () => {
+  await load()
+  await click('demo.send')
+  await until(`${messages('demo')}.length === 2`)
+  await click('demo.reload')
+  await new Promise((r) => setTimeout(r, 1500))
+  assert.equal(await count('demo'), 0)
+})
+
+test('anchoring: a press adds one message, and the chosen role’s turn goes under the top', async () => {
+  await load()
+  await click('anchoring.send')
+  await click('anchoring.send')
+  await click('anchoring.send')
+  assert.equal(await count('anchoring'), 3)
+  await near('anchoring', 2, PAD + 64)
+  await click('anchoring.role2')
+  assert.equal(await page.eval(`${q('anchoring.role2on')}.offsetHeight > 0 && !${q('anchoring.role2')}.offsetHeight`), true)
+  await click('anchoring.send')
+  await near('anchoring', 3, PAD + 64)
+})
+
+test('group chat: the marker, then the written reply, then nothing more', async () => {
+  await load()
+  await click('groupchat.act')
+  await near('group-chat', -1, PAD + 64)
+  assert.equal(await words('groupchat.act'), 'Send Message as Rocky')
+  await click('groupchat.act')
+  assert.equal(await count('group-chat'), 5)
+  assert.ok(await off('groupchat.act'))
+})
+
+test('the slider says how much of the reply before stays, by keys and by a press on the track', async () => {
+  await load()
+  assert.ok(await page.eval(atEnd('previous-context')), 'opens at its end')
+  await click('previouscontext.thumb')
+  await page.key('End', 'End', 35)
+  assert.equal(await words('previouscontext.extra'), '128px')
+  await page.key('ArrowLeft', 'ArrowLeft', 37)
+  assert.equal(await words('previouscontext.extra'), '127px')
+  const r = await page.eval<number[]>(`(r=>[r.left,r.right,r.top+r.height/2])(${q('previouscontext.track')}.getBoundingClientRect())`)
+  await page.click(r[0] + 1, r[2])
+  assert.equal(await words('previouscontext.extra'), '64px')
+  await page.click(r[1] - 1, r[2])
+  assert.equal(await words('previouscontext.extra'), '128px')
+  await click('previouscontext.send')
+  await near('previous-context', 2, 172)
+})
+
+test('streaming follows the end once the reply passes it', async () => {
+  await load()
+  await click('streaming.send')
+  await until(`!${q('streaming.send')}.disabled`)
+  await click('streaming.send')
+  await until(`!${q('streaming.send')}.disabled`)
+  assert.ok(await page.eval(atEnd('streaming')))
+})
+
+test('load history puts the earlier messages above, keeps the place, once', async () => {
+  await load()
+  const before = await topOf('load-history', 0)
+  const first = await page.eval<string>(`${messages('load-history')}[0].id`)
+  await click('loadhistory.act')
+  assert.equal(await count('load-history'), 11)
+  assert.equal(await words('loadhistory.act'), 'History Loaded')
+  assert.ok(await off('loadhistory.act'))
+  const kept = await page.eval<number>(`document.getElementById(${JSON.stringify(first)}).getBoundingClientRect().top-${q('loadhistory.body')}.getBoundingClientRect().top`)
+  assert.ok(Math.abs(kept - before) <= 1, `moved ${kept - before}`)
+  await click('loadhistory.reload')
+  assert.equal(await count('load-history'), 6)
+})
+
+test('a sent message comes in by the chosen preset, and the check mark is on it', async () => {
+  await load()
+  const frames = async () => {
+    const [x, y] = await point(q('animation.send'))
+    await page.click(x, y)
+    return page.eval<string>(`JSON.stringify(document.getAnimations().flatMap(a=>a.effect.getKeyframes()).filter(k=>k.translate))`)
+  }
+  for (const [name, start] of [['Slide Side', '18px'], ['Pop', '0px 6px'], ['Blur Fade', 'blur(4px)']]) {
+    await click('animation.preset')
+    await pick('animation.presetmenu', name)
+    assert.equal(await words('animation.preset'), name)
+    assert.ok(await page.eval(`${q('animation.presetcheck')}.parentElement.textContent.includes(${JSON.stringify(name)})`))
+    assert.ok((await frames()).includes(start), name)
+    await until(`!${q('animation.send')}.disabled`)
+    await click('animation.reload')
+  }
+})
+
+test('reduced motion: nothing animates in and the jump is at once', async () => {
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+  try {
+    await load()
+    const [x, y] = await point(q('animation.send'))
+    await page.click(x, y)
+    assert.equal(await page.eval(`${q('animation.body')}.getAnimations({subtree:true}).length`), 0)
+    await click('scrollable.latest')
+    assert.ok(await page.eval(atEnd('scrollable')))
+  } finally {
+    await page.send('Emulation.setEmulatedMedia', { features: [] })
+  }
+})
+
+test('nothing in a card moves or changes size when its module starts', async () => {
+  const boxes = () =>
+    page.eval<string[]>(`[...document.querySelectorAll('[id$=".card"]')].flatMap(c=>[...c.querySelectorAll('[id$=".head"] [id],[id$=".foot"] [id]')].filter(e=>e.offsetHeight&&!e.closest('[popover]')).map(e=>{const r=e.getBoundingClientRect(),o=c.getBoundingClientRect();return[e.id,r.x-o.x,r.y-o.y,r.width,r.height].map(v=>typeof v==='number'?Math.round(v):v).join(' ')+' '+getComputedStyle(e).opacity}))`)
+  await load()
+  await page.eval(SETTLE)
+  const on = await boxes()
+  await page.send('Emulation.setScriptExecutionDisabled', { value: true })
+  try {
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/?still` })
+    await until(`location.search === '?still' && document.readyState === 'complete'`)
+    assert.deepEqual(on, await boxes())
+    // without script: the transcript scrolls, no jump button
+    assert.equal(await page.eval(`getComputedStyle(${q('scrollable.body')}).overflowY`), 'auto')
+    assert.equal(await page.eval(`${q('scrollable.latest')}.offsetHeight`), 0)
+  } finally {
+    await page.send('Emulation.setScriptExecutionDisabled', { value: false })
+  }
+})
+
+test('every word a module writes is the block’s own', async () => {
+  // the built page with its hidden words changed, as a translated site would have them
+  const html = join(site, 'dist/index.html')
+  const was = await readFile(html, 'utf8')
+  await writeFile(html, was.replaceAll('You can scroll both ways.', 'İki yöne de.').replaceAll('History Loaded', 'Geçmiş geldi').replaceAll('No messages queued. Reset the conversation.', 'Bitti.'))
+  try {
+    await load()
+    await page.eval(`${q('scrollable.body')}.scrollTop = 100`)
+    await until(`${q('scrollable.status')}.textContent.trim() === 'İki yöne de.'`)
+    await click('loadhistory.act')
+    assert.equal(await words('loadhistory.act'), 'Geçmiş geldi')
+  } finally {
+    await writeFile(html, was)
+  }
+})
+
+test('right to left: the slider and its arrow keys are mirrored, and a slide comes from the left', async () => {
+  const html = join(site, 'dist/index.html')
+  const was = await readFile(html, 'utf8')
+  await writeFile(html, was.replace('<html', '<html dir="rtl"'))
+  try {
+    await load()
+    const x = () => page.eval<number>(`${q('previouscontext.thumb')}.getBoundingClientRect().x-${q('previouscontext.track')}.getBoundingClientRect().x`)
+    assert.equal(Math.round(await x()), 59, 'the least is at the right')
+    await click('previouscontext.thumb')
+    await page.key('ArrowLeft', 'ArrowLeft', 37)
+    assert.equal(await words('previouscontext.extra'), '65px')
+    assert.ok((await x()) < 59)
+    await click('animation.preset')
+    await pick('animation.presetmenu', 'Slide Side')
+    const [bx, by] = await point(q('animation.send'))
+    await page.click(bx, by)
+    assert.match(await page.eval<string>(`JSON.stringify(document.getAnimations().flatMap(a=>a.effect.getKeyframes()))`), /-18px/)
+    await clean()
+  } finally {
+    await writeFile(html, was)
+  }
+})
+
+// an init site's header and footer are 5.3 KB of its 16,000 B of css before the block: these looks need the line their guide gives
+const OVER = ['demo', 'anchoring', 'previous-context', 'streaming', 'animation']
+test('on a culm init site a look alone builds with the default limits, or with the css line its guide gives', { timeout: 300_000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'culm-ui-scroller-'))
+  const alone = join(dir, 'site')
+  execFileSync('node', [CULM, 'init', alone], { stdio: 'pipe' })
+  await mkdir(join(alone, 'node_modules/@culmjs'), { recursive: true })
+  await symlink(fileURLToPath(new URL('..', import.meta.url)), join(alone, 'node_modules/@culmjs/ui-shadcn'))
+  const home = JSON.parse((await readFile(join(alone, 'pages/home.json'), 'utf8')).replace(/^\s*\/\/.*$/gm, ''))
+  const build = async (look: string, limits?: object) => {
+    await writeFile(join(alone, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', ...(limits ? { limits } : {}) }))
+    home.root.children = [block(look)]
+    await writeFile(join(alone, 'pages/home.json'), JSON.stringify(home))
+    try {
+      execFileSync('node', [CULM, 'build'], { cwd: alone, stdio: 'pipe' })
+      return ''
+    } catch (e) {
+      return String((e as { stderr: Buffer }).stderr)
+    }
+  }
+  for (const look of LOOKS) {
+    const refused = await build(look)
+    if (!OVER.includes(look)) assert.equal(refused, '', look)
+    else {
+      assert.match(refused, /css is \d+/, `${look} now fits: take it out of OVER and the guide`)
+      assert.equal(await build(look, { css: 22_000 }), '', look)
+    }
+  }
+  await rm(dir, { recursive: true, force: true })
+})

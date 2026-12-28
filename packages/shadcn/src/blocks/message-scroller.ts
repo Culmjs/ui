@@ -1,4 +1,4 @@
-import type { BlockDef, Color, Node, Setting, StateDecl } from '@culmjs/core'
+import type { BlockDef, Color, Node, Setting } from '@culmjs/core'
 import { c, ringOf, TRANSPARENT } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
 import { bubbleValues } from '../styles/bubble.ts'
@@ -64,6 +64,7 @@ const ICONS = {
   'arrow-down': capsules([[[12, 5], [12, 19]], [[19, 12], [12, 19], [5, 12]]], 2),
   plus: capsules([[[5, 12], [19, 12]], [[12, 5], [12, 19]]], 2),
 }
+const STATUS = ['You are at the top. You can only scroll down.', 'You are at the bottom. You can only scroll up.', 'You can scroll both ways.']
 const PRESETS = ['Fade', 'Slide Up', 'Slide Side', 'Pop', 'Spring Bounce', 'Blur Fade', 'Scale Fade']
 const INVITE: Msg[] = [
   { u: "We're seeing activation dip after workspace creation. Can you help me find the likely step?" },
@@ -137,7 +138,7 @@ const SPECS: Record<string, Spec> = {
   animation: { name: 'Animation', mode: 'turns', items: [], queue: ANIMATED, title: 'Animation', desc: 'Choose how user messages are animated when they are added to the conversation.', action: 'reload', empty: ['No Messages Yet', 'Click the button below to send the first message.'], footer: { t: 'controls', choices: [], send: 'Send Message' }, caption: 'Select an animation then click send to see it in action.' },
   commands: { name: 'Commands', title: 'Commands', desc: 'Drive the transcript from outside.', width: 337, action: 'Jump to...', items: INVITE, footer: { t: 'none' }, caption: 'Use the controls to jump to any message in the conversation.' },
   visibility: { name: 'Visibility', title: 'Transcript Outline', desc: 'Track the current anchored turn.', width: 345, items: INCIDENT, footer: { t: 'none' }, caption: 'Open the outline to jump between anchored turns as you read.' },
-  scrollable: { name: 'Scroll status', title: 'Scroll Status', desc: 'Where the reader can go scroll to based on current scroll position.', items: CHECKS, footer: { t: 'status', words: 'You are at the top. You can only scroll down.' }, caption: 'Scroll the transcript to see the footer update.' },
+  scrollable: { name: 'Scroll status', title: 'Scroll Status', desc: 'Where the reader can go scroll to based on current scroll position.', items: CHECKS, footer: { t: 'status', words: STATUS[0] }, caption: 'Scroll the transcript to see the footer update.' },
 }
 
 const text = (id: string, name: string, words: string, base: Decl = {}, level: 'p' | 'h3' | 'span' = 'p'): Node => ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base: { margin: 0, ...base } } })
@@ -170,29 +171,36 @@ export function messageScrollerKit(style: StyleName): BlockDef {
   const iconButton = (id: string, name: string, icon: keyof typeof ICONS, side: number, variant: 'outline' | 'ghost' | 'default' = 'outline', round = true): Node => {
     const s = styleOf(variant, 'icon-sm')
     const at = (side - (variant === 'outline' ? 2 : 0) - 16) / 2
-    return { id, kind: 'button', name, slot: {}, props: { label: '' }, style: { ...s, base: { ...s.base, width: px(side), height: px(side), ...(round ? { radius: 999 } : {}), position: 'relative' } } as never, children: [{ id: `${id}i`, kind: 'shape', name: 'Icon', slot: {}, placement: { mode: 'behind', x: at, y: at }, props: { geometry: { type: 'path', d: ICONS[icon], view: [24, 24] }, ...(icon === 'rotate-cw' ? paint(icon) : { fill: 'currentColor' }), label: name }, style: { base: { width: px(16), height: px(16) } } } as Node] }
+    const own = { ...s.base } as Record<string, unknown>
+    if (id === 'reload') for (const k of ['weight', 'nowrap', 'gap', 'lineHeight', 'size']) delete own[k]
+    return { id, kind: 'button', name, slot: {}, props: { label: '', type: 'button' }, style: { ...s, base: { ...own, width: px(side), height: px(side), ...(round ? { radius: 999 } : {}), position: 'relative' } } as never, children: [{ id: `${id}i`, kind: 'shape', name: 'Icon', slot: {}, placement: { mode: 'behind', x: at, y: at }, props: { geometry: { type: 'path', d: ICONS[icon], view: [24, 24] }, ...(icon === 'rotate-cw' ? paint(icon) : { fill: 'currentColor' }), label: name }, style: { base: { width: px(16), height: px(16) } } } as Node] }
   }
 
-  /** A pill of a toggle: a button that sets `state`; opening-position's three tabs and anchoring's two roles. The module reads which. */
-  const pill = (id: string, words: string, state: string): Node => {
-    const value = words.toLowerCase()
-    const s = styleOf('ghost', 'sm')
-    return { id, kind: 'button', name: words, slot: {}, props: { label: words }, on: [{ on: 'click', do: { set: state, to: value } }], style: { ...s, base: { ...s.base, radius: 999, color: c('muted-foreground') }, when: [{ state, is: value, decl: { bg: c('background'), color: c('foreground') } }] } as never }
-  }
+  const off = (n: Node, is: boolean): Node => (is ? ({ ...n, style: { ...n.style, base: { ...n.style!.base, opacity: 0.5 } } } as Node) : n)
+  /** A pill of a toggle (opening-position's three tabs, anchoring's two roles): drawn twice, chosen and not, and the module shows one. A core state would cost its 3.4 KB script. */
+  const pill = (id: string, words: string, chosen: boolean): Node[] =>
+    [false, true].map((on): Node => {
+      const s = styleOf('ghost', 'sm')
+      return { id: on ? `${id}on` : id, kind: 'button', name: words, slot: {}, props: { label: words, type: 'button' }, style: { ...s, base: { ...s.base, radius: 999, ...(on ? { bg: c('background'), color: c('foreground') } : { color: c('muted-foreground') }), ...(on === chosen ? {} : { hidden: true }) } } as never }
+    })
   const button = (id: string, label: string, variant: 'outline' | 'secondary', base: Decl = {}, props: object = {}): Node => {
     const s = styleOf(variant)
-    return { id, kind: 'button', name: label, slot: {}, props: { label, ...props }, style: { ...s, base: { ...s.base, ...base } } as never }
+    return { id, kind: 'button', name: label, slot: {}, props: { label, type: 'button', ...props }, style: { ...s, base: { ...s.base, ...base } } as never }
   }
   /** A button and the menu it opens: `side` of it, `end` aligned. */
   const popup = (id: string, trigger: Node, rows: MenuRow[], side: 'bottom' | 'top' | 'left', width: number): Node => {
-    // a menu of radio rows chooses one: the panel holds the choice
-    const radios = rows.flatMap((r) => (r.t === 'radio' ? [r.text.toLowerCase().replace(/[^a-z0-9]/g, '')] : []))
-    const chosen: StateDecl[] = radios.length ? [{ name: 'position', values: radios, initial: radios[0] }] : []
     const at = anchoredPlace(side, side === 'left' ? 'center' : 'end', 4)
     return col(`${id}box`, 'Menu', { width: 'fit' }, [
       { ...trigger, props: { ...trigger.props, command: 'toggle-popover', opens: `${id}menu` } as never },
-      menu.panel(rows, at.base, at.open, true, chosen, { id: `${id}menu`, width, closes: true }),
+      menu.panel(rows, at.base, at.open, true, [], { id: `${id}menu`, width, closes: true }),
     ])
+  }
+  /** The preset menu's one check mark, in its first row: the module moves it to the chosen one (a mark in every row would cost 1 KB of css). */
+  const checked = (box: Node): Node => {
+    const panel = box.children![1]
+    const first = panel.children![0]
+    const mark: Node = { id: 'presetcheck', kind: 'icon', name: 'Chosen', slot: {}, props: { name: 'check' }, style: { base: { position: 'absolute', inset: { right: px(8), top: pct(50) }, margin: [-8, 0, 0, 0], size: 16, width: px(16) } } }
+    return { ...box, children: [box.children![0], { ...panel, children: [{ ...first, children: [...first.children!, mark] }, ...panel.children!.slice(1)] }] }
   }
   /** previous-context's slider, 64 to 128: drawn; the module moves it. */
   const slider = (): Node =>
@@ -217,10 +225,10 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       case 'button':
         return [col('foot', 'Footer', { ...ruled, gap: 8 }, [button('act', f.label, 'secondary', { width: 'fill' }), ...(f.note ? [text('note', 'Note', f.note, tiny)] : [])])]
       case 'controls': {
-        const chips = f.choices.map((words, i) => pill(f.position ? `pos${i + 1}` : `role${i + 1}`, words, f.position ? 'pos' : 'role'))
+        const chips = f.choices.flatMap((words, i) => pill(f.position ? `pos${i + 1}` : `role${i + 1}`, words, i === (f.position ? 2 : 0)))
         const left = chips.length
           ? row('choices', 'Choices', { gap: 4, bg: c('muted'), radius: 999, padding: 4, width: 'fit', align: 'center' }, chips)
-          : popup('preset', { ...button('preset', 'Fade', 'outline', { minHeight: px(32), height: px(32), width: px(150), justify: 'start', position: 'relative' }), children: [lucideShape('preseti', 'chevron-down', 122, 7)] }, PRESETS.map((p, i) => ({ t: 'radio' as const, text: p, on: i === 0 })), 'top', 180)
+          : checked(popup('preset', { ...button('preset', 'Fade', 'outline', { minHeight: px(32), height: px(32), width: px(150), justify: 'start', position: 'relative' }), children: [lucideShape('preseti', 'chevron-down', 122, 7)] }, PRESETS.map((p) => ({ t: 'item' as const, text: p })), 'top', 180))
         return [row('foot', 'Footer', { ...(rule ? ruled : { padding: [0, v.pad, 0, v.pad] }), gap: 8, justify: f.send ? 'between' : 'center', align: 'center' }, [left, ...(f.send ? [button('send', f.send, 'secondary')] : [])])]
       }
       case 'compose':
@@ -239,7 +247,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
   const short = (words: string) => (words.length > 37 ? `${words.slice(0, 37)}...` : words)
   const tree = (s: Spec): Node => {
     const turns: MenuRow[] = (s.items ?? []).filter((m) => m.u).map((m) => ({ t: 'item', text: short(m.u!) }))
-    const action: Node[] = !s.action ? [] : s.action === 'reload' ? [iconButton('reload', 'Restart', 'rotate-cw', 32, 'outline', false)] : [popup('jump', button('jump', s.action, 'outline', { minHeight: px(32), height: px(32) }), [{ t: 'label', text: 'Conversations' }, ...turns], 'bottom', 256)]
+    const action: Node[] = !s.action ? [] : s.action === 'reload' ? [off(iconButton('reload', 'Restart', 'rotate-cw', 32, 'outline', false), !!s.mode && s.mode !== 'turns')] : [popup('jump', button('jump', s.action, 'outline', { minHeight: px(32), height: px(32) }), [{ t: 'label', text: 'Conversations' }, ...turns], 'bottom', 256)]
     // the transcript: what the preview starts with, and hidden around it what it replays
     const hide = (m: Node): Node => ({ ...m, style: { base: { ...m.style!.base, hidden: true } } })
     const older = (s.older ?? []).map((m, i) => hide(message(m, i + 1)))
@@ -258,9 +266,16 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     }
     // the jump button is the module's to show: it lies over the transcript's end
     const latest = iconButton('latest', 'Scroll to end', 'arrow-down', 28)
+    // an icon needs no text rules, and the module moves it itself: dropping them and its dark layers keeps rhea's animation look under 16,000 B of css
+    for (const k of ['weight', 'nowrap', 'gap', 'lineHeight', 'size', 'align', 'justify', 'transition']) delete (latest.style!.base as Record<string, unknown>)[k]
+    for (const k of ['dark', 'darkHover', 'darkFocus']) delete (latest.style as Record<string, unknown>)[k]
     latest.style!.base = { ...latest.style!.base, hidden: true, position: 'absolute', inset: { bottom: px(16), left: pct(50) }, margin: [0, 0, 0, -14], bg: c('background') } as never
     // what only the module reads: the replay's kind and the words it writes when it has played
-    const notes = [s.mode ?? '', ...(s.done ?? [])].map((words, i) => text(`cfg${i}`, 'Script note', words, { hidden: true }))
+    const notes = [
+      ...(s.mode ? [s.mode, ...(s.done ?? [])].map((words, i) => [`cfg${i}`, words]) : []),
+      ...(s.footer.t === 'status' ? STATUS.map((words, i) => [`say${i + 1}`, words]) : []),
+      ...(s.footer.t === 'compose' && s.footer.extra ? [['peek', 'Previous message peek']] : []),
+    ].map(([id, words]) => text(id, 'Script words', words, { hidden: true }))
     const ring = v.edge === 'ring' ? ringOf(v.ring as 'card-ring') : undefined
     const ringShadow = (color: Color) => [{ x: 0, y: 0, blur: 0, spread: 1, color }, ...(v.shadow ? [{ style: 'shadcn-shadow-sm' }] : [])]
     const card = col('card', 'Card', {
@@ -282,16 +297,16 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       ...footer(s, !s.empty),
     ])
     if (ring?.dark) card.style!.dark = { shadow: ringShadow(ring.dark) } as never
-    const root = col('root', 'Message scroller', { width: px(s.width ?? 384), maxWidth: pct(100), gap: 16, align: 'stretch', position: 'relative' }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, tiny)] : []), ...notes])
+    // the outline stands beside the card, inside the block's own width
+    const rail = s.name === 'Visibility' ? 48 : 0
+    const root = col('root', 'Message scroller', { width: px((s.width ?? 384) + rail), ...(rail ? { padding: [0, rail, 0, 0] as [number, number, number, number] } : {}), maxWidth: pct(100), gap: 16, align: 'stretch', position: 'relative' }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, tiny)] : []), ...notes])
     // visibility's outline: a bar a turn beside the card, and the turns it opens
     if (s.name === 'Visibility') {
       const open = button('rail', '', 'outline')
       const trigger: Node = { ...open, name: 'Open transcript outline', props: { label: '' }, style: { base: { width: px(36), height: px(36), minHeight: px(36), padding: 0, radius: 6, bg: TRANSPARENT, position: 'relative' } } as never, children: turns.map((_, i) => ({ id: `bar${i + 1}`, kind: 'shape', name: 'Bar', slot: {}, placement: { mode: 'behind', x: 10, y: 11 + i * 4 }, props: { geometry: { type: 'path', d: 'M0 0h16v2H0z', view: [16, 2] }, fill: 'currentColor', ...(i === 0 ? { label: 'Open transcript outline' } : {}) }, style: { base: { width: px(16), height: px(2), opacity: 0.4 } } }) as Node) }
-      root.children!.push(col('outline', 'Outline', { position: 'absolute', inset: { top: px(262), left: pct(100) }, margin: [0, 0, 0, 12] }, [popup('rail', trigger, turns, 'left', 256)]))
+      root.children!.push(col('outline', 'Outline', { position: 'absolute', inset: { top: px(262), right: px(0) } }, [popup('rail', trigger, turns, 'left', 256)]))
     }
-    const states: StateDecl[] = s.footer.t === 'controls' && s.footer.choices.length ? [{ name: s.footer.position ? 'pos' : 'role', values: s.footer.choices.map((w) => w.toLowerCase()), initial: s.footer.position ? 'last-anchor' : 'user' }] : []
-    if (states.length) root.state = states
-    return { id: 'root', kind: 'island', name: 'Message scroller', slot: {}, props: { island: 'shadcn-message-scroller' }, style: { base: {} }, children: [{ ...root, id: 'wrap' }] }
+    return { id: 'root', kind: 'island', name: 'Message scroller', slot: {}, props: { island: s.mode ? 'shadcn-message-replay' : 'shadcn-message-scroller' }, style: { base: {} }, children: [{ ...root, id: 'wrap' }] }
   }
 
   const set = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
@@ -301,7 +316,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     name: 'Message scroller',
     category: 'content',
     guide:
-      'A chat card with a scrolling transcript, one look for each shadcn example. Edit message text on its own nodes (m1p1, m2p1). The kit\'s script scrolls as shadcn\'s does and replays the conversation written in the block: Send shows the next message and streams the reply, Restart starts over. A site with a real source is a later design. Settings: title, description, caption. Site only.',
+      'A chat card with a scrolling transcript, one look a shadcn example. Edit message text on its nodes. The script opens, follows, keeps your place and jumps; Send replays the written conversation (a live source is a later design). Words it writes are hidden nodes. Module 6,139 B (3,271 without replay); with another script, set "limits":{"appScripts":20000} in culm.json. Demo, anchoring, previous-context, streaming, animation also need "css":22000 beside a header and footer. Site only.',
     looks: Object.entries(SPECS).map(([id, s]) => ({ id, name: s.name, tree: tree(s) })),
     settings: [set('title', 'Title', 'title.props.runs'), set('description', 'Description', 'desc.props.runs'), set('caption', 'Line under the card', 'caption.props.runs')],
   }
