@@ -2,6 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { addMonths, dayKind, grid, heads, iso, localeOf, mark, monthStart, parseIso, pick, pickedText, shiftMonths, title, weekNumber, type Cal, type Picked } from '../src/islands/lib/dates.ts'
+import { frameOf } from '../src/blocks/calendar-block.ts'
 
 const G: Cal = { calendar: 'gregory', locale: 'en-US', weekStart: 0 }
 const P: Cal = { calendar: 'persian', locale: 'fa-IR', weekStart: 6 }
@@ -42,4 +43,9 @@ test('a range grows from its first day, moves an end, and the only day pressed a
 test('a locale Intl refuses is no locale', () => {
   assert.equal(localeOf('Sample locale'), undefined)
   assert.equal(localeOf('ar-sa'), 'ar-SA')
+})
+
+test('no month and no chosen day: the tree draws the month of the edit', () => {
+  const now = title(parseIso(new Date().toISOString().slice(0, 10))!, G)
+  assert.ok(JSON.stringify(frameOf('nova', {})).includes(`"${now}"`), now)
 })

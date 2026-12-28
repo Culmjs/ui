@@ -75,7 +75,8 @@ function footerOf(style: StyleName, kind: 'presets' | 'time', width: number): No
 function pictureOf(style: StyleName, s: CalendarSettings): CalendarPicture {
   const first = s.selected?.split(/[,/]/)[0]
   return {
-    month: (parseIso(s.month) ? s.month! : parseIso(first) ? first! : '2026-01').slice(0, 7),
+    // shortcut: with both blank, the month of this edit is drawn (the module shows the visitor's own), so a page left a month shows a jump at load; only a build-time render would end that
+    month: (parseIso(s.month) ? s.month! : parseIso(first) ? first! : new Date().toISOString()).slice(0, 7),
     months: s.months === '2' ? 2 : 1,
     mode: s.mode,
     selected: s.selected,
