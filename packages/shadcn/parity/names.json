@@ -14,20 +14,20 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 279,
-   "partial": 464,
+   "have": 282,
+   "partial": 461,
    "missing": 156,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 160,
-    "partial": 387,
+    "have": 162,
+    "partial": 385,
     "missing": 105
    },
    "component": {
-    "have": 24,
-    "partial": 32,
+    "have": 25,
+    "partial": 31,
     "missing": 10,
     "not-applicable": 1
    },
@@ -11680,11 +11680,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.scroll-area",
-   "status": "partial",
-   "look": null,
+   "status": "have",
+   "look": "vertical",
    "settings": null,
-   "note": "drawn and scrolls; the scrollbar is the browser's thin one, not shadcn's thumb (gap scroll-area-thumb)",
-   "style": "nova"
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-area-horizontal-demo",
@@ -11708,7 +11713,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "the horizontal look; the pictures have no address (muted boxes until src is set) and the scrollbar is the browser's own (gap scroll-area-thumb)",
+   "note": "the horizontal look; the pictures have no address (muted boxes until src is set)",
    "style": "nova"
   },
   {
@@ -11730,11 +11735,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.scroll-area",
-   "status": "partial",
-   "look": null,
+   "status": "have",
+   "look": "rtl",
    "settings": null,
-   "note": "right-to-left text and placement: the kit has no direction setting",
-   "style": "nova"
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-area",
@@ -11751,11 +11761,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.scroll-area",
-   "status": "partial",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.scroll-area; 0 of 3 previews drawn today; its first preview, scroll-area-demo, is built in part",
-   "style": "nova"
+   "note": "shadcn.scroll-area; 2 of 3 previews drawn today; its first preview, scroll-area-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-demo",

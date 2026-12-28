@@ -458,6 +458,9 @@
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
  ],
+ "scroll-area-rtl": [
+  ["transition-[color,box-shadow]"]
+ ],
  "select": [
   ["transition-colors"],
   ["transition-colors"],

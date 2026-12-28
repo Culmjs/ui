@@ -67,7 +67,6 @@ for (const gap of [
   'select-open-keys: no item is focused on open, and ArrowDown on the closed trigger opens nothing',
   'select-name-value: the trigger button is named by the placeholder, not by the chosen value',
   'select-scroll-arrows: a long list has a scrollbar, not shadcn\'s up and down arrows',
-  'select-rtl-page: on a right-to-left page core mirrors no padding or inset: the check stays at the right, the rtl look is for a left-to-right page',
   'select-align-long: over 16 items the list opens under the trigger',
   'select-align-top: near the window\'s top the part of the list above the trigger runs out of the window',
   'contrast-disabled-select: a disabled select\'s placeholder is 1.9:1, shadcn\'s own; no allow entry lowers the 3:1 floor',

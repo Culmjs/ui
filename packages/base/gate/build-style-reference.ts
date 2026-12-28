@@ -18,7 +18,7 @@ import { SIDEBAR_PAGES } from './pages-sidebar.ts'
 import { SCREEN_PAGES } from './pages-screens.ts'
 import { CHAT_PAGES } from './chat-pages.ts'
 import { select, selectOpen } from './pages-select.ts'
-import { scrollArea } from './pages-scroll.ts'
+import { scrollArea, scrollAreaRtl } from './pages-scroll.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const REFERENCE = join(here, 'reference')
@@ -2015,6 +2015,7 @@ export async function diffFlavours(style: RefStyle, component: string, src: stri
 PAGES.select = select
 PAGES['select-open'] = selectOpen
 PAGES['scroll-area'] = scrollArea
+PAGES['scroll-area-rtl'] = scrollAreaRtl
 
 async function main() {
   const args = process.argv.slice(2)

@@ -9,12 +9,19 @@ import { openPage, type Page } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 import { SETTLE } from './settle.ts'
+import { MODULES } from '../src/islands/generated.ts'
+
+/** A page served from a file has no module files: a kit island's own text goes inline, mounting each of its places. The page's policy goes, which allows its own scripts only (islands.spec builds under it). */
+export const mounted = (name: string) => (page: string) => {
+  const run = MODULES[name]!.replace(/export\{(\w+) as default\};?$/, `for (const e of document.querySelectorAll("[data-i=shadcn-${name}]")) $1(e)`)
+  return page.replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '').replace('</body>', () => `<script type="module">${run}</script></body>`)
+}
 
 // What a visitor does to a popup (a real mouse and keyboard in a real Chrome): the helpers the behaviour specs of the popup blocks share.
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 export type Spec = { block: string; look?: string; set?: Record<string, string>; id: string; edit?: (root: Node) => void }
-export type Where = { width?: number; height?: number; align?: 'start' | 'center' | 'end'; top?: number; padding?: number; row?: boolean }
+export type Where = { width?: number; height?: number; align?: 'start' | 'center' | 'end'; top?: number; padding?: number; row?: boolean; html?: (page: string) => string; /** the site's language reads right to left */ rtl?: boolean }
 
 /** A page of the given blocks (each in its own wrapper, ids `b1`, `b2`...) at the given window; `run` gets the open page. */
 export async function withBlocks(style: StyleName, specs: Spec[], where: Where, run: (page: Page) => Promise<void>) {
@@ -22,6 +29,7 @@ export async function withBlocks(style: StyleName, specs: Spec[], where: Where, 
   const plugin = makePlugin(style)
   registry.use(plugin)
   const site = emptySite('Ada', plugin.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  if (where.rtl) site.languages = [{ code: 'ar', dir: 'rtl' }]
   const root = site.pages[0].root
   root.style = { base: { padding: [where.top ?? 120, where.padding ?? 24, 24, where.padding ?? 24], align: where.align ?? 'center', gap: 24, ...(where.row ? { direction: 'row' as const, justify: 'between' as const } : {}) } as never }
   root.children = specs.map((s) => {
@@ -39,7 +47,7 @@ export async function withBlocks(style: StyleName, specs: Spec[], where: Where, 
   const compiled = compilePage(site, 'home', { registry })
   assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled.problems))
   const dir = await mkdtemp(join(tmpdir(), 'culm-popup-beh-'))
-  await writeFile(join(dir, 'page.html'), compiled.html)
+  await writeFile(join(dir, 'page.html'), (where.html ?? ((h: string) => h))(compiled.html))
   const page = await openPage(pathToFileURL(join(dir, 'page.html')).href, where.width ?? 900, where.height ?? 700)
   try {
     await page.eval('document.fonts.ready.then(() => true)')

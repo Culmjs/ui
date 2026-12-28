@@ -373,12 +373,12 @@ export const PREVIEWS = {
   'select-scrollable': partial('shadcn.select', 'the list opens under the trigger and scrolls: over 16 items core has no way to put the chosen one on the trigger, and no scroll arrows (gaps select-align-long, select-scroll-arrows)'),
   'select-disabled': have('shadcn.select', 'default', 'disabled=true'),
   'select-invalid': have('shadcn.select', 'default', 'invalid=true; label="Fruit"'),
-  'select-rtl': have('shadcn.select', 'rtl'),
+  'select-rtl': partial('shadcn.select', 'right-to-left text and placement: the kit has no direction setting'),
 
   // scroll-area
-  'scroll-area-demo': partial('shadcn.scroll-area', 'drawn and scrolls; the scrollbar is the browser\'s thin one, not shadcn\'s thumb (gap scroll-area-thumb)'),
-  'scroll-area-horizontal-demo': partial('shadcn.scroll-area', 'the horizontal look; the pictures have no address (muted boxes until src is set) and the scrollbar is the browser\'s own (gap scroll-area-thumb)'),
-  'scroll-area-rtl': partial('shadcn.scroll-area', 'right-to-left text and placement: the kit has no direction setting'),
+  'scroll-area-demo': have('shadcn.scroll-area', 'vertical'),
+  'scroll-area-horizontal-demo': partial('shadcn.scroll-area', 'the horizontal look; the pictures have no address (muted boxes until src is set)'),
+  'scroll-area-rtl': have('shadcn.scroll-area', 'rtl'),
 
   // native-select
   'native-select-demo': have('shadcn.native-select', 'default', 'placeholder="Select status"; options on props.options: todo "Todo", in-progress "In Progress", done "Done", cancelled "Cancelled"', FORM),

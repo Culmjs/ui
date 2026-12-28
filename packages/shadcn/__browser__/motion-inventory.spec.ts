@@ -108,7 +108,7 @@ const KIT: Record<string, Kit> = {
   'login-05': ['shadcn.login-05'],
   'message-more': ['shadcn.message'],
   'native-select': ['shadcn.native-select'],
-  'scroll-area': ['shadcn.scroll-area'],
+  'scroll-area': ['shadcn.scroll-area'], 'scroll-area-rtl': ['shadcn.scroll-area'],
   select: ['shadcn.select'],
   'select-open': ['shadcn.select'],
   pagination: ['shadcn.pagination'],
