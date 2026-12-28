@@ -17,7 +17,7 @@ export const island = (name: string, bytes: number, rest: Pick<IslandDef, 'size'
 export const ISLANDS: IslandDef[] = [
   island('combobox', 3444, { size: { h: 36 }, settings: [{ key: 'auto', label: 'Mark the first match while typing', type: 'switch' }] }),
   island('command', 3237, { size: { h: 36 }, settings: [{ key: 'hotkey', label: 'Key that opens the dialog (with ⌘ or Ctrl)', type: 'text' }] }),
-  island('select', 5737, { size: { h: 1 }, settings: [
+  island('select', 5739, { size: { h: 1 }, settings: [
     ...(['label', 'placeholder', 'value', 'size', 'position', 'name', 'error'] as const).map((key) => ({ key, label: key, type: 'text' as const })),
     { key: 'items', label: 'items', type: 'textarea' },
     ...(['width', 'at'] as const).map((key) => ({ key, label: key, type: 'number' as const })),

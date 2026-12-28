@@ -108,9 +108,10 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
         kind: 'button',
         name: 'Open',
         slot: {},
-        props: { label: s.label || s.placeholder || 'Choose one', ...(s.rtl ? {} : { icon: 'chevron-down', iconOnly: true }), type: 'button', ...(s.disabled ? { disabled: true } : {}) },
+        props: { label: s.label || s.placeholder || 'Choose one', icon: 'chevron-down', iconOnly: true, type: 'button', ...(s.disabled ? { disabled: true } : {}) },
         style: {
-          base: { ...control.base, ...cover, bg: TRANSPARENT, justify: 'end', padding: [0, t.right, 0, 0], color: s.rtl ? TRANSPARENT : chevronColor, ...(s.rtl ? {} : { iconSize: 16 }) },
+          // right to left the chevron is the node above, at the left on either page: this one is as small as core takes and unseen (the module takes it out, for forced colours)
+          base: { ...control.base, ...cover, bg: TRANSPARENT, justify: 'end', padding: [0, t.right, 0, 0], color: s.rtl ? TRANSPARENT : chevronColor, iconSize: s.rtl ? 4 : 16 },
           focus: control.focus,
         } as never,
       } as Node,

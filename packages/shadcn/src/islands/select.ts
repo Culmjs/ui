@@ -3,6 +3,7 @@
 import type { Mount } from './types.ts'
 
 const EDGE = 10
+const LIT = 'data-s-x-lit'
 const OPEN = 'aria-expanded'
 const BY = 'aria-labelledby'
 // short names for what is written many times: the minifier cannot shorten a DOM method's name, and the page's scripts have a ceiling
@@ -14,6 +15,7 @@ const box = (e: Element) => e.getBoundingClientRect()
 const hold = (e: HTMLElement) => e.focus({ preventScroll: true })
 const lower = (v: string) => v.toLocaleLowerCase()
 const { max, min, floor, ceil } = Math
+const shows = (e: Element, yes: boolean, as = 'flex') => css(e, { display: yes ? as : 'none' })
 const halt = (e: Event) => e.preventDefault()
 const mount: Mount = (el, settings) => {
   const q = (n: string) => el.querySelector<HTMLElement>(`[id$=".${n}"]`)!
@@ -23,6 +25,8 @@ const mount: Mount = (el, settings) => {
   if (!list || !control) return
   const rows = [...panel.querySelectorAll<HTMLElement>('[id*=".r"]')].filter((r) => /\.r\d+$/.test(r.id))
   const blank = +!!settings.blank
+  // the button's own unseen chevron would show in forced colours
+  if (settings.rtl && !select) shows(control.firstElementChild!, false)
   let at = settings.at as number
   const chosen = () => (select ? (select.selectedIndex > 0 ? select.selectedIndex - 1 + blank : -1) : at)
   const words = (row: HTMLElement) => row.firstElementChild as HTMLElement
@@ -36,8 +40,8 @@ const mount: Mount = (el, settings) => {
     })
     if (!select) {
       const real = i >= blank
-      css(ph, { display: real ? 'none' : 'block' })
-      css(shownWords!, { display: real ? 'block' : 'none' })
+      shows(ph!, !real, 'block')
+      shows(shownWords!, real, 'block')
       if (real) shownWords!.textContent = words(rows[i]!).textContent
       // the button is named by the label and what it shows
       const names = [settings.label ? label : undefined, real ? shownWords! : ph].filter((e) => e?.textContent!.trim())
@@ -84,12 +88,12 @@ const mount: Mount = (el, settings) => {
   let lit: HTMLElement | undefined
   const light = (row?: HTMLElement) => {
     if (lit) {
-      lit.removeAttribute('data-s-x-lit')
+      lit.removeAttribute(LIT)
       lit.style.outline = 'none'
     }
     lit = row
     if (row) {
-      set(row, 'data-s-x-lit', 'on')
+      set(row, LIT, 'on')
       row.style.outline = '2px solid transparent'
     }
   }
@@ -113,8 +117,8 @@ const mount: Mount = (el, settings) => {
     panel.style.overflowY = height < full ? 'auto' : ''
   }
   const arrows = () => {
-    css(up, { display: panel.scrollTop > 1 ? 'flex' : 'none' })
-    css(down, { display: panel.scrollTop < panel.scrollHeight - panel.clientHeight - 1 ? 'flex' : 'none' })
+    shows(up!, panel.scrollTop > 1)
+    shows(down!, panel.scrollTop < panel.scrollHeight - panel.clientHeight - 1)
   }
   const place = (touch: boolean) => {
     css(list, { position: 'fixed', inset: 'auto', margin: '0', left: '0', top: '0', width: 'max-content',
