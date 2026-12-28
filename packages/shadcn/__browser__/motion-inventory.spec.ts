@@ -87,6 +87,7 @@ const KIT: Record<string, Kit> = {
   menubar: ['shadcn.menubar'],
   'navigation-menu': ['shadcn.navigation-menu'],
   // the -open pages (dialog-open, alert-dialog-sm-media-open ...) are the open markup of a dialog: the kit dialog keeps its content in the page, closed
+  'context-menu': ['shadcn.context-menu'],
   'dropdown-menu': ['shadcn.dropdown-menu'],
   'dropdown-menu-sets': ['shadcn.dropdown-menu'],
   empty: ['shadcn.empty'],
@@ -149,7 +150,7 @@ const GAPS: Record<string, [name: string, missing: string]> = {
 import { ROWS } from '../src/blocks/chart.ts'
 for (const r of ROWS) KIT[r.name] = [`shadcn.${r.name}`]
 // the sidebar screens' menus and popover, and sidebar-13's dialog, open with core's opening transition too
-const DRAWN = (name: string) => name === 'accordion' || /^sidebar-(\d\d-(version|nav|project|team|user)-menu|10-popover|13-open)$/.test(name) || /^(alert-)?dialog/.test(name) || /^(drawer|sheet|menubar|navigation-menu|popover|hover-card|tooltip|dropdown-menu)/.test(name) // the drawer and the sheet slide, the menus and panels fade, zoom and slide 8 px (style-opening.spec.ts and anchored-motion.spec.ts measure duration and curve part-way)
+const DRAWN = (name: string) => name === 'accordion' || /^sidebar-(\d\d-(version|nav|project|team|user)-menu|10-popover|13-open)$/.test(name) || /^(alert-)?dialog/.test(name) || /^(drawer|sheet|menubar|navigation-menu|popover|hover-card|tooltip|dropdown-menu|context-menu)/.test(name) // the drawer and the sheet slide, the menus and panels fade, zoom and slide 8 px (style-opening.spec.ts and anchored-motion.spec.ts measure duration and curve part-way)
 const unseenGap = (_name: string): string | undefined => undefined
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))

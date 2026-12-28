@@ -52,6 +52,10 @@ const tool = (look: string, title: string, output?: string): Block => el('tool',
 
 /** Keyed by the example's name in names.json. */
 export const HAVE: Record<string, Group> = {
+  // context menu
+  'context-menu-demo': one('shadcn.context-menu', 'default'),
+  ...Object.fromEntries(['basic', 'submenu', 'shortcuts', 'groups', 'icons', 'checkboxes', 'radio', 'destructive'].map((look) => [`context-menu-${look}`, one('shadcn.context-menu', look)])),
+  'context-menu-sides': col(16, [['top', 'right'], ['bottom', 'left']].map((sides): Group => ({ group: 'row', gap: 16, parts: sides.map((side): Block => ({ ...b('shadcn.context-menu', 'sides', { side, label: `Right click (${side})` }), width: 184 })) }))),
   // the sidebar: the docs' demo, and the screens that are built (sidebar-01, -03, -07; the other 13 wait for the pilot's review)
   'sidebar-demo': one('shadcn.sidebar', 'default'),
   'sidebar-01': one('shadcn.sidebar-01', 'default'),
