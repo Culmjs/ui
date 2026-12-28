@@ -11,7 +11,7 @@ import { lucideShape } from './lucide.ts'
 import { anchoredPlace, type Decl } from './popup.ts'
 
 // shadcn.data-table: data-table-demo.tsx at c666d3cf (TanStack table) over the kit's table, checkbox, input, dropdown-menu and button.
-// Core states do what css can: a row's box fills it, and a Columns item hides its column. Sorting, filtering, "select all", the count and the pages need the script.
+// Core states do what css can: a row's box fills it, and a Columns item hides its column. Sorting, filtering, "select all", the count and the pages are the module's (islands/data-table.ts).
 const px = (n: number) => ({ n, unit: 'px' as const })
 
 export type Payment = { id: string; status: string; email: string; amount: string }
@@ -196,8 +196,8 @@ function tree(style: StyleName, w: Words, data: Payment[]): Node {
 
   // at most 8 states a node: the columns' on the root (the menu and every cell read them), the ticks' on the frame
   const states = (names: string[], initial: string): StateDecl[] => names.map((name) => ({ name, values: ['off', 'on'], initial }))
-  return {
-    id: 'root',
+  const picture: Node = {
+    id: 'wrap',
     kind: 'column',
     name: 'Data table',
     slot: {},
@@ -238,6 +238,7 @@ function tree(style: StyleName, w: Words, data: Payment[]): Node {
       },
     ],
   }
+  return { id: 'root', kind: 'island', name: 'Data table', slot: {}, props: { island: 'shadcn-data-table' }, style: { base: { width: 'fill' } }, children: [picture] }
 }
 
 /** shadcn.data-table in a style. */
@@ -249,7 +250,7 @@ export function dataTableKit(style: StyleName): BlockDef {
     name: 'Data table',
     category: 'content',
     guide:
-      'A payments table with a filter box, a Columns menu, a tick box per row, a menu per row and Previous and Next. Five rows, each a status, an email, an amount and a payment id (r1status, r1email, r1amount, r1id and so on). A tick fills its row and the Columns menu hides a column without a script; sorting, filtering, select all, the count and the pages need the script. Looks: default, rtl. Site only.',
+      'A payments table with a filter box, a Columns menu, a tick box per row, a menu per row and Previous and Next. Five rows, each a status, an email, an amount and a payment id (r1status, r1email, r1amount, r1id and so on). Sorting by email, filtering, select all, the count and pages of 10 come from the kit\'s script; a tick and the Columns menu work without it. Looks: default, rtl. Site only.',
     looks: [
       { id: 'default', name: 'Default', tree: tree(style, EN, DATA) },
       { id: 'rtl', name: 'Right to left', tree: tree(style, AR, DATA.map((p) => ({ ...p, status: AR_STATUS[p.status], amount: `\u200f${p.amount.slice(1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]).replace('.', '٫')}\u00a0US$` }))) },

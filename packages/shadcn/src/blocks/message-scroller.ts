@@ -10,7 +10,7 @@ import { markerKit } from './marker.ts'
 import type { Decl } from './popup.ts'
 
 // shadcn.message-scroller: message-scroller.tsx at c666d3cf and the eleven previews of its docs page (their words and the card sizes read from the live page, 2026-12-28).
-// A card with a header, a transcript in a scrolling box and a footer. Opening at the newest message, following new text, the jump button and loading history without a jump need the script; without it the transcript scrolls from its top.
+// A card with a header, a transcript in a scrolling box and a footer. The kit's module (islands/message-scroller.ts) does the scrolling; without it the transcript scrolls from its top.
 // The previews that start empty (demo, anchoring, streaming, animation) are driven by a live source on shadcn's page: they are drawn in their first state.
 const px = (n: number) => ({ n, unit: 'px' as const })
 const pct = (n: number) => ({ n, unit: '%' as const })
@@ -46,7 +46,7 @@ const CHECKS: Msg[] = [1, 3, 5, 7, 9, 11].flatMap((n): Msg[] => [{ u: `Review sc
 type Footer =
   | { t: 'none' }
   | { t: 'compose'; words: string; muted?: boolean; extra?: string }
-  | { t: 'controls'; choices: string[]; send?: string }
+  | { t: 'controls'; choices: string[]; send?: string; position?: boolean }
   | { t: 'button'; label: string; note?: string }
   | { t: 'status'; words: string }
 type Spec = {
@@ -75,7 +75,7 @@ const SPECS: Record<string, Spec> = {
   'opening-position': {
     name: 'Opening position', title: 'Opening Position', desc: 'Choose where a saved transcript opens.',
     items: [{ u: 'This is the first message the user sent in the conversation.' }, { a: 'Workspace creation rose 8%, but first invite completion only rose 2%.' }, { u: 'This is the last message the user sent in the conversation.' }, { a: 'Start with the invite step. Teams are creating workspaces but waiting to add collaborators.\nRecommended follow-up:\n1. Compare invite drop-off by account size.\n2. Check whether users who skip invites still return within 24 hours.\n3. Review the empty-state copy on the first project screen.\n4. Segment activation by template, since template users may not need invites right away.\nIf that pattern holds, the next experiment should make collaboration useful earlier instead of prompting for invites harder.' }],
-    footer: { t: 'controls', choices: ['start', 'end', 'last-anchor'] }, caption: 'Toggle the defaultScrollPosition to see where the transcript starts when you open the thread',
+    footer: { t: 'controls', choices: ['start', 'end', 'last-anchor'], position: true }, caption: 'Toggle the defaultScrollPosition to see where the transcript starts when you open the thread',
   },
   'load-history': {
     name: 'Load history', title: 'Load History', desc: 'Prepended messages keep your place.', width: 321, action: 'reload',
@@ -108,7 +108,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       return walk(structuredClone(marker) as Node)
     }
     const paragraphs = (m.u ?? m.a!).split('\n').map((words, i) => text(`m${n}p${i + 1}`, 'Text', words, { size: 14, lineHeight: 1.625 }))
-    const bubble = col(`m${n}b`, m.u ? 'User message' : 'Assistant message', m.u ? { gap: 8, width: 'fit', maxWidth: pct(80), minWidth: px(0), radius: b.radius, padding: [b.padY, 12, b.padY, 12], bg: c('muted') } : { gap: 8, minWidth: px(0), padding: [b.padY, 0, b.padY, 0] }, paragraphs)
+    const bubble = col(`m${n}${m.u ? 'u' : 'a'}`, m.u ? 'User message' : 'Assistant message', m.u ? { gap: 8, width: 'fit', maxWidth: pct(80), minWidth: px(0), radius: b.radius, padding: [b.padY, 12, b.padY, 12], bg: c('muted') } : { gap: 8, minWidth: px(0), padding: [b.padY, 0, b.padY, 0] }, paragraphs)
     bubble.slot = { align: m.u ? 'end' : 'start' }
     return col(`m${n}`, `Message ${n}`, { gap: 10, minWidth: px(0) }, [...(m.name ? [text(`m${n}h`, 'Name', m.name, { size: 12, lineHeight: 16 / 12, weight: 500, color: c('muted-foreground') })] : []), bubble])
   }
@@ -118,6 +118,11 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     const s = styleOf(variant, 'icon-sm')
     const at = (side - (variant === 'outline' ? 2 : 0) - 16) / 2
     return { id, kind: 'button', name, slot: {}, props: { label: '' }, style: { ...s, base: { ...s.base, width: px(side), height: px(side), radius: 999, position: 'relative' } } as never, children: [{ ...iconShape(`${id}i`, icon, at, at), props: { ...iconShape(`${id}i`, icon, at, at).props, label: name } as never }] }
+  }
+  /** One of opening-position's three tabs: a button that sets the state the three are drawn by; the module scrolls. */
+  const position = (i: number, words: string): Node => {
+    const s = styleOf('ghost', 'sm')
+    return { id: `pos${i}`, kind: 'button', name: words, slot: {}, props: { label: words }, on: [{ on: 'click', do: { set: 'pos', to: words } }], style: { ...s, base: { ...s.base, radius: 999, color: c('muted-foreground') }, when: [{ state: 'pos', is: words, decl: { bg: c('background'), color: c('foreground') } }] } as never }
   }
   const plus = (): Node => {
     const n = iconButton('plus', 'Add', 'arrow-up', 32)
@@ -139,7 +144,11 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       case 'controls':
         return [
           row('foot', 'Footer', { ...(rule ? { borderTop: line, padding: [v.pad, v.pad, 0, v.pad] } : { padding: [0, v.pad, 0, v.pad] }), gap: 8, justify: f.send ? 'between' : 'center', align: 'center' }, [
-            row('choices', 'Choices', { gap: 4, bg: c('muted'), radius: 999, padding: 4, width: 'fit', align: 'center' }, f.choices.map((words, i) => text(`choice${i + 1}`, 'Choice', words, { ...small, weight: 500, padding: [2, 10, 2, 10], radius: 999, ...(i === 0 ? { bg: c('background') } : { color: c('muted-foreground') }) }))),
+            row('choices', 'Choices', { gap: 4, bg: c('muted'), radius: 999, padding: 4, width: 'fit', align: 'center' }, f.choices.map((words, i) =>
+              f.position
+                ? position(i + 1, words)
+                : text(`choice${i + 1}`, 'Choice', words, { ...small, weight: 500, padding: [2, 10, 2, 10], radius: 999, ...(i === 0 ? { bg: c('background') } : { color: c('muted-foreground') }) }),
+            )),
             ...(f.send ? [button('send', f.send, 'secondary')] : []),
           ]),
         ]
@@ -168,8 +177,8 @@ export function messageScrollerKit(style: StyleName): BlockDef {
           slot: { grow: 1 },
         }
     // the jump button is the script's to show: it lies over the transcript's end
-    const latest: Node = { ...iconButton('latest', 'Scroll to end', 'arrow-up', 28), name: 'Scroll to end' }
-    latest.style!.base = { ...latest.style!.base, hidden: true, position: 'absolute', inset: { bottom: px(16), left: pct(50) }, margin: [0, 0, 0, -14], bg: c('background'), rotate: 180 } as never
+    const latest: Node = { ...iconButton('latest', 'Scroll to end', 'arrow-up', 28), name: 'Scroll to end', children: [lucideShape('latesti', 'arrow-down', 5, 5, 16, 'Scroll to end')] }
+    latest.style!.base = { ...latest.style!.base, hidden: true, position: 'absolute', inset: { bottom: px(16), left: pct(50) }, margin: [0, 0, 0, -14], bg: c('background') } as never
     const ring = v.edge === 'ring' ? ringOf(v.ring as 'card-ring') : undefined
     const ringShadow = (color: Color) => [{ x: 0, y: 0, blur: 0, spread: 1, color }, ...(v.shadow ? [{ style: 'shadcn-shadow-sm' }] : [])]
     const card = col('card', 'Card', {
@@ -190,7 +199,10 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       ...footer(s.footer, !s.empty),
     ])
     if (ring?.dark) card.style!.dark = { shadow: ringShadow(ring.dark) } as never
-    return col('root', 'Message scroller', { width: px(s.width ?? 384), maxWidth: pct(100), gap: 16, align: 'stretch' }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, tiny)] : [])])
+    const root = col('root', 'Message scroller', { width: px(s.width ?? 384), maxWidth: pct(100), gap: 16, align: 'stretch' }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, tiny)] : [])])
+    if (!s.items) return root
+    if (s.footer.t === 'controls' && s.footer.position) root.state = [{ name: 'pos', values: s.footer.choices, initial: 'last-anchor' }]
+    return { id: 'root', kind: 'island', name: 'Message scroller', slot: {}, props: { island: 'shadcn-message-scroller' }, style: { base: {} }, children: [{ ...root, id: 'wrap' }] }
   }
 
   const set = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
@@ -200,7 +212,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     name: 'Message scroller',
     category: 'content',
     guide:
-      'A chat card with a scrolling transcript, one look for each shadcn example. Edit message text on its own nodes (m1p1, m2p1). Opening at the newest message, following new text, the jump button and loading history need the script, not there yet: the transcript scrolls from its top. demo, anchoring, streaming and animation start empty and need a live source. Settings: title, description, caption. Site only.',
+      'A chat card with a scrolling transcript, one look for each shadcn example. Edit message text on its own nodes (m1p1, m2p1). The kit\'s script opens at the newest message, follows new text at the end, keeps the place when history goes above and shows the jump button. Messages are static: the header and footer buttons do nothing; demo, anchoring, streaming and animation start empty. Settings: title, description, caption. Site only.',
     looks: Object.entries(SPECS).map(([id, s]) => ({ id, name: s.name, tree: tree(s) })),
     settings: [set('title', 'Title', 'title.props.runs'), set('description', 'Description', 'desc.props.runs'), set('caption', 'Line under the card', 'caption.props.runs')],
   }
