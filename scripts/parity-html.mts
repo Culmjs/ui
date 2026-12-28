@@ -194,7 +194,7 @@ export async function writeDocs(ctx: Ctx): Promise<{ pages: number; cells: numbe
       body = `<div class=ph>${r.status === 'not-applicable' ? 'Nothing to draw. ' : r.status === 'partial' ? (r.needs?.length ? 'Part: the kit has every block this uses, not this arrangement. ' : 'Part. ') : 'Not built. '}${esc(r.note.charAt(0).toUpperCase() + r.note.slice(1))}${r.needs?.length ? ` <br>uses: ${r.needs.map((id) => `<code>${esc(id)}</code>`).join(', ')}` : ''}</div>`
     }
     if (frame && ctx.heights?.has(frame) && !ctx.opened.has(frame)) cap += '<p class=cap>Shown open; on a site the pointer or the keyboard opens it.</p>'
-    if (frame && ctx.opened.has(frame)) cap += ctx.heights?.has(frame) ? '<p class=cap>Opened by this page: a click on its trigger (the panel is placed beside it; core has no anchor yet).</p>' : '<p class=cap>Opened by this page: core has no static open dialog.</p>'
+    if (frame && ctx.opened.has(frame)) cap += ctx.heights?.has(frame) ? '<p class=cap>Opened by this page: a click on its trigger (core anchors the panel to it).</p>' : '<p class=cap>Opened by this page: core has no static open dialog.</p>'
     const note = r.note && (frame || (r.kind === 'theme' && r.look)) ? `<p class=note>${esc(r.note)}</p>` : ''
     const attrs = extra ? `data-extra="${esc(r.shadcn)}"` : `id="r${idOf(r as Row)}" data-row="${idOf(r as Row)}"`
     const fr = frame ? `${/navigation-menu/.test(frame) ? ' data-wide' : ''} data-frame="${esc(frame)}" data-shows="${shows}" data-built-in="${esc((r.builtIn ?? []).join(' '))}" data-drawn="${(ctx.drawn.get(frame) ?? []).join(' ')}"` : ''

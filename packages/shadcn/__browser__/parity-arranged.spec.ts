@@ -23,7 +23,7 @@ const PINS: Record<string, number[]> = {
   queue: [6, 58, 6, 7, 71, 7], // the check marks (gap ai-icon-set)
   plan: [283, 335, 283, 278, 342, 278], // `tabular-nums` on the description (gap tabular-nums)
   terminal: [0, 0, 16, 0, 0, 16], // with the reference's code not wrapped (gap code-block-wrap); the 16 px at 390 is not isolated
-  'stack-trace': [401, 437, 231, 398, 438, 228], // the title cut at a word (gap ai-ellipsis)
+  'stack-trace': [402, 438, 232, 399, 438, 229], // the title cut at a word (gap ai-ellipsis); one more than at 16 px from the top: the frame's box draws it at 40, and the old frame with that padding alone counts the same
   'test-results': [351, 353, 441, 352, 356, 445], // with the reference's code not wrapped (gap code-block-wrap); what stays is not isolated here
   subagent: [260, 299, 542, 260, 308, 542], // split text (gap ai-split-text); at 390 also the title's ellipsis (gap ai-ellipsis)
 }
@@ -52,6 +52,26 @@ const referenceOf = (name: string, css: string) => {
 test('every arranged AI cell has a capture here', () => {
   const arranged = Object.entries(HAVE).filter(([, g]) => g.group === 'column' && g.parts.length > 1 && JSON.stringify(g).includes('"shadcn.ai.')).map(([n]) => n)
   assert.deepEqual(CASES.flatMap(([, frames]) => frames).sort(), arranged.sort())
+})
+
+// The gate below crops each cell, so it cannot see where the frame puts it. The capture's `.preview` wrapper says where shadcn does: `justify-center p-10 h-auto`.
+test("every arranged AI frame is placed as its capture's preview box places it: 40 px above and below, centred across", { timeout: 300_000 }, async () => {
+  const page = await openPage('about:blank', 1280, 2400)
+  try {
+    for (const [name, frames] of CASES) {
+      const wrapper = /class="preview[^"]*"/.exec(readFileSync(new URL(`shadcn-rhea/ai-demo-${name}.html`, REF), 'utf8'))?.[0] ?? ''
+      assert.match(wrapper, /justify-center p-10 .* h-auto"$/, `${name}: the capture's box`)
+      for (const frame of frames) {
+        const url = pathToFileURL(join(dir, 'site/dist/view/rhea', frame, 'index.html')).href
+        await page.send('Page.navigate', { url })
+        for (let i = 0; i < 200 && !(await page.eval<boolean>(`location.href === ${JSON.stringify(url)} && document.readyState === 'complete'`)); i++) await new Promise((r) => setTimeout(r, 25))
+        const got = await page.eval<number[]>(`(() => { const b = document.querySelector('main>div>*').getBoundingClientRect(); return [b.top, document.querySelector('main>div').getBoundingClientRect().height - b.bottom, (b.left + b.right) / 2 - innerWidth / 2].map(Math.round) })()`)
+        assert.ok(Math.abs(got[0] - 40) <= 1 && Math.abs(got[1] - 40) <= 1 && Math.abs(got[2]) <= 1, `${frame}: [above, below, off centre] ${got}`)
+      }
+    }
+  } finally {
+    await page.close()
+  }
 })
 
 for (const [name, frames] of CASES)

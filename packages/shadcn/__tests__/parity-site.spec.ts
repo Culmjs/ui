@@ -7,6 +7,7 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, posix } from 'node:path'
 import { HAVE } from '../../../scripts/parity-have.mts'
+import { boxOf } from '../../../scripts/parity-boxes.mts'
 import ui from '../src/index.ts'
 
 const ROOT = join(import.meta.dirname, '../../..')
@@ -307,4 +308,44 @@ test('parity site: every block of a built example is its row\'s kitId or is name
     }
   }
   assert.ok(checked > 50, 'the guard looked at the blocks of the built examples')
+})
+
+// Each frame's box is its preview's in shadcn's docs. The values below are read from the pinned source, not from the build: component-preview-tabs.tsx (`flex h-72 w-full justify-center p-10`, align "center") and the named mdx tag.
+const PREVIEWS = [
+  // [example, its mdx page, the tag's own attributes, min-height, justify-content, child cap]
+  ['tooltip-demo', 'components/base/tooltip', [], 288, 'center', undefined],
+  ['accordion-demo', 'components/base/accordion', ['align="start"', 'previewClassName="*:data-[slot=accordion]:max-w-sm h-[300px]"'], 300, 'flex-start', 384],
+  ['code-block-basic', 'components/base/code-block', ['previewClassName="h-auto"'], 0, 'center', undefined],
+  ['input-demo', 'components/base/input', ['previewClassName="*:max-w-xs"'], 288, 'center', 320],
+] as const
+
+test('parity site: a frame has its preview\'s box from shadcn\'s docs; a chart or a whole screen has none', async () => {
+  for (const [name, , , height, justify, cap] of PREVIEWS) {
+    const html = await readFile(join(dist, 'view/new-york', name, 'index.html'), 'utf8')
+    const css = /<style data-box>(.*?)<\/style>/.exec(html)?.[1] ?? assert.fail(`${name} has no box: its block is at the top left`)
+    assert.ok(css.includes(`main>div[class]{min-height:${height}px;padding-top:40px;padding-bottom:40px;justify-content:${justify}}`), `${name}: ${css}`)
+    assert.equal(/max-width:(\d+)px/.exec(css)?.[1], cap && String(cap), `${name}: its child cap`)
+    // a capped part is a box that CSS centres; the others fill the width, and the frame's script centres what they draw
+    assert.ok(cap ? css.includes('align-self:center;width:100%') : html.includes('<script data-box>'), `${name} is not centred across`)
+  }
+  for (const name of ['login-01', 'sidebar-07', 'chart-area-default']) assert.ok(!(await readFile(join(dist, 'view/new-york', name, 'index.html'), 'utf8')).includes('data-box'), `${name} is not a preview and keeps its form`)
+})
+
+test('parity site: the box\'s classes are read as Tailwind reads them in a wide window, and a class it does not know stops the build', () => {
+  assert.equal(boxOf({ previewClassName: 'h-96 md:h-80' }).height, 320)
+  assert.equal(boxOf({ previewClassName: 'min-h-[520px] p-4 sm:p-8', align: 'end' }).height, 520)
+  assert.deepEqual(boxOf({ previewClassName: 'h-auto sm:pt-16 sm:pb-8 p-4' }), { height: 0, top: 64, bottom: 32, justify: 'center' })
+  assert.equal(boxOf({ previewClassName: 'items-start h-auto' }).justify, 'flex-start')
+  assert.throws(() => boxOf({ previewClassName: 'w-full' }), /does not know "w-full"/)
+})
+
+// with SHADCN_SRC set, the literals above are checked against the checkout itself
+test('parity site: the pinned source still says what these boxes are tested against', { skip: !process.env.SHADCN_SRC }, () => {
+  const show = (p: string) => execFileSync('git', ['-C', process.env.SHADCN_SRC!, 'cat-file', '-p', `HEAD:apps/v4/${p}`], { encoding: 'utf8', env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } })
+  const tabs = show('components/component-preview-tabs.tsx')
+  assert.ok(tabs.includes('preview relative flex h-72 w-full justify-center p-10 data-[align=center]:items-center') && tabs.includes('align = "center"'))
+  for (const [name, page, attrs] of PREVIEWS) {
+    const tag = [...show(`content/docs/${page}.mdx`).matchAll(/<ComponentPreview\b[^>]*?\/>/g)].map((m) => m[0]).find((t) => t.includes(`name="${name}"`)) ?? assert.fail(`${page} has no ${name}`)
+    assert.deepEqual([...tag.matchAll(/(?:align|previewClassName)="[^"]*"/g)].map((m) => m[0]).sort(), [...attrs].sort(), name)
+  }
 })

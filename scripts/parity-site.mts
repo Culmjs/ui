@@ -14,6 +14,7 @@ import nova from '../packages/shadcn/src/nova.ts'
 import rhea from '../packages/shadcn/src/rhea.ts'
 import { buildKit, CULM, REPO } from '../packages/shadcn/__tests__/fixture.ts'
 import { PHOTO } from '../packages/shadcn/__browser__/photo.ts'
+import { boxed, boxOf, type Box, type Tag } from './parity-boxes.mts'
 import { HAVE, PICTURE, type Block, type Fit, type Group, type Part } from './parity-have.mts'
 import { writeDocs } from './parity-html.mts'
 import { STYLES, loadOrder, type Names, type Row } from './parity-routes.mts'
@@ -48,7 +49,7 @@ const opened = new Set<string>()
 const LAYERS = ['shadcn.toast', 'shadcn.sonner']
 const isLayer = (p: Part): boolean => ('block' in p ? LAYERS.includes(p.block) : 'group' in p ? p.parts.some(isLayer) : false)
 const tall = new Set<string>()
-// An open popover, menu, hover card or tooltip draws outside its trigger's box, which a frame sized to its body does not grow: a menu's or popover's frame is opened on load by a click on its trigger, a hover card and a tooltip are opened by a click too (a hover card is a popover that toggles, a tooltip a manual one that stays open while the button keeps the focus), and each has a floor height, and its page room above and to the left (a tooltip above or to the left of its trigger). core has no anchor yet, so a panel is not moved into view: a trigger at the left of a 390 px frame keeps a 288 px popover, a 224 px menu and a start-aligned 320 px hover card whole.
+// An open popover, menu, hover card or tooltip draws outside its trigger's box, which a frame sized to its body does not grow: a menu's or popover's frame is opened on load by a click on its trigger, a hover card and a tooltip are opened by a click too (a hover card is a popover that toggles, a tooltip a manual one that stays open while the button keeps the focus), and each has a floor height, and its page room above and to the left (a tooltip above or to the left of its trigger). core anchors a layer to its trigger and flips it where there is no room. The frame's box (below) says where the trigger is.
 const POPUPS = ['shadcn.popover', 'shadcn.dropdown-menu', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.menubar', 'shadcn.navigation-menu']
 const popupOf = (p: Part): string | undefined => ('block' in p ? (POPUPS.includes(p.block) ? p.block : undefined) : 'group' in p ? p.parts.map(popupOf).find(Boolean) : undefined)
 const HEIGHT: Record<string, number> = { 'shadcn.dropdown-menu': 600, 'shadcn.popover': 380, 'shadcn.hover-card': 380, 'shadcn.tooltip': 260, 'shadcn.menubar': 300, 'shadcn.navigation-menu': 320 }
@@ -89,6 +90,24 @@ for (const r of rows) {
 for (const name of Object.keys(HAVE)) if (!rows.some((r) => r.status === 'have' && r.kind !== 'theme' && r.shadcn === name)) throw new Error(`scripts/parity-have.mts holds "${name}", which names.json does not mark have`)
 for (const name of Object.keys(HAVE)) if (name.startsWith('near-')) throw new Error(`"${name}" would share a frame name with the nearest-block frames`)
 
+// whole pages (the login and signup screens, the sidebar and its screens) fill their frame: no padding and no gap round the block, as the docs' blocks pages show them (a screen is min-h-svh and lays itself out)
+const WHOLE_PAGE = /^(login|signup)-0\d$|^sidebar-/
+
+// ---------------------------------------------------------------- where each frame puts its block (parity-boxes.mts)
+// An example's frame takes its own preview's box; a nearest-block frame, shared by several previews, takes theirs where they all agree and shadcn's default box where they do not.
+// A frame that only charts or blocks show is not a preview, and a whole page fills its frame: both keep their form.
+const tags: Record<string, Tag> = JSON.parse(readFileSync(join(import.meta.dirname, 'parity/preview-boxes.json'), 'utf8'))
+const boxes = new Map<string, Box>()
+for (const name of frames.keys()) {
+  const users = rows.filter((r) => frameOf.get(r) === name && r.kind !== 'chart' && r.kind !== 'block')
+  if (!users.length || WHOLE_PAGE.test(name)) continue
+  const theirs = HAVE[name] ? [boxOf(tags[name])] : users.filter((r) => r.kind === 'preview').map((r) => boxOf(tags[r.shadcn]))
+  const box = new Set(theirs.map((b) => JSON.stringify(b))).size === 1 ? theirs[0] : boxOf()
+  // the arrangement's own cap (parity-have.mts) makes it a box too
+  const cap = Math.min(box.cap ?? Infinity, frames.get(name)!.maxWidth ?? Infinity)
+  boxes.set(name, cap === Infinity ? box : { ...box, cap })
+}
+
 // ---------------------------------------------------------------- the Culm site of frames, one per style
 const css = (s: object) => ({ base: s })
 // A setting only Nova and Rhea have (the AlertAction: New York's alert has none): New York's frame leaves it out. Any other missing setting is still an error.
@@ -126,8 +145,6 @@ const partNode = (registry: ReturnType<typeof createRegistry>, id: string, p: Pa
     children: p.parts.map((q, i) => partNode(registry, `${id}p${i}`, q)),
   } as Node, p)
 }
-// whole pages (the login and signup screens, the sidebar and its screens) fill their frame: no padding and no gap round the block, as the docs' blocks pages show them (a screen is min-h-svh and lays itself out)
-const WHOLE_PAGE = /^(login|signup)-0\d$|^sidebar-/
 const page = (id: string, title: string, slug: string, children: unknown[], room?: [number, number], whole = false) => ({
   id, title, slug, on: true, inMenu: false, inFooter: false, icon: '',
   // 56 px at the sides on a wide window (the gutter culm check asks for); a frame in a docs cell is narrower than the tablet layer and keeps 16
@@ -182,7 +199,10 @@ for (const style of STYLES) {
   execFileSync('node', [CULM, 'build'], { cwd: dir, stdio: 'pipe' }) // throws on a non-zero exit
   for (const name of frames.keys()) {
     await cp(join(dir, 'dist', name), join(dist, 'view', style, name), { recursive: true })
-    await opensLight(join(dist, 'view', style, name, 'index.html'))
+    const file = join(dist, 'view', style, name, 'index.html')
+    await opensLight(file)
+    const box = boxes.get(name)
+    if (box) await writeFile(file, boxed(await readFile(file, 'utf8'), box))
   }
   // core's own scripts (the copy button's): a frame asks for them at the root, and every style has the same ones
   await cp(join(dir, 'dist', '_culm'), join(dist, '_culm'), { recursive: true })

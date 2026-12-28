@@ -51,6 +51,10 @@ The docs sidebar is drawn as shadcn's `docs-sidebar.tsx` does it: a Sections gro
 
 Serve `<outDir>/dist` over http on loopback only, for example `python3 -m http.server 8765 --bind 127.0.0.1` from inside `dist` (a page reads its frames to size them). `__tests__/parity-site.spec.ts` checks the routes, cells, sidebar order, frames and picker; `__browser__/parity-site.spec.ts` loads every frame in each style in Chrome and drives the picker.
 
+## Where a frame puts its block
+
+An example's frame follows shadcn's preview box (`component-preview-tabs.tsx`: `flex h-72 w-full justify-center p-10`, centred unless `align`), with the preview's own `previewClassName`. `build-boxes.mjs` reads those tags from the pinned mdx into `preview-boxes.json`, so a site build needs no checkout; run it with the two variables above after moving the pin. `scripts/parity-boxes.mts` turns a tag into the frame's CSS and stops on a class it does not know. Side room stays the frame's own, so no block changes width. Chart and block gallery frames and whole pages keep their form.
+
 ## Themes and the Colors page
 
 Three more scripts, each reading `SHADCN_SRC` only (the pinned checkout) and writing files that are committed:

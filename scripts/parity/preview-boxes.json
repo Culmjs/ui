@@ -1,0 +1,817 @@
+{
+ "accordion-basic": {
+  "previewClassName": "*:data-[slot=accordion]:max-w-sm h-[300px]",
+  "align": "start"
+ },
+ "accordion-borders": {
+  "previewClassName": "*:data-[slot=accordion]:max-w-sm h-[300px]",
+  "align": "start"
+ },
+ "accordion-card": {
+  "previewClassName": "*:data-[slot=accordion]:max-w-sm h-[435px]",
+  "align": "start"
+ },
+ "accordion-demo": {
+  "previewClassName": "*:data-[slot=accordion]:max-w-sm h-[300px]",
+  "align": "start"
+ },
+ "accordion-disabled": {
+  "previewClassName": "*:data-[slot=accordion]:max-w-sm h-[300px]",
+  "align": "start"
+ },
+ "accordion-multiple": {
+  "previewClassName": "*:data-[slot=accordion]:max-w-sm h-[450px]",
+  "align": "start"
+ },
+ "accordion-rtl": {
+  "align": "start"
+ },
+ "ai-sdk-helper-demo": {
+  "previewClassName": "h-auto theme-blue bg-surface p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16 dark:bg-background"
+ },
+ "alert-action": {
+  "previewClassName": "h-auto sm:h-72 p-6"
+ },
+ "alert-basic": {
+  "previewClassName": "h-auto sm:h-72 p-6"
+ },
+ "alert-colors": {
+  "previewClassName": "h-auto sm:h-72 p-6"
+ },
+ "alert-demo": {
+  "previewClassName": "h-auto sm:h-72 p-6"
+ },
+ "alert-destructive": {
+  "previewClassName": "h-auto sm:h-72 p-6"
+ },
+ "alert-dialog-basic": {
+  "previewClassName": "h-56"
+ },
+ "alert-dialog-demo": {
+  "previewClassName": "h-56"
+ },
+ "alert-dialog-destructive": {
+  "previewClassName": "h-56"
+ },
+ "alert-dialog-media": {
+  "previewClassName": "h-56"
+ },
+ "alert-dialog-rtl": {
+  "previewClassName": "h-56"
+ },
+ "alert-dialog-small": {
+  "previewClassName": "h-56"
+ },
+ "alert-dialog-small-media": {
+  "previewClassName": "h-56"
+ },
+ "alert-rtl": {
+  "previewClassName": "h-auto sm:h-72 p-6"
+ },
+ "aspect-ratio-portrait": {
+  "previewClassName": "h-96"
+ },
+ "aspect-ratio-rtl": {
+  "previewClassName": "h-96"
+ },
+ "attachment-demo": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background"
+ },
+ "attachment-group": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background"
+ },
+ "attachment-image": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background"
+ },
+ "attachment-sizes": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background"
+ },
+ "attachment-states": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background"
+ },
+ "attachment-trigger": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background"
+ },
+ "avatar-demo": {
+  "previewClassName": "h-72"
+ },
+ "avatar-rtl": {
+  "previewClassName": "h-72"
+ },
+ "breadcrumb-demo": {
+  "previewClassName": "p-2"
+ },
+ "breadcrumb-ellipsis": {
+  "previewClassName": "p-2"
+ },
+ "breadcrumb-rtl": {
+  "previewClassName": "p-2"
+ },
+ "bubble-alignment": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "bubble-collapsible": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "bubble-demo": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "bubble-group-demo": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "bubble-link-button": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "bubble-popover": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "bubble-reactions": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "bubble-tooltip": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "bubble-variants": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "calendar-basic": {
+  "previewClassName": "h-96"
+ },
+ "calendar-booked-dates": {
+  "previewClassName": "h-96"
+ },
+ "calendar-caption": {
+  "previewClassName": "h-96"
+ },
+ "calendar-demo": {
+  "previewClassName": "h-96"
+ },
+ "calendar-hijri": {
+  "previewClassName": "h-[400px]"
+ },
+ "calendar-presets": {
+  "previewClassName": "h-[650px]"
+ },
+ "calendar-range": {
+  "previewClassName": "h-[36rem] md:h-96"
+ },
+ "calendar-rtl": {
+  "previewClassName": "h-96"
+ },
+ "calendar-time": {
+  "previewClassName": "h-[600px]"
+ },
+ "calendar-week-numbers": {
+  "previewClassName": "h-96"
+ },
+ "card-demo": {
+  "previewClassName": "h-[30rem]"
+ },
+ "card-edge-to-edge": {
+  "previewClassName": "h-[24rem]"
+ },
+ "card-image": {
+  "previewClassName": "h-[32rem]"
+ },
+ "card-rtl": {
+  "previewClassName": "h-[30rem]"
+ },
+ "card-small": {
+  "previewClassName": "h-96"
+ },
+ "card-spacing": {
+  "previewClassName": "h-[34rem]"
+ },
+ "carousel-api": {
+  "previewClassName": "sm:h-[32rem]"
+ },
+ "carousel-demo": {
+  "previewClassName": "h-80 sm:h-[32rem]"
+ },
+ "carousel-orientation": {
+  "previewClassName": "h-[32rem]"
+ },
+ "carousel-plugin": {
+  "previewClassName": "sm:h-[32rem]"
+ },
+ "carousel-rtl": {
+  "previewClassName": "h-80 sm:h-[32rem]"
+ },
+ "chain-of-thought-demo": {
+  "previewClassName": "h-auto"
+ },
+ "chart-example": {
+  "previewClassName": "h-80"
+ },
+ "chart-example-axis": {
+  "previewClassName": "h-80"
+ },
+ "chart-example-grid": {
+  "previewClassName": "h-80"
+ },
+ "chart-example-legend": {
+  "previewClassName": "h-80"
+ },
+ "chart-example-tooltip": {
+  "previewClassName": "h-80"
+ },
+ "chart-rtl": {
+  "previewClassName": "h-92"
+ },
+ "chat-demo": {
+  "previewClassName": "h-auto theme-blue p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:pt-16 sm:pb-8"
+ },
+ "checkbox-demo": {
+  "previewClassName": "h-80"
+ },
+ "checkbox-rtl": {
+  "previewClassName": "h-80"
+ },
+ "checkbox-table": {
+  "previewClassName": "p-4 md:p-8"
+ },
+ "checkpoint-demo": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-actions": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-ansi": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-basic": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-chat": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-demo": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-destructive": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-diff": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-floating-actions": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-header": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-height": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-highlighted-lines": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-highlighting": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-languages": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-line-numbers": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-markdown": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-show-more": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-show-more-scroll": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-size": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-start-line": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-streaming": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-tabs": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-trace": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-typeset": {
+  "previewClassName": "h-auto"
+ },
+ "code-block-wrap": {
+  "previewClassName": "h-auto"
+ },
+ "collapsible-basic": {
+  "align": "start"
+ },
+ "collapsible-demo": {
+  "align": "start"
+ },
+ "collapsible-file-tree": {
+  "previewClassName": "h-[36rem]"
+ },
+ "collapsible-rtl": {
+  "align": "start"
+ },
+ "combobox-rtl": {
+  "align": "start"
+ },
+ "command-demo": {
+  "previewClassName": "h-[24.5rem]",
+  "align": "start"
+ },
+ "command-rtl": {
+  "previewClassName": "h-[24.5rem]",
+  "align": "start"
+ },
+ "confirmation-demo": {
+  "previewClassName": "h-auto"
+ },
+ "context-demo": {
+  "previewClassName": "h-auto"
+ },
+ "data-table-demo": {
+  "previewClassName": "items-start h-auto px-4 md:px-8",
+  "align": "start"
+ },
+ "data-table-rtl": {
+  "previewClassName": "items-start h-auto px-4 md:px-8"
+ },
+ "empty-avatar": {
+  "previewClassName": "h-96 p-0"
+ },
+ "empty-avatar-group": {
+  "previewClassName": "h-96 p-0"
+ },
+ "empty-background": {
+  "previewClassName": "h-96 p-0"
+ },
+ "empty-demo": {
+  "previewClassName": "h-96 p-0"
+ },
+ "empty-input-group": {
+  "previewClassName": "h-96 p-0"
+ },
+ "empty-outline": {
+  "previewClassName": "h-96 p-6 md:p-10"
+ },
+ "field-checkbox": {
+  "previewClassName": "h-[32rem]"
+ },
+ "field-demo": {
+  "previewClassName": "h-[800px] p-6 md:h-[850px]"
+ },
+ "field-group": {
+  "previewClassName": "h-96"
+ },
+ "field-responsive": {
+  "previewClassName": "h-[650px] p-6 md:h-[500px] md:p-10"
+ },
+ "field-rtl": {
+  "previewClassName": "h-auto p-6"
+ },
+ "file-tree-demo": {
+  "previewClassName": "h-auto"
+ },
+ "hover-card-demo": {
+  "previewClassName": "h-80"
+ },
+ "hover-card-rtl": {
+  "previewClassName": "h-80"
+ },
+ "hover-card-sides": {
+  "previewClassName": "h-[22rem]"
+ },
+ "inline-citation-demo": {
+  "previewClassName": "h-auto"
+ },
+ "input-badge": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "input-basic": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "input-button-group": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "input-demo": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "input-disabled": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "input-field": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "input-fieldgroup": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "input-file": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "input-form": {
+  "previewClassName": "h-[32rem]"
+ },
+ "input-grid": {
+  "previewClassName": "p-6"
+ },
+ "input-group-block-end": {
+  "previewClassName": "h-[26rem]"
+ },
+ "input-group-block-start": {
+  "previewClassName": "h-96"
+ },
+ "input-group-button": {
+  "previewClassName": "h-72"
+ },
+ "input-group-custom": {
+  "previewClassName": "h-56"
+ },
+ "input-group-demo": {
+  "previewClassName": "h-[26rem]"
+ },
+ "input-group-dropdown": {
+  "previewClassName": "h-56"
+ },
+ "input-group-icon": {
+  "previewClassName": "h-80"
+ },
+ "input-group-inline-end": {
+  "previewClassName": "h-48"
+ },
+ "input-group-inline-start": {
+  "previewClassName": "h-48"
+ },
+ "input-group-kbd": {
+  "previewClassName": "h-40"
+ },
+ "input-group-rtl": {
+  "previewClassName": "h-[30rem]"
+ },
+ "input-group-spinner": {
+  "previewClassName": "h-80"
+ },
+ "input-group-text": {
+  "previewClassName": "h-80"
+ },
+ "input-group-textarea": {
+  "previewClassName": "h-96"
+ },
+ "input-inline": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "input-input-group": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "input-invalid": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "input-otp-form": {
+  "previewClassName": "h-[30rem]"
+ },
+ "input-required": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "input-rtl": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "item-group": {
+  "previewClassName": "h-96"
+ },
+ "item-header": {
+  "previewClassName": "h-96"
+ },
+ "item-size": {
+  "previewClassName": "h-96"
+ },
+ "item-variant": {
+  "previewClassName": "h-96"
+ },
+ "marker-border": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "marker-demo": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "marker-icon": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "marker-link-button": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "marker-separator": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "marker-shimmer": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "marker-status": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "marker-variants": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "message-actions": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "message-attachment": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "message-avatar": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "message-demo": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "message-group": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "message-header-footer": {
+  "previewClassName": "h-auto theme-blue"
+ },
+ "message-pattern": {
+  "previewClassName": "h-auto"
+ },
+ "message-scroller-anchoring": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+ },
+ "message-scroller-animation": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+ },
+ "message-scroller-commands": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+ },
+ "message-scroller-demo": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+ },
+ "message-scroller-group-chat": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+ },
+ "message-scroller-load-history": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+ },
+ "message-scroller-opening-position": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+ },
+ "message-scroller-previous-context": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+ },
+ "message-scroller-scrollable": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+ },
+ "message-scroller-streaming": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+ },
+ "message-scroller-visibility": {
+  "previewClassName": "h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+ },
+ "model-selector-demo": {
+  "previewClassName": "h-auto"
+ },
+ "navigation-menu-demo": {
+  "previewClassName": "h-96"
+ },
+ "navigation-menu-rtl": {
+  "previewClassName": "h-96"
+ },
+ "plan-demo": {
+  "previewClassName": "h-auto"
+ },
+ "plan-description": {
+  "previewClassName": "h-auto"
+ },
+ "prompt-input-demo": {
+  "previewClassName": "h-auto"
+ },
+ "questionnaire-animated": {
+  "previewClassName": "min-h-[520px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-card": {
+  "previewClassName": "min-h-[560px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-conditional": {
+  "previewClassName": "min-h-[520px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-controlled": {
+  "previewClassName": "min-h-[520px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-demo": {
+  "previewClassName": "min-h-[560px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-dialog": {
+  "previewClassName": "min-h-[320px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-freeform": {
+  "previewClassName": "min-h-[420px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-multiple": {
+  "previewClassName": "min-h-[420px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-navigation-state": {
+  "previewClassName": "min-h-[480px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-progress": {
+  "previewClassName": "min-h-[520px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-resume": {
+  "previewClassName": "min-h-[520px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-shortcuts": {
+  "previewClassName": "min-h-[480px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-skip": {
+  "previewClassName": "min-h-[520px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "questionnaire-validation": {
+  "previewClassName": "min-h-[520px] p-4 sm:p-8",
+  "align": "end"
+ },
+ "queue-demo": {
+  "previewClassName": "h-auto"
+ },
+ "queue-descriptions": {
+  "previewClassName": "h-auto"
+ },
+ "reasoning-demo": {
+  "previewClassName": "h-auto"
+ },
+ "reasoning-duration": {
+  "previewClassName": "h-auto"
+ },
+ "resizable-demo": {
+  "previewClassName": "h-80"
+ },
+ "scroll-area-demo": {
+  "previewClassName": "h-96"
+ },
+ "scroll-area-rtl": {
+  "previewClassName": "h-auto"
+ },
+ "scroll-fade-demo": {
+  "previewClassName": "h-auto"
+ },
+ "scroll-fade-edge": {
+  "previewClassName": "h-auto"
+ },
+ "scroll-fade-horizontal": {
+  "previewClassName": "h-64"
+ },
+ "scroll-fade-none": {
+  "previewClassName": "h-auto"
+ },
+ "scroll-fade-overflow": {
+  "previewClassName": "h-auto"
+ },
+ "scroll-fade-size": {
+  "previewClassName": "h-auto"
+ },
+ "sidebar-demo": {
+  "type": "block"
+ },
+ "skeleton-card": {
+  "previewClassName": "h-80"
+ },
+ "sources-demo": {
+  "previewClassName": "h-auto"
+ },
+ "stack-trace-demo": {
+  "previewClassName": "h-auto"
+ },
+ "stack-trace-frames": {
+  "previewClassName": "h-auto"
+ },
+ "subagent-demo": {
+  "previewClassName": "h-auto"
+ },
+ "subagent-details": {
+  "previewClassName": "h-auto"
+ },
+ "subagent-running": {
+  "previewClassName": "h-auto"
+ },
+ "suggestion-demo": {
+  "previewClassName": "h-auto"
+ },
+ "table-demo": {
+  "previewClassName": "h-[30rem]"
+ },
+ "table-rtl": {
+  "previewClassName": "h-auto"
+ },
+ "tabs-demo": {
+  "previewClassName": "h-96"
+ },
+ "tanstack-ai-helper-demo": {
+  "previewClassName": "h-auto theme-blue bg-surface p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16 dark:bg-background"
+ },
+ "task-demo": {
+  "previewClassName": "h-auto"
+ },
+ "terminal-demo": {
+  "previewClassName": "h-auto"
+ },
+ "terminal-error": {
+  "previewClassName": "h-auto"
+ },
+ "test-results-demo": {
+  "previewClassName": "h-auto"
+ },
+ "test-results-suites": {
+  "previewClassName": "h-auto"
+ },
+ "textarea-button": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "textarea-demo": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "textarea-disabled": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "textarea-field": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "textarea-invalid": {
+  "previewClassName": "*:max-w-xs"
+ },
+ "toggle-group-font-weight-selector": {
+  "previewClassName": "*:data-[slot=field]:max-w-xs"
+ },
+ "tool-approval": {
+  "previewClassName": "h-auto"
+ },
+ "tool-demo": {
+  "previewClassName": "h-auto"
+ },
+ "tool-sheet": {
+  "previewClassName": "h-auto"
+ },
+ "tool-states": {
+  "previewClassName": "h-auto"
+ },
+ "trace-collapsible": {
+  "previewClassName": "h-auto"
+ },
+ "trace-commit": {
+  "previewClassName": "h-auto"
+ },
+ "trace-demo": {
+  "previewClassName": "h-auto"
+ },
+ "trace-description": {
+  "previewClassName": "h-auto"
+ },
+ "trace-dialog": {
+  "previewClassName": "h-auto"
+ },
+ "trace-group": {
+  "previewClassName": "h-auto"
+ },
+ "trace-link": {
+  "previewClassName": "h-auto"
+ },
+ "trace-open": {
+  "previewClassName": "h-auto"
+ },
+ "trace-sheet": {
+  "previewClassName": "h-auto"
+ },
+ "trace-sources": {
+  "previewClassName": "h-auto"
+ },
+ "trace-static": {
+  "previewClassName": "h-auto"
+ },
+ "trace-status": {
+  "previewClassName": "h-auto"
+ },
+ "trace-steps": {
+  "previewClassName": "h-auto"
+ },
+ "trace-thinking": {
+  "previewClassName": "h-auto"
+ },
+ "trace-tool-calls": {
+  "previewClassName": "h-auto"
+ },
+ "trace-turn": {
+  "previewClassName": "h-auto"
+ }
+}
