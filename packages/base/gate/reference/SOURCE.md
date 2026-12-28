@@ -621,6 +621,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.select | btn | allowed | 144 x 28 px (the smallest trigger; 180 x 36 in New York) |
 | overlap | shadcn.select | btn | allowed | the trigger's button over the value |
 | overlap | shadcn.select | val | allowed | 82 x 20 px |
+| overlap | shadcn.select | chevron | allowed | 16 x 16 px, the Right to left look's chevron under the button |
 | contrast | shadcn.select | ph | gap contrast-disabled-select | 1.9:1 light, 2.6:1 dark |
 | tap-target | shadcn.ai.chain-of-thought | k7 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
 | tap-target | shadcn.ai.chain-of-thought | k8 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
@@ -2618,13 +2619,11 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **cover-link-name.** A linked item and a navigation menu's panel link are a transparent link over the box (core's containers take no link), so the link is named by its own label (the menu link's title, the item's `Link name`, `Open` by default) where shadcn's `a` holds the content and is named by all of it.
 - **select-chevron-inset.** Nova and Rhea: core draws a select's icon 14 px from the end of the control (`inset-inline-end: 14px`, fixed); the style's `right-2.5` is 10 px, so the chevron is 4 px too far in.
 - **contrast-disabled-select.** a disabled `shadcn.select`'s placeholder is at half opacity, 1.9:1 (shadcn's own): under the 3:1 no allow entry lowers, so `culm check` reports it.
-- **select-edited-allows.** a `shadcn.select` whose label, placeholder, value, size, position or width was set is not "as inserted" to core (a settings function wrote it), so no allow covers it and `culm check` reports its 28 to 36 px trigger (tap target) and the button over the value (overlap).
+- **select-edited-allows.** a `shadcn.select` with any setting changed is not "as inserted" to core (every setting builds the block again), so no allow covers it and `culm check` reports its 28 to 36 px trigger (tap target) and the button over the value (overlap).
+- **select-noscript.** without a `name` the closed trigger is drawn without script and does nothing; with a `name` (inside a form) it is a real select that works.
+- **select-field-text.** with a `name` the select's words are 16 px (core's `field-font-floor`; shadcn's are 14) and its placeholder is in the ink colour (core writes no `when` colour on a field).
+- **select-field-rtl.** with a `name` the closed select follows the page's direction, not the Right to left setting (a field has no `dir` of its own).
+- **select-field-50.** core takes at most 50 options, so a select with a `name` holds at most 50 items.
+- **select-radix-place.** New York's list is placed by Base UI's rules (the one module serves the three styles); Radix's `item-aligned` differs near the window's edges and was not measured side by side.
 - **scroll-area-thumb.** `shadcn.scroll-area` scrolls with the browser's thin scrollbar (`scrollbar: thin`): shadcn's 10 px track with its 7 px `bg-border` pill is drawn by script (nothing in core says where a box is scrolled to), so its colour, width and when it shows are the browser's.
 - **scroll-area-focus.** a `shadcn.scroll-area` reached with the keyboard has the browser's own outline, or none: core takes a focus layer on a link alone, so shadcn's 3 px ring cannot be written.
-- **select-no-post.** `shadcn.select` does not post in a form yet: a click alone sets no field's value, so posting needs a script, planned (form > column > island > column > field). Until then use `shadcn.native-select` in a form.
-- **select-no-typeahead.** typing a letter in the open list does not move to the item that starts with it: core's `keys` layer has arrows, Home and End.
-- **select-open-keys.** Enter or Space opens the list but the focus stays on the trigger (ArrowDown then goes to the first item, not the chosen one), and ArrowDown on a closed trigger does not open it: core focuses no item on open.
-- **select-name-value.** the trigger's button is named by the placeholder, not by the chosen value (the chosen words are read beside it): core's button label is one fixed text.
-- **select-scroll-arrows.** a long list scrolls with a thin scrollbar; shadcn's up and down arrows while there is more cannot be drawn (nothing in core knows where a box is scrolled to).
-- **select-align-long.** over 16 items the list opens under the trigger (a `when` list holds 16, and core cannot scroll the list to the chosen item).
-- **select-align-top.** near the window's top the part of the list above the trigger runs out of the window, where shadcn's moves under the trigger: the browser flips a layer only at the side its box is on. At the bottom it flips as shadcn's does.
