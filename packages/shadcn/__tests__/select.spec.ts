@@ -62,7 +62,7 @@ test('every look compiles; it posts nothing (gap select-no-post: no field, no se
 })
 
 for (const gap of [
-  'select-no-post: a choice sets no field, a form posts nothing of it',
+  'select-no-post: a choice sets no field, a form posts nothing of it; needs a script, planned',
   'select-no-typeahead: a letter does not move to the item that starts with it',
   'select-open-keys: no item is focused on open, and ArrowDown on the closed trigger opens nothing',
   'select-name-value: the trigger button is named by the placeholder, not by the chosen value',

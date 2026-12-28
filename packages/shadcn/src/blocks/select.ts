@@ -11,7 +11,7 @@ import { chooseOf, paths } from './style.ts'
 
 // shadcn.select (ui/select.tsx): a trigger row that shows the chosen item's words, a button over it that opens a popover of item buttons, and card states that hold the choice.
 // The list opens with the chosen item over the trigger, as shadcn's `alignItemWithTrigger` does: the popover is anchored under the trigger and moved up by where that item sits in it (`when`, one layer for each item).
-// What core cannot do is a named gap: select-no-post, select-no-typeahead, select-open-keys, select-scroll-arrows, select-align-long, select-align-flip.
+// Named gaps (select-no-post needs a script, planned): select-no-typeahead, select-open-keys, select-scroll-arrows, select-align-long, select-align-top.
 
 export type Item = { value: string; label: string; disabled?: boolean }
 export type Group = { label?: string; items: Item[] }
