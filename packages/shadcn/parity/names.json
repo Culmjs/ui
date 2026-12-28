@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 285,
-   "partial": 450,
-   "missing": 164,
+   "have": 290,
+   "partial": 451,
+   "missing": 158,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 166,
-    "partial": 374,
-    "missing": 112
+    "have": 170,
+    "partial": 375,
+    "missing": 107
    },
    "component": {
-    "have": 24,
+    "have": 25,
     "partial": 31,
-    "missing": 11,
+    "missing": 10,
     "not-applicable": 1
    },
    "ai-element": {
@@ -11614,11 +11614,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted (50 | 25 over 75)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "resizable-vertical",
@@ -11639,11 +11644,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "vertical",
+   "settings": "as inserted (25 over 75)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "resizable-handle",
@@ -11664,11 +11674,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "handle",
+   "settings": "as inserted (25 | 75, with a grip)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "resizable-rtl",
@@ -11689,10 +11704,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "right-to-left text and placement: the kit has no direction setting",
    "style": "nova"
   },
   {
@@ -11710,11 +11725,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.resizable",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.resizable; 3 of 4 previews drawn today; its first preview, resizable-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-area-demo",
@@ -17061,11 +17081,16 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "needs resizable (no kit block). Rendered from apps/v4/registry/new-york-v4/examples/resizable-demo-with-handle.tsx (styleName new-york-v4).",
-   "style": "new-york"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted: the demo with its grips",
+   "note": "Rendered from apps/v4/registry/new-york-v4/examples/resizable-demo-with-handle.tsx (styleName new-york-v4).",
+   "style": "new-york",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sonner-demo",

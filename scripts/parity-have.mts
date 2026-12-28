@@ -52,6 +52,11 @@ const tool = (look: string, title: string, output?: string): Block => el('tool',
 
 /** Keyed by the example's name in names.json. */
 export const HAVE: Record<string, Group> = {
+  // resizable
+  'resizable-demo': one('shadcn.resizable', 'default'),
+  'resizable-handle': one('shadcn.resizable', 'handle'),
+  'resizable-demo-with-handle': one('shadcn.resizable', 'default'),
+  'resizable-vertical': one('shadcn.resizable', 'vertical'),
   // context menu
   'context-menu-demo': one('shadcn.context-menu', 'default'),
   ...Object.fromEntries(['basic', 'submenu', 'shortcuts', 'groups', 'icons', 'checkboxes', 'radio', 'destructive'].map((look) => [`context-menu-${look}`, one('shadcn.context-menu', look)])),

@@ -17,7 +17,7 @@ import { N5_HOOKS, N5_PAGES } from './pages-n5.ts'
 import { SIDEBAR_PAGES } from './pages-sidebar.ts'
 import { SCREEN_PAGES } from './pages-screens.ts'
 import { CHAT_PAGES } from './chat-pages.ts'
-import { SMALL_PAGES } from './pages-small.ts'
+import { SMALL_HOOKS, SMALL_PAGES } from './pages-small.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const REFERENCE = join(here, 'reference')
@@ -57,6 +57,7 @@ const HOOKS = new Set([
 /** Markers the shadcn CLI removes for the default `menuColor` ("default", registry/config.ts: the default of every preset): `cn-menu-translucent` (and its aria twin) is the opt-in translucent menu, with `animate-none!`; the default menu is opaque and animated. Every component that carries it (dropdown-menu, select, combobox, context-menu, menubar) is read as the default. */
 const REMOVED = new Set(['cn-menu-translucent', 'cn-menu-translucent-aria'])
 for (const h of N5_HOOKS) HOOKS.add(h) // trace, code-block, questionnaire: gate/pages-n5.ts says why
+for (const h of SMALL_HOOKS) HOOKS.add(h) // gate/pages-small.ts
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
 // Base's navigation-menu.tsx also carries classes Tailwind has no rule for, as shadcn wrote them: `data-[ending-style]:easing-[ease]` (no easing utility), `xs:w-(--popup-width)` (no xs breakpoint) and four `data-...-activation-direction=left:` variants (a value without its brackets). They draw nothing on the site either.

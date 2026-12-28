@@ -23,6 +23,7 @@ export const KIT_FOR = {
   sidebar: ['shadcn.sidebar'],
   'dropdown-menu': ['shadcn.dropdown-menu'],
   'context-menu': ['shadcn.context-menu'],
+  resizable: ['shadcn.resizable'],
   sheet: ['shadcn.sheet'],
   empty: ['shadcn.empty'],
   field: ['shadcn.field', 'shadcn.field-layout', 'shadcn.field-text', 'shadcn.field-separator'],
@@ -113,6 +114,12 @@ export const PREVIEWS = {
   'tooltip-keyboard': partial('shadcn.tooltip', 'a Kbd inside the tooltip text: the kit tooltip holds one line of text (gap tooltip-kbd)'),
   'tooltip-disabled': partial('shadcn.tooltip', 'a tooltip on a disabled button wrapped in a span: the kit trigger is its own button, with no disabled setting beside the tooltip'),
   'tooltip-rtl': partial('shadcn.tooltip', 'right-to-left text and placement: the kit has no direction setting'),
+  // resizable: the island shadcn-resizable drags the handles; without script the panels stand at their sizes
+  'resizable-demo': have('shadcn.resizable', 'default', 'as inserted (50 | 25 over 75)'),
+  'resizable-handle': have('shadcn.resizable', 'handle', 'as inserted (25 | 75, with a grip)'),
+  'resizable-vertical': have('shadcn.resizable', 'vertical', 'as inserted (25 over 75)'),
+  'resizable-demo-with-handle': have('shadcn.resizable', 'default', 'as inserted: the demo with its grips'),
+  'resizable-rtl': partial('shadcn.resizable', 'right-to-left text and placement: the kit has no direction setting'),
   // context menu: the island shadcn-context-menu opens it at the pointer; without script its Actions button opens it
   'context-menu-demo': have('shadcn.context-menu', 'default', 'closed (the preview is closed)'),
   ...Object.fromEntries(['basic', 'submenu', 'shortcuts', 'groups', 'icons', 'checkboxes', 'radio', 'destructive'].map((look) => [`context-menu-${look}`, have('shadcn.context-menu', look, 'closed (the preview is closed)')])),
