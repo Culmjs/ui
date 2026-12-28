@@ -7,54 +7,56 @@ const PAGE = 10
 const mount: Mount = (el) => {
   const $ = <T = HTMLElement>(id: string) => el.querySelector(`[id$=".${id}"]`) as T
   const body = $<HTMLTableElement>('tbl').tBodies[0]
-  const all = [...body.rows]
-  const none = all.pop()!
-  const rows = all.slice(1)
-  // the last row draws no line under it: the classes of a middle row and of the last one, as core wrote them
-  const mid = rows[0].className
-  const end = rows[rows.length - 1].className
+  // a row is what holds its own tick state, wherever a site has put it and however many there are
+  const rows = [...body.rows].filter((r) => r.hasAttribute('data-s-sel'))
+  const none = $<HTMLTableRowElement | null>('none')
   // not the form's hidden fields
   const input = $<HTMLInputElement>('filter').querySelector('input')!
   const count = $('count')
-  const words = count.textContent!
+  const words = $('counttpl').textContent!
+  // the site's digits, if the page says its language
+  const lang = document.documentElement.lang
+  const digits = lang ? new Intl.NumberFormat(lang) : null
+  const num = (n: number) => digits?.format(n) ?? String(n)
   const frame = $('frame')
+  const wrap = $('wrap')
+  const panel = $('colpanel')
   const boxAll = $<HTMLButtonElement>('boxall')
-  const boxOf = (r: HTMLElement) => r.querySelector('button')!
-  const ticked = (b: HTMLElement) => frame.getAttribute(`data-s-${b === boxAll ? 'all' : 's' + b.id.split('.box').pop()}`) === 'on'
-  const email = (r: HTMLTableRowElement) => r.cells.item(2)!.textContent!.toLowerCase()
+  const boxes = rows.map((r) => r.querySelector<HTMLButtonElement>('button[id*=".box"]')!)
+  const ticked = (r: HTMLElement) => r.getAttribute('data-s-sel') === 'on'
+  const email = (r: HTMLElement) => r.querySelector('[id$="email"]')?.textContent!.trim().toLowerCase() ?? ''
+  const found = () => order.filter((r) => email(r).includes(input.value.toLowerCase()))
   let order = rows.slice()
   let asc: boolean | undefined
   let page = 0
   let shown: HTMLTableRowElement[] = []
 
+  // an attribute set to what it holds is still a mutation, and the observer below would call this for ever
+  const set = (e: Element, name: string, value: string) => e.getAttribute(name) !== value && e.setAttribute(name, value)
   const marks = () => {
-    const found = order.filter((r) => email(r).includes(input.value.toLowerCase()))
-    const n = found.filter((r) => ticked(boxOf(r))).length
-    const nums = [n, found.length]
-    let i = 0
-    const next = words.replace(/\d+/g, (d) => String(nums[i++] ?? d))
+    const all = found()
+    const next = words.replace('{selected}', num(all.filter(ticked).length)).replace('{total}', num(all.length))
     const p = count.querySelector('p') ?? count
     if (p.textContent !== next) p.textContent = next
-    const on = shown.filter((r) => ticked(boxOf(r))).length
+    const on = shown.filter(ticked).length
     const state = on && on === shown.length ? 'true' : on ? 'mixed' : 'false'
-    // an attribute set to what it holds is still a mutation, and the observer below would call this for ever
-    const word = state === 'true' ? 'on' : 'off'
-    if (frame.getAttribute('data-s-all') !== word) frame.setAttribute('data-s-all', word)
-    frame.setAttribute('data-s-some', state === 'mixed' ? 'on' : 'off')
-    boxAll.setAttribute('aria-checked', state)
-    rows.forEach((r) => boxOf(r).setAttribute('aria-checked', String(ticked(boxOf(r)))))
+    set(frame, 'data-s-all', state === 'true' ? 'on' : 'off')
+    set(frame, 'data-s-some', state === 'mixed' ? 'on' : 'off')
+    set(boxAll, 'aria-checked', state)
+    rows.forEach((r, i) => set(boxes[i], 'aria-checked', String(ticked(r))))
+    for (const b of panel.querySelectorAll('button')) set(b, 'aria-checked', String(wrap.getAttribute(`data-s-c${b.id.slice(b.id.lastIndexOf('.') + 2)}`) === 'on'))
   }
   const draw = () => {
-    const found = order.filter((r) => email(r).includes(input.value.toLowerCase()))
-    page = Math.min(page, Math.max(0, Math.ceil(found.length / PAGE) - 1))
-    shown = found.slice(page * PAGE, (page + 1) * PAGE)
+    const all = found()
+    page = Math.min(page, Math.max(0, Math.ceil(all.length / PAGE) - 1))
+    shown = all.slice(page * PAGE, (page + 1) * PAGE)
     order.forEach((r) => {
       body.insertBefore(r, none)
       r.style.display = shown.includes(r) ? '' : 'none'
-      r.className = r === shown[shown.length - 1] ? end : mid
+      set(r, 'data-s-last', r === shown[shown.length - 1] ? 'on' : 'off')
     })
-    none.cells[0].style.display = found.length ? '' : 'table-cell'
-    for (const [id, off] of [['prev', page === 0], ['next', (page + 1) * PAGE >= found.length]] as const) {
+    if (none) none.cells[0].style.display = all.length ? '' : 'table-cell'
+    for (const [id, off] of [['prev', page === 0], ['next', (page + 1) * PAGE >= all.length]] as const) {
       const b = $<HTMLButtonElement>(id)
       b.disabled = off
       b.style.opacity = off ? '' : '1'
@@ -62,7 +64,15 @@ const mount: Mount = (el) => {
     marks()
   }
 
-  for (const b of [boxAll, ...rows.map(boxOf)]) b.setAttribute('role', 'checkbox')
+  for (const b of [boxAll, ...boxes]) b.setAttribute('role', 'checkbox')
+  panel.setAttribute('role', 'menu')
+  for (const b of panel.querySelectorAll('button')) b.setAttribute('role', 'menuitemcheckbox')
+  // a button is named once: the drawn icon's words become its own
+  for (const icon of el.querySelectorAll('button [role="img"]')) {
+    icon.closest('button')!.setAttribute('aria-label', icon.getAttribute('aria-label')!)
+    icon.removeAttribute('role')
+    icon.setAttribute('aria-hidden', 'true')
+  }
   el.addEventListener('input', () => ((page = 0), draw()))
   el.addEventListener('submit', (e) => e.preventDefault())
   el.addEventListener('click', (e) => {
@@ -71,13 +81,13 @@ const mount: Mount = (el) => {
     if (!b) {
       const c = (e.target as Element).closest('th,td')
       b = c && c.querySelector('button')
-      if (b && (b === boxAll || /\.box\d+$/.test(b.id))) b.click()
+      if (b && (b === boxAll || boxes.includes(b))) b.click()
       return
     }
     if (b === boxAll) {
       // read before the states script has stepped `all`: the rows decide
-      const on = !shown.every((r) => ticked(boxOf(r)))
-      shown.forEach((r) => ticked(boxOf(r)) !== on && boxOf(r).click())
+      const on = !shown.every(ticked)
+      shown.forEach((r) => ticked(r) !== on && boxes[rows.indexOf(r)].click())
     } else if (b.id.endsWith('.sort')) {
       asc = asc !== true
       order.sort((x, y) => email(x).localeCompare(email(y)) * (asc ? 1 : -1))
@@ -87,7 +97,7 @@ const mount: Mount = (el) => {
     else if (b.id.endsWith('.next')) (page++, draw())
   })
   const seen = new MutationObserver(marks)
-  seen.observe(frame, { attributes: true, attributeFilter: ['data-s-all', ...rows.map((_, i) => `data-s-s${i + 1}`)] })
+  seen.observe(el, { subtree: true, attributes: true, attributeFilter: ['data-s-sel', 'data-s-all', 'data-s-cstatus', 'data-s-cemail', 'data-s-camount'] })
   draw()
   return () => seen.disconnect()
 }
