@@ -176,7 +176,7 @@ export function calendarKit(style: StyleName): BlockDef {
     name: 'Calendar',
     category: 'content',
     guide:
-      'A month to choose a date in: one day, several or a range. It is the island shadcn-calendar, so it needs the kit listed in the site’s plugins; without script it shows the drawn month and cannot change or post. Set month blank to open on the current month; set name and put the block in a form to post the date (a range posts from/to). Weighs 9,000 to 11,000 bytes of css (a second calendar adds next to nothing).',
+      'A month to choose a date in: one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. Without script it cannot change or post. Blank month opens on the current one; a name inside a form posts the date (a range from/to). About 9–11 KB of css (a second calendar adds next to none). Its script is 8,937 of a page’s 12,073 B: another scripted component needs a raised limits.appScripts.',
     looks: LOOKS.map(([id, name, settings]) => ({ id, name, tree: calendarIsland(style, settings) })),
     settings: SETTINGS,
   }
