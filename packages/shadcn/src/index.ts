@@ -24,6 +24,7 @@ import { chartBlocks, chartSettingFns } from './blocks/chart.ts'
 import { chartAllows } from './blocks/chart-allows.ts'
 import { chartRtlMeasure } from './blocks/chart-rtl.ts'
 import { collapsible, collapsibleKit } from './blocks/collapsible.ts'
+import { combobox, comboboxKit } from './blocks/combobox.ts'
 import { command, commandKit } from './blocks/command.ts'
 import { dialog, dialogKit } from './blocks/dialog.ts'
 import { drawer, drawerKit } from './blocks/drawer.ts'
@@ -98,7 +99,7 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, command, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, combobox, command, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -118,6 +119,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.button': buttonKit(style).block,
         'shadcn.button-group': buttonGroupKit(style).block,
         'shadcn.card': cardKit(style),
+        'shadcn.combobox': comboboxKit(style),
         'shadcn.command': commandKit(style),
         'shadcn.drawer': drawerKit(style),
         'shadcn.sheet': sheetKit(style),
@@ -352,6 +354,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.sonner', 'action', 'trigger'),
       // command: the trigger of its dialog looks is shadcn's 36 px button
       ...allowParts('tap-target', 'shadcn.command', 'trigger'),
+      ...allowParts('tap-target', 'shadcn.combobox', 'trigger', 'clear'),
+      ...allowParts('overlap', 'shadcn.combobox', 'trigger', 'clear'),
       // popover, hover-card, tooltip and dropdown-menu (W2 n2): the demo triggers are 36 px outline buttons (shadcn's own size). Their panels are anchored popover layers, closed as inserted, so check does not read them.
       ...allowParts('tap-target', 'shadcn.popover', 'trigger'),
       ...allowParts('tap-target', 'shadcn.hover-card', 'trigger'),

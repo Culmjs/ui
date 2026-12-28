@@ -24,6 +24,7 @@ type Kit = [block: string, set?: Record<string, string | boolean>]
 const attachment: Kit = ['shadcn.attachment', { state: 'uploading' }]
 const KIT: Record<string, Kit> = {
   accordion: ['shadcn.accordion'],
+  combobox: ['shadcn.combobox'],
   alert: ['shadcn.alert'],
   'alert-dialog': ['shadcn.alert-dialog'],
   attachment,

@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 280,
-   "partial": 450,
-   "missing": 169,
+   "have": 286,
+   "partial": 458,
+   "missing": 155,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 161,
-    "partial": 374,
-    "missing": 117
+    "have": 167,
+    "partial": 381,
+    "missing": 104
    },
    "component": {
     "have": 24,
-    "partial": 31,
-    "missing": 11,
+    "partial": 32,
+    "missing": 10,
     "not-applicable": 1
    },
    "ai-element": {
@@ -5240,10 +5240,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.combobox exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name)",
    "style": "nova"
   },
   {
@@ -5265,11 +5265,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "none",
+   "note": "shadcn.combobox is an island: it posts no form value, and without script it chooses nothing",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "combobox-multiple",
@@ -5290,10 +5295,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.combobox exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name)",
    "style": "nova"
   },
   {
@@ -5315,11 +5320,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "clear",
+   "settings": "none",
+   "note": "shadcn.combobox is an island: it posts no form value, and without script it chooses nothing",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "combobox-groups",
@@ -5340,10 +5350,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.combobox exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name)",
    "style": "nova"
   },
   {
@@ -5365,10 +5375,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: item",
+   "note": "a composition of shadcn.combobox, shadcn.item, shadcn.item-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -5390,11 +5400,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "invalid",
+   "settings": "none",
+   "note": "shadcn.combobox is an island: it posts no form value, and without script it chooses nothing",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "combobox-disabled",
@@ -5415,11 +5430,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "disabled",
+   "settings": "none",
+   "note": "shadcn.combobox is an island: it posts no form value, and without script it chooses nothing",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "combobox-auto-highlight",
@@ -5438,11 +5458,16 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the radix and base pages, not on aria.",
-   "style": "nova"
+   "status": "have",
+   "look": "auto-highlight",
+   "settings": "none",
+   "note": "shadcn.combobox is an island: it posts no form value, and without script it chooses nothing",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "combobox-popup",
@@ -5461,11 +5486,16 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the radix and base pages, not on aria.",
-   "style": "nova"
+   "status": "have",
+   "look": "popup",
+   "settings": "none",
+   "note": "shadcn.combobox is an island: it posts no form value, and without script it chooses nothing",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "combobox-input-group",
@@ -5486,10 +5516,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: input-group",
+   "note": "a composition of shadcn.combobox, shadcn.input-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -5511,10 +5541,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -5532,10 +5562,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.combobox; 6 of 12 previews drawn today; its first preview, combobox-demo, is built in part",
    "style": "nova"
   },
   {
@@ -16912,10 +16942,10 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the combobox example combobox-demo, which this page also shows. no block; kit inventory tier: island",
+   "note": "This is the combobox example combobox-demo, which this page also shows. shadcn.combobox exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name)",
    "style": "new-york"
   },
   {

@@ -2055,6 +2055,24 @@ PAGES.command = {
   },
 }
 
+// ---------- combobox (the closed control of the popup demo: an outline Button and a chevron) ----------
+PAGES.combobox = {
+  note: `The closed combobox as a button. New York: combobox-demo.tsx (outline, w-[200px] justify-between, ChevronsUpDown at half opacity). Nova and Rhea: combobox-example.tsx's popup trigger (outline, w-64 justify-between font-normal, the muted ChevronDown of ComboboxTrigger). Children of the column: 1 the button.`,
+  source: 'button',
+  page: (of, head, style) => {
+    const ny = style === 'new-york'
+    const b = of('button')
+    const chevron = ny ? '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>' : '<path d="m6 9 6 6 6-6"/>'
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <button type="button" role="combobox" aria-expanded="false" data-slot="combobox-trigger" class="${b.merge(b.variant('outline', 'default'), ny ? 'w-[200px] justify-between' : 'w-64 justify-between font-normal')}">Select framework...<svg ${LUCIDE} class="${ny ? 'opacity-50' : 'text-muted-foreground size-4'}" aria-hidden="true">${chevron}</svg></button>
+  </div>
+</main>
+`
+  },
+}
+
 async function main() {
   const args = process.argv.slice(2)
   if (args[0] === '--motion') {
