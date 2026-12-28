@@ -1,5 +1,5 @@
 import type { BlockDef, Node } from '@culmjs/core'
-import { c } from '../palette.ts'
+import { alpha, c, TRANSPARENT } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
 
 // shadcn.scroll-area: scroll-area.tsx at c666d3cf with the docs' demos (scroll-area-demo, scroll-area-horizontal-demo): `h-72 w-48 rounded-md border` over 50 tags, `w-96 rounded-md border whitespace-nowrap` over three 300 x 400 pictures.
@@ -10,43 +10,64 @@ const TAGS = Array.from({ length: 50 }, (_, i) => `v1.2.0-beta.${50 - i}`)
 const ARTISTS = ['Ornella Binni', 'Tom Byrom', 'Vladimir Malyavko']
 const text = (id: string, name: string, level: string, words: string, base: Record<string, unknown>, dir?: 'rtl'): Node => ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }], ...(dir ? { dir } : {}) }, style: { base: base as never } })
 
+/** shadcn's `focus-visible:ring-[3px] ring-ring/50` (its `outline-1` has no line style, so it draws nothing): core takes a focus layer on a link alone, so the module lays it on the box from a node that holds it. */
+const RING = [{ x: 0, y: 0, blur: 0, spread: 3, color: alpha('ring', 0.5) }]
+
 /**
- * The viewport with its border, and over it shadcn's track and thumb, which the island `shadcn-scrollbar` sizes and moves; without script they
- * are not drawn and the browser's thin bar is. Core takes a focus layer on a link alone, so a tabbed-to box shows the browser's outline (gap scroll-area-focus).
+ * The box that scrolls, and beside it shadcn's two tracks, each an island `shadcn-scrollbar` that sizes and moves its thumb; so the content is
+ * core's own and may hold any block. Without script no bar is drawn (`scrollbar: none` here, so that nothing moves when the module starts).
  */
-const area = (style: StyleName, width: number, height: number | undefined, axis: 'scroll-x' | 'scroll-y', child: Node, rtl = false): Node => {
-  const x = axis === 'scroll-x'
-  // the track is 10 px inside the border, the thumb 7 px of it: 1 px of padding and, toward the content, 1 px of clear border
-  const track = x ? { left: px(1), right: px(1), bottom: px(1) } : { top: px(1), bottom: px(1), left: px(1), ...(rtl ? {} : { right: px(1) }) }
-  // `place: end` is `margin-inline-start: auto`: the right on a left-to-right site, the left on a right-to-left one. The rtl look is at the left on both.
-  const end = x || rtl ? {} : { place: 'end' }
-  const bar: Node = {
-    id: 'bar',
-    kind: 'box',
-    name: 'Scrollbar',
-    slot: {},
-    style: { base: { hidden: true, position: 'absolute', inset: track, ...(x ? { height: px(10) } : { width: px(10) }), ...end, ...(style === 'new-york' ? { opacity: 0 } : {}) } as never },
-    children: [
-      { id: 'thumb', kind: 'box', name: 'Thumb', slot: {}, style: { base: { position: 'absolute', inset: x ? { left: px(1), bottom: px(1) } : { top: px(1), left: px(1), ...(rtl ? {} : { right: px(1) }) }, ...end, ...(x ? { height: px(7), width: px(18) } : { width: px(7), height: px(18) }), radius: 999, bg: c('border') } as never }, children: [] } as Node,
-    ],
+const area = (style: StyleName, width: number, height: number | undefined, axis: 'scroll-x' | 'scroll-y', children: Node[], rtl = false): Node => {
+  // a track is 10 px, inside the box's border; the thumb 7 px of it: 1 px of padding and, toward the content, 1 px of clear border
+  const bar = (x: boolean): Node => {
+    // `place: end` is `margin-inline-start: auto`: the right on a left-to-right site, the left on a right-to-left one. The rtl look is at the left on both.
+    const side = x || rtl ? { left: px(0), ...(x ? { right: px(0) } : {}) } : { left: px(0), right: px(0) }
+    const off = x || rtl ? { left: px(1), ...(x ? { right: px(1) } : {}) } : { left: px(1), right: px(1) }
+    const end = x || rtl ? {} : { place: 'end' }
+    const thumb: Node = {
+      id: x ? 'thumbx' : 'thumby',
+      kind: 'box',
+      name: 'Thumb',
+      slot: {},
+      // the clear border is what forced colours paint
+      style: { base: { position: 'absolute', inset: x ? { left: px(1), bottom: px(1) } : { top: px(1), ...off }, ...end, ...(x ? { height: px(7), width: px(18) } : { width: px(7), height: px(18) }), radius: 999, bg: c('border'), border: { width: 1, color: TRANSPARENT } } as never },
+      children: [],
+    } as Node
+    const ring: Node = { id: 'ring', kind: 'box', name: 'Focus ring', slot: {}, style: { base: { hidden: true, shadow: RING } as never }, children: [] } as Node
+    return {
+      id: x ? 'barx' : 'bary',
+      kind: 'island',
+      name: x ? 'Horizontal scrollbar' : 'Vertical scrollbar',
+      slot: {},
+      props: { island: 'shadcn-scrollbar' },
+      style: {
+        base: {
+          hidden: true, position: 'absolute', inset: x ? { ...side, bottom: px(0) } : { top: px(0), bottom: px(0), ...side }, ...end,
+          ...(x ? { height: px(10) } : { width: px(10) }), ...(style === 'new-york' ? { opacity: 0 } : {}),
+        } as never,
+      },
+      children: x ? [thumb] : [thumb, ring],
+    } as Node
   }
   const view: Node = {
     id: 'view',
     kind: 'column',
     name: 'Viewport',
     slot: {},
+    props: { as: 'section', labelledBy: 'title' },
     style: {
-      base: { width: 'fill', ...(height ? { height: px(height) } : {}), radius: 8, border: { width: 1, color: c('border') }, overflow: axis, scrollbar: 'thin', transition: { what: 'all', ms: 150, ease: 'smooth' } },
+      base: { width: 'fill', height: 'fill', radius: 8, overflow: axis, scrollbar: 'none', transition: { what: 'all', ms: 150, ease: 'smooth' } },
     } as never,
-    children: [child],
+    children,
   }
   return {
     id: 'root',
     kind: 'column',
     name: 'Scroll area',
     slot: {},
-    style: { base: { position: 'relative', width: px(width), maxWidth: 'fill' } as never },
-    children: [{ id: 'island', kind: 'island', name: 'Scroll script', slot: {}, props: { island: 'shadcn-scrollbar' }, children: [view, bar] } as Node],
+    // the border is the box's, as shadcn's: the viewport and its ring stand inside it
+    style: { base: { position: 'relative', width: px(width), maxWidth: 'fill', ...(height ? { height: px(height) } : {}), radius: 8, border: { width: 1, color: c('border') }, gap: 0 } as never },
+    children: [view, bar(false), bar(true)],
   }
 }
 
@@ -90,16 +111,16 @@ export function scrollAreaKit(style: StyleName): BlockDef {
     version: 1,
     name: 'Scroll area',
     category: 'content',
-    guide: "shadcn's Scroll Area: a bordered box that scrolls, with shadcn's thumb (script; without it the browser's thin bar). Looks: vertical (192 x 288, 50 lines), rtl (right to left: the bar at the left) and horizontal (384 wide, three pictures). Settings: width and height (vertical), src1 to src3 (horizontal). Edit the lines, pictures and captions as nodes.",
+    guide: "shadcn's Scroll Area: a bordered box that scrolls, with shadcn's thumb (script). Without script no scrollbar is drawn: the box still scrolls by wheel, touch and keys, but does not pass the wheel on to the page at its end. Looks: vertical (192 x 288), rtl (the bar at the left), horizontal (three pictures). Settings: width, height, src1 to src3. Put anything into the Viewport.",
     looks: [
-      { id: 'vertical', name: 'Vertical', tree: area(style, 192, 288, 'scroll-y', tags()) },
+      { id: 'vertical', name: 'Vertical', tree: area(style, 192, 288, 'scroll-y', [tags()]) },
       // scroll-area-rtl.tsx: its words read from the right and the bar is at the left, on a site of either direction
-      { id: 'rtl', name: 'Right to left', tree: area(style, 192, 288, 'scroll-y', tags('العلامات', 'rtl'), true) },
-      { id: 'horizontal', name: 'Horizontal', tree: area(style, 384, undefined, 'scroll-x', works()) },
+      { id: 'rtl', name: 'Right to left', tree: area(style, 192, 288, 'scroll-y', [tags('العلامات', 'rtl')], true) },
+      { id: 'horizontal', name: 'Horizontal', tree: area(style, 384, undefined, 'scroll-x', [text('title', 'Title', 'p', 'Works', { hidden: true, margin: 0 }), works()]) },
     ],
     settings: [
       { key: 'width', label: 'Width', type: 'number', min: 120, max: 1200, actions: [{ do: 'set', path: '$root.style.base.width', as: { unit: 'px' } }] },
-      { key: 'height', label: 'Height', type: 'number', min: 80, max: 800, actions: [{ do: 'set', path: 'view.style.base.height', as: { unit: 'px' } }] },
+      { key: 'height', label: 'Height', type: 'number', min: 80, max: 800, actions: [{ do: 'set', path: '$root.style.base.height', as: { unit: 'px' } }] },
       ...[0, 1, 2].map((i) => ({ key: `src${i + 1}`, label: `Picture ${i + 1} address`, type: 'text' as const, actions: [{ do: 'set' as const, path: `img${i}.props.src`, unsetWhenEmpty: true }] })),
     ],
   }

@@ -6,17 +6,20 @@ import type { Page } from '@culmjs/ui-base'
 import type { Node } from '@culmjs/core'
 
 // shadcn.scroll-area in a real Chrome, its island running: the thumb's size and place (measured on shadcn's page: 42 px at the top of the 50 tags), a drag, a press on the track, the keys, and no script.
-const view = '[id$="b1.view"]'
-const bar = '[id$="b1.bar"]'
-const thumb = '[id$="b1.thumb"]'
+const view = 'section[aria-labelledby$="b1.title"]'
+const bar = '[data-i]:has([id$="b1.thumby"])'
+const barx = '[data-i]:has([id$="b1.thumbx"])'
+const thumb = '[id$="b1.thumby"]'
+const thumbx = '[id$="b1.thumbx"]'
+const $ = (s: string) => `document.querySelector(${JSON.stringify(s)})`
 const area = (look = 'vertical') => [{ block: 'shadcn.scroll-area', look, id: 'b1' }]
 const run = (style: StyleName, look: string, f: (page: Page) => Promise<void>, o: { script?: boolean; rtl?: boolean; edit?: (root: Node) => void } = {}) =>
   withBlocks(style, [{ ...area(look)[0]!, ...(o.edit ? { edit: o.edit } : {}) }], { align: 'start', rtl: o.rtl ?? false, ...(o.script === false ? {} : { html: mounted('scrollbar') }) }, f)
 /** where the content stands: the box and its first and last line */
-const places = async (page: Page) => [await rect(page, view), await rect(page, `${view} [id$=".title"]`), await rect(page, `${view} [id$=".t3"]`)]
-const num = (page: Page, expr: string) => page.eval<number>(`document.querySelector('${view}').${expr}`)
+const places = async (page: Page) => [await rect(page, view), await rect(page, `${view} [id$=".title"]`), await rect(page, `${view} p:nth-of-type(3)`)]
+const num = (page: Page, expr: string) => page.eval<number>(`${$(view)}.${expr}`)
 /** how far the thumb is from the track's two ends */
-const ends = async (page: Page, x = false) => { const b = await rect(page, bar), t = await rect(page, thumb); return x ? [t.x - b.x, b.r - t.r, t.w] : [t.y - b.y, b.b - t.b, t.h] }
+const ends = async (page: Page, x = false) => { const b = await rect(page, x ? barx : bar), t = await rect(page, x ? thumbx : thumb); return x ? [t.x - b.x, b.r - t.r, t.w] : [t.y - b.y, b.b - t.b, t.h] }
 const near = (got: number, want: number) => assert.ok(Math.abs(got - want) < 1, `${got} is not ${want}`)
 /** a mouse drag, held until the end */
 const drag = async (page: Page, x: number, y: number, dx: number, dy: number) => {
@@ -26,7 +29,7 @@ const drag = async (page: Page, x: number, y: number, dx: number, dy: number) =>
   await at('mouseReleased', x + dx, y + dy)
   await wait(100)
 }
-const shown = (page: Page) => page.eval<string>(`getComputedStyle(document.querySelector('${bar}')).opacity`)
+const shown = (page: Page) => page.eval<string>(`getComputedStyle(${$(bar)}).opacity`)
 
 for (const style of STYLES as readonly StyleName[]) {
   test(`${style}: the thumb is as long as the part in view, follows the scroll, drags and pages`, { timeout: 120_000 }, async () => {
@@ -34,12 +37,11 @@ for (const style of STYLES as readonly StyleName[]) {
       const client = await num(page, 'clientHeight'), scroll = await num(page, 'scrollHeight')
       let [top, , size] = await ends(page)
       near(top!, 1)
-      assert.equal(await page.eval(`document.querySelector('${view}').style.scrollbarWidth`), 'none')
       near(size!, (284 * client) / scroll)
-      await page.eval(`document.querySelector('${view}').scrollTop = 1e6`)
+      await page.eval(`${$(view)}.scrollTop = 1e6`)
       await wait(100)
       near((await ends(page))[1]!, 1)
-      await page.eval(`document.querySelector('${view}').scrollTop = 0`)
+      await page.eval(`${$(view)}.scrollTop = 0`)
       await wait(100)
       const t = await rect(page, thumb)
       await page.hover(t.x + 3, t.y + 10)
@@ -56,12 +58,12 @@ for (const style of STYLES as readonly StyleName[]) {
 
   test(`${style}: the horizontal thumb drags, and the arrow keys still scroll the box`, { timeout: 120_000 }, async () => {
     await run(style, 'horizontal', async (page) => {
-      const t = await rect(page, thumb)
+      const t = await rect(page, thumbx)
       await page.hover(t.x + 10, t.y + 3)
       await drag(page, t.x + 10, t.y + 3, 1000, 0)
-      near(await num(page, 'scrollLeft'), await num(page, 'scrollWidth - document.querySelector(\'' + view + '\').clientWidth'))
+      near(await num(page, 'scrollLeft'), await num(page, `scrollWidth - ${$(view)}.clientWidth`))
       near((await ends(page, true))[1]!, 1)
-      await page.eval(`document.querySelector('${view}').scrollLeft = 0`)
+      await page.eval(`${$(view)}.scrollLeft = 0`)
       await page.focusVisible(view)
       await press(page, 'ArrowRight')
       await until(async () => (await num(page, 'scrollLeft')) > 0, 'the arrow scrolls')
@@ -73,11 +75,11 @@ for (const style of STYLES as readonly StyleName[]) {
     test(`${style}: the ${look} look on a ${rtl ? 'right-to-left' : 'left-to-right'} site has its thumb at the ${side}`, { timeout: 120_000 }, async () => {
       await run(style, look, async (page) => {
         const v = await rect(page, view), t = await rect(page, thumb), title = await rect(page, `${view} [id$=".title"]`)
-        near(side === 'left' ? t.x - v.x : v.r - t.r, 2)
+        near(side === 'left' ? t.x - v.x : v.r - t.r, 1)
         near(t.w, 7)
         // the words start at the right wherever they read from the right
         const right = look === 'rtl' || rtl
-        near(await page.eval<number>(`(() => { const e = document.querySelector('${view} [id$=".title"]'), r = document.createRange(); r.selectNodeContents(e); const w = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return ${right} ? b.right - w.right : w.left - b.left })()`), 0)
+        near(await page.eval<number>(`(() => { const e = ${$(`${view} [id$=".title"]`)}, r = document.createRange(); r.selectNodeContents(e); const w = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return ${right} ? b.right - w.right : w.left - b.left })()`), 0)
         assert.ok(title.w > 0)
       }, { rtl })
     })
@@ -85,7 +87,7 @@ for (const style of STYLES as readonly StyleName[]) {
   test(`${style}: on a right-to-left site the horizontal thumb starts at the right and drags leftwards`, { timeout: 120_000 }, async () => {
     await run(style, 'horizontal', async (page) => {
       near((await ends(page, true))[1]!, 1)
-      const t = await rect(page, thumb)
+      const t = await rect(page, thumbx)
       await page.hover(t.x + 10, t.y + 3)
       await drag(page, t.x + 10, t.y + 3, -50, 0)
       assert.ok((await num(page, 'scrollLeft')) < 0, 'scrolled towards the left')
@@ -101,16 +103,19 @@ for (const style of STYLES as readonly StyleName[]) {
 
   test(`${style}: with a site's own few lines there is nothing to scroll and no track`, { timeout: 120_000 }, async () => {
     await run(style, 'vertical', async (page) => {
-      assert.equal(await page.eval(`getComputedStyle(document.querySelector('${bar}')).display`), 'none')
-    }, { edit: (root) => { const list = root.children![0]!.children![0]!.children![0]!; list.children = list.children!.slice(0, 5) } })
+      assert.equal(await page.eval(`getComputedStyle(${$(bar)}).display`), 'none')
+    }, { edit: (root) => { const list = root.children![0]!.children![0]!; list.children = list.children!.slice(0, 5) } })
   })
 
-  test(`${style}: without script no track is drawn and the script's hiding of the browser's bar is not there`, { timeout: 120_000 }, async () => {
+  test(`${style}: without script no bar is drawn, and Tab reaches the box, which has a name and scrolls by key`, { timeout: 120_000 }, async () => {
     await run(style, 'vertical', async (page) => {
-      assert.deepEqual(await page.eval(`[getComputedStyle(document.querySelector('${bar}')).display, document.querySelector('${view}').style.scrollbarWidth]`), ['none', ''])
+      assert.deepEqual(await page.eval(`[getComputedStyle(${$(bar)}).display, getComputedStyle(${$(view)}).scrollbarWidth, ${$(view)}.offsetWidth - ${$(view)}.clientWidth]`), ['none', 'none', 0])
+      await press(page, 'Tab')
+      assert.equal(await page.eval(`document.activeElement === ${$(view)} && document.getElementById(document.activeElement.getAttribute('aria-labelledby')).textContent`), 'Tags')
+      await press(page, 'ArrowDown')
+      await until(async () => (await num(page, 'scrollTop')) > 0, 'the arrow scrolls')
     }, { script: false })
   })
-
   test(`${style}: ${style === 'new-york' ? 'the thumb shows under the pointer and goes 600 ms after it leaves' : 'the thumb is always shown'}`, { timeout: 120_000 }, async () => {
     await run(style, 'vertical', async (page) => {
       if (style !== 'new-york') return assert.equal(await shown(page), '1')

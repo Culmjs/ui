@@ -15,5 +15,5 @@ export const island = (name: string, bytes: number, rest: Pick<IslandDef, 'size'
 
 /** One line per module. */
 export const ISLANDS: IslandDef[] = [
-  island('scrollbar', 1689, { size: { h: 1 }, guide: "shadcn.scroll-area's thumb." }),
+  island('scrollbar', 2652, { size: { h: 1 }, guide: "shadcn.scroll-area's thumb." }),
 ]
