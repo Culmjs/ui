@@ -272,12 +272,12 @@ export const PREVIEWS = {
   'toggle-group-font-weight-selector': partial('shadcn.toggle-group', "four 64 px squares in a Field, each holding two lines (Aa in its own weight at 24 px, and the weight's name at 12 px), a label above and a description with code below: the kit's weights look has three outline large items, two apart, each in its own weight with the words Aa; a button holds one line in one size, so the two lines, the 64 px square and the Field are not drawn (gap toggle-group-font-weight-selector)"),
 
   // combobox
-  'combobox-basic': have('shadcn.combobox', 'default', 'none', 'shadcn.combobox is an island: it posts no form value, and without script it chooses nothing'),
-  'combobox-popup': have('shadcn.combobox', 'popup', 'none', 'shadcn.combobox is an island: it posts no form value, and without script it chooses nothing'),
-  'combobox-clear': have('shadcn.combobox', 'clear', 'none', 'shadcn.combobox is an island: it posts no form value, and without script it chooses nothing'),
-  'combobox-auto-highlight': have('shadcn.combobox', 'auto-highlight', 'none', 'shadcn.combobox is an island: it posts no form value, and without script it chooses nothing'),
-  'combobox-disabled': have('shadcn.combobox', 'disabled', 'none', 'shadcn.combobox is an island: it posts no form value, and without script it chooses nothing'),
-  'combobox-invalid': have('shadcn.combobox', 'invalid', 'none', 'shadcn.combobox is an island: it posts no form value, and without script it chooses nothing'),
+  'combobox-basic': have('shadcn.combobox', 'default', 'none', 'shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look'),
+  'combobox-popup': have('shadcn.combobox', 'popup', 'none', 'shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look'),
+  'combobox-clear': have('shadcn.combobox', 'clear', 'none', 'shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look'),
+  'combobox-auto-highlight': have('shadcn.combobox', 'auto-highlight', 'none', 'shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look'),
+  'combobox-disabled': have('shadcn.combobox', 'disabled', 'none', 'shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look'),
+  'combobox-invalid': have('shadcn.combobox', 'invalid', 'none', 'shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look'),
   // command
   'command-demo': have('shadcn.command', 'default', 'none', 'shadcn.command is an island: without the script the list is whole and cannot be searched'),
   'command-basic': have('shadcn.command', 'basic', 'none', 'shadcn.command is an island: without the script the list is whole and cannot be searched'),

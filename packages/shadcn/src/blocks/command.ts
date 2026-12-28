@@ -32,8 +32,8 @@ export function commandKit(style: StyleName): BlockDef {
   const { styleOf } = buttonKit(style)
   const dialog = dialogParts(style)
 
-  const text = (id: string, name: string, words: string, base: Decl, level = 'p', when?: Decl): Node =>
-    ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base: { margin: 0, ...base }, ...(when ? { when: [{ state: 'cmd', is: 'on', decl: when }] } : {}) } }) as never
+  const text = (id: string, name: string, words: string, base: Decl, level = 'p', when?: Decl, is = 'on'): Node =>
+    ({ id, kind: 'text', name, slot: {}, props: { level, runs: [{ text: words }] }, style: { base: { margin: 0, ...base }, ...(when ? { when: [{ state: 'cmd', is, decl: when }] } : {}) } }) as never
 
   const icon = (id: string, name: LucideName, size: number, color: Color | 'currentColor', extra: Decl = {}): Node =>
     ({ id, kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG[name]), view: [24, 24] }, fill: 'none', stroke: { color, width: 2 } }, style: { base: { width: px(size), height: px(size), minWidth: px(size), ...extra } } }) as never
@@ -57,7 +57,8 @@ export function commandKit(style: StyleName): BlockDef {
     return { id: 'wrap', kind: 'box', name: 'Search', slot: {}, style: { base: { padding: v.input === 'row' ? 0 : [4, 4, 0, 4] } }, children: [row] }
   }
 
-  const item = (id: string, it: Item, inDialog: boolean): Node => {
+  // `first` is drawn active, as cmdk marks it on mount; the module marks it 'no' when another is
+  const item = (id: string, it: Item, inDialog: boolean, first: boolean): Node => {
     const d = v.dialog
     const py = inDialog ? d.itemPy : v.item.py
     const on = { bg: c(v.selected.bg), color: c(v.selected.fg) }
@@ -68,14 +69,14 @@ export function commandKit(style: StyleName): BlockDef {
       slot: {},
       ...(it.disabled ? { props: { disabled: true } } : {}),
       style: {
-        base: { align: 'center', gap: 8, padding: [py, 8, py, 8], radius: inDialog ? v.item.dialogRadius : v.item.radius, cursor: 'default', ...(v.item.minH && py === 6 ? { minHeight: px(v.item.minH) } : {}), ...(it.disabled ? { opacity: 0.5 } : {}) },
+        base: { align: 'center', gap: 8, padding: [py, 8, py, 8], radius: inDialog ? v.item.dialogRadius : v.item.radius, cursor: 'default', ...(v.item.minH && py === 6 ? { minHeight: px(v.item.minH) } : {}), ...(it.disabled ? { opacity: 0.5 } : {}), ...(first ? on : {}) },
         phone: { direction: 'row' },
-        when: [{ state: 'cmd', is: 'on', decl: on }],
+        when: [{ state: 'cmd', is: 'on', decl: on }, ...(first ? [{ state: 'cmd', is: 'no', decl: { bg: '#00000000', color: c('popover-foreground') } }] : [])],
       } as never,
       children: [
         ...(it.icon ? [icon(`${id}c`, it.icon, inDialog ? d.icon : 16, v.iconMuted ? c('muted-foreground') : 'currentColor')] : []),
         text(`${id}t`, 'Label', it.text, { size: 14, lineHeight: 20 / 14, width: 'fill' }),
-        ...(it.keys ? [text(`${id}k`, 'Shortcut', it.keys, { size: 12, lineHeight: 16 / 12, letterSpacing: 0.1, nowrap: true, minWidth: 'fit', color: c('muted-foreground') }, 'span', v.selected.shortcut ? { color: c('foreground') } : undefined)] : []),
+        ...(it.keys ? [text(`${id}k`, 'Shortcut', it.keys, { size: 12, lineHeight: 16 / 12, letterSpacing: 0.1, nowrap: true, minWidth: 'fit', color: c(first && v.selected.shortcut ? 'foreground' : 'muted-foreground') }, 'span', v.selected.shortcut ? { color: c(first ? 'muted-foreground' : 'foreground') } : undefined, first ? 'no' : 'on')] : []),
       ],
     }
   }
@@ -91,13 +92,13 @@ export function commandKit(style: StyleName): BlockDef {
         name: g.heading,
         slot: {},
         style: { base: { padding: inDialog && v.dialog.close ? [n ? 0 : 4, 8, 4, 8] : [4, 4, 4, 4] } },
-        children: [text(`g${n + 1}h`, 'Heading', g.heading, { size: 12, lineHeight: 16 / 12, weight: 500, padding: [6, 8, 6, 8], color: c('muted-foreground') }), ...g.items.map((it, i) => item(`g${n + 1}i${i + 1}`, it, inDialog))],
+        children: [text(`g${n + 1}h`, 'Heading', g.heading, { size: 12, lineHeight: 16 / 12, weight: 500, padding: [6, 8, 6, 8], color: c('muted-foreground') }), ...g.items.map((it, i) => item(`g${n + 1}i${i + 1}`, it, inDialog, !n && !i))],
       })
     })
     return [search(inDialog), { id: 'list', kind: 'column', name: 'List', slot: {}, style: { base: { maxHeight: px(v.list), overflow: 'scroll-y', color: c('popover-foreground') } }, children: list }]
   }
 
-  const state = [{ name: 'cmd', values: ['off', 'on'], initial: 'off' }]
+  const state = [{ name: 'cmd', values: ['off', 'on', 'no'], initial: 'off' }]
   const island = (children: Node[], base: Decl, settings?: Record<string, unknown>, extra: Decl = {}): Node =>
     ({ id: 'root', kind: 'island', name: 'Command', slot: {}, props: { island: 'shadcn-command', ...(settings ? { settings } : {}) }, state, style: { base, ...extra }, children }) as never
 
@@ -110,6 +111,12 @@ export function commandKit(style: StyleName): BlockDef {
     return island(command(groups, false), { width: 'fill', maxWidth: px(v.width), overflow: 'clip', radius: v.radius, padding: v.pad, bg: c('popover'), ...edge }, undefined, ring?.dark ? { dark: { shadow: ringShadow(ring.dark) } } : {})
   }
 
+  // a button in a form posts it unless it says it is a button
+  const closeX = (): Node => {
+    const x = dialog.closeX()
+    return { ...x, props: { ...x.props, type: 'button' } } as Node
+  }
+
   const inDialog = (trigger: Node, groups: Group[], hotkey?: string): Node => {
     const d = v.dialog
     const panel = dialog.layer('Command palette', [
@@ -117,16 +124,16 @@ export function commandKit(style: StyleName): BlockDef {
       text('title', 'Title', 'Command Palette', { position: 'absolute', width: px(1), height: px(1), overflow: 'clip', opacity: 0, size: 14 }, 'h2'),
       ...command(groups, true),
       // Nova's and Rhea's CommandDialog shows no close button (Escape and a click outside close it)
-      ...(d.close ? [dialog.closeX()] : []),
+      ...(d.close ? [closeX()] : []),
     ], 'any', d.width)
     panel.style!.base = { ...panel.style!.base, padding: v.pad, gap: 0, radius: d.radius, bg: c('popover'), color: c('popover-foreground'), overflow: 'clip' } as never
     panel.slot = {}
     return island([trigger, panel], { width: 'fit' }, hotkey ? { hotkey } : undefined)
   }
 
-  const open: Node = { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Open Menu', command: 'show-modal', opens: 'panel' }, style: styleOf('outline') }
+  const open: Node = { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Open Menu', command: 'show-modal', opens: 'panel', type: 'button' }, style: styleOf('outline') }
   // the New York dialog demo's "Press ⌘J", as a button too: with no keyboard, or no script, there must be a way in
-  const hint: Node = { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Press ⌘J', command: 'show-modal', opens: 'panel' }, style: styleOf('ghost') }
+  const hint: Node = { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Press ⌘J', command: 'show-modal', opens: 'panel', type: 'button' }, style: styleOf('ghost') }
 
   const words = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
   const look = (id: string, name: string, tree: Node) => ({ id, name, tree })

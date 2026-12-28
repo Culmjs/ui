@@ -5268,7 +5268,7 @@
    "status": "have",
    "look": "default",
    "settings": "none",
-   "note": "shadcn.combobox is an island: it posts no form value, and without script it chooses nothing",
+   "note": "shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -5323,7 +5323,7 @@
    "status": "have",
    "look": "clear",
    "settings": "none",
-   "note": "shadcn.combobox is an island: it posts no form value, and without script it chooses nothing",
+   "note": "shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -5403,7 +5403,7 @@
    "status": "have",
    "look": "invalid",
    "settings": "none",
-   "note": "shadcn.combobox is an island: it posts no form value, and without script it chooses nothing",
+   "note": "shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -5433,7 +5433,7 @@
    "status": "have",
    "look": "disabled",
    "settings": "none",
-   "note": "shadcn.combobox is an island: it posts no form value, and without script it chooses nothing",
+   "note": "shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -5461,7 +5461,7 @@
    "status": "have",
    "look": "auto-highlight",
    "settings": "none",
-   "note": "shadcn.combobox is an island: it posts no form value, and without script it chooses nothing",
+   "note": "shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -5489,7 +5489,7 @@
    "status": "have",
    "look": "popup",
    "settings": "none",
-   "note": "shadcn.combobox is an island: it posts no form value, and without script it chooses nothing",
+   "note": "shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look",
    "style": "nova",
    "builtIn": [
     "nova",

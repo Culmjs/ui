@@ -1,29 +1,36 @@
-// shadcn.combobox posts no form value: core refuses both ways of putting one in a form. This fails when core allows either, and then the block gets its form value.
+// shadcn.combobox posts through a native select. That rests on core checking a form's and an island's DIRECT children only: the shape
+// form > column > island > column > field. This fails when a core release refuses it, or allows the straight one (then the two columns can go).
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { compilePage, createRegistry, emptySite, insertBlock, type Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 
-test('gap combobox-form-value: core refuses an island in a form, and a field in an island', () => {
-  const registry = createRegistry()
-  registry.use(ui)
-  const block = (name: string, look: string, id: string) => {
-    const r = insertBlock(registry, `shadcn.${name}`, look, id)
-    assert.ok(r.ok)
-    return r.root
-  }
-  const refused = (node: Node) => {
-    const site = emptySite('A', ui.looks![0])
-    site.pages[0].root.children = [node]
-    const p = compilePage(site, 'home', { registry })
-    return p.ok ? [] : p.problems.map((x) => x.message)
-  }
+const registry = createRegistry()
+registry.use(ui)
+const block = (name: string, look: string, id: string) => {
+  const r = insertBlock(registry, `shadcn.${name}`, look, id)
+  assert.ok(r.ok)
+  return r.root
+}
+const compiled = (node: Node) => {
+  const site = emptySite('A', ui.looks![0])
+  site.pages[0].root.children = [node]
+  return compilePage(site, 'home', { registry })
+}
+const inForm = (child: Node) => {
   const form = block('form', 'signup', 'f1')
-  form.children!.unshift(block('combobox', 'default', 'x1'))
-  assert.ok(refused(form).some((m) => m.startsWith('A form cannot hold')), 'an island in a form')
-  const island = block('combobox', 'default', 'x2')
-  island.children!.push(block('native-select', 'default', 's1'))
-  const inForm = block('form', 'signup', 'f2')
-  inForm.children = [island]
-  assert.ok(refused(inForm).some((m) => m.startsWith('A field cannot go inside')), 'a field in an island')
+  form.children = [child]
+  return compiled(form)
+}
+
+test('shadcn.combobox form look: core takes the select inside the form', () => {
+  const p = inForm(block('combobox', 'form', 'x1'))
+  assert.ok(p.ok, p.ok ? '' : JSON.stringify(p.problems))
+  assert.match(p.html, /<form[\s\S]*<select[^>]*name="subject"[\s\S]*<\/form>/)
+})
+
+test('core still refuses the straight shape, which is why the block has its two columns', () => {
+  const island = block('combobox', 'form', 'x2').children![0]
+  const p = inForm(island)
+  assert.equal(p.ok, false, 'an island may sit in a form now: drop the outer column')
 })

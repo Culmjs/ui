@@ -299,7 +299,7 @@ A module of the kit, for a block core cannot make work without a script.
 
 1. `src/islands/<name>.ts` default-exports a `Mount` (`islands/types.ts`). Shared code goes in `src/islands/lib/`; it is bundled into each module that imports it (the page's policy lets a module import no other).
 2. `node --import tsx scripts/gen-islands.mts` (from the repo root) writes `islands/generated.ts` and prints the bytes.
-3. One line in `ISLANDS` (`islands/index.ts`): `island('<name>', <bytes>, { size: { h: 0 } })`. Every change of the module re-pins the bytes (`__tests__/islands.spec.ts`).
+3. One line in `ISLANDS` (`islands/index.ts`): `island('<name>', <bytes>, { size: { h: 36 } })`. `h` is 1 to 4000 and is required: it is the height core holds for the island before its module has run, which under `keep: true` (the block's own tree shows) is only a floor, so give the block's smallest height. Every change of the module re-pins the bytes (`__tests__/islands.spec.ts`).
 4. The block's look tree is `{ kind: 'island', props: { island: 'shadcn-<name>' }, children: [the picture] }`. Draw all of it with real nodes: it is what shows without script.
 
 In the module:

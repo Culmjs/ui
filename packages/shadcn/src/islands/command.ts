@@ -59,6 +59,8 @@ const mount: Mount = (el, settings) => {
     list.scrollTop = 0
     active.first()
   }
+  // the tree draws the first item as active, as cmdk marks it on mount
+  items()[0]?.setAttribute('data-s-cmd', 'no')
   active.first()
 
   const itemOf = (e: Event) => items().find((i) => i.contains(e.target as Node) && !off(i))

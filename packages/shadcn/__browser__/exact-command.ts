@@ -1,15 +1,13 @@
 // shadcn.command's default look against command.html of a style: the docs' inline demo at rest, its first item selected.
-// The gate shoots a page string, where no module loads: the selected item is drawn by putting its `on` declarations in its base style.
+// The gate shoots a page string, where no module loads: the tree itself draws that item selected.
 import test, { before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { compilePage, createRegistry, emptySite, insertBlock, type Node } from '@culmjs/core'
+import { compilePage, createRegistry, emptySite, insertBlock } from '@culmjs/core'
 import { buildReference, gate } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 import { fails, figures, line } from './pins.ts'
-
-const find = (n: Node, id: string): Node | undefined => (n.id === id ? n : n.children?.map((c) => find(c, id)).find(Boolean))
 
 export function commandExact(style: StyleName, expected: number[] = [0, 0, 0, 0, 0, 0]) {
   const plugin = makePlugin(style)
@@ -26,8 +24,6 @@ export function commandExact(style: StyleName, expected: number[] = [0, 0, 0, 0,
     root.style = { base: { padding: 24, gap: 16, align: 'start' } }
     const r = insertBlock(registry, 'shadcn.command', 'default', 'x1')
     assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
-    const first = find(r.root, 'x1.g1i1')!
-    Object.assign(first.style!.base as object, (first.style!.when![0] as { decl: object }).decl)
     root.children = [r.root]
     const compiled = compilePage(site, 'home', { registry })
     assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))

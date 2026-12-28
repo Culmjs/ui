@@ -81,6 +81,7 @@ test('shadcn.command filters, moves and runs as cmdk does; culm check is clean',
     await page.eval(`document.querySelector('[id$="x1.field"] input').focus()`)
     const seen = async (key: string) => (await press(page, key), (await read(page, 'x1')).active)
     assert.equal(await seen('ArrowDown'), 'Search Emoji')
+    assert.equal(await fill('x1.g1i1'), 'rgba(0, 0, 0, 0)', 'the row the tree draws as active is plain once another is')
     assert.equal(await seen('ArrowDown'), 'Profile', 'a disabled item is passed over')
     assert.equal(await seen('End'), 'Settings')
     assert.equal(await seen('ArrowDown'), 'Settings', 'no loop')
@@ -124,7 +125,8 @@ test('shadcn.command filters, moves and runs as cmdk does; culm check is clean',
     await until(`!document.querySelector('[id$="x2.panel"]').open`)
     await hotkey(2)
     assert.equal(await open(), true)
-    assert.equal((await read(page, 'x2')).shown.length, 6, 'the search was cleared on closing')
+    // the dialog's `close` event is queued: a loaded machine delivers it late
+    await retryUntil(async () => assert.equal((await read(page, 'x2')).shown.length, 6, 'the search was cleared on closing'), Date.now() + 5_000, 50)
     await hotkey(2)
     assert.equal(await open(), false)
 
@@ -134,6 +136,20 @@ test('shadcn.command filters, moves and runs as cmdk does; culm check is clean',
     await press(page, 'Enter')
     assert.equal(await page.eval('window.__went'), 'https://example.com/calendar')
     assert.deepEqual(await page.eval('window.__bad'), [], 'no error and nothing the policy refused')
+
+    // nothing moves or changes its look when the module starts: the tree draws the first state
+    await page.send('Emulation.setScriptExecutionDisabled', { value: false })
+    const drawn = () => page.eval(`[...document.querySelectorAll('[id*="x1."]')].filter((e) => !e.matches('input, [id$=".ph"]')).map((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return [e.id, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), s.backgroundColor, s.color].join(' ') })`)
+    const load = async (script: boolean) => {
+      await page.send('Emulation.setScriptExecutionDisabled', { value: !script })
+      await page.send('Page.navigate', { url })
+      await until(script ? `!!document.querySelector('[id$="x1.field"] input')` : `document.readyState === 'complete' && !!document.querySelector('[id$="x1.list"]')`)
+      await page.hover(1270, 890)
+    }
+    await load(false)
+    const bare = await drawn()
+    await load(true)
+    assert.deepEqual(await drawn(), bare)
 
     // without script: the list whole, the link a link, the dialog opened by its button
     await page.send('Emulation.setScriptExecutionDisabled', { value: true })

@@ -1,5 +1,5 @@
 // shadcn.combobox (blocks/combobox.ts): over the drawn control and list, an input that filters as Base UI does, the keys, and the choice shown in the control. The list is core's popover: Escape and a press outside close it there.
-// The choice is held here: core refuses an island in a form, so nothing is posted (gap combobox-form-value).
+// With a native select (the form look) the choice is the select's, which posts, validates and resets; else it is held here.
 import { activeList } from './lib/active.ts'
 import { contains } from './lib/match.ts'
 import type { Mount } from './types.ts'
@@ -10,19 +10,22 @@ const mount: Mount = (el, settings) => {
   const field = q('field') as HTMLElement | null
   const clear = q('clear') as HTMLElement | null
   if (!list || !box) return
-  const off = (trigger as HTMLButtonElement).disabled
+  const select = el.querySelector('select')
+  const off = (trigger as HTMLButtonElement).disabled || !!select?.disabled
   // the words of the button (its icon stays)
   const words = [...trigger.childNodes].find((n) => n.nodeType === 3)!
   const placeholder = words.textContent!
-  const items = [...options.querySelectorAll<HTMLElement>('[id*=".item"]')].filter((i) => /\.item\d+$/.test(i.id))
-  let value = ''
+  const items = [...options.children].filter((c) => c !== empty) as HTMLElement[]
+  const optionOf = (words: string) => [...(select?.options ?? [])].find((o) => o.value && o.textContent === words)
+  const chosen = () => (select!.value ? select!.selectedOptions[0].textContent! : '')
+  let value = select ? chosen() : ''
 
   const input = document.createElement('input')
   input.setAttribute('role', 'combobox')
   input.setAttribute('aria-autocomplete', 'list')
   input.setAttribute('aria-expanded', 'false')
   input.setAttribute('aria-controls', options.id)
-  input.setAttribute('aria-label', placeholder)
+  input.setAttribute('aria-label', select?.labels?.[0]?.firstChild?.textContent?.trim() || placeholder)
   input.autocomplete = 'off'
   input.disabled = off
   // over the placeholder (the search in the list), or over the button, clear of its icon
@@ -30,7 +33,8 @@ const mount: Mount = (el, settings) => {
   if (field) {
     field.append(input)
   } else {
-    input.style.inset = '1px 56px 1px 1px'
+    input.style.insetBlock = '1px'
+    input.style.insetInline = '1px 56px'
     input.style.width = 'calc(100% - 57px)'
     input.style.paddingInlineStart = '10px'
     input.style.fontSize = '14px'
@@ -49,7 +53,7 @@ const mount: Mount = (el, settings) => {
   const active = activeList(input, shown, 'data-s-cbx')
   const open = () => list.matches(':popover-open')
   const filter = (query: string) => {
-    for (const i of items) i.style.display = contains(i.textContent!, query) ? 'flex' : 'none'
+    for (const i of items) i.style.display = (!select || optionOf(i.textContent!)) && contains(i.textContent!, query) ? 'flex' : 'none'
     empty.style.display = shown().length ? 'none' : 'block'
     // Base UI marks the first match only when asked (`autoHighlight`); the chosen one is marked on opening
     active.set(settings.auto && query ? shown()[0] : !query && value ? shown().find((i) => i.textContent === value) : undefined, true)
@@ -68,6 +72,11 @@ const mount: Mount = (el, settings) => {
   }
   const choose = (next: string) => {
     value = next
+    if (select) {
+      select.value = optionOf(next)?.value ?? ''
+      select.dispatchEvent(new Event('input', { bubbles: true }))
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    }
     sync()
   }
   const show = () => {
@@ -81,8 +90,8 @@ const mount: Mount = (el, settings) => {
         input.value = ''
         input.focus()
       }
-      // the event is queued: what was typed meanwhile stays
-      filter(input.value !== value ? input.value : '')
+      // the event is queued: what the keys did meanwhile stays
+      if (!active.get()) filter(input.value !== value ? input.value : '')
     } else {
       active.set(undefined, false)
       sync()
@@ -129,6 +138,28 @@ const mount: Mount = (el, settings) => {
     choose('')
     input.focus()
   })
+  if (select) {
+    // over the select, which stays in its place unseen: it posts, and the browser's "choose one" message points at it
+    const wrap = select.parentElement!
+    wrap.querySelector<HTMLElement>(':scope > svg')?.style.setProperty('display', 'none')
+    wrap.style.position = 'relative'
+    wrap.append(box)
+    Object.assign(select.style, { opacity: '0', pointerEvents: 'none' })
+    select.tabIndex = -1
+    Object.assign(box.style, { display: 'block', position: 'absolute', inset: '0' })
+    const read = () => {
+      value = chosen()
+      sync()
+    }
+    select.addEventListener('change', read)
+    select.form?.addEventListener('reset', () => setTimeout(read))
+    // the label's words put the focus in the control, not in the select under it
+    select.labels?.[0]?.addEventListener('click', (e) => {
+      if (box.contains(e.target as Node)) return
+      e.preventDefault()
+      input.focus()
+    })
+  }
   sync()
 }
 
