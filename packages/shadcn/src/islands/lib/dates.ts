@@ -15,6 +15,15 @@ export function parseIso(s: unknown): Date | undefined {
 export const same = (a?: Date, b?: Date) => !!a && !!b && iso(a) === iso(b)
 
 const formats = new Map<string, Intl.DateTimeFormat>()
+/** The language tag, or undefined where `Intl` refuses it: a mistyped setting must not stop a page or a build. */
+export const localeOf = (tag: unknown): string | undefined => {
+  try {
+    return tag ? Intl.getCanonicalLocales(String(tag))[0] : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export function format(d: Date, locale: string, calendar: string, options: Intl.DateTimeFormatOptions): string {
   const key = `${locale}|${calendar}|${JSON.stringify(options)}`
   let f = formats.get(key)

@@ -1,12 +1,12 @@
 // The behaviour of the calendar the blocks draw (blocks/calendar.ts): it finds the drawn nodes by id and writes their words, classes and `display`. The keyboard is react-day-picker's.
-import { add, addMonths, dayKind, format, grid, heads, iso, label, mark, monthName, monthStart, parseIso, parsePicked, pick, pickedText, same, shiftMonths, startOfWeek, title, weekNumber, yearName, type Cal, type Mode, type Picked } from './dates.ts'
+import { add, addMonths, dayKind, format, grid, heads, iso, label, localeOf, mark, monthName, monthStart, parseIso, parsePicked, pick, pickedText, same, shiftMonths, startOfWeek, title, weekNumber, yearName, type Cal, type Mode, type Picked } from './dates.ts'
 
 export type CalendarApi = { picked(): Picked; show(p: Picked): void; focus(): void; off(): void }
 
 export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?: (p: Picked, byUser: boolean) => void): CalendarApi {
   const $ = <T extends HTMLElement = HTMLElement>(part: string) => el.querySelector<T>(`[id$=".${part}"]`)!
   const calendar = String(s.calendar || 'gregory')
-  const locale = String(s.locale || (calendar === 'persian' ? 'fa-IR' : 'en-US'))
+  const locale = localeOf(s.locale) ?? (calendar === 'persian' ? 'fa-IR' : 'en-US')
   const c: Cal = { calendar, locale, weekStart: s.weekStart === undefined || s.weekStart === '' ? (calendar === 'persian' ? 6 : 0) : Number(s.weekStart) }
   const mode = (s.mode || 'single') as Mode
   const rtl = !!s.rtl
@@ -107,13 +107,15 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
           const outside = !same(monthStart(d, c), start)
           const kind = dayKind(mark(d, mode, chosen), { column: k, today: same(d, today), outside, off: out(d), booked: booked.has(iso(d)), gone: outside && (count > 1 || out(d)) })
           cell.style.display = show ? 'table-cell' : 'none'
-          box.className = $(`sw${kind}x`).className
-          button.className = $(`sw${kind}d`).className
+          // the block draws only the looks its settings can lead to
+          const look = $(`sw${kind}x`) ? kind : 'plain'
+          box.className = $(`sw${look}x`).className
+          button.className = $(`sw${look}d`).className
           button.textContent = label(d, c)
           const price = $(`${id}p${k}`)
           if (price) {
-            price.textContent = outside || out(d) ? '' : String(d.getDay() % 6 === 0 ? (s.weekendPrice ?? '$120') : (s.price ?? '$100'))
-            price.className = $(`sw${kind}p`).className
+            price.textContent = outside || out(d) ? '' : String(d.getDay() % 6 === 0 ? s.weekendPrice || s.price : s.price)
+            price.className = $(`sw${look}p`).className
           }
           button.disabled = disabled(d) || kind === 'gone'
           button.tabIndex = same(d, tab) && !outside ? 0 : -1
@@ -199,6 +201,19 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
   const onReset = (e: Event) => {
     if (hidden && e.target === hidden.form) choose(first, false)
   }
+
+  if (s.footer === 'time')
+    ['start', 'end'].forEach((end, i) => {
+      const drawn = $(`tm${i}v`)
+      const input = document.createElement('input')
+      Object.assign(input, { type: 'time', step: '1', defaultValue: drawn.textContent, name: s.name ? `${s.name}-${end}` : '' })
+      input.setAttribute('aria-label', $(`tl${i}`).textContent!)
+      input.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:0;outline:none;min-width:0'
+      // the ring the other fields have
+      input.onfocus = () => ($(`tm${i}`).style.boxShadow = '0 0 0 3px color-mix(in oklab, var(--s-c-shadcn-ring) 50%, transparent)')
+      input.onblur = () => ($(`tm${i}`).style.boxShadow = '')
+      drawn.replaceWith(input)
+    })
 
   el.addEventListener('click', onClick)
   el.addEventListener('keydown', onKey)

@@ -1,7 +1,7 @@
 // The calendar's arithmetic (src/islands/lib/dates.ts): Gregorian and Persian months from `Intl`, react-day-picker's week numbers and range presses.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { addMonths, dayKind, grid, heads, iso, mark, monthStart, parseIso, pick, pickedText, shiftMonths, title, weekNumber, type Cal, type Picked } from '../src/islands/lib/dates.ts'
+import { addMonths, dayKind, grid, heads, iso, localeOf, mark, monthStart, parseIso, pick, pickedText, shiftMonths, title, weekNumber, type Cal, type Picked } from '../src/islands/lib/dates.ts'
 
 const G: Cal = { calendar: 'gregory', locale: 'en-US', weekStart: 0 }
 const P: Cal = { calendar: 'persian', locale: 'fa-IR', weekStart: 6 }
@@ -37,4 +37,9 @@ test('a range grows from its first day, moves an end, and the only day pressed a
   assert.equal(press('2026-01-15'), '')
   assert.equal(mark(d('2026-01-13'), 'range', { dates: [], from: d('2026-01-12'), to: d('2026-01-14') }), 'mid')
   assert.equal(dayKind('mid', { column: 6, today: false, outside: false, off: false, booked: false, gone: false }), 'mide')
+})
+
+test('a locale Intl refuses is no locale', () => {
+  assert.equal(localeOf('Sample locale'), undefined)
+  assert.equal(localeOf('ar-sa'), 'ar-SA')
 })

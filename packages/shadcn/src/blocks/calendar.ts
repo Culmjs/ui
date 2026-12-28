@@ -1,6 +1,6 @@
 import type { Color, Node } from '@culmjs/core'
 import { c, ringOf } from '../palette.ts'
-import { add, DAY_KINDS, dayKind, type DayKind, grid, heads, iso, label, mark, monthName, monthStart, parseIso, parsePicked, addMonths, title, weekNumber, yearName, same, type Cal, type Mode } from '../islands/lib/dates.ts'
+import { add, DAY_KINDS, dayKind, type DayKind, grid, heads, iso, label, mark, localeOf, monthName, monthStart, parseIso, parsePicked, addMonths, title, weekNumber, yearName, same, type Cal, type Mode } from '../islands/lib/dates.ts'
 import { calendarValues } from '../styles/calendar.ts'
 import { cardValues } from '../styles/card.ts'
 import type { StyleName } from '../styles/index.ts'
@@ -29,7 +29,8 @@ export type CalendarPicture = {
   weekNumbers?: boolean
   /** six weeks, whatever the month needs */
   fixedWeeks?: boolean
-  price?: boolean
+  /** the custom-days example: a price under each day, `[weekday, weekend]` */
+  prices?: [string, string]
   cell?: number
   calendar?: 'gregory' | 'persian'
   locale?: string
@@ -40,7 +41,7 @@ export type CalendarPicture = {
   weekdayLine?: number
 }
 
-export const calOf = (o: Partial<Cal>): Cal => ({ calendar: o.calendar ?? 'gregory', locale: o.locale ?? (o.calendar === 'persian' ? 'fa-IR' : 'en-US'), weekStart: o.weekStart ?? (o.calendar === 'persian' ? 6 : 0) })
+export const calOf = (o: Partial<Cal>): Cal => ({ calendar: o.calendar ?? 'gregory', locale: localeOf(o.locale) ?? (o.calendar === 'persian' ? 'fa-IR' : 'en-US'), weekStart: o.weekStart ?? (o.calendar === 'persian' ? 6 : 0) })
 
 const text = (id: string, name: string, words: string, base: Decl, extra: Partial<Node['style']> = {}): Node => ({ id, kind: 'text', name, slot: {}, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, ...base }, ...extra } })
 // a row folds to a column on a phone unless its phone layer says row
@@ -71,7 +72,8 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     kind: 'button',
     name,
     slot: {},
-    props: { label: words, ...props },
+    // core submits the form around any button that does not say otherwise
+    props: { label: words, type: 'button', ...props },
     style: { ...structuredClone(ghost), base: { ...ghost.base, width: px(cell), height: px(cell), minHeight: px(cell), padding: 0, justify: 'center', ...base }, ...extra },
   })
 
@@ -124,9 +126,13 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     return { id: boxId, kind: 'box', name: 'Day box', slot: {}, style: { base: { position: 'relative', width: px(cell), height: px(cell), ...look.box } }, children: inner }
   }
   const dayCell = (id: string, k: number, inner: Node): Node => ({ id: `${id}c${k}`, kind: 'table-cell', name: 'Cell', slot: {}, style: { base: { padding: [8, 0, 0, 0], width: px(cell) } }, children: [inner] })
-  const priceOf = (kind: DayKind, d: Date) => (kind === 'outside' || kind === 'gone' ? ' ' : d.getDay() % 6 === 0 ? '$120' : '$100')
+  const priceOf = (kind: DayKind, d: Date) => (kind === 'outside' || kind === 'gone' ? ' ' : o.prices![d.getDay() % 6 === 0 ? 1 : 0])
   /** One of each look, hidden: the module copies their classes onto the days. */
-  const swatches = box('sw', 'Day looks', { hidden: true }, DAY_KINDS.map((k) => dayBox(`sw${k}x`, `sw${k}d`, k, '1', o.price ? { id: `sw${k}p`, words: ' ' } : undefined)))
+  // a swatch is some 500 bytes of css and a page has 16,000: only the looks these settings can lead to. The module draws one it has none of as plain.
+  const out = o.caption === 'dropdown'
+  const drawn = (k: DayKind) =>
+    k === 'from' || k === 'mid' || k === 'mids' || k === 'mide' || k === 'to' ? mode === 'range' : k === 'booked' ? booked.size > 0 : k === 'off' ? out : k === 'gone' ? out || o.months === 2 : true
+  const swatches = box('sw', 'Day looks', { hidden: true }, DAY_KINDS.filter(drawn).map((k) => dayBox(`sw${k}x`, `sw${k}d`, k, '1', o.prices ? { id: `sw${k}p`, words: ' ' } : undefined)))
 
   const monthNodes = (i: number, start: Date, count: number): Node => {
     const p = `m${i}`
@@ -176,7 +182,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
           ...week.map((d, k) => {
             const outside = monthStart(d, cal).getTime() !== start.getTime()
             const kind = dayKind(mark(d, mode, picked), { column: k, today: same(d, today), outside, off: false, booked: booked.has(iso(d)), gone: outside && count > 1 })
-            const node = dayCell(id, k, dayBox(`${id}x${k}`, `${id}d${k}`, kind, label(d, cal), o.price ? { id: `${id}p${k}`, words: priceOf(kind, d) } : undefined))
+            const node = dayCell(id, k, dayBox(`${id}x${k}`, `${id}d${k}`, kind, label(d, cal), o.prices ? { id: `${id}p${k}`, words: priceOf(kind, d) } : undefined))
             if (gone) node.style!.base = { ...node.style!.base, ...hidden }
             return node
           }),

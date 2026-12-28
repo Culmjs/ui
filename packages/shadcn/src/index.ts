@@ -42,6 +42,7 @@ import { inputGroupBlock, inputGroupKit } from './blocks/input-group.ts'
 import { itemBlock, itemKit } from './blocks/item.ts'
 import { itemGroupBlock, itemGroupKit } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
+import { calendarBlock, calendarKit, calendarSettingFns } from './blocks/calendar-block.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
 import { SCREEN_BLOCKS, SCREEN_KITS, screenSettingFns } from './blocks/screens.ts'
 import { sidebarSettingFns } from './blocks/sidebar-settings.ts'
@@ -97,7 +98,7 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, calendarBlock, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -137,6 +138,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.item-group': itemGroupKit(style).block,
         'shadcn.input-group': inputGroupKit(style),
         'shadcn.kbd': kbdKit(style),
+        'shadcn.calendar': calendarKit(style),
         'shadcn.label': labelKit(style),
         ...Object.fromEntries(Object.entries(SCREEN_KITS).map(([id, kit]) => [`shadcn.${id}`, kit(style)])),
         'shadcn.menubar': menubarKit(style),
@@ -224,12 +226,14 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     runs: ['load', 'edit', 'build'],
     trust: 'in-page',
     islands: ISLANDS,
-    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns() },
+    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns(), ...calendarSettingFns(style) },
     styles: palette,
     measure: chartRtlMeasure,
     looks,
     allow: [
       { rule: 'tap-target', block: 'shadcn.button', part: '$root' },
+      // the calendar's days, month buttons and presets are shadcn's own sizes (28 to 32 px)
+      ...allowParts('tap-target', 'shadcn.calendar', ...[0, 1].flatMap((m) => [`m${m}prev`, `m${m}next`, ...[0, 1, 2, 3, 4, 5].flatMap((w) => [0, 1, 2, 3, 4, 5, 6].map((d) => `m${m}w${w}d${d}`))]), 'pre0', 'pre1', 'pre2', 'pre3', 'pre4'),
       // no entry for the badge's link (22 px), the marker's link (20 px) and the breadcrumb's links (20 px): shadcn's own sizes, under the 24 px floor (FLOOR.tapSide) an allow cannot lower, so culm check reports them (gap tap-floor)
       // the bubble's link content is 40.75 px tall (text-sm over 22.75, py-2, border 1); the confirm look's button is shadcn's ghost xs, 24 px
       { rule: 'tap-target', block: 'shadcn.bubble', part: 'link' },

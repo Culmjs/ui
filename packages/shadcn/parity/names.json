@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 274,
-   "partial": 449,
-   "missing": 176,
+   "have": 282,
+   "partial": 453,
+   "missing": 164,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 156,
-    "partial": 373,
-    "missing": 123
+    "have": 163,
+    "partial": 377,
+    "missing": 112
    },
    "component": {
-    "have": 23,
+    "have": 24,
     "partial": 31,
-    "missing": 12,
+    "missing": 11,
     "not-applicable": 1
    },
    "ai-element": {
@@ -3265,11 +3265,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.calendar",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "demo",
+   "settings": "shadcn.calendar look demo",
+   "note": "fixed dates where shadcn uses the current ones",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "calendar-hijri",
@@ -3290,10 +3295,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.calendar",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
+   "note": "look hijri: the Persian calendar, without the Vazirmatn font",
    "style": "nova"
   },
   {
@@ -3315,11 +3320,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.calendar",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "basic",
+   "settings": "shadcn.calendar look basic",
+   "note": "fixed dates where shadcn uses the current ones",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "calendar-range",
@@ -3340,11 +3350,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.calendar",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
-   "style": "nova"
+   "status": "have",
+   "look": "range",
+   "settings": "shadcn.calendar look range",
+   "note": "fixed dates where shadcn uses the current ones The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "calendar-caption",
@@ -3365,11 +3380,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.calendar",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "demo",
+   "settings": "shadcn.calendar look demo",
+   "note": "fixed dates where shadcn uses the current ones",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "calendar-presets",
@@ -3390,10 +3410,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.calendar",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card",
+   "note": "look presets: the five preset buttons are drawn but not compared with shadcn’s pixels",
    "style": "nova"
   },
   {
@@ -3415,10 +3435,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.calendar",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card, field, input-group",
+   "note": "look time: the two time fields are drawn but not compared with shadcn’s pixels; they are inputs only with script (core has no time field)",
    "style": "nova"
   },
   {
@@ -3440,11 +3460,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.calendar",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
-   "style": "nova"
+   "status": "have",
+   "look": "booked-dates",
+   "settings": "shadcn.calendar look booked-dates",
+   "note": "fixed dates where shadcn uses the current ones",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "calendar-custom-days",
@@ -3465,11 +3490,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.calendar",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
-   "style": "nova"
+   "status": "have",
+   "look": "custom-days",
+   "settings": "shadcn.calendar look custom-days",
+   "note": "fixed dates where shadcn uses the current ones",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "calendar-week-numbers",
@@ -3488,11 +3518,16 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.calendar",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card Shown on the radix and base pages, not on aria.",
-   "style": "nova"
+   "status": "have",
+   "look": "week-numbers",
+   "settings": "shadcn.calendar look week-numbers",
+   "note": "fixed dates where shadcn uses the current ones",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "calendar-rtl",
@@ -3513,10 +3548,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.calendar",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "look rtl: Arabic names drawn; the table turns right to left only with script (gap calendar-rtl)",
    "style": "nova"
   },
   {
@@ -3534,11 +3569,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.calendar",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.calendar; 7 of 11 previews drawn today; its first preview, calendar-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "card-demo",
@@ -6096,7 +6136,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, popover; parts the kit lacks: calendar",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, calendar, popover",
    "style": "nova"
   },
   {
@@ -6121,7 +6161,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, field, popover; parts the kit lacks: calendar",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, calendar, field, popover",
    "style": "nova"
   },
   {
@@ -6146,7 +6186,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, field, popover; parts the kit lacks: calendar",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, calendar, field, popover",
    "style": "nova"
   },
   {
@@ -6171,7 +6211,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, field, popover; parts the kit lacks: calendar",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, calendar, field, popover",
    "style": "nova"
   },
   {
@@ -6196,7 +6236,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: field, input-group, popover; parts the kit lacks: calendar",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: calendar, field, input-group, popover",
    "style": "nova"
   },
   {
@@ -6221,7 +6261,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, field, input, popover; parts the kit lacks: calendar",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, calendar, field, input, popover",
    "style": "nova"
   },
   {
@@ -6246,7 +6286,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: field, input-group, popover; parts the kit lacks: calendar",
+   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: calendar, field, input-group, popover",
    "style": "nova"
   },
   {
@@ -19608,7 +19648,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 5 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar; it lacks: calendar; packages: lucide-react",
+   "note": "a page block of 5 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null
   },
   {
@@ -19681,7 +19721,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, collapsible, dropdown-menu, separator, sidebar; it lacks: calendar; packages: lucide-react",
+   "note": "a page block of 11 file(s), categories sidebar/dashboard; uses avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar. The kit has: avatar, breadcrumb, calendar, collapsible, dropdown-menu, separator, sidebar; it lacks: none; packages: lucide-react",
    "style": null
   },
   {

@@ -15,12 +15,15 @@ const SHOTS: [string, 'border' | 'card', CalendarPicture][] = [
   ['dropdown captions, a chosen day', 'border', { month: '2026-01', selected: '2026-01-12', caption: 'dropdown' }],
   ['a range over two months', 'border', { month: '2026-01', months: 2, mode: 'range', selected: '2026-01-12/2026-02-11' }],
   ['booked days and today', 'card', { month: '2026-01', selected: '2026-01-06', booked, today: '2026-01-28' }],
-  ['the custom cell size with prices', 'card', { month: '2025-12', mode: 'range', selected: '2025-12-08/2025-12-18', price: true, cell: 48, caption: 'dropdown', longMonth: true }],
+  ['the custom cell size with prices', 'card', { month: '2025-12', mode: 'range', selected: '2025-12-08/2025-12-18', prices: ['$100', '$120'], cell: 48, caption: 'dropdown', longMonth: true }],
   ['week numbers', 'card', { month: '2026-01', selected: '2026-01-12', weekNumbers: true }],
 ]
 
 /** The drawn month of each shot against the style's reference page, rest, at 1280, 834 and 390, light and dark. */
 export function calendarSuite(style: StyleName) {
+  test.todo('gap calendar-static: without the script the month is drawn and nothing moves (calendar-behaviour.spec.ts)')
+  test.todo('gap calendar-css: two calendars do not fit core’s 16,000 bytes of css')
+  test.todo('gap calendar-time-field: core has no time field (calendar-site.spec.ts posts the script’s own)')
   let reference: string
   let page: string
   before(async () => {
