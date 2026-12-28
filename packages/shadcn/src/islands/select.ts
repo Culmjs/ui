@@ -28,7 +28,13 @@ const mount: Mount = (el, settings) => {
       q('chosen').style.display = real ? 'block' : 'none'
       if (real) q('chosen').textContent = words(rows[i]!).textContent
       // the button is named by the label and what it shows
-      control.setAttribute('aria-labelledby', `${settings.label ? label.id : ''} ${(real ? q('chosen') : q('ph')).id}`.trim())
+      const names = [settings.label ? label : undefined, real ? q('chosen') : q('ph')].filter((e) => e?.textContent!.trim())
+      // a combobox is not named by its content: with nothing on the page to name it by, the button's own words do
+      if (names.length) control.setAttribute('aria-labelledby', names.map((e) => e!.id).join(' '))
+      else {
+        control.removeAttribute('aria-labelledby')
+        control.setAttribute('aria-label', control.textContent!.trim())
+      }
     }
   }
 
@@ -46,15 +52,15 @@ const mount: Mount = (el, settings) => {
   panel.tabIndex = -1
   // a flex column shrinks its thin separators away once it scrolls
   for (const part of panel.children) (part as HTMLElement).style.flexShrink = '0'
-  panel.style.outline = 'none'
+  // shows in forced colours alone: the edge of a list drawn with a shadow, and the lit row
+  panel.style.outline = '1px solid transparent'
   panel.style.boxSizing = 'border-box'
   panel.style.scrollbarWidth = 'none'
   panel.style.overscrollBehavior = 'contain'
   for (const row of rows) {
     row.setAttribute('role', 'option')
     row.tabIndex = -1
-    // shows in forced colours alone
-    row.style.outline = '2px solid transparent'
+    row.style.outline = 'none'
     row.style.outlineOffset = '-2px'
     words(row).style.flexShrink = '0'
     if (settings.rtl) {
@@ -69,9 +75,15 @@ const mount: Mount = (el, settings) => {
   }
   let lit: HTMLElement | undefined
   const light = (row?: HTMLElement) => {
-    lit?.removeAttribute('data-s-x-lit')
+    if (lit) {
+      lit.removeAttribute('data-s-x-lit')
+      lit.style.outline = 'none'
+    }
     lit = row
-    row?.setAttribute('data-s-x-lit', 'on')
+    if (row) {
+      row.setAttribute('data-s-x-lit', 'on')
+      row.style.outline = '2px solid transparent'
+    }
   }
   const focus = (row?: HTMLElement, scroll?: boolean) => {
     if (!row) return

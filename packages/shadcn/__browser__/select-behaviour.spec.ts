@@ -159,6 +159,19 @@ for (const style of STYLES as readonly StyleName[]) {
       assert.ok((await rect(page, panel)).w > (await rect(page, trigger)).w)
       assert.ok(await page.eval(`[...document.querySelectorAll('${panel} [role=option]')].every((r) => r.offsetHeight === ${v.item.h} && r.scrollWidth <= r.clientWidth)`))
     })
+    // no label and no placeholder: the button still has a name
+    await run(style, select('default', { placeholder: '' }), {}, async (page) => {
+      const { nodes } = (await page.send('Accessibility.getFullAXTree')) as { nodes: { role?: { value: string }; name?: { value: string } }[] }
+      assert.equal(nodes.find((n) => n.role?.value === 'combobox')!.name!.value, 'Choose one')
+    })
+    // forced colours: the list has an edge, and the lit row alone an outline
+    await run(style, select(), { top: 300 }, async (page) => {
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+      await open(page)
+      assert.equal(await page.eval(`getComputedStyle(document.querySelector('${panel}')).outlineStyle`), 'solid')
+      assert.deepEqual(await page.eval(`[...document.querySelectorAll('${panel} [role=option]')].filter((r) => getComputedStyle(r).outlineStyle !== 'none').map((r) => r.textContent.trim())`), await lit(page))
+      assert.equal((await lit(page)).length, 1)
+    })
     await run(style, select('default', { disabled: true }), {}, async (page) => {
       await clickOn(page, btn)
       await wait(200)
