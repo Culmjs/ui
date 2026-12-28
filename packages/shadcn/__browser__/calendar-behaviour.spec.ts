@@ -11,6 +11,7 @@ import type { Node, Plugin } from '@culmjs/core'
 import { openPage, type Page } from '@culmjs/ui-base'
 import ui from '../src/index.ts'
 import { calendarFrame, calendarPicture, type CalendarPicture } from '../src/blocks/calendar.ts'
+import { calendarKit } from '../src/blocks/calendar-block.ts'
 
 const MODULE = buildSync({ entryPoints: [fileURLToPath(new URL('../src/islands/calendar.ts', import.meta.url))], bundle: true, minify: true, format: 'iife', globalName: 'M', write: false }).outputFiles[0].text
 // a stand-in for the kit's island: a kept island is what gives the drawn nodes their ids
@@ -182,7 +183,8 @@ test('right to left: the left arrow is the next day', { timeout: 60_000 }, async
   await press(at('2026-01-14'))
   await LEFT()
   assert.equal((await state()).focus, '2026-01-15')
-  assert.equal(await page.eval(`document.querySelector('[dir=rtl]') !== null`), true)
+  // drawn mirrored: the module turns nothing
+  assert.equal(await page.eval(`document.querySelector('[dir=rtl]')`), null)
 })
 
 test('the Persian calendar: its own months, from Saturday', { timeout: 60_000 }, async () => {
@@ -249,3 +251,27 @@ test('forced colours drop the fills: a chosen day and a range still have an edge
     await page.send('Emulation.setEmulatedMedia', { features: [] })
   }
 })
+
+// what the tree draws is the first state the module shows
+for (const style of ['new-york', 'nova', 'rhea'] as const)
+  test(`${style}: nothing moves or changes its look when the module starts, in every look of the block`, { timeout: 120_000 }, async () => {
+    for (const look of calendarKit(style).looks!) {
+      const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
+      site.pages[0].root.children = [structuredClone(look.tree)]
+      const r = compilePage(site, 'home', { registry, limits: { css: false } })
+      assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+      const file = join(dir, `${++n}.html`)
+      await writeFile(file, r.html.replace(/<script[\s\S]*?<\/script>/g, ''))
+      await page.send('Page.navigate', { url: pathToFileURL(file).href })
+      for (let i = 0; i < 100 && !(await page.eval<boolean>(`location.href.endsWith('/${n}.html') && document.readyState === 'complete'`).catch(() => false)); i++) await new Promise((res) => setTimeout(res, 50))
+      const seen = () =>
+        page.eval<string[]>(`[...document.querySelectorAll('[data-i] [id]')].map((e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return [e.id.split('.').pop().replace(/^w-/, ''), ...[b.x, b.y, b.width, b.height].map((v) => Math.round(v)), s.backgroundColor, s.color, s.opacity, e.childElementCount ? '' : e.textContent.trim()].join(' ') })`)
+      await page.eval(`(() => { for (const e of document.querySelectorAll('[id^="w-"]')) e.id = 'w-t.' + e.id.slice(2); return true })()`)
+      const before = await seen()
+      await page.eval(`(() => { ${MODULE}
+        M.default(document.querySelector('[data-i]'), ${JSON.stringify(look.tree.props!.settings)}); return true })()`)
+      await new Promise((res) => setTimeout(res, 400))
+      const after = await seen()
+      assert.deepEqual(after.filter((l) => !before.includes(l)), [], `${look.id}: was\n${before.filter((l) => !after.includes(l)).slice(0, 8).join('\n')}`)
+    }
+  })

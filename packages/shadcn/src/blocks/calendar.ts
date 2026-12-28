@@ -35,7 +35,7 @@ export type CalendarPicture = {
   calendar?: 'gregory' | 'persian'
   locale?: string
   weekStart?: number
-  /** the module turns the table right to left: the track's corners are drawn for that */
+  /** drawn mirrored, so that nothing turns when the module starts: each row's children the other way round, a range's corners too */
   rtl?: boolean
   /** the weekday heads' line, a multiple of their size: a Nova or Rhea Card sets `text-sm` (20 / 14), which they inherit */
   weekdayLine?: number
@@ -63,6 +63,8 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
   const ring = { x: 0, y: 0, blur: 0, spread: 3, color: c(v.ring) }
   const r = v.cellRadius
   const R = (tl: number, tr: number, br: number, bl: number) => [tl, tr, br, bl] as [number, number, number, number]
+  // shortcut: two mirrored months stack second-first on a phone (core has no column-reverse); shadcn's rtl example shows one
+  const way = <T>(children: T[]) => (o.rtl ? children.reverse() : children)
   /** the corners at the side a week starts and ends on */
   const [startSide, endSide] = o.rtl ? [R(0, r, r, 0), R(r, 0, 0, r)] : [R(r, 0, 0, r), R(0, r, r, 0)]
 
@@ -151,26 +153,26 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     }
     const pill = (id: string, name: string, words: string): Node =>
       box(id, name, {
-        direction: 'row', align: 'center', gap: 4, position: 'relative', height: px(v.dropdown.height), padding: [0, v.dropdown.right, 0, v.dropdown.left], radius: r,
+        direction: 'row', align: 'center', gap: 4, position: 'relative', height: px(v.dropdown.height), padding: o.rtl ? [0, v.dropdown.left, 0, v.dropdown.right] : [0, v.dropdown.right, 0, v.dropdown.left], radius: r,
         ...(v.dropdown.border && { border: { width: 1, color: v.dropdown.border === 'clear' ? CLEAR : c(v.dropdown.border) } }),
         ...(v.dropdown.shadow && { shadow: [{ style: 'shadcn-shadow-xs' }] }),
-      }, [
+      }, way<Node>([
         text(`${id}t`, 'Value', words, { size: 14, weight: 500, lineHeight: 20 / 14, nowrap: true }),
         { id: `${id}i`, kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-down' }, style: { base: { size: 14, color: c('muted-foreground') } } },
-      ], {}, 'row')
+      ]), {}, 'row')
     const caption: Node =
       o.caption === 'dropdown'
-        ? box(`${p}cap`, 'Caption', { direction: 'row', justify: 'center', align: 'center', gap: 6, width: px(cell * 5 + (o.weekNumbers ? cell : 0)) }, [pill(`${p}mm`, 'Month', monthName(start, cal, o.longMonth ? 'long' : 'short')), pill(`${p}yy`, 'Year', yearName(start, cal))], {}, 'row')
+        ? box(`${p}cap`, 'Caption', { direction: 'row', justify: 'center', align: 'center', gap: 6, width: px(cell * 5 + (o.weekNumbers ? cell : 0)) }, way([pill(`${p}mm`, 'Month', monthName(start, cal, o.longMonth ? 'long' : 'short')), pill(`${p}yy`, 'Year', yearName(start, cal))]), {}, 'row')
         : box(`${p}cap`, 'Caption', { direction: 'row', justify: 'center', align: 'center', width: px(cell * 5 + (o.weekNumbers ? cell : 0)) }, [text(`${p}capt`, 'Month and year', title(start, cal), { size: 14, weight: 500, lineHeight: 20 / 14, nowrap: true })], {}, 'row')
     const head: Node = {
       id: `${p}r`,
       kind: 'table-row',
       name: 'Weekdays',
       slot: {},
-      children: [
+      children: way<Node>([
         ...(o.weekNumbers ? [{ id: `${p}hn`, kind: 'table-cell' as const, name: 'Week', slot: {}, style: { base: { width: px(cell), padding: 0 } }, children: [] }] : []),
         ...heads(cal).map((h, k): Node => ({ id: `${p}h${k}`, kind: 'table-cell', name: h.long, slot: {}, style: { base: { width: px(cell), padding: 0, textAlign: 'center', size: 12.8, weight: 400, lineHeight: o.weekdayLine ?? 1.5, color: c('muted-foreground') } }, children: [text(`${p}h${k}t`, 'Weekday', h.short, {})] })),
-      ],
+      ]),
     }
     const rows = weeks.map((week, w): Node => {
       const gone = w >= used && !o.fixedWeeks
@@ -181,7 +183,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
         kind: 'table-row',
         name: `Week ${w + 1}`,
         slot: {},
-        children: [
+        children: way<Node>([
           ...(o.weekNumbers
             ? [{ id: `${id}n`, kind: 'table-cell' as const, name: 'Week number', slot: {}, style: { base: { width: px(cell), padding: [8, 0, 0, 0] as [number, number, number, number], ...hidden } }, children: [box(`${id}nb`, 'Number', { direction: 'row', align: 'center', justify: 'center', height: px(cell) }, [text(`${id}nt`, 'Number', String(weekNumber(week[0], cal)), { size: 12.8, lineHeight: o.weekdayLine ?? 1.5, color: c('muted-foreground') })], {}, 'row')] }]
             : []),
@@ -192,11 +194,11 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
             if (gone) node.style!.base = { ...node.style!.base, ...hidden }
             return node
           }),
-        ],
+        ]),
       }
     })
     return box(p, 'Month', { gap: 16 }, [
-      box(`${p}nav`, 'Heading', { direction: 'row', align: 'center', justify: 'between', height: px(cell) }, [nav('prev'), caption, nav('next')], {}, 'row'),
+      box(`${p}nav`, 'Heading', { direction: 'row', align: 'center', justify: 'between', height: px(cell) }, way([nav('prev'), caption, nav('next')]), {}, 'row'),
       { id: `${p}t`, kind: 'table', name: 'Days', slot: {}, props: { header: true }, style: { base: { width: px(cell * (o.weekNumbers ? 8 : 7)), color: fg } }, children: [head, ...rows] },
     ], {}, 'column')
   }
@@ -209,7 +211,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     name: 'Months',
     slot: {},
     style: { base: { gap: 16, padding: v.pad, align: 'start', width: 'fit' }, phone: { direction: 'column' } },
-    children: [...Array.from({ length: count }, (_, i) => monthNodes(i, addMonths(first, i, cal), count)), swatches],
+    children: [...way(Array.from({ length: count }, (_, i) => monthNodes(i, addMonths(first, i, cal), count))), swatches],
   }
 }
 

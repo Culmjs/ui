@@ -9,8 +9,6 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
   const locale = localeOf(s.locale) ?? (calendar === 'persian' ? 'fa-IR' : 'en-US')
   const c: Cal = { calendar, locale, weekStart: s.weekStart === undefined || s.weekStart === '' ? (calendar === 'persian' ? 6 : 0) : Number(s.weekStart) }
   const mode = (s.mode || 'single') as Mode
-  const rtl = !!s.rtl
-  if (rtl) el.dir = 'rtl'
   let count = 0
   while ($(`m${count}t`)) count++
   const dropdown = !!$('m0mm')
@@ -178,7 +176,9 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
   const onKey = (e: KeyboardEvent) => {
     const d = parseIso((e.target as HTMLElement).closest<HTMLElement>('td[data-day]')?.dataset.day)
     if (!d || e.altKey || e.ctrlKey || e.metaKey) return
-    const flip = rtl ? -1 : 1
+    // which way the week runs on screen: drawn mirrored, or a right-to-left page
+    const x = (k: number) => $(`m0w0c${k}`).getBoundingClientRect().x
+    const flip = x(1) < x(0) ? -1 : 1
     const steps: Record<string, () => Date> = {
       ArrowLeft: () => add(d, -flip),
       ArrowRight: () => add(d, flip),
