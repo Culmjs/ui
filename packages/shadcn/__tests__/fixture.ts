@@ -350,7 +350,9 @@ export function compositionPages(): Record<string, unknown>[][] {
   // the charts last: what is drawn on a page depends on where its cell falls (the kit tooltip's off-screen finding is one), so a chart's size must not move the other blocks' pages
   // a chart a settings function redrew (another footer arrow, another month of the pie) is not "as inserted" to core, so no allow covers it (gap chart-edited-allows, chart-gaps.spec); the gallery still draws it
   const redrawn = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-') && (c.trend === 'down' || c.trend === 'none' || (c.block === 'shadcn.chart-pie-interactive' && /^row[2-6]$/.test(String(c.active))))
-  const every = everyComposition().filter((c) => !redrawn(c))
+  // the Select's settings functions write its tree the same way (gap select-edited-allows): its switches are `choose` settings and stay
+  const edited = (c: Record<string, unknown>) => c.block === 'shadcn.select' && ['value', 'size', 'position', 'width', 'label', 'placeholder'].some((k) => k in c)
+  const every = everyComposition().filter((c) => !redrawn(c) && !edited(c))
   const isChart = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-')
   for (const c of [...every.filter((x) => !isChart(x)), ...every.filter(isChart)]) {
     const r = insertBlock(registry, c.block as string, c.look as string, c.id as string)

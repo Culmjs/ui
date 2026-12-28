@@ -373,6 +373,9 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...[1, 2, 3].flatMap((k) => allowParts('contrast', 'shadcn.questionnaire', `c1${k}d2`)),
       ...[1, 2, 3].flatMap((k) => allowParts('overlap', 'shadcn.questionnaire', `c1${k}b`, `c1${k}i`, `c1${k}l`, `c1${k}o`)), // o: the checked layer lies over the indicator
       ...[1, 2, 3].flatMap((k) => allowParts('stretched-button', 'shadcn.questionnaire', `c1${k}b`)),
+      // shadcn's Select: a trigger of 28 to 36 px, under the 44 px tap target, and its button lies over the value's words (the whole trigger opens)
+      ...allowParts('tap-target', 'shadcn.select', 'btn'),
+      ...allowParts('overlap', 'shadcn.select', 'btn', 'val'),
       // the AI elements (pilot): shadcn's Restore is the xs button (24 px), Deny and Approve the sm button (32 px) and each suggestion the sm button (32 px), all under the 44 px tap target (shadcn's own sizes); a row's transparent trigger and its chevron lie over the row's line (shadcn's `absolute inset-0` trigger)
       ...allowParts('tap-target', 'shadcn.ai.checkpoint', 'restore'),
       ...allowParts('tap-target', 'shadcn.ai.confirmation', 'deny', 'approve'),

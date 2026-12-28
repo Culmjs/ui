@@ -108,6 +108,8 @@ const KIT: Record<string, Kit> = {
   'login-05': ['shadcn.login-05'],
   'message-more': ['shadcn.message'],
   'native-select': ['shadcn.native-select'],
+  select: ['shadcn.select'],
+  'select-open': ['shadcn.select'],
   pagination: ['shadcn.pagination'],
   popover: ['shadcn.popover'],
   progress: ['shadcn.progress'],
@@ -149,7 +151,7 @@ const GAPS: Record<string, [name: string, missing: string]> = {
 import { ROWS } from '../src/blocks/chart.ts'
 for (const r of ROWS) KIT[r.name] = [`shadcn.${r.name}`]
 // the sidebar screens' menus and popover, and sidebar-13's dialog, open with core's opening transition too
-const DRAWN = (name: string) => name === 'accordion' || /^sidebar-(\d\d-(version|nav|project|team|user)-menu|10-popover|13-open)$/.test(name) || /^(alert-)?dialog/.test(name) || /^(drawer|sheet|menubar|navigation-menu|popover|hover-card|tooltip|dropdown-menu)/.test(name) // the drawer and the sheet slide, the menus and panels fade, zoom and slide 8 px (style-opening.spec.ts and anchored-motion.spec.ts measure duration and curve part-way)
+const DRAWN = (name: string) => name === 'accordion' || /^sidebar-(\d\d-(version|nav|project|team|user)-menu|10-popover|13-open)$/.test(name) || /^(alert-)?dialog/.test(name) || /^(drawer|sheet|menubar|navigation-menu|popover|hover-card|tooltip|dropdown-menu|select)/.test(name) // the drawer and the sheet slide, the menus and panels fade, zoom and slide 8 px (style-opening.spec.ts and anchored-motion.spec.ts measure duration and curve part-way)
 const unseenGap = (_name: string): string | undefined => undefined
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))

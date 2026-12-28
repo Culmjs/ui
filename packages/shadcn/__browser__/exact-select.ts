@@ -2,6 +2,9 @@ import type { StyleName } from '../src/styles/index.ts'
 import { nth, popupPins, popupSuite } from './exact-anchored.ts'
 
 // shadcn.select against packages/base/gate/reference/shadcn[-<style>]/select.html: (rest, disabled, invalid, small with a choice) and select-open.html (the list over the trigger, and under it).
+// pinned: focus-visible only; rest and hover are exact
+const FOCUS = { 'new-york': { light: 58, dark: 70 }, nova: { light: 84, dark: 99 }, rhea: { light: 42, dark: 54 } }
+
 export function selectSuite(style: StyleName) {
   /** the trigger: the reference's button, the kit's row (the block's second child, after its label) */
   const trigger = (n: number) => `${nth(n)} > [data-slot=select-trigger], ${nth(n)} > :nth-child(2):not([data-slot])`
@@ -11,8 +14,10 @@ export function selectSuite(style: StyleName) {
     block: 'shadcn.select',
     page: 'select',
     blocks: [{ look: 'default' }, { look: 'default', set: { disabled: true as never } }, { look: 'default', set: { invalid: true as never } }, { look: 'default', set: { size: 'sm', value: 'banana' } }],
+    // focus-visible: the ring is drawn by the button that lies over the trigger, so the four corner arcs are antialiased twice (the pixels over are on those arcs alone)
+    gap: (name, c) => (name === 'rest' && c.state === 'focus-visible' ? FOCUS[style][c.scheme] : undefined),
     cells: [
-      { name: 'rest', selector: trigger(1), states: ['rest', 'hover'] },
+      { name: 'rest', selector: trigger(1), states: ['rest', 'hover', 'focus-visible'], focus: `${nth(1)} > [data-slot=select-trigger], ${nth(1)} [commandfor]` },
       { name: 'disabled', selector: trigger(2) },
       { name: 'invalid', selector: trigger(3) },
       { name: 'small', selector: trigger(4) },

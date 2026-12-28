@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySetting, compilePage, createRegistry, emptySite, insertBlock, validateSite, walk } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, validateSite, walk } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { LOOK } from './fixture.ts'
@@ -59,4 +59,20 @@ test('every look compiles; it posts nothing (gap select-no-post: no field, no se
     const html = compiled(make(look))
     assert.ok(!/<select|<input|\sname="s1/.test(html), look)
   }
+})
+
+for (const gap of [
+  'select-no-post: a choice sets no field, a form posts nothing of it',
+  'select-no-typeahead: a letter does not move to the item that starts with it',
+  'select-open-keys: no item is focused on open, and ArrowDown on the closed trigger opens nothing',
+  'select-name-value: the trigger button is named by the placeholder, not by the chosen value',
+  'select-scroll-arrows: a long list has a scrollbar, not shadcn\'s up and down arrows',
+  'select-align-long: over 16 items the list opens under the trigger',
+  'select-align-top: near the window\'s top the part of the list above the trigger runs out of the window',
+  'contrast-disabled-select: a disabled select\'s placeholder is 1.9:1, shadcn\'s own; no allow entry lowers the 3:1 floor',
+]) test.todo(`gap ${gap}`)
+
+test('gap select-edited-allows: a setting written by a function leaves the block not as inserted; a switch does not', () => {
+  assert.equal(isAsInserted(registry, set(make(), 'disabled', true)), true)
+  assert.equal(isAsInserted(registry, set(make(), 'value', 'apple')), false)
 })

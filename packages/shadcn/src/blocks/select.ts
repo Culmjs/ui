@@ -46,6 +46,8 @@ function tree(style: StyleName, spec: Spec): Node {
   const menu = menuItemParts({ gap: v.item.gap, px: v.item.left, py: v.item.py, radius: v.item.radius }, v.item.h, body, { bg: c('accent'), fg: c('accent-foreground') })
   const words = (id: string, s: string, color?: ReturnType<typeof c>) => text(id, 'p', s, { size: 14, lineHeight: 20 / 14, margin: 0, nowrap: true, ...(color ? { color } : {}) })
   const muted = c('muted-foreground')
+  // shadcn's value is `line-clamp-1`: a long one is cut inside the trigger, on a centred site too
+  const clamped = (n: Node): Node => ({ ...n, style: { ...n.style, base: { ...(n.style!.base as object), nowrap: false, clampLines: 1, minWidth: px(0) } } }) as Node
   // the list opens with the chosen row under the resting pointer, which base-ui lights: a `hover` fill beside the menu's focus fill (the menus leave it out; here a keyboard move after a mouse open can light two rows)
   const itemRow: typeof menu.itemRow = (...a) => { const r = menu.itemRow(...a); return a[2] ? r : ({ ...r, style: { ...r.style, hover: { bg: c('accent'), color: c('accent-foreground') } } } as Node) }
 
@@ -55,10 +57,10 @@ function tree(style: StyleName, spec: Spec): Node {
     kind: 'column',
     name: 'Value',
     slot: {},
-    style: { base: { overflow: 'clip' } },
+    style: { base: { overflow: 'clip', minWidth: px(0) } },
     children: [
-      whileNone('none', states, words('ph', spec.placeholder, muted)),
-      ...spec.groups.flatMap((g, gi) => g.items.map((it, i) => shown(words(`v${gi}x${i}`, it.label), stateOf(gi), it.value))),
+      whileNone('none', states, clamped(words('ph', spec.placeholder, muted))),
+      ...spec.groups.flatMap((g, gi) => g.items.map((it, i) => shown(clamped(words(`v${gi}x${i}`, it.label)), stateOf(gi), it.value))),
     ],
   }
   const ringAt = (color: ReturnType<typeof alpha> | string) => [{ x: 0, y: 0, blur: 0, spread: 3, color }]
