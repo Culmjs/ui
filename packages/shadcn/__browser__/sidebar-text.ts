@@ -9,22 +9,10 @@ import { openPage, type Page } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 import { refPage } from './exact-sidebar.ts'
+import { SETTLE } from './settle.ts'
 
 // The text test of the sidebar screens: for every visible text, placeholder and icon of a screen, in a style, light and dark, open and collapsed, the computed colour, size, weight and line height of the Culm element against the reference page's element. The pixel pins hide a wrong text colour (a title in `primary` for the sidebar's foreground is a few hundred pixels); this finds it by name.
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
-
-/** Run in a page: wait until a scheme switch is really done, so that no colour is read part-way (a fixed wait did, under load). Frames run, then every animation that ends is finished, until a round finds none: finishing a parent's colour can start a child's transition. */
-const SETTLE = `(async () => {
-  const frame = () => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('no frame in 10 s')), 10000); requestAnimationFrame(() => { clearTimeout(t); ok() }) })
-  for (let round = 0; round < 20; round++) {
-    await frame()
-    await frame()
-    const running = document.getAnimations().filter((a) => a.playState !== 'finished' && a.effect.getComputedTiming().endTime !== Infinity)
-    if (!running.length) return true
-    for (const a of running) a.finish()
-  }
-  throw new Error('the page still animates after 20 rounds')
-})()`
 
 /** Run in a page: every visible text, placeholder and icon with its computed look (colours as sRGB through a canvas, the opacity of its ancestors folded into the alpha). */
 export const probe = (scope?: string) => `(() => {

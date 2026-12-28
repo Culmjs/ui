@@ -10,9 +10,12 @@ import { buildReference, openPage, type Page } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import { MAILS } from '../src/blocks/sidebar-09.ts'
 import type { StyleName } from '../src/styles/index.ts'
+import { SETTLE } from './settle.ts'
 
 // The behaviour of the sidebar with a real mouse and keyboard, in a style: the trigger, the 200 ms width motion (proved part-way, duration and easing asserted), the three collapsible kinds, the phone's sheet (focus, Escape, backdrop), the keyboard, the menus, the folding groups, and the tooltips of a closed icon sidebar.
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+/** Wait, then until nothing moves: a fixed wait alone read places part-way on a busy machine. */
+const still = async (p: Page, ms: number) => { await wait(ms); await p.eval(SETTLE) }
 const TRIGGER = 'button[data-s-on="click:toggle:shown"]'
 const SIDE = "document.querySelector('aside').parentElement"
 const WIDTH = `Math.round(parseFloat(getComputedStyle(${SIDE}).width))`
@@ -45,7 +48,7 @@ export function sidebarBehaviour(style: StyleName) {
     await writeFile(join(dir, 'p.html'), page)
     const p = await openPage(pathToFileURL(join(dir, 'p.html')).href, width, 800)
     try {
-      await wait(300)
+      await still(p, 300)
       await fn(p)
     } finally {
       await p.close()
@@ -86,12 +89,12 @@ export function sidebarBehaviour(style: StyleName) {
       // 100 ms of 200 ms, linear: halfway between 256 and 48, and the content has moved with it
       assert.ok(Math.abs(closing[0] - 152) <= 2, `half closed: ${closing}`)
       assert.equal(closing[0], closing[1], 'the inset is pushed by the sidebar')
-      await wait(900)
+      await still(p, 900)
       assert.deepEqual(await p.eval(`[${WIDTH}, ${INSET_LEFT}]`), [48, 48])
       assert.equal(await p.eval(`document.querySelector('${TRIGGER}').getAttribute('aria-expanded')`), 'false')
       const opening = await frozen(p, `document.querySelector('${TRIGGER}').click()`, `[${WIDTH}, ${INSET_LEFT}]`)
       assert.ok(Math.abs(opening[0] - 152) <= 2, `half open: ${opening}`)
-      await wait(900)
+      await still(p, 900)
       assert.deepEqual(await p.eval(`[${WIDTH}, ${INSET_LEFT}]`), [256, 256])
     })
   })
@@ -99,13 +102,13 @@ export function sidebarBehaviour(style: StyleName) {
   test(`${style} shadcn.sidebar: offcanvas slides out (width 0, the panel moves 100%), icon keeps 48, none does not close`, { timeout: 120_000 }, async () => {
     await withPage(html('shadcn.sidebar', 'default'), 1280, async (p) => {
       await click(p, TRIGGER)
-      await wait(500)
+      await still(p, 500)
       assert.deepEqual(await p.eval(`[${WIDTH}, ${INSET_LEFT}]`), [0, 0])
       assert.equal(await p.eval(`document.querySelector('aside').getBoundingClientRect().right <= 0`), true, 'the panel is off the screen')
     })
     await withPage(html('shadcn.sidebar', 'sidebar-icon'), 1280, async (p) => {
       await click(p, TRIGGER)
-      await wait(500)
+      await still(p, 500)
       assert.deepEqual(await p.eval(`[${WIDTH}, ${INSET_LEFT}]`), [48, 48])
     })
     await withPage(html('shadcn.sidebar', 'sidebar-none'), 1280, async (p) => {
@@ -118,10 +121,10 @@ export function sidebarBehaviour(style: StyleName) {
     await withPage(html('shadcn.sidebar-07'), 1280, async (p) => {
       await p.eval(`document.querySelector('${TRIGGER}').focus()`)
       await enter(p)
-      await wait(500)
+      await still(p, 500)
       assert.equal(await p.eval(WIDTH), 48)
       await p.key(' ', 'Space', 32)
-      await wait(500)
+      await still(p, 500)
       assert.equal(await p.eval(WIDTH), 256)
     })
   })
@@ -134,7 +137,7 @@ export function sidebarBehaviour(style: StyleName) {
       void subHidden
       const turned = await frozen(p, `document.querySelector('${FOLD}').click()`, `new DOMMatrix(getComputedStyle(document.querySelector('${FOLD}').parentElement.querySelector(':scope > svg:last-of-type')).transform).a`)
       assert.ok(turned > 0.01 && turned < 0.99, `the chevron is part-way round: cos ${turned}`)
-      await wait(900)
+      await still(p, 900)
       assert.equal(await p.eval(`document.querySelector('${FOLD}').getAttribute('aria-expanded')`), 'true')
     })
   })
@@ -143,17 +146,17 @@ export function sidebarBehaviour(style: StyleName) {
     await withPage(html('shadcn.sidebar-07'), 390, async (p) => {
       assert.equal(await p.eval(`getComputedStyle(${SIDE}).display`), 'none', 'no desktop sidebar on a phone')
       await click(p, 'button[commandfor="w-x1.sheet"]')
-      await wait(800)
+      await still(p, 800)
       assert.deepEqual(await p.eval(`(() => { const d = document.querySelector('dialog'); const r = d.getBoundingClientRect(); return [d.open, r.x, r.width, r.height, d.contains(document.activeElement)] })()`), [true, 0, 288, 800, true])
       assert.equal(await p.eval(`document.querySelector('dialog').getAttribute('aria-labelledby')`), 'w-x1.mttl')
       await p.key('Escape', 'Escape', 27)
-      await wait(800)
+      await still(p, 800)
       assert.equal(await p.eval(`document.querySelector('dialog').open`), false)
       assert.equal(await p.eval(`document.activeElement.getAttribute('commandfor')`), 'w-x1.sheet', 'the focus returns to the button')
       await click(p, 'button[commandfor="w-x1.sheet"]')
-      await wait(800)
+      await still(p, 800)
       await p.click(350, 400)
-      await wait(800)
+      await still(p, 800)
       assert.equal(await p.eval(`document.querySelector('dialog').open`), false, 'a click on the backdrop closes it')
     })
   })
@@ -161,12 +164,12 @@ export function sidebarBehaviour(style: StyleName) {
   test(`${style} shadcn.sidebar-01: the version menu opens as wide as its button and closes on Escape`, { timeout: 120_000 }, async () => {
     await withPage(html('shadcn.sidebar-01'), 1280, async (p) => {
       await click(p, 'button[command="toggle-popover"]')
-      await wait(500)
+      await still(p, 500)
       const [menu, button] = await p.eval<number[]>(`(() => { const m = document.querySelector('[popover]'); const b = document.querySelector('button[command="toggle-popover"]'); return [Math.round(m.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().width)] })()`)
       assert.equal(menu, button)
       assert.equal(await p.eval(`document.querySelector('[popover]').matches(':popover-open')`), true)
       await p.key('Escape', 'Escape', 27)
-      await wait(400)
+      await still(p, 400)
       assert.equal(await p.eval(`document.querySelector('[popover]').matches(':popover-open')`), false)
     })
   })
@@ -174,14 +177,14 @@ export function sidebarBehaviour(style: StyleName) {
   test(`${style} shadcn.sidebar-07 (tooltips): a closed icon sidebar shows a tooltip on hover`, { timeout: 120_000 }, async () => {
     await withPage(html('shadcn.sidebar-07', 'tooltips'), 1280, async (p) => {
       await click(p, TRIGGER)
-      await wait(500)
+      await still(p, 500)
       const { x, y } = await centre(p, 'button[data-s-on^="click:toggle:fg0i0"]')
       await p.hover(x, y)
-      await wait(600)
+      await still(p, 600)
       const tip = await p.eval<{ text: string; x: number } | null>(`(() => { const e = [...document.querySelectorAll('[popover]')].find((q) => q.matches(':popover-open')); return e ? { text: e.textContent, x: Math.round(e.getBoundingClientRect().x) } : null })()`)
       assert.ok(tip && tip.text === 'Playground' && tip.x >= 40, JSON.stringify(tip))
       await p.hover(900, 600)
-      await wait(600)
+      await still(p, 600)
       assert.equal(await p.eval(`[...document.querySelectorAll('[popover]')].filter((q) => q.matches(':popover-open')).length`), 0)
     })
   })
@@ -225,7 +228,7 @@ export function sidebarBehaviour(style: StyleName) {
     })
     await withPage(html('shadcn.sidebar-07'), 1280, async (p) => {
       await click(p, TRIGGER)
-      await wait(700)
+      await still(p, 700)
       const got = await p.eval<{ icons: number[][] }>(read(`[document.querySelector('aside')]`))
       // the box and the avatar are the two 32 px squares of the team and user buttons
       const boxes = await p.eval<number[][]>(`[...document.querySelectorAll('aside svg')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height] }).filter((b) => b[2] === 32 && b[3] === 32)`)
@@ -240,12 +243,12 @@ export function sidebarBehaviour(style: StyleName) {
   test(`${style} shadcn.sidebar-07: the phone's menus rest 4 px from their button (not 8 px high)`, { timeout: 180_000 }, async () => {
     await withPage(html('shadcn.sidebar-07'), 390, async (p) => {
       await click(p, 'button[commandfor="w-x1.sheet"]')
-      await wait(900)
+      await still(p, 900)
       for (const id of ['mtmenu', 'mumenu', 'mg1i0pm']) {
         await p.eval(`document.querySelector('[popover]:popover-open')?.hidePopover()`)
         await wait(200)
         await click(p, `button[commandfor="w-x1.${id}"]`)
-        await wait(700)
+        await still(p, 700)
         const gap = await p.eval<number>(`(() => { const m = document.getElementById('w-x1.${id}').getBoundingClientRect(); const b = document.querySelector('button[commandfor="w-x1.${id}"]').getBoundingClientRect(); return Math.min(Math.abs(m.top - b.bottom), Math.abs(b.top - m.bottom)) })()`)
         assert.ok(Math.abs(gap - 4) <= 0.6, `${id}: the menu is ${gap} px from its button`)
       }
@@ -257,7 +260,7 @@ export function sidebarBehaviour(style: StyleName) {
     let fill = ''
     await withPage(await refPage('sidebar-07'), 1280, async (p) => {
       await p.setScheme('light')
-      await wait(300)
+      await still(p, 300)
       fill = await p.eval<string>(`(() => { const a = document.querySelector('[data-sidebar="menu-action"]'); a.setAttribute('aria-expanded', 'true'); a.setAttribute('data-state', 'open'); a.style.transition = 'none'; return getComputedStyle(a).backgroundColor })()`)
     })
     return fill
@@ -277,31 +280,31 @@ export function sidebarBehaviour(style: StyleName) {
         const dots = () => p.eval<[string, string]>(`[getComputedStyle(document.querySelector('${ACT}')).backgroundColor, getComputedStyle(document.querySelector('${ACT} svg')).color]`)
         // light: in dark `accent-foreground` and `sidebar-foreground` are one colour
         await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
-        await wait(300)
+        await still(p, 300)
         const restDots = await dots()
         const rest = await read()
         assert.deepEqual(rest, ['rgba(0, 0, 0, 0)', '0'], `${block} at rest`)
         assert.equal(await fill(), 'rgba(0, 0, 0, 0)')
         const row = await p.eval<{ x: number; y: number }>(`(() => { const b = ${ROW}.getBoundingClientRect(); return { x: b.left + 80, y: b.top + b.height / 2 } })()`)
         await p.hover(row.x, row.y)
-        await wait(300)
+        await still(p, 300)
         const hovered = await read()
         assert.notEqual(hovered[0], 'rgba(0, 0, 0, 0)', `${block}: the row is hovered`)
         assert.equal(hovered[1], '0', 'the action itself is not hovered')
         assert.notEqual(await fill(), 'rgba(0, 0, 0, 0)', `${block}: the hovered row is filled`)
         const c = await centre(p, ACT)
         await p.hover(c.x, c.y)
-        await wait(300)
+        await still(p, 300)
         assert.equal((await read())[1], '1', `${block}: the action is hovered`)
         assert.equal(await fill(), 'rgba(0, 0, 0, 0)', `${block}: the row has no fill under the hovered action (shadcn fills the 20 px square alone)`)
         await p.hover(900, 600)
         await p.eval(`${ROW}.querySelector(':scope > a, :scope > button').focus({ focusVisible: true })`)
-        await wait(300)
+        await still(p, 300)
         assert.notEqual((await read())[0], 'rgba(0, 0, 0, 0)', `${block}: the row is focused`)
         // the open menu, pointer away: shadcn's fill behind the dots (Base's `aria-expanded:bg-muted`; new-york's action has none) and no colour of their own
         await click(p, ACT)
         await p.hover(900, 600)
-        await wait(700)
+        await still(p, 700)
         assert.ok(await p.eval(`!!document.querySelector('[popover]:popover-open')`), `${block}: the menu is open`)
         const open = await dots()
         assert.deepEqual(await bytes(p, open[0]), await bytes(p, want), `${block}: the open menu's dots are filled as shadcn's (${open[0]} against ${want})`)
@@ -330,7 +333,7 @@ export function sidebarBehaviour(style: StyleName) {
       await withPage(await refPage(ref), 1280, async (p) => {
         for (const scheme of ['light', 'dark'] as const) {
           await p.setScheme(scheme)
-          await wait(300)
+          await still(p, 300)
           const colour = await p.eval<string>(`(() => { const all = [...document.querySelectorAll('[data-slot=sidebar-menu-button][aria-haspopup=menu]')]; const b = all[${pick === 'first' ? 0 : 'all.length - 1'}]; b.style.transition = 'none'; for (const [k, v] of ${JSON.stringify(attrs)}) b.setAttribute(k, v); return getComputedStyle(b).backgroundColor })()`)
           want.push(await bytes(p, colour))
         }
@@ -339,11 +342,11 @@ export function sidebarBehaviour(style: StyleName) {
         const sel = `aside button[commandfor$=".${menu}"]`
         await click(p, sel)
         await p.hover(900, 600)
-        await wait(900)
+        await still(p, 900)
         assert.ok(await p.eval(`!!document.querySelector('[popover]:popover-open')`), 'the menu is open')
         for (const [i, scheme] of (['light', 'dark'] as const).entries()) {
           await p.setScheme(scheme)
-          await wait(500)
+          await still(p, 500)
           const got = await bytes(p, await p.eval<string>(`getComputedStyle(document.querySelector('${sel}')).backgroundColor`))
           assert.equal(want[i][3] > 0, filled, `${scheme}: the reference page's fill (${want[i]})`)
           assert.equal(got[3] > 0, filled, `${scheme}: the kit's fill (${got})`)
@@ -362,30 +365,30 @@ export function sidebarBehaviour(style: StyleName) {
     const turned = (root: string) => `[...document.querySelector('${root}').querySelectorAll('*')].filter((e) => { const s = getComputedStyle(e); return s.rotate === '90deg' || s.transform.startsWith('matrix(0, 1, -1, 0') || s.transform.startsWith('matrix(6.12') }).length`
     const REF = '[data-slot=sidebar]'
     await withPage(await refPage('sidebar-11'), 1280, async (p) => {
-      await wait(500)
+      await still(p, 500)
       assert.ok(await p.eval<number>(`document.querySelectorAll('[data-slot=collapsible][data-open]').length`) >= 2, 'folders are open')
       assert.equal(await p.eval(turned(REF)), 0, "shadcn's open folders keep their chevrons")
       // the rule is in the page: with New York's attribute it turns
       await p.eval(`document.querySelector('[data-slot=collapsible][data-open]').setAttribute('data-state', 'open')`)
-      await wait(500)
+      await still(p, 500)
       assert.equal(await p.eval(turned(REF)), 1)
     })
     await withPage(await refPage('sidebar-10'), 1280, async (p) => {
       await p.eval(`(() => { const c = document.querySelector('[data-slot=collapsible]'); c.removeAttribute('data-closed'); c.setAttribute('data-open', ''); const b = c.querySelector('[data-sidebar=menu-action]'); b.setAttribute('aria-expanded', 'true'); b.setAttribute('data-panel-open', '') })()`)
-      await wait(500)
+      await still(p, 500)
       assert.equal(await p.eval(turned(REF)), 0, "shadcn's open workspace keeps its chevron")
       await p.eval(`document.querySelector('[data-slot=collapsible] [data-sidebar=menu-action]').setAttribute('data-open', '')`)
-      await wait(500)
+      await still(p, 500)
       assert.equal(await p.eval(turned(REF)), 1)
     })
     await withPage(html('shadcn.sidebar-11'), 1280, async (p) => {
-      await wait(500)
+      await still(p, 500)
       assert.ok(await p.eval<number>(turned('aside')) >= 2, 'the kit turns its open folders')
     })
     await withPage(html('shadcn.sidebar-10'), 1280, async (p) => {
       const before = await p.eval<number>(turned('aside'))
       await p.eval(`document.querySelector('aside button[data-s-on^="click:toggle:"]').click()`)
-      await wait(600)
+      await still(p, 600)
       assert.equal(await p.eval(turned('aside')), before + 1, 'the kit turns an open workspace')
     })
   })
@@ -406,7 +409,7 @@ export function sidebarBehaviour(style: StyleName) {
       let a = 0
       await withPage(page, 1280, async (p) => {
         await p.setScheme('dark')
-        await wait(500)
+        await still(p, 500)
         a = await p.eval<number>(`(() => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = getComputedStyle(document.querySelector('${sel}')).backgroundColor; x.fillRect(0, 0, 1, 1); return x.getImageData(0, 0, 1, 1).data[3] })()`)
       })
       return a
@@ -433,11 +436,12 @@ export function sidebarBehaviour(style: StyleName) {
       let got: string[] = []
       await withPage(page, 1280, async (p) => {
         await p.setScheme('light')
-        await wait(600)
+        await still(p, 600)
         await p.send('Animation.enable')
         await p.send('Animation.setPlaybackRate', { playbackRate: 0.001 })
         await p.setScheme('dark')
-        await wait(200)
+        // the switch has arrived and two frames have started its transitions
+        await p.eval(`(async () => { const frame = () => new Promise(requestAnimationFrame); while (!matchMedia('(prefers-color-scheme: dark)').matches) await frame(); await frame(); await frame(); return true })()`)
         got = await p.eval<string[]>(`[...new Set(document.getAnimations().filter((a) => /color|fill/.test(a.transitionProperty) && a.effect.target.closest('${side}')).map((a) => a.effect.target.tagName.toLowerCase()))]`)
       })
       return got
@@ -454,7 +458,7 @@ export function sidebarBehaviour(style: StyleName) {
       let r = 0
       await withPage(page, 1280, async (p) => {
         await p.eval(`(() => { document.documentElement.dir = 'rtl'; return true })()`)
-        await wait(400)
+        await still(p, 400)
         assert.equal(await p.eval(`getComputedStyle(document.querySelector('${side}')).direction`), 'rtl')
         r = await p.eval<number>(`(() => { const a = document.querySelector('${action}').getBoundingClientRect(); const s = document.querySelector('${side}').getBoundingClientRect(); return (a.left + a.width / 2 - s.left) / s.width })()`)
       })
@@ -479,7 +483,7 @@ export function sidebarBehaviour(style: StyleName) {
       // while the menu is open the button is under its own words and icons (to show the open fill): a press there must still close the menu and leave it closed
       test(`${style} shadcn.sidebar-07${closed ? ' closed to icons' : ''}: a ${by} on the words of the open user button closes the menu, and the pointer there is the button's`, { timeout: 120_000 }, async () => {
         await withPage(html('shadcn.sidebar-07'), 1280, async (p) => {
-          if (closed) { await click(p, TRIGGER); await wait(700) }
+          if (closed) { await click(p, TRIGGER); await still(p, 700) }
           if (by === 'tap') await p.send('Emulation.setTouchEmulationEnabled', { enabled: true })
           const BUTTON = 'aside button[commandfor$=".umenu"]'
           const isOpen = `document.querySelector('[popover][id$=".umenu"]').matches(':popover-open')`
@@ -491,7 +495,7 @@ export function sidebarBehaviour(style: StyleName) {
               await p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] })
               await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
             }
-            await wait(600)
+            await still(p, 600)
           }
           await press()
           assert.equal(await p.eval(isOpen), true, 'the first press opens it')
@@ -511,7 +515,7 @@ export function sidebarBehaviour(style: StyleName) {
         const at = () => p.eval<number[]>(`(() => { const a = document.querySelector('aside').getBoundingClientRect(); return [Math.round(a.left), Math.round(a.right), document.documentElement.scrollWidth] })()`)
         assert.deepEqual(await at(), right ? [0, 256, 1280] : [1024, 1280, 1280])
         await p.eval(`(() => { [...document.querySelectorAll('${TRIGGER}')].find((e) => e.checkVisibility()).click(); return true })()`)
-        await wait(700)
+        await still(p, 700)
         const [left, edge, width] = await at()
         assert.equal(width, 1280)
         // closed to icons (07) 48 px of it stay at the right edge; offcanvas, nothing does
@@ -541,7 +545,7 @@ export function sidebarBehaviour(style: StyleName) {
           assert.ok(to - from > 64 && to - from < 192, `half-way, the column is ${to - from} px wide`)
           assert.ok(Math.abs(atRight ? left - from : edge - to) <= 1, `panel ${left}..${edge}, column ${from}..${to}`)
           assert.deepEqual([Math.round(edge - left), width], [256, 1280])
-          await wait(300)
+          await still(p, 300)
           const closed = await p.eval<number[]>(at)
           assert.deepEqual([Math.round(atRight ? closed[0] : closed[1]), closed[4]], [atRight ? 1280 : 0, 1280])
         })
@@ -625,7 +629,7 @@ export function sidebarBehaviour(style: StyleName) {
       let want: number[] | null = null
       await withPage(await refPage(name), 1280, async (p) => { want = await at(p, '[data-sidebar="trigger"]') })
       await withPage(html(block), 1280, async (p) => {
-        if (close) { await click(p, TRIGGER); await wait(700) }
+        if (close) { await click(p, TRIGGER); await still(p, 700) }
         const got = await at(p, TRIGGER)
         const w = want as number[] | null
         if (!(got === w || (got && w && got.every((v, i) => Math.abs(v - w[i]) <= 1)))) off.push(`${name}: ${got} against ${w}`)
@@ -637,7 +641,7 @@ export function sidebarBehaviour(style: StyleName) {
   test(`${style} shadcn.sidebar-09: the Unreads switch's focus ring is whole (the box that cuts off its words leaves it room)`, { timeout: 120_000 }, async () => {
     await withPage(html('shadcn.sidebar-09'), 1280, async (p) => {
       await p.setScheme('light')
-      await wait(300)
+      await still(p, 300)
       const b = await p.eval<{ l: number; r: number; t: number; b: number }>(`(() => { const e = document.querySelector('aside input[role=switch]').getBoundingClientRect(); return { l: e.left, r: e.right, t: e.top, b: e.bottom } })()`)
       // 2 px outside each side of the switch
       const points = [[(b.l + b.r) / 2, b.t - 2], [(b.l + b.r) / 2, b.b + 1], [b.l - 2, (b.t + b.b) / 2], [b.r + 1, (b.t + b.b) / 2]]
@@ -651,7 +655,7 @@ export function sidebarBehaviour(style: StyleName) {
       }
       const rest = await read()
       await p.eval(`(() => { document.querySelector('aside input[role=switch]').focus({ focusVisible: true }); return true })()`)
-      await wait(500)
+      await still(p, 500)
       const ring = await read()
       assert.deepEqual(ring.map((v, i) => v !== rest[i]), [true, true, true, true], `ring drawn above, below, left, right: ${rest} -> ${ring}`)
     })
@@ -663,10 +667,10 @@ export function sidebarBehaviour(style: StyleName) {
       let r: [string, number, number] = ['', 0, 0]
       await withPage(page, 1280, async (p) => {
         await p.setScheme('light')
-        await wait(300)
-        if (opener) { await click(p, opener); await wait(700) }
+        await still(p, 300)
+        if (opener) { await click(p, opener); await still(p, 700) }
         await p.setScheme('dark')
-        await wait(700)
+        await still(p, 700)
         const c = await p.eval<{ scheme: string; bar: number; x: number; y: number }>(`(() => { const e = [...document.querySelectorAll('[data-slot="dialog-content"] *, dialog *')].find((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 100); const b = e.getBoundingClientRect(); return { scheme: getComputedStyle(e).colorScheme, bar: e.offsetWidth - e.clientWidth, x: b.right - 7, y: b.bottom - 20 } })()`)
         const png = await p.shot({ x: c.x, y: c.y, width: 1, height: 1 })
         const red = await p.eval<number>(`new Promise((done) => { const i = new Image(); i.onload = () => { const x = document.createElement('canvas').getContext('2d'); x.drawImage(i, 0, 0); done(x.getImageData(0, 0, 1, 1).data[0]) }; i.src = 'data:image/png;base64,${png}' })`)
@@ -716,11 +720,11 @@ export function sidebarBehaviour(style: StyleName) {
         let a = 0
         await withPage(page, 1280, async (p) => {
           await p.setScheme('dark')
-          await wait(300)
+          await still(p, 300)
           await p.eval(`(() => { document.getElementById('w-x1.g1i0pm')?.showPopover(); return true })()`)
-          await wait(500)
+          await still(p, 500)
           await p.eval(`(() => { const e = document.querySelector('${row}'); e.tabIndex = 0; e.focus({ focusVisible: true }); return true })()`)
-          await wait(500)
+          await still(p, 500)
           const colour = await p.eval<string>(`(() => { const e = document.querySelector('${row}'); return getComputedStyle(${filled}).backgroundColor })()`)
           a = (await bytes(p, colour))[3] / 255
         })
@@ -781,7 +785,7 @@ export function sidebarBehaviour(style: StyleName) {
       })
       await withPage(html(block), 390, async (p) => {
         await click(p, 'button[commandfor="w-x1.sheet"]')
-        await wait(900)
+        await still(p, 900)
         const got = (await p.eval<string[]>(faults('dialog'))).filter((f) => !(block === 'shadcn.sidebar-10' && /^clipped: [^ ].{22,} by /.test(f)) && !(block === 'shadcn.sidebar-09' && /(Acme Inc|Inbox|Drafts|Sent|Junk|Trash|shadcn) by /.test(f)))
         assert.deepEqual(got, [], `${block} in the sheet`)
       })
@@ -818,11 +822,11 @@ export function sidebarBehaviour(style: StyleName) {
       assert.equal(await p.eval(`getComputedStyle(document.querySelector('${LABEL}').querySelector('svg:last-of-type')).transitionDuration`), '0.15s')
       const turning = await frozen(p, `document.querySelector('${LABEL}').click()`, `new DOMMatrix(getComputedStyle(document.querySelector('${LABEL}').querySelector('svg:last-of-type')).transform).a`, 75)
       assert.ok(turning > 0.01 && turning < 0.99, `the chevron is part-way round: cos ${turning}`)
-      await wait(700)
+      await still(p, 700)
       assert.equal(await p.eval(`getComputedStyle(${LIST}).display`), 'none', 'the links are gone')
       assert.equal(await p.eval(`document.querySelector('${LABEL}').getAttribute('aria-expanded')`), 'false')
       await click(p, LABEL)
-      await wait(700)
+      await still(p, 700)
       assert.equal(await p.eval(`getComputedStyle(${LIST}).display !== 'none'`), true, 'open again')
     })
   })
@@ -835,10 +839,10 @@ export function sidebarBehaviour(style: StyleName) {
       assert.deepEqual(await state(0), { open: 'false', sub: false, marks: ['M5 12h14M12 5v14'] })
       assert.deepEqual(await state(1), { open: 'true', sub: true, marks: ['M5 12h14'] })
       await click(p, BTN(0))
-      await wait(400)
+      await still(p, 400)
       assert.deepEqual(await state(0), { open: 'true', sub: true, marks: ['M5 12h14'] })
       await click(p, BTN(1))
-      await wait(400)
+      await still(p, 400)
       assert.deepEqual(await state(1), { open: 'false', sub: false, marks: ['M5 12h14M12 5v14'] })
     })
   })
@@ -849,7 +853,7 @@ export function sidebarBehaviour(style: StyleName) {
       await click(p, B)
       // the pointer away: a hovered button is filled anyway
       await p.hover(900, 600)
-      await wait(700)
+      await still(p, 700)
       const r = await p.eval<{ open: boolean; x: number; gap: number; w: number; links: number; expanded: string | null; fill: string }>(`(() => { const m = document.getElementById('w-x1.g0i1pm'); const b = document.querySelector('${B}'); const mr = m.getBoundingClientRect(), br = b.getBoundingClientRect(); return { open: m.matches(':popover-open'), x: Math.round(mr.x - br.right), gap: Math.round(mr.top - br.top), w: Math.round(mr.width), links: m.querySelectorAll('a').length, expanded: b.getAttribute('aria-expanded'), fill: getComputedStyle(b).backgroundColor } })()`)
       assert.equal(r.open, true)
       assert.equal(r.x, 4, 'beside its button, 4 px away')
@@ -862,15 +866,15 @@ export function sidebarBehaviour(style: StyleName) {
       })
       assert.deepEqual(await bytes(p, r.fill), await bytes(p, want), `the open item's fill is shadcn's (${r.fill} against ${want})`)
       await p.key('Escape', 'Escape', 27)
-      await wait(500)
+      await still(p, 500)
       assert.equal(await p.eval(`document.getElementById('w-x1.g0i1pm').matches(':popover-open')`), false)
     })
     await withPage(html('shadcn.sidebar-06'), 390, async (p) => {
       await click(p, 'button[commandfor="w-x1.sheet"]')
-      await wait(900)
+      await still(p, 900)
       const B = 'button[commandfor="w-x1.mg0i0pm"]'
       await click(p, B)
-      await wait(700)
+      await still(p, 700)
       const g = await p.eval<{ gap: number; end: number }>(`(() => { const m = document.getElementById('w-x1.mg0i0pm').getBoundingClientRect(); const b = document.querySelector('${B}').getBoundingClientRect(); return { gap: Math.min(Math.abs(m.top - b.bottom), Math.abs(b.top - m.bottom)), end: Math.round(m.right - b.right) } })()`)
       assert.ok(Math.abs(g.gap - 4) <= 0.6, `gap ${g.gap}`)
       assert.ok(Math.abs(g.end) <= 1, `aligned to the button's end: ${g.end}`)
@@ -887,7 +891,7 @@ export function sidebarBehaviour(style: StyleName) {
       assert.equal(await p.eval(`getComputedStyle(document.querySelector('${ACT(1)}').querySelector('svg')).transitionDuration`), '0.15s')
       const turning = await frozen(p, `document.querySelector('${ACT(1)}').click()`, `new DOMMatrix(getComputedStyle(document.querySelector('${ACT(1)}').querySelector('svg')).transform).a`, 75)
       assert.ok(turning > 0.01 && turning < 0.99, `the chevron is part-way round: cos ${turning}`)
-      await wait(700)
+      await still(p, 700)
       assert.notEqual(await p.eval(sub(1)), 'none')
       // the row's own link is not the toggle
       assert.equal(await p.eval(`document.querySelector('${ACT(1)}').parentElement.querySelector('a') !== null`), true)
@@ -895,7 +899,7 @@ export function sidebarBehaviour(style: StyleName) {
       const gap = await p.eval<number>(`(() => { const rows = [...document.querySelectorAll('aside a')].filter((a) => a.textContent === 'Feedback'); const f = [...document.querySelectorAll('aside button')].find((b) => b.textContent.includes('shadcn')); return Math.round(f.getBoundingClientRect().top - rows[0].getBoundingClientRect().bottom) })()`)
       assert.ok(gap >= 0 && gap <= 18, `secondary group at the bottom: ${gap}`)
       await click(p, `main > div > div > :nth-child(2) ${TRIGGER}`)
-      await wait(700)
+      await still(p, 700)
       const margin = await p.eval<number>(`Math.round(document.querySelector('main > div > div > :nth-child(2)').getBoundingClientRect().left)`)
       assert.equal(margin, 8, 'peer-data-[state=collapsed]:ml-2')
     })
@@ -910,12 +914,12 @@ export function sidebarBehaviour(style: StyleName) {
       const closing = await frozen(p, `document.querySelector('${TRIGGER}').click()`, `[${WIDTH}, ${INSET_LEFT}]`)
       assert.ok(Math.abs(closing[0] - 152) <= 2, `half closed: ${closing}`)
       assert.equal(closing[0], closing[1], 'the inset is pushed by the sidebar')
-      await wait(500)
+      await still(p, 500)
       assert.deepEqual(await p.eval(`[${WIDTH}, ${INSET_LEFT}]`), [0, 0])
     })
     await withPage(html('shadcn.sidebar-04'), 390, async (p) => {
       await click(p, 'button[commandfor="w-x1.sheet"]')
-      await wait(900)
+      await still(p, 900)
       assert.equal(await p.eval(`Math.round(document.getElementById('w-x1.sheet').getBoundingClientRect().width)`), 288)
     })
   })
@@ -929,15 +933,15 @@ export function sidebarBehaviour(style: StyleName) {
       const closing = await frozen(p, `document.querySelector('main > div > div > :nth-child(2) ${TRIGGER}').click()`, `[${WIDTH}, ${RIGHT}]`)
       assert.ok(Math.abs(closing[0] - 128) <= 2, `half closed: ${closing}`)
       assert.equal(closing[1], 1280 - closing[0], 'the inset is pushed by the sidebar')
-      await wait(500)
+      await still(p, 500)
       assert.deepEqual(await p.eval(`[${WIDTH}, ${RIGHT}, document.querySelector('aside').getBoundingClientRect().left >= 1280]`), [0, 1280, true])
     })
     await withPage(html('shadcn.sidebar-14'), 390, async (p) => {
       await click(p, 'button[commandfor="w-x1.sheet"]')
-      await wait(900)
+      await still(p, 900)
       assert.deepEqual(await p.eval(`(() => { const r = document.getElementById('w-x1.sheet').getBoundingClientRect(); return [Math.round(r.right) === document.documentElement.clientWidth, Math.round(r.width)] })()`), [true, 288], 'the sheet is 288 wide and ends at the right edge')
       await p.key('Escape', 'Escape', 27)
-      await wait(700)
+      await still(p, 700)
       assert.equal(await p.eval(`document.getElementById('w-x1.sheet').open`), false)
       assert.equal(await p.eval(`document.activeElement.getAttribute('commandfor')`), 'w-x1.sheet', 'the focus returns to the button')
     })
@@ -956,7 +960,7 @@ export function sidebarBehaviour(style: StyleName) {
     await withPage(html('shadcn.sidebar-13'), 1280, async (p) => {
       assert.equal(await p.eval(`${DLG}.open`), false, 'closed at first')
       await click(p, OPEN)
-      await wait(700)
+      await still(p, 700)
       assert.equal(await p.eval(`${DLG}.open`), true)
       assert.equal(await p.eval(`${DLG}.contains(document.activeElement)`), true, 'the focus moved into the dialog')
       assert.equal(await p.eval(`document.activeElement.textContent`), 'Notifications', 'the first link has it')
@@ -969,34 +973,34 @@ export function sidebarBehaviour(style: StyleName) {
       const geo = await p.eval<{ x: number; y: number; sc: number }>(`(() => { const s = [...${DLG}.querySelectorAll('*')].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY)).sort((a, b) => (b.scrollHeight - b.clientHeight) - (a.scrollHeight - a.clientHeight))[0]; const b = s.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, sc: s.scrollHeight - s.clientHeight } })()`)
       assert.ok(geo.sc > 100, `the content column has room to scroll: ${geo.sc}`)
       await wheel(p, geo.x, geo.y, 300)
-      await wait(300)
+      await still(p, 300)
       const after = await p.eval<{ col: number; page: number; side: number }>(`(() => { const sc = [...${DLG}.querySelectorAll('*')].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY)); return { col: Math.max(...sc.map((e) => e.scrollTop)), page: Math.round(window.scrollY), side: Math.round(document.querySelector('dialog aside, dialog > div > div')?.scrollTop ?? 0) } })()`)
       assert.ok(after.col >= 100, `the column scrolled: ${after.col}`)
       assert.equal(after.page, 0, 'the page did not scroll')
       await p.key('Escape', 'Escape', 27)
-      await wait(600)
+      await still(p, 600)
       assert.equal(await p.eval(`${DLG}.open`), false, 'Escape closes it')
       assert.equal(await p.eval(`document.activeElement.textContent`), 'Open Dialog', 'the focus is back on the trigger')
       // the backdrop closes it too; the close button as well
       await click(p, OPEN)
-      await wait(700)
+      await still(p, 700)
       await p.click(20, 20)
-      await wait(600)
+      await still(p, 600)
       assert.equal(await p.eval(`${DLG}.open`), false, 'a click on the backdrop closes it')
       await click(p, OPEN)
-      await wait(700)
+      await still(p, 700)
       await click(p, 'dialog button[commandfor="w-x1.panel"]')
-      await wait(600)
+      await still(p, 600)
       assert.equal(await p.eval(`${DLG}.open`), false, 'the close button closes it')
     })
     await withPage(html('shadcn.sidebar-13'), 390, async (p) => {
       await click(p, OPEN)
-      await wait(700)
+      await still(p, 700)
       const r = await p.eval<{ side: string; w: number; left: number }>(`(() => { const d = ${DLG}.getBoundingClientRect(); const a = document.querySelector('dialog [id$="side"], dialog > div > :first-child'); return { side: document.querySelector('dialog a').getClientRects().length === 0 ? 'none' : 'shown', w: Math.round(d.width), left: Math.round(d.left) } })()`)
       assert.equal(r.side, 'none', 'the sidebar is not drawn below 768 px')
       assert.equal(r.w, 358, '100% - 2rem')
       await p.key('Escape', 'Escape', 27)
-      await wait(600)
+      await still(p, 600)
       assert.equal(await p.eval(`${DLG}.open`), false)
     })
   })
@@ -1023,7 +1027,7 @@ export function sidebarBehaviour(style: StyleName) {
       assert.equal(await p.eval(`getComputedStyle(document.querySelector('${ACT}')).opacity`), '1', 'shown under the pointer')
       assert.equal(await p.eval(`getComputedStyle(document.querySelector('${ACT}').closest('li').querySelector('a, button').parentElement).backgroundColor`), 'rgba(0, 0, 0, 0)', 'no fill on the row under the hovered action')
       await p.click(c.x, c.y)
-      await wait(700)
+      await still(p, 700)
       const m = await p.eval<{ open: boolean; dx: number; w: number; rows: number }>(`(() => { const e = document.getElementById('w-x1.g0i1pm'); const b = document.querySelector('${ACT}'); const mr = e.getBoundingClientRect(); const row = b.parentElement.getBoundingClientRect(); return { open: e.matches(':popover-open'), dx: Math.round(mr.left - row.right), w: Math.round(mr.width), rows: e.querySelectorAll('a, button').length } })()`)
       assert.equal(m.open, true)
       // the menu is placed 4 px from the action (the opener), which ends 4 px inside the row: its left edge is the row's right edge
@@ -1031,7 +1035,7 @@ export function sidebarBehaviour(style: StyleName) {
       assert.equal(m.w, 224, 'w-56')
       assert.equal(m.rows, 4, 'Remove from Favorites, Copy Link, Open in New Tab, Delete')
       await p.key('Escape', 'Escape', 27)
-      await wait(500)
+      await still(p, 500)
       // a workspace: its chevron (at the row's start) folds the sub-menu
       const W = 'aside button[data-s-on="click:toggle:fg1i0"]'
       assert.equal(await p.eval(`document.querySelector('${W}').getAttribute('aria-expanded')`), 'false', 'folded at first')
@@ -1040,34 +1044,34 @@ export function sidebarBehaviour(style: StyleName) {
       const turning = await frozen(p, `document.querySelector('${W}').click()`, `new DOMMatrix(getComputedStyle(document.querySelector('${W}').querySelector('svg')).transform).a`, 75)
       assert.ok(turning > 0.01 && turning < 0.99, `the chevron is part-way round: cos ${turning}`)
       assert.equal(await p.eval(`getComputedStyle(document.querySelector('${W}').querySelector('svg')).transitionDuration`), '0.15s')
-      await wait(500)
+      await still(p, 500)
       assert.notEqual(await p.eval(sub), 'none', 'open')
       assert.equal(await p.eval(`document.querySelector('${W}').parentElement.querySelectorAll(':scope > ul a').length`), 3)
       // the team menu: under its button, 256 wide
       await click(p, 'aside button[commandfor$=".tmenu"]')
-      await wait(700)
+      await still(p, 700)
       const t = await p.eval<{ gap: number; w: number; rows: number }>(`(() => { const e = document.getElementById('w-x1.tmenu'); const b = document.querySelector('aside button[commandfor$=".tmenu"]'); const mr = e.getBoundingClientRect(), br = b.getBoundingClientRect(); return { gap: Math.round(mr.top - br.bottom), w: Math.round(mr.width), rows: e.querySelectorAll('button').length } })()`)
       assert.deepEqual([t.gap, t.w, t.rows], [4, 256, 4], 'under the button, w-64, three teams and Add team')
       await p.key('Escape', 'Escape', 27)
-      await wait(500)
+      await still(p, 500)
       // the page's popover: under its button, aligned to its end, 224 wide, 13 rows
       await click(p, 'button[commandfor$=".apop"]')
-      await wait(700)
+      await still(p, 700)
       const a = await p.eval<{ gap: number; end: number; w: number; rows: number }>(`(() => { const e = document.getElementById('w-x1.apop'); const b = document.querySelector('button[commandfor$=".apop"]'); const mr = e.getBoundingClientRect(), br = b.getBoundingClientRect(); return { gap: Math.round(mr.top - br.bottom), end: Math.round(mr.right - br.right), w: Math.round(mr.width), rows: e.querySelectorAll('button').length } })()`)
       assert.deepEqual([a.gap, a.end, a.w, a.rows], [4, 0, 224, 13])
       await p.key('Escape', 'Escape', 27)
-      await wait(500)
+      await still(p, 500)
       assert.equal(await p.eval(`document.getElementById('w-x1.apop').matches(':popover-open')`), false)
     })
     await withPage(html('shadcn.sidebar-10'), 390, async (p) => {
       await click(p, 'button[commandfor="w-x1.sheet"]')
-      await wait(900)
+      await still(p, 900)
       const B = 'button[commandfor="w-x1.mg0i0pm"]'
       // a phone has no hover: shadcn's `md:opacity-0` leaves every action, chevron and plus drawn in the sheet
       const faded = await p.eval<string[]>(`[...document.querySelectorAll('dialog li button')].filter((b) => getComputedStyle(b).opacity !== '1').map((b) => b.id || b.textContent)`)
       assert.deepEqual(faded, [])
       await click(p, B)
-      await wait(700)
+      await still(p, 700)
       const g = await p.eval<{ gap: number; end: number }>(`(() => { const m = document.getElementById('w-x1.mg0i0pm').getBoundingClientRect(); const b = document.querySelector('${B}').getBoundingClientRect(); return { gap: Math.min(Math.abs(m.top - b.bottom), Math.abs(b.top - m.bottom)), end: Math.round(m.right - b.right) } })()`)
       assert.ok(Math.abs(g.gap - 4) <= 0.6, `gap ${g.gap}`)
       assert.ok(Math.abs(g.end) <= 1, `aligned to the button's end: ${g.end}`)
@@ -1077,7 +1081,7 @@ export function sidebarBehaviour(style: StyleName) {
   test(`${style} the rows end a long name in an ellipsis; the button over the row keeps the click, the name (once as a link), the fills and the ring`, { timeout: 180_000 }, async () => {
     await withPage(html('shadcn.sidebar-10'), 1280, async (p) => {
       await p.setScheme('light')
-      await wait(300)
+      await still(p, 300)
       const NAME = 'Project Management & Task Tracking'
       const info = () => p.eval<{ ellipsis: boolean; room: number; hit: string; hitEnd: string; links: number; texts: number }>(`(() => {
         const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1')
@@ -1097,7 +1101,7 @@ export function sidebarBehaviour(style: StyleName) {
       const t = await p.eval<{ x: number; y: number }>(`(() => { const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1'); const b = t.closest('li').getBoundingClientRect(); return { x: b.left + 60, y: b.top + b.height / 2 } })()`)
       const rest = await p.eval<string[]>(`(() => { const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1'); return [getComputedStyle(t.parentElement).backgroundColor, getComputedStyle(t).color] })()`)
       await p.hover(t.x, t.y)
-      await wait(400)
+      await still(p, 400)
       const over = await p.eval<string[]>(`(() => { const t = [...document.querySelectorAll('aside li span')].find((e) => e.textContent === ${JSON.stringify(NAME)} && getComputedStyle(e).webkitLineClamp === '1'); return [getComputedStyle(t.parentElement).backgroundColor, getComputedStyle(t).color] })()`)
       assert.notEqual(over[0], rest[0], 'the row takes the fill under the pointer')
       // the text takes the accent's colour: the open page's row (Home) is drawn in it
@@ -1120,7 +1124,7 @@ export function sidebarBehaviour(style: StyleName) {
       const B = (n: string) => `[...document.querySelectorAll('aside button, aside a')].find((b) => b.textContent.trim() === ${JSON.stringify(n)})`
       const shown = (n: string) => p.eval<boolean>(`(() => { const b = ${B(n)}; return !!b && getComputedStyle(b.closest('li')).display !== 'none' })()`)
       const expanded = (n: string) => p.eval<string>(`${B(n)}.getAttribute('aria-expanded')`)
-      const click = async (n: string) => { const r = await p.eval<{ x: number; y: number }>(`(() => { const b = ${B(n)}.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`); await p.click(r.x, r.y); await wait(400) }
+      const click = async (n: string) => { const r = await p.eval<{ x: number; y: number }>(`(() => { const b = ${B(n)}.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`); await p.click(r.x, r.y); await still(p, 400) }
       assert.deepEqual([await expanded('app'), await expanded('components'), await expanded('ui')], ['false', 'true', 'true'])
       assert.deepEqual(await Promise.all(['api', 'button.tsx', 'card.tsx', 'header.tsx', 'footer.tsx'].map(shown)), [false, true, true, true, true])
       await click('ui')
@@ -1160,10 +1164,10 @@ export function sidebarBehaviour(style: StyleName) {
       assert.equal(await p.eval(`Math.round(${PANEL}.getBoundingClientRect().top)`), 56, 'under the site header (top-(--header-height))')
       const half = await frozen(p, `document.querySelector('main ${TRIGGER}').click()`, read)
       assert.ok(half[0] > 0 && half[0] < 256 && half[1] < 0 && half[1] > -256, `part-way: ${half}`)
-      await wait(400)
+      await still(p, 400)
       assert.deepEqual(await p.eval(read), [0, -256, 0])
       await click(p, `main ${TRIGGER}`)
-      await wait(500)
+      await still(p, 500)
       assert.deepEqual(await p.eval(read), [256, 0, 256])
       await p.eval('window.scrollTo(0, 300)')
       await wait(100)
@@ -1172,10 +1176,10 @@ export function sidebarBehaviour(style: StyleName) {
     await withPage(html('shadcn.sidebar-16'), 390, async (p) => {
       assert.equal(await p.eval(`getComputedStyle(${PANEL}).display`), 'none', 'no desktop sidebar on a phone')
       await click(p, 'button[commandfor="w-x1.sheet"]')
-      await wait(800)
+      await still(p, 800)
       assert.equal(await p.eval(`document.querySelector('dialog').open`), true)
       await p.key('Escape', 'Escape', 27)
-      await wait(800)
+      await still(p, 800)
       assert.equal(await p.eval(`document.querySelector('dialog').open`), false)
     })
   })
@@ -1191,15 +1195,15 @@ export function sidebarBehaviour(style: StyleName) {
       assert.deepEqual(await title(), ['Inbox'])
       const rest = await fill(1)
       await click(p, `main ${TRIGGER}`)
-      await wait(500)
+      await still(p, 500)
       assert.equal(await p.eval(WIDTH), 48, 'closed to the rail (--sidebar-width-icon)')
       const { x, y } = await rect(F(1))
       await p.hover(x, y)
-      await wait(700)
+      await still(p, 700)
       const tip = () => p.eval<[boolean, string]>(`(() => { const t = [...document.querySelectorAll(':popover-open')]; return [t.length === 1, t[0] ? t[0].textContent.trim() : ''] })()`)
       assert.deepEqual(await tip(), [true, 'Drafts'], 'the tooltip, closed')
       await p.click(x, y)
-      await wait(600)
+      await still(p, 600)
       assert.equal(await p.eval(WIDTH), 350, 'a folder opens the sidebar')
       assert.deepEqual(await title(), ['Drafts'])
       assert.notEqual(await fill(1), rest)
@@ -1207,32 +1211,32 @@ export function sidebarBehaviour(style: StyleName) {
       // gap sidebar-mail-order: shadcn shuffles and shortens the list here; this fails when the kit can
       assert.equal(await mails(), before)
       await p.hover(900, 700)
-      await wait(600)
+      await still(p, 600)
       const two = await rect(F(2))
       await p.hover(two.x, two.y)
-      await wait(700)
+      await still(p, 700)
       assert.deepEqual(await tip(), [true, 'Sent'], 'the tooltip, open')
       await p.hover(900, 700)
-      await wait(600)
+      await still(p, 600)
       const sw = `document.querySelector('aside input[type=checkbox]')`
       const { x: sx, y: sy } = await rect(sw)
       await p.click(sx, sy)
-      await wait(400)
+      await still(p, 400)
       assert.equal(await p.eval(`${sw}.checked`), true)
       const mail = `[...document.querySelectorAll('aside a')].find((a) => a.textContent.includes('Meeting Tomorrow'))`
       const bg = () => p.eval<string>(`getComputedStyle(${mail}).backgroundColor`)
       const off = await bg()
       const m = await rect(mail)
       await p.hover(m.x, m.y)
-      await wait(400)
+      await still(p, 400)
       assert.notEqual(await bg(), off, 'a mail fills under the pointer')
       await click(p, '[popovertarget="w-x1.umenu"], [commandfor="w-x1.umenu"]')
-      await wait(500)
+      await still(p, 500)
       assert.equal(await p.eval(`document.getElementById('w-x1.umenu').matches(':popover-open')`), true)
     })
     await withPage(html('shadcn.sidebar-09'), 390, async (p) => {
       await click(p, 'button[commandfor="w-x1.sheet"]')
-      await wait(900)
+      await still(p, 900)
       assert.deepEqual(await p.eval(`(() => { const d = document.querySelector('dialog'); return [d.open, d.querySelectorAll('input[type=checkbox]').length, /William Smith/.test(d.textContent)] })()`), [true, 0, false])
     })
   })

@@ -6,6 +6,7 @@ import { openPage, type Page } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 import { refPage } from './exact-style.ts'
+import { SETTLE } from './settle.ts'
 
 // shadcn.sheet in a real Chrome: the geometry against shadcn's reference page at five widths and two short windows, what scrolls, focus in and back, Tab staying inside, two sheets, the page under the sheet and the accessibility tree.
 type Side = 'right' | 'left' | 'top' | 'bottom'
@@ -52,7 +53,8 @@ const click = async (page: Page, selector: string) => {
 }
 const open = async (page: Page, trigger = 'main button') => {
   await click(page, trigger)
-  await wait(900) // the slide takes up to 500 ms
+  await wait(900) // the slide takes up to 500 ms, and longer on a busy machine
+  await page.eval(SETTLE)
 }
 const RECT = (sel: string) => `(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map((n) => Math.round(n * 10) / 10) })()`
 const near = (a: number[], b: number[], what: string) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) <= 0.6, `${what}: ${JSON.stringify(a)} against ${JSON.stringify(b)}`))

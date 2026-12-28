@@ -8,6 +8,7 @@ import type { Node } from '@culmjs/core'
 import { openPage, type Page } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
+import { SETTLE } from './settle.ts'
 
 // What a visitor does to a popup (a real mouse and keyboard in a real Chrome): the helpers the behaviour specs of the popup blocks share.
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -50,7 +51,11 @@ export async function withBlocks(style: StyleName, specs: Spec[], where: Where, 
 }
 
 const q = (s: string) => JSON.stringify(s)
-export const rect = (page: Page, sel: string) => page.eval<{ x: number; y: number; w: number; h: number; r: number; b: number }>(`(() => { const r = document.querySelector(${q(sel)}).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom } })()`)
+/** Where an element rests: its motion is over first. */
+export const rect = async (page: Page, sel: string) => {
+  await page.eval(SETTLE)
+  return page.eval<{ x: number; y: number; w: number; h: number; r: number; b: number }>(`(() => { const r = document.querySelector(${q(sel)}).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom } })()`)
+}
 export const centre = async (page: Page, sel: string) => { const r = await rect(page, sel); return { x: r.x + r.w / 2, y: r.y + r.h / 2 } }
 export const clickOn = async (page: Page, sel: string) => { const p = await centre(page, sel); await page.click(p.x, p.y) }
 export const isOpen = (page: Page, sel: string) => page.eval<boolean>(`document.querySelector(${q(sel)}).matches(':popover-open')`)

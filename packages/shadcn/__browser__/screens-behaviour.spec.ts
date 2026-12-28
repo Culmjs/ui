@@ -75,7 +75,13 @@ async function pressEverything(html: string, withForm: (hits: Hit[]) => void) {
   const site = await listen(async () => ({ text: html }))
   const page = await openPage(`http://127.0.0.1:${site.port}/`, 1280, 900)
   try {
-    const load = async () => { await page.send('Page.navigate', { url: `http://127.0.0.1:${site.port}/` }); await wait(300); await fill(page) }
+    // the old document is marked, so a page still on its way is not taken for the new one
+    const load = async () => {
+      await page.eval('window.old = true')
+      await page.send('Page.navigate', { url: `http://127.0.0.1:${site.port}/` })
+      for (let i = 0; !(await page.eval<boolean>(`!window.old && document.readyState === 'complete'`).catch(() => false)); i++) { assert.ok(i < 400, 'the page loads'); await wait(25) }
+      await fill(page)
+    }
     await load()
     const inputs = await page.eval<number>(`document.querySelectorAll('form input:not([tabindex])').length`)
     const targets = await page.eval<number>(`document.querySelectorAll('form button, form a').length`)

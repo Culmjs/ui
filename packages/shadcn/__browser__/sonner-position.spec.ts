@@ -8,6 +8,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock } fro
 import { openPage } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import { STYLES } from '../src/styles/index.ts'
+import { SETTLE } from './settle.ts'
 
 // Sonner's `position`, on the rendered boxes of a real Chrome: the toast sits 24 px from the two edges it names (16 px under 600), centred for -center, 356 px wide, and the
 // motion spec's slide enters from the edge it is pinned to. The six places of sonner's own css (`[data-x-position]`, `[data-y-position]`, offset 24px, mobile 16px).
@@ -38,6 +39,7 @@ for (const style of STYLES)
         try {
           await page.eval('document.fonts.ready.then(() => true)')
           await page.eval('new Promise((r) => setTimeout(r, 900))') // the 400 ms slide-in at load
+          await page.eval(SETTLE)
           const box = await page.eval<{ x: number; y: number; w: number; h: number; vw: number; vh: number }>(`(() => { const e = document.querySelector('[popover]').firstElementChild; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, vw: document.documentElement.clientWidth, vh: innerHeight } })()`)
           const where = `${position} at ${width}`
           const [v, h] = position.split('-')
