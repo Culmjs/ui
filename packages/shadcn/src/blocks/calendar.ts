@@ -35,7 +35,7 @@ export type CalendarPicture = {
   calendar?: 'gregory' | 'persian'
   locale?: string
   weekStart?: number
-  /** drawn mirrored, so that nothing turns when the module starts: each row's children the other way round, a range's corners too */
+  /** drawn mirrored, so that nothing turns when the module starts: each row's children the other way round by css (`order`, and a flipped table), so the tree, and with it what is read out, stays first day first, a range's corners too */
   rtl?: boolean
   /** the weekday heads' line, a multiple of their size: a Nova or Rhea Card sets `text-sm` (20 / 14), which they inherit */
   weekdayLine?: number
@@ -63,8 +63,12 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
   const ring = { x: 0, y: 0, blur: 0, spread: 3, color: c(v.ring) }
   const r = v.cellRadius
   const R = (tl: number, tr: number, br: number, bl: number) => [tl, tr, br, bl] as [number, number, number, number]
-  // shortcut: two mirrored months stack second-first on a phone (core has no column-reverse); shadcn's rtl example shows one
-  const way = <T>(children: T[]) => (o.rtl ? children.reverse() : children)
+  const way = (children: Node[], layers: Partial<Node['style']> = {}): Node[] => (o.rtl ? children.map((n, i) => ({ ...n, style: { ...n.style, ...layers, base: { ...n.style?.base, order: -i } } })) : children)
+  // core's table rows and cells take no `order`, so the table is flipped and what each cell holds flipped back
+  const mirror = o.rtl ? { flip: { x: true as const } } : {}
+  const flipped = (id: string, child: Node): Node => (o.rtl ? box(id, 'Flip', mirror, [child]) : child)
+  /** `۱ش` puts its digit and letter by the paragraph's direction */
+  const rtlText = (n: Node): Node => (o.rtl ? { ...n, props: { ...n.props, dir: 'rtl' } } : n)
   /** the corners at the side a week starts and ends on */
   const [startSide, endSide] = o.rtl ? [R(0, r, r, 0), R(r, 0, 0, r)] : [R(r, 0, 0, r), R(0, r, r, 0)]
 
@@ -131,7 +135,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     if (price) {
       inner.push(text(price.id, 'Price', price.words, { position: 'absolute', inset: { bottom: px(Math.max(0, (cell - 30) / 2)), left: px(0) }, width: FULL, textAlign: 'center', size: 12, lineHeight: 1, opacity: 0.7, color: look.btn.color ?? fg }))
     }
-    return { id: boxId, kind: 'box', name: 'Day box', slot: {}, style: { base: { position: 'relative', width: px(cell), height: px(cell), ...look.box } }, children: inner }
+    return { id: boxId, kind: 'box', name: 'Day box', slot: {}, style: { base: { position: 'relative', width: px(cell), height: px(cell), ...mirror, ...look.box } }, children: inner }
   }
   const dayCell = (id: string, k: number, inner: Node): Node => ({ id: `${id}c${k}`, kind: 'table-cell', name: 'Cell', slot: {}, style: { base: { padding: [8, 0, 0, 0], width: px(cell) } }, children: [inner] })
   const priceOf = (kind: DayKind, d: Date) => (kind === 'outside' || kind === 'gone' ? ' ' : o.prices![d.getDay() % 6 === 0 ? 1 : 0])
@@ -153,10 +157,10 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     }
     const pill = (id: string, name: string, words: string): Node =>
       box(id, name, {
-        direction: 'row', align: 'center', gap: 4, position: 'relative', height: px(v.dropdown.height), padding: o.rtl ? [0, v.dropdown.left, 0, v.dropdown.right] : [0, v.dropdown.right, 0, v.dropdown.left], radius: r,
+        direction: 'row', align: 'center', gap: 4, position: 'relative', height: px(v.dropdown.height), padding: [0, v.dropdown.right, 0, v.dropdown.left], radius: r,
         ...(v.dropdown.border && { border: { width: 1, color: v.dropdown.border === 'clear' ? CLEAR : c(v.dropdown.border) } }),
         ...(v.dropdown.shadow && { shadow: [{ style: 'shadcn-shadow-xs' }] }),
-      }, way<Node>([
+      }, way([
         text(`${id}t`, 'Value', words, { size: 14, weight: 500, lineHeight: 20 / 14, nowrap: true }),
         { id: `${id}i`, kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-down' }, style: { base: { size: 14, color: c('muted-foreground') } } },
       ]), {}, 'row')
@@ -169,10 +173,10 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
       kind: 'table-row',
       name: 'Weekdays',
       slot: {},
-      children: way<Node>([
+      children: [
         ...(o.weekNumbers ? [{ id: `${p}hn`, kind: 'table-cell' as const, name: 'Week', slot: {}, style: { base: { width: px(cell), padding: 0 } }, children: [] }] : []),
-        ...heads(cal).map((h, k): Node => ({ id: `${p}h${k}`, kind: 'table-cell', name: h.long, slot: {}, style: { base: { width: px(cell), padding: 0, textAlign: 'center', size: 12.8, weight: 400, lineHeight: o.weekdayLine ?? 1.5, color: c('muted-foreground') } }, children: [text(`${p}h${k}t`, 'Weekday', h.short, {})] })),
-      ]),
+        ...heads(cal).map((h, k): Node => ({ id: `${p}h${k}`, kind: 'table-cell', name: h.long, slot: {}, style: { base: { width: px(cell), padding: 0, textAlign: 'center', size: 12.8, weight: 400, lineHeight: o.weekdayLine ?? 1.5, color: c('muted-foreground') } }, children: [flipped(`${p}h${k}f`, rtlText(text(`${p}h${k}t`, 'Weekday', h.short, {})))] })),
+      ],
     }
     const rows = weeks.map((week, w): Node => {
       const gone = w >= used && !o.fixedWeeks
@@ -183,9 +187,9 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
         kind: 'table-row',
         name: `Week ${w + 1}`,
         slot: {},
-        children: way<Node>([
+        children: [
           ...(o.weekNumbers
-            ? [{ id: `${id}n`, kind: 'table-cell' as const, name: 'Week number', slot: {}, style: { base: { width: px(cell), padding: [8, 0, 0, 0] as [number, number, number, number], ...hidden } }, children: [box(`${id}nb`, 'Number', { direction: 'row', align: 'center', justify: 'center', height: px(cell) }, [text(`${id}nt`, 'Number', String(weekNumber(week[0], cal)), { size: 12.8, lineHeight: o.weekdayLine ?? 1.5, color: c('muted-foreground') })], {}, 'row')] }]
+            ? [{ id: `${id}n`, kind: 'table-cell' as const, name: 'Week number', slot: {}, style: { base: { width: px(cell), padding: [8, 0, 0, 0] as [number, number, number, number], ...hidden } }, children: [box(`${id}nb`, 'Number', { direction: 'row', align: 'center', justify: 'center', height: px(cell), ...mirror }, [text(`${id}nt`, 'Number', String(weekNumber(week[0], cal)), { size: 12.8, lineHeight: o.weekdayLine ?? 1.5, color: c('muted-foreground') })], {}, 'row')] }]
             : []),
           ...week.map((d, k) => {
             const outside = monthStart(d, cal).getTime() !== start.getTime()
@@ -194,12 +198,12 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
             if (gone) node.style!.base = { ...node.style!.base, ...hidden }
             return node
           }),
-        ]),
+        ],
       }
     })
     return box(p, 'Month', { gap: 16 }, [
       box(`${p}nav`, 'Heading', { direction: 'row', align: 'center', justify: 'between', height: px(cell) }, way([nav('prev'), caption, nav('next')]), {}, 'row'),
-      { id: `${p}t`, kind: 'table', name: 'Days', slot: {}, props: { header: true }, style: { base: { width: px(cell * (o.weekNumbers ? 8 : 7)), color: fg } }, children: [head, ...rows] },
+      { id: `${p}t`, kind: 'table', name: 'Days', slot: {}, props: { header: true }, style: { base: { width: px(cell * (o.weekNumbers ? 8 : 7)), color: fg, ...mirror } }, children: [head, ...rows] },
     ], {}, 'column')
   }
 
@@ -211,7 +215,8 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     name: 'Months',
     slot: {},
     style: { base: { gap: 16, padding: v.pad, align: 'start', width: 'fit' }, phone: { direction: 'column' } },
-    children: [...way(Array.from({ length: count }, (_, i) => monthNodes(i, addMonths(first, i, cal), count))), swatches],
+    // on a phone the months are a column, first month on top either way
+    children: [...way(Array.from({ length: count }, (_, i) => monthNodes(i, addMonths(first, i, cal), count)), o.rtl ? { phone: { order: 0 } } : {}), swatches],
   }
 }
 

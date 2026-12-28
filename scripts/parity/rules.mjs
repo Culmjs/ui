@@ -349,7 +349,7 @@ export const PREVIEWS = {
   ...Object.fromEntries([['demo', 'demo'], ['basic', 'basic'], ['caption', 'demo'], ['range', 'range'], ['booked-dates', 'booked-dates'], ['custom-days', 'custom-days'], ['week-numbers', 'week-numbers']].map(([name, look]) => [`calendar-${name}`, have('shadcn.calendar', look, `shadcn.calendar look ${look}`, 'fixed dates where shadcn uses the current ones')])),
   'calendar-presets': partial('shadcn.calendar', 'look presets: the five preset buttons are drawn but not compared with shadcn’s pixels'),
   'calendar-time': partial('shadcn.calendar', 'look time: the two time fields are drawn but not compared with shadcn’s pixels; they are inputs only with script (core has no time field)'),
-  'calendar-rtl': partial('shadcn.calendar', 'look rtl: drawn mirrored with Arabic names; a screen reader reads a week backwards (gap calendar-static)'),
+  'calendar-rtl': partial('shadcn.calendar', 'look rtl: drawn mirrored with Arabic names, reading order kept'),
   'calendar-hijri': partial('shadcn.calendar', 'look hijri: the Persian calendar, without the Vazirmatn font'),
 
   // kbd

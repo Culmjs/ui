@@ -3551,7 +3551,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "look rtl: drawn mirrored with Arabic names; a screen reader reads a week backwards (gap calendar-static)",
+   "note": "look rtl: drawn mirrored with Arabic names, reading order kept",
    "style": "nova"
   },
   {

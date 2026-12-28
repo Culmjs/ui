@@ -184,7 +184,7 @@ test('right to left: the left arrow is the next day', { timeout: 60_000 }, async
   await LEFT()
   assert.equal((await state()).focus, '2026-01-15')
   // drawn mirrored: the module turns nothing
-  assert.equal(await page.eval(`document.querySelector('[dir=rtl]')`), null)
+  assert.equal(await page.eval(`document.querySelectorAll('[dir=rtl]:not(th [dir=rtl])').length`), 0)
 })
 
 test('the Persian calendar: its own months, from Saturday', { timeout: 60_000 }, async () => {
@@ -275,3 +275,17 @@ for (const style of ['new-york', 'nova', 'rhea'] as const)
       assert.deepEqual(after.filter((l) => !before.includes(l)), [], `${look.id}: was\n${before.filter((l) => !after.includes(l)).slice(0, 8).join('\n')}`)
     }
   })
+
+// right to left is in the tree: the first day stands at the right without script, and is still read first
+test('right to left: drawn mirrored, read in order, the same before and after the module runs', { timeout: 60_000 }, async () => {
+  await mount({ month: '2025-06', calendar: 'persian', rtl: true }, { calendar: 'persian', month: '2025-06', rtl: true })
+  const xs = await page.eval<number[]>(`[...document.querySelectorAll('[id$=".m0w0c0"], [id$=".m0w0c6"], [id$=".m0h0"], [id$=".m0h6"]')].map((e) => e.getBoundingClientRect().x)`)
+  assert.ok(xs[0] > xs[1] && xs[2] > xs[3], xs.join())
+  const tree = ((await page.send('Accessibility.getFullAXTree')) as { nodes: { ignored: boolean; role?: { value: string }; name?: { value: string } }[] }).nodes.filter((n) => !n.ignored)
+  const roles = new Set(tree.map((n) => n.role?.value))
+  assert.ok(roles.has('row') && (roles.has('gridcell') || roles.has('cell')), [...roles].join())
+  const days = tree.filter((n) => n.role?.value === 'button' && /۱۴۰۴/.test(n.name?.value ?? ''))
+  // the first two read out are the first two days of the week drawn
+  const first = await page.eval<string[]>(`[0, 1].map((k) => document.querySelector('[id$=".m0w0d' + k + '"]').getAttribute('aria-label'))`)
+  assert.deepEqual(days.slice(0, 2).map((n) => n.name!.value), first)
+})

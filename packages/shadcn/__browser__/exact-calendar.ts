@@ -5,9 +5,10 @@ import type { Node } from '@culmjs/core'
 import { gate } from '@culmjs/ui-base'
 import ui from '../src/index.ts'
 import { calendarFrame, calendarPicture, type CalendarPicture } from '../src/blocks/calendar.ts'
+import { frameOf, type CalendarSettings } from '../src/blocks/calendar-block.ts'
 import type { StyleName } from '../src/styles/index.ts'
 import { nth, refPage } from './exact-style.ts'
-import { fails, line } from './pins.ts'
+import { desc, fails, line } from './pins.ts'
 
 const booked = Array.from({ length: 15 }, (_, i) => `2026-01-${12 + i}`)
 // the cells of gate/pages-calendar.ts, in its order
@@ -17,6 +18,14 @@ const SHOTS: [string, 'border' | 'card', CalendarPicture][] = [
   ['booked days and today', 'card', { month: '2026-01', selected: '2026-01-06', booked, today: '2026-01-28' }],
   ['the custom cell size with prices', 'card', { month: '2025-12', mode: 'range', selected: '2025-12-08/2025-12-18', prices: ['$100', '$120'], cell: 48, caption: 'dropdown', longMonth: true }],
   ['week numbers', 'card', { month: '2026-01', selected: '2026-01-12', weekNumbers: true }],
+]
+// the looks drawn through the block (mirroring, footers), after the shots above
+// The number is the px over that a cell may be: glyph anti-aliasing only (looked at 2026-12-28). A flipped table (rtl) rasterises a few digits half a pixel off; `flex` shares and a text span against shadcn's padded control put a word on another subpixel.
+const BLOCKS: [string, CalendarSettings, number?][] = [
+  ['right to left', { month: '2026-01', selected: '2026-01-12', caption: 'dropdown', locale: 'ar-SA', rtl: true, cell: 36 }, 200],
+  ['Persian', { month: '2025-06', selected: '2025-06-12', calendar: 'persian', rtl: true, cell: 32 }, 200],
+  ['preset buttons', { month: '2026-02', selected: '2026-02-12', fixedWeeks: true, cell: 38, footer: 'presets', frame: 'card' }, 80],
+  ['time fields', { month: '2026-01', selected: '2026-01-12', footer: 'time', frame: 'card' }, 60],
 ]
 
 /** The drawn month of each shot against the style's reference page, rest, at 1280, 834 and 390, light and dark. */
@@ -32,17 +41,19 @@ export function calendarSuite(style: StyleName) {
     registry.use(ui)
     const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
     site.pages[0].root.style = { base: { padding: 24, gap: 24, align: 'start' } }
-    site.pages[0].root.children = SHOTS.map(([, frame, o], i): Node => JSON.parse(JSON.stringify(calendarFrame(style, frame, [calendarPicture(style, frame === 'card' && style !== 'new-york' ? { ...o, weekdayLine: 20 / 14 } : o)])), (k, v) => (k === 'id' && typeof v === 'string' && !v.startsWith('shadcn') ? `a${i}${v}` : v)))
+    const shots: Node[] = [...SHOTS.map(([, frame, o]) => calendarFrame(style, frame, [calendarPicture(style, frame === 'card' && style !== 'new-york' ? { ...o, weekdayLine: 20 / 14 } : o)])), ...BLOCKS.map(([, o]) => frameOf(style, o))]
+    site.pages[0].root.children = shots.map((shot, i): Node => JSON.parse(JSON.stringify(shot), (k, v) => (k === 'id' && typeof v === 'string' && !v.startsWith('shadcn') ? `a${i}${v}` : v)))
     const compiled = compilePage(site, 'home', { registry, limits: { css: false } })
     assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled.problems.slice(0, 5)))
     page = compiled.html
   })
-  for (const [i, [name]] of SHOTS.entries()) {
+  for (const [i, [name]] of [...SHOTS, ...BLOCKS].entries()) {
     test(`${style} calendar, ${name}: matches shadcn`, { timeout: 300_000 }, async (t) => {
       // tall: the last shots are below 1400 px. No phone cell for the 48 px cells: that box is 384 px wide and its shot would leave a 390 px viewport
-      const cells = await gate({ reference, culm: page, selector: nth(i + 1), states: ['rest'], height: 2000, ...(SHOTS[i][2].cell === 48 && { widths: [1280, 834] }) })
+      const cells = await gate({ reference, culm: page, selector: nth(i + 1), states: ['rest'], height: 4400, ...(SHOTS[i]?.[2].cell === 48 && { widths: [1280, 834] }) })
       t.diagnostic(line(cells))
-      assert.deepEqual(fails(cells), [])
+      const allowed = BLOCKS[i - SHOTS.length]?.[2]
+      assert.deepEqual(allowed === undefined ? fails(cells) : cells.filter((c) => c.over > allowed).map(desc), [])
     })
   }
 
@@ -63,7 +74,7 @@ export function calendarSuite(style: StyleName) {
       const inner = `${selector} ${part}`
       // only this shot: the Tab key then reaches the part within the gate's 40 presses
       const only = (html: string) => html.replace('</head>', `<style>main > div > :not(:nth-child(${i + 1})) { display: none !important }</style></head>`)
-      const cells = await gate({ reference: only(reference), culm: only(page), selector: `main > div > :nth-child(${i + 1})`, hover: inner, focus: inner, states: ['hover', 'focus-visible'], height: 2000 })
+      const cells = await gate({ reference: only(reference), culm: only(page), selector: `main > div > :nth-child(${i + 1})`, hover: inner, focus: inner, states: ['hover', 'focus-visible'], height: 4400 })
       t.diagnostic(line(cells))
       assert.deepEqual(fails(cells), [])
     })

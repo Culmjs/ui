@@ -206,7 +206,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
     ['start', 'end'].forEach((end, i) => {
       const drawn = $(`tm${i}v`)
       const input = document.createElement('input')
-      Object.assign(input, { type: 'time', step: '1', defaultValue: drawn.textContent, name: s.name ? `${s.name}-${end}` : '' })
+      Object.assign(input, { type: 'time', step: '1', defaultValue: drawn.textContent!.slice(0, 8), name: s.name ? `${s.name}-${end}` : '' })
       input.setAttribute('aria-label', $(`tl${i}`).textContent!)
       input.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:0;outline:none;min-width:0'
       // the ring the other fields have

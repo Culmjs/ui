@@ -183,7 +183,11 @@
   ["transition-all"],
   ["transition-all"],
   ["transition-all"],
-  ["transition-all"]
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-[color,box-shadow]","transition-all"]
  ],
  "card": [
   ["transition-all"],

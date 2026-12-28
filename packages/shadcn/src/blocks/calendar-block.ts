@@ -4,6 +4,7 @@ import type { BlockDef, Node, Setting, SettingFn } from '@culmjs/core'
 import { c } from '../palette.ts'
 import { add, iso, parseIso } from '../islands/lib/dates.ts'
 import { calendarValues } from '../styles/calendar.ts'
+import { fieldLayoutValues } from '../styles/field-layout.ts'
 import { inputGroupValues } from '../styles/input-group.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
@@ -34,13 +35,17 @@ export type CalendarSettings = Partial<{
 const PRESETS = ['Today', 'Tomorrow', 'In 3 days', 'In a week', 'In 2 weeks']
 const text = (id: string, words: string, base: Record<string, unknown>): Node => ({ id, kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, ...base } } }) as Node
 
+/** `Card size="sm"`'s spacing (new-york's card has no size: its 24). */
+const SPACE: Record<StyleName, number> = { 'new-york': 24, nova: 12, rhea: 16 }
+
+// CardFooter `border-t`: nova's is a band with its own fill (the time example's `bg-card` takes it off), the others pad the top only and the card keeps its bottom
 function footerOf(style: StyleName, kind: 'presets' | 'time', width: number): Node {
-  const top = { width: 1, color: c('border') }
-  const base = { padding: 12, gap: 8, width: { n: width, unit: 'px' }, borderTop: top }
+  const p = SPACE[style]
+  const base = { gap: 8, width: { n: width, unit: 'px' }, borderTop: { width: 1, color: c('border') }, padding: style === 'nova' ? p : ([p, p, 0, p] as [number, number, number, number]), ...(style === 'nova' && kind === 'presets' && { bg: c('muted-50') }) }
   if (kind === 'presets') {
     const button = buttonKit(style).styleOf('outline', 'sm')
     // shadcn's `flex-wrap` with `flex-1` as the card breaks it: three buttons and two, each row filled
-    const presets = PRESETS.map((label, i): Node => ({ id: `pre${i}`, kind: 'button', name: label, slot: {}, props: { label, type: 'button' }, style: { ...button, base: { ...button.base, width: 'fill' } } }))
+    const presets = PRESETS.map((label, i): Node => ({ id: `pre${i}`, kind: 'button', name: label, slot: {}, props: { label, type: 'button' }, style: { ...button, base: { ...button.base, width: 'fill', minWidth: 'fit' } } }))
     const line = (id: string, children: Node[]): Node => ({ id, kind: 'row', name: 'Presets', slot: {}, style: { base: { gap: 8 }, phone: { direction: 'row' } }, children })
     return { id: 'foot', kind: 'column', name: 'Presets', slot: {}, style: { base }, children: [line('foot1', presets.slice(0, 3)), line('foot2', presets.slice(3))] } as Node
   }
@@ -50,7 +55,7 @@ function footerOf(style: StyleName, kind: 'presets' | 'time', width: number): No
     kind: 'column',
     name: label,
     slot: {},
-    style: { base: { gap: 8 } },
+    style: { base: { gap: fieldLayoutValues[style].field } },
     children: [
       text(`tl${i}`, label, { size: 14, weight: 500, lineHeight: 1.375 }),
       {
@@ -58,12 +63,13 @@ function footerOf(style: StyleName, kind: 'presets' | 'time', width: number): No
         kind: 'row',
         name: 'Time',
         slot: {},
-        style: { base: { height: { n: v.height, unit: 'px' }, padding: [0, 10, 0, 10], align: 'center', justify: 'between', radius: v.radius, border: { width: 1, color: v.border } }, phone: { direction: 'row' } },
-        children: [text(`tm${i}v`, value, { size: 14, lineHeight: 20 / 14 }), { id: `tm${i}i`, kind: 'icon', name: 'Clock', slot: {}, props: { name: 'clock' }, style: { base: { size: 16, color: c('muted-foreground') } } }],
+        style: { base: { height: { n: v.height, unit: 'px' }, padding: [0, v.input.px, 0, v.addon.inline], align: 'center', gap: v.input.near, radius: v.radius, border: { width: 1, color: v.border }, ...(v.fill.light && { bg: v.fill.light }), ...(v.xs && { shadow: [{ style: 'shadcn-shadow-xs' }] }) }, ...(v.fill.dark && { dark: { bg: v.fill.dark } }), phone: { direction: 'row' } },
+        // InputGroupAddon's default place is the start
+        children: [{ id: `tm${i}i`, kind: 'icon', name: 'Clock', slot: {}, props: { name: 'clock' }, style: { base: { size: 16, color: c('muted-foreground') } } }, { ...text(`tm${i}v`, value, { size: 14, lineHeight: 20 / 14 }), style: { base: { margin: 0, size: 14, lineHeight: 20 / 14 }, phone: { size: 16, lineHeight: 1.5 } } }],
       },
     ],
   })
-  return { id: 'foot', kind: 'column', name: 'Times', slot: {}, style: { base: { ...base, gap: 16 } }, children: [field(0, 'Start Time', '10:30:00'), field(1, 'End Time', '12:30:00')] } as Node
+  return { id: 'foot', kind: 'column', name: 'Times', slot: {}, style: { base: { ...base, gap: fieldLayoutValues[style].group } }, children: [field(0, 'Start Time', '10:30:00 AM'), field(1, 'End Time', '12:30:00 PM')] } as Node
 }
 
 function pictureOf(style: StyleName, s: CalendarSettings): CalendarPicture {
@@ -89,12 +95,20 @@ function pictureOf(style: StyleName, s: CalendarSettings): CalendarPicture {
   }
 }
 
-const frameOf = (style: StyleName, s: CalendarSettings): Node => {
+export const frameOf = (style: StyleName, s: CalendarSettings): Node => {
   const picture = calendarPicture(style, pictureOf(style, s))
-  const v = calendarValues[style]
-  const width = (s.cell ?? v.cell) * (s.weekNumbers ? 8 : 7) + v.pad * 2
-  const footer = s.footer && s.footer !== 'none' ? [footerOf(style, s.footer, width)] : []
-  return { ...calendarFrame(style, s.frame ?? 'border', [picture, ...footer]), id: 'frame' }
+  const footer = s.footer && s.footer !== 'none' ? s.footer : undefined
+  if (!footer) return { ...calendarFrame(style, s.frame ?? 'border', [picture]), id: 'frame' }
+  // a footer sits in a card: CardContent pads the calendar, which has no padding of its own
+  const p = SPACE[style]
+  const inner = (s.cell ?? calendarValues[style].cell) * (s.weekNumbers ? 8 : 7)
+  // the presets card is `max-w-[300px]`, and its buttons fill that
+  const width = footer === 'presets' && style !== 'new-york' ? 300 : inner + p * 2
+  // CardContent's padding goes on the picture itself: a box around it would nest a form's calendar past core's 12 levels
+  picture.style!.base = { ...picture.style!.base, padding: [0, p, 0, p], width: { n: width, unit: 'px' } }
+  const frame = calendarFrame(style, s.frame ?? 'border', [picture, footerOf(style, footer, width)])
+  frame.style!.base = { ...frame.style!.base, padding: [p, 0, style === 'nova' ? 0 : p, 0], gap: p }
+  return { ...frame, id: 'frame' }
 }
 
 export const calendarIsland = (style: StyleName, settings: CalendarSettings): Node => ({ id: 'root', kind: 'island', name: 'Calendar', slot: {}, props: { island: 'shadcn-calendar', settings }, style: { base: { width: 'fit' } }, children: [frameOf(style, settings)] })
@@ -151,7 +165,7 @@ const LOOKS: [string, string, CalendarSettings][] = [
   ['presets', 'Presets', { month: '2026-02', selected: '2026-02-12', fixedWeeks: true, cell: 38, footer: 'presets', frame: 'card' }],
   ['time', 'Date and time', { month: '2026-01', selected: '2026-01-12', footer: 'time', frame: 'card' }],
   ['rtl', 'Right to left', { month: '2026-01', selected: '2026-01-12', caption: 'dropdown', locale: 'ar-SA', rtl: true, cell: 36 }],
-  ['hijri', 'Persian', { month: '2025-06', selected: '2025-06-12', calendar: 'persian' }],
+  ['hijri', 'Persian', { month: '2025-06', selected: '2025-06-12', calendar: 'persian', rtl: true, cell: 32 }],
 ]
 
 export function calendarKit(style: StyleName): BlockDef {
