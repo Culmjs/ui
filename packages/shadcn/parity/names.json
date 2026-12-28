@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 274,
-   "partial": 449,
-   "missing": 176,
+   "have": 279,
+   "partial": 460,
+   "missing": 160,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 156,
-    "partial": 373,
-    "missing": 123
+    "have": 160,
+    "partial": 384,
+    "missing": 108
    },
    "component": {
-    "have": 23,
+    "have": 24,
     "partial": 31,
-    "missing": 12,
+    "missing": 11,
     "not-applicable": 1
    },
    "ai-element": {
@@ -3172,7 +3172,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.button-group",
+   "note": "a composition of shadcn.button-group, shadcn.button, shadcn.input, shadcn.select. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -7306,7 +7306,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator",
+   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.button, shadcn.checkbox, shadcn.input, shadcn.select, shadcn.textarea. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -7386,7 +7386,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator",
+   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.select. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -8158,7 +8158,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.input; the form is a Card with fields and buttons",
+   "note": "needs a select that posts beside shadcn.input (shadcn.native-select does; shadcn.select does not: gap select-no-post); the form is a Card with fields and buttons",
    "style": "nova"
   },
   {
@@ -9393,7 +9393,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the field example field-demo, which the label page also shows. needs select (no kit block) beside shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator",
+   "note": "This is the field example field-demo, which the label page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.button, shadcn.checkbox, shadcn.input, shadcn.select, shadcn.textarea. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -10204,7 +10204,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty; parts the kit lacks: select",
+   "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty, select",
    "style": "rhea"
   },
   {
@@ -10612,7 +10612,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.pagination",
+   "note": "a composition of shadcn.pagination, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.select. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -11776,11 +11776,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-align-item",
@@ -11799,10 +11804,10 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: field, switch Shown on the radix and base pages, not on aria.",
+   "note": "the setting position is the switch (aligned or popper); the example's own Switch cannot set it on the page: a setting is the editor's, not a visitor's The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
    "style": "nova"
   },
   {
@@ -11824,11 +11829,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "groups",
+   "settings": "as inserted",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-scrollable",
@@ -11849,10 +11859,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "the list opens under the trigger and scrolls: over 16 items core has no way to put the chosen one on the trigger, and no scroll arrows (gaps select-align-long, select-scroll-arrows)",
    "style": "nova"
   },
   {
@@ -11874,11 +11884,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "disabled=true",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-invalid",
@@ -11899,11 +11914,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: field",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "invalid=true; label=\"Fruit\"",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-rtl",
@@ -11924,10 +11944,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "right-to-left text and placement: the kit has no direction setting",
    "style": "nova"
   },
   {
@@ -11945,10 +11965,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Only the aria page has this preview.",
+   "note": "a composition of shadcn.select, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured Only the aria page has this preview.",
    "style": "nova"
   },
   {
@@ -11966,11 +11986,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.select",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.select; 4 of 8 previews drawn today; its first preview, select-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "separator-demo",
@@ -17214,7 +17239,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the button-group example button-group-select, which this page also shows. needs select (no kit block) beside shadcn.button-group",
+   "note": "This is the button-group example button-group-select, which this page also shows. a composition of shadcn.button-group, shadcn.button, shadcn.input, shadcn.select. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "new-york"
   },
   {
@@ -17352,7 +17377,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the field example field-demo, which this page also shows. needs select (no kit block) beside shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator",
+   "note": "This is the field example field-demo, which this page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.button, shadcn.checkbox, shadcn.input, shadcn.select, shadcn.textarea. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "new-york"
   },
   {
@@ -17904,17 +17929,18 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, field. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-select.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-select.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
     "shadcn.field",
     "shadcn.field-layout",
     "shadcn.field-text",
-    "shadcn.field-separator"
+    "shadcn.field-separator",
+    "shadcn.select"
    ],
    "style": "new-york"
   },
@@ -18015,10 +18041,10 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, switch. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-complex.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-complex.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -18028,6 +18054,7 @@
     "shadcn.field-text",
     "shadcn.field-separator",
     "shadcn.radio-group",
+    "shadcn.select",
     "shadcn.switch"
    ],
    "style": "new-york"
@@ -18103,10 +18130,10 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, spinner, switch. Rendered from apps/v4/registry/new-york-v4/examples/form-next-complex.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-next-complex.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -18116,6 +18143,7 @@
     "shadcn.field-text",
     "shadcn.field-separator",
     "shadcn.radio-group",
+    "shadcn.select",
     "shadcn.spinner",
     "shadcn.switch"
    ],
@@ -18219,17 +18247,18 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, field. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-select.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-select.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
     "shadcn.field",
     "shadcn.field-layout",
     "shadcn.field-text",
-    "shadcn.field-separator"
+    "shadcn.field-separator",
+    "shadcn.select"
    ],
    "style": "new-york"
   },
@@ -18330,10 +18359,10 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, switch. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-complex.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-complex.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -18343,6 +18372,7 @@
     "shadcn.field-text",
     "shadcn.field-separator",
     "shadcn.radio-group",
+    "shadcn.select",
     "shadcn.switch"
    ],
    "style": "new-york"
@@ -18473,17 +18503,18 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, field. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-select.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-select.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
     "shadcn.field",
     "shadcn.field-layout",
     "shadcn.field-text",
-    "shadcn.field-separator"
+    "shadcn.field-separator",
+    "shadcn.select"
    ],
    "style": "new-york"
   },
@@ -18584,10 +18615,10 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, switch. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-complex.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-complex.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -18597,6 +18628,7 @@
     "shadcn.field-text",
     "shadcn.field-separator",
     "shadcn.radio-group",
+    "shadcn.select",
     "shadcn.switch"
    ],
    "style": "new-york"
@@ -19301,7 +19333,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, drawer, dropdown-menu, input, label, separator, sidebar, table, tabs, toggle-group; it lacks: chart, select; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
+   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group; it lacks: chart; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
    "style": null
   },
   {
@@ -20226,7 +20258,7 @@
    "status": "partial",
    "look": "default",
    "settings": "title, description, data (label,value per line), table",
-   "note": "area chart, one block of its own name; drawn and revealed; the Select chooses 90, 30 or 7 days (from 640 px of card, as shadcn's); no hover tooltip on its points (gap chart-hover-long) and the Select is a menu of buttons (gap chart-interactive-select)",
+   "note": "area chart, one block of its own name; drawn and revealed; the Select chooses 90, 30 or 7 days (from 640 px of card, as shadcn's); no hover tooltip on its points (gap chart-hover-long) and the Select is the chart's own, its rows shadcn.select's, under the trigger (gap chart-interactive-select)",
    "style": null
   },
   {
@@ -20779,7 +20811,7 @@
    "status": "partial",
    "look": "default",
    "settings": "title, description, data (label,value per line), table",
-   "note": "pie chart, one block of its own name; drawn, the active month stands out, the Select under the title chooses it; no hover tooltip (gap chart-hover-polar) and the Select is a menu of buttons (gap chart-interactive-select)",
+   "note": "pie chart, one block of its own name; drawn, the active month stands out, the Select under the title chooses it; no hover tooltip (gap chart-hover-polar) and the Select is the chart's own, its rows shadcn.select's, under the trigger (gap chart-interactive-select)",
    "style": null
   },
   {

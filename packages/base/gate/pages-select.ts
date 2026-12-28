@@ -38,7 +38,7 @@ ${cells.join('\n')}
   </div>
 </main>
 `
-    if (!open) return main([cell(trigger(null)), cell(trigger(null, ' disabled')), cell(`${trigger(null, ' aria-invalid="true"')}<p class="mt-2 text-sm text-destructive">Please choose an item.</p>`), cell(trigger('Banana', '', 'sm'))])
+    if (!open) return main([cell(trigger(null)), cell(trigger(null, ' disabled')), cell(`${trigger(null, ' aria-invalid="true"')}<p class="mt-2 text-sm text-destructive">Please select a fruit.</p>`), cell(trigger('Banana', '', 'sm'))])
     // 120 px above and 90 below, so an open list covers no other cell
     return main([cell(trigger('Banana') + content(false), ';margin:120px 0 90px'), cell(trigger('Banana') + content(true), ';margin:120px 0 90px')])
   },

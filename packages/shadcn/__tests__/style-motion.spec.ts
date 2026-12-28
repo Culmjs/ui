@@ -56,6 +56,7 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   const slides = durations.some((ms) => ['out', 'ease'].some((e) => trees.includes(`"transition":{"what":"all","ms":${ms},"ease":"${e}","opening":true`)))
   if (curved && slides && /^transition(-all|-opacity|-\[.*\])$/.test(c)) return true
   if (c === 'transition-none') return true // nothing moves
+  if (c === 'animate-none') return true // Select's list over its trigger: no opening
   // sidebar-13 is a dialog that holds a sidebar: its reference page's cells are split (the overlay's animate-in and fade have no duration, the content's has one, the close X keeps `transition-opacity` beside the header's `ease-linear`), so the dialog's opening is answered for the block as a whole: the layer's `opening` transition, and the X's own 150 ms opacity
   if (trees.includes('"layer":"dialog"') && trees.includes('"id":"g0i0b"')) {
     if (/^(animate-(in|out)|fade-(in|out)-0|zoom-(in|out)-95)$/.test(c)) return trees.includes('"opening":true')
@@ -114,6 +115,8 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
   if (/^duration-(\d+|\[[\d.]+s\])$/.test(c) && animated) {
     const ms = c.startsWith('duration-[') ? Math.round(Number(c.slice(10, -2)) * 1000) : Number(c.slice(9))
     return ['out', 'ease'].some((e) => trees.includes(`"transition":{"what":"all","ms":${ms},"ease":"${e}","opening":true}`)) || trees.includes(`"transition":{"what":"transform","ms":${ms},"ease":"smooth"}`)
+      // a select's open page is one cell of trigger and panel: the second duration is the trigger's own transition (rhea's 200)
+      || (cell.includes('transition-[color,box-shadow]') && trees.includes(`"transition":{"what":"all","ms":${ms},"ease":"smooth"}`))
   }
   if (/^duration-\d+$/.test(c)) return cell.some((x) => /^transition(-|$)/.test(bare(x))) ? true : undefined // the duration of a transition class of the cell, which that class checks
   // in a tree (`"animate":"spin"`) or written by a setting (`writes`: the attachment's spinner turns only in the uploading state, `"spinner.style.base.animate":"spin"`)
@@ -134,6 +137,10 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
 /** block (or `block@style`) -> class -> the gap's name. A class a block does not answer and that is not here fails. */
 // A key `<block>@<style>` is that style's gap only (the same class is answered in the others).
 const GAPS: Record<string, Record<string, string>> = {
+  // the list opens under the trigger only (position popper): the other sides' slides are not drawn
+  'shadcn.select': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=right]:slide-in-from-left-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides' },
+  'shadcn.select@nova': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=inline-end]:slide-in-from-left-2': 'dropdown-menu-sides' },
+  'shadcn.select@rhea': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=inline-end]:slide-in-from-left-2': 'dropdown-menu-sides' },
   // the drawer: the curves of vaul's slide and Base UI's are cubic-beziers (core has six names); Base UI's swipe, its release and a nested drawer's fade are states the kit's drawer does not have
   'shadcn.drawer': {
     'ease-[cubic-bezier(0.32,0.72,0,1)]': 'dialog-ease-curve',

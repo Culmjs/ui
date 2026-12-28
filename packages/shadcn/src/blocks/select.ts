@@ -15,7 +15,7 @@ import { chooseOf, paths } from './style.ts'
 
 export type Item = { value: string; label: string; disabled?: boolean }
 export type Group = { label?: string; items: Item[] }
-type Spec = { groups: Group[]; placeholder: string; width: number; value?: string; /** base and rhea's demos list the placeholder as an item of value none */ nullItem?: boolean }
+type Spec = { groups: Group[]; placeholder: string; width: number; value?: string; /** base and rhea's demos list the placeholder as an item of value none */ nullItem?: boolean; error?: string }
 
 /** A state holds 16 values and a node 16 `when` layers: above this the list only opens under the trigger. */
 export const ALIGN_MAX = 16
@@ -72,6 +72,7 @@ function tree(style: StyleName, spec: Spec): Node {
       base: {
         direction: 'row', position: 'relative', align: 'center', justify: 'start', width: 'fill', height: px(t.h), radius: t.radius, padding: [0, t.right + 16 + t.gap, 0, t.left],
         border: { width: 1, color: t.filled ? TRANSPARENT : c('input') },
+        transition: { ...t.transition, ease: 'smooth' },
         ...(t.filled ? { bg: c('input-50') } : {}),
         ...(t.xs ? { shadow: { style: 'shadcn-shadow-xs' } } : {}),
       },
@@ -90,7 +91,7 @@ function tree(style: StyleName, spec: Spec): Node {
         style: {
           base: {
             position: 'absolute', inset: { left: px(-1), top: px(-1), right: px(-1), bottom: px(-1) }, radius: t.radius, bg: TRANSPARENT, justify: 'end', padding: [0, t.right, 0, 0], iconSize: 16,
-            color: style === 'new-york' ? alpha('muted-foreground', 0.5) : muted, border: { width: 1, color: TRANSPARENT },
+            color: style === 'new-york' ? alpha('muted-foreground', 0.5) : muted, border: { width: 1, color: TRANSPARENT }, transition: { ...t.transition, ease: 'smooth' },
           },
           focus: { borderColor: c('ring'), outline: 'none', shadow: ringAt(c(t.ring)) },
         } as never,
@@ -151,7 +152,7 @@ function tree(style: StyleName, spec: Spec): Node {
     children: [
       { ...words('lb', ' '), style: { base: { hidden: true, size: 14, lineHeight: 1.375, weight: 500, margin: 0 } } } as Node,
       trigger,
-      { ...words('err', 'Please choose an item.', c('destructive')), style: { base: { hidden: true, size: 14, lineHeight: 20 / 14, margin: 0, color: c('destructive') } } } as Node,
+      { ...words('err', spec.error ?? 'Please choose an item.', c('destructive')), style: { base: { hidden: true, size: 14, lineHeight: 20 / 14, margin: 0, color: c('destructive') } } } as Node,
       pop,
     ],
   } as Node, 'aligned')
@@ -235,7 +236,7 @@ const withLetters = (groups: Group[]): Group[] => groups.map((g) => ({ ...g, ite
 
 function looks(style: StyleName): Record<'default' | 'popper' | 'groups' | 'scrollable', { name: string; spec: Spec }> {
   const ny = style === 'new-york'
-  const demo: Spec = { placeholder: 'Select a fruit', width: ny ? 180 : 192, nullItem: !ny, groups: [{ label: 'Fruits', items: fruits('Apple', 'Banana', 'Blueberry', 'Grapes', 'Pineapple') }] }
+  const demo: Spec = { error: 'Please select a fruit.', placeholder: 'Select a fruit', width: ny ? 180 : 192, nullItem: !ny, groups: [{ label: 'Fruits', items: fruits('Apple', 'Banana', 'Blueberry', 'Grapes', 'Pineapple') }] }
   return {
     default: { name: 'Default', spec: demo },
     popper: { name: 'Under the trigger', spec: demo },

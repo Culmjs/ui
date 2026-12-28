@@ -36,6 +36,7 @@ export const KIT_FOR = {
   menubar: ['shadcn.menubar'],
   message: ['shadcn.message'],
   'native-select': ['shadcn.native-select'],
+  select: ['shadcn.select'],
   'navigation-menu': ['shadcn.navigation-menu'],
   pagination: ['shadcn.pagination'],
   popover: ['shadcn.popover'],
@@ -364,6 +365,15 @@ export const PREVIEWS = {
   // message
   'message-header-footer': partial('shadcn.message', 'two messages (look header-footer: muted with header "Olivia"; align=end with footer "Read Yesterday") match, except that the start message\'s bubble sits centred in its column on a centreMaxWidth site, where shadcn puts it at the left: bubble align=start writes nothing (bubble.ts:142)'),
 
+  // select
+  'select-demo': have('shadcn.select', 'default', 'as inserted'),
+  'select-align-item': partial('shadcn.select', 'the setting position is the switch (aligned or popper); the example\'s own Switch cannot set it on the page: a setting is the editor\'s, not a visitor\'s'),
+  'select-groups': have('shadcn.select', 'groups', 'as inserted'),
+  'select-scrollable': partial('shadcn.select', 'the list opens under the trigger and scrolls: over 16 items core has no way to put the chosen one on the trigger, and no scroll arrows (gaps select-align-long, select-scroll-arrows)'),
+  'select-disabled': have('shadcn.select', 'default', 'disabled=true'),
+  'select-invalid': have('shadcn.select', 'default', 'invalid=true; label="Fruit"'),
+  'select-rtl': partial('shadcn.select', 'right-to-left text and placement: the kit has no direction setting'),
+
   // native-select
   'native-select-demo': have('shadcn.native-select', 'default', 'placeholder="Select status"; options on props.options: todo "Todo", in-progress "In Progress", done "Done", cancelled "Cancelled"', FORM),
   'native-select-disabled': have('shadcn.native-select', 'default', 'disabled=true; placeholder="Disabled"; options apple, banana, blueberry', FORM),
@@ -557,7 +567,7 @@ export const PREVIEWS = {
   'input-file': partial('shadcn.input', 'type=file: the kit input type is text, email, password, search, number or date'),
   'input-input-group': partial('shadcn.input', 'an input group with \'https://\' at the start and an info icon at the end: the kit input-group looks hold one addon each'),
   'input-button-group': partial('shadcn.input', 'a button group holding an input and a button: the kit button-group holds buttons only'),
-  'input-form': partial('shadcn.input', 'needs select (no kit block) beside shadcn.input; the form is a Card with fields and buttons'),
+  'input-form': partial('shadcn.input', 'needs a select that posts beside shadcn.input (shadcn.native-select does; shadcn.select does not: gap select-no-post); the form is a Card with fields and buttons'),
   'input-group-inline-end': partial('shadcn.input-group', 'the eye-off icon is not in core\'s icon table (eye is); the arrangement is a title, a password group with an end icon, and a description'),
   'input-group-block-start': partial('shadcn.input-group', 'two groups: the first (look block-start, addon \'Full Name\') exists, the second has a header of a file icon, \'script.js\' and a copy icon button, on a monospace textarea: the kit looks hold one block addon of text, and file-code and copy-in-button are not set by any setting'),
   'input-group-block-end': partial('shadcn.input-group', 'two groups: the first (look block-end, addon \'USD\') exists, the second has a footer of \'0/280\' and a Post button under a textarea: the kit looks hold one addon each'),
@@ -657,8 +667,8 @@ export const CHART_BUILT = {
   'chart-bar-label-custom': { status: 'partial', note: 'drawn and drawn in; no hover tooltip (gap chart-hover-horizontal)' },
   'chart-area-axes': { status: 'have' },
   'chart-line-interactive': { status: 'partial', note: 'drawn, drawn in, and the header buttons choose the series; no hover tooltip on its 91 points (gap chart-hover-long)' },
-  'chart-area-interactive': { status: 'partial', note: 'drawn and revealed; the Select chooses 90, 30 or 7 days (from 640 px of card, as shadcn\'s); no hover tooltip on its points (gap chart-hover-long) and the Select is a menu of buttons (gap chart-interactive-select)' },
-  'chart-pie-interactive': { status: 'partial', note: 'drawn, the active month stands out, the Select under the title chooses it; no hover tooltip (gap chart-hover-polar) and the Select is a menu of buttons (gap chart-interactive-select)' },
+  'chart-area-interactive': { status: 'partial', note: 'drawn and revealed; the Select chooses 90, 30 or 7 days (from 640 px of card, as shadcn\'s); no hover tooltip on its points (gap chart-hover-long) and the Select is the chart\'s own, its rows shadcn.select\'s, under the trigger (gap chart-interactive-select)' },
+  'chart-pie-interactive': { status: 'partial', note: 'drawn, the active month stands out, the Select under the title chooses it; no hover tooltip (gap chart-hover-polar) and the Select is the chart\'s own, its rows shadcn.select\'s, under the trigger (gap chart-interactive-select)' },
   'chart-bar-interactive': { status: 'partial', note: 'drawn, drawn in, and the header buttons choose the series; no hover tooltip on its 91 bars (gap chart-hover-long)' },
   'chart-pie-legend': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },
   'chart-pie-label': { status: 'partial', note: 'drawn and drawn in; the hover tooltip is not (gap chart-hover-polar)' },

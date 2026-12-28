@@ -60,6 +60,8 @@ for (const s of STYLES) {
 // The one exception: a node a style adds because its markup has an element New York's does not (the avatar's `after:` ring, which the message and the group draw too; Base's AlertAction). New York's tree must not change, so these ids (and the settings that show them)
 // exist only in the styles named here, listed per block and per style; every other id and setting path is still the same everywhere. The list is held to what the exception means (the tests after the shape rule).
 const STYLE_ONLY: Record<string, Partial<Record<StyleName, { ids: string[]; settings?: string[]; some?: string[]; wrapper?: boolean }>>> = {
+  // Base's and Rhea's demo lists the placeholder as an item (value none); New York's does not. Only the demo looks have it
+  'shadcn.select': { nova: { ids: ['n', 'ncw0', 'nc', 'nb'], some: ['n', 'ncw0', 'nc', 'nb'] }, rhea: { ids: ['n', 'ncw0', 'nc', 'nb'], some: ['n', 'ncw0', 'nc', 'nb'] } },
   'shadcn.avatar': { nova: { ids: ['ring'] }, rhea: { ids: ['ring'] } },
   'shadcn.avatar-group': { nova: { ids: ['r1', 'r2', 'r3'] }, rhea: { ids: ['r1', 'r2', 'r3'] } },
   // ring2 is the second message of the group look only (avatar2 is there in New York too)
