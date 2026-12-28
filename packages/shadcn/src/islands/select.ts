@@ -44,6 +44,8 @@ const mount: Mount = (el, settings) => {
   panel.setAttribute('role', 'listbox')
   panel.setAttribute('aria-labelledby', settings.label ? label.id : control.id || (control.id = `${panel.id}c`))
   panel.tabIndex = -1
+  // a flex column shrinks its thin separators away once it scrolls
+  for (const part of panel.children) (part as HTMLElement).style.flexShrink = '0'
   panel.style.outline = 'none'
   panel.style.boxSizing = 'border-box'
   panel.style.scrollbarWidth = 'none'
@@ -104,7 +106,7 @@ const mount: Mount = (el, settings) => {
       // where the words in the trigger start
       const css = select && getComputedStyle(select)
       const from = css ? select!.getBoundingClientRect().left + parseFloat(css.borderLeftWidth) + parseFloat(css.paddingLeft) : trigger.firstElementChild!.getBoundingClientRect().left
-      const ideal = room - t.bottom + t.height + (r.top + r.height / 2 - p.top - t.height / 2) + EDGE + parseFloat(getComputedStyle(panel).borderBottomWidth)
+      const ideal = room - t.bottom + t.height + (r.top + r.height / 2 - p.top - t.height / 2) + EDGE
       height = Math.min(room, ideal)
       const scroll = ideal - height
       const max = Math.max(0, full - height)

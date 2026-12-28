@@ -74,16 +74,16 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
   if (s.name) {
     const options = rows.map((r) => ({ value: r.value, label: r.label, ...(r.group ? { group: r.group } : {}) }))
     inside = [
-      // under the select, which is clear, so a click on the chevron reaches it too
-      { id: 'chevron', kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-down' }, style: { base: { position: 'absolute', inset: { right: px(t.right), top: px((h - 2 - 16) / 2) }, size: 16, width: px(16), color: style === 'new-york' ? alpha('muted-foreground', 0.5) : muted } } } as Node,
       {
         id: 'field',
         kind: 'field',
         name: 'Native select',
         slot: {},
-        props: { name: 'subject', post: s.name, input: 'select', placeholder: s.placeholder || 'Choose one', options, ...(chosen < 0 ? {} : { value: s.value }), ...(s.required ? { required: true } : {}), ...(s.disabled ? { disabled: true } : {}) },
+        props: { name: 'subject', post: s.name, input: 'select', icon: 'chevron-down', placeholder: s.placeholder || 'Choose one', options, ...(chosen < 0 ? {} : { value: s.value }), ...(s.required ? { required: true } : {}), ...(s.disabled ? { disabled: true } : {}) },
         style: {
-          base: { ...control.base, ...cover, appearance: 'none', width: 'fill', height: px(h), minHeight: px(h), padding: [0, t.right + 16 + t.gap, 0, t.left], size: 14, lineHeight: 20 / 14, bg: TRANSPARENT, color: c('foreground') },
+          base: { ...control.base, ...cover, appearance: 'none', width: 'fill', height: px(h), minHeight: px(h), padding: [0, t.right + 16 + t.gap, 0, t.left], size: 14, lineHeight: 20 / 14, bg: TRANSPARENT, color: c('foreground'),
+            // core's own chevron beside the select (14 px from the end, gap select-chevron-inset); a shape of the kit's would overlap the field for culm check
+            mark: { color: style === 'new-york' ? { style: 'shadcn-muted-foreground', alpha: 0.5 } : muted, size: 16 } },
           focus: control.focus,
         } as never,
       } as Node,
@@ -226,7 +226,9 @@ const KEYS = ['label', 'placeholder', 'items', 'value', 'size', 'position', 'wid
 function fns(style: StyleName): Record<string, SettingFn> {
   return Object.fromEntries(KEYS.map((key) => [`shadcn.select.${key}`, {
     read: (root) => (root.props?.settings as Record<string, unknown>)?.[key] ?? (YES.includes(key) ? false : key === 'size' ? 'default' : key === 'position' ? 'aligned' : ''),
-    apply: (root, value) => {
+    apply: (root, raw) => {
+      // core hands a textarea's words as runs, a `br` between lines
+      const value = Array.isArray(raw) ? raw.map((r) => (r as { text?: string }).text ?? '\n').join('') : raw
       const settings = { ...(root.props!.settings as Record<string, unknown>), [key]: NUM.includes(key) ? Number(value) : value }
       if (value === '' || value === false || value === 'default' || value === 'aligned') delete settings[key]
       // inside a placed block the ids carry the block's own

@@ -1,110 +1,167 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import type { Page } from '@culmjs/ui-base'
 import { STYLES, type StyleName } from '../src/styles/index.ts'
 import { selectValues } from '../src/styles/select.ts'
 import { clickOn, focusIs, isOpen, press, rect, until, wait, withBlocks, type Where } from './popup-behaviour.ts'
-import type { Page } from '@culmjs/ui-base'
+import { runIsland } from './run-island.ts'
 
-// shadcn.select in a real Chrome: where the list opens (measured on shadcn's page: the chosen item over the trigger, or 4 px under it), what a click and the keys choose, and the window's edges.
-const btn = '[commandfor$="b1.list"]'
+// shadcn.select with its module in a real Chrome: where the list opens (Base UI's placement, measured on shadcn's page), what the pointer and the keys do, and what a reader is told.
+const trigger = '[id$="b1.trigger"]'
+const btn = '[id$="b1.btn"]'
 const list = '[id$="b1.list"]'
-const panel = `${list} > *`
-const item = (words: string) => `[...document.querySelector('${list}').querySelectorAll('button')].find((b) => b.textContent.trim() === ${JSON.stringify(words)})`
-const select = (look = 'default', set?: Record<string, string>) => [{ block: 'shadcn.select', look, id: 'b1', ...(set ? { set } : {}) }]
-const open = async (page: Page) => { await clickOn(page, btn); await until(() => isOpen(page, list), 'the list opens'); await wait(300) }
+const panel = '[id$="b1.panel"]'
+type Set = Record<string, string | number | boolean>
+const select = (look = 'default', set?: Set) => [{ block: 'shadcn.select', look, id: 'b1', ...(set ? { set: set as Record<string, string> } : {}) }]
+const run = (style: StyleName, specs: ReturnType<typeof select>, where: Where, f: (page: Page) => Promise<void>) => withBlocks(style, specs, { align: 'start', finish: (html) => runIsland(html, 'select'), ...where }, f)
+const open = async (page: Page) => { await clickOn(page, btn); await until(() => isOpen(page, list), 'the list opens'); await wait(200) }
 const shut = (page: Page) => until(async () => !(await isOpen(page, list)), 'the list closes')
-/** the words the trigger shows */
-const shows = (page: Page) => page.eval<string>(`document.querySelector('${btn}').previousElementSibling.innerText.trim()`)
-/** the chosen row(s), by its visible check, and how far its top is from the trigger's */
-const chosen = (page: Page) => page.eval<[string, number][]>(`(() => { const t = document.querySelector('${btn}').getBoundingClientRect().top; return [...document.querySelector('${list}').querySelectorAll('button')].filter((b) => [...b.parentElement.querySelectorAll('svg')].some((s) => s.getBoundingClientRect().width)).map((b) => [b.textContent.trim(), Math.round(b.getBoundingClientRect().top - t)]) })()`)
-const choose = async (page: Page, words: string) => { const p = await page.eval<{ x: number; y: number }>(`(() => { const r = ${item(words)}.getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 } })()`); await page.click(p.x, p.y); await shut(page) }
-const run = (style: StyleName, specs: ReturnType<typeof select>, where: Where, f: (page: Page) => Promise<void>) => withBlocks(style, specs, { align: 'start', ...where }, f)
+const shows = (page: Page) => page.eval<string>(`document.querySelector('[id$="b1.val"]').innerText.trim()`)
+const rows = (page: Page) => page.eval<string[]>(`[...document.querySelectorAll('${panel} [role=option]')].map((r) => r.textContent.trim())`)
+const focused = (page: Page) => page.eval<string>(`document.activeElement.textContent.trim()`)
+const lit = (page: Page) => page.eval<string[]>(`[...document.querySelectorAll('${panel} [data-s-x-lit=on]')].map((r) => r.textContent.trim())`)
+const row = (words: string) => `[...document.querySelectorAll('${panel} [role=option]')].find((r) => r.textContent.trim() === ${JSON.stringify(words)})`
+const at = (page: Page, el: string) => page.eval<{ x: number; y: number }>(`(() => { const r = ${el}.getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 } })()`)
+const choose = async (page: Page, words: string) => { await page.eval(`${row(words)}.scrollIntoView({ block: 'center' })`); await wait(100); const p = await at(page, row(words)); await page.click(p.x, p.y); await shut(page) }
+/** how far the chosen row's middle is from the trigger's */
+const offset = (page: Page) => page.eval<number>(`(() => { const t = document.querySelector('${trigger}').getBoundingClientRect(), r = document.querySelector('${panel} [aria-selected=true]').getBoundingClientRect(); return Math.round(r.top + r.height / 2 - t.top - t.height / 2) })()`)
+const inside = async (page: Page, height: number) => { const p = await rect(page, panel); assert.ok(p.y >= 0 && p.b <= height, `the list is inside the window: ${p.y}..${p.b} of ${height}`) }
 
 for (const style of STYLES as readonly StyleName[]) {
   const v = selectValues[style]
-  const over = (v.trigger.h - v.item.h) / 2
-  const first = style === 'new-york' ? 'Apple' : 'Select a fruit'
+  const nullItem = style !== 'new-york'
 
-  test(`${style}: the list opens with the chosen item over the trigger, before and after a choice`, { timeout: 120_000 }, async () => {
+  test(`${style}: the chosen item lies over the trigger, before and after a choice; the trigger shows it`, { timeout: 120_000 }, async () => {
     await run(style, select(), { top: 300 }, async (page) => {
       await open(page)
-      const t = await rect(page, btn), p = await rect(page, panel)
-      assert.equal(p.w, t.w)
-      assert.equal(p.x - t.x, v.nudge)
-      // new-york has no item for the placeholder: its list opens with the first item there, unchecked
-      assert.deepEqual(await chosen(page), style === 'new-york' ? [] : [[first, over]])
-      await choose(page, 'Grapes')
-      assert.equal(await shows(page), 'Grapes')
-      await open(page)
-      assert.deepEqual(await chosen(page), [['Grapes', over]])
-      await press(page, 'Escape')
-      await shut(page)
+      assert.deepEqual(await rows(page), [...(nullItem ? ['Select a fruit'] : []), 'Apple', 'Banana', 'Blueberry', 'Grapes', 'Pineapple'])
+      assert.equal((await rect(page, panel)).w, (await rect(page, trigger)).w)
+      await choose(page, 'Blueberry')
+      assert.equal(await shows(page), 'Blueberry')
       assert.ok(await focusIs(page, btn))
       await open(page)
+      assert.equal(await offset(page), 0)
+      assert.equal(await focused(page), 'Blueberry')
       await page.click(700, 600)
       await shut(page)
     })
   })
 
-  test(`${style}: at the window's bottom a list that does not fit under the trigger stands 4 px over it; one that fits stays on the trigger`, { timeout: 120_000 }, async () => {
-    await run(style, select(), { top: 390, height: 500 }, async (page) => {
+  test(`${style}: near the top every choice can be reached; near the bottom the list goes above; popper stands 4 px under`, { timeout: 180_000 }, async () => {
+    await run(style, select('default', { value: 'pineapple' }), { top: 40, height: 700 }, async (page) => {
       await open(page)
-      const t = await rect(page, btn), p = await rect(page, panel)
-      assert.equal(Math.round(t.y - p.b), 4, `panel ${p.y}..${p.b}, trigger ${t.y}`)
+      await inside(page, 700)
+      await choose(page, 'Apple')
+      assert.equal(await shows(page), 'Apple')
     })
-    await run(style, select('default', { value: 'pineapple' }), { top: 390, height: 500 }, async (page) => {
+    await run(style, select('default', { value: 'pineapple' }), { top: 340, height: 400 }, async (page) => {
       await open(page)
-      assert.deepEqual(await chosen(page), [['Pineapple', over]])
-    })
-  })
-
-  test(`${style}: small, popper, groups, a long list and a disabled select`, { timeout: 180_000 }, async () => {
-    await run(style, select('default', { size: 'sm', value: 'banana' }), { top: 300 }, async (page) => {
-      await open(page)
-      assert.deepEqual(await chosen(page), [['Banana', (v.trigger.sm - v.item.h) / 2]])
+      await inside(page, 400)
+      assert.equal(Math.round((await rect(page, trigger)).y - (await rect(page, panel)).b), 4)
     })
     await run(style, select('popper'), {}, async (page) => {
       await open(page)
-      const t = await rect(page, btn), p = await rect(page, panel)
-      assert.equal(Math.round(p.y - t.b), 4)
-      assert.equal(p.w, t.w)
-    })
-    await run(style, select('groups', { value: 'carrot' }), { top: 300 }, async (page) => {
-      await open(page)
-      assert.deepEqual(await chosen(page), [['Carrot', over]])
-      await choose(page, 'Banana')
-      assert.equal(await shows(page), 'Banana')
-      await open(page)
-      assert.deepEqual(await chosen(page), [['Banana', over]], 'one choice over both groups')
-    })
-    await run(style, select('scrollable'), { height: 800 }, async (page) => {
-      await open(page)
-      const t = await rect(page, btn), p = await rect(page, panel)
-      assert.equal(Math.round(p.y - t.b), 4)
-      assert.equal(p.h, 384)
-      assert.ok(await page.eval(`(() => { const p = document.querySelector('${panel}'); return p.scrollHeight > p.clientHeight })()`), 'it scrolls')
-      await page.eval(`${item('Chile Standard Time' + (style === 'new-york' ? ' (CLT)' : ''))}.scrollIntoView({ block: 'nearest' })`)
-      await choose(page, 'Chile Standard Time' + (style === 'new-york' ? ' (CLT)' : ''))
-      assert.ok((await shows(page)).startsWith('Chile'))
-    })
-    await run(style, select('default', { disabled: true as never }), {}, async (page) => {
-      await clickOn(page, btn)
-      await wait(300)
-      assert.equal(await isOpen(page, list), false)
+      assert.equal(Math.round((await rect(page, panel)).y - (await rect(page, trigger)).b), 4)
     })
   })
 
-  test(`${style}: by keyboard, Enter opens, the arrows move and Enter chooses`, { timeout: 120_000 }, async () => {
-    await run(style, select(), { top: 300 }, async (page) => {
+  test(`${style}: 27 zones open with the chosen one over the trigger, grow as they are scrolled and have arrows`, { timeout: 180_000 }, async () => {
+    const letters = (words: string, code: string) => (style === 'new-york' ? `${words} (${code})` : words)
+    await run(style, select('scrollable', { value: 'gmt' }), { top: 380, height: 800 }, async (page) => {
+      await open(page)
+      assert.equal((await rows(page)).length, 27)
+      assert.equal(await offset(page), 0, JSON.stringify([await rect(page, trigger), await rect(page, panel), await page.eval(`[document.querySelector('${panel}').scrollTop, document.querySelector('${panel}').scrollHeight]`)]))
+      await inside(page, 800)
+      const shown = (id: string) => page.eval<boolean>(`getComputedStyle(document.querySelector('[id$="b1.${id}"]')).display !== 'none'`)
+      assert.equal(await shown('down'), true)
+      // the pointer on the arrow scrolls
+      const d = await at(page, `document.querySelector('[id$="b1.down"]')`)
+      await page.hover(d.x, d.y)
+      await until(async () => !(await shown('down')), 'scrolled to the end')
+      assert.equal(await shown('up'), true)
+      await choose(page, letters('Chile Standard Time', 'CLT'))
+      assert.equal(await shows(page), letters('Chile Standard Time', 'CLT'))
+      await open(page)
+      await inside(page, 800)
+      // one line each: a long name does not wrap
+      assert.equal(new Set(await page.eval<number[]>(`[...document.querySelectorAll('${panel} [role=option]')].map((r) => r.offsetHeight)`)).size, 1)
+    })
+  })
+
+  test(`${style}: by keyboard: it opens on the chosen item; arrows, Home, End and letters move; Escape, Tab and Enter close`, { timeout: 180_000 }, async () => {
+    await run(style, select('default', { value: 'banana' }), { top: 300 }, async (page) => {
       await page.focusVisible(btn)
+      for (const key of ['Enter', 'ArrowDown']) {
+        await press(page, key)
+        await until(() => isOpen(page, list), `${key} opens`)
+        assert.equal(await focused(page), 'Banana')
+        assert.deepEqual(await lit(page), ['Banana'])
+        await press(page, 'Escape')
+        await shut(page)
+        assert.ok(await focusIs(page, btn))
+      }
       await press(page, 'Enter')
-      await until(() => isOpen(page, list), 'Enter opens')
-      await wait(300)
-      await press(page, 'ArrowDown')
-      await press(page, 'ArrowDown')
+      for (const [key, to] of [['ArrowDown', 'Blueberry'], ['End', 'Pineapple'], ['Home', nullItem ? 'Select a fruit' : 'Apple'], ['g', 'Grapes']] as const) {
+        await (key.length === 1 ? page.send('Input.dispatchKeyEvent', { type: 'keyDown', key, text: key }) : press(page, key))
+        assert.equal(await focused(page), to, key)
+      }
       await press(page, 'Enter')
       await shut(page)
-      assert.equal(await shows(page), style === 'new-york' ? 'Banana' : 'Apple')
+      assert.equal(await shows(page), 'Grapes')
+      // a letter on the closed trigger chooses
+      await wait(800)
+      await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'p', text: 'p' })
+      assert.equal(await shows(page), 'Pineapple')
+      await press(page, 'Enter')
+      await press(page, 'Tab')
+      await shut(page)
+    })
+  })
+
+  test(`${style}: one lit row after the mouse opened it and an arrow moved; the page is held; a reader is told what is chosen`, { timeout: 120_000 }, async () => {
+    await run(style, select('default', { value: 'grapes', label: 'Fruit' }), { top: 300 }, async (page) => {
+      const told = () => page.eval<[string, string, string]>(`(() => { const b = document.querySelector('${btn}'); return [b.getAttribute('role'), b.getAttribute('aria-labelledby').split(' ').map((id) => document.getElementById(id).textContent).join(' '), b.getAttribute('aria-expanded')] })()`)
+      assert.deepEqual(await told(), ['combobox', 'Fruit Grapes', 'false'])
+      await open(page)
+      assert.equal((await told())[2], 'true')
+      const p = await at(page, row('Banana'))
+      await page.hover(p.x, p.y)
+      assert.deepEqual(await lit(page), ['Banana'])
+      await press(page, 'ArrowDown')
+      assert.deepEqual(await lit(page), ['Blueberry'])
+      assert.equal(await page.eval(`getComputedStyle(document.documentElement).overflow`), 'hidden')
+      assert.deepEqual(await page.eval(`[...document.querySelectorAll('${panel} [role=option]')].filter((r) => r.getAttribute('aria-selected') === 'true').map((r) => r.textContent)`), ['Grapes'])
+      assert.equal(await page.eval(`document.querySelector('${panel}').getAttribute('role')`), 'listbox')
+      await press(page, 'Escape')
+      await shut(page)
+      assert.notEqual(await page.eval(`getComputedStyle(document.documentElement).overflow`), 'hidden')
+    })
+  })
+
+  test(`${style}: groups, label, error, placeholder and items are what the block says`, { timeout: 180_000 }, async () => {
+    await run(style, select('groups'), { top: 300 }, async (page) => {
+      await open(page)
+      assert.deepEqual(await page.eval(`[...document.querySelectorAll('[id*="b1.g"][id$="l"]')].map((e) => e.textContent)`), ['Fruits', 'Vegetables'])
+    })
+    await run(style, select('default', { label: 'Fruit', invalid: true, placeholder: 'Pick one' }), { top: 300 }, async (page) => {
+      const words = (id: string) => page.eval<string>(`document.querySelector('[id$="b1.${id}"]').innerText.trim()`)
+      assert.equal(await words('lb'), 'Fruit')
+      assert.equal(await words('err'), 'Please select a fruit.')
+      assert.equal(await shows(page), 'Pick one')
+      assert.deepEqual(await page.eval(`(() => { const b = document.querySelector('${btn}'); return [b.getAttribute('aria-invalid'), document.getElementById(b.getAttribute('aria-describedby')).textContent] })()`), ['true', 'Please select a fruit.'])
+    })
+    // sixteen in one group, and a long word: the list grows to it and the choice stays on the trigger
+    const items = [...Array.from({ length: 15 }, (_, i) => `Item ${i + 1}`), 'Antidisestablishmentarianism and the rest of it'].join('\n')
+    await run(style, select('default', { items, value: 'item-8' }), { top: 350, height: 900 }, async (page) => {
+      await open(page)
+      assert.equal(await offset(page), 0)
+      assert.ok((await rect(page, panel)).w > (await rect(page, trigger)).w)
+      assert.ok(await page.eval(`[...document.querySelectorAll('${panel} [role=option]')].every((r) => r.offsetHeight === ${v.item.h} && r.scrollWidth <= r.clientWidth)`))
+    })
+    await run(style, select('default', { disabled: true }), {}, async (page) => {
+      await clickOn(page, btn)
+      await wait(200)
+      assert.equal(await isOpen(page, list), false)
     })
   })
 }
