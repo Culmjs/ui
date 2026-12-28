@@ -17,6 +17,7 @@ import { N5_HOOKS, N5_PAGES } from './pages-n5.ts'
 import { SIDEBAR_PAGES } from './pages-sidebar.ts'
 import { SCREEN_PAGES } from './pages-screens.ts'
 import { CHAT_PAGES } from './chat-pages.ts'
+import { select, selectOpen } from './pages-select.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const REFERENCE = join(here, 'reference')
@@ -2009,6 +2010,9 @@ export async function diffFlavours(style: RefStyle, component: string, src: stri
   const [x, y] = [rows(a), rows(b)]
   return x.flatMap((line, i) => (line === y[i] ? [] : [`base:  ${line.trim()}`, `radix: ${(y[i] ?? '').trim()}`]))
 }
+
+PAGES.select = select
+PAGES['select-open'] = selectOpen
 
 async function main() {
   const args = process.argv.slice(2)

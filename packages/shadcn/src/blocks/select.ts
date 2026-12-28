@@ -100,11 +100,15 @@ function tree(style: StyleName, spec: Spec): Node {
 
   const parts = { ...menu, itemRow }
   const top = (v.item.h - 16) / 2
+  // new-york's rule for an svg with no colour of its own reaches the check too
+  const tickColor = style === 'new-york' ? muted : undefined
+  // new-york centres the 16 px check on a 14 px holder at `right-2`
+  const tickEnd = style === 'new-york' ? 7 : 8
   const row = (it: Item, gi: number, i: number): Node => {
     const id = `i${gi}x${i}`
-    return optionRow(parts, { id, hitId: `${id}b`, label: it.label, popover: 'list', left: v.item.left, disabled: it.disabled, set: states.map((state, k) => ({ set: state, to: k === gi ? it.value : 'none' })), marks: [checkIcon(`${id}c`, top, { state: stateOf(gi), is: it.value })] })
+    return optionRow(parts, { id, hitId: `${id}b`, label: it.label, popover: 'list', left: v.item.left, disabled: it.disabled, set: states.map((state, k) => ({ set: state, to: k === gi ? it.value : 'none' })), marks: [checkIcon(`${id}c`, top, { state: stateOf(gi), is: it.value }, tickColor, tickEnd)] })
   }
-  const nullRow = (): Node => optionRow(parts, { id: 'n', hitId: 'nb', label: spec.placeholder, popover: 'list', left: v.item.left, set: states.map((state) => ({ set: state, to: 'none' })), marks: [whileNone('ncw', states, checkIcon('nc', top))] })
+  const nullRow = (): Node => optionRow(parts, { id: 'n', hitId: 'nb', label: spec.placeholder, popover: 'list', left: v.item.left, set: states.map((state) => ({ set: state, to: 'none' })), marks: [whileNone('ncw', states, checkIcon('nc', top, undefined, tickColor, tickEnd))] })
   const list: Node[] = spec.groups.flatMap((g, gi): Node[] => [
     ...(gi ? [{ id: `sep${gi}`, kind: 'box', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, 0, 4, 0], bg: c('border') } } } as Node] : []),
     {
@@ -304,7 +308,7 @@ export function selectKit(style: StyleName): BlockDef {
   const values = [...new Set(Object.values(all).flatMap((l) => valuesOf(l.spec)))]
   const ring = (color: string | ReturnType<typeof alpha>) => [{ x: 0, y: 0, blur: 0, spread: 3, color }]
   const bad = {
-    trigger: { base: { border: { width: 1, color: c('destructive') }, ...(style === 'new-york' ? {} : { shadow: ring(DESTRUCTIVE_TINT[20].light) }) }, ...(style === 'new-york' ? {} : { dark: { borderColor: DESTRUCTIVE_50_DARK, shadow: ring(DESTRUCTIVE_TINT[40].dark) } }) },
+    trigger: { base: { border: { width: 1, color: c('destructive') }, ...(style === 'new-york' ? { shadow: { style: 'shadcn-shadow-xs' } } : { shadow: ring(DESTRUCTIVE_TINT[20].light) }) }, ...(style === 'new-york' ? {} : { dark: { borderColor: DESTRUCTIVE_50_DARK, shadow: ring(DESTRUCTIVE_TINT[40].dark) } }) },
     btn: { focus: { borderColor: c('destructive'), shadow: ring(DESTRUCTIVE_TINT[20].light) } },
   }
   const good = {
