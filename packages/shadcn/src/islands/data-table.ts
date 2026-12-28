@@ -40,6 +40,7 @@ const mount: Mount = (el) => {
     // an attribute set to what it holds is still a mutation, and the observer below would call this for ever
     const word = state === 'true' ? 'on' : 'off'
     if (frame.getAttribute('data-s-all') !== word) frame.setAttribute('data-s-all', word)
+    frame.setAttribute('data-s-some', state === 'mixed' ? 'on' : 'off')
     boxAll.setAttribute('aria-checked', state)
     rows.forEach((r) => boxOf(r).setAttribute('aria-checked', String(ticked(boxOf(r)))))
   }
@@ -65,8 +66,14 @@ const mount: Mount = (el) => {
   el.addEventListener('input', () => ((page = 0), draw()))
   el.addEventListener('submit', (e) => e.preventDefault())
   el.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest('button')
-    if (!b) return
+    let b = (e.target as Element).closest('button')
+    // the 16 px box takes a press anywhere in its cell, as shadcn's `after:-inset-x-3 after:-inset-y-2`
+    if (!b) {
+      const c = (e.target as Element).closest('th,td')
+      b = c && c.querySelector('button')
+      if (b && (b === boxAll || /\.box\d+$/.test(b.id))) b.click()
+      return
+    }
     if (b === boxAll) {
       // read before the states script has stepped `all`: the rows decide
       const on = !shown.every((r) => ticked(boxOf(r)))

@@ -58,6 +58,38 @@ test('data table and message scroller: the modules, and what is left without the
     await until(`${q('t1.count')}.textContent.trim() === '0 of 5 row(s) selected.'`)
     assert.equal(await all(), 'false')
 
+    // the header's "some" is a check on the unfilled box, as shadcn's; a press anywhere in a box's cell ticks it
+    const [cx, cy] = await page.eval<number[]>(`(()=>{const r=${q('t1.box2')}.closest('td').getBoundingClientRect();return[r.x+3,r.y+3]})()`)
+    await page.click(cx, cy)
+    await until(`${q('t1.count')}.textContent.trim() === '1 of 5 row(s) selected.'`)
+    await page.eval(SETTLE)
+    const paint = () => page.eval<string[]>(`(s=>[s.color, s.backgroundColor])(getComputedStyle(${q('t1.boxall')}))`)
+    const [mark, fill] = await paint()
+    assert.notEqual(mark, 'rgba(0, 0, 0, 0)')
+    await click('t1.boxall')
+    await until(`${q('t1.count')}.textContent.trim() === '5 of 5 row(s) selected.'`)
+    await page.eval(SETTLE)
+    assert.notEqual((await paint())[1], fill, 'all is filled, some is not')
+    await click('t1.boxall')
+    await until(`${q('t1.count')}.textContent.trim() === '0 of 5 row(s) selected.'`)
+
+    // pages of 10: the block has five rows, so copies are put in before the module reads them
+    const { identifier } = (await page.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `new MutationObserver((m,o)=>{const none=document.querySelector('[id$="-t1.none"]');if(!none)return;o.disconnect();const r=document.querySelector('[id$="-t1.r1"]');for(let i=0;i<7;i++)none.before(r.cloneNode(true))}).observe(document,{childList:true,subtree:true})`,
+    })) as { identifier: string }
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/?p` })
+    await until(`location.search === '?p' && ${q('t1.count')}?.textContent.trim() === '0 of 12 row(s) selected.'`)
+    assert.equal((await emails()).length, 10)
+    assert.ok(await page.eval(`${q('t1.prev')}.disabled && !${q('t1.next')}.disabled`))
+    await click('t1.next')
+    assert.equal((await emails()).length, 2)
+    assert.ok(await page.eval(`!${q('t1.prev')}.disabled && ${q('t1.next')}.disabled`))
+    await click('t1.prev')
+    assert.equal((await emails()).length, 10)
+    await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier })
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+    await until(`location.search === '' && ${q('t1.boxall')}?.getAttribute('role') === 'checkbox'`)
+
     // typing filters by email; the count follows; nothing found says so
     await click('t1.box1')
     const first = await page.eval<string>(`${q('t1.r1')}.cells[2].textContent.trim()`)

@@ -40,6 +40,9 @@ function dataTableParts(style: StyleName) {
   const menu = menuParts(style)
   const line = { width: 1, color: c('border') }
   const transition = { what: 'colour', ms: t.rowMs, ease: 'smooth' } as const
+  // New York's button with an icon is `has-[>svg]:px-3`
+  const pad = style === 'new-york' ? 12 : 10
+  const wide = (en: boolean, nova: number[]) => nova[en ? 0 : 1] + (pad - 10) * 2 + (style === 'new-york' && en ? 2 : 0)
 
   /** A button in a cell sits in a column: an inline button alone would add the line's descent under it. */
   const boxed = (id: string, ...children: Node[]): Node => ({ id, kind: 'column', name: 'Holder', slot: {}, style: { base: { align: 'start' } }, children })
@@ -55,7 +58,8 @@ function dataTableParts(style: StyleName) {
     style: {
       base: { width: px(16), height: px(16), minHeight: px(16), padding: 0, radius: box.radius, border: { width: 1, color: box.border }, bg: box.fill.light, color: TRANSPARENT, iconSize: 14, position: 'relative' },
       focus: { outline: 'none', borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: box.ring }] },
-      when: [{ state, is: 'on', decl: { bg: c('primary'), borderColor: c('primary'), color: c('primary-foreground') } }],
+      // shadcn's header box when only some rows are ticked (`indeterminate`, the script's state): the check on the unfilled box
+      when: [{ state, is: 'on', decl: { bg: c('primary'), borderColor: c('primary'), color: c('primary-foreground') } }, ...(state === 'all' ? [{ state: 'some', is: 'on', decl: { color: c('foreground') } }] : [])],
     } as never,
   })
 
@@ -76,7 +80,7 @@ function dataTableParts(style: StyleName) {
   const trailing = (s: NonNullable<Node['style']>, width: number, icon: Node): { style: NonNullable<Node['style']>; children: Node[] } => {
     const border = (s.base as { border?: unknown }).border ? 2 : 0
     const h = (s.base as { height: { n: number } }).height.n
-    return { style: { ...s, base: { ...s.base, width: px(width), justify: 'start', position: 'relative', padding: [0, 10, 0, 10] } } as never, children: [{ ...icon, placement: { mode: 'behind', x: width - border - 26, y: (h - border - 16) / 2 } }] }
+    return { style: { ...s, base: { ...s.base, width: px(width), justify: 'start', position: 'relative', padding: [0, pad, 0, pad] } } as never, children: [{ ...icon, placement: { mode: 'behind', x: width - border - 16 - pad, y: (h - border - 16) / 2 } }] }
   }
 
   /** One body row of payment `n` (1 up). Its real cells move when the script sorts. */
@@ -125,14 +129,14 @@ function dataTableParts(style: StyleName) {
       ],
     }
   }
-  return { t, tick, boxed, cell, headBase, bodyBase, boxPad, trailing, row, styleOf, menu, line, transition }
+  return { wide, t, tick, boxed, cell, headBase, bodyBase, boxPad, trailing, row, styleOf, menu, line, transition }
 }
 
 /** One body row, for `dashboard-01` to reuse: its tick's state `s<n>` and the column states have to be declared above it. */
 export const dataTableRow = (style: StyleName, n: number, p: Payment, w: Words = EN, last = false): Node => dataTableParts(style).row(n, p, w, last)
 
 function tree(style: StyleName, w: Words, data: Payment[]): Node {
-  const { t, tick, boxed, cell, headBase, boxPad, trailing, row, styleOf, menu, line, transition } = dataTableParts(style)
+  const { wide, t, tick, boxed, cell, headBase, boxPad, trailing, row, styleOf, menu, line, transition } = dataTableParts(style)
   const at = anchoredPlace('bottom', 'end', 4)
 
   const input = structuredClone(inputKit(style).looks[0].tree)
@@ -158,12 +162,12 @@ function tree(style: StyleName, w: Words, data: Payment[]): Node {
     slot: {},
     style: { base: { width: 'fit' } },
     children: [
-      { id: 'colsbtn', kind: 'button', name: 'Columns', slot: {}, props: { label: w.columns, command: 'toggle-popover', opens: 'colpanel' }, ...trailing(outline, w === EN ? 102 : 85, lucideShape('colsicon', 'chevron-down', 0, 0)) },
+      { id: 'colsbtn', kind: 'button', name: 'Columns', slot: {}, props: { label: w.columns, command: 'toggle-popover', opens: 'colpanel' }, ...trailing(outline, wide(w === EN, [102, 85]), lucideShape('colsicon', 'chevron-down', 0, 0)) },
       colPanel,
     ],
   }
 
-  const sortBtn: Node = { id: 'sort', kind: 'button', name: 'Sort by email', slot: {}, props: { label: w.email }, ...trailing(styleOf('ghost'), w === EN ? 80 : 132, { id: 'sorticon', kind: 'shape', name: 'Icon', slot: {}, placement: { mode: 'behind', x: 0, y: 0 }, props: { geometry: { type: 'path', d: UP_DOWN, view: [24, 24] }, fill: 'currentColor' }, style: { base: { width: px(16), height: px(16) } } }) }
+  const sortBtn: Node = { id: 'sort', kind: 'button', name: 'Sort by email', slot: {}, props: { label: w.email }, ...trailing(styleOf('ghost'), wide(w === EN, [80, 132]), { id: 'sorticon', kind: 'shape', name: 'Icon', slot: {}, placement: { mode: 'behind', x: 0, y: 0 }, props: { geometry: { type: 'path', d: UP_DOWN, view: [24, 24] }, fill: 'currentColor' }, style: { base: { width: px(16), height: px(16) } } }) }
 
   const head: Node = {
     id: 'head',
@@ -220,7 +224,7 @@ function tree(style: StyleName, w: Words, data: Payment[]): Node {
         kind: 'column',
         name: 'Frame',
         slot: {},
-        state: states(['all', ...data.map((_, i) => `s${i + 1}`)], 'off'),
+        state: states(['all', 'some', ...data.map((_, i) => `s${i + 1}`)], 'off'),
         style: { base: { width: 'fill', border: { width: 1, color: c('border') }, radius: 8, overflow: 'scroll-x' } },
         children: [{ id: 'tbl', kind: 'table', name: 'Grid', slot: {}, props: { header: true }, style: { base: { width: 'fill', size: t.font, lineHeight: t.line / t.font, color: c('foreground'), nowrap: true } }, children: [head, ...data.map((p, i) => row(i + 1, p, w, i === data.length - 1)), none] }],
       },
