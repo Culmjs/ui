@@ -2,6 +2,8 @@
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -41,7 +43,12 @@ async function load() {
   await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/?${++visit}` })
   await until(`location.search === '?${visit}' && ${q('scrollable.body')}?.getAttribute('role') === 'log' && ${q('visibility.body')}?.getAttribute('role') === 'log'`)
 }
-const point = (expression: string) => page.eval<number[]>(`(()=>{const e=${expression};e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`)
+// a menu held to its button follows a scroll a frame later: scroll, settle, then measure
+async function point(expression: string) {
+  await page.eval(`(${expression}).scrollIntoView({block:'center'})`)
+  await page.eval(SETTLE)
+  return page.eval<number[]>(`(r=>[r.x+r.width/2,r.y+r.height/2])((${expression}).getBoundingClientRect())`)
+}
 async function press(expression: string) {
   const [x, y] = await point(expression)
   await page.click(x, y)
@@ -192,11 +199,17 @@ test('after the last message Send is off and the draft says so; Restart starts o
 
 test('Restart while a reply streams stops it', async () => {
   await load()
+  // before the reply starts, then while it streams
   await click('demo.send')
-  await until(`${messages('demo')}.length === 2`)
   await click('demo.reload')
   await new Promise((r) => setTimeout(r, 1500))
   assert.equal(await count('demo'), 0)
+  await click('demo.send')
+  await until(`${messages('demo')}.length === 2`)
+  await click('demo.reload')
+  await new Promise((r) => setTimeout(r, 500))
+  assert.equal(await count('demo'), 0)
+  assert.match(await words('demo.draft'), /^I'm building/)
 })
 
 test('anchoring: a press adds one message, and the chosen role’s turn goes under the top', async () => {
@@ -313,6 +326,27 @@ test('nothing in a card moves or changes size when its module starts', async () 
   }
 })
 
+test('forced colours show which tab is chosen and how far the slider is', async () => {
+  await load()
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+  try {
+    const edge = (at: string) => page.eval<string>(`(c=>c.borderTopWidth+' '+c.borderTopColor)(getComputedStyle(${q(at)}))`)
+    assert.notEqual(await edge('openingposition.pos3on'), await edge('openingposition.pos1'), 'the chosen tab has an edge the others have not')
+    assert.match(await edge('previouscontext.fill'), /^2px (?!rgba\(0, 0, 0, 0\))/, 'the filled part is solid')
+    assert.match(await edge('previouscontext.rail'), /^1px /, 'the rail is an outline')
+  } finally {
+    await page.send('Emulation.setEmulatedMedia', { features: [] })
+  }
+})
+
+test('the chosen tab is as wide as it was before it was chosen', async () => {
+  await load()
+  const width = (at: string) => page.eval<number>(`${q(at)}.getBoundingClientRect().width`)
+  const was = await width('openingposition.pos1')
+  await click('openingposition.pos1')
+  assert.equal(await width('openingposition.pos1on'), was)
+})
+
 test('every word a module writes is the block’s own', async () => {
   // the built page with its hidden words changed, as a translated site would have them
   const html = join(site, 'dist/index.html')
@@ -349,6 +383,42 @@ test('right to left: the slider and its arrow keys are mirrored, and a slide com
     await clean()
   } finally {
     await writeFile(html, was)
+  }
+})
+
+test('a change of page in place while a reply waits leaves nothing running and no error', { timeout: 120_000 }, async () => {
+  const swap = await blocksSite([block('demo')], { css: false })
+  const settings = await readFile(join(swap, 'site.json'), 'utf8')
+  await writeFile(join(swap, 'site.json'), settings.replace('"schemaVersion": 2,', '"schemaVersion": 2,\n  "navigation": "swap",').replace('"home.json"', '"home.json", "two.json"'))
+  const home = JSON.parse((await readFile(join(swap, 'pages/home.json'), 'utf8')).replace(/^\s*\/\/.*$/gm, ''))
+  await writeFile(join(swap, 'pages/two.json'), JSON.stringify({ ...home, id: 'two', slug: '/two', title: 'Two', root: { ...home.root, id: 'tworoot', children: [] } }))
+  execFileSync('node', [CULM, 'build'], { cwd: swap, stdio: 'pipe' })
+  const host = createServer(async (req, res) => {
+    const path = new URL(req.url!, 'http://x').pathname
+    const js = path.endsWith('.js')
+    try {
+      const body = await readFile(join(swap, 'dist', js ? path : join(path, 'index.html')))
+      res.writeHead(200, { 'content-type': js ? 'text/javascript' : 'text/html; charset=utf-8' }).end(body)
+    } catch {
+      res.writeHead(404).end()
+    }
+  })
+  await new Promise<void>((r) => host.listen(0, '127.0.0.1', r))
+  try {
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${(host.address() as AddressInfo).port}/` })
+    await until(`${q('demo.body')}?.getAttribute('role') === 'log'`)
+    await click('demo.send')
+    await page.eval(`(window.__same = 1, window.__body = ${q('demo.body')}, window.__was = window.__body.textContent, document.body.insertAdjacentHTML('beforeend', '<a href="/two" id="zz">two</a>'), document.getElementById('zz').click())`)
+    await until(`location.pathname.startsWith('/two') && !window.__body.isConnected`)
+    await page.eval('window.__was = window.__body.textContent')
+    await new Promise((r) => setTimeout(r, 1500))
+    assert.equal(await page.eval('window.__same'), 1, 'changed in place')
+    assert.equal(await page.eval('window.__body.textContent'), await page.eval('window.__was'), 'the reply did not start')
+    await clean()
+  } finally {
+    host.closeAllConnections()
+    host.close()
+    await removeSite(swap)
   }
 })
 

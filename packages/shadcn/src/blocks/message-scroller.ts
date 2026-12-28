@@ -181,7 +181,11 @@ export function messageScrollerKit(style: StyleName): BlockDef {
   const pill = (id: string, words: string, chosen: boolean): Node[] =>
     [false, true].map((on): Node => {
       const s = styleOf('ghost', 'sm')
-      return { id: on ? `${id}on` : id, kind: 'button', name: words, slot: {}, props: { label: words, type: 'button' }, style: { ...s, base: { ...s.base, radius: 999, ...(on ? { bg: c('background'), color: c('foreground') } : { color: c('muted-foreground') }), ...(on === chosen ? {} : { hidden: true }) } } as never }
+      // nova's and rhea's buttons have a border already; New York's gives the edge's 2 px back from its padding
+      const [top, right, bottom, left] = ([s.base?.padding ?? 0].flat() as number[]).length === 4 ? (s.base!.padding as number[]) : [0, 12, 0, 12]
+      const fit = on && !s.base?.border ? { padding: [top, right - 1, bottom, left - 1] as [number, number, number, number] } : {}
+      return { id: on ? `${id}on` : id, kind: 'button', name: words, slot: {}, props: { label: words, type: 'button' }, style: { ...s, base: { ...s.base, radius: 999, // forced colours drop the fill, and a clear border shows there
+ ...(on ? { bg: c('background'), color: c('foreground'), border: { width: 1, color: TRANSPARENT }, ...fit } : { color: c('muted-foreground') }), ...(on === chosen ? {} : { hidden: true }) } } as never }
     })
   const button = (id: string, label: string, variant: 'outline' | 'secondary', base: Decl = {}, props: object = {}): Node => {
     const s = styleOf(variant)
@@ -206,8 +210,8 @@ export function messageScrollerKit(style: StyleName): BlockDef {
   const slider = (): Node =>
     row('slider', 'Slider', { gap: 8, align: 'center' }, [
       { ...col('track', 'Track', { width: px(75), height: px(16), position: 'relative' }, [
-        col('rail', 'Rail', { position: 'absolute', inset: { top: px(6), left: px(0) }, width: px(75), height: px(4), radius: 999, bg: c('muted') }, []),
-        col('fill', 'Range', { position: 'absolute', inset: { top: px(6), left: px(0) }, width: px(0), height: px(4), radius: 999, bg: c('primary') }, []),
+        col('rail', 'Rail', { position: 'absolute', inset: { top: px(6), left: px(0) }, width: px(75), height: px(4), radius: 999, bg: c('muted'), border: { width: 1, color: TRANSPARENT } }, []),
+        col('fill', 'Range', { position: 'absolute', inset: { top: px(6), left: px(0) }, width: px(0), height: px(4), radius: 999, bg: c('primary'), border: { width: 2, color: TRANSPARENT } }, []),
         col('thumb', 'Thumb', { position: 'absolute', inset: { top: px(0), left: px(0) }, width: px(16), height: px(16), radius: 999, border: { width: 1, color: c('primary') }, bg: '#ffffff' }, []),
       ]) },
       text('extra', 'Value', '64px', { ...small, color: c('muted-foreground') }),
