@@ -398,6 +398,27 @@ export function sidebarBehaviour(style: StyleName) {
     assert.equal(await hit(html('shadcn.sidebar-08'), `document.elementFromPoint(259, 400)?.closest('button[data-s-on="click:toggle:shown"]') != null`), false, 'the other half is covered')
   })
 
+  test(`${style} gap sidebar-theme-fade: a change of light and dark fades sidebar-16's panel, its drawings and its group labels, and nothing of the kind on shadcn's page`, { timeout: 120_000 }, async () => {
+    // the elements of the sidebar whose colours are mid-transition just after the change
+    const fading = async (page: string, side: string) => {
+      let got: string[] = []
+      await withPage(page, 1280, async (p) => {
+        await p.setScheme('light')
+        await wait(600)
+        await p.send('Animation.enable')
+        await p.send('Animation.setPlaybackRate', { playbackRate: 0.001 })
+        await p.setScheme('dark')
+        await wait(200)
+        got = await p.eval<string[]>(`[...new Set(document.getAnimations().filter((a) => /color|fill/.test(a.transitionProperty) && a.effect.target.closest('${side}')).map((a) => a.effect.target.tagName.toLowerCase()))]`)
+      })
+      return got
+    }
+    const kit = await fading(html('shadcn.sidebar-16'), 'aside')
+    for (const tag of ['aside', 'svg', 'p']) assert.ok(kit.includes(tag), `the kit fades ${kit}`)
+    const ref = await fading(await refPage('sidebar-16'), '[data-slot=sidebar]')
+    assert.deepEqual(ref.filter((tag) => ['div', 'svg', 'p'].includes(tag)), [], `shadcn fades ${ref}`)
+  })
+
   test(`${style} gap sidebar-rtl-ends: right to left, the kit puts a row's action at the row's left edge and shadcn keeps it at the right`, { timeout: 120_000 }, async () => {
     // where the first project row's action sits between the sidebar's edges: 0 the left, 1 the right
     const place = async (page: string, action: string, side: string) => {
@@ -465,7 +486,7 @@ export function sidebarBehaviour(style: StyleName) {
         const [left, edge, width] = await at()
         assert.equal(width, 1280)
         // closed to icons (07) 48 px of it stay at the right edge; offcanvas, nothing does
-        if (right) assert.ok(edge <= 0, `the closed sidebar ends at ${edge}`)
+        if (right) assert.equal(edge, 0)
         else assert.equal(left, block === 'shadcn.sidebar-07' ? 1232 : 1280)
         if (block !== 'shadcn.sidebar-07') return
         // the closed rail holds its icons at its middle and not one letter of a row's name
@@ -475,6 +496,26 @@ export function sidebarBehaviour(style: StyleName) {
         assert.ok(names <= 1, `a row name is ${names} px wide in the closed rail`)
       })
     })
+  }
+
+  // an offcanvas column's width slide carries its panel: the panel's inner edge (the one facing the content) is the column's all the way, as shadcn's one width of travel is
+  for (const [block, lookId, right] of [['shadcn.sidebar', 'default', false], ['shadcn.sidebar', 'right', true], ['shadcn.sidebar-14', 'default', true]] as const) {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      test(`${style} ${block} ${lookId} ${dir}: half-way through closing, the panel's inner edge is its column's edge`, { timeout: 120_000 }, async () => {
+        await withPage(html(block, lookId, dir), 1280, async (p) => {
+          const at = `(() => { const a = document.querySelector('aside').getBoundingClientRect(), c = ${SIDE}.getBoundingClientRect(); return [a.left, a.right, c.left, c.right, document.documentElement.scrollWidth] })()`
+          const [left, edge, from, to, width] = await frozen(p, `[...document.querySelectorAll('${TRIGGER}')].find((e) => e.checkVisibility()).click()`, at)
+          // the sidebar at the right of the screen faces the content with its left edge
+          const atRight = right !== (dir === 'rtl')
+          assert.ok(to - from > 64 && to - from < 192, `half-way, the column is ${to - from} px wide`)
+          assert.ok(Math.abs(atRight ? left - from : edge - to) <= 1, `panel ${left}..${edge}, column ${from}..${to}`)
+          assert.deepEqual([Math.round(edge - left), width], [256, 1280])
+          await wait(300)
+          const closed = await p.eval<number[]>(at)
+          assert.deepEqual([Math.round(atRight ? closed[0] : closed[1]), closed[4]], [atRight ? 1280 : 0, 1280])
+        })
+      })
+    }
   }
 
   for (const lookId of ['default', 'right'] as const) {

@@ -228,7 +228,6 @@ function buildTree(style: StyleName, spec: Spec): Node {
   const variant: Variant = plain ? 'sidebar' : spec.variant
   const floating = variant !== 'sidebar'
   const right = spec.side === 'right'
-  const sign = right ? 1 : -1
   const W = spec.width ?? SIDEBAR_WIDTH
 
   const item = (pre: string, it: Item, at: string): Node => {
@@ -456,12 +455,13 @@ function buildTree(style: StyleName, spec: Spec): Node {
     id: 'panel',
     kind: 'column',
     name: 'Sidebar',
-    slot: { grow: 1 },
+    // offcanvas: the column's width slide carries the panel out, at the column's inner edge (the end of a left sidebar's, the start of a right one's), as shadcn's one width of travel
+    slot: { grow: 1, ...(offcanvas && !spec.site && !right ? { align: 'end' as const } : {}) },
     props: { as: 'aside', labelledBy: 'ttl' } as never,
     style: {
-      base: { ...panelBox, ...(offcanvas ? { transition: { what: 'all', ms: 200, ease: 'linear' } } : {}) },
-      // closed, it leaves by its start side: a margin, which core mirrors right to left (a `move` it keeps physical)
-      ...(offcanvas ? { when: [{ ...off[0], decl: { margin: [0, 0, 0, W * sign] } }] } : {}),
+      base: { ...panelBox, ...(offcanvas && spec.site ? { transition: { what: 'all', ms: 200, ease: 'linear' } } : {}) },
+      // below a site header the panel is fixed, out of its column's reach: closed, it leaves by a margin, which core mirrors right to left (gap sidebar-theme-fade)
+      ...(offcanvas && spec.site ? { when: [{ ...off[0], decl: { margin: [0, 0, 0, -W] } }] } : {}),
     } as never,
     children: floating && variant === 'floating' ? [floatingCard(deskInside)] : deskInside,
   }
