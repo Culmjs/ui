@@ -37,6 +37,8 @@ const withRows = (root: Node, n: number): Node => {
   table.children = [table.children![0], ...Array.from({ length: n }, (_, i) => own(dataTableRow('new-york', i + 1, { id: `pay${i + 1}`, status: 'Success', email: `user${String(i + 1).padStart(2, '0')}@example.com`, amount: '$1.00' }, undefined, i === n - 1))), none]
   return root
 }
+/** The block with the controls a site took out to stay under the css ceiling. */
+const without = (n: Node, ids: RegExp): Node => ({ ...n, ...(n.children ? { children: n.children.filter((c) => !ids.test(c.id)).map((c) => without(c, ids)) } : {}) })
 const TURKISH = { columns: 'Sütunlar', status: 'Durum', email: 'E-posta', amount: 'Tutar', previous: 'Önceki', next: 'Sonraki', count: '{total} satırdan {selected} tanesi seçildi.', empty: 'Sonuç yok.', actions: 'İşlemler', copy: 'Kimliği kopyala', customer: 'Müşteri', details: 'Ayrıntılar', open: 'Menüyü aç', selectAll: 'Tümünü seç', selectRow: 'Satırı seç' }
 
 /** A site with the demo and its variants on `/`, and 68 rows on `/big`. */
@@ -51,7 +53,7 @@ async function tableSite(): Promise<string> {
   find(none, '.tbl').children = [find(none, '.tbl').children![0], find(none, '.tbl').children!.at(-1)!]
   const home = JSON.parse(await readFile(join(site, 'pages/home.json'), 'utf8'))
   const page = (id: string, slug: string, children: Node[]) => ({ ...home, id, slug, title: id, root: { id: `${id}root`, kind: 'column', name: 'Page', style: { base: { gap: 32 } }, children } })
-  await writeFile(join(site, 'pages/home.json'), JSON.stringify(page('home', '/', [demo('t1'), turkish, moved, gone, none])))
+  await writeFile(join(site, 'pages/home.json'), JSON.stringify(page('home', '/', [demo('t1'), turkish, moved, gone, none, without(withRows(demo('ln'), 12), /\.(cols|rowmenu|pid|more\d+|fform|box\d+|boxall|mark\d+)$/), without(withRows(demo('np'), 12), /\.(prev|next)$/)])))
   await writeFile(join(site, 'pages/big.json'), JSON.stringify(page('big', '/big', [withRows(demo('bg'), 68)])))
   const json = await readFile(join(site, 'site.json'), 'utf8')
   await writeFile(join(site, 'site.json'), json.replace('"home.json"', '"home.json", "big.json"'))
@@ -113,11 +115,26 @@ test('data table: the module, and what is left without it', { timeout: 500_000 }
     await click('t1.sort')
     assert.equal(await rows('t1'), '2 5 1*x 3 4_', 'a third press sorts again')
 
-    // copy takes the id of the menu's own row
+    // one menu for every row: it opens at the pressed button, moves to another on one press, and Copy takes that row's ID (rows as sorted)
+    const menuAt = (n: number) => page.eval<string>(`(()=>{const m=${q('t1.rowmenu')};if(!m.matches(':popover-open'))return'shut';const a=m.getBoundingClientRect(),b=${q(`t1.more${n}`)}.getBoundingClientRect();return Math.abs(a.right-b.right)<1&&(Math.abs(a.top-b.bottom-4)<1||Math.abs(b.top-a.bottom-4)<1)?'at '+[...document.querySelectorAll('[aria-expanded="true"][aria-label="Open menu"]')].map(x=>x.id.split('.more').pop()):JSON.stringify([a,b])})()`)
     await click('t1.more3')
-    await until(`${q('t1.menu3')}.matches(':popover-open')`)
-    await click('t1.tcopypaymentid3')
+    await until(`${q('t1.rowmenu')}.matches(':popover-open')`)
+    assert.equal(await menuAt(3), 'at 3')
+    await click('t1.tcopypaymentid')
+    await until(`!${q('t1.rowmenu')}.matches(':popover-open')`)
     assert.deepEqual(await page.eval('window.__copied'), ['derv1ws0'])
+    await click('t1.more2')
+    assert.equal(await menuAt(2), 'at 2')
+    // a button the open menu does not cover
+    const free = await page.eval<number>(`[1,3,4,5].find(n=>{const b=document.querySelector('[id$="-t1.more'+n+'"]'),r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})`)
+    assert.ok(free, 'a button stays clear of the open menu')
+    await click(`t1.more${free}`)
+    assert.equal(await menuAt(free), `at ${free}`, 'one press moves it to another row')
+    await click(`t1.more${free}`)
+    assert.equal(await menuAt(free), 'shut', 'the same button closes it')
+    await click('t1.more1')
+    await click('t1.tcopypaymentid')
+    assert.deepEqual(await page.eval('window.__copied'), ['derv1ws0', 'm5gr84i9'])
     assert.equal(await page.eval(`${q('t1.more3')}.getAttribute('aria-label')`), 'Open menu')
     assert.equal(await page.eval(`${q('t1.more3')}.querySelector('svg').getAttribute('aria-hidden')`), 'true')
 
@@ -150,7 +167,7 @@ test('data table: the module, and what is left without it', { timeout: 500_000 }
     // another language: the count's two numbers where its words put them, every word the site's
     await click('tr.box2')
     assert.equal(await count('tr'), '5 satırdan 1 tanesi seçildi.')
-    for (const [id, word] of [['colsbtn', 'Sütunlar'], ['h1t', 'Durum'], ['sort', 'E-posta'], ['prev', 'Önceki'], ['next', 'Sonraki'], ['labactions5', 'İşlemler'], ['tviewpaymentdetails1', 'Ayrıntılar']]) assert.equal(await page.eval(`${q(`tr.${id}`)}.textContent.trim()`), word, id)
+    for (const [id, word] of [['colsbtn', 'Sütunlar'], ['h1t', 'Durum'], ['sort', 'E-posta'], ['prev', 'Önceki'], ['next', 'Sonraki'], ['labactions', 'İşlemler'], ['tviewpaymentdetails', 'Ayrıntılar']]) assert.equal(await page.eval(`${q(`tr.${id}`)}.textContent.trim()`), word, id)
     // the buttons are as wide as their words, and the arrows stand after them
     assert.ok(await page.eval(`(b=>{const r=document.createRange();r.selectNodeContents(b.lastChild);const t=r.getBoundingClientRect(),i=b.querySelector('svg').getBoundingClientRect(),o=b.getBoundingClientRect();return i.left>=t.right+4&&i.right<=o.right-4})(${q('tr.colsbtn')})`), 'Sütunlar and its chevron fit')
 
@@ -168,6 +185,16 @@ test('data table: the module, and what is left without it', { timeout: 500_000 }
     assert.equal(await all('dl'), 'true')
     assert.equal(await count('no'), '0 of 0 row(s) selected.')
     assert.ok(await page.eval(`${q('no.nonec')}.offsetHeight > 0`), 'No results with no rows')
+
+    // controls taken out: sort and pages still run; without a pager every row stays
+    const shownRows = (t: string) => page.eval<string>(`[...${q(`${t}.tbl`)}.rows].filter(r=>r.hasAttribute('data-s-sel')&&r.offsetHeight).map(r=>r.id.split('.r').pop()).join(' ')`)
+    const twelve = '1 2 3 4 5 6 7 8 9 10 11 12'
+    assert.equal(await shownRows('ln'), '1 2 3 4 5 6 7 8 9 10')
+    await click('ln.next')
+    assert.equal(await shownRows('ln'), '11 12')
+    await click('ln.sort')
+    assert.equal(await shownRows('ln'), '1 2 3 4 5 6 7 8 9 10')
+    assert.equal(await shownRows('np'), twelve)
 
     // forced colours: an empty box draws nothing, a ticked one its check, and the chosen row keeps a mark
     await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
@@ -194,6 +221,9 @@ test('data table: the module, and what is left without it', { timeout: 500_000 }
     assert.equal(await off('next'), true)
     await click('bg.box68')
     assert.equal(await count('bg'), '12 of 68 row(s) selected.')
+    await click('bg.more68')
+    await click('bg.tcopypaymentid')
+    assert.equal(await page.eval('window.__copied.at(-1)'), 'pay68')
     // a filter goes back to the first page
     await click('bg.filter')
     await type('user')
@@ -217,6 +247,7 @@ test('data table: the module, and what is left without it', { timeout: 500_000 }
     assert.equal(await rows('t1').catch(() => ''), '1 2 3 4 5_')
     assert.equal(await page.eval(`${q('t1.nonec')}.offsetHeight`), 0)
     assert.equal(await page.eval(`getComputedStyle(${q('t1.box1i')}).opacity`), '0')
+    assert.equal(await page.eval(`${q('t1.more1')}.disabled`), true, 'no menu without the script')
     assert.equal(await count('tr'), '5 satırdan 0 tanesi seçildi.')
   } finally {
     await page.close()
@@ -250,3 +281,49 @@ test('on a right-to-left page the Columns menu keeps each check clear of its wor
     await page.close()
   }
 })
+
+// both looks, on a site that reads left to right and on one that reads right to left, with the module
+for (const dir of ['ltr', 'rtl'] as const)
+  test(`data table, both looks, on a ${dir} site: the row menu opens under its button's end, the Columns menu's checks are clear of the words, ticks count`, { timeout: 300_000 }, async () => {
+    const looks = (['default', 'rtl'] as const).map((l) => {
+      const r = insertBlock(registry, 'shadcn.data-table', l, `l${l}`)
+      assert.ok(r.ok, JSON.stringify(r))
+      return r.root
+    })
+    const site = await blocksSite(looks as never)
+    if (dir === 'rtl') await writeFile(join(site, 'site.json'), (await readFile(join(site, 'site.json'), 'utf8')).replace(/"code": "en"/, '"code": "ar", "dir": "rtl"'))
+    execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+    const server = await serveDir(join(site, 'dist'))
+    const page = await openPage('about:blank', 1280, 900)
+    try {
+      await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+      await retryUntil(async () => assert.equal(await page.eval(`document.querySelectorAll('[role="checkbox"]').length`), 12), Date.now() + 10_000, 50)
+      assert.equal(await page.eval('getComputedStyle(document.body.querySelector("main")).direction'), dir)
+      const q = (id: string) => `document.querySelector('[id$="-${id}"]')`
+      const click = async (id: string) => {
+        const [x, y] = await page.eval<number[]>(`(()=>{const e=${q(id)};e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`)
+        await page.click(x, y)
+        await page.eval(SETTLE)
+      }
+      for (const t of ['ldefault', 'lrtl']) {
+        await click(`${t}.box1`)
+        assert.match(await page.eval<string>(`${q(`${t}.count`)}.textContent`), /^\D*[1١]/, `${t}: one row counted`)
+        await click(`${t}.more1`)
+        await retryUntil(async () => assert.ok(await page.eval(`${q(`${t}.rowmenu`)}.matches(':popover-open')`)), Date.now() + 5_000, 50)
+        const [menu, button] = await page.eval<number[][]>(`[${q(`${t}.rowmenu`)},${q(`${t}.more1`)}].map(e=>{const r=e.getBoundingClientRect();return[r.left,r.right]})`)
+        const end = dir === 'rtl' ? 0 : 1
+        assert.ok(Math.abs(menu[end] - button[end]) < 1, `${t}: menu ${menu} button ${button}`)
+        if (process.env.SHOTS) await writeFile(join(process.env.SHOTS, `dt-${dir}-${t}-row.png`), Buffer.from(await page.shot({ x: 0, y: 0, width: 1280, height: 900 }), 'base64'))
+        await page.key('Escape', 'Escape', 27)
+        await click(`${t}.colsbtn`)
+        const rows = await page.eval<number[][]>(`[...${q(`${t}.colpanel`)}.children].map(row=>{const g=document.createRange();g.selectNodeContents(row.querySelector('button'));const w=g.getBoundingClientRect(),c=row.querySelector('svg').getBoundingClientRect();return[c.left,c.right,w.left,w.right]})`)
+        for (const [cl, cr, wl, wr] of rows) assert.ok(dir === 'rtl' ? cl >= wr : cr <= wl, `${t}: check ${cl}-${cr} word ${wl}-${wr}`)
+        if (process.env.SHOTS) await writeFile(join(process.env.SHOTS, `dt-${dir}-${t}-cols.png`), Buffer.from(await page.shot({ x: 0, y: 0, width: 1280, height: 900 }), 'base64'))
+        await page.key('Escape', 'Escape', 27)
+      }
+    } finally {
+      await page.close()
+      await server.close()
+      await removeSite(site)
+    }
+  })

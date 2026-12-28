@@ -9,7 +9,11 @@ import { buildSite, openProject } from '@culmjs/tools'
 import ui, { makePlugin } from '../src/index.ts'
 import { STYLES, type StyleName } from '../src/styles/index.ts'
 import { ROWS } from '../src/blocks/chart.ts'
-import { kitSite, removeSite } from './fixture.ts'
+import { dataTableRow } from '../src/blocks/data-table.ts'
+import { spawnSync } from 'node:child_process'
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { blocksSite, CULM, kitSite, removeSite } from './fixture.ts'
 
 const LOOK: Look = {
   id: 'plain', name: 'Plain', family: 'Minimal', brand: '#2255aa', ink: '#111111', bg: '#ffffff',
@@ -1363,3 +1367,52 @@ test('a second custom-label radar costs under 1 KB of css, the first 3 KB (twelv
   t.diagnostic(`custom-label: first +${first} B over a radar, second +${two - one} B`)
   assert.ok(two - one < 1024, `${two - one} B`)
 })
+
+// shadcn.data-table: a row adds no css (states of one name on the row, one row menu for the table), so the block weighs the same at any row count; it is still over core's ceiling.
+const without = (n: Node, ids: RegExp): Node => ({ ...n, ...(n.children ? { children: n.children.filter((c) => !ids.test(c.id)).map((c) => without(c, ids)) } : {}) })
+const inside = (n: Node, id: string): Node | undefined => (n.id.endsWith(id) ? n : n.children?.map((c) => inside(c, id)).find(Boolean))
+/** The data table with `rows` rows of dataTableRow, ids made the block's own. */
+const dataTable = (rows: number): Node => {
+  const root = block('shadcn.data-table', 'default', 'dt')
+  const own = (x: any): any => ({ ...x, id: `dt.${x.id}`, ...(x.props?.opens ? { props: { ...x.props, opens: `dt.${x.props.opens}` } } : {}), ...(x.children ? { children: x.children.map(own) } : {}) })
+  const table = inside(root, '.tbl')!
+  table.children = [table.children![0], ...Array.from({ length: rows }, (_, i) => own(dataTableRow('new-york', i + 1, { id: `p${i + 1}`, status: 'success', email: `u${i + 1}@example.com`, amount: '$1.00' }, undefined, i === rows - 1))), table.children!.at(-1)!]
+  return root
+}
+/** The closest form under the ceiling on a new site: a table that sorts and pages, without the two menus, the filter and the ticks. */
+const lean = (rows: number) => without(dataTable(rows), /\.(cols|rowmenu|pid|more\d+|fform|box\d+|boxall|mark\d+)$/)
+const weigh = (...nodes: Node[]) => {
+  const site = emptySite('Ada', LOOK)
+  site.pages[0].root.children = nodes
+  const page = compilePage(site, 'home', { registry, limits: { css: false } })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  return [page.css.length, page.stats.elements]
+}
+
+test('gap page-css-ceiling: shadcn.data-table at 5, 10 and 68 rows: css and elements, whole and in the closest form that fits', () => {
+  assert.deepEqual([5, 10, 68].map((n) => weigh(dataTable(n))), DATA_TABLE)
+  assert.deepEqual([5, 10, 68].map((n) => weigh(lean(n))), DATA_TABLE_LEAN)
+})
+
+test('a culm init site with the default limits: the closest form of the data table builds with a heading and a button, the whole one is refused', { timeout: 120_000 }, async () => {
+  const site = await blocksSite([])
+  try {
+    await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist' }))
+    const file = join(site, 'pages/home.json')
+    const build = async (table: Node) => {
+      const page = JSON.parse(await readFile(file, 'utf8'))
+      page.root.children = [{ id: 'h', kind: 'text', props: { level: 'h1', runs: [{ text: 'Payments' }] } }, block('shadcn.button', 'default', 'add'), table]
+      await writeFile(file, JSON.stringify(page))
+      return spawnSync('node', [CULM, 'build'], { cwd: site, encoding: 'utf8' })
+    }
+    const ok = await build(lean(10))
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr)
+    const whole = await build(dataTable(10))
+    assert.notEqual(whole.status, 0)
+    assert.match(whole.stdout + whole.stderr, /css.*16,?000|16,?000.*css/i)
+  } finally {
+    await removeSite(site)
+  }
+})
+const DATA_TABLE = [[20820, 169], [20820, 264], [20820, 1366]]
+const DATA_TABLE_LEAN = [[10850, 94], [10850, 154], [10850, 850]]

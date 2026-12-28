@@ -10,22 +10,25 @@ const mount: Mount = (el) => {
   // a row is what holds its own tick state, wherever a site has put it and however many there are
   const rows = [...body.rows].filter((r) => r.hasAttribute('data-s-sel'))
   const none = $<HTMLTableRowElement | null>('none')
-  // not the form's hidden fields
-  const input = $<HTMLInputElement>('filter').querySelector('input')!
-  const count = $('count')
-  const words = $('counttpl').textContent!
+  // not the form's hidden fields. A site may take any control out, to stay under core's css ceiling: the rest still works
+  const input = $<HTMLElement | null>('filter')?.querySelector('input')
+  const count = $<HTMLElement | null>('count')
+  const words = $<HTMLElement | null>('counttpl')?.textContent ?? ''
   // the site's digits, if the page says its language
   const lang = document.documentElement.lang
   const digits = lang ? new Intl.NumberFormat(lang) : null
   const num = (n: number) => digits?.format(n) ?? String(n)
+  // no pager, no pages: every row stays in reach
+  const size = $('next') ? PAGE : Infinity
   const frame = $('frame')
   const wrap = $('wrap')
-  const panel = $('colpanel')
-  const boxAll = $<HTMLButtonElement>('boxall')
-  const boxes = rows.map((r) => r.querySelector<HTMLButtonElement>('button[id*=".box"]')!)
+  // a site may take either menu out (they are a third of the css): the rest still works
+  const panel = $<HTMLElement | null>('colpanel')
+  const boxAll = $<HTMLButtonElement | null>('boxall')
+  const boxes = rows.flatMap((r) => r.querySelector<HTMLButtonElement>('button[id*=".box"]') ?? [])
   const ticked = (r: HTMLElement) => r.getAttribute('data-s-sel') === 'on'
   const email = (r: HTMLElement) => r.querySelector('[id$="email"]')?.textContent!.trim().toLowerCase() ?? ''
-  const found = () => order.filter((r) => email(r).includes(input.value.toLowerCase()))
+  const found = () => order.filter((r) => email(r).includes(input?.value.toLowerCase() ?? ''))
   let order = rows.slice()
   let asc: boolean | undefined
   let page = 0
@@ -36,43 +39,63 @@ const mount: Mount = (el) => {
   const marks = () => {
     const all = found()
     const next = words.replace('{selected}', num(all.filter(ticked).length)).replace('{total}', num(all.length))
-    const p = count.querySelector('p') ?? count
-    if (p.textContent !== next) p.textContent = next
+    const p = count?.querySelector('p') ?? count
+    if (p && p.textContent !== next) p.textContent = next
     const on = shown.filter(ticked).length
     const state = on && on === shown.length ? 'true' : on ? 'mixed' : 'false'
     set(frame, 'data-s-all', state === 'true' ? 'on' : 'off')
     set(frame, 'data-s-some', state === 'mixed' ? 'on' : 'off')
-    set(boxAll, 'aria-checked', state)
-    rows.forEach((r, i) => set(boxes[i], 'aria-checked', String(ticked(r))))
-    for (const b of panel.querySelectorAll('button')) set(b, 'aria-checked', String(wrap.getAttribute(`data-s-c${b.id.slice(b.id.lastIndexOf('.') + 2)}`) === 'on'))
+    if (boxAll) set(boxAll, 'aria-checked', state)
+    boxes.forEach((b) => set(b, 'aria-checked', String(ticked(b.closest('tr')!))))
+    for (const b of panel?.querySelectorAll('button') ?? []) set(b, 'aria-checked', String(wrap.getAttribute(`data-s-c${b.id.slice(b.id.lastIndexOf('.') + 2)}`) === 'on'))
   }
   const draw = () => {
     const all = found()
-    page = Math.min(page, Math.max(0, Math.ceil(all.length / PAGE) - 1))
-    shown = all.slice(page * PAGE, (page + 1) * PAGE)
+    page = Math.min(page, Math.max(0, Math.ceil(all.length / size) - 1))
+    shown = size === Infinity ? all : all.slice(page * size, (page + 1) * size)
     order.forEach((r) => {
       body.insertBefore(r, none)
       r.style.display = shown.includes(r) ? '' : 'none'
       set(r, 'data-s-last', r === shown[shown.length - 1] ? 'on' : 'off')
     })
     if (none) none.cells[0].style.display = all.length ? '' : 'table-cell'
-    for (const [id, off] of [['prev', page === 0], ['next', (page + 1) * PAGE >= all.length]] as const) {
-      const b = $<HTMLButtonElement>(id)
+    for (const [id, off] of [['prev', page === 0], ['next', (page + 1) * size >= all.length]] as const) {
+      const b = $<HTMLButtonElement | null>(id)
+      if (!b) continue
       b.disabled = off
       b.style.opacity = off ? '' : '1'
     }
     marks()
   }
 
-  for (const b of [boxAll, ...boxes]) b.setAttribute('role', 'checkbox')
-  panel.setAttribute('role', 'menu')
-  for (const b of panel.querySelectorAll('button')) b.setAttribute('role', 'menuitemcheckbox')
+  for (const b of [boxAll, ...boxes]) b?.setAttribute('role', 'checkbox')
+  panel?.setAttribute('role', 'menu')
+  for (const b of panel?.querySelectorAll('button') ?? []) b.setAttribute('role', 'menuitemcheckbox')
   // a button is named once: the drawn icon's words become its own
   for (const icon of el.querySelectorAll('button [role="img"]')) {
     icon.closest('button')!.setAttribute('aria-label', icon.getAttribute('aria-label')!)
     icon.removeAttribute('role')
     icon.setAttribute('aria-hidden', 'true')
   }
+  // one menu for every row: the pressed button says where it stands and whose ID Copy takes
+  const menu = $<HTMLElement | null>('rowmenu')
+  const pid = $('pid')
+  let owner: HTMLButtonElement | undefined
+  const more = (r: HTMLElement) => r.querySelector<HTMLButtonElement>('[command]')
+  const expanded = () => rows.forEach((r) => more(r) && set(more(r)!, 'aria-expanded', String(!!menu?.matches(':popover-open') && r.contains(owner!))))
+  const place = () => {
+    const at = owner!.getBoundingClientRect()
+    const page = document.documentElement
+    const rtl = getComputedStyle(owner!).direction === 'rtl'
+    Object.assign(menu!.style, { position: 'absolute', inset: 'auto', margin: '0', [rtl ? 'left' : 'right']: `${rtl ? at.left + scrollX : page.clientWidth - at.right - scrollX}px`, top: `${at.bottom + scrollY + 4}px` })
+    // no room under the button: over it
+    const h = menu!.offsetHeight
+    if (at.bottom + 4 + h > innerHeight && at.top > h + 4) menu!.style.top = `${at.top + scrollY - 4 - h}px`
+  }
+  menu?.setAttribute('role', 'menu')
+  for (const b of menu?.querySelectorAll('button') ?? []) b.setAttribute('role', 'menuitem')
+  menu?.addEventListener('toggle', () => (menu.matches(':popover-open') && place(), expanded()))
+  if (menu) for (const r of rows) more(r)!.disabled = false
   el.addEventListener('input', () => ((page = 0), draw()))
   el.addEventListener('submit', (e) => e.preventDefault())
   el.addEventListener('click', (e) => {
@@ -84,10 +107,20 @@ const mount: Mount = (el) => {
       if (b && (b === boxAll || boxes.includes(b))) b.click()
       return
     }
+    const row = rows.find((r) => more(r) === b)
+    if (row && menu) {
+      // open on another row: stay open and move, where the button's own toggle would close it
+      if (menu.matches(':popover-open') && owner !== b) e.preventDefault()
+      owner = b as HTMLButtonElement
+      const id = row.querySelector('[id*=".pid"]')!.textContent!
+      ;(pid.querySelector('p') ?? pid).textContent = id
+      if (menu.matches(':popover-open')) (place(), expanded())
+      return
+    }
     if (b === boxAll) {
       // read before the states script has stepped `all`: the rows decide
       const on = !shown.every(ticked)
-      shown.forEach((r) => ticked(r) !== on && boxes[rows.indexOf(r)].click())
+      shown.forEach((r) => ticked(r) !== on && r.querySelector<HTMLButtonElement>('button[id*=".box"]')!.click())
     } else if (b.id.endsWith('.sort')) {
       asc = asc !== true
       order.sort((x, y) => email(x).localeCompare(email(y)) * (asc ? 1 : -1))

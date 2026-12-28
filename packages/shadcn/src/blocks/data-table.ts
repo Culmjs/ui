@@ -94,25 +94,31 @@ function dataTableParts(style: StyleName) {
     return { style: { ...s, base: { ...s.base, position: 'relative', padding: [0, pad, 0, after.pl] } } as never, children: [{ ...icon, placement: { mode: 'behind', from: 'end', x: after.pr, y: (h - border - 16) / 2 } } as Node] }
   }
 
-  /** One body row of payment `n` (1 up). Its real cells move when the script sorts. */
-  const row = (n: number, p: Payment, w: Words, last: boolean): Node => {
+  /** The one row menu of the table, shared by every row so a row adds no css: it has no anchor (core takes one button for an anchored layer), the kit's script places it at the pressed button and writes that row's payment ID into `pid` for Copy. */
+  const rowMenu = (w: Words): Node => {
     const at = anchoredPlace('bottom', 'end', 4)
     const rows: MenuRow[] = [{ t: 'label', text: EN.actions }, { t: 'item', text: EN.copy }, { t: 'sep' }, { t: 'item', text: EN.customer }, { t: 'item', text: EN.details }]
     const words: Record<string, string> = { [EN.actions]: w.actions, [EN.copy]: w.copy, [EN.customer]: w.customer, [EN.details]: w.details }
-    const pid = `menu${n}`
-    // the menu's parts are named by their English words: give each row's its own ids, then write the look's words
+    // the menu's parts are named by their English words; write the look's words
     const own = (node: Node): Node => {
-      const out: Node = { ...node, id: node.id === pid ? pid : `${node.id.slice(0, 20 - String(n).length)}${n}` }
+      const out: Node = { ...node }
       const props = node.props as { label?: string; runs?: { text: string }[] } | undefined
       if (props?.label && words[props.label]) out.props = { ...props, label: words[props.label] } as never
       if (props?.runs) out.props = { ...props, runs: props.runs.map((r) => ({ ...r, text: words[r.text] ?? r.text })) } as never
-      if (props?.label === EN.copy) out.on = [{ on: 'click', do: { copy: `pid${n}` } }]
+      if (props?.label === EN.copy) out.on = [{ on: 'click', do: { copy: 'pid' } }]
       // the kit's menu keeps room for a shortcut after each item; these have none
       const pad = (node.style?.base as { padding?: number[] } | undefined)?.padding
       if (node.kind === 'button' && pad) out.style = { ...node.style, base: { ...node.style!.base, padding: [pad[0], pad[3], pad[2], pad[3]] } } as never
       if (node.children) out.children = node.children.map(own)
       return out
     }
+    const panel = own(fitted(menu.panel(rows, at.base, at.open, true, [], { id: 'rowmenu' })))
+    delete (panel.style!.base as { anchor?: unknown }).anchor
+    return panel
+  }
+
+  /** One body row of payment `n` (1 up). Its real cells move when the script sorts. */
+  const row = (n: number, p: Payment, w: Words, last: boolean): Node => {
     // New York's `h-8 w-8`; nova's and rhea's demo draws the 24 px icon button
     const side = style === 'new-york' ? 32 : 24
     // icon-xs draws a 12 px svg (size-3)
@@ -140,24 +146,24 @@ function dataTableParts(style: StyleName) {
             kind: 'button',
             name: w.open,
             slot: {},
-            props: { label: '', command: 'toggle-popover', opens: pid },
+            // off until the kit's script runs: without it the menu cannot tell whose row it was opened from
+            props: { label: '', disabled: true, command: 'toggle-popover', opens: 'rowmenu' },
             style: { ...trigger, base: { ...trigger.base, width: px(side), height: px(side), position: 'relative' } } as never,
             children: [lucideShape(`more${n}i`, 'ellipsis', at0, at0, icon, w.open)],
           },
-          own(fitted(menu.panel(rows, at.base, at.open, true, [], { id: pid }))),
           text(`pid${n}`, 'Payment ID', p.id, { hidden: true }),
         )], bodyBase),
       ],
     }
   }
-  return { after, t, fitted, tick, boxed, cell, headBase, bodyBase, boxPad, trailing, row, styleOf, menu, line, transition }
+  return { after, t, fitted, tick, boxed, cell, headBase, bodyBase, boxPad, trailing, row, rowMenu, styleOf, menu, line, transition }
 }
 
 /** One body row, for `dashboard-01` to reuse, for any `n`: it holds its own tick state; the column states have to be declared above it. */
 export const dataTableRow = (style: StyleName, n: number, p: Payment, w: Words = EN, last = false): Node => dataTableParts(style).row(n, p, w, last)
 
 function tree(style: StyleName, w: Words, data: Payment[]): Node {
-  const { t, fitted, tick, boxed, cell, headBase, boxPad, trailing, row, styleOf, menu, line, transition } = dataTableParts(style)
+  const { t, fitted, tick, boxed, cell, headBase, boxPad, trailing, row, rowMenu, styleOf, menu, line, transition } = dataTableParts(style)
   const at = anchoredPlace('bottom', 'end', 4)
 
   const input = structuredClone(inputKit(style).looks[0].tree)
@@ -263,6 +269,9 @@ function tree(style: StyleName, w: Words, data: Payment[]): Node {
           pager('next', w.next),
         ],
       },
+      rowMenu(w),
+      // the pressed row's payment ID, for the menu's Copy
+      text('pid', 'Pressed payment ID', '', { hidden: true }),
     ],
   }
   return { id: 'root', kind: 'island', name: 'Data table', slot: {}, props: { island: 'shadcn-data-table' }, style: { base: { width: 'fill' } }, children: [picture] }
@@ -323,7 +332,7 @@ export function dataTableKit(style: StyleName): BlockDef {
     name: 'Data table',
     category: 'content',
     guide:
-      'A payments table: filter box, Columns menu, a tick box and a menu per row, Previous and Next. Rows r1status, r1email, r1amount, r1id and so on. Sorting, filtering, select all, the count and pages of 10 come from the kit\'s script; a tick and Columns work without it. Every word is a setting. Up to 68 rows, with limits.css raised in culm.json. Looks: default, rtl. Site only.',
+      'A payments table: filter, Columns menu, ticks, a row menu, pages of 10. Rows r1status, r1email, r1amount, r1id and so on; a row adds no css. Every word is a setting. It is over core\'s css ceiling: raise limits.css in culm.json to 26000, or remove cols, rowmenu, pid, fform, the more and box buttons. Looks: default, rtl. Site only.',
     looks: [
       { id: 'default', name: 'Default', tree: tree(style, EN, DATA) },
       { id: 'rtl', name: 'Right to left', tree: tree(style, AR, DATA.map((p) => ({ ...p, status: AR_STATUS[p.status], amount: `\u200f${p.amount.slice(1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]).replace('.', '٫')}\u00a0US$` }))) },
