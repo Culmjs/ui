@@ -454,6 +454,10 @@
   [],
   []
  ],
+ "scroll-area": [
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"]
+ ],
  "select": [
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"],

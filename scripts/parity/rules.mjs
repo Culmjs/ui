@@ -37,6 +37,7 @@ export const KIT_FOR = {
   message: ['shadcn.message'],
   'native-select': ['shadcn.native-select'],
   select: ['shadcn.select'],
+  'scroll-area': ['shadcn.scroll-area'],
   'navigation-menu': ['shadcn.navigation-menu'],
   pagination: ['shadcn.pagination'],
   popover: ['shadcn.popover'],
@@ -373,6 +374,11 @@ export const PREVIEWS = {
   'select-disabled': have('shadcn.select', 'default', 'disabled=true'),
   'select-invalid': have('shadcn.select', 'default', 'invalid=true; label="Fruit"'),
   'select-rtl': partial('shadcn.select', 'right-to-left text and placement: the kit has no direction setting'),
+
+  // scroll-area
+  'scroll-area-demo': partial('shadcn.scroll-area', 'drawn and scrolls; the scrollbar is the browser\'s thin one, not shadcn\'s thumb (gap scroll-area-thumb)'),
+  'scroll-area-horizontal-demo': partial('shadcn.scroll-area', 'the horizontal look; the pictures have no address (muted boxes until src is set) and the scrollbar is the browser\'s own (gap scroll-area-thumb)'),
+  'scroll-area-rtl': partial('shadcn.scroll-area', 'right-to-left text and placement: the kit has no direction setting'),
 
   // native-select
   'native-select-demo': have('shadcn.native-select', 'default', 'placeholder="Select status"; options on props.options: todo "Todo", in-progress "In Progress", done "Done", cancelled "Cancelled"', FORM),

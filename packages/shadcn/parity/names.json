@@ -15,20 +15,20 @@
   },
   "byStatus": {
    "have": 279,
-   "partial": 460,
-   "missing": 160,
+   "partial": 464,
+   "missing": 156,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
     "have": 160,
-    "partial": 384,
-    "missing": 108
+    "partial": 387,
+    "missing": 105
    },
    "component": {
     "have": 24,
-    "partial": 31,
-    "missing": 11,
+    "partial": 32,
+    "missing": 10,
     "not-applicable": 1
    },
    "ai-element": {
@@ -11680,10 +11680,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.scroll-area",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: separator",
+   "note": "drawn and scrolls; the scrollbar is the browser's thin one, not shadcn's thumb (gap scroll-area-thumb)",
    "style": "nova"
   },
   {
@@ -11705,10 +11705,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.scroll-area",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "the horizontal look; the pictures have no address (muted boxes until src is set) and the scrollbar is the browser's own (gap scroll-area-thumb)",
    "style": "nova"
   },
   {
@@ -11730,10 +11730,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.scroll-area",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "right-to-left text and placement: the kit has no direction setting",
    "style": "nova"
   },
   {
@@ -11751,10 +11751,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.scroll-area",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.scroll-area; 0 of 3 previews drawn today; its first preview, scroll-area-demo, is built in part",
    "style": "nova"
   },
   {

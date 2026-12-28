@@ -403,6 +403,10 @@
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"]
  ],
+ "scroll-area": [
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"]
+ ],
  "select": [
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],

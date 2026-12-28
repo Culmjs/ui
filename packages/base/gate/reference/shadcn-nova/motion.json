@@ -454,6 +454,10 @@
   [],
   []
  ],
+ "scroll-area": [
+  ["transition-[color,box-shadow]"],
+  ["transition-[color,box-shadow]"]
+ ],
  "select": [
   ["transition-colors"],
   ["transition-colors"],
