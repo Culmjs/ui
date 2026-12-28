@@ -225,6 +225,8 @@ export const HAVE: Record<string, Group> = {
   'chart-example-tooltip': { ...one('shadcn.chart', 'tooltip'), width: 'fill' },
   'chart-example-legend': { ...one('shadcn.chart', 'legend'), width: 'fill' },
   'chart-tooltip': one('shadcn.chart', 'tooltips'),
+  'data-table-demo': { ...one('shadcn.data-table', 'default'), width: 'fill' },
+  'data-table-rtl': { ...one('shadcn.data-table', 'rtl'), width: 'fill' },
   'marker-variants': colOf(
     b('shadcn.marker', 'default', { label: 'A default marker for inline notes.' }),
     b('shadcn.marker', 'separator', { label: 'A separator marker' }),

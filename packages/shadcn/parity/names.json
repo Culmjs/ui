@@ -15,20 +15,20 @@
   },
   "byStatus": {
    "have": 280,
-   "partial": 452,
-   "missing": 167,
+   "partial": 455,
+   "missing": 164,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
     "have": 162,
-    "partial": 375,
-    "missing": 115
+    "partial": 377,
+    "missing": 113
    },
    "component": {
     "have": 23,
-    "partial": 32,
-    "missing": 11,
+    "partial": 33,
+    "missing": 10,
     "not-applicable": 1
    },
    "ai-element": {
@@ -6040,10 +6040,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.data-table",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, checkbox, dropdown-menu, input, table",
+   "note": "look default draws the demo; a tick fills its row and Columns hides a column; sorting by email, filtering, select all, the count and the pages need the script",
    "style": "nova"
   },
   {
@@ -6065,10 +6065,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.data-table",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "look rtl draws it with the Arabic words; the same behaviour waits for the script The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
    "style": "nova"
   },
   {
@@ -6086,10 +6086,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.data-table",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "shadcn.data-table; 0 of 2 previews drawn today; its first preview, data-table-demo, is built in part",
    "style": "nova"
   },
   {

@@ -657,6 +657,21 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.ai.terminal | r5trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
 | tap-target | shadcn.ai.tool | trigger | gap tap-floor | as shadcn.trace trigger: the row, 20 px tall |
 | tap-target | shadcn.carousel | nx | allowed | 32 x 32 |
+| tap-target | shadcn.data-table | colsbtn | allowed | 102 x 36 |
+| tap-target | shadcn.data-table | sort | allowed | 80 x 36 |
+| tap-target | shadcn.data-table | more1 | allowed | 32 x 32 |
+| tap-target | shadcn.data-table | more2 | allowed | 32 x 32 |
+| tap-target | shadcn.data-table | more3 | allowed | 32 x 32 |
+| tap-target | shadcn.data-table | more4 | allowed | 32 x 32 |
+| tap-target | shadcn.data-table | more5 | allowed | 32 x 32 |
+| tap-target | shadcn.data-table | prev | allowed | 83 x 32 |
+| tap-target | shadcn.data-table | next | allowed | 57 x 32 |
+| tap-target | shadcn.data-table | boxall | gap tap-floor | 16 x 16 |
+| tap-target | shadcn.data-table | box1 | gap tap-floor | 16 x 16 |
+| tap-target | shadcn.data-table | box2 | gap tap-floor | 16 x 16 |
+| tap-target | shadcn.data-table | box3 | gap tap-floor | 16 x 16 |
+| tap-target | shadcn.data-table | box4 | gap tap-floor | 16 x 16 |
+| tap-target | shadcn.data-table | box5 | gap tap-floor | 16 x 16 |
 | tap-target | shadcn.dropdown-menu | trigger | allowed | 70 x 36 |
 | tap-target | shadcn.hover-card | trigger | allowed | 84 x 36 |
 | tap-target | shadcn.login-01 | forgot | gap tap-floor | 148 x 20 px |
@@ -2483,6 +2498,7 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **contrast-disabled-tab.** The `disabled` look of `shadcn.tabs` draws shadcn's `text-foreground/60` at 50% opacity: 2:1 in light and 2.5:1 in dark, under the 3:1 floor, so no entry covers it. Check leaves out only a `:disabled` control, and this tab is a row with a text (gap tabs-attribute-names). Not a pixel gap. Core change: a disabled tab that check leaves out. `test.todo` in `check.spec.ts`.
 - **popup-anchor.** The popover, the dropdown menu, the menubar, the navigation menu, the hover card and the tooltip are core's anchored popover layer (`anchor`): they open at the trigger and flip at the window's edge (measured in Chrome in the three styles: a hover card near the bottom of a short window opens above its trigger, a tooltip at the top of the window opens below it). With the trigger at the right edge at 390 px every one stays whole (the hover card and a long tooltip end at 390 px): core's anchor does not shift along the align axis, but the browser keeps a panel inside the window. The navigation menu's 396 px panel is wider than a phone. A tooltip moved in like that keeps its arrow in the middle of the bubble, which no longer points at the trigger (tooltip-arrow-shift).
 - **popup-escape.** Opening a popover or a menu does not move focus into it (shadcn focuses the content): a popover layer takes no `autofocus`, the popover holds nothing focusable, and a menu is entered with ArrowDown on its trigger (also after a mouse opening, in Safari too) or Tab; Escape returns focus to the trigger, and from a submenu to its sub-trigger. Escape closes a hover card and a tooltip at once, with the focus left on the trigger, as shadcn's do.
+- **data-table-script.** `shadcn.data-table` draws shadcn's table with static rows. A tick fills its row and the Columns menu hides a column with core's states; sorting by email, filtering, select all, the count of selected rows and the pages need the kit's script, which the block does not carry yet.
 - **dropdown-menu-keys.** ArrowDown, ArrowUp, Home and End move between a menu's items (core `keys: arrows` on each panel of the dropdown menu and the menubar, and on the navigation menu's panel: the ends wrap, a disabled item is passed over, ArrowDown on the open trigger enters it; no `keys` on the menubar's bar or the navigation menu's list, where ArrowDown would move along it). ArrowRight on the dropdown menu's sub-trigger opens its submenu and goes to the first item; ArrowLeft and Escape close it and give the focus back to the sub-trigger. Enter on the sub-trigger opens the submenu but leaves the focus on the row, so ArrowDown then goes to the next item (ArrowRight enters it). Not built: typeahead, moving between the menus of a menubar while one is open, focus on the first item when a menu opens by the keyboard, Tab leaving the menu.
 - **menu-roles.** The menu items are buttons, not `role=menu`, `menuitem`, `menuitemcheckbox` and `menuitemradio`: a check or radio item has no `aria-checked`, the trigger has no `aria-haspopup=menu`, and the menu is not focused when it opens. Core has no `role` prop on a node.
 - **menu-user-select.** shadcn's items are `select-none` (and `cursor-default`, which the kit draws): the rows' text can be selected, since core has no `user-select` decl. The rows are 28 px (Nova) and 32 px (New York, Rhea) high, as in shadcn: small for a finger, and no change from shadcn.

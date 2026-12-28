@@ -49,6 +49,7 @@ export const KIT_FOR = {
   slider: ['shadcn.slider'],
   switch: ['shadcn.switch'],
   table: ['shadcn.table'],
+  'data-table': ['shadcn.data-table'],
   tabs: ['shadcn.tabs'],
   textarea: ['shadcn.textarea'],
   questionnaire: ['shadcn.questionnaire'],
@@ -425,6 +426,8 @@ export const PREVIEWS = {
   'switch-sizes': have('shadcn.switch', 'default', 'two switches side by side: size=default and size=sm', `${FORM}; ${TICK}`),
 
   // table
+  'data-table-demo': partial('shadcn.data-table', 'look default draws the demo; a tick fills its row and Columns hides a column; sorting by email, filtering, select all, the count and the pages need the script'),
+  'data-table-rtl': partial('shadcn.data-table', 'look rtl draws it with the Arabic words; the same behaviour waits for the script'),
   'table-demo': partial('shadcn.table', 'look full draws header, three rows, a total row and a caption; this preview has seven invoice rows: four rows must be added on <id>.tbl and every cell set'),
   'table-footer': partial('shadcn.table', 'look full draws header, three rows, a total row and a caption; this preview has seven invoice rows: four rows must be added on <id>.tbl and every cell set'),
 
