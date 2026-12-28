@@ -238,6 +238,8 @@ export const HAVE: Record<string, Group> = {
   'marker-separator': colOf(...['Today', 'Worked for 42s', 'Conversation compacted'].map((label) => b('shadcn.marker', 'separator', { label }))),
   'select-demo': one('shadcn.select', 'default'),
   'select-groups': one('shadcn.select', 'groups'),
+  'select-scrollable': one('shadcn.select', 'scrollable'),
+  'select-rtl': one('shadcn.select', 'rtl'),
   'select-disabled': one('shadcn.select', 'default', { disabled: true }),
   'select-invalid': one('shadcn.select', 'default', { invalid: true, label: 'Fruit' }),
   'native-select-demo': one('shadcn.native-select', 'default', { placeholder: 'Select status' }, [['todo', 'Todo'], ['in-progress', 'In Progress'], ['done', 'Done'], ['cancelled', 'Cancelled']]),

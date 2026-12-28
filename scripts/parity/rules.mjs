@@ -386,10 +386,10 @@ export const PREVIEWS = {
   'select-demo': have('shadcn.select', 'default', 'as inserted'),
   'select-align-item': partial('shadcn.select', 'the setting position is the switch (aligned or popper); the example\'s own Switch cannot set it on the page: a setting is the editor\'s, not a visitor\'s'),
   'select-groups': have('shadcn.select', 'groups', 'as inserted'),
-  'select-scrollable': partial('shadcn.select', 'the list opens under the trigger and scrolls: over 16 items core has no way to put the chosen one on the trigger, and no scroll arrows (gaps select-align-long, select-scroll-arrows)'),
+  'select-scrollable': have('shadcn.select', 'scrollable', 'as inserted'),
   'select-disabled': have('shadcn.select', 'default', 'disabled=true'),
   'select-invalid': have('shadcn.select', 'default', 'invalid=true; label="Fruit"'),
-  'select-rtl': partial('shadcn.select', 'right-to-left text and placement: the kit has no direction setting'),
+  'select-rtl': have('shadcn.select', 'rtl', 'as inserted'),
 
   // scroll-area
   'scroll-area-demo': partial('shadcn.scroll-area', 'drawn and scrolls; the scrollbar is the browser\'s thin one, not shadcn\'s thumb (gap scroll-area-thumb)'),

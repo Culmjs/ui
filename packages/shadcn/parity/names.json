@@ -14,15 +14,15 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 291,
-   "partial": 473,
+   "have": 293,
+   "partial": 471,
    "missing": 135,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 171,
-    "partial": 395,
+    "have": 173,
+    "partial": 393,
     "missing": 86
    },
    "component": {
@@ -11919,11 +11919,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the list opens under the trigger and scrolls: over 16 items core has no way to put the chosen one on the trigger, and no scroll arrows (gaps select-align-long, select-scroll-arrows)",
-   "style": "nova"
+   "status": "have",
+   "look": "scrollable",
+   "settings": "as inserted",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-disabled",
@@ -12004,11 +12009,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "right-to-left text and placement: the kit has no direction setting",
-   "style": "nova"
+   "status": "have",
+   "look": "rtl",
+   "settings": "as inserted",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-autocomplete",
@@ -12049,7 +12059,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.select; 4 of 8 previews drawn today; its first preview, select-demo, is built",
+   "note": "shadcn.select; 6 of 8 previews drawn today; its first preview, select-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
