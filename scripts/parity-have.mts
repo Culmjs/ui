@@ -225,8 +225,6 @@ export const HAVE: Record<string, Group> = {
     b('shadcn.marker', 'border', { label: 'A border marker for row boundaries.' }),
   ),
   'marker-separator': colOf(...['Today', 'Worked for 42s', 'Conversation compacted'].map((label) => b('shadcn.marker', 'separator', { label }))),
-  'scroll-area-demo': one('shadcn.scroll-area', 'vertical'),
-  'scroll-area-horizontal-demo': one('shadcn.scroll-area', 'horizontal'),
   'select-demo': one('shadcn.select', 'default'),
   'select-groups': one('shadcn.select', 'groups'),
   'select-disabled': one('shadcn.select', 'default', { disabled: true }),

@@ -13,11 +13,17 @@ test('both looks scroll on their own axis with the thin scrollbar, and load no s
     assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
     const base = (r.root.style as { base: Record<string, unknown> }).base
     assert.deepEqual([base.overflow, base.scrollbar], [axis, 'thin'])
+    const scripts = (children: typeof r.root[]) => {
+      const page = emptySite('Ada', LOOK)
+      page.pages[0].root.children = children
+      const out = compilePage(page, 'home', { registry })
+      assert.ok(out.ok)
+      return out.html.match(/<script[\s\S]*?<\/script>/g)
+    }
     const site = emptySite('Ada', LOOK)
     site.pages[0].root.children = [r.root]
     assert.deepEqual(validateSite(site, registry), [])
-    const out = compilePage(site, 'home', { registry })
-    assert.ok(out.ok && !out.html.includes('<script'))
+    assert.deepEqual(scripts([r.root]), scripts([]), 'the Look\'s own scripts and no more')
   }
 })
 

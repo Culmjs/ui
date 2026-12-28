@@ -114,7 +114,7 @@ for (const b of blocks) {
     if (l) sample({ block: b.id, look: l.id }, { [key]: value }, undefined, arrangement)
   }
   for (const s of settings) {
-    if (s.type === 'text' && !['src', 'alt', 'formId'].includes(s.key)) onFirstLook(s.key, s.key === 'icon' ? 'star' : s.key === 'group' ? 'sample-group' : `Sample ${s.key}`) // icon and group take a name
+    if (s.type === 'text' && !/^(src\d*|alt|formId)$/.test(s.key)) onFirstLook(s.key, s.key === 'icon' ? 'star' : s.key === 'group' ? 'sample-group' : `Sample ${s.key}`) // icon and group take a name
     if (s.type === 'switch') onFirstLook(s.key, false)
   }
 }
