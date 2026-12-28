@@ -3,15 +3,27 @@
 import type { Mount } from './types.ts'
 
 const EDGE = 10
+const OPEN = 'aria-expanded'
+const BY = 'aria-labelledby'
+// short names for what is written many times: the minifier cannot shorten a DOM method's name, and the page's scripts have a ceiling
+const set = (e: Element, name: string, value: string) => e.setAttribute(name, value)
+const on = <E extends Event = Event>(e: EventTarget | null | undefined, type: string, f: (event: E) => unknown) => e?.addEventListener(type, f as EventListener)
+const css = (e: Element, styles: Partial<CSSStyleDeclaration>) => Object.assign((e as HTMLElement).style, styles)
+const px = (v: string) => parseFloat(v)
+const box = (e: Element) => e.getBoundingClientRect()
+const hold = (e: HTMLElement) => e.focus({ preventScroll: true })
+const lower = (v: string) => v.toLocaleLowerCase()
+const { max, min, floor, ceil } = Math
+const halt = (e: Event) => e.preventDefault()
 const mount: Mount = (el, settings) => {
   const q = (n: string) => el.querySelector<HTMLElement>(`[id$=".${n}"]`)!
-  const [list, panel, up, down, label, error, trigger] = ['list', 'panel', 'up', 'down', 'lb', 'err', 'trigger'].map(q)
+  const [list, panel, up, down, label, error, trigger, ph, shownWords] = ['list', 'panel', 'up', 'down', 'lb', 'err', 'trigger', 'ph', 'chosen'].map(q)
   const select = el.querySelector('select')
   const control = (select ?? q('btn')) as HTMLSelectElement
   if (!list || !control) return
   const rows = [...panel.querySelectorAll<HTMLElement>('[id*=".r"]')].filter((r) => /\.r\d+$/.test(r.id))
-  const blank = settings.blank ? 1 : 0
-  let at = (settings.at as number) ?? -1
+  const blank = +!!settings.blank
+  let at = settings.at as number
   const chosen = () => (select ? (select.selectedIndex > 0 ? select.selectedIndex - 1 + blank : -1) : at)
   const words = (row: HTMLElement) => row.firstElementChild as HTMLElement
   const open = () => list.matches(':popover-open')
@@ -19,60 +31,56 @@ const mount: Mount = (el, settings) => {
   const sync = () => {
     const i = chosen()
     rows.forEach((row, n) => {
-      row.setAttribute('aria-selected', String(n === i))
-      ;(row.lastElementChild as HTMLElement).style.opacity = n === i ? '1' : '0'
+      set(row, 'aria-selected', String(n === i))
+      css(row.lastElementChild!, { opacity: n === i ? '1' : '0' })
     })
     if (!select) {
       const real = i >= blank
-      q('ph').style.display = real ? 'none' : 'block'
-      q('chosen').style.display = real ? 'block' : 'none'
-      if (real) q('chosen').textContent = words(rows[i]!).textContent
+      css(ph, { display: real ? 'none' : 'block' })
+      css(shownWords!, { display: real ? 'block' : 'none' })
+      if (real) shownWords!.textContent = words(rows[i]!).textContent
       // the button is named by the label and what it shows
-      const names = [settings.label ? label : undefined, real ? q('chosen') : q('ph')].filter((e) => e?.textContent!.trim())
+      const names = [settings.label ? label : undefined, real ? shownWords! : ph].filter((e) => e?.textContent!.trim())
       // a combobox is not named by its content: with nothing on the page to name it by, the button's own words do
-      if (names.length) control.setAttribute('aria-labelledby', names.map((e) => e!.id).join(' '))
+      if (names.length) set(control, BY, names.map((e) => e!.id).join(' '))
       else {
-        control.removeAttribute('aria-labelledby')
-        control.setAttribute('aria-label', control.textContent!.trim())
+        control.removeAttribute(BY)
+        set(control, 'aria-label', control.textContent!.trim())
       }
     }
   }
 
-  if (!select) control.setAttribute('role', 'combobox')
-  else if (settings.label) control.setAttribute('aria-labelledby', label.id)
-  control.setAttribute('aria-haspopup', 'listbox')
-  control.setAttribute('aria-expanded', 'false')
-  control.setAttribute('aria-controls', panel.id)
+  if (!select) set(control, 'role', 'combobox')
+  else if (settings.label) set(control, BY, label.id)
+  set(control, 'aria-haspopup', 'listbox')
+  set(control, OPEN, 'false')
+  set(control, 'aria-controls', panel.id)
   if (settings.invalid) {
-    control.setAttribute('aria-invalid', 'true')
-    control.setAttribute('aria-describedby', error.id)
+    set(control, 'aria-invalid', 'true')
+    set(control, 'aria-describedby', error.id)
   }
-  panel.setAttribute('role', 'listbox')
-  panel.setAttribute('aria-labelledby', settings.label ? label.id : control.id || (control.id = `${panel.id}c`))
+  set(panel, 'role', 'listbox')
+  set(panel, BY, settings.label ? label.id : control.id || (control.id = `${panel.id}c`))
   panel.tabIndex = -1
   // a flex column shrinks its thin separators away once it scrolls
-  for (const part of panel.children) (part as HTMLElement).style.flexShrink = '0'
-  // shows in forced colours alone: the edge of a list drawn with a shadow, and the lit row
-  panel.style.outline = '1px solid transparent'
-  panel.style.boxSizing = 'border-box'
-  panel.style.scrollbarWidth = 'none'
-  panel.style.overscrollBehavior = 'contain'
+  for (const part of panel.children) css(part, { flexShrink: '0' })
+  // the outline shows in forced colours alone: the edge of a list drawn with a shadow
+  css(panel, { outline: '1px solid transparent', boxSizing: 'border-box', scrollbarWidth: 'none' })
   for (const row of rows) {
-    row.setAttribute('role', 'option')
+    set(row, 'role', 'option')
     row.tabIndex = -1
-    row.style.outline = 'none'
-    row.style.outlineOffset = '-2px'
-    words(row).style.flexShrink = '0'
+    css(row, { outline: 'none' })
+    css(words(row), { flexShrink: '0' })
     if (settings.rtl) {
-      // the list is this module's alone to show: the check's room and its place change sides here, whatever the page's direction
-      const css = getComputedStyle(row), check = row.lastElementChild as HTMLElement
-      const [end, start] = [css.paddingRight, css.paddingLeft].sort((a, b) => parseFloat(b) - parseFloat(a)) as [string, string]
-      row.style.paddingLeft = end
-      row.style.paddingRight = start
-      check.style.left = '8px'
-      check.style.right = 'auto'
+      // the check's room and its place change sides here, whatever the page's direction
+      const { paddingLeft: a, paddingRight: b } = getComputedStyle(row)
+      if (px(b) > px(a)) css(row, { paddingLeft: b, paddingRight: a })
+      css(row.lastElementChild!, { left: '8px', right: 'auto' })
     }
   }
+  const root = document.documentElement
+  const rowHeight = () => rows[0]?.offsetHeight || 32
+  const current = () => rows[chosen()] ?? rows[0]
   let lit: HTMLElement | undefined
   const light = (row?: HTMLElement) => {
     if (lit) {
@@ -81,17 +89,17 @@ const mount: Mount = (el, settings) => {
     }
     lit = row
     if (row) {
-      row.setAttribute('data-s-x-lit', 'on')
+      set(row, 'data-s-x-lit', 'on')
       row.style.outline = '2px solid transparent'
     }
   }
   const focus = (row?: HTMLElement, scroll?: boolean) => {
     if (!row) return
-    row.focus({ preventScroll: true })
+    hold(row)
     light(row)
     if (!scroll) return
     // clear of the arrows that lie over the list's ends
-    const r = row.getBoundingClientRect(), p = panel.getBoundingClientRect()
+    const r = box(row), p = box(panel)
     if (r.top < p.top + 24) panel.scrollTop -= p.top + (row === rows[0] ? p.height : 24) - r.top
     else if (r.bottom > p.bottom - 24) panel.scrollTop += r.bottom - p.bottom + (row === rows[rows.length - 1] ? p.height : 24)
   }
@@ -105,40 +113,40 @@ const mount: Mount = (el, settings) => {
     panel.style.overflowY = height < full ? 'auto' : ''
   }
   const arrows = () => {
-    up.style.display = panel.scrollTop > 1 ? 'flex' : 'none'
-    down.style.display = panel.scrollTop < panel.scrollHeight - panel.clientHeight - 1 ? 'flex' : 'none'
+    css(up, { display: panel.scrollTop > 1 ? 'flex' : 'none' })
+    css(down, { display: panel.scrollTop < panel.scrollHeight - panel.clientHeight - 1 ? 'flex' : 'none' })
   }
   const place = (touch: boolean) => {
-    Object.assign(list.style, { position: 'fixed', inset: 'auto', margin: '0', left: '0', top: '0', width: 'max-content',
+    css(list, { position: 'fixed', inset: 'auto', margin: '0', left: '0', top: '0', width: 'max-content',
       // the popper's fade is a transition of everything, which would glide the list to its place
-      transitionProperty: 'opacity, scale, translate, display, overlay' })
+      transitionProperty: 'opacity,scale,display,overlay' })
     panel.style.height = 'auto'
-    const t = trigger.getBoundingClientRect()
-    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight
-    list.style.minWidth = `${Math.max(t.width, 144)}px`
+    const t = box(trigger)
+    const vw = root.clientWidth, vh = root.clientHeight
+    list.style.minWidth = `${max(t.width, 144)}px`
     const w = list.offsetWidth
     full = panel.offsetHeight
-    const row = rows[chosen()] ?? rows[0]
-    const left = (x: number) => (list.style.left = `${Math.max(5, Math.min(x, vw - 5 - w))}px`)
+    const row = current()
+    const left = (x: number) => (list.style.left = `${max(5, min(x, vw - 5 - w))}px`)
     room = vh - EDGE * 2
     anchored = ''
     if (settings.position !== 'popper' && !touch && row) {
-      const p = panel.getBoundingClientRect(), r = words(row).getBoundingClientRect()
+      const p = box(panel), r = box(words(row))
       // where the words in the trigger start
-      const css = select && getComputedStyle(select)
+      const field = select && getComputedStyle(select)
       // right to left the words' right ends are laid over each other
-      const side = settings.rtl && !css ? 'right' : 'left'
-      const from = css ? select!.getBoundingClientRect().left + parseFloat(css.borderLeftWidth) + parseFloat(css.paddingLeft) : trigger.firstElementChild!.getBoundingClientRect()[side]
+      const side = settings.rtl && !field ? 'right' : 'left'
+      const from = field ? box(select!).left + px(field.borderLeftWidth) + px(field.paddingLeft) : box(trigger.firstElementChild!)[side]
       const ideal = room - t.bottom + t.height + (r.top + r.height / 2 - p.top - t.height / 2) + EDGE
-      height = Math.min(room, ideal)
+      height = min(room, ideal)
       const scroll = ideal - height
-      const max = Math.max(0, full - height)
-      const top = scroll >= max - 1
-      if (top) height = Math.min(room, full) - (scroll - max)
-      if (t.top >= 20 && t.bottom <= room - 20 && Math.ceil(height) + 1 >= Math.min(full, 100)) {
+      const most = max(0, full - height)
+      const top = scroll >= most - 1
+      if (top) height = min(room, full) - (scroll - most)
+      if (t.top >= 20 && t.bottom <= room - 20 && ceil(height) + 1 >= min(full, 100)) {
         anchored = top ? 'top' : 'bottom'
-        if (!top) height = Math.max(100, height)
-        y = top ? EDGE + (full >= room ? 0 : Math.max(0, room - ideal)) : vh - EDGE - height
+        if (!top) height = max(100, height)
+        y = top ? EDGE + (full >= room ? 0 : max(0, room - ideal)) : vh - EDGE - height
         left(from - (r[side] - p.left))
         put()
         panel.scrollTop = top ? full : scroll
@@ -146,8 +154,8 @@ const mount: Mount = (el, settings) => {
     }
     if (!anchored) {
       const below = vh - t.bottom - 9, above = t.top - 9
-      const under = full <= below || below >= above
-      height = Math.min(full, under ? below : above)
+      const under = below >= min(full, above)
+      height = min(full, under ? below : above)
       y = under ? t.bottom + 4 : t.top - 4 - height
       left(t.left + t.width / 2 - w / 2)
       put()
@@ -156,8 +164,7 @@ const mount: Mount = (el, settings) => {
 
   let was = ''
   const lock = (on: boolean) => {
-    const root = document.documentElement
-    if (on) {
+        if (on) {
       was = root.style.cssText
       const bar = innerWidth - root.clientWidth
       root.style.overflow = 'hidden'
@@ -170,10 +177,10 @@ const mount: Mount = (el, settings) => {
     list.showPopover({ source: control } as never)
     shown = true
     lock(true)
-    control.setAttribute('aria-expanded', 'true')
+    set(control, OPEN, 'true')
     sync()
     place(touch)
-    const row = rows[chosen()] ?? rows[0]
+    const row = current()
     focus(row, !anchored)
     arrows()
   }
@@ -183,13 +190,13 @@ const mount: Mount = (el, settings) => {
     stop()
     light()
     lock(false)
-    control.setAttribute('aria-expanded', 'false')
+    set(control, OPEN, 'false')
   }
   const hide = () => {
     if (!open()) return
     list.hidePopover()
     closed()
-    control.focus({ preventScroll: true })
+    hold(control)
   }
   const choose = (i: number) => {
     if (i < 0 || !rows[i]) return
@@ -205,76 +212,76 @@ const mount: Mount = (el, settings) => {
   const match = (key: string, from: number) => {
     typed = performance.now() - last > 750 ? key : typed + key
     last = performance.now()
-    const same = [...typed].every((ch) => ch === typed[0])
-    const start = same ? from + 1 : Math.max(from, 0)
+    const same = typed === typed[0]!.repeat(typed.length)
+    const start = same ? from + 1 : max(from, 0)
     for (let n = 0; n < rows.length; n++) {
       const i = (start + n) % rows.length
-      if (i >= blank && words(rows[i]!).textContent!.toLocaleLowerCase().startsWith((same ? typed[0]! : typed).toLocaleLowerCase())) return i
+      if (i >= blank && lower(words(rows[i]!).textContent!).startsWith(lower(same ? typed[0]! : typed))) return i
     }
     return -1
   }
   const letter = (e: KeyboardEvent) => e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key !== ' ' || (typed && performance.now() - last <= 750))
 
-  control.addEventListener('keydown', (e) => {
+  on(control, 'keydown', (e: KeyboardEvent) => {
     if (letter(e)) {
-      e.preventDefault()
+      halt(e)
       choose(match(e.key, chosen()))
     } else if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) {
-      e.preventDefault()
+      halt(e)
       show()
     }
   })
   let touch = false
-  control.addEventListener('pointerdown', (e) => (touch = e.pointerType === 'touch'))
+  on(control, 'pointerdown', (e: PointerEvent) => (touch = e.pointerType === 'touch'))
   // the browser's own list of a native select stays shut
-  control.addEventListener('mousedown', (e) => e.preventDefault())
-  control.addEventListener('click', () => {
-    control.focus({ preventScroll: true })
+  on(control, 'mousedown', halt)
+  on(control, 'click', () => {
+    hold(control)
     if (open()) hide()
     else show(touch)
     touch = false
   })
-  label.addEventListener('click', () => control.focus())
-  list.addEventListener('toggle', closed)
-  list.addEventListener('keydown', (e) => {
+  on(label, 'click', () => control.focus())
+  on(list, 'toggle', closed)
+  on(list, 'keydown', (e: KeyboardEvent) => {
     const i = rows.indexOf(lit!)
-    const page = Math.max(1, Math.floor(height / (rows[0]?.offsetHeight || 32)) - 1)
+    const page = floor(height / rowHeight()) - 1 || 1
     const to = { ArrowDown: i + 1, ArrowUp: i < 0 ? 0 : i - 1, Home: 0, End: rows.length - 1, PageDown: i + page, PageUp: i - page }[e.key]
-    if (to !== undefined) focus(rows[Math.max(0, Math.min(to, rows.length - 1))], true)
+    if (to !== undefined) focus(rows[max(0, min(to, rows.length - 1))], true)
     else if (letter(e)) focus(rows[match(e.key, i)], true)
     else if (e.key === 'Enter' || e.key === ' ') {
       choose(i)
       hide()
     } else if (e.key === 'Escape' || e.key === 'Tab') hide()
     else return
-    e.preventDefault()
+    halt(e)
     e.stopPropagation()
   })
   const rowOf = (e: Event) => rows.find((r) => r.contains(e.target as Node))
-  panel.addEventListener('pointermove', (e) => {
+  on(panel, 'pointermove', (e: PointerEvent) => {
     const row = rowOf(e)
     if (row && row !== lit) focus(row)
   })
-  panel.addEventListener('pointerleave', (e) => {
+  on(panel, 'pointerleave', (e: PointerEvent) => {
     if (e.pointerType === 'touch') return
     light()
-    panel.focus({ preventScroll: true })
+    hold(panel)
   })
   // the lit row is the one with the focus
-  panel.addEventListener('focusout', (e) => {
+  on(panel, 'focusout', (e: FocusEvent) => {
     if (!panel.contains(e.relatedTarget as Node)) light()
   })
-  panel.addEventListener('click', (e) => {
+  on(panel, 'click', (e) => {
     const row = rowOf(e)
     if (!row) return
     choose(rows.indexOf(row))
     hide()
   })
   // scrolling an aligned list makes it taller, up to the window, before the items move
-  panel.addEventListener('scroll', () => {
+  on(panel, 'scroll', () => {
     if (anchored && height < room) {
       const top = anchored === 'top'
-      const grow = Math.min(top ? panel.scrollHeight - panel.clientHeight - panel.scrollTop : panel.scrollTop, room - height)
+      const grow = min(top ? panel.scrollHeight - panel.clientHeight - panel.scrollTop : panel.scrollTop, room - height)
       if (grow > 1) {
         height += grow
         if (!top) y -= grow
@@ -287,22 +294,20 @@ const mount: Mount = (el, settings) => {
   let timer: ReturnType<typeof setInterval> | undefined
   const stop = () => clearInterval(timer)
   for (const [arrow, way] of [[up, -1], [down, 1]] as const) {
-    arrow.setAttribute('aria-hidden', 'true')
-    arrow.addEventListener('pointerenter', () => {
+    on(arrow, 'pointerenter', () => {
       stop()
       light()
-      timer = setInterval(() => (panel.scrollTop += way * (rows[0]?.offsetHeight || 32)), 40)
+      timer = setInterval(() => (panel.scrollTop += way * (rowHeight())), 40)
     })
-    arrow.addEventListener('pointerleave', stop)
+    on(arrow, 'pointerleave', stop)
   }
-  const resize = () => hide()
-  addEventListener('resize', resize)
+  addEventListener('resize', hide)
   const reset = () => setTimeout(sync)
-  select?.form?.addEventListener('reset', reset)
-  select?.addEventListener('change', sync)
+  on(select?.form, 'reset', reset)
+  on(select, 'change', sync)
   sync()
   return () => {
-    removeEventListener('resize', resize)
+    removeEventListener('resize', hide)
     select?.form?.removeEventListener('reset', reset)
     stop()
     if (shown) lock(false)

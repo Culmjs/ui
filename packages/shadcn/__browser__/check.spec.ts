@@ -39,7 +39,7 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
     const site = await blocksSite(blocks)
     try {
       const r = check(site)
-      assert.match(r.stdout, /Measured 6 cells: \d+ findings( \(\d+ allowed\))?, 0 not measured\./, r.stdout + r.stderr)
+      assert.match(r.stdout, /Measured 6 cells: \d+ findings( \(\d+ allowed\))?, 0 not measured\./, `${r.status} ${r.signal} ${r.stdout}${r.stderr.slice(-1500)}`)
       const unallowed = findingLines(r.stderr).filter((l) => !ALLOWED.test(l))
       allowed += findingLines(r.stderr).length - unallowed.length
       for (const l of unallowed) {
