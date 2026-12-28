@@ -16,11 +16,11 @@ export type CalendarValues = {
   /** the alpha of the hover fill in dark (dark:hover:bg-muted/50) */
   ring: 'ring-50' | 'ring-30'
   /** the caption dropdown's box: New York's and Rhea's height and side padding; border colour (null: none) and shadow-xs */
-  dropdown: { height: number; left: number; right: number; border: 'input' | null; shadow: boolean }
+  dropdown: { height: number; left: number; right: number; border: 'input' | 'clear' | null; shadow: boolean }
 }
 
 export const calendarValues: Record<StyleName, CalendarValues> = {
   'new-york': { pad: 12, cell: 32, cellRadius: 8, dayRadius: 8, soft: 'accent', ring: 'ring-50', dropdown: { height: 34, left: 8, right: 4, border: 'input', shadow: true } },
   nova: { pad: 8, cell: 28, cellRadius: 8, dayRadius: 10, soft: 'muted', ring: 'ring-50', dropdown: { height: 20, left: 0, right: 0, border: null, shadow: false } },
-  rhea: { pad: 12, cell: 32, cellRadius: 18, dayRadius: 18, soft: 'muted', ring: 'ring-30', dropdown: { height: 34, left: 12, right: 8, border: null, shadow: false } },
+  rhea: { pad: 12, cell: 32, cellRadius: 18, dayRadius: 18, soft: 'muted', ring: 'ring-30', dropdown: { height: 34, left: 12, right: 8, border: 'clear', shadow: false } },
 }

@@ -191,6 +191,13 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "calendar": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
  "card": [
   ["transition-all"],
   ["transition-all"]

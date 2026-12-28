@@ -1,4 +1,4 @@
-import type { Node } from '@culmjs/core'
+import type { Color, Node } from '@culmjs/core'
 import { c, ringOf } from '../palette.ts'
 import { add, DAY_KINDS, dayKind, type DayKind, grid, heads, iso, label, mark, monthName, monthStart, parseIso, parsePicked, addMonths, title, weekNumber, yearName, same, type Cal, type Mode } from '../islands/lib/dates.ts'
 import { calendarValues } from '../styles/calendar.ts'
@@ -12,7 +12,7 @@ import type { Decl } from './style.ts'
 // Classes and not `state` and `when`: a `when` layer per look costs 23 KB of css a month (core writes two long selectors a value), a class per look 3. Ids: `m<month>`, `w<week>`, then `c` cell, `x` box, `d` day button, `p` price and the column; `n` the week number; `sw<kind>` a swatch.
 const px = (n: number) => ({ n, unit: 'px' as const })
 const FULL = { n: 100, unit: '%' } as const
-const CLEAR = '#00000000'
+const CLEAR: Color = '#00000000'
 export type CalendarPicture = {
   /** `2026-01`: the month drawn */
   month: string
@@ -36,12 +36,15 @@ export type CalendarPicture = {
   weekStart?: number
   /** the module turns the table right to left: the track's corners are drawn for that */
   rtl?: boolean
+  /** the weekday heads' line, a multiple of their size: a Nova or Rhea Card sets `text-sm` (20 / 14), which they inherit */
+  weekdayLine?: number
 }
 
 export const calOf = (o: Partial<Cal>): Cal => ({ calendar: o.calendar ?? 'gregory', locale: o.locale ?? (o.calendar === 'persian' ? 'fa-IR' : 'en-US'), weekStart: o.weekStart ?? (o.calendar === 'persian' ? 6 : 0) })
 
 const text = (id: string, name: string, words: string, base: Decl, extra: Partial<Node['style']> = {}): Node => ({ id, kind: 'text', name, slot: {}, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, ...base }, ...extra } })
-const box = (id: string, name: string, base: Decl, children: Node[], extra: Partial<Node> = {}, kind: 'box' | 'row' | 'column' = 'box'): Node => ({ id, kind, name, slot: {}, style: { base }, children, ...extra })
+// a row folds to a column on a phone unless its phone layer says row
+const box = (id: string, name: string, base: Decl, children: Node[], extra: Partial<Node> = {}, kind: 'box' | 'row' | 'column' = 'box'): Node => ({ id, kind, name, slot: {}, style: { base, ...(kind === 'row' && { phone: { direction: 'row' as const } }) }, children, ...extra })
 
 export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
   const v = calendarValues[style]
@@ -101,9 +104,11 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
   const dayBox = (boxId: string, btnId: string, kind: DayKind, words: string, price?: { id: string; words: string }): Node => {
     const look = looks[kind]
     const button = square(btnId, 'Day', words, {}, {})
+    // the custom-days price: text-xs gives it a 16px line under the number, so number, 4px, price
+    const room = price && kind !== 'outside' && kind !== 'off' && kind !== 'gone' ? { padding: [0, 0, 20, 0] as [number, number, number, number] } : undefined
     button.style = {
       ...button.style,
-      base: { ...button.style!.base, border: { width: 0, color: CLEAR }, weight: 400, lineHeight: 1, ...look.btn, ...(price && { padding: [0, 0, 16, 0] }) },
+      base: { ...button.style!.base, border: { width: 0, color: CLEAR }, weight: 400, lineHeight: 1, ...look.btn, ...room },
       // a day that cannot be chosen (off, booked, not drawn) has no hover: the ghost button's own layers go
       hover: look.hover,
       darkHover: look.darkHover,
@@ -114,8 +119,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     const inner: Node[] = [button]
     // the price of the custom-days example, under the number and inside the fill (a button holds one label); a press on it is read from the cell
     if (price) {
-      const on = kind === 'on' || kind === 'ontoday' || kind === 'from' || kind === 'to'
-      inner.push(text(price.id, 'Price', price.words, { position: 'absolute', inset: { bottom: px(Math.max(0, (cell - 30) / 2)), left: px(0) }, width: FULL, textAlign: 'center', size: 12, lineHeight: 1, opacity: 0.7, color: on ? c('primary-foreground') : fg }))
+      inner.push(text(price.id, 'Price', price.words, { position: 'absolute', inset: { bottom: px(Math.max(0, (cell - 30) / 2)), left: px(0) }, width: FULL, textAlign: 'center', size: 12, lineHeight: 1, opacity: 0.7, color: look.btn.color ?? fg }))
     }
     return { id: boxId, kind: 'box', name: 'Day box', slot: {}, style: { base: { position: 'relative', width: px(cell), height: px(cell), ...look.box } }, children: inner }
   }
@@ -136,7 +140,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     const pill = (id: string, name: string, words: string): Node =>
       box(id, name, {
         direction: 'row', align: 'center', gap: 4, position: 'relative', height: px(v.dropdown.height), padding: [0, v.dropdown.right, 0, v.dropdown.left], radius: r,
-        ...(v.dropdown.border && { border: { width: 1, color: c(v.dropdown.border) } }),
+        ...(v.dropdown.border && { border: { width: 1, color: v.dropdown.border === 'clear' ? CLEAR : c(v.dropdown.border) } }),
         ...(v.dropdown.shadow && { shadow: [{ style: 'shadcn-shadow-xs' }] }),
       }, [
         text(`${id}t`, 'Value', words, { size: 14, weight: 500, lineHeight: 20 / 14, nowrap: true }),
@@ -153,7 +157,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
       slot: {},
       children: [
         ...(o.weekNumbers ? [{ id: `${p}hn`, kind: 'table-cell' as const, name: 'Week', slot: {}, style: { base: { width: px(cell), padding: 0 } }, children: [] }] : []),
-        ...heads(cal).map((h, k): Node => ({ id: `${p}h${k}`, kind: 'table-cell', name: h.long, slot: {}, style: { base: { width: px(cell), padding: 0, textAlign: 'center', size: 12.8, weight: 400, lineHeight: 1.5, color: c('muted-foreground') } }, children: [text(`${p}h${k}t`, 'Weekday', h.short, {})] })),
+        ...heads(cal).map((h, k): Node => ({ id: `${p}h${k}`, kind: 'table-cell', name: h.long, slot: {}, style: { base: { width: px(cell), padding: 0, textAlign: 'center', size: 12.8, weight: 400, lineHeight: o.weekdayLine ?? 1.5, color: c('muted-foreground') } }, children: [text(`${p}h${k}t`, 'Weekday', h.short, {})] })),
       ],
     }
     const rows = weeks.map((week, w): Node => {
@@ -167,7 +171,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
         slot: {},
         children: [
           ...(o.weekNumbers
-            ? [{ id: `${id}n`, kind: 'table-cell' as const, name: 'Week number', slot: {}, style: { base: { width: px(cell), padding: [8, 0, 0, 0] as [number, number, number, number], ...hidden } }, children: [box(`${id}nb`, 'Number', { direction: 'row', align: 'center', justify: 'center', height: px(cell) }, [text(`${id}nt`, 'Number', String(weekNumber(week[0], cal)), { size: 12.8, lineHeight: 1.5, color: c('muted-foreground') })], {}, 'row')] }]
+            ? [{ id: `${id}n`, kind: 'table-cell' as const, name: 'Week number', slot: {}, style: { base: { width: px(cell), padding: [8, 0, 0, 0] as [number, number, number, number], ...hidden } }, children: [box(`${id}nb`, 'Number', { direction: 'row', align: 'center', justify: 'center', height: px(cell) }, [text(`${id}nt`, 'Number', String(weekNumber(week[0], cal)), { size: 12.8, lineHeight: o.weekdayLine ?? 1.5, color: c('muted-foreground') })], {}, 'row')] }]
             : []),
           ...week.map((d, k) => {
             const outside = monthStart(d, cal).getTime() !== start.getTime()
@@ -201,11 +205,11 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
 export function calendarFrame(style: StyleName, kind: 'border' | 'card' | 'none', children: Node[]): Node {
   const v = cardValues[style]
   const ring = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
-  const shadowXs = { x: 0, y: 1, blur: 3, spread: 0, color: '#0000001a' as const }
+  const sm = { style: 'shadcn-shadow-sm' }
   const line = (color: typeof ring.light) => ({ x: 0, y: 0, blur: 0, spread: 1, color })
   const base: Decl = { gap: 0, width: 'fit' }
   if (kind === 'border') Object.assign(base, { bg: c('background'), border: { width: 1, color: c('border') }, radius: 10, ...(style === 'new-york' && { radius: 8, shadow: [{ style: 'shadcn-shadow-sm' }] }) })
   if (kind === 'card')
-    Object.assign(base, { bg: c('card'), color: c('card-foreground'), radius: v.radius, overflow: 'clip', ...(v.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow: [{ style: 'shadcn-shadow-sm' }] } : { shadow: [line(ring.light), ...(v.shadow ? [shadowXs] : [])] }) })
-  return { id: 'root', kind: 'column', name: 'Calendar', slot: {}, style: { base, ...(kind === 'card' && ring.dark && { dark: { shadow: [line(ring.dark), shadowXs] } }) }, children }
+    Object.assign(base, { bg: c('card'), color: c('card-foreground'), radius: v.radius, overflow: 'clip', ...(v.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow: [{ style: 'shadcn-shadow-sm' }] } : { shadow: [line(ring.light), ...(v.shadow ? [sm] : [])] }) })
+  return { id: 'root', kind: 'column', name: 'Calendar', slot: {}, style: { base, ...(kind === 'card' && ring.dark && { dark: { shadow: [line(ring.dark), ...(v.shadow ? [sm] : [])] } }) }, children }
 }

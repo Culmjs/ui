@@ -113,7 +113,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
           const price = $(`${id}p${k}`)
           if (price) {
             price.textContent = outside || out(d) ? '' : String(d.getDay() % 6 === 0 ? (s.weekendPrice ?? '$120') : (s.price ?? '$100'))
-            price.style.color = kind === 'on' || kind === 'ontoday' || kind === 'from' || kind === 'to' ? 'var(--s-c-shadcn-primary-foreground)' : ''
+            price.className = $(`sw${kind}p`).className
           }
           button.disabled = disabled(d) || kind === 'gone'
           button.tabIndex = same(d, tab) && !outside ? 0 : -1
