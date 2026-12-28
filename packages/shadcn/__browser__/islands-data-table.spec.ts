@@ -5,7 +5,10 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { applySetting, createRegistry, insertBlock, type Node } from '@culmjs/core'
+import { pathToFileURL } from 'node:url'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, type Node } from '@culmjs/core'
 import { openPage, retryUntil, serveDir } from '@culmjs/ui-base'
 import { blocksSite, CULM, removeSite } from '../__tests__/fixture.ts'
 import { dataTableRow } from '../src/blocks/data-table.ts'
@@ -220,5 +223,30 @@ test('data table: the module, and what is left without it', { timeout: 500_000 }
     await server.close()
     if (process.env.ISLANDS_KEEP) console.log('kept', site)
     else await removeSite(site)
+  }
+})
+
+test('on a right-to-left page the Columns menu keeps each check clear of its word, at the start of the row', { timeout: 120_000 }, async () => {
+  const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  site.languages = [{ code: 'ar', dir: 'rtl' }]
+  const r = insertBlock(registry, 'shadcn.data-table', 'rtl', 'dt')
+  assert.ok(r.ok, JSON.stringify(r))
+  site.pages[0].root.children = [r.root]
+  const compiled = compilePage(site, 'home', { registry, lang: 'ar' })
+  assert.ok(compiled.ok, JSON.stringify(compiled))
+  const file = join(mkdtempSync(join(tmpdir(), 'dt-rtl-')), 'p.html')
+  writeFileSync(file, compiled.html)
+  const page = await openPage('about:blank', 900, 700)
+  try {
+    await page.send('Page.navigate', { url: pathToFileURL(file).href })
+    await new Promise((done) => setTimeout(done, 500))
+    const button = await page.eval<{ x: number; y: number }>(`(() => { const b = document.querySelector('[id$="colsbtn"]').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
+    await page.click(button.x, button.y)
+    await new Promise((done) => setTimeout(done, 500))
+    const rows = await page.eval<{ check: number[]; word: number[] }[]>(`[...document.querySelector('[id$="colpanel"]').children].map((row) => { const words = document.createRange(); words.selectNodeContents(row.querySelector('button')); const w = words.getBoundingClientRect(), c = row.querySelector('svg').getBoundingClientRect(); return { check: [c.left, c.right], word: [w.left, w.right] } })`)
+    assert.equal(rows.length, 3)
+    for (const { check, word } of rows) assert.ok(check[0] >= word[1], `check ${check} word ${word}`)
+  } finally {
+    await page.close()
   }
 })

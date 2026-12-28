@@ -169,7 +169,7 @@ function tree(style: StyleName, w: Words, data: Payment[]): Node {
 
   // the columns menu: built with the English ids, then relabelled
   const names: Record<string, string> = { status: w.status, email: w.email, amount: w.amount }
-  const colPanel = fitted(menu.panel(COLUMNS.map((k) => ({ t: 'check' as const, text: k, on: true })), at.base, at.open, true, [], { id: 'colpanel' }))
+  const colPanel = fitted(menu.panel(COLUMNS.map((k) => ({ t: 'check' as const, text: k, on: true })), at.base, at.open, true, [], { id: 'colpanel', logical: true }))
   const relabel = (node: Node) => {
     const p = node.props as { label?: string; runs?: { text: string }[] } | undefined
     if (p?.label && p.label in names) node.props = { ...p, label: names[p.label] } as never
