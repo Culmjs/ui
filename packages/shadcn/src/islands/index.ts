@@ -16,5 +16,5 @@ export const island = (name: string, bytes: number, rest: Pick<IslandDef, 'size'
 /** One line per module. */
 export const ISLANDS: IslandDef[] = [
   island('data-table', 2135, { size: { h: 1 } }),
-  island('message-scroller', 5996, { size: { h: 1 } }),
+  island('message-scroller', 6036, { size: { h: 1 } }),
 ]

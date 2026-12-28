@@ -184,6 +184,8 @@ test('data table and message scroller: the modules, and what is left without the
   }
 })
 
+/** New York's transcript padding; a turn settles under it, the previous one peeking 64 px (read from the live page) */
+const PAD = 24
 const REPLAYS = ['demo', 'anchoring', 'group-chat', 'previous-context', 'streaming', 'load-history', 'animation', 'commands', 'visibility'].map((look) => ({ block: 'shadcn.message-scroller', id: look.replace('-', ''), look }))
 
 test('message scroller: each preview replays its written conversation', { timeout: 300_000 }, async () => {
@@ -228,10 +230,10 @@ test('message scroller: each preview replays its written conversation', { timeou
     assert.equal(await shown('demo'), 2)
     assert.match(await words('demo.body'), /arrive, so users always see/)
     assert.match(await words('demo.draft'), /^Okay, but when someone/)
-    await near('demo', 0, 20)
+    await near('demo', 0, PAD)
     await click('demo.send')
     await until(`!${q('demo.send')}.disabled`)
-    await near('demo', 2, 84)
+    await near('demo', 2, PAD + 64)
     await click('demo.reload')
     assert.equal(await shown('demo'), 0)
     assert.match(await words('demo.draft'), /^I'm building/)
@@ -242,15 +244,15 @@ test('message scroller: each preview replays its written conversation', { timeou
     await click('anchoring.send')
     await click('anchoring.send')
     assert.equal(await shown('anchoring'), 3)
-    await near('anchoring', 2, 84)
+    await near('anchoring', 2, PAD + 64)
     await click('anchoring.role2')
     await click('anchoring.send')
     assert.equal(await shown('anchoring'), 4)
-    await near('anchoring', 3, 84)
+    await near('anchoring', 3, PAD + 64)
 
     // group chat: the marker, then Rocky's reply, then nothing more
     await click('groupchat.act')
-    await near('groupchat', -1, 84)
+    await near('groupchat', -1, PAD + 64)
     assert.equal(await words('groupchat.act'), 'Send Message as Rocky')
     await click('groupchat.act')
     assert.equal(await shown('groupchat'), 5)
@@ -295,10 +297,10 @@ test('message scroller: each preview replays its written conversation', { timeou
     // commands and visibility: a turn chosen by its words
     await click('commands.jump')
     await pick('commands.jumpmenu', 'What should I compare')
-    await near('commands', 2, 20)
+    await near('commands', 2, PAD)
     await click('visibility.rail')
     await pick('visibility.railmenu', 'What was the customer impact?')
-    await near('visibility', 2, 20)
+    await near('visibility', 2, PAD)
     assert.deepEqual(await page.eval('window.__bad'), [], 'no error and nothing the policy refused')
   } finally {
     await page.close()

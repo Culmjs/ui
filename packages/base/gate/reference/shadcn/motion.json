@@ -372,6 +372,9 @@
   ["[button,a]:transition-colors"],
   ["[button,a]:transition-colors","transition-all"]
  ],
+ "message-scroller": [
+  ["transition-all"]
+ ],
  "native-select": [
   ["transition-[color,box-shadow]"],
   ["transition-[color,box-shadow]"],

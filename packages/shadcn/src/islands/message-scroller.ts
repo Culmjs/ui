@@ -29,7 +29,7 @@ const mount: Mount = (el) => {
   const queue = items().filter((m) => getComputedStyle(m).display === 'none' && mode !== 'history')
   const older = mode === 'history' ? items().filter((m) => getComputedStyle(m).display === 'none') : []
   const isUser = (m: Element) => !!m.querySelector('[id$="u"]')
-  const PAD = 20
+  const PAD = parseFloat(getComputedStyle(view).paddingTop)
   let follow = true
   let height = 0
   let extra = 0

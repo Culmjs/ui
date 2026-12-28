@@ -763,6 +763,34 @@ PAGES['data-table'] = {
   },
 }
 
+// The group chat preview of shadcn's message-scroller docs at rest (its markup read from the live page 2026-12-28): a card with a header, a transcript and a footer, and the line under it.
+PAGES['message-scroller'] = {
+  note: `The docs' group-chat preview at rest, three messages. The bubble's [button,a]: classes match nothing on a div and are left out. Child 1 of the column: the card (384 x 560) and the line under it. The primitive's spacer and hidden jump button are not drawn.`,
+  page: (of, head, style) => {
+    const card = of('card')
+    const b = of('button')
+    const m = of('message')
+    const bubble = of('bubble')
+    const part = (c: Classes, slot: string, inner: string, extra = '', attrs = '') => `<div data-slot="${slot}"${attrs}${c.attrs(slot)} class="${extra ? c.merge(c.slot(slot), extra) : c.slot(slot)}">${inner}</div>`
+    const say = (align: 'start' | 'end', variant: string, words: string, name = '') =>
+      '<div class="min-w-0 shrink-0">' + part(m, 'message', part(m, 'message-content', `${name ? part(m, 'message-header', name) : ''}<div data-slot="bubble" data-variant="${variant}" data-align="start" class="${bubble.cva('bubbleVariants', { variant })}">${part(bubble, 'bubble-content', words).replace(/ \[button(,a)?\]:[^ "]+/g, '')}</div>`), '', ` data-align="${align}"`) + '</div>'
+    const reload = `<button type="button" data-slot="button" aria-label="Reset conversation" class="${b.merge(b.variant('outline', 'icon-sm'), 'size-8')}"><svg ${LUCIDE} class="lucide lucide-rotate-cw"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>`
+    const header = part(card, 'card-header', `${part(card, 'card-title', 'Group Chat')}${part(card, 'card-description', 'A group chat with several participants and an assistant. The Marker is marked as a turn.')}${part(card, 'card-action', reload)}`, 'gap-1 border-b')
+    const messages = say('end', 'muted', '@mary, the astrophage line keeps matching Venus energy output. Can you check my math?') + say('start', 'ghost', 'Yes. Confirmed. The curve points to a microorganism harvesting stellar energy and breeding near carbon dioxide. If @rocky agrees, this is the clue we need.', 'Mary (Agent)') + say('end', 'muted', 'ping @rocky')
+    // the primitive's own parts have no style rules (their cn-* names are hooks): the class strings of bases/base/ui/message-scroller.tsx
+    const scroller = `<div class="relative flex size-full min-h-0 flex-col overflow-hidden"><div class="size-full min-h-0 min-w-0 overflow-y-auto"><div class="flex h-max min-h-full flex-col gap-8 ${style === 'new-york' ? 'p-6' : style === 'nova' ? 'p-4' : 'p-5'}">${messages}</div></div></div>`
+    const footer = part(card, 'card-footer', `<button type="button" data-slot="button" class="${b.merge(b.variant('secondary', 'default'), 'w-full')}">Add Rocky</button><p class="text-xs text-muted-foreground">This will create a marker and make it the anchor</p>`, 'flex-col gap-2 border-t')
+    const body = part(card, 'card', `${header}${part(card, 'card-content', scroller, 'min-h-0 flex-1 p-0')}${footer}`, 'mx-auto h-140 w-full max-w-sm gap-0', ' data-size="default"')
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <div class="w-full"><div class="flex w-96 max-w-full flex-col gap-4">${body}<p class="text-center text-xs text-muted-foreground">When a user joins, a marker is created. scrollAnchor on the marker marks it as the next turn</p></div></div>
+  </div>
+</main>
+`
+  },
+}
+
 const SEP = (of: (c: string) => Classes, f: Classes, content: boolean) => {
   // FieldSeparator: the Separator inside it takes `absolute inset-0 top-1/2` over its own classes (separator.tsx, Base UI: data-horizontal)
   const line = `<div data-slot="separator" role="none" data-orientation="horizontal" data-horizontal class="${f.merge(of('separator').slot('separator'), 'absolute inset-0 top-1/2')}"></div>`

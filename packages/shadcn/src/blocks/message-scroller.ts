@@ -161,16 +161,16 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       return walk(structuredClone(marker) as Node)
     }
     const paragraphs = (m.u ?? m.a!).split('\n').map((words, i) => text(`m${n}p${i + 1}`, 'Text', words, { size: 14, lineHeight: 1.625 }))
-    const bubble = col(`m${n}${m.u ? 'u' : 'a'}`, m.u ? 'User message' : 'Assistant message', m.u ? { gap: 8, width: 'fit', maxWidth: pct(80), minWidth: px(0), radius: b.radius, padding: [b.padY, 12, b.padY, 12], bg: c('muted') } : { gap: 8, minWidth: px(0), padding: [b.padY, 0, b.padY, 0] }, paragraphs)
+    const bubble = col(`m${n}${m.u ? 'u' : 'a'}`, m.u ? 'User message' : 'Assistant message', m.u ? { gap: 8, width: 'fit', maxWidth: pct(80), minWidth: px(0), radius: b.radius, padding: [b.padY, 12, b.padY, 12], bg: c('muted'), border: { width: 1, color: TRANSPARENT } } : { gap: 8, minWidth: px(0), border: { width: 1, color: TRANSPARENT } }, paragraphs)
     bubble.slot = { align: m.u ? 'end' : 'start' }
     return col(`m${n}`, `Message ${n}`, { gap: 10, minWidth: px(0) }, [...(m.name ? [text(`m${n}h`, 'Name', m.name, { size: 12, lineHeight: 16 / 12, weight: 500, color: c('muted-foreground') })] : []), bubble])
   }
 
   /** An icon button, `side` px square, round; `name` is what a screen reader reads. */
-  const iconButton = (id: string, name: string, icon: keyof typeof ICONS, side: number, variant: 'outline' | 'ghost' | 'default' = 'outline'): Node => {
+  const iconButton = (id: string, name: string, icon: keyof typeof ICONS, side: number, variant: 'outline' | 'ghost' | 'default' = 'outline', round = true): Node => {
     const s = styleOf(variant, 'icon-sm')
     const at = (side - (variant === 'outline' ? 2 : 0) - 16) / 2
-    return { id, kind: 'button', name, slot: {}, props: { label: '' }, style: { ...s, base: { ...s.base, width: px(side), height: px(side), radius: 999, position: 'relative' } } as never, children: [{ id: `${id}i`, kind: 'shape', name: 'Icon', slot: {}, placement: { mode: 'behind', x: at, y: at }, props: { geometry: { type: 'path', d: ICONS[icon], view: [24, 24] }, ...(icon === 'rotate-cw' ? paint(icon) : { fill: 'currentColor' }), label: name }, style: { base: { width: px(16), height: px(16) } } } as Node] }
+    return { id, kind: 'button', name, slot: {}, props: { label: '' }, style: { ...s, base: { ...s.base, width: px(side), height: px(side), ...(round ? { radius: 999 } : {}), position: 'relative' } } as never, children: [{ id: `${id}i`, kind: 'shape', name: 'Icon', slot: {}, placement: { mode: 'behind', x: at, y: at }, props: { geometry: { type: 'path', d: ICONS[icon], view: [24, 24] }, ...(icon === 'rotate-cw' ? paint(icon) : { fill: 'currentColor' }), label: name }, style: { base: { width: px(16), height: px(16) } } } as Node] }
   }
 
   /** A pill of a toggle: a button that sets `state`; opening-position's three tabs and anchoring's two roles. The module reads which. */
@@ -181,7 +181,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
   }
   const button = (id: string, label: string, variant: 'outline' | 'secondary', base: Decl = {}, props: object = {}): Node => {
     const s = styleOf(variant)
-    return { id, kind: 'button', name: label, slot: {}, props: { label, ...props }, style: { ...s, base: { ...s.base, radius: 999, ...base } } as never }
+    return { id, kind: 'button', name: label, slot: {}, props: { label, ...props }, style: { ...s, base: { ...s.base, ...base } } as never }
   }
   /** A button and the menu it opens: `side` of it, `end` aligned. */
   const popup = (id: string, trigger: Node, rows: MenuRow[], side: 'bottom' | 'top' | 'left', width: number): Node => {
@@ -205,21 +205,23 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       text('extra', 'Value', '64px', { ...small, color: c('muted-foreground') }),
     ])
 
+  // nova's card footer is a band: filled, padded on every side, to the card's bottom edge
+  const ruled: Decl = v.footer === 'band' ? { borderTop: line, padding: [v.pad, v.pad, v.pad, v.pad], bg: c('muted-50') } : { borderTop: line, padding: [v.pad, v.pad, 0, v.pad] }
   const footer = (s: Spec, rule: boolean): Node[] => {
     const f = s.footer
     switch (f.t) {
       case 'none':
         return []
       case 'status':
-        return [col('foot', 'Footer', { borderTop: line, padding: [v.pad, v.pad, 0, v.pad] }, [text('status', 'Status', f.words, tiny)])]
+        return [col('foot', 'Footer', ruled, [text('status', 'Status', f.words, tiny)])]
       case 'button':
-        return [col('foot', 'Footer', { borderTop: line, padding: [v.pad, v.pad, 0, v.pad], gap: 8 }, [button('act', f.label, 'secondary', { width: 'fill' }), ...(f.note ? [text('note', 'Note', f.note, tiny)] : [])])]
+        return [col('foot', 'Footer', { ...ruled, gap: 8 }, [button('act', f.label, 'secondary', { width: 'fill' }), ...(f.note ? [text('note', 'Note', f.note, tiny)] : [])])]
       case 'controls': {
         const chips = f.choices.map((words, i) => pill(f.position ? `pos${i + 1}` : `role${i + 1}`, words, f.position ? 'pos' : 'role'))
         const left = chips.length
           ? row('choices', 'Choices', { gap: 4, bg: c('muted'), radius: 999, padding: 4, width: 'fit', align: 'center' }, chips)
           : popup('preset', { ...button('preset', 'Fade', 'outline', { minHeight: px(32), height: px(32), width: px(150), justify: 'start', position: 'relative' }), children: [lucideShape('preseti', 'chevron-down', 122, 7)] }, PRESETS.map((p, i) => ({ t: 'radio' as const, text: p, on: i === 0 })), 'top', 180)
-        return [row('foot', 'Footer', { ...(rule ? { borderTop: line, padding: [v.pad, v.pad, 0, v.pad] } : { padding: [0, v.pad, 0, v.pad] }), gap: 8, justify: f.send ? 'between' : 'center', align: 'center' }, [left, ...(f.send ? [button('send', f.send, 'secondary')] : [])])]
+        return [row('foot', 'Footer', { ...(rule ? ruled : { padding: [0, v.pad, 0, v.pad] }), gap: 8, justify: f.send ? 'between' : 'center', align: 'center' }, [left, ...(f.send ? [button('send', f.send, 'secondary')] : [])])]
       }
       case 'compose':
         return [
@@ -237,7 +239,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
   const short = (words: string) => (words.length > 37 ? `${words.slice(0, 37)}...` : words)
   const tree = (s: Spec): Node => {
     const turns: MenuRow[] = (s.items ?? []).filter((m) => m.u).map((m) => ({ t: 'item', text: short(m.u!) }))
-    const action: Node[] = !s.action ? [] : s.action === 'reload' ? [iconButton('reload', 'Restart', 'rotate-cw', 32)] : [popup('jump', button('jump', s.action, 'outline', { minHeight: px(32), height: px(32) }), [{ t: 'label', text: 'Conversations' }, ...turns], 'bottom', 256)]
+    const action: Node[] = !s.action ? [] : s.action === 'reload' ? [iconButton('reload', 'Restart', 'rotate-cw', 32, 'outline', false)] : [popup('jump', button('jump', s.action, 'outline', { minHeight: px(32), height: px(32) }), [{ t: 'label', text: 'Conversations' }, ...turns], 'bottom', 256)]
     // the transcript: what the preview starts with, and hidden around it what it replays
     const hide = (m: Node): Node => ({ ...m, style: { base: { ...m.style!.base, hidden: true } } })
     const older = (s.older ?? []).map((m, i) => hide(message(m, i + 1)))
@@ -251,7 +253,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
         ]), slot: { grow: 1 } }]
       : []
     const body: Node = {
-      ...col('body', 'Transcript', { ...(s.empty ? {} : { borderTop: line }), overflow: 'scroll-y', scrollbar: 'thin', minHeight: px(0), gap: 32, padding: [20, 20, 20, 20] }, [...empty, ...older, ...shown, ...queued]),
+      ...col('body', 'Transcript', { ...(s.empty ? {} : { borderTop: line }), overflow: 'scroll-y', scrollbar: 'thin', minHeight: px(0), gap: 32, padding: [v.pad, v.pad, v.pad, v.pad] }, [...empty, ...older, ...shown, ...queued]),
       slot: { grow: 1 },
     }
     // the jump button is the module's to show: it lies over the transcript's end
@@ -263,7 +265,8 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     const ringShadow = (color: Color) => [{ x: 0, y: 0, blur: 0, spread: 1, color }, ...(v.shadow ? [{ style: 'shadcn-shadow-sm' }] : [])]
     const card = col('card', 'Card', {
       height: px(560),
-      padding: [v.pad, 0, v.pad, 0],
+      // a footer that is a band runs to the card's bottom edge
+      padding: [v.pad, 0, v.footer === 'band' && (s.footer.t === 'status' || s.footer.t === 'button' || (s.footer.t === 'controls' && !s.empty)) ? 0 : v.pad, 0],
       gap: 0,
       radius: v.radius,
       overflow: 'clip',
@@ -271,8 +274,8 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       color: c('card-foreground'),
       ...(ring ? { shadow: ringShadow(ring.light) } : { border: line, shadow: [{ style: 'shadcn-shadow-sm' }] }),
     } as Decl, [
-      row('head', 'Header', { justify: 'between', align: 'start', gap: 8, padding: [0, v.pad, v.pad, v.pad] }, [
-        { ...col('heading', 'Heading', { gap: v.headGap, minWidth: px(0) }, [text('title', 'Title', s.title, { size: v.title.size, weight: v.title.weight, lineHeight: v.title.lineHeight }, 'h3'), text('desc', 'Description', s.desc, { ...small, color: c('muted-foreground') })]), slot: { grow: 1 } },
+      row('head', 'Header', { justify: 'between', align: 'start', gap: 4, padding: [0, v.pad, v.pad, v.pad] }, [
+        { ...col('heading', 'Heading', { gap: 4, minWidth: px(0) }, [text('title', 'Title', s.title, { size: v.title.size, weight: v.title.weight, lineHeight: v.title.lineHeight }, 'h3'), text('desc', 'Description', s.desc, { ...small, color: c('muted-foreground') })]), slot: { grow: 1 } },
         ...action,
       ]),
       { ...col('viewport', 'Viewport', { position: 'relative', minHeight: px(0) }, [body, latest]), slot: { grow: 1 } } as Node,
