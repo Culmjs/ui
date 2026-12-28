@@ -189,6 +189,7 @@ const row = (r) => mapping.push(r)
 const inv = (slug) => inventory[slug] ?? null
 const tierNote = (slug) => (inv(slug) ? `kit inventory tier: ${inv(slug).tier}` : 'not in the kit inventory (written from new-york-v4/ui only)')
 
+const FIRST_IS = { have: 'built', partial: 'built in part', missing: 'not built', 'not-applicable': 'not applicable' }
 // the status of a component page from its previews
 const flavourNote = (pv) => (pv.onlyIn ? ` Only the ${pv.onlyIn} page has this preview.` : pv.flavours.length === 2 ? ` Shown on the ${pv.flavours.join(' and ')} pages, not on ${['radix', 'base', 'aria'].find((f) => !pv.flavours.includes(f))}.` : '')
 function classifyPreview(c, section, pv) {
@@ -230,7 +231,7 @@ for (const [section, list] of [['components', components], ['ai-elements', aiEle
       kitId = AI_KIT_FOR[c.slug][0]
       const first = pvRows[0]
       status = first?.status === 'have' ? 'have' : 'partial'
-      n = `an AI Element is a composition: ${kitId} draws it in one piece; ${counts.have} of ${pvRows.length} previews drawn today; first preview ${first?.shadcn} is ${first?.status}`
+      n = `an AI Element is a composition: ${kitId} draws it in one piece; ${counts.have} of ${pvRows.length} previews drawn today; its first preview, ${first?.shadcn}, is ${FIRST_IS[first?.status]}`
     } else if (section === 'ai-elements') {
       kitId = `shadcn.ai.${c.slug}`
       const used = uniq(pvRows.flatMap((r) => r.uses))
@@ -243,7 +244,7 @@ for (const [section, list] of [['components', components], ['ai-elements', aiEle
       kitId = kitIds[0]
       const first = pvRows[0]
       status = first?.status === 'have' ? 'have' : 'partial'
-      n = `${kitIds.join(', ')}; ${counts.have} of ${pvRows.length} previews drawn today; first preview ${first?.shadcn} is ${first?.status}`
+      n = `${kitIds.join(', ')}; ${counts.have} of ${pvRows.length} previews drawn today; its first preview, ${first?.shadcn}, is ${FIRST_IS[first?.status]}`
     }
     row({ shadcn: c.slug, kind: section === 'components' ? 'component' : 'ai-element', section, kitId, status, note: n, flavours: Object.keys(c.flavours).filter((f) => c.flavours[f]), previewCounts: counts, previewTotals: c.previewTotals, url: c.flavours.radix?.url ?? c.flavours.base?.url ?? null })
     c.status = status

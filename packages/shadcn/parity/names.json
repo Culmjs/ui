@@ -809,7 +809,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.accordion; 3 of 7 previews drawn today; first preview accordion-demo is have",
+   "note": "shadcn.accordion; 3 of 7 previews drawn today; its first preview, accordion-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -995,7 +995,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.alert; 2 of 6 previews drawn today; first preview alert-demo is partial",
+   "note": "shadcn.alert; 2 of 6 previews drawn today; its first preview, alert-demo, is built in part",
    "style": "nova"
   },
   {
@@ -1206,7 +1206,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.alert-dialog; 3 of 7 previews drawn today; first preview alert-dialog-demo is have",
+   "note": "shadcn.alert-dialog; 3 of 7 previews drawn today; its first preview, alert-dialog-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -1347,7 +1347,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.aspect-ratio; 3 of 4 previews drawn today; first preview aspect-ratio-demo is have",
+   "note": "shadcn.aspect-ratio; 3 of 4 previews drawn today; its first preview, aspect-ratio-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -1528,7 +1528,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.attachment, shadcn.attachment-group; 1 of 6 previews drawn today; first preview attachment-demo is partial",
+   "note": "shadcn.attachment, shadcn.attachment-group; 1 of 6 previews drawn today; its first preview, attachment-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -1799,7 +1799,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.avatar, shadcn.avatar-group; 0 of 10 previews drawn today; first preview avatar-demo is partial",
+   "note": "shadcn.avatar, shadcn.avatar-group; 0 of 10 previews drawn today; its first preview, avatar-demo, is built in part",
    "style": "nova"
   },
   {
@@ -2005,7 +2005,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.badge; 2 of 7 previews drawn today; first preview badge-demo is have",
+   "note": "shadcn.badge; 2 of 7 previews drawn today; its first preview, badge-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -2221,7 +2221,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.breadcrumb; 3 of 7 previews drawn today; first preview breadcrumb-demo is partial",
+   "note": "shadcn.breadcrumb; 3 of 7 previews drawn today; its first preview, breadcrumb-demo, is built in part",
    "style": "nova"
   },
   {
@@ -2472,7 +2472,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.bubble; 1 of 9 previews drawn today; first preview bubble-demo is partial",
+   "note": "shadcn.bubble; 1 of 9 previews drawn today; its first preview, bubble-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -2922,7 +2922,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.button; 7 of 16 previews drawn today; first preview button-demo is partial",
+   "note": "shadcn.button; 7 of 16 previews drawn today; its first preview, button-demo, is built in part",
    "style": "nova"
   },
   {
@@ -3243,7 +3243,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.button-group; 0 of 12 previews drawn today; first preview button-group-demo is partial",
+   "note": "shadcn.button-group; 0 of 12 previews drawn today; its first preview, button-group-demo, is built in part",
    "style": "nova"
   },
   {
@@ -3708,7 +3708,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.card; 0 of 6 previews drawn today; first preview card-demo is partial",
+   "note": "shadcn.card; 0 of 6 previews drawn today; its first preview, card-demo, is built in part",
    "style": "nova"
   },
   {
@@ -3924,7 +3924,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.carousel; 4 of 7 previews drawn today; first preview carousel-demo is have",
+   "note": "shadcn.carousel; 4 of 7 previews drawn today; its first preview, carousel-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -4386,7 +4386,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.checkbox; 3 of 8 previews drawn today; first preview checkbox-demo is partial",
+   "note": "shadcn.checkbox; 3 of 8 previews drawn today; its first preview, checkbox-demo, is built in part",
    "style": "nova"
   },
   {
@@ -5072,7 +5072,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.code-block; 8 of 25 previews drawn today; first preview code-block-demo is partial",
+   "note": "shadcn.code-block; 8 of 25 previews drawn today; its first preview, code-block-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -5218,7 +5218,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.collapsible; 0 of 5 previews drawn today; first preview collapsible-demo is partial",
+   "note": "shadcn.collapsible; 0 of 5 previews drawn today; its first preview, collapsible-demo, is built in part",
    "style": "nova"
   },
   {
@@ -6463,7 +6463,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.dialog; 0 of 6 previews drawn today; first preview dialog-demo is partial",
+   "note": "shadcn.dialog; 0 of 6 previews drawn today; its first preview, dialog-demo, is built in part",
    "style": "nova"
   },
   {
@@ -6739,7 +6739,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.drawer; 0 of 9 previews drawn today; first preview drawer-demo is partial",
+   "note": "shadcn.drawer; 0 of 9 previews drawn today; its first preview, drawer-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -7085,7 +7085,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.dropdown-menu; 0 of 13 previews drawn today; first preview dropdown-menu-demo is partial",
+   "note": "shadcn.dropdown-menu; 0 of 13 previews drawn today; its first preview, dropdown-menu-demo, is built in part",
    "style": "nova"
   },
   {
@@ -7281,7 +7281,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.empty; 0 of 7 previews drawn today; first preview empty-demo is partial",
+   "note": "shadcn.empty; 0 of 7 previews drawn today; its first preview, empty-demo, is built in part",
    "style": "nova"
   },
   {
@@ -7637,7 +7637,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator; 2 of 13 previews drawn today; first preview field-demo is partial",
+   "note": "shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator; 2 of 13 previews drawn today; its first preview, field-demo, is built in part",
    "style": "nova"
   },
   {
@@ -7758,7 +7758,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.hover-card; 0 of 4 previews drawn today; first preview hover-card-demo is partial",
+   "note": "shadcn.hover-card; 0 of 4 previews drawn today; its first preview, hover-card-demo, is built in part",
    "style": "nova"
   },
   {
@@ -8204,7 +8204,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.input; 10 of 15 previews drawn today; first preview input-demo is have",
+   "note": "shadcn.input; 10 of 15 previews drawn today; its first preview, input-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -8585,7 +8585,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.input-group; 1 of 14 previews drawn today; first preview input-group-demo is partial",
+   "note": "shadcn.input-group; 1 of 14 previews drawn today; its first preview, input-group-demo, is built in part",
    "style": "nova"
   },
   {
@@ -9152,7 +9152,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.item, shadcn.item-group; 0 of 11 previews drawn today; first preview item-demo is partial",
+   "note": "shadcn.item, shadcn.item-group; 0 of 11 previews drawn today; its first preview, item-demo, is built in part",
    "style": "nova"
   },
   {
@@ -9333,7 +9333,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.kbd; 2 of 6 previews drawn today; first preview kbd-demo is have",
+   "note": "shadcn.kbd; 2 of 6 previews drawn today; its first preview, kbd-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -9439,7 +9439,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.label; 1 of 3 previews drawn today; first preview label-demo is have",
+   "note": "shadcn.label; 1 of 3 previews drawn today; its first preview, label-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -9675,7 +9675,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.marker; 2 of 8 previews drawn today; first preview marker-demo is partial",
+   "note": "shadcn.marker; 2 of 8 previews drawn today; its first preview, marker-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -9833,7 +9833,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.menubar; 0 of 6 previews drawn today; first preview menubar-demo is partial",
+   "note": "shadcn.menubar; 0 of 6 previews drawn today; its first preview, menubar-demo, is built in part",
    "style": "nova"
   },
   {
@@ -10004,7 +10004,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.message; 0 of 6 previews drawn today; first preview message-demo is partial",
+   "note": "shadcn.message; 0 of 6 previews drawn today; its first preview, message-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -10461,7 +10461,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.native-select; 3 of 5 previews drawn today; first preview native-select-demo is have",
+   "note": "shadcn.native-select; 3 of 5 previews drawn today; its first preview, native-select-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -10532,7 +10532,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.navigation-menu; 0 of 2 previews drawn today; first preview navigation-menu-demo is partial",
+   "note": "shadcn.navigation-menu; 0 of 2 previews drawn today; its first preview, navigation-menu-demo, is built in part",
    "style": "nova"
   },
   {
@@ -10658,7 +10658,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.pagination; 1 of 4 previews drawn today; first preview pagination-demo is have",
+   "note": "shadcn.pagination; 1 of 4 previews drawn today; its first preview, pagination-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -10814,7 +10814,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.popover; 1 of 5 previews drawn today; first preview popover-demo is partial",
+   "note": "shadcn.popover; 1 of 5 previews drawn today; its first preview, popover-demo, is built in part",
    "style": "nova"
   },
   {
@@ -10945,7 +10945,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.progress; 2 of 4 previews drawn today; first preview progress-demo is have",
+   "note": "shadcn.progress; 2 of 4 previews drawn today; its first preview, progress-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -11326,7 +11326,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.questionnaire; 1 of 14 previews drawn today; first preview questionnaire-demo is partial",
+   "note": "shadcn.questionnaire; 1 of 14 previews drawn today; its first preview, questionnaire-demo, is built in part",
    "style": "nova"
   },
   {
@@ -11532,7 +11532,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.radio-group; 2 of 7 previews drawn today; first preview radio-group-demo is have",
+   "note": "shadcn.radio-group; 2 of 7 previews drawn today; its first preview, radio-group-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -12130,7 +12130,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.separator; 3 of 5 previews drawn today; first preview separator-demo is have",
+   "note": "shadcn.separator; 3 of 5 previews drawn today; its first preview, separator-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -12256,7 +12256,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.sheet; 0 of 4 previews drawn today; first preview sheet-demo is partial",
+   "note": "shadcn.sheet; 0 of 4 previews drawn today; its first preview, sheet-demo, is built in part",
    "style": "nova"
   },
   {
@@ -12307,7 +12307,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.sidebar; 1 of 1 previews drawn today; first preview sidebar-demo is have",
+   "note": "shadcn.sidebar; 1 of 1 previews drawn today; its first preview, sidebar-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -12533,7 +12533,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.skeleton; 5 of 7 previews drawn today; first preview skeleton-demo is have",
+   "note": "shadcn.skeleton; 5 of 7 previews drawn today; its first preview, skeleton-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -12744,7 +12744,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.slider; 2 of 7 previews drawn today; first preview slider-demo is have",
+   "note": "shadcn.slider; 2 of 7 previews drawn today; its first preview, slider-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -12876,7 +12876,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.sonner; 3 of 4 previews drawn today; first preview sonner-demo is have",
+   "note": "shadcn.sonner; 3 of 4 previews drawn today; its first preview, sonner-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -13102,7 +13102,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.spinner; 0 of 8 previews drawn today; first preview spinner-demo is partial",
+   "note": "shadcn.spinner; 0 of 8 previews drawn today; its first preview, spinner-demo, is built in part",
    "style": "nova"
   },
   {
@@ -13313,7 +13313,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.switch; 3 of 7 previews drawn today; first preview switch-demo is have",
+   "note": "shadcn.switch; 3 of 7 previews drawn today; its first preview, switch-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -13439,7 +13439,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.table; 0 of 4 previews drawn today; first preview table-demo is partial",
+   "note": "shadcn.table; 0 of 4 previews drawn today; its first preview, table-demo, is built in part",
    "style": "nova"
   },
   {
@@ -13630,7 +13630,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.tabs; 4 of 6 previews drawn today; first preview tabs-demo is partial",
+   "note": "shadcn.tabs; 4 of 6 previews drawn today; its first preview, tabs-demo, is built in part",
    "style": "nova"
   },
   {
@@ -13821,7 +13821,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.textarea; 4 of 6 previews drawn today; first preview textarea-demo is have",
+   "note": "shadcn.textarea; 4 of 6 previews drawn today; its first preview, textarea-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -13920,7 +13920,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.toast; 2 of 3 previews drawn today; first preview toast-demo is have",
+   "note": "shadcn.toast; 2 of 3 previews drawn today; its first preview, toast-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -14121,7 +14121,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.toggle; 5 of 6 previews drawn today; first preview toggle-demo is have",
+   "note": "shadcn.toggle; 5 of 6 previews drawn today; its first preview, toggle-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -14362,7 +14362,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.toggle-group; 3 of 8 previews drawn today; first preview toggle-group-demo is have",
+   "note": "shadcn.toggle-group; 3 of 8 previews drawn today; its first preview, toggle-group-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -14523,7 +14523,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.tooltip; 2 of 5 previews drawn today; first preview tooltip-demo is have",
+   "note": "shadcn.tooltip; 2 of 5 previews drawn today; its first preview, tooltip-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -14979,7 +14979,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.trace; 6 of 16 previews drawn today; first preview trace-demo is partial",
+   "note": "shadcn.trace; 6 of 16 previews drawn today; its first preview, trace-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -15440,7 +15440,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "shadcn.typography; 13 of 15 previews drawn today; first preview typography-demo is partial",
+   "note": "shadcn.typography; 13 of 15 previews drawn today; its first preview, typography-demo, is built in part",
    "style": "nova"
   },
   {
@@ -15491,7 +15491,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.chain-of-thought draws it in one piece; 1 of 1 previews drawn today; first preview chain-of-thought-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.chain-of-thought draws it in one piece; 1 of 1 previews drawn today; its first preview, chain-of-thought-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -15542,7 +15542,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.chat draws it in one piece; 0 of 1 previews drawn today; first preview chat-demo is partial",
+   "note": "an AI Element is a composition: shadcn.ai.chat draws it in one piece; 0 of 1 previews drawn today; its first preview, chat-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -15593,7 +15593,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.checkpoint draws it in one piece; 1 of 1 previews drawn today; first preview checkpoint-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.checkpoint draws it in one piece; 1 of 1 previews drawn today; its first preview, checkpoint-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -15644,7 +15644,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.confirmation draws it in one piece; 0 of 1 previews drawn today; first preview confirmation-demo is partial",
+   "note": "an AI Element is a composition: shadcn.ai.confirmation draws it in one piece; 0 of 1 previews drawn today; its first preview, confirmation-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -15695,7 +15695,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.context draws it in one piece; 1 of 1 previews drawn today; first preview context-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.context draws it in one piece; 1 of 1 previews drawn today; its first preview, context-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -15751,7 +15751,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.file-tree draws it in one piece; 1 of 1 previews drawn today; first preview file-tree-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.file-tree draws it in one piece; 1 of 1 previews drawn today; its first preview, file-tree-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -15802,7 +15802,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.inline-citation draws it in one piece; 0 of 1 previews drawn today; first preview inline-citation-demo is partial",
+   "note": "an AI Element is a composition: shadcn.ai.inline-citation draws it in one piece; 0 of 1 previews drawn today; its first preview, inline-citation-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -15853,7 +15853,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.chat draws it in one piece; 1 of 1 previews drawn today; first preview message-pattern is have",
+   "note": "an AI Element is a composition: shadcn.ai.chat draws it in one piece; 1 of 1 previews drawn today; its first preview, message-pattern, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -15909,7 +15909,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.model-selector draws it in one piece; 1 of 1 previews drawn today; first preview model-selector-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.model-selector draws it in one piece; 1 of 1 previews drawn today; its first preview, model-selector-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -15995,7 +15995,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.plan draws it in one piece; 2 of 2 previews drawn today; first preview plan-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.plan draws it in one piece; 2 of 2 previews drawn today; its first preview, plan-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -16051,7 +16051,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.prompt-input draws it in one piece; 1 of 1 previews drawn today; first preview prompt-input-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.prompt-input draws it in one piece; 1 of 1 previews drawn today; its first preview, prompt-input-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -16137,7 +16137,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.queue draws it in one piece; 2 of 2 previews drawn today; first preview queue-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.queue draws it in one piece; 2 of 2 previews drawn today; its first preview, queue-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -16218,7 +16218,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.reasoning draws it in one piece; 1 of 2 previews drawn today; first preview reasoning-demo is partial",
+   "note": "an AI Element is a composition: shadcn.ai.reasoning draws it in one piece; 1 of 2 previews drawn today; its first preview, reasoning-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -16264,7 +16264,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.sources draws it in one piece; 0 of 1 previews drawn today; first preview sources-demo is partial",
+   "note": "an AI Element is a composition: shadcn.ai.sources draws it in one piece; 0 of 1 previews drawn today; its first preview, sources-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -16345,7 +16345,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.stack-trace draws it in one piece; 2 of 2 previews drawn today; first preview stack-trace-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.stack-trace draws it in one piece; 2 of 2 previews drawn today; its first preview, stack-trace-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -16461,7 +16461,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.subagent draws it in one piece; 3 of 3 previews drawn today; first preview subagent-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.subagent draws it in one piece; 3 of 3 previews drawn today; its first preview, subagent-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -16512,7 +16512,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.suggestion draws it in one piece; 0 of 1 previews drawn today; first preview suggestion-demo is partial",
+   "note": "an AI Element is a composition: shadcn.ai.suggestion draws it in one piece; 0 of 1 previews drawn today; its first preview, suggestion-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -16563,7 +16563,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.task draws it in one piece; 1 of 1 previews drawn today; first preview task-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.task draws it in one piece; 1 of 1 previews drawn today; its first preview, task-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -16649,7 +16649,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.terminal draws it in one piece; 2 of 2 previews drawn today; first preview terminal-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.terminal draws it in one piece; 2 of 2 previews drawn today; its first preview, terminal-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -16735,7 +16735,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.test-results draws it in one piece; 2 of 2 previews drawn today; first preview test-results-demo is have",
+   "note": "an AI Element is a composition: shadcn.ai.test-results draws it in one piece; 2 of 2 previews drawn today; its first preview, test-results-demo, is built",
    "style": "rhea",
    "builtIn": [
     "nova",
@@ -16866,7 +16866,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "an AI Element is a composition: shadcn.ai.tool draws it in one piece; 1 of 4 previews drawn today; first preview tool-demo is partial",
+   "note": "an AI Element is a composition: shadcn.ai.tool draws it in one piece; 1 of 4 previews drawn today; its first preview, tool-demo, is built in part",
    "style": "rhea"
   },
   {
