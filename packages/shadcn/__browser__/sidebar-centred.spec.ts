@@ -8,6 +8,7 @@ import { compilePage, createRegistry, emptySite, insertBlock, walk } from '@culm
 import { openPage, type Page } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import { STYLES } from '../src/styles/index.ts'
+import { LEFT } from './clip.ts'
 
 // Every `culm init` site sets `centreMaxWidth`; the exact specs' page does not, and core compiles another css with it (dist/compile/styles.js: `min-width: min-content` on a text item, among others).
 // So every look of every sidebar block is built both ways and compared: at 1280 px every element's size and place at rest and after each visible click control and menu opener (and each control such a click brings into view, at any depth), and at 390 px with the phone's sheet open.
@@ -29,20 +30,8 @@ const measureScript = (clickToo = true) => `(() => {
       const s = getComputedStyle(el), r = el.getBoundingClientRect()
       if ((el.matches('a, button') && s.position === 'absolute' && clear(el)) || (r.width <= 1 && r.height <= 1 && r.width + r.height > 0 && s.overflow !== 'visible')) for (const d of el.querySelectorAll('*')) noInk.add(d)
     }
-    // what a clipping ancestor leaves of a box. A box that scrolls hides nothing for good, and an absolutely placed child is not clipped by an ancestor that does not contain it.
-    const cut = (v) => v === 'hidden' || v === 'clip'
-    const painted = (el) => {
-      let { left, right, top, bottom } = el.getBoundingClientRect()
-      let pos = getComputedStyle(el).position
-      for (let a = el.parentElement; a && a !== main && pos !== 'fixed'; a = a.parentElement) {
-        const s = getComputedStyle(a), c = a.getBoundingClientRect()
-        if (pos === 'absolute' && s.position === 'static' && s.transform === 'none' && s.translate === 'none') continue
-        pos = s.position
-        if (cut(s.overflowX)) { left = Math.max(left, c.left); right = Math.min(right, c.right) }
-        if (cut(s.overflowY)) { top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom) }
-      }
-      return right - left >= 1 && bottom - top >= 1
-    }
+    ${LEFT}
+    const painted = (el) => { const [w, h] = left(el, main); return w >= 1 && h >= 1 }
     return [main, ...main.querySelectorAll('*')].filter((el) => !(el.parentElement && el.parentElement.closest('svg'))).map((el) => {
       const r = el.getBoundingClientRect(), p = (el === main ? el : el.parentElement).getBoundingClientRect()
       // where an element's own words start inside it: a label pushed out of a clipped button moves no box

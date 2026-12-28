@@ -16,6 +16,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock, walk
 import { openPage, type Page } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import { everyComposition } from '../__tests__/fixture.ts'
+import { LEFT } from './clip.ts'
 
 type Comp = Record<string, unknown>
 type Item = { block: string; look: string; settings: string; node: Node }
@@ -54,13 +55,16 @@ const MEASURE = `(async () => {
   } }
   const subtree = (root) => [root, ...root.querySelectorAll('*')].filter((el) => !(el.parentElement && el.parentElement.closest('svg')) && !/^(script|style|template)$/i.test(el.tagName))
   const painted = (s) => s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || parseFloat(s.borderTopWidth) + parseFloat(s.borderLeftWidth) > 0 || s.boxShadow !== 'none'
+  ${LEFT}
+  // what clipping ancestors leave less than 1 px of: nobody can see it (a column closed to zero width)
+  const clipped = (el, r) => { const [w, h] = left(el, document.querySelector('main')); return (w < 1 && r.width > w) || (h < 1 && r.height > h) }
   const one = (el) => {
     // a fixed box is placed by the window, not by its parent
     const r = el.getBoundingClientRect(), p = getComputedStyle(el).position === 'fixed' ? { left: 0, top: 0 } : el.parentElement.getBoundingClientRect()
     const s = getComputedStyle(el)
     const o = { pw: p.width, painted: painted(s), tag: el.tagName.toLowerCase(), text: (el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 18), w: r.width, h: r.height, x: r.left - p.left, y: r.top - p.top,
       // a box of one pixel is a screen reader's words
-      ink: (r.width > 1 || r.height > 1) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !noInk.has(el) }
+      ink: (r.width > 1 || r.height > 1) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !noInk.has(el) && !clipped(el, r) }
     if (!el.matches('button, a, summary, pre, input, select, textarea')) return o
     o.press = { bw: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth].join(' '), fw: s.fontWeight }
     // a field's words are no text node: they start inside its border and padding, at the side its text-align names
