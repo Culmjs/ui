@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 274,
-   "partial": 449,
-   "missing": 176,
+   "have": 280,
+   "partial": 452,
+   "missing": 167,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 156,
-    "partial": 373,
-    "missing": 123
+    "have": 162,
+    "partial": 375,
+    "missing": 115
    },
    "component": {
     "have": 23,
-    "partial": 31,
-    "missing": 12,
+    "partial": 32,
+    "missing": 11,
     "not-applicable": 1
    },
    "ai-element": {
@@ -3950,11 +3950,11 @@
     "base": "base-nova",
     "aria": "aria-nova"
    },
-   "kitId": "shadcn.chart",
-   "status": "missing",
+   "kitId": "shadcn.chart-bar-interactive",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
+   "note": "shadcn.chart-bar-interactive with its data set to April: no card border in the preview, the blue theme's colours are the Look's, and no hover tooltip (gap chart-hover-long)",
    "style": "nova"
   },
   {
@@ -3976,11 +3976,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "look default: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-example-grid",
@@ -4001,11 +4004,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "grid",
+   "settings": "look grid: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-example-axis",
@@ -4026,11 +4032,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "axis",
+   "settings": "look axis: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-example-tooltip",
@@ -4051,11 +4060,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "tooltip",
+   "settings": "look tooltip: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-example-legend",
@@ -4076,11 +4088,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "legend",
+   "settings": "look legend: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip",
@@ -4101,11 +4116,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "tooltips",
+   "settings": "look tooltips: four tooltip panels named by the page's arrows; a panel lifts 2 px on hover",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-rtl",
@@ -4126,10 +4144,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "look rtl draws it for a right-to-left page (categories from the right); the parity site's frames are left to right",
    "style": "nova"
   },
   {
@@ -4147,10 +4165,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.chart; 6 of 8 previews drawn today; its first preview, chart-demo, is built in part",
    "style": "nova"
   },
   {
@@ -19301,7 +19319,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, drawer, dropdown-menu, input, label, separator, sidebar, table, tabs, toggle-group; it lacks: chart, select; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
+   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, separator, sidebar, table, tabs, toggle-group; it lacks: select; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
    "style": null
   },
   {

@@ -33,6 +33,7 @@ export const KIT_FOR = {
   kbd: ['shadcn.kbd'],
   label: ['shadcn.label'],
   marker: ['shadcn.marker'],
+  chart: ['shadcn.chart'],
   menubar: ['shadcn.menubar'],
   message: ['shadcn.message'],
   'native-select': ['shadcn.native-select'],
@@ -352,6 +353,14 @@ export const PREVIEWS = {
   'label-demo': have('shadcn.checkbox', 'default', 'label="Accept terms and conditions"', `the Label page's preview is a checkbox with its label; ${FORM}; ${TICK}`),
 
   // marker
+  'chart-example': have('shadcn.chart', 'default', 'look default: the page\'s data and literal colours'),
+  'chart-example-grid': have('shadcn.chart', 'grid', 'look grid: the page\'s data and literal colours'),
+  'chart-example-axis': have('shadcn.chart', 'axis', 'look axis: the page\'s data and literal colours'),
+  'chart-example-tooltip': have('shadcn.chart', 'tooltip', 'look tooltip: the page\'s data and literal colours'),
+  'chart-example-legend': have('shadcn.chart', 'legend', 'look legend: the page\'s data and literal colours'),
+  'chart-tooltip': have('shadcn.chart', 'tooltips', 'look tooltips: four tooltip panels named by the page\'s arrows; a panel lifts 2 px on hover'),
+  'chart-rtl': partial('shadcn.chart', 'look rtl draws it for a right-to-left page (categories from the right); the parity site\'s frames are left to right'),
+  'chart-demo': partial('shadcn.chart-bar-interactive', 'shadcn.chart-bar-interactive with its data set to April: no card border in the preview, the blue theme\'s colours are the Look\'s, and no hover tooltip (gap chart-hover-long)'),
   'marker-variants': have('shadcn.marker', 'default', 'three blocks: look default label="A default marker for inline notes."; look separator label="A separator marker"; look border label="A border marker for row boundaries."'),
   'marker-separator': have('shadcn.marker', 'separator', 'three blocks: label="Today", "Worked for 42s", "Conversation compacted"'),
   'marker-demo': partial('shadcn.marker', 'a Spinner marker and a shimmering "Thinking..." marker: the kit has no spinner or shimmer in a marker; lucide git-branch is not in the icon table'),

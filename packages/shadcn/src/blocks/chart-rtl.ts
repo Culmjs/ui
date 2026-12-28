@@ -10,7 +10,7 @@ export const chartRtlMeasure: NonNullable<Plugin['measure']> = {
     if (dir !== 'rtl') return []
     const hits: ReturnType<NonNullable<Plugin['measure']>['checks']> = []
     const walk = (n: Node): void => {
-      if (n.origin?.block.startsWith('shadcn.chart-') && mirrored(n)) hits.push({ rule: 'chart-rtl', nodes: [n.id], observed: 'right to left', expected: 'a left-to-right page', message: `${n.name ?? n.origin.block}: on a right-to-left page the labels and tooltips run against the drawing, so a value stands over the wrong label` })
+      if (n.origin && /^shadcn\.chart(-|$)/.test(n.origin.block) && n.name !== 'Chart: rtl' && mirrored(n)) hits.push({ rule: 'chart-rtl', nodes: [n.id], observed: 'right to left', expected: 'a left-to-right page', message: `${n.name ?? n.origin.block}: on a right-to-left page the labels and tooltips run against the drawing, so a value stands over the wrong label` })
       else n.children?.forEach(walk)
     }
     trees.forEach(walk)

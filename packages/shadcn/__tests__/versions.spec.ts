@@ -169,6 +169,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.chart-bar-horizontal': [1, '540659fc79fb'],
   'shadcn.chart-bar-mixed': [1, 'b018ecd6e0a5'],
   'shadcn.chart-bar-label-custom': [1, 'bfa4dd2b42c3'],
+  'shadcn.chart': [1, 'e14d31be61e8'],
   'shadcn.chart-area-axes': [1, '19192948cd5d'],
   'shadcn.chart-bar-interactive': [1, '0aae7a015181'],
   'shadcn.chart-line-interactive': [1, '3b0c7cc2c013'],

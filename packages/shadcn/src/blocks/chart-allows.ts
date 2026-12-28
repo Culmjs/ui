@@ -2,6 +2,8 @@
 import type { Plugin } from '@culmjs/core'
 import { labelTextIds } from './chart-interactive.ts'
 import { pieAllowParts } from './chart-pie-interactive.ts'
+import { pageAllows } from './chart-page.ts'
+import { chartPageBlock } from './chart-rows.ts'
 
 type Allow = NonNullable<Plugin['allow']>[number]
 
@@ -301,4 +303,4 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
 }
 
 export const chartAllows = (): Allow[] =>
-  Object.entries(PARTS).flatMap(([block, rules]) => Object.entries(rules).flatMap(([rule, parts]) => parts!.map((part): Allow => ({ rule: rule as Allow['rule'], block, part }))))
+  Object.entries({ ...PARTS, 'shadcn.chart': pageAllows(chartPageBlock().looks.map((l) => l.tree)) }).flatMap(([block, rules]) => Object.entries(rules).flatMap(([rule, parts]) => parts!.map((part): Allow => ({ rule: rule as Allow['rule'], block, part }))))

@@ -1286,6 +1286,8 @@ test('every chart block is pinned alone, and the heaviest of each type (the ones
     assert.ok(CHART_BYTES[`shadcn.${r.name}`] <= CHART_BYTES[heaviest], `${r.name} is heavier than ${heaviest}`)
   }
   assert.ok(Math.max(...Object.values(CHART_BYTES)) < CEILING)
+  // the chart page's block is not a row of its own (PAGE_ROWS): its default look, under the same ceiling
+  assert.ok(cssBytes(block('shadcn.chart', 'legend', 'c1')) < CEILING)
 })
 
 // The blocks that still fit on one page beside the heaviest chart of each type (the pair is under the 16,000 B ceiling); every other block of IDS does not. Pinned as a list, not as sizes.

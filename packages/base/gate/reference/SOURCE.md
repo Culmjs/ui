@@ -1344,6 +1344,27 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | contrast | shadcn.chart-bar-mixed | plott2 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-mixed | plott3 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-mixed | plott4 | allowed | 3.1:1 (dark) |
+| raw-colour | shadcn.chart | plotpb | allowed | the page's literal series colours |
+| raw-colour | shadcn.chart | plotwb | allowed | the page's literal series colours |
+| contrast | shadcn.chart | plott0 | allowed | 3.1:1 (dark, shadcn's own #666) |
+| contrast | shadcn.chart | plott1 | allowed | 3.1:1 (dark, shadcn's own #666) |
+| contrast | shadcn.chart | plott2 | allowed | 3.1:1 (dark, shadcn's own #666) |
+| contrast | shadcn.chart | plott3 | allowed | 3.1:1 (dark, shadcn's own #666) |
+| contrast | shadcn.chart | plott4 | allowed | 3.1:1 (dark, shadcn's own #666) |
+| contrast | shadcn.chart | plott5 | allowed | 3.1:1 (dark, shadcn's own #666) |
+| overlap | shadcn.chart | a1 | allowed | layers of a plot, or an arrow on its panel, on purpose |
+| overlap | shadcn.chart | a2 | allowed | layers of a plot, or an arrow on its panel, on purpose |
+| overlap | shadcn.chart | a4 | allowed | layers of a plot, or an arrow on its panel, on purpose |
+| overlap | shadcn.chart | legend | allowed | layers of a plot, or an arrow on its panel, on purpose |
+| overlap | shadcn.chart | plotgr | allowed | layers of a plot, or an arrow on its panel, on purpose |
+| overlap | shadcn.chart | plotlb | allowed | layers of a plot, or an arrow on its panel, on purpose |
+| overlap | shadcn.chart | plotov | allowed | layers of a plot, or an arrow on its panel, on purpose |
+| overlap | shadcn.chart | plotpl | allowed | layers of a plot, or an arrow on its panel, on purpose |
+| overlap | shadcn.chart | t1 | allowed | layers of a plot, or an arrow on its panel, on purpose |
+| overlap | shadcn.chart | t2 | allowed | layers of a plot, or an arrow on its panel, on purpose |
+| overlap | shadcn.chart | t4 | allowed | layers of a plot, or an arrow on its panel, on purpose |
+| overlap | shadcn.chart | w4 | allowed | layers of a plot, or an arrow on its panel, on purpose |
+| overflow | shadcn.chart | w1 | allowed | 35 px (the word outside its cell, as shadcn's) |
 | contrast | shadcn.chart-bar-multiple | plott0 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-multiple | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-bar-multiple | plott2 | allowed | 3.1:1 (dark) |
