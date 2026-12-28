@@ -13,8 +13,8 @@ export const NONE = () => false
 export const ALL = () => true
 /** For a cell where a page draws an outline on purpose (__browser__/focus-walk.ts, KEPT): taken off to compare what is under it. */
 export const KEPT_CSS = '*:focus-visible{outline:none!important}'
-/** KEPT_CSS for the kit's page of an invalid control in Nova and Rhea (gap invalid-focus-outline); Nova's switch draws its own line there, which stays. */
-export const invalidKept = (style: string, settings: [string, unknown][], block = '') => (style !== 'new-york' && !(style === 'nova' && block === 'shadcn.switch') && settings.some(([k, v]) => k === 'invalid' && v === true) ? KEPT_CSS : '')
+/** KEPT_CSS for the kit's page of an invalid control in Nova and Rhea (gap invalid-focus-outline). */
+export const invalidKept = (style: string, settings: [string, unknown][]) => (style !== 'new-york' && settings.some(([k, v]) => k === 'invalid' && v === true) ? KEPT_CSS : '')
 /** The caret removed, so a blink cannot decide a cell. */
 export const TEST_CSS = 'input,textarea{caret-color:transparent!important}'
 export const withCss = (html: string, css = TEST_CSS) => html.replace('</head>', `<style>${css}</style></head>`)

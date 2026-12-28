@@ -159,15 +159,15 @@ export function switchKit(style: StyleName): BlockDef {
     ? {
         // rhea: `data-unchecked:border-transparent` is written after `aria-invalid:border-destructive`, so in light the unchecked track keeps its clear edge and only the ring is destructive
         base: { color: c('destructive'), input: { border: style === 'rhea' ? v.borderOff : c('destructive') }, ...(v.noBorder ? { borderWidth: 1 } : {}), ...(v.invalidRing === 'rest' ? { shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] } : {}) },
-        // aria-invalid:border-destructive beats focus-visible:border-ring: the destructive border is already drawn, so the ring outline turns destructive (core refuses 'none', a transparent colour and a width of 0: a focus layer needs a mark), which draws one pixel inside the border, where shadcn draws none (Nova invalid focus, gap switch-focus-edge)
-        focus: { input: { border: style === 'rhea' ? v.borderOff : c('destructive') }, ...(v.noBorder ? { outline: { color: c('destructive'), width: 1, offset: -1 } } : v.invalidRing === 'rest' ? { outline: { color: c('ring') } } : {}), shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
+        // shadcn draws nothing new here (border-destructive beats focus-visible:border-ring, the ring is there at rest): the outline stays in the ring's colour so focus is seen (gap invalid-focus-outline). Nova's is 1 px inside the destructive border
+        focus: { input: { border: style === 'rhea' ? v.borderOff : c('destructive') }, ...(v.noBorder ? { outline: { color: c('ring'), width: 1, offset: -1 } } : v.invalidRing === 'rest' ? { outline: { color: c('ring') } } : {}), shadow: [ring(tintOf(20, 'light')), ...(v.xs ? [xs] : [])] },
         ...(v.invalidDark ? { dark: { input: { border: DESTRUCTIVE_50_DARK }, shadow: [ring(tintOf(40, 'dark'))] } } : {}),
       }
     : { base: { color: c('destructive') } }
   const sizeWrite = (w?: number, h?: number) => ({ ...(w ? { '$root.style.base.input.width': w } : {}), ...(h ? { '$root.style.base.input.height': h } : {}) })
   return {
     id: 'shadcn.switch',
-    version: 3,
+    version: 4,
     name: 'Switch',
     category: 'forms',
     guide: `An on/off setting that posts like a tick box: a 32 px track with a sliding thumb, as shadcn draws it. Settings: label, required, posts, disabled, checked (starts on), invalid and size (default, sm). ${TIER} ${TICK}`,
