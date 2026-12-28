@@ -234,3 +234,18 @@ test('each swatch is a look of its own, and a chosen day computes as the one dra
   const worn = await page.eval(`['20', '21', '22'].map((d) => { const e = document.querySelector('[data-day="2026-01-' + d + '"] button'); return [...document.querySelectorAll('[id$=".sw"] > *')].find((x) => x.className === e.parentElement.className && x.querySelector('button').className === e.className)?.id.split('.sw')[1] })`)
   assert.deepEqual(worn, ['fromx', 'midx', 'tox'])
 })
+
+test('forced colours drop the fills: a chosen day and a range still have an edge, and keyboard focus an outline', { timeout: 60_000 }, async () => {
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+  try {
+    await mount({ month: '2026-01', mode: 'range', selected: '2026-01-12/2026-01-14' }, { mode: 'range', month: '2026-01', selected: '2026-01-12/2026-01-14' })
+    const edge = (day: string) => page.eval<string>(`(() => { const s = getComputedStyle(document.querySelector('[data-day="${day}"] button')); return s.borderTopWidth + ' ' + (s.borderTopColor !== 'rgba(0, 0, 0, 0)') })()`)
+    for (const day of ['2026-01-12', '2026-01-13', '2026-01-14']) assert.equal(await edge(day), '1px true', day)
+    assert.equal(await edge('2026-01-20'), '0px true')
+    await press(at('2026-01-20'))
+    await RIGHT()
+    assert.notEqual(await page.eval(`getComputedStyle(document.activeElement).outlineStyle`), 'none')
+  } finally {
+    await page.send('Emulation.setEmulatedMedia', { features: [] })
+  }
+})

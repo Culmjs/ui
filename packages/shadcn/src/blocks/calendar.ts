@@ -109,15 +109,19 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     const button = square(btnId, 'Day', words, {}, {}, kind === 'gone' || kind === 'booked' ? { disabled: true } : {})
     // the custom-days price: text-xs gives it a 16px line under the number, so number, 4px, price
     const room = price && kind !== 'outside' && kind !== 'off' && kind !== 'gone' ? { padding: [0, 0, 20, 0] as [number, number, number, number] } : undefined
+    // forced colours drop the fill and repaint a clear border: a chosen day keeps a mark there, and nothing else changes
+    const filled = !!look.btn.bg && look.btn.bg !== CLEAR
     button.style = {
       ...button.style,
-      base: { ...button.style!.base, border: { width: 0, color: CLEAR }, weight: 400, lineHeight: 1, ...look.btn, ...room },
+      base: { ...button.style!.base, border: { width: filled ? 1 : 0, color: CLEAR }, weight: 400, lineHeight: 1, ...look.btn, ...room },
       // a day that cannot be chosen (off, booked, not drawn) has no hover: the ghost button's own layers go
       hover: look.hover,
       darkHover: look.darkHover,
       focus: { outline: 'none', shadow: [ring] },
     }
     delete button.style.disabled
+    // the edge is not to inset the fill (Nova's ghost button clips its fill to the padding box)
+    if (filled) delete button.style.base!.bgClip
     if (!look.hover) delete button.style.hover
     if (!look.darkHover) delete button.style.darkHover
     const inner: Node[] = [button]
