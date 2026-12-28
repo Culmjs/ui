@@ -881,6 +881,70 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.sidebar-01 | sicon | allowed | with the search input it sits on: 16 x 16 px |
 | overlap | shadcn.sidebar-02 | sicon | allowed | with the search input it sits on: 16 x 16 px |
 | overlap | shadcn.sidebar-05 | sicon | allowed | with the search input it sits on: 16 x 16 px |
+| overlap | shadcn.sidebar-01 | verb | allowed | the clear button over the whole two-line row |
+| overlap | shadcn.sidebar-01 | verbx | allowed | under the clear button of its two-line row: the 32 x 32 px box |
+| overlap | shadcn.sidebar-01 | vercv | allowed | under the clear button of its two-line row: the chevrons, 16 x 16 px |
+| overlap | shadcn.sidebar-01 | verlg | allowed | under the clear button of its two-line row: the icon, 16 x 16 px (also over its box) |
+| overlap | shadcn.sidebar-01 | vert1 | allowed | under the clear button of its two-line row: the first line, 14 px high |
+| overlap | shadcn.sidebar-01 | vert2 | allowed | under the clear button of its two-line row: the second line, 14 px high |
+| overlap | shadcn.sidebar-02 | verb | allowed | the clear button over the whole two-line row |
+| overlap | shadcn.sidebar-02 | verbx | allowed | under the clear button of its two-line row: the 32 x 32 px box |
+| overlap | shadcn.sidebar-02 | vercv | allowed | under the clear button of its two-line row: the chevrons, 16 x 16 px |
+| overlap | shadcn.sidebar-02 | verlg | allowed | under the clear button of its two-line row: the icon, 16 x 16 px (also over its box) |
+| overlap | shadcn.sidebar-02 | vert1 | allowed | under the clear button of its two-line row: the first line, 14 px high |
+| overlap | shadcn.sidebar-02 | vert2 | allowed | under the clear button of its two-line row: the second line, 14 px high |
+| overlap | shadcn.sidebar-07 | teamb | allowed | the clear button over the whole two-line row |
+| overlap | shadcn.sidebar-07 | teambx | allowed | under the clear button of its two-line row: the 32 x 32 px box |
+| overlap | shadcn.sidebar-07 | teamcv | allowed | under the clear button of its two-line row: the chevrons, 16 x 16 px |
+| overlap | shadcn.sidebar-07 | teamlg | allowed | under the clear button of its two-line row: the icon, 16 x 16 px (also over its box) |
+| overlap | shadcn.sidebar-07 | teamt1 | allowed | under the clear button of its two-line row: the first line, 14 px high |
+| overlap | shadcn.sidebar-07 | teamt2 | allowed | under the clear button of its two-line row: the second line, 14 px high |
+| overlap | shadcn.sidebar-03 | docb | allowed | the clear button over the whole two-line row |
+| overlap | shadcn.sidebar-03 | docbx | allowed | under the clear button of its two-line row: the 32 x 32 px box |
+| overlap | shadcn.sidebar-03 | doclg | allowed | under the clear button of its two-line row: the icon, 16 x 16 px (also over its box) |
+| overlap | shadcn.sidebar-03 | doct1 | allowed | under the clear button of its two-line row: the first line, 14 px high |
+| overlap | shadcn.sidebar-03 | doct2 | allowed | under the clear button of its two-line row: the second line, 14 px high |
+| overlap | shadcn.sidebar-04 | docb | allowed | the clear button over the whole two-line row |
+| overlap | shadcn.sidebar-04 | docbx | allowed | under the clear button of its two-line row: the 32 x 32 px box |
+| overlap | shadcn.sidebar-04 | doclg | allowed | under the clear button of its two-line row: the icon, 16 x 16 px (also over its box) |
+| overlap | shadcn.sidebar-04 | doct1 | allowed | under the clear button of its two-line row: the first line, 14 px high |
+| overlap | shadcn.sidebar-04 | doct2 | allowed | under the clear button of its two-line row: the second line, 14 px high |
+| overlap | shadcn.sidebar-05 | docb | allowed | the clear button over the whole two-line row |
+| overlap | shadcn.sidebar-05 | docbx | allowed | under the clear button of its two-line row: the 32 x 32 px box |
+| overlap | shadcn.sidebar-05 | doclg | allowed | under the clear button of its two-line row: the icon, 16 x 16 px (also over its box) |
+| overlap | shadcn.sidebar-05 | doct1 | allowed | under the clear button of its two-line row: the first line, 14 px high |
+| overlap | shadcn.sidebar-05 | doct2 | allowed | under the clear button of its two-line row: the second line, 14 px high |
+| overlap | shadcn.sidebar-06 | docb | allowed | the clear button over the whole two-line row |
+| overlap | shadcn.sidebar-06 | docbx | allowed | under the clear button of its two-line row: the 32 x 32 px box |
+| overlap | shadcn.sidebar-06 | doclg | allowed | under the clear button of its two-line row: the icon, 16 x 16 px (also over its box) |
+| overlap | shadcn.sidebar-06 | doct1 | allowed | under the clear button of its two-line row: the first line, 14 px high |
+| overlap | shadcn.sidebar-06 | doct2 | allowed | under the clear button of its two-line row: the second line, 14 px high |
+| overlap | shadcn.sidebar-08 | docb | allowed | the clear button over the whole two-line row |
+| overlap | shadcn.sidebar-08 | docbx | allowed | under the clear button of its two-line row: the 32 x 32 px box |
+| overlap | shadcn.sidebar-08 | doclg | allowed | under the clear button of its two-line row: the icon, 16 x 16 px (also over its box) |
+| overlap | shadcn.sidebar-08 | doct1 | allowed | under the clear button of its two-line row: the first line, 14 px high |
+| overlap | shadcn.sidebar-08 | doct2 | allowed | under the clear button of its two-line row: the second line, 14 px high |
+| overlap | shadcn.sidebar-16 | docb | allowed | the clear button over the whole two-line row |
+| overlap | shadcn.sidebar-16 | docbx | allowed | under the clear button of its two-line row: the 32 x 32 px box |
+| overlap | shadcn.sidebar-16 | doclg | allowed | under the clear button of its two-line row: the icon, 16 x 16 px (also over its box) |
+| overlap | shadcn.sidebar-16 | doct1 | allowed | under the clear button of its two-line row: the first line, 14 px high |
+| overlap | shadcn.sidebar-16 | doct2 | allowed | under the clear button of its two-line row: the second line, 14 px high |
+| overlap | shadcn.sidebar-07 | userb | allowed | the clear button over the whole two-line row |
+| overlap | shadcn.sidebar-07 | userbx | allowed | under the clear button of its two-line row: the 32 x 32 px box |
+| overlap | shadcn.sidebar-07 | usercv | allowed | under the clear button of its two-line row: the chevrons, 16 x 16 px |
+| overlap | shadcn.sidebar-07 | usert1 | allowed | under the clear button of its two-line row: the first line, 14 px high |
+| overlap | shadcn.sidebar-07 | usert2 | allowed | under the clear button of its two-line row: the second line, 14 px high |
+| overlap | shadcn.sidebar-08 | userb | allowed | the clear button over the whole two-line row |
+| overlap | shadcn.sidebar-08 | userbx | allowed | under the clear button of its two-line row: the 32 x 32 px box |
+| overlap | shadcn.sidebar-08 | usercv | allowed | under the clear button of its two-line row: the chevrons, 16 x 16 px |
+| overlap | shadcn.sidebar-08 | usert1 | allowed | under the clear button of its two-line row: the first line, 14 px high |
+| overlap | shadcn.sidebar-08 | usert2 | allowed | under the clear button of its two-line row: the second line, 14 px high |
+| overlap | shadcn.sidebar-16 | userb | allowed | the clear button over the whole two-line row |
+| overlap | shadcn.sidebar-16 | userbx | allowed | under the clear button of its two-line row: the 32 x 32 px box |
+| overlap | shadcn.sidebar-16 | usercv | allowed | under the clear button of its two-line row: the chevrons, 16 x 16 px |
+| overlap | shadcn.sidebar-16 | usert1 | allowed | under the clear button of its two-line row: the first line, 14 px high |
+| overlap | shadcn.sidebar-16 | usert2 | allowed | under the clear button of its two-line row: the second line, 14 px high |
+| overflow | shadcn.sidebar-09 | unreads | allowed | 3 px of clear padding past its row, room for the focus ring |
 | overlap | shadcn.questionnaire | c13o | allowed | the checked layer over the choice's indicator: 16 x 16 px |
 | stretched-button | shadcn.questionnaire | c11b | allowed | 510 px wide |
 | stretched-button | shadcn.questionnaire | c12b | allowed | 510 px wide |

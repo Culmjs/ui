@@ -329,6 +329,13 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // the sidebar's rail is a 16 px strip centred on the sidebar's edge (`-right-4 -translate-x-1/2`), so 8 px of it is past the sidebar, as shadcn's is; sidebar-01's search icon sits over the input's left padding (`absolute left-2`)
       ...['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-04', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-14'].flatMap((b) => allowParts('overflow', b, 'rail')),
       ...['shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-05'].flatMap((b) => allowParts('overlap', b, 'search', 'sicon')),
+      // the two-line rows: a clear button lies over the box, the icon and both lines on purpose (an open one drops under them to show its fill, which core's `behind` cannot do)
+      ...['01', '02'].flatMap((n) => allowParts('overlap', `shadcn.sidebar-${n}`, 'verb', 'verbx', 'vercv', 'verlg', 'vert1', 'vert2')),
+      ...allowParts('overlap', 'shadcn.sidebar-07', 'teamb', 'teambx', 'teamcv', 'teamlg', 'teamt1', 'teamt2'),
+      ...['03', '04', '05', '06', '08', '16'].flatMap((n) => allowParts('overlap', `shadcn.sidebar-${n}`, 'docb', 'docbx', 'doclg', 'doct1', 'doct2')),
+      ...['07', '08', '16'].flatMap((n) => allowParts('overlap', `shadcn.sidebar-${n}`, 'userb', 'userbx', 'usercv', 'usert1', 'usert2')),
+      // the switch's clipped box is 3 px wider all round, clear, so that its focus ring is whole
+      ...allowParts('overflow', 'shadcn.sidebar-09', 'unreads'),
       // the phone's trigger of the sheet is shadcn's size-7 (28 px); the desktop trigger is not drawn on a phone
       ...['shadcn.sidebar', 'shadcn.sidebar-01', 'shadcn.sidebar-02', 'shadcn.sidebar-03', 'shadcn.sidebar-04', 'shadcn.sidebar-05', 'shadcn.sidebar-06', 'shadcn.sidebar-07', 'shadcn.sidebar-08', 'shadcn.sidebar-14'].flatMap((b) => allowParts('tap-target', b, 'mtrig')),
       // the look `sidebar-none` stays on a phone (shadcn's `collapsible="none"`): its rows are 32 px high, shadcn's own size
