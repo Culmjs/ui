@@ -1,0 +1,200 @@
+// The calendar module (src/islands/calendar.ts) on the drawn month, with a real mouse and keyboard.
+import test, { after, before } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { buildSync } from 'esbuild'
+import { compilePage, createRegistry, emptySite } from '@culmjs/core'
+import type { Node, Plugin } from '@culmjs/core'
+import { openPage, type Page } from '@culmjs/ui-base'
+import ui from '../src/index.ts'
+import { calendarFrame, calendarPicture, type CalendarPicture } from '../src/blocks/calendar.ts'
+
+const MODULE = buildSync({ entryPoints: [fileURLToPath(new URL('../src/islands/calendar.ts', import.meta.url))], bundle: true, minify: true, format: 'iife', globalName: 'M', write: false }).outputFiles[0].text
+// a stand-in for the kit's island: a kept island is what gives the drawn nodes their ids
+const stub: Plugin = { name: 't', version: 1, api: [2], runs: ['load', 'edit', 'build'], trust: 'in-page', islands: [{ name: 't-cal', module: 'export default () => {}', budget: 100, size: { h: 1 }, load: 'now', keep: true }] }
+const registry = createRegistry()
+registry.use(ui)
+registry.use(stub)
+
+function html(o: CalendarPicture): string {
+  const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  const island: Node = { id: 'isl', kind: 'island', name: 'Calendar', slot: {}, props: { island: 't-cal' }, children: [calendarFrame('nova', 'border', [calendarPicture('nova', o)])] }
+  site.pages[0].root.children = [island]
+  const r = compilePage(site, 'home', { registry })
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  return r.html.replace(/<script[\s\S]*?<\/script>/g, '')
+}
+
+let dir: string
+let page: Page
+let n = 0
+before(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'culm-cal-'))
+  page = await openPage('about:blank', 1280, 900)
+})
+after(async () => {
+  await page?.close()
+  await rm(dir, { recursive: true, force: true })
+})
+
+async function mount(o: CalendarPicture, settings: Record<string, unknown>) {
+  const file = join(dir, `${++n}.html`)
+  await writeFile(file, html(o))
+  await page.send('Page.navigate', { url: pathToFileURL(file).href })
+  for (let i = 0; i < 100 && !(await page.eval<boolean>(`location.href.endsWith('/${n}.html') && document.readyState === 'complete'`).catch(() => false)); i++) await new Promise((r) => setTimeout(r, 50))
+  await page.eval(`(() => { ${MODULE}
+    for (const e of document.querySelectorAll('[id^="w-"]')) e.id = 'w-t.' + e.id.slice(2)
+    const el = document.querySelector('[data-i]')
+    const form = document.createElement('form'); el.before(form); form.append(el)
+    window.off = M.default(el, ${JSON.stringify(settings)})
+    return true })()`)
+}
+const at = (day: string) => `[data-day="${day}"]:has(button:not([disabled])) button`
+const press = async (selector: string) => {
+  const r = await page.eval<{ x: number; y: number }>(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(selector)})].at(-1); e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
+  await page.click(r.x, r.y)
+}
+const key = async (name: string, code: number, shift = false) => {
+  for (const type of ['rawKeyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: name, code: name, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0 })
+}
+const LEFT = () => key('ArrowLeft', 37)
+const RIGHT = () => key('ArrowRight', 39)
+const UP = () => key('ArrowUp', 38)
+const DOWN = () => key('ArrowDown', 40)
+const state = () =>
+  page.eval<{ title: string; chosen: string[]; value: string; focus: string | undefined; stops: number; weeks: number }>(`(() => ({
+    title: [...document.querySelectorAll('table')].map((t) => t.getAttribute('aria-label')).join(' | '),
+    chosen: [...document.querySelectorAll('td[aria-selected="true"]')].filter((c) => !c.querySelector('button').disabled).map((c) => c.dataset.day),
+    value: document.querySelector('input[type=hidden]')?.value ?? '',
+    focus: document.activeElement.closest('td')?.dataset.day,
+    stops: document.querySelectorAll('td[data-day] button[tabindex="0"]').length,
+    weeks: [...document.querySelectorAll('tr')].filter((r) => r.querySelector('td[data-day]') && getComputedStyle(r.querySelector('td[data-day]')).display !== 'none').length,
+  }))()`)
+const bg = (day: string) => page.eval<string>(`getComputedStyle(document.querySelector('[data-day="${day}"] button')).backgroundColor`)
+
+test('one day: a press chooses it, moves the fill, posts it, and a second press takes it back; the arrows move by day, week and month', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01', selected: '2026-01-12' }, { mode: 'single', selected: '2026-01-12', name: 'date' })
+  let s = await state()
+  assert.equal(s.title, 'January 2026')
+  assert.deepEqual([s.chosen, s.value, s.stops, s.weeks], [['2026-01-12'], '2026-01-12', 1, 5])
+  const [fill, clear] = [await bg('2026-01-12'), await bg('2026-01-14')]
+  assert.notEqual(fill, clear)
+  await press(at('2026-01-14'))
+  s = await state()
+  assert.deepEqual([s.chosen, s.value, s.focus], [['2026-01-14'], '2026-01-14', '2026-01-14'])
+  await page.hover(0, 0)
+  await new Promise((r) => setTimeout(r, 400)) // transition-all of the button
+  assert.equal(await bg('2026-01-12'), clear)
+  await press(at('2026-01-14'))
+  assert.equal((await state()).value, '')
+
+  await RIGHT()
+  assert.equal((await state()).focus, '2026-01-15')
+  await DOWN()
+  assert.equal((await state()).focus, '2026-01-22')
+  await UP()
+  await LEFT()
+  assert.equal((await state()).focus, '2026-01-14')
+  await key('Home', 36)
+  assert.equal((await state()).focus, '2026-01-11')
+  await key('End', 35)
+  assert.equal((await state()).focus, '2026-01-17')
+  await key('PageDown', 34)
+  s = await state()
+  assert.deepEqual([s.title, s.focus], ['February 2026', '2026-02-17'])
+  await key('PageUp', 33, true)
+  assert.equal((await state()).focus, '2025-02-17')
+  await key('Enter', 13)
+  await page.send('Input.dispatchKeyEvent', { type: 'char', text: '\r' })
+  // the month turns when the focus leaves it
+  await key('PageDown', 34, true)
+  await key('Home', 36)
+  for (let i = 0; i < 3; i++) await UP()
+  s = await state()
+  assert.equal(s.title, 'January 2026')
+  assert.equal(s.stops, 1)
+})
+
+test('previous and next turn the month; an outside day turns to it; a reset puts the first day back', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01' }, { mode: 'single', selected: '2026-01-12', name: 'date' })
+  await press('[id$=".m0next"]')
+  assert.deepEqual([(await state()).title, (await state()).weeks], ['February 2026', 4])
+  await press('[id$=".m0next"]')
+  await press('[id$=".m0next"]')
+  await press('[id$=".m0next"]')
+  await press('[id$=".m0prev"]')
+  assert.equal((await state()).title, 'April 2026')
+  await press(at('2026-05-01'))
+  let s = await state()
+  assert.deepEqual([s.title, s.value], ['May 2026', '2026-05-01'])
+  await page.eval('document.querySelector("form").reset()')
+  s = await state()
+  assert.equal(s.value, '2026-01-12')
+})
+
+test('a range: two presses, two months, a press inside moves the end, booked days are passed over', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01', months: 2, mode: 'range' }, { mode: 'range', month: '2026-01', booked: '2026-01-08,2026-01-09', name: 'stay' })
+  await press(at('2026-01-27'))
+  await press(at('2026-02-03'))
+  let s = await state()
+  assert.equal(s.value, '2026-01-27/2026-02-03')
+  assert.equal(s.chosen.length, 8)
+  assert.equal(s.title, 'January 2026 | February 2026')
+  await press(at('2026-01-30'))
+  assert.equal((await state()).value, '2026-01-27/2026-01-30')
+  await press('[data-day="2026-01-08"] button')
+  assert.equal((await state()).value, '2026-01-27/2026-01-30')
+  await press(at('2026-01-07'))
+  assert.equal((await state()).value, '2026-01-07/2026-01-30')
+  await RIGHT()
+  assert.equal((await state()).focus, '2026-01-10')
+})
+
+test('multiple days add and come off', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01', mode: 'multiple' }, { mode: 'multiple', month: '2026-01', name: 'days' })
+  await press(at('2026-01-20'))
+  await press(at('2026-01-05'))
+  assert.equal((await state()).value, '2026-01-05,2026-01-20')
+  await press(at('2026-01-20'))
+  assert.equal((await state()).value, '2026-01-05')
+})
+
+test('dropdowns: the selects turn month and year, and the year they end at stops the next button', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01', caption: 'dropdown' }, { month: '2026-01' })
+  const set = (i: number, v: number) => page.eval(`(() => { const s = document.querySelectorAll('select')[${i}]; s.value = '${v}'; s.dispatchEvent(new Event('change', { bubbles: true })); return true })()`)
+  await set(0, 3)
+  await set(1, 2000)
+  assert.equal((await state()).title, 'March 2000')
+  assert.equal(await page.eval(`document.querySelector('[id$=".m0mmt"]').textContent + ' ' + document.querySelector('[id$=".m0yyt"]').textContent`), 'Mar 2000')
+  const year = new Date().getFullYear()
+  await set(1, year)
+  await set(0, 12)
+  assert.equal(await page.eval(`document.querySelector('[id$=".m0next"]').getAttribute('aria-disabled')`), 'true')
+  await press('[id$=".m0next"]')
+  assert.equal((await state()).title, `December ${year}`)
+})
+
+test('right to left: the left arrow is the next day', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01', locale: 'ar-SA', rtl: true }, { locale: 'ar-SA', rtl: 'true', month: '2026-01' })
+  await press(at('2026-01-14'))
+  await LEFT()
+  assert.equal((await state()).focus, '2026-01-15')
+  assert.equal(await page.eval(`document.querySelector('[dir=rtl]') !== null`), true)
+})
+
+test('the Persian calendar: its own months, from Saturday', { timeout: 60_000 }, async () => {
+  await mount({ month: '2025-06', calendar: 'persian', selected: '2025-06-12' }, { calendar: 'persian', selected: '2025-06-12' })
+  assert.equal((await state()).title, 'خرداد ۱۴۰۴')
+  await press('[id$=".m0next"]')
+  assert.equal((await state()).title, 'تیر ۱۴۰۴')
+})
+
+test('the module takes its listeners back', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01' }, { month: '2026-01' })
+  await page.eval('window.off(); true')
+  await press('[id$=".m0next"]')
+  assert.equal((await state()).title, 'January 2026')
+})

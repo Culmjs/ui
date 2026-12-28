@@ -1,0 +1,222 @@
+// The behaviour of the calendar the blocks draw (blocks/calendar.ts): it finds the drawn nodes by id and writes their words, classes and `display`. The keyboard is react-day-picker's.
+import { add, addMonths, dayKind, format, grid, heads, iso, label, mark, monthName, monthStart, parseIso, parsePicked, pick, pickedText, same, shiftMonths, startOfWeek, title, weekNumber, yearName, type Cal, type Mode, type Picked } from './dates.ts'
+
+export type CalendarApi = { picked(): Picked; show(p: Picked): void; focus(): void; off(): void }
+
+export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?: (p: Picked, byUser: boolean) => void): CalendarApi {
+  const $ = <T extends HTMLElement = HTMLElement>(part: string) => el.querySelector<T>(`[id$=".${part}"]`)!
+  const calendar = String(s.calendar || 'gregory')
+  const locale = String(s.locale || (calendar === 'persian' ? 'fa-IR' : 'en-US'))
+  const c: Cal = { calendar, locale, weekStart: s.weekStart === undefined || s.weekStart === '' ? (calendar === 'persian' ? 6 : 0) : Number(s.weekStart) }
+  const mode = (s.mode || 'single') as Mode
+  const rtl = !!s.rtl
+  if (rtl) el.dir = 'rtl'
+  let count = 0
+  while ($(`m${count}t`)) count++
+  const dropdown = !!$('m0mm')
+  const booked = new Set(String(s.booked || '').split(','))
+  const thisYear = new Date().getFullYear()
+  // with dropdowns react-day-picker runs from a hundred years back to the end of this year, and draws no day outside that
+  const min = parseIso(s.min) ?? (dropdown ? parseIso(`${thisYear - 100}-01-01`) : undefined)
+  const max = parseIso(s.max) ?? (dropdown ? parseIso(`${thisYear}-12-31`) : undefined)
+  const out = (d: Date) => (!!min && iso(d) < iso(min)) || (!!max && iso(d) > iso(max))
+  const disabled = (d: Date) => out(d) || booked.has(iso(d))
+
+  const first = parsePicked(mode, s.selected)
+  let chosen = first
+  const chosenDay = () => (mode === 'range' ? chosen.from : chosen.dates[0])
+  // no month set: the month of the chosen day, else this month
+  let month = monthStart(parseIso(s.month) ? add(parseIso(s.month)!, 14) : (chosenDay() ?? new Date()), c)
+  let active: Date | undefined
+
+  const visible = (d: Date) => Array.from({ length: count }, (_, i) => addMonths(month, i, c)).some((m) => same(m, monthStart(d, c)))
+  /** The one day in the Tab order. */
+  const stop = () => {
+    for (const d of [active, chosenDay(), new Date()]) if (d && visible(d) && !disabled(d)) return d
+    let d = month
+    while (disabled(d) && same(monthStart(add(d, 1), c), month)) d = add(d, 1)
+    return d
+  }
+
+  // the dropdowns are the browser's own selects, clear over the drawn words, as shadcn has them
+  const selects: HTMLSelectElement[] = []
+  if (dropdown)
+    for (let i = 0; i < count; i++)
+      for (const [part, name] of [['mm', 'Choose the Month'], ['yy', 'Choose the Year']]) {
+        const pill = $(`m${i}${part}`)
+        const select = document.createElement('select')
+        select.setAttribute('aria-label', name)
+        select.style.cssText = 'position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;background:var(--s-c-shadcn-popover);color:var(--s-c-shadcn-popover-foreground)'
+        select.onchange = () => {
+          month = addMonths(month, part === 'mm' ? +select.value - monthNumber(addMonths(month, i, c)) : (+select.value - yearNumber(addMonths(month, i, c))) * 12, c)
+          render()
+        }
+        select.onfocus = () => select.matches(':focus-visible') && (pill.style.boxShadow = '0 0 0 3px color-mix(in oklab, var(--s-c-shadcn-ring) 50%, transparent)')
+        select.onblur = () => (pill.style.boxShadow = '')
+        pill.append(select)
+        selects.push(select)
+      }
+  const number = (d: Date, part: 'month' | 'year') => parseInt(format(d, 'en-US-u-nu-latn', calendar, { [part]: 'numeric' }), 10)
+  const monthNumber = (d: Date) => number(d, 'month')
+  const yearNumber = (d: Date) => number(d, 'year')
+  const options = (select: HTMLSelectElement, all: [number, string][], value: number) => {
+    select.replaceChildren(...all.map(([v, t]) => new Option(t, String(v), false, v === value)))
+  }
+
+  const hidden: HTMLInputElement | undefined = s.name ? Object.assign(document.createElement('input'), { type: 'hidden', name: String(s.name) }) : undefined
+  if (hidden) el.append(hidden)
+
+  function render() {
+    const tab = stop()
+    const today = new Date()
+    const names = heads(c)
+    for (let i = 0; i < count; i++) {
+      const start = addMonths(month, i, c)
+      const { weeks, used } = grid(start, c)
+      const text = title(start, c)
+      const table = $(`m${i}t`)
+      table.setAttribute('role', 'grid')
+      table.setAttribute('aria-label', text)
+      table.setAttribute('aria-multiselectable', String(mode !== 'single'))
+      const cap = $(`m${i}cap`)
+      cap.setAttribute('aria-live', 'polite')
+      if (dropdown) {
+        $(`m${i}mmt`).textContent = monthName(start, c, s.longMonth ? 'long' : 'short')
+        $(`m${i}yyt`).textContent = yearName(start, c)
+        const jan = addMonths(start, 1 - monthNumber(start), c)
+        options(selects[i * 2], Array.from({ length: 12 }, (_, m) => [m + 1, monthName(addMonths(jan, m, c), c, s.longMonth ? 'long' : 'short')]), monthNumber(start))
+        const [a, b] = [yearNumber(min!), yearNumber(max!)]
+        options(selects[i * 2 + 1], Array.from({ length: b - a + 1 }, (_, y) => [a + y, String(a + y)]), yearNumber(start))
+      } else $(`m${i}capt`).textContent = text
+      names.forEach((h, k) => {
+        $(`m${i}h${k}t`).textContent = h.short
+        $(`m${i}h${k}`).setAttribute('aria-label', h.long)
+      })
+      weeks.forEach((week, w) => {
+        const show = w < used || !!s.fixedWeeks
+        const n = $(`m${i}w${w}n`)
+        if (n) {
+          n.style.display = show ? 'table-cell' : 'none'
+          $(`m${i}w${w}nt`).textContent = String(weekNumber(week[0], c))
+        }
+        week.forEach((d, k) => {
+          const id = `m${i}w${w}`
+          const cell = $(`${id}c${k}`)
+          const box = $(`${id}x${k}`)
+          const button = $<HTMLButtonElement>(`${id}d${k}`)
+          const outside = !same(monthStart(d, c), start)
+          const kind = dayKind(mark(d, mode, chosen), { column: k, today: same(d, today), outside, off: out(d), booked: booked.has(iso(d)), gone: outside && (count > 1 || out(d)) })
+          cell.style.display = show ? 'table-cell' : 'none'
+          box.className = $(`sw${kind}x`).className
+          button.className = $(`sw${kind}d`).className
+          button.textContent = label(d, c)
+          const price = $(`${id}p${k}`)
+          if (price) {
+            price.textContent = outside || out(d) ? '' : String(d.getDay() % 6 === 0 ? (s.weekendPrice ?? '$120') : (s.price ?? '$100'))
+            price.style.color = kind === 'on' || kind === 'ontoday' || kind === 'from' || kind === 'to' ? 'var(--s-c-shadcn-primary-foreground)' : ''
+          }
+          button.disabled = disabled(d) || kind === 'gone'
+          button.tabIndex = same(d, tab) && !outside ? 0 : -1
+          button.setAttribute('aria-label', (same(d, today) ? 'Today, ' : '') + format(d, locale, calendar, { dateStyle: 'full' }) + (kind === 'on' || kind === 'ontoday' || kind === 'from' || kind === 'to' || kind.startsWith('mid') ? ', selected' : ''))
+          cell.setAttribute('aria-selected', String(mark(d, mode, chosen) !== 'plain'))
+          cell.dataset.day = iso(d)
+        })
+      })
+    }
+    const nav = (part: string, off: boolean) => {
+      const b = $<HTMLButtonElement>(part)
+      // aria-disabled, not disabled: the button keeps the focus it was pressed with
+      b.setAttribute('aria-disabled', String(off))
+      b.style.opacity = off ? '0.5' : ''
+    }
+    nav('m0prev', !!min && iso(add(month, -1)) < iso(min))
+    nav(`m${count - 1}next`, !!max && iso(addMonths(month, count, c)) > iso(max))
+    if (hidden) hidden.value = pickedText(mode, chosen)
+  }
+
+  function choose(p: Picked, byUser: boolean) {
+    chosen = p
+    render()
+    onChange?.(p, byUser)
+  }
+
+  /** Bring `d` into view and put the focus on it. */
+  function go(d: Date) {
+    active = d
+    if (!visible(d)) month = d < month ? monthStart(d, c) : addMonths(monthStart(d, c), 1 - count, c)
+    render()
+    el.querySelector<HTMLElement>(`[data-day="${iso(d)}"] button[tabindex="0"]`)?.focus()
+  }
+
+  const onClick = (e: Event) => {
+    const t = e.target as HTMLElement
+    const nav = t.closest<HTMLElement>('[id$="prev"],[id$="next"]')
+    if (nav) {
+      if (nav.getAttribute('aria-disabled') !== 'true') {
+        month = addMonths(month, nav.id.endsWith('prev') ? -1 : 1, c)
+        render()
+      }
+      return
+    }
+    const preset = /\.pre(\d+)$/.exec(t.closest('[id]')?.id ?? '')
+    if (preset) {
+      const d = add(new Date(), Number(String(s.presets ?? '0,1,3,7,14').split(',')[+preset[1]]))
+      month = monthStart(d, c)
+      return choose(mode === 'range' ? { dates: [], from: d, to: d } : { dates: [d] }, true)
+    }
+    // the cell, not the button: the price over a button is pressed too
+    const d = parseIso(t.closest<HTMLElement>('td[data-day]')?.dataset.day)
+    if (!d || disabled(d)) return
+    active = d
+    if (!visible(d)) month = monthStart(d, c)
+    choose(pick(mode, chosen, d), true)
+    el.querySelector<HTMLElement>(`[data-day="${iso(d)}"] button[tabindex="0"]`)?.focus()
+  }
+
+  const onKey = (e: KeyboardEvent) => {
+    const d = parseIso((e.target as HTMLElement).closest<HTMLElement>('td[data-day]')?.dataset.day)
+    if (!d || e.altKey || e.ctrlKey || e.metaKey) return
+    const flip = rtl ? -1 : 1
+    const steps: Record<string, () => Date> = {
+      ArrowLeft: () => add(d, -flip),
+      ArrowRight: () => add(d, flip),
+      ArrowUp: () => add(d, -7),
+      ArrowDown: () => add(d, 7),
+      Home: () => startOfWeek(d, c),
+      End: () => add(startOfWeek(d, c), 6),
+      PageUp: () => shiftMonths(d, e.shiftKey ? -12 : -1, c),
+      PageDown: () => shiftMonths(d, e.shiftKey ? 12 : 1, c),
+    }
+    if (!(e.key in steps)) return
+    e.preventDefault()
+    let next = steps[e.key]()
+    // a day that cannot be chosen is passed over, the way the key was going
+    const way = next < d ? -1 : 1
+    for (let i = 0; i < 366 && disabled(next) && !out(next); i++) next = add(next, way)
+    if (!disabled(next)) go(next)
+  }
+
+  const onReset = (e: Event) => {
+    if (hidden && e.target === hidden.form) choose(first, false)
+  }
+
+  el.addEventListener('click', onClick)
+  el.addEventListener('keydown', onKey)
+  document.addEventListener('reset', onReset)
+  render()
+  return {
+    picked: () => chosen,
+    show(p) {
+      chosen = p
+      const d = chosenDay()
+      if (d) month = monthStart(d, c)
+      render()
+    },
+    focus: () => go(stop()),
+    off() {
+      el.removeEventListener('click', onClick)
+      el.removeEventListener('keydown', onKey)
+      document.removeEventListener('reset', onReset)
+    },
+  }
+}
