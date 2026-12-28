@@ -4,6 +4,7 @@ import { DESTRUCTIVE_50_DARK } from '../styles/text-control.ts'
 import { selectValues } from '../styles/select.ts'
 import type { StyleName } from '../styles/index.ts'
 import { px, text } from './chart-parts.ts'
+import { mirrored } from './mirror.ts'
 import { menuItemParts } from './menu-item.ts'
 import { checkIcon, optionRow } from './select-parts.ts'
 import { anchoredPlace, shadowOf, type Decl } from './popup.ts'
@@ -15,7 +16,7 @@ import { chooseOf, paths } from './style.ts'
 
 export type Item = { value: string; label: string; disabled?: boolean }
 export type Group = { label?: string; items: Item[] }
-type Spec = { groups: Group[]; placeholder: string; width: number; value?: string; /** base and rhea's demos list the placeholder as an item of value none */ nullItem?: boolean; error?: string }
+type Spec = { groups: Group[]; placeholder: string; width: number; value?: string; /** base and rhea's demos list the placeholder as an item of value none */ nullItem?: boolean; error?: string; /** drawn mirrored */ rtl?: boolean }
 
 /** A state holds 16 values and a node 16 `when` layers: above this the list only opens under the trigger. */
 export const ALIGN_MAX = 16
@@ -144,7 +145,7 @@ function tree(style: StyleName, spec: Spec): Node {
     children: list,
   }
   const pop: Node = { id: 'list', kind: 'column', name: 'Content', slot: {}, props: { layer: 'popover-auto', keys: 'arrows' }, style: { base: { padding: 0, overflow: 'visible' } }, children: [panel] }
-  return place(style, {
+  const root = {
     id: 'root',
     kind: 'column',
     name: 'Select',
@@ -157,8 +158,11 @@ function tree(style: StyleName, spec: Spec): Node {
       { ...words('err', spec.error ?? 'Please choose an item.', c('destructive')), style: { base: { hidden: true, size: 14, lineHeight: 20 / 14, margin: 0, color: c('destructive') } } } as Node,
       pop,
     ],
-  } as Node, 'aligned')
+  } as Node
+  return place(style, spec.rtl ? mirrored(root) : root, 'aligned')
 }
+/** the mirrored look, told by its label's alignment */
+const isRtl = (root: Node) => base(find(root, 'lb')!).textAlign === 'end'
 
 const find = (n: Node, id: string): Node | undefined => (n.id === id || n.id.endsWith(`.${id}`) ? n : n.children?.reduce<Node | undefined>((out, k) => out ?? find(k, id), undefined))
 const base = (n: Node) => n.style!.base as Record<string, any>
@@ -196,6 +200,10 @@ function place(style: StyleName, root: Node, mode: 'aligned' | 'popper'): Node {
   const long = rows.filter((i) => i.value !== 'none').length > ALIGN_MAX
   const width = narrow ? { width: px(MIN_WIDTH) } : {}
   const fit = narrow ? {} : { width: 'button' as const }
+  // the mirrored list: a narrow one grows past the trigger's left, and the nudge goes the other way
+  const rtl = isRtl(root)
+  const align = rtl && narrow ? 'end' as const : 'start' as const
+  const nudge = rtl ? -v.nudge : v.nudge
   const { maxHeight: _h, move: _m, ...looks } = base(panel)
   const bare = { padding: 0, overflow: 'visible' as const }
   pop.style = { ...pop.style }
@@ -212,11 +220,11 @@ function place(style: StyleName, root: Node, mode: 'aligned' | 'popper'): Node {
   }
   const at = (top: number) => {
     const up = h / 2 + v.item.h / 2 + top
-    return { box: px(Math.max(0, height - up + 4)), move: { x: px(v.nudge), y: px(-up) } }
+    return { box: px(Math.max(0, height - up + 4)), move: { x: px(nudge), y: px(-up) } }
   }
   const first = at(rows[0]!.top)
   panel.style.base = { ...looks, overflow: 'clip', move: first.move } as Decl
-  pop.style.base = { ...bare, ...width, anchor: { side: 'bottom', align: 'start', ...fit }, height: first.box } as Decl
+  pop.style.base = { ...bare, ...width, anchor: { side: 'bottom', align, ...fit }, height: first.box } as Decl
   const chosen = rows.filter((i) => i.state)
   pop.style.when = chosen.map((i) => ({ state: i.state!, is: i.value, decl: { height: at(i.top).box } }))
   panel.style.when = chosen.map((i) => ({ state: i.state!, is: i.value, decl: { move: at(i.top).move } }))
@@ -236,12 +244,15 @@ const SCROLLABLE: Group[] = [
 /** new-york's docs write each zone's letters after its name */
 const withLetters = (groups: Group[]): Group[] => groups.map((g) => ({ ...g, items: g.items.map((i) => ({ value: i.value, label: `${i.label} (${i.value.split('-')[0]!.toUpperCase()})` })) }))
 
-function looks(style: StyleName): Record<'default' | 'popper' | 'groups' | 'scrollable', { name: string; spec: Spec }> {
+function looks(style: StyleName): Record<'default' | 'popper' | 'rtl' | 'groups' | 'scrollable', { name: string; spec: Spec }> {
   const ny = style === 'new-york'
+  // select-rtl's words (examples/base/select-rtl.tsx); the values are the other looks'
+  const ar = (pairs: [string, string][]): Item[] => pairs.map(([value, label]) => ({ value, label }))
   const demo: Spec = { error: 'Please select a fruit.', placeholder: 'Select a fruit', width: ny ? 180 : 192, nullItem: !ny, groups: [{ label: 'Fruits', items: fruits('Apple', 'Banana', 'Blueberry', 'Grapes', 'Pineapple') }] }
   return {
     default: { name: 'Default', spec: demo },
     popper: { name: 'Under the trigger', spec: demo },
+    rtl: { name: 'Right to left', spec: { rtl: true, placeholder: 'اختر فاكهة', error: '\u200fيرجى اختيار فاكهة.', width: 128, groups: [{ label: 'الفواكه', items: ar([['apple', 'تفاح'], ['banana', 'موز'], ['blueberry', 'توت أزرق'], ['grapes', 'عنب'], ['pineapple', 'أناناس']]) }, { label: 'الخضروات', items: ar([['carrot', 'جزر'], ['broccoli', 'بروكلي'], ['spinach', 'سبانخ']]) }] } },
     groups: { name: 'Groups', spec: { placeholder: 'Select a fruit', width: ny ? 180 : 192, groups: [{ label: 'Fruits', items: fruits('Apple', 'Banana', 'Blueberry') }, { label: 'Vegetables', items: fruits('Carrot', 'Broccoli', 'Spinach') }] } },
     scrollable: { name: 'Scrollable', spec: { placeholder: 'Select a timezone', width: ny ? 280 : 256, groups: ny ? withLetters(SCROLLABLE) : SCROLLABLE } },
   }
@@ -331,7 +342,7 @@ export function selectKit(style: StyleName): BlockDef {
     version: 1,
     name: 'Select box',
     category: 'forms',
-    guide: `shadcn's Select, ${t.h} px (sm ${t.sm}): the list opens with the chosen item over the trigger, or under it (position popper). Needs script (states). It does not post: in a form use shadcn.native-select. Items are nodes: words v<group>x<n> and a list row. Over ${ALIGN_MAX} items the list opens under it. Settings: label, placeholder, value, size, position, width, invalid, disabled.`,
+    guide: `shadcn's Select, ${t.h} px (sm ${t.sm}): the list opens with the chosen item over the trigger, or under it (position popper). Needs script (states). It does not post: in a form use shadcn.native-select. Items are nodes: words v<group>x<n> and a list row. The rtl look is drawn mirrored (for a left-to-right page). Over ${ALIGN_MAX} items it opens under. Settings: label, placeholder, value, size, position, width, invalid, disabled.`,
     looks: Object.entries(all).map(([id, l]) => ({ id, name: l.name, tree: id === 'popper' ? place(style, tree(style, l.spec), 'popper') : tree(style, l.spec) })),
     settings: [
       { key: 'label', label: 'Label', type: 'text', fn: 'shadcn.select.label' },

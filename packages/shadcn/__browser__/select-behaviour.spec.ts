@@ -107,4 +107,16 @@ for (const style of STYLES as readonly StyleName[]) {
       assert.equal(await shows(page), style === 'new-york' ? 'Banana' : 'Apple')
     })
   })
+
+  // shadcn's select-rtl on its page: the list 1 px in from the trigger's right edge, the check 8 px from the item's left, the words 6 px from its right
+  test(`${style}: the right-to-left look is mirrored, check at the left`, { timeout: 120_000 }, async () => {
+    await run(style, select('rtl', { value: 'banana' }), { top: 300 }, async (page) => {
+      await open(page)
+      const t = await rect(page, btn), p = await rect(page, panel)
+      assert.equal(t.x + t.w - (p.x + p.w), v.nudge)
+      assert.equal(p.w, 144)
+      const at = await page.eval<[number, number]>(`(() => { const b = ${item('موز')}; const row = b.parentElement, r = row.getBoundingClientRect(); const check = [...row.querySelectorAll('svg')].find((s) => s.getBoundingClientRect().width).getBoundingClientRect(); return [Math.round(check.left - r.left), Math.round(parseFloat(getComputedStyle(b).paddingRight))] })()`)
+      assert.deepEqual(at, [style === 'new-york' ? 7 : 8, v.item.left])
+    })
+  })
 }

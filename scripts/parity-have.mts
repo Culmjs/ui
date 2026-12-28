@@ -229,6 +229,7 @@ export const HAVE: Record<string, Group> = {
   'select-groups': one('shadcn.select', 'groups'),
   'select-disabled': one('shadcn.select', 'default', { disabled: true }),
   'select-invalid': one('shadcn.select', 'default', { invalid: true, label: 'Fruit' }),
+  'select-rtl': one('shadcn.select', 'rtl'),
   'native-select-demo': one('shadcn.native-select', 'default', { placeholder: 'Select status' }, [['todo', 'Todo'], ['in-progress', 'In Progress'], ['done', 'Done'], ['cancelled', 'Cancelled']]),
   'native-select-disabled': one('shadcn.native-select', 'default', { disabled: true, placeholder: 'Disabled' }, FRUIT),
   'native-select-invalid': one('shadcn.native-select', 'default', { invalid: true, placeholder: 'Error state' }, FRUIT),

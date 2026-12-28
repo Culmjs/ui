@@ -373,7 +373,7 @@ export const PREVIEWS = {
   'select-scrollable': partial('shadcn.select', 'the list opens under the trigger and scrolls: over 16 items core has no way to put the chosen one on the trigger, and no scroll arrows (gaps select-align-long, select-scroll-arrows)'),
   'select-disabled': have('shadcn.select', 'default', 'disabled=true'),
   'select-invalid': have('shadcn.select', 'default', 'invalid=true; label="Fruit"'),
-  'select-rtl': partial('shadcn.select', 'right-to-left text and placement: the kit has no direction setting'),
+  'select-rtl': have('shadcn.select', 'rtl'),
 
   // scroll-area
   'scroll-area-demo': partial('shadcn.scroll-area', 'drawn and scrolls; the scrollbar is the browser\'s thin one, not shadcn\'s thumb (gap scroll-area-thumb)'),
