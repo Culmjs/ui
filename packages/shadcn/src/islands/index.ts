@@ -15,4 +15,5 @@ export const island = (name: string, bytes: number, rest: Pick<IslandDef, 'size'
 
 /** One line per module. */
 export const ISLANDS: IslandDef[] = [
+  island('command', 3237, { size: { h: 36 }, settings: [{ key: 'hotkey', label: 'Key that opens the dialog (with ⌘ or Ctrl)', type: 'text' }] }),
 ]

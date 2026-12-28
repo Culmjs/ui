@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 274,
-   "partial": 449,
-   "missing": 176,
+   "have": 280,
+   "partial": 450,
+   "missing": 169,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 156,
-    "partial": 373,
-    "missing": 123
+    "have": 161,
+    "partial": 374,
+    "missing": 117
    },
    "component": {
-    "have": 23,
+    "have": 24,
     "partial": 31,
-    "missing": 12,
+    "missing": 11,
     "not-applicable": 1
    },
    "ai-element": {
@@ -5557,11 +5557,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "none",
+   "note": "shadcn.command is an island: without the script the list is whole and cannot be searched",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "command-basic",
@@ -5582,11 +5587,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
-   "style": "nova"
+   "status": "have",
+   "look": "basic",
+   "settings": "none",
+   "note": "shadcn.command is an island: without the script the list is whole and cannot be searched",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "command-shortcuts",
@@ -5607,11 +5617,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
-   "style": "nova"
+   "status": "have",
+   "look": "shortcuts",
+   "settings": "none",
+   "note": "shadcn.command is an island: without the script the list is whole and cannot be searched",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "command-groups",
@@ -5632,11 +5647,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
-   "style": "nova"
+   "status": "have",
+   "look": "groups",
+   "settings": "none",
+   "note": "shadcn.command is an island: without the script the list is whole and cannot be searched",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "command-scrollable",
@@ -5657,11 +5677,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
-   "style": "nova"
+   "status": "have",
+   "look": "scrollable",
+   "settings": "none",
+   "note": "shadcn.command is an island: without the script the list is whole and cannot be searched",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "command-rtl",
@@ -5682,10 +5707,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "right-to-left Arabic demo: the words are item text a site writes; the kit has no look that holds them and it was not measured",
    "style": "nova"
   },
   {
@@ -5703,11 +5728,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.command",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.command; 5 of 6 previews drawn today; its first preview, command-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-demo",

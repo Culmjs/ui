@@ -22,7 +22,7 @@ export function generated(): string {
   return `// Written by scripts/gen-islands.mts from the entries beside it. Do not edit.\nexport const MODULES: Record<string, string> = {\n${lines.join('')}}\n`
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   writeFileSync(join(DIR, 'generated.ts'), generated())
   for (const f of entries()) console.log(f, Buffer.byteLength(buildModule(join(DIR, f))), 'B')
 }

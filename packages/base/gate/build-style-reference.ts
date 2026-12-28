@@ -2010,6 +2010,51 @@ export async function diffFlavours(style: RefStyle, component: string, src: stri
   return x.flatMap((line, i) => (line === y[i] ? [] : [`base:  ${line.trim()}`, `radix: ${(y[i] ?? '').trim()}`]))
 }
 
+// ---------- command (cmdk in every style; the docs' inline demo and the dialog) ----------
+const COMMAND_ICONS = {
+  calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
+  calculator: '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  'credit-card': '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+  settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+} as const
+const commandIcon = (name: keyof typeof COMMAND_ICONS) => `<svg ${LUCIDE} class="lucide" aria-hidden="true">${COMMAND_ICONS[name]}</svg>`
+/** The command and its contents. `dialog` is the dialog's copy: New York's CommandDialog classes. */
+function commandMarkup(of: (c: string) => Classes, style: PageStyle, className: string, dialog: boolean): string {
+  const k = of('command')
+  const ny = style === 'new-york'
+  const item = (icon: keyof typeof COMMAND_ICONS, words: string, keys?: string, at?: { selected?: boolean; disabled?: boolean }) =>
+    `<div data-slot="command-item" role="option" aria-selected="${at?.selected ? 'true' : 'false'}"${at?.selected ? (ny ? ' data-selected="true"' : ' data-selected=""') : ''}${at?.disabled ? ' aria-disabled="true" data-disabled="true"' : ''} class="${k.slot('command-item')}">${commandIcon(icon)}<span>${words}</span>${keys ? `<span data-slot="command-shortcut" class="${k.slot('command-shortcut')}">${keys}</span>` : ''}</div>`
+  const group = (heading: string, items: string[]) => `<div data-slot="command-group" role="presentation" class="${k.slot('command-group')}"><div cmdk-group-heading="" aria-hidden="true">${heading}</div><div role="group">${items.join('')}</div></div>`
+  const magnifier = (cls: string) => `<svg ${LUCIDE} class="${cls}" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>`
+  const field = (cls: string) => `<input data-slot="command-input" role="combobox" aria-expanded="true" aria-label="Type a command or search..." placeholder="Type a command or search..." class="${cls}">`
+  let input: string
+  if (ny) input = `<div data-slot="command-input-wrapper" class="flex h-9 items-center gap-2 border-b px-3">${magnifier('size-4 shrink-0 opacity-50')}${field(k.slot('command-input'))}</div>`
+  else {
+    const g = of('input-group')
+    input = `<div data-slot="command-input-wrapper" class="${k.slot('command-input-wrapper')}"><div data-slot="input-group" role="group" class="${g.merge(g.slot('input-group'), k.expand('cn-command-input-group'))}">${field(k.slot('command-input'))}<div role="group" data-slot="input-group-addon" data-align="inline-start" class="${g.cva('inputGroupAddonVariants', { align: 'inline-start' })}">${magnifier(k.expand('cn-command-input-icon'))}</div></div></div>`
+  }
+  const disabled = ny && !dialog
+  return `<div data-slot="command" class="${k.merge(k.slot('command'), className)}">${input}<div data-slot="command-list" role="listbox" class="${k.slot('command-list')}">${group('Suggestions', [item('calendar', 'Calendar', undefined, { selected: true }), item('smile', 'Search Emoji'), item('calculator', 'Calculator', undefined, { disabled })])}<div data-slot="command-separator" role="separator" class="${k.slot('command-separator')}"></div>${group('Settings', [item('user', 'Profile', '⌘P'), item('credit-card', 'Billing', '⌘B'), item('settings', 'Settings', '⌘S')])}</div></div>`
+}
+PAGES.command = {
+  note: `The docs' inline command demo with its first item selected, as cmdk selects it on mount. New York: command-demo.tsx (rounded-lg border shadow-md, md:min-w-[450px], Calculator disabled). Nova and Rhea: command-example.tsx's inline example (a Card without padding around the Command), at max-w-sm. Children of the column: 1 the command.`,
+  page: (of, head, style) => {
+    const body =
+      style === 'new-york'
+        ? commandMarkup(of, style, 'rounded-lg border shadow-md md:min-w-[450px]', false)
+        : `<div data-slot="card" data-size="default" class="${of('card').merge(of('card').slot('card'), 'w-full max-w-sm p-0')}"><div data-slot="card-content" class="${of('card').merge(of('card').slot('card-content'), 'p-0')}">${commandMarkup(of, style, '', false)}</div></div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    ${style === 'new-york' ? `<div class="w-full max-w-[450px]">${body}</div>` : body}
+  </div>
+</main>
+`
+  },
+}
+
 async function main() {
   const args = process.argv.slice(2)
   if (args[0] === '--motion') {
