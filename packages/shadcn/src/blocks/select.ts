@@ -26,6 +26,8 @@ export type SelectSettings = {
   disabled?: boolean
   name?: string
   required?: boolean
+  /** drawn right to left whatever the page is: words read from the right and the chevron and check are at the left */
+  rtl?: boolean
   /** written by the tree for the module: the chosen row */
   at?: number
 }
@@ -61,7 +63,12 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
   const h = sm ? t.sm : t.h
   const radius = sm ? t.smRadius : t.radius
   const muted = c('muted-foreground')
-  const words = (id: string, w: string, extra: Record<string, unknown> = {}) => text(id, 'p', w, { size: 14, lineHeight: 20 / 14, margin: 0, nowrap: true, ...extra })
+  const chevronColor = style === 'new-york' ? alpha('muted-foreground', 0.5) : muted
+  // core mirrors paddings on a right-to-left page but not insets, and a text's `dir` holds on both: so the mirrored look reads the same on either page
+  const words = (id: string, w: string, extra: Record<string, unknown> = {}): Node => {
+    const n = text(id, 'p', w, { size: 14, lineHeight: 20 / 14, margin: 0, nowrap: true, ...extra })
+    return s.rtl ? ({ ...n, props: { ...n.props, dir: 'rtl' }, style: { ...n.style, base: { ...(n.style!.base as object), width: 'fill' } } } as Node) : n
+  }
   const hidden = (n: Node, on: boolean): Node => (on ? ({ ...n, style: { ...n.style, base: { ...(n.style!.base as object), hidden: true } } } as Node) : n)
 
   const bad = !!s.invalid
@@ -90,19 +97,20 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
     ]
   } else {
     inside = [
-      { id: 'val', kind: 'column', name: 'Value', slot: {}, style: { base: { overflow: 'clip', minWidth: px(0) } }, children: [
+      { id: 'val', kind: 'column', name: 'Value', slot: {}, style: { base: { overflow: 'clip', minWidth: px(0), ...(s.rtl ? { width: 'fill' } : {}) } }, children: [
         hidden(clamped(words('ph', s.placeholder || ' ', { color: muted })), at >= 0 && chosen >= 0),
         hidden(clamped(words('chosen', rows[chosen]?.label ?? ' ')), chosen < 0),
       ] } as Node,
+      ...(s.rtl ? [{ id: 'chevron', kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-down' }, style: { base: { position: 'absolute', inset: { left: px(t.right), top: px((h - 2 - 16) / 2) }, size: 16, width: px(16), color: chevronColor } } } as Node] : []),
       // the button is the whole trigger (1 px out, over its border) and draws the chevron and the focus ring
       {
         id: 'btn',
         kind: 'button',
         name: 'Open',
         slot: {},
-        props: { label: s.label || s.placeholder || 'Choose one', icon: 'chevron-down', iconOnly: true, type: 'button', ...(s.disabled ? { disabled: true } : {}) },
+        props: { label: s.label || s.placeholder || 'Choose one', ...(s.rtl ? {} : { icon: 'chevron-down', iconOnly: true }), type: 'button', ...(s.disabled ? { disabled: true } : {}) },
         style: {
-          base: { ...control.base, ...cover, bg: TRANSPARENT, justify: 'end', padding: [0, t.right, 0, 0], iconSize: 16, color: style === 'new-york' ? alpha('muted-foreground', 0.5) : muted },
+          base: { ...control.base, ...cover, bg: TRANSPARENT, justify: 'end', padding: [0, t.right, 0, 0], color: s.rtl ? TRANSPARENT : chevronColor, ...(s.rtl ? {} : { iconSize: 16 }) },
           focus: control.focus,
         } as never,
       } as Node,
@@ -116,7 +124,7 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
     style: {
       phone: { direction: 'row' },
       base: {
-        direction: 'row', position: 'relative', align: 'center', justify: 'start', width: 'fill', height: px(h), radius, padding: [0, t.right + 16 + t.gap, 0, t.left],
+        direction: 'row', position: 'relative', align: 'center', justify: 'start', width: 'fill', height: px(h), radius, padding: s.rtl && !s.name ? [0, t.left, 0, t.left] : [0, t.right + 16 + t.gap, 0, t.left],
         border: { width: 1, color: bad ? c('destructive') : t.filled ? TRANSPARENT : c('input') },
         transition: { ...t.transition, ease: 'smooth' },
         ...(t.filled ? { bg: c('input-50') } : {}),
@@ -148,7 +156,7 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
   let g = 0
   for (let i = 0; i < all.length; g++) {
     const group = all[i]!.group
-    const kids: Node[] = group ? [text(`g${g}l`, 'p', group, { size: 12, lineHeight: 16 / 12, margin: 0, nowrap: true, color: muted, padding: [v.label.py, v.label.px, v.label.py, v.label.px] })] : []
+    const kids: Node[] = group ? [words(`g${g}l`, group, { size: 12, lineHeight: 16 / 12, color: muted, padding: [v.label.py, v.label.px, v.label.py, v.label.px] })] : []
     for (; i < all.length && all[i]!.group === group; i++) kids.push(itemRow(i, all[i]!.label || ' '))
     if (g) list.push({ id: `sep${g}`, kind: 'box', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, 0, 4, 0], bg: c('border') } } } as Node)
     list.push({ id: `g${g}`, kind: 'column', name: 'Group', slot: {}, style: { base: { padding: v.list.groupPad } }, children: kids } as Node)
@@ -215,13 +223,15 @@ function looks(style: StyleName): [string, string, SelectSettings][] {
     ['default', 'Default', demo],
     ['popper', 'Under the trigger', { ...demo, position: 'popper' }],
     ['groups', 'Groups', { placeholder: 'Select a fruit', width: ny ? 180 : 192, items: `# Fruits\n${fruits('Apple', 'Banana', 'Blueberry')}\n# Vegetables\n${fruits('Carrot', 'Broccoli', 'Spinach')}` }],
+    // shadcn's own words for its right-to-left demo (select-rtl.tsx, `w-32`)
+    ['rtl', 'Right to left', { rtl: true, placeholder: 'اختر فاكهة', width: 128, items: '# الفواكه\napple = تفاح\nbanana = موز\nblueberry = توت أزرق\ngrapes = عنب\npineapple = أناناس\n# الخضروات\ncarrot = جزر\nbroccoli = بروكلي\nspinach = سبانخ' }],
     ['scrollable', 'Scrollable', { placeholder: 'Select a timezone', width: ny ? 280 : 256, items: zones(ny) }],
   ]
 }
 
-const YES = ['blank', 'invalid', 'disabled', 'required']
+const YES = ['blank', 'invalid', 'disabled', 'required', 'rtl']
 const NUM = ['width']
-const KEYS = ['label', 'placeholder', 'items', 'value', 'size', 'position', 'width', 'invalid', 'disabled', 'name', 'required', 'blank', 'error'] as const
+const KEYS = ['label', 'placeholder', 'items', 'value', 'size', 'position', 'width', 'invalid', 'disabled', 'name', 'required', 'blank', 'error', 'rtl'] as const
 
 function fns(style: StyleName): Record<string, SettingFn> {
   return Object.fromEntries(KEYS.map((key) => [`shadcn.select.${key}`, {
@@ -266,6 +276,7 @@ export function selectKit(style: StyleName): BlockDef {
       field('disabled', 'Disabled', 'switch'),
       field('name', 'Form field name (inside a form)'),
       field('required', 'Required', 'switch'),
+      field('rtl', 'Right to left', 'switch'),
     ],
   }
 }

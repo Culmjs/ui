@@ -57,6 +57,15 @@ const mount: Mount = (el, settings) => {
     row.style.outline = '2px solid transparent'
     row.style.outlineOffset = '-2px'
     words(row).style.flexShrink = '0'
+    if (settings.rtl) {
+      // the list is this module's alone to show: the check's room and its place change sides here, whatever the page's direction
+      const css = getComputedStyle(row), check = row.lastElementChild as HTMLElement
+      const [end, start] = [css.paddingRight, css.paddingLeft].sort((a, b) => parseFloat(b) - parseFloat(a)) as [string, string]
+      row.style.paddingLeft = end
+      row.style.paddingRight = start
+      check.style.left = '8px'
+      check.style.right = 'auto'
+    }
   }
   let lit: HTMLElement | undefined
   const light = (row?: HTMLElement) => {
@@ -105,7 +114,9 @@ const mount: Mount = (el, settings) => {
       const p = panel.getBoundingClientRect(), r = words(row).getBoundingClientRect()
       // where the words in the trigger start
       const css = select && getComputedStyle(select)
-      const from = css ? select!.getBoundingClientRect().left + parseFloat(css.borderLeftWidth) + parseFloat(css.paddingLeft) : trigger.firstElementChild!.getBoundingClientRect().left
+      // right to left the words' right ends are laid over each other
+      const side = settings.rtl && !css ? 'right' : 'left'
+      const from = css ? select!.getBoundingClientRect().left + parseFloat(css.borderLeftWidth) + parseFloat(css.paddingLeft) : trigger.firstElementChild!.getBoundingClientRect()[side]
       const ideal = room - t.bottom + t.height + (r.top + r.height / 2 - p.top - t.height / 2) + EDGE
       height = Math.min(room, ideal)
       const scroll = ideal - height
@@ -116,7 +127,7 @@ const mount: Mount = (el, settings) => {
         anchored = top ? 'top' : 'bottom'
         if (!top) height = Math.max(100, height)
         y = top ? EDGE + (full >= room ? 0 : Math.max(0, room - ideal)) : vh - EDGE - height
-        left(from - (r.left - p.left))
+        left(from - (r[side] - p.left))
         put()
         panel.scrollTop = top ? full : scroll
       }
