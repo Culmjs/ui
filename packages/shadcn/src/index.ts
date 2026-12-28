@@ -91,6 +91,7 @@ import { fileTreeBlock, fileTreeKit } from './blocks/ai-file-tree.ts'
 import { contextBlock, contextKit } from './blocks/ai-context.ts'
 import { inlineCitationBlock, inlineCitationKit } from './blocks/ai-inline-citation.ts'
 import { typography, typographyKit } from './blocks/typography.ts'
+import { ISLANDS } from './islands/index.ts'
 import type { StyleName } from './styles/index.ts'
 import { palette } from './palette.ts'
 import { looks } from './looks.ts'
@@ -216,7 +217,8 @@ export const CONVERTED: readonly string[] = Object.keys(inStyle('nova'))
 /** The blocks still the New York ones in every style, so the fan-out can see what is left. */
 export const NOT_YET: readonly string[] = BLOCKS.map((b) => b.id).filter((id) => !CONVERTED.includes(id) && !COMPOSED.includes(id))
 
-/** The Culm UI kit in one shadcn style: components as blocks. Data only, no functions. A site registers one style; block ids stay `shadcn.<name>`. */
+/** The Culm UI kit in one shadcn style: components as blocks, and the modules (`islands/`) the blocks that need a script draw. A site registers one style; block ids stay `shadcn.<name>`.
+ * `trust: 'in-page'`: listing the package in `plugins` trusts those modules to run in the page. A page with no island block loads none of them. */
 export function makePlugin(style: StyleName = 'new-york'): Plugin {
   const own = { ...inStyle(style), ...composedIn(style) }
   return {
@@ -224,7 +226,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     version: 1,
     api: [2],
     runs: ['load', 'edit', 'build'],
-    trust: 'declarative',
+    trust: 'in-page',
+    islands: ISLANDS,
     settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns() },
     styles: palette,
     measure: chartRtlMeasure,
