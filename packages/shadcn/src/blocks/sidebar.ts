@@ -209,7 +209,7 @@ export function sidebarTree(style: StyleName, spec: Spec): Node {
   return shrinkTexts(buildTree(style, spec))
 }
 
-/** A centred site gives every text `min-width: min-content`, so one long word pushes its row or card wider than shadcn's: every text may shrink (a badge keeps its own floor). */
+/** A centred site gives every text `min-width: min-content`, so one long word pushes its row or card wider than shadcn's: every text without a `minWidth` of its own (a badge's is 20 px) may shrink. */
 const shrinkTexts = (n: Node): Node => {
   const base = (n.style as { base?: Record<string, unknown> } | undefined)?.base
   return {
@@ -244,7 +244,7 @@ function buildTree(style: StyleName, spec: Spec): Node {
       children.push(emojiShape(`${id}em`, it.emoji, v.button.px, 32))
     }
     if (it.muted) btn.style = { ...btn.style, base: { ...btn.style!.base, color: { style: 'shadcn-sidebar-foreground', alpha: 0.7 } } } as never
-    if (it.badge) children.push({ id: `${id}bd`, kind: 'text', name: 'Badge', slot: {}, placement: { mode: 'behind', from: 'end', x: 4, y: 6 }, props: { level: 'span', runs: [{ text: it.badge }] }, style: { base: { margin: 0, width: px(20), height: px(20), padding: [2, 0, 0, 0], textAlign: 'center', size: 12, lineHeight: 16 / 12, weight: 500 } } } as Node)
+    if (it.badge) children.push({ id: `${id}bd`, kind: 'text', name: 'Badge', slot: {}, placement: { mode: 'behind', from: 'end', x: 4, y: 6 }, props: { level: 'span', runs: [{ text: it.badge }] }, style: { base: { margin: 0, width: 'fit', minWidth: px(20), height: px(20), padding: [2, 4, 0, 4], nowrap: true, textAlign: 'center', size: 12, lineHeight: 16 / 12, weight: 500 } } } as Node)
     if (it.action) {
       // the action: a 20 px square at the row's end, `absolute top-1.5 right-1`; shadcn's is `md:opacity-0` until the row is hovered or focused inside: clear here (the row's button draws the dots under it), solid on its own hover, focus and open menu, and always drawn in the phone's sheet
       const s = btn.style!

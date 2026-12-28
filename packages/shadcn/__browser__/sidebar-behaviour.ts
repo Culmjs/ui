@@ -557,6 +557,25 @@ export function sidebarBehaviour(style: StyleName) {
     })
   }
 
+  for (const centre of [true, false]) {
+    test(`${style} shadcn.sidebar-11 on a ${centre ? 'centred' : 'bare'} site: a wide badge grows inwards from the row's end, on one line`, { timeout: 120_000 }, async () => {
+      for (const words of [{ M: '128', U: 'New' }, { M: '1,204', U: 'New' }] as Record<string, string>[]) {
+        await withPage(html('shadcn.sidebar-11', 'default', 'ltr', { centre, words }), 1280, async (p) => {
+          const got = await p.eval<[string, number[]][]>(`${JSON.stringify(Object.values(words))}.map((w) => {
+            const badge = [...document.querySelectorAll('aside span')].find((e) => e.textContent === w && e.checkVisibility())
+            const g = document.createRange(); g.selectNodeContents(badge)
+            const t = g.getBoundingClientRect(), b = badge.getBoundingClientRect(), row = badge.closest('li').getBoundingClientRect()
+            return [w, [t.left - b.left, b.right - t.right, row.right - b.right, b.width, b.height, t.height]]
+          })`)
+          for (const [w, [before, after, end, width, height, words]] of got) {
+            // the words are inside their box, which ends 4 px in from the row's end (`right-1`) and is one line of 20 px, at least 20 wide
+            assert.ok(before >= 3.5 && after >= 3.5 && Math.abs(end - 4) <= 0.5 && width >= 20 && height === 20 && words < 20, `${w}: ${[before, after, end, width, height, words]}`)
+          }
+        })
+      }
+    })
+  }
+
   for (const lookId of ['default', 'right'] as const) {
     test(`${style} shadcn.sidebar ${lookId} right to left: the phone sheet slides in from the side it rests at`, { timeout: 120_000 }, async () => {
       await withPage(html('shadcn.sidebar', lookId, 'rtl'), 390, async (p) => {
