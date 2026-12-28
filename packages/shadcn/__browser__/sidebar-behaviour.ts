@@ -495,7 +495,9 @@ export function sidebarBehaviour(style: StyleName) {
         else assert.equal(left, block === 'shadcn.sidebar-07' ? 1232 : 1280)
         if (block !== 'shadcn.sidebar-07') return
         // the closed rail holds its icons at its middle and not one letter of a row's name
-        const [off, names] = await p.eval<number[]>(`(() => { const all = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.checkVisibility()); return [Math.max(...all('aside ul li svg').map((e) => e.getBoundingClientRect()).filter((b) => b.width === 16).map((b) => Math.abs(b.left + 8 - 1256))), Math.max(...all('aside ul li span').map((e) => e.getBoundingClientRect().width))] })()`)
+        const [icons, spans, off, names] = await p.eval<number[]>(`(() => { const all = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.checkVisibility()); const icons = all('aside ul li svg').map((e) => e.getBoundingClientRect()).filter((b) => b.width === 16), spans = all('aside ul li span'); return [icons.length, spans.length, Math.max(...icons.map((b) => Math.abs(b.left + 8 - 1256))), Math.max(...spans.map((e) => e.getBoundingClientRect().width))] })()`)
+        // a selector that matches nothing must not pass: the maximum of nothing is under any bound
+        assert.deepEqual([icons, spans], [5, 10], 'the icons and row names measured')
         assert.ok(off <= 1, `an icon is ${off} px off the rail's middle`)
         // a button's own label stays as the 1 px a screen reader reads
         assert.ok(names <= 1, `a row name is ${names} px wide in the closed rail`)

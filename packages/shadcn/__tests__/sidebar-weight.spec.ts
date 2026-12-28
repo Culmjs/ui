@@ -129,6 +129,7 @@ test('sidebar weight: the limits.css each screen names is its page on a new site
   for (const [id, l] of Object.entries(CSS_LIMITS)) {
     const row = readme.split('\n').find((r) => r.startsWith(`| \`${id}\``))!
     assert.ok(row.includes(`set limits.css to ${l.limit} in culm.json`), `${id}: the README row names ${l.limit}`)
+    if ('tooltips' in l) assert.ok(row.includes(`(${l.tooltips} with tooltips)`), `${id}: the README row names ${l.tooltips} with tooltips`)
     assert.ok(source.includes(`${id}: set limits.css to ${l.limit} in culm.json`), `${id}: SOURCE.md names ${l.limit}`)
     assert.ok(todo.includes(`${id}: set limits.css to ${l.limit} in culm.json`), `${id}: the todo names ${l.limit}`)
   }
