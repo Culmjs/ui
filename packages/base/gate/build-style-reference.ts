@@ -728,6 +728,41 @@ PAGES.table = {
 }
 
 
+// data-table-demo.tsx with its first five payments, at rest: the toolbar, the table and the footer. The row menus and the Columns menu are closed, so only their triggers are drawn.
+const PAYMENTS = [['Success', 'ken99@example.com', '$316.00'], ['Success', 'abe45@example.com', '$242.00'], ['Processing', 'monserrat44@example.com', '$837.00'], ['Success', 'silas22@example.com', '$874.00'], ['Failed', 'carmella@example.com', '$721.00']]
+PAGES['data-table'] = {
+  source: 'table',
+  note: `data-table-demo.tsx at rest, its menus closed. New York's row trigger is \`h-8 w-8 p-0\`; nova's and rhea's demo draws the icon-xs button. Child 1 of the column: the whole demo (toolbar, table of five rows, footer).`,
+  page: (of, head, style) => {
+    const t = of('table')
+    const b = of('button')
+    const k = of('checkbox')
+    const icon = (body: string, name: string, extra = '') => `<svg ${LUCIDE} class="lucide lucide-${name}"${extra}>${body}</svg>`
+    const button = (variant: string, size: string, inner: string, extra = '', attrs = '') => `<button data-slot="button"${attrs} class="${extra ? b.merge(b.variant(variant, size), extra) : b.variant(variant, size)}">${inner}</button>`
+    const part = (tag: string, slot: string, inner: string, extra = '', attrs = '') => `<${tag} data-slot="${slot}"${attrs} class="${extra ? t.merge(t.slot(slot), extra) : t.slot(slot)}">${inner}</${tag}>`
+    const tick = (label: string) => `<button type="button" role="checkbox" data-slot="checkbox"${tickAttrs(false)} data-state="unchecked" aria-label="${label}" class="${k.slot('checkbox')}"></button>`
+    const row = (inner: string) => part('tr', 'table-row', inner)
+    const th = (inner: string) => part('th', 'table-head', inner)
+    const td = (inner: string, extra = '') => part('td', 'table-cell', inner, extra)
+    const sort = button('ghost', 'default', `Email${icon('<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>', 'arrow-up-down', ' data-icon="inline-end"')}`)
+    const more = icon('<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>', 'ellipsis')
+    const trigger = style === 'new-york' ? button('ghost', 'default', more, 'h-8 w-8 p-0') : button('ghost', 'icon-xs', more)
+    const header = part('thead', 'table-header', row(`${th(tick('Select all'))}${th('Status')}${th(sort)}${th('<div class="text-right">Amount</div>')}${th('')}`))
+    const body = part('tbody', 'table-body', PAYMENTS.map(([status, email, amount]) => row(`${td(tick('Select row'))}${td(`<div class="capitalize">${status}</div>`)}${td(`<div class="lowercase">${email}</div>`)}${td(`<div class="text-right font-medium">${amount}</div>`)}${td(trigger)}`)).join(''))
+    const table = part('div', 'table-container', `<table data-slot="table" class="${t.slot('table')}">${header + body}</table>`)
+    const input = `<input data-slot="input" type="search" placeholder="Filter emails..." class="${of('input').merge(of('input').slot('input'), 'max-w-sm')}">`
+    const columns = button('outline', 'default', `Columns ${icon('<path d="m6 9 6 6 6-6"/>', 'chevron-down', ' data-icon="inline-end"')}`, 'ml-auto')
+    const pager = (words: string) => button('outline', 'sm', words, '', ' disabled')
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    <div class="w-full"><div class="flex items-center py-4">${input}${columns}</div><div class="overflow-hidden rounded-md border">${table}</div><div class="flex items-center justify-end space-x-2 py-4"><div class="flex-1 text-sm text-muted-foreground">0 of 5 row(s) selected.</div><div class="space-x-2">${pager('Previous')}${pager('Next')}</div></div></div>
+  </div>
+</main>
+`
+  },
+}
+
 const SEP = (of: (c: string) => Classes, f: Classes, content: boolean) => {
   // FieldSeparator: the Separator inside it takes `absolute inset-0 top-1/2` over its own classes (separator.tsx, Base UI: data-horizontal)
   const line = `<div data-slot="separator" role="none" data-orientation="horizontal" data-horizontal class="${f.merge(of('separator').slot('separator'), 'absolute inset-0 top-1/2')}"></div>`

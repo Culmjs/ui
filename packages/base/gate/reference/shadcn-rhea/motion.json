@@ -225,6 +225,9 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "data-table": [
+  ["duration-200","transition-[color,box-shadow]","transition-all","transition-colors","transition-shadow"]
+ ],
  "dialog": [
   ["transition-all"],
   ["transition-all"],

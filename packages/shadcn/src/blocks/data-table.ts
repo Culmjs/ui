@@ -5,8 +5,8 @@ import { tableValues } from '../styles/table.ts'
 import { checkboxValues } from '../styles/tick.ts'
 import { buttonKit } from './button.ts'
 import { menuParts, type MenuRow } from './dropdown-menu.ts'
-import { capsules } from './icon-shape.ts'
 import { inputKit } from './input.ts'
+import { capsules } from './icon-shape.ts'
 import { lucideShape } from './lucide.ts'
 import { anchoredPlace, type Decl } from './popup.ts'
 
@@ -29,7 +29,10 @@ const DATA: Payment[] = [
 const AR_STATUS: Record<string, string> = { Success: 'ناجح', Processing: 'قيد المعالجة', Failed: 'فشل' }
 const COLUMNS = ['status', 'email', 'amount'] as const
 
+// filled outlines of the round-capped strokes: a shape's own stroke has butt caps (gap shape-stroke-caps)
 const UP_DOWN = capsules([[[21, 16], [17, 20], [13, 16]], [[17, 20], [17, 4]], [[3, 8], [7, 4], [11, 8]], [[7, 4], [7, 20]]], 2)
+const CHEVRON = capsules([[[6, 9], [12, 15], [18, 9]]], 2)
+const filled = (id: string, d: string): Node => ({ id, kind: 'shape', name: 'Icon', slot: {}, placement: { mode: 'behind', x: 0, y: 0 }, props: { geometry: { type: 'path', d, view: [24, 24] }, fill: 'currentColor' }, style: { base: { width: px(16), height: px(16) } } })
 const text = (id: string, name: string, words: string, base: Decl = {}): Node => ({ id, kind: 'text', name, slot: {}, props: { level: 'p', runs: [{ text: words }] }, style: { base: { margin: 0, ...base } } })
 
 /** The parts of a style's data table. */
@@ -40,10 +43,12 @@ function dataTableParts(style: StyleName) {
   const menu = menuParts(style)
   const line = { width: 1, color: c('border') }
   const transition = { what: 'colour', ms: t.rowMs, ease: 'smooth' } as const
-  // New York's button with an icon is `has-[>svg]:px-3`
-  const pad = style === 'new-york' ? 12 : 10
-  const wide = (en: boolean, nova: number[]) => nova[en ? 0 : 1] + (pad - 10) * 2 + (style === 'new-york' && en ? 2 : 0)
-
+  // a button with an icon after its words, measured on each style's reference page: the side paddings and the widths of Columns and Email, English then Arabic
+  const after = {
+    'new-york': { pl: 12, pr: 12, columns: [108, 89], sort: [83.5, 136] },
+    nova: { pl: 10, pr: 8, columns: [100, 83], sort: [77.5, 130] },
+    rhea: { pl: 12, pr: 10, columns: [104, 87], sort: [81.5, 134] },
+  }[style]
   /** A button in a cell sits in a column: an inline button alone would add the line's descent under it. */
   const boxed = (id: string, ...children: Node[]): Node => ({ id, kind: 'column', name: 'Holder', slot: {}, style: { base: { align: 'start' } }, children })
 
@@ -56,7 +61,9 @@ function dataTableParts(style: StyleName) {
     props: { label, icon: 'check', iconOnly: true },
     on: [{ on: 'click', do: { step: state, by: 1, over: ['off', 'on'] } }],
     style: {
-      base: { width: px(16), height: px(16), minHeight: px(16), padding: 0, radius: box.radius, border: { width: 1, color: box.border }, bg: box.fill.light, color: TRANSPARENT, iconSize: 14, position: 'relative' },
+      base: { width: px(16), height: px(16), minHeight: px(16), padding: 0, radius: box.radius, border: { width: 1, color: box.border }, bg: box.fill.light, color: TRANSPARENT, iconSize: 14, position: 'relative', ...(box.xs ? { shadow: { style: 'shadcn-shadow-xs' } } : {}) },
+      // dark:bg-input/30 as an image: a dark `bg` would paint over the ticked fill (gap dark-after-state), as tick.ts does
+      ...(box.fill.dark ? { dark: { gradient: { angle: 0, stops: [{ color: box.fill.dark, at: 0 }, { color: box.fill.dark, at: 100 }] } } } : {}),
       focus: { outline: 'none', borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: box.ring }] },
       // shadcn's header box when only some rows are ticked (`indeterminate`, the script's state): the check on the unfilled box
       when: [{ state, is: 'on', decl: { bg: c('primary'), borderColor: c('primary'), color: c('primary-foreground') } }, ...(state === 'all' ? [{ state: 'some', is: 'on', decl: { color: c('foreground') } }] : [])],
@@ -74,13 +81,13 @@ function dataTableParts(style: StyleName) {
   const headBase: Decl = { padding: [0, t.headPx, 0, t.headPx], height: px(t.headHeight), weight: t.weight, textAlign: 'start' }
   const bodyBase: Decl = { padding: t.cellPad }
   // `[&:has([role=checkbox])]:pr-0`
-  const boxPad = (base: Decl, top: number): Decl => ({ ...base, padding: [top, 0, top, t.cellPad], width: px(33) })
+  const boxPad = (base: Decl, top: number): Decl => ({ ...base, padding: [top, 0, top, t.cellPad] })
 
   /** A button with a shape after its label, `width` wide: core draws a button's own icon before the label only, and a placed shape needs a fixed x. */
   const trailing = (s: NonNullable<Node['style']>, width: number, icon: Node): { style: NonNullable<Node['style']>; children: Node[] } => {
     const border = (s.base as { border?: unknown }).border ? 2 : 0
     const h = (s.base as { height: { n: number } }).height.n
-    return { style: { ...s, base: { ...s.base, width: px(width), justify: 'start', position: 'relative', padding: [0, pad, 0, pad] } } as never, children: [{ ...icon, placement: { mode: 'behind', x: width - border - 16 - pad, y: (h - border - 16) / 2 } }] }
+    return { style: { ...s, base: { ...s.base, width: px(width), justify: 'start', position: 'relative', padding: [0, after.pr, 0, after.pl] } } as never, children: [{ ...icon, placement: { mode: 'behind', x: width - border - 16 - after.pr, y: (h - border - 16) / 2 } }] }
   }
 
   /** One body row of payment `n` (1 up). Its real cells move when the script sorts. */
@@ -101,7 +108,11 @@ function dataTableParts(style: StyleName) {
     }
     // New York's `h-8 w-8`; nova's and rhea's demo draws the 24 px icon button
     const side = style === 'new-york' ? 32 : 24
-    const trigger = styleOf('ghost', 'icon')
+    // icon-xs draws a 12 px svg (size-3)
+    const icon = style === 'new-york' ? 16 : 12
+    const trigger = styleOf('ghost', style === 'new-york' ? 'icon' : 'icon-xs')
+    // a placed shape counts from inside the 1 px border nova's and rhea's buttons have
+    const at0 = (side - icon) / 2 - ((trigger.base as { border?: unknown }).border ? 1 : 0)
     return {
       id: `r${n}`,
       kind: 'table-row',
@@ -121,7 +132,7 @@ function dataTableParts(style: StyleName) {
             slot: {},
             props: { label: '', command: 'toggle-popover', opens: pid },
             style: { ...trigger, base: { ...trigger.base, width: px(side), height: px(side), position: 'relative' } } as never,
-            children: [lucideShape(`more${n}i`, 'ellipsis', (side - 16) / 2, (side - 16) / 2, 16, w.open)],
+            children: [lucideShape(`more${n}i`, 'ellipsis', at0, at0, icon, w.open)],
           },
           own(menu.panel(rows, at.base, at.open, true, [], { id: pid, width: 190 })),
           text(`pid${n}`, 'Payment ID', p.id, { hidden: true }),
@@ -129,19 +140,21 @@ function dataTableParts(style: StyleName) {
       ],
     }
   }
-  return { wide, t, tick, boxed, cell, headBase, bodyBase, boxPad, trailing, row, styleOf, menu, line, transition }
+  return { after, t, tick, boxed, cell, headBase, bodyBase, boxPad, trailing, row, styleOf, menu, line, transition }
 }
 
 /** One body row, for `dashboard-01` to reuse: its tick's state `s<n>` and the column states have to be declared above it. */
 export const dataTableRow = (style: StyleName, n: number, p: Payment, w: Words = EN, last = false): Node => dataTableParts(style).row(n, p, w, last)
 
 function tree(style: StyleName, w: Words, data: Payment[]): Node {
-  const { wide, t, tick, boxed, cell, headBase, boxPad, trailing, row, styleOf, menu, line, transition } = dataTableParts(style)
+  const { after, t, tick, boxed, cell, headBase, boxPad, trailing, row, styleOf, menu, line, transition } = dataTableParts(style)
   const at = anchoredPlace('bottom', 'end', 4)
 
   const input = structuredClone(inputKit(style).looks[0].tree)
   input.id = 'filter'
   input.name = 'Filter'
+  // no label of its own, so its words are the input's: the field's label weight and leading would reach them
+  input.style = { ...input.style, base: { ...input.style!.base, weight: 400, lineHeight: 20 / 14, height: input.style!.base!.minHeight } }
   input.props = { name: 'name', input: 'search', post: 'search', placeholder: w.filter }
 
   // the columns menu: built with the English ids, then relabelled
@@ -162,12 +175,12 @@ function tree(style: StyleName, w: Words, data: Payment[]): Node {
     slot: {},
     style: { base: { width: 'fit' } },
     children: [
-      { id: 'colsbtn', kind: 'button', name: 'Columns', slot: {}, props: { label: w.columns, command: 'toggle-popover', opens: 'colpanel' }, ...trailing(outline, wide(w === EN, [102, 85]), lucideShape('colsicon', 'chevron-down', 0, 0)) },
+      { id: 'colsbtn', kind: 'button', name: 'Columns', slot: {}, props: { label: w.columns, command: 'toggle-popover', opens: 'colpanel' }, ...trailing(outline, after.columns[w === EN ? 0 : 1], filled('colsicon', CHEVRON)) },
       colPanel,
     ],
   }
 
-  const sortBtn: Node = { id: 'sort', kind: 'button', name: 'Sort by email', slot: {}, props: { label: w.email }, ...trailing(styleOf('ghost'), wide(w === EN, [80, 132]), { id: 'sorticon', kind: 'shape', name: 'Icon', slot: {}, placement: { mode: 'behind', x: 0, y: 0 }, props: { geometry: { type: 'path', d: UP_DOWN, view: [24, 24] }, fill: 'currentColor' }, style: { base: { width: px(16), height: px(16) } } }) }
+  const sortBtn: Node = { id: 'sort', kind: 'button', name: 'Sort by email', slot: {}, props: { label: w.email }, ...trailing(styleOf('ghost'), after.sort[w === EN ? 0 : 1], filled('sorticon', UP_DOWN)) }
 
   const head: Node = {
     id: 'head',
@@ -213,7 +226,7 @@ function tree(style: StyleName, w: Words, data: Payment[]): Node {
         kind: 'row',
         name: 'Toolbar',
         slot: {},
-        style: { base: { justify: 'between', align: 'center', gap: 8, padding: [16, 0, 16, 0] }, phone: { direction: 'row' } } as never,
+        style: { base: { justify: 'between', align: 'center', gap: 0, padding: [16, 0, 16, 0] }, phone: { direction: 'row' } } as never,
         children: [
           { id: 'fform', kind: 'form', name: 'Filter form', slot: { grow: 1 }, required: false, style: { base: { maxWidth: px(384) } }, children: [input] } as Node,
           columns,
