@@ -61,7 +61,7 @@ const mount: Mount = (el, settings) => {
   const sync = () => {
     for (const i of items) {
       const on = i.textContent === value
-      i.toggleAttribute('aria-current', on)
+      i.setAttribute('aria-selected', String(on))
       ;(i.lastElementChild as HTMLElement).style.opacity = on ? '1' : '0'
     }
     if (field) words.textContent = value || placeholder

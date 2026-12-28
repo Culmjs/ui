@@ -39,7 +39,11 @@ const mount: Mount = (el, settings) => {
     if (off(i)) i.setAttribute('aria-disabled', 'true')
   }
 
-  const active = activeList(input, items, 'data-s-cmd')
+  // cmdk's marked row is the selected one
+  const active = activeList(input, items, 'data-s-cmd', (to, from) => {
+    from?.setAttribute('aria-selected', 'false')
+    to?.setAttribute('aria-selected', 'true')
+  })
   const filter = () => {
     const q = input.value
     ph.style.visibility = q ? 'hidden' : ''
