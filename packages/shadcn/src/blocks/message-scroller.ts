@@ -1,25 +1,70 @@
-import type { BlockDef, Color, Node, Setting } from '@culmjs/core'
-import { c, ringOf } from '../palette.ts'
+import type { BlockDef, Color, Node, Setting, StateDecl } from '@culmjs/core'
+import { c, ringOf, TRANSPARENT } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
 import { bubbleValues } from '../styles/bubble.ts'
 import { cardValues } from '../styles/card.ts'
 import { buttonKit } from './button.ts'
-import { LUCIDE, iconShape } from './icon-shape.ts'
+import { capsules, LUCIDE, paint } from './icon-shape.ts'
 import { lucideShape } from './lucide.ts'
 import { markerKit } from './marker.ts'
+import { menuParts, type MenuRow } from './dropdown-menu.ts'
+import { anchoredPlace } from './popup.ts'
 import type { Decl } from './popup.ts'
 
 // shadcn.message-scroller: message-scroller.tsx at c666d3cf and the eleven previews of its docs page (their words and the card sizes read from the live page, 2026-12-28).
-// A card with a header, a transcript in a scrolling box and a footer. The kit's module (islands/message-scroller.ts) does the scrolling; without it the transcript scrolls from its top.
-// The previews that start empty (demo, anchoring, streaming, animation) are driven by a live source on shadcn's page: they are drawn in their first state.
+// A card with a header, a transcript in a scrolling box and a footer. The conversation each preview replays is written in the block, hidden: the kit's module (islands/message-scroller.ts)
+// shows the next of it on a press, streams a reply, scrolls, and starts over. Without the module the transcript is what it starts with, scrolling from its top.
 const px = (n: number) => ({ n, unit: 'px' as const })
 const pct = (n: number) => ({ n, unit: '%' as const })
 
 type Msg = { u?: string; a?: string; name?: string; mark?: string }
+/** The replay's kind, read by the module from a hidden node: a reply follows its question (`turns`), and the view follows it (`stream`); one message a press, the chosen role anchored (`anchor`); one a press, anchored (`marker`); all of `older` at once (`history`). */
+type Mode = 'turns' | 'stream' | 'anchor' | 'marker' | 'history'
 const STREAM = [
   "I'm building a chat for our app and the scroll behavior is driving me nuts. Every time the AI streams a reply, the whole thread jumps around.",
   "That's the classic streaming scroll problem. Wrap your message list in `MessageScroller` and turn on `autoScroll` — the viewport pins to the bottom as tokens arrive, so users always see the latest text land in place.\nThe important part: it only auto-scrolls while the reader is already at the bottom. The moment they scroll up to read something earlier, auto-scroll backs off and their position is preserved. You get smooth streaming without fighting the user's intent.",
 ]
+const CHAT: Msg[] = [
+  { u: STREAM[0] },
+  { a: STREAM[1] },
+  { u: 'Okay, but when someone sends a new message the view still feels jarring — like the whole conversation reloads from the top.' },
+  { a: "MessageScrollerItem fixes that with turn anchoring. Set `scrollAnchor` on the turn that should settle near the top instead of blindly snapping to the document bottom.\nIt also leaves a small peek of the previous exchange visible above the anchor, so context isn't lost. The reply starts in view without that disorienting jump you get from a plain overflow container." },
+  { u: "And if they've scrolled up to re-read an older answer? I don't want to yank them back down." },
+  { a: "You won't. Auto-scroll only runs when the viewport is already pinned to the bottom, so scrolling up is a deliberate opt-out — their place in the thread stays put even as new tokens keep arriving below.\nWhen there is content they haven't seen yet, `MessageScrollerButton` appears at the bottom of the viewport. One tap jumps them back to the newest message and re-engages auto-scroll. Same pattern as Slack or iMessage: quiet when you're caught up, helpful when you're not." },
+  { u: 'Last one — does this work with assistive tech?' },
+  { a: '`MessageScrollerContent` sets `role="log"` and `aria-relevant="additions"` by default, so screen readers announce new messages as they stream in.\nThe scroll button is a real `<button>` with an sr-only label, and it\'s removed from the tab order when you\'re already at the bottom — no ghost focus stops.' },
+]
+const ANCHORS: Msg[] = [
+  { u: 'Can you show me how anchoring behaves when a new prompt starts the turn?' },
+  { a: 'Append the user prompt first, then append the assistant response. With User selected, the prompt settles near the top and the assistant response fills in below it.' },
+  { u: 'What changes when assistant messages are the anchor?' },
+  { a: 'Now each assistant response is the item `MessageScroller` keeps in view. This is useful when the reply is the moment you want readers to land on after each turn.' },
+  { u: 'Can I switch roles and keep adding turns?' },
+  { a: 'Yes. The next appended message with the selected role becomes the anchor, so you can compare user and assistant anchoring without resetting the demo.' },
+]
+const ANIMATED: Msg[] = [
+  { u: 'Can user messages pop in like iMessage without breaking anchoring?' },
+  { a: 'Yes. Animate the user row with transform and opacity, and let the assistant response stream normally below it.\nThat keeps the row measurement predictable while still giving the newly sent bubble a more tactile entrance.' },
+  { u: 'What makes the animation feel more like iMessage?' },
+  { a: 'Use a quick spring from the trailing edge: a little scale, a small upward move, and no layout animation.\nThe bubble feels tactile, but the measured row stays predictable, so anchoring and auto-scroll do not have to fight a changing layout.' },
+  { u: 'Can I switch between presets while testing the same thread?' },
+  { a: 'Yes. Keep the conversation in place while you change the preset, then send the next message to compare the new entrance against the same context.\nThat makes it easier to judge the difference between a subtle fade, a snappy pop, and a more dramatic 3D tilt without rebuilding the scenario each time.' },
+]
+const EARLIER: Msg[] = [
+  { u: 'Can you summarize the incident channel?' },
+  { a: 'The first alert was a delayed export job. It started backing up around 09:42 UTC and triggered the warning once the retry queue crossed the threshold.\nNo customer-facing checkout paths were affected, but exports for larger workspaces were running about 12 minutes behind.' },
+  { u: 'Was checkout affected?' },
+  { a: 'No checkout errors were reported. Payment authorization, order creation, and confirmation emails stayed inside their normal latency bands.\nThe only elevated metric was export queue depth, which maps to analytics downloads instead of checkout.' },
+  { u: 'What changed in the last deploy?' },
+]
+// filled outlines of lucide's round-capped strokes; rotate-cw's arc stays a stroke (gap shape-stroke-caps)
+const ICONS = {
+  'arrow-up': LUCIDE['arrow-up'].d,
+  'rotate-cw': LUCIDE['rotate-cw'].d,
+  'arrow-down': capsules([[[12, 5], [12, 19]], [[19, 12], [12, 19], [5, 12]]], 2),
+  plus: capsules([[[5, 12], [19, 12]], [[12, 5], [12, 19]]], 2),
+}
+const PRESETS = ['Fade', 'Slide Up', 'Slide Side', 'Pop', 'Spring Bounce', 'Blur Fade', 'Scale Fade']
 const INVITE: Msg[] = [
   { u: "We're seeing activation dip after workspace creation. Can you help me find the likely step?" },
   { a: 'The sharpest drop is between creating the workspace and inviting the first teammate.\nWorkspace creation is still healthy, but the invite step is where users pause. That suggests the product is asking for collaboration before the user has enough confidence in the workspace.' },
@@ -58,31 +103,38 @@ type Spec = {
   action?: 'reload' | string
   items?: Msg[]
   empty?: [string, string]
+  mode?: Mode
+  /** hidden after the items, and before them */
+  queue?: Msg[]
+  older?: Msg[]
+  /** what the draft says, or the footer's button and note, once the queue is played */
+  done?: string[]
   footer: Footer
   /** the line under the card */
   caption?: string
 }
 const SPECS: Record<string, Spec> = {
-  demo: { name: 'Demo', title: 'New Chat', desc: 'How can I help you today?', action: 'reload', empty: ['Morning, shadcn!', 'What are we working on today? Press send to start a new conversation'], footer: { t: 'compose', words: STREAM[0] }, caption: 'Demo is read only. Press send to send messages.' },
-  anchoring: { name: 'Anchoring turns', title: 'Anchoring Turns', desc: 'Choose which role settles near the top edge.', action: 'reload', empty: ['No anchored messages yet', 'Send the first message to see the selected role anchor.'], footer: { t: 'controls', choices: ['User', 'Assistant'], send: 'Send Message' }, caption: 'Toggle the anchor role, then send messages to compare where turns settle.' },
+  demo: { name: 'Demo', mode: 'turns', items: [], queue: CHAT, done: ['No messages queued. Reset the conversation.'], title: 'New Chat', desc: 'How can I help you today?', action: 'reload', empty: ['Morning, shadcn!', 'What are we working on today? Press send to start a new conversation'], footer: { t: 'compose', words: STREAM[0] }, caption: 'Demo is read only. Press send to send messages.' },
+  anchoring: { name: 'Anchoring turns', mode: 'anchor', items: [], queue: ANCHORS, title: 'Anchoring Turns', desc: 'Choose which role settles near the top edge.', action: 'reload', empty: ['No anchored messages yet', 'Send the first message to see the selected role anchor.'], footer: { t: 'controls', choices: ['User', 'Assistant'], send: 'Send Message' }, caption: 'Toggle the anchor role, then send messages to compare where turns settle.' },
   'group-chat': {
-    name: 'Group chat', title: 'Group Chat', desc: 'A group chat with several participants and an assistant. The Marker is marked as a turn.', action: 'reload',
+    name: 'Group chat', mode: 'marker', title: 'Group Chat', desc: 'A group chat with several participants and an assistant. The Marker is marked as a turn.', action: 'reload',
     items: [{ u: '@mary, the astrophage line keeps matching Venus energy output. Can you check my math?' }, { a: 'Yes. Confirmed. The curve points to a microorganism harvesting stellar energy and breeding near carbon dioxide. If @rocky agrees, this is the clue we need.', name: 'Mary (Agent)' }, { u: 'ping @rocky' }],
+    queue: [{ mark: 'Rocky has joined the chat' }, { a: 'Amaze. Astrophage eats light, makes heat, goes to carbon dioxide. Rocky has fuel model. Grace is smart.', name: 'Rocky' }], done: ['Send Message as Rocky', "Now send Rocky's reply into the conversation"],
     footer: { t: 'button', label: 'Add Rocky', note: 'This will create a marker and make it the anchor' }, caption: 'When a user joins, a marker is created. scrollAnchor on the marker marks it as the next turn',
   },
-  'previous-context': { name: 'Previous context', title: 'Keeping Context Visible', desc: 'New turns keep part of the previous reply in view.', action: 'reload', items: [{ u: STREAM[0] }, { a: STREAM[1] }], footer: { t: 'compose', words: 'Okay, but when someone sends a new message the view still feels jarring — like the whole conversation reloads from the top.', extra: '64px' }, caption: 'Adjust the slider and send. Observe the previous message peak' },
-  streaming: { name: 'Streaming', title: 'Streaming Messages', desc: 'Auto-scroll follows the live edge of the conversation.', action: 'reload', empty: ['Ready to Stream', 'Press send to stream a scripted launch summary.'], footer: { t: 'compose', words: STREAM[0] }, caption: 'Streaming is simulated. `autoScroll` is enabled.' },
+  'previous-context': { name: 'Previous context', mode: 'turns', queue: CHAT.slice(2), done: ['No messages queued. Reset the conversation.'], title: 'Keeping Context Visible', desc: 'New turns keep part of the previous reply in view.', action: 'reload', items: [{ u: STREAM[0] }, { a: STREAM[1] }], footer: { t: 'compose', words: 'Okay, but when someone sends a new message the view still feels jarring — like the whole conversation reloads from the top.', extra: '64px' }, caption: 'Adjust the slider and send. Observe the previous message peak' },
+  streaming: { name: 'Streaming', mode: 'stream', items: [], queue: CHAT, done: ['No messages queued. Reset the stream.'], title: 'Streaming Messages', desc: 'Auto-scroll follows the live edge of the conversation.', action: 'reload', empty: ['Ready to Stream', 'Press send to stream a scripted launch summary.'], footer: { t: 'compose', words: STREAM[0] }, caption: 'Streaming is simulated. `autoScroll` is enabled.' },
   'opening-position': {
     name: 'Opening position', title: 'Opening Position', desc: 'Choose where a saved transcript opens.',
     items: [{ u: 'This is the first message the user sent in the conversation.' }, { a: 'Workspace creation rose 8%, but first invite completion only rose 2%.' }, { u: 'This is the last message the user sent in the conversation.' }, { a: 'Start with the invite step. Teams are creating workspaces but waiting to add collaborators.\nRecommended follow-up:\n1. Compare invite drop-off by account size.\n2. Check whether users who skip invites still return within 24 hours.\n3. Review the empty-state copy on the first project screen.\n4. Segment activation by template, since template users may not need invites right away.\nIf that pattern holds, the next experiment should make collaboration useful earlier instead of prompting for invites harder.' }],
     footer: { t: 'controls', choices: ['start', 'end', 'last-anchor'], position: true }, caption: 'Toggle the defaultScrollPosition to see where the transcript starts when you open the thread',
   },
   'load-history': {
-    name: 'Load history', title: 'Load History', desc: 'Prepended messages keep your place.', width: 321, action: 'reload',
+    name: 'Load history', mode: 'history', older: EARLIER, done: ['History Loaded'], title: 'Load History', desc: 'Prepended messages keep your place.', width: 321, action: 'reload',
     items: [{ a: 'Only the export queue worker changed. The deploy moved large CSV jobs onto the shared retry policy, which made each failed attempt hold a worker slot longer than before.\nThe app deploy did not include checkout, pricing, or billing API changes.' }, { u: 'Do we need to roll back?' }, { a: 'Not yet. Queue depth is recovering after we reduced retry concurrency, and the oldest pending job is now under five minutes old.\nKeep rollback ready if the queue starts climbing again, but the current trend points toward recovery.' }, { u: 'Keep watching for customer-visible issues.' }, { a: 'I will watch the queue and support tags for another 15 minutes. I am tracking export failures, delayed download requests, and any support thread that mentions missing reports.\nIf those stay quiet through the next batch window, we can close this as an internal degradation.' }, { mark: 'End of Conversation' }],
     footer: { t: 'button', label: 'Load History', note: 'Restore earlier messages while keeping your place.' }, caption: 'Click Load History to load the entire conversation',
   },
-  animation: { name: 'Animation', title: 'Animation', desc: 'Choose how user messages are animated when they are added to the conversation.', action: 'reload', empty: ['No Messages Yet', 'Click the button below to send the first message.'], footer: { t: 'controls', choices: ['Fade'], send: 'Send Message' }, caption: 'Select an animation then click send to see it in action.' },
+  animation: { name: 'Animation', mode: 'turns', items: [], queue: ANIMATED, title: 'Animation', desc: 'Choose how user messages are animated when they are added to the conversation.', action: 'reload', empty: ['No Messages Yet', 'Click the button below to send the first message.'], footer: { t: 'controls', choices: [], send: 'Send Message' }, caption: 'Select an animation then click send to see it in action.' },
   commands: { name: 'Commands', title: 'Commands', desc: 'Drive the transcript from outside.', width: 337, action: 'Jump to...', items: INVITE, footer: { t: 'none' }, caption: 'Use the controls to jump to any message in the conversation.' },
   visibility: { name: 'Visibility', title: 'Transcript Outline', desc: 'Track the current anchored turn.', width: 345, items: INCIDENT, footer: { t: 'none' }, caption: 'Open the outline to jump between anchored turns as you read.' },
   scrollable: { name: 'Scroll status', title: 'Scroll Status', desc: 'Where the reader can go scroll to based on current scroll position.', items: CHECKS, footer: { t: 'status', words: 'You are at the top. You can only scroll down.' }, caption: 'Scroll the transcript to see the footer update.' },
@@ -97,6 +149,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
   const v = cardValues[style]
   const b = bubbleValues[style]
   const { styleOf } = buttonKit(style)
+  const menu = menuParts(style)
   const marker = markerKit(style).looks!.find((l) => l.id === 'separator')!.tree
   const small: Decl = { size: 14, lineHeight: 20 / 14 }
   const tiny: Decl = { size: 12, lineHeight: 16 / 12, color: c('muted-foreground'), textAlign: 'center' }
@@ -114,26 +167,46 @@ export function messageScrollerKit(style: StyleName): BlockDef {
   }
 
   /** An icon button, `side` px square, round; `name` is what a screen reader reads. */
-  const iconButton = (id: string, name: string, icon: keyof typeof LUCIDE, side: number, variant: 'outline' | 'ghost' | 'default' = 'outline'): Node => {
+  const iconButton = (id: string, name: string, icon: keyof typeof ICONS, side: number, variant: 'outline' | 'ghost' | 'default' = 'outline'): Node => {
     const s = styleOf(variant, 'icon-sm')
     const at = (side - (variant === 'outline' ? 2 : 0) - 16) / 2
-    return { id, kind: 'button', name, slot: {}, props: { label: '' }, style: { ...s, base: { ...s.base, width: px(side), height: px(side), radius: 999, position: 'relative' } } as never, children: [{ ...iconShape(`${id}i`, icon, at, at), props: { ...iconShape(`${id}i`, icon, at, at).props, label: name } as never }] }
-  }
-  /** One of opening-position's three tabs: a button that sets the state the three are drawn by; the module scrolls. */
-  const position = (i: number, words: string): Node => {
-    const s = styleOf('ghost', 'sm')
-    return { id: `pos${i}`, kind: 'button', name: words, slot: {}, props: { label: words }, on: [{ on: 'click', do: { set: 'pos', to: words } }], style: { ...s, base: { ...s.base, radius: 999, color: c('muted-foreground') }, when: [{ state: 'pos', is: words, decl: { bg: c('background'), color: c('foreground') } }] } as never }
-  }
-  const plus = (): Node => {
-    const n = iconButton('plus', 'Add', 'arrow-up', 32)
-    return { ...n, children: [lucideShape('plusi', 'plus', 7, 7, 16, 'Add')] }
-  }
-  const button = (id: string, label: string, variant: 'outline' | 'secondary', base: Decl = {}): Node => {
-    const s = styleOf(variant)
-    return { id, kind: 'button', name: label, slot: {}, props: { label }, style: { ...s, base: { ...s.base, radius: 999, ...base } } as never }
+    return { id, kind: 'button', name, slot: {}, props: { label: '' }, style: { ...s, base: { ...s.base, width: px(side), height: px(side), radius: 999, position: 'relative' } } as never, children: [{ id: `${id}i`, kind: 'shape', name: 'Icon', slot: {}, placement: { mode: 'behind', x: at, y: at }, props: { geometry: { type: 'path', d: ICONS[icon], view: [24, 24] }, ...(icon === 'rotate-cw' ? paint(icon) : { fill: 'currentColor' }), label: name }, style: { base: { width: px(16), height: px(16) } } } as Node] }
   }
 
-  const footer = (f: Footer, rule: boolean): Node[] => {
+  /** A pill of a toggle: a button that sets `state`; opening-position's three tabs and anchoring's two roles. The module reads which. */
+  const pill = (id: string, words: string, state: string): Node => {
+    const value = words.toLowerCase()
+    const s = styleOf('ghost', 'sm')
+    return { id, kind: 'button', name: words, slot: {}, props: { label: words }, on: [{ on: 'click', do: { set: state, to: value } }], style: { ...s, base: { ...s.base, radius: 999, color: c('muted-foreground') }, when: [{ state, is: value, decl: { bg: c('background'), color: c('foreground') } }] } as never }
+  }
+  const button = (id: string, label: string, variant: 'outline' | 'secondary', base: Decl = {}, props: object = {}): Node => {
+    const s = styleOf(variant)
+    return { id, kind: 'button', name: label, slot: {}, props: { label, ...props }, style: { ...s, base: { ...s.base, radius: 999, ...base } } as never }
+  }
+  /** A button and the menu it opens: `side` of it, `end` aligned. */
+  const popup = (id: string, trigger: Node, rows: MenuRow[], side: 'bottom' | 'top' | 'left', width: number): Node => {
+    // a menu of radio rows chooses one: the panel holds the choice
+    const radios = rows.flatMap((r) => (r.t === 'radio' ? [r.text.toLowerCase().replace(/[^a-z0-9]/g, '')] : []))
+    const chosen: StateDecl[] = radios.length ? [{ name: 'position', values: radios, initial: radios[0] }] : []
+    const at = anchoredPlace(side, side === 'left' ? 'center' : 'end', 4)
+    return col(`${id}box`, 'Menu', { width: 'fit' }, [
+      { ...trigger, props: { ...trigger.props, command: 'toggle-popover', opens: `${id}menu` } as never },
+      menu.panel(rows, at.base, at.open, true, chosen, { id: `${id}menu`, width, closes: true }),
+    ])
+  }
+  /** previous-context's slider, 64 to 128: drawn; the module moves it. */
+  const slider = (): Node =>
+    row('slider', 'Slider', { gap: 8, align: 'center' }, [
+      { ...col('track', 'Track', { width: px(75), height: px(16), position: 'relative' }, [
+        col('rail', 'Rail', { position: 'absolute', inset: { top: px(6), left: px(0) }, width: px(75), height: px(4), radius: 999, bg: c('muted') }, []),
+        col('fill', 'Range', { position: 'absolute', inset: { top: px(6), left: px(0) }, width: px(0), height: px(4), radius: 999, bg: c('primary') }, []),
+        col('thumb', 'Thumb', { position: 'absolute', inset: { top: px(0), left: px(0) }, width: px(16), height: px(16), radius: 999, border: { width: 1, color: c('primary') }, bg: '#ffffff' }, []),
+      ]) },
+      text('extra', 'Value', '64px', { ...small, color: c('muted-foreground') }),
+    ])
+
+  const footer = (s: Spec, rule: boolean): Node[] => {
+    const f = s.footer
     switch (f.t) {
       case 'none':
         return []
@@ -141,44 +214,51 @@ export function messageScrollerKit(style: StyleName): BlockDef {
         return [col('foot', 'Footer', { borderTop: line, padding: [v.pad, v.pad, 0, v.pad] }, [text('status', 'Status', f.words, tiny)])]
       case 'button':
         return [col('foot', 'Footer', { borderTop: line, padding: [v.pad, v.pad, 0, v.pad], gap: 8 }, [button('act', f.label, 'secondary', { width: 'fill' }), ...(f.note ? [text('note', 'Note', f.note, tiny)] : [])])]
-      case 'controls':
-        return [
-          row('foot', 'Footer', { ...(rule ? { borderTop: line, padding: [v.pad, v.pad, 0, v.pad] } : { padding: [0, v.pad, 0, v.pad] }), gap: 8, justify: f.send ? 'between' : 'center', align: 'center' }, [
-            row('choices', 'Choices', { gap: 4, bg: c('muted'), radius: 999, padding: 4, width: 'fit', align: 'center' }, f.choices.map((words, i) =>
-              f.position
-                ? position(i + 1, words)
-                : text(`choice${i + 1}`, 'Choice', words, { ...small, weight: 500, padding: [2, 10, 2, 10], radius: 999, ...(i === 0 ? { bg: c('background') } : { color: c('muted-foreground') }) }),
-            )),
-            ...(f.send ? [button('send', f.send, 'secondary')] : []),
-          ]),
-        ]
+      case 'controls': {
+        const chips = f.choices.map((words, i) => pill(f.position ? `pos${i + 1}` : `role${i + 1}`, words, f.position ? 'pos' : 'role'))
+        const left = chips.length
+          ? row('choices', 'Choices', { gap: 4, bg: c('muted'), radius: 999, padding: 4, width: 'fit', align: 'center' }, chips)
+          : popup('preset', { ...button('preset', 'Fade', 'outline', { minHeight: px(32), height: px(32), width: px(150), justify: 'start', position: 'relative' }), children: [lucideShape('preseti', 'chevron-down', 122, 7)] }, PRESETS.map((p, i) => ({ t: 'radio' as const, text: p, on: i === 0 })), 'top', 180)
+        return [row('foot', 'Footer', { ...(rule ? { borderTop: line, padding: [v.pad, v.pad, 0, v.pad] } : { padding: [0, v.pad, 0, v.pad] }), gap: 8, justify: f.send ? 'between' : 'center', align: 'center' }, [left, ...(f.send ? [button('send', f.send, 'secondary')] : [])])]
+      }
       case 'compose':
         return [
           col('foot', 'Footer', { padding: [0, v.pad, 0, v.pad] }, [
             col('compose', 'Composer', { border: { width: 1, color: c('input') }, radius: v.radius, padding: 10, gap: 8 }, [
               text('draft', 'Draft', f.words, { ...small, ...(f.muted ? { color: c('muted-foreground') } : {}) }),
-              row('tools', 'Tools', { justify: 'between', align: 'center', gap: 8 }, [plus(), ...(f.extra ? [text('extra', 'Value', f.extra, { ...small, color: c('muted-foreground') })] : []), iconButton('send', 'Send', 'arrow-up', 32, 'default')]),
+              row('tools', 'Tools', { justify: 'between', align: 'center', gap: 8 }, [iconButton('plus', 'Add files', 'plus', 32), ...(f.extra ? [slider()] : []), iconButton('send', 'Send', 'arrow-up', 32, 'default')]),
             ]),
           ]),
         ]
     }
   }
 
+  /** `s` in a few words, as the outline and the jump menu name a turn */
+  const short = (words: string) => (words.length > 37 ? `${words.slice(0, 37)}...` : words)
   const tree = (s: Spec): Node => {
-    const action: Node[] = !s.action ? [] : s.action === 'reload' ? [iconButton('reload', 'Restart', 'rotate-cw', 32)] : [button('jump', s.action, 'outline', { minHeight: px(32), height: px(32) })]
-    const body: Node = s.empty
-      ? { ...col('body', 'Empty transcript', { justify: 'center', align: 'center', gap: 8, padding: [24, 24, 24, 24], minHeight: px(0) }, [
+    const turns: MenuRow[] = (s.items ?? []).filter((m) => m.u).map((m) => ({ t: 'item', text: short(m.u!) }))
+    const action: Node[] = !s.action ? [] : s.action === 'reload' ? [iconButton('reload', 'Restart', 'rotate-cw', 32)] : [popup('jump', button('jump', s.action, 'outline', { minHeight: px(32), height: px(32) }), [{ t: 'label', text: 'Conversations' }, ...turns], 'bottom', 256)]
+    // the transcript: what the preview starts with, and hidden around it what it replays
+    const hide = (m: Node): Node => ({ ...m, style: { base: { ...m.style!.base, hidden: true } } })
+    const older = (s.older ?? []).map((m, i) => hide(message(m, i + 1)))
+    const shown = (s.items ?? []).map((m, i) => message(m, older.length + i + 1))
+    const queued = (s.queue ?? []).map((m, i) => hide(message(m, older.length + shown.length + i + 1)))
+    const empty: Node[] = s.empty
+      ? [{ ...col('empty', 'Empty transcript', { justify: 'center', align: 'center', gap: 8, padding: [4, 4, 4, 4] }, [
           row('emptyicon', 'Icon', { width: px(32), height: px(32), radius: 8, bg: c('muted'), justify: 'center', align: 'center' }, [{ id: 'emptyi', kind: 'icon', name: 'Icon', slot: {}, props: { name: 'message-circle' }, style: { base: { size: 16, width: px(16) } } }]),
           text('emptyt', 'Empty title', s.empty[0], { size: 14, lineHeight: 20 / 14, weight: 500, textAlign: 'center' }),
           text('emptyd', 'Empty words', s.empty[1], { size: 14, lineHeight: 1.625, color: c('muted-foreground'), textAlign: 'center' }),
-        ]), slot: { grow: 1 } }
-      : {
-          ...col('body', 'Transcript', { borderTop: line, overflow: 'scroll-y', scrollbar: 'thin', minHeight: px(0), gap: 32, padding: [20, 20, 20, 20] }, s.items!.map((m, i) => message(m, i + 1))),
-          slot: { grow: 1 },
-        }
-    // the jump button is the script's to show: it lies over the transcript's end
-    const latest: Node = { ...iconButton('latest', 'Scroll to end', 'arrow-up', 28), name: 'Scroll to end', children: [lucideShape('latesti', 'arrow-down', 5, 5, 16, 'Scroll to end')] }
+        ]), slot: { grow: 1 } }]
+      : []
+    const body: Node = {
+      ...col('body', 'Transcript', { ...(s.empty ? {} : { borderTop: line }), overflow: 'scroll-y', scrollbar: 'thin', minHeight: px(0), gap: 32, padding: [20, 20, 20, 20] }, [...empty, ...older, ...shown, ...queued]),
+      slot: { grow: 1 },
+    }
+    // the jump button is the module's to show: it lies over the transcript's end
+    const latest = iconButton('latest', 'Scroll to end', 'arrow-down', 28)
     latest.style!.base = { ...latest.style!.base, hidden: true, position: 'absolute', inset: { bottom: px(16), left: pct(50) }, margin: [0, 0, 0, -14], bg: c('background') } as never
+    // what only the module reads: the replay's kind and the words it writes when it has played
+    const notes = [s.mode ?? '', ...(s.done ?? [])].map((words, i) => text(`cfg${i}`, 'Script note', words, { hidden: true }))
     const ring = v.edge === 'ring' ? ringOf(v.ring as 'card-ring') : undefined
     const ringShadow = (color: Color) => [{ x: 0, y: 0, blur: 0, spread: 1, color }, ...(v.shadow ? [{ style: 'shadcn-shadow-sm' }] : [])]
     const card = col('card', 'Card', {
@@ -195,13 +275,19 @@ export function messageScrollerKit(style: StyleName): BlockDef {
         { ...col('heading', 'Heading', { gap: v.headGap, minWidth: px(0) }, [text('title', 'Title', s.title, { size: v.title.size, weight: v.title.weight, lineHeight: v.title.lineHeight }, 'h3'), text('desc', 'Description', s.desc, { ...small, color: c('muted-foreground') })]), slot: { grow: 1 } },
         ...action,
       ]),
-      ...(s.empty ? [body] : [{ ...col('viewport', 'Viewport', { position: 'relative', minHeight: px(0) }, [body, latest]), slot: { grow: 1 } } as Node]),
-      ...footer(s.footer, !s.empty),
+      { ...col('viewport', 'Viewport', { position: 'relative', minHeight: px(0) }, [body, latest]), slot: { grow: 1 } } as Node,
+      ...footer(s, !s.empty),
     ])
     if (ring?.dark) card.style!.dark = { shadow: ringShadow(ring.dark) } as never
-    const root = col('root', 'Message scroller', { width: px(s.width ?? 384), maxWidth: pct(100), gap: 16, align: 'stretch' }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, tiny)] : [])])
-    if (!s.items) return root
-    if (s.footer.t === 'controls' && s.footer.position) root.state = [{ name: 'pos', values: s.footer.choices, initial: 'last-anchor' }]
+    const root = col('root', 'Message scroller', { width: px(s.width ?? 384), maxWidth: pct(100), gap: 16, align: 'stretch', position: 'relative' }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, tiny)] : []), ...notes])
+    // visibility's outline: a bar a turn beside the card, and the turns it opens
+    if (s.name === 'Visibility') {
+      const open = button('rail', '', 'outline')
+      const trigger: Node = { ...open, name: 'Open transcript outline', props: { label: '' }, style: { base: { width: px(36), height: px(36), minHeight: px(36), padding: 0, radius: 6, bg: TRANSPARENT, position: 'relative' } } as never, children: turns.map((_, i) => ({ id: `bar${i + 1}`, kind: 'shape', name: 'Bar', slot: {}, placement: { mode: 'behind', x: 10, y: 11 + i * 4 }, props: { geometry: { type: 'path', d: 'M0 0h16v2H0z', view: [16, 2] }, fill: 'currentColor', ...(i === 0 ? { label: 'Open transcript outline' } : {}) }, style: { base: { width: px(16), height: px(2), opacity: 0.4 } } }) as Node) }
+      root.children!.push(col('outline', 'Outline', { position: 'absolute', inset: { top: px(262), left: pct(100) }, margin: [0, 0, 0, 12] }, [popup('rail', trigger, turns, 'left', 256)]))
+    }
+    const states: StateDecl[] = s.footer.t === 'controls' && s.footer.choices.length ? [{ name: s.footer.position ? 'pos' : 'role', values: s.footer.choices.map((w) => w.toLowerCase()), initial: s.footer.position ? 'last-anchor' : 'user' }] : []
+    if (states.length) root.state = states
     return { id: 'root', kind: 'island', name: 'Message scroller', slot: {}, props: { island: 'shadcn-message-scroller' }, style: { base: {} }, children: [{ ...root, id: 'wrap' }] }
   }
 
@@ -212,7 +298,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     name: 'Message scroller',
     category: 'content',
     guide:
-      'A chat card with a scrolling transcript, one look for each shadcn example. Edit message text on its own nodes (m1p1, m2p1). The kit\'s script opens at the newest message, follows new text at the end, keeps the place when history goes above and shows the jump button. Messages are static: the header and footer buttons do nothing; demo, anchoring, streaming and animation start empty. Settings: title, description, caption. Site only.',
+      'A chat card with a scrolling transcript, one look for each shadcn example. Edit message text on its own nodes (m1p1, m2p1). The kit\'s script scrolls as shadcn\'s does and replays the conversation written in the block: Send shows the next message and streams the reply, Restart starts over. A site with a real source is a later design. Settings: title, description, caption. Site only.',
     looks: Object.entries(SPECS).map(([id, s]) => ({ id, name: s.name, tree: tree(s) })),
     settings: [set('title', 'Title', 'title.props.runs'), set('description', 'Description', 'desc.props.runs'), set('caption', 'Line under the card', 'caption.props.runs')],
   }

@@ -1,5 +1,5 @@
 // The data table's and the message scroller's modules (src/islands/) on a built site, with a real mouse and keyboard; then the same page without script.
-// The kit's messages are static, so "new text" and "older messages above" are put in the transcript by the spec, as a live source would.
+// The first test's messages do not change, so "new text" and "older messages above" are put in the transcript by the spec, as a live source would.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -12,13 +12,14 @@ const BLOCKS = [
   { block: 'shadcn.data-table', id: 't1', look: 'default' },
   { block: 'shadcn.message-scroller', id: 'sc', look: 'scrollable' },
   { block: 'shadcn.message-scroller', id: 'op', look: 'opening-position' },
-  { block: 'shadcn.message-scroller', id: 'de', look: 'commands' },
 ]
 
 test('data table and message scroller: the modules, and what is left without them', { timeout: 300_000 }, async () => {
-  const site = await blocksSite(BLOCKS)
-  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  const site = await blocksSite(BLOCKS.slice(0, 1))
+  const transcripts = await blocksSite(BLOCKS.slice(1))
+  for (const cwd of [site, transcripts]) execFileSync('node', [CULM, 'build'], { cwd, stdio: 'pipe' })
   const server = await serveDir(join(site, 'dist'))
+  const other = await serveDir(join(transcripts, 'dist'))
   const page = await openPage('about:blank', 1280, 900)
   try {
     await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)),true);addEventListener('securitypolicyviolation',e=>__bad.push('csp '+e.violatedDirective))` })
@@ -115,6 +116,8 @@ test('data table and message scroller: the modules, and what is left without the
     await until(`${q('t1.r1status')}.offsetHeight === 0`)
     await page.key('Escape', 'Escape', 27)
 
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${other.port}/` })
+    await until(`${q('sc.body')}?.getAttribute('role') === 'log'`)
     // a transcript with a status line opens at the top, says where the reader is, and offers the end
     const view = q('sc.body')
     const at = () => page.eval<{ top: number; max: number }>(`({top:${view}.scrollTop,max:${view}.scrollHeight-${view}.clientHeight})`)
@@ -149,14 +152,6 @@ test('data table and message scroller: the modules, and what is left without the
     assert.ok(Math.abs((await where()) - before) <= 1, `moved ${(await where()) - before}`)
     assert.equal(await shown(), 'visible')
 
-    // a saved transcript opens at its newest message
-    assert.ok(await page.eval(`(v=>v.scrollHeight - v.clientHeight - v.scrollTop < 2)(${q('de.body')})`))
-
-    // gap message-scroller-live: a static page has nothing to jump to by name; this fails when it closes
-    await page.eval(`${q('de.body')}.scrollTop = 0`)
-    await click('de.jump')
-    assert.equal(await page.eval(`${q('de.body')}.scrollTop`), 0)
-
     // the three tabs of opening-position: the last turn at first, then the start and the end
     const pos = () => page.eval<{ top: number; max: number }>(`({top:${q('op.body')}.scrollTop,max:${q('op.body')}.scrollHeight-${q('op.body')}.clientHeight})`)
     const last = await pos()
@@ -175,8 +170,136 @@ test('data table and message scroller: the modules, and what is left without the
     await until(`document.readyState === 'complete' && !!${q('t1.tbl')}`)
     assert.equal((await emails()).length, 5)
     assert.equal(await page.eval(`${q('t1.nonec')}.offsetHeight`), 0)
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${other.port}/` })
+    await until(`document.readyState === 'complete' && !!${q('sc.latest')}`)
     assert.equal(await page.eval(`${q('sc.latest')}.offsetHeight`), 0)
     assert.equal(await page.eval(`getComputedStyle(${view}).overflowY`), 'auto')
+  } finally {
+    await page.close()
+    await server.close()
+    await other.close()
+    await removeSite(transcripts)
+    if (process.env.ISLANDS_KEEP) console.log('kept', site)
+    else await removeSite(site)
+  }
+})
+
+const REPLAYS = ['demo', 'anchoring', 'group-chat', 'previous-context', 'streaming', 'load-history', 'animation', 'commands', 'visibility'].map((look) => ({ block: 'shadcn.message-scroller', id: look.replace('-', ''), look }))
+
+test('message scroller: each preview replays its written conversation', { timeout: 300_000 }, async () => {
+  const site = await blocksSite(REPLAYS)
+  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  const server = await serveDir(join(site, 'dist'))
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)),true);addEventListener('securitypolicyviolation',e=>__bad.push('csp '+e.violatedDirective))` })
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+    const until = (expression: string) => retryUntil(async () => assert.ok(await page.eval(expression), expression), Date.now() + 10_000, 50)
+    const q = (id: string) => `document.querySelector('[id$="-${id}"]')`
+    const click = async (id: string) => {
+      const [x, y] = await page.eval<number[]>(`(()=>{const e=${q(id)};e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`)
+      await page.click(x, y)
+      await page.eval(SETTLE)
+    }
+    const pick = async (menu: string, words: string) => {
+      await until(`${q(menu)}.offsetHeight > 0`)
+      await page.eval(SETTLE)
+      const [x, y] = await page.eval<number[]>(`(()=>{const b=[...${q(menu)}.querySelectorAll('button')].find(b=>b.textContent.includes(${JSON.stringify(words)}));const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`)
+      await page.click(x, y)
+      await page.eval(SETTLE)
+    }
+    const shown = (look: string) => page.eval<number>(`[...${q(look + '.body')}.children].filter(m=>!m.id.endsWith('.empty')&&m.offsetHeight).length`)
+    const off = (id: string) => page.eval<boolean>(`${q(id)}.disabled`)
+    const words = (id: string) => page.eval<string>(`${q(id)}.textContent.trim()`)
+    /** where the n-th shown message's top is in its transcript */
+    const topOf = (look: string, n: number) => page.eval<number>(`(v=>[...v.children].filter(m=>!m.id.endsWith('.empty')&&m.offsetHeight).at(${n}).getBoundingClientRect().top-v.getBoundingClientRect().top)(${q(look + '.body')})`)
+    const near = async (look: string, n: number, want: number) => {
+      const got = await topOf(look, n)
+      assert.ok(Math.abs(got - want) <= 2, `${look}: message ${n} at ${got}, not ${want}`)
+    }
+    await until(`${q('demo.send')} && ${q('demo.reload')}.disabled`)
+
+    // demo: Send adds the message, the reply follows and streams, Send waits for it; Restart empties
+    assert.equal(await shown('demo'), 0)
+    await click('demo.send')
+    assert.equal(await shown('demo'), 1)
+    assert.ok(await off('demo.send'))
+    await until(`!${q('demo.send')}.disabled`)
+    assert.equal(await shown('demo'), 2)
+    assert.match(await words('demo.body'), /arrive, so users always see/)
+    assert.match(await words('demo.draft'), /^Okay, but when someone/)
+    await near('demo', 0, 20)
+    await click('demo.send')
+    await until(`!${q('demo.send')}.disabled`)
+    await near('demo', 2, 84)
+    await click('demo.reload')
+    assert.equal(await shown('demo'), 0)
+    assert.match(await words('demo.draft'), /^I'm building/)
+    assert.ok(await page.eval(`${q('demo.empty')}.offsetHeight > 0`))
+
+    // anchoring: one message a press, and the chosen role's goes under the top
+    await click('anchoring.send')
+    await click('anchoring.send')
+    await click('anchoring.send')
+    assert.equal(await shown('anchoring'), 3)
+    await near('anchoring', 2, 84)
+    await click('anchoring.role2')
+    await click('anchoring.send')
+    assert.equal(await shown('anchoring'), 4)
+    await near('anchoring', 3, 84)
+
+    // group chat: the marker, then Rocky's reply, then nothing more
+    await click('groupchat.act')
+    await near('groupchat', -1, 84)
+    assert.equal(await words('groupchat.act'), 'Send Message as Rocky')
+    await click('groupchat.act')
+    assert.equal(await shown('groupchat'), 5)
+    assert.ok(await off('groupchat.act'))
+
+    // previous context: the slider says how much of the reply before stays
+    assert.ok(await page.eval(`(v=>v.scrollHeight-v.clientHeight-v.scrollTop<2)(${q('previouscontext.body')})`), 'opens at its end')
+    await click('previouscontext.thumb')
+    await page.key('End', 'End', 35)
+    assert.equal(await words('previouscontext.extra'), '128px')
+    await click('previouscontext.send')
+    await near('previouscontext', 2, 172)
+
+    // streaming follows the end once the reply passes it
+    await click('streaming.send')
+    await until(`!${q('streaming.send')}.disabled`)
+    await click('streaming.send')
+    await until(`!${q('streaming.send')}.disabled`)
+    assert.ok(await page.eval(`(v=>v.scrollHeight-v.clientHeight-v.scrollTop<2)(${q('streaming.body')})`))
+
+    // load history: five messages above, what was read stays, once
+    const before = await topOf('loadhistory', 0)
+    const id = await page.eval<string>(`[...${q('loadhistory.body')}.children].find(m=>m.offsetHeight).id`)
+    await click('loadhistory.act')
+    assert.equal(await shown('loadhistory'), 11)
+    assert.equal(await words('loadhistory.act'), 'History Loaded')
+    assert.ok(await off('loadhistory.act'))
+    const after = await page.eval<number>(`document.getElementById(${JSON.stringify(id)}).getBoundingClientRect().top-${q('loadhistory.body')}.getBoundingClientRect().top`)
+    assert.ok(Math.abs(after - before) <= 1, `moved ${after - before}`)
+    await click('loadhistory.reload')
+    assert.equal(await shown('loadhistory'), 6)
+
+    // animation: the chosen preset is how a sent message comes in
+    await click('animation.preset')
+    await pick('animation.presetmenu', 'Slide Side')
+    assert.equal(await words('animation.preset'), 'Slide Side')
+    const [x, y] = await page.eval<number[]>(`(()=>{const e=${q('animation.send')};e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`)
+    await page.click(x, y)
+    const frames = await page.eval<string>(`JSON.stringify(document.getAnimations().flatMap(a=>a.effect.getKeyframes()).map(k=>k.translate).filter(Boolean))`)
+    assert.match(frames, /18px/)
+
+    // commands and visibility: a turn chosen by its words
+    await click('commands.jump')
+    await pick('commands.jumpmenu', 'What should I compare')
+    await near('commands', 2, 20)
+    await click('visibility.rail')
+    await pick('visibility.railmenu', 'What was the customer impact?')
+    await near('visibility', 2, 20)
+    assert.deepEqual(await page.eval('window.__bad'), [], 'no error and nothing the policy refused')
   } finally {
     await page.close()
     await server.close()
