@@ -8,7 +8,7 @@ import { mirrored } from './command.ts'
 import { menuParts } from './dropdown-menu.ts'
 import { LUCIDE_SVG, toPath } from './lucide.ts'
 import { nativeSelectKit } from './native-select.ts'
-import { anchoredPlace } from './popup.ts'
+import { anchoredPlace, expandedFill } from './popup.ts'
 
 // shadcn.combobox: a choice from a list that is typed in to filter. The tree is the control and the whole list; the island `shadcn-combobox` (islands/combobox.ts) adds the input, the filter and the keys.
 // Without script the button opens the list, which reads and chooses nothing. The `form` look also holds a kit native select, which posts: it is the whole control without script, and the module lays the drawn control over it.
@@ -138,7 +138,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       name: 'Trigger',
       slot: {},
       props: { label: preset ? 'Select country' : 'Select framework...', command: 'toggle-popover', opens: 'list', icon: style === 'new-york' ? 'chevrons-up-down' : 'chevron-down', iconAfter: true, type: 'button' },
-      style: { ...outline, base: { ...outline.base, width: 'fill', justify: 'between', weight: style === 'new-york' ? 500 : 400, minHeight: px(v.h) } } as never,
+      style: { ...outline, ...expandedFill(style), base: { ...outline.base, width: 'fill', justify: 'between', weight: style === 'new-york' ? 500 : 400, minHeight: px(v.h) } } as never,
     }
     // the chosen words stand in the tree, so the control looks the same before the module runs (the `clear` look starts chosen)
     const words = o.clear ? FRAMEWORKS[0] : hint
@@ -169,7 +169,10 @@ export function comboboxKit(style: StyleName): BlockDef {
     const inner: Node = { id: 'field', kind: 'box', name: 'Search field', slot: {}, style: { base: { position: 'relative', width: 'fill', height: px(boxed ? v.h - 2 : 35), ...(boxed ? { padding: [0, 0, 0, 10] } : {}) } }, children: [text('ph', 'Placeholder', o.status ? (o.status === 'popover' ? 'Change status...' : o.status === 'menu' ? 'Filter label...' : 'Filter status...') : boxed ? 'Search' : 'Search framework...', { lineHeight: (boxed ? v.h - 2 : 35) / 14, color: c('muted-foreground'), nowrap: true })] }
     // the same nodes in every style: the boxed field of Nova and Rhea has its magnifier hidden
     const glass = { id: 'glass', kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG.search), view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), ...(boxed ? { hidden: true } : {}) } } } as never
-    const sbox: Node = { id: 'sbox', kind: 'row', name: 'Search', slot: {}, style: boxed ? group({}) : ({ base: { align: 'center', gap: 8, padding: [0, 12, 0, 12], borderBottom: { width: 1, color: c('border') } }, phone: { direction: 'row' } } as never), children: [glass, inner] }
+    // shadcn's content tints its boxed search: `bg-input/30 border-input/30` in nova (rhea's group is filled already); it spans the list but its 4 px margins
+    const searchBox = group({ width: listWidth - 8 }) as { base: Decl }
+    if (style === 'nova') Object.assign(searchBox.base, { bg: c('input-30'), border: { width: 1, color: c('input-30') } })
+    const sbox: Node = { id: 'sbox', kind: 'row', name: 'Search', slot: {}, style: boxed ? (searchBox as never) : ({ base: { align: 'center', gap: 8, padding: [0, 12, 0, 12], borderBottom: { width: 1, color: c('border') } }, phone: { direction: 'row' } } as never), children: [glass, inner] }
     const search: Node = { id: 'search', kind: 'box', name: 'Search', slot: {}, style: { base: { padding: boxed ? [4, 4, 0, 4] : 0 } }, children: [sbox] }
     const line = (id: string, name: string, words: string, base: Decl): Node => text(id, name, words, { width: 'fill', ...base })
     let n = 0
@@ -183,7 +186,7 @@ export function comboboxKit(style: StyleName): BlockDef {
         name: 'Item',
         slot: {},
         style: {
-          base: { align: 'center', gap: 8, padding: [v.item.py + (more ? 1 : 0), 8, v.item.py + (more ? 1 : 0), v.item.pl], radius: v.item.radius, cursor: 'default', ...(v.item.minH ? { minHeight: px(v.item.minH) } : {}) },
+          base: { align: 'center', gap: 8, padding: [v.item.py + (more ? 1 : 0), 8, v.item.py + (more ? 1 : 0), v.item.pl], radius: v.item.radius, cursor: 'default', ...(v.item.minH && !more ? { minHeight: px(v.item.minH) } : {}) },
           phone: { direction: 'row' },
           when: [{ state: 'cbx', is: 'on', decl: { bg: c('accent'), color: c('accent-foreground') } }],
         } as never,

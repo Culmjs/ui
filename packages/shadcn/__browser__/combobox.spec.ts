@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { openPage, retryUntil, type Page } from '@culmjs/ui-base'
 import { blocksSite, CULM, removeSite } from '../__tests__/fixture.ts'
 import { serveSite } from './serve-site.ts'
+import { withBlocks } from './popup-behaviour.ts'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createRegistry, insertBlock } from '@culmjs/core'
 import ui from '../src/index.ts'
@@ -406,6 +407,7 @@ test('shadcn.combobox and command on a right-to-left site: chevron, chips, clear
     assert.ok((await rect('x1.trigger')).right <= (await input('x1')).left + 1, 'the chevron stands left of the words')
     assert.ok((await rect('x2.clear')).right <= (await input('x2')).left + 1, 'the clear button stands left of the words')
     assert.ok((await rect('x3.chip1')).left >= (await input('x3')).right - 1, 'the chip stands right of the input')
+    assert.equal(await page.eval(`getComputedStyle(document.querySelector('[id$="x3.box"] input')).paddingRight`), '0px', 'the words start beside the chip')
     assert.ok((await rect('x3.chip1x')).right <= (await rect('x3.chip1t')).left + 1, 'its cross is at its left end')
     assert.ok((await rect('x5.icon')).left >= (await input('x5')).right - 1, 'the addon icon stands at the right')
     for (const id of ['x1', 'x4']) {
@@ -479,5 +481,16 @@ test('shadcn-nova.combobox: every open list measures as live’s', { timeout: 24
     await page.close()
     await server.close()
     await removeSite(site)
+  }
+})
+
+// a row with a min height shrinks in the list's column unless it is left out: rhea's two-line rows lay over each other
+test('shadcn.combobox: no two-line row is squeezed, in any style', { timeout: 240_000 }, async () => {
+  for (const style of ['new-york', 'nova', 'rhea'] as const) {
+    await withBlocks(style, [{ block: 'shadcn.combobox', id: 'x1', look: 'custom-items' }], {}, async (page) => {
+      await page.eval(`document.querySelector('[id$="x1.list"]').showPopover()`)
+      assert.deepEqual(await page.eval(`[...document.querySelectorAll('[id$="x1.list"] [id]')].filter((e) => /\\.item\\d+$/.test(e.id) && e.scrollHeight > e.clientHeight).map((e) => e.id)`), [], style)
+      assert.equal(await page.eval(`document.querySelector('[id$="x1.item1"]').offsetHeight >= 45`), true, style)
+    })
   }
 })

@@ -100,6 +100,8 @@ const mount: Mount = (el, settings) => {
       i.setAttribute('aria-selected', String(on))
       ;(i.lastElementChild as HTMLElement).style.opacity = on ? '1' : '0'
     }
+    // after a chip the words start at the input's edge, as shadcn's
+    if (many) input.style.paddingInlineStart = values.length ? '0' : getComputedStyle(field).paddingInlineStart
     for (const c of chips) c.style.display = values.includes(chipWords(c)) ? 'flex' : 'none'
     for (const v of values) box.insertBefore(chips.find((c) => chipWords(c) === v)!, field)
     if (badge) badge.textContent = value
