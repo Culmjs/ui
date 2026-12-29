@@ -88,9 +88,15 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
         slot: {},
         props: { name: 'subject', post: s.name, input: 'select', icon: 'chevron-down', placeholder: s.placeholder || 'Choose one', options, ...(chosen < 0 ? {} : { value: s.value }), ...(s.required ? { required: true } : {}), ...(s.disabled ? { disabled: true } : {}) },
         style: {
-          base: { ...control.base, ...cover, appearance: 'none', width: 'fill', height: px(h), minHeight: px(h), padding: [0, t.right + 16 + t.gap, 0, t.left], size: 14, lineHeight: 20 / 14, bg: TRANSPARENT, color: c('foreground'),
+          base: { ...control.base, ...cover, appearance: 'none', width: 'fill', height: px(h), minHeight: px(h), size: 14, lineHeight: 20 / 14, bg: TRANSPARENT, color: c('foreground'),
+            // 14 px as shadcn's words; core keeps 16 on a phone (gap field-font-floor)
+            input: { size: 14, color: c('foreground') },
+            // right to left the module turns the trigger and swaps these
+            padding: [0, t.right + 16 + t.gap, 0, t.left],
             // core's own chevron beside the select (14 px from the end, gap select-chevron-inset); a shape of the kit's would overlap the field for culm check
             mark: { color: style === 'new-york' ? { style: 'shadcn-muted-foreground', alpha: 0.5 } : muted, size: 16 } },
+          // the placeholder's grey while the empty choice stands; the module says when (core has no selector for it)
+          when: [{ state: 'x-none', is: 'true', decl: { input: { color: muted } } }],
           focus: control.focus,
         } as never,
       } as Node,
@@ -193,7 +199,7 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
     name: 'Select',
     slot: {},
     props: { island: 'shadcn-select', settings: { ...s, at } },
-    state: [{ name: 'x-lit', values: ['off', 'on'], initial: 'off' }],
+    state: [{ name: 'x-lit', values: ['off', 'on'], initial: 'off' }, { name: 'x-none', values: ['false', 'true'], initial: 'false' }],
     style: { base: { width: px(s.width) } },
     children: [
       { id: 'col', kind: 'column', name: 'Parts', slot: {}, style: { base: { gap: 8 } }, children: [

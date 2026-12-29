@@ -20,14 +20,25 @@ const shows = (e: Element, yes: boolean, as = 'flex') => css(e, { display: yes ?
 const halt = (e: Event) => e.preventDefault()
 const mount: Mount = (el, settings) => {
   const q = (n: string) => el.querySelector<HTMLElement>(`[id$=".${n}"]`)!
-  const [list, panel, up, down, label, error, trigger, ph, shownWords] = ['list', 'panel', 'up', 'down', 'lb', 'err', 'trigger', 'ph', 'chosen'].map(q)
+  const [list, panel, up, down, label, error, trigger, ph, shownWords] = 'list panel up down lb err trigger ph chosen'.split(' ').map(q)
   const select = el.querySelector('select')
   const control = (select ?? q('btn')) as HTMLSelectElement
   if (!list) return
   const rows = [...panel.querySelectorAll<HTMLElement>('[id*=".r"]')].filter((r) => /\.r\d+$/.test(r.id))
   const blank = +!!settings.blank
-  // the button's own unseen chevron would show in forced colours
-  if (settings.rtl && !select) shows(control.firstElementChild!, false)
+  // room for the chevron or the check changes sides here, whatever the page's direction
+  const flip = (e: Element) => {
+    const { paddingLeft: a, paddingRight: b } = getComputedStyle(e)
+    if (px(b) > px(a)) css(e, { paddingLeft: b, paddingRight: a })
+  }
+  if (settings.rtl) {
+    if (select) {
+      trigger!.dir = 'rtl'
+      flip(select)
+    }
+    // the button's own unseen chevron would show in forced colours
+    else shows(control.firstElementChild!, false)
+  }
   let at = settings.at as number
   const chosen = () => (select ? (select.selectedIndex > 0 ? select.selectedIndex - 1 + blank : -1) : at)
   const words = (row: HTMLElement) => row.firstElementChild as HTMLElement
@@ -39,7 +50,8 @@ const mount: Mount = (el, settings) => {
       set(row, 'aria-selected', String(n === i))
       css(row.lastElementChild!, { opacity: n === i ? '1' : '0' })
     })
-    if (!select) {
+    if (select) set(select, 'data-s-x-none', `${!select.selectedIndex}`)
+    else {
       const real = i >= blank
       shows(ph!, !real, 'block')
       shows(shownWords!, real, 'block')
@@ -77,9 +89,7 @@ const mount: Mount = (el, settings) => {
     css(row, { outline: 'none' })
     css(words(row), { flexShrink: '0' })
     if (settings.rtl) {
-      // the check's room and its place change sides here, whatever the page's direction
-      const { paddingLeft: a, paddingRight: b } = getComputedStyle(row)
-      if (px(b) > px(a)) css(row, { paddingLeft: b, paddingRight: a })
+      flip(row)
       css(row.lastElementChild!, { left: '8px', right: 'auto' })
     }
   }
@@ -117,12 +127,14 @@ const mount: Mount = (el, settings) => {
     // a list that fits keeps the tree's clip: a scroller rounds its corners otherwise
     panel.style.overflowY = height < full ? 'auto' : ''
   }
+  // how far the list can scroll
+  const reach = () => panel.scrollHeight - panel.clientHeight
   const arrows = () => {
     shows(up!, panel.scrollTop > 1)
-    shows(down!, panel.scrollTop < panel.scrollHeight - panel.clientHeight - 1)
+    shows(down!, panel.scrollTop < reach() - 1)
   }
   const place = (touch: boolean) => {
-    css(list, { position: 'fixed', inset: 'auto', margin: '0', left: '0', top: '0', width: 'max-content',
+    css(list, { position: 'fixed', inset: '0 auto auto 0', margin: '0', width: 'max-content',
       // the popper's fade is a transition of everything, which would glide the list to its place
       transitionProperty: 'opacity,scale,display,overlay' })
     panel.style.height = 'auto'
@@ -215,8 +227,8 @@ const mount: Mount = (el, settings) => {
   // letters typed one after another: the words that start with them; one letter again goes on to the next of them
   let typed = '', last = 0
   const match = (key: string, from: number) => {
-    typed = performance.now() - last > 750 ? key : typed + key
-    last = performance.now()
+    typed = Date.now() - last > 750 ? key : typed + key
+    last = Date.now()
     const same = typed === typed[0]!.repeat(typed.length)
     const start = same ? from + 1 : max(from, 0)
     for (let n = 0; n < rows.length; n++) {
@@ -225,13 +237,13 @@ const mount: Mount = (el, settings) => {
     }
     return -1
   }
-  const letter = (e: KeyboardEvent) => e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key !== ' ' || (typed && performance.now() - last <= 750))
+  const letter = (e: KeyboardEvent) => e.key.length === 1 && !(e.ctrlKey || e.metaKey || e.altKey) && (e.key !== ' ' || (typed && Date.now() - last <= 750))
 
   on(control, 'keydown', (e: KeyboardEvent) => {
     if (letter(e)) {
       halt(e)
       choose(match(e.key, chosen()))
-    } else if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) {
+    } else if (/^(Enter| |Arrow[DU])/.test(e.key)) {
       halt(e)
       show()
     }
@@ -251,7 +263,7 @@ const mount: Mount = (el, settings) => {
   on(list, 'keydown', (e: KeyboardEvent) => {
     const i = rows.indexOf(lit!)
     const page = floor(height / rowHeight()) - 1 || 1
-    const to = { ArrowDown: i + 1, ArrowUp: i < 0 ? 0 : i - 1, Home: 0, End: rows.length - 1, PageDown: i + page, PageUp: i - page }[e.key]
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: rows.length - 1, PageDown: i + page, PageUp: i - page }[e.key]
     if (to !== undefined) focus(rows[max(0, min(to, rows.length - 1))], true)
     else if (letter(e)) focus(rows[match(e.key, i)], true)
     else if (e.key === 'Enter' || e.key === ' ') {
@@ -286,7 +298,7 @@ const mount: Mount = (el, settings) => {
   on(panel, 'scroll', () => {
     if (anchored && height < room) {
       const top = anchored === 'top'
-      const grow = min(top ? panel.scrollHeight - panel.clientHeight - panel.scrollTop : panel.scrollTop, room - height)
+      const grow = min(top ? reach() - panel.scrollTop : panel.scrollTop, room - height)
       if (grow > 1) {
         height += grow
         if (!top) y -= grow

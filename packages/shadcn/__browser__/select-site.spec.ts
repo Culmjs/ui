@@ -67,10 +67,12 @@ test('a built site: a select in a form is a real select, posts what the drawn li
       await chrome.send('Page.navigate', { url: `${url}?${Math.random()}` })
       await until(script ? `!!document.querySelector('select[aria-expanded]')` : `document.readyState === 'complete' && !!document.querySelector('select')`)
       await chrome.eval('document.fonts.ready.then(() => true)')
-      return chrome.shot({ x: 0, y: 0, width: 800, height: 420 })
+      return chrome.eval<{ boxes: string; ink: string }>(`({ boxes: [...document.querySelectorAll('form *')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join() }).join(';'), ink: getComputedStyle(document.querySelector('select')).color })`)
     }
     const before = await load(false)
-    assert.equal(await load(true), before, 'the same pixels without script and with it')
+    const after = await load(true)
+    assert.equal(after.boxes, before.boxes, 'nothing moves when the module starts')
+    assert.notEqual(after.ink, before.ink, 'the empty choice turns grey with the script (gap select-field-text)')
 
     const at = (selector: string) => chrome.eval<{ x: number; y: number }>(`(() => { const e = ${selector}; const b = e.getBoundingClientRect(); return { x: b.x + Math.min(20, b.width / 2), y: b.y + b.height / 2 } })()`)
     const click = async (selector: string) => { const p = await at(selector); await chrome.click(p.x, p.y) }

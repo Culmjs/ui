@@ -64,9 +64,9 @@ test('invalid shows the error, disabled disables the button', () => {
 })
 
 for (const gap of [
-  'select-field-text: with a name the select\'s words are 16 px (core\'s floor) and its placeholder is in the ink colour (core writes no `when` colour on a field)',
-  'select-field-rtl: with a name the closed select follows the page\'s direction, not the Right to left setting',
-  'select-field-50: core takes at most 50 options, so a select with a name holds at most 50 items',
+  'select-field-text: with a name the words are 16 px on a phone (core\'s floor), and without script the empty choice is in the ink colour',
+  'select-field-rtl: with a name a right-to-left select on a left-to-right page turns only when the module starts',
+  'select-field-50: core takes at most 50 options, so a select with a name holds at most 50 items (the build refuses more)',
 ]) test.todo(`gap ${gap}`)
 
 test('gap select-edited-allows: a setting writes the block again, so it is no longer as inserted', () => {

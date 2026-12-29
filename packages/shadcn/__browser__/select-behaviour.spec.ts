@@ -187,6 +187,31 @@ for (const style of STYLES as readonly StyleName[]) {
       assert.equal(await isOpen(page, list), false)
     })
   })
+  test(`${style} with a name: 14 px words, grey while the empty choice stands; right to left they and the chevron change sides`, { timeout: 120_000 }, async () => {
+    const look = (page: Page) => page.eval<{ size: string; grey: boolean; left: string; right: string; chevron: number }>(`(() => { const s = document.querySelector('select'), c = getComputedStyle(s), e = document.createElement('i'); e.style.color = 'var(--s-c-shadcn-muted-foreground)'; s.parentElement.append(e); const grey = c.color === getComputedStyle(e).color; e.remove(); const b = s.getBoundingClientRect(), v = document.querySelector('${trigger} svg').getBoundingClientRect(); return { size: c.fontSize, grey, left: c.paddingLeft, right: c.paddingRight, chevron: (v.x - b.x) / b.width } })()`)
+    await run(style, select('default', { name: 'fruit' }), { form: true }, async (page) => {
+      // the control's colour and paddings are in transition for 150 ms once the module has run
+      await wait(400)
+      const empty = await look(page)
+      assert.deepEqual([empty.size, empty.grey], ['14px', true])
+      assert.ok(empty.chevron > 0.5)
+      await page.eval(`(() => { const s = document.querySelector('select'); s.selectedIndex = 2; s.dispatchEvent(new Event('change', { bubbles: true })) })()`)
+      await until(async () => !(await look(page)).grey, 'the text colour once chosen')
+      await page.eval(`document.querySelector('form').reset()`)
+      await until(async () => (await look(page)).grey, 'grey again after a reset')
+    })
+    await run(style, select('default', { name: 'fruit', value: 'banana' }), { form: true }, async (page) => {
+      await wait(400)
+      assert.equal((await look(page)).grey, false)
+    })
+    await run(style, select('default', { name: 'fruit', rtl: true } as unknown as Set), { form: true }, async (page) => {
+      await wait(400)
+      const got = await look(page)
+      assert.ok(got.chevron < 0.3, `chevron at ${got.chevron}`)
+      assert.ok(parseFloat(got.left) > parseFloat(got.right), `${got.left} and ${got.right}`)
+      assert.equal(await page.eval(`getComputedStyle(document.querySelector('select')).direction`), 'rtl')
+    })
+  })
   // the four things a control laid over another can lose (the review of Combobox): the ring, the keyboard after a press on the chevron, the red invalid edge, right to left; in both schemes, with and without a `name`
   for (const scheme of ['light', 'dark']) {
     for (const [mode, set, where] of [['button', {}, {}], ['field', { name: 'fruit' }, { form: true }], ['right to left', { rtl: true }, {}]] as const) {
