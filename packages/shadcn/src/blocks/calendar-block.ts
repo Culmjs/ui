@@ -63,7 +63,7 @@ function footerOf(style: StyleName, kind: 'presets' | 'time', width: number): No
         kind: 'row',
         name: 'Time',
         slot: {},
-        style: { base: { height: { n: v.height, unit: 'px' }, padding: [0, v.input.px, 0, v.addon.inline], align: 'center', gap: v.input.near, radius: v.radius, border: { width: 1, color: v.border }, ...(v.fill.light && { bg: v.fill.light }), ...(v.xs && { shadow: [{ style: 'shadcn-shadow-xs' }] }) }, ...(v.fill.dark && { dark: { bg: v.fill.dark } }), phone: { direction: 'row' } },
+        style: { base: { height: { n: v.height, unit: 'px' }, padding: [0, v.input.px, 0, v.addon.inline], align: 'center', gap: v.input.near, radius: v.radius, border: { width: 1, color: v.border }, transition: { what: 'colour', ms: 150, ease: 'smooth' }, ...(v.fill.light && { bg: v.fill.light }), ...(v.xs && { shadow: [{ style: 'shadcn-shadow-xs' }] }) }, ...(v.fill.dark && { dark: { bg: v.fill.dark } }), phone: { direction: 'row' } },
         // InputGroupAddon's default place is the start
         children: [{ id: `tm${i}i`, kind: 'icon', name: 'Clock', slot: {}, props: { name: 'clock' }, style: { base: { size: 16, color: c('muted-foreground') } } }, { ...text(`tm${i}v`, value, { size: 14, lineHeight: 20 / 14 }), style: { base: { margin: 0, size: 14, lineHeight: 20 / 14 }, phone: { size: 16, lineHeight: 1.5 } } }],
       },

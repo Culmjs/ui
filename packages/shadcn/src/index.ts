@@ -232,8 +232,12 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     looks,
     allow: [
       { rule: 'tap-target', block: 'shadcn.button', part: '$root' },
-      // the calendar's days, month buttons and presets are shadcn's own sizes (28 to 32 px)
-      ...allowParts('tap-target', 'shadcn.calendar', ...[0, 1].flatMap((m) => [`m${m}prev`, `m${m}next`, ...[0, 1, 2, 3, 4, 5].flatMap((w) => [0, 1, 2, 3, 4, 5, 6].map((d) => `m${m}w${w}d${d}`))]), 'pre0', 'pre1', 'pre2', 'pre3', 'pre4'),
+      // the calendar's days, month buttons and presets are shadcn's own sizes (28 to 38 px). The parts are the ones its looks draw: a second month has no previous button and at most four weeks
+      ...allowParts('tap-target', 'shadcn.calendar', 'm0prev', 'm0next', 'm1next', ...[6, 4].flatMap((weeks, m) => Array.from({ length: weeks * 7 }, (_, i) => `m${m}w${Math.floor(i / 7)}d${i % 7}`)), 'pre0', 'pre1', 'pre2', 'pre3', 'pre4'),
+      // the price lies over the lower part of its day on purpose; it is not marked `front`, which costs custom days about 800 B of css and takes it over the page's ceiling
+      ...allowParts('overlap', 'shadcn.calendar', ...Array.from({ length: 35 }, (_, i) => i).slice(1, 32).flatMap((i) => [`m0w${Math.floor(i / 7)}d${i % 7}`, `m0w${Math.floor(i / 7)}p${i % 7}`])),
+      // custom days keep 48 px cells on a phone, 4 px past a 390 px screen's column (gap calendar-phone-cells)
+      { rule: 'overflow', block: 'shadcn.calendar', part: 'frame' },
       // no entry for the badge's link (22 px), the marker's link (20 px) and the breadcrumb's links (20 px): shadcn's own sizes, under the 24 px floor (FLOOR.tapSide) an allow cannot lower, so culm check reports them (gap tap-floor)
       // the bubble's link content is 40.75 px tall (text-sm over 22.75, py-2, border 1); the confirm look's button is shadcn's ghost xs, 24 px
       { rule: 'tap-target', block: 'shadcn.bubble', part: 'link' },
