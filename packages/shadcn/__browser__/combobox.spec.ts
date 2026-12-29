@@ -374,6 +374,9 @@ test('shadcn.combobox dropdown-menu: the menu’s submenu is the list; the choic
     await settled('list')
     assert.ok(await page.eval(open('panel')), 'the menu stays open under its submenu')
     await until(`document.activeElement === document.querySelector('[id$="d1.field"] input')`)
+    // as live: 220 wide, against the menu's row, which stays lit; no fill on the button to hide its chevron; Delete is red-600
+    await settled('list')
+    assert.deepEqual(await page.eval(`(() => { const q = (s) => document.querySelector('[id$="d1.' + s + '"]'); const row = q('trigger').parentElement; const l = q('list').getBoundingClientRect(), r = row.getBoundingClientRect(); const clear = (e) => getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)'; return [Math.round(l.width), Math.round(r.left - l.right), Math.round(l.top - r.top), clear(row), clear(q('trigger')), !!row.querySelector('svg'), getComputedStyle(q('tdelete')).color] })()`), [220, 0, 0, false, true, true, 'rgb(220, 38, 38)'])
     await press(page, 'ArrowDown')
     await press(page, 'ArrowDown')
     assert.equal(await page.eval(`document.getElementById(document.querySelector('[id$="d1.field"] input').getAttribute('aria-activedescendant')).textContent`), 'enhancement')
@@ -389,8 +392,8 @@ test('shadcn.combobox dropdown-menu: the menu’s submenu is the list; the choic
 
 // a right-to-left site is BUILT so: core mirrors the rows at build, and a `dir` written by hand into a built page shows none of that
 test('shadcn.combobox and command on a right-to-left site: chevron, chips, clear, check, icons and lists stand right', { timeout: 240_000 }, async () => {
-  const looks = ['default', 'clear', 'multiple', 'popup', 'input-group']
-  const site = await blocksSite([...looks.map((look, i) => ({ block: 'shadcn.combobox', id: `x${i + 1}`, look })), { block: 'shadcn.command', id: 'k1', look: 'default' }])
+  const looks = ['default', 'clear', 'multiple', 'popup', 'input-group', 'rtl']
+  const site = await blocksSite([...looks.map((look, i) => ({ block: 'shadcn.combobox', id: `x${i + 1}`, look })), { block: 'shadcn.command', id: 'k1', look: 'default' }, { block: 'shadcn.command', id: 'k2', look: 'rtl' }])
   const file = join(site, 'site.json')
   const meta = JSON.parse((await readFile(file, 'utf8')).replace(/^\s*\/\/.*$/gm, ''))
   await writeFile(file, JSON.stringify({ ...meta, languages: [{ code: 'ar', dir: 'rtl' }] }))
@@ -410,6 +413,19 @@ test('shadcn.combobox and command on a right-to-left site: chevron, chips, clear
     assert.equal(await page.eval(`getComputedStyle(document.querySelector('[id$="x3.box"] input')).paddingRight`), '0px', 'the words start beside the chip')
     assert.ok((await rect('x3.chip1x')).right <= (await rect('x3.chip1t')).left + 1, 'its cross is at its left end')
     assert.ok((await rect('x5.icon')).left >= (await input('x5')).right - 1, 'the addon icon stands at the right')
+    // the right-to-left looks turn their own rows on a left-to-right page: here they must not turn a second time
+    const turned = async (when: string) => {
+      // a module mounts when its block comes into view
+      await page.eval(`document.querySelector('[id$="x6.box"]').scrollIntoView()`)
+      await until(`!!document.querySelector('[id$="x6.box"] input')`)
+      await page.eval(`document.querySelector('[id$="k2.field"]').scrollIntoView()`)
+      await until(`!!document.querySelector('[id$="k2.field"] input')`)
+      assert.ok((await rect('x6.chip1x')).right <= (await rect('x6.chip1t')).left + 1, `${when}: the cross is left of the word`)
+      assert.equal((await rect('x6.chip1')).right - (await rect('x6.chip1t')).right, 6, `${when}: the chip's inset is right of the word`)
+      assert.ok((await rect('k2.glass')).left >= (await rect('k2.ph')).right - 1, `${when}: command's magnifier is at the right`)
+      assert.ok((await rect('k2.g1i1c')).left >= (await rect('k2.g1i1t')).right - 1, `${when}: its row icon is at the right`)
+    }
+    await turned('built rtl')
     for (const id of ['x1', 'x4']) {
       await page.eval(`document.querySelector('[id$="${id}.trigger"]').click()`)
       await until(`document.querySelector('[id$="${id}.list"]').matches(':popover-open') && document.querySelector('[id$="${id}.list"]').getAnimations().length === 0`)
@@ -493,4 +509,12 @@ test('shadcn.combobox: no two-line row is squeezed, in any style', { timeout: 24
       assert.equal(await page.eval(`document.querySelector('[id$="x1.item1"]').offsetHeight >= 45`), true, style)
     })
   }
+})
+
+test('shadcn.combobox and command: the right-to-left looks on a left-to-right page', { timeout: 240_000 }, async () => {
+  await withBlocks('nova', [{ block: 'shadcn.combobox', id: 'x1', look: 'rtl' }], {}, async (page) => {
+    const rect = (s: string) => page.eval<{ left: number; right: number }>(`document.querySelector('[id$="${s}"]').getBoundingClientRect().toJSON()`)
+    assert.ok((await rect('x1.chip1x')).right <= (await rect('x1.chip1t')).left + 1, 'the cross is left of the word')
+    assert.equal((await rect('x1.chip1')).right - (await rect('x1.chip1t')).right, 6, 'the inset is right of the word')
+  })
 })

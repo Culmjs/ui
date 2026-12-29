@@ -50,8 +50,11 @@ const mount: Mount = (el, settings) => {
   // beside the chips the input takes the rest of the line
   if (many) field.style.flex = '1 1 50px'
   // right to left: the line runs backwards, so the order of choosing is read from the right
+  // On a site that itself runs right to left core has turned every row, so the look's own turning is taken off.
+  const turned = ph.dir === 'rtl' && getComputedStyle(box).direction === 'rtl'
+  if (turned) for (const e of el.querySelectorAll<HTMLElement>('*')) e.style.order = '0'
   if (many && ph.dir === 'rtl') {
-    Object.assign(box.style, { flexDirection: 'row-reverse', justifyContent: 'flex-start' })
+    Object.assign(box.style, { flexDirection: turned ? 'row' : 'row-reverse', justifyContent: 'flex-start' })
     for (const e of [...chips, field]) e.style.order = '0'
   }
   if (popup && !badge) {
@@ -101,7 +104,11 @@ const mount: Mount = (el, settings) => {
       ;(i.lastElementChild as HTMLElement).style.opacity = on ? '1' : '0'
     }
     // after a chip the words start at the input's edge, as shadcn's
-    if (many) input.style.paddingInlineStart = values.length ? '0' : getComputedStyle(field).paddingInlineStart
+    if (many) {
+      field.style.paddingLeft = field.style.paddingRight = input.style.paddingLeft = input.style.paddingRight = '0'
+      const side = ph.dir === 'rtl' ? 'paddingRight' : 'paddingLeft'
+      field.style[side] = input.style[side] = values.length ? '0' : '6px'
+    }
     for (const c of chips) c.style.display = values.includes(chipWords(c)) ? 'flex' : 'none'
     for (const v of values) box.insertBefore(chips.find((c) => chipWords(c) === v)!, field)
     if (badge) badge.textContent = value
@@ -144,6 +151,8 @@ const mount: Mount = (el, settings) => {
   }
 
   list.addEventListener('toggle', () => {
+    // the menu's row stays lit while the focus is in the list (`:focus-within` stops at a popover)
+    if (menu) trigger.parentElement!.setAttribute('data-s-cbx', list.matches(':popover-open') ? 'on' : 'off')
     input.setAttribute('aria-expanded', String(open()))
     // shadcn's responsive demo is a Drawer under 768 px: the same list, at the bottom edge over a dimmed page
     if (settings.sheet) {

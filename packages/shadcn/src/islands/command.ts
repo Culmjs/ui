@@ -24,6 +24,8 @@ const mount: Mount = (el, settings) => {
   Object.assign(input.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', border: '0', padding: '0', margin: '0', background: 'transparent', color: 'inherit', outline: 'none' })
   input.style.font = getComputedStyle(ph).font
   input.dir = ph.dir
+  // the right-to-left look turns its own rows for a left-to-right page; on a site that runs right to left core has turned them already
+  if (ph.dir === 'rtl' && getComputedStyle(list).direction === 'rtl') for (const e of el.querySelectorAll<HTMLElement>('*')) e.style.order = '0'
   // Nova's and Rhea's dialog stands a third down, as shadcn's: the field stays where it is while the list shortens. Set while the dialog is closed, so nothing moves.
   const dialog = el.querySelector('dialog')
   // an edge forced colours draw, where Nova's and Rhea's is a shadow

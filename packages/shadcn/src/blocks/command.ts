@@ -309,7 +309,7 @@ export function commandKit(style: StyleName): BlockDef {
     name: 'Command',
     category: 'navigation',
     guide:
-      'A searchable list: type, arrows, Enter. Looks: default (inline); basic, shortcuts, groups, scrollable, dialog (a button opens a dialog; dialog also ⌘J or Ctrl+J); rtl (left-to-right pages only). An item row takes a link, or a button label with on. Accents ignored; a word starting with the query is marked first, not cmdk’s best. Kit script; without it the list is whole. Settings: placeholder, empty, items, title, hotkey.',
+      'A searchable list: type, arrows, Enter. Looks: default (inline); basic, shortcuts, groups, scrollable, dialog (a button opens a dialog; dialog also ⌘J or Ctrl+J); rtl (without script: left-to-right pages only). An item row takes a link, or a button label with on. Accents ignored; a word starting with the query is marked first, not cmdk’s best. Kit script; without it the list is whole. Settings: placeholder, empty, items, title, hotkey.',
     looks: [
       look('default', 'Default', inline([{ heading: 'Suggestions', items: [SUGGESTIONS[0], SUGGESTIONS[1], { ...SUGGESTIONS[2], disabled: true }] }, DEMO[1]])),
       look('basic', 'Basic', inDialog(open, [{ heading: 'Suggestions', items: SUGGESTIONS.map(({ text: t }) => ({ text: t })) }])),

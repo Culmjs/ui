@@ -64,10 +64,13 @@ export function comboboxKit(style: StyleName): BlockDef {
       phone: { direction: 'row' },
     } as never
   }
-  const small = (id: string, name: string, label: string, icon: string, extra: Decl = {}, props: Decl = {}): Node => {
+  const small = (id: string, name: string, label: string, icon: string, extra: Decl = {}, props: Decl = {}, side = 24): Node => {
     const ghost = styleOf('ghost')
-    return { id, kind: 'button', name, slot: {}, props: { label, icon, iconOnly: true, type: 'button', ...props }, style: { ...ghost, base: { ...ghost.base, width: px(24), height: px(24), minWidth: px(24), minHeight: px(24), padding: 0, color: c('muted-foreground'), ...extra } } } as never
+    return { id, kind: 'button', name, slot: {}, props: { label, icon, iconOnly: true, type: 'button', ...props }, style: { ...ghost, base: { ...ghost.base, width: px(side), height: px(side), minWidth: px(side), minHeight: px(side), padding: 0, color: c('muted-foreground'), ...extra } } } as never
   }
+  // a chip's insets are boxes, not padding: turned rows and core's mirroring carry them to the right side
+  const inset = (id: string, width: number): Node => ({ id, kind: 'box', name: 'Inset', slot: {}, style: { base: width ? { width: px(width), minWidth: px(width) } : { hidden: true } } }) as never
+  const rhea = style === 'rhea'
 
   type Options = { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean; rows?: Row[]; groups?: Group[]; hint?: string; icon?: 'globe'; width?: number; list?: { width: number; shift: number; rules: boolean }; chips?: boolean; rtl?: boolean; status?: 'popover' | 'responsive' | 'menu' }
   /** New York's dropdown-menu demo: a card whose ⋯ opens a menu, and the list as that menu's submenu */
@@ -90,9 +93,12 @@ export function comboboxKit(style: StyleName): BlockDef {
       Object.assign(options.style!.base!, { margin: [0, -4, 0, -4] })
     }
     // the submenu's own wrapper is left out: a site puts the block inside a page's own levels (core allows 12)
+    // no fill on the button (the sub-trigger's `expanded`), which would paint over the chevron: the module lights the row
+    Object.assign(sub.children![0].style!, { when: [{ state: 'cbx', is: 'on', decl: { bg: c('accent'), color: c('accent-foreground') } }] })
+    delete (all(sub).find((n) => n.id === 'trigger')!.style as { expanded?: object }).expanded
     panel.children!.splice(panel.children!.indexOf(sub), 1, sub.children![0], list)
     const remove = all(panel).find((n) => n.id === 'tdelete')!
-    remove.style!.base = { ...remove.style!.base, color: c('destructive') } as never
+    remove.style!.base = { ...remove.style!.base, color: '#dc2626' } as never
     const ghost = styleOf('ghost')
     const row = { align: 'center', gap: 8 }
     const card: Node = {
@@ -123,14 +129,15 @@ export function comboboxKit(style: StyleName): BlockDef {
   const tree = (popup: boolean, o: Options = {}): Node => {
     // the popup preview lists countries under the button's own words, chosen from the start
     const preset = popup && !o.status
-    const at = o.status === 'popover' || o.status === 'menu' ? beside : under
+    // New York's submenu touches its menu's row
+    const at = o.status === 'popover' ? beside : o.status === 'menu' ? anchoredPlace('right', 'start', 0) : under
     const data: Row[] = o.rows ?? (preset ? ['Select country', ...COUNTRIES.map(([name]) => name)] : FRAMEWORKS)
     const hint = o.hint ?? 'Select a framework'
     const width = o.width ?? (popup ? v.width : v.typed)
     // the popup of a button is 28 px wider than it (`min-w-[calc(var(--anchor-width)+--spacing(7))]`)
     // New York's status demos: a Popover's own 288 beside the button, or 200 under it
     // shadcn's input-group preview: `w-60` and `alignOffset={-28}` from the input, so 3 px left of the control, and no rule between its groups
-    const listWidth = o.list?.width ?? (o.status === 'popover' ? 288 : o.status ? 200 : preset ? width + 28 : width)
+    const listWidth = o.list?.width ?? (o.status === 'popover' ? 288 : o.status === 'menu' ? 220 : o.status ? 200 : preset ? width + 28 : width)
     const outline = styleOf('outline')
     const button: Node = {
       id: 'trigger',
@@ -145,7 +152,11 @@ export function comboboxKit(style: StyleName): BlockDef {
     // shadcn's chips: one for every row, drawn only for a chosen one (the first starts chosen); the module shows, orders and drops them
     const chip = (row: Row, i: number): Node => {
       const label = typeof row === 'string' ? row : row[0]
-      return { id: `chip${i + 1}`, kind: 'row', name: 'Chip', slot: {}, style: { base: { align: 'center', height: px(21), radius: 6, padding: [0, 0, 0, 6], bg: c('muted'), color: c('foreground'), ...(i ? { hidden: true } : {}) }, phone: { direction: 'row' } }, children: [text(`chip${i + 1}t`, 'Label', label, { size: 12, lineHeight: 16 / 12, weight: 500, nowrap: true }), small(`chip${i + 1}x`, 'Remove', o.rtl ? `إزالة ${label}` : `Remove ${label}`, 'close')] } as never
+      // shadcn's remove button: the foreground at half strength, its cross 12 px; rhea's chip is filled with the input colour and its button is 18 px
+      const remove = small(`chip${i + 1}x`, 'Remove', o.rtl ? `إزالة ${label}` : `Remove ${label}`, 'close', { color: c('foreground'), opacity: 0.5, size: 12 }, {}, rhea ? 18 : 24)
+      Object.assign(remove.style!, { hover: { ...(remove.style as { hover?: object }).hover, opacity: 1 } })
+      const words = text(`chip${i + 1}t`, 'Label', label, { size: 12, lineHeight: 16 / 12, weight: 500, nowrap: true })
+      return { id: `chip${i + 1}`, kind: 'row', name: 'Chip', slot: {}, style: { base: { align: 'center', height: px(21), radius: rhea ? 16 : 6, bg: c(rhea ? 'input' : 'muted'), color: c('foreground'), ...(i ? { hidden: true } : {}) }, ...(rhea ? { dark: { bg: c('input-50') } } : {}), phone: { direction: 'row' } }, children: [inset(`chip${i + 1}s`, 6), words, inset(`chip${i + 1}g`, rhea ? 2 : 0), remove, inset(`chip${i + 1}e`, rhea ? 2 : 0)] } as never
     }
     const typed: Node = {
       id: 'box',
@@ -250,7 +261,7 @@ export function comboboxKit(style: StyleName): BlockDef {
     name: 'Combobox',
     category: 'navigation',
     guide:
-      'A choice from a list, typed to filter. Looks: default, popup (search inside), groups, custom-items, multiple, input-group, rtl, popover, responsive (a sheet on a narrow screen), dropdown-menu, clear, auto-highlight, disabled, invalid, form (in a shadcn.form, posts). The choices are the item rows; in form the field value holds the same words in its options and takes required. Site only; uses the kit’s script, without it form is a plain select and the others choose nothing.',
+      'A choice from a typed-to-filter list. Looks: default, popup (search inside), groups, custom-items, multiple, input-group, rtl, popover, responsive (sheet on phones), dropdown-menu, clear, auto-highlight, disabled, invalid, form (in shadcn.form, posts). Choices are the item rows; in form the field value holds the same words in its options, takes required. Site only, needs the kit’s script (without it form is a plain select). Nova, Rhea dropdown-menu and Rhea rtl need limits.css 18000.',
     looks: [
       look('default', 'Default', tree(false)),
       look('popup', 'Popup', tree(true)),
