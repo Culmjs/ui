@@ -57,6 +57,7 @@ export function inputOtpKit(style: StyleName): BlockDef {
     const gap = l.form ? fieldLayoutValues[style].field : 8
     let at = 0
     let key = ''
+    let count = 0
     const ring = (color: unknown) => [{ x: 0, y: 0, blur: 0, spread: 3, color }]
     const slot = (first: boolean, last: boolean): Node => {
       const i = at++
@@ -79,6 +80,8 @@ export function inputOtpKit(style: StyleName): BlockDef {
             transition: { what: 'all', ms: style === 'rhea' ? 200 : 150, ease: 'smooth' },
           },
           ...(v.fill.dark ? { dark: { bg: v.fill.dark } } : {}),
+          // shadcn's flex items shrink where the card is narrower than the form's row; a set width does not in core, so on a phone it follows the screen (44 px at 390)
+          ...(l.form ? { phone: { width: { n: count > 6 ? 8 : 11.3, unit: 'vw' as const }, maxWidth: px(w) } } : {}),
           // the stack's `bad` marks a wrong code, the slot's `at` lights it
           when: [
             { state: 'bad', is: 'yes', decl: { borderColor: c('destructive') } },
@@ -115,6 +118,7 @@ export function inputOtpKit(style: StyleName): BlockDef {
     const slots = Object.entries(LAYOUTS).flatMap(([layout, groups]) => {
       key = layout.replaceAll('+', '')
       at = 0
+      count = groups.reduce((a, n) => a + n, 0)
       return groups.flatMap((n, k) => (k ? [separator(k), group(n, k)] : [group(n, k)]))
     })
     const label = text('label', 'Label', l.label ?? '', { weight: 500, lineHeight: 1.375, textAlign: 'start' }, l.rtl ? { dir: 'rtl' } : {})

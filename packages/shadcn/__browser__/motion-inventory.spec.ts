@@ -208,8 +208,9 @@ function kitPage([block, set]: Kit): string {
     nodes.forEach((n, i) => post(n, `p${i}`))
     const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
     assert.ok(f.ok)
-    f.root.children = nodes
-    site.pages[0].root.children = [f.root]
+    // a look that is a form itself (input OTP's) stands beside the others: a form cannot hold a form
+    f.root.children = nodes.filter((n) => n.kind !== 'form')
+    site.pages[0].root.children = [f.root, ...nodes.filter((n) => n.kind === 'form')]
   } else site.pages[0].root.children = nodes
   const compiled = compilePage(site, 'home', { registry })
   assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled.problems))

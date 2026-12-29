@@ -134,6 +134,10 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
 /** block (or `block@style`) -> class -> the gap's name. A class a block does not answer and that is not here fails. */
 // A key `<block>@<style>` is that style's gap only (the same class is answered in the others).
 const GAPS: Record<string, Record<string, string>> = {
+  // the form preview's "Contact support" turns primary on hover with a transition; a link run has no hover
+  // (Nova's page answers the class elsewhere)
+  'shadcn.input-otp@new-york': { 'transition-colors': 'run-link-hover' },
+  'shadcn.input-otp@rhea': { 'transition-colors': 'run-link-hover' },
   // the drawer: the curves of vaul's slide and Base UI's are cubic-beziers (core has six names); Base UI's swipe, its release and a nested drawer's fade are states the kit's drawer does not have
   'shadcn.drawer': {
     'ease-[cubic-bezier(0.32,0.72,0,1)]': 'dialog-ease-curve',
