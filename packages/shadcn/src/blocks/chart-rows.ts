@@ -395,7 +395,10 @@ export function chartBlock(row: Row): BlockDef {
 }
 
 // The `chart` component page's own examples (docs/components/base/chart): one block, a look per preview. Data, ticks and margins are the page's (measured on the live page, 509 px card: bars from y 5 of a 286 px box, 31 px wide; with the axis to 251; with the legend to 223).
+/** The colours the component page's examples write literally (`chartConfig`), read back from the live page's bars (rgb(37, 99, 235); the right-to-left one's blue-500 and blue-300), so no token stands for them: a site's chart colours do not move these previews, as they do not on shadcn's page. */
 const HEX = ['#2563eb', '#60a5fa']
+const RTL_HEX = ['#2b7fff', '#8ec5ff']
+export const PAGE_HEX = [...HEX, ...RTL_HEX]
 const page = (bare: string, name: string, opts: NonNullable<Row['opts']>, more: Partial<Row> = {}): Row => ({ name: 'chart', type: 'bar', card: { title: name, description: '' }, data: TWO, names: ['Desktop', 'Mobile'], tick: 'slice3', aria: 'Bar chart', ...more, opts: { bare, hex: HEX, radius: 4, ...opts } })
 const AXIS: NonNullable<Row['opts']> = { margin: { t: 5, r: 5, b: 5, l: 5 }, cursor: true }
 const LEGEND: NonNullable<Row['opts']> = { margin: { t: 5, r: 5, b: 33, l: 5 }, cursor: true, legend: true }
@@ -406,7 +409,7 @@ export const PAGE_ROWS: Row[] = [
   page('axis', 'With an axis', { noHover: true, margin: AXIS.margin }),
   page('tooltip', 'With a tooltip', AXIS),
   page('legend', 'With a legend', LEGEND),
-  page('rtl', 'Right to left', { ...LEGEND, rtl: true, hex: ['#2b7fff', '#8ec5ff'], tipWidth: 150 }, { tick: 'first3', names: ['سطح المكتب', 'الجوال'], data: 'يناير,186,80\nفبراير,305,200\nمارس,237,120\nأبريل,73,190\nمايو,209,130\nيونيو,214,140' }),
+  page('rtl', 'Right to left', { ...LEGEND, rtl: true, hex: RTL_HEX, tipWidth: 150 }, { tick: 'first3', names: ['سطح المكتب', 'الجوال'], data: 'يناير,186,80\nفبراير,305,200\nمارس,237,120\nأبريل,73,190\nمايو,209,130\nيونيو,214,140' }),
 ]
 const PAGE_LOOKS: [string, string][] = [['default', 'Bars'], ['grid', 'Grid'], ['axis', 'Axis'], ['tooltip', 'Tooltip'], ['legend', 'Legend'], ['rtl', 'Right to left']]
 export function chartPageBlock(): BlockDef {

@@ -332,7 +332,7 @@ export function dataTableKit(style: StyleName): BlockDef {
     name: 'Data table',
     category: 'content',
     guide:
-      'A payments table: filter, Columns menu, ticks, a row menu, pages of 10. Rows r1status, r1email, r1amount, r1id and so on; a row adds no css. Every word is a setting. It is over core\'s css ceiling: raise limits.css in culm.json to 26000, or remove cols, rowmenu, pid, fform, the more and box buttons. Looks: default, rtl. Site only.',
+      'A payments table: filter, Columns menu, ticks, a row menu, pages of 10. Rows r1status, r1email, r1amount, r1id and so on; a row adds no css. Every word is a setting. About 25,000 B of css: set "limits": { "css": 32000 } in culm.json, or the page does not build. 68 rows fit alone, 39 beside a sidebar, four cards and a chart (there about 44,000 B: 48000). Looks: default, rtl. Site only.',
     looks: [
       { id: 'default', name: 'Default', tree: tree(style, EN, DATA) },
       { id: 'rtl', name: 'Right to left', tree: tree(style, AR, DATA.map((p) => ({ ...p, status: AR_STATUS[p.status], amount: `\u200f${p.amount.slice(1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]).replace('.', '٫')}\u00a0US$` }))) },

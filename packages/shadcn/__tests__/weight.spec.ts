@@ -1394,25 +1394,52 @@ test('gap page-css-ceiling: shadcn.data-table at 5, 10 and 68 rows: css and elem
   assert.deepEqual([5, 10, 68].map((n) => weigh(lean(n))), DATA_TABLE_LEAN)
 })
 
-test('a culm init site with the default limits: the closest form of the data table builds with a heading and a button, the whole one is refused', { timeout: 120_000 }, async () => {
+/** `culm build` on a `culm init` site with this culm.json and these blocks on the home page. */
+const build = async (site: string, config: object, ...children: object[]) => {
+  await writeFile(join(site, 'culm.json'), JSON.stringify(config))
+  const file = join(site, 'pages/home.json')
+  const page = JSON.parse(await readFile(file, 'utf8'))
+  page.root.children = children
+  await writeFile(file, JSON.stringify(page))
+  const r = spawnSync('node', [CULM, 'build'], { cwd: site, encoding: 'utf8' })
+  return { status: r.status, out: r.stdout + r.stderr }
+}
+const heading = { id: 'h', kind: 'text', props: { level: 'h1', runs: [{ text: 'Payments' }] } }
+
+test('shadcn.data-table on a culm init site: its bytes in each style; refused on the default limits, built with the culm.json line the guide gives; the closest form builds on the defaults', { timeout: 600_000 }, async () => {
   const site = await blocksSite([])
   try {
-    await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist' }))
-    const file = join(site, 'pages/home.json')
-    const build = async (table: Node) => {
-      const page = JSON.parse(await readFile(file, 'utf8'))
-      page.root.children = [{ id: 'h', kind: 'text', props: { level: 'h1', runs: [{ text: 'Payments' }] } }, block('shadcn.button', 'default', 'add'), table]
-      await writeFile(file, JSON.stringify(page))
-      return spawnSync('node', [CULM, 'build'], { cwd: site, encoding: 'utf8' })
+    const measured: Record<string, number> = {}
+    for (const style of STYLES) {
+      useStyle(style)
+      const plugins = [style === 'new-york' ? '@culmjs/ui-shadcn' : `@culmjs/ui-shadcn/${style}`]
+      const table = block('shadcn.data-table', 'default', 'dt')
+      // a ceiling of 1 makes core say what the page weighs
+      measured[style] = Number(/css is (\d+)/.exec((await build(site, { plugins, out: 'dist', limits: { css: 1 } }, table)).out)?.[1])
+      const page = [heading, block('shadcn.button', 'default', 'add'), block('shadcn.card', 'plain', 'note'), table]
+      const refused = await build(site, { plugins, out: 'dist' }, ...page)
+      assert.notEqual(refused.status, 0, style)
+      assert.match(refused.out, /css is \d+, the ceiling is 16000/, style)
+      // the guide's and the README's line, with a page round the table
+      const raised = await build(site, { plugins, out: 'dist', limits: { css: 32000 } }, ...page)
+      assert.equal(raised.status, 0, `${style}: ${raised.out}`)
     }
-    const ok = await build(lean(10))
-    assert.equal(ok.status, 0, ok.stdout + ok.stderr)
-    const whole = await build(dataTable(10))
-    assert.notEqual(whole.status, 0)
-    assert.match(whole.stdout + whole.stderr, /css.*16,?000|16,?000.*css/i)
+    assert.deepEqual(measured, DATA_TABLE_ALONE)
+    useStyle('new-york')
+    // beside dashboard-01's parts (sidebar, four cards, area chart) the css needs a higher line, and core's 2,000 elements end the rows
+    const dash = (rows: number) => [block('shadcn.sidebar', 'inset-offcanvas', 'sb'), ...[1, 2, 3, 4].map((i) => block('shadcn.card', 'plain', `c${i}`)), block('shadcn.chart-area-interactive', 'default', 'ch'), dataTable(rows)]
+    const wide = { plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits: { css: 48000 } }
+    const beside = await build(site, wide, ...dash(39))
+    assert.equal(beside.status, 0, beside.out)
+    assert.match((await build(site, wide, ...dash(40))).out, /2,?000/)
+    assert.match((await build(site, { ...wide, limits: { css: 1 } }, ...dash(39))).out, /css is 43887\b/)
+    const ok = await build(site, { plugins: ['@culmjs/ui-shadcn'], out: 'dist' }, heading, block('shadcn.button', 'default', 'add'), lean(10))
+    assert.equal(ok.status, 0, ok.out)
   } finally {
+    useStyle('new-york')
     await removeSite(site)
   }
 })
+const DATA_TABLE_ALONE: Record<StyleName, number> = { 'new-york': 24732, nova: 24979, rhea: 24544 }
 const DATA_TABLE = [[20820, 169], [20820, 264], [20820, 1366]]
 const DATA_TABLE_LEAN = [[10850, 94], [10850, 154], [10850, 850]]
