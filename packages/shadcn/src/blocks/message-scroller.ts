@@ -129,7 +129,7 @@ type Spec = {
 }
 const SPECS: Record<string, Spec> = {
   demo: { name: 'Demo', mode: 'turns', items: [], queue: CHAT, done: ['No messages queued. Reset the conversation.'], title: 'New Chat', desc: 'How can I help you today?', action: 'reload', empty: ['Morning, shadcn!', 'What are we working on today? Press send to start a new conversation'], footer: { t: 'compose', words: STREAM[0] }, caption: 'Demo is read only. Press send to send messages.' },
-  anchoring: { name: 'Anchoring turns', mode: 'anchor', items: [], queue: ANCHORS, title: 'Anchoring Turns', desc: 'Choose which role settles near the top edge.', action: 'reload', empty: ['No anchored messages yet', 'Send the first message to see the selected role anchor.'], footer: { t: 'controls', choices: ['User', 'Assistant'], send: 'Send Message' }, caption: 'Toggle the anchor role, then send messages to compare where turns settle.', captionStyle: { maxWidth: px(320), padding: [0, 2, 0, 2] } },
+  anchoring: { name: 'Anchoring turns', mode: 'anchor', items: [], queue: ANCHORS, title: 'Anchoring Turns', desc: 'Choose which role settles near the top edge.', action: 'reload', empty: ['No anchored messages yet', 'Send the first message to see the selected role anchor.'], footer: { t: 'controls', choices: ['User', 'Assistant'], send: 'Send Message' }, caption: 'Toggle the anchor role, then send messages to compare where turns settle.', captionStyle: { maxWidth: px(320), padding: [0, 2, 0, 2], place: 'center' } },
   'group-chat': {
     name: 'Group chat', mode: 'marker', title: 'Group Chat', desc: 'A group chat with several participants and an assistant. The Marker is marked as a turn.', action: 'reload',
     items: [{ u: '@mary, the astrophage line keeps matching Venus energy output. Can you check my math?' }, { a: 'Yes. Confirmed. The curve points to a microorganism harvesting stellar energy and breeding near carbon dioxide. If @rocky agrees, this is the clue we need.', name: 'Mary (Agent)' }, { u: 'ping @rocky' }],
@@ -234,7 +234,8 @@ export function messageScrollerKit(style: StyleName): BlockDef {
   // nova's and rhea's button takes the foreground while its menu is open (`aria-expanded:text-foreground`)
   const openInk = (n: Node): Node => (style === 'new-york' ? n : ({ ...n, style: { ...n.style, expanded: { color: c('foreground') } } } as Node))
   /** shadcn's plus menu, whose rows do nothing but close it: a row's icon and words are its button's, so both mirror right to left */
-  const plusMenu = (): Node => {
+  // (its button and panel stand in the tools row itself: a box around the two is a level a chat inside a section cannot spare)
+  const plusMenu = (): Node[] => {
     const box = popup('plus', openInk(muted(iconButton('plus', 'Add files', 'plus', 32))), [{ t: 'item', text: PLUS[0][1] }, { t: 'sep' }, ...PLUS.slice(1).map(([, text]) => ({ t: 'item' as const, text }))], 'top', 176, 'start')
     let n = 0
     // a button holds shapes only: the icon lies 8 px from its start, and the words stand off both sides alike
@@ -243,7 +244,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
         ? ({ ...x, style: { ...x.style, base: { ...x.style!.base, justify: 'start', padding: [6, 32, 6, 32] } }, children: [{ id: `${x.id}i`, kind: 'shape', name: 'Icon', slot: {}, placement: { mode: 'behind', x: 8, y: 8 }, props: { geometry: { type: 'path', d: PLUS[n++][0], view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 }, label: '' }, style: { base: { width: px(16), height: px(16) } } }] } as Node)
         : { ...x, ...(x.children ? { children: x.children.map(dress) } : {}) }
     const [trigger, panel] = box.children!
-    return { ...box, children: [trigger, dress(panel)] }
+    return [trigger, dress(panel)]
   }
   /** The preset menu's one check mark, in its first row: the module moves it to the chosen one (a mark in every row would cost 1 KB of css). */
   const checked = (box: Node): Node => {
@@ -293,7 +294,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
         // shadcn's InputGroup: two lines of the draft whatever it says, so the card does not change size with it (no box it can do without: core stops at 12 deep)
         const composer = col('compose', 'Composer', { margin: [0, v.pad, 0, v.pad], border: { width: 1, color: g.border }, radius: g.radius, ...(g.fill.light ? { bg: g.fill.light } : {}) }, [
           text('draft', 'Draft', f.words, { ...small, margin: [10, 12, 6, 12], minHeight: px(40), clampLines: 2, ...(f.muted ? { color: c('muted-foreground') } : {}) }),
-          row('tools', 'Tools', { justify: 'between', align: 'center', gap: 8, padding: [4, 10, 8, 10] }, [plusMenu(), ...(f.extra ? [{ ...slider(), slot: { grow: 1 } }] : []), iconButton('send', 'Send', 'arrow-up', 32, 'default')]),
+          row('tools', 'Tools', { justify: 'between', align: 'center', gap: 8, padding: [4, 10, 8, 10] }, [...plusMenu(), ...(f.extra ? [{ ...slider(), slot: { grow: 1 } }] : []), iconButton('send', 'Send', 'arrow-up', 32, 'default')]),
         ])
         if (g.fill.dark) composer.style!.dark = { bg: g.fill.dark } as never
         return [composer]
@@ -362,9 +363,9 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     if (ring?.dark) card.style!.dark = { shadow: ringShadow(ring.dark) } as never
     // the outline stands beside the card, inside the block's own width
     const rail = s.name === 'Visibility' ? 48 : 0
-    const root = col('root', 'Message scroller', { width: px(384 + rail), maxWidth: pct(100), gap: 16, align: 'stretch', position: 'relative' }, [card, ...(s.caption ? [{ ...text('caption', 'Caption', s.caption, { ...tiny, ...s.captionStyle }), ...(s.captionStyle?.maxWidth ? { slot: { align: 'center' as const } } : {}) }] : []), ...notes])
+    const root = col('root', 'Message scroller', { width: px(384 + rail), maxWidth: pct(100) }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, { ...tiny, margin: [16, 0, 0, 0], ...s.captionStyle })] : []), ...notes])
     // the caption stays under the card, not under the outline beside it
-    if (rail) for (const n of root.children!.filter((n) => n.id === 'caption')) ((n.style!.base!.maxWidth = px(384)), (n.slot = { ...n.slot, align: 'start' }))
+    if (rail) for (const n of root.children!.filter((n) => n.id === 'caption')) Object.assign(n.style!.base!, { maxWidth: px(384), width: 'fit' })
     // visibility's outline: a bar a turn beside the card, and the turns it opens
     if (s.name === 'Visibility') {
       const open = button('rail', '', 'outline')
@@ -372,7 +373,8 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       // a row mirrors right to left and narrows on a phone
       root.children![0] = row('rows', 'Outline row', { gap: 12, align: 'start' }, [{ ...card, slot: { grow: 1 } } as Node, col('outline', 'Outline', { padding: [262, 0, 0, 0] }, [popup('rail', trigger, turns, 'left', 256)])])
     }
-    return { id: 'root', kind: 'island', name: 'Message scroller', slot: {}, props: { island: s.mode ? 'shadcn-message-replay' : 'shadcn-message-scroller' }, style: { base: { maxWidth: pct(100), minWidth: px(0) } }, children: [{ ...root, id: 'wrap' }] }
+    // the island is the block's own column: one more box around it is a level a chat inside a section cannot spare
+    return { id: 'root', kind: 'island', name: 'Message scroller', slot: {}, props: { island: s.mode ? 'shadcn-message-replay' : 'shadcn-message-scroller' }, style: { base: { ...root.style!.base, minWidth: px(0) } }, children: root.children }
   }
 
   const set = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })

@@ -250,9 +250,9 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.attachment-group', 'a21', 'a22', 'a23'),
       // the ticks are shadcn's 16 px, under the floor (gap tap-floor): no entry
       ...allowParts('tap-target', 'shadcn.message-scroller', 'reload', 'plus', 'send', 'act', 'jump', 'preset', 'rail', 'role2', 'pos1', 'pos2', 'role1on', 'pos3on'),
-      ...allowParts('contrast', 'shadcn.message-scroller', 'role2', 'pos1', 'pos2'),
+      ...allowParts('contrast', 'shadcn.message-scroller', 'pos1', 'pos2'),
       // previous-context's slider: the filled part and the thumb lie on the rail
-      ...allowParts('overlap', 'shadcn.message-scroller', 'fill', 'rail', 'thumb'),
+      ...allowParts('overlap', 'shadcn.message-scroller', 'rail', 'thumb'),
       { rule: 'stretched-button', block: 'shadcn.message-scroller', part: 'act' },
       ...allowParts('tap-target', 'shadcn.data-table', 'colsbtn', 'sort', 'more1', 'more2', 'more3', 'more4', 'more5', 'prev', 'next'),
       // pagination: the number buttons are 36 px squares (shadcn's size-9); Previous and Next on a phone are the 40 px ghost button. The word buttons (pvd, nxd) are hidden on a phone, the only layout tap-target reads (measure/checks.ts:667), so they have no entry

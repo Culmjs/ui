@@ -671,10 +671,8 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.message-scroller | pos3on | allowed | the same pill, chosen |
 | contrast | shadcn.message-scroller | pos1 | allowed | 4.3:1 (light, a tab not chosen, muted on muted, as shadcn) |
 | contrast | shadcn.message-scroller | pos2 | allowed | 4.3:1 (light, a tab not chosen, muted on muted, as shadcn) |
-| contrast | shadcn.message-scroller | role2 | allowed | 4.3:1 (light, muted on muted, as shadcn) |
 | stretched-button | shadcn.message-scroller | act | allowed | 334 px for a 9-character label (w-full, as shadcn) |
-| overlap | shadcn.message-scroller | rail | allowed | previous-context's slider: under the filled part and the thumb |
-| overlap | shadcn.message-scroller | fill | allowed | previous-context's slider: on the rail, under the thumb |
+| overlap | shadcn.message-scroller | rail | allowed | previous-context's slider: under the thumb |
 | overlap | shadcn.message-scroller | thumb | allowed | previous-context's slider: on the rail |
 | tap-target | shadcn.data-table | colsbtn | allowed | 102 x 36 |
 | tap-target | shadcn.data-table | sort | allowed | 80 x 36 |

@@ -8,6 +8,7 @@ import { createSurface } from '@culmjs/surface'
 import { entries, generated } from '../../../scripts/gen-islands.mts'
 import { ISLANDS } from '../src/islands/index.ts'
 import ui from '../src/index.ts'
+import { messageScrollerKit } from '../src/blocks/message-scroller.ts'
 import { LOOK } from './fixture.ts'
 
 test('generated.ts is what the entries build: run node --import tsx scripts/gen-islands.mts', () => {
@@ -117,4 +118,23 @@ test('a scripted block inside a message of the message scroller is still refused
   const c = compilePage(site, 'home', { registry, limits: { css: false } })
   assert.ok(!c.ok, 'the gap has closed: hold only the module’s own parts')
   assert.match(JSON.stringify(c.problems), /island/)
+})
+
+// a chat stands in a section and often in a box: with core's 12 levels a look keeps one to spare
+test('every look of the message scroller builds inside page > section > box, in three styles', () => {
+  for (const style of ['new-york', 'nova', 'rhea'] as const) {
+    const kit = messageScrollerKit(style)
+    const registry = registryOf({ ...ui, blocks: ui.blocks!.map((b) => (b.id === kit.id ? kit : b)) })
+    for (const { id } of kit.looks!) {
+      const made = insertBlock(registry, kit.id, id, 's')
+      assert.ok(made.ok)
+      const deep = (n: Node): number => 1 + Math.max(0, ...(n.children ?? []).map(deep))
+      assert.ok(deep(made.root) <= 8, `${style} ${id}: ${deep(made.root)} deep`)
+      const site = emptySite('Ada', LOOK)
+      const box = (name: string, child: Node): Node => ({ id: name, kind: 'column', name, slot: {}, style: { base: {} }, children: [child] })
+      site.pages[0].root.children = [box('section', box('box', made.root))]
+      const c = compilePage(site, 'home', { registry, limits: { css: false } })
+      assert.ok(c.ok, `${style} ${id}: ${JSON.stringify(!c.ok && c.problems[0])}`)
+    }
+  }
 })
