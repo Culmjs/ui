@@ -3,6 +3,10 @@ import { add, addMonths, dayKind, day, digits, format, grid, iso, label, localeO
 
 /** Returns what takes its listeners back. */
 export function calendar(el: HTMLElement, s: Record<string, unknown>): () => void {
+  // `today`, `12` (of this month) and `02-12` (of this year) stand for the visitor's own dates, by their clock; a day the month lacks chooses nothing
+  const now = iso(new Date())
+  for (const k of ['selected', 'month', 'booked', 'min', 'max'])
+    if (s[k]) s[k] = String(s[k]).replace(/today|(?<![-\d])(\d\d-)?\d\d(?![-\d])/g, (m) => (m === 'today' ? now : now.slice(0, 10 - m.length) + m)).slice(0, k === 'month' ? 7 : undefined)
   const $ = <T extends HTMLElement = HTMLElement>(part: string) => el.querySelector<T>(`[id$=".${part}"]`)!
   const calendar = String(s.calendar || 'gregory')
   const locale = localeOf(s.locale) ?? (calendar === 'persian' ? 'fa-IR' : 'en-US')
@@ -229,11 +233,9 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
   el.addEventListener('click', onClick)
   el.addEventListener('keydown', onKey)
   document.addEventListener('reset', onReset)
-  // no month set: the tree draws it unseen, six weeks tall. That height is kept, so nothing below moves when the visitor's month comes
-  const blank = !parseIso(s.month) && !chosenDay()
-  if (blank) el.style.minHeight = `${el.offsetHeight}px`
   render()
-  if (blank) el.style.opacity = '1'
+  // a calendar with no date of its own is drawn unseen, five weeks tall, until the visitor's month stands in it
+  el.style.opacity = '1'
   return () => {
     el.removeEventListener('click', onClick)
     el.removeEventListener('keydown', onKey)

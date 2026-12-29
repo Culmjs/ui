@@ -106,8 +106,9 @@ function dateField(s: CalendarSettings): Node {
 
 function pictureOf(style: StyleName, s: CalendarSettings): CalendarPicture {
   return {
-    // with no month and no chosen day the picture is not shown (frameOf): any month stands in, six weeks of it for the room
-    month: (monthOf(s) ?? '2026-01').slice(0, 7),
+    // with no month and no chosen day the picture is not shown (frameOf): any month stands in, for the room
+    // a month of five weeks whichever day the week starts on
+    month: (monthOf(s) ?? '2026-04').slice(0, 7),
     months: s.months === '2' ? 2 : 1,
     mode: s.mode,
     selected: s.selected,
@@ -115,7 +116,7 @@ function pictureOf(style: StyleName, s: CalendarSettings): CalendarPicture {
     caption: s.caption,
     longMonth: s.longMonth,
     weekNumbers: s.weekNumbers,
-    fixedWeeks: s.fixedWeeks || !monthOf(s),
+    fixedWeeks: s.fixedWeeks,
     prices: s.price ? [s.price, s.weekendPrice || s.price] : undefined,
     cell: s.cell,
     calendar: s.calendar,
@@ -187,8 +188,8 @@ const field = (key: keyof CalendarSettings, label: string, type: 'text' | 'switc
 
 const SETTINGS: Setting[] = [
   select('mode', 'Choose', [['single', 'One day'], ['multiple', 'Several days'], ['range', 'A range']]),
-  field('selected', 'Chosen (2026-01-12; several with commas; a range with /)'),
-  field('month', 'Month shown (2026-01; blank: the chosen day’s, else this month)'),
+  field('selected', 'Chosen (2026-01-12, today, 12 or 01-12; several: commas; range: /)'),
+  field('month', 'Month shown (2026-01 or today; blank: the chosen day’s, else this month)'),
   field('booked', 'Days that cannot be chosen (dates with commas)'),
   // written in place, so that the block stays as inserted and keeps its `culm check` allows
   { key: 'posts', label: 'Send the date with a form (put the block in one)', type: 'select', options: [{ label: 'No', value: '' }, { label: 'Yes', value: 'yes' }], actions: [{ do: 'choose', options: { '': { parts: [] as string[] }, yes: { parts: ['date'] } }, default: '' }] },
@@ -205,8 +206,8 @@ const SETTINGS: Setting[] = [
   field('locale', 'Language (en-US, ar-SA, fa-IR)'),
   select('weekStart', 'Week starts', [['', 'By calendar'], ['0', 'Sunday'], ['1', 'Monday'], ['6', 'Saturday']]),
   select('rtl', 'Right to left', [['', 'No'], ['mirror', 'Yes, on a left-to-right site'], ['site', 'The site is right to left']]),
-  field('min', 'First day that can be chosen (2026-01-12)'),
-  field('max', 'Last day that can be chosen'),
+  field('min', 'First day that can be chosen (2026-01-12 or today)'),
+  field('max', 'Last day that can be chosen (a date or today)'),
   field('presets', 'Preset buttons: days from today (0,1,3,7,14)'),
   field('presetLabels', 'Preset buttons: their words, with commas'),
   field('startLabel', 'Start time label'),
@@ -227,15 +228,15 @@ export const calendarSettingFns = (style: StyleName): Record<string, SettingFn> 
 const LOOKS: [string, string, CalendarSettings][] = [
   // a site's own: no month set, so the visitor's current one
   ['default', 'This month', {}],
-  ['basic', 'Basic', { month: '2026-01' }],
-  ['demo', 'Dropdowns', { month: '2026-01', selected: '2026-01-12', caption: 'dropdown' }],
+  ['basic', 'Basic', {}],
+  ['demo', 'Dropdowns', { selected: 'today', caption: 'dropdown' }],
   ['range', 'Range', { mode: 'range', month: '2026-01', selected: '2026-01-12/2026-02-11', months: '2' }],
   ['booked-dates', 'Booked dates', { month: '2026-01', selected: '2026-01-06', booked: Array.from({ length: 15 }, (_, i) => iso(add(parseIso('2026-01-12')!, i))).join(','), frame: 'card' }],
   ['custom-days', 'Custom days', { mode: 'range', month: '2025-12', selected: '2025-12-08/2025-12-18', caption: 'dropdown', longMonth: true, price: '$100', weekendPrice: '$120', cell: 48, frame: 'card' }],
   ['week-numbers', 'Week numbers', { month: '2026-01', selected: '2026-01-12', weekNumbers: true, frame: 'card' }],
-  ['presets', 'Presets', { month: '2026-02', selected: '2026-02-12', fixedWeeks: true, cell: 38, footer: 'presets', frame: 'card' }],
-  ['time', 'Date and time', { month: '2026-01', selected: '2026-01-12', footer: 'time', frame: 'card' }],
-  ['rtl', 'Right to left', { month: '2026-01', selected: '2026-01-12', caption: 'dropdown', locale: 'ar-SA', rtl: 'mirror', cell: 36 }],
+  ['presets', 'Presets', { month: 'today', selected: '02-12', fixedWeeks: true, cell: 38, footer: 'presets', frame: 'card' }],
+  ['time', 'Date and time', { selected: '12', footer: 'time', frame: 'card' }],
+  ['rtl', 'Right to left', { selected: 'today', caption: 'dropdown', locale: 'ar-SA', rtl: 'mirror', cell: 36 }],
   ['hijri', 'Persian', { month: '2025-06', selected: '2025-06-12', calendar: 'persian', rtl: 'mirror', cell: 32 }],
 ]
 
@@ -246,7 +247,7 @@ export function calendarKit(style: StyleName): BlockDef {
     name: 'Calendar',
     category: 'content',
     guide:
-      'A month to choose one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. It needs script to change. A blank month opens on the current one. In a form, posts=yes sends the date (a range as from/to); name it like startDate. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one. About 9–11 KB of css; custom days need limits.css 20000 in culm.json. Script: 8,761 of a page’s 12,073 B, so another scripted part needs limits.appScripts.',
+      'A month to choose one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. It needs script to change. A blank month opens on the current one. In a form, posts=yes sends the date (a range as from/to); name it like startDate. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one. About 9–11 KB of css; custom days need limits.css 20000 in culm.json. Script: 8,907 of a page’s 12,073 B, so another scripted part needs limits.appScripts.',
     looks: LOOKS.map(([id, name, settings]) => ({ id, name, tree: calendarIsland(style, settings), optional: ['date'] })),
     settings: SETTINGS,
   }

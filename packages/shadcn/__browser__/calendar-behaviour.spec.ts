@@ -42,12 +42,15 @@ after(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 
-async function mount(o: CalendarPicture, settings: Record<string, unknown>) {
+// the page's clock stands at one instant, so a test says which day it is; the zone is set beside it
+const clock = (at: string) => `{ const R = Date; window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super('${at}') } static now() { return new R('${at}').getTime() } } }`
+
+async function mount(o: CalendarPicture, settings: Record<string, unknown>, first = '') {
   const file = join(dir, `${++n}.html`)
   await writeFile(file, html(o))
   await page.send('Page.navigate', { url: pathToFileURL(file).href })
   for (let i = 0; i < 100 && !(await page.eval<boolean>(`location.href.endsWith('/${n}.html') && document.readyState === 'complete'`).catch(() => false)); i++) await new Promise((r) => setTimeout(r, 50))
-  await page.eval(`(() => { ${MODULE}
+  await page.eval(`(() => { ${first}; ${MODULE}
     for (const e of document.querySelectorAll('[id^="w-"]')) e.id = 'w-t.' + e.id.slice(2)
     const el = document.querySelector('[data-i]')
     const form = document.createElement('form'); el.before(form); form.append(el)
@@ -263,7 +266,16 @@ for (const style of ['new-york', 'nova', 'rhea'] as const)
       // as a site gets it: without the optional date field
       const placed = insertBlock(registry, 'shadcn.calendar', look.id, 'cal')
       assert.ok(placed.ok)
-      site.pages[0].root.children = [placed.root]
+      // a look that follows the visitor's date is unseen until the module runs: here it has a date of its own, so that the two states compare
+      let root = placed.root
+      const island = () => root.children!.find((n) => n.kind === 'island')!
+      if (island().style!.base!.opacity === 0)
+        for (const [key, value] of [['month', '2026-01'], ...(look.id === 'basic' ? [] : [['selected', '2026-01-12']])]) {
+          const set = applySetting(registry, root, key, value)
+          assert.ok(set.ok)
+          root = set.root
+        }
+      site.pages[0].root.children = [root]
       const r = compilePage(site, 'home', { registry, limits: { css: false } })
       assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
       const file = join(dir, `${++n}.html`)
@@ -275,7 +287,7 @@ for (const style of ['new-york', 'nova', 'rhea'] as const)
       await page.eval(`(() => { for (const e of document.querySelectorAll('[id^="w-"]')) e.id = 'w-t.' + e.id.slice(2); return true })()`)
       const before = await seen()
       await page.eval(`(() => { ${MODULE}
-        M.default(document.querySelector('[data-i]'), ${JSON.stringify(look.tree.children!.find((n) => n.kind === 'island')!.props!.settings)}); return true })()`)
+        M.default(document.querySelector('[data-i]'), ${JSON.stringify(island().props!.settings)}); return true })()`)
       await new Promise((res) => setTimeout(res, 400))
       const after = await seen()
       assert.deepEqual(after.filter((l) => !before.includes(l)), [], `${look.id}: was\n${before.filter((l) => !after.includes(l)).slice(0, 8).join('\n')}`)
@@ -312,7 +324,9 @@ test('the time fields: the clock is drawing only, no screen reader hears it', { 
   assert.deepEqual(names.filter((x) => /clock/i.test(x)), [])
 })
 
-test('a blank month: nothing is shown and nothing moves until the module sets this month; the date field is the one posted, and can be required', { timeout: 60_000 }, async () => {
+// February 2026 has four weeks, April five, August six: five are kept, and the card then takes the month's own height
+for (const [month, weeks, at] of [['February', 4, '2026-02-15T12:00:00'], ['April', 5, '2026-04-15T12:00:00'], ['August', 6, '2026-08-15T12:00:00']] as const)
+test(`a blank month of ${weeks} weeks: unseen until the module sets it; the date field is the one posted, and can be required`, { timeout: 60_000 }, async () => {
   const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
   const inserted = insertBlock(registry, 'shadcn.calendar', 'default', 'cal')
   assert.ok(inserted.ok)
@@ -338,14 +352,41 @@ test('a blank month: nothing is shown and nothing moves until the module sets th
   assert.deepEqual([before.shown, before.field, before.required, before.valid], ['0', '1', true, false])
   await page.eval(`(() => { ${MODULE}
     const el = document.querySelector('[data-i]'); for (const e of el.querySelectorAll('[id^="w-"]')) e.id = 'w-t.' + e.id.slice(2)
-    M.default(el, ${JSON.stringify(root.children!.find((n) => n.kind === 'island')!.props!.settings)}); return true })()`)
+    ${clock(at)}; M.default(el, ${JSON.stringify(root.children!.find((n) => n.kind === 'island')!.props!.settings)}); return true })()`)
   const after = await seen()
-  const now = new Date()
-  assert.equal(after.title, `${now.toLocaleString('en-US', { month: 'long' })} ${now.getFullYear()}`)
-  assert.deepEqual([after.shown, after.field, after.after, after.valid], ['1', '0', before.after, false])
+  assert.equal(after.title, `${month} 2026`)
+  const row = await page.eval<number>(`document.querySelectorAll('[data-i] tr')[1].getBoundingClientRect().height`)
+  assert.deepEqual([after.shown, after.field, after.after - before.after, after.valid], ['1', '0', Math.round((weeks - 5) * row), false])
   await press('[data-i] td[data-day] button[tabindex="0"]')
   const chosen = await seen()
   assert.deepEqual([chosen.valid, chosen.value.length], [true, 10])
+})
+
+// shadcn's demos follow the visitor's date: `today`, a day of this month, a day of this year. The zone is west of UTC, where a date read as UTC is tomorrow's in the evening
+test('relative dates: the visitor\u2019s own day is chosen and posted, on both sides of midnight; a day the month lacks chooses nothing', { timeout: 60_000 }, async () => {
+  await page.send('Emulation.setTimezoneOverride', { timezoneId: 'America/Los_Angeles' })
+  const posted = async (at: string, settings: Record<string, unknown>) => {
+    await mount({ month: '2026-04' }, { name: 'd', ...settings }, clock(at))
+    return page.eval<string>(`document.querySelector('[data-i] ~ label input').value`)
+  }
+  try {
+    assert.equal(await posted('2026-03-01T07:59:59Z', { selected: 'today' }), '2026-02-28')
+    assert.equal((await state()).title, 'February 2026')
+    assert.equal(await posted('2026-03-01T08:00:01Z', { selected: 'today' }), '2026-03-01')
+    assert.equal(await posted('2026-04-10T12:00:00', { selected: '12' }), '2026-04-12')
+    assert.equal(await posted('2026-04-10T12:00:00', { selected: '02-12', month: 'today' }), '2026-02-12')
+    assert.equal((await state()).title, 'April 2026')
+    assert.equal(await posted('2026-04-10T12:00:00', { mode: 'range', selected: '01-12/02-11' }), '2026-01-12/2026-02-11')
+    for (const selected of ['31', '02-30']) {
+      assert.equal(await posted('2026-04-10T12:00:00', { selected }), '', selected)
+      assert.deepEqual([(await state()).title, (await state()).chosen], ['April 2026', []], selected)
+    }
+    assert.equal(await posted('2026-04-10T12:00:00', { selected: '12', min: 'today', max: '20' }), '2026-04-12')
+    const off = await page.eval<string[]>(`['2026-04-09', '2026-04-10', '2026-04-20', '2026-04-21'].filter((d) => document.querySelector('[data-day="' + d + '"] button').disabled)`)
+    assert.deepEqual(off, ['2026-04-09', '2026-04-21'])
+  } finally {
+    await page.send('Emulation.setTimezoneOverride', { timezoneId: '' })
+  }
 })
 
 // the reviewer's six faults that no test saw (2026-12-28): each of these fails with its fault

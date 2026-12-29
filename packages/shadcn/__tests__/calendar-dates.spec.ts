@@ -54,7 +54,8 @@ test('a locale Intl refuses is no locale', () => {
 test('no month and no chosen day: the month is not shown until the module sets the visitor\u2019s', () => {
   const opacity = (look: string) => calendarKit('nova').looks.find((l) => l.id === look)!.tree.children!.find((n) => n.kind === 'island')!.style!.base!.opacity
   assert.equal(opacity('default'), 0)
-  assert.equal(opacity('basic'), undefined)
+  for (const look of ['basic', 'demo', 'presets', 'time', 'rtl']) assert.equal(opacity(look), 0, look)
+  assert.equal(opacity('range'), undefined)
 })
 
 test('a right-to-left page: culm check names a calendar not set for it', () => {

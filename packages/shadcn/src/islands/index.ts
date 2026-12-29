@@ -16,7 +16,7 @@ export const island = (name: string, bytes: number, rest: Pick<IslandDef, 'size'
 /** One line per module. */
 export const ISLANDS: IslandDef[] = [
   // 1 px: core takes no 0, and a kept island reserves only a minimum height
-  island('calendar', 8761, {
+  island('calendar', 8907, {
     size: { h: 1 },
     // the block's settings live here: core takes no setting an island does not declare. The last group is read only by the block, to draw the picture.
     settings: [
