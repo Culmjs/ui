@@ -21,6 +21,19 @@ const mount: Mount = (el) => {
   let timer = 0
   let preset = $('preset') ? 0 : 1 // without a preset menu a sent message slides up, as shadcn's
   let role = 1 // anchoring: whose turns settle, 1 the user's
+  // the preset menu's chosen row lies over its select, as shadcn's (a margin turns with the menu when room runs out below)
+  const lift = () => {
+    const menu = $('presetmenu')
+    if (menu) menu.style.marginTop = `${-36 - 32 * preset}px`
+  }
+  lift()
+  // a block's padding and inset have no start and end: right to left the preset menu's rows and its check mark are turned by hand
+  const presets = rtl ? [...($('presetmenu')?.querySelectorAll('button') ?? [])] : []
+  for (const b of presets) {
+    const { paddingLeft, paddingRight } = getComputedStyle(b)
+    Object.assign(b.style, { paddingLeft: paddingRight, paddingRight: paddingLeft })
+  }
+  if (presets[0]) Object.assign($('presetcheck')!.style, { right: 'auto', left: '8px' })
   // where a turn settles below the top: 64 px of the one before, more in the preview with the slider
   let peek = $('track') ? 108 - t.PAD : 64
 
@@ -142,7 +155,8 @@ const mount: Mount = (el) => {
       value = Math.round(Math.min(128, Math.max(64, to)))
       const x = ((value - 64) / 64) * 59
       thumb.style.insetInlineStart = `${x}px`
-      $('fill')!.style.width = `${x ? x + 8 : 0}px`
+      // (a block's inset is the left one: the module puts the fill at the start side)
+      Object.assign($('fill')!.style, { left: 'auto', insetInlineStart: '0', display: x ? 'flex' : 'none', width: `${x + 8}px` })
       thumb.setAttribute('aria-valuenow', String(value))
       words($('extra'), `${value}px`)
       peek = value + 44 - t.PAD
@@ -186,6 +200,7 @@ const mount: Mount = (el) => {
     }
     else if (menu?.id.endsWith('.presetmenu')) {
       preset = [...menu.querySelectorAll('button')].indexOf(b)
+      lift()
       const select = $('preset')!
       select.lastChild!.textContent = b.textContent!.trim() // the chevron is the button's other child
       // as wide as its words and the chevron after them, never under the 80 px it is drawn at

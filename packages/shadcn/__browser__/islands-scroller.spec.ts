@@ -627,8 +627,18 @@ test('right to left: the slider and its arrow keys are mirrored, and a slide com
     await page.key('ArrowLeft', 'ArrowLeft', 37)
     assert.equal(await words('previouscontext.extra'), '65px')
     assert.ok((await x()) < 59)
+    const ends = () => page.eval<number[]>(`(r=>[r(${q('previouscontext.track')}).right-r(${q('previouscontext.fill')}).right,r(${q('previouscontext.fill')}).left-r(${q('previouscontext.thumb')}).left])(e=>e.getBoundingClientRect())`)
+    const [fromStart, underThumb] = await ends()
+    assert.ok(Math.abs(fromStart) <= 1 && underThumb >= 0 && underThumb <= 16, `the fill runs from the right to the thumb: ${[fromStart, underThumb]}`)
     await click('animation.preset')
     await pick('animation.presetmenu', 'Slide Side')
+    await click('animation.preset')
+    await until(`${q('animation.presetmenu')}.offsetHeight > 0`)
+    await retryUntil(async () => {
+      const gap = await page.eval<number>(`(b=>{const t=document.createRange();const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n=w.nextNode();while(n&&!n.textContent.trim())n=w.nextNode();t.selectNodeContents(n);return t.getBoundingClientRect().left-${q('animation.presetcheck')}.getBoundingClientRect().right})(${q('animation.presetcheck')}.parentElement)`)
+      assert.ok(gap >= 0, `the check mark stands left of the words: ${gap}`)
+    }, Date.now() + 3000, 50)
+    await page.key('Escape', 'Escape', 27)
     const [bx, by] = await point(q('animation.send'))
     await page.click(bx, by)
     assert.match(await page.eval<string>(`JSON.stringify(document.getAnimations().flatMap(a=>a.effect.getKeyframes()))`), /-18px/)
@@ -766,4 +776,39 @@ test('the view’s height changed: a replayed anchored turn stays, and a chat at
   assert.ok(await page.eval(atEnd('commands')))
   await tallness('commands', 460) // nothing scrolls and no message changes: only the view does
   await until(atEnd('commands'))
+})
+
+test('the preset menu lies with the chosen row over its select, as shadcn’s', async () => {
+  await load()
+  for (const name of ['Fade', 'Pop']) {
+    await click('animation.preset')
+    await pick('animation.presetmenu', name)
+    await click('animation.preset')
+    await until(`${q('animation.presetmenu')}.offsetHeight > 0`)
+    // (the menu slides in: wait for it to stand)
+    await retryUntil(async () => {
+      const off = await page.eval<number>(`[...${q('animation.presetmenu')}.querySelectorAll('button')].find(b=>b.textContent.includes(${JSON.stringify(name)})).getBoundingClientRect().top-${q('animation.preset')}.getBoundingClientRect().top`)
+      assert.ok(Math.abs(off) <= 2, `${name}: ${off}`)
+    }, Date.now() + 3000, 50)
+    await page.key('Escape', 'Escape', 27)
+    await until(`${q('animation.presetmenu')}.offsetHeight === 0`)
+  }
+})
+
+test('the outline’s lit bar is the foreground, the others muted', async () => {
+  await load()
+  await page.eval(`${q('visibility.rail')}.scrollIntoView({block:'center'})`)
+  const fills = () => page.eval<string[]>(`[...document.querySelectorAll('[id*="-visibility.bar"]')].map(b=>getComputedStyle(b).fill)`)
+  const ink = () => page.eval<string>(`getComputedStyle(${q('visibility.rail')}).color`)
+  await retryUntil(async () => {
+    const [all, lit] = [await fills(), await ink()]
+    assert.equal(all.filter((f) => f === lit).length, 1, `${all} against ${lit}`)
+    assert.equal(all.at(-1), lit, 'the last turn’s, at the end')
+  }, Date.now() + 3000, 50)
+  await page.eval(`${q('visibility.body')}.scrollTop = 0`)
+  await retryUntil(async () => {
+    const [all, lit] = [await fills(), await ink()]
+    assert.equal(all[0], lit)
+    assert.notEqual(all.at(-1), lit, 'and back to muted')
+  }, Date.now() + 3000, 50)
 })

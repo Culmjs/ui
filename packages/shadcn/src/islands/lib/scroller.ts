@@ -39,7 +39,12 @@ export default function scroller(el: HTMLElement, follows: boolean) {
   const outline = () => {
     const current = turns().filter((m) => top(m) - view.scrollTop < view.clientHeight / 2).length || 1
     const bars = all(/\.bar\d+$/)
-    bars.forEach((b, i) => (b.style.opacity = i === Math.min(current, bars.length) - 1 ? '1' : '.4'))
+    bars.forEach((b, i) => {
+      b.dataset.fill ??= b.style.fill
+      const lit = i === Math.min(current, bars.length) - 1
+      b.style.opacity = lit ? '1' : '.4'
+      b.style.fill = lit ? 'currentColor' : b.dataset.fill! // the others are muted, as core painted them
+    })
     $('railmenu')?.querySelectorAll('button').forEach((b, i) => {
       b.setAttribute('aria-current', String(i === current - 1))
       b.style.fontWeight = i === current - 1 ? '600' : ''

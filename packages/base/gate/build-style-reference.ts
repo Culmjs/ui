@@ -784,7 +784,7 @@ PAGES['message-scroller'] = {
     return `${head}
 <main>
   <div class="flex flex-col items-start gap-4 p-6">
-    <div class="w-full"><div class="flex w-96 max-w-full flex-col gap-4">${body}<p class="text-center text-xs text-muted-foreground">When a user joins, a marker is created. scrollAnchor on the marker marks it as the next turn</p></div></div>
+    <div class="w-full"><div class="flex w-96 max-w-full flex-col gap-4">${body}<p class="px-0.5 text-center text-xs text-balance text-muted-foreground">When a user joins, a marker is created. scrollAnchor on the marker marks it as the next turn</p></div></div>
   </div>
 </main>
 `
