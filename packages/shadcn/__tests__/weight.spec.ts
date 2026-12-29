@@ -1363,3 +1363,14 @@ test('a second custom-label radar costs under 1 KB of css, the first 3 KB (twelv
   t.diagnostic(`custom-label: first +${first} B over a radar, second +${two - one} B`)
   assert.ok(two - one < 1024, `${two - one} B`)
 })
+
+// The message scroller's five looks that a `culm init` site cannot build at the default 16,000 B (its header, footer and widths add about 3 KB to these numbers,
+// which are the block on an empty page): their guide and the README row give the css line. Pinned so growth shows; islands-scroller builds them on an init site.
+const SCROLLER: Record<string, number[]> = { demo: [ 13089, 12766, 13007 ], anchoring: [ 14288, 14762, 14995 ], 'previous-context': [ 13204, 12881, 13122 ], streaming: [ 13101, 12778, 13019 ], animation: [ 15325, 15261, 15815 ] }
+test('message scroller: the heavy looks are pinned in three styles', () => {
+  const got: Record<string, number[]> = {}
+  for (const look of ['demo', 'anchoring', 'previous-context', 'streaming', 'animation'])
+    got[look] = STYLES.map((style) => (useStyle(style), cssBytes(block('shadcn.message-scroller', look, 'm1'))))
+  useStyle('new-york')
+  assert.deepEqual(got, SCROLLER)
+})

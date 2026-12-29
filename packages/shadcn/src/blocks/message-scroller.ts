@@ -172,7 +172,8 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     const s = styleOf(variant, 'icon-sm')
     const at = (side - (variant === 'outline' ? 2 : 0) - 16) / 2
     const own = { ...s.base } as Record<string, unknown>
-    if (id === 'reload') for (const k of ['weight', 'nowrap', 'gap', 'lineHeight', 'size']) delete own[k]
+    // an icon alone needs none of the button's text rules, and the site's sheet pays for each (the looks are near core's css ceiling)
+    for (const k of ['weight', 'nowrap', 'gap', 'lineHeight', 'size', 'align', 'justify']) delete own[k]
     return { id, kind: 'button', name, slot: {}, props: { label: '', type: 'button' }, style: { ...s, base: { ...own, width: px(side), height: px(side), ...(round ? { radius: 999 } : {}), position: 'relative' } } as never, children: [{ id: `${id}i`, kind: 'shape', name: 'Icon', slot: {}, placement: { mode: 'behind', x: at, y: at }, props: { geometry: { type: 'path', d: ICONS[icon], view: [24, 24] }, ...(icon === 'rotate-cw' ? paint(icon) : { fill: 'currentColor' }), label: name }, style: { base: { width: px(16), height: px(16) } } } as Node] }
   }
 
@@ -273,7 +274,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     // an icon needs no text rules, and the module moves it itself: dropping them and its dark layers keeps rhea's animation look under 16,000 B of css
     for (const k of ['weight', 'nowrap', 'gap', 'lineHeight', 'size', 'align', 'justify', 'transition']) delete (latest.style!.base as Record<string, unknown>)[k]
     for (const k of ['dark', 'darkHover', 'darkFocus']) delete (latest.style as Record<string, unknown>)[k]
-    latest.style!.base = { ...latest.style!.base, hidden: true, position: 'absolute', inset: { bottom: px(16), left: pct(50) }, margin: [0, 0, 0, -14], bg: c('background') } as never
+    latest.style!.base = { ...latest.style!.base, hidden: true, bg: c('background') } as never
     // what only the module reads: the replay's kind and the words it writes when it has played
     const notes = [
       ...(s.mode ? [s.mode, ...(s.done ?? [])].map((words, i) => [`cfg${i}`, words]) : []),
@@ -297,18 +298,21 @@ export function messageScrollerKit(style: StyleName): BlockDef {
         { ...col('heading', 'Heading', { gap: 4, minWidth: px(0) }, [text('title', 'Title', s.title, { size: v.title.size, weight: v.title.weight, lineHeight: v.title.lineHeight }, 'h3'), text('desc', 'Description', s.desc, { ...small, color: c('muted-foreground') })]), slot: { grow: 1 } },
         ...action,
       ]),
-      { ...col('viewport', 'Viewport', { position: 'relative', minHeight: px(0) }, [body, latest]), slot: { grow: 1 } } as Node,
+      // the button hangs in a box of its own: its icon makes core write `position: relative` on it, and a box centred by its own halves is centred both ways round
+      { ...col('viewport', 'Viewport', { position: 'relative', minHeight: px(0) }, [body, col('pin', 'Scroll to end', { position: 'absolute', inset: { bottom: px(16), left: pct(50) }, margin: [0, 0, 0, -14] }, [latest])]), slot: { grow: 1 } } as Node,
       ...footer(s, !s.empty),
     ])
     if (ring?.dark) card.style!.dark = { shadow: ringShadow(ring.dark) } as never
-    // the outline stands beside the card, inside the block's own width
+    // the outline stands beside the card, inside the block's own width; a placement counts from the inline start, so the pair mirrors right to left
     const rail = s.name === 'Visibility' ? 48 : 0
-    const root = col('root', 'Message scroller', { width: px((s.width ?? 384) + rail), ...(rail ? { padding: [0, rail, 0, 0] as [number, number, number, number] } : {}), maxWidth: pct(100), gap: 16, align: 'stretch', position: 'relative' }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, tiny)] : []), ...notes])
+    const root = col('root', 'Message scroller', { width: px((s.width ?? 384) + rail), maxWidth: pct(100), gap: 16, align: 'stretch', position: 'relative' }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, tiny)] : []), ...notes])
+    // the card (and the caption under it) keep their width at the block's inline start
+    if (rail) for (const n of [card, ...root.children!.filter((n) => n.id === 'caption')]) ((n.style!.base!.maxWidth = px(s.width ?? 384)), (n.slot = { ...n.slot, align: 'start' }))
     // visibility's outline: a bar a turn beside the card, and the turns it opens
     if (s.name === 'Visibility') {
       const open = button('rail', '', 'outline')
-      const trigger: Node = { ...open, name: 'Open transcript outline', props: { label: '' }, style: { base: { width: px(36), height: px(36), minHeight: px(36), padding: 0, radius: 6, bg: TRANSPARENT, position: 'relative' } } as never, children: turns.map((_, i) => ({ id: `bar${i + 1}`, kind: 'shape', name: 'Bar', slot: {}, placement: { mode: 'behind', x: 10, y: 11 + i * 4 }, props: { geometry: { type: 'path', d: 'M0 0h16v2H0z', view: [16, 2] }, fill: 'currentColor', ...(i === 0 ? { label: 'Open transcript outline' } : {}) }, style: { base: { width: px(16), height: px(2), opacity: 0.4 } } }) as Node) }
-      root.children!.push(col('outline', 'Outline', { position: 'absolute', inset: { top: px(262), right: px(0) } }, [popup('rail', trigger, turns, 'left', 256)]))
+      const trigger: Node = { ...open, name: 'Open transcript outline', props: { label: '' }, style: { base: { width: px(36), height: px(36), padding: 0, radius: 6, bg: TRANSPARENT } } as never, children: turns.map((_, i) => ({ id: `bar${i + 1}`, kind: 'shape', name: 'Bar', slot: {}, placement: { mode: 'behind', x: 10, y: 11 + i * 4 }, props: { geometry: { type: 'path', d: 'M0 0h16v2H0z', view: [16, 2] }, fill: 'currentColor', ...(i === 0 ? { label: 'Open transcript outline' } : {}) }, style: { base: { width: px(16), height: px(2), opacity: 0.4 } } }) as Node) }
+      root.children!.push({ ...col('outline', 'Outline', {}, [popup('rail', trigger, turns, 'left', 256)]), placement: { mode: 'front', x: (s.width ?? 384) + 12, y: 262 } } as Node)
     }
     return { id: 'root', kind: 'island', name: 'Message scroller', slot: {}, props: { island: s.mode ? 'shadcn-message-replay' : 'shadcn-message-scroller' }, style: { base: {} }, children: [{ ...root, id: 'wrap' }] }
   }
@@ -320,7 +324,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     name: 'Message scroller',
     category: 'content',
     guide:
-      'A chat card with a scrolling transcript, one look a shadcn example. Edit message text on its nodes. The script opens, follows, keeps your place and jumps; Send replays the written conversation (a live source is a later design). Words it writes are hidden nodes. Module 6,139 B (3,271 without replay); with another script, set "limits":{"appScripts":20000} in culm.json. Demo, anchoring, previous-context, streaming, animation also need "css":22000 beside a header and footer. Site only.',
+      'A chat card with a scrolling transcript, one look a shadcn example. Edit message text on its nodes. The script opens, follows, keeps your place and jumps; Send replays the written conversation (a live source is a later design). Words it writes are hidden nodes. Module 6,281 B (3,413 without replay); with another script, set "limits":{"appScripts":20000} in culm.json. Demo, anchoring, previous-context, streaming, animation also need "css":22000 beside a header and footer. Site only.',
     looks: Object.entries(SPECS).map(([id, s]) => ({ id, name: s.name, tree: tree(s) })),
     settings: [set('title', 'Title', 'title.props.runs'), set('description', 'Description', 'desc.props.runs'), set('caption', 'Line under the card', 'caption.props.runs')],
   }

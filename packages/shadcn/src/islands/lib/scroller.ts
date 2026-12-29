@@ -86,6 +86,9 @@ export default function scroller(el: HTMLElement, follows: boolean) {
 
   view.tabIndex = 0
   view.setAttribute('role', 'log')
+  view.setAttribute('aria-relevant', 'additions')
+  // a pill and its chosen twin are two buttons: a screen reader hears which is pressed
+  for (const b of all(/\.(pos|role)\d(on)?$/)) b.setAttribute('aria-pressed', String(b.id.endsWith('on')))
   view.setAttribute('aria-label', $('title')!.textContent!)
   view.style.overflowAnchor = 'none'
   view.addEventListener('scroll', sync, { passive: true })

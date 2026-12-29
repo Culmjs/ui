@@ -77,6 +77,8 @@ test('a transcript with a status line opens at the top and says where the reader
   await load()
   assert.equal(await page.eval(`${q('scrollable.body')}.scrollTop`), 0)
   assert.equal(await words('scrollable.status'), 'You are at the top. You can only scroll down.')
+  const gap = await page.eval<number[]>(`(([b,v,c])=>[v.bottom-b.bottom,(b.x+b.width/2)-(c.x+c.width/2)])([${q('scrollable.body')},${q('scrollable.viewport')},${q('scrollable.card')}].map(e=>e.getBoundingClientRect()))`)
+  assert.deepEqual(gap.map(Math.round), [0, 0], 'the jump button takes no room from the transcript')
   assert.match(await page.eval<string>(`${q('scrollable.body')}.style.maskImage`), /gradient/, 'more below fades')
   await page.eval(`${q('scrollable.body')}.scrollTop = 100`)
   await until(`${q('scrollable.status')}.textContent.trim() === 'You can scroll both ways.'`)
@@ -310,16 +312,22 @@ test('reduced motion: nothing animates in and the jump is at once', async () => 
 test('nothing in a card moves or changes size when its module starts', async () => {
   const boxes = () =>
     page.eval<string[]>(`[...document.querySelectorAll('[id$=".card"]')].flatMap(c=>[...c.querySelectorAll('[id$=".head"] [id],[id$=".foot"] [id]')].filter(e=>e.offsetHeight&&!e.closest('[popover]')).map(e=>{const r=e.getBoundingClientRect(),o=c.getBoundingClientRect();return[e.id,r.x-o.x,r.y-o.y,r.width,r.height].map(v=>typeof v==='number'?Math.round(v):v).join(' ')+' '+getComputedStyle(e).opacity}))`)
+  // the messages' own x and width too: a scrollbar that comes or goes narrows them (run with CULM_CHROME_ARGS="" to have bars)
+  const widths = () => page.eval<string[]>(`[...document.querySelectorAll('[id$=".body"] > [id]')].filter(m=>m.offsetWidth).map(m=>m.id+' '+Math.round(m.getBoundingClientRect().x)+' '+m.offsetWidth)`)
   await load()
   await page.eval(SETTLE)
   const on = await boxes()
+  const wide = await widths()
   await page.send('Emulation.setScriptExecutionDisabled', { value: true })
   try {
     await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/?still` })
     await until(`location.search === '?still' && document.readyState === 'complete'`)
     assert.deepEqual(on, await boxes())
+    assert.deepEqual(wide, await widths())
     // without script: the transcript scrolls, no jump button
     assert.equal(await page.eval(`getComputedStyle(${q('scrollable.body')}).overflowY`), 'auto')
+    // gap message-scroller-gutter: shadcn reserves the scrollbar's room (scrollbar-gutter-stable) and a block cannot say so; fails when core writes it
+    assert.equal(await page.eval(`getComputedStyle(${q('scrollable.body')}).scrollbarGutter`), 'auto')
     assert.equal(await page.eval(`${q('scrollable.latest')}.offsetHeight`), 0)
   } finally {
     await page.send('Emulation.setScriptExecutionDisabled', { value: false })
@@ -345,6 +353,18 @@ test('the chosen tab is as wide as it was before it was chosen', async () => {
   const was = await width('openingposition.pos1')
   await click('openingposition.pos1')
   assert.equal(await width('openingposition.pos1on'), was)
+})
+
+test('a screen reader hears a name on every control, which pill is pressed and what the slider holds', async () => {
+  await load()
+  await page.send('Accessibility.enable')
+  const { nodes } = (await page.send('Accessibility.getFullAXTree')) as { nodes: { ignored: boolean; role?: { value: string }; name?: { value: string }; properties?: { name: string; value: { value: unknown } }[] }[] }
+  const of = (role: string) => nodes.filter((n) => !n.ignored && n.role?.value === role)
+  assert.deepEqual(of('button').filter((n) => !n.name?.value), [], 'no nameless button')
+  const pressed = of('button').filter((n) => n.properties?.some((p) => p.name === 'pressed' && String(p.value.value) === 'true')).map((n) => n.name!.value)
+  assert.deepEqual(pressed.sort(), ['User', 'last-anchor'])
+  assert.deepEqual(of('slider').map((n) => n.name?.value), ['Previous message peek'])
+  assert.equal(of('log').length, LOOKS.length)
 })
 
 test('every word a module writes is the block’s own', async () => {
@@ -380,6 +400,11 @@ test('right to left: the slider and its arrow keys are mirrored, and a slide com
     const [bx, by] = await point(q('animation.send'))
     await page.click(bx, by)
     assert.match(await page.eval<string>(`JSON.stringify(document.getAnimations().flatMap(a=>a.effect.getKeyframes()))`), /-18px/)
+    // the jump button stays in the middle of its card, and the outline mirrors to the left of it, inside the block
+    const centred = (at: string, over: string) => page.eval<number>(`(m=>m(${q(at)})-m(${q(over)}))(e=>{const r=e.getBoundingClientRect();return r.x+r.width/2})`)
+    await until(`${visibility('scrollable.latest')} === 'visible'`)
+    assert.ok(Math.abs(await centred('scrollable.latest', 'scrollable.card')) <= 1)
+    assert.ok((await centred('visibility.rail', 'visibility.card')) < -192)
     await clean()
   } finally {
     await writeFile(html, was)

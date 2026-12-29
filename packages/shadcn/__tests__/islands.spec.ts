@@ -83,3 +83,19 @@ test('a page without an island block is the same bytes and loads no island scrip
     }
   }
 })
+
+// gap message-scroller-no-island-inside: the module's parts need ids, which core writes only inside its island, so the island holds the card and its messages
+test('a scripted block inside a message of the message scroller is still refused', () => {
+  const registry = createRegistry()
+  registry.use(ui)
+  const site = emptySite('Ada', LOOK)
+  const made = insertBlock(registry, 'shadcn.message-scroller', 'group-chat', 's')
+  assert.ok(made.ok)
+  let message: Node | undefined
+  walk(made.root, (n) => void (message ??= n.name === 'Message 1' ? n : undefined))
+  message!.children!.push({ id: 'x', kind: 'island', name: 'Inner', slot: {}, props: { island: 'shadcn-message-scroller' }, style: { base: {} }, children: [] } as Node)
+  site.pages[0].root.children = [made.root]
+  const c = compilePage(site, 'home', { registry, limits: { css: false } })
+  assert.ok(!c.ok, 'the gap has closed: hold only the module’s own parts')
+  assert.match(JSON.stringify(c.problems), /island/)
+})
