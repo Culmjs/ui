@@ -59,6 +59,8 @@ const text = (id: string, words: string, base: Record<string, unknown>): Node =>
 /** `Card size="sm"`'s spacing (new-york's card has no size: its 24). */
 const SPACE: Record<StyleName, number> = { 'new-york': 24, nova: 12, rhea: 16 }
 
+/** lucide's clock-2, shadcn's own (core's `clock` icon points its hand at 4) */
+const CLOCK_2 = 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 6v6l4-2'
 // CardFooter `border-t`: nova's is a band with its own fill (the time example's `bg-card` takes it off), the others pad the top only and the card keeps its bottom
 function footerOf(style: StyleName, kind: 'presets' | 'time', width: number, words: typeof WORDS): Node {
   const p = SPACE[style]
@@ -66,7 +68,7 @@ function footerOf(style: StyleName, kind: 'presets' | 'time', width: number, wor
   if (kind === 'presets') {
     const button = buttonKit(style).styleOf('outline', 'sm')
     // shadcn's `flex-wrap` with `flex-1` as the card breaks it: three buttons and two, each row filled
-    const presets = words.presetLabels.split(',').map((l) => l.trim()).map((label, i): Node => ({ id: `pre${i}`, kind: 'button', name: label, slot: {}, props: { label, type: 'button' }, style: { ...button, base: { ...button.base, width: 'fill', minWidth: 'fit' } } }))
+    const presets = words.presetLabels.split(',').map((l) => l.trim()).map((label, i): Node => ({ id: `pre${i}`, kind: 'button', name: label, slot: {}, props: { label, type: 'button' }, style: { ...button, base: { ...button.base, width: 'fill', minWidth: 'fit', lineHeight: 20 / 14 } } }))
     const line = (id: string, children: Node[]): Node => ({ id, kind: 'row', name: 'Presets', slot: {}, style: { base: { gap: 8 }, phone: { direction: 'row' } }, children })
     return { id: 'foot', kind: 'column', name: 'Presets', slot: {}, style: { base }, children: [line('foot1', presets.slice(0, 3)), line('foot2', presets.slice(3))] } as Node
   }
@@ -86,7 +88,7 @@ function footerOf(style: StyleName, kind: 'presets' | 'time', width: number, wor
         slot: {},
         style: { base: { height: { n: v.height, unit: 'px' }, padding: [0, v.input.px, 0, v.addon.inline], align: 'center', gap: v.input.near, radius: v.radius, border: { width: 1, color: v.border }, transition: { what: 'colour', ms: 150, ease: 'smooth' }, ...(v.fill.light && { bg: v.fill.light }), ...(v.xs && { shadow: [{ style: 'shadcn-shadow-xs' }] }) }, ...(v.fill.dark && { dark: { bg: v.fill.dark } }), phone: { direction: 'row' } },
         // InputGroupAddon's default place is the start
-        children: [{ id: `tm${i}i`, kind: 'icon', name: 'Clock', slot: {}, props: { name: 'clock' }, style: { base: { size: 16, color: c('muted-foreground') } } }, { ...text(`tm${i}v`, value, { size: 14, lineHeight: 20 / 14 }), style: { base: { margin: 0, size: 14, lineHeight: 20 / 14 }, phone: { size: 16, lineHeight: 1.5 } } }],
+        children: [{ id: `tm${i}i`, kind: 'shape', name: 'Clock', slot: {}, props: { geometry: { type: 'path', d: CLOCK_2, view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 }, label: 'clock' }, style: { base: { width: { n: 16, unit: 'px' }, height: { n: 16, unit: 'px' } } } }, { ...text(`tm${i}v`, value, { size: 14, lineHeight: 20 / 14 }), style: { base: { margin: 0, size: 14, lineHeight: 20 / 14 }, phone: { size: 16, lineHeight: 1.5 } } }],
       },
     ],
   })
@@ -243,7 +245,7 @@ export function calendarKit(style: StyleName): BlockDef {
     name: 'Calendar',
     category: 'content',
     guide:
-      'A month to choose a date in: one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. Without script it cannot change. A blank month opens on the current one. In a form, set posts=yes to send the date (a range from/to). Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one. About 9–11 KB of css (a second calendar adds next to none). Its script is 8,937 of a page’s 12,073 B: another scripted component needs a raised limits.appScripts.',
+      'A month to choose one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. Without script it cannot change. A blank month opens on the current one. In a form, posts=yes sends the date (a range as from/to). Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one. About 9–11 KB of css; custom days need limits.css 20000 in culm.json. Its script takes 8,776 of a page’s 12,073 B: another scripted component needs a higher limits.appScripts.',
     looks: LOOKS.map(([id, name, settings]) => ({ id, name, tree: calendarIsland(style, settings), optional: ['date'] })),
     settings: SETTINGS,
   }

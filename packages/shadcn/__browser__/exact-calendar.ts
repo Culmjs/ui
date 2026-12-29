@@ -2,13 +2,13 @@ import test, { before } from 'node:test'
 import assert from 'node:assert/strict'
 import { compilePage, createRegistry, emptySite } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
-import { gate } from '@culmjs/ui-base'
+import { gate, MAX_OVER, type Cell } from '@culmjs/ui-base'
 import ui from '../src/index.ts'
 import { calendarFrame, calendarPicture, type CalendarPicture } from '../src/blocks/calendar.ts'
 import { frameOf, type CalendarSettings } from '../src/blocks/calendar-block.ts'
 import type { StyleName } from '../src/styles/index.ts'
 import { nth, refPage } from './exact-style.ts'
-import { desc, fails, line } from './pins.ts'
+import { desc, line } from './pins.ts'
 
 const booked = Array.from({ length: 15 }, (_, i) => `2026-01-${12 + i}`)
 // the cells of gate/pages-calendar.ts, in its order
@@ -20,13 +20,25 @@ const SHOTS: [string, 'border' | 'card', CalendarPicture][] = [
   ['week numbers', 'card', { month: '2026-01', selected: '2026-01-12', weekNumbers: true }],
 ]
 // the looks drawn through the block (mirroring, footers), after the shots above
-// The number is the px over that a cell may be: glyph anti-aliasing only (looked at 2026-12-28). A flipped table (rtl) rasterises a few digits half a pixel off; `flex` shares and a text span against shadcn's padded control put a word on another subpixel.
+// The number is the px over that a cell may be, a little over the highest measured (2026-12-28: rtl 168, Persian 160, presets 66 in Nova and 0 elsewhere, time 34). rtl and Persian: digits of a flipped table, 1/64 px off shadcn's, rasterise with other greys. Presets: two letters of `Tomorrow`, 1/64 px off. Time: the clock (a shape's butt caps against lucide's round ones) and the card's bottom corners.
 const BLOCKS: [string, CalendarSettings, number?][] = [
-  ['right to left', { month: '2026-01', selected: '2026-01-12', caption: 'dropdown', locale: 'ar-SA', rtl: 'mirror', cell: 36 }, 200],
-  ['Persian', { month: '2025-06', selected: '2025-06-12', calendar: 'persian', rtl: 'mirror', cell: 32 }, 200],
-  ['preset buttons', { month: '2026-02', selected: '2026-02-12', fixedWeeks: true, cell: 38, footer: 'presets', frame: 'card' }, 80],
-  ['time fields', { month: '2026-01', selected: '2026-01-12', footer: 'time', frame: 'card' }, 60],
+  ['right to left', { month: '2026-01', selected: '2026-01-12', caption: 'dropdown', locale: 'ar-SA', rtl: 'mirror', cell: 36 }, 170],
+  ['Persian', { month: '2025-06', selected: '2025-06-12', calendar: 'persian', rtl: 'mirror', cell: 32 }, 162],
+  ['preset buttons', { month: '2026-02', selected: '2026-02-12', fixedWeeks: true, cell: 38, footer: 'presets', frame: 'card' }, 70],
+  ['time fields', { month: '2026-01', selected: '2026-01-12', footer: 'time', frame: 'card' }, 36],
 ]
+
+// Pins (2026-12-28): pixels that move between runs, all on the arcs of a filled day or of the card (antialiasing of a round corner, rounded twice where shadcn paints the soft fill on the cell and the button). `boxes` are the only places that may differ beyond the gate's 10 px; `max` is the highest count seen there (5 full runs a style, and 5 runs of the cell alone).
+const CORNERS: Record<string, { max: number; boxes: [number, number, number, number][] }> = {
+  // the chosen day's two right-hand corners, beside the hovered day
+  'new-york a day': { max: 11, boxes: [[79, 174, 84, 182], [79, 200, 84, 205]] },
+  'nova a day': { max: 14, boxes: [[66, 159, 72, 169], [66, 176, 72, 185]] },
+  // the band's two ends in every week, and the round right side of the chosen day that starts it
+  'rhea inside a range': { max: 26, boxes: [[31, 245, 33, 256], [31, 285, 33, 286], [31, 377, 33, 379], [31, 408, 33, 409], [31, 448, 33, 449], [230, 174, 234, 176], [230, 214, 234, 216], [230, 254, 234, 256], [230, 377, 234, 379], [79, 179, 83, 200]] },
+  // the card's corners (18 px radius)
+  'rhea week numbers': { max: 12, boxes: [[22, 6, 29, 9], [281, 14, 282, 15], [22, 294, 29, 297], [263, 295, 267, 298]] },
+}
+const over = (cells: Cell[], max = 0) => cells.filter((c) => c.over > MAX_OVER || (c.corner ?? 0) > max).map((c) => `${desc(c)}, ${c.corner ?? 0} in the corners`)
 
 /** The drawn month of each shot against the style's reference page, rest, at 1280, 834 and 390, light and dark. */
 export function calendarSuite(style: StyleName) {
@@ -49,11 +61,13 @@ export function calendarSuite(style: StyleName) {
   })
   for (const [i, [name]] of [...SHOTS, ...BLOCKS].entries()) {
     test(`${style} calendar, ${name}: matches shadcn`, { timeout: 300_000 }, async (t) => {
+      if (process.env.DUMP_ROOT) process.env.CULM_DUMP = `${process.env.DUMP_ROOT}/${name.replaceAll(' ', '_')}`
       // tall: the last shots are below 1400 px
-      const cells = await gate({ reference, culm: page, selector: nth(i + 1), states: ['rest'], height: 4400 })
+      const pin = CORNERS[`${style} ${name}`]
+      const cells = await gate({ reference, culm: page, selector: nth(i + 1), states: ['rest'], height: 4400, corners: pin?.boxes })
       t.diagnostic(line(cells))
       const allowed = BLOCKS[i - SHOTS.length]?.[2]
-      assert.deepEqual(allowed === undefined ? fails(cells) : cells.filter((c) => c.over > allowed).map(desc), [])
+      assert.deepEqual(allowed === undefined ? over(cells, pin?.max) : cells.filter((c) => c.over > allowed).map(desc), [])
     })
   }
 
@@ -70,14 +84,15 @@ export function calendarSuite(style: StyleName) {
   ]
   for (const [name, i, part] of PARTS) {
     test(`${style} calendar, ${name}: hover and focus-visible match shadcn`, { timeout: 300_000 }, async (t) => {
+      if (process.env.DUMP_ROOT) process.env.CULM_DUMP = `${process.env.DUMP_ROOT}/${name.replaceAll(' ', '_')}`
       const selector = nth(i + 1)
       const inner = `${selector} ${part}`
       // only this shot: the Tab key then reaches the part within the gate's 40 presses
       const only = (html: string) => html.replace('</head>', `<style>main > div > :not(:nth-child(${i + 1})) { display: none !important }</style></head>`)
-      const cells = await gate({ reference: only(reference), culm: only(page), selector: `main > div > :nth-child(${i + 1})`, hover: inner, focus: inner, states: ['hover', 'focus-visible'], height: 4400 })
+      const pin = CORNERS[`${style} ${name}`]
+      const cells = await gate({ reference: only(reference), culm: only(page), selector: `main > div > :nth-child(${i + 1})`, hover: inner, focus: inner, states: ['hover', 'focus-visible'], height: 4400, corners: pin?.boxes })
       t.diagnostic(line(cells))
-      // Rhea's band ends: shadcn paints the soft fill twice (cell and button), ours once; 12 corner pixels differ by 3 or 4 in 255
-      assert.deepEqual(fails(cells).filter((f) => !(style === 'rhea' && name === 'inside a range' && f === '390px light focus-visible: 12 px over')), [])
+      assert.deepEqual(over(cells, pin?.max), [])
     })
   }
 }

@@ -13,10 +13,12 @@ const PAD = 6 // the focus ring is 3 px and a shadow reaches 3 px; both sides ge
 const SETTLE_MS = 400 // shadcn's transition-all lasts 150 ms
 
 export type State = 'rest' | 'hover' | 'focus-visible'
-export type Cell = { width: number; scheme: (typeof SCHEMES)[number]; state: State; over: number }
+export type Cell = { width: number; scheme: (typeof SCHEMES)[number]; state: State; over: number; corner?: number }
+/** A box of a clip, `x0, y0` up to but not `x1, y1`. */
+export type Box = [number, number, number, number]
 
 /** Two base64 PNGs drawn on a canvas and compared with getImageData (R2: no PNG decoder, no pixelmatch). A size mismatch counts every pixel. */
-export async function compare(page: Page, a: string, b: string): Promise<{ over: number; total: number }> {
+export async function compare(page: Page, a: string, b: string, corners: Box[] = []): Promise<{ over: number; total: number; corner?: number }> {
   return page.eval(`(async () => {
     const decode = (b64) => new Promise((res, rej) => {
       const img = new Image()
@@ -26,10 +28,11 @@ export async function compare(page: Page, a: string, b: string): Promise<{ over:
     })
     const [x, y] = await Promise.all([decode(${JSON.stringify(a)}), decode(${JSON.stringify(b)})])
     if (x.width !== y.width || x.height !== y.height) { const n = Math.max(x.width * x.height, y.width * y.height); return { over: n, total: n } }
-    let over = 0
+    let over = 0, corner = 0
+    const at = (i) => { const p = i / 4, x0 = p % x.width, y0 = Math.floor(p / x.width); return ${JSON.stringify(corners)}.some(([a0, b0, a1, b1]) => x0 >= a0 && x0 < a1 && y0 >= b0 && y0 < b1) }
     for (let i = 0; i < x.data.length; i += 4)
-      if (Math.max(Math.abs(x.data[i] - y.data[i]), Math.abs(x.data[i + 1] - y.data[i + 1]), Math.abs(x.data[i + 2] - y.data[i + 2]), Math.abs(x.data[i + 3] - y.data[i + 3])) > ${NOISE}) over++
-    return { over, total: x.width * x.height }
+      if (Math.max(Math.abs(x.data[i] - y.data[i]), Math.abs(x.data[i + 1] - y.data[i + 1]), Math.abs(x.data[i + 2] - y.data[i + 2]), Math.abs(x.data[i + 3] - y.data[i + 3])) > ${NOISE}) at(i) ? corner++ : over++
+    return { over, total: x.width * x.height, corner }
   })()`)
 }
 
@@ -124,6 +127,8 @@ export async function gate(opts: {
   height?: number
   /** Opt in: the selector on the reference page when its element is not the Culm page's own (a screen's provider is a button there and a link here). */
   referenceSelector?: string
+  /** Opt in: boxes of the clip whose differing pixels are counted apart, as `corner`, not as `over`: how a corner is pinned by its place. */
+  corners?: Box[]
 }): Promise<Cell[]> {
   VIEWPORT_H = opts.height ?? DEFAULT_H
   const dir = await mkdtemp(join(tmpdir(), 'culm-gate-'))
@@ -151,7 +156,8 @@ export async function gate(opts: {
       for (const scheme of SCHEMES)
         for (const state of opts.states) {
           const k = `${scheme}|${state}`
-          cells.push({ width, scheme, state, over: (await compare(page, ref.get(k)!, culm.get(k)!)).over })
+          const { over, corner } = await compare(page, ref.get(k)!, culm.get(k)!, opts.corners)
+          cells.push({ width, scheme, state, over, ...(corner && { corner }) })
           // CULM_DUMP=<dir> keeps each cell's two shots: how a cell over the limit is looked at
           if (process.env.CULM_DUMP) {
             await mkdir(process.env.CULM_DUMP, { recursive: true })
