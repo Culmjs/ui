@@ -321,7 +321,7 @@ test('on a right-to-left page the Columns menu keeps each check clear of its wor
   site.languages = [{ code: 'ar', dir: 'rtl' }]
   const r = insertBlock(registry, 'shadcn.data-table', 'rtl', 'dt')
   assert.ok(r.ok, JSON.stringify(r))
-  site.pages[0].root.children = [r.root]
+  site.pages[0].root.children = [set(r.root, 'rtl', 'site')]
   const compiled = compilePage(site, 'home', { registry, lang: 'ar' })
   assert.ok(compiled.ok, JSON.stringify(compiled))
   const file = join(mkdtempSync(join(tmpdir(), 'dt-rtl-')), 'p.html')
@@ -347,7 +347,8 @@ for (const dir of ['ltr', 'rtl'] as const)
     const looks = (['default', 'rtl'] as const).map((l) => {
       const r = insertBlock(registry, 'shadcn.data-table', l, `l${l}`)
       assert.ok(r.ok, JSON.stringify(r))
-      return r.root
+      // the rtl look is drawn from the right by itself: a site built right to left leaves that to the page
+      return l === 'rtl' && dir === 'rtl' ? set(r.root, 'rtl', 'site') : r.root
     })
     const site = await blocksSite(looks as never)
     if (dir === 'rtl') await writeFile(join(site, 'site.json'), (await readFile(join(site, 'site.json'), 'utf8')).replace(/"code": "en"/, '"code": "ar", "dir": "rtl"'))
@@ -383,19 +384,27 @@ for (const dir of ['ltr', 'rtl'] as const)
       await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
       await page.eval('scrollTo(0, 0)')
       for (const t of ['ldefault', 'lrtl']) {
+        const turned = dir === 'rtl' || t === 'lrtl'
+        // the tick's column is on the side the table reads from, and nothing in a cell is a mirror image of itself
+        const [tick, acts] = await page.eval<number[]>(`[${q(`${t}.box1`)},${q(`${t}.more1`)}].map(e=>e.getBoundingClientRect().left)`)
+        assert.equal(tick > acts, turned, `${t}: tick at ${tick}, the row's button at ${acts}`)
+        assert.deepEqual(await page.eval(`[...${q(`${t}.tbl`)}.querySelectorAll('p,button')].filter(e=>e.getClientRects().length).filter(e=>{let x=1;for(let a=e;a;a=a.parentElement){const m=getComputedStyle(a).transform;if(m!=='none')x*=new DOMMatrix(m).a}return x<0}).map(e=>e.id)`), [], `${t}: mirror images`)
+        assert.equal(await page.eval(`getComputedStyle(${q(`${t}.filter`)}.querySelector('input')).direction`), turned ? 'rtl' : 'ltr', `${t}: the filter reads from the table's side`)
+        await click(`${t}.sort`)
+        assert.equal(await page.eval(`[...${q(`${t}.tbl`)}.rows].find(r=>r.hasAttribute('data-s-sel')).id.endsWith('.r2')`), true, `${t}: sorted by a press where the button is drawn`)
         await click(`${t}.box1`)
         assert.match(await page.eval<string>(`${q(`${t}.count`)}.textContent`), /^\D*[1١]/, `${t}: one row counted`)
         await click(`${t}.more1`)
         await retryUntil(async () => assert.ok((await page.eval<number>(`${q(`${t}.rowmenu`)}.offsetWidth`)) >= 128), Date.now() + 5_000, 50)
         await retryUntil(async () => assert.ok(await page.eval(`${q(`${t}.rowmenu`)}.matches(':popover-open')`)), Date.now() + 5_000, 50)
         const [menu, button] = await page.eval<number[][]>(`[${q(`${t}.rowmenu`)},${q(`${t}.more1`)}].map(e=>{const r=e.getBoundingClientRect();return[r.left,r.right]})`)
-        const end = dir === 'rtl' ? 0 : 1
+        const end = turned ? 0 : 1
         assert.ok(Math.abs(menu[end] - button[end]) < 1, `${t}: menu ${menu} button ${button}`)
         if (process.env.SHOTS) await writeFile(join(process.env.SHOTS, `dt-${dir}-${t}-row.png`), Buffer.from(await page.shot({ x: 0, y: 0, width: 1280, height: 900 }), 'base64'))
         await page.key('Escape', 'Escape', 27)
         await click(`${t}.colsbtn`)
         const rows = await page.eval<number[][]>(`[...${q(`${t}.colpanel`)}.children].map(row=>{const g=document.createRange();g.selectNodeContents(row.querySelector('button'));const w=g.getBoundingClientRect(),c=row.querySelector('svg').getBoundingClientRect();return[c.left,c.right,w.left,w.right]})`)
-        for (const [cl, cr, wl, wr] of rows) assert.ok(dir === 'rtl' ? cl >= wr : cr <= wl, `${t}: check ${cl}-${cr} word ${wl}-${wr}`)
+        for (const [cl, cr, wl, wr] of rows) assert.ok(turned ? cl >= wr : cr <= wl, `${t}: check ${cl}-${cr} word ${wl}-${wr}`)
         if (process.env.SHOTS) await writeFile(join(process.env.SHOTS, `dt-${dir}-${t}-cols.png`), Buffer.from(await page.shot({ x: 0, y: 0, width: 1280, height: 900 }), 'base64'))
         await page.key('Escape', 'Escape', 27)
       }
