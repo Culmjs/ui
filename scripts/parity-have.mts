@@ -251,6 +251,12 @@ export const HAVE: Record<string, Group> = {
   'textarea-button': col(8, [b('shadcn.textarea', 'default', { placeholder: 'Type your message here.' }), { ...b('shadcn.button', 'default', { label: 'Send message' }), width: 'fill' }], { width: 'fill', align: 'stretch' }),
   'spinner-basic': col(32, [b('shadcn.spinner', 'default')], { align: 'center' }),
   'label-demo': one('shadcn.checkbox', 'default', check),
+  'chart-example': { ...one('shadcn.chart', 'default'), width: 'fill' },
+  'chart-example-grid': { ...one('shadcn.chart', 'grid'), width: 'fill' },
+  'chart-example-axis': { ...one('shadcn.chart', 'axis'), width: 'fill' },
+  'chart-example-tooltip': { ...one('shadcn.chart', 'tooltip'), width: 'fill' },
+  'chart-example-legend': { ...one('shadcn.chart', 'legend'), width: 'fill' },
+  'chart-tooltip': one('shadcn.chart', 'tooltips'),
   'marker-variants': colOf(
     b('shadcn.marker', 'default', { label: 'A default marker for inline notes.' }),
     b('shadcn.marker', 'separator', { label: 'A separator marker' }),

@@ -3950,11 +3950,11 @@
     "base": "base-nova",
     "aria": "aria-nova"
    },
-   "kitId": "shadcn.chart",
-   "status": "missing",
+   "kitId": "shadcn.chart-bar-interactive",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
+   "note": "shadcn.chart-bar-interactive with its data set to April: no card border in the preview, the blue theme's colours are the Look's, and no hover tooltip (gap chart-hover-long)",
    "style": "nova"
   },
   {
@@ -3976,11 +3976,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "look default: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-example-grid",
@@ -4001,11 +4004,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "grid",
+   "settings": "look grid: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-example-axis",
@@ -4026,11 +4032,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "axis",
+   "settings": "look axis: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-example-tooltip",
@@ -4051,11 +4060,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "tooltip",
+   "settings": "look tooltip: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-example-legend",
@@ -4076,11 +4088,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "legend",
+   "settings": "look legend: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip",
@@ -4101,11 +4116,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "tooltips",
+   "settings": "look tooltips: four tooltip panels named by the page's arrows; a panel lifts 2 px on hover",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-rtl",
@@ -4126,10 +4144,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "look rtl draws it for a right-to-left page (categories from the right); the parity site's frames are left to right",
    "style": "nova"
   },
   {
@@ -4147,10 +4165,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.chart; 6 of 8 previews drawn today; its first preview, chart-demo, is built in part",
    "style": "nova"
   },
   {
@@ -6142,10 +6160,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.data-table",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, checkbox, dropdown-menu, input, table",
+   "note": "look default draws the demo; a tick fills its row and Columns hides a column; sorting by email, filtering, select all, the count and the pages need the script",
    "style": "nova"
   },
   {
@@ -6167,10 +6185,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.data-table",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "look rtl draws it with the Arabic words; a tick and the Columns menu work without the script, and the kit's script does the rest as in the default look The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
    "style": "nova"
   },
   {
@@ -6188,10 +6206,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.data-table",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "shadcn.data-table; 0 of 2 previews drawn today; its first preview, data-table-demo, is built in part",
    "style": "nova"
   },
   {
@@ -10201,10 +10219,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, dropdown-menu, empty, input-group, tooltip",
+   "note": "look demo draws its first, empty state; the preview is filled by a live source",
    "style": "rhea"
   },
   {
@@ -10226,10 +10244,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty, toggle-group",
+   "note": "look anchoring draws its first, empty state; the preview is filled by a live source",
    "style": "rhea"
   },
   {
@@ -10251,10 +10269,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, marker, message, tooltip",
+   "note": "look group-chat draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10276,10 +10294,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, dropdown-menu, input-group, slider, tooltip",
+   "note": "look previous-context draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10301,10 +10319,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, dropdown-menu, empty, input-group, tooltip",
+   "note": "look streaming draws its first, empty state; the preview is filled by a live source",
    "style": "rhea"
   },
   {
@@ -10326,10 +10344,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, message, tabs",
+   "note": "look opening-position draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10351,10 +10369,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, marker, message, tooltip",
+   "note": "look load-history draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10376,7 +10394,7 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
    "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty, select",
@@ -10401,10 +10419,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, dropdown-menu, message",
+   "note": "look commands draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10426,10 +10444,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, card, hover-card, message",
+   "note": "look visibility draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10451,10 +10469,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
+   "note": "look scrollable draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10472,10 +10490,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.message-scroller; 0 of 11 previews drawn today; its first preview, message-scroller-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -17884,10 +17902,10 @@
     "page": "radix-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the message-scroller example message-scroller-demo, which this page also shows. no block; kit inventory tier: island; parts the kit has: button, card, dropdown-menu, empty, input-group, tooltip",
+   "note": "This is the message-scroller example message-scroller-demo, which this page also shows. look demo draws its first, empty state; the preview is filled by a live source",
    "style": "rhea"
   },
   {
@@ -18894,16 +18912,17 @@
     "page": "base-rhea"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs message-scroller (no kit block); the kit has button, card, dropdown-menu, empty, input-group, tooltip. Rendered from apps/v4/examples/base/ai-sdk-helper-demo.tsx (styleName base-rhea).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/examples/base/ai-sdk-helper-demo.tsx (styleName base-rhea).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
     "shadcn.dropdown-menu",
     "shadcn.empty",
     "shadcn.input-group",
+    "shadcn.message-scroller",
     "shadcn.tooltip"
    ],
    "style": "rhea"
@@ -18921,16 +18940,17 @@
     "page": "base-rhea"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs message-scroller (no kit block); the kit has button, card, dropdown-menu, empty, input-group, tooltip. Rendered from apps/v4/examples/base/tanstack-ai-helper-demo.tsx (styleName base-rhea).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/examples/base/tanstack-ai-helper-demo.tsx (styleName base-rhea).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
     "shadcn.dropdown-menu",
     "shadcn.empty",
     "shadcn.input-group",
+    "shadcn.message-scroller",
     "shadcn.tooltip"
    ],
    "style": "rhea"

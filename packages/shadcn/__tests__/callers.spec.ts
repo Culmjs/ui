@@ -66,7 +66,7 @@ test('MCP --full: catalogue blocks lists every id in order; an insert and a sett
 
     // unknown 3: what the kit adds to the one reply an agent reads to learn the blocks
     const bareText = (await without.call('catalogue', { what: 'blocks' })).text
-    const perBlock = Object.fromEntries(rows.map((r) => [r.block, JSON.stringify(r).length]))
+    const perBlock = Object.fromEntries(rows.flatMap((r) => (r.block ? [[r.block, JSON.stringify(r).length]] : [])))
     console.log(`SPIKE catalogue blocks: ${bareText.length} chars without the kit, ${cat.text.length} with it (+${cat.text.length - bareText.length}); per block row: ${JSON.stringify(perBlock)}`)
     assert.ok(cat.text.length > bareText.length)
 

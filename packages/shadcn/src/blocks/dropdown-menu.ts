@@ -59,7 +59,7 @@ const px = (n: number) => ({ n, unit: 'px' as const })
 const SHORTCUT_PAD = 44
 const pct = (n: number) => ({ n, unit: '%' as const })
 export type MenuRow = Row
-export type MenuParts = { panel: (rows: Row[], base: Decl, open: Decl, main: boolean, states: StateDecl[], o?: { id?: string; group?: string; width?: number; closes?: boolean }) => Node; at: ReturnType<typeof anchoredPlace>; id: (p: string, key?: string) => string }
+export type MenuParts = { panel: (rows: Row[], base: Decl, open: Decl, main: boolean, states: StateDecl[], o?: { id?: string; group?: string; width?: number; closes?: boolean; logical?: boolean }) => Node; at: ReturnType<typeof anchoredPlace>; id: (p: string, key?: string) => string }
 /** What shadcn.ai.model-selector and .prompt-input draw their menus from: a menu's panel on core's anchored layer (with its own panel id, radio group and width), placed under its trigger as the dropdown menu's is. */
 export const menuParts = (style: StyleName): MenuParts => build(style).parts
 export const dropdownMenuKit = (style: StyleName): BlockDef => build(style).block
@@ -73,13 +73,16 @@ function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
   const rowH = Math.max(v.item.minH, 20 + 2 * v.item.py)
   const stateOf = (r: Row & { t: 'check' | 'radio' }, group = 'position') => (r.t === 'check' ? id('c', r.text) : (r.group ?? group))
   /** the indicator of a check or radio item: a 16 px check (nova and rhea draw a check for both), or new-york's 8 px dot for a radio, 8 px in from the item's edge. Shown by the state of its item: hidden in base. */
-  const indicator = (row: Row & { t: 'check' | 'radio' }, group = 'position'): Node => {
+  const indicator = (row: Row & { t: 'check' | 'radio' }, group = 'position', logical = false): Node => {
     const dot = style === 'new-york' && row.t === 'radio'
     const size = dot ? 8 : 16
     // new-york: a 14 px box at left-2 holds the icon centred; the others hang the icon 8 px from the right edge
     const x = v.check.side === 'left' ? { left: px(v.check.offset + (14 - size) / 2) } : { right: px(v.check.offset) }
     const common = { hidden: true, position: 'absolute' as const, inset: { ...x, top: pct(50) }, margin: [-size / 2, 0, 0, 0] as [number, number, number, number] }
     const when = [{ state: stateOf(row, group), is: row.t === 'check' ? 'on' : id('', row.text), decl: { hidden: false } }]
+    // core mirrors a right-to-left page's padding but not its `inset`; a placement's start and end follow the page
+    if (logical && !dot)
+      return { id: id('x', row.text), kind: 'icon', name: 'Indicator', slot: {}, props: { name: 'check' }, placement: { mode: 'behind', from: v.check.side === 'left' ? 'start' : 'end', x: v.check.side === 'left' ? v.check.offset + (14 - size) / 2 : v.check.offset, y: (rowH - size) / 2 }, style: { base: { hidden: true, size, width: px(size) }, when } }
     return dot
       ? { id: id('x', row.text), kind: 'column', name: 'Indicator', slot: {}, style: { base: { ...common, width: px(size), height: px(size), radius: size / 2, bg: c('popover-foreground') }, when } }
       : { id: id('x', row.text), kind: 'icon', name: 'Indicator', slot: {}, props: { name: 'check' }, style: { base: { ...common, size, width: px(size) }, when } }
@@ -93,7 +96,7 @@ function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
   const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
   const darkOf = (shadow: any[]) => (rg.dark ? { dark: { shadow: [{ ...ring, color: rg.dark }, ...shadow] } } : {})
   /** a menu panel: an anchored popover layer. `states` are the on-off and choice states of its check and radio items. */
-  const panel = (rows: Row[], base: Decl, open: Decl, main: boolean, states: StateDecl[], o: { id?: string; group?: string; width?: number; closes?: boolean } = {}): Node => {
+  const panel = (rows: Row[], base: Decl, open: Decl, main: boolean, states: StateDecl[], o: { id?: string; group?: string; width?: number; closes?: boolean; /** the check follows the page's direction */ logical?: boolean } = {}): Node => {
     const lg = !main || v.shadow === 'lg'
     const shadow = shadowOf(lg ? 'lg' : 'md')
     return {
@@ -118,7 +121,7 @@ function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
         ...(v.edge === 'ring' ? darkOf(shadow) : {}),
         open,
       },
-      children: rows.map((r, i) => row(r, rows[i + 1], main, o.id ?? 'panel', o.group ?? 'position', o.closes ?? style === 'new-york')),
+      children: rows.map((r, i) => row(r, rows[i + 1], main, o.id ?? 'panel', o.group ?? 'position', o.closes ?? style === 'new-york', o.logical)),
     }
   }
   /** a lucide icon before an item's words, a stroked shape laid over the row (New York's icons are muted, the others take the words' colour) */
@@ -130,7 +133,7 @@ function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
     n.style!.base = { ...n.style!.base, position: 'absolute', inset: { left: px(v.item.px), top: pct(50) }, margin: [-8, 0, 0, 0] }
     return n
   }
-  const row = (r: Row, next: Row | undefined, main: boolean, pid = 'panel', group = 'position', closes = style === 'new-york'): Node => {
+  const row = (r: Row, next: Row | undefined, main: boolean, pid = 'panel', group = 'position', closes = style === 'new-york', logical = false): Node => {
     switch (r.t) {
       case 'label':
         return { id: id('lab', (r as { text: string }).text), kind: 'text', name: 'Label', slot: {}, props: { level: 'p', runs: [{ text: r.text }] }, style: { base: { margin: 0, padding: [v.label.py, v.label.px, v.label.py, v.label.px], size: v.label.size, lineHeight: v.label.line / v.label.size, weight: v.label.weight, ...(v.label.muted ? { color: c('muted-foreground') } : {}) } } }
@@ -152,7 +155,7 @@ function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
         const off = r.t === 'check' && r.disabled
         const act: TriggerDo = r.t === 'check' ? { step: stateOf(r), by: 1 as const, over: ['off', 'on'] } : { set: stateOf(r, group), to: id('', r.text) }
         return itemRow(id('i', r.text), r.text, off, [
-          indicator(r, group),
+          indicator(r, group, logical),
           hit(id('t', r.text), r.text, closes ? { command: 'hide-popover', opens: pid } : {}, pad, off, off ? undefined : [{ on: 'click', do: act }]),
         ])
       }

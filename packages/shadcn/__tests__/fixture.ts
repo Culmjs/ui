@@ -378,13 +378,13 @@ export function compositionPages(): Record<string, unknown>[][] {
 }
 
 /** A folder site with the kit whose one page holds the given blocks (short forms) in a wrapping row, under a brand divider; `limits.css: false` lifts core's 16,000 byte css ceiling (a site's own to move), which no page of every composition fits. */
-export async function blocksSite(blocks: Record<string, unknown>[]): Promise<string> {
+export async function blocksSite(blocks: Record<string, unknown>[], limits: object = { css: false }): Promise<string> {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
   try {
     execFileSync('node', [CULM, 'init', join(dir, 'site')], { stdio: 'pipe' })
     const site = join(dir, 'site')
-    await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits: { css: false } }))
+    await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits }))
     await mkdir(join(site, 'node_modules/@culmjs'), { recursive: true })
     await symlink(REPO, join(site, 'node_modules/@culmjs/ui-shadcn'))
     await writeFile(

@@ -41,6 +41,10 @@ export type Cart = {
   strokes?: (w: number, h: number) => Prim[]
   /** bars: drawn at the two designs (their 4 px gap and corners are px) */
   bars?: (w: number, h: number) => Prim[]
+  /** bars as boxes instead of a drawing (the right-to-left chart): a row of them mirrors with the page, as the labels and hover columns do */
+  boxBars?: Node
+  /** a chart of the component page: no card */
+  bare?: boolean
   /** the content widths from which the grid has 4 and 5 lines (`gridCuts`); none: no grid */
   gridCuts?: [number, number]
   dotsOf?: (w: number, h: number) => Prim[]
@@ -102,7 +106,11 @@ const placed = (id: string, at: { inset: Decl['inset']; move: Decl['move'] }, ch
 
 export function cartesian(f: Cart): Node {
   const SW = SWAP
-  const plotBox = (id: string, name: string, children: Node[], extra: Decl = {}): Node => ({ id, kind: 'box', name, slot: {}, style: { base: { position: 'absolute', inset: edges(f.margin, slack(PHONE, f.fixed)), ...extra }, ...(f.fixed ? {} : { atWidth: [{ min: SW, decl: { inset: edges(f.margin, slack(WIDE, f.fixed)) } }] }) }, children })
+  // a chart of the component page is not in a card: its box is the whole width (448 and 342 px read live), never under 200 px tall (`min-h-[200px]`)
+  const narrow = f.bare ? 342 : PHONE
+  const broad = f.bare ? 448 : WIDE
+  const tall = (content: number) => (f.bare && content === narrow ? 200 : f.fixed)
+  const plotBox = (id: string, name: string, children: Node[], extra: Decl = {}): Node => ({ id, kind: 'box', name, slot: {}, style: { base: { position: 'absolute', inset: edges(f.margin, slack(narrow, tall(narrow))), ...extra }, ...(f.fixed ? {} : { atWidth: [{ min: SW, decl: { inset: edges(f.margin, slack(broad, f.fixed)) } }] }) }, children })
   const fillBox = { position: 'absolute' as const, inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) } }
   // a dot paints under every column's tooltip, a later column's dot too (recharts' tooltip is over its whole svg), and still over the lines
   // a line's dots are round whatever the width: boxes in the hover columns (x is the column's middle: one class for all; only the height is a class of its own), and where the chart has no hover columns they are circles of the stretched drawing (an ellipse a little off a circle away from the design's width: up to 16% at 340 px)
@@ -122,7 +130,7 @@ export function cartesian(f: Cart): Node {
 
   // the grid: 3, 4 or 5 lines by the plot's height (gridCuts), each drawn at a width in its range that the card widths of the demos fall at (292, 340, 398), so that a line is as thick as recharts' at them; an svg that does not clip the half of a line that straddles the plot's edge
   const gridOf = (content: number, key: string, keep: number[], from: number | undefined, to: number | undefined): Node => {
-    const p = plotOf(f.margin, content, f.fixed)
+    const p = plotOf(f.margin, content, tall(content))
     // with no top margin (an area, a line) recharts' svg clips the top line to its lower half: that half is a 1 px row at a quarter of the border's strength, not a line that would be drawn whole above the plot
     const lines = flat((cc) => grid(cc, keep), p.w, p.h).filter((l) => !(f.margin.t === 0 && l.t === 'line' && l.y1 < 0.5))
     const g = stretch(`${f.id}g${key}`, [p.w, p.h], lines, '', { width: 'fill', overflow: 'visible' })
@@ -130,7 +138,10 @@ export function cartesian(f: Cart): Node {
   }
   const topHalf: Node[] = f.margin.t === 0 ? [{ id: `${f.id}gt`, kind: 'box', name: 'Top grid line', slot: {}, style: { base: { position: 'absolute', inset: { left: px(0), top: px(0), right: px(0) }, height: px(1), bg: { style: 'shadcn-border', alpha: 0.25 } } } }] : []
   const [c4, c5] = f.gridCuts ?? [0, 0]
-  const grids: Node[] = f.fixed && f.gridCuts
+  const linesAt = (h: number) => (h >= 4 * Math.max(29, 41 - f.margin.t) ? [0, 1, 2, 3, 4] : h >= 4 * 29 ? [0, 1, 2, 4] : [0, 2, 4]) // gridCuts' limits
+  const grids: Node[] = f.bare && f.gridCuts
+    ? [gridOf(narrow, '5', linesAt(plotOf(f.margin, narrow, tall(narrow)).h), undefined, SW), gridOf(broad, '6', linesAt(plotOf(f.margin, broad, f.fixed).h), SW, undefined)] // the component page's charts stand at two heights: the lines recharts keeps at each
+    : f.fixed && f.gridCuts
     ? [gridOf(WIDE, '5', [0, 1, 2, 3, 4], undefined, undefined), ...topHalf] // a fixed height has five lines at every width
     : f.gridCuts
     ? [gridOf(Math.min(PHONE, c4 - 1), '3', [0, 2, 4], undefined, c4 >= 2000 ? undefined : c4), ...(c5 > c4 ? [gridOf(PHONE >= c4 && PHONE < c5 ? PHONE : Math.min(Math.max(340, c4), c5 - 1), '4', [0, 1, 2, 4], c4, c5)] : []), ...(c5 >= 2000 ? [] : c5 < SWAP ? [gridOf(PHONE, '5', [0, 1, 2, 3, 4], c5, SWAP), gridOf(WIDE, '6', [0, 1, 2, 3, 4], SWAP, undefined)] : [gridOf(Math.max(WIDE, c5), '5', [0, 1, 2, 3, 4], c5, undefined)]), ...topHalf]
@@ -152,19 +163,19 @@ export function cartesian(f: Cart): Node {
   if (f.panels?.some((pn) => pn.strokes)) {
     const { widths, cuts } = f.designs!
     f.panels.forEach((pn, k) => strokePanels.push({ box: { id: `${f.id}rs${k}`, kind: 'box', name: 'Series panel', slot: {}, ...(f.panelState ? {} : { props: { tabs: 'panel' } }), style: { base: { ...fillBox, hidden: true }, when: [{ state: f.panelState ?? 'tab', is: pn.tab, decl: { hidden: false } }] } }, kids: [...(pn.fill ? [(() => { const p = plotOf(f.margin, widths[widths.length - 1], f.fixed); return stretch(`${f.id}${k}f`, [p.w, p.h], pn.fill!(p.w, p.h), f.name, { width: 'fill' }) })()] : []), ...widths.map((w, i) => { const p = plotOf(f.margin, w, f.fixed); return between(stretch(`${f.id}${k}d${i}k`, [p.w, p.h], pn.strokes!(p.w, p.h), pn.fill ? '' : f.name, { width: 'fill' }), i ? cuts[i - 1] : undefined, i < cuts.length ? cuts[i] : undefined) })] }))
-  } else if (f.bars || f.panels) {
+  } else if (f.bars || f.panels || f.boxBars) {
     const mk = (bars: (w: number, h: number) => Prim[], content: number, key: string, hidden: boolean): Node => {
-      const p = plotOf(f.margin, content, f.fixed)
+      const p = plotOf(f.margin, content, tall(content))
       const s = stretch(`${f.id}${key}b`, [p.w, p.h], bars(p.w, p.h), f.name, { width: 'fill' })
       return between(s, hidden ? SW : undefined, hidden ? undefined : SW)
     }
     // the bars rise from under the axis, the two designs together (one box, one motion, one set of keyframes): from the wide design's plot height down, in the plot's clip, over 0.4 s on CSS `ease`
-    const rise = motion400(plotOf(f.margin, WIDE, f.fixed).h)
+    const rise = motion400(plotOf(f.margin, broad, f.fixed).h)
     if (f.panels) {
       // a panel for each series, hidden but for its tab's state (core's tabs): it is shown, so its animation starts again, whenever its tab is chosen (a CSS animation starts when the box stops being `display: none`)
       const { widths, cuts } = f.designs!
       f.panels.forEach((pn, k) => series.push({ id: `${f.id}rs${k}`, kind: 'box', name: 'Rise', slot: {}, props: { tabs: 'panel' }, style: { base: { ...fillBox, hidden: true }, when: [{ state: 'tab', is: pn.tab, decl: { hidden: false } }] }, motion: rise, children: widths.map((w, i) => between(stretch(`${f.id}${k}d${i}b`, [plotOf(f.margin, w, f.fixed).w, plotOf(f.margin, w, f.fixed).h], pn.bars!(plotOf(f.margin, w, f.fixed).w, plotOf(f.margin, w, f.fixed).h), f.name, { width: 'fill' }), i ? cuts[i - 1] : undefined, i < cuts.length ? cuts[i] : undefined)) }))
-    } else series.push({ id: `${f.id}rs`, kind: 'box', name: 'Rise', slot: {}, style: { base: fillBox }, motion: rise, children: [mk(f.bars!, PHONE, 'p', false), mk(f.bars!, WIDE, 'w', true)] })
+    } else series.push({ id: `${f.id}rs`, kind: 'box', name: 'Rise', slot: {}, style: { base: fillBox }, motion: rise, children: f.boxBars ? [f.boxBars] : [mk(f.bars!, narrow, 'p', false), mk(f.bars!, broad, 'w', true)] })
   }
 
   // drawn in: an area and a line are revealed by a clip that moves in from the left while its content moves out of it (the chart stands still, nothing covers it); bars rise inside a clip at the plot's edge
@@ -191,7 +202,7 @@ export function cartesian(f: Cart): Node {
     kind: 'row',
     name: 'Axis labels',
     slot: {},
-    style: { phone: { direction: 'row' }, base: { position: 'absolute', direction: 'row', ...(f.mode === 'points' ? { justify: 'between' as const } : {}), inset: { left: px(f.margin.l), right: px(f.margin.r), bottom: px(-slack(PHONE, f.fixed)) }, height: px(+(30 + f.margin.b - top).toFixed(3)) }, ...(f.fixed ? {} : { atWidth: [{ min: SW, decl: { inset: { left: px(f.margin.l), right: px(f.margin.r), bottom: px(-slack(WIDE, f.fixed)) } } }] }) },
+    style: { phone: { direction: 'row' }, base: { position: 'absolute', direction: 'row', ...(f.mode === 'points' ? { justify: 'between' as const } : {}), inset: { left: px(f.margin.l), right: px(f.margin.r), bottom: px(-slack(narrow, tall(narrow))) }, height: px(+(30 + f.margin.b - top).toFixed(3)) }, ...(f.fixed ? {} : { atWidth: [{ min: SW, decl: { inset: { left: px(f.margin.l), right: px(f.margin.r), bottom: px(-slack(broad, f.fixed)) } } }] }) },
     // a row of equal columns (one css class for all): a band's label is centred in its column; a point's label in a column of no width, the columns spread from edge to edge (`space-between`), so the first and last label hang over the plot's edge as recharts' do. A label that is thinned out leaves its column empty.
     children: f.labels.map((l, i): Node => ({ id: `${f.id}${key}l${i}`, kind: 'column', name: 'Label place', slot: {}, style: { base: { align: 'center', ...(f.mode === 'points' ? { width: px(0) } : { width: 'fill' }) } }, children: keep(i) ? [{ id: `${f.id}${key}t${i}`, kind: 'text', name: `Label ${l}`, slot: {}, props: { level: 'p', runs: [{ text: l }] }, style: { base: { margin: 0, size: 12, lineHeight: 15 / 12, color: CHART_AXIS, nowrap: true, ...(shift && i === f.labels.length - 1 ? { move: { x: px(+(-shift).toFixed(3)), y: px(0) } } : {}) } } }] : [] })),
   })
@@ -220,5 +231,5 @@ export function cartesian(f: Cart): Node {
   const yLabels: Node[] = f.yAxis
     ? [{ id: `${f.id}yx`, kind: 'column', name: 'Y axis', slot: {}, style: { base: { position: 'absolute', justify: 'between', inset: { left: px(0), top: px(f.margin.t), bottom: px(30 + f.margin.b - slack(PHONE, f.fixed)) }, width: px(Math.max(0, f.margin.l - f.yAxis.gap)), align: 'end' }, atWidth: [{ min: SW, decl: { inset: { left: px(0), top: px(f.margin.t), bottom: px(30 + f.margin.b - slack(WIDE, f.fixed)) } } }] }, children: f.yAxis.texts.map((t, i): Node => ({ id: `${f.id}yy${i}`, kind: 'column', name: 'Tick', slot: {}, style: { base: { height: px(0), width: 'fill', align: 'end', justify: 'center' } }, children: [{ id: `${f.id}yt${i}`, kind: 'text', name: `Tick ${t}`, slot: {}, props: { level: 'p', runs: [{ text: t }] }, style: { base: { margin: 0, size: 12, lineHeight: 15 / 12, color: CHART_AXIS, nowrap: true, move: { x: px(0), y: px(i === 0 && f.margin.t < 8 ? 8.26 - f.margin.t : -0.74) } } } }] })) }]
     : []
-  return { id: `${f.id}ch`, kind: 'box', name: 'Chart', slot: {}, ...(f.state ? { state: f.state } : {}), style: { base: { width: 'fill', ...(f.fixed ? { height: px(f.fixed) } : { aspect: 16 / 9 }), position: 'relative', queryWidth: true, ...(f.cursor ? { z: 0 } : {}) } }, children: [...(grids.length ? [plotBox(`${f.id}gr`, 'Grid', grids)] : []), layer, ...(f.noLabels ? [] : labels), ...yLabels, ...values, ...(f.legend ? [f.legend] : []), ...(f.floating ?? []), ...(overNodes?.length ? [plotBox(`${f.id}ov`, 'Overlay', overNodes)] : [])] }
+  return { id: `${f.id}ch`, kind: 'box', name: 'Chart', slot: {}, ...(f.state ? { state: f.state } : {}), style: { base: { width: 'fill', ...(f.fixed ? { height: px(f.fixed) } : { aspect: 16 / 9, ...(f.bare ? { minHeight: px(200) } : {}) }), position: 'relative', queryWidth: true, ...(f.cursor ? { z: 0 } : {}) } }, children: [...(grids.length ? [plotBox(`${f.id}gr`, 'Grid', grids)] : []), layer, ...(f.noLabels ? [] : labels), ...yLabels, ...values, ...(f.legend ? [f.legend] : []), ...(f.floating ?? []), ...(overNodes?.length ? [plotBox(`${f.id}ov`, 'Overlay', overNodes)] : [])] }
 }

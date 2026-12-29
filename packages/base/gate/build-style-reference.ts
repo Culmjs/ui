@@ -733,6 +733,69 @@ PAGES.table = {
 }
 
 
+// data-table-demo.tsx with its first five payments, at rest: the toolbar, the table and the footer. The row menus and the Columns menu are closed, so only their triggers are drawn.
+const PAYMENTS = [['Success', 'ken99@example.com', '$316.00'], ['Success', 'abe45@example.com', '$242.00'], ['Processing', 'monserrat44@example.com', '$837.00'], ['Success', 'silas22@example.com', '$874.00'], ['Failed', 'carmella@example.com', '$721.00']]
+PAGES['data-table'] = {
+  source: 'table',
+  note: `data-table-demo.tsx at rest, its menus closed. New York's row trigger is \`h-8 w-8 p-0\`; nova's and rhea's demo draws the icon-xs button. Child 1 of the column: the whole demo (toolbar, table of five rows, footer).`,
+  page: (of, head, style) => {
+    const t = of('table')
+    const b = of('button')
+    const k = of('checkbox')
+    const icon = (body: string, name: string, extra = '') => `<svg ${LUCIDE} class="lucide lucide-${name}"${extra}>${body}</svg>`
+    const button = (variant: string, size: string, inner: string, extra = '', attrs = '') => `<button data-slot="button"${attrs} class="${extra ? b.merge(b.variant(variant, size), extra) : b.variant(variant, size)}">${inner}</button>`
+    const part = (tag: string, slot: string, inner: string, extra = '', attrs = '') => `<${tag} data-slot="${slot}"${attrs} class="${extra ? t.merge(t.slot(slot), extra) : t.slot(slot)}">${inner}</${tag}>`
+    const tick = (label: string) => `<button type="button" role="checkbox" data-slot="checkbox"${tickAttrs(false)} data-state="unchecked" aria-label="${label}" class="${k.slot('checkbox')}"></button>`
+    const row = (inner: string) => part('tr', 'table-row', inner)
+    const th = (inner: string) => part('th', 'table-head', inner)
+    const td = (inner: string, extra = '') => part('td', 'table-cell', inner, extra)
+    const sort = button('ghost', 'default', `Email${icon('<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>', 'arrow-up-down', ' data-icon="inline-end"')}`)
+    const more = icon('<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>', 'ellipsis')
+    const trigger = style === 'new-york' ? button('ghost', 'default', more, 'h-8 w-8 p-0') : button('ghost', 'icon-xs', more)
+    const header = part('thead', 'table-header', row(`${th(tick('Select all'))}${th('Status')}${th(sort)}${th('<div class="text-right">Amount</div>')}${th('')}`))
+    const body = part('tbody', 'table-body', PAYMENTS.map(([status, email, amount]) => row(`${td(tick('Select row'))}${td(`<div class="capitalize">${status}</div>`)}${td(`<div class="lowercase">${email}</div>`)}${td(`<div class="text-right font-medium">${amount}</div>`)}${td(trigger)}`)).join(''))
+    const table = part('div', 'table-container', `<table data-slot="table" class="${t.slot('table')}">${header + body}</table>`)
+    const input = `<input data-slot="input" type="search" placeholder="Filter emails..." class="${of('input').merge(of('input').slot('input'), 'max-w-sm')}">`
+    const columns = button('outline', 'default', `Columns ${icon('<path d="m6 9 6 6 6-6"/>', 'chevron-down', ' data-icon="inline-end"')}`, 'ml-auto')
+    const pager = (words: string) => button('outline', 'sm', words, '', ' disabled')
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    <div class="w-full"><div class="flex items-center py-4">${input}${columns}</div><div class="overflow-hidden rounded-md border">${table}</div><div class="flex items-center justify-end space-x-2 py-4"><div class="flex-1 text-sm text-muted-foreground">0 of 5 row(s) selected.</div><div class="space-x-2">${pager('Previous')}${pager('Next')}</div></div></div>
+  </div>
+</main>
+`
+  },
+}
+
+// The group chat preview of shadcn's message-scroller docs at rest (its markup read from the live page 2026-12-28): a card with a header, a transcript and a footer, and the line under it.
+PAGES['message-scroller'] = {
+  note: `The docs' group-chat preview at rest, three messages. The bubble's [button,a]: classes match nothing on a div and are left out. Child 1 of the column: the card (384 x 560) and the line under it. The primitive's spacer and hidden jump button are not drawn.`,
+  page: (of, head, style) => {
+    const card = of('card')
+    const b = of('button')
+    const m = of('message')
+    const bubble = of('bubble')
+    const part = (c: Classes, slot: string, inner: string, extra = '', attrs = '') => `<div data-slot="${slot}"${attrs}${c.attrs(slot)} class="${extra ? c.merge(c.slot(slot), extra) : c.slot(slot)}">${inner}</div>`
+    const say = (align: 'start' | 'end', variant: string, words: string, name = '') =>
+      '<div class="min-w-0 shrink-0">' + part(m, 'message', part(m, 'message-content', `${name ? part(m, 'message-header', name) : ''}<div data-slot="bubble" data-variant="${variant}" data-align="start" class="${bubble.cva('bubbleVariants', { variant })}">${part(bubble, 'bubble-content', words).replace(/ \[button(,a)?\]:[^ "]+/g, '')}</div>`), '', ` data-align="${align}"`) + '</div>'
+    const reload = `<button type="button" data-slot="button" disabled aria-label="Reset conversation" class="${b.merge(b.variant('outline', 'icon-sm'), 'size-8')}"><svg ${LUCIDE} class="lucide lucide-rotate-cw"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>`
+    const header = part(card, 'card-header', `${part(card, 'card-title', 'Group Chat')}${part(card, 'card-description', 'A group chat with several participants and an assistant. The Marker is marked as a turn.')}${part(card, 'card-action', reload)}`, 'gap-1 border-b')
+    const messages = say('end', 'muted', '@mary, the astrophage line keeps matching Venus energy output. Can you check my math?') + say('start', 'ghost', 'Yes. Confirmed. The curve points to a microorganism harvesting stellar energy and breeding near carbon dioxide. If @rocky agrees, this is the clue we need.', 'Mary (Agent)') + say('end', 'muted', 'ping @rocky')
+    // the primitive's own parts have no style rules (their cn-* names are hooks): the class strings of bases/base/ui/message-scroller.tsx
+    const scroller = `<div class="relative flex size-full min-h-0 flex-col overflow-hidden"><div class="size-full min-h-0 min-w-0 overflow-y-auto"><div class="flex h-max min-h-full flex-col gap-8 ${style === 'new-york' ? 'p-6' : style === 'nova' ? 'p-4' : 'p-5'}">${messages}</div></div></div>`
+    const footer = part(card, 'card-footer', `<button type="button" data-slot="button" class="${b.merge(b.variant('secondary', 'default'), 'w-full')}">Add Rocky</button><p class="text-xs text-muted-foreground">This will create a marker and make it the anchor</p>`, 'flex-col gap-2 border-t')
+    const body = part(card, 'card', `${header}${part(card, 'card-content', scroller, 'min-h-0 flex-1 p-0')}${footer}`, 'mx-auto h-140 w-full max-w-sm gap-0', ' data-size="default"')
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <div class="flex w-96 max-w-full flex-col gap-4">${body}<p class="px-0.5 text-center text-xs text-balance text-muted-foreground">When a user joins, a marker is created. scrollAnchor on the marker marks it as the next turn</p></div>
+  </div>
+</main>
+`
+  },
+}
+
 const SEP = (of: (c: string) => Classes, f: Classes, content: boolean) => {
   // FieldSeparator: the Separator inside it takes `absolute inset-0 top-1/2` over its own classes (separator.tsx, Base UI: data-horizontal)
   const line = `<div data-slot="separator" role="none" data-orientation="horizontal" data-horizontal class="${f.merge(of('separator').slot('separator'), 'absolute inset-0 top-1/2')}"></div>`

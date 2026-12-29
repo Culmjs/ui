@@ -8,6 +8,7 @@ import { createSurface } from '@culmjs/surface'
 import { entries, generated } from '../../../scripts/gen-islands.mts'
 import { ISLANDS } from '../src/islands/index.ts'
 import ui from '../src/index.ts'
+import { messageScrollerKit } from '../src/blocks/message-scroller.ts'
 import { LOOK } from './fixture.ts'
 
 test('generated.ts is what the entries build: run node --import tsx scripts/gen-islands.mts', () => {
@@ -80,6 +81,60 @@ test('a page without an island block is the same bytes and loads no island scrip
       const a = page(inPage)
       assert.deepEqual(a, page(declarative), `${b.id} ${look.id}`)
       assert.ok(!JSON.stringify(a).includes('_culm/islands'), `${b.id} ${look.id}`)
+    }
+  }
+})
+
+// gap message-scroller-first-paint: shadcn keeps the transcript unseen until it is placed, and a block cannot say "unseen until the script has run"
+test('a block still cannot hide the transcript until its module has placed it', () => {
+  const registry = createRegistry()
+  registry.use(ui)
+  const site = emptySite('Ada', LOOK)
+  const made = insertBlock(registry, 'shadcn.message-scroller', 'commands', 's')
+  assert.ok(made.ok)
+  site.pages[0].root.children = [made.root]
+  const refused = (decl: object) => {
+    const s = structuredClone(site)
+    Object.assign(s.pages[0].root.children![0].style!.base!, decl)
+    return !compilePage(s, 'home', { registry, limits: { css: false } }).ok
+  }
+  assert.ok(!refused({}))
+  assert.ok(refused({ visibility: 'hidden' }), 'the gap has closed: hide the transcript until it is placed')
+  // nor can the tree draw it from the end
+  assert.ok(refused({ direction: 'column-reverse' }), 'the gap has closed: draw the transcript from its end')
+})
+
+// gap message-scroller-no-island-inside: the module's parts need ids, which core writes only inside its island, so the island holds the card and its messages
+test('a scripted block inside a message of the message scroller is still refused', () => {
+  const registry = createRegistry()
+  registry.use(ui)
+  const site = emptySite('Ada', LOOK)
+  const made = insertBlock(registry, 'shadcn.message-scroller', 'group-chat', 's')
+  assert.ok(made.ok)
+  let message: Node | undefined
+  walk(made.root, (n) => void (message ??= n.name === 'Message 1' ? n : undefined))
+  message!.children!.push({ id: 'x', kind: 'island', name: 'Inner', slot: {}, props: { island: 'shadcn-message-scroller' }, style: { base: {} }, children: [] } as Node)
+  site.pages[0].root.children = [made.root]
+  const c = compilePage(site, 'home', { registry, limits: { css: false } })
+  assert.ok(!c.ok, 'the gap has closed: hold only the module’s own parts')
+  assert.match(JSON.stringify(c.problems), /island/)
+})
+
+// a chat stands in a section and often in a box: with core's 12 levels a look keeps one to spare
+test('every look of the message scroller builds inside page > section > box, in three styles', () => {
+  for (const style of ['new-york', 'nova', 'rhea'] as const) {
+    const kit = messageScrollerKit(style)
+    const registry = registryOf({ ...ui, blocks: ui.blocks!.map((b) => (b.id === kit.id ? kit : b)) })
+    for (const { id } of kit.looks!) {
+      const made = insertBlock(registry, kit.id, id, 's')
+      assert.ok(made.ok)
+      const deep = (n: Node): number => 1 + Math.max(0, ...(n.children ?? []).map(deep))
+      assert.ok(deep(made.root) <= 8, `${style} ${id}: ${deep(made.root)} deep`)
+      const site = emptySite('Ada', LOOK)
+      const box = (name: string, child: Node): Node => ({ id: name, kind: 'column', name, slot: {}, style: { base: {} }, children: [child] })
+      site.pages[0].root.children = [box('section', box('box', made.root))]
+      const c = compilePage(site, 'home', { registry, limits: { css: false } })
+      assert.ok(c.ok, `${style} ${id}: ${JSON.stringify(!c.ok && c.problems[0])}`)
     }
   }
 })

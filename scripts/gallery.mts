@@ -36,7 +36,8 @@ buildKit() // the site imports the kit from dist/
 await rm(out, { recursive: true, force: true })
 execFileSync('node', [CULM, 'init', out], { stdio: 'pipe' })
 await writeFile(join(out, MARK), 'made by scripts/gallery.mts: it may delete this folder\n')
-await writeFile(join(out, 'culm.json'), JSON.stringify({ plugins: [STYLE === 'new-york' ? '@culmjs/ui-shadcn' : `@culmjs/ui-shadcn/${STYLE}`], out: 'dist', limits: { css: false } }))
+// the message scroller's page holds replay looks beside plain ones, so both modules (16,029 B): 20,000 is the line its guide gives
+await writeFile(join(out, 'culm.json'), JSON.stringify({ plugins: [STYLE === 'new-york' ? '@culmjs/ui-shadcn' : `@culmjs/ui-shadcn/${STYLE}`], out: 'dist', limits: { css: false, appScripts: 20_000 } }))
 await mkdir(join(out, 'node_modules/@culmjs'), { recursive: true })
 await symlink(REPO, join(out, 'node_modules/@culmjs/ui-shadcn'))
 // core takes no data: address for an image, so the gate's sample picture is a site asset

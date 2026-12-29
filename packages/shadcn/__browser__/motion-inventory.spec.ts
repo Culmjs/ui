@@ -43,7 +43,9 @@ const KIT: Record<string, Kit> = {
   carousel: ['shadcn.carousel'],
   checkbox: ['shadcn.checkbox'],
   collapsible: ['shadcn.collapsible'],
+  'data-table': ['shadcn.data-table'],
   dialog: ['shadcn.dialog'],
+  'message-scroller': ['shadcn.message-scroller'],
   drawer: ['shadcn.drawer'],
   // the sidebar and its screens: the width, the label and the button transitions (the -collapsed pages are the same markup closed)
   sidebar: ['shadcn.sidebar'],
