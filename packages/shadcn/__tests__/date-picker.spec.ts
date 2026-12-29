@@ -54,7 +54,8 @@ test('before a day is chosen the demo stays grey under the pointer; only the dem
     for (const id of ['default', 'basic', 'dob', 'rtl']) {
       const s = trigger(id)
       const grey = id === 'default' || id === 'rtl'
-      for (const layer of ['base', 'hover']) assert.equal(s[layer]!.color?.style === 'shadcn-muted-foreground', grey, `${style} ${id} ${layer}`)
+      assert.equal(s.base!.color?.style === 'shadcn-muted-foreground', grey, `${style} ${id}`)
+      assert.equal(s.hover!.color?.style === 'shadcn-muted-foreground', grey && !(style === 'new-york' && id === 'default'), `${style} ${id} hover`)
       assert.equal(!!s.expanded, grey && style !== 'new-york', `${style} ${id} open`)
     }
   }

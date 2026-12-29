@@ -46,7 +46,7 @@ const day = (id: string, iso: string) => `${q(`${id}.panel`)}.querySelector('[da
 const read = (id: string) =>
   page.eval<{ words: string; open: boolean; focus: string; month: string; icon: boolean; grey: boolean }>(`(()=>{const t=${q(`${id}.pick`)},p=${q(`${id}.panel`)},a=document.activeElement;return {
     words: t.textContent.trim(), open: p.matches(':popover-open'), focus: a === t ? 'trigger' : a === document.body ? 'BODY' : a.getAttribute('aria-label') || a.textContent.trim() || a.tagName,
-    month: p.querySelector('table').getAttribute('aria-label'), icon: !!t.querySelector('svg'), grey: t.style.color === ''}})()`)
+    month: p.querySelector('table').getAttribute('aria-label'), icon: [...t.querySelectorAll('svg')].some((s)=>s.checkVisibility()), grey: t.style.color === ''}})()`)
 
 test('the demo opens on this month with the focus on the previous button, stays open after a day, and says it', { timeout: 60_000 }, async () => {
   assert.deepEqual(await read('demo'), { words: 'Pick a date', open: false, focus: 'BODY', month: 'December 2026', icon: true, grey: true })

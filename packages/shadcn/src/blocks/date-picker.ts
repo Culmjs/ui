@@ -10,6 +10,7 @@ import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
 import { dateField, frameOf, monthOf, redraw, unseen, WORDS, type CalendarSettings } from './calendar-block.ts'
 import { anchoredPlace, expandedFill, shadowOf } from './popup.ts'
+import { lucideShape } from './lucide.ts'
 
 export type DatePickerSettings = CalendarSettings & Partial<{
   placeholder: string
@@ -63,31 +64,40 @@ function panelOf(style: StyleName, s: DatePickerSettings): Node {
 function triggerOf(style: StyleName, s: DatePickerSettings): Node {
   const button = buttonKit(style).styleOf('outline')
   const mirrored = s.rtl === 'mirror'
-  // `px-3` beside an icon in New York, `pl-2` or `pr-2` on the icon's side in Nova and Rhea
-  const [start, end] = style === 'new-york' ? (s.icon ? [12, 12] : [16, 16]) : [s.icon === 'calendar' ? 8 : 10, s.icon === 'chevron-down' ? 8 : 10]
+  // `px-3` beside an icon in New York; Nova's `px-2.5` with `pl-2` or `pr-2` on the icon's side, Rhea's `px-3` with `pl-2.5` or `pr-2.5`
+  const px = style === 'rhea' ? 12 : 10
+  const [start, end] = style === 'new-york' ? (s.icon ? [12, 12] : [16, 16]) : [px - (s.icon === 'calendar' ? 2 : 0), px - (s.icon === 'chevron-down' ? 2 : 0)]
   // a fixed date is drawn; one of the visitor's own only the script knows
   const words = pickerText(pickedText((s.mode || 'single') as Mode, parsePicked((s.mode || 'single') as Mode, s.selected)), { calendar: s.calendar || 'gregory', locale: s.locale || 'en-US', weekStart: 0 }, s.format, endsOf(s))
   const after = s.icon === 'chevron-down' && !mirrored
-  // `data-[empty=true]:text-muted-foreground` outlasts the outline button's hover (the module takes the grey off once a day is chosen)
+  // shadcn's calendar glyph is not core's `calendar` icon, so it is a shape in the padding before the words (8 px from them)
+  const glyph = s.icon === 'calendar'
+  const at = mirrored ? s.width! - 2 - start - 16 : start
+  const before = glyph ? start + 24 : start
+  // `data-[empty=true]:text-muted-foreground` outlasts the outline button's hover; New York's own demo has the plain class, which the hover beats (the module takes the grey off once a day is chosen)
   const grey = s.muted && !words ? { color: c('muted-foreground') } : {}
+  const drawn = lucideShape('glyph', 'calendar-4', at, ((button.base!.height as { n: number }).n - 18) / 2)
+  // every style and look holds the node (hidden where the icon is another), so ids are the same in all
+  if (!glyph) drawn.style!.base!.hidden = true
   return {
     id: 'pick',
     kind: 'button',
     name: 'Trigger',
     slot: {},
-    props: { label: words || s.placeholder!, command: 'toggle-popover', opens: 'panel', ...(s.icon && { icon: s.icon, ...(after && { iconAfter: true }) }) },
+    props: { label: words || s.placeholder!, command: 'toggle-popover', opens: 'panel', ...(s.icon && !glyph && { icon: s.icon, ...(after && { iconAfter: true }) }) },
+    children: [drawn],
     style: {
       ...button,
       // measured on live: the demo and rtl are filled while open, basic and date of birth stay white
       ...(s.muted && expandedFill(style)),
-      hover: { ...button.hover, ...grey },
+      hover: { ...button.hover, ...(!(style === 'new-york' && glyph) && grey) },
       base: {
         ...button.base,
         width: { n: s.width!, unit: 'px' },
         weight: 400,
         justify: s.icon === 'chevron-down' ? 'between' : 'start',
-        padding: mirrored ? [0, start, 0, end] : [0, end, 0, start],
-        ...(s.icon && { iconSize: 16 }),
+        padding: mirrored ? [0, before, 0, end] : [0, end, 0, before],
+        ...(s.icon && !glyph && { iconSize: 16 }),
         ...grey,
       },
     },

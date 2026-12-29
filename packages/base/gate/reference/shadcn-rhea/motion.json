@@ -258,6 +258,12 @@
  "data-table": [
   ["duration-200","transition-[color,box-shadow]","transition-all","transition-colors","transition-shadow"]
  ],
+ "date-picker": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"]
+ ],
  "dialog": [
   ["transition-all"],
   ["transition-all"],
