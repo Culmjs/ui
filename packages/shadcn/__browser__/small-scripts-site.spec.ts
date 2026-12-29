@@ -21,7 +21,7 @@ const block = (name: string, look: string, id: string): Node => {
   assert.ok(inserted.ok)
   return inserted.root
 }
-// a page each: the three together are over a page's css (18 KB against 16,000), their scripts are not (9,347 B against 12,073)
+// a page each: the three together are over a page's css (18 KB against 16,000), their scripts are not (9,937 B against 12,073)
 /** `root` with the children of its parts `<id>.<part>` replaced, as a site's owner fills a panel. */
 const holding = (root: Node, parts: Record<string, Node[]>): Node => ({ ...root, children: parts[root.id.split('.').at(-1)!] ?? root.children?.map((c) => holding(c, parts)) })
 const PAGES: Record<string, Node[]> = {

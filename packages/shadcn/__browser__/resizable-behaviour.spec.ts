@@ -162,6 +162,8 @@ for (const style of STYLES) {
         await page.eval(`document.documentElement.dir = '${dir}'`)
         await page.eval(`document.querySelector('[data-s-handle="xr"]').focus()`)
         const [w, v] = [await width(page, first), await now(page, '[data-s-handle="xr"]')]
+        // gap resizable-rtl: the first panel stands at the right only on a left-to-right site
+        assert.equal((await rect(page, first)).x > (await rect(page, '[data-s-handle="xr"]')).x, dir === 'ltr', dir)
         // the arrow toward the first panel shrinks it
         await press(page, dir === 'ltr' ? 'ArrowRight' : 'ArrowLeft')
         assert.ok((await width(page, first)) < w - 10, `${dir}: ${w} to ${await width(page, first)}`)
