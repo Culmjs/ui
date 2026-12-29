@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 295,
-   "partial": 469,
-   "missing": 135,
+   "have": 323,
+   "partial": 471,
+   "missing": 105,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 174,
-    "partial": 392,
-    "missing": 86
+    "have": 199,
+    "partial": 394,
+    "missing": 59
    },
    "component": {
-    "have": 26,
+    "have": 29,
     "partial": 32,
-    "missing": 8,
+    "missing": 5,
     "not-applicable": 1
    },
    "ai-element": {
@@ -5793,11 +5793,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-basic",
@@ -5818,11 +5823,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "basic",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-submenu",
@@ -5843,11 +5853,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "submenu",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-shortcuts",
@@ -5868,11 +5883,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "shortcuts",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-groups",
@@ -5893,11 +5913,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "groups",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-icons",
@@ -5918,11 +5943,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "icons",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-checkboxes",
@@ -5943,11 +5973,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "checkboxes",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-radio",
@@ -5968,11 +6003,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "radio",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-destructive",
@@ -5993,11 +6033,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "destructive",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-sides",
@@ -6016,11 +6061,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the base and aria pages, not on radix.",
-   "style": "nova"
+   "status": "have",
+   "look": "sides",
+   "settings": "four blocks: side top, right, bottom, left, label \"Right click (side)\"",
+   "note": "scripts/parity-have.mts holds the arrangement (two rows of two, 16 px apart, 184 px each)",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-rtl",
@@ -6041,10 +6091,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "right-to-left text and placement: the kit has no direction setting",
    "style": "nova"
   },
   {
@@ -6062,11 +6112,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.context-menu",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.context-menu; 10 of 11 previews drawn today; its first preview, context-menu-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "data-table-demo",
@@ -8672,11 +8727,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted (123456)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-pattern",
@@ -8697,11 +8757,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: field",
-   "style": "nova"
+   "status": "have",
+   "look": "pattern",
+   "settings": "digits, 3 and 3",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-separator",
@@ -8722,11 +8787,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "separator",
+   "settings": "2, 2, 2",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-disabled",
@@ -8747,11 +8817,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "disabled",
+   "settings": "disabled",
+   "note": " The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-controlled",
@@ -8772,11 +8847,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "controlled",
+   "settings": "with its line below",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-invalid",
@@ -8797,11 +8877,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "invalid",
+   "settings": "invalid, 000000",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-four-digits",
@@ -8822,11 +8907,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "four-digits",
+   "settings": "four slots",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-alphanumeric",
@@ -8847,11 +8937,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "alphanumeric",
+   "settings": "letters and digits",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-form",
@@ -8872,11 +8967,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, field",
-   "style": "nova"
+   "status": "have",
+   "look": "form",
+   "settings": "the card that posts, 3 and 3, 44x48 slots",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-rtl",
@@ -8897,11 +8997,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "rtl",
+   "settings": "the Arabic label, the slots read right to left",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp",
@@ -8918,11 +9023,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.input-otp",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.input-otp; 10 of 10 previews drawn today; its first preview, input-otp-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "item-demo",
@@ -11624,11 +11734,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted (50 | 25 over 75)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "resizable-vertical",
@@ -11649,11 +11764,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "vertical",
+   "settings": "as inserted (25 over 75)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "resizable-handle",
@@ -11674,11 +11794,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "handle",
+   "settings": "as inserted (25 | 75, with a grip)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "resizable-rtl",
@@ -11699,10 +11824,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "right-to-left text and placement: the kit has no direction setting",
    "style": "nova"
   },
   {
@@ -11720,11 +11845,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.resizable",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.resizable; 3 of 4 previews drawn today; its first preview, resizable-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-area-demo",
@@ -17111,11 +17241,16 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "needs resizable (no kit block). Rendered from apps/v4/registry/new-york-v4/examples/resizable-demo-with-handle.tsx (styleName new-york-v4).",
-   "style": "new-york"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted: the demo with its grips",
+   "note": "Rendered from apps/v4/registry/new-york-v4/examples/resizable-demo-with-handle.tsx (styleName new-york-v4).",
+   "style": "new-york",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sonner-demo",
@@ -17173,11 +17308,16 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "This is the input-otp example input-otp-demo, which this page also shows. no block; kit inventory tier: island",
-   "style": "new-york"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted (123456)",
+   "note": "This is the input-otp example input-otp-demo, which this page also shows.",
+   "style": "new-york",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "spinner-basic",

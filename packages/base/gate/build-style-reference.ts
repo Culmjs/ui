@@ -19,6 +19,7 @@ import { SCREEN_PAGES } from './pages-screens.ts'
 import { CHAT_PAGES } from './chat-pages.ts'
 import { select, selectOpen } from './pages-select.ts'
 import { scrollArea, scrollAreaRtl } from './pages-scroll.ts'
+import { SMALL_HOOKS, SMALL_PAGES } from './pages-small.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const REFERENCE = join(here, 'reference')
@@ -58,6 +59,7 @@ const HOOKS = new Set([
 /** Markers the shadcn CLI removes for the default `menuColor` ("default", registry/config.ts: the default of every preset): `cn-menu-translucent` (and its aria twin) is the opt-in translucent menu, with `animate-none!`; the default menu is opaque and animated. Every component that carries it (dropdown-menu, select, combobox, context-menu, menubar) is read as the default. */
 const REMOVED = new Set(['cn-menu-translucent', 'cn-menu-translucent-aria'])
 for (const h of N5_HOOKS) HOOKS.add(h) // trace, code-block, questionnaire: gate/pages-n5.ts says why
+for (const h of SMALL_HOOKS) HOOKS.add(h) // gate/pages-small.ts
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
 // Base's navigation-menu.tsx also carries classes Tailwind has no rule for, as shadcn wrote them: `data-[ending-style]:easing-[ease]` (no easing utility), `xs:w-(--popup-width)` (no xs breakpoint) and four `data-...-activation-direction=left:` variants (a value without its brackets). They draw nothing on the site either.
@@ -426,6 +428,7 @@ ${card(true)}
 Object.assign(PAGES, N5_PAGES) // trace, code-block, questionnaire: gate/pages-n5.ts
 Object.assign(PAGES, SIDEBAR_PAGES) // sidebar and sidebar-01, -03, -07: gate/pages-sidebar.ts
 Object.assign(PAGES, SCREEN_PAGES) // login-01 to signup-05: gate/pages-screens.ts
+Object.assign(PAGES, SMALL_PAGES) // context-menu, resizable, input-otp: gate/pages-small.ts
 
 PAGES.kbd = {
   note: 'Children of the column: a single key, a wider single key, a KbdGroup of three keys.',

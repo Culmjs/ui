@@ -52,6 +52,26 @@ const tool = (look: string, title: string, output?: string): Block => el('tool',
 
 /** Keyed by the example's name in names.json. */
 export const HAVE: Record<string, Group> = {
+  // input otp
+  'input-otp-demo': one('shadcn.input-otp', 'default'),
+  'input-otp-pattern': one('shadcn.input-otp', 'pattern'),
+  'input-otp-separator': one('shadcn.input-otp', 'separator'),
+  'input-otp-disabled': one('shadcn.input-otp', 'disabled'),
+  'input-otp-controlled': one('shadcn.input-otp', 'controlled'),
+  'input-otp-invalid': one('shadcn.input-otp', 'invalid'),
+  'input-otp-four-digits': one('shadcn.input-otp', 'four-digits'),
+  'input-otp-alphanumeric': one('shadcn.input-otp', 'alphanumeric'),
+  'input-otp-form': one('shadcn.input-otp', 'form'),
+  'input-otp-rtl': one('shadcn.input-otp', 'rtl'),
+  // resizable
+  'resizable-demo': one('shadcn.resizable', 'default'),
+  'resizable-handle': one('shadcn.resizable', 'handle'),
+  'resizable-demo-with-handle': one('shadcn.resizable', 'default'),
+  'resizable-vertical': one('shadcn.resizable', 'vertical'),
+  // context menu
+  'context-menu-demo': one('shadcn.context-menu', 'default'),
+  ...Object.fromEntries(['basic', 'submenu', 'shortcuts', 'groups', 'icons', 'checkboxes', 'radio', 'destructive'].map((look) => [`context-menu-${look}`, one('shadcn.context-menu', look)])),
+  'context-menu-sides': col(16, [['top', 'right'], ['bottom', 'left']].map((sides): Group => ({ group: 'row', gap: 16, parts: sides.map((side): Block => ({ ...b('shadcn.context-menu', 'sides', { side, label: `Right click (${side})` }), width: 184 })) }))),
   // the sidebar: the docs' demo, and the screens that are built (sidebar-01, -03, -07; the other 13 wait for the pilot's review)
   'sidebar-demo': one('shadcn.sidebar', 'default'),
   'sidebar-01': one('shadcn.sidebar-01', 'default'),

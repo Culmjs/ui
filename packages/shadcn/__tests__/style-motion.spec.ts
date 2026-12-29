@@ -141,6 +141,10 @@ const GAPS: Record<string, Record<string, string>> = {
   'shadcn.select': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=right]:slide-in-from-left-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides' },
   'shadcn.select@nova': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=inline-end]:slide-in-from-left-2': 'dropdown-menu-sides' },
   'shadcn.select@rhea': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=inline-end]:slide-in-from-left-2': 'dropdown-menu-sides' },
+  // the form preview's "Contact support" turns primary on hover with a transition; a link run has no hover
+  // (Nova's page answers the class elsewhere)
+  'shadcn.input-otp@new-york': { 'transition-colors': 'run-link-hover' },
+  'shadcn.input-otp@rhea': { 'transition-colors': 'run-link-hover' },
   // the drawer: the curves of vaul's slide and Base UI's are cubic-beziers (core has six names); Base UI's swipe, its release and a nested drawer's fade are states the kit's drawer does not have
   'shadcn.drawer': {
     'ease-[cubic-bezier(0.32,0.72,0,1)]': 'dialog-ease-curve',
@@ -163,6 +167,7 @@ const GAPS: Record<string, Record<string, string>> = {
   // the menu opens below its trigger (bottom, start) and its submenu to the right: the slides of the other sides are not drawn
   'shadcn.dropdown-menu@nova': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
   'shadcn.dropdown-menu@rhea': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
+  'shadcn.context-menu': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides', 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
   'shadcn.menubar': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=right]:slide-in-from-left-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides', 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=inline-end]:slide-in-from-left-2': 'dropdown-menu-sides' },
   'shadcn.dropdown-menu': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides' },
   'shadcn.trace': { 'transition-[height]': 'trace-content-slide' },
