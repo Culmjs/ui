@@ -19,6 +19,7 @@ import { SCREEN_PAGES } from './pages-screens.ts'
 import { CHAT_PAGES } from './chat-pages.ts'
 import { select, selectOpen } from './pages-select.ts'
 import { scrollArea, scrollAreaRtl } from './pages-scroll.ts'
+import { scrollFade, shimmer } from './pages-utils.ts'
 import { SMALL_HOOKS, SMALL_PAGES } from './pages-small.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -2082,6 +2083,8 @@ PAGES.select = select
 PAGES['select-open'] = selectOpen
 PAGES['scroll-area'] = scrollArea
 PAGES['scroll-area-rtl'] = scrollAreaRtl
+PAGES['scroll-fade'] = scrollFade
+PAGES.shimmer = shimmer
 
 // ---------- command (cmdk in every style; the docs' inline demo and the dialog) ----------
 const COMMAND_ICONS = {
