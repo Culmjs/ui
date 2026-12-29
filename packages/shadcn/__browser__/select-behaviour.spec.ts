@@ -156,8 +156,10 @@ for (const style of STYLES as readonly StyleName[]) {
     await run(style, select('default', { items, value: 'item-8' }), { top: 350, height: 900 }, async (page) => {
       await open(page)
       assert.equal(await offset(page), 0)
-      assert.ok((await rect(page, panel)).w > (await rect(page, trigger)).w)
-      assert.ok(await page.eval(`[...document.querySelectorAll('${panel} [role=option]')].every((r) => r.offsetHeight === ${v.item.h} && r.scrollWidth <= r.clientWidth)`))
+      // nova and rhea: as wide as the trigger, the words cut; new-york: as wide as its words
+      assert.equal((await rect(page, panel)).w > (await rect(page, trigger)).w + 1, style === 'new-york')
+      assert.ok(await page.eval(`[...document.querySelectorAll('${panel} [role=option]')].every((r) => r.offsetHeight === ${v.item.h})`))
+      assert.equal(await page.eval(`getComputedStyle(document.querySelector('${panel}')).overflowX`) === 'auto', false)
     })
     // typing ignores accents
     await run(style, select('default', { items: 'Ankara\nİzmir\nÉvora' }), {}, async (page) => {
@@ -186,6 +188,69 @@ for (const style of STYLES as readonly StyleName[]) {
       await wait(200)
       assert.equal(await isOpen(page, list), false)
     })
+  })
+  test(`${style}: two Selects on a page: the second opened over the first leaves the page free; a press on another trigger only closes`, { timeout: 120_000 }, async () => {
+    await run(style, [...select(), { block: 'shadcn.select', look: 'default', id: 'b2' }], { top: 100, row: true }, async (page) => {
+      const state = () => page.eval<[string, string]>(`[[...document.querySelectorAll(':popover-open')].map((e) => e.id.slice(-7)).join(), document.documentElement.style.overflow]`)
+      await open(page)
+      await clickOn(page, '[id$="b2.btn"]')
+      await wait(300)
+      assert.deepEqual(await state(), ['', ''], 'as shadcn: the press behind an open list only closes it')
+      // opened over the first without a press (a label, a script): the browser closes the first and tells it late
+      await open(page)
+      await page.eval(`document.querySelector('[id$="b2.btn"]').click()`)
+      await wait(300)
+      assert.deepEqual(await state(), ['b2.list', 'hidden'])
+      await press(page, 'Escape')
+      await wait(300)
+      assert.deepEqual(await state(), ['', ''])
+    })
+  })
+
+  test(`${style}: a long choice and a long placeholder stay on one line, before and after the module starts`, { timeout: 120_000 }, async () => {
+    const long = 'A very long choice that does not fit the width of the trigger at all'
+    const specs = [...select('default', { items: `${long}\nShort`, value: 'short' }), { block: 'shadcn.select', look: 'default', id: 'b2', set: { placeholder: long, width: 96 as unknown as string } }]
+    const heights = (page: Page) => page.eval<number[]>(`[...document.querySelectorAll('[id$=".ph"], [id$=".chosen"]')].map((e) => e.getBoundingClientRect().height).filter(Boolean)`)
+    await withBlocks(style, specs, { align: 'start', top: 300 }, async (page) => assert.deepEqual(await heights(page), [20, 20], 'the tree'))
+    await run(style, specs, { top: 300 }, async (page) => {
+      assert.deepEqual(await heights(page), [20, 20], 'the module changes nothing')
+      await open(page)
+      await choose(page, long)
+      assert.deepEqual(await heights(page), [20, 20], 'the long choice')
+    })
+  })
+
+  test(`${style}: direction is the page's: on either site, with and without the setting and a name, the list lies over the trigger and the check is at the end of the line`, { timeout: 300_000 }, async () => {
+    for (const site of [false, true]) {
+      for (const set of [{}, { rtl: true }, { name: 'fruit' }, { rtl: true, name: 'fruit' }] as Set[]) {
+        const rtl = site || !!set.rtl
+        const what = `${site ? 'right-to-left' : 'left-to-right'} site, ${JSON.stringify(set)}`
+        await run(style, select('default', { ...set, value: 'banana' }), { top: 300, rtl: site, form: !!set.name }, async (page) => {
+          await clickOn(page, set.name ? 'select' : btn)
+          await until(() => isOpen(page, list), 'the list opens')
+          await wait(200)
+          const t = await rect(page, trigger), p = await rect(page, panel)
+          assert.ok(Math.abs(p.x - t.x) <= 1.5 && Math.abs(p.r - t.r) <= 1.5, `${what}: the list ${p.x}..${p.r}, the trigger ${t.x}..${t.r}`)
+          const [words, check] = await page.eval<[number[], number[]]>(`(() => { const r = document.querySelector('${panel} [aria-selected=true]'), g = document.createRange(); g.selectNodeContents(r.firstElementChild); const w = g.getBoundingClientRect(), c = r.lastElementChild.getBoundingClientRect(); return [[w.left, w.right], [c.left, c.right]] })()`)
+          assert.ok(rtl ? check[1]! <= words[0]! : check[0]! >= words[1]!, `${what}: check ${check}, words ${words}`)
+          // the field itself does not move as the module starts
+          if (set.name) assert.deepEqual(await page.eval(`(() => { const a = document.querySelector('select').getBoundingClientRect(), b = document.querySelector('${trigger}').getBoundingClientRect(); return [a.x - b.x, a.width - b.width, a.height - b.height] })()`), [0, 0, 0], what)
+        })
+      }
+    }
+  })
+
+  test(`${style}: with a name there is one edge, the select's own; disabled shows it`, { timeout: 120_000 }, async () => {
+    for (const set of [{ name: 'fruit' }, { name: 'fruit', invalid: true }] as Set[]) {
+      await run(style, select('default', set), { top: 300, form: true }, async (page) => {
+        assert.deepEqual(await page.eval(`(() => { const t = document.querySelector('${trigger}'), s = t.querySelector('select'); return [getComputedStyle(t).borderRightWidth, getComputedStyle(s).borderRightWidth, s.getBoundingClientRect().right - t.getBoundingClientRect().right] })()`), ['0px', '1px', 0])
+      })
+    }
+    for (const set of [{ disabled: true }, { disabled: true, name: 'fruit' }] as Set[]) {
+      await run(style, select('default', set), { form: !!set.name }, async (page) => {
+        assert.equal(await page.eval(`getComputedStyle(document.querySelector('${set.name ? 'select' : btn}')).cursor`), 'not-allowed')
+      })
+    }
   })
   test(`${style} with a name: 14 px words, grey while the empty choice stands; right to left they and the chevron change sides`, { timeout: 120_000 }, async () => {
     const look = (page: Page) => page.eval<{ size: string; grey: boolean; left: string; right: string; chevron: number }>(`(() => { const s = document.querySelector('select'), c = getComputedStyle(s), e = document.createElement('i'); e.style.color = 'var(--s-c-shadcn-muted-foreground)'; s.parentElement.append(e); const grey = c.color === getComputedStyle(e).color; e.remove(); const b = s.getBoundingClientRect(), v = document.querySelector('${trigger} svg').getBoundingClientRect(); return { size: c.fontSize, grey, left: c.paddingLeft, right: c.paddingRight, chevron: (v.x - b.x) / b.width } })()`)
@@ -217,7 +282,7 @@ for (const style of STYLES as readonly StyleName[]) {
     for (const [mode, set, where] of [['button', {}, {}], ['field', { name: 'fruit' }, { form: true }], ['right to left', { rtl: true }, {}]] as const) {
       test(`${style} ${scheme} ${mode}: a ring from the keyboard, the keys work after a press on the chevron, invalid is red`, { timeout: 120_000 }, async () => {
         const control = mode === 'field' ? 'select' : btn
-        const colours = (page: Page) => page.eval<{ edge: string; red: string; ring: string }>(`(() => { const t = document.querySelector('${trigger}'), c = document.querySelector('${control}'); const e = document.createElement('i'); e.style.color = 'var(--s-c-shadcn-destructive)'; t.append(e); const red = getComputedStyle(e).color; e.remove(); return { edge: getComputedStyle(t).borderTopColor, red, ring: getComputedStyle(c).boxShadow + ' ' + getComputedStyle(t).boxShadow } })()`)
+        const colours = (page: Page) => page.eval<{ edge: string; red: string; ring: string }>(`(() => { const t = document.querySelector('${trigger}'), c = document.querySelector('${control}'); const box = c.tagName === 'SELECT' ? c : t; const e = document.createElement('i'); e.style.color = 'var(--s-c-shadcn-destructive)'; t.append(e); const red = getComputedStyle(e).color; e.remove(); return { edge: getComputedStyle(box).borderTopColor, red, ring: getComputedStyle(c).boxShadow + ' ' + getComputedStyle(t).boxShadow } })()`)
         const scheme_ = (page: Page) => page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
         await run(style, select('default', { ...set, width: 200 } as unknown as Set), { top: 300, ...where }, async (page) => {
           await scheme_(page)

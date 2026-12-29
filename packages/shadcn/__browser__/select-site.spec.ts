@@ -67,12 +67,14 @@ test('a built site: a select in a form is a real select, posts what the drawn li
       await chrome.send('Page.navigate', { url: `${url}?${Math.random()}` })
       await until(script ? `!!document.querySelector('select[aria-expanded]')` : `document.readyState === 'complete' && !!document.querySelector('select')`)
       await chrome.eval('document.fonts.ready.then(() => true)')
-      return chrome.eval<{ boxes: string; ink: string }>(`({ boxes: [...document.querySelectorAll('form *')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join() }).join(';'), ink: getComputedStyle(document.querySelector('select')).color })`)
+      // the colours are in transition for 150 ms once the module has run
+      await new Promise((r) => setTimeout(r, 600))
+      const b = await chrome.eval<{ x: number; y: number; width: number; height: number }>(`(() => { const r = document.querySelector('form').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height } })()`)
+      return chrome.shot(b)
     }
     const before = await load(false)
     const after = await load(true)
-    assert.equal(after.boxes, before.boxes, 'nothing moves when the module starts')
-    assert.notEqual(after.ink, before.ink, 'the empty choice turns grey with the script (gap select-field-text)')
+    assert.equal(after, before, 'nothing moves and nothing changes its look when the module starts')
 
     const at = (selector: string) => chrome.eval<{ x: number; y: number }>(`(() => { const e = ${selector}; const b = e.getBoundingClientRect(); return { x: b.x + Math.min(20, b.width / 2), y: b.y + b.height / 2 } })()`)
     const click = async (selector: string) => { const p = await at(selector); await chrome.click(p.x, p.y) }

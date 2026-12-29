@@ -14,7 +14,7 @@ import { SETTLE } from './settle.ts'
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 export type Spec = { block: string; look?: string; set?: Record<string, string>; id: string; edit?: (root: Node) => void }
-export type Where = { /** the page as it is loaded (a module run in it) */ finish?: (html: string) => string; width?: number; height?: number; align?: 'start' | 'center' | 'end'; top?: number; padding?: number; row?: boolean; /** the blocks stand in a form (a field needs one) */ form?: boolean }
+export type Where = { /** the page as it is loaded (a module run in it) */ finish?: (html: string) => string; width?: number; height?: number; align?: 'start' | 'center' | 'end'; top?: number; padding?: number; row?: boolean; /** the blocks stand in a form (a field needs one) */ form?: boolean; /** the site is written right to left: core mirrors the styles as it compiles */ rtl?: boolean }
 
 /** A page of the given blocks (each in its own wrapper, ids `b1`, `b2`...) at the given window; `run` gets the open page. */
 export async function withBlocks(style: StyleName, specs: Spec[], where: Where, run: (page: Page) => Promise<void>) {
@@ -22,6 +22,7 @@ export async function withBlocks(style: StyleName, specs: Spec[], where: Where, 
   const plugin = makePlugin(style)
   registry.use(plugin)
   const site = emptySite('Ada', plugin.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  if (where.rtl) site.languages = [{ code: 'ar', dir: 'rtl' }]
   const root = site.pages[0].root
   root.style = { base: { padding: [where.top ?? 120, where.padding ?? 24, 24, where.padding ?? 24], align: where.align ?? 'center', gap: 24, ...(where.row ? { direction: 'row' as const, justify: 'between' as const } : {}) } as never }
   root.children = specs.map((s) => {

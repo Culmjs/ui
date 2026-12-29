@@ -18,6 +18,9 @@ const lower = (v: string) => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCa
 const { max, min, floor, ceil } = Math
 const shows = (e: Element, yes: boolean, as = 'flex') => css(e, { display: yes ? as : 'none' })
 const halt = (e: Event) => e.preventDefault()
+// the page's scroll lock has one owner, whichever Select is open: each saving the page's style for itself, the second saved the first one's lock and put it back for good
+const holders = new Set<Element>()
+let was = ''
 const mount: Mount = (el, settings) => {
   const q = (n: string) => el.querySelector<HTMLElement>(`[id$=".${n}"]`)!
   const [list, panel, up, down, label, error, trigger, ph, shownWords] = 'list panel up down lb err trigger ph chosen'.split(' ').map(q)
@@ -26,19 +29,23 @@ const mount: Mount = (el, settings) => {
   if (!list) return
   const rows = [...panel.querySelectorAll<HTMLElement>('[id*=".r"]')].filter((r) => /\.r\d+$/.test(r.id))
   const blank = +!!settings.blank
+  // the direction the words really have: the setting, or the page's own
+  const rtl = !!settings.rtl || getComputedStyle(el).direction === 'rtl'
+  const popper = settings.position === 'popper'
+  const ny = !!settings.ny
   // room for the chevron or the check changes sides here, whatever the page's direction
   const flip = (e: Element) => {
     const { paddingLeft: a, paddingRight: b } = getComputedStyle(e)
     if (px(b) > px(a)) css(e, { paddingLeft: b, paddingRight: a })
   }
   if (settings.rtl) {
-    if (select) {
-      trigger!.dir = 'rtl'
-      flip(select)
-    }
+    if (select) trigger!.dir = 'rtl'
     // the button's own unseen chevron would show in forced colours
     else shows(control.firstElementChild!, false)
   }
+  if (rtl && select) flip(select)
+  // core writes its own cursor on a disabled control, and a field's `cursor` goes to its label
+  if (select?.disabled) css(select, { cursor: 'not-allowed' })
   let at = settings.at as number
   const chosen = () => (select ? (select.selectedIndex > 0 ? select.selectedIndex - 1 + blank : -1) : at)
   const words = (row: HTMLElement) => row.firstElementChild as HTMLElement
@@ -50,11 +57,12 @@ const mount: Mount = (el, settings) => {
       set(row, 'aria-selected', String(n === i))
       css(row.lastElementChild!, { opacity: n === i ? '1' : '0' })
     })
-    if (select) set(select, 'data-s-x-none', `${!select.selectedIndex}`)
+    if (select) set(el, 'data-s-x-none', `${!select.selectedIndex}`)
     else {
       const real = i >= blank
-      shows(ph!, !real, 'block')
-      shows(shownWords!, real, 'block')
+      // the tree's one line cut with dots is a `-webkit-box`: any other display would let long words wrap out of the trigger
+      shows(ph!, !real, '-webkit-box')
+      shows(shownWords!, real, '-webkit-box')
       if (real) shownWords!.textContent = words(rows[i]!).textContent
       // the button is named by the label and what it shows
       const names = [settings.label ? label : undefined, real ? shownWords! : ph].filter((e) => e?.textContent!.trim())
@@ -88,12 +96,15 @@ const mount: Mount = (el, settings) => {
     row.tabIndex = -1
     css(row, { outline: 'none' })
     css(words(row), { flexShrink: '0' })
-    if (settings.rtl) {
+    if (rtl) {
       flip(row)
       css(row.lastElementChild!, { left: '8px', right: 'auto' })
     }
   }
   const root = document.documentElement
+  // what lies behind the open list, as Base UI's modal backdrop: a press outside closes the list and nothing else (not the trigger again, another trigger, or the dialog around it)
+  const veil = document.createElement('div')
+  css(veil, { position: 'absolute', inset: '-200vmax', zIndex: '-1' })
   const rowHeight = () => rows[0]?.offsetHeight || 32
   const current = () => rows[chosen()] ?? rows[0]
   let lit: HTMLElement | undefined
@@ -125,7 +136,7 @@ const mount: Mount = (el, settings) => {
     list.style.top = `${y}px`
     panel.style.height = `${height}px`
     // a list that fits keeps the tree's clip: a scroller rounds its corners otherwise
-    panel.style.overflowY = height < full ? 'auto' : ''
+    panel.style.overflow = height < full ? 'hidden auto' : ''
   }
   // how far the list can scroll
   const reach = () => panel.scrollHeight - panel.clientHeight
@@ -134,30 +145,36 @@ const mount: Mount = (el, settings) => {
     shows(down!, panel.scrollTop < reach() - 1)
   }
   const place = (touch: boolean) => {
-    css(list, { position: 'fixed', inset: '0 auto auto 0', margin: '0', width: 'max-content',
-      // the popper's fade is a transition of everything, which would glide the list to its place
-      transitionProperty: 'opacity,scale,display,overlay' })
-    panel.style.height = 'auto'
     const t = box(trigger)
     const vw = root.clientWidth, vh = root.clientHeight
-    list.style.minWidth = `${max(t.width, 144)}px`
+    // nova and rhea: as wide as the trigger, long words cut; new-york: as wide as its words. Never under shadcn's minimum
+    const least = max(t.width, ny ? 128 : 144)
+    css(list, { position: 'fixed', inset: '0 auto auto 0', margin: '0', width: ny ? 'max-content' : `${least}px`, minWidth: `${least}px`, maxWidth: `${vw - 10}px`,
+      // the popper's motion is a transition of everything, which would glide the list to its place
+      transitionProperty: 'opacity,transform,display,overlay' })
+    panel.style.height = 'auto'
     const w = list.offsetWidth
     full = panel.offsetHeight
     const row = current()
     const left = (x: number) => (list.style.left = `${max(5, min(x, vw - 5 - w))}px`)
     room = vh - EDGE * 2
     anchored = ''
-    if (settings.position !== 'popper' && !touch && row) {
+    // the room under the trigger, and over it
+    const below = vh - t.bottom - 9, above = t.top - 9
+    if (!popper && !touch && row) {
       const p = box(panel), r = box(words(row))
-      // where the words in the trigger start
+      // where the words in the trigger start: right to left the words' right ends are laid over each other
+      const side = rtl ? 'right' : 'left'
       const field = select && getComputedStyle(select)
-      // right to left the words' right ends are laid over each other
-      const side = settings.rtl && !field ? 'right' : 'left'
-      const from = field ? box(select!).left + px(field.borderLeftWidth) + px(field.paddingLeft) : box(trigger.firstElementChild!)[side]
+      const from = field
+        ? box(select!)[side] + (rtl ? -px(field.borderRightWidth) - px(field.paddingRight) : px(field.borderLeftWidth) + px(field.paddingLeft))
+        : box(trigger.firstElementChild!)[side]
       const ideal = room - t.bottom + t.height + (r.top + r.height / 2 - p.top - t.height / 2) + EDGE
       height = min(room, ideal)
       const scroll = ideal - height
-      const most = max(0, full - height)
+      // shadcn's `max-h-(--available-height)` (nova, rhea): no taller than the room the popper has, wherever it stands
+      const cap = ny ? room : full <= below ? below : max(below, above)
+      const most = max(0, full - min(height, cap))
       const top = scroll >= most - 1
       if (top) height = min(room, full) - (scroll - most)
       if (t.top >= 20 && t.bottom <= room - 20 && ceil(height) + 1 >= min(full, 100)) {
@@ -165,12 +182,12 @@ const mount: Mount = (el, settings) => {
         if (!top) height = max(100, height)
         y = top ? EDGE + (full >= room ? 0 : max(0, room - ideal)) : vh - EDGE - height
         left(from - (r[side] - p.left))
+        height = min(height, (room = min(room, cap)))
         put()
         panel.scrollTop = top ? full : scroll
       }
     }
     if (!anchored) {
-      const below = vh - t.bottom - 9, above = t.top - 9
       const under = below >= min(full, above)
       height = min(full, under ? below : above)
       y = under ? t.bottom + 4 : t.top - 4 - height
@@ -179,14 +196,18 @@ const mount: Mount = (el, settings) => {
     }
   }
 
-  let was = ''
   const lock = (on: boolean) => {
-        if (on) {
+    if (!on) {
+      if (holders.delete(el) && !holders.size) root.style.cssText = was
+      return
+    }
+    if (!holders.size) {
       was = root.style.cssText
       const bar = innerWidth - root.clientWidth
       root.style.overflow = 'hidden'
       if (bar) root.style.paddingRight = `${bar}px`
-    } else root.style.cssText = was
+    }
+    holders.add(el)
   }
   let shown = false
   const show = (touch = false) => {
@@ -200,6 +221,11 @@ const mount: Mount = (el, settings) => {
     const row = current()
     focus(row, !anchored)
     arrows()
+    // new-york's list over the trigger fades in and grows from 95 % around the chosen item (Radix item-aligned); it closes at once
+    if (ny && anchored && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      list.style.transformOrigin = `50% ${row ? box(row).top + box(row).height / 2 - box(list).top : 0}px`
+      list.animate({ opacity: [0, 1], scale: [0.95, 1] }, { duration: 150, easing: 'ease' })
+    }
   }
   const closed = () => {
     if (!shown || open()) return
@@ -208,6 +234,8 @@ const mount: Mount = (el, settings) => {
     light()
     lock(false)
     set(control, OPEN, 'false')
+    // closed by the browser with the focus nowhere: back on the control, as live
+    if (document.activeElement === document.body) hold(control)
   }
   const hide = () => {
     if (!open()) return
@@ -250,6 +278,15 @@ const mount: Mount = (el, settings) => {
   })
   let touch = false
   on(control, 'pointerdown', (e: PointerEvent) => (touch = e.pointerType === 'touch'))
+  on(veil, 'click', hide)
+  // the popper leaves as it came but without the slide: fade and 95 % alone. Core's closed look is 8 px back, which would be a jump
+  on(list, 'beforetoggle', (e: ToggleEvent) => {
+    const closing = e.newState === 'closed'
+    list.style.transform = closing ? 'scale(.95)' : ''
+    // in the list only while it is open: nothing is added to the page at rest
+    if (closing) veil.remove()
+    else list.append(veil)
+  })
   // the browser's own list of a native select stays shut
   on(control, 'mousedown', halt)
   on(control, 'click', () => {
@@ -327,7 +364,8 @@ const mount: Mount = (el, settings) => {
     removeEventListener('resize', hide)
     select?.form?.removeEventListener('reset', reset)
     stop()
-    if (shown) lock(false)
+    lock(false)
+    veil.remove()
   }
 }
 

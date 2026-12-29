@@ -30,22 +30,28 @@ export type SelectSettings = {
   rtl?: boolean
   /** written by the tree for the module: the chosen row */
   at?: number
+  /** written by the tree for the module: new-york's list (as wide as its words, any height, fading in over the trigger) */
+  ny?: boolean
 }
 
-type Row = { value: string; label: string; group?: string }
+type Row = { value: string; label: string; group?: string; rule?: boolean }
 
 export function itemsOf(source: string): Row[] {
   let group: string | undefined
+  let rule = false
   const taken = new Set<string>()
   const rows: Row[] = []
   for (const line of source.split('\n').map((l) => l.trim()).filter(Boolean)) {
     if (line.startsWith('#')) { group = line.slice(1).trim() || undefined; continue }
+    // shadcn's SelectSeparator: drawn only where the items say so, as on its page (its long list has none)
+    if (line === '---') { rule = true; continue }
     const cut = line.indexOf(' = ')
-    const label = (cut < 0 ? line : line.slice(cut + 3).trim()).slice(0, 80)
+    const label = cut < 0 ? line : line.slice(cut + 3).trim()
     let value = (cut < 0 ? line.toLowerCase().replace(/[^a-z0-9_.-]+/g, '-').replace(/^-+|-+$/g, '') : line.slice(0, cut).trim()).replace(/[^\w .-]/g, '').slice(0, 60)
     if (!value || taken.has(value)) value = `${value || 'item'}-${rows.length + 1}`
     taken.add(value)
-    rows.push({ value, label, ...(group ? { group } : {}) })
+    rows.push({ value, label, ...(group ? { group } : {}), ...(rule && rows.length ? { rule } : {}) })
+    rule = false
   }
   return rows
 }
@@ -57,7 +63,9 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
   const v = selectValues[style]
   const t = v.trigger
   const rows = itemsOf(s.items)
-  const chosen = rows.findIndex((r) => r.value === s.value)
+  // the chosen item by its value, or by its words as the list shows them
+  const byValue = rows.findIndex((r) => r.value === s.value)
+  const chosen = byValue < 0 ? rows.findIndex((r) => r.label === s.value) : byValue
   const at = chosen < 0 ? -1 : chosen + (s.blank ? 1 : 0)
   const sm = s.size === 'sm'
   const h = sm ? t.sm : t.h
@@ -77,18 +85,23 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
     focus: bad ? { borderColor: c('destructive'), outline: 'none', shadow: ringAt(DESTRUCTIVE_TINT[20].light) } : { borderColor: c('ring'), outline: 'none', shadow: ringAt(c(t.ring)) },
   }
   const cover = { position: 'absolute', inset: { left: px(-1), top: px(-1), right: px(-1), bottom: px(-1) } }
+  const off = s.disabled ? { cursor: 'not-allowed' as const } : {}
+  // the box's one edge: the trigger's, or with a `name` the select's own, which fills the trigger (laid over it, a select stops 2 px short and drew a second right edge)
+  const edge = bad ? c('destructive') : t.filled ? TRANSPARENT : c('input')
+  const darkEdge = bad && style !== 'new-york' ? { borderColor: DESTRUCTIVE_50_DARK } : {}
   let inside: Node[]
   if (s.name) {
-    const options = rows.map((r) => ({ value: r.value, label: r.label, ...(r.group ? { group: r.group } : {}) }))
+    // core holds a field's words to 80 characters (the guide says so); the block itself does not cut
+    const options = rows.map((r) => ({ value: r.value, label: r.label.slice(0, 80), ...(r.group ? { group: r.group } : {}) }))
     inside = [
       {
         id: 'field',
         kind: 'field',
         name: 'Native select',
         slot: {},
-        props: { name: 'subject', post: s.name, input: 'select', icon: 'chevron-down', placeholder: s.placeholder || 'Choose one', options, ...(chosen < 0 ? {} : { value: s.value }), ...(s.required ? { required: true } : {}), ...(s.disabled ? { disabled: true } : {}) },
+        props: { name: 'subject', post: s.name, input: 'select', icon: 'chevron-down', placeholder: s.placeholder || 'Choose one', options, ...(chosen < 0 ? {} : { value: rows[chosen]!.value }), ...(s.required ? { required: true } : {}), ...(s.disabled ? { disabled: true } : {}) },
         style: {
-          base: { ...control.base, ...cover, appearance: 'none', width: 'fill', height: px(h), minHeight: px(h), size: 14, lineHeight: 20 / 14, bg: TRANSPARENT, color: c('foreground'),
+          base: { ...control.base, border: { width: 1, color: edge }, ...off, appearance: 'none', width: 'fill', height: px(h), minHeight: px(h), size: 14, lineHeight: 20 / 14, bg: TRANSPARENT, color: c('foreground'),
             // 14 px as shadcn's words; core keeps 16 on a phone (gap field-font-floor)
             input: { size: 14, color: c('foreground') },
             // right to left the module turns the trigger and swaps these
@@ -98,6 +111,7 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
           // the placeholder's grey while the empty choice stands; the module says when (core has no selector for it)
           when: [{ state: 'x-none', is: 'true', decl: { input: { color: muted } } }],
           focus: control.focus,
+          ...('borderColor' in darkEdge ? { dark: darkEdge } : {}),
         } as never,
       } as Node,
     ]
@@ -117,7 +131,7 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
         props: { label: s.label || s.placeholder || 'Choose one', icon: 'chevron-down', iconOnly: true, type: 'button', ...(s.disabled ? { disabled: true } : {}) },
         style: {
           // right to left the chevron is the node above, at the left on either page: this one is as small as core takes and unseen (the module takes it out, for forced colours)
-          base: { ...control.base, ...cover, bg: TRANSPARENT, justify: 'end', padding: [0, t.right, 0, 0], color: s.rtl ? TRANSPARENT : chevronColor, iconSize: s.rtl ? 4 : 16 },
+          base: { ...control.base, ...cover, ...off, bg: TRANSPARENT, justify: 'end', padding: [0, t.right, 0, 0], color: s.rtl ? TRANSPARENT : chevronColor, iconSize: s.rtl ? 4 : 16 },
           focus: control.focus,
         } as never,
       } as Node,
@@ -131,14 +145,14 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
     style: {
       phone: { direction: 'row' },
       base: {
-        direction: 'row', position: 'relative', align: 'center', justify: 'start', width: 'fill', height: px(h), radius, padding: s.rtl && !s.name ? [0, t.left, 0, t.left] : [0, t.right + 16 + t.gap, 0, t.left],
-        border: { width: 1, color: bad ? c('destructive') : t.filled ? TRANSPARENT : c('input') },
+        direction: 'row', position: 'relative', align: 'center', justify: 'start', width: 'fill', height: px(h), radius, ...off,
+        ...(s.name ? { padding: 0 } : { padding: s.rtl ? [0, t.left, 0, t.left] : [0, t.right + 16 + t.gap, 0, t.left], border: { width: 1, color: edge } }),
         transition: { ...t.transition, ease: 'smooth' },
         ...(t.filled ? { bg: c('input-50') } : {}),
         ...(bad && style !== 'new-york' ? { shadow: ringAt(DESTRUCTIVE_TINT[20].light) } : t.xs ? { shadow: { style: 'shadcn-shadow-xs' } } : {}),
         ...(s.disabled ? { opacity: 0.5 } : {}),
       },
-      ...(t.filled && !(bad && style !== 'new-york') ? {} : { dark: { ...(t.filled ? {} : { bg: c('input-30') }), ...(bad && style !== 'new-york' ? { borderColor: DESTRUCTIVE_50_DARK, shadow: ringAt(DESTRUCTIVE_TINT[40].dark) } : {}) } }),
+      ...(t.filled && !(bad && style !== 'new-york') ? {} : { dark: { ...(t.filled ? {} : { bg: c('input-30') }), ...(bad && style !== 'new-york' ? { ...(s.name ? {} : darkEdge), shadow: ringAt(DESTRUCTIVE_TINT[40].dark) } : {}) } }),
       ...(t.darkHover ? { darkHover: { bg: c('input-50') } } : {}),
     } as never,
     children: inside,
@@ -162,10 +176,10 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
   const list: Node[] = []
   let g = 0
   for (let i = 0; i < all.length; g++) {
-    const group = all[i]!.group
-    const kids: Node[] = group ? [words(`g${g}l`, group, { size: 12, lineHeight: 16 / 12, color: muted, padding: [v.label.py, v.label.px, v.label.py, v.label.px] })] : []
-    for (; i < all.length && all[i]!.group === group; i++) kids.push(itemRow(i, all[i]!.label || ' '))
-    if (g) list.push({ id: `sep${g}`, kind: 'box', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, 0, 4, 0], bg: c('border') } } } as Node)
+    const group = all[i]!.group, from = i
+    const kids: Node[] = group && group !== all[i - 1]?.group ? [words(`g${g}l`, group, { size: 12, lineHeight: 16 / 12, color: muted, padding: [v.label.py, v.label.px, v.label.py, v.label.px] })] : []
+    for (; i < all.length && all[i]!.group === group && (i === from || !all[i]!.rule); i++) kids.push(itemRow(i, all[i]!.label || ' '))
+    if (all[from]!.rule) list.push({ id: `sep${g}`, kind: 'box', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, 0, 4, 0], bg: c('border') } } } as Node)
     list.push({ id: `g${g}`, kind: 'column', name: 'Group', slot: {}, style: { base: { padding: v.list.groupPad } }, children: kids } as Node)
   }
   const ring = { x: 0, y: 0, blur: 0, spread: 1, color: ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring').light }
@@ -198,8 +212,9 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
     kind: 'island',
     name: 'Select',
     slot: {},
-    props: { island: 'shadcn-select', settings: { ...s, at } },
-    state: [{ name: 'x-lit', values: ['off', 'on'], initial: 'off' }, { name: 'x-none', values: ['false', 'true'], initial: 'false' }],
+    props: { island: 'shadcn-select', settings: { ...s, at, ...(style === 'new-york' ? { ny: true } : {}) } },
+    // grey while the empty choice stands, also before the module
+    state: [{ name: 'x-lit', values: ['off', 'on'], initial: 'off' }, { name: 'x-none', values: ['false', 'true'], initial: chosen < 0 ? 'true' : 'false' }],
     style: { base: { width: px(s.width) } },
     children: [
       { id: 'col', kind: 'column', name: 'Parts', slot: {}, style: { base: { gap: 8 } }, children: [
@@ -229,9 +244,9 @@ function looks(style: StyleName): [string, string, SelectSettings][] {
   return [
     ['default', 'Default', demo],
     ['popper', 'Under the trigger', { ...demo, position: 'popper' }],
-    ['groups', 'Groups', { placeholder: 'Select a fruit', width: ny ? 180 : 192, items: `# Fruits\n${fruits('Apple', 'Banana', 'Blueberry')}\n# Vegetables\n${fruits('Carrot', 'Broccoli', 'Spinach')}` }],
+    ['groups', 'Groups', { placeholder: 'Select a fruit', width: ny ? 180 : 192, items: `# Fruits\n${fruits('Apple', 'Banana', 'Blueberry')}\n---\n# Vegetables\n${fruits('Carrot', 'Broccoli', 'Spinach')}` }],
     // shadcn's own words for its right-to-left demo (select-rtl.tsx, `w-32`)
-    ['rtl', 'Right to left', { rtl: true, placeholder: 'اختر فاكهة', width: 128, items: '# الفواكه\napple = تفاح\nbanana = موز\nblueberry = توت أزرق\ngrapes = عنب\npineapple = أناناس\n# الخضروات\ncarrot = جزر\nbroccoli = بروكلي\nspinach = سبانخ' }],
+    ['rtl', 'Right to left', { rtl: true, placeholder: 'اختر فاكهة', width: 128, items: '# الفواكه\napple = تفاح\nbanana = موز\nblueberry = توت أزرق\ngrapes = عنب\npineapple = أناناس\n---\n# الخضروات\ncarrot = جزر\nbroccoli = بروكلي\nspinach = سبانخ' }],
     ['scrollable', 'Scrollable', { placeholder: 'Select a timezone', width: ny ? 280 : 256, items: zones(ny) }],
   ]
 }
@@ -267,7 +282,7 @@ export function selectKit(style: StyleName): BlockDef {
     version: 1,
     name: 'Select box',
     category: 'forms',
-    guide: `shadcn's Select, ${t.h} px (sm ${t.sm}): the list opens with the chosen item over the trigger, or under it (position popper). It is the island shadcn-select, so it needs the kit in the site's plugins. Items: one a line, "# Words" starts a group, "value = Words" sets the posted value. To post, set name and put the block in a form: the trigger is then a real select.`,
+    guide: `shadcn's Select, ${t.h} px; island shadcn-select (the kit in plugins). Items: a line each; "# Words" a group, "---" a line, "value = Words" the posted value, else made from the words: a-z 0-9 _ . and -, up to 60; empty or repeated: item-<row> (so non-Latin words post item-1); none posts empty. Chosen: value or words. To post: set name, inside a form (a real select: 50 items, words cut at 80). position popper: under the trigger.`,
     looks: looks(style).map(([id, name, s]) => ({ id, name, tree: selectTree(style, s) })),
     settings: [
       field('label', 'Label'),
