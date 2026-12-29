@@ -40,7 +40,9 @@ test('the block has the looks default and image', () => {
 test('an attachment is a rounded-xl bordered card row of 8 px gap and padding, 14 px text over 20, at least 160 px wide and fit to its content; the media is a 40 px muted square, the content grows', () => {
   const root = inserted()
   // the block's root holds the card at its start and takes no place of its own, so any container takes it
-  assert.deepEqual([root.kind, root.name, root.slot, root.style!.base, root.children!.length], ['column', 'Attachment', {}, { gap: 0, align: 'start' }, 1])
+  assert.deepEqual([root.kind, root.name, root.slot, root.style!.base, root.children!.length], ['column', 'Attachment', {}, { gap: 0, align: 'start', minWidth: px(160) }, 1])
+  // a vertical card is 120 px: its column gives up the minimum with it
+  assert.deepEqual([set(root, 'orientation', 'vertical').style!.base!.minWidth, set(set(root, 'orientation', 'vertical'), 'orientation', 'horizontal').style!.base!.minWidth], [px(0), px(160)])
   assert.deepEqual(card(root).style!.base, {
     position: 'relative', wrap: true, width: 'fit', maxWidth: { n: 100, unit: '%' }, minWidth: px(160), gap: 8, align: 'center', size: 14, lineHeight: 20 / 14,
     color: c('card-foreground'), bg: c('card'), radius: 14, border: { width: 1, color: c('border') }, padding: [8, 8, 8, 8], transition: { what: 'colour', ms: 150, ease: 'smooth' },

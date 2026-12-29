@@ -156,7 +156,8 @@ export function attachmentKit(style: StyleName): AttachmentKit {
   })
 
   // the block is the card in a column of its own: the card's `align: start` is a position that a box and a grid refuse on a block's root
-  const placed = (card: Node): Node => ({ id: 'root', kind: 'column', name: 'Attachment', slot: {}, style: { base: { gap: 0, align: 'start' } }, children: [{ ...card, id: 'card', name: 'Card' }] })
+  // the column holds the card's `min-w-40` too, or a row too narrow shrinks it under its card and the cards overlap
+  const placed = (card: Node): Node => ({ id: 'root', kind: 'column', name: 'Attachment', slot: {}, style: { base: { gap: 0, align: 'start', minWidth: px(160) } }, children: [{ ...card, id: 'card', name: 'Card' }] })
   // the writes are said of the card as `$root` (shadcn.attachment-group writes them on its cards): here the card is `card`
   const onCard = (writes: Record<string, unknown>) => Object.fromEntries(Object.entries(writes).map(([path, value]) => [path.replace('$root.', 'card.'), value]))
 
@@ -244,7 +245,7 @@ export function attachmentKit(style: StyleName): AttachmentKit {
     settings: [
       { key: 'state', label: 'State', type: 'select', options: STATES.map((v) => ({ label: v, value: v })), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(STATES.map((st) => [st, onCard(stateWrites(st))]))), default: 'done' }] },
       { key: 'size', label: 'Size', type: 'select', options: SIZE_NAMES.map((value) => ({ label: value, value })), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(SIZE_NAMES.map((k) => [k, onCard(sizeWrites(k))]))), default: 'default' }] },
-      { key: 'orientation', label: 'Orientation', type: 'select', options: [{ label: 'Horizontal', value: 'horizontal' }, { label: 'Vertical', value: 'vertical' }], actions: [{ do: 'choose', options: chooseOf({ horizontal: onCard(orientationWrites('horizontal')), vertical: onCard(orientationWrites('vertical')) }), default: 'horizontal' }] },
+      { key: 'orientation', label: 'Orientation', type: 'select', options: [{ label: 'Horizontal', value: 'horizontal' }, { label: 'Vertical', value: 'vertical' }], actions: [{ do: 'choose', options: chooseOf({ horizontal: { ...onCard(orientationWrites('horizontal')), '$root.style.base.minWidth': px(160) }, vertical: { ...onCard(orientationWrites('vertical')), '$root.style.base.minWidth': px(0) } }), default: 'horizontal' }] },
       { key: 'width', label: 'Width', type: 'select', options: [{ label: 'Fit', value: 'fit' }, { label: 'Fill', value: 'fill' }], actions: [{ do: 'choose', options: chooseOf({ fit: { 'card.style.base.width': 'fit' }, fill: { 'card.style.base.width': 'fill', '$root.style.base.width': 'fill' } }), default: 'fit' }] },
       set('title', 'Title', 'title.props.runs'),
       set('description', 'Description', 'description.props.runs'),

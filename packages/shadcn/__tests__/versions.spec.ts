@@ -48,7 +48,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.alert': [2, '7cb2a1915920'],
   'shadcn.alert-dialog': [4, '8d187dd35ac5'],
   'shadcn.aspect-ratio': [1, '123c1c74a435'],
-  'shadcn.attachment': [7, '3a52fc6f23c7'],
+  'shadcn.attachment': [7, 'ee05860b4e77'],
   'shadcn.attachment-group': [4, 'b433ef261d77'],
   'shadcn.avatar': [2, 'ab1c5e50e978'],
   'shadcn.avatar-group': [1, '2a6600376266'],
