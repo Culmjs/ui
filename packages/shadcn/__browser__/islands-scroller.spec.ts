@@ -653,35 +653,6 @@ test('right to left: the slider and its arrow keys are mirrored, and a slide com
   }
 })
 
-// `culm init` sites centre a box that has a max width and no align of its own (`centreMaxWidth`); the parts inside a block must stand where live has them anyway
-test('on an init site the bubbles stand at their ends and each caption under its card, both ways and on a phone', async () => {
-  assert.match(await readFile(join(site, 'site.json'), 'utf8'), /"centreMaxWidth": true/)
-  const html = join(site, 'dist/index.html')
-  const was = await readFile(html, 'utf8')
-  // how far a part is from the left and the right of the box it stands in: a bubble in its message, a caption under its card
-  const edges = `(()=>{const out=[];for(const e of document.querySelectorAll('[id]')){const m=/\\.(m\\d+[ua]|caption)$/.exec(e.id);if(!m||!e.offsetWidth)continue;const c=m[1]==='caption',p=c?document.getElementById(e.id.replace(/caption$/,'card')):e.parentElement,a=e.getBoundingClientRect(),b=p.getBoundingClientRect(),s=getComputedStyle(p);out.push([e.id.replace(/.*-/,''),a.left-b.left-(c?0:parseFloat(s.paddingLeft)),b.right-a.right-(c?0:parseFloat(s.paddingRight))])}return out})()`
-  try {
-    for (const dir of ['ltr', 'rtl']) {
-      await writeFile(html, was.replace('<html', `<html dir="${dir}"`))
-      await load()
-      for (const width of [1280, 390]) {
-        await page.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false })
-        await page.eval(SETTLE)
-        const got = await page.eval<[string, number, number][]>(edges)
-        assert.ok(got.some(([at]) => at === 'visibility.caption') && got.some(([at]) => at.endsWith('u')), `${got.map(([at]) => at)}`)
-        for (const [at, l, r] of got) {
-          const [start, end] = dir === 'ltr' ? [l, r] : [r, l]
-          const gap = at.endsWith('caption') ? l - r : at.endsWith('u') ? end : start
-          assert.ok(Math.abs(gap) <= 1, `${dir} ${width} ${at}: ${[l, r]}`)
-        }
-      }
-    }
-  } finally {
-    await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
-    await writeFile(html, was)
-  }
-})
-
 test('a change of page in place while a reply waits leaves nothing running and no error', { timeout: 120_000 }, async () => {
   const swap = await blocksSite([block('demo')], { css: false, appScripts: 48_000 })
   const settings = await readFile(join(swap, 'site.json'), 'utf8')

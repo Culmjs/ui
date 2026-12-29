@@ -364,17 +364,14 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     // the outline stands beside the card, inside the block's own width
     const rail = s.name === 'Visibility' ? 48 : 0
     const root = col('root', 'Message scroller', { width: px(384 + rail), maxWidth: pct(100) }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, { ...tiny, margin: [16, 0, 0, 0], ...s.captionStyle })] : []), ...notes])
+    // the caption stays under the card, not under the outline beside it
+    if (rail) for (const n of root.children!.filter((n) => n.id === 'caption')) Object.assign(n.style!.base!, { maxWidth: px(384), width: 'fit' })
     // visibility's outline: a bar a turn beside the card, and the turns it opens
     if (s.name === 'Visibility') {
       const open = button('rail', '', 'outline')
       const trigger: Node = { ...open, name: 'Open transcript outline', props: { label: '' }, style: { base: { width: px(36), height: px(36), padding: 0, radius: 6, bg: TRANSPARENT } } as never, children: turns.map((_, i) => ({ id: `bar${i + 1}`, kind: 'shape', name: 'Bar', slot: {}, placement: { mode: 'behind', x: 10, y: 20 - turns.length * 3 + i * 6 }, props: { geometry: { type: 'path', d: 'M0 0h16v2H0z', view: [16, 2] }, fill: c('muted-foreground'), ...(i === 0 ? { label: 'Open transcript outline' } : {}) }, style: { base: { width: px(16), height: px(2), opacity: 0.4 } } }) as Node) }
       // a row mirrors right to left and narrows on a phone
       root.children![0] = row('rows', 'Outline row', { gap: 12, align: 'start' }, [{ ...card, slot: { grow: 1 } } as Node, col('outline', 'Outline', { padding: [262, 0, 0, 0] }, [popup('rail', trigger, turns, 'left', 256)])])
-      // live centres the caption under the card, not under the card and its outline: a row mirrors with the one above, so the outline's width is held on the right side
-      const at = root.children!.findIndex((n) => n.id === 'caption')
-      const caption = root.children![at]!
-      const { margin, ...base } = caption.style!.base!
-      root.children![at] = row('captionrow', 'Caption row', { gap: 12, margin }, [{ ...caption, slot: { grow: 1 }, style: { base } } as Node, col('captiongap', 'Outline width', { width: px(36), minWidth: px(36) }, [])])
     }
     // the island is the block's own column: one more box around it is a level a chat inside a section cannot spare
     return { id: 'root', kind: 'island', name: 'Message scroller', slot: {}, props: { island: s.mode ? 'shadcn-message-replay' : 'shadcn-message-scroller' }, style: { base: { ...root.style!.base, minWidth: px(0) } }, children: root.children }
