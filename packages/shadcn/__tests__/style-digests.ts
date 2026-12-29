@@ -25,7 +25,7 @@ export const DEFINITIONS: Record<StyleName, Record<string, string>> = {
 }
 
 // W1.B: 26 Looks (was 5) and Nova's and Rhea's colours per Look: every plug-in moves, New York's with no block version bump (the blocks and their trees are untouched; a site keeps the Look it stored, so no site changes).
-export const PLUGINS: Record<StyleName, string> = { 'new-york': '1f6d54416570', nova: '7954a31250a5', rhea: 'd72fa89cc4c9' }
+export const PLUGINS: Record<StyleName, string> = { 'new-york': 'eedfb57513e5', nova: 'a785de9fc6c1', rhea: 'd0f489cb757d' }
 
 /** The AI elements (shadcn.ai.*, `COMPOSED`): compositions of converted blocks, so a tree and a definition per style, one version for all three (ai-blocks.spec.ts). Re-record with `node --import tsx __tests__/style-digests.ts`. */
 export const COMPOSED_TREES: Record<StyleName, Record<string, string>> = {
