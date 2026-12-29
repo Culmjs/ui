@@ -91,9 +91,16 @@ test('a block still cannot hide the transcript until its module has placed it', 
   const site = emptySite('Ada', LOOK)
   const made = insertBlock(registry, 'shadcn.message-scroller', 'commands', 's')
   assert.ok(made.ok)
-  Object.assign(made.root.style!.base!, { visibility: 'hidden' })
   site.pages[0].root.children = [made.root]
-  assert.ok(!compilePage(site, 'home', { registry, limits: { css: false } }).ok, 'the gap has closed: hide the transcript until it is placed')
+  const refused = (decl: object) => {
+    const s = structuredClone(site)
+    Object.assign(s.pages[0].root.children![0].style!.base!, decl)
+    return !compilePage(s, 'home', { registry, limits: { css: false } }).ok
+  }
+  assert.ok(!refused({}))
+  assert.ok(refused({ visibility: 'hidden' }), 'the gap has closed: hide the transcript until it is placed')
+  // nor can the tree draw it from the end
+  assert.ok(refused({ direction: 'column-reverse' }), 'the gap has closed: draw the transcript from its end')
 })
 
 // gap message-scroller-no-island-inside: the module's parts need ids, which core writes only inside its island, so the island holds the card and its messages
