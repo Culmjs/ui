@@ -29,7 +29,12 @@ const mount: Mount = (el, s) => {
     view.scrollLeft = -Math.abs(left)
   }
   // in a row, a block that fills its width squeezes its neighbours: none goes under its content's width, as shadcn's `shrink-0` buttons
-  if (s.x) for (const k of (view.firstElementChild?.children ?? []) as HTMLElement[]) if (getComputedStyle(k).minWidth === '0px') k.style.minWidth = 'fit-content'
+  if (s.x) {
+    const kids = [...(view.firstElementChild?.children ?? [])] as HTMLElement[], was = kids.map((k) => k.offsetWidth)
+    for (const k of kids) if (getComputedStyle(k).minWidth === '0px') k.style.minWidth = 'fit-content'
+    // one with no width of its own (a progress, a separator, a code block) then takes all the squeeze: it gets the box's width and keeps it
+    kids.forEach((k, i) => k.offsetWidth < 48 && k.offsetWidth < was[i]! && (k.style.flex = `0 0 ${view.clientWidth - 12}px`))
+  }
   const anims: Animation[] = []
   if (s.edges !== 'keep') {
     const x = !!s.x

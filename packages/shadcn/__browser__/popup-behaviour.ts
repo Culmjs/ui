@@ -21,7 +21,7 @@ export const mounted = (name: string) => (page: string) => {
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 export type Spec = { block: string; look?: string; set?: Record<string, string>; id: string; edit?: (root: Node) => void }
-export type Where = { width?: number; height?: number; align?: 'start' | 'center' | 'end'; top?: number; padding?: number; row?: boolean; html?: (page: string) => string; /** the site's language reads right to left */ rtl?: boolean }
+export type Where = { width?: number; height?: number; align?: 'start' | 'center' | 'end'; top?: number; padding?: number; row?: boolean; html?: (page: string) => string; /** the site's language reads right to left */ rtl?: boolean; /** `centreMaxWidth`, as the site `culm init` makes */ centre?: boolean }
 
 /** A page of the given blocks (each in its own wrapper, ids `b1`, `b2`...) at the given window; `run` gets the open page. */
 export async function withBlocks(style: StyleName, specs: Spec[], where: Where, run: (page: Page) => Promise<void>) {
@@ -30,6 +30,7 @@ export async function withBlocks(style: StyleName, specs: Spec[], where: Where, 
   registry.use(plugin)
   const site = emptySite('Ada', plugin.looks!.find((l) => l.id === 'shadcn-neutral')!)
   if (where.rtl) site.languages = [{ code: 'ar', dir: 'rtl' }]
+  if (where.centre) site.centreMaxWidth = true
   const root = site.pages[0].root
   root.style = { base: { padding: [where.top ?? 120, where.padding ?? 24, 24, where.padding ?? 24], align: where.align ?? 'center', gap: 24, ...(where.row ? { direction: 'row' as const, justify: 'between' as const } : {}) } as never }
   root.children = specs.map((s) => {

@@ -457,3 +457,17 @@ test('scroll-fade rtl: an owner’s block in a Flip box reads right, with and wi
       assert.equal(mirrors % 2, 0, `script ${script}: ${mirrors}`)
     })
 })
+
+// on the site `culm init` makes (centreMaxWidth) a code block has no content width either
+for (const style of STYLES)
+  test(`scroll-fade ${style}: a progress, a separator and a code block in a row stay visible, and the rest keep their width`, { timeout: 180_000 }, async () => {
+    for (const look of ['horizontal', 'rtl'])
+      for (const own of ['progress', 'separator', 'code-block'])
+        await withBlocks(style, [{ block: 'shadcn.scroll-fade', look, id: 'b1', edit: owned(style, ['shadcn.button'], ['shadcn.table'], [`shadcn.${own}`], ['shadcn.button']) }], { width: 900, height: 900, top: 24, centre: true, html: (h) => h.replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '') }, async (page) => {
+          await page.eval(`(() => { ${MODULES['scroll-fade']!.replace(/export\{(\w+) as default\};?$/, 'for (const e of document.querySelectorAll("[data-i=shadcn-scroll-fade]")) $1(e, JSON.parse(e.dataset.iC || "{}"))')} })()`)
+          await frames(page)
+          const all = await sizes(page)
+          assert.ok(all[2]!.w >= 100 && all[2]!.w <= 400, `${look} ${own}: ${all[2]!.w}`)
+          for (const i of [0, 3]) assert.ok(all[i]!.w >= all[i]!.max - 1, `${look} ${own}, button ${i}: ${all[i]!.w} of ${all[i]!.max}`)
+        })
+  })
