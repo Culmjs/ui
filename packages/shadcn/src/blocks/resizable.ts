@@ -109,9 +109,11 @@ export function resizableKit(style: StyleName): BlockDef {
     // written first panel first, and drawn from the right by `order`: what is read out and tabbed through stays in the panels' own order
     return rtl ? { ...picture, children: picture.children!.map((k, i) => ({ ...k, style: { ...k.style, base: { ...k.style?.base, order: -i } as never } })) } : picture
   }
-  // `site` names a node only a row look has, and there is no default (the type asks for one): a column reads neither value and is not offered the setting
+  // both options write the outer handle's island as it is: a row look has that node, so it reads one of them, and a column, where an order changes
+  // nothing, reads neither (hence no default, which the type asks for) and is not offered the setting. A choice clears every path it names first
   const order = Object.fromEntries(['e1', 'bar', 'e2'].map((id, i) => [`${id}.style.base.order`, -i]))
-  const rtlOrder = { mirror: { write: order, remove: [] }, site: { write: { 'bar.name': 'Script' }, remove: Object.keys(order) } }
+  const row = { 'bar.props.island': 'shadcn-resizable' }
+  const rtlOrder = { mirror: { write: { ...order, ...row } }, site: { write: row, remove: Object.keys(order) } }
   const settings: Setting[] = [
     { key: 'min', label: 'Smallest either panel beside the main handle (%)', type: 'select', options: MIN.map((value) => ({ label: value, value })), actions: ['bar', 'h1i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.min` })) },
     { key: 'max', label: 'Largest first panel beside the main handle (%)', type: 'select', options: MAX.map((value) => ({ label: value, value })), actions: ['bar', 'h1i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.max` })) },

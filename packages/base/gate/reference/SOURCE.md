@@ -599,7 +599,8 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | off-screen | shadcn.carousel | nxw | allowed | 32 px past the screen (phone) |
 | overflow | shadcn.carousel | nxw | allowed | 48 px past the carousel |
 | overflow | shadcn.carousel | pvoff | allowed | 48 px past the carousel |
-| overflow | shadcn.resizable | h1g, h2g | allowed | the grip, 12 px on the 1 px handle |
+| overflow | shadcn.resizable | h1g | allowed | the grip, 12 px on the 1 px handle |
+| overflow | shadcn.resizable | h2g | allowed | the grip of the inner handle |
 | overflow | shadcn.sidebar-09 | rail | allowed | 8 px past the sidebar's edge (a 16 px strip centred on it) |
 | overflow | shadcn.sidebar-10 | rail | allowed | 8 px past the sidebar's edge (a 16 px strip centred on it) |
 | overflow | shadcn.sidebar-11 | rail | allowed | 8 px past the sidebar's edge (a 16 px strip centred on it) |

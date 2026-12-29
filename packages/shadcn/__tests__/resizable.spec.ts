@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySetting, createRegistry, insertBlock, isAsInserted, readSettings } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, readSettings, validateSite } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import { makePlugin } from '../src/index.ts'
+import { STYLES } from '../src/styles/index.ts'
+import { LOOK } from './fixture.ts'
 import { chartRtlMeasure } from '../src/blocks/chart-rtl.ts'
 
 const registry = createRegistry()
@@ -52,6 +54,41 @@ test('resizable: the labels and the guide say whose min and max they are', () =>
   assert.match(label('max'), /first panel beside the main handle/)
   assert.match(def.guide!, /min \(either panel beside the main handle\), max \(the first\)/)
   assert.match(def.guide!, /A handle you add has no limits unless its island's settings say min and max/)
+})
+
+// a setting that writes may take a node's own words with it: every look and value, and each set back, must still be a page
+test('resizable: every look and setting value compiles, also set back, in a box in a section, in every style', () => {
+  const fails: string[] = []
+  for (const style of STYLES) {
+    const registry = createRegistry()
+    registry.use(makePlugin(style))
+    const def = registry.block('shadcn.resizable')!
+    for (const look of def.looks) {
+      const r = insertBlock(registry, def.id, look.id, 'x')
+      assert.ok(r.ok)
+      const compiles = (root: Node, what: string) => {
+        const site = emptySite('Ada', LOOK)
+        const hold = (id: string, kind: string, children: Node[]) => ({ id, kind, name: id, slot: {}, children }) as Node
+        site.pages[0]!.root.children = [hold('section', 'column', [hold('box', 'box', [root])])]
+        const problems = validateSite(site, registry)
+        const out = problems.length ? undefined : compilePage(site, 'home', { registry })
+        if (!out?.ok) fails.push(`${style} ${look.id} ${what}: ${JSON.stringify(problems[0] ?? out)}`)
+      }
+      compiles(r.root, 'as inserted')
+      for (const s of def.settings!) {
+        for (const value of s.type === 'select' ? s.options!.map((o) => o.value) : ['Sample']) {
+          let root: Node = r.root
+          for (const v of [value, readSettings(registry, r.root)[s.key], value]) {
+            if (v === undefined) continue
+            const next = applySetting(registry, root, s.key, v as string)
+            assert.ok(next.ok, `${style} ${look.id} ${s.key}=${v}`)
+            compiles((root = next.root), `${s.key}=${v}`)
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(fails, [])
 })
 
 test('gap resizable-edited-allows: a panel with a block of the owner is not as inserted, so the grip loses its allow', () => {
