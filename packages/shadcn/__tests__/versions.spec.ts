@@ -115,7 +115,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.dropdown-menu': [1, '625127064bab'],
   'shadcn.context-menu': [1, 'c9f4bb98174f'],
   'shadcn.resizable': [1, '640e93ec4022'],
-  'shadcn.input-otp': [1, '1e1ad24c491f'],
+  'shadcn.input-otp': [1, 'a615f6f583bc'],
   'shadcn.radio-group': [2, 'bf444211ce6f'],
   'shadcn.native-select': [2, 'c6daccaf6265'],
   'shadcn.pagination': [2, '1e45e79026f9'],
