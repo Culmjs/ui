@@ -147,7 +147,11 @@ test('a panel that was hidden when the module started fades right when it opens;
 test('the ring: on the frame for the box reached by keyboard, not for a press or for a link of the owner’s inside', { timeout: 120_000 }, () =>
   run('scroll-fade', 'demo', async (page) => {
     const ring = () => page.eval<string>(`${VIEWS}[0].parentElement.style.boxShadow`)
-    await page.click(450, 100)
+    const at = await page.eval<number[]>(`(() => { const r = ${VIEWS}[0].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] })()`)
+    await page.click(at[0]!, at[1]!)
+    assert.equal(await ring(), '')
+    // a focus a script gives without the keyboard's mark (Chrome gives a press no focus on a scroller)
+    await page.eval(`(document.activeElement.blur(), ${VIEWS}[0].tabIndex = 0, ${VIEWS}[0].focus({ focusVisible: false }))`)
     assert.equal(await ring(), '')
     // from the page's top, Tab reaches the box itself (Chrome: a scroller with nothing to focus inside)
     await page.eval('document.activeElement.blur(), document.body.tabIndex = -1, document.body.focus()')
