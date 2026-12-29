@@ -355,3 +355,38 @@ test('shadcn.combobox popover and responsive: the button takes the choice; on a 
     await removeSite(site)
   }
 })
+
+test('shadcn.combobox dropdown-menu: the menu’s submenu is the list; the choice goes to the card’s label and closes both', { timeout: 240_000 }, async () => {
+  const site = await blocksSite([{ block: 'shadcn.combobox', id: 'd1', look: 'dropdown-menu' }])
+  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  const server = await serveSite(join(site, 'dist'))
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)),true)` })
+    const until = (expression: string) => retryUntil(async () => assert.ok(await page.eval(expression), expression), Date.now() + 10_000, 50)
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+    await until(`!!document.querySelector('[id$="d1.field"] input')`)
+    const open = (n: string) => `document.querySelector('[id$="d1.${n}"]').matches(':popover-open')`
+    const click = async (n: string) => {
+      const at = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('[id$="d1.${n}"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+      await page.click(at.x, at.y)
+    }
+    const settled = (n: string) => until(`${open(n)} && document.querySelector('[id$="d1.${n}"]').getAnimations().length === 0`)
+    await click('more')
+    await settled('panel')
+    await click('trigger')
+    await settled('list')
+    assert.ok(await page.eval(open('panel')), 'the menu stays open under its submenu')
+    await until(`document.activeElement === document.querySelector('[id$="d1.field"] input')`)
+    await press(page, 'ArrowDown')
+    await press(page, 'ArrowDown')
+    assert.equal(await page.eval(`document.getElementById(document.querySelector('[id$="d1.field"] input').getAttribute('aria-activedescendant')).textContent`), 'enhancement')
+    await press(page, 'Enter')
+    assert.deepEqual(await page.eval(`[document.querySelector('[id$="d1.badge"]').textContent, ${open('list')}, ${open('panel')}, document.querySelector('[id$="d1.trigger"]').textContent.trim()]`), ['enhancement', false, false, 'Apply label'])
+    assert.deepEqual(await page.eval('window.__bad'), [])
+  } finally {
+    await page.close()
+    await server.close()
+    await removeSite(site)
+  }
+})

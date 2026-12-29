@@ -5,6 +5,7 @@ import { inputGroupValues } from '../styles/input-group.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
 import { mirrored } from './command.ts'
+import { menuParts } from './dropdown-menu.ts'
 import { LUCIDE_SVG, toPath } from './lucide.ts'
 import { nativeSelectKit } from './native-select.ts'
 import { anchoredPlace } from './popup.ts'
@@ -24,6 +25,7 @@ const TIMEZONES: Group[] = [
   { heading: 'Asia/Pacific', rows: ['(GMT+9) Tokyo', '(GMT+8) Shanghai', '(GMT+8) Singapore', '(GMT+4) Dubai', '(GMT+11) Sydney', '(GMT+9) Seoul'] },
 ]
 const STATUSES = ['Backlog', 'Todo', 'In Progress', 'Done', 'Canceled']
+const LABELS = ['feature', 'bug', 'enhancement', 'documentation', 'design', 'question', 'maintenance']
 const CATEGORIES = ['التكنولوجيا', 'التصميم', 'الأعمال', 'التسويق', 'التعليم', 'الصحة']
 const COUNTRIES: [string, string][] = [
   ['Argentina', 'South America (ar)'], ['Australia', 'Oceania (au)'], ['Brazil', 'South America (br)'], ['Canada', 'North America (ca)'], ['China', 'Asia (cn)'],
@@ -67,12 +69,61 @@ export function comboboxKit(style: StyleName): BlockDef {
     return { id, kind: 'button', name, slot: {}, props: { label, icon, iconOnly: true, type: 'button', ...props }, style: { ...ghost, base: { ...ghost.base, width: px(24), height: px(24), minWidth: px(24), minHeight: px(24), padding: 0, color: c('muted-foreground'), ...extra } } } as never
   }
 
-  type Options = { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean; rows?: Row[]; groups?: Group[]; hint?: string; icon?: 'globe'; width?: number; chips?: boolean; rtl?: boolean; status?: 'popover' | 'responsive' }
+  type Options = { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean; rows?: Row[]; groups?: Group[]; hint?: string; icon?: 'globe'; width?: number; chips?: boolean; rtl?: boolean; status?: 'popover' | 'responsive' | 'menu' }
+  /** New York's dropdown-menu demo: a card whose ⋯ opens a menu, and the list as that menu's submenu */
+  const inMenu = (list: Node): Node[] => {
+    const at = anchoredPlace('bottom', 'end', 4)
+    const panel = menuParts(style).panel(
+      [{ t: 'label', text: 'Actions' }, { t: 'item', text: 'Assign to...' }, { t: 'item', text: 'Set due date...' }, { t: 'sep' }, { t: 'sub', text: 'Apply label', items: [] }, { t: 'sep' }, { t: 'item', text: 'Delete', shortcut: '⌘⌫' }],
+      at.base, at.open, true, [], { width: 200 },
+    )
+    const all = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(all)]
+    const sub = all(panel).find((n) => n.id === 'sapplylabel')!
+    const opener = all(sub).find((n) => (n.props as { opens?: string } | undefined)?.opens === 'subpanel')!
+    opener.id = 'trigger'
+    Object.assign(opener.props!, { opens: 'list' })
+    // one level less, as the other wrapper below: with the menu's panel the placeholder would be 13 deep in a form (core allows 12)
+    const [search, options] = list.children!
+    list.children = [search.children![0], options]
+    if (style !== 'new-york') {
+      Object.assign(list.style!.base!, { padding: [4, 4, 0, 4] })
+      Object.assign(options.style!.base!, { margin: [0, -4, 0, -4] })
+    }
+    // the submenu's own wrapper is left out: a site puts the block inside a page's own levels (core allows 12)
+    panel.children!.splice(panel.children!.indexOf(sub), 1, sub.children![0], list)
+    const remove = all(panel).find((n) => n.id === 'tdelete')!
+    remove.style!.base = { ...remove.style!.base, color: c('destructive') } as never
+    const ghost = styleOf('ghost')
+    const row = { align: 'center', gap: 8 }
+    const card: Node = {
+      id: 'box',
+      kind: 'row',
+      name: 'Card',
+      slot: {},
+      style: { base: { ...row, justify: 'between', width: 'fill', padding: [12, 16, 12, 16], radius: 6, border: { width: 1, color: c('border') } }, phone: { direction: 'row' } } as never,
+      children: [
+        {
+          id: 'words',
+          kind: 'row',
+          name: 'Words',
+          slot: {},
+          style: { base: row, phone: { direction: 'row' } },
+          children: [
+            { id: 'chip', kind: 'box', name: 'Label', slot: {}, style: { base: { padding: [4, 8, 4, 8], radius: 8, bg: c('primary'), color: c('primary-foreground') } }, children: [text('badge', 'Label', LABELS[0], { size: 12, lineHeight: 16 / 12 })] },
+            text('task', 'Task', 'Create a new project', { weight: 500, color: c('muted-foreground') }),
+          ],
+        } as never,
+        { id: 'more', kind: 'button', name: 'More', slot: {}, props: { label: '⋯', command: 'toggle-popover', opens: 'panel', type: 'button' }, style: { ...ghost, base: { ...ghost.base, width: px(36), minHeight: px(32) } } } as never,
+      ],
+    }
+    return [card, panel]
+  }
+
   /** `popup`: a button, and the search in the list; else the control is typed in itself */
   const tree = (popup: boolean, o: Options = {}): Node => {
     // the popup preview lists countries under the button's own words, chosen from the start
     const preset = popup && !o.status
-    const at = o.status === 'popover' ? beside : under
+    const at = o.status === 'popover' || o.status === 'menu' ? beside : under
     const data: Row[] = o.rows ?? (preset ? ['Select country', ...COUNTRIES.map(([name]) => name)] : FRAMEWORKS)
     const hint = o.hint ?? 'Select a framework'
     const width = o.width ?? (popup ? v.width : v.typed)
@@ -110,11 +161,11 @@ export function comboboxKit(style: StyleName): BlockDef {
         small('trigger', 'Trigger', hint, 'chevron-down', { margin: [0, 4, 0, 0], ...(o.clear || o.chips ? { hidden: true } : {}) }, { command: 'toggle-popover', opens: 'list', ...(o.disabled ? { disabled: true } : {}) }),
       ],
     }
-    if (o.status) Object.assign(button, { props: { label: '+ Set status', command: 'toggle-popover', opens: 'list', type: 'button' }, style: { ...outline, base: { ...outline.base, width: px(150), justify: 'start', minHeight: px(v.h) } } })
+    if (o.status && o.status !== 'menu') Object.assign(button, { props: { label: '+ Set status', command: 'toggle-popover', opens: 'list', type: 'button' }, style: { ...outline, base: { ...outline.base, width: px(150), justify: 'start', minHeight: px(v.h) } } })
     const box: Node = o.status === 'popover' ? { id: 'box', kind: 'row', name: 'Control', slot: {}, style: { base: { align: 'center', gap: 16 }, phone: { direction: 'row' } }, children: [text('status', 'Label', 'Status', { color: c('muted-foreground') }), button] } as never : popup ? { id: 'box', kind: 'box', name: 'Control', slot: {}, style: { base: { width: 'fill', maxWidth: px(width) } }, children: [button] } : typed
 
     const boxed = style !== 'new-york'
-    const inner: Node = { id: 'field', kind: 'box', name: 'Search field', slot: {}, style: { base: { position: 'relative', width: 'fill', height: px(boxed ? v.h - 2 : 35), ...(boxed ? { padding: [0, 0, 0, 10] } : {}) } }, children: [text('ph', 'Placeholder', o.status ? (o.status === 'popover' ? 'Change status...' : 'Filter status...') : boxed ? 'Search' : 'Search framework...', { lineHeight: (boxed ? v.h - 2 : 35) / 14, color: c('muted-foreground'), nowrap: true })] }
+    const inner: Node = { id: 'field', kind: 'box', name: 'Search field', slot: {}, style: { base: { position: 'relative', width: 'fill', height: px(boxed ? v.h - 2 : 35), ...(boxed ? { padding: [0, 0, 0, 10] } : {}) } }, children: [text('ph', 'Placeholder', o.status ? (o.status === 'popover' ? 'Change status...' : o.status === 'menu' ? 'Filter label...' : 'Filter status...') : boxed ? 'Search' : 'Search framework...', { lineHeight: (boxed ? v.h - 2 : 35) / 14, color: c('muted-foreground'), nowrap: true })] }
     // the same nodes in every style: the boxed field of Nova and Rhea has its magnifier hidden
     const glass = { id: 'glass', kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG.search), view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), ...(boxed ? { hidden: true } : {}) } } } as never
     const sbox: Node = { id: 'sbox', kind: 'row', name: 'Search', slot: {}, style: boxed ? group({}) : ({ base: { align: 'center', gap: 8, padding: [0, 12, 0, 12], borderBottom: { width: 1, color: c('border') } }, phone: { direction: 'row' } } as never), children: [glass, inner] }
@@ -153,7 +204,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       name: 'Options',
       slot: {},
       style: { base: { padding: 4, gap: 0, maxHeight: px(252), overflow: 'scroll-y' } },
-      children: [text('empty', 'Empty', o.rtl ? 'لا توجد نتائج' : o.status ? 'No results found.' : 'No items found.', { textAlign: 'center', padding: [8, 0, 8, 0], color: c('muted-foreground'), hidden: true }), ...rows],
+      children: [text('empty', 'Empty', o.rtl ? 'لا توجد نتائج' : o.status ? (o.status === 'menu' ? 'No label found.' : 'No results found.') : 'No items found.', { textAlign: 'center', padding: [8, 0, 8, 0], color: c('muted-foreground'), hidden: true }), ...rows],
     }
     const list: Node = {
       id: 'list',
@@ -183,6 +234,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       parts.unshift({ id: 'native', kind: 'column', name: 'Field', slot: {}, children: [field] })
     }
     if (o.rtl) parts.splice(0, parts.length, ...parts.map(mirrored))
+    if (o.status === 'menu') parts.splice(0, parts.length, ...inMenu(list))
     const island = { id: 'combo', kind: 'island', name: 'Script', slot: {}, props: { island: 'shadcn-combobox', ...(Object.keys(settings).length ? { settings } : {}) }, style: { base: { width: 'fill' } }, children: parts }
     return { id: 'root', kind: 'column', name: 'Combobox', slot: {}, state: [{ name: 'cbx', values: ['off', 'on'], initial: 'off' }], style: { base: { width: 'fill' } }, children: [island] } as never
   }
@@ -194,7 +246,7 @@ export function comboboxKit(style: StyleName): BlockDef {
     name: 'Combobox',
     category: 'navigation',
     guide:
-      'A choice from a list, typed to filter. Looks: default, popup (search inside), groups, custom-items, multiple, input-group, rtl, popover, responsive (a sheet on a narrow screen), clear, auto-highlight, disabled, invalid, form (in a shadcn.form, posts). The choices are the item rows; in form the field value holds the same words in its options and takes required. Site only; uses the kit’s script, without it form is a plain select and the others choose nothing.',
+      'A choice from a list, typed to filter. Looks: default, popup (search inside), groups, custom-items, multiple, input-group, rtl, popover, responsive (a sheet on a narrow screen), dropdown-menu, clear, auto-highlight, disabled, invalid, form (in a shadcn.form, posts). The choices are the item rows; in form the field value holds the same words in its options and takes required. Site only; uses the kit’s script, without it form is a plain select and the others choose nothing.',
     looks: [
       look('default', 'Default', tree(false)),
       look('popup', 'Popup', tree(true)),
@@ -204,6 +256,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       look('rtl', 'Right to left', tree(false, { chips: true, rtl: true, rows: CATEGORIES, width: 320, hint: 'أضف فئات' })),
       look('popover', 'Popover', tree(true, { status: 'popover', rows: STATUSES })),
       look('responsive', 'Responsive', tree(true, { status: 'responsive', rows: STATUSES })),
+      look('dropdown-menu', 'Dropdown menu', tree(true, { status: 'menu', rows: LABELS, width: 200 })),
       look('input-group', 'Input group', tree(false, { groups: TIMEZONES, hint: 'Select a timezone', icon: 'globe', width: 236 })),
       look('clear', 'Clear', tree(false, { clear: true })),
       look('auto-highlight', 'Auto highlight', tree(false, { auto: true })),

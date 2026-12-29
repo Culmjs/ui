@@ -20,6 +20,9 @@ const mount: Mount = (el, settings) => {
   // the words of the button (its icon stays); the typed control's chevron holds them for a screen reader
   const words = [...trigger.querySelectorAll('span'), trigger].flatMap((e) => [...e.childNodes]).find((n) => n.nodeType === 3 && n.textContent!.trim())!
   const placeholder = words.textContent!
+  // the dropdown-menu demo: the choice is written on the card's label, the opener keeps its words, and a choice closes the menu too
+  const badge = el.querySelector<HTMLElement>('[id$=".badge"]')
+  const menu = badge && list.parentElement!.closest<HTMLElement>('[popover]')
   // rows stand in the list or in its groups (a heading, then rows); a rule holds nothing
   const parts = [...options.children].filter((c) => c !== empty) as HTMLElement[]
   const groups = parts.filter((c) => /\.group\d+$/.test(c.id))
@@ -31,7 +34,7 @@ const mount: Mount = (el, settings) => {
   const chosen = () => (select!.value ? select!.selectedOptions[0].textContent! : '')
   // what the tree shows as chosen, when its words are a row's
   // a popup's button may already say a row's words: that row is the chosen one
-  let value = select ? chosen() : popup ? (items.map(wordsOf).find((w) => w === placeholder) ?? '') : (items.map(wordsOf).find((w) => w === ph.textContent) ?? '')
+  let value = select ? chosen() : popup ? (items.map(wordsOf).find((w) => w === (badge?.textContent ?? placeholder)) ?? '') : (items.map(wordsOf).find((w) => w === ph.textContent) ?? '')
 
   const input = document.createElement('input')
   const attrs = { type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': options.id, 'aria-label': select?.labels?.[0]?.firstChild?.textContent?.trim() || el.querySelector('[id$=".lb"]')?.textContent || (popup ? ph.textContent! : placeholder) }
@@ -51,7 +54,7 @@ const mount: Mount = (el, settings) => {
     Object.assign(box.style, { flexDirection: 'row-reverse', justifyContent: 'flex-start' })
     for (const e of [...chips, field]) e.style.order = '0'
   }
-  if (popup) {
+  if (popup && !badge) {
     trigger.setAttribute('role', 'combobox')
     trigger.setAttribute('aria-label', placeholder)
   }
@@ -99,7 +102,8 @@ const mount: Mount = (el, settings) => {
     }
     for (const c of chips) c.style.display = values.includes(chipWords(c)) ? 'flex' : 'none'
     for (const v of values) box.insertBefore(chips.find((c) => chipWords(c) === v)!, field)
-    if (popup) words.textContent = value || placeholder
+    if (badge) badge.textContent = value
+    else if (popup) words.textContent = value || placeholder
     else if (many) input.value = ''
     else input.value = value
     // the X stands in the chevron's place while something is chosen
@@ -128,6 +132,10 @@ const mount: Mount = (el, settings) => {
       select.dispatchEvent(new Event('change', { bubbles: true }))
     }
     sync()
+  }
+  const close = () => {
+    list.hidePopover()
+    menu?.hidePopover()
   }
   const show = () => {
     if (!open() && !off) list.showPopover({ source: popup ? trigger : box } as never)
@@ -158,7 +166,7 @@ const mount: Mount = (el, settings) => {
     filter(popup || input.value !== value ? input.value : '')
   })
   if (!popup) input.addEventListener('click', show)
-  else
+  else if (!badge)
     trigger.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
       e.preventDefault()
@@ -177,7 +185,7 @@ const mount: Mount = (el, settings) => {
       const item = active.get()
       if (item) {
         choose(wordsOf(item))
-        if (!many) list.hidePopover()
+        if (!many) close()
       }
     } else if (e.key === 'Tab' && open()) list.hidePopover()
     else if (e.key === 'Backspace' && many && !input.value && values.length) drop(values[values.length - 1])
@@ -192,7 +200,7 @@ const mount: Mount = (el, settings) => {
     const item = items.find((i) => i.contains(e.target as Node))
     if (!item) return
     choose(wordsOf(item))
-    if (!many) list.hidePopover()
+    if (!many) close()
   })
   for (const c of chips)
     c.querySelector('button')!.addEventListener('click', () => {
