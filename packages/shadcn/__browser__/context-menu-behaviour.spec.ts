@@ -9,8 +9,9 @@ import { SETTLE } from './settle.ts'
 // shadcn.context-menu with its module, in every style, with a real mouse and keyboard.
 const panel = '[id$="b1.panel"]'
 const area = '[data-s-side]'
+// the right-to-left look is over the default css limit (its guide says so)
 const mounted = (style: (typeof STYLES)[number], look: string, run: (page: Page) => Promise<void>, set: Record<string, string> = {}, width = 900) =>
-  withMounted(style, area, '[data-s-side][tabindex]', [{ block: 'shadcn.context-menu', look, set, id: 'b1' }], { width }, run)
+  withMounted(style, area, '[data-s-side][tabindex]', [{ block: 'shadcn.context-menu', look, set, id: 'b1' }], { width, ...(look === 'rtl' ? { css: 17_000 } : {}) }, run)
 const right = async (page: Page, x: number, y: number) => {
   for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1 })
 }
@@ -115,4 +116,29 @@ for (const style of STYLES) {
       assert.match(holder, /dark/)
     })
   })
+  test(`${style}: the right-to-left look opens to the left of the pointer, its submenu further left, in Arabic`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'rtl', async (page) => {
+      const a = await rect(page, area)
+      const [x, y] = [a.r - 10, a.y + 30]
+      const p = await open(page, x, y)
+      assert.ok(Math.abs(p.r - x) <= 1, `menu ends at ${p.r} for a pointer at ${x}`)
+      const t = await rect(page, '[id$="b1.panel"] [command="toggle-popover"]')
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: t.x + t.w / 2, y: t.y + t.h / 2 })
+      await until(() => isOpen(page, '[id$="b1.subnav"]'), 'hover opens the first submenu')
+      await wait(300)
+      const sub = await rect(page, '[id$="b1.subnav"]')
+      assert.ok(Math.abs(sub.r - p.x) <= 8, `submenu ${sub.x}..${sub.r} beside menu at ${p.x}`)
+      assert.match(await page.eval(`document.querySelector('[id$="b1.panel"]').textContent`), /التنقل/)
+    })
+  })
+
+  test(`${style}: on a right-to-left site the default look's menu opens to the left of the pointer`, { timeout: 120_000 }, async () => {
+    await withMounted(style, area, '[data-s-side][tabindex]', [{ block: 'shadcn.context-menu', look: 'basic', id: 'b1' }], { width: 900, dir: 'rtl' }, async (page) => {
+      const a = await rect(page, area)
+      const [x, y] = [a.x + a.w / 2, a.y + a.h / 2]
+      const p = await open(page, x, y)
+      assert.ok(Math.abs(p.r - x) <= 1, `menu ends at ${p.r} for a pointer at ${x}`)
+    })
+  })
+
 }

@@ -34,7 +34,46 @@ const MENUS: Record<string, { name: string; width?: number; rows: MenuRow[] }> =
   icons: { name: 'Icons', rows: [item('Copy', { icon: 'copy' }), item('Cut', { icon: 'scissors' }), item('Paste', { icon: 'clipboard-paste' }), sep, item('Delete', { icon: 'trash', destructive: true })] },
   checkboxes: { name: 'Checkboxes', width: 200, rows: [check('Show Bookmarks Bar', true), check('Show Full URLs'), check('Show Developer Tools', true)] },
   radio: { name: 'Radio', rows: [label('People'), radio('who', 'Pedro Duarte', true), radio('who', 'Colm Tuite'), sep, label('Theme'), radio('tone', 'Light', true), radio('tone', 'Dark'), radio('tone', 'System')] },
+  // shadcn's context-menu-rtl example; its words are English here (they key the items' ids) and Arabic by `mirrored`
+  rtl: {
+    name: 'Right to left',
+    width: 192,
+    rows: [
+      { t: 'sub', text: 'Navigation', width: 176, id: 'subnav', items: [item('Back', { icon: 'arrow-left', shortcut: '⌘[' }), item('Forward', { icon: 'arrow-right', shortcut: '⌘]', disabled: true }), item('Reload', { icon: 'rotate-cw', shortcut: '⌘R' })] },
+      { t: 'sub', text: 'More Tools', width: 176, items: [item('Save Page...'), item('Create Shortcut...'), item('Name Window...'), sep, item('Developer Tools'), sep, item('Delete', { destructive: true })] },
+      sep, check('Show Bookmarks', true), check('Show Full URLs'), sep, label('People'), radio('who', 'Pedro Duarte', true), radio('who', 'Colm Tuite'),
+    ],
+  },
   destructive: { name: 'Destructive', rows: [item('Edit', { icon: 'pencil' }), item('Share', { icon: 'share' }), sep, item('Delete', { icon: 'trash', destructive: true })] },
+}
+
+const ARABIC: Record<string, string> = { 'Right click here': 'انقر بزر الماوس الأيمن هنا', Actions: 'إجراءات', Navigation: 'التنقل', Back: 'رجوع', Forward: 'تقدم', Reload: 'إعادة تحميل', 'More Tools': 'المزيد من الأدوات', 'Save Page...': 'حفظ الصفحة...', 'Create Shortcut...': 'إنشاء اختصار...', 'Name Window...': 'تسمية النافذة...', 'Developer Tools': 'أدوات المطور', Delete: 'حذف', 'Show Bookmarks': 'إظهار الإشارات المرجعية', 'Show Full URLs': 'إظهار عناوين URL الكاملة', People: 'الأشخاص' }
+const swapped = (v: unknown) => (Array.isArray(v) && v.length === 4 ? [v[0], v[3], v[2], v[1]] : v)
+/** One declaration with its sides turned, as core turns every one on a right-to-left page. */
+const turned = (d: any) => {
+  if (!d) return d
+  const o = { ...d }
+  if (o.padding) o.padding = swapped(o.padding)
+  if (o.margin) o.margin = swapped(o.margin)
+  if (o.inset) {
+    const { left, right, ...rest } = o.inset
+    o.inset = { ...rest, ...(left ? { right: left } : {}), ...(right ? { left: right } : {}) }
+  }
+  for (const key of ['textAlign', 'justify', 'align']) if (o[key] === 'start' || o[key] === 'end') o[key] = o[key] === 'start' ? 'end' : 'start'
+  if (o.anchor) o.anchor = { ...o.anchor, side: o.anchor.side === 'end' ? 'start' : o.anchor.side === 'start' ? 'end' : o.anchor.side }
+  if (typeof o.origin === 'string') o.origin = o.origin.replace(/left|right/, (x: string) => (x === 'left' ? 'right' : 'left'))
+  if (o.move) o.move = { ...o.move, x: { ...o.move.x, n: -o.move.x.n || 0 } }
+  return o
+}
+/** A right-to-left block on a left-to-right page. On a right-to-left site core turns the default look itself, and this one would turn twice (gap context-menu-rtl-twice). */
+const mirrored = (n: Node): Node => {
+  const props = { ...(n.props as Record<string, any>) }
+  if (props.runs) Object.assign(props, { runs: props.runs.map((r: { text: string }) => ({ ...r, text: ARABIC[r.text] ?? r.text })), ...(n.name === 'Shortcut' ? {} : { dir: 'rtl' }) })
+  // a button has no direction of its own: the embedding marks keep its Arabic words and ellipsis in order
+  if (ARABIC[props.label]) props.label = `\u202b${ARABIC[props.label]}\u202c`
+  if (props.name === 'chevron-right') props.name = 'chevron-left'
+  const style = n.style && Object.fromEntries(Object.entries(n.style as Record<string, any>).map(([k, v]) => [k, k === 'when' ? v.map((w: any) => ({ ...w, decl: turned(w.decl) })) : turned(v)]))
+  return { ...n, props, ...(style ? { style: style as never } : {}), ...(n.children ? { children: n.children.map(mirrored) } : {}) }
 }
 
 const px = (n: number) => ({ n, unit: 'px' as const })
@@ -42,6 +81,17 @@ const px = (n: number) => ({ n, unit: 'px' as const })
 const typed = (node: Node): Node => {
   if (node.kind === 'button') node.props = { ...node.props, type: 'button' }
   node.children?.forEach(typed)
+  return node
+}
+/** shadcn keeps an open submenu's chevron over the trigger's fill; the fill is the button's, one layer above. */
+const raised = (node: Node): Node => {
+  const [chevron, button] = node.children ?? []
+  if (String((chevron?.props as { name?: string } | undefined)?.name).startsWith('chevron') && button?.kind === 'button') {
+    // drawn after the button and the button without its own layer: a z-index on the chevron would smooth it otherwise
+    delete button.style!.base!.z
+    node.children = [button, chevron]
+  }
+  node.children?.forEach(raised)
   return node
 }
 /** The side the menu opens on from the pointer; `data-s-side` on the area is what the island reads (right mirrors in right-to-left). */
@@ -63,7 +113,7 @@ export function contextMenuKit(style: StyleName): BlockDef {
     // and `overflow`: the browser's popover scrolls (`auto`), which an anchored panel does not, and which greys the check marks' edges
     const { anchor: _, ...rest } = at.base as Record<string, unknown>
     const base = { ...rest, overflow: 'visible' } as typeof at.base
-    return {
+    const out: Node = {
       id: 'root',
       kind: 'column',
       name: 'Context menu',
@@ -71,7 +121,7 @@ export function contextMenuKit(style: StyleName): BlockDef {
       style: { base: { width: px(style === 'new-york' ? 300 : 320), maxWidth: { n: 100, unit: '%' } } },
       // the module holds only the menu: the area is the owner's, and no island stands inside another
       children: [
-        scripted('context-menu', [typed(menu.panel(rows, base, at.open, true, states, { width: width ?? 144 }))], { position: 'absolute' }),
+        scripted('context-menu', [raised(typed(menu.panel(rows, base, at.open, true, states, { width: width ?? 144 })))], { position: 'absolute' }),
         {
           id: 'area',
           kind: 'column',
@@ -86,6 +136,11 @@ export function contextMenuKit(style: StyleName): BlockDef {
         },
       ],
     }
+    if (look !== 'rtl') return out
+    const flipped = mirrored(out)
+    const area = flipped.children!.find((c) => c.id === 'area')!
+    area.state![0].initial = 'left'
+    return flipped
   }
   const settings: Setting[] = [
     { key: 'label', label: 'Trigger text', type: 'text', actions: [{ do: 'set', path: 'hint.props.runs.0.text' }] },
@@ -97,7 +152,7 @@ export function contextMenuKit(style: StyleName): BlockDef {
     name: 'Context menu',
     category: 'containers',
     guide:
-      "An area that opens a menu at the pointer on right-click (also Shift+F10, the menu key and a long press on touch), with shadcn.dropdown-menu's items: shortcuts, a submenu, check and radio items, icons, a destructive item. Looks: default, basic, sides, submenu, shortcuts, groups, icons, checkboxes, radio, destructive. Settings: label (the area's words), side (where the menu opens from the pointer). Without script a keyboard reaches an Actions button that opens the same menu. Site only.",
+      "A menu at the pointer: right-click, Shift+F10, the menu key or a long press. Looks: default, basic, sides, submenu, shortcuts, groups, icons, checkboxes, radio, destructive, rtl (Arabic, left-to-right pages; needs culm.json \"limits\": {\"css\": 17000}). Settings: label, side. Put your own blocks in the area. Without script an Actions button (keyboard) opens the menu. Site only.",
     looks: Object.entries(MENUS).map(([id, m]) => ({ id, name: m.name, tree: tree(id) })),
     settings,
   }

@@ -42,6 +42,8 @@ export function capsules(polys: [number, number][][], w: number): string {
   return d
 }
 export const LUCIDE = {
+  'arrow-left': { svg: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>', d: 'M12 19l-7-7 7-7M19 12H5' },
+  'arrow-right': { svg: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', d: 'M5 12h14M12 5l7 7-7 7' },
   bold: { svg: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>', d: 'M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8' },
   italic: { svg: '<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>', d: [stadium(19, 4, 10, 4), stadium(14, 20, 5, 20), stadium(15, 4, 9, 20)].join(''), filled: true },
   underline: { svg: '<path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/>', d: `M5 4V10A7 7 0 0 0 19 10V4A1 1 0 0 0 17 4V10A5 5 0 0 1 7 10V4A1 1 0 0 0 5 4Z${stadium(4, 20, 20, 20)}`, filled: true },

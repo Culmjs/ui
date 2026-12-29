@@ -14,15 +14,16 @@ import { kitSite } from './fixture.ts'
 /** css bytes, elements, script bytes (the module and core's island script). */
 const EXPECTED: Record<string, Record<string, number[]>> = {
   'new-york': {
-    'context-menu/default': [15085, 78, 5076],
+    'context-menu/default': [15075, 78, 5076],
     'context-menu/basic': [10720, 37, 5076],
     'context-menu/sides': [10477, 37, 5076],
-    'context-menu/submenu': [13419, 56, 5076],
+    'context-menu/submenu': [13409, 56, 5076],
     'context-menu/shortcuts': [11147, 47, 5076],
     'context-menu/groups': [11553, 63, 5076],
     'context-menu/icons': [11394, 48, 5076],
     'context-menu/checkboxes': [11525, 46, 5076],
     'context-menu/radio': [11508, 49, 5076],
+    'context-menu/rtl': [15745, 91, 5076],
     'context-menu/destructive': [11394, 44, 5076],
     'resizable/default': [9997, 43, 4802],
     'resizable/handle': [9283, 35, 4802],
@@ -38,15 +39,16 @@ const EXPECTED: Record<string, Record<string, number[]>> = {
     'input-otp/alphanumeric': [13711, 60, 5263],
   },
   'nova': {
-    'context-menu/default': [15484, 82, 5076],
+    'context-menu/default': [15474, 82, 5076],
     'context-menu/basic': [10862, 37, 5076],
     'context-menu/sides': [10619, 37, 5076],
-    'context-menu/submenu': [13632, 56, 5076],
+    'context-menu/submenu': [13622, 56, 5076],
     'context-menu/shortcuts': [11289, 47, 5076],
     'context-menu/groups': [11736, 63, 5076],
     'context-menu/icons': [11422, 48, 5076],
     'context-menu/checkboxes': [11670, 46, 5076],
     'context-menu/radio': [12561, 59, 5076],
+    'context-menu/rtl': [16362, 95, 5076],
     'context-menu/destructive': [11422, 44, 5076],
     'resizable/default': [9894, 43, 4802],
     'resizable/handle': [9264, 35, 4802],
@@ -62,15 +64,16 @@ const EXPECTED: Record<string, Record<string, number[]>> = {
     'input-otp/alphanumeric': [13484, 60, 5263],
   },
   'rhea': {
-    'context-menu/default': [15862, 82, 5076],
+    'context-menu/default': [15852, 82, 5076],
     'context-menu/basic': [11213, 37, 5076],
     'context-menu/sides': [10969, 37, 5076],
-    'context-menu/submenu': [14008, 56, 5076],
+    'context-menu/submenu': [13998, 56, 5076],
     'context-menu/shortcuts': [11676, 47, 5076],
     'context-menu/groups': [12123, 63, 5076],
     'context-menu/icons': [11809, 48, 5076],
     'context-menu/checkboxes': [12020, 46, 5076],
     'context-menu/radio': [12947, 59, 5076],
+    'context-menu/rtl': [16809, 95, 5076],
     'context-menu/destructive': [11809, 44, 5076],
     'resizable/default': [9894, 43, 4802],
     'resizable/handle': [9264, 35, 4802],
@@ -107,11 +110,13 @@ test('context menu, resizable and input OTP: each look alone fits a page; its cs
           walk(inserted.root, (n) => void (field ||= n.kind === 'field'))
           const root: Node = field ? { id: 'fm', kind: 'form', name: 'Form', slot: {}, props: { formId: 'f' }, children: [inserted.root] } : inserted.root
           const page = { ...home, root: { ...home.root, children: [root] } }
-          const out = compilePage({ ...doc, pages: [page] }, page.id, { registry })
+          const out = compilePage({ ...doc, pages: [page] }, page.id, { registry, limits: { css: false } })
           assert.ok(out.ok, out.ok ? '' : JSON.stringify(out.problems))
           const stats = out.stats as any
           const css = stats.styleBytes - (stats.styleExempt ?? 0)
           const scripts = ['live', 'nav', 'islands', 'pointer', 'tools', 'frame', 'modules'].reduce((a, k) => a + (stats.scriptBytes[k] || 0), 0)
+          // the right-to-left menu has two submenus, each an anchored layer of its own: its guide and the README say to raise the limit
+          assert.ok(css <= (block.id === 'shadcn.context-menu' && look.id === 'rtl' ? 17_000 : 16_000), `${style} ${block.id}/${look.id}: ${css} B of css`)
           got[style][`${block.id.slice(7)}/${look.id}`] = [css, stats.elements, scripts]
         }
     }

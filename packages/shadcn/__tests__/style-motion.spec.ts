@@ -156,7 +156,7 @@ const GAPS: Record<string, Record<string, string>> = {
   // the menu opens below its trigger (bottom, start) and its submenu to the right: the slides of the other sides are not drawn
   'shadcn.dropdown-menu@nova': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
   'shadcn.dropdown-menu@rhea': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
-  'shadcn.context-menu': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides', 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
+  'shadcn.context-menu': { 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides' },
   'shadcn.menubar': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=right]:slide-in-from-left-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides', 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=inline-end]:slide-in-from-left-2': 'dropdown-menu-sides' },
   'shadcn.dropdown-menu': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides' },
   'shadcn.trace': { 'transition-[height]': 'trace-content-slide' },

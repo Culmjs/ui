@@ -14,7 +14,7 @@ import type { StyleName } from '../src/styles/index.ts'
 import { CULM, kitSite } from '../__tests__/fixture.ts'
 import type { Spec, Where } from './popup-behaviour.ts'
 
-export type Built = Where & { dir?: 'rtl'; scheme?: 'dark' }
+export type Built = Where & { dir?: 'rtl'; css?: number }
 
 /** The site of `specs`, built; `edit` changes a block's nodes before the build. */
 export async function builtSite(style: StyleName, specs: Spec[], where: Built = {}): Promise<{ dir: string; url: string; close: () => Promise<void> }> {
@@ -36,6 +36,14 @@ export async function builtSite(style: StyleName, specs: Spec[], where: Built = 
   const home = JSON.parse(await readFile(join(site, 'pages/home.json'), 'utf8'))
   const top = { id: 'homeroot', kind: 'column', name: 'Page', style: { base: { padding: [where.top ?? 120, where.padding ?? 24, 24, where.padding ?? 24], align: where.align ?? 'center', gap: 24, ...(where.row ? { direction: 'row', justify: 'between' } : {}) } }, children }
   await writeFile(join(site, 'pages/home.json'), JSON.stringify({ ...home, root: top }))
+  if (where.css) {
+    const settings = JSON.parse(await readFile(join(site, 'culm.json'), 'utf8'))
+    await writeFile(join(site, 'culm.json'), JSON.stringify({ ...settings, limits: { css: where.css } }))
+  }
+  if (where.dir) {
+    const settings = JSON.parse((await readFile(join(site, 'site.json'), 'utf8')).replace(/^\s*\/\/.*$/gm, ''))
+    await writeFile(join(site, 'site.json'), JSON.stringify({ ...settings, lang: 'ar', languages: [{ code: 'ar', dir: 'rtl' }] }))
+  }
   try {
     execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
   } catch (e) {

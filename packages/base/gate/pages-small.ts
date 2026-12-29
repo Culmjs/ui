@@ -26,10 +26,15 @@ export const CONTEXT_MENUS: [string, number, Row[]][] = [
   ['checkboxes', 200, [['Show Bookmarks Bar', { check: true }], ['Show Full URLs', { check: false }], ['Show Developer Tools', { check: true }]]],
   ['radio', 144, [['People', { label: true }], ['Pedro Duarte', { radio: true }], ['Colm Tuite', { radio: false }], SEP, ['Theme', { label: true }], ['Light', { radio: true }], ['Dark', { radio: false }], ['System', { radio: false }]]],
   ['destructive', 144, [['Edit', { icon: 'pencil' }], ['Share', { icon: 'share' }], SEP, ['Delete', { icon: 'trash', bad: true }]]],
+  // context-menu-rtl.tsx, drawn with `dir="rtl"` and the logical classes its ui-rtl component has
+  ['rtl', 192, [['التنقل', { sub: true }], ['المزيد من الأدوات', { sub: true }], SEP, ['إظهار الإشارات المرجعية', { check: true }], ['إظهار عناوين URL الكاملة', { check: false }], SEP, ['الأشخاص', { label: true }], ['Pedro Duarte', { radio: true }], ['Colm Tuite', { radio: false }]]],
 ]
+/** The open submenu "More Tools" (w-44 in the rtl preview, 144 in the submenu one): the last cell. */
+export const SUBMENU: Row[] = [['Save Page...', {}], ['Create Shortcut...', {}], ['Name Window...', {}], SEP, ['Developer Tools', {}], SEP, ['Delete', { bad: true }]]
+const logical = (html: string) => html.replace(/(?<![\w-])(-?)(pl|pr|ml|mr|left|right)-(?=[\w\[])/g, (_, neg, k: string) => `${neg}${({ pl: 'ps', pr: 'pe', ml: 'ms', mr: 'me', left: 'start', right: 'end' } as Record<string, string>)[k]}-`)
 
 const contextMenu: Entry = {
-  note: `Children of a flex flex-col items-start gap-4 p-6 column: 1 the trigger area (examples/context-menu-example.tsx's, New York's context-menu-demo.tsx's size); then one open menu per look of shadcn.context-menu, each in a [data-cell] wrapper, in the order ${CONTEXT_MENUS.map((m) => m[0]).join(', ')}. The submenus are closed.`,
+  note: `Children of a flex flex-col items-start gap-4 p-6 column: 1 the trigger area (examples/context-menu-example.tsx's, New York's context-menu-demo.tsx's size); then one open menu per look of shadcn.context-menu, each in a [data-cell] wrapper, in the order ${CONTEXT_MENUS.map((m) => m[0]).join(', ')}. The submenus are closed; the last cell is the open submenu More Tools.`,
   flavour: { 'new-york': 'radix' },
   page: (of, head, style) => {
     const m = of('context-menu')
@@ -50,7 +55,11 @@ const contextMenu: Entry = {
 <main>
   <div class="flex flex-col items-start gap-4 p-6">
     <div data-slot="context-menu-trigger" class="${area}"><span>Right click here</span></div>
-${CONTEXT_MENUS.map(([, width, rows], i) => `    <div data-cell="${i + 1}" style="width:${ny && i === 0 ? 208 : width}px"><div role="menu" data-slot="context-menu-content" data-open data-side="right" class="${slot('content')}">${rows.map((r, n) => row(r, n === rows.findIndex((x) => x !== SEP && !(x as [string, { label?: boolean }])[1].label))).join('')}</div></div>`).join('\n')}
+${CONTEXT_MENUS.map(([look, width, rows], i) => {
+  const cell = `    <div data-cell="${i + 1}" style="width:${ny && i === 0 ? 208 : width}px"${look === 'rtl' ? ' dir="rtl"' : ''}><div role="menu" data-slot="context-menu-content" data-open data-side="right" class="${slot('content')}">${rows.map((r, n) => row(r, n === rows.findIndex((x) => x !== SEP && !(x as [string, { label?: boolean }])[1].label))).join('')}</div></div>`
+  return look === 'rtl' ? logical(cell).replaceAll('lucide-chevron-right', 'lucide-chevron-left').replaceAll('m9 18 6-6-6-6', 'm15 18-6-6 6-6') : cell
+}).join('\n')}
+    <div data-cell="${CONTEXT_MENUS.length + 1}" style="width:144px"><div role="menu" data-slot="context-menu-sub-content" data-open data-side="right" class="${slot('content').replace(' shadow-md', '')} ${slot('sub-content')}">${SUBMENU.map((r) => row(r)).join('')}</div></div>
   </div>
 </main>
 `

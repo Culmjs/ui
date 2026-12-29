@@ -15,7 +15,7 @@ export type Row =
   | { t: 'label'; text: string }
   | { t: 'item'; text: string; shortcut?: string; disabled?: boolean; icon?: IconName; destructive?: boolean }
   | { t: 'sep' }
-  | { t: 'sub'; text: string; items: Row[]; width?: number }
+  | { t: 'sub'; text: string; items: Row[]; width?: number; id?: string }
   | { t: 'check'; text: string; on?: boolean; disabled?: boolean }
   | { t: 'radio'; text: string; on?: boolean; group?: string }
 
@@ -167,9 +167,9 @@ function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
           children: [
             itemRow(id('st', r.text), 'Sub trigger', false, [
               { id: id('c', r.text), kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-right' }, style: { base: { position: 'absolute', inset: { right: px(v.item.px), top: pct(50) }, margin: [-8, 0, 0, 0], size: 16, width: px(16), ...(style === 'new-york' ? { color: c('muted-foreground') } : {}) } } },
-              subTrigger(hit(id('t', r.text), r.text, { command: 'toggle-popover', opens: 'subpanel', openOn: 'hover' }, [0, v.item.px + 24, 0, v.item.px])),
+              subTrigger(hit(id('t', r.text), r.text, { command: 'toggle-popover', opens: r.id ?? 'subpanel', openOn: 'hover' }, [0, v.item.px + 24, 0, v.item.px])),
             ]),
-            panel(r.items, { ...at.base, ...(v.subTop ? { move: { x: at.base.move!.x, y: px(0) } } : {}) }, { ...at.open, ...(v.subTop ? { move: { x: px(0), y: px(v.subTop) } } : {}) }, false, [], { width: r.width }),
+            panel(r.items, { ...at.base, ...(v.subTop ? { move: { x: at.base.move!.x, y: px(0) } } : {}) }, { ...at.open, ...(v.subTop ? { move: { x: px(0), y: px(v.subTop) } } : {}) }, false, [], { width: r.width, id: r.id }),
           ],
         }
       }
