@@ -1,6 +1,9 @@
 // The calendar's arithmetic (src/islands/lib/dates.ts): Gregorian and Persian months from `Intl`, react-day-picker's week numbers and range presses.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, plan, type Node } from '@culmjs/core'
+import { makePlugin } from '../src/index.ts'
+import { STYLES } from '../src/styles/index.ts'
 import { addMonths, dayKind, grid, heads, iso, localeOf, mark, monthStart, parseIso, pick, pickedText, shiftMonths, title, weekNumber, type Cal, type Picked } from '../src/islands/lib/dates.ts'
 import { chartRtlMeasure } from '../src/blocks/chart-rtl.ts'
 import { calendarKit, frameOf } from '../src/blocks/calendar-block.ts'
@@ -49,9 +52,9 @@ test('a locale Intl refuses is no locale', () => {
 })
 
 test('no month and no chosen day: the month is not shown until the module sets the visitor\u2019s', () => {
-  const block = calendarKit('nova').looks.find((l) => l.id === 'default')!.tree
-  assert.equal(block.children!.find((n) => n.kind === 'island')!.children![0].style!.base!.opacity, 0)
-  assert.equal(calendarKit('nova').looks.find((l) => l.id === 'basic')!.tree.children!.find((n) => n.kind === 'island')!.children![0].style!.base!.opacity, undefined)
+  const opacity = (look: string) => calendarKit('nova').looks.find((l) => l.id === look)!.tree.children!.find((n) => n.kind === 'island')!.style!.base!.opacity
+  assert.equal(opacity('default'), 0)
+  assert.equal(opacity('basic'), undefined)
 })
 
 test('a right-to-left page: culm check names a calendar not set for it', () => {
@@ -80,4 +83,53 @@ test('the block draws what its settings say: the limits, its words, either right
   assert.deepEqual([node({}, 'm0prevb').style.base.inset.left?.n, node({ rtl: 'site' }, 'm0nextb').style.base.inset.left?.n], [8, 8])
   assert.equal(node({ rtl: 'site' }, 'm0prev').props.icon, 'chevron-right')
   assert.ok(!of({ rtl: 'site' }).includes('"flip"') && of({ rtl: 'mirror' }).includes('"flip"'))
+})
+
+// core takes 12 levels: the page, a section, a box and the form are 4, so a calendar has 8, the date field's column among them
+test('every look that posts its date builds in a form in a box in a section, in every style', () => {
+  for (const style of STYLES) {
+    const registry = createRegistry()
+    const ui = makePlugin(style)
+    registry.use(ui)
+    for (const look of ui.blocks!.find((b) => b.id === 'shadcn.calendar')!.looks) {
+      for (const months of ['1', '2']) {
+        const inserted = insertBlock(registry, 'shadcn.calendar', look.id, 'cal')
+        assert.ok(inserted.ok)
+        let root = inserted.root
+        for (const [key, value] of [['posts', 'yes'], ['months', months]]) {
+          const set = applySetting(registry, root, key, value)
+          assert.ok(set.ok)
+          root = set.root
+        }
+        const hold = (id: string, kind: Node['kind'], child: Node, props?: Node['props']): Node => ({ id, kind, name: id, slot: {}, style: { base: {} }, ...(props && { props }), children: [child] })
+        const site = emptySite('Ada', ui.looks![0])
+        site.pages[0].root.children = [hold('sec', 'box', hold('bx', 'box', hold('fm', 'form', root, { formId: 'f' })))]
+        const page = compilePage(site, 'home', { registry, limits: { css: false } })
+        assert.ok(page.ok, `${style} ${look.id}, ${months} months: ${page.ok ? '' : page.problems[0].message}`)
+      }
+    }
+  }
+})
+
+test('an owner\u2019s edit of the form field name: core refuses a name with a space, takes startDate, and an empty value clears it', () => {
+  const registry = createRegistry()
+  const ui = makePlugin('new-york')
+  registry.use(ui)
+  const inserted = insertBlock(registry, 'shadcn.calendar', 'default', 'cal')
+  assert.ok(inserted.ok)
+  const posting = applySetting(registry, inserted.root, 'posts', 'yes')
+  assert.ok(posting.ok)
+  const site = emptySite('Ada', ui.looks![0])
+  site.pages[0].root.children = [{ id: 'fm', kind: 'form', name: 'Form', slot: {}, props: { formId: 'f' }, children: [posting.root] }]
+  const named = (doc: typeof site, value: string) => plan(doc, registry, { site: 's', baseRevision: 0, key: value || 'none', ops: [{ op: 'setBlockSetting', tree: { page: 'home' }, id: 'cal', key: 'name', value } as never] })
+  const post = (doc: typeof site) => (doc.pages[0].root.children![0].children![0].children!.find((n) => n.kind === 'field')!.props as { post?: string }).post
+  const refused = named(site, 'My fruit')
+  assert.ok(!refused.ok)
+  assert.match(refused.problems[0].message, /post name is a lower-case letter/)
+  const taken = named(site, 'startDate')
+  assert.ok(taken.ok)
+  assert.equal(post(taken.doc), 'startDate')
+  const cleared = named(taken.doc, '')
+  assert.ok(cleared.ok, cleared.ok ? '' : cleared.problems[0].message)
+  assert.equal(post(cleared.doc), undefined)
 })

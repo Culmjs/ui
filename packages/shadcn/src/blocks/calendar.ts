@@ -1,5 +1,5 @@
 import type { Color, Node } from '@culmjs/core'
-import { c, ringOf } from '../palette.ts'
+import { alpha, c, ringOf } from '../palette.ts'
 import { add, DAY_KINDS, dayKind, type DayKind, grid, heads, iso, label, mark, localeOf, monthName, monthStart, parseIso, parsePicked, addMonths, title, weekNumber, yearName, same, type Cal, type Mode } from '../islands/lib/dates.ts'
 import { calendarValues } from '../styles/calendar.ts'
 import { cardValues } from '../styles/card.ts'
@@ -109,8 +109,8 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
   const on: Btn = { base: { ...chosen, radius: corner }, ...picks }
   const end: Btn = { base: { ...chosen, radius: all }, ...picks }
   // forced colours drop the fill and repaint a clear border: a day in a range's middle keeps a mark there
-  // shadcn's dark hover there is half the soft fill over the page, under the box's full one: 37% black over the box paints the same
-  const mid: Btn = { base: { bg: CLEAR, radius: none }, hover: { bg: CLEAR, color: onSoft }, darkHover: { bg: '#0000005e' } }
+  // shadcn's dark hover there is half the soft fill over the page; the box under it has the full one, so half the page over the box paints the same
+  const mid: Btn = { base: { bg: CLEAR, radius: none }, hover: { bg: CLEAR, color: onSoft }, darkHover: { bg: alpha('background', 0.5) } }
   type Look = { box?: Decl; btn: Btn }
   const looks: Record<DayKind, Look> = {
     plain: { btn: plain },
@@ -229,7 +229,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     return box(`m${i}${dir}b`, name, { position: 'absolute', inset: { top: px(pad.top), ...(left ? { left: px(pad.left) } : { right: px(pad.right) }) } }, [button])
   }
   const navs = [nav('prev', 0), nav('next', count - 1)]
-  const around: Decl = { position: 'relative', width: 'fit', align: 'start', padding: [pad.top, pad.right, pad.top, pad.left] }
+  const around: Decl = { position: 'relative', width: 'fit', padding: [pad.top, pad.right, pad.top, pad.left] }
   /** shadcn's custom days are 40 px on a phone, not 48: every size that is a count of cells shrinks with them */
   const phone = (n: Node): Node => {
     const layer: Decl = {}
@@ -248,20 +248,34 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     const month = monthNodes(0, first, 1)
     return sized({ ...month, id: 'body', style: { base: { ...month.style!.base, ...around } }, children: [...navs, ...month.children!, swatches] })
   }
-  const row: Node = {
+  // on a phone the months are one column, first month on top either way. No column a month: the grid holds the headings and the tables itself (core takes 12 levels)
+  const months = Array.from({ length: count }, (_, i) => monthNodes(i, addMonths(first, i, cal), count))
+  const sheet: Node = {
     id: 'body',
-    kind: 'row',
+    kind: 'grid',
     name: 'Months',
     slot: {},
-    style: { base: { gap: 16, ...around }, phone: { direction: 'column' } },
-    // on a phone the months are a column, first month on top either way
-    children: [...navs, ...way(Array.from({ length: count }, (_, i) => monthNodes(i, addMonths(first, i, cal), count)), flip ? { phone: { order: 0 } } : {}), swatches],
+    props: { cols: count, tabletCols: count, phoneCols: 1 },
+    style: { base: { gap: 16, ...around } },
+    // a table the grid stretched would share the height out to its rows: a month of five weeks beside one of six
+    // the reading order is month by month; `order` puts the headings on the grid's first row and the tables on its second (and, mirrored, the later month first)
+    children: [
+      ...navs,
+      ...months.flatMap((m, i) =>
+        m.children!.map((n, part) => {
+          const order = part * 2 - (flip ? i : 0)
+          const table = n.kind === 'table' && { height: 'fit' as const }
+          return { ...n, style: { ...n.style, base: { ...n.style?.base, ...table, ...(order && { order }) }, ...(order && { phone: { ...n.style?.phone, order: 0 } }) } }
+        }),
+      ),
+      swatches,
+    ],
   }
-  return sized(row)
+  return sized(sheet)
 }
 
 /** Where the calendar sits: its own bordered panel (`rounded-lg border`), a Card around it (`p-0`), or nothing (a popover is the frame). */
-export function calendarFrame(style: StyleName, kind: 'border' | 'card' | 'none', children: Node[]): Node {
+export function calendarFrame(style: StyleName, kind: 'border' | 'card' | 'none', [body, foot]: Node[], space = 0): Node {
   const v = cardValues[style]
   const ring = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
   const sm = { style: 'shadcn-shadow-sm' }
@@ -270,5 +284,28 @@ export function calendarFrame(style: StyleName, kind: 'border' | 'card' | 'none'
   if (kind === 'border') Object.assign(base, { bg: c('background'), border: { width: 1, color: c('border') }, radius: 10, ...(style === 'new-york' && { radius: 8, shadow: [{ style: 'shadcn-shadow-sm' }] }) })
   if (kind === 'card')
     Object.assign(base, { bg: c('card'), color: c('card-foreground'), radius: v.radius, overflow: 'clip', ...(v.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow: [{ style: 'shadcn-shadow-sm' }] } : { shadow: [line(ring.light), ...(v.shadow ? [sm] : [])] }) })
-  return { id: 'root', kind: 'column', name: 'Calendar', slot: {}, style: { base, ...(kind === 'card' && ring.dark && { dark: { shadow: [line(ring.dark), ...(v.shadow ? [sm] : [])] } }) }, children }
+  // the frame becomes the island (calendar-block.ts), and one month's body is the frame itself: core takes 12 levels, and a page, a section, a box and a form are 4
+  const one = body.kind !== 'grid'
+  const { gap: below, ...around } = one ? body.style!.base! : ({} as Decl)
+  Object.assign(base, around)
+  delete base.gap
+  // an island takes no colour: a Card's goes to what it holds
+  const { color } = base
+  delete base.color
+  const inked = (n: Node): Node =>
+    !color || n.style?.base?.hidden || n.style?.base?.color ? n : n.kind === 'grid' ? { ...n, children: n.children!.map(inked) } : { ...n, style: { ...n.style, base: { ...n.style?.base, color } } }
+  if (foot) base.padding = [space, 0, style === 'nova' ? 0 : space, 0]
+  const [, right, , left] = (around.padding ?? [0, 0, 0, 0]) as number[]
+  const own = !one
+    ? [body]
+    : body.children!.map((n): Node => {
+        const d = n.style?.base
+        if (d?.hidden) return n
+        // a month button is placed from the frame's edge, which the padding above a footer's calendar now lies inside
+        if (d?.position === 'absolute') return foot ? { ...n, style: { ...n.style, base: { ...d, inset: { ...d.inset, top: { n: (d.inset!.top as { n: number }).n + space, unit: 'px' } } } } } : n
+        const margin: [number, number, number, number] = [0, foot ? right : 0, n.kind === 'table' ? 0 : (below as number), foot ? left : 0]
+        return margin.some(Boolean) ? { ...n, style: { ...n.style, base: { ...d, margin } } } : n
+      })
+  const after = foot && { ...foot, style: { ...foot.style, base: { ...foot.style!.base, margin: [space, 0, 0, 0] as [number, number, number, number] } } }
+  return { id: 'frame', kind: 'box', name: 'Calendar', slot: {}, style: { base, ...(kind === 'card' && ring.dark && { dark: { shadow: [line(ring.dark), ...(v.shadow ? [sm] : [])] } }) }, children: (after ? [...own, after] : own).map(inked) }
 }

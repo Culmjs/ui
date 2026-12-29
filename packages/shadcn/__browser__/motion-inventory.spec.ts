@@ -37,7 +37,7 @@ const KIT: Record<string, Kit> = {
   'bubble-group': ['shadcn.bubble'],
   'bubble-link': ['shadcn.bubble'],
   button: ['shadcn.button'],
-  calendar: ['shadcn.calendar'],
+  calendar: ['shadcn.calendar', {}], // the first look alone: all looks on one page are past core's 2,000 nodes
   'button-group': ['shadcn.button-group'],
   card: ['shadcn.card'],
   carousel: ['shadcn.carousel'],

@@ -734,7 +734,13 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.calendar | m0w4p2 | allowed | 48 x 12 px, a price over its day (custom days) |
 | overlap | shadcn.calendar | m0w4d3 | allowed | 48 x 12 px, a price over its day (custom days) |
 | overlap | shadcn.calendar | m0w4p3 | allowed | 48 x 12 px, a price over its day (custom days) |
-| overflow | shadcn.calendar | frame | allowed | 4 px past the island (phone, custom days) |
+| overlap | shadcn.calendar | date | allowed, not read | the date field behind the calendar (posts) |
+| overlap | shadcn.calendar | isl | allowed, not read | the date field behind the calendar (posts) |
+| overlap | shadcn.calendar | m0nav | allowed | 32 x 32 px, a month button over the heading |
+| overlap | shadcn.calendar | m0prevb | allowed | 32 x 32 px, a month button over the heading |
+| overlap | shadcn.calendar | m0nextb | allowed | 32 x 32 px, a month button over the heading |
+| overlap | shadcn.calendar | m1nextb | allowed | 32 x 32 px, a month button over the heading |
+| overlap | shadcn.calendar | m1nav | allowed | 32 x 32 px, a month button over the second month's heading (two months) |
 | off-screen | shadcn.carousel | nxw | allowed | 32 px past the screen (phone) |
 | overflow | shadcn.carousel | nxw | allowed | 48 px past the carousel |
 | overflow | shadcn.carousel | pvoff | allowed | 48 px past the carousel |
@@ -2445,8 +2451,7 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **theme-base-colour.** shadcn's create page lets each of the 17 colour themes sit on any of the 7 base colours (`getThemesForBaseColor`, `buildRegistryTheme`, `registry/config.ts`; 119 combinations). The kit has the 17 on neutral only. `menuAccent` bold and `chartColor` are not Looks either. `test.todo` in `__tests__/themes.spec.ts`.
 - **calendar-static.** Without the script the block is the month its settings name: today is not marked, the month cannot change, no day can be chosen, nothing posts. Right to left is drawn mirrored (a flipped table with each cell flipped back, rows ordered by css `order`: the tree keeps reading order), so that nothing turns when the module starts.
 - **calendar-edited-allows.** A calendar whose setting redraws it (any but the form field name) is not "as inserted" to core, so no allow covers it and `culm check` reports its 32 px tap targets and exits 1; the site still builds. As gap chart-edited-allows. Core ask: count what a settings function wrote as inserted.
-- **calendar-phone-cells.** shadcn's custom days are 40 px cells below 768 px and 48 px from there; the kit's are 48 px at every width, 4 px past the column of a 390 px screen. A phone layer a cell would take the look, about 15,700 B alone, over core's 16,000.
-- **calendar-css.** A calendar takes 9,000 to 11,000 bytes of the page's 16,000 (a class of about 450 B for each look a day can take). A second one of the same look adds next to nothing; with a card, a button and an input beside it, one day fits (14,200 to 15,500 B) and a range or custom days does not (17,400 to 19,500 B; `limits.css` 20000). Ten looks (about 33 KB) do not fit on one page.
+- **calendar-css.** A calendar takes 9,000 to 11,000 bytes of the page's 16,000 (a class of about 450 B for each look a day can take). A second one of the same look adds next to nothing; with a card, a button and an input beside it, one day or a range fits (13,400 to 16,000 B) and custom days do not (17,500 to 18,500 B; `limits.css` 20000). Ten looks (about 33 KB) do not fit on one page.
 - **calendar-time-field.** Core has no `time` field, so the time footer draws the words and the script puts a browser time field in their place. Core ask: `time` among a field's inputs.
 - **carousel-drag.** No mouse drag, no touch swipe, no wheel and no arrow keys. A native `overflow: scroll-x` + `snap` strip would give swipe, wheel and keys, but Previous and Next need core's `scrollTo`, which calls `scrollIntoView` with `block: "start"` and moves the page (measured: a page at 600 px goes to 700 px). Core ask: `scrollTo` with `block: "nearest"` (or `scrollBy`), `snap` on y, a scroll-position trigger. Mouse drag stays a gap.
 - **carousel-disabled.** The end button is a faded box, not a `disabled` button: not focusable and not pressable, as shadcn's, but a screen reader does not read it as disabled (core has no `disabled` on a button and a state cannot set a prop).

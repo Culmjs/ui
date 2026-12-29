@@ -137,19 +137,20 @@ export const frameOf = (style: StyleName, s: CalendarSettings): Node => {
   const inner = cellOf(style, s) * (s.weekNumbers ? 8 : 7)
   const width = footer === 'presets' && style !== 'new-york' ? 300 : inner + p * 2
   const picture = calendarPicture(style, { ...pictureOf(style, s), ...(footer && { pad: { top: 0, left: p, right: width - p - inner } }) })
-  if (!footer) return { ...calendarFrame(style, s.frame ?? 'border', [picture]), id: 'frame' }
+  if (!footer) return calendarFrame(style, s.frame ?? 'border', [picture])
   // CardContent's padding is the picture's own: a box around it would nest a form's calendar past core's 12 levels
-  picture.style!.base = { ...picture.style!.base, width: { n: width, unit: 'px' } }
-  const frame = calendarFrame(style, s.frame ?? 'border', [picture, footerOf(style, footer, width, { ...WORDS, ...s })])
-  frame.style!.base = { ...frame.style!.base, padding: [p, 0, style === 'nova' ? 0 : p, 0], gap: p }
-  return { ...frame, id: 'frame' }
+  const card = calendarFrame(style, s.frame ?? 'border', [picture, footerOf(style, footer, width, { ...WORDS, ...s })], p)
+  // the frame stays `fit`, its border outside the footer's width; two months keep their own element, which takes that width too
+  if (s.months === '2') card.children![0].style!.base = { ...card.children![0].style!.base, width: { n: width, unit: 'px' } }
+  return card
 }
 
 // core refuses a hidden field in a form, so where a month shows the field lies behind the calendar (the module hides it); with no month, on top
 function childrenOf(style: StyleName, s: CalendarSettings, date: Node | undefined): Node[] {
   const frame = frameOf(style, s)
   if (!monthOf(s)) frame.style!.base = { ...frame.style!.base, opacity: 0 }
-  const island: Node = { id: 'isl', kind: 'island', name: 'Month', slot: {}, props: { island: 'shadcn-calendar', settings: { ...WORDS, ...s } }, style: { base: { width: 'fit', position: 'relative' } }, children: [frame] }
+  // the frame is the island itself
+  const island: Node = { ...frame, id: 'isl', kind: 'island', name: 'Month', props: { island: 'shadcn-calendar', settings: { ...WORDS, ...s } }, style: { ...frame.style, base: { width: 'fit', position: 'relative', ...frame.style!.base } } }
   if (!date) return [island]
   return monthOf(s) ? [date, island] : [island, date]
 }
@@ -191,7 +192,7 @@ const SETTINGS: Setting[] = [
   field('booked', 'Days that cannot be chosen (dates with commas)'),
   // written in place, so that the block stays as inserted and keeps its `culm check` allows
   { key: 'posts', label: 'Send the date with a form (put the block in one)', type: 'select', options: [{ label: 'No', value: '' }, { label: 'Yes', value: 'yes' }], actions: [{ do: 'choose', options: { '': { parts: [] as string[] }, yes: { parts: ['date'] } }, default: '' }] },
-  { key: 'name', label: 'Form field name', type: 'text', actions: [{ do: 'set', path: 'date.props.post', unsetWhenEmpty: true }] },
+  { key: 'name', label: 'Form field name (letters and digits, such as startDate)', type: 'text', actions: [{ do: 'set', path: 'date.props.post', unsetWhenEmpty: true }] },
   { key: 'required', label: 'A date is required', type: 'switch', actions: [{ do: 'set', path: 'date.props.required', unsetWhenEmpty: true }] },
   { key: 'dateLabel', label: 'Date field label', type: 'text', actions: [{ do: 'set', path: 'date.props.label', unsetWhenEmpty: true }] },
   select('caption', 'Caption', [['label', 'Month and year'], ['dropdown', 'Dropdowns']]),
@@ -245,7 +246,7 @@ export function calendarKit(style: StyleName): BlockDef {
     name: 'Calendar',
     category: 'content',
     guide:
-      'A month to choose one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. Without script it cannot change. A blank month opens on the current one. In a form, posts=yes sends the date (a range as from/to). Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one. About 9–11 KB of css; custom days need limits.css 20000 in culm.json. Its script takes 8,776 of a page’s 12,073 B: another scripted component needs a higher limits.appScripts.',
+      'A month to choose one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. It needs script to change. A blank month opens on the current one. In a form, posts=yes sends the date (a range as from/to); name it like startDate. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one. About 9–11 KB of css; custom days need limits.css 20000 in culm.json. Script: 8,761 of a page’s 12,073 B, so another scripted part needs limits.appScripts.',
     looks: LOOKS.map(([id, name, settings]) => ({ id, name, tree: calendarIsland(style, settings), optional: ['date'] })),
     settings: SETTINGS,
   }

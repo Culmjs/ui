@@ -230,11 +230,10 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
   el.addEventListener('keydown', onKey)
   document.addEventListener('reset', onReset)
   // no month set: the tree draws it unseen, six weeks tall. That height is kept, so nothing below moves when the visitor's month comes
-  const frame = $('frame')
   const blank = !parseIso(s.month) && !chosenDay()
   if (blank) el.style.minHeight = `${el.offsetHeight}px`
   render()
-  if (blank) frame.style.opacity = '1'
+  if (blank) el.style.opacity = '1'
   return () => {
     el.removeEventListener('click', onClick)
     el.removeEventListener('keydown', onKey)

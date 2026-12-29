@@ -23,7 +23,7 @@ registry.use(stub)
 
 function html(o: CalendarPicture): string {
   const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
-  const island: Node = { id: 'isl', kind: 'island', name: 'Calendar', slot: {}, props: { island: 't-cal' }, children: [calendarFrame('nova', 'border', [calendarPicture('nova', o)])] }
+  const island: Node = { id: 'isl', kind: 'island', name: 'Calendar', slot: {}, props: { island: 't-cal' }, children: [calendarFrame('nova', 'border', [calendarPicture('nova', o)])] } // the block's frame is its island; here it stands in one
   site.pages[0].root.children = [island]
   const r = compilePage(site, 'home', { registry })
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
@@ -332,7 +332,7 @@ test('a blank month: nothing is shown and nothing moves until the module sets th
   for (let i = 0; i < 100 && !(await page.eval<boolean>(`location.href.endsWith('/${n}.html') && document.readyState === 'complete'`).catch(() => false)); i++) await new Promise((res) => setTimeout(res, 50))
   const seen = () =>
     page.eval<{ shown: string; field: string; after: number; valid: boolean; title: string; value: string; required: boolean }>(`(() => { const el = document.querySelector('[data-i]'); const input = el.parentElement.querySelector('input[type=date]'); return {
-      shown: getComputedStyle(el.firstElementChild).opacity, field: getComputedStyle(input.closest('label')).opacity, required: input.required, valid: input.form.checkValidity(), value: input.value,
+      shown: getComputedStyle(el).opacity, field: getComputedStyle(input.closest('label')).opacity, required: input.required, valid: input.form.checkValidity(), value: input.value,
       after: Math.round(document.querySelector('[data-i]').closest('form').nextElementSibling.getBoundingClientRect().y), title: el.querySelector('table').getAttribute('aria-label') ?? '' } })()`)
   const before = await seen()
   assert.deepEqual([before.shown, before.field, before.required, before.valid], ['0', '1', true, false])

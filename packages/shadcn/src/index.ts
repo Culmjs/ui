@@ -239,7 +239,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // the date field a form posts lies behind the month on purpose (core refuses a hidden one)
       ...allowParts('overlap', 'shadcn.calendar', 'date', 'isl'),
       // the month buttons lie over the ends of the heading, as shadcn's nav does
-      ...allowParts('overlap', 'shadcn.calendar', 'm0prevb', 'm0nextb', 'm1nextb', 'm0nav'),
+      ...allowParts('overlap', 'shadcn.calendar', 'm0prevb', 'm0nextb', 'm1nextb', 'm0nav', 'm1nav'),
       // no entry for the badge's link (22 px), the marker's link (20 px) and the breadcrumb's links (20 px): shadcn's own sizes, under the 24 px floor (FLOOR.tapSide) an allow cannot lower, so culm check reports them (gap tap-floor)
       // the bubble's link content is 40.75 px tall (text-sm over 22.75, py-2, border 1); the confirm look's button is shadcn's ghost xs, 24 px
       { rule: 'tap-target', block: 'shadcn.bubble', part: 'link' },
