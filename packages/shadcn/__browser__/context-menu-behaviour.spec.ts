@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { STYLES } from '../src/styles/index.ts'
 import { withMounted } from './mounted.ts'
+import { contextMenuKit } from '../src/blocks/context-menu.ts'
 import { activeText, isOpen, pick, press, rect, until, wait } from './popup-behaviour.ts'
 import type { Page } from '@culmjs/ui-base'
 import { SETTLE } from './settle.ts'
@@ -262,4 +263,55 @@ for (const style of STYLES) {
     })
   })
 
+  test(`${style}: the first arrow, End or Home after a right-click lands on a submenu row too`, { timeout: 120_000 }, async () => {
+    for (const [look, key, words] of [['submenu', 'ArrowUp', 'More Tools'], ['submenu', 'End', 'More Tools'], ['rtl', 'ArrowDown', 'التنقل'], ['rtl', 'Home', 'التنقل']] as const) {
+      await mounted(style, look, async (page) => {
+        const a = await rect(page, area)
+        await open(page, a.x + a.w / 2, a.y + 30)
+        // no typeahead in any menu of the kit (core has none): a letter leaves the focus where it is
+        await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'c', code: 'KeyC', text: 'c' })
+        assert.ok(await page.eval(`document.activeElement.matches('[id$="b1.panel"]')`), 'a letter moves nothing')
+        await press(page, key)
+        assert.match(await page.eval<string>(`document.activeElement.textContent`), new RegExp(words), `${look} ${key}`)
+      })
+    }
+  })
+
+  test(`${style}: in the right-to-left look on a left-to-right page ArrowLeft opens a submenu and ArrowRight closes it`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'rtl', async (page) => {
+      await page.eval(`document.body.style.paddingLeft = '300px'`)
+      const a = await rect(page, area)
+      await open(page, a.r - 10, a.y + 30)
+      await press(page, 'ArrowDown')
+      await press(page, 'ArrowLeft')
+      await until(() => isOpen(page, '[id$="b1.subnav"]'), 'ArrowLeft opens the submenu')
+      assert.ok(await page.eval(`document.activeElement.closest('[popover]').matches('[id$="b1.subnav"]')`), 'and goes into it')
+      await press(page, 'ArrowRight')
+      await until(async () => !(await isOpen(page, '[id$="b1.subnav"]')), 'ArrowRight closes it')
+      assert.match(await page.eval<string>(`document.activeElement.textContent`), /التنقل/)
+    })
+  })
+
+  test(`${style}: on a right-to-left site the sides look still opens each menu on the side it names`, { timeout: 120_000 }, async () => {
+    await withMounted(style, area, '[data-s-side][tabindex]', [{ block: 'shadcn.context-menu', look: 'sides', id: 'b1' }], { width: 900, height: 900, dir: 'rtl' }, async (page) => {
+      for (const side of ['right', 'left']) {
+        const a = await rect(page, `[data-s-side="${side}"]`)
+        const [x, y] = [a.x + a.w / 2, a.y + a.h / 2]
+        await right(page, x, y)
+        await until(() => isOpen(page, '[data-i] > [popover]:popover-open'), `${side} opens`)
+        await wait(150)
+        await page.eval(SETTLE)
+        const p = await rect(page, '[data-i] > [popover]:popover-open')
+        assert.ok(Math.abs((side === 'right' ? p.x : p.r) - x) <= 1, `${side}: menu ${p.x}..${p.r} for a pointer at ${x}`)
+        await press(page, 'Escape')
+        await until(() => page.eval(`!document.querySelector('[popover]:popover-open')`), 'Escape closes')
+      }
+    })
+  })
+
+  test(`${style}: every look starts at the same x on the page`, { timeout: 600_000 }, async () => {
+    const xs: Record<string, number> = {}
+    for (const { id: look } of contextMenuKit(style).looks) await mounted(style, look, async (page) => void (xs[look] = (await rect(page, area)).x))
+    assert.equal(new Set(Object.values(xs)).size, 1, JSON.stringify(xs))
+  })
 }

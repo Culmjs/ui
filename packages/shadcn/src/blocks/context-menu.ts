@@ -72,10 +72,13 @@ const mirrored = (n: Node): Node => {
   // a button has no direction of its own: the embedding marks keep its Arabic words and ellipsis in order
   if (ARABIC[props.label]) props.label = `\u202b${ARABIC[props.label]}\u202c`
   if (props.name === 'chevron-right') props.name = 'chevron-left'
+  // the sub trigger's chevron, a shape placed from its button's end
+  if (n.name === 'Chevron' && n.placement) props.geometry = { ...props.geometry, d: 'M14.2929 18.7071L8.2929 12.7071A1 1 0 0 1 8.2929 11.2929L14.2929 5.2929A1 1 0 0 1 15.7071 6.7071L10.4142 12L15.7071 17.2929A1 1 0 0 1 14.2929 18.7071Z' }
+  const placement = n.placement ? { ...n.placement, from: n.placement.from === 'end' ? ('start' as const) : ('end' as const) } : undefined
   const align = (n.slot as { align?: string }).align
   const slot = align === 'start' || align === 'end' ? { ...n.slot, align: align === 'start' ? 'end' : 'start' } : n.slot
   const style = n.style && Object.fromEntries(Object.entries(n.style as Record<string, any>).map(([k, v]) => [k, k === 'when' ? v.map((w: any) => ({ ...w, decl: turned(w.decl) })) : turned(v)]))
-  return { ...n, slot: slot as never, props, ...(style ? { style: style as never } : {}), ...(n.children ? { children: n.children.map(mirrored) } : {}) }
+  return { ...n, slot: slot as never, props, ...(placement ? { placement } : {}), ...(style ? { style: style as never } : {}), ...(n.children ? { children: n.children.map(mirrored) } : {}) }
 }
 
 const px = (n: number) => ({ n, unit: 'px' as const })
@@ -93,12 +96,14 @@ const typed = (node: Node): Node => {
   node.children?.forEach(typed)
   return node
 }
-/** The side the menu opens on from the pointer; `data-s-side` on the area is what the island reads (right mirrors in right-to-left). */
-const SIDE_CHOICES: Side[] = ['right', 'left', 'top', 'bottom']
+/** The side the menu opens on from the pointer; `data-s-side` on the area is what the island reads. */
+// `end` is the side reading goes to (right; left on a right-to-left page); the four others are the screen's
+const SIDE_CHOICES: (Side | 'end')[] = ['end', 'right', 'left', 'top', 'bottom']
 
 export function contextMenuKit(style: StyleName): BlockDef {
   // Base's submenu inherits the context menu's `alignOffset={4}` (its dropdown's is -3); New York's, Radix's, stands level with its row
-  const menu = menuParts(style, style === 'new-york' ? 0 : 4)
+  // and New York's sub trigger stays lit while its submenu is open, Base's does not
+  const menu = menuParts(style, style === 'new-york' ? 0 : 4, style === 'new-york')
   const tree = (look: string): Node => {
     const { rows: plain, width: w } = MENUS[look]
     // New York's demo sets its items, sub trigger and label in line with the check items' words
@@ -131,7 +136,7 @@ export function contextMenuKit(style: StyleName): BlockDef {
           kind: 'column',
           name: 'Area',
           slot: {},
-          state: [{ name: 'side', values: [...SIDE_CHOICES], initial: 'right' }],
+          state: [{ name: 'side', values: [...SIDE_CHOICES], initial: 'end' }],
           style: { base: { position: 'relative', width: 'fill', aspect: style === 'new-york' ? 2 : 1.7778, justify: 'center', align: 'center', size: 14, lineHeight: 20 / 14, border: { width: 1, color: c('border'), style: 'dashed' }, radius: style === 'new-york' ? 8 : 14 } as never },
           children: [
             { id: 'hint', kind: 'text', name: 'Trigger text', slot: {}, props: { level: 'p', runs: [{ text: 'Right click here' }] }, style: { base: { margin: 0 } } },
@@ -155,10 +160,12 @@ export function contextMenuKit(style: StyleName): BlockDef {
       const pair = (id: string, a: Node, b: Node): Node => ({ id, kind: 'row', name: 'Areas', slot: {}, style: { base: { ...narrow(384), gap: 16, wrap: false } as never, phone: { direction: 'row' } }, children: [a, b] })
       return { ...out, style: { base: { ...out.style!.base, gap: 16 } }, children: [pair('top', one('top', 0), one('right', 1)), pair('bottom', one('bottom', 2), one('left', 3))] }
     }
-    const turned = look === 'rtl' ? mirrored(out) : out
+    // the root stays as it is: turning its `align` would put the block at the far edge of the page
+    const turned = look === 'rtl' ? { ...out, children: out.children!.map(mirrored) } : out
     const area = turned.children!.find((c) => c.id === 'area')!
     area.style = { ...area.style, base: { ...area.style!.base, ...narrow(style === 'new-york' ? 300 : 320) } }
-    if (look === 'rtl') area.state![0].initial = 'left'
+    // `data-s-reading`: the island turns the side arrows round, core's follow the page's direction
+    if (look === 'rtl') area.state = [{ name: 'side', values: [...SIDE_CHOICES], initial: 'left' }, { name: 'reading', values: ['rtl', 'ltr'], initial: 'rtl' }]
     return turned
   }
   const settings: Setting[] = [

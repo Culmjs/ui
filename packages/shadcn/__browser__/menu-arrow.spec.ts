@@ -9,7 +9,7 @@ const BLOCKS = [['shadcn.dropdown-menu', 'default'], ['shadcn.context-menu', 'de
 const TRIGGER = `[...document.querySelectorAll('[popover] button[command="toggle-popover"]')][0]`
 const STATE = `(() => { const b = ${TRIGGER}, row = b.parentElement; return {
   open: document.getElementById(b.getAttribute('commandfor')).matches(':popover-open'),
-  lit: getComputedStyle(row).backgroundColor !== 'rgba(0, 0, 0, 0)',
+  lit: [b, b.parentElement].some((e) => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'),
   focused: document.activeElement === b } })()`
 
 for (const style of STYLES)
@@ -48,6 +48,19 @@ for (const style of STYLES)
           await new Promise((r) => setTimeout(r, 500))
           await retryUntil(async () => assert.deepEqual(await page.eval(STATE), { open: true, lit: true, focused: true }), Date.now() + 3000, 50)
           await seen('with the submenu open')
+          if (how !== 'hover') return
+          // live keeps the row lit while the pointer or the focus is in the submenu, except Base's context menu (New York's is Radix's)
+          const lit = !context || style === 'new-york'
+          const row = async (where: string) => retryUntil(async () => assert.equal((await page.eval<{ lit: boolean }>(STATE)).lit, lit, `the row, ${where}`), Date.now() + 3000, 50)
+          const first = `document.getElementById(${TRIGGER}.getAttribute('commandfor')).querySelector('button:not(:disabled)')`
+          const r = await at(first)
+          await mouse('mouseMoved', r.x + 10, r.y + r.height / 2)
+          await mouse('mouseMoved', r.x + 30, r.y + r.height / 2)
+          await new Promise((done) => setTimeout(done, 400))
+          await row('pointer in the submenu')
+          await mouse('mouseMoved', 5, 5)
+          await page.eval(`${first}.focus()`)
+          await row('focus in the submenu')
           // where live's stands: level with its row, and 4 px lower in Base's context menu (3 px higher in its dropdown)
           const down = style === 'new-york' ? 0 : context ? 4 : -3
           const sub = `document.getElementById(${TRIGGER}.getAttribute('commandfor'))`

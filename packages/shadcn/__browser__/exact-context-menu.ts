@@ -10,10 +10,10 @@ import { CONTEXT_MENUS } from '../../base/gate/pages-small.ts'
 // The kit's focused row draws a 1 px ring of its own fill around it (menu-item.ts: core refuses a button with no focus mark; 320 px of edge): taken off here, so the rest of the focused menu is compared exactly.
 // The menu is reached without the module, by the area's Actions button, and put at a whole-pixel place (it has no anchor): the panel's pixels are the same however it was placed (its place is context-menu-behaviour.spec.ts's).
 /** The cells over the gate, each a named gap: icons drawn as shapes end their strokes otherwise (shape-stroke-caps: icons, destructive), New York's radio dot is 8 px where lucide's circle draws 7.3 (menu-radio-dot: radio, default),
- * and a few pixels on the check marks' edges (default, checkboxes, radio, rtl): the panel has no `anchor` (its rules put the default look over a page's css), and Chrome smooths a mark in an anchored layer otherwise. Widths of 1280, 834, 390 repeat. */
+ * and a few pixels on the check marks' edges (default, checkboxes, radio, rtl): the panel has no `anchor` (its rules put the default look over a page's css), and Chrome smooths a mark in an anchored layer otherwise. The sub trigger's chevron in New York's default and rtl menus is a filled outline inside the button (dropdown-menu.ts `litTrigger`), whose edges Chrome smooths otherwise than the icon's stroke. Widths of 1280, 834, 390 repeat. */
 const three = (...n: number[]) => [...n, ...n, ...n]
 const PINS: Partial<Record<StyleName, Record<string, number[]>>> = {
-  'new-york': { default: three(41, 41, 41, 41), icons: three(61, 59), checkboxes: three(14, 14), radio: three(68, 68), destructive: three(46, 45, 52, 47), rtl: three(41, 41) },
+  'new-york': { default: three(45, 45, 45, 45), icons: three(61, 59), checkboxes: three(14, 14), radio: three(68, 68), destructive: three(46, 45, 52, 47), rtl: three(55, 55) },
   nova: { default: three(12, 12, 16, 16), icons: three(69, 75), checkboxes: three(14, 18), radio: three(14, 18), destructive: three(56, 55, 59, 59), rtl: three(14, 18) },
   rhea: { default: three(14, 14, 17, 17), icons: three(69, 74), checkboxes: three(14, 17), radio: three(14, 17), destructive: three(56, 55, 58, 58), rtl: three(14, 17) },
 }

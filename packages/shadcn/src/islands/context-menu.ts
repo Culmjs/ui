@@ -28,7 +28,7 @@ export default function mount(el: HTMLElement) {
     const h = panel.offsetHeight
     const vw = document.documentElement.clientWidth
     let side = area.dataset.sSide!
-    if (side === 'right' && getComputedStyle(area).direction === 'rtl') side = 'left'
+    if (side === 'end') side = getComputedStyle(area).direction === 'rtl' ? 'left' : 'right'
     // Base UI: side right, aligned at the start and 4 px along; a side with no room flips, then the menu is held 5 px inside
     if (side === 'right' && x + w > vw - 5) side = 'left'
     else if (side === 'left' && x - w < 5) side = 'right'
@@ -73,13 +73,22 @@ export default function mount(el: HTMLElement) {
   on(document, 'contextmenu', (e: Event) => !panel.matches(':popover-open') || el.contains(e.target as Node) || area.contains(e.target as Node) || panel.hidePopover(), { capture: true })
   // core moves the focus with the pointer from one row to another, not from the menu itself
   on(panel, 'pointermove', (e: PointerEvent) => e.pointerType !== 'touch' && (e.buttons || document.activeElement === panel) && item(e)?.focus({ preventScroll: true }))
+  // a right-to-left menu on a left-to-right page: the side arrows change places before core (on the document) reads them
+  on(panel, 'keydown', (e: KeyboardEvent) => {
+    const other = { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' }[e.key]
+    if (!other || !e.isTrusted || area.dataset.sReading !== 'rtl' || getComputedStyle(panel).direction === 'rtl') return
+    e.preventDefault()
+    e.stopPropagation()
+    e.target!.dispatchEvent(new KeyboardEvent('keydown', { key: other, bubbles: true, cancelable: true }))
+  })
   // the menu holds the focus until it closes
   on(panel, 'keydown', (e: KeyboardEvent) => e.key === 'Tab' && e.preventDefault())
   // as Radix: the menu itself has the focus, and the first arrow goes to the first or last item (core's arrows move from an item only)
   on(panel, 'keydown', (e: KeyboardEvent) => {
     if (e.target !== panel || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
     e.preventDefault()
-    const items = [...panel.querySelectorAll<HTMLElement>(':scope > * > button:not(:disabled)')]
+    // the menu's own rows, a submenu's trigger among them however deep it stands
+    const items = [...panel.querySelectorAll<HTMLElement>('button:not(:disabled)')].filter((b) => b.closest('[popover]') === panel)
     items[e.key === 'ArrowDown' || e.key === 'Home' ? 0 : items.length - 1]?.focus()
   })
   on(area, 'keydown', (e: KeyboardEvent) => {

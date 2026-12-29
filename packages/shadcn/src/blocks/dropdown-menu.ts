@@ -60,9 +60,10 @@ const SHORTCUT_PAD = 44
 export type MenuRow = Row
 export type MenuParts = { panel: (rows: Row[], base: Decl, open: Decl, main: boolean, states: StateDecl[], o?: { id?: string; group?: string; width?: number; closes?: boolean }) => Node; at: ReturnType<typeof anchoredPlace>; id: (p: string, key?: string) => string }
 /** What shadcn.ai.model-selector and .prompt-input draw their menus from: a menu's panel on core's anchored layer (with its own panel id, radio group and width), placed under its trigger as the dropdown menu's is. */
-export const menuParts = (style: StyleName, subTop?: number): MenuParts => build(style, subTop).parts
+const CHEVRON = 'M9.7071 18.7071L15.7071 12.7071A1 1 0 0 0 15.7071 11.2929L9.7071 5.2929A1 1 0 0 0 8.2929 6.7071L13.5858 12L8.2929 17.2929A1 1 0 0 0 9.7071 18.7071Z'
+export const menuParts = (style: StyleName, subTop?: number, subLit?: boolean): MenuParts => build(style, subTop, subLit).parts
 export const dropdownMenuKit = (style: StyleName): BlockDef => build(style).block
-function build(style: StyleName, subTop?: number): { block: BlockDef; parts: MenuParts } {
+function build(style: StyleName, subTop?: number, subLit = true): { block: BlockDef; parts: MenuParts } {
   const v = { ...menuValues[style], ...(subTop === undefined ? {} : { subTop }) }
   const { styleOf } = buttonKit(style)
   // a row's parts are named by the row's words (`tprofile`, `kprofile`), so changing one row never renumbers another; 1 to 20 letters and digits
@@ -129,6 +130,19 @@ function build(style: StyleName, subTop?: number): { block: BlockDef; parts: Men
     n.style!.base = { ...n.style!.base, position: 'absolute', ...over(false, v.item.px, 8) }
     return n
   }
+  /**
+   * The open fill is the button's own `expanded` layer, so its chevron is a shape inside it: under a sibling chevron a click on the arrow is lost,
+   * over one the fill hides it. The shape is one outline of lucide's round 2 px stroke (`iconShape`'s pieces smooth their joints twice).
+   */
+  const litTrigger = (b: Node, nid: string, inset: boolean): Node => {
+    const chevron = iconShape(nid, 'chevron-right', 0, 0)
+    chevron.name = 'Chevron'
+    chevron.placement = { mode: 'behind', x: v.item.px, y: (rowH - 16) / 2, from: 'end' }
+    chevron.props = { ...chevron.props, geometry: { type: 'path', d: CHEVRON, view: [24, 24] }, ...(style === 'new-york' ? { fill: c('muted-foreground') } : {}) }
+    // the shape makes the button positioned and isolated itself, and nothing is laid over it: no `position` or `z` of its own (css ceiling)
+    const { base: { position: _p, z: _z, ...base }, ...layers } = b.style as unknown as { base: Record<string, unknown> }
+    return { ...b, style: { ...layers, base, expanded: { bg: c('accent'), color: c('accent-foreground') } } as never, children: [chevron] }
+  }
   const row = (r: Row, next: Row | undefined, main: boolean, pid = 'panel', group = 'position', closes = style === 'new-york'): Node => {
     switch (r.t) {
       case 'label':
@@ -157,13 +171,19 @@ function build(style: StyleName, subTop?: number): { block: BlockDef; parts: Men
       }
       case 'sub': {
         const at = anchoredPlace('right', 'start', 0)
-        // the submenu stands inside its trigger's row, so the row's `focusWithin` fill stays while it is open (`data-open:bg-accent`):
-        // the fill is under button and chevron, and the button, above the chevron, takes the click on it
-        return itemRow(id('st', r.text), 'Sub trigger', false, [
-          hit(id('t', r.text), r.text, { command: 'toggle-popover', opens: r.id ?? 'subpanel', openOn: 'hover' }, [0, v.item.px + 24, 0, r.inset ? 32 : v.item.px]),
-          { id: id('c', r.text), kind: 'icon', name: 'Chevron', slot: { align: 'end' }, props: { name: 'chevron-right' }, style: { base: { position: 'absolute', ...over(true, v.item.px, 8), size: 16, width: px(16), ...(style === 'new-york' ? { color: c('muted-foreground') } : {}) } } },
-          panel(r.items, { ...at.base, ...(v.subTop ? { move: { x: at.base.move!.x, y: px(0) } } : {}) }, { ...at.open, ...(v.subTop ? { move: { x: px(0), y: px(v.subTop) } } : {}) }, false, [], { width: r.width, id: r.id }),
-        ])
+        const sub = panel(r.items, { ...at.base, ...(v.subTop ? { move: { x: at.base.move!.x, y: px(0) } } : {}) }, { ...at.open, ...(v.subTop ? { move: { x: px(0), y: px(v.subTop) } } : {}) }, false, [], { width: r.width, id: r.id })
+        const button = hit(id('t', r.text), r.text, { command: 'toggle-popover', opens: r.id ?? 'subpanel', openOn: 'hover' }, [0, v.item.px + 24, 0, r.inset ? 32 : v.item.px])
+        const icon: Node = { id: id('c', r.text), kind: 'icon', name: 'Chevron', slot: { align: 'end' }, props: { name: 'chevron-right' }, style: { base: { position: 'absolute', ...over(true, v.item.px, 8), size: 16, width: px(16), ...(style === 'new-york' ? { color: c('muted-foreground') } : {}) } } }
+        return {
+          id: id('s', r.text),
+          kind: 'column',
+          name: r.text,
+          slot: {},
+          style: { base: {} },
+          // `subLit` (live's dropdown, and New York's context menu): the trigger stays lit while its submenu is open (`data-open:bg-accent`).
+          // Base's context menu lights it only while it has the focus, the row's `focusWithin` (the top layer ends it there): the chevron lies under the button
+          children: [itemRow(id('st', r.text), 'Sub trigger', false, subLit ? [litTrigger(button, id('c', r.text), !!r.inset)] : [button, icon]), sub],
+        }
       }
     }
   }
