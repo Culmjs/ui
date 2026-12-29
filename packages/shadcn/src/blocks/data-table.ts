@@ -8,7 +8,7 @@ import { menuParts, type MenuRow } from './dropdown-menu.ts'
 import { inputKit } from './input.ts'
 import { capsules } from './icon-shape.ts'
 import { lucideShape } from './lucide.ts'
-import { anchoredPlace, type Decl } from './popup.ts'
+import { anchoredPlace, expandedFill, type Decl } from './popup.ts'
 
 // shadcn.data-table: data-table-demo.tsx at c666d3cf (TanStack table) over the kit's table, checkbox, input, dropdown-menu and button.
 // Core states do what css can: a row's box fills it, and a Columns item hides its column. Sorting, filtering, "select all", the count and the pages are the module's (islands/data-table.ts).
@@ -48,8 +48,8 @@ function dataTableParts(style: StyleName) {
   const transition = { what: 'colour', ms: t.rowMs, ease: 'smooth' } as const
   // a button with an icon after its words: its side paddings and the gap before the icon, so its width follows the words (measured on each style's reference page)
   const after = { 'new-york': { pl: 12, pr: 12, gap: 8 }, nova: { pl: 10, pr: 8, gap: 6 }, rhea: { pl: 12, pr: 10, gap: 6 } }[style]
-  /** A menu as wide as its longest words (shadcn's `min-w-32`), in any language. */
-  const fitted = (p: Node): Node => ({ ...p, style: { ...p.style, base: { ...(p.style!.base as object), width: 'fit', minWidth: px(128) } } as never })
+  /** New York's own page sets no width (shadcn's `min-w-32`); Nova's and Rhea's preview `w-44`, `w-40` right to left. Wider where a language's words need it. */
+  const fitted = (p: Node, w: Words): Node => ({ ...p, style: { ...p.style, base: { ...(p.style!.base as object), width: 'fit', minWidth: px(style === 'new-york' ? 128 : w === AR ? 160 : 176) } } as never })
   /** A button in a cell sits in a column: an inline button alone would add the line's descent under it. */
   const boxed = (id: string, ...children: Node[]): Node => ({ id, kind: 'column', name: 'Holder', slot: {}, style: { base: { align: 'start' } }, children })
 
@@ -60,7 +60,8 @@ function dataTableParts(style: StyleName) {
     kind: 'button',
     name: label,
     slot: {},
-    props: { label: '' },
+    // every control the module or the states script answers for is off until the module runs
+    props: { label: '', disabled: true },
     on: [{ on: 'click', do: { step: state, by: 1, over: ['off', 'on'] } }],
     style: {
       base: { width: px(16), height: px(16), minHeight: px(16), padding: 0, radius: box.radius, border: { width: 1, color: box.border }, bg: box.fill.light, color: c('primary-foreground'), position: 'relative', ...(box.xs ? { shadow: { style: 'shadcn-shadow-xs' } } : {}) },
@@ -112,7 +113,7 @@ function dataTableParts(style: StyleName) {
       if (node.children) out.children = node.children.map(own)
       return out
     }
-    const panel = own(fitted(menu.panel(rows, at.base, at.open, true, [], { id: 'rowmenu' })))
+    const panel = own(fitted(menu.panel(rows, at.base, at.open, true, [], { id: 'rowmenu' }), w))
     delete (panel.style!.base as { anchor?: unknown }).anchor
     return panel
   }
@@ -132,8 +133,8 @@ function dataTableParts(style: StyleName) {
       name: `Row ${n}`,
       slot: {},
       // its own states, so a row can be moved, deleted or added: ticked, and the last one shown (which draws no line under it)
-      state: states(['sel'], 'off').concat(states(['last'], last ? 'on' : 'off')),
-      style: { base: { borderBottom: line, transition }, hover: { bg: c('muted-50') }, when: [{ state: 'sel', is: 'on', decl: { bg: c('muted') } }, { state: 'last', is: 'on', decl: { borderBottom: { width: 0, color: c('border') } } }] },
+      state: states(['sel', 'menued'], 'off').concat(states(['last'], last ? 'on' : 'off')),
+      style: { base: { borderBottom: line, transition }, hover: { bg: c('muted-50') }, when: [{ state: 'menued', is: 'on', decl: { bg: c('muted-50') } }, { state: 'sel', is: 'on', decl: { bg: c('muted') } }, { state: 'last', is: 'on', decl: { borderBottom: { width: 0, color: c('border') } } }] },
       children: [
         // forced colours drop the chosen row's fill: a clear border, which they paint, marks it there
         cell(`r${n}c0`, 'Select', [{ id: `hold${n}`, kind: 'column', name: 'Holder', slot: {}, style: { base: { align: 'start', position: 'relative' } }, children: [tick(`box${n}`, w.selectRow, 'sel'), { id: `mark${n}`, kind: 'column', name: 'Chosen mark', slot: {}, style: { base: { position: 'absolute', inset: { left: px(-6), top: px(0), bottom: px(0) }, border: { width: 2, color: TRANSPARENT }, hidden: true }, when: [{ state: 'sel', is: 'on', decl: { hidden: false } }] } } as Node] } as Node], boxPad(bodyBase, t.cellPad)),
@@ -148,7 +149,8 @@ function dataTableParts(style: StyleName) {
             slot: {},
             // off until the kit's script runs: without it the menu cannot tell whose row it was opened from
             props: { label: '', disabled: true, command: 'toggle-popover', opens: 'rowmenu' },
-            style: { ...trigger, base: { ...trigger.base, width: px(side), height: px(side), position: 'relative' } } as never,
+            // core's `expanded` layer would fill every row's button, which all open one menu: the row's `menued` state fills this one (New York's has no fill)
+            style: { ...trigger, base: { ...trigger.base, width: px(side), height: px(side), position: 'relative' }, ...(style === 'new-york' ? {} : { when: [{ state: 'menued', is: 'on', decl: { bg: c('muted') } }] }) } as never,
             children: [lucideShape(`more${n}i`, 'ellipsis', at0, at0, icon, w.open)],
           },
           text(`pid${n}`, 'Payment ID', p.id, { hidden: true }),
@@ -171,14 +173,15 @@ function tree(style: StyleName, w: Words, data: Payment[]): Node {
   input.name = 'Filter'
   // no label of its own, so its words are the input's: the field's label weight and leading would reach them
   input.style = { ...input.style, base: { ...input.style!.base, weight: 400, lineHeight: 20 / 14, height: input.style!.base!.minHeight } }
-  input.props = { name: 'name', input: 'search', post: 'search', placeholder: w.filter }
+  input.props = { name: 'name', input: 'search', post: 'search', placeholder: w.filter, disabled: true }
 
   // the columns menu: built with the English ids, then relabelled
   const names: Record<string, string> = { status: w.status, email: w.email, amount: w.amount }
-  const colPanel = fitted(menu.panel(COLUMNS.map((k) => ({ t: 'check' as const, text: k, on: true })), at.base, at.open, true, [], { id: 'colpanel', logical: true }))
+  const colPanel = fitted(menu.panel(COLUMNS.map((k) => ({ t: 'check' as const, text: k, on: true })), at.base, at.open, true, [], { id: 'colpanel', logical: true }), w)
   const relabel = (node: Node) => {
     const p = node.props as { label?: string; runs?: { text: string }[] } | undefined
     if (p?.label && p.label in names) node.props = { ...p, label: names[p.label] } as never
+    if (node.kind === 'button') node.props = { ...node.props, disabled: true } as never
     node.children?.forEach(relabel)
   }
   relabel(colPanel)
@@ -191,12 +194,12 @@ function tree(style: StyleName, w: Words, data: Payment[]): Node {
     slot: {},
     style: { base: { width: 'fit' } },
     children: [
-      { id: 'colsbtn', kind: 'button', name: 'Columns', slot: {}, props: { label: w.columns, command: 'toggle-popover', opens: 'colpanel' }, ...trailing(outline, filled('colsicon', CHEVRON)) },
+      { id: 'colsbtn', kind: 'button', name: 'Columns', slot: {}, props: { label: w.columns, command: 'toggle-popover', opens: 'colpanel' }, ...trailing({ ...outline, ...expandedFill(style) }, filled('colsicon', CHEVRON)) },
       colPanel,
     ],
   }
 
-  const sortBtn: Node = { id: 'sort', kind: 'button', name: 'Sort by email', slot: {}, props: { label: w.email }, ...trailing(styleOf('ghost'), filled('sorticon', UP_DOWN)) }
+  const sortBtn: Node = { id: 'sort', kind: 'button', name: 'Sort by email', slot: {}, props: { label: w.email, disabled: true }, ...trailing(styleOf('ghost'), filled('sorticon', UP_DOWN)) }
 
   const head: Node = {
     id: 'head',
