@@ -72,8 +72,10 @@ const mirrored = (n: Node): Node => {
   // a button has no direction of its own: the embedding marks keep its Arabic words and ellipsis in order
   if (ARABIC[props.label]) props.label = `\u202b${ARABIC[props.label]}\u202c`
   if (props.name === 'chevron-right') props.name = 'chevron-left'
+  const align = (n.slot as { align?: string }).align
+  const slot = align === 'start' || align === 'end' ? { ...n.slot, align: align === 'start' ? 'end' : 'start' } : n.slot
   const style = n.style && Object.fromEntries(Object.entries(n.style as Record<string, any>).map(([k, v]) => [k, k === 'when' ? v.map((w: any) => ({ ...w, decl: turned(w.decl) })) : turned(v)]))
-  return { ...n, props, ...(style ? { style: style as never } : {}), ...(n.children ? { children: n.children.map(mirrored) } : {}) }
+  return { ...n, slot: slot as never, props, ...(style ? { style: style as never } : {}), ...(n.children ? { children: n.children.map(mirrored) } : {}) }
 }
 
 const px = (n: number) => ({ n, unit: 'px' as const })
@@ -86,17 +88,6 @@ const numbered = (node: Node, n: number): Node => {
 const typed = (node: Node): Node => {
   if (node.kind === 'button') node.props = { ...node.props, type: 'button' }
   node.children?.forEach(typed)
-  return node
-}
-/** shadcn keeps an open submenu's chevron over the trigger's fill; the fill is the button's, one layer above. */
-const raised = (node: Node): Node => {
-  const [chevron, button] = node.children ?? []
-  if (String((chevron?.props as { name?: string } | undefined)?.name).startsWith('chevron') && button?.kind === 'button') {
-    // drawn after the button and the button without its own layer: a z-index on the chevron would smooth it otherwise
-    delete button.style!.base!.z
-    node.children = [button, chevron]
-  }
-  node.children?.forEach(raised)
   return node
 }
 /** The side the menu opens on from the pointer; `data-s-side` on the area is what the island reads (right mirrors in right-to-left). */
@@ -128,7 +119,7 @@ export function contextMenuKit(style: StyleName): BlockDef {
       style: { base: { width: px(style === 'new-york' ? 300 : 320), maxWidth: { n: 100, unit: '%' } } },
       // the module holds only the menu: the area is the owner's, and no island stands inside another
       children: [
-        scripted('context-menu', [raised(typed(menu.panel(rows, base, at.open, true, states, { width: width ?? 144 })))], { position: 'absolute' }),
+        scripted('context-menu', [typed(menu.panel(rows, base, at.open, true, states, { width: width ?? 144 }))], { position: 'absolute' }),
         {
           id: 'area',
           kind: 'column',

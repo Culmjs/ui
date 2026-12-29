@@ -8,6 +8,8 @@ export type MenuItemLook = { gap: number; px: number; py: number; radius: number
 const px = (n: number) => ({ n, unit: 'px' as const })
 const pct = (n: number) => ({ n, unit: '%' as const })
 
+/** What is laid over a row goes to one of its ends by `slot.align` and keeps off it by `margin`: both follow the page's direction (core mirrors margin, not `inset`). */
+export const over = (end: boolean, from: number, up: number) => ({ inset: { top: pct(50) }, margin: (end ? [-up, from, 0, 0] : [-up, 0, 0, from]) as [number, number, number, number] })
 export function menuItemParts(item: MenuItemLook, rowH: number, body: Decl, highlight: { bg: Color; fg?: Color }) {
   const hover = { bg: highlight.bg, ...(highlight.fg ? { color: highlight.fg } : {}) }
   const text = (nid: string, name: string, words: string, base: Decl): Node => ({ id: nid, kind: 'text', name, slot: {}, props: { level: 'p', runs: [{ text: words }] }, style: { base: { margin: 0, ...base } } })
@@ -42,6 +44,6 @@ export function menuItemParts(item: MenuItemLook, rowH: number, body: Decl, high
     ...(on ? { on } : {}),
     children,
   })
-  const shortcut = (nid: string, words: string): Node => ({ ...text(nid, 'Shortcut', words, { size: 12, lineHeight: 16 / 12, letterSpacing: 0.1, nowrap: true, color: c('muted-foreground') }), slot: {}, style: { base: { position: 'absolute', inset: { right: px(item.px), top: pct(50) }, margin: [-8, 0, 0, 0], size: 12, lineHeight: 16 / 12, letterSpacing: 0.1, nowrap: true, color: c('muted-foreground'), textAlign: 'end' } } as never })
+  const shortcut = (nid: string, words: string): Node => ({ ...text(nid, 'Shortcut', words, { size: 12, lineHeight: 16 / 12, letterSpacing: 0.1, nowrap: true, color: c('muted-foreground') }), slot: { align: 'end' }, style: { base: { position: 'absolute', ...over(true, item.px, 8), size: 12, lineHeight: 16 / 12, letterSpacing: 0.1, nowrap: true, color: c('muted-foreground'), textAlign: 'end' } } as never })
   return { hit, itemRow, shortcut, text }
 }

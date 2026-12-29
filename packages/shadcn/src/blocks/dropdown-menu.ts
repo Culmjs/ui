@@ -4,7 +4,7 @@ import { menuValues } from '../styles/dropdown-menu.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
 import { iconShape, type IconName } from './icon-shape.ts'
-import { menuItemParts } from './menu-item.ts'
+import { menuItemParts, over } from './menu-item.ts'
 import { anchoredPlace, expandedFill, shadowOf, type Decl } from './popup.ts'
 
 // shadcn.dropdown-menu: shadcn v4 dropdown-menu.tsx at c666d3cf in the style's numbers (styles/dropdown-menu.ts), with the docs demos' trigger (an outline button "Open") and three menus: `default` (the demo: a label, items with shortcuts, a disabled item, a submenu), `checkboxes` and `radio`.
@@ -57,7 +57,6 @@ const NAMES: Record<string, string> = { default: 'Default', checkboxes: 'Checkbo
 const px = (n: number) => ({ n, unit: 'px' as const })
 /** the right padding of every item of the fixed-width menu: room for the longest shortcut, so one padding (and one rule) serves them all */
 const SHORTCUT_PAD = 44
-const pct = (n: number) => ({ n, unit: '%' as const })
 export type MenuRow = Row
 export type MenuParts = { panel: (rows: Row[], base: Decl, open: Decl, main: boolean, states: StateDecl[], o?: { id?: string; group?: string; width?: number; closes?: boolean }) => Node; at: ReturnType<typeof anchoredPlace>; id: (p: string, key?: string) => string }
 /** What shadcn.ai.model-selector and .prompt-input draw their menus from: a menu's panel on core's anchored layer (with its own panel id, radio group and width), placed under its trigger as the dropdown menu's is. */
@@ -77,12 +76,13 @@ function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
     const dot = style === 'new-york' && row.t === 'radio'
     const size = dot ? 8 : 16
     // new-york: a 14 px box at left-2 holds the icon centred; the others hang the icon 8 px from the right edge
-    const x = v.check.side === 'left' ? { left: px(v.check.offset + (14 - size) / 2) } : { right: px(v.check.offset) }
-    const common = { hidden: true, position: 'absolute' as const, inset: { ...x, top: pct(50) }, margin: [-size / 2, 0, 0, 0] as [number, number, number, number] }
+    const start = v.check.side === 'left'
+    const slot = { align: start ? ('start' as const) : ('end' as const) }
+    const common = { hidden: true, position: 'absolute' as const, ...over(!start, start ? v.check.offset + (14 - size) / 2 : v.check.offset, size / 2) }
     const when = [{ state: stateOf(row, group), is: row.t === 'check' ? 'on' : id('', row.text), decl: { hidden: false } }]
     return dot
-      ? { id: id('x', row.text), kind: 'column', name: 'Indicator', slot: {}, style: { base: { ...common, width: px(size), height: px(size), radius: size / 2, bg: c('popover-foreground') }, when } }
-      : { id: id('x', row.text), kind: 'icon', name: 'Indicator', slot: {}, props: { name: 'check' }, style: { base: { ...common, size, width: px(size) }, when } }
+      ? { id: id('x', row.text), kind: 'column', name: 'Indicator', slot, style: { base: { ...common, width: px(size), height: px(size), radius: size / 2, bg: c('popover-foreground') }, when } }
+      : { id: id('x', row.text), kind: 'icon', name: 'Indicator', slot, props: { name: 'check' }, style: { base: { ...common, size, width: px(size) }, when } }
   }
   const { hit, itemRow, shortcut } = menuItemParts(v.item, rowH, body, { bg: c('accent'), fg: c('accent-foreground') })
   // shadcn.context-menu's destructive item: its words in the destructive colour, its fill a tint of it (the dark tint is 20 % in shadcn; a state layer has one colour, gap destructive-dark-fill)
@@ -92,6 +92,11 @@ function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
   const rg = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
   const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
   const darkOf = (shadow: any[]) => (rg.dark ? { dark: { shadow: [{ ...ring, color: rg.dark }, ...shadow] } } : {})
+  /** a button without a layer of its own: a z-index on what is drawn over it would smooth that otherwise */
+  const flat = (b: Node): Node => {
+    const { z: _, ...base } = b.style!.base as { z?: number }
+    return { ...b, style: { ...b.style, base } as never }
+  }
   /** a menu panel: an anchored popover layer. `states` are the on-off and choice states of its check and radio items. */
   const panel = (rows: Row[], base: Decl, open: Decl, main: boolean, states: StateDecl[], o: { id?: string; group?: string; width?: number; closes?: boolean } = {}): Node => {
     const lg = !main || v.shadow === 'lg'
@@ -127,7 +132,8 @@ function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
     delete n.placement
     const colour = destructive ? c('destructive') : style === 'new-york' ? c('muted-foreground') : undefined
     if (colour) n.props = { ...n.props, stroke: { color: colour, width: 2 } }
-    n.style!.base = { ...n.style!.base, position: 'absolute', inset: { left: px(v.item.px), top: pct(50) }, margin: [-8, 0, 0, 0] }
+    n.slot = { align: 'start' }
+    n.style!.base = { ...n.style!.base, position: 'absolute', ...over(false, v.item.px, 8) }
     return n
   }
   const row = (r: Row, next: Row | undefined, main: boolean, pid = 'panel', group = 'position', closes = style === 'new-york'): Node => {
@@ -166,8 +172,9 @@ function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
           style: { base: {} },
           children: [
             itemRow(id('st', r.text), 'Sub trigger', false, [
-              { id: id('c', r.text), kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-right' }, style: { base: { position: 'absolute', inset: { right: px(v.item.px), top: pct(50) }, margin: [-8, 0, 0, 0], size: 16, width: px(16), ...(style === 'new-york' ? { color: c('muted-foreground') } : {}) } } },
-              subTrigger(hit(id('t', r.text), r.text, { command: 'toggle-popover', opens: r.id ?? 'subpanel', openOn: 'hover' }, [0, v.item.px + 24, 0, r.inset ? 32 : v.item.px])),
+              // the chevron is drawn over the button, whose fill stays while the submenu is open
+              flat(subTrigger(hit(id('t', r.text), r.text, { command: 'toggle-popover', opens: r.id ?? 'subpanel', openOn: 'hover' }, [0, v.item.px + 24, 0, r.inset ? 32 : v.item.px]))),
+              { id: id('c', r.text), kind: 'icon', name: 'Chevron', slot: { align: 'end' }, props: { name: 'chevron-right' }, style: { base: { position: 'absolute', ...over(true, v.item.px, 8), size: 16, width: px(16), ...(style === 'new-york' ? { color: c('muted-foreground') } : {}) } } },
             ]),
             panel(r.items, { ...at.base, ...(v.subTop ? { move: { x: at.base.move!.x, y: px(0) } } : {}) }, { ...at.open, ...(v.subTop ? { move: { x: px(0), y: px(v.subTop) } } : {}) }, false, [], { width: r.width, id: r.id }),
           ],

@@ -81,7 +81,7 @@ export function screenParts(style: StyleName) {
       if (kids.length) h.children = kids
       // a team's row is `p-2` (8 px) in every style: its shortcut ends 8 px from the row's end where the style's items have 6 (Nova)
       const sc = r.shortcut ? shortcut(`${k}h`, r.shortcut) : undefined
-      if (sc && r.box) sc.style = { ...sc.style, base: { ...sc.style!.base, inset: { ...(sc.style!.base as { inset: object }).inset, right: px(8) } } } as never
+      if (sc && r.box) sc.style = { ...sc.style, base: { ...sc.style!.base, margin: [-8, 8, 0, 0] } } as never
       const row = itemRow(`${k}i`, r.text, false, [h, ...(sc ? [sc] : [])])
       // `data-[variant=destructive]:text-destructive`, and its fill under the pointer and the keyboard `bg-destructive/10` (shadcn's dark is /20: core's focusWithin has no dark layer)
       if (r.danger) row.style = { ...row.style, base: { ...row.style!.base, color: c('destructive') }, focusWithin: { bg: { style: 'shadcn-destructive', alpha: 0.1 }, color: c('destructive') } } as never
