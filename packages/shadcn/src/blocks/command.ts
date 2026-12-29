@@ -107,7 +107,7 @@ function commandParts(style: StyleName) {
 }
 
 // A right-to-left block on a left-to-right page: its rows run backwards and its words say their direction. On a right-to-left site core mirrors every row itself, so the look that is drawn for this would turn twice (gap command-rtl-twice).
-const mirrored = (n: Node): Node => {
+export const mirrored = (n: Node): Node => {
   const children = n.children?.map(mirrored)
   if (n.kind === 'text') return { ...n, props: { ...n.props, ...(n.name === 'Shortcut' ? {} : { dir: 'rtl' }) } } as Node
   if (n.kind !== 'row') return children ? { ...n, children } : n

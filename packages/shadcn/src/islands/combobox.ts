@@ -34,17 +34,23 @@ const mount: Mount = (el, settings) => {
   let value = select ? chosen() : popup ? (items.map(wordsOf).find((w) => w === placeholder) ?? '') : (items.map(wordsOf).find((w) => w === ph.textContent) ?? '')
 
   const input = document.createElement('input')
-  const attrs = { type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': options.id, 'aria-label': select?.labels?.[0]?.firstChild?.textContent?.trim() || (popup ? ph.textContent! : placeholder) }
+  const attrs = { type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': options.id, 'aria-label': select?.labels?.[0]?.firstChild?.textContent?.trim() || el.querySelector('[id$=".lb"]')?.textContent || (popup ? ph.textContent! : placeholder) }
   for (const [k, v] of Object.entries(attrs)) input.setAttribute(k, v)
   if (settings.invalid) input.setAttribute('aria-invalid', 'true')
   input.disabled = off
   // over the words the tree draws, in their type
   input.style.cssText = `position:absolute;inset:0;width:100%;box-sizing:border-box;margin:0;border:0;background:transparent;color:inherit;outline:none;padding:0`
   input.style.font = getComputedStyle(ph).font
+  input.dir = ph.dir
   input.style.paddingInlineStart = getComputedStyle(field).paddingInlineStart
   field.append(input)
   // beside the chips the input takes the rest of the line
   if (many) field.style.flex = '1 1 50px'
+  // right to left: the line runs backwards, so the order of choosing is read from the right
+  if (many && ph.dir === 'rtl') {
+    Object.assign(box.style, { flexDirection: 'row-reverse', justifyContent: 'flex-start' })
+    for (const e of [...chips, field]) e.style.order = '0'
+  }
   if (popup) {
     trigger.setAttribute('role', 'combobox')
     trigger.setAttribute('aria-label', placeholder)
@@ -58,7 +64,8 @@ const mount: Mount = (el, settings) => {
   if (!popup && !off) {
     // disabled keeps the tree's words: at half opacity a placeholder's muted colour is under check's 3:1 floor
     ph.style.visibility = 'hidden'
-    input.placeholder = many ? '' : placeholder
+    // beside chips the words show only where the tree shows them
+    input.placeholder = many ? (getComputedStyle(ph).opacity === '0' ? '' : ph.textContent!) : placeholder
   }
 
   items.forEach((item) => item.setAttribute('role', 'option'))

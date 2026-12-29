@@ -267,7 +267,7 @@ test('shadcn.combobox form look posts, is required and resets; nothing moves whe
 })
 
 test('shadcn.combobox multiple: a chip per choice, the list stays, Backspace and the chip’s button take it back', { timeout: 240_000 }, async () => {
-  const site = await blocksSite([{ block: 'shadcn.combobox', id: 'm1', look: 'multiple' }])
+  const site = await blocksSite([{ block: 'shadcn.combobox', id: 'm1', look: 'multiple' }, { block: 'shadcn.combobox', id: 'r1', look: 'rtl' }])
   execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
   const server = await serveSite(join(site, 'dist'))
   const page = await openPage('about:blank', 1280, 900)
@@ -300,6 +300,15 @@ test('shadcn.combobox multiple: a chip per choice, the list stays, Backspace and
     await click('[id$="m1.chip1x"]')
     assert.deepEqual(await state(), { chips: ['Remix'], selected: ['Remix'], open: false })
     assert.ok(await page.eval(`document.activeElement === document.querySelector('[id$="m1.box"] input')`))
+
+    // the right-to-left look on a left-to-right page: the line reads from the right, in the order of choosing
+    const left = (n: string) => page.eval<number>(`document.querySelector('[id$="r1.${n}"]').getBoundingClientRect().left`)
+    assert.ok((await left('chip1')) > (await left('field')), 'the chip is right of the input')
+    await click('[id$="r1.box"] input')
+    await until(`document.querySelector('[id$="r1.list"]').matches(':popover-open') && document.querySelector('[id$="r1.list"]').getAnimations().length === 0`)
+    await click('[id$="r1.item3"]')
+    assert.ok((await left('chip1')) > (await left('chip3')) && (await left('chip3')) > (await left('field')), 'the next choice stands left of the first')
+    assert.equal(await page.eval(`document.querySelector('[id$="r1.box"] input').getAttribute('aria-label')`), 'الفئات')
     assert.deepEqual(await page.eval('window.__bad'), [])
   } finally {
     await page.close()

@@ -4,6 +4,7 @@ import { comboboxValues } from '../styles/combobox.ts'
 import { inputGroupValues } from '../styles/input-group.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
+import { mirrored } from './command.ts'
 import { LUCIDE_SVG, toPath } from './lucide.ts'
 import { nativeSelectKit } from './native-select.ts'
 import { anchoredPlace } from './popup.ts'
@@ -22,6 +23,7 @@ const TIMEZONES: Group[] = [
   { heading: 'Europe', rows: ['(GMT+0) London', '(GMT+1) Paris', '(GMT+1) Berlin', '(GMT+1) Rome', '(GMT+1) Madrid', '(GMT+1) Amsterdam'] },
   { heading: 'Asia/Pacific', rows: ['(GMT+9) Tokyo', '(GMT+8) Shanghai', '(GMT+8) Singapore', '(GMT+4) Dubai', '(GMT+11) Sydney', '(GMT+9) Seoul'] },
 ]
+const CATEGORIES = ['التكنولوجيا', 'التصميم', 'الأعمال', 'التسويق', 'التعليم', 'الصحة']
 const COUNTRIES: [string, string][] = [
   ['Argentina', 'South America (ar)'], ['Australia', 'Oceania (au)'], ['Brazil', 'South America (br)'], ['Canada', 'North America (ca)'], ['China', 'Asia (cn)'],
   ['Colombia', 'South America (co)'], ['Egypt', 'Africa (eg)'], ['France', 'Europe (fr)'], ['Germany', 'Europe (de)'], ['Italy', 'Europe (it)'],
@@ -41,12 +43,12 @@ export function comboboxKit(style: StyleName): BlockDef {
   // the typed control is shadcn's InputGroup: its box, its ring while anything in it has focus, its invalid and disabled looks
   const g = inputGroupValues[style]
   const ringed = (color: unknown) => [{ x: 0, y: 0, blur: 0, spread: 3, color }, ...(g.xs ? [{ style: 'shadcn-shadow-xs' }] : [])]
-  const group = (o: { disabled?: boolean; invalid?: boolean; width?: number; chips?: boolean }): Node['style'] => {
+  const group = (o: { disabled?: boolean; invalid?: boolean; width?: number; chips?: boolean; rtl?: boolean }): Node['style'] => {
     const fill = (o.disabled && g.disabledFill?.light) || g.fill.light || TRANSPARENT
     const dark = (o.disabled && g.disabledFill?.dark) || g.fill.dark
     return {
       base: {
-        align: 'center', gap: 4, ...(o.chips ? { wrap: true, padding: [4, 4, 4, 4] } : {}), width: 'fill', maxWidth: px(o.width ?? v.width), minHeight: px(v.h), radius: v.radius, bg: fill,
+        align: 'center', gap: 4, ...(o.chips ? { wrap: true, padding: [4, 4, 4, 4] } : {}), ...(o.rtl ? { justify: 'end' } : {}), width: 'fill', maxWidth: px(o.width ?? v.width), minHeight: px(v.h), radius: v.radius, bg: fill,
         border: { width: 1, color: o.invalid ? c('destructive') : g.border },
         ...(g.xs ? { shadow: [{ style: 'shadcn-shadow-xs' }] } : {}),
         ...(o.invalid && g.invalidRing ? { shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: DESTRUCTIVE_TINT[20].light }] } : {}),
@@ -63,7 +65,7 @@ export function comboboxKit(style: StyleName): BlockDef {
     return { id, kind: 'button', name, slot: {}, props: { label, icon, iconOnly: true, type: 'button', ...props }, style: { ...ghost, base: { ...ghost.base, width: px(24), height: px(24), minWidth: px(24), minHeight: px(24), padding: 0, color: c('muted-foreground'), ...extra } } } as never
   }
 
-  type Options = { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean; rows?: Row[]; groups?: Group[]; hint?: string; icon?: 'globe'; width?: number; chips?: boolean }
+  type Options = { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean; rows?: Row[]; groups?: Group[]; hint?: string; icon?: 'globe'; width?: number; chips?: boolean; rtl?: boolean }
   /** `popup`: a button, and the search in the list; else the control is typed in itself */
   const tree = (popup: boolean, o: Options = {}): Node => {
     // the popup preview lists countries under the button's own words, chosen from the start
@@ -87,7 +89,7 @@ export function comboboxKit(style: StyleName): BlockDef {
     // shadcn's chips: one for every row, drawn only for a chosen one (the first starts chosen); the module shows, orders and drops them
     const chip = (row: Row, i: number): Node => {
       const label = typeof row === 'string' ? row : row[0]
-      return { id: `chip${i + 1}`, kind: 'row', name: 'Chip', slot: {}, style: { base: { align: 'center', height: px(21), radius: 6, padding: [0, 0, 0, 6], bg: c('muted'), color: c('foreground'), ...(i ? { hidden: true } : {}) }, phone: { direction: 'row' } }, children: [text(`chip${i + 1}t`, 'Label', label, { size: 12, lineHeight: 16 / 12, weight: 500, nowrap: true }), small(`chip${i + 1}x`, 'Remove', `Remove ${label}`, 'close')] } as never
+      return { id: `chip${i + 1}`, kind: 'row', name: 'Chip', slot: {}, style: { base: { align: 'center', height: px(21), radius: 6, padding: [0, 0, 0, 6], bg: c('muted'), color: c('foreground'), ...(i ? { hidden: true } : {}) }, phone: { direction: 'row' } }, children: [text(`chip${i + 1}t`, 'Label', label, { size: 12, lineHeight: 16 / 12, weight: 500, nowrap: true }), small(`chip${i + 1}x`, 'Remove', o.rtl ? `إزالة ${label}` : `Remove ${label}`, 'close')] } as never
     }
     const typed: Node = {
       id: 'box',
@@ -98,7 +100,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       children: [
         ...(o.chips ? data.map(chip) : []),
         ...(o.icon ? [{ id: 'icon', kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG[o.icon]), view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), margin: [0, 0, 0, 8] } } } as never] : []),
-        { id: 'field', kind: 'box', name: 'Field', slot: {}, style: { base: { position: 'relative', width: o.chips ? 'fit' : 'fill', padding: [0, 0, 0, o.icon ? 2 : o.chips ? 6 : 10], ...(o.chips ? { minWidth: px(50) } : {}) } }, children: [text('ph', 'Placeholder', words, { ...(o.chips ? { opacity: 0 } : {}), color: c(o.clear || o.disabled ? 'foreground' : 'muted-foreground'), nowrap: true })] },
+        { id: 'field', kind: 'box', name: 'Field', slot: {}, style: { base: { position: 'relative', width: o.chips ? 'fit' : 'fill', padding: [0, 0, 0, o.icon ? 2 : o.chips ? 6 : 10], ...(o.chips ? { minWidth: px(50) } : {}) } }, children: [text('ph', 'Placeholder', words, { ...(o.chips && !o.rtl ? { opacity: 0 } : {}), color: c(o.clear || o.disabled ? 'foreground' : 'muted-foreground'), nowrap: true })] },
         ...(o.clear ? [small('clear', 'Clear', 'Clear', 'close', { margin: [0, 4, 0, 0] })] : []),
         // the clear look shows the X in the chevron's place while something is chosen
         small('trigger', 'Trigger', hint, 'chevron-down', { margin: [0, 4, 0, 0], ...(o.clear || o.chips ? { hidden: true } : {}) }, { command: 'toggle-popover', opens: 'list', ...(o.disabled ? { disabled: true } : {}) }),
@@ -146,7 +148,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       name: 'Options',
       slot: {},
       style: { base: { padding: 4, gap: 0, maxHeight: px(252), overflow: 'scroll-y' } },
-      children: [text('empty', 'Empty', 'No items found.', { textAlign: 'center', padding: [8, 0, 8, 0], color: c('muted-foreground'), hidden: true }), ...rows],
+      children: [text('empty', 'Empty', o.rtl ? 'لا توجد نتائج' : 'No items found.', { textAlign: 'center', padding: [8, 0, 8, 0], color: c('muted-foreground'), hidden: true }), ...rows],
     }
     const list: Node = {
       id: 'list',
@@ -163,7 +165,8 @@ export function comboboxKit(style: StyleName): BlockDef {
     }
     // New York's popup is a Command: the first match is marked, and letters in order match
     const settings = { ...(o.auto ? { auto: true } : {}), ...(o.invalid ? { invalid: true } : {}), ...(popup && !boxed ? { command: true } : {}) }
-    const parts = [box, list]
+    // shadcn's right-to-left preview stands under a label
+    const parts: Node[] = o.rtl ? [{ id: 'wrap', kind: 'column', name: 'Field', slot: {}, style: { base: { gap: 8, width: 'fill', maxWidth: px(width) } }, children: [text('lb', 'Label', 'الفئات', { weight: 500, lineHeight: 19.25 / 14 }), box] } as never, list] : [box, list]
     if (o.form) {
       const field = structuredClone(nativeSelectKit(style).looks[0].tree) as Node
       field.id = 'value'
@@ -174,6 +177,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       box.style!.base = { ...box.style!.base, hidden: true, color: c('foreground'), weight: 400 } as never
       parts.unshift({ id: 'native', kind: 'column', name: 'Field', slot: {}, children: [field] })
     }
+    if (o.rtl) parts.splice(0, parts.length, ...parts.map(mirrored))
     const island = { id: 'combo', kind: 'island', name: 'Script', slot: {}, props: { island: 'shadcn-combobox', ...(Object.keys(settings).length ? { settings } : {}) }, style: { base: { width: 'fill' } }, children: parts }
     return { id: 'root', kind: 'column', name: 'Combobox', slot: {}, state: [{ name: 'cbx', values: ['off', 'on'], initial: 'off' }], style: { base: { width: 'fill' } }, children: [island] } as never
   }
@@ -185,13 +189,14 @@ export function comboboxKit(style: StyleName): BlockDef {
     name: 'Combobox',
     category: 'navigation',
     guide:
-      'A choice from a list, typed to filter. Looks: default, popup (search inside), groups, custom-items, multiple, input-group, clear, auto-highlight, disabled, invalid, form (in a shadcn.form, posts). The choices are the item rows; in form the field value holds the same words in its options and takes required. Site only; uses the kit’s script, without it form is a plain select and the others choose nothing.',
+      'A choice from a list, typed to filter. Looks: default, popup (search inside), groups, custom-items, multiple, input-group, rtl, clear, auto-highlight, disabled, invalid, form (in a shadcn.form, posts). The choices are the item rows; in form the field value holds the same words in its options and takes required. Site only; uses the kit’s script, without it form is a plain select and the others choose nothing.',
     looks: [
       look('default', 'Default', tree(false)),
       look('popup', 'Popup', tree(true)),
       look('groups', 'Groups', tree(false, { groups: TIMEZONES, hint: 'Select a timezone' })),
       look('custom-items', 'Custom items', tree(false, { rows: COUNTRIES, hint: 'Search countries...' })),
       look('multiple', 'Multiple', tree(false, { chips: true, width: 320, hint: 'Add framework' })),
+      look('rtl', 'Right to left', tree(false, { chips: true, rtl: true, rows: CATEGORIES, width: 320, hint: 'أضف فئات' })),
       look('input-group', 'Input group', tree(false, { groups: TIMEZONES, hint: 'Select a timezone', icon: 'globe', width: 236 })),
       look('clear', 'Clear', tree(false, { clear: true })),
       look('auto-highlight', 'Auto highlight', tree(false, { auto: true })),
