@@ -111,7 +111,7 @@ export function scrollAreaKit(style: StyleName): BlockDef {
     version: 1,
     name: 'Scroll area',
     category: 'content',
-    guide: "shadcn's Scroll Area: a bordered box that scrolls, with shadcn's thumb (script). Without script no scrollbar is drawn: the box still scrolls by wheel, touch and keys, but does not pass the wheel on to the page at its end. Looks: vertical (192 x 288), rtl (the bar at the left), horizontal (three pictures). Settings: width, height, src1 to src3. Put anything into the Viewport.",
+    guide: "shadcn's Scroll Area: a bordered box that scrolls, with shadcn's thumb (script; without it no bar, and the wheel stays in the box at its end). A too wide line also brings a horizontal bar. Looks: vertical (192 x 288), rtl, horizontal. Settings: width, height, src1 to src3. Put anything into the Viewport; without the demo's title it has no name.",
     looks: [
       { id: 'vertical', name: 'Vertical', tree: area(style, 192, 288, 'scroll-y', [tags()]) },
       // scroll-area-rtl.tsx: its words read from the right and the bar is at the left, on a site of either direction

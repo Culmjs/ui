@@ -188,7 +188,8 @@ for (const style of STYLES as readonly StyleName[]) {
       await until(async () => (await shownBar(page, barx)) === 'block', 'a horizontal bar too')
       const y = await rect(page, bar), x = await rect(page, barx)
       assert.deepEqual([Math.round(y.w), Math.round(x.h)], [10, 10])
-      assert.ok(y.b <= x.y + 1 && x.r <= y.x + 1, 'neither runs into the corner')
+      assert.ok(x.r <= y.x + 1, 'the horizontal one stops short of the corner')
+      near((await rect(page, view)).b, y.b)
       await page.eval(`${$(view)}.scrollTop = 400`)
       await wait(100)
       assert.ok((await ends(page))[0]! > 20, 'the vertical thumb moved')
@@ -226,4 +227,64 @@ for (const style of STYLES as readonly StyleName[]) {
       })
     })
   }
+  const roll = async (page: Page, sel: string, deltaX: number, deltaY: number, times = 1) => {
+    const r = await rect(page, sel)
+    for (let i = 0; i < times; i++) await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: r.x + r.w / 2, y: r.y + r.h / 2, deltaX, deltaY })
+    await wait(300)
+  }
+
+  test(`${style}: on the horizontal bar a sideways wheel scrolls the box, a press on the track moves it, and at its end the page goes on`, { timeout: 120_000 }, async () => {
+    await run1(async (page) => {
+      await roll(page, barx, 100, 0)
+      assert.deepEqual([await num(page, 'scrollLeft'), await page.eval('scrollY')], [100, 0])
+      const b = await rect(page, barx)
+      // New York's bar is hidden until the pointer is on the box
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: b.x + 5, y: b.y + 5 })
+      await page.click(b.r - 5, b.y + 5)
+      await wait(100)
+      assert.ok((await num(page, 'scrollLeft')) > 400, 'the press moved the box')
+      await page.eval(`${$(view)}.scrollLeft = 1e6`)
+      await roll(page, barx, 0, 200)
+      assert.ok((await page.eval<number>('scrollY')) > 0, 'the page goes on from the bar')
+    }, { edit: tallPage }, 'horizontal')
+  })
+
+  test(`${style}: small wheel steps and two axes that cancel out stay in the box`, { timeout: 120_000 }, async () => {
+    await run1(async (page) => {
+      await page.eval(`${$(view)}.scrollTop = 200`)
+      await roll(page, bar, 0, 0.4, 10)
+      assert.equal(await page.eval('scrollY'), 0, 'small steps')
+      // one axis back, one on: the two offsets add up to what they were
+      await page.eval(`${$(view)}.scrollLeft = 100`)
+      await roll(page, bar, -30, 30)
+      assert.equal(await page.eval('scrollY'), 0, 'two axes')
+    }, { edit: (root) => { tallPage(root); (texts(root)[1] as unknown as { props: { runs: { text: string }[] } }).props.runs[0]!.text = 'one-long-line-'.repeat(30); (texts(root)[1]!.style!.base as Record<string, unknown>).nowrap = true } })
+  })
+
+  test(`${style}: forced colours leave a focus outline`, { timeout: 120_000 }, async () => {
+    await run1(async (page) => {
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+      await press(page, 'Tab')
+      // core widens the outline there to its own 3 px and paints it in the system's colour
+      assert.equal(await page.eval(`getComputedStyle(${$(view)}).outlineStyle`), 'solid')
+    })
+  })
+
+  test(`${style}: what is added deep inside shortens the thumb`, { timeout: 120_000 }, async () => {
+    await run1(async (page) => {
+      const [, , size] = await ends(page, true)
+      // the row has a width of its own, so no direct child of the box changes size
+      await page.eval(`(() => { const row = ${$(view)}.querySelector('div'); for (let i = 0; i < 3; i++) row.append(row.firstElementChild.cloneNode(true)) })()`)
+      await until(async () => (await ends(page, true))[2]! < size! - 30, 'a shorter thumb')
+    }, {}, 'horizontal')
+  })
+
+  test(`${style}: with the vertical bar at the left the horizontal one stops short of that corner`, { timeout: 120_000 }, async () => {
+    await run1(async (page) => {
+      await until(async () => (await shownBar(page, barx)) === 'block', 'a horizontal bar too')
+      const y = await rect(page, bar), x = await rect(page, barx), v = await rect(page, view)
+      near(x.x, y.r)
+      near(x.r, v.r)
+    }, { edit: (root) => { (texts(root)[1]!.style!.base as Record<string, unknown>).width = { n: 400, unit: 'px' } } }, 'rtl')
+  })
 }

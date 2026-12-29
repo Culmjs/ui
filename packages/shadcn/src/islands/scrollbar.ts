@@ -18,9 +18,14 @@ const mount: Mount = (el) => {
     const tall = view.scrollHeight > view.clientHeight, wide = view.scrollWidth > view.clientWidth
     el.style.display = (x ? wide : tall) ? 'block' : 'none'
     if (!(x ? wide : tall)) return
-    // with both there, each stops short of the other's corner
-    if (x) el.style[rtl() ? 'left' : 'right'] = tall ? '11px' : ''
-    else el.style.bottom = wide ? '11px' : ''
+    // with both there, the horizontal one stops short of the vertical, at the end where that really stands (the rtl look: the left)
+    const other = x && box.querySelector<HTMLElement>(':scope > [data-i]:has([id$=".thumby"])')
+    if (other) {
+      other.style.display = tall ? 'block' : 'none'
+      const atLeft = other.getBoundingClientRect().left - view.getBoundingClientRect().left < view.clientWidth / 2
+      el.style.left = tall && atLeft ? '10px' : ''
+      el.style.right = tall && !atLeft ? '10px' : ''
+    }
     const client = x ? view.clientWidth : view.clientHeight
     // the track less its 1 px padding at both ends
     const inner = (x ? el.clientWidth : el.clientHeight) - 2
@@ -65,12 +70,16 @@ const mount: Mount = (el) => {
     grab = undefined
     if (!inside) show(false)
   }
-  // the page takes the wheel only when the box is at its end
+  // is there room to go `by` from `at`, between `from` and `to`; half a pixel is the rounding of a zoomed page
+  const room2 = (by: number, at: number, from: number, to: number) => (by > 0 ? at < to - 0.5 : by < 0 && at > from + 0.5)
+  // the page takes the wheel only when the box has no room that way (not: when it did not move, a small step moves nothing). Ctrl is the browser's zoom.
   const wheel = (e: WheelEvent) => {
+    if (e.ctrlKey) return
     const k = e.deltaMode ? 16 : 1
-    const was = view.scrollTop + view.scrollLeft
+    const across = view.scrollWidth - view.clientWidth
+    const takes = room2(e.deltaX, view.scrollLeft, rtl() ? -across : 0, rtl() ? 0 : across) || room2(e.deltaY, view.scrollTop, 0, view.scrollHeight - view.clientHeight)
     view.scrollBy({ left: e.deltaX * k, top: e.deltaY * k, behavior: 'instant' })
-    if (view.scrollTop + view.scrollLeft !== was) e.preventDefault()
+    if (takes) e.preventDefault()
   }
   const enter = () => { inside = true; show(true) }
   const leave = () => { inside = false; if (grab === undefined) show(false) }
@@ -83,7 +92,8 @@ const mount: Mount = (el) => {
   const focus = () => {
     if (!ring || !view.matches(':focus-visible')) return
     view.style.boxShadow = getComputedStyle(ring).boxShadow
-    view.style.outline = 'none'
+    // clear, not none: forced colours paint a clear outline, and take the shadow away
+    view.style.outline = '2px solid transparent'
   }
   const blur = () => {
     if (!ring) return
@@ -98,14 +108,24 @@ const mount: Mount = (el) => {
   el.addEventListener('lostpointercapture', up)
   box.addEventListener('pointerenter', enter)
   box.addEventListener('pointerleave', leave)
-  const sizes = new ResizeObserver(draw)
+  // one draw a frame: a draw inside the resize callback makes the browser report a loop
+  let frame = 0
+  const later = () => {
+    frame ||= requestAnimationFrame(() => {
+      frame = 0
+      watch()
+      draw()
+    })
+  }
+  const sizes = new ResizeObserver(later)
   // the box and what stands in it, also what comes later
   const watch = () => {
     sizes.observe(view)
     for (const k of view.children) sizes.observe(k)
   }
-  const added = new MutationObserver(() => { watch(); draw() })
-  added.observe(view, { childList: true })
+  // anything deep inside may change what there is to scroll; the thumbs stand outside the box, so drawing starts nothing here
+  const added = new MutationObserver(later)
+  added.observe(view, { childList: true, subtree: true, characterData: true })
   watch()
   draw()
   return () => {
@@ -117,6 +137,7 @@ const mount: Mount = (el) => {
     sizes.disconnect()
     added.disconnect()
     clearTimeout(timer)
+    cancelAnimationFrame(frame)
   }
 }
 
