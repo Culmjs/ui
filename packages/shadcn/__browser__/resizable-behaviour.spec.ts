@@ -198,4 +198,35 @@ for (const style of STYLES) {
       assert.ok(Math.abs((await now(page)) - v - 5) <= 1)
     })
   })
+
+  // the range speaks of the same side as the value: the second panel keeps `min` too, and both are mirrored where the first panel stands at the right
+  const range = async (page: Page, h: string, lo: number, hi: number) => {
+    await page.eval(`document.querySelector('${h}').focus()`)
+    for (const [key, at] of [['Home', lo], ['End', hi]] as const) {
+      await press(page, key)
+      assert.deepEqual([await attr(page, h, 'aria-valuemin'), await attr(page, h, 'aria-valuemax'), await now(page, h)], [`${lo}`, `${hi}`, at], key)
+    }
+  }
+  for (const dir of ['ltr', 'rtl']) {
+    test(`${style}: the range counts the second panel's floor, ${dir} site`, { timeout: 120_000 }, async () => {
+      await mounted(style, 'default', async (page) => {
+        await page.eval(`document.documentElement.dir = '${dir}'`)
+        await range(page, main, 20, 80)
+      }, { min: '20', max: '100' })
+    })
+    test(`${style}: the range is of the left panel, ${dir} site`, { timeout: 120_000 }, async () => {
+      await mounted(style, 'default', async (page) => {
+        await page.eval(`document.documentElement.dir = '${dir}'`)
+        await range(page, main, dir === 'rtl' ? 30 : 20, dir === 'rtl' ? 80 : 70)
+      }, { min: '20', max: '70' })
+    })
+  }
+  test(`${style}: the range is of the left panel in the look drawn from the right`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'rtl', async (page) => range(page, '[data-i] > [data-s-handle="x"]', 30, 80), { min: '20', max: '70' })
+  })
+  test(`${style}: a size drawn under the limit is inside the range that is said`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'vertical', async (page) => {
+      assert.deepEqual([await now(page), await attr(page, main, 'aria-valuemin'), await attr(page, main, 'aria-valuemax')], [25, '25', '70'])
+    }, { min: '30', max: '70' })
+  })
 }

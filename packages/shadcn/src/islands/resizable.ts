@@ -27,20 +27,26 @@ const mount: Mount = (el, settings) => {
     const { first, both } = shares()
     return turned() ? both - first : first
   }
+  /** the largest the first panel goes: the second keeps `min` too */
+  const top = (both: number) => Math.max(min, Math.min(max, both - min))
+  // the value and its range are of the same side of the handle; the range never leaves out a size the page drew outside the limits
   const say = () => {
     const now = value()
-    if (Number.isFinite(now)) handle.setAttribute('aria-valuenow', String(Math.round(now)))
+    if (!Number.isFinite(now)) return
+    const { both } = shares()
+    const [lo, hi] = turned() ? [both - top(both), both - min] : [min, top(both)]
+    for (const [key, v] of [['min', Math.min(lo, now)], ['max', Math.max(hi, now)], ['now', now]] as const) handle.setAttribute(`aria-value${key}`, String(Math.round(v)))
   }
   const set = (to: number) => {
     const { both } = shares()
-    const at = Math.max(min, Math.min(turned() ? both - to : to, max, both - min))
+    const at = Math.max(min, Math.min(turned() ? both - to : to, top(both)))
     prev.style[side] = `${at}%`
     next.style[side] = `${both - at}%`
     say()
   }
   prev.id ||= `resizable-${Math.random().toString(36).slice(2, 8)}`
   if (settings.name) handle.setAttribute('aria-label', String(settings.name))
-  for (const [key, value] of Object.entries({ role: 'separator', tabindex: '0', 'aria-controls': prev.id, 'aria-orientation': across ? 'vertical' : 'horizontal', 'aria-valuemin': `${min}`, 'aria-valuemax': `${max}` })) handle.setAttribute(key, value)
+  for (const [key, value] of Object.entries({ role: 'separator', tabindex: '0', 'aria-controls': prev.id, 'aria-orientation': across ? 'vertical' : 'horizontal' })) handle.setAttribute(key, value)
   Object.assign(handle.style, { position: 'relative', zIndex: '1', outline: 'none', touchAction: 'none', cursor: across ? 'ew-resize' : 'ns-resize' })
   // the line is 1 px; this takes the pointer 5 px either side of it
   const hit = document.createElement('span')
@@ -51,7 +57,7 @@ const mount: Mount = (el, settings) => {
   for (const p of [prev, next]) p.style.overscrollBehavior = 'auto'
   // the value also follows a window that changes, and a group that was hidden at the start
   const seen = new ResizeObserver(say)
-  seen.observe(prev)
+  for (const p of [prev, next]) seen.observe(p)
   say()
   // the cursor stays while the pointer is away from the line
   const cursor = new CSSStyleSheet()

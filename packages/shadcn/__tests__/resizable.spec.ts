@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySetting, createRegistry, insertBlock, isAsInserted } from '@culmjs/core'
+import { applySetting, createRegistry, insertBlock, isAsInserted, readSettings } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import { makePlugin } from '../src/index.ts'
 import { chartRtlMeasure } from '../src/blocks/chart-rtl.ts'
@@ -40,6 +40,18 @@ test('resizable: the rtl look is for a left-to-right site until it is set to rea
   // the other looks read as the site does from the start; a column's panels are never reordered
   assert.deepEqual(hits('rtl', insert('default')), [])
   assert.ok(set(insert('vertical'), 'rtl', 'mirror').children!.every((n) => !n.style?.base?.order))
+  // and a column, where it would do nothing, is not offered it
+  assert.ok(!('rtl' in readSettings(registry, insert('vertical'))))
+  assert.equal(readSettings(registry, insert('default')).rtl, 'site')
+})
+
+test('resizable: the labels and the guide say whose min and max they are', () => {
+  const def = registry.block('shadcn.resizable')!
+  const label = (key: string) => def.settings!.find((s) => s.key === key)!.label
+  assert.match(label('min'), /either panel beside the main handle/)
+  assert.match(label('max'), /first panel beside the main handle/)
+  assert.match(def.guide!, /min \(either panel beside the main handle\), max \(the first\)/)
+  assert.match(def.guide!, /A handle you add has no limits unless its island's settings say min and max/)
 })
 
 test('gap resizable-edited-allows: a panel with a block of the owner is not as inserted, so the grip loses its allow', () => {

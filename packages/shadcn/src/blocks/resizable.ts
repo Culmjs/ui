@@ -1,7 +1,6 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c, TRANSPARENT } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
-import { chooseOf } from './style.ts'
 
 // shadcn.resizable: shadcn v4 resizable.tsx at c666d3cf (react-resizable-panels), the docs' previews. new-york sizes are the v4 examples' (max-w-md md:min-w-[450px]), nova and rhea what ui.shadcn.com/docs/components/base/resizable shows (max-w-sm, read 2026-12-28).
 // Core has no splitter. Each handle alone sits in an island `shadcn-resizable` (src/islands/resizable.ts), between two panels that are core's own nodes,
@@ -110,13 +109,16 @@ export function resizableKit(style: StyleName): BlockDef {
     // written first panel first, and drawn from the right by `order`: what is read out and tabbed through stays in the panels' own order
     return rtl ? { ...picture, children: picture.children!.map((k, i) => ({ ...k, style: { ...k.style, base: { ...k.style?.base, order: -i } as never } })) } : picture
   }
+  // `site` names a node only a row look has, and there is no default (the type asks for one): a column reads neither value and is not offered the setting
+  const order = Object.fromEntries(['e1', 'bar', 'e2'].map((id, i) => [`${id}.style.base.order`, -i]))
+  const rtlOrder = { mirror: { write: order, remove: [] }, site: { write: { 'bar.name': 'Script' }, remove: Object.keys(order) } }
   const settings: Setting[] = [
-    { key: 'min', label: 'Smallest panel (%)', type: 'select', options: MIN.map((value) => ({ label: value, value })), actions: ['bar', 'h1i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.min` })) },
-    { key: 'max', label: 'Largest first panel (%)', type: 'select', options: MAX.map((value) => ({ label: value, value })), actions: ['bar', 'h1i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.max` })) },
+    { key: 'min', label: 'Smallest either panel beside the main handle (%)', type: 'select', options: MIN.map((value) => ({ label: value, value })), actions: ['bar', 'h1i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.min` })) },
+    { key: 'max', label: 'Largest first panel beside the main handle (%)', type: 'select', options: MAX.map((value) => ({ label: value, value })), actions: ['bar', 'h1i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.max` })) },
     { key: 'name', label: 'Handle name', type: 'text', actions: ['bar', 'h1i', 'h2i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.name` })) },
     {
       key: 'rtl', label: 'Right to left', type: 'select', options: [{ label: 'Drawn from the right, on a left-to-right site', value: 'mirror' }, { label: 'As the site reads (a right-to-left site mirrors it)', value: 'site' }],
-      actions: [{ do: 'choose', options: chooseOf({ mirror: Object.fromEntries(['e1', 'bar', 'e2'].map((id, i) => [`${id}.style.base.order`, -i])), site: {} }), default: 'site' }],
+      actions: [{ do: 'choose', options: rtlOrder, default: undefined as never }],
     },
   ]
   return {
@@ -125,7 +127,7 @@ export function resizableKit(style: StyleName): BlockDef {
     name: 'Resizable',
     category: 'containers',
     guide:
-      "Two panels and a handle: drag it, or focus it and press arrows, Home, End. Looks: default, handle, vertical, rtl (on a right-to-left site set rtl=site). Put one block into a Panel (core nests 12 deep; a split takes 2 levels). Settings: rtl, min, max (first panel, percent), name (the handle's). Without script sizes stay. Site only.",
+      "Two panels and a handle: drag it, or focus it and press arrows, Home, End. Looks: default, handle, vertical, rtl (on a right-to-left site set rtl=site). One block goes in a Panel (core nests 12 deep; a split takes 2). Settings, in percent: min (either panel beside the main handle), max (the first), name, rtl. A handle you add has no limits unless its island's settings say min and max. Without script sizes stay. Site only.",
     looks: Object.entries(LOOKS).map(([id, l]) => ({ id, name: l.name, tree: tree(id) })),
     settings,
   }
