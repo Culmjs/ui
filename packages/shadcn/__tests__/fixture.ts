@@ -334,9 +334,9 @@ export function everyComposition(plugin = ui): Record<string, unknown>[] {
 }
 
 /** `everyComposition()` cut into pages of at most 1,900 elements and one of the kit's modules (core's ceiling is 2,000, and the page's own row and divider take some), each composition counted by compiling it alone. A block that draws a field without its own form goes in a form of its own. */
-export function compositionPages(): Record<string, unknown>[][] {
+export function compositionPages(plugin = ui): Record<string, unknown>[][] {
   const registry = createRegistry()
-  registry.use(ui)
+  registry.use(plugin)
   const elements = (children: Node[]) => {
     const site = emptySite('Ada', LOOK)
     site.pages[0].root.children = children
@@ -355,7 +355,7 @@ export function compositionPages(): Record<string, unknown>[][] {
   // the Select's settings functions write its tree the same way (gap select-edited-allows): every one of them builds the block again
   // a calendar a setting redrew is not "as inserted" either (gap calendar-edited-allows): its looks alone are checked
   const edited = (c: Record<string, unknown>) => ['shadcn.select', 'shadcn.calendar'].includes(c.block as string) && Object.keys(c).some((k) => !['block', 'id', 'look'].includes(k))
-  const every = everyComposition().filter((c) => !redrawn(c) && !edited(c))
+  const every = everyComposition(plugin).filter((c) => !redrawn(c) && !edited(c))
   const isChart = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-')
   for (const c of [...every.filter((x) => !isChart(x)), ...every.filter(isChart)]) {
     const r = insertBlock(registry, c.block as string, c.look as string, c.id as string)
@@ -390,13 +390,13 @@ export function compositionPages(): Record<string, unknown>[][] {
 }
 
 /** A folder site with the kit whose one page holds the given blocks (short forms) in a wrapping row, under a brand divider; `limits.css: false` lifts core's 16,000 byte css ceiling (a site's own to move), which no page of every composition fits. */
-export async function blocksSite(blocks: Record<string, unknown>[], limits: object = { css: false }): Promise<string> {
+export async function blocksSite(blocks: Record<string, unknown>[], limits: object = { css: false }, plugin = '@culmjs/ui-shadcn'): Promise<string> {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
   try {
     execFileSync('node', [CULM, 'init', join(dir, 'site')], { stdio: 'pipe' })
     const site = join(dir, 'site')
-    await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits }))
+    await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: [plugin], out: 'dist', limits }))
     await mkdir(join(site, 'node_modules/@culmjs'), { recursive: true })
     await symlink(REPO, join(site, 'node_modules/@culmjs/ui-shadcn'))
     await writeFile(
