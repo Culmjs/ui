@@ -63,7 +63,7 @@ const CSS: Record<string, [number, number, number]> = {
   'shadcn.sidebar-09': [28850, 29124, 28993],
   'shadcn.sidebar-16': [29660, 31077, 31071],
   'shadcn.sidebar-13': [10413, 10908, 11575],
-  'shadcn.sidebar-10': [34730, 37906, 37957],
+  'shadcn.sidebar-10': [34739, 37915, 37966],
   'shadcn.sidebar-11': [25241, 25135, 25643],
   'shadcn.sidebar-14': [14280, 14491, 14581],
   'shadcn.sidebar-04': [15354, 15564, 15650],
@@ -74,7 +74,7 @@ const CSS: Record<string, [number, number, number]> = {
   'shadcn.sidebar-01': [20832, 20752, 20488],
   'shadcn.sidebar-02': [22112, 22096, 21830],
   'shadcn.sidebar-03': [15292, 15504, 15590],
-  'shadcn.sidebar-07': [32313, 32483, 33212],
+  'shadcn.sidebar-07': [32322, 32492, 33221],
 }
 const SHAPE: Record<string, { elements: number; depth: number }> = {
   'shadcn.sidebar-09': { elements: 300, depth: 11 },
