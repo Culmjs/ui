@@ -105,11 +105,6 @@ test('shadcn.combobox filters and chooses; without script the list opens', { tim
     await page.eval(`document.querySelector('[id$="x1.box"] input').focus()`)
     await new Promise((r) => setTimeout(r, 400))
     assert.notEqual(await ring(), rest, 'the focused control has a ring')
-    // right to left: the words start at the right, the chevron stands at the left
-    await page.eval(`document.documentElement.dir = 'rtl'`)
-    assert.deepEqual(await page.eval(`(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const i = r('[id$="x1.box"] input'), t = r('[id$="x1.trigger"]'), b = r('[id$="x1.box"]'); return [t.right <= i.left + 1, i.right <= b.right + 1, i.right > b.right - 4] })()`), [true, true, true])
-    await page.eval(`document.documentElement.dir = 'ltr'`)
-
     // clear starts chosen, with the X in the chevron's place; the X empties it and the chevron comes back
     const shownOf = `['clear', 'trigger'].map((n) => document.querySelector('[id$="x4.' + n + '"]').getClientRects().length)`
     assert.deepEqual(await page.eval(`[document.querySelector('[id$="x4.box"] input').value, ${shownOf}]`), ['Next.js', [1, 0]])
@@ -384,6 +379,49 @@ test('shadcn.combobox dropdown-menu: the menu’s submenu is the list; the choic
     await press(page, 'Enter')
     assert.deepEqual(await page.eval(`[document.querySelector('[id$="d1.badge"]').textContent, ${open('list')}, ${open('panel')}, document.querySelector('[id$="d1.trigger"]').textContent.trim()]`), ['enhancement', false, false, 'Apply label'])
     assert.deepEqual(await page.eval('window.__bad'), [])
+  } finally {
+    await page.close()
+    await server.close()
+    await removeSite(site)
+  }
+})
+
+// a right-to-left site is BUILT so: core mirrors the rows at build, and a `dir` written by hand into a built page shows none of that
+test('shadcn.combobox and command on a right-to-left site: chevron, chips, clear, check, icons and lists stand right', { timeout: 240_000 }, async () => {
+  const looks = ['default', 'clear', 'multiple', 'popup', 'input-group']
+  const site = await blocksSite([...looks.map((look, i) => ({ block: 'shadcn.combobox', id: `x${i + 1}`, look })), { block: 'shadcn.command', id: 'k1', look: 'default' }])
+  const file = join(site, 'site.json')
+  const meta = JSON.parse((await readFile(file, 'utf8')).replace(/^\s*\/\/.*$/gm, ''))
+  await writeFile(file, JSON.stringify({ ...meta, languages: [{ code: 'ar', dir: 'rtl' }] }))
+  await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits: { css: 40000, appScripts: 20000 } }))
+  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  const server = await serveSite(join(site, 'dist'))
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    const until = (expression: string) => retryUntil(async () => assert.ok(await page.eval(expression), expression), Date.now() + 10_000, 50)
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+    await until(`document.documentElement.dir === 'rtl' && !!document.querySelector('[id$="x1.box"] input') && !!document.querySelector('[id$="k1.field"] input')`)
+    const rect = (s: string) => page.eval<{ left: number; right: number; width: number }>(`document.querySelector('[id$="${s}"]').getBoundingClientRect().toJSON()`)
+    const input = (id: string) => page.eval<{ left: number; right: number }>(`document.querySelector('[id$="${id}.box"] input').getBoundingClientRect().toJSON()`)
+    assert.ok((await rect('x1.trigger')).right <= (await input('x1')).left + 1, 'the chevron stands left of the words')
+    assert.ok((await rect('x2.clear')).right <= (await input('x2')).left + 1, 'the clear button stands left of the words')
+    assert.ok((await rect('x3.chip1')).left >= (await input('x3')).right - 1, 'the chip stands right of the input')
+    assert.ok((await rect('x3.chip1x')).right <= (await rect('x3.chip1t')).left + 1, 'its cross is at its left end')
+    assert.ok((await rect('x5.icon')).left >= (await input('x5')).right - 1, 'the addon icon stands at the right')
+    for (const id of ['x1', 'x4']) {
+      await page.eval(`document.querySelector('[id$="${id}.trigger"]').click()`)
+      await until(`document.querySelector('[id$="${id}.list"]').matches(':popover-open') && document.querySelector('[id$="${id}.list"]').getAnimations().length === 0`)
+      const list = await rect(`${id}.list`)
+      assert.ok(Math.abs(list.right - (await rect(`${id}.box`)).right) <= 1, `${id}: the list hangs from the control's right edge`)
+      const row = await rect(`${id}.item2`)
+      const check = await rect(`${id}.item2c`)
+      const words = await rect(`${id}.item2t`)
+      assert.ok(check.right <= words.right && check.left - row.left < 16, `${id}: the check is at the row's left end`)
+      await press(page, 'Escape')
+    }
+    assert.ok((await rect('k1.glass')).left >= (await page.eval<number>(`document.querySelector('[id$="k1.field"] input').getBoundingClientRect().right`)) - 1, 'the magnifier is at the right')
+    assert.ok((await rect('k1.g1i1c')).left >= (await rect('k1.g1i1t')).right - 1, 'a row’s icon is at the right')
+    assert.ok((await rect('k1.g2i1k')).right <= (await rect('k1.g2i1t')).left + 1, 'its shortcut at the left')
   } finally {
     await page.close()
     await server.close()
