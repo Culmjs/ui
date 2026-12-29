@@ -15,7 +15,7 @@ const CLOCK = `{ const R = Date; window.Date = class extends R { constructor(...
 const picker = (id: string, look: string, more: object = {}) => ({ block: 'shadcn.date-picker', id, look, ...more })
 
 before(async () => {
-  site = await blocksSite([picker('demo', 'default'), picker('basic', 'basic'), picker('rtl', 'rtl'), { kind: 'form', id: 'fm', props: { formId: 'f' }, children: [picker('dob', 'dob', { posts: 'yes', name: 'birth' })] }], { css: false, appScripts: 13_400 })
+  site = await blocksSite([picker('demo', 'default'), picker('basic', 'basic'), picker('rtl', 'rtl'), picker('rng', 'range'), { kind: 'form', id: 'fm', props: { formId: 'f' }, children: [picker('dob', 'dob', { posts: 'yes', name: 'birth' })] }], { css: false, appScripts: 13_400 })
   execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
   server = await serveDir(join(site, 'dist'))
   page = await openPage('about:blank', 1280, 900)
@@ -122,5 +122,34 @@ test('a press on the label presses the button; without the script the panel says
     assert.equal(s.words, 'Pick a date')
   } finally {
     await page.send('Emulation.setScriptExecutionDisabled', { value: false })
+  }
+})
+
+test('a range: two months, two presses say both ends, and on a phone every day can be reached', { timeout: 90_000 }, async () => {
+  await load()
+  assert.equal((await read('rng')).words, 'Jan 20, 2022 - Feb 09, 2022')
+  await press(q('rng.pick'))
+  await press(day('rng', '2022-01-10'))
+  await press(day('rng', '2022-01-15'))
+  const s = await read('rng')
+  assert.deepEqual([s.words, s.open], ['Jan 10, 2022 - Jan 15, 2022', true])
+  await escape()
+  // a phone, and one with little height: the button where a scroll leaves it, at the middle, the foot and the head of the window
+  try {
+    for (const [height, block] of [[844, 'center'], [640, 'center'], [640, 'end'], [640, 'start']] as const) {
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height, deviceScaleFactor: 1, mobile: false })
+    await load()
+    await page.eval(`${q('rng.pick')}.scrollIntoView({block:'${block}'}),${q('rng.pick')}.click()`)
+    await sleep(450)
+    for (const iso of ['2022-01-01', '2022-02-28']) {
+      // the panel scrolls inside itself
+      const seen = await page.eval<[boolean, number, number, number]>(`(()=>{const b=${day('rng', 'ISO')};b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect();return[document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b,r.top,r.bottom,innerHeight]})()`.replace('ISO', iso))
+      const hit = seen[0] && seen[1] >= 0 && seen[2] <= seen[3]
+      assert.ok(hit, `${iso} is out of reach at ${height} ${block}: ${seen}`)
+    }
+    await escape()
+    }
+  } finally {
+    await page.send('Emulation.clearDeviceMetricsOverride')
   }
 })

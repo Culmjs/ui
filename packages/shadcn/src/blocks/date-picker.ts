@@ -49,6 +49,8 @@ function panelOf(style: StyleName, s: DatePickerSettings): Node {
         ...own,
         ...at.base,
         width: 'fit',
+        // two months stand one over the other on a phone, taller than the room over or under the button: 46vh fits one side wherever the button is, and the panel scrolls
+        ...(s.months === '2' && { maxHeight: { n: 46, unit: 'vh' as const }, overflow: 'scroll-y' as const }),
         radius: v.radius,
         bg: c('popover'),
         color: c('popover-foreground'),
@@ -64,16 +66,16 @@ function panelOf(style: StyleName, s: DatePickerSettings): Node {
 function triggerOf(style: StyleName, s: DatePickerSettings): Node {
   const button = buttonKit(style).styleOf('outline')
   const mirrored = s.rtl === 'mirror'
-  // `px-3` beside an icon in New York; Nova's `px-2.5` with `pl-2` or `pr-2` on the icon's side, Rhea's `px-3` with `pl-2.5` or `pr-2.5`
+  // `px-3` beside an icon in New York; Nova's `px-2.5` with `pr-2` beside the chevron, Rhea's `px-3` with `pr-2.5`; the calendar icon of these examples has no `data-icon`, so it takes none off
   const px = style === 'rhea' ? 12 : 10
-  const [start, end] = style === 'new-york' ? (s.icon ? [12, 12] : [16, 16]) : [px - (s.icon === 'calendar' ? 2 : 0), px - (s.icon === 'chevron-down' ? 2 : 0)]
+  const [start, end] = style === 'new-york' ? (s.icon ? [12, 12] : [16, 16]) : [px, px - (s.icon === 'chevron-down' ? 2 : 0)]
   // a fixed date is drawn; one of the visitor's own only the script knows
   const words = pickerText(pickedText((s.mode || 'single') as Mode, parsePicked((s.mode || 'single') as Mode, s.selected)), { calendar: s.calendar || 'gregory', locale: s.locale || 'en-US', weekStart: 0 }, s.format, endsOf(s))
   const after = s.icon === 'chevron-down' && !mirrored
-  // shadcn's calendar glyph is not core's `calendar` icon, so it is a shape in the padding before the words (8 px from them)
+  // shadcn's calendar glyph is not core's `calendar` icon, so it is a shape in the padding before the words (the button's gap from them)
   const glyph = s.icon === 'calendar'
   const at = mirrored ? s.width! - 2 - start - 16 : start
-  const before = glyph ? start + 24 : start
+  const before = glyph ? start + 16 + (button.base!.gap as number) : start
   // `data-[empty=true]:text-muted-foreground` outlasts the outline button's hover; New York's own demo has the plain class, which the hover beats (the module takes the grey off once a day is chosen)
   const grey = s.muted && !words ? { color: c('muted-foreground') } : {}
   const drawn = lucideShape('glyph', 'calendar-4', at, ((button.base!.height as { n: number }).n - 18) / 2)
@@ -186,6 +188,7 @@ const looks = (style: StyleName): [string, string, DatePickerSettings][] => {
     ['default', 'Demo', demo],
     ['basic', 'Basic', { placeholder: 'Pick a date', label: 'Date', width: 176 }],
     ['dob', 'Date of birth', { placeholder: 'Select date', label: 'Date of birth', width: 176, caption: 'dropdown', format: 'numeric', close: true }],
+    ['range', 'Range', { placeholder: 'Pick a date', ...(style === 'new-york' ? { width: 300, selected: '2022-01-20/2022-02-09' } : { label: 'Date Picker Range', width: 240, selected: '2026-01-20/2026-02-09' }), mode: 'range', months: '2', format: 'short', icon: 'calendar' }],
     ['rtl', 'Right to left', { placeholder: 'اختر تاريخًا', width: 212, icon: 'chevron-down', muted: true, locale: 'ar', rtl: 'mirror', cell: calendarValues[style].cell }],
   ]
 }
