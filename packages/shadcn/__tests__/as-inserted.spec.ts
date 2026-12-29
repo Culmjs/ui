@@ -13,6 +13,8 @@ const EDITED: [block: RegExp, keys: string[]][] = [
   [/^shadcn\.badge$/, ['icon']],
   [/^shadcn\.toggle$/, ['size', 'variant', 'icon', 'fill']],
   [/^shadcn\.toggle-group$/, ['size', 'variant', 'icons']],
+  [/^shadcn\.shimmer$/, []], // gap shimmer-edited-allows: the once look's Replay
+  [/^shadcn\.scroll-fade$/, []], // it has no allow entry to lose
 ]
 const known = (block: string, keys: string[]) => EDITED.some(([re, ks]) => re.test(block) && (!ks.length || ks.some((k) => keys.includes(k))))
 

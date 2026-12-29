@@ -13,7 +13,8 @@ import { PIN_SLACK, type Gap } from './exact-style.ts'
 // (a hover or a focus is not a click, and the gate blurs and moves the pointer away before each shot: a popup that a hover shows is held open by the state it writes, see `hold`).
 const dirOf = (s: StyleName) => (s === 'new-york' ? 'shadcn' : `shadcn-${s}`)
 const REF = (style: StyleName) => new URL(`../../base/gate/reference/${dirOf(style)}/`, import.meta.url)
-export const refPage = (style: StyleName, name: string) => buildReference(readFileSync(new URL(`${name}.html`, REF(style)), 'utf8'), readFileSync(new URL('theme.css', REF(style)), 'utf8'))
+/** `css`: a file of reference/shadcn/ added to the theme, as build-style-reference.ts's PageEntry names it (shadcn's scroll-fade and shimmer utilities) */
+export const refPage = (style: StyleName, name: string, css?: string) => buildReference(readFileSync(new URL(`${name}.html`, REF(style)), 'utf8'), readFileSync(new URL('theme.css', REF(style)), 'utf8') + (css ? `\n${readFileSync(new URL(css, REF('new-york')), 'utf8')}` : ''))
 
 /** `main > div > :nth-child(n)`: the n-th cell of the page's column (the reference's wrapper, the kit's block). */
 export const nth = (n: number) => `main > div > :nth-child(${n})`
@@ -39,6 +40,8 @@ export type PopupSuite = {
   block: string
   /** the reference file, without `.html` */
   page: string
+  /** the page's extra css file (refPage) */
+  css?: string
   /** the column's `items-*`: start (the default) or center (a hover card and a tooltip sit centred on the trigger) */
   align?: 'start' | 'center'
   /** the vertical margin of each block, top and bottom (the reference's `my-10` or `mb-40`): room for a tooltip or a menu */
@@ -96,7 +99,7 @@ export function popupSuite(style: StyleName, suite: PopupSuite): { page: () => s
   let reference = ''
   let page = ''
   before(async () => {
-    reference = await refPage(style, suite.page)
+    reference = await refPage(style, suite.page, suite.css)
     page = (suite.html ?? ((h: string) => h))(popupPage(style, suite))
     page = suite.finish?.(page) ?? page
   })

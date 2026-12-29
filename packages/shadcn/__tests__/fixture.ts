@@ -355,7 +355,9 @@ export function compositionPages(plugin = ui): Record<string, unknown>[][] {
   // the Select's settings functions write its tree the same way (gap select-edited-allows): every one of them builds the block again
   // a calendar a setting redrew is not "as inserted" either (gap calendar-edited-allows): its looks alone are checked
   const edited = (c: Record<string, unknown>) => ['shadcn.select', 'shadcn.calendar'].includes(c.block as string) && Object.keys(c).some((k) => !['block', 'id', 'look'].includes(k))
-  const every = everyComposition(plugin).filter((c) => !redrawn(c) && !edited(c))
+  // the Shimmer's too (gap shimmer-edited-allows): only the once look's Replay has an allow to lose
+  const replayed = (c: Record<string, unknown>) => c.block === 'shadcn.shimmer' && c.look === 'once' && Object.keys(c).some((k) => !['block', 'id', 'look'].includes(k))
+  const every = everyComposition(plugin).filter((c) => !redrawn(c) && !edited(c) && !replayed(c))
   const isChart = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-')
   for (const c of [...every.filter((x) => !isChart(x)), ...every.filter(isChart)]) {
     const r = insertBlock(registry, c.block as string, c.look as string, c.id as string)

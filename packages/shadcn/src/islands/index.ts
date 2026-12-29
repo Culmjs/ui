@@ -41,4 +41,6 @@ export const ISLANDS: IslandDef[] = [
     ...(['width', 'at'] as const).map((key) => ({ key, label: key, type: 'number' as const })),
     ...(['blank', 'invalid', 'disabled', 'required', 'rtl', 'ny'] as const).map((key) => ({ key, label: key, type: 'switch' as const })),
   ] }),
+  island('scroll-fade', 2093, { size: { h: 1 }, guide: "shadcn.scroll-fade's mask and focus ring.", settings: [{ key: 'x', label: 'Horizontal', type: 'switch' }, { key: 'flip', label: 'Drawn mirrored', type: 'switch' }, { key: 'edges', label: 'Edges', type: 'select', options: ['keep', 'both', 'start', 'end'].map((v) => ({ label: v, value: v })) }, { key: 'size', label: 'Fade size', type: 'select', options: ['default', '4', '24', 'none'].map((v) => ({ label: v, value: v })) }] }),
+  island('shimmer', 2113, { size: { h: 1 }, guide: "shadcn.shimmer's settings.", settings: [{ key: 'color', label: 'Colour', type: 'text' }, { key: 'duration', label: 'Duration (ms)', type: 'number' }, { key: 'spread', label: 'Half the band (px)', type: 'number' }, { key: 'angle', label: 'Angle', type: 'number' }, { key: 'once', label: 'Once', type: 'switch' }, { key: 'reverse', label: 'Reverse', type: 'switch' }, { key: 'wide', label: 'Still from 768 px', type: 'switch' }] }),
 ]
