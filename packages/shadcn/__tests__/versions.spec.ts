@@ -59,7 +59,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.button-group': [2, '09ded003d01d'],
   'shadcn.carousel': [1, '8a029406abed'],
   'shadcn.calendar': [1, 'd32a49659749'],
-  'shadcn.date-picker': [1, '9b209b326cc0'],
+  'shadcn.date-picker': [1, '9f7f536648bf'],
   'shadcn.card': [3, 'c454345d1f18'],
   'shadcn.checkbox': [2, '57e73d7a5519'],
   'shadcn.collapsible': [2, '4ea954fcd40b'],

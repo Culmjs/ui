@@ -28,7 +28,7 @@ const mount: Mount = (el, settings) => {
   el.addEventListener('click', (e) => close && (e.target as HTMLElement).closest('td[data-day]')?.querySelector('button:not(:disabled)') && panel.hidePopover(), listening)
   // shadcn's label is the button's own: a press on it presses the button (ours is words beside the island)
   const label = el.parentElement!.querySelector<HTMLElement>(':scope > span')
-  if (label) {
+  if (label?.textContent?.trim()) {
     label.addEventListener('click', () => trigger.click(), listening)
     // and it names the button to a screen reader, as a label of the button does
     trigger.ariaLabel = label.textContent

@@ -31,7 +31,6 @@ function panelOf(style: StyleName, s: DatePickerSettings): Node {
   const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
   const shadow = shadowOf(v.shadow)
   const frame = frameOf(style, { ...s, frame: 'none' })
-  // the frame's own place in the flow goes: the browser places an anchored layer
   // a month only the visitor's clock names: the panel opens empty without script, rather than on another month (the module shows its parts)
   if (!monthOf(s)) {
     unseen(frame)
@@ -134,7 +133,8 @@ function childrenOf(style: StyleName, s: DatePickerSettings, date: Node | undefi
     style: { base: { width: 'fit', position: 'relative' } },
     children: [triggerOf(style, s), panelOf(style, s)],
   }
-  const label: Node | undefined = s.label ? ({ id: 'label', kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text: s.label }] }, style: { base: { margin: 0, size: 14, weight: 500, lineHeight: 1.375 } } } as Node) : undefined
+  // ' ' (New York's range, which has none) keeps a hidden node, so the looks have the same ids in every style
+  const label: Node | undefined = s.label ? ({ id: 'label', kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text: s.label }] }, style: { base: { margin: 0, size: 14, weight: 500, lineHeight: 1.375, ...(s.label === ' ' && { hidden: true }) } } } as Node) : undefined
   const field = date && { ...date, style: { base: { position: 'absolute' as const, inset: { bottom: { n: 0, unit: 'px' as const }, left: { n: 0, unit: 'px' as const } } } } }
   return [label, field, island].filter(Boolean) as Node[]
 }
@@ -188,7 +188,7 @@ const looks = (style: StyleName): [string, string, DatePickerSettings][] => {
     ['default', 'Demo', demo],
     ['basic', 'Basic', { placeholder: 'Pick a date', label: 'Date', width: 176 }],
     ['dob', 'Date of birth', { placeholder: 'Select date', label: 'Date of birth', width: 176, caption: 'dropdown', format: 'numeric', close: true }],
-    ['range', 'Range', { placeholder: 'Pick a date', ...(style === 'new-york' ? { width: 300, selected: '2022-01-20/2022-02-09' } : { label: 'Date Picker Range', width: 240, selected: '2026-01-20/2026-02-09' }), mode: 'range', months: '2', format: 'short', icon: 'calendar' }],
+    ['range', 'Range', { placeholder: 'Pick a date', ...(style === 'new-york' ? { label: ' ', width: 300, selected: '2022-01-20/2022-02-09' } : { label: 'Date Picker Range', width: 240, selected: '2026-01-20/2026-02-09' }), mode: 'range', months: '2', format: 'short', icon: 'calendar' }],
     ['rtl', 'Right to left', { placeholder: 'اختر تاريخًا', width: 212, icon: 'chevron-down', muted: true, locale: 'ar', rtl: 'mirror', cell: calendarValues[style].cell }],
   ]
 }
@@ -200,7 +200,7 @@ export function datePickerKit(style: StyleName): BlockDef {
     name: 'Date Picker',
     category: 'content',
     guide:
-      'A button that opens a month and says the chosen day. Island shadcn-date-picker: list the kit in the site’s plugins. It needs script: its module is 10,255 B, so set limits.appScripts 13400 in culm.json. In a form, posts=yes sends the date; name it like startDate. close=true shuts the month once a day is chosen. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one.',
+      'A button that opens a month and says the chosen day. Island shadcn-date-picker: list the kit in the site’s plugins. It needs script: its module is 10,276 B, so set limits.appScripts 13200 in culm.json. In a form, posts=yes sends the date; name it like startDate. close=true shuts the month once a day is chosen. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one.',
     looks: looks(style).map(([id, name, settings]) => ({ id, name, tree: datePickerTree(style, settings), optional: ['date'] })),
     settings: SETTINGS,
   }

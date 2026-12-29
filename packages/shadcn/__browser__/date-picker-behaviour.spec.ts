@@ -15,7 +15,7 @@ const CLOCK = `{ const R = Date; window.Date = class extends R { constructor(...
 const picker = (id: string, look: string, more: object = {}) => ({ block: 'shadcn.date-picker', id, look, ...more })
 
 before(async () => {
-  site = await blocksSite([picker('demo', 'default'), picker('basic', 'basic'), picker('rtl', 'rtl'), picker('rng', 'range'), { kind: 'form', id: 'fm', props: { formId: 'f' }, children: [picker('dob', 'dob', { posts: 'yes', name: 'birth' })] }], { css: false, appScripts: 13_400 })
+  site = await blocksSite([picker('demo', 'default'), picker('basic', 'basic'), picker('rtl', 'rtl'), picker('rng', 'range'), { kind: 'form', id: 'fm', props: { formId: 'f' }, children: [picker('dob', 'dob', { posts: 'yes', name: 'birth' })] }], { css: false, appScripts: 13_200 })
   execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
   server = await serveDir(join(site, 'dist'))
   page = await openPage('about:blank', 1280, 900)

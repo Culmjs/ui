@@ -26,7 +26,7 @@ export const ISLANDS: IslandDef[] = [
   island('scrollbar', 3078, { size: { h: 1 }, guide: "shadcn.scroll-area's thumb." }),
   island('calendar', 9218, { size: { h: 1 }, settings: CALENDAR }),
   // shadcn.date-picker's: the same calendar and the button over it, in one copy of its own
-  island('date-picker', 10255, { size: { h: 1 }, settings: [...CALENDAR, ...['pick', 'own'].map((key) => ({ key, label: key, type: 'text' as const }))] }),
+  island('date-picker', 10276, { size: { h: 1 }, settings: [...CALENDAR, ...['pick', 'own'].map((key) => ({ key, label: key, type: 'text' as const }))] }),
   island('combobox', 4953, { size: { h: 36 }, settings: [{ key: 'auto', label: 'Mark the first match while typing', type: 'switch' }, { key: 'command', label: 'Match letters in order and keep a row marked', type: 'switch' }, { key: 'invalid', label: 'Say the field is invalid', type: 'switch' }] }),
   island('command', 4211, { size: { h: 36 }, settings: [{ key: 'hotkey', label: 'Key that opens the dialog (with ⌘ or Ctrl)', type: 'text' }, { key: 'top', label: 'Keep the dialog’s top a third down', type: 'switch' }] }),
   // size 1 px: core takes no 0, and a kept island reserves only a minimum height

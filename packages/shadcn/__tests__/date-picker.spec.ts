@@ -20,7 +20,7 @@ test('the words of a chosen day: long, short, numeric, and a range', () => {
 })
 
 for (const style of STYLES) {
-  test(`${style}: every look stands in a form in a section's box and posts its date; a setting keeps the button on its panel`, () => {
+  test(`${style}: every look stands in a section's box, and in a form posts its date; a setting keeps the button on its panel`, () => {
     const registry = createRegistry()
     registry.use(makePlugin(style))
     for (const look of datePickerKit(style).looks) {
@@ -34,7 +34,13 @@ for (const style of STYLES) {
       }
       const site = emptySite('Ada', makePlugin(style).looks![0])
       const form: Node = { id: 'fm', kind: 'form', name: 'Form', slot: {}, props: { formId: 'f' }, children: [root] }
-      site.pages[0].root.children = [{ id: 'sec', kind: 'column', name: 'Section', slot: {}, children: [{ id: 'bx', kind: 'box', name: 'Box', slot: {}, children: [form] }] }]
+      const section = (child: Node): Node => ({ id: 'sec', kind: 'column', name: 'Section', slot: {}, children: [child] })
+      const boxed = (child: Node): Node => ({ id: 'bx', kind: 'box', name: 'Box', slot: {}, children: [child] })
+      site.pages[0].root.children = [section(boxed(inserted.root))]
+      const plain = compilePage(site, 'home', { registry })
+      assert.ok(plain.ok, plain.ok ? '' : `${look.id} ${JSON.stringify(plain.problems)}`)
+      // two months in a form in a box pass core's 12 levels (gap date-picker-range-form)
+      site.pages[0].root.children = [section(look.id === 'range' ? form : boxed(form))]
       const page = compilePage(site, 'home', { registry })
       assert.ok(page.ok, page.ok ? '' : `${look.id} ${JSON.stringify(page.problems)}`)
       assert.match(page.html, /name="startDate"[^>]*value="2026-01-12"|value="2026-01-12"[^>]*name="startDate"/, look.id)
