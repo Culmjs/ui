@@ -131,7 +131,7 @@ export const PREVIEWS = {
   'resizable-handle': have('shadcn.resizable', 'handle', 'as inserted (25 | 75, with a grip)'),
   'resizable-vertical': have('shadcn.resizable', 'vertical', 'as inserted (25 over 75)'),
   'resizable-demo-with-handle': have('shadcn.resizable', 'default', 'as inserted: the demo with its grips'),
-  'resizable-rtl': partial('shadcn.resizable', 'right-to-left text and placement: the kit has no direction setting'),
+  'resizable-rtl': have('shadcn.resizable', 'rtl', 'as inserted, on a left-to-right site (gap resizable-rtl)'),
   // context menu: the island shadcn-context-menu opens it at the pointer; without script its Actions button opens it
   'context-menu-demo': have('shadcn.context-menu', 'default', 'closed (the preview is closed)'),
   ...Object.fromEntries(['basic', 'submenu', 'shortcuts', 'groups', 'icons', 'checkboxes', 'radio', 'destructive'].map((look) => [`context-menu-${look}`, have('shadcn.context-menu', look, 'closed (the preview is closed)')])),

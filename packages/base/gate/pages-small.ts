@@ -63,6 +63,8 @@ export const RESIZABLE: [string, [number, number], boolean, Exclude<Pane, string
   ['default', [202, 240], true, { down: false, sizes: [50, 50], panels: ['One', { down: true, sizes: [25, 75], panels: ['Two', 'Three'] }] }],
   ['handle', [200, 208], true, { down: false, sizes: [25, 75], panels: ['Sidebar', 'Content'] }],
   ['vertical', [200, 208], false, { down: true, sizes: [25, 75], panels: ['Header', 'Content'] }],
+  // the docs' rtl preview (resizable-rtl.tsx): the demo with grips inside dir="rtl"
+  ['rtl', [202, 208], true, { down: false, sizes: [50, 50], panels: ['واحد', { down: true, sizes: [25, 75], panels: ['اثنان', 'ثلاثة'] }] }],
 ]
 
 const resizable: Entry = {
@@ -84,7 +86,7 @@ const resizable: Entry = {
     return `${head}
 <main>
   <div class="flex flex-col items-start gap-4 p-6">
-${RESIZABLE.map(([, height, held, g], i) => `    <div data-cell="${i + 1}" style="width:${ny ? 450 : 384}px;max-width:100%">${group(g, m.expand('rounded-lg border'), `height:${height[ny ? 0 : 1]}px;overflow:hidden`, held)}</div>`).join('\n')}
+${RESIZABLE.map(([name, height, held, g], i) => `    <div data-cell="${i + 1}"${name === 'rtl' ? ' dir="rtl"' : ''} style="width:${ny ? 450 : 384}px;max-width:100%">${group(g, m.expand('rounded-lg border'), `height:${height[ny ? 0 : 1]}px;overflow:hidden`, held)}</div>`).join('\n')}
   </div>
 </main>
 `
