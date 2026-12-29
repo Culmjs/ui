@@ -97,14 +97,16 @@ export function resizableKit(style: StyleName): BlockDef {
           style: { base: { ...at, gap: 0, align: 'stretch', overflow: 'clip' } as never },
           // shadcn's box around the word (`flex h-full items-center justify-center p-6`, in the demo's first panel `h-[200px]`):
           // a block that takes the word's place is centred, one that takes the box's place is not, both as in shadcn's source.
-          // No padding at the sides: a site without core's centred width breaks a word wider than its line, and `Sidebar` is wider than 96 px less 48
+          // As live's `p-6` box it is never under 48 px wide and starts where the panel does, so a narrow panel cuts the word at its end.
+          // The 48 px are a minimum, not side padding: a site without core's centred width would break `Sidebar` in 96 px less 48.
+          // Drawn from the right (`rtl` = mirror) the panel still reads left to right: `align: end` is what starts the box at the right
           children: [{
             id: `${nid}c`,
             kind: 'column',
             name: 'Panel content',
-            slot: tall ? {} : { grow: 1 },
-            style: { base: { gap: 0, justify: 'center', align: 'center', padding: [24, 0, 24, 0], minHeight: px(tall ? 200 : 0), ...(tall ? { height: px(200) } : {}) } as never },
-            children: [{ id: `${nid}t`, kind: 'text', name: 'Panel text', slot: {}, props: { level: 'p', runs: [{ text: p }], ...(rtl ? { dir: 'rtl' } : {}) }, style: { base: { margin: 0, width: 'fill', textAlign: 'center', size: ny ? 16 : 15, lineHeight: ny ? 1.5 : 1.75, weight: 600 } as never } }],
+            slot: { ...(tall ? {} : { grow: 1 }), ...(rtl ? { align: 'end' } : {}) },
+            style: { base: { gap: 0, justify: 'center', align: 'center', width: 'fill', minWidth: px(48), padding: [24, 0, 24, 0], minHeight: px(tall ? 200 : 0), ...(tall ? { height: px(200) } : {}) } as never },
+            children: [{ id: `${nid}t`, kind: 'text', name: 'Panel text', slot: {}, props: { level: 'p', runs: [{ text: p }], ...(rtl ? { dir: 'rtl' } : {}) }, style: { base: { margin: 0, textAlign: 'center', size: ny ? 16 : 15, lineHeight: ny ? 1.5 : 1.75, weight: 600 } as never } }],
           }],
         } as Node
       }
@@ -126,7 +128,8 @@ export function resizableKit(style: StyleName): BlockDef {
   // nothing, reads neither (hence no default, which the type asks for) and is not offered the setting. A choice clears every path it names first
   const order = Object.fromEntries(['e1', 'bar', 'e2'].map((id, i) => [`${id}.style.base.order`, -i]))
   const row = { 'bar.props.island': 'shadcn-resizable' }
-  const rtlOrder = { mirror: { write: { ...order, ...row } }, site: { write: row, remove: Object.keys(order) } }
+  const ends = ['e1c', 'e2c', 'p3c', 'p4c'].map((id) => `${id}.slot.align`)
+  const rtlOrder = { mirror: { write: { ...order, ...row, ...Object.fromEntries(ends.map((p) => [p, 'end'])) } }, site: { write: row, remove: [...Object.keys(order), ...ends] } }
   const settings: Setting[] = [
     { key: 'min', label: 'Smallest either panel beside the main handle (%)', type: 'select', options: MIN.map((value) => ({ label: value, value })), actions: ['bar', 'h1i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.min` })) },
     { key: 'max', label: 'Largest first panel beside the main handle (%)', type: 'select', options: MAX.map((value) => ({ label: value, value })), actions: ['bar', 'h1i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.max` })) },
@@ -143,7 +146,7 @@ export function resizableKit(style: StyleName): BlockDef {
     name: 'Resizable',
     category: 'containers',
     guide:
-      "Two panels and a handle: drag it, or focus it and press arrows, Home, End. Looks: default, handle, vertical, rtl (on a right-to-left site set rtl=site). Put your block where a Panel content box is (cut at the panel's edge); long content: shadcn.scroll-area at the panel's height. Settings: grip, min (either panel beside the main handle, percent), max (the first), name, rtl. A handle you add has no limits unless its island's settings say min and max. Site only.",
+      "Two panels and a handle: drag it, or focus it and press arrows, Home, End. Looks: default, handle, vertical, rtl (set rtl=site on a right-to-left site). Own block: remove Panel content, insert into Panel (cut at its edge); inside Panel content it is centred. Long content: shadcn.scroll-area at the panel's height. Settings: grip, min (either panel beside the main handle, percent), max (the first), name, rtl. A handle you add is unlimited unless its island settings say min and max. Site only.",
     looks: Object.entries(LOOKS).map(([id, l]) => ({ id, name: l.name, tree: tree(id) })),
     settings,
   }

@@ -235,14 +235,22 @@ for (const style of STYLES) {
 
   test(`${style}: a block in a panel stands as on the live page: at the top in the box's place, centred in the word's`, { timeout: 120_000 }, async () => {
     await mounted(style, 'handle', async (page) => {
-      const where = (into: string) => page.eval<number[]>(`(()=>{const panel=document.querySelector(${JSON.stringify(one)});const box=panel.firstElementChild;const word=box.firstElementChild;const d=document.createElement('div');d.style.cssText='height:20px;min-width:20px';${into};const [a,b]=[d.getBoundingClientRect(),panel.getBoundingClientRect()];d.remove();if(!word.isConnected)box.append(word);if(!box.isConnected)panel.append(box);return [a.top-b.top,a.left-b.left,a.width,b.width,b.height]})()`)
+      const where = (into: string) => page.eval<number[]>(`(()=>{const panel=document.querySelector(${JSON.stringify(one)});const box=panel.firstElementChild;const d=document.createElement('div');d.style.cssText='height:20px;min-width:20px';${into};const [a,b]=[d.getBoundingClientRect(),panel.getBoundingClientRect()];d.remove();if(!box.isConnected)panel.append(box);return [a.top-b.top,a.left-b.left,a.width,b.width,b.height]})()`)
       const [top, left, w, pw] = await where('panel.replaceChildren(d)')
       assert.ok(Math.abs(top!) <= 0.5 && Math.abs(left!) <= 0.5 && Math.abs(w! - pw!) <= 0.5, `${[top, left, w, pw]}`)
       const [y, x, cw, , ph] = await where('box.replaceChildren(d)')
       assert.ok(Math.abs(y! - (ph! - 20) / 2) <= 1 && Math.abs(x! - (pw! - cw!) / 2) <= 1, `${[y, x, cw, pw, ph]}`)
-      // a word wider than its panel is cut at the end, never at the start
-      const start = await page.eval<number>(`(()=>{const panel=document.querySelector(${JSON.stringify(one)});panel.style.width='10px';const p=panel.querySelector('p');p.style.whiteSpace='nowrap';const r=document.createRange();r.selectNodeContents(p);return r.getBoundingClientRect().left-panel.getBoundingClientRect().left})()`)
-      assert.ok(start >= -0.5, `${start}`)
+    })
+  })
+
+  // live: the `p-6` box is never under 48 px, so in a narrower panel the word starts (48 - its width) / 2 from the panel's start:
+  // `One` 10 px on the docs page (nova), 8.5 px on the new-york view. Rhea has no live page of its own and draws nova's words
+  for (const look of ['handle', 'default', 'rtl'] as const) test(`${style}: at 5 % the first word starts where live's does, look ${look}`, { timeout: 120_000 }, async () => {
+    await mounted(style, look, async (page) => {
+      const [from, word] = await page.eval<number[]>(`(()=>{const panel=document.querySelector(${JSON.stringify(one)});panel.style.width='5%';const r=document.createRange();r.selectNodeContents(panel.querySelector('p'));const [a,b]=[r.getBoundingClientRect(),panel.getBoundingClientRect()];return [${look === 'rtl' ? 'b.right-a.right' : 'a.left-b.left'},a.width]})()`)
+      assert.ok(Math.abs(from! - (48 - word!) / 2) <= 0.5, `${[from, word]}`)
+      // `One`, against the number read on the live page
+      if (look === 'default') assert.ok(Math.abs(from! - (style === 'new-york' ? 8.5 : 10)) <= 1, `${from}`)
     })
   })
 

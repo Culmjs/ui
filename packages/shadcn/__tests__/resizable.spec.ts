@@ -53,8 +53,9 @@ test('resizable: the labels and the guide say whose min and max they are', () =>
   assert.match(label('min'), /either panel beside the main handle/)
   assert.match(label('max'), /first panel beside the main handle/)
   assert.match(def.guide!, /min \(either panel beside the main handle, percent\), max \(the first\)/)
-  assert.match(def.guide!, /long content: shadcn\.scroll-area at the panel's height/)
-  assert.match(def.guide!, /A handle you add has no limits unless its island's settings say min and max/)
+  assert.match(def.guide!, /Long content: shadcn\.scroll-area at the panel's height/)
+  assert.match(def.guide!, /remove Panel content, insert into Panel .*; inside Panel content it is centred/)
+  assert.match(def.guide!, /A handle you add is unlimited unless its island settings say min and max/)
 })
 
 // a setting that writes may take a node's own words with it: every look and value, and each set back, must still be a page
@@ -90,6 +91,37 @@ test('resizable: every look and setting value compiles, also set back, in a box 
     }
   }
   assert.deepEqual(fails, [])
+})
+
+test('resizable: the owner\'s card or form takes the place of a Panel content box, in a box in a section, in every style', () => {
+  for (const style of STYLES) {
+    const registry = createRegistry()
+    registry.use(makePlugin(style))
+    for (const [block, look] of [['shadcn.card', 'with-footer'], ['shadcn.form', 'contact']] as const) {
+      const r = insertBlock(registry, 'shadcn.resizable', 'default', 'x')
+      const own = insertBlock(registry, block, look, 'y')
+      assert.ok(r.ok && own.ok, `${style} ${block}`)
+      const panel = all(r.root).find((n) => n.name === 'Panel')!
+      assert.equal(panel.children![0]!.name, 'Panel content')
+      panel.children = [own.root]
+      const site = emptySite('Ada', LOOK)
+      const hold = (id: string, kind: string, children: Node[]) => ({ id, kind, name: id, slot: {}, children }) as Node
+      site.pages[0]!.root.children = [hold('section', 'column', [hold('box', 'box', [r.root])])]
+      assert.deepEqual(validateSite(site, registry), [], `${style} ${block}`)
+      assert.ok(compilePage(site, 'home', { registry }).ok, `${style} ${block}`)
+    }
+  }
+})
+
+// drawn from the right, every box starts at the right of its panel; as the site reads, the writing direction does it
+test('resizable: the rtl setting moves the Panel content boxes to the panel\'s start', () => {
+  const aligns = (root: Node) => all(root).filter((n) => n.name === 'Panel content').map((n) => (n.slot as { align?: string }).align)
+  for (const look of ['default', 'handle', 'rtl']) {
+    const n = insert(look)
+    const mirrored = set(n, 'rtl', 'mirror')
+    assert.ok(aligns(mirrored).length >= 2 && aligns(mirrored).every((a) => a === 'end'), look)
+    assert.ok(aligns(set(mirrored, 'rtl', 'site')).every((a) => a === undefined), look)
+  }
 })
 
 test('gap resizable-edited-allows: a panel with a block of the owner is not as inserted, so the grip loses its allow', () => {
