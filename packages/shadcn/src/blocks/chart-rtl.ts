@@ -5,11 +5,12 @@ import type { Node, Plugin } from '@culmjs/core'
 const mirrored = (n: Node): boolean => (n.kind === 'row' && (n.name === 'Axis labels' || n.name === 'Hover columns') && (n.children?.length ?? 0) > 1) || !!n.children?.some(mirrored)
 
 export const chartRtlMeasure: NonNullable<Plugin['measure']> = {
-  rules: { 'chart-rtl': { class: 2, fix: 'Do not use this chart on a right-to-left page: its values stand over the wrong labels. A pie, radar, radial or horizontal bar chart without hover columns reads right.' } },
+  rules: { 'resizable-rtl': { class: 2, fix: 'On a right-to-left page set the Resizable’s "Right to left" to "As the site reads": drawn from the right it is mirrored twice.' }, 'chart-rtl': { class: 2, fix: 'Do not use this chart on a right-to-left page: its values stand over the wrong labels. A pie, radar, radial or horizontal bar chart without hover columns reads right.' } },
   checks: ({ dir, trees }) => {
     if (dir !== 'rtl') return []
     const hits: ReturnType<NonNullable<Plugin['measure']>['checks']> = []
     const walk = (n: Node): void => {
+      if (n.origin?.block === 'shadcn.resizable' && n.children?.[0]?.children?.some((k) => k.style?.base?.order)) hits.push({ rule: 'resizable-rtl', nodes: [n.id], observed: 'drawn from the right', expected: 'as the site reads', message: `${n.name ?? 'Resizable'}: on a right-to-left page these panels are mirrored twice, so they read left to right` })
       if (n.origin && /^shadcn\.chart(-|$)/.test(n.origin.block) && n.name !== 'Chart: rtl' && mirrored(n)) hits.push({ rule: 'chart-rtl', nodes: [n.id], observed: 'right to left', expected: 'a left-to-right page', message: `${n.name ?? n.origin.block}: on a right-to-left page the labels and tooltips run against the drawing, so a value stands over the wrong label` })
       else n.children?.forEach(walk)
     }

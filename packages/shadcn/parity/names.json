@@ -14,15 +14,15 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 329,
-   "partial": 492,
+   "have": 330,
+   "partial": 491,
    "missing": 78,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 205,
-    "partial": 412,
+    "have": 206,
+    "partial": 411,
     "missing": 35
    },
    "component": {
@@ -11842,11 +11842,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "right-to-left text and placement: the kit has no direction setting",
-   "style": "nova"
+   "status": "have",
+   "look": "rtl",
+   "settings": "as inserted, on a left-to-right site (gap resizable-rtl)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "resizable",
@@ -11866,7 +11871,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.resizable; 3 of 4 previews drawn today; its first preview, resizable-demo, is built",
+   "note": "shadcn.resizable; 4 of 4 previews drawn today; its first preview, resizable-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
@@ -17261,7 +17266,7 @@
    "kitId": "shadcn.resizable",
    "status": "have",
    "look": "default",
-   "settings": "as inserted: the demo with its grips",
+   "settings": "grip on: the demo with its grips (nova and rhea are inserted with them)",
    "note": "Rendered from apps/v4/registry/new-york-v4/examples/resizable-demo-with-handle.tsx (styleName new-york-v4).",
    "style": "new-york",
    "builtIn": [

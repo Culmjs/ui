@@ -215,6 +215,10 @@ const withNames = (row: Row, d: ChartData, st: NameState): ChartData => ({ ...d,
 /** The names node goes next to the data node, in whatever card it is. */
 const addNames = (n: Node, d: ChartData): Node => { const meta = namesNode({ set: d.set ?? [], head: d.head ?? [] }); const i = n.children!.findIndex((c) => c.id === 'data'); return meta.length && i >= 0 ? { ...n, children: [...n.children!.slice(0, i + 1), ...meta, ...n.children!.slice(i + 1)] } : n }
 
+/** A tooltip's value with the width on its text and no box around it: the right-to-left look is a level deeper than the others and would be 13 deep on a gallery page (core allows 12). Not on every chart: a text with a width of its own is a css class of its own, about 170 B a chart. */
+const flatValues = (n: Node): Node =>
+  n.name === 'Value' && n.kind === 'box' ? { ...n.children![0]!, id: n.id, name: n.name, slot: n.slot, style: { ...n.children![0]!.style, base: { ...n.children![0]!.style!.base, ...n.style!.base } } } as Node : n.children ? { ...n, children: n.children.map(flatValues) } : n
+
 function tree(given: Row, d: ChartData, text: string, tableHidden = true, was?: { title: string; description: string; active: number }): Node {
   const out = addNames(treeOf(given, d, text, tableHidden, was), d)
   return given.opts?.hex ? given.opts.hex.reduce((n, hex, i) => JSON.parse(JSON.stringify(n).replaceAll(JSON.stringify(CHART[i]), JSON.stringify(hex))) as Node, out) : out
@@ -226,7 +230,7 @@ function treeOf(given: Row, d: ChartData, text: string, tableHidden: boolean, wa
   if (row.type === 'interactivepie') return pieInteractiveCard({ name: row.names[0], title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, d, text, tableHidden, active: Math.min(was?.active ?? 0, d.labels.length - 1) })
   if (row.type === 'interactive' && row.opts?.interactive === 'area') return areaInteractiveCard({ title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, names: row.names, d, text, tableHidden, active: was?.active ?? 0 })
   if (row.type === 'interactive') return interactiveCard({ kind: row.opts?.interactive === 'line' ? 'line' : 'bar', title: was?.title ?? row.card.title, description: was?.description ?? row.card.description, names: row.names, d, text, tableHidden, active: was?.active ?? 0 })
-  if (row.opts?.bare) return { id: 'root', kind: 'column', name: `Chart: ${row.opts.bare}`, slot: {}, style: { base: { width: 'fill', color: c('foreground') } }, children: [...chart(row, d), dataNode(text), dataTable(d, SERIES(row), tableHidden)] }
+  if (row.opts?.bare) return { id: 'root', kind: 'column', name: `Chart: ${row.opts.bare}`, slot: {}, style: { base: { width: 'fill', color: c('foreground') } }, children: [...(row.opts.rtl ? chart(row, d).map(flatValues) : chart(row, d)), dataNode(text), dataTable(d, SERIES(row), tableHidden)] }
   const f = row.footer
   const t = { ...row.card, ...(f ? { line1: row.card.line1 ?? '', line2: row.card.line2 ?? '' } : {}) }
   return card(f ? (t as CardText) : { title: t.title, description: t.description }, [...chart(row, d), dataNode(text), ...(tipWords(row) ? [tipWordsNode(row)] : []), dataTable(d, SERIES(row), tableHidden)], { clip: row.type === 'line' || row.type === 'area', centred: f === 'centre', top: f === 'icon-top', ...(row.headPad ? { headPad: row.headPad } : {}), ...(row.footPad ? { footPad: row.footPad } : {}) })
