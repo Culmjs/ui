@@ -187,6 +187,23 @@ for (const style of STYLES) {
     })
   })
 
+  test(`${style}: the form's row stays inside the card on a phone, a digit in every slot`, { timeout: 240_000 }, async () => {
+    for (const layout of ['3+3', '8', '4+4'])
+      await mounted(style, 'form', async (page) => {
+        await slotAt(page, 1)
+        await type(page, '00000000'.slice(0, layout === '3+3' ? 6 : 8))
+        for (const width of [320, 360, 375, 390]) {
+          await page.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false })
+          await wait(100)
+          // the submit button is as wide as the card's content box
+          const m = await page.eval<{ past: number; narrowest: number; digit: number; field: number }>(`(() => { const s = [...document.querySelectorAll('[data-s-at]')].map((e) => e.getBoundingClientRect()); const c = document.querySelector('form button[type=submit]').getBoundingClientRect(); const right = Math.max(...s.map((r) => r.right)); const t = document.createRange(); t.selectNodeContents(document.querySelector('[data-s-at] p')); return { past: Math.max(right - c.right, c.left - Math.min(...s.map((r) => r.left))), narrowest: Math.min(...s.map((r) => r.width)), digit: t.getBoundingClientRect().width, field: document.querySelector('[data-s-ready] input').getBoundingClientRect().width - (right - Math.min(...s.map((r) => r.left))) } })()`)
+          assert.ok(m.past < 0.5, `${layout} at ${width}: the row passes the content box by ${m.past}`)
+          assert.ok(m.digit > 0 && m.digit + 4 < m.narrowest, `${layout} at ${width}: a digit of ${m.digit} in a slot of ${m.narrowest}`)
+          assert.ok(Math.abs(m.field) < 1, `${layout} at ${width}: the field is ${m.field} off the slots' width`)
+        }
+      }, { layout })
+  })
+
   test(`${style}: a form's reset empties the slots`, { timeout: 120_000 }, async () => {
     await mounted(style, 'controlled', async (page) => {
       await slotAt(page, 1)

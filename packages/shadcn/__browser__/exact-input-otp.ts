@@ -57,8 +57,9 @@ export function inputOtpSuite(style: StyleName) {
         states: ['rest'],
       })
       assert.equal(cells.length, 6)
-      // the form's pixels over are the 12 px refresh icon alone: a shape's stroke has no round caps (shape-stroke-caps)
-      if (look === 'form') figures(cells, style === 'nova' ? [33, 31, 33, 31, 33, 31] : [88, 87, 88, 87, 88, 87])
+      // the form's pixels over are the 12 px refresh icon alone: a shape's stroke has no round caps (shape-stroke-caps).
+      // At 390 px New York's and Rhea's cards are narrower than the row: ours shrinks its slots to fit, shadcn's passes the padding (our choice)
+      if (look === 'form') figures(cells, style === 'nova' ? [33, 31, 33, 31, 33, 31] : [88, 87, 88, 87, ...(style === 'rhea' ? [823, 874] : [1585, 1868])])
       else assert.deepEqual(cells.filter((c) => c.over > MAX_OVER), [])
     })
   }

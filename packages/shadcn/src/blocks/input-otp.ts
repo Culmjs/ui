@@ -41,6 +41,10 @@ const EMPTY = '\u00a0'
 
 const px = (n: number) => ({ n, unit: 'px' as const })
 const pct = (n: number) => ({ n, unit: '%' as const })
+// The form's slots are not a set width: each takes its share of the row and shrinks where the card is narrower than it (8 slots on a phone). Core never shrinks a set width, and live does not shrink at all (its slots stay 44 and its row is clipped): fitting is ours.
+const share = (n: number) => ({ grow: 0, basis: px(n) })
+/** The form's row at full size: 44 px slots, a 24 px dash between groups, 8 px around it. */
+const rowWidth = (groups: number[]) => groups.reduce((a, n) => a + n * 44, 0) + (groups.length - 1) * 40
 const ready = (decl: Record<string, unknown>) => [{ state: 'ready', is: 'yes', decl }]
 
 export function inputOtpKit(style: StyleName): BlockDef {
@@ -57,7 +61,6 @@ export function inputOtpKit(style: StyleName): BlockDef {
     const gap = l.form ? fieldLayoutValues[style].field : 8
     let at = 0
     let key = ''
-    let count = 0
     const ring = (color: unknown) => [{ x: 0, y: 0, blur: 0, spread: 3, color }]
     const slot = (first: boolean, last: boolean): Node => {
       const i = at++
@@ -69,19 +72,17 @@ export function inputOtpKit(style: StyleName): BlockDef {
         id: `s${key}x${i}`,
         kind: 'column',
         name: 'Slot',
-        slot: {},
+        slot: l.form ? share(w) : {},
         state: [{ name: 'at', values: ['off', 'on', 'bad'], initial: 'off' }],
         style: {
           base: {
-            position: 'relative', width: px(w), height: px(h), justify: 'center', align: 'center', radius,
+            position: 'relative', ...(l.form ? {} : { width: px(w) }), height: px(h), justify: 'center', align: 'center', radius,
             border: { width: 1, color: c('input'), sides: first ? ['top', 'right', 'bottom', 'left'] : ['top', 'right', 'bottom'] },
             bg: v.fill.light,
             ...(v.xs ? { shadow: xs[0] } : {}),
             transition: { what: 'all', ms: style === 'rhea' ? 200 : 150, ease: 'smooth' },
           },
           ...(v.fill.dark ? { dark: { bg: v.fill.dark } } : {}),
-          // shadcn's flex items shrink where the card is narrower than the form's row; a set width does not in core, so on a phone it follows the screen (44 px at 390)
-          ...(l.form ? { phone: { width: { n: count > 6 ? 8 : 11.3, unit: 'vw' as const }, maxWidth: px(w) } } : {}),
           // the stack's `bad` marks a wrong code, the slot's `at` lights it
           when: [
             { state: 'bad', is: 'yes', decl: { borderColor: c('destructive') } },
@@ -100,8 +101,8 @@ export function inputOtpKit(style: StyleName): BlockDef {
       id: `g${key}x${k}`,
       kind: 'row',
       name: 'Group',
-      slot: {},
-      style: { base: { gap: 0, wrap: false, width: 'fit', radius: v.radius }, ...(ny ? {} : { when: [{ state: 'bad', is: 'yes', decl: { shadow: ring(DESTRUCTIVE_TINT[20].light) }, dark: { shadow: ring(DESTRUCTIVE_TINT[40].dark) } }] }), phone: { direction: 'row' } } as never,
+      slot: l.form ? share(n * w) : {},
+      style: { base: { gap: 0, wrap: false, ...(l.form ? {} : { width: 'fit' }), radius: v.radius }, ...(ny ? {} : { when: [{ state: 'bad', is: 'yes', decl: { shadow: ring(DESTRUCTIVE_TINT[20].light) }, dark: { shadow: ring(DESTRUCTIVE_TINT[40].dark) } }] }), phone: { direction: 'row' } } as never,
       children: Array.from({ length: n }, (_, j) => slot(j === 0, j === n - 1)),
     })
     // lucide's minus as a filled capsule: a shape's stroke has no round caps (shape-stroke-caps)
@@ -118,7 +119,6 @@ export function inputOtpKit(style: StyleName): BlockDef {
     const slots = Object.entries(LAYOUTS).flatMap(([layout, groups]) => {
       key = layout.replaceAll('+', '')
       at = 0
-      count = groups.reduce((a, n) => a + n, 0)
       return groups.flatMap((n, k) => (k ? [separator(k), group(n, k)] : [group(n, k)]))
     })
     const label = text('label', 'Label', l.label ?? '', { weight: 500, lineHeight: 1.375, textAlign: 'start' }, l.rtl ? { dir: 'rtl' } : {})
@@ -128,7 +128,7 @@ export function inputOtpKit(style: StyleName): BlockDef {
       name: 'Code',
       slot: {},
       // shadcn's `has-disabled:opacity-50` is on the slots' container, not on the label
-      style: { base: { position: 'relative', width: 'fit', ...(l.disabled ? { opacity: 0.5 } : {}) } } as never,
+      style: { base: { position: 'relative', ...(l.form ? { width: pct(100), maxWidth: px(rowWidth(LAYOUTS[l.groups.join('+')])) } : { width: 'fit' }), ...(l.disabled ? { opacity: 0.5 } : {}) } } as never,
       children: [
         {
           id: 'row',
@@ -137,7 +137,7 @@ export function inputOtpKit(style: StyleName): BlockDef {
           slot: {},
           // unseen until the script fills it, and there from the start: the field lies over it, at the slots' size, so nothing moves.
           // The docs' New York, Nova and Rhea: only New York's dash and the form preview's stand off the slots.
-          style: { base: { gap: ny || l.form ? 8 : 0, wrap: false, align: 'center', opacity: 0 }, phone: { direction: 'row' }, when: ready({ opacity: 1 }) } as never,
+          style: { base: { gap: ny || l.form ? 8 : 0, wrap: false, align: 'center', ...(l.form ? { width: pct(100) } : {}), opacity: 0 }, phone: { direction: 'row' }, when: ready({ opacity: 1 }) } as never,
           children: slots,
         },
         {
@@ -259,7 +259,7 @@ export function inputOtpKit(style: StyleName): BlockDef {
   const settings: Setting[] = [
     // a blank label is not drawn, any words draw it
     { key: 'label', label: 'Label', type: 'text', actions: [{ do: 'set', path: 'label.props.runs.0.text' }, { do: 'choose', options: { '': { write: { 'label.style.base.hidden': true } }, named: {} }, default: 'named' }] },
-    { key: 'layout', label: 'Slots', type: 'select', options: Object.keys(LAYOUTS).map((value) => ({ label: LAYOUT_NAMES[value], value })), actions: [{ do: 'choose', options: Object.fromEntries(Object.keys(LAYOUTS).map((k) => [k, { parts: partsOfLayout(k) }])), default: '6' }] },
+    { key: 'layout', label: 'Slots', type: 'select', options: Object.keys(LAYOUTS).map((value) => ({ label: LAYOUT_NAMES[value], value })), actions: [{ do: 'choose', options: Object.fromEntries(Object.keys(LAYOUTS).map((k) => [k, { parts: partsOfLayout(k), write: { 'box.style.base.maxWidth': px(rowWidth(LAYOUTS[k])) } }])), default: '6' }] },
     { key: 'pattern', label: 'Characters', type: 'select', options: PATTERNS.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: 'stack.state.1.initial' }] },
     { key: 'invalid', label: 'Invalid', type: 'switch', actions: [{ do: 'choose', options: chooseOf({ true: { 'stack.state.2.initial': 'yes' }, false: { 'stack.state.2.initial': 'no' } }), default: 'false' }] },
     { key: 'disabled', label: 'Disabled', type: 'switch', actions: [{ do: 'choose', options: chooseOf({ true: { 'code.props.disabled': true, 'box.style.base.opacity': 0.5 }, false: {} }), default: 'false' }] },
