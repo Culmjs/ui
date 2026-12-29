@@ -155,6 +155,12 @@ export function attachmentKit(style: StyleName): AttachmentKit {
     children: [box('hbox', false, kind), box('vbox', true, kind), content(title, description), actions(), trigger()],
   })
 
+  // the block is the card in a column of its own: the card's `align: start` is a position that a box and a grid refuse on a block's root
+  // the column holds the card's `min-w-40` too, or a row too narrow shrinks it under its card and the cards overlap
+  const placed = (card: Node): Node => ({ id: 'root', kind: 'column', name: 'Attachment', slot: {}, style: { base: { gap: 0, align: 'start', minWidth: px(160) } }, children: [{ ...card, id: 'card', name: 'Card' }] })
+  // the writes are said of the card as `$root` (shadcn.attachment-group writes them on its cards): here the card is `card`
+  const onCard = (writes: Record<string, unknown>) => Object.fromEntries(Object.entries(writes).map(([path, value]) => [path.replace('$root.', 'card.'), value]))
+
   // ---- the settings' writes
   const stateWrites = (s: (typeof STATES)[number]) => {
     const err = s === 'error'
@@ -227,20 +233,20 @@ export function attachmentKit(style: StyleName): AttachmentKit {
 
   const block: BlockDef = {
     id: 'shadcn.attachment',
-    version: 6,
+    version: 7,
     name: 'Attachment',
     category: 'content',
     guide:
       'A file attachment card. Looks: default (icon) and image. Settings: state (idle, uploading, processing, error, done), size (default, sm, xs), orientation (horizontal, vertical), width (fit, fill; set after orientation), title, description, src, trigger, actions. The uploading spinner turns and the title shimmers (uploading, processing), in css with no script. Rows: shadcn.attachment-group. Safe in a surface: row, column, box, text, icon, image, shape, button and shadcn.attachment.',
     looks: [
-      { id: 'default', name: 'Default', tree: root('icon', 'sales-dashboard.pdf', 'PDF \u00b7 2.4 MB') },
-      { id: 'image', name: 'Image', tree: root('image', 'workspace.jpg', 'JPEG \u00b7 1.2 MB') },
+      { id: 'default', name: 'Default', tree: placed(root('icon', 'sales-dashboard.pdf', 'PDF \u00b7 2.4 MB')) },
+      { id: 'image', name: 'Image', tree: placed(root('image', 'workspace.jpg', 'JPEG \u00b7 1.2 MB')) },
     ],
     settings: [
-      { key: 'state', label: 'State', type: 'select', options: STATES.map((v) => ({ label: v, value: v })), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(STATES.map((st) => [st, stateWrites(st)]))), default: 'done' }] },
-      { key: 'size', label: 'Size', type: 'select', options: SIZE_NAMES.map((value) => ({ label: value, value })), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(SIZE_NAMES.map((k) => [k, sizeWrites(k)]))), default: 'default' }] },
-      { key: 'orientation', label: 'Orientation', type: 'select', options: [{ label: 'Horizontal', value: 'horizontal' }, { label: 'Vertical', value: 'vertical' }], actions: [{ do: 'choose', options: chooseOf({ horizontal: orientationWrites('horizontal'), vertical: orientationWrites('vertical') }), default: 'horizontal' }] },
-      { key: 'width', label: 'Width', type: 'select', options: [{ label: 'Fit', value: 'fit' }, { label: 'Fill', value: 'fill' }], actions: [{ do: 'choose', options: chooseOf({ fit: { '$root.style.base.width': 'fit' }, fill: { '$root.style.base.width': 'fill' } }), default: 'fit' }] },
+      { key: 'state', label: 'State', type: 'select', options: STATES.map((v) => ({ label: v, value: v })), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(STATES.map((st) => [st, onCard(stateWrites(st))]))), default: 'done' }] },
+      { key: 'size', label: 'Size', type: 'select', options: SIZE_NAMES.map((value) => ({ label: value, value })), actions: [{ do: 'choose', options: chooseOf(Object.fromEntries(SIZE_NAMES.map((k) => [k, onCard(sizeWrites(k))]))), default: 'default' }] },
+      { key: 'orientation', label: 'Orientation', type: 'select', options: [{ label: 'Horizontal', value: 'horizontal' }, { label: 'Vertical', value: 'vertical' }], actions: [{ do: 'choose', options: chooseOf({ horizontal: { ...onCard(orientationWrites('horizontal')), '$root.style.base.minWidth': px(160) }, vertical: { ...onCard(orientationWrites('vertical')), '$root.style.base.minWidth': px(0) } }), default: 'horizontal' }] },
+      { key: 'width', label: 'Width', type: 'select', options: [{ label: 'Fit', value: 'fit' }, { label: 'Fill', value: 'fill' }], actions: [{ do: 'choose', options: chooseOf({ fit: { 'card.style.base.width': 'fit' }, fill: { 'card.style.base.width': 'fill', '$root.style.base.width': 'fill' } }), default: 'fit' }] },
       set('title', 'Title', 'title.props.runs'),
       set('description', 'Description', 'description.props.runs'),
       { key: 'src', label: 'Image address', type: 'text', actions: [{ do: 'set', path: ['image.props.src', 'vimage.props.src'], unsetWhenEmpty: true }] },
@@ -250,7 +256,7 @@ export function attachmentKit(style: StyleName): AttachmentKit {
         type: 'select',
         options: showHide,
         // has-[>a,>button]:hover:bg-muted/50: the card takes the hover fill when it holds a trigger
-        actions: [{ do: 'show', nodes: ['trigger'] }, { do: 'choose', options: chooseOf({ show: { '$root.style.hover.bg': c('muted-50') }, '': {} }), default: '' }],
+        actions: [{ do: 'show', nodes: ['trigger'] }, { do: 'choose', options: chooseOf({ show: { 'card.style.hover.bg': c('muted-50') }, '': {} }), default: '' }],
       },
       set('triggerLabel', 'Trigger label', 'trigger.props.label'),
       { key: 'triggerLink', label: 'Trigger link', type: 'link', actions: [{ do: 'set', path: 'trigger.props.link' }] },

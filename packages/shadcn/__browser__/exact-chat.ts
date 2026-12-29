@@ -62,6 +62,8 @@ function world(style: StyleName, defaultBlock: string) {
   return { registry, block, page }
 }
 const nth = (n: number) => `main > div > :nth-child(${n})`
+// the kit's page holds each card in the block's own column, the reference page holds the card itself
+const card = (n: number) => `${nth(n)} > *`
 
 // ---------- attachment ----------
 type Item = [name: string, part: Part]
@@ -117,7 +119,7 @@ export function attachmentSuite(style: StyleName, opts: Opts = {}) {
   const suite = (file: string, items: Item[], column: NonNullable<Node['style']> | undefined, states: State[] = ['rest'], inner = '', pause = true) => {
     for (const [i, [name]] of items.entries()) {
       test(`${style} shadcn.attachment ${name} (${file}.html) matches shadcn in every cell`, { timeout: 240_000 }, async () => {
-        const cells = await gate({ reference: withCss(refs[file]), culm: withCss(page(items.map(([, p]) => p), column, true)), selector: nth(i + 1) + inner, states, pause: pause ? 0 : undefined })
+        const cells = await gate({ reference: withCss(refs[file]), culm: withCss(page(items.map(([, p]) => p), column, true)), selector: card(i + 1) + inner, referenceSelector: nth(i + 1) + inner, states, pause: pause ? 0 : undefined })
         assert.equal(cells.length, 6 * states.length)
         assert.deepEqual(over(cells, (c) => gap(name, c), `${style} ${name}`), [])
       })
@@ -133,7 +135,7 @@ export function attachmentSuite(style: StyleName, opts: Opts = {}) {
   for (const [what, find] of [['the trigger', `[...card.querySelectorAll('a, button')].at(-1)`], ['an action', `[...card.querySelectorAll('a, button')].find((e) => (e.getAttribute('aria-label') ?? e.textContent).includes('Remove'))`]] as const)
     for (const scheme of ['light', 'dark'] as const)
       test(`${style} shadcn.attachment with a trigger: the card rings when ${what} has focus (${scheme}), as shadcn's does`, { timeout: 120_000 }, async () => {
-        const read = async (html: string) => {
+        const read = async (html: string, at: string) => {
           const p = await openPage('about:blank', 1280, 800)
           try {
             // the scheme first: the reference's script sets its `dark` class once, at load
@@ -141,13 +143,13 @@ export function attachmentSuite(style: StyleName, opts: Opts = {}) {
           await p.send('Page.navigate', { url: `data:text/html;charset=utf-8,${encodeURIComponent(withCss(html))}` })
           for (let i = 0; i < 100 && !(await p.eval<boolean>(`document.readyState === 'complete' && !!document.querySelector('main')`)); i++) await new Promise((r) => setTimeout(r, 50))
             await p.eval('document.fonts.ready.then(() => true)')
-            return await p.eval<{ rest: string; focused: string }>(`(() => { const card = document.querySelector('main > div > :nth-child(1)'); const ring = ${RING_OF}; const rest = ring(getComputedStyle(card).boxShadow); ${find}.focus(); return { rest, focused: ring(getComputedStyle(card).boxShadow) } })()`)
+            return await p.eval<{ rest: string; focused: string }>(`(() => { const card = document.querySelector('${at}'); const ring = ${RING_OF}; const rest = ring(getComputedStyle(card).boxShadow); ${find}.focus(); return { rest, focused: ring(getComputedStyle(card).boxShadow) } })()`)
           } finally {
             await p.close()
           }
         }
-        const ref = await read(refs['attachment-trigger'])
-        const mine = await read(page([TRIGGER_CARDS[0][1]], col(true), true))
+        const ref = await read(refs['attachment-trigger'], nth(1))
+        const mine = await read(page([TRIGGER_CARDS[0][1]], col(true), true), card(1))
         assert.equal(ref.rest, 'none')
         assert.notEqual(ref.focused, 'none')
         assert.equal(mine.rest, 'none')
@@ -157,7 +159,7 @@ export function attachmentSuite(style: StyleName, opts: Opts = {}) {
   // shot as rendered: nothing removes an outline on either page
   test(`${style} shadcn.attachment trigger, focus-visible as rendered: the card's ring and no outline`, { timeout: 240_000 }, async () => {
     const items = TRIGGER_CARDS.slice(0, 1)
-    const cells = await gate({ reference: refs['attachment-trigger'], culm: page(items.map(([, p]) => p), col(true), true), selector: nth(1) + ' > :last-child', states: ['focus-visible'], pause: 0 })
+    const cells = await gate({ reference: refs['attachment-trigger'], culm: page(items.map(([, p]) => p), col(true), true), selector: card(1) + ' > :last-child', referenceSelector: nth(1) + ' > :last-child', states: ['focus-visible'], pause: 0 })
     assert.equal(cells.length, 6)
     assert.deepEqual(over(cells, (c) => gap('trigger outline', c), `${style} trigger outline`), [])
   })
@@ -167,7 +169,7 @@ export function attachmentSuite(style: StyleName, opts: Opts = {}) {
     test(`${style} shadcn.attachment uploading and processing ${pause} ms into the shimmer match shadcn`, { timeout: 240_000 }, async () => {
       for (const i of [1, 2]) {
         const name = `shimmer ${pause} ${STATE_CARDS[i][0]}`
-        const cells = await gate({ reference: withCss(refs.attachment), culm: withCss(page(STATE_CARDS.map(([, p]) => p), col(false), true)), selector: nth(i + 1), states: ['rest'], pause })
+        const cells = await gate({ reference: withCss(refs.attachment), culm: withCss(page(STATE_CARDS.map(([, p]) => p), col(false), true)), selector: card(i + 1), referenceSelector: nth(i + 1), states: ['rest'], pause })
         assert.equal(cells.length, 6)
         assert.deepEqual(over(cells, (c) => gap(name, c), `${style} ${name}`), [], name)
       }

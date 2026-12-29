@@ -42,6 +42,8 @@ function culmPage(parts: Part[], start = false, row = false): string {
   return compiled.html.replaceAll(PLACEHOLDER, PHOTO)
 }
 const nth = (n: number) => `main > div > :nth-child(${n})`
+// the kit's page holds each card in the block's own column, the reference page holds the card itself
+const card = (n: number) => `${nth(n)} > *`
 const fill = { width: 'fill' }
 const remove = (title: string) => ({ a2Label: `Remove ${title}` })
 
@@ -51,7 +53,7 @@ type Item = [string, Part, Gap?]
 function suite(file: string, items: Item[], start = false, states: ('rest' | 'hover' | 'focus-visible')[] = ['rest'], inner = '', row = false, pause = true) {
   for (const [i, [name, , gap]] of items.entries()) {
     test(`shadcn.attachment ${name} (${file}.html) matches shadcn in every cell`, { timeout: 240_000 }, async (t) => {
-      const cells = await gate({ reference: withCss(refs[file]), culm: withCss(culmPage(items.map(([, p]) => p), start, row)), selector: nth(i + 1) + inner, states, pause: pause ? 0 : undefined })
+      const cells = await gate({ reference: withCss(refs[file]), culm: withCss(culmPage(items.map(([, p]) => p), start, row)), selector: (items[i][1].block ? nth(i + 1) : card(i + 1)) + inner, referenceSelector: nth(i + 1) + inner, states, pause: pause ? 0 : undefined })
       assert.equal(cells.length, 6 * states.length)
       t.diagnostic(line(cells))
       if (!gap) return assert.deepEqual(fails(cells), [])
@@ -113,7 +115,7 @@ for (const pause of [500, 1000, 1500]) {
   test(`shadcn.attachment uploading and processing ${pause} ms into the shimmer match shadcn in every cell`, { timeout: 240_000 }, async (t) => {
     for (const i of [1, 2]) { // attachment.html's uploading and processing cards (items 2 and 3)
       const name = STATE_CARDS[i][0]
-      const cells = await gate({ reference: withCss(refs.attachment), culm: withCss(culmPage(STATE_CARDS.map(([, p]) => p))), selector: nth(i + 1), states: ['rest'], pause })
+      const cells = await gate({ reference: withCss(refs.attachment), culm: withCss(culmPage(STATE_CARDS.map(([, p]) => p))), selector: card(i + 1), referenceSelector: nth(i + 1), states: ['rest'], pause })
       t.diagnostic(`${name} ${pause}: ${line(cells)}`)
       assert.equal(cells.length, 6)
       assert.deepEqual(fails(cells), [], name)
@@ -125,7 +127,7 @@ for (const pause of [500, 1000, 1500]) {
 for (const [what, find] of [['the trigger', `[...card.querySelectorAll('a, button')].at(-1)`], ['an action', `[...card.querySelectorAll('a, button')].find((e) => (e.getAttribute('aria-label') ?? e.textContent).includes('Remove'))`]] as const)
   for (const scheme of ['light', 'dark'] as const)
     test(`shadcn.attachment with a trigger: the card rings when ${what} has focus (${scheme}), as shadcn's does`, { timeout: 120_000 }, async () => {
-      const read = async (html: string) => {
+      const read = async (html: string, at: string) => {
         const page = await openPage('about:blank', 1280, 800)
         try {
           // the scheme first: the reference's script sets its `dark` class once, at load
@@ -133,14 +135,14 @@ for (const [what, find] of [['the trigger', `[...card.querySelectorAll('a, butto
           await page.send('Page.navigate', { url: `data:text/html;charset=utf-8,${encodeURIComponent(withCss(html))}` })
           for (let i = 0; i < 100 && !(await page.eval<boolean>(`document.readyState === 'complete' && !!document.querySelector('main')`)); i++) await new Promise((r) => setTimeout(r, 50))
           await page.eval('document.fonts.ready.then(() => true)')
-          return await page.eval<{ rest: string; focused: string }>(`(() => { const card = document.querySelector('main > div > :nth-child(1)'); const ring = ${RING_OF}; const rest = ring(getComputedStyle(card).boxShadow); ${find}.focus(); return { rest, focused: ring(getComputedStyle(card).boxShadow) } })()`)
+          return await page.eval<{ rest: string; focused: string }>(`(() => { const card = document.querySelector('${at}'); const ring = ${RING_OF}; const rest = ring(getComputedStyle(card).boxShadow); ${find}.focus(); return { rest, focused: ring(getComputedStyle(card).boxShadow) } })()`)
         } finally {
           await page.close()
         }
       }
       const parts = { set: { ...fill, trigger: 'show', title: 'research-summary.pdf', description: 'Open preview dialog', a2Label: 'Remove research-summary.pdf' } }
-      const ref = await read(refs['attachment-trigger'])
-      const mine = await read(culmPage([parts], true))
+      const ref = await read(refs['attachment-trigger'], nth(1))
+      const mine = await read(culmPage([parts], true), card(1))
       assert.equal(ref.rest, 'none')
       assert.notEqual(ref.focused, 'none')
       assert.equal(mine.rest, 'none')
@@ -149,7 +151,7 @@ for (const [what, find] of [['the trigger', `[...card.querySelectorAll('a, butto
 
 test('shadcn.attachment trigger, focus-visible as rendered (no stylesheet takes an outline off either page): the card\'s ring and no outline, as shadcn\'s `outline-none` trigger', { timeout: 240_000 }, async (t) => {
   const items = [{ set: { ...fill, trigger: 'show', copy: 'show', title: 'research-summary.pdf', description: 'Open preview dialog', a1Label: 'Copy link', a2Label: 'Remove research-summary.pdf' } }]
-  const cells = await gate({ reference: refs['attachment-trigger'], culm: culmPage(items, true), selector: nth(1) + ' > :last-child', states: ['focus-visible'], pause: 0 })
+  const cells = await gate({ reference: refs['attachment-trigger'], culm: culmPage(items, true), selector: card(1) + ' > :last-child', referenceSelector: nth(1) + ' > :last-child', states: ['focus-visible'], pause: 0 })
   t.diagnostic(line(cells))
   assert.equal(cells.length, 6)
   assert.deepEqual(fails(cells), [])

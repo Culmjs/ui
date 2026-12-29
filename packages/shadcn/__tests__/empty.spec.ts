@@ -30,10 +30,10 @@ const find = (n: Node, id: string) => nodes(n).find((x) => x.id === id)!
 const px = (n: number) => ({ n, unit: 'px' })
 const words = (n: Node) => (n.props?.runs as { text: string }[])[0].text
 
-test('the empty is a centred column of 48 px padding (24 px on a phone), gap 24, balanced text, that grows in a flex parent', () => {
+test('the empty is a centred column of 48 px padding (24 px on a phone), gap 24, balanced text, that fills its parent', () => {
   const root = inserted('default')
-  assert.deepEqual([root.kind, root.name, root.slot], ['column', 'Empty', { grow: 1 }])
-  assert.deepEqual(root.style!.base, { padding: 48, gap: 24, radius: 10, align: 'center', justify: 'center', textAlign: 'center', balance: true })
+  assert.deepEqual([root.kind, root.name, root.slot], ['column', 'Empty', {}])
+  assert.deepEqual(root.style!.base, { width: 'fill', height: 'fill', padding: 48, gap: 24, radius: 10, align: 'center', justify: 'center', textAlign: 'center', balance: true })
   assert.deepEqual(root.style!.phone, { padding: 24 })
   assert.deepEqual(root.children!.map((n) => n.id), ['em1.header', 'em1.content'])
 })

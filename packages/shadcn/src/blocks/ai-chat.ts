@@ -67,7 +67,8 @@ export function chatKit(style: StyleName): BlockDef {
     media.children = [lucideShape({ ...icon, style: { base: { margin: [0, 0, 0, 0] } } } as Node, 'message-circle-dashed')]
     media.children[0].style!.base = { ...media.children[0].style!.base, width: px(20), height: px(20), minWidth: px(20) } as never
     t.slot = { grow: 1 }
-    t.style = { ...t.style, base: { ...t.style!.base, width: 'fill' } } as never
+    const { height: _, width: __, ...base } = t.style!.base! // the chat's Empty grows into the thread's room; the block's own `height: fill` is for a block on its own
+    t.style = { ...t.style, base: { ...base, width: 'fill' } } as never
     const set = (id: string, words: string) => { const n = (function find(x: Node): Node | undefined { return x.id === id ? x : x.children?.map(find).find(Boolean) })(t)!; n.props = { ...n.props, level: 'p', runs: [{ text: words }] } }
     set('etitle', 'What should we build?')
     set('edescription', 'The agent can read your code, run commands and make changes. Press send to start.')
