@@ -367,9 +367,9 @@ test('css bytes per page: a calendar with a card, a button and an input', (t) =>
   t.diagnostic(JSON.stringify(got))
   // custom-days alone is over. Core writes one rule with every declaration for each look a day takes, so the kit cannot share the ghost button's among them
   assert.deepEqual(got, {
-    'new-york': { basic: 13430, range: 15209, time: 14415, 'custom-days': 17489 },
-    nova: { basic: 13594, range: 15964, time: 14634, 'custom-days': 18451 },
-    rhea: { basic: 13555, range: 15326, time: 14662, 'custom-days': 17771 },
+    'new-york': { basic: 13586, range: 15209, time: 14571, 'custom-days': 17489 },
+    nova: { basic: 13750, range: 15964, time: 14790, 'custom-days': 18451 },
+    rhea: { basic: 13711, range: 15326, time: 14818, 'custom-days': 17771 },
   })
 })
 test.todo('gap page-css-ceiling: shadcn.calendar custom-days with a card, a button and an input in a form is 17489 to 18451 B, over core\'s 16,000 B per-page css ceiling; set limits.css to 20000')

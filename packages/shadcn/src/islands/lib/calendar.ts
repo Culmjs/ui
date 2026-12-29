@@ -15,9 +15,9 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
   const mode = (s.mode || 'single') as Mode
   let count = 0
   while ($(`m${count}t`)) count++
-  const dropdown = !!$('m0mm')
+  const dropdown = $('m0mm')
   const monthStyle = s.longMonth ? 'long' : 'short'
-  const booked = String(s.booked).split(',')
+  const booked = (s.booked + '').split(',')
   const thisYear = new Date().getFullYear()
   // with dropdowns react-day-picker runs from a hundred years back to the end of this year, and draws no day outside that
   const min = parseIso(s.min) ?? (dropdown ? day(thisYear - 100, 0, 1) : undefined)
@@ -106,25 +106,29 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
         $(`m${i}yyt`).textContent = yearName(start, c)
         const jan = addMonths(start, 1 - monthNumber(start), c)
         options(selects[i * 2], Array.from({ length: 12 }, (_, m) => [m + 1, monthName(addMonths(jan, m, c), c, monthStyle)]), monthNumber(start))
-        const [a, b] = [yearNumber(min!), yearNumber(max!)]
-        options(selects[i * 2 + 1], Array.from({ length: b - a + 1 }, (_, y) => [a + y, (a + y).toLocaleString(digits(c), { useGrouping: false })]), yearNumber(start))
+        const a = yearNumber(min!)
+        options(selects[i * 2 + 1], Array.from({ length: yearNumber(max!) - a + 1 }, (_, y) => [a + y, (a + y).toLocaleString(digits(c), { useGrouping: false })]), yearNumber(start))
       } else $(`m${i}capt`).textContent = text
       // the heads' letters are drawn already; 1 January 2023 was a Sunday
       for (let k = 0; k < 7; k++) $(`m${i}h${k}`).ariaLabel = format(day(2023, 0, 1 + ((c.weekStart + k) % 7)), locale, calendar, { weekday: 'long' })
       weeks.forEach((week, w) => {
         const show = w < used || !!s.fixedWeeks
-        const n = $(`m${i}w${w}n`)
+        const id = `m${i}w${w}`
+        const n = $(`${id}n`)
         if (n) {
           n.style.display = show ? 'table-cell' : 'none'
-          $(`m${i}w${w}nt`).textContent = String(weekNumber(week[0], c)).padStart(2, '0')
+          $(`${id}nt`).textContent = String(weekNumber(week[0], c)).padStart(2, '0')
         }
         week.forEach((d, k) => {
-          const id = `m${i}w${w}`
           const cell = $(`${id}c${k}`)
           const box = $(`${id}x${k}`)
           const button = $<HTMLButtonElement>(`${id}d${k}`)
           const outside = !same(monthStart(d, c), start)
-          const kind = dayKind(mark(d, mode, chosen), { column: k, today: same(d, today), outside, off: out(d), booked: booked.includes(iso(d)), gone: outside && out(d) })
+          const isToday = same(d, today)
+          const off = out(d)
+          const taken = booked.includes(iso(d))
+          const marked = mark(d, mode, chosen)
+          const kind = dayKind(marked, { column: k, today: isToday, outside, off, booked: taken, gone: outside && off })
           cell.style.display = show ? 'table-cell' : 'none'
           // the block draws only the looks its settings can lead to (and none for a day not drawn)
           const look = $(`sw${kind}x`) ? kind : 'plain'
@@ -137,13 +141,15 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
           button.textContent = label(d, c)
           const price = $(`${id}p${k}`)
           if (price) {
-            price.textContent = outside || out(d) ? '' : String(d.getDay() % 6 === 0 ? s.weekendPrice || s.price : s.price)
+            price.textContent = outside || off ? '' : String(d.getDay() % 6 ? s.price : s.weekendPrice || s.price)
             price.className = $(`sw${look}p`).className
           }
-          button.disabled = disabled(d) || kind === 'gone'
+          button.disabled = off || taken || kind === 'gone'
           button.tabIndex = same(d, tab) && !outside ? 0 : -1
-          button.ariaLabel = (same(d, today) ? `${s.todayWord}, ` : '') + format(d, locale, calendar, { dateStyle: 'full' }) + (/^(on|from|to$|mid)/.test(kind) ? `, ${s.selectedWord}` : '')
-          cell.ariaSelected = (show && mark(d, mode, chosen) !== 'plain') as unknown as string
+          // forced colours mark it by this, not by the site's word, which must not reach CSS text
+          button.toggleAttribute('data-now', isToday)
+          button.ariaLabel = (isToday ? `${s.todayWord}, ` : '') + format(d, locale, calendar, { dateStyle: 'full' }) + (/^(on|from|to$|mid)/.test(kind) ? `, ${s.selectedWord}` : '')
+          cell.ariaSelected = (show && marked !== 'plain') as unknown as string
           cell.dataset.day = iso(d)
         })
       })
@@ -236,7 +242,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
   // shadcn's time fields have no picker button of the browser's: their own clock stands at the start
   // the ring on a day that has the focus, after a press too (core draws `focus` for the keyboard alone), and shadcn's time fields without the browser's picker button; forced colours drop today's fill, so it has a border there
   const sheet = new CSSStyleSheet()
-  sheet.replaceSync(`[data-day] :focus{box-shadow:${glow}}[data-i] [type=time]::-webkit-calendar-picker-indicator{display:none}@media(forced-colors:active){[aria-label^="${s.todayWord}"]{border:1px solid}}`)
+  sheet.replaceSync(`[data-day] :focus{box-shadow:${glow}}[data-i] [type=time]::-webkit-calendar-picker-indicator{display:none}@media(forced-colors:active){[data-now]{border:1px solid}}`)
   document.adoptedStyleSheets.push(sheet)
   if (s.footer === 'time') {
     ;['start', 'end'].forEach((end, i) => {

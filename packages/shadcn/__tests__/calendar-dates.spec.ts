@@ -153,3 +153,20 @@ test('own dates that run backwards end next month where they name a day alone, n
   // written with a year, backwards stays as written
   assert.deepEqual(end({ selected: '2026-12-28/2026-01-03' }), ['2026-12-28/2026-01-03', undefined, undefined])
 })
+
+test('every look stands in a box in a column section, in every style', () => {
+  for (const style of STYLES) {
+    const registry = createRegistry()
+    const ui = makePlugin(style)
+    registry.use(ui)
+    for (const look of ui.blocks!.find((b) => b.id === 'shadcn.calendar')!.looks) {
+      const inserted = insertBlock(registry, 'shadcn.calendar', look.id, 'cal')
+      assert.ok(inserted.ok)
+      const site = emptySite('Ada', ui.looks![0])
+      const box = (id: string, kind: 'box' | 'column', child: Node): Node => ({ id, kind, name: id, slot: {}, style: { base: {} }, children: [child] })
+      site.pages[0].root.children = [box('sec', 'column', box('bx', 'box', inserted.root))]
+      const page = compilePage(site, 'home', { registry, limits: { css: false } })
+      assert.ok(page.ok, `${style} ${look.id}: ${page.ok ? '' : page.problems[0].message}`)
+    }
+  }
+})

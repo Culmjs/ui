@@ -135,14 +135,21 @@ export const frameOf = (style: StyleName, s: CalendarSettings): Node => {
   const footer = s.footer && s.footer !== 'none' ? s.footer : undefined
   // a footer sits in a card: CardContent pads the calendar's sides, which has no padding of its own. The presets card is `max-w-[300px]`, and its buttons fill that
   const p = SPACE[style]
-  const inner = cellOf(style, s) * (s.weekNumbers ? 8 : 7)
-  const width = footer === 'presets' && style !== 'new-york' ? 300 : inner + p * 2
+  const month = cellOf(style, s) * (s.weekNumbers ? 8 : 7)
+  const two = s.months === '2'
+  // two months stand side by side, 16 px apart
+  const inner = two ? month * 2 + 16 : month
+  const width = footer === 'presets' && style !== 'new-york' && !two ? 300 : inner + p * 2
   const picture = calendarPicture(style, { ...pictureOf(style, s), ...(footer && { pad: { top: 0, left: p, right: width - p - inner } }) })
   if (!footer) return calendarFrame(style, s.frame ?? 'border', [picture])
   // CardContent's padding is the picture's own: a box around it would nest a form's calendar past core's 12 levels
   const card = calendarFrame(style, s.frame ?? 'border', [picture, footerOf(style, footer, width, { ...WORDS, ...s })], p)
   // the frame stays `fit`, its border outside the footer's width; two months keep their own element, which takes that width too
-  if (s.months === '2') card.children![0].style!.base = { ...card.children![0].style!.base, width: { n: width, unit: 'px' } }
+  if (two) {
+    // on a phone the months are one column, so the card and its footer are one month wide
+    const narrow = { width: { n: month + p * 2, unit: 'px' as const } }
+    for (const part of card.children!) Object.assign(part.style!, { base: { ...part.style!.base, width: { n: width, unit: 'px' } }, phone: { ...part.style!.phone, ...narrow } })
+  }
   return card
 }
 

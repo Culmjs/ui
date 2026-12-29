@@ -605,3 +605,52 @@ test('long weekday words run over their columns, they do not widen them', { time
     assert.deepEqual(widths, Array(7).fill(28), String(rtl))
   }
 })
+
+// a site's word never becomes CSS: with a quote or a backslash in it, forced colours still mark today and the rest of the page stands
+for (const todayWord of ['"]{}*{display:none}', 'a\\'])
+test(`todayWord ${todayWord} stays a word: the page, the ring and today's border in forced colours are as they were`, { timeout: 60_000 }, async () => {
+  const month = iso(new Date()).slice(0, 7)
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+  try {
+    await mount({ month }, { month, todayWord })
+    const now = await isoNow()
+    // before any press: a chosen day has a border of its own
+    const got = await page.eval(`(() => { const b = document.querySelector('[data-day="${now}"] button'); return [b.getClientRects().length > 0, getComputedStyle(b).borderTopWidth, document.adoptedStyleSheets.at(-1).cssRules.length] })()`)
+    assert.deepEqual(got, [true, '1px', 3])
+    await page.send('Emulation.setEmulatedMedia', { features: [] })
+    await press(at(now))
+    await new Promise((r) => setTimeout(r, 400)) // transition-all of the button
+    assert.match(await page.eval<string>(`getComputedStyle(document.activeElement).boxShadow`), /0px 0px 0px 3px/)
+  } finally {
+    await page.send('Emulation.setEmulatedMedia', { features: [] })
+  }
+})
+
+// a footer's width was one month's: two months lay over each other
+for (const style of ['new-york', 'nova', 'rhea'] as const)
+test(`${style}: two months above a footer stand side by side, and one under the other on a phone`, { timeout: 60_000 }, async () => {
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  for (const footer of ['presets', 'time']) {
+    const inserted = insertBlock(registry, 'shadcn.calendar', 'range', 'cal')
+    assert.ok(inserted.ok)
+    const set = applySetting(registry, inserted.root, 'footer', footer)
+    assert.ok(set.ok)
+    const site = emptySite('Ada', plugin.looks![0])
+    site.pages[0].root.children = [set.root]
+    const r = compilePage(site, 'home', { registry, limits: { css: false } })
+    assert.ok(r.ok)
+    const file = join(dir, `${++n}.html`)
+    await writeFile(file, r.html.replace(/<script[\s\S]*?<\/script>/g, ''))
+    for (const width of [800, 390]) {
+      await page.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false })
+      await page.send('Page.navigate', { url: pathToFileURL(file).href })
+      for (let i = 0; i < 100 && !(await page.eval<boolean>(`location.href.endsWith('/${n}.html') && document.readyState === 'complete'`).catch(() => false)); i++) await new Promise((res) => setTimeout(res, 50))
+      const [a, b, wide] = await page.eval<[DOMRect, DOMRect, number]>(`[...[...document.querySelectorAll('table')].map((t) => t.getBoundingClientRect().toJSON()), document.documentElement.scrollWidth]`)
+      if (width === 800) assert.ok(b.x >= a.right && b.y === a.y, `${footer} ${width}: ${a.x}-${a.right}, ${b.x}`)
+      else assert.ok(b.y >= a.bottom && wide <= width, `${footer} ${width}: ${a.bottom} ${b.y} ${wide}`)
+    }
+  }
+  await page.send('Emulation.clearDeviceMetricsOverride')
+})
