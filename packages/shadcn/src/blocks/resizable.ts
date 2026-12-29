@@ -120,7 +120,8 @@ export function resizableKit(style: StyleName): BlockDef {
         children: [panel(g.panels[0], g.sizes[0]), bar, panel(g.panels[1], g.sizes[1])],
       }
     }
-    const picture = build(group, 'root', { width: px(ny ? 450 : 384), maxWidth: pct(100), height: px(height[ny ? 'new-york' : 'other']), border: { width: 1, color: c('border') }, radius: 10, overflow: 'clip' }, true)
+    // at the start: with no align of its own a `centreMaxWidth` site puts a max-width block in the middle (centred-site.spec)
+    const picture = { ...build(group, 'root', { width: px(ny ? 450 : 384), maxWidth: pct(100), height: px(height[ny ? 'new-york' : 'other']), border: { width: 1, color: c('border') }, radius: 10, overflow: 'clip' }, true), slot: { align: 'start' } } as Node
     // written first panel first, and drawn from the right by `order`: what is read out and tabbed through stays in the panels' own order
     return rtl ? { ...picture, children: picture.children!.map((k, i) => ({ ...k, style: { ...k.style, base: { ...k.style?.base, order: -i } as never } })) } : picture
   }
