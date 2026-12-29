@@ -2,6 +2,7 @@ import type { BlockDef, Node, SettingFn } from '@culmjs/core'
 import { c, NAMES } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
+import { markerKit } from './marker.ts'
 import { spinnerKit } from './spinner.ts'
 
 // shadcn.shimmer: utils/shimmer (https://ui.shadcn.com/docs/utils/shimmer), its previews, drawn there in Rhea. The default sweep (2 s, 110 degrees, a band of 3ch + 40 px)
@@ -19,23 +20,25 @@ const column = (id: string, gap: number, children: Node[], base: Record<string, 
 const island = (id: string, settings: Run, children: Node[]): Node =>
   ({ id, kind: 'island', name: 'Script', slot: {}, props: { island: 'shadcn-shimmer', ...(Object.keys(settings).length ? { settings } : {}) }, style: { base: { maxWidth: 'fill' } }, children }) as never
 const one = (id: string, settings: Run = {}, words = WORDS, props: Record<string, unknown> = {}): Node => island(`${id}i`, settings, [line(id, words, {}, props)])
-const note = (id: string, words: string): Node => ({ id, kind: 'text', name: 'Label', slot: {}, props: { level: 'p', runs: [{ text: words }] }, style: { base: { margin: 0, size: 12, lineHeight: 16 / 12, font: 'sys:mono', textAlign: 'center', color: c('muted-foreground') } } } as Node)
+const note = (id: string, words: string): Node => ({ id, kind: 'text', name: 'Label', slot: {}, props: { level: 'p', runs: [{ text: words }], dir: 'ltr' }, style: { base: { margin: 0, size: 12, lineHeight: 16 / 12, font: 'sys:mono', textAlign: 'center', color: c('muted-foreground') } } } as Node)
 /** Two columns, side by side above a phone: each a line over its name. */
 const pair = (cells: [Node, string][]): Node => ({
   id: 'root', kind: 'row', name: 'Row', slot: {},
   style: { base: { width: 'fill', maxWidth: px(512), place: 'center', gap: 24, justify: 'center' }, phone: { direction: 'column' } },
-  children: cells.map(([n, label], k) => column(`col${k}`, 12, [n, note(`note${k}`, label)], { width: 'fill' })),
+  // each line as wide as its column, as shadcn's: the light's speed follows the width
+  children: cells.map(([n, label], k) => column(`col${k}`, 12, [{ ...n, style: { base: { width: 'fill' } } }, note(`note${k}`, label)], { width: 'fill' })),
 })
 const centred = (id: string, gap: number, children: Node[]) => column(id, gap, children, { width: 'fill' })
 
 const marker = (style: StyleName): Node => {
   const spin = spinnerKit(style).looks.find((l) => l.id === 'muted')!.tree
-  const rule = (id: string): Node => ({ id, kind: 'box', name: 'Line', slot: {}, style: { base: { width: 'fill', height: px(1), bg: c('border') } }, children: [] })
   const row = (id: string, children: Node[]): Node => ({ id, kind: 'row', name: 'Marker', slot: {}, style: { base: { direction: 'row', align: 'center', gap: 8, width: 'fill' }, phone: { direction: 'row' } }, children })
+  // the kit's own separator marker, with a shimmering label
+  const split = markerKit(style).looks.find((l) => l.id === 'separator')!.tree
   const wrap = island('root', {}, [
     column('markers', 16, [
       row('status', [{ ...spin, id: 'spinner' }, line('t1', 'Thinking...', { textAlign: 'start' })]),
-      row('split', [rule('before'), line('t2', 'Reading 4 files', { nowrap: true, minWidth: 'fit' }), rule('after')]),
+      { ...split, id: 'split', style: { ...split.style, base: { ...split.style!.base, width: 'fill' } }, children: [split.children![0]!, line('t2', 'Reading 4 files', { nowrap: true, minWidth: 'fit' }), split.children![2]!] },
     ], { width: 'fill', align: 'start', maxWidth: px(384), place: 'center' }),
   ])
   // the separator's two lines take what the words leave: the island is as wide as its place

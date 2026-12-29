@@ -1,9 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createRegistry, insertBlock, type Node } from '@culmjs/core'
 
 import { press, until, wait, withBlocks, type Where } from './popup-behaviour.ts'
 import type { Page } from '@culmjs/ui-base'
 import { MODULES } from '../src/islands/generated.ts'
+import { makePlugin } from '../src/index.ts'
+import { STYLES, type StyleName } from '../src/styles/index.ts'
 
 // shadcn.scroll-fade and shadcn.shimmer in a real Chrome. The numbers are shadcn's page's (https://ui.shadcn.com/docs/utils/scroll-fade and /shimmer):
 // the depth grows from 0 over the first 96 px (0.129 of it at 24 px, half at 48); the sweep is 2 s at 110 degrees with a band of 3ch + 40 px.
@@ -18,6 +21,7 @@ const run = (name: 'scroll-fade' | 'shimmer', look: string, f: (page: Page, star
   })
 const frames = (page: Page) => page.eval('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))')
 const VIEWS = `[...document.querySelectorAll('[data-i="shadcn-scroll-fade"]')].map((e) => e.nextElementSibling)`
+const ITEMS = `${VIEWS}[0].firstElementChild`
 /** How much of its depth each edge of the box `i` has, 0 to 1. */
 const depth = (page: Page, i = 0, core = false) => page.eval<number[]>(`(() => { const s = getComputedStyle(${VIEWS}[${i}]); return ${JSON.stringify(core ? ['--s-efs', '--s-efe'] : ['--cfa', '--cfb'])}.map((n) => { const v = s.getPropertyValue(n).trim(); if (!v || v === '0px') return 0; const m = v.match(/\\(([\\d.e-]+) \\* /); return m ? Math.round(Number(m[1]) * 1000) / 1000 : 1 }) })()`)
 const to = async (page: Page, i: number, prop: 'scrollTop' | 'scrollLeft', v: number) => { await page.eval(`${VIEWS}[${i}].${prop} = ${v}`); await frames(page) }
@@ -40,7 +44,7 @@ test('the fade: nothing at the start, both mid way, nothing at the end; eased ov
 
 test('a list too short to scroll has no fade, also when rows are added or taken away later', { timeout: 120_000 }, () =>
   run('scroll-fade', 'demo', async (page) => {
-    const rows = (n: number) => page.eval(`(() => { const v = ${VIEWS}[0]; const first = v.children[0]; while (v.children.length > ${n}) v.lastChild.remove(); while (v.children.length < ${n}) v.append(first.cloneNode(true)) })()`)
+    const rows = (n: number) => page.eval(`(() => { const v = ${ITEMS}; const first = v.children[0]; while (v.children.length > ${n}) v.lastChild.remove(); while (v.children.length < ${n}) v.append(first.cloneNode(true)) })()`)
     await rows(2)
     await frames(page)
     assert.deepEqual(await depth(page), [0, 0])
@@ -57,7 +61,7 @@ test('a horizontal box that stops overflowing when the window widens loses its f
   run('scroll-fade', 'edge', async (page) => {
     // the scroll-fade-e box
     assert.deepEqual(await depth(page, 3), [0, 1])
-    await page.eval(`(() => { const v = ${VIEWS}[3]; while (v.children.length > 2) v.lastChild.remove() })()`)
+    await page.eval(`(() => { const v = ${VIEWS}[3].firstElementChild; while (v.children.length > 2) v.lastChild.remove() })()`)
     await frames(page)
     assert.deepEqual(await depth(page, 3), [0, 0])
   }))
@@ -86,7 +90,6 @@ test('nothing moves or changes when the module starts', { timeout: 120_000 }, ()
     const before = await shot(page)
     await start()
     const after = await shot(page)
-    for (const [n, v] of [['a', before], ['b', after]]) (await import('node:fs')).writeFileSync(`/private/tmp/claude-501/s/151686525085/scratchpad/utils/rtl-${n}.png`, Buffer.from(v!, 'base64'))
     assert.ok(after === before, 'the pixels changed')
   }, { script: false }))
 
@@ -96,7 +99,7 @@ test('rtl on a left-to-right page: the swap to dir="rtl" keeps places, scroll pl
     await page.eval(`(() => { const v = ${VIEWS}[0]; v.scrollLeft = 60; v.focus()  })()`)
     await frames(page)
     // the mirrored layout and the rtl one round a chip's edge differently (under 1 px), so places are compared, not pixels
-    const places = () => page.eval<number[]>(`[...${VIEWS}[0].children].flatMap((c) => { const r = c.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(c); const w = t.getBoundingClientRect(); return [r.left, r.right, w.left, w.right] })`)
+    const places = () => page.eval<number[]>(`[...${ITEMS}.children].flatMap((c) => { const r = c.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(c); const w = t.getBoundingClientRect(); return [r.left, r.right, w.left, w.right] })`)
     const before = await places()
     await start()
     assert.equal(await page.eval(`${VIEWS}[0].getAttribute('dir')`), 'rtl')
@@ -120,9 +123,9 @@ test('rtl on a left-to-right page: the swap to dir="rtl" keeps places, scroll pl
 
 test('rtl look on a right-to-left site is not turned twice', { timeout: 120_000 }, () =>
   run('scroll-fade', 'rtl', async (page) => {
-    const x = await page.eval<number[]>(`(() => { const v = ${VIEWS}[0], r = v.getBoundingClientRect(); return [r.right - v.children[0].getBoundingClientRect().right, v.children[0].getBoundingClientRect().left - v.children[1].getBoundingClientRect().right] })()`)
+    const x = await page.eval<number[]>(`(() => { const v = ${VIEWS}[0], r = v.getBoundingClientRect(), i = v.firstElementChild.children; return [r.right - i[0].getBoundingClientRect().right, i[0].getBoundingClientRect().left - i[1].getBoundingClientRect().right] })()`)
     assert.ok(Math.abs(x[0]! - 6) < 1 && x[1]! > 0, `first chip at the right, the second to its left: ${x}`)
-    assert.equal(await page.eval(`getComputedStyle(${VIEWS}[0].children[0]).scale`), 'none')
+    assert.equal(await page.eval(`getComputedStyle(${ITEMS}.children[0]).scale`), 'none')
     assert.deepEqual(await depth(page), [0, 1])
     assert.match(await mask(page), /to left/)
   }, { rtl: true }))
@@ -158,7 +161,7 @@ test('the ring: on the frame for the box reached by keyboard, not for a press or
     await press(page, 'Tab')
     await until(() => page.eval<boolean>(`document.activeElement === ${VIEWS}[0]`), 'Tab reaches the box')
     assert.match(await ring(), /2px/)
-    await page.eval(`${VIEWS}[0].insertAdjacentHTML('beforeend', '<a href="#x" id="own">own</a>')`)
+    await page.eval(`${ITEMS}.insertAdjacentHTML('beforeend', '<a href="#x" id="own">own</a>')`)
     await press(page, 'Tab')
     assert.equal(await page.eval('document.activeElement.id'), 'own')
     assert.equal(await ring(), '')
@@ -265,3 +268,164 @@ test('shimmer: long words run over two lines under one sweep, in a column as wid
     assert.equal(inside, 1)
   }, { width: 390, set: { words: 'Generating a much longer response that an owner typed, which has to go over more than one line on a phone' } }))
 
+
+// An owner's own blocks, put where the guide says (Items): each keeps the size it would have on shadcn's page, where an inner wrapper shrinks nothing.
+const owned = (style: StyleName, ...blocks: [string, string?][]) => (root: Node) => {
+  const r = createRegistry({ limits: { appScripts: 48000 } })
+  r.use(makePlugin(style))
+  const find = (n: Node): Node | undefined => (n.name === 'Items' ? n : n.children?.map(find).find(Boolean))
+  find(root)!.children = blocks.map(([id, look], i) => {
+    const x = insertBlock(r, id, look ?? r.block(id)!.looks[0]!.id, `o${i}`)
+    assert.ok(x.ok, `${id}: ${JSON.stringify(x)}`)
+    return x.root as Node
+  })
+}
+/** Each block in Items: its width and height, as drawn and at its own max-content width, and what its own box cuts off. */
+const sizes = (page: Page) => page.eval<{ w: number; max: number; h: number; cut: number }[]>(`[...${VIEWS}[0].firstElementChild.children].map((e) => {
+  const w = e.getBoundingClientRect().width, h = e.getBoundingClientRect().height, cut = e.scrollHeight - e.clientHeight, was = e.style.width
+  e.style.width = 'max-content'; const max = e.getBoundingClientRect().width; e.style.width = was
+  return { w, max, h, cut }
+})`)
+const inside = (style: StyleName, look: string, blocks: [string, string?][], f: (page: Page) => Promise<void>) =>
+  withBlocks(style, [{ block: 'shadcn.scroll-fade', look, id: 'b1', edit: owned(style, ...blocks) }], { width: 900, height: 900, top: 24 }, f)
+
+for (const style of STYLES) {
+  test(`scroll-fade ${style}: an owner's buttons, card and accordion keep their width in a horizontal box, which scrolls`, { timeout: 180_000 }, async () => {
+    for (const look of ['horizontal', 'rtl'])
+      await inside(style, look, [...Array.from({ length: 6 }, (): [string] => ['shadcn.button']), ['shadcn.card'], ['shadcn.accordion']], async (page) => {
+        const all = await sizes(page)
+        assert.equal(all.length, 8)
+        for (const [i, b] of all.entries()) assert.ok(b.w >= b.max - 1, `${look} block ${i}: ${b.w} of ${b.max}`)
+        assert.ok(await page.eval(`${VIEWS}[0].scrollWidth > ${VIEWS}[0].clientWidth + 100`), `${look} scrolls`)
+      })
+  })
+  test(`scroll-fade ${style}: four tables keep their rows in a vertical box, which scrolls`, { timeout: 180_000 }, () =>
+    inside(style, 'demo', Array.from({ length: 4 }, (): [string] => ['shadcn.table']), async (page) => {
+      const all = await sizes(page)
+      for (const [i, b] of all.entries()) assert.ok(b.h > 100 && b.cut <= 1, `table ${i}: ${b.h} px high, ${b.cut} cut`)
+      assert.ok(await page.eval(`${VIEWS}[0].scrollHeight > 500`))
+    }))
+}
+
+test('scroll-fade: an input in a form inside keeps its height and takes words', { timeout: 120_000 }, () =>
+  withBlocks('rhea', [{ block: 'shadcn.scroll-fade', look: 'demo', id: 'b1', edit: (root) => {
+    owned('rhea', ['shadcn.input'])(root)
+    root.children = [{ id: 'ownform', kind: 'form', name: 'Form', slot: {}, props: {}, style: { base: { width: 'fill' } }, children: root.children } as never]
+  } }], { width: 900, height: 900, top: 24 }, async (page) => {
+    const h = await page.eval<number>(`document.querySelector('form [data-i] ~ * input').getBoundingClientRect().height`)
+    assert.ok(h >= 30, `${h}`)
+    await page.eval(`document.querySelector('form [data-i] ~ * input').focus()`)
+    await page.send('Input.insertText', { text: 'abc' })
+    assert.equal(await page.eval(`document.querySelector('form [data-i] ~ * input').value`), 'abc')
+  }))
+
+test('scroll-fade: the wheel passes on to the page, over a list at its end and over one too short to scroll', { timeout: 120_000 }, async () => {
+  for (const look of ['demo', 'overflow'])
+    await run('scroll-fade', look, async (page) => {
+      await page.eval(`(document.body.insertAdjacentHTML('beforeend', '<div style="height:3000px"></div>'), ${VIEWS}[0].scrollTop = 9999)`)
+      const [x, y] = await page.eval<number[]>(`(() => { const r = ${VIEWS}[0].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] })()`)
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: 200 })
+      await until(async () => (await page.eval<number>('scrollY')) > 100, `${look}: the page moves`)
+    })
+})
+
+test('scroll-fade: forced colours get an outline on the frame for the box reached by keyboard, and only one ring', { timeout: 120_000 }, () =>
+  run('scroll-fade', 'demo', async (page) => {
+    await media(page, { 'forced-colors': 'active' })
+    const look = () => page.eval<string[]>(`[getComputedStyle(${VIEWS}[0].parentElement).outlineStyle, getComputedStyle(${VIEWS}[0]).outlineStyle]`)
+    assert.deepEqual((await look())[0], 'none')
+    await page.eval('document.body.tabIndex = -1, document.body.focus()')
+    await press(page, 'Tab')
+    await until(() => page.eval<boolean>(`document.activeElement === ${VIEWS}[0]`), 'Tab reaches the box')
+    assert.deepEqual(await look(), ['solid', 'none'])
+    await page.eval('document.activeElement.blur()')
+    assert.deepEqual((await look())[0], 'none')
+  }))
+
+test('scroll-fade: a browser without ScrollTimeline still fades both ends', { timeout: 120_000 }, () =>
+  run('scroll-fade', 'demo', async (page, start) => {
+    await page.eval('delete window.ScrollTimeline')
+    await start()
+    assert.match(await mask(page), /linear-gradient/)
+    assert.deepEqual(await page.eval(`['--cfa', '--cfb'].map((n) => getComputedStyle(${VIEWS}[0]).getPropertyValue(n).trim())`), ['min(12%, 40px)', 'min(12%, 40px)'])
+  }, { script: false }))
+
+test('shimmer: each line of duration, spread, angle and rtl is as wide as its column', { timeout: 120_000 }, async () => {
+  for (const look of ['duration', 'spread', 'angle', 'rtl'])
+    await run('shimmer', look, async (page) => {
+      const w = await page.eval<number[]>(`${SH}.map((p) => p.getBoundingClientRect().width)`)
+      assert.deepEqual(w.map(Math.round), [244, 244], look)
+    }, { width: 1280 })
+})
+
+test('shimmer marker: the separator keeps 12 px each side of its words', { timeout: 120_000 }, () =>
+  run('shimmer', 'marker', async (page) => {
+    const gaps = await page.eval<number[]>(`(() => { const p = ${SH}[1], t = document.createRange(); t.selectNodeContents(p); const w = t.getBoundingClientRect()
+      const lines = [...p.closest('[data-i]').querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.height === 1 && r.width > 20 })
+      return [w.left - lines[0].getBoundingClientRect().right, lines[1].getBoundingClientRect().left - w.right] })()`)
+    for (const g of gaps) assert.ok(Math.abs(g - 12) < 1, `${gaps}`)
+  }, { width: 1280 }))
+
+test('shimmer: a set band is the same on both sides of the light', { timeout: 120_000 }, () =>
+  run('shimmer', 'spread', async (page) => {
+    for (const i of [0, 1]) {
+      const image = (await text(page, i)).image!
+      const side = (sign: string) => [...image.matchAll(new RegExp(`calc\\(50% \\${sign} ([\\d.]+)px\\)`, 'g'))].map((m) => Number(m[1])).sort((a, b) => a - b)
+      assert.equal(side('-').length, 2, image)
+      assert.deepEqual(side('-'), side('+'), image)
+    }
+  }))
+
+test('shimmer: in dark, a set angle or spread keeps the light brighter than the words', { timeout: 120_000 }, async () => {
+  for (const set of [{ angle: 45 }, { spread: 16 }])
+    await run('shimmer', 'demo', async (page) => {
+      await page.setScheme('dark')
+      await frames(page)
+      // the words' colour and the colour at the middle of the light, each as the canvas paints it
+      const [words, light] = await page.eval<number[]>(`(() => { const s = getComputedStyle(${SH}[0]), c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+        const hi = s.backgroundImage.match(/(\\w+\\((?:[^()]|\\([^()]*\\))*\\)) 50%,/)[1]
+        return [s.color, hi].map((v) => { c.clearRect(0, 0, 1, 1); c.fillStyle = '#000'; c.fillRect(0, 0, 1, 1); c.fillStyle = v; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return d[0] + d[1] + d[2] }) })()`)
+      assert.ok(light! > words! + 30, `${JSON.stringify(set)}: light ${light}, words ${words}`)
+    }, { set })
+})
+
+test('shimmer: page JSON cannot write free text into a style, nor pass the settings’ ranges', { timeout: 120_000 }, async () => {
+  const given = async (settings: object, f: (page: Page) => Promise<void>) =>
+    withBlocks('rhea', [{ block: 'shadcn.shimmer', look: 'demo', id: 'b1', edit: (root) => {
+      const find = (n: Node): Node | undefined => (n.kind === 'island' ? n : n.children?.map(find).find(Boolean))
+      find(root)!.props = { island: 'shadcn-shimmer', settings } as never
+    } }], { width: 900, height: 900, top: 24, html: (h) => h.replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '') }, async (page) => {
+      const code = MODULES.shimmer!.replace(/export\{(\w+) as default\};?$/, `for (const e of document.querySelectorAll("[data-i=shadcn-shimmer]")) $1(e, JSON.parse(e.dataset.iC || "{}"))`)
+      await page.eval(`(() => { ${code} })()`)
+      await f(page)
+    })
+  await given({ color: 'x,red),url(evil.png),var(--y' }, async (page) => {
+    const t = await text(page, 0)
+    assert.ok(!t.image!.includes('url('), t.image)
+    assert.match(t.image!, /gradient/)
+  })
+  await given({ color: 'nonsense', spread: 16 }, async (page) => assert.ok(!(await text(page, 0)).image!.includes('color-mix(in oklch, currentcolor, currentcolor)')))
+  await given({ duration: 1, spread: 9999, angle: 500 }, async (page) => {
+    const t = await text(page, 0)
+    assert.equal(t.duration, '0.2s')
+    assert.match(t.image!, /^linear-gradient\(170deg/)
+    assert.match(t.image!, /400px/)
+  })
+})
+
+test('shimmer once: an owner’s button before Replay does not replay', { timeout: 120_000 }, () =>
+  run('shimmer', 'once', async (page, start) => {
+    await page.eval(`${SH}[0].insertAdjacentHTML('beforebegin', '<button type="button" id="own">own</button>')`)
+    await start()
+    const playing = () => page.eval<number>(`${SH}[0].getAnimations().filter((a) => a.playState === 'running').length`)
+    await until(async () => (await playing()) === 0, 'it ends')
+    await page.eval(`document.getElementById('own').click()`)
+    assert.equal(await playing(), 0)
+    await page.eval(`document.querySelector('[data-i="shadcn-shimmer"] button:not(#own)').click()`)
+    assert.equal(await playing(), 1)
+  }, { script: false }))
+
+test('shimmer rtl: the class names read left to right on a right-to-left site', { timeout: 120_000 }, () =>
+  run('shimmer', 'rtl', async (page) => {
+    assert.deepEqual(await page.eval(`[...document.querySelectorAll('p')].filter((p) => p.textContent.startsWith('dir=')).map((p) => getComputedStyle(p).direction)`), ['ltr', 'ltr'])
+  }, { rtl: true }))

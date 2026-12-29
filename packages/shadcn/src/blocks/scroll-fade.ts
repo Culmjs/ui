@@ -36,20 +36,26 @@ const frame = (p: string, o: { words: string[]; x?: boolean; height?: number; fa
     return rtl ? { id: `${p}f${i}`, kind: 'box', name: 'Flip', slot: {}, style: { base: { flip: { x: true }, minWidth: 'fit' } }, children: [n] } as Node : n
   })
   const mask = rest(fade, over, x ? 318 : height)
+  // shadcn's inner wrapper, so that the Scroller shrinks nothing put inside; a grid column 'fit' is its `w-max`
+  const items: Node = {
+    id: `${p}items`, kind: x ? 'row' : 'column', name: 'Items', slot: {},
+    style: { ...(x ? { phone: { direction: 'row' } } : {}), base: { ...(x ? { direction: 'row', wrap: false } : {}), gap: 6, padding: 6 } as never },
+    children: chips,
+  }
   const view: Node = {
-    id: `${p}view`, kind: x ? 'row' : 'column', name: 'Scroller', slot: {},
+    id: `${p}view`, kind: x ? 'grid' : 'column', name: 'Scroller', slot: {},
     style: {
-      ...(x ? { phone: { direction: 'row' } } : {}),
+      ...(x ? { phone: { columns: ['fit'] } } : {}),
       base: {
-        ...(x ? { direction: 'row', wrap: false, overflow: 'scroll-x' } : { overflow: 'scroll-y', ...(height ? { height: px(height) } : {}) }),
-        scrollbar: 'none', gap: 6, padding: 6, ...(rtl ? { flip: { x: true } } : {}),
+        ...(x ? { columns: ['fit'], overflow: 'scroll-x' } : { overflow: 'scroll-y', ...(height ? { height: px(height) } : {}) }),
+        scrollbar: 'none', gap: 0,
         ...(fade.edges === 'keep' ? { edgeFade: true } : mask ? { mask } : {}),
       } as never,
     },
-    children: chips,
+    children: [items],
   }
   const island: Node = { id: `${p}fade`, kind: 'island', name: 'Script', slot: {}, props: { island: 'shadcn-scroll-fade', settings: { ...fade } }, style: { base: { hidden: true } }, children: [] } as never
-  return { id: `${p}frame`, kind: 'box', name: 'Frame', slot: {}, style: { base: { width: 'fill', radius: 18, overflow: 'clip', border: { width: 1, color: c('border') } } }, children: [island, view] }
+  return { id: `${p}frame`, kind: 'box', name: 'Frame', slot: {}, style: { base: { width: 'fill', radius: 18, overflow: 'clip', border: { width: 1, color: c('border') }, ...(rtl ? { flip: { x: true } } : {}) } }, children: [island, view] }
 }
 
 const column = (id: string, gap: number, children: Node[], extra: Record<string, unknown> = {}): Node => ({ id, kind: 'column', name: 'Column', slot: {}, style: { base: { width: 'fill', maxWidth: px(320), place: 'center', gap, ...extra } as never }, children })
@@ -102,7 +108,7 @@ const repaint = (f: Node, next: Fade) => {
   island.props = { ...island.props, settings: s } as never
   const { mask: _m, edgeFade: _e, ...base } = view.style!.base as Record<string, unknown>
   const height = (base.height as { n: number } | undefined)?.n ?? 0
-  const items = view.children?.length ?? 0
+  const items = view.children?.[0]?.children?.length ?? view.children?.length ?? 0
   const mask = rest(s, s.x ? items > 0 : height > 0 && items * 46 + 6 > height, s.x ? 318 : height)
   view.style = { ...view.style, base: { ...base, ...(core ? { edgeFade: true } : mask ? { mask } : {}) } as never }
 }
@@ -143,7 +149,7 @@ export function scrollFadeKit(_style: StyleName): BlockDef {
     version: 1,
     name: 'Scroll fade',
     category: 'content',
-    guide: "shadcn's scroll-fade: a box that scrolls and fades where more lies; content that fits has no fade. Put your blocks into the Scroller. Looks: demo, overflow, horizontal (css only), edge, size, none, rtl. Settings: edges (both, start = top or left, end), size (default = 12% up to 40 px, 4, 24, none), height (0 = its content's), width. Without script the end of a vertical box stays faded, also where your content is too short to scroll.",
+    guide: "shadcn's scroll-fade: a box that scrolls and fades where more lies; content that fits has no fade. Put your blocks into Items. Looks: demo, overflow, horizontal (css only), edge, size, none, rtl. Settings: edges (both, start = top or left, end), size (default = 12% up to 40 px, 4, 24, none), height (0 = its content's), width. Without script the end of a vertical box stays faded, also where your content is too short to scroll.",
     looks: LOOKS,
     settings: [
       { key: 'edges', label: 'Edges', type: 'select', options: [{ label: 'Both', value: 'both' }, { label: 'Start (top or left)', value: 'start' }, { label: 'End (bottom or right)', value: 'end' }], fn: 'shadcn.scroll-fade.edges' },

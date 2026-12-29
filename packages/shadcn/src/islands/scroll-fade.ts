@@ -8,14 +8,23 @@ const mount: Mount = (el, s) => {
   const frame = el.parentElement!
   const view = [...frame.children].find((k): k is HTMLElement => k !== el && /auto|scroll/.test(getComputedStyle(k).overflow))
   if (!view) return
+  // the wheel passes on to the page, as on shadcn's; core keeps a scroll box to itself
+  view.style.overscrollBehavior = 'auto'
+  // one focus ring, on the frame
+  view.style.outline = 'none'
   const abort = new AbortController()
   const on = (type: string, fn: () => void) => view.addEventListener(type, fn, { signal: abort.signal })
-  on('focus', () => view.matches(':focus-visible') && (frame.style.boxShadow = '0 0 0 2px var(--s-c-shadcn-ring,currentColor)'))
-  on('blur', () => (frame.style.boxShadow = ''))
+  on('focus', () => {
+    if (!view.matches(':focus-visible')) return
+    frame.style.boxShadow = '0 0 0 2px var(--s-c-shadcn-ring,currentColor)'
+    // forced colours drop the shadow: a transparent outline is painted there, and only there
+    frame.style.outline = '2px solid transparent'
+  })
+  on('blur', () => (frame.style.boxShadow = frame.style.outline = ''))
   // the rtl look is drawn mirrored (core's flip), which would turn the wheel and the arrows round too: the same picture by `dir` instead
   if (s.flip) {
     const left = view.scrollLeft
-    for (const n of [view, ...view.children] as HTMLElement[]) n.style.transform = 'none'
+    for (const n of [frame, ...frame.querySelectorAll<HTMLElement>(':scope > *, :scope > * > *, :scope > * > * > *')]) n.style.transform = 'none'
     if (getComputedStyle(view).direction !== 'rtl') view.dir = 'rtl'
     view.scrollLeft = -Math.abs(left)
   }
@@ -39,6 +48,11 @@ const mount: Mount = (el, s) => {
     if (Timeline) {
       if (start) run('--cfa', '0px', len, { rangeStart: '0px', rangeEnd: '96px' })
       if (end) run('--cfb', len, '0px', { rangeStart: 'calc(100% - 96px)', rangeEnd: '100%' })
+      // Firefox can paint before a new timeline's first sample: the rest picture's far fade until then (the animation wins over it)
+      if (end && (x ? view.scrollWidth > view.clientWidth : view.scrollHeight > view.clientHeight)) {
+        view.style.setProperty('--cfb', len)
+        requestAnimationFrame(() => requestAnimationFrame(() => view.style.removeProperty('--cfb')))
+      }
     } else for (const name of ['--cfa', '--cfb']) view.style.setProperty(name, len)
   }
   return () => {

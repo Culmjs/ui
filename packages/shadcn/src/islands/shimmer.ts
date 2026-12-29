@@ -5,11 +5,16 @@ import type { Mount } from './types.ts'
 // theme needs nothing here; a browser that does not take a value keeps core's.
 const PROPS = ['animation-name', 'animation-duration', 'animation-iteration-count', 'animation-direction', 'background-image', 'background-size', '-webkit-text-fill-color']
 const mount: Mount = (el, s) => {
-  const { color = '', duration = 0, spread = 0, angle, once, reverse, wide } = s as { color?: string; duration?: number; spread?: number; angle?: number; once?: boolean; reverse?: boolean; wide?: boolean }
+  const { color = '', duration: d = 0, spread: sp = 0, angle: an, once, reverse, wide } = s as { color?: string; duration?: number; spread?: number; angle?: number; once?: boolean; reverse?: boolean; wide?: boolean }
   const abort = new AbortController()
   const texts = () => [...el.querySelectorAll<HTMLElement>('p, span, button, h1, h2, h3, h4')]
-  const [name, alpha] = color.split('/')
-  const set = name && (name[0] === '#' ? name : `var(--s-${['brand', 'ink', 'bg', 'line'].includes(name) ? name : `c-shadcn-${name}`},currentColor)`)
+  // page JSON reaches this module past the block's settings: hold the numbers to their ranges, and write no free text into a style
+  const hold = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
+  const duration = d && hold(d, 200, 20000), spread = hold(sp, 0, 400), angle = an === undefined ? an : hold(an, 0, 80)
+  const [, name, alpha] = /^(#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|[a-z][a-z\d-]*)(?:\/(100|[1-9]?\d))?$/.exec(color) ?? []
+  const theme = name && `--s-${['brand', 'ink', 'bg', 'line'].includes(name) ? name : `c-shadcn-${name}`}`
+  // a name no theme has is no colour: the default light
+  const set = !name ? '' : name[0] === '#' ? name : getComputedStyle(el).getPropertyValue(theme) && `var(${theme},currentColor)`
   const own = set && alpha ? `color-mix(in oklch,${set} ${alpha}%,transparent)` : set
   const band = spread ? `${spread}px` : '3ch + 40px'
   const gradient = (hi: string) => {
@@ -36,8 +41,6 @@ const mount: Mount = (el, s) => {
       if (duration) t.style.animationDuration = `${duration}ms`
       if ((css.direction === 'rtl') !== !!reverse) t.style.animationDirection = 'reverse'
       if (own || spread || angle !== undefined) {
-        // the plain value first, for a browser without light-dark()
-        if (own) t.style.backgroundImage = gradient(own)
         t.style.backgroundImage = gradient(own || 'light-dark(oklch(from currentColor l c h / calc(alpha * .2)),oklch(from currentColor max(.8,calc(l + .4)) c h / calc(alpha + .4)))')
         t.style.backgroundSize = `calc(200% + (${band}) * 2) 100%`
       }
@@ -49,7 +52,7 @@ const mount: Mount = (el, s) => {
   }
   apply()
   for (const m of media) m.addEventListener('change', apply, { signal: abort.signal })
-  el.querySelector('button')?.addEventListener('click', () => texts().forEach((t) => t.style.animationIterationCount && restart(t)), { signal: abort.signal })
+  el.querySelector('[id$=".replay"]')?.addEventListener('click', () => texts().forEach((t) => t.style.animationIterationCount && restart(t)), { signal: abort.signal })
   return () => abort.abort()
 }
 
