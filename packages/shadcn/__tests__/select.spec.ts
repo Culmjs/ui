@@ -144,3 +144,11 @@ test('each option of the native select has the value and the words of one item, 
     assert.deepEqual((nodes(root).find((n) => n.id === 'field')!.props as { options: unknown[] }).options, [{ value: 'bb', label: 'Banana', group: 'A' }, { value: 'apple', label: 'Apple', group: 'A' }], style)
   }
 })
+
+test('every look stands in a plain box in a column section', () => {
+  for (const look of registry.block('shadcn.select')!.looks) {
+    const site = emptySite('Ada', LOOK)
+    site.pages[0].root.children = [{ id: 'sec', kind: 'column', name: 'Section', slot: {}, children: [{ id: 'bx', kind: 'box', name: 'Box', slot: {}, children: [make(look.id)] }] }]
+    assert.deepEqual(validateSite(site, registry), [], look.id)
+  }
+})
