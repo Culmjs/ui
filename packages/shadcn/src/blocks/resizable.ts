@@ -45,8 +45,8 @@ export function resizableKit(style: StyleName): BlockDef {
         ],
         style: {
           base: { gap: 0, justify: 'center', align: 'center', border: { width: 1, color: c('border'), sides: [across ? 'left' : 'top'] }, ...(across ? { width: px(1), minWidth: px(1), height: 'fill' } : { width: 'fill', height: px(1), minHeight: px(1) }) },
-          // New York's ring stands 1 px off the line
-          when: [{ state: 'focus', is: 'on', decl: { shadow: (ny ? [c('background'), c('ring')] : [c('ring')]).map((color, i) => ({ x: 0, y: 0, blur: 0, spread: i + 1, color })) } }],
+          // New York's ring stands 1 px off the line, on white in both schemes as the live page draws it
+          when: [{ state: 'focus', is: 'on', decl: { shadow: (ny ? ['#ffffff' as const, c('ring')] : [c('ring')]).map((color, i) => ({ x: 0, y: 0, blur: 0, spread: i + 1, color })) } }],
         } as never,
         children: [
           {
