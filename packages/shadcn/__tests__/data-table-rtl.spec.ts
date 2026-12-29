@@ -45,3 +45,9 @@ test('shadcn.data-table rtl: with either value the block is still as inserted, i
       }
   }
 })
+
+// as live's two pages have it: 8 px between the filter and the Columns button in the right-to-left preview, none in the demo
+test('shadcn.data-table rtl: the rtl look parts its toolbar by 8 px, the default look by none', () => {
+  const gap = (n: ReturnType<typeof insert>): unknown => (n.id.endsWith('.bar') ? (n.style?.base as { gap?: number }).gap : n.children?.map(gap).find((g) => g !== undefined))
+  assert.deepEqual(['default', 'rtl'].map((l) => gap(insert(l))), [0, 8])
+})
