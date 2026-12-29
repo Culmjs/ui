@@ -38,6 +38,17 @@ test('items: one a line, "# Group" and "value = Words"; a value is a slug and ne
   ])
 })
 
+test('a line "---" starts a ruled group; a long label is cut only for the field; Chosen takes the words', () => {
+  assert.deepEqual(itemsOf('A\n---\nB').map((r) => r.rule ?? false), [false, true])
+  const long = 'x'.repeat(100)
+  assert.equal(itemsOf(long)[0]!.label, long)
+  let n = set(set(make(), 'items', `Banana\n${long}`), 'value', 'Banana')
+  assert.match(words(n, 'chosen'), /Banana/)
+  n = set(n, 'name', 'fruit')
+  assert.equal((node(n, 'field')!.props as { value?: string }).value, 'banana')
+  compiled(n, true)
+})
+
 test('an owner changes the items, the value, the label and the words', () => {
   let n = set(make(), 'items', '# Zones\nUTC\nCET')
   n = set(set(set(n, 'value', 'cet'), 'label', 'Zone'), 'placeholder', 'Pick one')
@@ -64,9 +75,11 @@ test('invalid shows the error, disabled disables the button', () => {
 })
 
 for (const gap of [
-  'select-field-text: with a name the words are 16 px on a phone (core\'s floor), and without script the empty choice is in the ink colour',
+  'select-field-text: with a name the words are 16 px on a phone (core\'s floor)',
   'select-field-rtl: with a name a right-to-left select on a left-to-right page turns only when the module starts',
   'select-field-50: core takes at most 50 options, so a select with a name holds at most 50 items (the build refuses more)',
+  'select-popper-flip: a popper put above the trigger still slides in from above',
+  'select-dialog: the press behind the list is not measured beside a live shadcn dialog',
 ]) test.todo(`gap ${gap}`)
 
 test('gap select-edited-allows: a setting writes the block again, so it is no longer as inserted', () => {
