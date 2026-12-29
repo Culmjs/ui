@@ -9,9 +9,9 @@ import { fails, nth, refPage } from './exact-style.ts'
 import { line } from './pins.ts'
 
 // New York's demo and the ranges draw the calendar glyph, a shape with butt caps where lucide's are round (gap shape-stroke-caps): 14 px
-const GLYPH: Record<string, number> = { 'new-york default': 14, 'new-york range': 14, 'nova range': 14, 'rhea range': 14 }
+const GLYPH: Record<string, number> = { 'new-york default': 14, 'new-york range': 14, 'nova range': 14, 'rhea range': 14, 'new-york presets': 14, 'nova presets': 14, 'rhea presets': 14 }
 // the looks, in the order of gate/pages-date-picker.ts
-const LOOKS = ['default', 'basic', 'dob', 'rtl', 'range']
+const LOOKS = ['default', 'basic', 'dob', 'rtl', 'range', 'presets']
 const find = (n: Node): Node | undefined => (n.id === 'pick' ? n : n.children?.map(find).find(Boolean))
 
 /** Each look's trigger against the style's reference page. The panel is shadcn.calendar's month in core's popover, which their own specs gate. */

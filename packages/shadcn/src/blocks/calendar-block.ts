@@ -159,7 +159,7 @@ export function unseen(frame: Node): void {
   const blank = (n: Node) => {
     // a preset keeps its place, the footer's height is its buttons': off, so that Tab passes it
     if (/(^|\.)pre\d$/.test(n.id)) n.props = { ...n.props, disabled: true }
-    else if (n.kind === 'button' && !n.style!.base!.hidden) n.style!.base = { ...n.style!.base, hidden: true }
+    else if (n.kind === 'button' && n.id !== 'presetface' && !n.style!.base!.hidden) n.style!.base = { ...n.style!.base, hidden: true }
     else if (/(^|\.)m\d(capt|mmt|yyt)$/.test(n.id)) n.props = { ...n.props, runs: [{ text: '\u00a0' }] }
     n.children?.forEach(blank)
   }

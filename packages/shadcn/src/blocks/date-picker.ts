@@ -23,6 +23,38 @@ export type DatePickerSettings = CalendarSettings & Partial<{
   width: number
 }>
 
+/** New York's presets: a select over the month in its own border (`PopoverContent` `p-2`, `space-y-2`). The select is the module's, clear over the drawn face; each choice presses a button nobody sees. */
+function presetsOf(style: StyleName, s: DatePickerSettings): Node {
+  const button = buttonKit(style).styleOf('outline')
+  const days = String(s.presets ?? '').split(',')
+  const face: Node = { id: 'presetface', kind: 'button', name: 'Select', slot: {}, props: { label: s.startLabel || 'Select', type: 'button', icon: 'chevron-down', iconAfter: true }, style: { ...button, base: { ...button.base, width: 'fill', weight: 400, justify: 'between', padding: [0, 12, 0, 12], iconSize: 16 } } } as Node
+  // the month's own parts stand in the panel, and the border around them is a box behind: one more box around them would pass core's 12 levels
+  const month = frameOf(style, { ...s, footer: undefined, frame: 'none' })
+  const own = month.style!.base!
+  const [top, right, bottom, left] = (own.padding ?? [12, 12, 12, 12]) as number[]
+  const labels = (s.presetLabels || WORDS.presetLabels).split(',').slice(0, days.length)
+  const px = (n: number) => ({ n, unit: 'px' as const })
+  // 8 px around, the face 36 px tall, 8 px, then the border's 1 px
+  return {
+    ...month,
+    id: 'panel',
+    name: 'Presets',
+    style: { ...month.style, base: { ...own, padding: [8 + 36 + 8 + 1 + top!, 9 + right!, 9 + bottom!, 9 + left!] } },
+    children: [
+      { id: 'edge', kind: 'box', name: 'Border', slot: {}, style: { base: { position: 'absolute', inset: { top: px(52), right: px(8), bottom: px(8), left: px(8) }, border: { width: 1, color: c('border') }, radius: 8 } }, children: [] } as Node,
+      { id: 'preset', kind: 'row', name: 'Preset', slot: {}, style: { base: { position: 'absolute', inset: { top: px(8), right: px(8), left: px(8) }, gap: 0 }, phone: { direction: 'row' } }, children: [face] } as Node,
+      // the month's arrows stand at its corners, so they move in with it
+      ...month.children!.map((n): Node => {
+        const at = n.style?.base
+        if (at?.position !== 'absolute' || !at.inset) return n
+        const by = (edge: 'top' | 'left' | 'right', more: number) => at.inset![edge] && { [edge]: px((at.inset![edge] as { n: number }).n + more) }
+        return { ...n, style: { ...n.style, base: { ...at, inset: { ...at.inset, ...by('top', 53), ...by('left', 9), ...by('right', 9) } } } }
+      }),
+      { id: 'pres', kind: 'column', name: 'Preset days', slot: {}, style: { base: { hidden: true } }, children: labels.map((label, i): Node => ({ id: `pre${i}`, kind: 'button', name: label.trim(), slot: {}, props: { label: label.trim(), type: 'button' } }) as Node) } as Node,
+    ],
+  }
+}
+
 /** The panel: the calendar's frame as core's anchored popover, shadcn's `PopoverContent w-auto p-0`. */
 function panelOf(style: StyleName, s: DatePickerSettings): Node {
   const v = popoverValues[style]
@@ -30,7 +62,7 @@ function panelOf(style: StyleName, s: DatePickerSettings): Node {
   const rg = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
   const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
   const shadow = shadowOf(v.shadow)
-  const frame = frameOf(style, { ...s, frame: 'none' })
+  const frame = s.footer === 'presets' ? presetsOf(style, s) : frameOf(style, { ...s, frame: 'none' })
   // a month only the visitor's clock names: the panel opens empty without script, rather than on another month (the module shows its parts)
   if (!monthOf(s)) {
     unseen(frame)
@@ -129,7 +161,7 @@ function childrenOf(style: StyleName, s: DatePickerSettings, date: Node | undefi
     kind: 'island',
     name: 'Picker',
     slot: {},
-    props: { island: 'shadcn-date-picker', settings: pack(s) },
+    props: { island: s.footer === 'presets' ? 'shadcn-date-presets' : 'shadcn-date-picker', settings: pack(s) },
     style: { base: { width: 'fit', position: 'relative' } },
     children: [triggerOf(style, s), panelOf(style, s)],
   }
@@ -162,6 +194,8 @@ const SETTINGS: Setting[] = [
   field('close', 'Close once a day is chosen', 'switch'),
   select('icon', 'Button icon', [['', 'None'], ['calendar', 'Calendar, before'], ['chevron-down', 'Chevron, after']]),
   field('width', 'Button width in px', 'number'),
+  field('presetLabels', 'Preset words, with commas (the presets look)'),
+  field('presets', 'Preset days from today, with commas'),
   field('muted', 'Grey words before a date is chosen', 'switch'),
   select('caption', 'Caption', [['label', 'Month and year'], ['dropdown', 'Dropdowns']]),
   select('calendar', 'Calendar', [['gregory', 'Gregorian'], ['persian', 'Persian']]),
@@ -189,6 +223,7 @@ const looks = (style: StyleName): [string, string, DatePickerSettings][] => {
     ['basic', 'Basic', { placeholder: 'Pick a date', label: 'Date', width: 176 }],
     ['dob', 'Date of birth', { placeholder: 'Select date', label: 'Date of birth', width: 176, caption: 'dropdown', format: 'numeric', close: true }],
     ['range', 'Range', { placeholder: 'Pick a date', ...(style === 'new-york' ? { label: ' ', width: 300, selected: '2022-01-20/2022-02-09' } : { label: 'Date Picker Range', width: 240, selected: '2026-01-20/2026-02-09' }), mode: 'range', months: '2', format: 'short', icon: 'calendar' }],
+    ['presets', 'Presets', { placeholder: 'Pick a date', width: 240, icon: 'calendar', muted: true, footer: 'presets', presets: '0,1,3,7', presetLabels: 'Today, Tomorrow, In 3 days, In a week' }],
     ['rtl', 'Right to left', { placeholder: 'اختر تاريخًا', width: 212, icon: 'chevron-down', muted: true, locale: 'ar', rtl: 'mirror', cell: calendarValues[style].cell }],
   ]
 }
@@ -200,7 +235,7 @@ export function datePickerKit(style: StyleName): BlockDef {
     name: 'Date Picker',
     category: 'content',
     guide:
-      'A button that opens a month and says the chosen day. Island shadcn-date-picker: list the kit in the site’s plugins. It needs script: its module is 10,276 B, so set limits.appScripts 13200 in culm.json. In a form, posts=yes sends the date; name it like startDate. close=true shuts the month once a day is chosen. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one.',
+      'A button that opens a month and says the chosen day. Island shadcn-date-picker: list the kit in the site’s plugins. It needs script: its module is 10,276 B, so set limits.appScripts 13200 in culm.json; the presets look has its own module (11,105 B) and needs 14000. In a form, posts=yes sends the date; name it like startDate. close=true shuts the month once a day is chosen. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one.',
     looks: looks(style).map(([id, name, settings]) => ({ id, name, tree: datePickerTree(style, settings), optional: ['date'] })),
     settings: SETTINGS,
   }

@@ -10,7 +10,7 @@ import { buildSync } from 'esbuild'
 const DIR = fileURLToPath(new URL('../packages/shadcn/src/islands/', import.meta.url))
 
 export function buildModule(entry: string): string {
-  const out = buildSync({ entryPoints: [entry], bundle: true, minify: true, format: 'esm', target: 'es2022', write: false, legalComments: 'inline', define: { PICKER: String(entry.endsWith('date-picker.ts')) } })
+  const out = buildSync({ entryPoints: [entry], bundle: true, minify: true, format: 'esm', target: 'es2022', write: false, legalComments: 'inline', define: { PICKER: String(/date-[a-z]+\.ts$/.test(entry)) } })
   return out.outputFiles[0].text.trimEnd()
 }
 

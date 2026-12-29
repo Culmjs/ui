@@ -153,3 +153,33 @@ test('a range: two months, two presses say both ends, and on a phone every day c
     await page.send('Emulation.clearDeviceMetricsOverride')
   }
 })
+
+test('the presets: the panel opens on the select, a choice picks that day, stays open and says both', { timeout: 60_000 }, async () => {
+  // its own page: the presets look is its own module, over the other looks' bytes
+  const own = await blocksSite([picker('pre', 'presets')], { css: false, appScripts: 14_000 })
+  try {
+    execFileSync('node', [CULM, 'build'], { cwd: own, stdio: 'pipe' })
+    const served = await serveDir(join(own, 'dist'))
+    try {
+      await page.send('Page.navigate', { url: `http://127.0.0.1:${served.port}/` })
+      await sleep(1500)
+      await press(q('pre.pick'))
+      assert.equal(await page.eval(`document.activeElement.tagName + ' ' + document.activeElement.ariaLabel`), 'SELECT Select')
+      // the face over the select is seen, and the month's arrows are inside its border, under it
+      assert.deepEqual(await page.eval(`(()=>{const p=${q('pre.panel')},r=(e)=>e.getBoundingClientRect(),face=p.querySelector('[id$=".presetface"]');return [face.checkVisibility(),r(p.querySelector('[id$=".m0prev"]')).top>r(face).bottom]})()`), [true, true])
+      // the list itself is the system's: the choice is made as the browser reports one
+      await page.eval(`(()=>{const s=${q('pre.preset')}.querySelector('select');s.value='2';s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+      await sleep(450)
+      const s = await read('pre')
+      assert.deepEqual([s.words, s.open, s.month], ['December 18th, 2026', true, 'December 2026'])
+      assert.equal(await page.eval(`${q('pre.preset')}.querySelector('button').textContent.trim()`), 'In 3 days')
+      assert.equal(await page.eval(`${day('pre', '2026-12-18')}.closest('td').getAttribute('aria-selected')`), 'true')
+      await escape()
+      assert.equal((await read('pre')).focus, 'trigger')
+    } finally {
+      await served.close()
+    }
+  } finally {
+    await removeSite(own)
+  }
+})
