@@ -15,6 +15,10 @@ export default function scroller(el: HTMLElement, follows: boolean) {
   let anchor: number | undefined
   let taken = false // the reader asked for the end: held until they scroll, whatever grows meanwhile
   let size = 0
+  // in a closed tab, dialog or accordion the view has no height and nothing can be measured: its place is kept and nothing is touched until it is back
+  let tall = view.clientHeight
+  let at = 0 // where the reader was when it was last measured
+  let pending: [string, number] | undefined // asked to open while it had no height
 
   const items = () => [...view.children].filter((m): m is HTMLElement => !m.id.endsWith('.empty'))
   const shown = (m: HTMLElement) => getComputedStyle(m).display !== 'none'
@@ -42,6 +46,8 @@ export default function scroller(el: HTMLElement, follows: boolean) {
     })
   }
   const sync = () => {
+    if (!view.clientHeight) return // a scroll event left from before it was hidden
+    at = view.scrollTop
     follow = atEnd()
     height = view.scrollHeight
     size = content()
@@ -79,6 +85,9 @@ export default function scroller(el: HTMLElement, follows: boolean) {
     sync()
   }
   const open = (where: string, peek = 64) => {
+    pending = view.clientHeight ? undefined : [where, peek]
+    if (pending) return
+    tall = view.clientHeight
     free()
     const turn = turns().at(-1)
     // as shadcn's: last-anchor falls back to the end when the last turn fits
@@ -116,15 +125,26 @@ export default function scroller(el: HTMLElement, follows: boolean) {
   for (const e of view.querySelectorAll<HTMLElement>('p, a')) e.style.overflowWrap = 'anywhere'
   // text put in above keeps the place (a live source); what grows at the end is followed, be it words or a picture
   let first = view.firstElementChild
-  const changed = () => {
-    if (view.firstElementChild !== first) view.scrollTop += view.scrollHeight - height
+  function changed() {
+    const back = view.clientHeight !== tall
+    tall = view.clientHeight
+    if (!tall) return
+    if (pending) return open(...pending)
+    const above = view.firstElementChild !== first ? view.scrollHeight - height : 0
     first = view.firstElementChild
     space()
+    tall = view.clientHeight // a view that grows with its own padding must not call this again
+    if (above) view.scrollTop = (back ? at : view.scrollTop) + above
     if (taken) toEnd()
+    // a reader at the anchored turn stays at it when the view is shown again or changes height, though that is no longer the end
+    else if (back && anchor !== undefined && Math.abs(at - anchor) < 2) view.scrollTop = anchor
     else if (follow && follows) view.scrollTop = anchor === undefined || content() - view.clientHeight > anchor ? view.scrollHeight : anchor
+    else if (back) view.scrollTop = at + above
     sync()
   }
-  const sized = new ResizeObserver(() => content() !== size && changed())
+  // the view too: shown, hidden, or the window's height
+  const sized = new ResizeObserver(() => (view.clientHeight !== tall || content() !== size) && changed())
+  sized.observe(view)
   const watch = () => items().forEach((m) => sized.observe(m, { box: 'border-box' }))
   const seen = new MutationObserver(() => (watch(), changed()))
   seen.observe(view, { childList: true, subtree: true, characterData: true })

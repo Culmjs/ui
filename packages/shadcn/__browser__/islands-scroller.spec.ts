@@ -709,3 +709,61 @@ test('on a culm init site a look alone builds with the default limits, or with t
   }
   await rm(dir, { recursive: true, force: true })
 })
+
+// a chat in a closed tab, dialog or accordion has no height: nothing there may be measured or moved
+const cardShown = (look: string, is: boolean) => page.eval(`(window.__shown = true, ${q(id(look) + '.card')}.style.display = ${is} ? '' : 'none')`).then(() => page.eval(SETTLE))
+const place = (look: string) => page.eval<number[]>(`(v=>[Math.round(v.scrollTop),Math.round(v.scrollHeight),parseFloat(v.style.paddingBottom||0)])(${q(id(look) + '.body')})`)
+
+test('hidden and shown again, an anchored turn and the room under it are as they were', async () => {
+  await load()
+  for (let i = 0; i < 3; i++) await click('anchoring.send')
+  await near('anchoring', -1, PAD + 64)
+  const was = await place('anchoring')
+  assert.ok(was[2] > PAD, `there is room under it: ${was}`)
+  await cardShown('anchoring', false)
+  assert.equal(await page.eval(`${q('anchoring.body')}.style.paddingBottom`), `${was[2]}px`, 'the room is left alone while hidden')
+  await cardShown('anchoring', true)
+  await retryUntil(async () => assert.deepEqual(await place('anchoring'), was), Date.now() + 3000, 50)
+  assert.equal(await page.eval(visibility('anchoring.latest')), 'hidden')
+})
+
+test('a chat mounted hidden opens where it was asked to when first shown: start, end, last turn', async () => {
+  const { identifier } = (await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `new MutationObserver(()=>{if(!window.__shown)for(const e of document.querySelectorAll('[id$="-scrollable.card"],[id$="-commands.card"],[id$="-openingposition.card"]'))e.style.display='none'}).observe(document,{childList:true,subtree:true})` })) as { identifier: string }
+  try {
+    await load()
+    assert.equal(await page.eval(`${q('commands.body')}.clientHeight`), 0, 'mounted with no height')
+    await cardShown('scrollable', true)
+    await until(`${visibility('scrollable.latest')} === 'visible'`)
+    assert.equal(await page.eval(`${q('scrollable.body')}.scrollTop`), 0)
+    assert.equal(await words('scrollable.status'), 'You are at the top. You can only scroll down.')
+    await cardShown('commands', true)
+    await until(`${atEnd('commands')} && ${q('commands.body')}.scrollTop > 0`)
+    await cardShown('opening-position', true)
+    await near('opening-position', 2, PAD + 64)
+  } finally {
+    await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier })
+  }
+  await clean()
+})
+
+test('the view made taller and shorter keeps an anchored turn where it was', async () => {
+  await load()
+  await near('opening-position', 2, PAD + 64)
+  // a card's height is its owner's: in vh it follows the window's
+  for (const height of [900, 500, 560]) {
+    await page.eval(`${q('openingposition.card')}.style.height = '${height}px'`)
+    await page.eval(SETTLE)
+    await near('opening-position', 2, PAD + 64)
+  }
+})
+
+test('the view’s height changed: a replayed anchored turn stays, and a chat at its end stays there', async () => {
+  await load()
+  const tallness = async (look: string, height: number) => (await page.eval(`${q(id(look) + '.card')}.style.height = '${height}px'`), await page.eval(SETTLE))
+  for (let i = 0; i < 3; i++) await click('anchoring.send')
+  await near('anchoring', -1, PAD + 64)
+  for (const height of [900, 560]) (await tallness('anchoring', height), await near('anchoring', -1, PAD + 64))
+  assert.ok(await page.eval(atEnd('commands')))
+  await tallness('commands', 460) // nothing scrolls and no message changes: only the view does
+  await until(atEnd('commands'))
+})
