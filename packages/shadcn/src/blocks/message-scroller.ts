@@ -303,16 +303,17 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       ...footer(s, !s.empty),
     ])
     if (ring?.dark) card.style!.dark = { shadow: ringShadow(ring.dark) } as never
-    // the outline stands beside the card, inside the block's own width; a placement counts from the inline start, so the pair mirrors right to left
+    // the outline stands beside the card, inside the block's own width
     const rail = s.name === 'Visibility' ? 48 : 0
     const root = col('root', 'Message scroller', { width: px((s.width ?? 384) + rail), maxWidth: pct(100), gap: 16, align: 'stretch', position: 'relative' }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, tiny)] : []), ...notes])
-    // the card (and the caption under it) keep their width at the block's inline start
-    if (rail) for (const n of [card, ...root.children!.filter((n) => n.id === 'caption')]) ((n.style!.base!.maxWidth = px(s.width ?? 384)), (n.slot = { ...n.slot, align: 'start' }))
+    // the caption stays under the card, not under the outline beside it
+    if (rail) for (const n of root.children!.filter((n) => n.id === 'caption')) ((n.style!.base!.maxWidth = px(s.width ?? 384)), (n.slot = { ...n.slot, align: 'start' }))
     // visibility's outline: a bar a turn beside the card, and the turns it opens
     if (s.name === 'Visibility') {
       const open = button('rail', '', 'outline')
       const trigger: Node = { ...open, name: 'Open transcript outline', props: { label: '' }, style: { base: { width: px(36), height: px(36), padding: 0, radius: 6, bg: TRANSPARENT } } as never, children: turns.map((_, i) => ({ id: `bar${i + 1}`, kind: 'shape', name: 'Bar', slot: {}, placement: { mode: 'behind', x: 10, y: 11 + i * 4 }, props: { geometry: { type: 'path', d: 'M0 0h16v2H0z', view: [16, 2] }, fill: 'currentColor', ...(i === 0 ? { label: 'Open transcript outline' } : {}) }, style: { base: { width: px(16), height: px(2), opacity: 0.4 } } }) as Node) }
-      root.children!.push({ ...col('outline', 'Outline', {}, [popup('rail', trigger, turns, 'left', 256)]), placement: { mode: 'front', x: (s.width ?? 384) + 12, y: 262 } } as Node)
+      // a row mirrors right to left and narrows on a phone
+      root.children![0] = row('rows', 'Outline row', { gap: 12, align: 'start' }, [{ ...card, slot: { grow: 1 } } as Node, col('outline', 'Outline', { padding: [262, 0, 0, 0] }, [popup('rail', trigger, turns, 'left', 256)])])
     }
     return { id: 'root', kind: 'island', name: 'Message scroller', slot: {}, props: { island: s.mode ? 'shadcn-message-replay' : 'shadcn-message-scroller' }, style: { base: {} }, children: [{ ...root, id: 'wrap' }] }
   }
