@@ -226,8 +226,10 @@ test('anchoring: a press adds one message, and the chosen role’s turn goes und
   await near('anchoring', 2, PAD + 64)
   await click('anchoring.role2')
   assert.equal(await page.eval(`${q('anchoring.role2on')}.offsetHeight > 0 && !${q('anchoring.role2')}.offsetHeight`), true)
+  assert.equal(await count('anchoring'), 0, 'the other role starts over')
   await click('anchoring.send')
-  await near('anchoring', 3, PAD + 64)
+  await click('anchoring.send')
+  await near('anchoring', 1, PAD + 64)
 })
 
 test('group chat: the marker, then the written reply, then nothing more', async () => {
@@ -235,9 +237,70 @@ test('group chat: the marker, then the written reply, then nothing more', async 
   await click('groupchat.act')
   await near('group-chat', -1, PAD + 64)
   assert.equal(await words('groupchat.act'), 'Send Message as Rocky')
+  const marker = `${messages('group-chat')}[3]`
+  const stands = await topOf('group-chat', 3)
+  assert.ok(await page.eval(`getComputedStyle(${marker}).display === 'grid' && ${marker}.firstElementChild.offsetWidth > 40`), 'the marker stands between its two lines')
   await click('groupchat.act')
   assert.equal(await count('group-chat'), 5)
+  await near('group-chat', 3, stands)
   assert.ok(await off('groupchat.act'))
+})
+
+test('the jump button pressed while a reply streams takes up following to the reply’s end', async () => {
+  await load()
+  await click('demo.send')
+  await until(`!${q('demo.send')}.disabled`)
+  await click('demo.send')
+  await until(`${q('demo.latest')}.style.visibility === 'visible'`)
+  await click('demo.latest')
+  await until(`!${q('demo.send')}.disabled`)
+  await until(atEnd('demo'))
+  assert.equal(await page.eval(`${q('demo.latest')}.style.visibility`), 'hidden')
+})
+
+test('a conversation that fits opens from the top, as last-anchor falls back to the end', async () => {
+  await load()
+  // at the end, which here cuts no word: the first message's top is still inside the card
+  assert.ok(await page.eval(atEnd('group-chat')))
+  assert.ok(await page.eval(`${q('groupchat.body')}.scrollTop < ${PAD}`))
+})
+
+test('what grows without new words, as a picture does, is followed', async () => {
+  await load()
+  assert.ok(await page.eval(atEnd('commands')))
+  await page.eval(`${messages('commands')}.at(-1).style.paddingBottom = '150px'`)
+  await until(atEnd('commands'))
+})
+
+test('a reply keeps its links and bold words while it streams and after Restart; its picture waits for the words', async () => {
+  await load()
+  const reply = `${q('demo.body')}.children[2]`
+  await page.eval(`(${reply}).querySelector('p').innerHTML = 'See <a href="#x">the <b>notes</b></a> ' + 'and more '.repeat(30); (${reply}).querySelector('p').parentElement.insertAdjacentHTML('beforeend', '<img alt="" width="10" height="10">')`)
+  const html = await page.eval<string>(`(${reply}).querySelector('p').innerHTML`)
+  await click('demo.send')
+  await until(`(${reply}).offsetHeight > 0`)
+  assert.equal(await page.eval(`(${reply}).querySelector('img').style.visibility`), 'hidden')
+  await until(`!${q('demo.send')}.disabled`)
+  assert.equal(await page.eval(`(${reply}).querySelector('p').innerHTML.replace(/ style="[^"]*"/g, '')`), html.replace(/ style="[^"]*"/g, ''))
+  assert.equal(await page.eval(`(${reply}).querySelector('img').style.visibility`), '')
+  await click('demo.reload')
+  assert.equal(await page.eval(`(${reply}).querySelector('a b').textContent`), 'notes')
+})
+
+test('a long link wraps inside the card', async () => {
+  await load()
+  const reply = `${q('demo.body')}.children[2]`
+  await page.eval(`(${reply}).querySelector('p').textContent = 'https://example.com/' + 'a'.repeat(200)`)
+  await click('demo.send')
+  await until(`!${q('demo.send')}.disabled`)
+  assert.ok(await page.eval(`(v=>v.scrollWidth <= v.clientWidth)(${q('demo.body')})`))
+  assert.ok(await page.eval(`(p=>p.scrollWidth <= p.clientWidth + 1 && p.getBoundingClientRect().right <= ${q('demo.body')}.getBoundingClientRect().right)((${reply}).querySelector('p'))`))
+})
+
+test('a scrollbar’s room is kept from the first press', async () => {
+  await load()
+  await click('streaming.send')
+  assert.equal(await page.eval(`getComputedStyle(${q('streaming.body')}).scrollbarGutter`), 'stable')
 })
 
 test('the slider says how much of the reply before stays, by keys and by a press on the track', async () => {
@@ -389,7 +452,7 @@ test('a turn the owner adds with core’s own insert operation is a turn: it is 
     const done = await apply(store, registry, { site: 's', baseRevision: 0, key: 'k', ops: [
       add('streaming.body', 0, copy('streaming.m1', 'My own question')),
       add('streaming.body', 1, copy('streaming.m2', 'My own answer, streamed like the rest.')),
-      add('openingposition.body', find(doc.pages[0].root, 'openingposition.body')!.children!.length, copy(lastUser.id, 'A turn of my own')),
+      add('openingposition.body', find(doc.pages[0].root, 'openingposition.body')!.children!.length, copy(lastUser.id, 'A turn of my own. '.repeat(60))),
     ] as never })
     assert.ok(done.ok, JSON.stringify(done))
     const head = (await store.head('s')) as { doc: typeof doc }
@@ -404,7 +467,6 @@ test('a turn the owner adds with core’s own insert operation is a turn: it is 
       assert.equal(await count('streaming'), 2)
       assert.match(await page.eval<string>(`${messages('streaming')}[1].textContent.trim()`), /^(My own answer, streamed like the rest\.)+$/)
       assert.doesNotMatch(await words('streaming.draft'), /My own answer/)
-      // the last turn is the owner's: the transcript opens there, or at its end when that turn fits
       await click('openingposition.pos1')
       await click('openingposition.pos3')
       assert.ok(await page.eval(`(()=>{const v=${q('openingposition.body')},m=${messages('opening-position')}.at(-1),r=m.getBoundingClientRect().top-v.getBoundingClientRect().top;return Math.abs(r-${PAD + 64})<=2})()`), 'the added turn is the one anchored')
@@ -499,7 +561,7 @@ test('right to left: the slider and its arrow keys are mirrored, and a slide com
 })
 
 test('a change of page in place while a reply waits leaves nothing running and no error', { timeout: 120_000 }, async () => {
-  const swap = await blocksSite([block('demo')], { css: false })
+  const swap = await blocksSite([block('demo')], { css: false, appScripts: 48_000 })
   const settings = await readFile(join(swap, 'site.json'), 'utf8')
   await writeFile(join(swap, 'site.json'), settings.replace('"schemaVersion": 2,', '"schemaVersion": 2,\n  "navigation": "swap",').replace('"home.json"', '"home.json", "two.json"'))
   const home = JSON.parse((await readFile(join(swap, 'pages/home.json'), 'utf8')).replace(/^\s*\/\/.*$/gm, ''))

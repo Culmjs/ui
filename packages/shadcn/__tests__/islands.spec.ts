@@ -84,6 +84,18 @@ test('a page without an island block is the same bytes and loads no island scrip
   }
 })
 
+// gap message-scroller-first-paint: shadcn keeps the transcript unseen until it is placed, and a block cannot say "unseen until the script has run"
+test('a block still cannot hide the transcript until its module has placed it', () => {
+  const registry = createRegistry()
+  registry.use(ui)
+  const site = emptySite('Ada', LOOK)
+  const made = insertBlock(registry, 'shadcn.message-scroller', 'commands', 's')
+  assert.ok(made.ok)
+  Object.assign(made.root.style!.base!, { visibility: 'hidden' })
+  site.pages[0].root.children = [made.root]
+  assert.ok(!compilePage(site, 'home', { registry, limits: { css: false } }).ok, 'the gap has closed: hide the transcript until it is placed')
+})
+
 // gap message-scroller-no-island-inside: the module's parts need ids, which core writes only inside its island, so the island holds the card and its messages
 test('a scripted block inside a message of the message scroller is still refused', () => {
   const registry = createRegistry()

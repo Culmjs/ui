@@ -13,6 +13,8 @@ export default function scroller(el: HTMLElement, follows: boolean) {
   let height = 0
   let extra = 0
   let anchor: number | undefined
+  let taken = false // the reader asked for the end: held until they scroll, whatever grows meanwhile
+  let size = 0
 
   const items = () => [...view.children].filter((m): m is HTMLElement => !m.id.endsWith('.empty'))
   const shown = (m: HTMLElement) => getComputedStyle(m).display !== 'none'
@@ -38,7 +40,8 @@ export default function scroller(el: HTMLElement, follows: boolean) {
   const sync = () => {
     follow = atEnd()
     height = view.scrollHeight
-    const end = follow || (extra > 0 && content() - view.clientHeight - view.scrollTop < 2)
+    size = content()
+    const end = taken || follow || (extra > 0 && content() - view.clientHeight - view.scrollTop < 2)
     latest.style.opacity = end ? '0' : '1'
     latest.style.scale = end ? '.95' : '1'
     latest.style.translate = end ? '0 100%' : '0 0'
@@ -54,6 +57,7 @@ export default function scroller(el: HTMLElement, follows: boolean) {
     if (Math.abs(want - extra) > 0.5) view.style.paddingBottom = `${PAD + (extra = want)}px`
   }
   const free = () => {
+    taken = false
     anchor = undefined
     space()
   }
@@ -73,7 +77,8 @@ export default function scroller(el: HTMLElement, follows: boolean) {
   const open = (where: string, peek = 64) => {
     free()
     const turn = turns().at(-1)
-    if (where === 'last-anchor' && turn) settle(turn, peek)
+    // as shadcn's: last-anchor falls back to the end when the last turn fits
+    if (where === 'last-anchor' && turn && content() - top(turn) + PAD > view.clientHeight) settle(turn, peek)
     else ((view.scrollTop = where === 'start' ? 0 : view.scrollHeight), sync())
   }
 
@@ -95,21 +100,31 @@ export default function scroller(el: HTMLElement, follows: boolean) {
   view.style.overflowAnchor = 'none'
   view.addEventListener('scroll', sync, { passive: true })
   latest.style.display = 'inline-flex'
+  const toEnd = () => view.scrollTo({ top: view.scrollHeight, behavior: still ? 'auto' : 'smooth' })
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) view.addEventListener(type, () => (taken = false), { passive: true })
   latest.addEventListener('click', () => {
     free()
-    view.scrollTo({ top: view.scrollHeight, behavior: still ? 'auto' : 'smooth' })
+    taken = true
+    toEnd()
     view.focus({ preventScroll: true })
   })
-  // one observer: text put in above keeps the place (a live source), new text is followed while it streams
+  // a word too wide for the card wraps, so that the card does not cut it and the lines around it with it
+  for (const e of view.querySelectorAll<HTMLElement>('p, a')) e.style.overflowWrap = 'anywhere'
+  // text put in above keeps the place (a live source); what grows at the end is followed, be it words or a picture
   let first = view.firstElementChild
-  const seen = new MutationObserver(() => {
+  const changed = () => {
     if (view.firstElementChild !== first) view.scrollTop += view.scrollHeight - height
     first = view.firstElementChild
     space()
-    if (follow && follows) view.scrollTop = anchor === undefined || content() - view.clientHeight > anchor ? view.scrollHeight : anchor
+    if (taken) toEnd()
+    else if (follow && follows) view.scrollTop = anchor === undefined || content() - view.clientHeight > anchor ? view.scrollHeight : anchor
     sync()
-  })
+  }
+  const sized = new ResizeObserver(() => content() !== size && changed())
+  const watch = () => items().forEach((m) => sized.observe(m, { box: 'border-box' }))
+  const seen = new MutationObserver(() => (watch(), changed()))
   seen.observe(view, { childList: true, subtree: true, characterData: true })
+  watch()
   if (!still) latest.style.transition = 'opacity .2s, translate .2s, scale .2s'
-  return { $, PAD, pick, words, view, still, items, shown, isUser, turns, sync, space, free, settle, jump, open, stop: () => seen.disconnect() }
+  return { $, PAD, pick, words, view, still, items, shown, isUser, turns, sync, space, free, settle, jump, open, stop: () => (seen.disconnect(), sized.disconnect()) }
 }

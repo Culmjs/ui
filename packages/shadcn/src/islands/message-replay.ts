@@ -49,26 +49,47 @@ const mount: Mount = (el) => {
     if (empty) empty.style.display = items().some(shown) ? 'none' : ''
   }
 
+  const isMark = (m: HTMLElement) => getComputedStyle(m).gridTemplateColumns !== 'none'
   const show = (m: HTMLElement, enter: boolean) => {
-    m.style.display = 'flex'
+    m.style.display = isMark(m) ? 'grid' : 'flex' // the marker is a grid: its two lines are its side columns
     if (!enter || still) return
     const [x, y, scale, blur, ms] = ENTER[preset]
     m.style.transformOrigin = rtl ? 'left bottom' : 'right bottom'
     m.animate([{ opacity: 0, translate: `${rtl ? -x : x}px ${y}px`, scale, filter: `blur(${blur}px)` }, { opacity: 1, translate: '0 0', scale: 1, filter: 'blur(0)' }], { duration: ms, easing: preset === 4 ? 'cubic-bezier(.34,1.4,.64,1)' : 'ease-out' })
   }
-  const texts = new Map<HTMLElement, string>()
+  // the reply is written into its own text nodes, so its links and bold words stay; a picture waits for the words above it
+  const kept = new Map<Text, string>()
+  const held = new Set<HTMLElement>()
   const stream = (m: HTMLElement) => {
-    const ps = [...m.querySelectorAll('p')]
-    const full = ps.map((p) => (texts.get(p) ?? p.textContent!).split(' '))
-    ps.forEach((p, i) => (texts.set(p, full[i].join(' ')), (p.textContent = '')))
+    const parts: (Text | HTMLElement)[] = []
+    const words: string[][] = []
+    const walk = document.createTreeWalker(m, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n instanceof Text) {
+        const full = kept.get(n) ?? n.data
+        kept.set(n, full)
+        n.data = ''
+        parts.push(n)
+        words.push(full.match(/\s*\S+\s*/g) ?? [full])
+      } else if ((n as Element).matches('img, video, iframe')) {
+        const media = n as HTMLElement
+        held.add(media)
+        media.style.visibility = 'hidden'
+        parts.push(media)
+        words.push([])
+      }
+    }
     show(m, false)
     let at = 0
     let n = 0
     const step = () => {
-      n += 3
-      ps[at].textContent = full[at].slice(0, n).join(' ')
-      if (n >= full[at].length) (at++, (n = 0))
-      if (at < ps.length) timer = window.setTimeout(step, TICK)
+      for (; at < parts.length && !words[at].length; at++) (parts[at] as HTMLElement).style.visibility = ''
+      if (at < parts.length) {
+        n += 3
+        ;(parts[at] as Text).data = words[at].slice(0, n).join('')
+        if (n >= words[at].length) (at++, (n = 0))
+      }
+      if (at < parts.length) timer = window.setTimeout(step, TICK)
       else state()
     }
     step()
@@ -76,6 +97,8 @@ const mount: Mount = (el) => {
   const send = () => {
     const m = queue[next++]
     if (!m) return
+    // the gutter is kept from the first press, so that no line rewraps once the transcript overflows
+    view.style.scrollbarGutter = 'stable'
     if (mode === 'anchor') {
       show(m, false)
       state()
@@ -84,6 +107,13 @@ const mount: Mount = (el) => {
       return
     }
     show(m, mode !== 'marker')
+    // group chat: the marker is the turn; what is said under it leaves it where it is
+    if (mode === 'marker' && !isMark(m)) {
+      state()
+      t.space()
+      t.sync()
+      return
+    }
     const reply = mode !== 'marker' && isUser(m) ? queue[next] : undefined
     if (reply) next++
     // the draft's new words resize the transcript: write them before the turn is placed
@@ -93,7 +123,8 @@ const mount: Mount = (el) => {
   }
   const reset = () => {
     clearTimeout(timer)
-    for (const [p, text] of texts) p.textContent = text
+    for (const [node, text] of kept) node.data = text
+    for (const media of held) media.style.visibility = ''
     for (const m of [...queue, ...older]) m.style.display = 'none'
     next = 0
     t.free()
@@ -146,7 +177,12 @@ const mount: Mount = (el) => {
       state()
       t.sync()
     } else if (id === 'reload') reset()
-    else if (chip) t.pick('role', (role = Number(chip[1])), 2)
+    else if (chip) {
+      const other = role !== Number(chip[1])
+      t.pick('role', (role = Number(chip[1])), 2)
+      // as shadcn's: the other role starts the conversation over, so the two are compared from the same point
+      if (other && next) reset()
+    }
     else if (menu?.id.endsWith('.presetmenu')) {
       preset = [...menu.querySelectorAll('button')].indexOf(b)
       words($('preset'), b.textContent!.trim())

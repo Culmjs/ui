@@ -325,7 +325,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     name: 'Message scroller',
     category: 'content',
     guide:
-      'Chat card with a scrolling transcript; one look a shadcn example. The script scrolls and replays the written conversation; a live source is a later design. Add a turn by copying a message (a user’s stands at the end side); Jump and outline rows are yours to add. No scripted block fits inside a message. Module 6,344 B, 3,476 without replay; beside another script set "limits":{"appScripts":20000}. Looks over 16,000 B of css (anchoring, animation, others): "css":22000.',
+      'Chat card with a scrolling transcript; one look a shadcn example. The script scrolls and replays the written conversation; a live source is a later design. Add a turn by copying a message (a user’s stands at the end side); Jump and outline rows are yours to add. No scripted block fits inside a message. Module 7,235 B, 3,856 without replay; beside another script set "limits":{"appScripts":20000}. Looks over 16,000 B of css (anchoring, animation, others): "css":22000.',
     looks: Object.entries(SPECS).map(([id, s]) => ({ id, name: s.name, tree: tree(s) })),
     settings: [set('title', 'Title', 'title.props.runs'), set('description', 'Description', 'desc.props.runs'), set('caption', 'Line under the card', 'caption.props.runs')],
   }
