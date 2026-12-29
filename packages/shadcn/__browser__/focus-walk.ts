@@ -28,6 +28,7 @@ const KEPT: [RegExp, string, string?][] = [
   [/ shadcn\.(?!(login|signup)-04 .* a "")(breadcrumb|marker|login-0\d|signup-0\d) .*run a "(?!Login with|Continue with|Sign up with)/, 'shadcn draws the browser outline on a plain link; a link among a paragraph\'s words takes no style, so the browser\'s colour', BROWSER],
   [/ shadcn\.(?!(login|signup)-04 .* a "")(breadcrumb|marker|login-0\d|signup-0\d) .* a "(?!Login with|Continue with|Sign up with)/, 'shadcn draws the browser outline on a plain link', RING_50],
   [/ shadcn\.sidebar(-\d\d)? .* crumb a /, 'a breadcrumb link: shadcn keeps the browser outline on it, in ring/50', RING_50],
+  [/ shadcn\.input-otp .*run a "(I no longer|Contact support)/, 'shadcn draws the browser outline on these two plain links (live base/input-otp, form preview: auto 1px in ring/50); a link among a paragraph\'s words takes no style, so the browser\'s colour', BROWSER],
   [/^rhea shadcn\.accordion /, 'shadcn draws nothing: kept, a deliberate difference'],
   [/^(nova|rhea) .*(invalid=true .*(input|select|textarea)\[|form with-error input\[email\])/, 'the ring of an invalid control is drawn at rest, so focus changes nothing in shadcn: kept, in the ring colour', RING],
   [/ shadcn\.menubar .*"(File|Edit|View|Profiles)"/, 'gap menubar-focus-outline: the open fill is no mark to core'],
@@ -108,8 +109,10 @@ export function focusWalk(style: StyleName) {
     const root = build(c)
     // what a setting hides is not on the page (a `when` shows what a state hides: that stays)
     const prune = (n: Node) => {
-      if (n.children) n.children = n.children.filter((k) => !(k.style?.base?.hidden && !JSON.stringify(k.style).includes('"hidden":false') && !(k.style as { when?: unknown }).when && !JSON.stringify(k).includes('"opens":'))).map((k) => (prune(k), k))
+      if (n.children) n.children = n.children.filter((k) => !(k.style?.base?.hidden && !JSON.stringify(k.style).includes('"hidden":false') && !(k.style as { when?: unknown }).when && !JSON.stringify(k).includes('"opens":') && !copied.has(k.id))).map((k) => (prune(k), k))
     }
+    // a copy button's node is hidden and stays: core refuses the page without it
+    const copied = new Set([...JSON.stringify(root).matchAll(/"copy":"([^"]+)"/g)].map((m) => m[1]))
     prune(root)
     // a focusable node's style, with the rings its ancestors draw for it
     const styles: string[] = []

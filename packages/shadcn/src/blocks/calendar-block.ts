@@ -8,6 +8,7 @@ import { inputGroupValues } from '../styles/input-group.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
 import { calendarFrame, calendarPicture, cellOf, type CalendarPicture } from './calendar.ts'
+import { controlKit } from './text-control.ts'
 
 export type CalendarSettings = Partial<{
   mode: 'single' | 'multiple' | 'range'
@@ -99,9 +100,11 @@ function footerOf(style: StyleName, kind: 'presets' | 'time', width: number, wor
 const monthOf = (s: CalendarSettings) => [s.month, s.selected?.split(/[,/]/)[0]].map((t) => t?.trim()).find(parseIso)
 
 // the field a form posts, which the module keeps in step: the browser's own date field. An optional part of the block, since core takes a field only in a form
-function dateField(s: CalendarSettings): Node {
+function dateField(style: StyleName, s: CalendarSettings): Node {
   const value = s.selected?.split(/[,/]/)[0].trim()
-  return { id: 'date', kind: 'field', name: 'Date', slot: {}, props: { input: 'date', post: 'date', label: 'Date', ...(parseIso(value) && { value }) }, style: { base: { position: 'absolute', inset: { top: { n: 0, unit: 'px' }, left: { n: 0, unit: 'px' } } } } } as Node
+  // focused (without the module) it wears the kit's input ring, and comes in front of the calendar it lies behind
+  const focus = { ...controlKit(style).controlLayers({ padding: [0, 12, 0, 12] }).focus, z: 1, bg: c('background') }
+  return { id: 'date', kind: 'field', name: 'Date', slot: {}, props: { input: 'date', post: 'date', label: 'Date', ...(parseIso(value) && { value }) }, style: { base: { position: 'absolute', inset: { top: { n: 0, unit: 'px' }, left: { n: 0, unit: 'px' } } }, focus } } as Node
 }
 
 function pictureOf(style: StyleName, s: CalendarSettings): CalendarPicture {
@@ -178,7 +181,7 @@ function childrenOf(style: StyleName, s: CalendarSettings, date: Node | undefine
 
 // a column, because a form takes no island directly and an island no field: the field a form posts is the island's neighbour
 export const calendarIsland = (style: StyleName, settings: CalendarSettings): Node => ({
-  id: 'root', kind: 'column', name: 'Calendar', slot: {}, style: { base: { width: 'fit', position: 'relative', gap: 0 } }, children: childrenOf(style, settings, dateField(settings)),
+  id: 'root', kind: 'column', name: 'Calendar', slot: {}, style: { base: { width: 'fit', position: 'relative', gap: 0 } }, children: childrenOf(style, settings, dateField(style, settings)),
 })
 
 const YES = ['weekNumbers', 'fixedWeeks', 'longMonth']
@@ -194,7 +197,7 @@ const fnOf = (style: StyleName, key: keyof CalendarSettings): SettingFn => ({
     const named = (n: Node): Node => ({ ...n, id: `${pre}${n.id}`, ...(n.children && { children: n.children.map(named) }) })
     // the field keeps what its own settings wrote, and takes the new first chosen day
     const had = root.children!.find(isField)
-    const fresh = had && named(dateField(settings))
+    const fresh = had && named(dateField(style, settings))
     const date = had && fresh && { ...fresh, id: had.id, props: { ...had.props, value: fresh.props!.value } }
     if (date && date.props!.value === undefined) delete (date.props as Record<string, unknown>).value
     const [island, ...rest] = childrenOf(style, settings, undefined).map(named)

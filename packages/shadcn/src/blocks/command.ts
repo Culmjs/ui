@@ -296,7 +296,7 @@ export function commandKit(style: StyleName): BlockDef {
     name: 'Trigger',
     slot: {},
     props: { label: 'Press ⌘J', command: 'show-modal', opens: 'panel', type: 'button' },
-    style: { base: { ...plain, padding: [0, 6, 0, 0], size: 14, weight: 400, color: c('muted-foreground'), bg: '#00000000' } },
+    style: { base: { ...plain, padding: [0, 6, 0, 0], size: 14, weight: 400, color: c('muted-foreground'), bg: '#00000000' }, focus: styleOf('ghost').focus },
     children: [{ id: 'cap', kind: 'shape', name: 'Key cap', slot: {}, props: { geometry: { type: 'path', d: 'M4 0H26A4 4 0 0 1 30 4V16A4 4 0 0 1 26 20H4A4 4 0 0 1 0 16V4A4 4 0 0 1 4 0Z', view: [30, 20] }, fill: alpha('foreground', 0.08) }, placement: { mode: 'behind', x: 0, y: 8, from: 'end' }, style: { base: { width: px(30), height: px(20) } } } as never],
   } as never
 
