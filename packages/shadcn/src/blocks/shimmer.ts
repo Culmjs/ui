@@ -32,12 +32,14 @@ const marker = (style: StyleName): Node => {
   const spin = spinnerKit(style).looks.find((l) => l.id === 'muted')!.tree
   const rule = (id: string): Node => ({ id, kind: 'box', name: 'Line', slot: {}, style: { base: { width: 'fill', height: px(1), bg: c('border') } }, children: [] })
   const row = (id: string, children: Node[]): Node => ({ id, kind: 'row', name: 'Marker', slot: {}, style: { base: { direction: 'row', align: 'center', gap: 8, width: 'fill' }, phone: { direction: 'row' } }, children })
-  return island('root', {}, [
+  const wrap = island('root', {}, [
     column('markers', 16, [
       row('status', [{ ...spin, id: 'spinner' }, line('t1', 'Thinking...', { textAlign: 'start' })]),
-      row('split', [rule('before'), line('t2', 'Reading 4 files', { nowrap: true }), rule('after')]),
+      row('split', [rule('before'), line('t2', 'Reading 4 files', { nowrap: true, minWidth: 'fit' }), rule('after')]),
     ], { width: 'fill', align: 'start', maxWidth: px(384), place: 'center' }),
   ])
+  // the separator's two lines take what the words leave: the island is as wide as its place
+  return { ...wrap, style: { base: { width: 'fill' } } }
 }
 
 const looks = (style: StyleName): { id: string; name: string; tree: Node }[] => [

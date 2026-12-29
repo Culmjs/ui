@@ -124,7 +124,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.native-select': [2, 'c6daccaf6265'],
   'shadcn.scroll-area': [1, '088b6b90037f'],
   'shadcn.scroll-fade': [1, '539313445874'],
-  'shadcn.shimmer': [1, 'f4a34af116b6'],
+  'shadcn.shimmer': [1, '3a7c6045f802'],
   'shadcn.select': [1, 'ef62531e6ac8'],
   'shadcn.pagination': [2, '1e45e79026f9'],
   'shadcn.slider': [1, 'b3333fb442ce'],
