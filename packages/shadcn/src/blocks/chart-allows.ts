@@ -7,6 +7,9 @@ import { chartPageBlock } from './chart-rows.ts'
 
 type Allow = NonNullable<Plugin['allow']>[number]
 
+// a line's dot lies in its hover column under the column's hit box, which is on top on purpose: the pointer is then always over the column it is in
+const dotted = (n: number) => Array.from({ length: n }, (_, i) => [`hx${i}`, `plotd${i}`]).flat()
+
 const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' | 'raw-colour' | 'tap-target', string[]>>> = {
   // bar-interactive: the axis labels (contrast as everywhere, overflow of a label past the one band it is centred on), the grid under the series, and each button's tab laid over its total
   'shadcn.chart-area-interactive': {
@@ -49,7 +52,7 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
   'shadcn.chart-line-dots-custom': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hrw', 'plote0', 'plote1', 'plote2', 'plote3', 'plote4', 'plote5', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
-    'overlap': ['plotgr', 'plotov', 'plotpl'],
+    'overlap': ['plotgr', 'plotov', 'plotpl', ...dotted(6)],
     'raw-colour': ['plote0', 'plote1', 'plote2', 'plote3', 'plote4', 'plote5'],
   },
   'shadcn.chart-area-icons': {
@@ -140,12 +143,12 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
   'shadcn.chart-line-dots': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hrw', 'plote0', 'plote1', 'plote2', 'plote3', 'plote4', 'plote5', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
-    'overlap': ['plotgr', 'plotov', 'plotpl'],
+    'overlap': ['plotgr', 'plotov', 'plotpl', ...dotted(6)],
   },
   'shadcn.chart-line-label': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
     'overflow': ['hrw', 'plote0', 'plote1', 'plote2', 'plote3', 'plote4', 'plote5', 'plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5', 'plotv0', 'plotv5'],
-    'overlap': ['plotgr', 'plotov', 'plotpl', 'plotvl'],
+    'overlap': ['plotgr', 'plotov', 'plotpl', 'plotvl', ...dotted(6)],
   },
   'shadcn.chart-line-linear': {
     'contrast': ['plott0', 'plott1', 'plott2', 'plott3', 'plott4', 'plott5'],
@@ -191,11 +194,11 @@ const PARTS: Record<string, Partial<Record<'contrast' | 'overflow' | 'overlap' |
   },
   'shadcn.chart-line-dots-colors': {
     'overflow': ['hrw', 'plote0', 'plote1', 'plote2', 'plote3', 'plote4'],
-    'overlap': ['plotgr', 'plotov', 'plotpl'],
+    'overlap': ['plotgr', 'plotov', 'plotpl', ...dotted(5)],
   },
   'shadcn.chart-line-label-custom': {
     'overflow': ['hrw', 'plote0', 'plote1', 'plote2', 'plote3', 'plote4', 'plotv0', 'plotv4'],
-    'overlap': ['plotgr', 'plotov', 'plotpl', 'plotvl'],
+    'overlap': ['plotgr', 'plotov', 'plotpl', 'plotvl', ...dotted(5)],
   },
   'shadcn.chart-pie-legend': {
     'contrast': ['lg0t'],

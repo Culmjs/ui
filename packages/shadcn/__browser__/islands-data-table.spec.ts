@@ -12,7 +12,7 @@ import { applySetting, compilePage, createRegistry, emptySite, insertBlock, type
 import { openPage, retryUntil, serveDir } from '@culmjs/ui-base'
 import { blocksSite, CULM, removeSite } from '../__tests__/fixture.ts'
 import { dataTableRow } from '../src/blocks/data-table.ts'
-import ui from '../src/index.ts'
+import ui, { makePlugin } from '../src/index.ts'
 import { SETTLE } from './settle.ts'
 
 const registry = createRegistry()
@@ -58,9 +58,13 @@ async function tableSite(): Promise<string> {
   const tableRows = find(own, '.tbl').children!.slice(1, -1)
   tableRows.forEach((r, i) => r.children!.splice(1, 1, { id: `cu.note${i + 1}c`, kind: 'table-cell', name: 'Note cell', slot: {}, children: [{ id: `cu.note${i + 1}`, kind: 'text', name: 'Note', slot: {}, props: { level: 'p', runs: [{ text: `n${i + 1}` }] } }] } as never))
   const custom = set(own, 'later', 'Failed | "z",o@example.com | $1,000.00 | pay6 | <img src=x onerror=__bad.push(1)>\nSuccess | aaa@example.com | $2.00 | pay7 | n7')
+  // a row without its menu button (the first, which the later rows copy no more) and unpadded numbers
+  const nobutton = demo('nb')
+  const strip = (n: Node): Node => without(n, /\.more1$/)
+  const nb = set(strip(nobutton), 'later', ['user10', 'user6', 'User2', 'Élodie'].map((u, i) => `Success | ${u}@example.com | $1.00 | nb${i}`).join('\n'))
   const home = JSON.parse(await readFile(join(site, 'pages/home.json'), 'utf8'))
   const page = (id: string, slug: string, children: Node[]) => ({ ...home, id, slug, title: id, root: { id: `${id}root`, kind: 'column', name: 'Page', style: { base: { gap: 32 } }, children } })
-  await writeFile(join(site, 'pages/home.json'), JSON.stringify(page('home', '/', [demo('t1'), turkish, moved, gone, none, without(withRows(demo('ln'), 12), /\.(cols|rowmenu|pid|more\d+|fform|box\d+|boxall|mark\d+)$/), without(withRows(demo('np'), 12), /\.(prev|next)$/), custom])))
+  await writeFile(join(site, 'pages/home.json'), JSON.stringify(page('home', '/', [demo('t1'), turkish, moved, gone, none, without(withRows(demo('ln'), 12), /\.(cols|rowmenu|pid|more\d+|fform|box\d+|boxall|mark\d+)$/), without(withRows(demo('np'), 12), /\.(prev|next)$/), custom, nb])))
   await writeFile(join(site, 'pages/big.json'), JSON.stringify(page('big', '/big', [set(withRows(demo('bg'), 10), 'later', lines(11, 68))])))
   const json = await readFile(join(site, 'site.json'), 'utf8')
   await writeFile(join(site, 'site.json'), json.replace('"home.json"', '"home.json", "big.json"'))
@@ -127,6 +131,12 @@ test('data table: the module, and what is left without it', { timeout: 500_000 }
     await click('t1.more3')
     await until(`${q('t1.rowmenu')}.matches(':popover-open')`)
     assert.equal(await menuAt(3), 'at 3')
+    const fillOf = (id: string) => page.eval<string>(`getComputedStyle(${q(id)}).backgroundColor`)
+    const clear = 'rgba(0, 0, 0, 0)'
+    // New York's own page: no width on either menu (162.9 and 128 there)
+    assert.equal(await page.eval(`${q('t1.rowmenu')}.offsetWidth`), 163)
+    assert.notEqual(await fillOf('t1.r3'), clear, 'the row of the open menu is shaded')
+    assert.equal(await fillOf('t1.r2'), clear)
     await click('t1.tcopypaymentid')
     await until(`!${q('t1.rowmenu')}.matches(':popover-open')`)
     assert.deepEqual(await page.eval('window.__copied'), ['derv1ws0'])
@@ -166,6 +176,7 @@ test('data table: the module, and what is left without it', { timeout: 500_000 }
     // the Columns menu says which columns show, to the eye and to a screen reader
     const items = () => page.eval<string>(`[...${q('t1.colpanel')}.querySelectorAll('button')].map(b=>b.getAttribute('role')+' '+b.getAttribute('aria-checked')).join()`)
     await click('t1.colsbtn')
+    assert.equal(await page.eval(`${q('t1.colpanel')}.offsetWidth`), 128)
     assert.equal(await items(), 'menuitemcheckbox true,menuitemcheckbox true,menuitemcheckbox true')
     await click('t1.tstatus')
     await until(`${q('t1.r1status')}.offsetHeight === 0`)
@@ -202,6 +213,16 @@ test('data table: the module, and what is left without it', { timeout: 500_000 }
     await click('ln.sort')
     assert.equal(await shownRows('ln'), '1 2 3 4 5 6 7 8 9 10')
     assert.equal(await shownRows('np'), twelve)
+
+    // a row whose menu button a site took out stops nothing: ticks, the sort (numbers in text as numbers, capitals aside), the other rows' menus
+    const emails = (t: string) => page.eval<string>(`[...${q(`${t}.tbl`)}.rows].filter(r=>r.hasAttribute('data-s-sel')&&r.offsetHeight).map(r=>r.querySelector('[id$="email"]').textContent.split('@')[0]).join(' ')`)
+    assert.equal(await page.eval(`${q('nb.boxall')}.getAttribute('role')`), 'checkbox')
+    assert.equal(await page.eval(`[${q('nb.r2')},${q('nb.r7')}].every(r=>!r.querySelector('[command]').disabled)`), true)
+    await click('nb.sort')
+    assert.equal(await emails('nb'), 'abe45 carmella Élodie ken99 monserrat44 silas22 User2 user6 user10')
+    await click('nb.boxall')
+    assert.equal(await count('nb'), '9 of 9 row(s) selected.')
+    await click('nb.boxall')
 
     // later rows copy the first row: a site's own column holds, a column taken out stays out, a value is text
     const cell = (n: number, name: string) => page.eval<string>(`${q(`cu.r${n}`)}.querySelector('[id*=".${n === 6 && name === 'note' ? 'note' : `r${n}${name}`}"]').textContent`)
@@ -343,10 +364,29 @@ for (const dir of ['ltr', 'rtl'] as const)
         await page.click(x, y)
         await page.eval(SETTLE)
       }
+      // a low window, the last row's button at its bottom edge: no room under it, so the menu opens over it and is all on the screen (the second table needs the page scrolled)
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 500, deviceScaleFactor: 1, mobile: false })
+      let scrolled = 0
+      for (const t of ['ldefault', 'lrtl']) {
+        const [x, y] = await page.eval<number[]>(`(()=>{const e=${q(`${t}.more5`)};e.scrollIntoView({block:'end'});const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`)
+        scrolled = await page.eval<number>('scrollY')
+        await page.click(x, y)
+        await page.eval(SETTLE)
+        await retryUntil(async () => {
+          const [open, top, bottom, high] = await page.eval<number[]>(`(()=>{const m=${q(`${t}.rowmenu`)},r=m.getBoundingClientRect();return[m.matches(':popover-open')?1:0,r.top,r.bottom,innerHeight]})()`)
+          assert.ok(open && top >= 0 && bottom <= high, `${t}: open ${open}, menu ${top} to ${bottom} in ${high}`)
+        }, Date.now() + 5_000, 50)
+        await page.key('Escape', 'Escape', 27)
+        await page.eval(SETTLE)
+      }
+      assert.ok(scrolled > 0, 'the page was scrolled')
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
+      await page.eval('scrollTo(0, 0)')
       for (const t of ['ldefault', 'lrtl']) {
         await click(`${t}.box1`)
         assert.match(await page.eval<string>(`${q(`${t}.count`)}.textContent`), /^\D*[1١]/, `${t}: one row counted`)
         await click(`${t}.more1`)
+        await retryUntil(async () => assert.ok((await page.eval<number>(`${q(`${t}.rowmenu`)}.offsetWidth`)) >= 128), Date.now() + 5_000, 50)
         await retryUntil(async () => assert.ok(await page.eval(`${q(`${t}.rowmenu`)}.matches(':popover-open')`)), Date.now() + 5_000, 50)
         const [menu, button] = await page.eval<number[][]>(`[${q(`${t}.rowmenu`)},${q(`${t}.more1`)}].map(e=>{const r=e.getBoundingClientRect();return[r.left,r.right]})`)
         const end = dir === 'rtl' ? 0 : 1
@@ -365,3 +405,62 @@ for (const dir of ['ltr', 'rtl'] as const)
       await removeSite(site)
     }
   })
+
+test('nova on a phone: the open buttons are filled, the row menu is on the screen and goes with the table as it scrolls', { timeout: 300_000 }, async () => {
+  const nova = createRegistry()
+  nova.use(makePlugin('nova'))
+  const block = insertBlock(nova, 'shadcn.data-table', 'default', 'ph')
+  assert.ok(block.ok, JSON.stringify(block))
+  const site = await blocksSite([block.root] as never)
+  await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn/nova'], out: 'dist', limits: { css: false } }))
+  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  const server = await serveDir(join(site, 'dist'))
+  const page = await openPage('about:blank', 320, 700)
+  await page.setScheme('light')
+  try {
+    const q = (id: string) => `document.querySelector('[id$="-ph.${id}"]')`
+    // without script nothing looks ready: the filter, the sort head, the ticks, the Columns rows, the pager and the row buttons are all off
+    const controls = `[...document.querySelectorAll('main input:not([type=hidden]),main button')].filter(b=>b.id.includes('-ph.')).filter(b=>!b.hasAttribute('popovertarget')||/more\\d+$/.test(b.id))`
+    await page.send('Emulation.setScriptExecutionDisabled', { value: true })
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+    // a reload answers before the new page is there: wait for the whole page, in the state only it has
+    const loaded = (off: boolean) => retryUntil(async () => assert.ok(await page.eval(`document.readyState === 'complete' && ${q('more1')}?.disabled === ${off}`)), Date.now() + 10_000, 50)
+    await loaded(true)
+    assert.deepEqual(await page.eval(`${controls}.filter(b=>!b.disabled&&!/rowmenu|\\.tcopy|\\.tview/.test(b.id)).map(b=>b.id)`), [])
+    await page.send('Emulation.setScriptExecutionDisabled', { value: false })
+    await page.send('Page.reload')
+    await loaded(false)
+    assert.deepEqual(await page.eval(`${controls}.filter(b=>b.disabled&&!/\\.(prev|next)$/.test(b.id)).map(b=>b.id)`), [])
+    const click = async (id: string) => {
+      const [x, y] = await page.eval<number[]>(`(()=>{const e=${q(id)};e.scrollIntoView({block:'center',inline:'nearest'});const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`)
+      await page.click(x, y)
+      await page.hover(2, 2)
+      await page.eval(SETTLE)
+    }
+    const fill = (id: string) => page.eval<string>(`getComputedStyle(${q(id)}).backgroundColor`)
+    const clear = 'rgba(0, 0, 0, 0)'
+    const shut = await fill('colsbtn')
+    await click('colsbtn')
+    assert.equal(await page.eval(`${q('colpanel')}.offsetWidth`), 176)
+    assert.notEqual(await fill('colsbtn'), shut, 'Columns stays filled')
+    await page.key('Escape', 'Escape', 27)
+    await click('more2')
+    assert.equal(await page.eval(`${q('rowmenu')}.offsetWidth`), 176)
+    assert.notEqual(await fill('more2'), clear, 'the row button stays filled')
+    assert.equal(await fill('more3'), clear, 'and no other')
+    assert.notEqual(await fill('r2'), clear)
+    const box = () => page.eval<number[]>(`(()=>{const m=${q('rowmenu')}.getBoundingClientRect(),b=${q('more2')}.getBoundingClientRect();return[m.left,m.right,m.right-b.right,document.documentElement.clientWidth]})()`)
+    const [left, right, , wide] = await box()
+    assert.ok(left >= 4 && right <= wide - 4, `menu ${left}-${right} on a ${wide} px screen`)
+    await page.eval(`${q('frame')}.scrollLeft -= 40`)
+    await retryUntil(async () => {
+      const [l, r] = await box()
+      assert.ok(l >= 4 && r <= wide - 4)
+      assert.notEqual(r, right, 'the menu moved with its button')
+    }, Date.now() + 3000, 50)
+  } finally {
+    await page.close()
+    await server.close()
+    await removeSite(site)
+  }
+})

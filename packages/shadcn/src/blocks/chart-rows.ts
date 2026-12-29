@@ -144,7 +144,7 @@ function chart(row: Row, d: ChartData): Node[] {
   const flat = (draw: (c: Cartesian) => ReturnType<typeof area>) => (w: number, h: number) => draw({ w, h: h + 30, margin: { t: 0, r: 0, b: 0, l: 0 } })
   const margin = o.margin ?? (row.type === 'bar' ? BAR_MARGIN : AREA_MARGIN)
   const place: Place = { top: o.tipTop ?? [38.5, 8.5], swap: SWAP, wide: WIDE, margin }
-  const hover = o.noHover ? { columns: [] as Node[], floating: [] as Node[], state: undefined } : hoverLayer({ id: 'h', n: d.labels.length, mode: row.type === 'bar' ? 'bands' : 'points', tips: tips(row, d), initial: o.defaultIndex, place, cursor: o.cursor })
+  const hover = o.noHover ? { columns: [] as Node[], floating: [] as Node[], state: undefined } : hoverLayer({ id: 'h', n: d.labels.length, mode: row.type === 'bar' ? 'bands' : 'points', tips: tips(row, d), initial: o.defaultIndex, place, cursor: o.cursor, logical: o.rtl })
   const max = topOf(d, !!o.stacked)
   const n = d.labels.length
   const [lo, hi] = o.signed ? signedDomain(Math.min(0, ...d.values.flat()), Math.max(0, ...d.values.flat())) : [0, max]

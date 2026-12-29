@@ -22,7 +22,7 @@ export const ISLANDS: IslandDef[] = [
   island('context-menu', 2157, { size: { h: 1 } }),
   island('input-otp', 3117, { size: { h: 1 } }),
   island('resizable', 1927, { size: { h: 1 } }),
-  island('data-table', 4668, { size: { h: 1 } }),
+  island('data-table', 5077, { size: { h: 1 } }),
   island('message-replay', 8877, { size: { h: 1 } }),
   island('message-scroller', 4892, { size: { h: 1 } }),
 ]

@@ -12,7 +12,8 @@ const mount: Mount = (el) => {
   const rows = [...body.rows].filter((r) => r.hasAttribute('data-s-sel'))
   // the rows after the first page, a line each in `later`: copies of the first row, so its style and columns hold for them
   const local = (e: Element) => e.id.slice(e.id.lastIndexOf('.') + 1)
-  const model = rows[0]?.cloneNode(true) as HTMLTableRowElement | undefined
+  // the row with the most of its buttons, so a copy is whole where a site took one out of a row
+  const model = (rows.find((r) => r.querySelectorAll('button').length > 1) ?? rows[0])?.cloneNode(true) as HTMLTableRowElement | undefined
   let k = Math.max(rows.length, ...rows.map((r) => Number(local(r).slice(1)) || 0))
   for (const line of model ? ($<HTMLElement | null>('later')?.textContent ?? '').split('\n').filter((l) => l.trim()) : []) {
     const row = model!.cloneNode(true) as HTMLTableRowElement
@@ -105,12 +106,19 @@ const mount: Mount = (el) => {
   const pid = $('pid')
   let owner: HTMLButtonElement | undefined
   const more = (r: HTMLElement) => r.querySelector<HTMLButtonElement>('[command]')
-  const expanded = () => rows.forEach((r) => more(r) && set(more(r)!, 'aria-expanded', String(!!menu?.matches(':popover-open') && r.contains(owner!))))
+  const expanded = () => rows.forEach((r) => {
+    const open = !!menu?.matches(':popover-open') && r.contains(owner!)
+    set(r, 'data-s-menued', open ? 'on' : 'off')
+    const b = more(r)
+    if (b) set(b, 'aria-expanded', String(open))
+  })
   const place = () => {
     const at = owner!.getBoundingClientRect()
-    const page = document.documentElement
-    const rtl = getComputedStyle(owner!).direction === 'rtl'
-    Object.assign(menu!.style, { position: 'absolute', inset: 'auto', margin: '0', [rtl ? 'left' : 'right']: `${rtl ? at.left + scrollX : page.clientWidth - at.right - scrollX}px`, top: `${at.bottom + scrollY + 4}px` })
+    Object.assign(menu!.style, { position: 'absolute', inset: 'auto', margin: '0', top: `${at.bottom + scrollY + 4}px` })
+    // its end under the button's end, and never past a side of the screen
+    const w = menu!.offsetWidth
+    const x = getComputedStyle(owner!).direction === 'rtl' ? at.left : at.right - w
+    menu!.style.left = `${Math.max(4, Math.min(x, document.documentElement.clientWidth - w - 4)) + scrollX}px`
     // no room under the button: over it
     const h = menu!.offsetHeight
     if (at.bottom + 4 + h > innerHeight && at.top > h + 4) menu!.style.top = `${at.top + scrollY - 4 - h}px`
@@ -118,7 +126,12 @@ const mount: Mount = (el) => {
   menu?.setAttribute('role', 'menu')
   for (const b of menu?.querySelectorAll('button') ?? []) b.setAttribute('role', 'menuitem')
   menu?.addEventListener('toggle', () => (menu.matches(':popover-open') && place(), expanded()))
-  if (menu) for (const r of rows) more(r)!.disabled = false
+  // drawn off, so that nothing looks ready without the script
+  for (const b of [input, boxAll, ...boxes, $('sort'), ...(panel?.querySelectorAll('button') ?? [])]) b?.removeAttribute('disabled')
+  // a site may have taken a row's button out
+  if (menu) for (const r of rows) more(r)?.removeAttribute('disabled')
+  // the table scrolls sideways on a phone: the open menu goes with its button
+  el.addEventListener('scroll', () => menu?.matches(':popover-open') && place(), true)
   el.addEventListener('input', () => ((page = 0), draw()))
   el.addEventListener('submit', (e) => e.preventDefault())
   el.addEventListener('click', (e) => {
@@ -140,18 +153,20 @@ const mount: Mount = (el) => {
       // open on another row: stay open and move, where the button's own toggle would close it
       if (menu.matches(':popover-open') && owner !== b) e.preventDefault()
       owner = b as HTMLButtonElement
-      const id = row.querySelector('[id*=".pid"]')!.textContent!
+      const id = row.querySelector('[id*=".pid"]')?.textContent ?? ''
       ;(pid.querySelector('p') ?? pid).textContent = id
       if (menu.matches(':popover-open')) (place(), expanded())
       return
     }
     if (b === boxAll) {
       // read before the states script has stepped `all`: the rows decide
-      const on = !shown.every(ticked)
-      shown.forEach((r) => ticked(r) !== on && r.querySelector<HTMLButtonElement>('button[id*=".box"]')!.click())
+      // a row whose box a site took out cannot be ticked, and does not count
+      const on = !shown.every((r) => ticked(r) || !r.querySelector('button[id*=".box"]'))
+      shown.forEach((r) => ticked(r) !== on && r.querySelector<HTMLButtonElement>('button[id*=".box"]')?.click())
     } else if (b.id.endsWith('.sort')) {
       asc = asc !== true
-      order.sort((x, y) => email(x).localeCompare(email(y)) * (asc ? 1 : -1))
+      // by the visitor's language, numbers inside the words as numbers
+      order.sort((x, y) => email(x).localeCompare(email(y), undefined, { numeric: true, sensitivity: 'base' }) * (asc ? 1 : -1))
       page = 0
       draw()
     } else if (b.id.endsWith('.prev')) (page--, draw())

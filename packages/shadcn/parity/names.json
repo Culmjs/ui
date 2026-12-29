@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 323,
-   "partial": 471,
-   "missing": 105,
+   "have": 329,
+   "partial": 492,
+   "missing": 78,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 199,
-    "partial": 394,
-    "missing": 59
+    "have": 205,
+    "partial": 412,
+    "missing": 35
    },
    "component": {
     "have": 29,
-    "partial": 32,
-    "missing": 5,
+    "partial": 35,
+    "missing": 2,
     "not-applicable": 1
    },
    "ai-element": {
@@ -10397,7 +10397,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty, select",
+   "note": "look animation draws its first, empty state; the preview is filled by a live source",
    "style": "rhea"
   },
   {
@@ -19573,7 +19573,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group; it lacks: chart; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
+   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group; it lacks: none; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
    "style": null
   },
   {
