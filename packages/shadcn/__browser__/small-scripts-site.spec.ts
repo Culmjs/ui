@@ -21,14 +21,14 @@ const block = (name: string, look: string, id: string): Node => {
   assert.ok(inserted.ok)
   return inserted.root
 }
-// a page each: the three together are over a page's css (18 KB against 16,000), their scripts are not (9,937 B against 12,073)
+// a page each: the three together are over a page's css (18 KB against 16,000)
 /** `root` with the children of its parts `<id>.<part>` replaced, as a site's owner fills a panel. */
 const holding = (root: Node, parts: Record<string, Node[]>): Node => ({ ...root, children: parts[root.id.split('.').at(-1)!] ?? root.children?.map((c) => holding(c, parts)) })
 const PAGES: Record<string, Node[]> = {
   home: [{ id: 'fm1', kind: 'form', name: 'Form', props: { formId: 'verify' }, children: [block('input-otp', 'four-digits', 'otp1'), { id: 'send', kind: 'button', name: 'Send', props: { label: 'Send', type: 'submit' } }] } as unknown as Node],
   menu: [{ id: 'fm2', kind: 'form', name: 'Form', props: { formId: 'menus' }, children: [block('context-menu', 'default', 'cm1')] } as unknown as Node],
   // a scripted block of the kit, and a resizable, inside panels: they are core's own nodes, outside the island
-  panels: [holding(block('resizable', 'vertical', 'rz1'), { p1c: [block('context-menu', 'basic', 'cm2')], p2c: [block('resizable', 'vertical', 'rz2')] })],
+  panels: [holding(block('resizable', 'vertical', 'rz1'), { p1: [block('context-menu', 'basic', 'cm2')], p2: [block('resizable', 'vertical', 'rz2')] })],
 }
 
 test('a built site: check passes, the menu opens, the panels drag, the form posts the code with and without script', { timeout: 300_000 }, async () => {

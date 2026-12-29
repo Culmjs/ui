@@ -1,6 +1,7 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c, TRANSPARENT } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
+import { chooseOf } from './style.ts'
 
 // shadcn.resizable: shadcn v4 resizable.tsx at c666d3cf (react-resizable-panels), the docs' previews. new-york sizes are the v4 examples' (max-w-md md:min-w-[450px]), nova and rhea what ui.shadcn.com/docs/components/base/resizable shows (max-w-sm, read 2026-12-28).
 // Core has no splitter. Each handle alone sits in an island `shadcn-resizable` (src/islands/resizable.ts), between two panels that are core's own nodes,
@@ -12,8 +13,8 @@ const LOOKS: Record<string, { name: string; grip: boolean; group: Group; height:
   default: { name: 'Default', grip: true, height: { 'new-york': 202, other: 240 }, group: { dir: 'row', sizes: [50, 50], panels: ['One', { dir: 'column', sizes: [25, 75], panels: ['Two', 'Three'] }] } },
   handle: { name: 'Handle', grip: true, height: { 'new-york': 200, other: 208 }, group: { dir: 'row', sizes: [25, 75], panels: ['Sidebar', 'Content'] } },
   vertical: { name: 'Vertical', grip: false, height: { 'new-york': 200, other: 208 }, group: { dir: 'column', sizes: [25, 75], panels: ['Header', 'Content'] } },
-  // resizable-rtl.tsx: the demo from the right, drawn mirrored (core has no direction setting, so the panels are written last first; gap resizable-rtl)
-  rtl: { name: 'Right to left', grip: true, height: { 'new-york': 202, other: 208 }, group: { dir: 'row', sizes: [50, 50], mirrored: true, panels: [{ dir: 'column', sizes: [25, 75], panels: ['اثنان', 'ثلاثة'] }, 'واحد'] } },
+  // resizable-rtl.tsx: the demo from the right. Core has no direction for a box, so it is the setting `rtl` that says which kind of site it stands on
+  rtl: { name: 'Right to left', grip: true, height: { 'new-york': 202, other: 208 }, group: { dir: 'row', sizes: [50, 50], mirrored: true, panels: ['واحد', { dir: 'column', sizes: [25, 75], panels: ['اثنان', 'ثلاثة'] }] } },
 }
 /** The smallest and largest share the first panel can be dragged to, in percent. */
 const MIN = ['0', '10', '20', '25', '30']
@@ -29,7 +30,7 @@ export function resizableKit(style: StyleName): BlockDef {
     const rtl = !!group.mirrored
     let n = 0
     let h = 0
-    const handle = (dir: Group['dir'], mirrored?: boolean): Node => {
+    const handle = (dir: Group['dir'], top: boolean): Node => {
       const across = dir === 'row'
       const mark = ny ? { w: across ? 12 : 16, h: across ? 16 : 12 } : { w: across ? 4 : 24, h: across ? 24 : 4 }
       const id = `h${++h}`
@@ -40,7 +41,7 @@ export function resizableKit(style: StyleName): BlockDef {
         name: 'Handle',
         slot: {},
         state: [
-          { name: 'handle', values: ['x', 'y', 'xr'], initial: across ? (mirrored ? 'xr' : 'x') : 'y' },
+          { name: 'handle', values: ['x', 'y'], initial: across ? 'x' : 'y' },
           { name: 'focus', values: ['off', 'on'], initial: 'off' },
         ],
         style: {
@@ -64,22 +65,24 @@ export function resizableKit(style: StyleName): BlockDef {
         ],
       }
       return {
-        id: `${id}i`,
+        // `bar`: the outer handle between columns, which the `rtl` setting orders
+        id: top && across ? 'bar' : `${id}i`,
         kind: 'island',
         name: 'Script',
         slot: {},
         // the handle's name for a screen reader (a site's own words) and, on the outer handle, its first panel's limits
-        props: { island: 'shadcn-resizable', settings: { name: 'Resize', ...(id === 'h1' ? { min: '0', max: '100' } : {}) } },
+        props: { island: 'shadcn-resizable', settings: { name: 'Resize', ...(top ? { min: '0', max: '100' } : {}) } },
         style: { base: (across ? { width: px(1), minWidth: px(1) } : { width: 'fill', height: px(1), minHeight: px(1) }) as never },
         children: [node],
       } as Node
     }
     const build = (g: Group, id: string, size: Record<string, unknown>, top: boolean): Node => {
-      // the outer handle is h1: it is numbered before the panels' own
-      const bar = handle(g.dir, g.mirrored)
+      // the outer handle is numbered before the panels' own
+      const bar = handle(g.dir, top)
       const across = g.dir === 'row'
       const panel = (p: Panel, share: number): Node => {
-        const nid = `p${++n}`
+        // a row group's own two panels have ids of their own: the `rtl` setting orders them, and a column's stay as they are
+        const nid = top && across ? `e${++n}` : `p${++n}`
         const at = { [across ? 'width' : 'height']: pct(share), minWidth: px(0), minHeight: px(0) }
         if (typeof p !== 'string') return build(p, nid, at, false)
         return {
@@ -87,18 +90,10 @@ export function resizableKit(style: StyleName): BlockDef {
           kind: 'column',
           name: 'Panel',
           slot: {},
-          style: { base: { ...at, gap: 0, overflow: 'scroll-y' } as never },
-          // centred while it fits, from the top and scrolled when it is higher than the panel
-          children: [
-            {
-              id: `${nid}c`,
-              kind: 'column',
-              name: 'Panel content',
-              slot: { grow: 1 },
-              style: { base: { justify: 'center', align: 'center', overflow: 'clip' } as never },
-              children: [{ id: `${nid}t`, kind: 'text', name: 'Panel text', slot: {}, props: { level: 'p', runs: [{ text: p }], ...(rtl ? { dir: 'rtl' } : {}) }, style: { base: { margin: 0, size: 15, lineHeight: 1.75, weight: 600 } } }],
-            },
-          ],
+          // no box of the kit's between a panel and what a site puts in it (core nests 12 deep). `around` centres one child, and starts
+          // at the top of the scroll when it is higher than the panel, where `center` would cut it off at both ends
+          style: { base: { ...at, gap: 0, justify: 'around', align: 'center', overflow: 'scroll-y' } as never },
+          children: [{ id: `${nid}t`, kind: 'text', name: 'Panel text', slot: {}, props: { level: 'p', runs: [{ text: p }], ...(rtl ? { dir: 'rtl' } : {}) }, style: { base: { margin: 0, size: 15, lineHeight: 1.75, weight: 600, maxWidth: pct(100), overflow: 'clip' } as never } }],
         } as Node
       }
       return {
@@ -111,12 +106,18 @@ export function resizableKit(style: StyleName): BlockDef {
         children: [panel(g.panels[0], g.sizes[0]), bar, panel(g.panels[1], g.sizes[1])],
       }
     }
-    return build(group, 'root', { width: px(ny ? 450 : 384), maxWidth: pct(100), height: px(height[ny ? 'new-york' : 'other']), border: { width: 1, color: c('border') }, radius: 10, overflow: 'clip' }, true)
+    const picture = build(group, 'root', { width: px(ny ? 450 : 384), maxWidth: pct(100), height: px(height[ny ? 'new-york' : 'other']), border: { width: 1, color: c('border') }, radius: 10, overflow: 'clip' }, true)
+    // written first panel first, and drawn from the right by `order`: what is read out and tabbed through stays in the panels' own order
+    return rtl ? { ...picture, children: picture.children!.map((k, i) => ({ ...k, style: { ...k.style, base: { ...k.style?.base, order: -i } as never } })) } : picture
   }
   const settings: Setting[] = [
-    { key: 'min', label: 'Smallest panel (%)', type: 'select', options: MIN.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: 'h1i.props.settings.min' }] },
-    { key: 'max', label: 'Largest first panel (%)', type: 'select', options: MAX.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: 'h1i.props.settings.max' }] },
-    { key: 'name', label: 'Handle name', type: 'text', actions: ['h1i', 'h2i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.name` })) },
+    { key: 'min', label: 'Smallest panel (%)', type: 'select', options: MIN.map((value) => ({ label: value, value })), actions: ['bar', 'h1i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.min` })) },
+    { key: 'max', label: 'Largest first panel (%)', type: 'select', options: MAX.map((value) => ({ label: value, value })), actions: ['bar', 'h1i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.max` })) },
+    { key: 'name', label: 'Handle name', type: 'text', actions: ['bar', 'h1i', 'h2i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.name` })) },
+    {
+      key: 'rtl', label: 'Right to left', type: 'select', options: [{ label: 'Drawn from the right, on a left-to-right site', value: 'mirror' }, { label: 'As the site reads (a right-to-left site mirrors it)', value: 'site' }],
+      actions: [{ do: 'choose', options: chooseOf({ mirror: Object.fromEntries(['e1', 'bar', 'e2'].map((id, i) => [`${id}.style.base.order`, -i])), site: {} }), default: 'site' }],
+    },
   ]
   return {
     id: 'shadcn.resizable',
@@ -124,7 +125,7 @@ export function resizableKit(style: StyleName): BlockDef {
     name: 'Resizable',
     category: 'containers',
     guide:
-      "Two panels and a handle: drag it, or focus it and press arrows, Home, End. Looks: default (second panel split), handle (narrow sidebar), vertical, rtl (for a left-to-right page; on a right-to-left one use default). Put your blocks into a Panel content. Settings: min, max (the first panel, percent), name (the handle's). Without script the sizes stay. Site only.",
+      "Two panels and a handle: drag it, or focus it and press arrows, Home, End. Looks: default, handle, vertical, rtl (on a right-to-left site set rtl=site). Put one block into a Panel (core nests 12 deep; a split takes 2 levels). Settings: rtl, min, max (first panel, percent), name (the handle's). Without script sizes stay. Site only.",
     looks: Object.entries(LOOKS).map(([id, l]) => ({ id, name: l.name, tree: tree(id) })),
     settings,
   }

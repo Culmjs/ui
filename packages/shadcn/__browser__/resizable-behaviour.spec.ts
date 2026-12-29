@@ -155,20 +155,21 @@ for (const style of STYLES) {
     })
   })
 
-  test(`${style}: the mirrored look reads its first panel from the right, on a site of either direction`, { timeout: 120_000 }, async () => {
+  test(`${style}: the look drawn from the right goes by place, as live: Home at the left, the right arrow moves right`, { timeout: 120_000 }, async () => {
     await mounted(style, 'rtl', async (page) => {
-      const first = ':has(> [data-s-handle="xr"]) + *'
-      for (const dir of ['ltr', 'rtl']) {
-        await page.eval(`document.documentElement.dir = '${dir}'`)
-        await page.eval(`document.querySelector('[data-s-handle="xr"]').focus()`)
-        const [w, v] = [await width(page, first), await now(page, '[data-s-handle="xr"]')]
-        // gap resizable-rtl: the first panel stands at the right only on a left-to-right site
-        assert.equal((await rect(page, first)).x > (await rect(page, '[data-s-handle="xr"]')).x, dir === 'ltr', dir)
-        // the arrow toward the first panel shrinks it
-        await press(page, dir === 'ltr' ? 'ArrowRight' : 'ArrowLeft')
-        assert.ok((await width(page, first)) < w - 10, `${dir}: ${w} to ${await width(page, first)}`)
-        assert.equal(await now(page, '[data-s-handle="xr"]'), v - 5, dir)
-      }
+      const bar = '[data-i] > [data-s-handle="x"]'
+      const first = ':has(+ [data-i] > [data-s-handle="x"])'
+      assert.ok((await rect(page, first)).x > (await rect(page, bar)).x, 'the first panel stands at the right')
+      await page.eval(`document.querySelector('${bar}').focus()`)
+      await press(page, 'Home')
+      assert.equal(await now(page, bar), 0)
+      assert.ok(Math.abs((await rect(page, first)).w - total) <= 4)
+      const x = (await rect(page, bar)).x
+      await press(page, 'ArrowRight')
+      assert.ok((await rect(page, bar)).x > x + 10)
+      assert.equal(await now(page, bar), 5)
+      await drag(page, bar, 60, 0)
+      assert.ok(Math.abs((await rect(page, bar)).x - x - total * 0.05 - 60) <= 3, 'the handle follows the pointer')
     })
   })
 
@@ -194,7 +195,7 @@ for (const style of STYLES) {
       await page.eval(`document.querySelector(${JSON.stringify(main)}).focus()`)
       const v = await now(page)
       await press(page, 'ArrowRight')
-      assert.ok(Math.abs((await now(page)) - v + 5) <= 1)
+      assert.ok(Math.abs((await now(page)) - v - 5) <= 1)
     })
   })
 }

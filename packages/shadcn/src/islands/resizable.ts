@@ -1,43 +1,46 @@
 import type { Mount } from './types.ts'
 
-// One handle of shadcn.resizable: core has no splitter. The island holds only the handle (`data-s-handle`: "x" between columns, "y" between rows,
-// "xr" between columns drawn mirrored, whose first panel is the one after it), so the panels beside it are core's own and hold any block.
+// One handle of shadcn.resizable: core has no splitter. The island holds only the handle (`data-s-handle`: "x" between columns, "y" between rows),
+// so the panels beside it are core's own and hold any block.
 // It sizes the first panel against the second, as a share of the group; the settings `min` and `max` bound its first panel, `name` names it.
-// role=separator with the first panel's share as its value; drag, arrows (5 %), Home, End; a double click puts the sizes back. Right-to-left turns the drag and the arrows round, not Home and End.
+// role=separator with the left (or top) panel's share as its value; drag, arrows (5 %), Home (left or top), End; a double click puts the sizes back. All of it is by place, in either direction of writing, as the live page does.
 const mount: Mount = (el, settings) => {
   const group = el.parentElement!
   const handle = el.querySelector<HTMLElement>('[data-s-handle]')
   const [prev, next] = [el.previousElementSibling, el.nextElementSibling] as (HTMLElement | null)[]
   if (!handle || !prev || !next) return
-  const kind = handle.dataset.sHandle!
-  const across = kind !== 'y'
-  const [one, two] = kind === 'xr' ? [next, prev] : [prev, next]
+  const across = handle.dataset.sHandle === 'x'
   const side = across ? 'width' : 'height'
   const size = (p: Element) => p.getBoundingClientRect()[side]
-  // does the first panel grow toward the pointer's start (left)
-  const turned = () => across && (getComputedStyle(group).direction === 'rtl') !== (kind === 'xr')
+  // does the first panel stand at the right: a right-to-left page, or panels drawn in the other order
+  const turned = () => across && prev.getBoundingClientRect().left > next.getBoundingClientRect().left
   const min = Number(settings.min || 0)
   const max = Number(settings.max || 100)
   /** the two panels' sizes as shares of all the panels */
   const shares = () => {
     let all = 0
     for (const child of group.children) if (!child.querySelector(':scope > [data-s-handle]')) all += size(child)
-    return { first: (size(one) / all) * 100, both: ((size(one) + size(two)) / all) * 100 }
+    return { first: (size(prev) / all) * 100, both: ((size(prev) + size(next)) / all) * 100 }
+  }
+  /** the share left of the handle (above it) */
+  const value = () => {
+    const { first, both } = shares()
+    return turned() ? both - first : first
   }
   const say = () => {
-    const { first } = shares()
-    if (Number.isFinite(first)) handle.setAttribute('aria-valuenow', String(Math.round(first)))
+    const now = value()
+    if (Number.isFinite(now)) handle.setAttribute('aria-valuenow', String(Math.round(now)))
   }
-  const set = (first: number) => {
+  const set = (to: number) => {
     const { both } = shares()
-    const at = Math.max(min, Math.min(first, max, both - min))
-    one.style[side] = `${at}%`
-    two.style[side] = `${both - at}%`
+    const at = Math.max(min, Math.min(turned() ? both - to : to, max, both - min))
+    prev.style[side] = `${at}%`
+    next.style[side] = `${both - at}%`
     say()
   }
-  one.id ||= `resizable-${Math.random().toString(36).slice(2, 8)}`
+  prev.id ||= `resizable-${Math.random().toString(36).slice(2, 8)}`
   if (settings.name) handle.setAttribute('aria-label', String(settings.name))
-  for (const [key, value] of Object.entries({ role: 'separator', tabindex: '0', 'aria-controls': one.id, 'aria-orientation': across ? 'vertical' : 'horizontal', 'aria-valuemin': `${min}`, 'aria-valuemax': `${max}` })) handle.setAttribute(key, value)
+  for (const [key, value] of Object.entries({ role: 'separator', tabindex: '0', 'aria-controls': prev.id, 'aria-orientation': across ? 'vertical' : 'horizontal', 'aria-valuemin': `${min}`, 'aria-valuemax': `${max}` })) handle.setAttribute(key, value)
   Object.assign(handle.style, { position: 'relative', zIndex: '1', outline: 'none', touchAction: 'none', cursor: across ? 'ew-resize' : 'ns-resize' })
   // the line is 1 px; this takes the pointer 5 px either side of it
   const hit = document.createElement('span')
@@ -48,12 +51,12 @@ const mount: Mount = (el, settings) => {
   for (const p of [prev, next]) p.style.overscrollBehavior = 'auto'
   // the value also follows a window that changes, and a group that was hidden at the start
   const seen = new ResizeObserver(say)
-  seen.observe(one)
+  seen.observe(prev)
   say()
   // the cursor stays while the pointer is away from the line
   const cursor = new CSSStyleSheet()
   cursor.replaceSync(`*{cursor:${handle.style.cursor}!important}`)
-  let drag: { from: number; start: number; all: number; sign: number } | undefined
+  let drag: { from: number; start: number; all: number } | undefined
   const at = (e: PointerEvent) => (across ? e.clientX : e.clientY)
   const up = () => {
     drag = undefined
@@ -64,17 +67,16 @@ const mount: Mount = (el, settings) => {
     e.preventDefault()
     handle.focus()
     handle.setPointerCapture(e.pointerId)
-    const { first } = shares()
-    // the panels' length from both of them: the first may be shut
-    drag = { from: at(e), start: first, all: ((size(one) + size(two)) / shares().both) * 100, sign: turned() ? -1 : 1 }
+    // the panels' length from both of them: prev may be shut
+    drag = { from: at(e), start: value(), all: ((size(prev) + size(next)) / shares().both) * 100 }
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, cursor]
   })
-  handle.addEventListener('pointermove', (e) => drag && set(drag.start + ((drag.sign * (at(e) - drag.from)) / drag.all) * 100))
+  handle.addEventListener('pointermove', (e) => drag && set(drag.start + ((at(e) - drag.from) / drag.all) * 100))
   handle.addEventListener('lostpointercapture', up)
   handle.addEventListener('dblclick', () => (prev.style[side] = next.style[side] = ''))
   handle.addEventListener('keydown', (e) => {
-    const [less, more] = across ? (turned() ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight']) : ['ArrowUp', 'ArrowDown']
-    const to = e.key === less ? shares().first - 5 : e.key === more ? shares().first + 5 : e.key === 'Home' ? 0 : e.key === 'End' ? 100 : undefined
+    const [less, more] = across ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown']
+    const to = e.key === less ? value() - 5 : e.key === more ? value() + 5 : e.key === 'Home' ? 0 : e.key === 'End' ? 100 : undefined
     if (to === undefined) return
     e.preventDefault()
     set(to)
