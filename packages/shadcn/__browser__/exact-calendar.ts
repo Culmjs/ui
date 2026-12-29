@@ -49,8 +49,8 @@ export function calendarSuite(style: StyleName) {
   })
   for (const [i, [name]] of [...SHOTS, ...BLOCKS].entries()) {
     test(`${style} calendar, ${name}: matches shadcn`, { timeout: 300_000 }, async (t) => {
-      // tall: the last shots are below 1400 px. No phone cell for the 48 px cells: that box is 384 px wide and its shot would leave a 390 px viewport
-      const cells = await gate({ reference, culm: page, selector: nth(i + 1), states: ['rest'], height: 4400, ...(SHOTS[i]?.[2].cell === 48 && { widths: [1280, 834] }) })
+      // tall: the last shots are below 1400 px
+      const cells = await gate({ reference, culm: page, selector: nth(i + 1), states: ['rest'], height: 4400 })
       t.diagnostic(line(cells))
       const allowed = BLOCKS[i - SHOTS.length]?.[2]
       assert.deepEqual(allowed === undefined ? fails(cells) : cells.filter((c) => c.over > allowed).map(desc), [])
@@ -76,7 +76,7 @@ export function calendarSuite(style: StyleName) {
       const only = (html: string) => html.replace('</head>', `<style>main > div > :not(:nth-child(${i + 1})) { display: none !important }</style></head>`)
       const cells = await gate({ reference: only(reference), culm: only(page), selector: `main > div > :nth-child(${i + 1})`, hover: inner, focus: inner, states: ['hover', 'focus-visible'], height: 4400 })
       t.diagnostic(line(cells))
-      // Rhea's band ends at a week's ends: shadcn paints the soft fill twice (cell and button), ours once, so 12 pixels of the rounded corners differ by 3 or 4 of 255
+      // Rhea's band ends: shadcn paints the soft fill twice (cell and button), ours once; 12 corner pixels differ by 3 or 4 in 255
       assert.deepEqual(fails(cells).filter((f) => !(style === 'rhea' && name === 'inside a range' && f === '390px light focus-visible: 12 px over')), [])
     })
   }

@@ -12,6 +12,7 @@ import { openPage, type Page } from '@culmjs/ui-base'
 import ui from '../src/index.ts'
 import { calendarFrame, calendarPicture, type CalendarPicture } from '../src/blocks/calendar.ts'
 import { calendarKit } from '../src/blocks/calendar-block.ts'
+import { iso } from '../src/islands/lib/dates.ts'
 
 const MODULE = buildSync({ entryPoints: [fileURLToPath(new URL('../src/islands/calendar.ts', import.meta.url))], bundle: true, minify: true, format: 'iife', globalName: 'M', write: false }).outputFiles[0].text
 // a stand-in for the kit's island: a kept island is what gives the drawn nodes their ids
@@ -329,4 +330,44 @@ test('a blank month: nothing is shown and nothing moves until the module sets th
   await press('[data-i] td[data-day] button[tabindex="0"]')
   const chosen = await seen()
   assert.deepEqual([chosen.valid, chosen.value.length], [true, 10])
+})
+
+// the reviewer's six faults that no test saw (2026-12-28): each of these fails with its fault
+const isoNow = (plus = 0) => page.eval<string>(`(() => { const d = new Date(); d.setDate(d.getDate() + ${plus}); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-') })()`)
+const named = (start: string) => page.eval<string[]>(`[...document.querySelectorAll('td[data-day]')].filter((c) => c.querySelector('button').getAttribute('aria-label').startsWith('${start}')).map((c) => c.dataset.day)`)
+
+test('today is today: its fill, and the word before its name', { timeout: 60_000 }, async () => {
+  const month = iso(new Date()).slice(0, 7)
+  await mount({ month }, { month })
+  const now = await isoNow()
+  assert.deepEqual(await named('Today, '), [now])
+  const fill = (day: string) => page.eval<string>(`getComputedStyle(document.querySelector('[data-day="${day}"] > *')).backgroundColor`)
+  assert.notEqual(await fill(now), await fill(await isoNow(-1)))
+  assert.equal(await fill(await isoNow(-1)), 'rgba(0, 0, 0, 0)')
+})
+
+test('a chosen day says so in its name, and no other day does', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01' }, { month: '2026-01', selected: '2026-01-12' })
+  const chosen = () => page.eval<string[]>(`[...document.querySelectorAll('td[data-day] button')].filter((b) => b.getAttribute('aria-label').endsWith(', selected')).map((b) => b.parentElement.closest('td').dataset.day)`)
+  assert.deepEqual(await chosen(), ['2026-01-12'])
+  await press(at('2026-01-20'))
+  assert.deepEqual(await chosen(), ['2026-01-20'])
+})
+
+test('a preset chooses that many days from today', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01' }, { month: '2026-01' })
+  await page.eval(`document.querySelector('[data-i]').insertAdjacentHTML('beforeend', [0, 1, 2, 3, 4].map((i) => '<button type="button" id="x.pre' + i + '">' + i + '</button>').join('')), true`)
+  for (const [i, days] of [[0, 0], [1, 1], [2, 3], [3, 7], [4, 14]]) {
+    await press(`[id="x.pre${i}"]`)
+    assert.deepEqual((await state()).chosen, [await isoNow(days)], `preset ${i}`)
+  }
+})
+
+test('a month turned: its week numbers, and the month is announced', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01', weekNumbers: true }, { month: '2026-01' })
+  const numbers = () => page.eval<string[]>(`[...document.querySelectorAll('[id$="nt"]')].filter((e) => /m0w\\dnt$/.test(e.id) && e.getClientRects().length).map((e) => e.textContent)`)
+  assert.deepEqual(await numbers(), ['01', '02', '03', '04', '05'])
+  await press('[id$=".m0next"]')
+  assert.deepEqual(await numbers(), ['06', '07', '08', '09'])
+  assert.equal(await page.eval(`document.querySelector('[id$=".m0cap"]').getAttribute('aria-live')`), 'polite')
 })

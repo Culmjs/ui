@@ -48,6 +48,8 @@ export type CalendarPicture = {
   weekdayLine?: number
 }
 
+/** Arabic weekday words are up to 35 px wide: shadcn's Arabic calendar has 36 px cells, and so has one here whose cell no setting gives. */
+export const cellOf = (style: StyleName, o: { cell?: number; locale?: string }) => o.cell ?? (localeOf(o.locale)?.startsWith('ar') ? 36 : calendarValues[style].cell)
 export const calOf = (o: Partial<Cal>): Cal => ({ calendar: o.calendar ?? 'gregory', locale: localeOf(o.locale) ?? (o.calendar === 'persian' ? 'fa-IR' : 'en-US'), weekStart: o.weekStart ?? (o.calendar === 'persian' ? 6 : 0) })
 
 const text = (id: string, name: string, words: string, base: Decl, extra: Partial<Node['style']> = {}): Node => ({ id, kind: 'text', name, slot: {}, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, ...base }, ...extra } })
@@ -58,7 +60,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
   const v = calendarValues[style]
   const { styleOf } = buttonKit(style)
   const cal = calOf(o)
-  const cell = o.cell ?? v.cell
+  const cell = cellOf(style, o)
   const mode = o.mode ?? 'single'
   const picked = parsePicked(mode, o.selected)
   const booked = new Set(o.booked ?? [])
@@ -78,8 +80,8 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
   const flipped = (id: string, child: Node): Node => (flip ? box(id, 'Flip', mirror, [child]) : child)
   /** `۱ش` puts its digit and letter by the paragraph's direction */
   const rtlText = (n: Node): Node => (o.rtl ? { ...n, props: { ...n.props, dir: 'rtl' } } : n)
-  /** the corners at the side a week starts and ends on */
-  const [startSide, endSide] = o.rtl ? [R(0, r, r, 0), R(r, 0, 0, r)] : [R(r, 0, 0, r), R(0, r, r, 0)]
+  /** the corners at the side a week starts and ends on; core turns a radius on a right-to-left page itself */
+  const [startSide, endSide] = flip ? [R(0, r, r, 0), R(r, 0, 0, r)] : [R(r, 0, 0, r), R(0, r, r, 0)]
 
   const ghost = styleOf('ghost')
   const square = (id: string, name: string, words: string, base: Decl, extra: Partial<Node['style']>, props: Record<string, unknown> = {}): Node => ({
@@ -228,12 +230,25 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
   }
   const navs = [nav('prev', 0), nav('next', count - 1)]
   const around: Decl = { position: 'relative', width: 'fit', align: 'start', padding: [pad.top, pad.right, pad.top, pad.left] }
+  /** shadcn's custom days are 40 px on a phone, not 48: every size that is a count of cells shrinks with them */
+  const phone = (n: Node): Node => {
+    const layer: Decl = {}
+    for (const k of ['width', 'height', 'minHeight'] as const) {
+      const v = n.style?.base?.[k] as { n: number } | undefined
+      if (v?.n && v.n % cell === 0) layer[k] = px((v.n / cell) * 40)
+    }
+    if (n.name === 'Price') layer.inset = { bottom: px(5), left: px(0) }
+    // a box's own line would push an inline button down
+    if (n.name === 'Day box') layer.lineHeight = 0.8
+    return { ...n, ...(Object.keys(layer).length && { style: { ...n.style, phone: { ...n.style?.phone, ...layer } } }), ...(n.children && { children: n.children.map(phone) }) }
+  }
+  const sized = (n: Node): Node => (cell > 40 ? phone(n) : n)
   // one month is the body itself: a level less, so that a form may hold the calendar (core takes 12)
   if (count === 1) {
     const month = monthNodes(0, first, 1)
-    return { ...month, id: 'body', style: { base: { ...month.style!.base, ...around } }, children: [...navs, ...month.children!, swatches] }
+    return sized({ ...month, id: 'body', style: { base: { ...month.style!.base, ...around } }, children: [...navs, ...month.children!, swatches] })
   }
-  return {
+  const row: Node = {
     id: 'body',
     kind: 'row',
     name: 'Months',
@@ -242,6 +257,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     // on a phone the months are a column, first month on top either way
     children: [...navs, ...way(Array.from({ length: count }, (_, i) => monthNodes(i, addMonths(first, i, cal), count)), flip ? { phone: { order: 0 } } : {}), swatches],
   }
+  return sized(row)
 }
 
 /** Where the calendar sits: its own bordered panel (`rounded-lg border`), a Card around it (`p-0`), or nothing (a popover is the frame). */

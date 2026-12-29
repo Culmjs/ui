@@ -2,7 +2,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { addMonths, dayKind, grid, heads, iso, localeOf, mark, monthStart, parseIso, pick, pickedText, shiftMonths, title, weekNumber, type Cal, type Picked } from '../src/islands/lib/dates.ts'
-import { calendarKit } from '../src/blocks/calendar-block.ts'
+import { chartRtlMeasure } from '../src/blocks/chart-rtl.ts'
+import { calendarKit, frameOf } from '../src/blocks/calendar-block.ts'
 
 const G: Cal = { calendar: 'gregory', locale: 'en-US', weekStart: 0 }
 const P: Cal = { calendar: 'persian', locale: 'fa-IR', weekStart: 6 }
@@ -51,4 +52,32 @@ test('no month and no chosen day: the month is not shown until the module sets t
   const block = calendarKit('nova').looks.find((l) => l.id === 'default')!.tree
   assert.equal(block.children!.find((n) => n.kind === 'island')!.children![0].style!.base!.opacity, 0)
   assert.equal(calendarKit('nova').looks.find((l) => l.id === 'basic')!.tree.children!.find((n) => n.kind === 'island')!.children![0].style!.base!.opacity, undefined)
+})
+
+test('a right-to-left page: culm check names a calendar not set for it', () => {
+  const block = (rtl: string) => ({ id: 'c', kind: 'column', name: 'Calendar', origin: { block: 'shadcn.calendar' }, children: [{ id: 'c.isl', kind: 'island', props: { settings: rtl ? { rtl } : {} } }] })
+  const hits = (dir: string, rtl: string) => chartRtlMeasure.checks({ dir, trees: [block(rtl)] } as never).map((h) => h.rule)
+  assert.deepEqual(hits('rtl', ''), ['calendar-rtl'])
+  assert.deepEqual(hits('rtl', 'mirror'), ['calendar-rtl'])
+  assert.deepEqual(hits('rtl', 'site'), [])
+  assert.deepEqual(hits('ltr', 'mirror'), [])
+})
+
+test('the block draws what its settings say: the limits, its words, either right to left', () => {
+  const of = (s: Parameters<typeof frameOf>[1]) => JSON.stringify(frameOf('nova', { month: '2026-01', ...s }))
+  const node = (s: Parameters<typeof frameOf>[1], id: string) => {
+    let found: any
+    JSON.parse(of(s), (_, v) => (v?.id === id && (found = v), v))
+    return found
+  }
+  assert.ok(node({ min: '2026-01-07' }, 'm0w0d0').props.disabled)
+  assert.equal(node({ min: '2026-01-07' }, 'm0prev').style.base.opacity, 0.5)
+  assert.ok(!node({ max: '2026-03-01' }, 'm0next').style.base.opacity)
+  assert.equal(node({ prevLabel: 'Avant' }, 'm0prev').props.label, 'Avant')
+  assert.equal(node({ footer: 'presets', presetLabels: 'Un, Deux' }, 'pre1').props.label, 'Deux')
+  assert.ok(of({ footer: 'time', startLabel: 'Début' }).includes('"Début"'))
+  // the arrow at the left: a month back where the page reads left to right, a month on where it reads right to left
+  assert.deepEqual([node({}, 'm0prevb').style.base.inset.left?.n, node({ rtl: 'site' }, 'm0nextb').style.base.inset.left?.n], [8, 8])
+  assert.equal(node({ rtl: 'site' }, 'm0prev').props.icon, 'chevron-right')
+  assert.ok(!of({ rtl: 'site' }).includes('"flip"') && of({ rtl: 'mirror' }).includes('"flip"'))
 })

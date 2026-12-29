@@ -3,12 +3,11 @@
 import type { BlockDef, Node, Setting, SettingFn } from '@culmjs/core'
 import { c } from '../palette.ts'
 import { add, iso, parseIso } from '../islands/lib/dates.ts'
-import { calendarValues } from '../styles/calendar.ts'
 import { fieldLayoutValues } from '../styles/field-layout.ts'
 import { inputGroupValues } from '../styles/input-group.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
-import { calendarFrame, calendarPicture, type CalendarPicture } from './calendar.ts'
+import { calendarFrame, calendarPicture, cellOf, type CalendarPicture } from './calendar.ts'
 
 export type CalendarSettings = Partial<{
   mode: 'single' | 'multiple' | 'range'
@@ -133,7 +132,7 @@ export const frameOf = (style: StyleName, s: CalendarSettings): Node => {
   const footer = s.footer && s.footer !== 'none' ? s.footer : undefined
   // a footer sits in a card: CardContent pads the calendar's sides, which has no padding of its own. The presets card is `max-w-[300px]`, and its buttons fill that
   const p = SPACE[style]
-  const inner = (s.cell ?? calendarValues[style].cell) * (s.weekNumbers ? 8 : 7)
+  const inner = cellOf(style, s) * (s.weekNumbers ? 8 : 7)
   const width = footer === 'presets' && style !== 'new-york' ? 300 : inner + p * 2
   const picture = calendarPicture(style, { ...pictureOf(style, s), ...(footer && { pad: { top: 0, left: p, right: width - p - inner } }) })
   if (!footer) return { ...calendarFrame(style, s.frame ?? 'border', [picture]), id: 'frame' }

@@ -19,7 +19,7 @@ const SHOTS: Shot[] = [
   { month: [2026, 0], on: '2026-01-12', dropdown: 'short', frame: 'border' },
   { month: [2026, 0], months: 2, range: ['2026-01-12', '2026-02-11'], frame: 'border' },
   { month: [2026, 0], on: '2026-01-06', booked: ['2026-01-12', '2026-01-26'], today: '2026-01-28', frame: 'card' },
-  { month: [2025, 11], range: ['2025-12-08', '2025-12-18'], price: true, cell: '[--cell-size:--spacing(12)]', dropdown: 'long', frame: 'card' },
+  { month: [2025, 11], range: ['2025-12-08', '2025-12-18'], price: true, cell: '[--cell-size:--spacing(10)] md:[--cell-size:--spacing(12)]', dropdown: 'long', frame: 'card' },
   { month: [2026, 0], on: '2026-01-12', numbers: true, frame: 'card' },
   // the docs' rtl example (Arabic, size-9 cells) and hijri (react-day-picker/persian, size-8 cells), read from the live page 2026-12-28
   { month: [2026, 0], on: '2026-01-12', dropdown: 'long', cell: '[--cell-size:--spacing(9)]', frame: 'border', rtl: 'ar' },
