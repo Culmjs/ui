@@ -6,6 +6,7 @@ import type { StyleName } from '../styles/index.ts'
 import { px, text } from './chart-parts.ts'
 import { anchoredPlace, shadowOf, type Decl } from './popup.ts'
 import { checkIcon } from './select-parts.ts'
+import { postName } from './control.ts'
 
 // shadcn.select (ui/select.tsx) inside the island `shadcn-select` (islands/select.ts): the tree draws the closed trigger and the whole list, the module places the list and works it.
 // The island's settings are the block's state: every setting rewrites them and redraws the tree. With a `name` the trigger is a real native select (it posts, and it is the control without script): core takes a field in a form alone.
@@ -99,7 +100,7 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
         kind: 'field',
         name: 'Native select',
         slot: {},
-        props: { name: 'subject', post: s.name, input: 'select', icon: 'chevron-down', placeholder: s.placeholder || 'Choose one', options, ...(chosen < 0 ? {} : { value: rows[chosen]!.value }), ...(s.required ? { required: true } : {}), ...(s.disabled ? { disabled: true } : {}) },
+        props: { name: 'subject', post: postName(s.name), input: 'select', icon: 'chevron-down', placeholder: s.placeholder || 'Choose one', options, ...(chosen < 0 ? {} : { value: rows[chosen]!.value }), ...(s.required ? { required: true } : {}), ...(s.disabled ? { disabled: true } : {}) },
         style: {
           base: { ...control.base, border: { width: 1, color: edge }, ...off, appearance: 'none', width: 'fill', height: px(h), minHeight: px(h), size: 14, lineHeight: 20 / 14, bg: TRANSPARENT, color: c('foreground'),
             // 14 px as shadcn's words; core keeps 16 on a phone (gap field-font-floor)
@@ -282,7 +283,7 @@ export function selectKit(style: StyleName): BlockDef {
     version: 1,
     name: 'Select box',
     category: 'forms',
-    guide: `shadcn's Select, ${t.h} px; island shadcn-select (the kit in plugins). Items: a line each; "# Words" a group, "---" a line, "value = Words" the posted value, else made from the words: a-z 0-9 _ . and -, up to 60; empty or repeated: item-<row> (so non-Latin words post item-1); none posts empty. Chosen: value or words. To post: set name, inside a form (a real select: 50 items, words cut at 80). position popper: under the trigger.`,
+    guide: `shadcn's Select, ${t.h} px; island shadcn-select (the kit in plugins). Items: a line each; "# Words" a group, "---" a line, "value = Words" the posted value, else made from the words: a-z 0-9 _ . and -, up to 60; empty or repeated: item-<row> (so non-Latin words post item-1); none posts empty. Chosen: value or words. To post: set name (letters and digits kept), inside a form (a real select: 50 items, words cut at 80). position popper: under the trigger.`,
     looks: looks(style).map(([id, name, s]) => ({ id, name, tree: selectTree(style, s) })),
     settings: [
       field('label', 'Label'),

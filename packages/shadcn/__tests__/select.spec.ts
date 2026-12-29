@@ -85,3 +85,34 @@ for (const gap of [
 test('gap select-edited-allows: a setting writes the block again, so it is no longer as inserted', () => {
   assert.equal(isAsInserted(registry, set(make(), 'value', 'apple')), false)
 })
+
+// What `scripts/gallery.mts` places (every look, every option, switches both ways, "Sample <key>" in each text setting), so a refusal shows here and not after a full build; and as deep as a site puts it: page > section > box > form (a section is a column to core, which allows 12 levels).
+test('every look and setting value compiles in a form in a box in a section', () => {
+  const block = registry.block('shadcn.select')!
+  const settings = (block as unknown as { settings: { key: string; type: string; options?: { value: string }[] }[] }).settings
+  const cases: [string, unknown][][] = [[], ...settings.flatMap((s): [string, unknown][][] => (s.type === 'select' ? s.options!.filter((o) => o.value !== '').map((o) => [[s.key, o.value]]) : s.type === 'switch' ? [[[s.key, true]], [[s.key, false]]] : [[[s.key, `Sample ${s.key}`]]]))]
+  const fails: string[] = []
+  for (const look of block.looks) for (const name of [[], [['name', 'fruit']] as [string, unknown][]]) for (const c of cases) {
+    let root = make(look.id)
+    let refused = false // a text the setting itself refuses ("Sample width") is not placed
+    for (const [k, v] of [...name, ...c]) {
+      const r = applySetting(registry, root, k, v as string)
+      if (r.ok) root = r.root
+      else refused = true
+      assert.ok(r.ok || String(v).startsWith('Sample '), `${look.id} ${k}=${v}`)
+    }
+    if (refused) continue
+    const site = emptySite('Ada', LOOK)
+    const hold = (kind: string, children: unknown[], props?: unknown) => ({ id: `h${kind}`, kind, name: kind, slot: {}, ...(props ? { props } : {}), children }) as unknown as Node
+    site.pages[0].root.children = [{ ...hold('column', [hold('box', [hold('form', [hold('column', [root])], { formId: 'order' })])]), id: 'section', name: 'Section' } as Node]
+    const problems = validateSite(site, registry)
+    const out = problems.length ? undefined : compilePage(site, 'home', { registry })
+    if (!out?.ok) fails.push(`${look.id} ${JSON.stringify([...name, ...c])}: ${JSON.stringify(problems.length ? problems[0] : (out as { problems: unknown[] }).problems[0])}`)
+  }
+  assert.deepEqual(fails, [])
+})
+
+test('the name setting takes what an owner types: the post name keeps its letters and digits', () => {
+  const post = (name: string) => (node(set(make(), 'name', name), 'field')!.props as { post: string }).post
+  assert.deepEqual(['fruit', 'Sample name', '2nd choice', 'my-fruit_2', 'اسم', 'constructor', 'a'.repeat(40)].map(post), ['fruit', 'samplename', 'ndchoice', 'myfruit2', 'subject', 'subject', 'a'.repeat(32)])
+})
