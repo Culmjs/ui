@@ -22,10 +22,13 @@ const block = (name: string, look: string, id: string): Node => {
   return inserted.root
 }
 // a page each: the three together are over a page's css (18 KB against 16,000), their scripts are not (9,347 B against 12,073)
+/** `root` with the children of its parts `<id>.<part>` replaced, as a site's owner fills a panel. */
+const holding = (root: Node, parts: Record<string, Node[]>): Node => ({ ...root, children: parts[root.id.split('.').at(-1)!] ?? root.children?.map((c) => holding(c, parts)) })
 const PAGES: Record<string, Node[]> = {
   home: [{ id: 'fm1', kind: 'form', name: 'Form', props: { formId: 'verify' }, children: [block('input-otp', 'four-digits', 'otp1'), { id: 'send', kind: 'button', name: 'Send', props: { label: 'Send', type: 'submit' } }] } as unknown as Node],
   menu: [{ id: 'fm2', kind: 'form', name: 'Form', props: { formId: 'menus' }, children: [block('context-menu', 'default', 'cm1')] } as unknown as Node],
-  panels: [block('resizable', 'default', 'rz1')],
+  // a scripted block of the kit, and a resizable, inside panels: they are core's own nodes, outside the island
+  panels: [holding(block('resizable', 'vertical', 'rz1'), { p1c: [block('context-menu', 'basic', 'cm2')], p2c: [block('resizable', 'vertical', 'rz2')] })],
 }
 
 test('a built site: check passes, the menu opens, the panels drag, the form posts the code with and without script', { timeout: 300_000 }, async () => {
@@ -108,7 +111,7 @@ test('a built site: check passes, the menu opens, the panels drag, the form post
     assert.equal(code(), '9876', 'without script it is a plain field that posts')
 
     // nothing moves when the module starts
-    const places = `JSON.stringify([...document.querySelectorAll('[data-s-handle], [data-s-handle] ~ *, [data-s-side]')].map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height] }))`
+    const places = `JSON.stringify([...document.querySelectorAll('main *:not([popover] *):not(script):not([aria-hidden])')].map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height] }))`
     for (const path of ['/panels', '/menu']) {
       await script(false)
       await go(path)
@@ -121,10 +124,17 @@ test('a built site: check passes, the menu opens, the panels drag, the form post
 
     await go('/panels')
     await until(`!!document.querySelector('[role=separator]')`)
-    const was = (await box('[data-s-min] > :nth-child(1)')).w
-    await chrome.eval(`document.querySelector('[data-s-min] > [data-s-handle]').focus()`)
-    await press(chrome, 'ArrowRight')
-    assert.ok((await box('[data-s-min] > :nth-child(1)')).w > was + 10)
+    const first = ':has(+ [data-i] > [data-s-handle])'
+    const was = (await box(first)).h
+    await chrome.eval(`document.querySelector('[data-s-handle]').focus()`)
+    await press(chrome, 'ArrowDown')
+    assert.ok((await box(first)).h > was + 5)
+    // the blocks inside the panels have their own scripts: the menu opens, the inner handle moves
+    assert.equal(await chrome.eval(`document.querySelectorAll('[role=separator]').length`), 2)
+    const inside = await box('[data-s-side]')
+    for (const type of ['mousePressed', 'mouseReleased']) await chrome.send('Input.dispatchMouseEvent', { type, x: inside.x + 10, y: inside.y + 10, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1 })
+    await until(`!!document.querySelector('[popover]:popover-open')`)
+    await press(chrome, 'Escape')
     await picture('resizable')
     await clean()
 
