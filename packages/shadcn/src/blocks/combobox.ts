@@ -69,7 +69,7 @@ export function comboboxKit(style: StyleName): BlockDef {
     return { id, kind: 'button', name, slot: {}, props: { label, icon, iconOnly: true, type: 'button', ...props }, style: { ...ghost, base: { ...ghost.base, width: px(24), height: px(24), minWidth: px(24), minHeight: px(24), padding: 0, color: c('muted-foreground'), ...extra } } } as never
   }
 
-  type Options = { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean; rows?: Row[]; groups?: Group[]; hint?: string; icon?: 'globe'; width?: number; chips?: boolean; rtl?: boolean; status?: 'popover' | 'responsive' | 'menu' }
+  type Options = { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean; rows?: Row[]; groups?: Group[]; hint?: string; icon?: 'globe'; width?: number; list?: { width: number; shift: number; rules: boolean }; chips?: boolean; rtl?: boolean; status?: 'popover' | 'responsive' | 'menu' }
   /** New York's dropdown-menu demo: a card whose ⋯ opens a menu, and the list as that menu's submenu */
   const inMenu = (list: Node): Node[] => {
     const at = anchoredPlace('bottom', 'end', 4)
@@ -129,7 +129,8 @@ export function comboboxKit(style: StyleName): BlockDef {
     const width = o.width ?? (popup ? v.width : v.typed)
     // the popup of a button is 28 px wider than it (`min-w-[calc(var(--anchor-width)+--spacing(7))]`)
     // New York's status demos: a Popover's own 288 beside the button, or 200 under it
-    const listWidth = o.status === 'popover' ? 288 : o.status ? 200 : preset ? width + 28 : width
+    // shadcn's input-group preview: `w-60` and `alignOffset={-28}` from the input, so 3 px left of the control, and no rule between its groups
+    const listWidth = o.list?.width ?? (o.status === 'popover' ? 288 : o.status ? 200 : preset ? width + 28 : width)
     const outline = styleOf('outline')
     const button: Node = {
       id: 'trigger',
@@ -182,7 +183,7 @@ export function comboboxKit(style: StyleName): BlockDef {
         name: 'Item',
         slot: {},
         style: {
-          base: { align: 'center', gap: 8, padding: [v.item.py, 8, v.item.py, v.item.pl], radius: v.item.radius, cursor: 'default', ...(v.item.minH ? { minHeight: px(v.item.minH) } : {}) },
+          base: { align: 'center', gap: 8, padding: [v.item.py + (more ? 1 : 0), 8, v.item.py + (more ? 1 : 0), v.item.pl], radius: v.item.radius, cursor: 'default', ...(v.item.minH ? { minHeight: px(v.item.minH) } : {}) },
           phone: { direction: 'row' },
           when: [{ state: 'cbx', is: 'on', decl: { bg: c('accent'), color: c('accent-foreground') } }],
         } as never,
@@ -195,7 +196,7 @@ export function comboboxKit(style: StyleName): BlockDef {
     const rows: Node[] = o.groups
       ? o.groups.flatMap((g, i): Node[] => [
           { id: `group${i + 1}`, kind: 'column', name: g.heading, slot: {}, style: { base: { gap: 0 } }, children: [text(`group${i + 1}l`, 'Heading', g.heading, { size: 12, lineHeight: 16 / 12, padding: [6, 8, 6, 8], color: c('muted-foreground') }), ...g.rows.map(item)] } as never,
-          ...(i < o.groups!.length - 1 ? [{ id: `sep${i + 1}`, kind: 'box', name: 'Rule', slot: {}, style: { base: { height: px(1), minHeight: px(1), margin: [4, -4, 4, -4], bg: c('border') } } } as never] : []),
+          ...(i < o.groups!.length - 1 && o.list?.rules !== false ? [{ id: `sep${i + 1}`, kind: 'box', name: 'Rule', slot: {}, style: { base: { height: px(1), minHeight: px(1), margin: [4, -4, 4, -4], bg: c('border') } } } as never] : []),
         ])
       : data.map(item)
     const options: Node = {
@@ -213,9 +214,9 @@ export function comboboxKit(style: StyleName): BlockDef {
       slot: {},
       props: { layer: 'popover-auto' },
       style: {
-        base: { ...at.base, width: px(listWidth), padding: 0, gap: 0, radius: v.popup.radius, bg: c('popover'), color: c('popover-foreground'), overflow: 'clip', shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: ring.light }, { style: `shadcn-shadow-${v.popup.shadow}` }], transition: { what: 'all', ms: 100, ease: 'ease', opening: true } },
+        base: { ...at.base, ...(o.list ? { move: { ...(at.base as { move: object }).move, x: px(o.list.shift) } } : {}), width: px(listWidth), padding: 0, gap: 0, radius: v.popup.radius, bg: c('popover'), color: c('popover-foreground'), overflow: 'clip', shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: ring.light }, { style: `shadcn-shadow-${v.popup.shadow}` }], transition: { what: 'all', ms: 100, ease: 'ease', opening: true } },
         ...(ring.dark ? { dark: { shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: ring.dark }, { style: `shadcn-shadow-${v.popup.shadow}` }] } } : {}),
-        open: at.open,
+        open: { ...at.open, ...(o.list ? { move: { x: px(o.list.shift), y: px(0) } } : {}) },
       } as never,
       children: popup ? [search, options] : [options],
     }
@@ -257,7 +258,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       look('popover', 'Popover', tree(true, { status: 'popover', rows: STATUSES })),
       look('responsive', 'Responsive', tree(true, { status: 'responsive', rows: STATUSES })),
       look('dropdown-menu', 'Dropdown menu', tree(true, { status: 'menu', rows: LABELS, width: 200 })),
-      look('input-group', 'Input group', tree(false, { groups: TIMEZONES, hint: 'Select a timezone', icon: 'globe', width: 236 })),
+      look('input-group', 'Input group', tree(false, { groups: TIMEZONES, hint: 'Select a timezone', icon: 'globe', width: 236, list: { width: 240, shift: -3, rules: false } })),
       look('clear', 'Clear', tree(false, { clear: true })),
       look('auto-highlight', 'Auto highlight', tree(false, { auto: true })),
       look('disabled', 'Disabled', tree(false, { disabled: true })),

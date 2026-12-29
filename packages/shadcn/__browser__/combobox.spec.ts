@@ -428,3 +428,56 @@ test('shadcn.combobox and command on a right-to-left site: chevron, chips, clear
     await removeSite(site)
   }
 })
+
+// base-nova's open lists, measured on ui.shadcn.com 2026-12-29: width, height, the first row's place and height, the step, the heading and the rule.
+// Each control also stands at its block's left edge on a site that centres max widths.
+test('shadcn-nova.combobox: every open list measures as live’s', { timeout: 240_000 }, async () => {
+  const control = { r: '10px', head: null, rule: null, step: 28, dy: 6, dx: 0 }
+  const want: Record<string, object> = {
+    default: { ...control, w: 216, h: 148, row1: [4, 4, 208, 28] },
+    popup: { ...control, w: 284, h: 288, row1: [4, 40, 276, 28] },
+    groups: { ...control, w: 216, h: 252, row1: [4, 32, 208, 28], head: 28, rule: [0, 204, 216, 1] },
+    'custom-items': { ...control, w: 216, h: 252, row1: [4, 4, 208, 47.3], step: 47.3 },
+    multiple: { ...control, w: 320, h: 148, row1: [4, 4, 312, 28] },
+    // `w-60`, 3 px left of the control, no rule between its groups
+    'input-group': { ...control, dx: -3, w: 240, h: 252, row1: [4, 32, 232, 28], head: 28 },
+    responsive: { ...control, w: 200, h: 184, row1: [4, 40, 192, 28] },
+  }
+  const looks = Object.keys(want)
+  const site = await blocksSite(looks.map((look, i) => ({ block: 'shadcn.combobox', id: `x${i + 1}`, look })))
+  const file = join(site, 'site.json')
+  const meta = JSON.parse((await readFile(file, 'utf8')).replace(/^\s*\/\/.*$/gm, ''))
+  await writeFile(file, JSON.stringify({ ...meta, centreMaxWidth: true }))
+  await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn/nova'], out: 'dist', limits: { css: false, appScripts: 30000 } }))
+  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  const server = await serveSite(join(site, 'dist'))
+  // tall enough that no list turns upwards
+  const page = await openPage('about:blank', 1280, 2400)
+  try {
+    const until = (expression: string) => retryUntil(async () => assert.ok(await page.eval(expression), expression), Date.now() + 10_000, 50)
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+    await until(`!!document.querySelector('[id$="x1.box"] input')`)
+    for (const [i, look] of looks.entries()) {
+      const id = `x${i + 1}`
+      await page.eval(`(() => { const t = document.querySelector('[id$="${id}.trigger"]'); (t.getClientRects().length ? t : document.querySelector('[id$="${id}.box"] input')).click() })()`)
+      await until(`document.querySelector('[id$="${id}.list"]').matches(':popover-open') && document.querySelector('[id$="${id}.list"]').getAnimations().length === 0`)
+      const got = await page.eval(`(() => {
+        const q = (s) => document.querySelector('[id$="${id}.' + s + '"]')
+        const R = (e) => e.getBoundingClientRect()
+        const n = (x) => Math.round(x * 10) / 10
+        const list = q('list'), l = R(list), b = R(q('box')), root = R(q('combo') ? q('combo').parentElement : q('box').parentElement)
+        const rows = [...list.querySelectorAll('[id]')].filter((e) => /\\.item\\d+$/.test(e.id) && e.getClientRects().length)
+        const rel = (e) => [n(R(e).left - l.left), n(R(e).top - l.top), n(R(e).width), n(R(e).height)]
+        const head = q('group1l'), rule = q('sep1')
+        return { centred: n(b.left - root.left), dx: n(l.left - b.left), dy: n(l.top - b.bottom), w: n(l.width), h: n(l.height), r: getComputedStyle(list).borderRadius, row1: rel(rows[0]), step: n(R(rows[1]).top - R(rows[0]).top), head: head && n(R(head).height), rule: rule && rel(rule) }
+      })()`)
+      assert.deepEqual(got, { centred: 0, ...want[look] }, look)
+      await press(page, 'Escape')
+      await until(`!document.querySelector('[id$="${id}.list"]').matches(':popover-open')`)
+    }
+  } finally {
+    await page.close()
+    await server.close()
+    await removeSite(site)
+  }
+})
