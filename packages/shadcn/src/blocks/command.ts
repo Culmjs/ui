@@ -1,6 +1,5 @@
 import type { BlockDef, Color, Node, Setting } from '@culmjs/core'
 import { alpha, c, ringOf } from '../palette.ts'
-import { inputGroupValues } from '../styles/input-group.ts'
 import { commandValues } from '../styles/command.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
@@ -48,11 +47,8 @@ export function commandKit(style: StyleName): BlockDef {
       v.input === 'row'
         ? { align: 'center', gap: 8, padding: [0, 12, 0, 12], borderBottom: { width: 1, color: c('border') } }
         : { align: 'center', gap: 6, padding: [0, 8, 0, 8], radius: v.inputRadius, bg: c(v.inputBg), border: { width: 1, color: v.inputBorder ? c(v.inputBg) : '#00000000' } }
-    // nova's and rhea's input is an InputGroup: its ring and ring border show while the input has focus
-    const group = v.input === 'group' ? inputGroupValues[style].focus : undefined
-    const focus = group ? { focusWithin: { borderColor: c('ring'), shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: group.ring }] } } : {}
-    const eased = group ? { ...base, transition: { what: group.transition.what, ms: group.transition.ms, ease: 'smooth' } } : base
-    const row: Node = { id: 'search', kind: 'row', name: 'Search', slot: {}, style: { base: eased, phone: { direction: 'row' }, ...focus } as never, children: [glass, field] }
+    // no ring on focus: shadcn's rule asks for `data-slot=input-group-control`, and cmdk's input is `command-input`
+    const row: Node = { id: 'search', kind: 'row', name: 'Search', slot: {}, style: { base, phone: { direction: 'row' } } as never, children: [glass, field] }
     // the box round it is there in every style, so a setting's node is the same node
     return { id: 'wrap', kind: 'box', name: 'Search', slot: {}, style: { base: { padding: v.input === 'row' ? 0 : [4, 4, 0, 4] } }, children: [row] }
   }
@@ -85,7 +81,7 @@ export function commandKit(style: StyleName): BlockDef {
   const command = (groups: Group[], inDialog: boolean): Node[] => {
     const list: Node[] = [text('empty', 'Empty', 'No results found.', { hidden: true, size: 14, lineHeight: 20 / 14, textAlign: 'center', padding: [24, 0, 24, 0] })]
     groups.forEach((g, n) => {
-      if (n) list.push({ id: `sep${n}`, kind: 'box', name: 'Separator', slot: {}, style: { base: { height: px(1), bg: v.sep.my ? alpha('border', 0.5) : c('border'), ...(v.sep.my ? { margin: [v.sep.my, 0, v.sep.my, 0] } : {}) } } as never, children: [] })
+      if (n) list.push({ id: `sep${n}`, kind: 'box', name: 'Separator', slot: {}, style: { base: { height: px(1), minHeight: px(1), bg: v.sep.my ? alpha('border', 0.5) : c('border'), ...(v.sep.my ? { margin: [v.sep.my, 0, v.sep.my, 0] } : {}) } } as never, children: [] })
       list.push({
         id: `g${n + 1}`,
         kind: 'column',
@@ -146,7 +142,7 @@ export function commandKit(style: StyleName): BlockDef {
     guide:
       'A list of commands to search: type to filter, arrows, Home, End and Enter. Looks: default (inline), basic, shortcuts, groups, scrollable (a button opens a dialog), dialog (also ⌘J or Ctrl+J). An item row takes a link; to set a state, make its label a button with on. Site only; uses the kit’s script, without it the list is whole. Settings: placeholder, empty.',
     looks: [
-      look('default', 'Default', inline(style === 'new-york' ? [{ heading: 'Suggestions', items: [SUGGESTIONS[0], SUGGESTIONS[1], { ...SUGGESTIONS[2], disabled: true }] }, DEMO[1]] : DEMO)),
+      look('default', 'Default', inline([{ heading: 'Suggestions', items: [SUGGESTIONS[0], SUGGESTIONS[1], { ...SUGGESTIONS[2], disabled: true }] }, DEMO[1]])),
       look('basic', 'Basic', inDialog(open, [{ heading: 'Suggestions', items: SUGGESTIONS.map(({ text: t }) => ({ text: t })) }])),
       look('shortcuts', 'Shortcuts', inDialog(open, [DEMO[1]])),
       look('groups', 'Groups', inDialog(open, DEMO)),

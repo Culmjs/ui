@@ -1042,10 +1042,9 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.card | action | allowed | 92 x 36 px |
 | tap-target | shadcn.card | cardaction | allowed | 82 x 36 px |
 | tap-target | shadcn.collapsible | toggle | allowed | 32 x 32 px |
+| contrast | shadcn.combobox | ph | allowed | the disabled look's words at half opacity, in the foreground colour (shadcn's muted ones are under the 3:1 floor) |
 | tap-target | shadcn.combobox | clear | allowed | 24 x 24 px (the clear button inside the control, shadcn's `size-6`) |
-| overlap | shadcn.combobox | trigger | allowed | the clear button lies on the control, as shadcn's |
-| overlap | shadcn.combobox | clear | allowed | the same pair |
-| tap-target | shadcn.combobox | trigger | allowed | 200 x 36 px (the closed control, New York's) |
+| tap-target | shadcn.combobox | trigger | allowed | 24 x 24 px (the chevron inside the control, shadcn's `size-6`); 200 x 36 px (the popup look's button) |
 | tap-target | shadcn.command | trigger | allowed | 93 x 36 px (Open Menu, the outline button) |
 | tap-target | shadcn.dialog | close | gap tap-floor, not read | 16 x 16 px (`[&_svg]:size-4`, no padding); closed |
 | tap-target | shadcn.dialog | trigger | allowed | 115 x 36 px |
@@ -2483,7 +2482,9 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **combobox-trigger-icon.** The chevron is core's button icon: 1 em (14 px) of the text colour, where shadcn's is 16 px, muted (Nova, Rhea) or at half opacity (New York). Pinned in `exact-combobox*.spec.ts`.
 - **combobox-previews.** Not drawn: multiple with chips, groups, input group, custom items, RTL, and New York's dropdown-menu, popover and responsive demos.
 - **combobox-open-ungated.** Only the popup look's closed button is measured against shadcn's page; the typed-in control, the open list and its rows are held in behaviour (`__browser__/combobox.spec.ts`) and looked at as pictures.
-- **command-filter-order.** cmdk scores each item and moves the best match to the top; the kit's `shadcn-command` hides what does not match (the query's letters in order) and keeps the written order. No core change: kit work (a score and a move of nodes the block owns).
+- **command-filter-order.** cmdk scores each item and moves the best match to the top; the kit's `shadcn-command` hides what does not match (the query's letters in order), keeps the written order, and marks the first row that holds the words as typed, else the first that matches: Enter can run another item than cmdk's best. No core change: kit work (a score and a move of nodes the block owns).
+- **command-dialog-field-moves.** (Nova, Rhea) the dialog is centred, so in a long list the search field moves down as typing shortens it; shadcn's top is fixed. No setting of core's modal dialog places its top.
+- **combobox-popup-demo.** Nova's and Rhea's live popup demo starts with a first entry ("Select country") chosen and is 28 px wider than its button; the look starts empty at the button's width.
 - **command-no-script-input.** Without script the search row is drawn and cannot be typed in: the block's tree is the picture, and core's `field` must sit in a form (Enter would post it). The list is whole and its links work.
 - **command-dialog-place.** (Nova and Rhea) shadcn's CommandDialog sits with its top a third down (`top-1/3 translate-y-0`); the kit's is centred as core's modal dialog is.
 - **command-open-ungated.** The pixel gate shoots a page string, where no module loads: only the inline command at rest is measured (its selected item drawn by its own declarations). The dialog, hover and typing are held by `__browser__/command.spec.ts` in behaviour and were looked at as pictures, not measured against shadcn.

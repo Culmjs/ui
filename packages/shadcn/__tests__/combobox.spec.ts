@@ -4,6 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { compilePage, createRegistry, emptySite, insertBlock, type Node } from '@culmjs/core'
 import ui from '../src/index.ts'
+import { contains } from '../src/islands/lib/match.ts'
 
 const registry = createRegistry()
 registry.use(ui)
@@ -33,4 +34,9 @@ test('core still refuses the straight shape, which is why the block has its two 
   const island = block('combobox', 'form', 'x2').children![0]
   const p = inForm(island)
   assert.equal(p.ok, false, 'an island may sit in a form now: drop the outer column')
+})
+
+test('a query ignores accents, punctuation and spaces, as Base UI does', () => {
+  for (const [text, query] of [['Nuxt.js', 'nuxt js'], ['Next.js', 'ňext'], ['Zürich', 'zur'], ['São Paulo', 'saopaulo'], ['İstanbul', 'istanbul']]) assert.ok(contains(text, query), `${query} finds ${text}`)
+  assert.equal(contains('Remix', 'astro'), false)
 })

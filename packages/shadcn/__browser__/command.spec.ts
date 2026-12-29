@@ -25,8 +25,8 @@ async function commandSite() {
   const site = await blocksSite([])
   const file = join(site, 'pages/home.json')
   const page = JSON.parse(await readFile(file, 'utf8'))
-  const write = async (inline: Node) => {
-    page.root.children[0].children = [inline, block('dialog', 'x2')]
+  const write = async (inline: Node, ...more: Node[]) => {
+    page.root.children[0].children = [inline, block('dialog', 'x2'), ...more]
     await writeFile(file, JSON.stringify(page))
     execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
   }
@@ -37,7 +37,11 @@ async function commandSite() {
   find(inline, 'x1.g1i2')!.children![1] = { id: 'x1.g1i2t', kind: 'button', name: 'Label', slot: {}, props: { label: 'Search Emoji' }, on: [{ on: 'click', do: { set: 'picked', to: 'on' } }], style: { base: { width: 'fill', justify: 'start', minHeight: { n: 24, unit: 'px' } } } } as never
   inline.state!.push({ name: 'picked', values: ['off', 'on'], initial: 'off' } as never)
   find(inline, 'x1.g2h')!.style!.when = [{ state: 'picked', is: 'on', decl: { color: '#ff0000' } }] as never
-  await write(inline)
+    // a long list, with a site's own words: one holds the letters of "red" only in order, one holds the word
+    const long = block('scrollable', 'x3')
+    find(long, 'x3.g1i1t')!.props = { level: 'p', runs: [{ text: 'A very long command name' }] } as never
+    find(long, 'x3.g1i2t')!.props = { level: 'p', runs: [{ text: 'Red' }] } as never
+  await write(inline, long)
   return site
 }
 
@@ -150,6 +154,21 @@ test('shadcn.command filters, moves and runs as cmdk does; culm check is clean',
     const bare = await drawn()
     await load(true)
     assert.deepEqual(await drawn(), bare)
+
+    // a long list: the groups' lines keep their pixel, the list follows the marked row, a whole word wins over letters in order
+    await page.send('Page.navigate', { url })
+    await until(`!!document.querySelector('[id$="x3.field"] input')`)
+    await page.eval(`document.querySelector('[id$="x3.trigger"]').click()`)
+    await until(`document.querySelector('[id$="x3.panel"]').open && document.querySelector('[id$="x3.panel"]').getAnimations().length === 0`)
+    assert.deepEqual(await page.eval(`[...document.querySelectorAll('[id*="x3.sep"]')].map((e) => e.getBoundingClientRect().height)`), Array(await page.eval<number>(`document.querySelectorAll('[id*="x3.sep"]').length`)).fill(1))
+    assert.equal(await page.eval(`getComputedStyle(document.querySelector('[id$="x3.field"] input')).fontSize === getComputedStyle(document.querySelector('[id$="x3.ph"]')).fontSize`), true, 'typed words are the size of the words around them')
+    assert.equal(await page.eval(`document.querySelector('[id$="x3.list"]').getAttribute('aria-label')`), await page.eval(`document.querySelector('[id$="x3.ph"]').textContent`))
+    assert.equal(await page.eval(`document.querySelector('[id$="x1.g1i3"]').getAttribute('aria-disabled')`), 'true')
+    await page.eval(`document.querySelector('[id$="x3.field"] input').focus()`)
+    await press(page, 'End')
+    await until(`(() => { const i = document.querySelector('[id$="x3.field"] input'), a = document.getElementById(i.getAttribute('aria-activedescendant')).getBoundingClientRect(), l = document.querySelector('[id$="x3.list"]').getBoundingClientRect(); return a.top >= l.top - 1 && a.bottom <= l.bottom + 1 })()`)
+    await type(page, 'red')
+    assert.equal((await read(page, 'x3')).active, 'Red')
 
     // without script: the list whole, the link a link, the dialog opened by its button
     await page.send('Emulation.setScriptExecutionDisabled', { value: true })

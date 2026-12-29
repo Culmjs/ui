@@ -29,7 +29,7 @@ const read = (page: Page, id: string) =>
     return {
       open: list.matches(':popover-open'),
       shown: [...list.querySelectorAll('[role=option]')].filter(drawn).map((e) => e.textContent),
-      text: q('.field') ? q('.trigger').textContent.trim() : input.value,
+      text: list.contains(q('.field')) ? q('.trigger').textContent.trim() : input.value,
       empty: drawn(q('.empty')),
     }
   })()`)
@@ -38,7 +38,7 @@ test('shadcn.combobox filters and chooses; without script the list opens', { tim
   const site = await blocksSite([])
   const file = join(site, 'pages/home.json')
   const doc = JSON.parse(await readFile(file, 'utf8'))
-  doc.root.children[0].children = [{ id: 'pair', kind: 'row', name: 'Pair', slot: {}, style: { base: { gap: 16 }, phone: { direction: 'column' } }, children: [block('combobox', 'default', 'x1'), block('combobox', 'popup', 'x2'), block('combobox', 'disabled', 'x3')] }]
+  doc.root.children[0].children = [{ id: 'pair', kind: 'row', name: 'Pair', slot: {}, style: { base: { gap: 16 }, phone: { direction: 'column' } }, children: [block('combobox', 'default', 'x1'), block('combobox', 'popup', 'x2'), block('combobox', 'disabled', 'x3'), block('combobox', 'clear', 'x4'), block('combobox', 'auto-highlight', 'x5'), block('combobox', 'invalid', 'x6')] }]
   await writeFile(file, JSON.stringify(doc))
   execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
   execFileSync('node', [CULM, 'check'], { cwd: site, stdio: 'pipe' })
@@ -47,10 +47,12 @@ test('shadcn.combobox filters and chooses; without script the list opens', { tim
   const page = await openPage('about:blank', 1280, 900)
   try {
     await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)),true);addEventListener('securitypolicyviolation',e=>__bad.push('csp '+e.violatedDirective))` })
+    const load = () => page.send('Page.navigate', { url }).then(() => until(`!!document.querySelector('[id$="x1.box"] input')`))
     await page.send('Page.navigate', { url })
     const until = (expression: string) => retryUntil(async () => assert.ok(await page.eval(expression), expression), Date.now() + 10_000, 50)
     await until(`!!document.querySelector('[id$="x1.box"] input') && !!document.querySelector('[id$="x2.field"] input')`)
     const all = ['Next.js', 'SvelteKit', 'Nuxt.js', 'Remix', 'Astro']
+    const at = (s: string) => page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('[id$="${s}"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
 
     // the input look
     await page.eval(`document.querySelector('[id$="x1.box"] input').focus()`)
@@ -69,12 +71,63 @@ test('shadcn.combobox filters and chooses; without script the list opens', { tim
     const chosen = await read(page, 'x1')
     assert.deepEqual([chosen.open, chosen.text], [false, 'Astro'])
 
-    assert.ok(await page.eval(`(() => { const b = document.querySelector('[id$="x1.trigger"]'); return b.querySelector('svg').getBoundingClientRect().left > b.getBoundingClientRect().left + b.offsetWidth / 2 })()`), 'the chevron is at the end of the typed control')
+    assert.ok(await page.eval(`(() => { const b = document.querySelector('[id$="x1.box"]').getBoundingClientRect(); return document.querySelector('[id$="x1.trigger"]').getBoundingClientRect().left > b.left + b.width / 2 })()`), 'the chevron is at the end of the typed control')
 
     assert.deepEqual(await page.eval(`[document.querySelector('[id$="x3.box"] input').disabled, document.querySelector('[id$="x3.trigger"]').disabled]`), [true, true])
 
+    // a press on the chevron puts the focus in the input, and typing goes on from there
+    await page.eval(`(document.activeElement.blur(), true)`)
+    await load()
+    const c = await at('x1.trigger')
+    await page.click(c.x, c.y)
+    await until(`document.activeElement === document.querySelector('[id$="x1.box"] input') && document.querySelector('[id$="x1.list"]').matches(':popover-open')`)
+    await page.send('Input.insertText', { text: 're' })
+    await press(page, 'ArrowDown')
+    assert.equal(await page.eval(`document.getElementById(document.querySelector('[id$="x1.box"] input').getAttribute('aria-activedescendant')).textContent`), 'Remix')
+    await press(page, 'Enter')
+    // the chosen row is the selected one, and ticked; emptying the field drops the choice
+    await press(page, 'ArrowDown')
+    await until(`document.querySelector('[id$="x1.list"]').matches(':popover-open')`)
+    await press(page, 'ArrowDown')
+    assert.deepEqual(await page.eval(`[...document.querySelectorAll('[id$="x1.options"] [role=option]')].filter((e) => e.getAttribute('aria-selected') === 'true').map((e) => e.textContent + ' ' + getComputedStyle(e.lastElementChild).opacity)`), ['Remix 1'])
+    await page.eval(`(() => { const i = document.querySelector('[id$="x1.box"] input'); i.value = ''; i.dispatchEvent(new Event('input')) })()`)
+    assert.equal(await page.eval(`document.querySelectorAll('[id$="x1.options"] [aria-selected=true]').length`), 0)
+    await press(page, 'Escape')
+
+    // the focus is seen: the group's ring
+    const ring = () => page.eval<string>(`getComputedStyle(document.querySelector('[id$="x1.box"]')).boxShadow`)
+    await page.eval(`(document.activeElement.blur(), true)`)
+    await page.hover(1270, 890)
+    await new Promise((r) => setTimeout(r, 400))
+    const rest = await ring()
+    await page.eval(`document.querySelector('[id$="x1.box"] input').focus()`)
+    await new Promise((r) => setTimeout(r, 400))
+    assert.notEqual(await ring(), rest, 'the focused control has a ring')
+    // right to left: the words start at the right, the chevron stands at the left
+    await page.eval(`document.documentElement.dir = 'rtl'`)
+    assert.deepEqual(await page.eval(`(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const i = r('[id$="x1.box"] input'), t = r('[id$="x1.trigger"]'), b = r('[id$="x1.box"]'); return [t.right <= i.left + 1, i.right <= b.right + 1, i.right > b.right - 4] })()`), [true, true, true])
+    await page.eval(`document.documentElement.dir = 'ltr'`)
+
+    // clear starts chosen, with the X in the chevron's place; the X empties it and the chevron comes back
+    const shownOf = `['clear', 'trigger'].map((n) => document.querySelector('[id$="x4.' + n + '"]').getClientRects().length)`
+    assert.deepEqual(await page.eval(`[document.querySelector('[id$="x4.box"] input').value, ${shownOf}]`), ['Next.js', [1, 0]])
+    const x = await at('x4.clear')
+    await page.click(x.x, x.y)
+    assert.deepEqual(await page.eval(`[document.querySelector('[id$="x4.box"] input').value, ${shownOf}]`), ['', [0, 1]])
+    // auto-highlight marks the first match of what is typed
+    await page.eval(`document.querySelector('[id$="x5.box"] input').focus()`)
+    await page.send('Input.insertText', { text: 'nu' })
+    await until(`!!document.querySelector('[id$="x5.options"] [data-s-cbx=on]')`)
+    await press(page, 'Escape')
+    // invalid is red in both schemes, and said
+    for (const scheme of ['light', 'dark']) {
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
+      await new Promise((r) => setTimeout(r, 400))
+      assert.deepEqual(await page.eval(`(() => { const c = (n) => getComputedStyle(document.querySelector('[id$="' + n + '.box"]')).borderTopColor; return [c('x6') !== c('x1'), document.querySelector('[id$="x6.box"] input').getAttribute('aria-invalid')] })()`), [true, 'true'], scheme)
+    }
+    await page.send('Emulation.setEmulatedMedia', { features: [] })
+
     // the popup look: a press opens it, the search has the focus, a press on a row chooses
-    const at = (s: string) => page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('[id$="${s}"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
     const t = await at('x2.trigger')
     await page.click(t.x, t.y)
     await until(`document.activeElement === document.querySelector('[id$="x2.field"] input')`)
@@ -82,6 +135,14 @@ test('shadcn.combobox filters and chooses; without script the list opens', { tim
     await page.click(row.x, row.y)
     const picked = await read(page, 'x2')
     assert.deepEqual([picked.open, picked.text], [false, 'Remix'])
+    // its button says what it is; ArrowDown opens it; New York's is a Command: a row is marked at open, letters in order match
+    assert.deepEqual(await page.eval(`(() => { const b = document.querySelector('[id$="x2.trigger"]'); return [b.getAttribute('role'), b.getAttribute('aria-label'), document.activeElement === b] })()`), ['combobox', 'Select framework...', true])
+    await press(page, 'ArrowDown')
+    await until(`document.querySelector('[id$="x2.list"]').matches(':popover-open') && !!document.querySelector('[id$="x2.options"] [data-s-cbx=on]')`)
+    await page.send('Input.insertText', { text: 'nj' })
+    assert.deepEqual((await read(page, 'x2')).shown, ['Next.js', 'Nuxt.js'])
+    await press(page, 'Enter')
+    assert.equal((await read(page, 'x2')).text, 'Next.js')
 
     assert.deepEqual(await page.eval('window.__bad'), [])
 

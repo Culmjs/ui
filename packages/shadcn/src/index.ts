@@ -355,7 +355,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // command: the trigger of its dialog looks is shadcn's 36 px button
       ...allowParts('tap-target', 'shadcn.command', 'trigger'),
       ...allowParts('tap-target', 'shadcn.combobox', 'trigger', 'clear'),
-      ...allowParts('overlap', 'shadcn.combobox', 'trigger', 'clear'),
+      ...allowParts('contrast', 'shadcn.combobox', 'ph'),
       // popover, hover-card, tooltip and dropdown-menu (W2 n2): the demo triggers are 36 px outline buttons (shadcn's own size). Their panels are anchored popover layers, closed as inserted, so check does not read them.
       ...allowParts('tap-target', 'shadcn.popover', 'trigger'),
       ...allowParts('tap-target', 'shadcn.hover-card', 'trigger'),

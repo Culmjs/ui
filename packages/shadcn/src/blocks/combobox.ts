@@ -1,6 +1,7 @@
 import type { BlockDef, Node } from '@culmjs/core'
-import { c, ringOf } from '../palette.ts'
+import { c, DESTRUCTIVE_TINT, ringOf, TRANSPARENT } from '../palette.ts'
 import { comboboxValues } from '../styles/combobox.ts'
+import { inputGroupValues } from '../styles/input-group.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
 import { LUCIDE_SVG, toPath } from './lucide.ts'
@@ -23,45 +24,65 @@ export function comboboxKit(style: StyleName): BlockDef {
   const text = (id: string, name: string, words: string, base: Decl, extra: Decl = {}): Node =>
     ({ id, kind: 'text', name, slot: {}, props: { level: 'p', runs: [{ text: words }], ...extra }, style: { base: { margin: 0, size: 14, lineHeight: 20 / 14, ...base } } }) as never
 
+  // the typed control is shadcn's InputGroup: its box, its ring while anything in it has focus, its invalid and disabled looks
+  const g = inputGroupValues[style]
+  const ringed = (color: unknown) => [{ x: 0, y: 0, blur: 0, spread: 3, color }, ...(g.xs ? [{ style: 'shadcn-shadow-xs' }] : [])]
+  const group = (o: { disabled?: boolean; invalid?: boolean }): Node['style'] => {
+    const fill = (o.disabled && g.disabledFill?.light) || g.fill.light || TRANSPARENT
+    const dark = (o.disabled && g.disabledFill?.dark) || g.fill.dark
+    return {
+      base: {
+        align: 'center', gap: 4, width: 'fill', maxWidth: px(v.width), minHeight: px(v.h), radius: v.radius, bg: fill,
+        border: { width: 1, color: o.invalid ? c('destructive') : g.border },
+        ...(g.xs ? { shadow: [{ style: 'shadcn-shadow-xs' }] } : {}),
+        ...(o.invalid && g.invalidRing ? { shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: DESTRUCTIVE_TINT[20].light }] } : {}),
+        ...(o.disabled ? { opacity: 0.5 } : {}),
+        transition: { what: g.focus.transition.what, ms: g.focus.transition.ms, ease: 'smooth' },
+      },
+      ...(dark || (o.invalid && g.invalidRing) ? { dark: { ...(dark ? { bg: dark } : {}), ...(o.invalid && g.invalidRing ? { shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: DESTRUCTIVE_TINT[40].dark }] } : {}) } } : {}),
+      focusWithin: o.invalid ? { borderColor: c('destructive'), shadow: ringed(DESTRUCTIVE_TINT[20].light) } : { borderColor: c('ring'), shadow: ringed(g.focus.ring) },
+      phone: { direction: 'row' },
+    } as never
+  }
+  const small = (id: string, name: string, label: string, icon: string, extra: Decl = {}, props: Decl = {}): Node => {
+    const ghost = styleOf('ghost')
+    return { id, kind: 'button', name, slot: {}, props: { label, icon, iconOnly: true, type: 'button', ...props }, style: { ...ghost, base: { ...ghost.base, width: px(24), height: px(24), minWidth: px(24), minHeight: px(24), padding: 0, color: c('muted-foreground'), ...extra } } } as never
+  }
+
   /** `popup`: a button, and the search in the list; else the control is typed in itself */
   const tree = (popup: boolean, o: { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean } = {}): Node => {
-    const base = styleOf('outline')
-    const border = o.invalid ? c('destructive') : v.border ? c(v.border) : '#00000000'
-    const trigger: Node = {
+    const outline = styleOf('outline')
+    const button: Node = {
       id: 'trigger',
       kind: 'button',
       name: 'Trigger',
       slot: {},
-      props: { label: popup ? 'Select framework...' : 'Select a framework', command: 'toggle-popover', opens: 'list', icon: style === 'new-york' ? 'chevrons-up-down' : 'chevron-down', iconAfter: true, type: 'button', ...(o.disabled ? { disabled: true } : {}) },
-      style: {
-        ...base,
-        base: {
-          ...base.base,
-          width: 'fill',
-          justify: 'between',
-          weight: style === 'new-york' ? 500 : 400,
-          minHeight: px(v.h),
-          ...(popup ? {} : { radius: v.radius, bg: c(v.bg), color: c('muted-foreground'), padding: [0, 8, 0, 10] }),
-          ...(popup && !o.invalid ? {} : { border: { width: 1, color: border } }),
-          ...(o.disabled ? { opacity: 0.5 } : {}),
-        },
-      } as never,
+      props: { label: 'Select framework...', command: 'toggle-popover', opens: 'list', icon: style === 'new-york' ? 'chevrons-up-down' : 'chevron-down', iconAfter: true, type: 'button' },
+      style: { ...outline, base: { ...outline.base, width: 'fill', justify: 'between', weight: style === 'new-york' ? 500 : 400, minHeight: px(v.h) } } as never,
     }
-    // drawn by the module once something is chosen
-    const clear: Node = { id: 'clear', kind: 'button', name: 'Clear', slot: {}, props: { label: 'Clear', icon: 'close', iconOnly: true, type: 'button' }, style: { ...styleOf('ghost'), base: { ...styleOf('ghost').base, position: 'absolute', inset: { right: px(28), top: px((v.h - 24) / 2) }, width: px(24), height: px(24), minHeight: px(24), padding: 0, opacity: 0 } } } as never
-    const box: Node = { id: 'box', kind: 'box', name: 'Control', slot: {}, style: { base: { position: 'relative', width: 'fill', maxWidth: px(v.width) } }, children: [trigger, ...(o.clear ? [clear] : [])] }
-
-    const search: Node = {
-      id: 'search',
+    // the chosen words stand in the tree, so the control looks the same before the module runs (the `clear` look starts chosen)
+    const words = o.clear ? FRAMEWORKS[0] : 'Select a framework'
+    const typed: Node = {
+      id: 'box',
       kind: 'row',
-      name: 'Search',
+      name: 'Control',
       slot: {},
-      style: { base: { align: 'center', gap: 8, padding: [0, 12, 0, 12], borderBottom: { width: 1, color: c('border') } }, phone: { direction: 'row' } } as never,
+      style: group(o),
       children: [
-        { id: 'glass', kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG.search), view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16) } } } as never,
-        { id: 'field', kind: 'box', name: 'Search field', slot: {}, style: { base: { position: 'relative', width: 'fill', height: px(35) } }, children: [text('ph', 'Placeholder', 'Search framework...', { lineHeight: 35 / 14, color: c('muted-foreground'), nowrap: true })] },
+        { id: 'field', kind: 'box', name: 'Field', slot: {}, style: { base: { position: 'relative', width: 'fill', padding: [0, 0, 0, 10] } }, children: [text('ph', 'Placeholder', words, { color: c(o.clear || o.disabled ? 'foreground' : 'muted-foreground'), nowrap: true })] },
+        ...(o.clear ? [small('clear', 'Clear', 'Clear', 'close', { margin: [0, 4, 0, 0] })] : []),
+        // the clear look shows the X in the chevron's place while something is chosen
+        small('trigger', 'Trigger', 'Select a framework', 'chevron-down', { margin: [0, 4, 0, 0], ...(o.clear ? { hidden: true } : {}) }, { command: 'toggle-popover', opens: 'list', ...(o.disabled ? { disabled: true } : {}) }),
       ],
     }
+    const box: Node = popup ? { id: 'box', kind: 'box', name: 'Control', slot: {}, style: { base: { width: 'fill', maxWidth: px(v.width) } }, children: [button] } : typed
+
+    const boxed = style !== 'new-york'
+    const inner: Node = { id: 'field', kind: 'box', name: 'Search field', slot: {}, style: { base: { position: 'relative', width: 'fill', height: px(boxed ? v.h - 2 : 35), ...(boxed ? { padding: [0, 0, 0, 10] } : {}) } }, children: [text('ph', 'Placeholder', boxed ? 'Search' : 'Search framework...', { lineHeight: (boxed ? v.h - 2 : 35) / 14, color: c('muted-foreground'), nowrap: true })] }
+    // the same nodes in every style: the boxed field of Nova and Rhea has its magnifier hidden
+    const glass = { id: 'glass', kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG.search), view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), ...(boxed ? { hidden: true } : {}) } } } as never
+    const sbox: Node = { id: 'sbox', kind: 'row', name: 'Search', slot: {}, style: boxed ? group({}) : ({ base: { align: 'center', gap: 8, padding: [0, 12, 0, 12], borderBottom: { width: 1, color: c('border') } }, phone: { direction: 'row' } } as never), children: [glass, inner] }
+    const search: Node = { id: 'search', kind: 'box', name: 'Search', slot: {}, style: { base: { padding: boxed ? [4, 4, 0, 4] : 0 } }, children: [sbox] }
     const item = (label: string, n: number): Node => ({
       id: `item${n + 1}`,
       kind: 'row',
@@ -98,7 +119,8 @@ export function comboboxKit(style: StyleName): BlockDef {
       } as never,
       children: popup ? [search, options] : [options],
     }
-    const settings = o.auto ? { auto: true } : undefined
+    // New York's popup is a Command: the first match is marked, and letters in order match
+    const settings = { ...(o.auto ? { auto: true } : {}), ...(o.invalid ? { invalid: true } : {}), ...(popup && !boxed ? { command: true } : {}) }
     const parts = [box, list]
     if (o.form) {
       const field = structuredClone(nativeSelectKit(style).looks[0].tree) as Node
@@ -108,11 +130,9 @@ export function comboboxKit(style: StyleName): BlockDef {
       field.style!.base = { ...field.style!.base, maxWidth: px(v.width) } as never
       // the module lays the control over the select, inside its label: the label's colour and weight stop here
       box.style!.base = { ...box.style!.base, hidden: true, color: c('foreground'), weight: 400 } as never
-      // and the control shows the select's chevron, so it looks the same before and after
-      trigger.props!.icon = 'chevron-down'
       parts.unshift({ id: 'native', kind: 'column', name: 'Field', slot: {}, children: [field] })
     }
-    const island = { id: 'combo', kind: 'island', name: 'Script', slot: {}, props: { island: 'shadcn-combobox', ...(settings ? { settings } : {}) }, style: { base: { width: 'fill' } }, children: parts }
+    const island = { id: 'combo', kind: 'island', name: 'Script', slot: {}, props: { island: 'shadcn-combobox', ...(Object.keys(settings).length ? { settings } : {}) }, style: { base: { width: 'fill' } }, children: parts }
     return { id: 'root', kind: 'column', name: 'Combobox', slot: {}, state: [{ name: 'cbx', values: ['off', 'on'], initial: 'off' }], style: { base: { width: 'fill' } }, children: [island] } as never
   }
 

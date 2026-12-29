@@ -1,7 +1,7 @@
 // shadcn.command's behaviour (cmdk's documented model) on the block's own nodes: `.field` (with its placeholder text `.ph`), `.list` of `.empty`, groups
 // (a heading, then items) and separators. The input is the one node it adds: core draws a field only inside a form, which would post without script.
 import { activeList, off } from './lib/active.ts'
-import { inOrder } from './lib/match.ts'
+import { contains, inOrder } from './lib/match.ts'
 import type { Mount } from './types.ts'
 
 const mount: Mount = (el, settings) => {
@@ -20,10 +20,11 @@ const mount: Mount = (el, settings) => {
   const attrs = { type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', role: 'combobox', 'aria-expanded': 'true', 'aria-autocomplete': 'list', 'aria-controls': list.id, 'aria-label': ph.textContent! }
   for (const [k, v] of Object.entries(attrs)) input.setAttribute(k, v)
   Object.assign(input.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', border: '0', padding: '0', margin: '0', background: 'transparent', color: 'inherit', outline: 'none' })
+  input.style.font = getComputedStyle(ph).font
   field.append(input)
 
   list.setAttribute('role', 'listbox')
-  list.setAttribute('aria-label', 'Suggestions')
+  list.setAttribute('aria-label', ph.textContent!)
   list.tabIndex = -1
   for (const g of groups) {
     g.setAttribute('role', 'group')
@@ -61,7 +62,10 @@ const mount: Mount = (el, settings) => {
     for (const s of separators) s.style.display = q ? 'none' : ''
     empty.style.display = found ? '' : 'block'
     list.scrollTop = 0
-    active.first()
+    // Enter runs the marked row: one that holds the words as typed before one that only has their letters in order
+    const whole = q && items().find((i) => !off(i) && i.style.display !== 'none' && contains(i.textContent!, q))
+    if (whole) active.set(whole)
+    else active.first()
   }
   // the tree draws the first item as active, as cmdk marks it on mount
   items()[0]?.setAttribute('data-s-cmd', 'no')
