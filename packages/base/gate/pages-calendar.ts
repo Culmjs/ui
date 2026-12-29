@@ -2,7 +2,6 @@
 // (bases/base/ui/calendar.tsx with the .cn-calendar rules of each style's css; new-york-v4/ui/calendar.tsx), in the markup react-day-picker draws. Nova's `.cn-calendar-dropdown-root` and
 // `.cn-calendar-caption-label` rules are left out: shadcn's live Nova page draws neither (read 2026-12-28).
 import type { Classes, PageStyle } from './build-style-reference.ts'
-import { svg } from './pages-n5.ts'
 
 type Of = (component: string) => Classes
 type Entry = { note: string; from: string; source: string; page: (of: Of, head: string, style: PageStyle) => string }
@@ -45,7 +44,6 @@ function calendar(of: Of, style: PageStyle, s: Shot): string {
   const ny = style === 'new-york'
   const b = of('button')
   const x = (c: string) => b.expand(c)
-  const soft = ny ? 'accent' : 'muted'
   const radius = ny ? 'rounded-md' : 'rounded-(--cell-radius)'
   const root = ny ? 'p-3 [--cell-size:--spacing(8)]' : { nova: 'p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)]', rhea: 'p-3 [--cell-radius:var(--radius-2xl)] [--cell-size:--spacing(8)]' }[style as 'nova' | 'rhea']
   const nav = b.merge(b.variant('ghost', 'default'), 'size-(--cell-size) p-0 select-none')
