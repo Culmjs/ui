@@ -64,7 +64,6 @@ test('invalid shows the error, disabled disables the button', () => {
 })
 
 for (const gap of [
-  'contrast-disabled-select: a disabled select\'s placeholder is 1.9:1, shadcn\'s own; no allow entry lowers the 3:1 floor',
   'select-field-text: with a name the select\'s words are 16 px (core\'s floor) and its placeholder is in the ink colour (core writes no `when` colour on a field)',
   'select-field-rtl: with a name the closed select follows the page\'s direction, not the Right to left setting',
   'select-field-50: core takes at most 50 options, so a select with a name holds at most 50 items',

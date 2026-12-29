@@ -53,7 +53,14 @@ const inserted = (c: Comp) => {
 }
 const needsForm = (c: Comp) => {
   const kinds = new Set<string>()
-  walk(inserted(c), (n) => kinds.add(n.kind))
+  // the settings count: a Select with a name draws a field
+  let root = inserted(c)
+  for (const [k, v] of Object.entries(c)) {
+    if (k === 'block' || k === 'id' || k === 'look') continue
+    const set = applySetting(registry, root, k, v as string)
+    if (set.ok) root = set.root
+  }
+  walk(root, (n) => kinds.add(n.kind))
   return kinds.has('field') && !kinds.has('form')
 }
 const withForm = (c: Comp, child: unknown = c) => (needsForm(c) ? { kind: 'form', id: `fm${c.id}`, name: 'Form', slot: {}, props: { formId: `f${c.id}` }, children: [child] } : child)
