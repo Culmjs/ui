@@ -20,6 +20,7 @@ import { calendarPage } from './pages-calendar.ts'
 import { CHAT_PAGES } from './chat-pages.ts'
 import { select, selectLists, selectOpen } from './pages-select.ts'
 import { scrollArea, scrollAreaRtl } from './pages-scroll.ts'
+import { scrollFade, shimmer } from './pages-utils.ts'
 import { SMALL_HOOKS, SMALL_PAGES } from './pages-small.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -2085,6 +2086,8 @@ PAGES['select-open'] = selectOpen
 PAGES['select-lists'] = selectLists
 PAGES['scroll-area'] = scrollArea
 PAGES['scroll-area-rtl'] = scrollAreaRtl
+PAGES['scroll-fade'] = scrollFade
+PAGES.shimmer = shimmer
 
 // ---------- command (cmdk in every style; the docs' inline demo and the dialog) ----------
 const COMMAND_ICONS = {
