@@ -116,7 +116,8 @@ const inputOtp: Entry = {
       const bad = o.invalid ? ' aria-invalid="true"' : ''
       const group = (n: number) => `<div data-slot="input-otp-group" class="${slot('-group')}">${Array.from({ length: n }, () => `<div data-slot="input-otp-slot"${bad} class="${slot('-slot')}">${value[at++] ?? ''}</div>`).join('')}</div>`
       const separator = `<div data-slot="input-otp-separator" role="separator" class="${ny ? '' : slot('-separator')}"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${ny ? '' : m.expand('size-4')}"><path d="M5 12h14"/></svg></div>`
-      const row = `<div class="${m.expand(ny ? 'flex items-center gap-2' : 'cn-input-otp flex items-center')}"${o.disabled ? ' style="opacity:0.5"' : ''}>${groups.map(group).join(separator)}</div>`
+      // ui.shadcn.com does not apply the gap-2 that nova's and rhea's cn-input-otp ask for: its dash touches the slots (measured 2026-12-28), and the site wins
+      const row = `<div class="${m.expand(ny ? 'flex items-center gap-2' : 'flex items-center')}"${o.disabled ? ' style="opacity:0.5"' : ''}>${groups.map(group).join(separator)}</div>`
       return `<div style="display:flex;flex-direction:column;gap:8px">${o.label ? `<span class="${m.expand('text-sm font-medium leading-snug')}">${o.label}</span>` : ''}${row}${o.description ? `<div class="${m.expand('text-center text-sm')}">${o.description}</div>` : ''}</div>`
     }
     return `${head}

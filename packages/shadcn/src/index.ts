@@ -360,6 +360,10 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.tooltip', 'trigger'),
       ...allowParts('tap-target', 'shadcn.dropdown-menu', 'trigger'),
       ...allowParts('tap-target', 'shadcn.context-menu', 'more'),
+      // input OTP: the field lies over the slots, which are unseen until the script fills them
+      ...allowParts('overlap', 'shadcn.input-otp', 'code', 'row'),
+      // the form look's buttons are shadcn's own xs (24 px) and default (32 to 36 px)
+      ...allowParts('tap-target', 'shadcn.input-otp', 'resend', 'verify'),
       // resizable's grip is wider than its 1 px handle, as shadcn's
       ...allowParts('overflow', 'shadcn.resizable', 'roothg'), // the no-script "Actions" button, 36 px like the menu triggers
       // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry

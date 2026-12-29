@@ -12,10 +12,10 @@ const inForm = (root: Node) => {
   const inner = structuredClone(root)
   Object.assign(root, { id: 'f', kind: 'form', name: 'F', props: { formId: 'f' }, style: {}, state: undefined, children: [inner] })
 }
-const mounted = (style: (typeof STYLES)[number], look: string, run: (page: Page) => Promise<void>) =>
-  withMounted(style, 'input-otp', '[data-s-ready]', 'm.closest("[data-i]")', [{ block: 'shadcn.input-otp', look, id: 'b1', edit: inForm }], { width: 600 }, run)
+const mounted = (style: (typeof STYLES)[number], look: string, run: (page: Page) => Promise<void>, set?: Record<string, string>) =>
+  withMounted(style, 'input-otp', '[data-s-ready]', 'm.closest("[data-i]")', [{ block: 'shadcn.input-otp', look, set, id: 'b1', edit: look === 'form' ? undefined : inForm }], { width: 600 }, run)
 const read = (page: Page) =>
-  page.eval<{ value: string; chars: string; at: string; caret: number }>(`(() => { const i = document.querySelector('[data-s-ready] input'); const s = [...document.querySelectorAll('[data-s-at]')]; return { value: i.value, chars: s.map((x) => x.textContent.trim() || '.').join(''), at: s.map((x) => ({ off: '.', caret: 'c', full: 'f' })[x.dataset.sAt]).join(''), caret: s.reduce((n, x) => n + x.lastElementChild.getAnimations().filter((a) => a.playState === 'running').length, 0) } })()`)
+  page.eval<{ value: string; chars: string; at: string; caret: number }>(`(() => { const i = document.querySelector('[data-s-ready] input'); const s = [...document.querySelectorAll('[data-s-at]')]; return { value: i.value, chars: s.map((x) => x.textContent.trim() || '.').join(''), at: s.map((x) => x.dataset.sAt === 'off' ? '.' : x.textContent.trim() ? 'f' : 'c').join(''), caret: s.reduce((n, x) => n + x.lastElementChild.getAnimations().filter((a) => a.playState === 'running').length, 0) } })()`)
 const type = async (page: Page, text: string) => {
   for (const ch of text) await page.send('Input.insertText', { text: ch })
   await wait(30)
@@ -24,10 +24,15 @@ const backspace = async (page: Page) => {
   for (const t of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type: t, key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 })
   await wait(30)
 }
+/** A real click on the n-th slot as it is read (1 is the code's first). */
 const slotAt = async (page: Page, n: number) => {
-  const r = await rect(page, `[data-s-at]:nth-of-type(${n})`)
-  await page.click(r.x + r.w / 2, r.y + r.h / 2)
+  const r = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelectorAll('[data-s-at]')[${n - 1}].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+  await page.click(r.x, r.y)
   await wait(50)
+}
+/** Arrows from the end of the code back to the n-th slot. */
+const back = async (page: Page, times: number) => {
+  for (let i = 0; i < times; i++) await press(page, 'ArrowLeft')
 }
 
 for (const style of STYLES) {
@@ -52,25 +57,102 @@ for (const style of STYLES) {
       assert.equal((await read(page)).at, '..f.')
       await type(page, '9')
       assert.equal((await read(page)).value, '1295')
+      // two left of the last chooses the 2: a delete takes it and chooses the one before, as shadcn's library does
       await press(page, 'ArrowLeft')
       await press(page, 'ArrowLeft')
       await backspace(page)
-      assert.equal((await read(page)).chars.length, 4)
-      assert.equal((await read(page)).value.length, 3)
+      assert.deepEqual(await read(page), { value: '195', chars: '195.', at: 'f...', caret: 0 })
+      await backspace(page)
+      assert.deepEqual(await read(page), { value: '95', chars: '95..', at: 'f...', caret: 0 })
       assert.deepEqual(await page.eval(`[...new FormData(document.querySelector('form'))].map((e) => e[1]).filter((v) => /^\\d+$/.test(v))`), [(await read(page)).value])
     })
   })
 
-  test(`${style}: a click picks its box, a prefilled code shows, blur puts the ring out`, { timeout: 120_000 }, async () => {
+  test(`${style}: Backspace in the middle goes left, as on shadcn's page`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'controlled', async (page) => {
+      await slotAt(page, 1)
+      await type(page, '123459')
+      await back(page, 2)
+      assert.equal((await read(page)).at, '...f..')
+      const seen: string[] = []
+      for (let i = 0; i < 3; i++) {
+        await backspace(page)
+        const r = await read(page)
+        seen.push(`${r.value} ${r.at}`)
+      }
+      // read off ui.shadcn.com on 2026-12-28
+      assert.deepEqual(seen, ['12359 ..f...', '1259 .f....', '159 f.....'])
+    })
+  })
+
+  test(`${style}: a click goes to the end, a double click takes the code, blur puts the ring out`, { timeout: 120_000 }, async () => {
     await mounted(style, 'default', async (page) => {
       assert.equal((await read(page)).chars, '123456')
       await slotAt(page, 2)
-      assert.equal((await read(page)).at, '.f....')
-      await type(page, '7')
-      assert.equal((await read(page)).value, '173456')
-      await page.click(590, 690)
+      assert.equal((await read(page)).at, '.....f')
+      await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 1, y: 1, button: 'left', clickCount: 1 })
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 1, y: 1, button: 'left', clickCount: 1 })
       await wait(50)
       assert.equal((await read(page)).at, '......')
+      await slotAt(page, 2)
+      const r = await rect(page, '[data-s-at]:nth-of-type(2)')
+      for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: r.x + 5, y: r.y + 5, button: 'left', clickCount: 2 })
+      await wait(50)
+      assert.equal((await read(page)).at, 'ffffff')
+    })
+  })
+
+  test(`${style}: the lit slot wears the ring's colour, and an outline forced colours paint`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'controlled', async (page) => {
+      await slotAt(page, 1)
+      await wait(400)
+      const lit = await page.eval<{ border: string; ring: string; rest: string; outline: string; caret: string }>(`(() => { const [a, , c] = document.querySelectorAll('[data-s-at]'); const probe = a.appendChild(document.createElement('i')); probe.style.color = 'var(--c-ring)'; const ring = getComputedStyle(probe).color; probe.remove(); return { border: getComputedStyle(a).borderTopColor, ring, rest: getComputedStyle(c).borderTopColor, outline: getComputedStyle(a).outlineStyle + getComputedStyle(a).outlineWidth, caret: getComputedStyle(a.lastElementChild).borderLeftWidth } })()`)
+      assert.notEqual(lit.border, lit.rest)
+      assert.equal(lit.outline, 'solid2px')
+      assert.equal(lit.caret, '1px')
+    })
+  })
+
+  test(`${style}: letters and digits only, where the code says so`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'alphanumeric', async (page) => {
+      await slotAt(page, 1)
+      await type(page, 'a-1 _Z')
+      assert.equal((await read(page)).value, 'a1Z')
+    })
+  })
+
+  test(`${style}: the phone's keyboard`, { timeout: 120_000 }, async () => {
+    for (const [look, mode] of [['default', 'numeric'], ['controlled', 'numeric'], ['invalid', 'numeric'], ['alphanumeric', 'text']])
+      await mounted(style, look, async (page) => assert.equal(await page.eval(`document.querySelector('[data-s-ready] input').inputMode`), mode, look))
+  })
+
+  test(`${style}: the settings show`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'controlled', async (page) => {
+      const seen = await page.eval(`(() => { const i = document.querySelector('[data-s-ready] input'); const label = document.querySelector('[data-s-ready] p'); const s = document.querySelectorAll('[data-s-at]'); return [s.length, i.maxLength, label.textContent, label.getBoundingClientRect().height > 0, i.getAttribute('aria-label'), i.getAttribute('aria-invalid'), getComputedStyle(s[0]).borderTopColor !== 'rgb(229, 229, 229)', document.getElementById(i.getAttribute('aria-describedby')).textContent] })()`)
+      assert.deepEqual(seen, [8, 8, 'Code', true, 'Code', 'true', true, 'Enter your one-time password.'])
+    }, { label: 'Code', layout: '4+4', invalid: true as never })
+  })
+
+  test(`${style}: a form's reset empties the slots`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'controlled', async (page) => {
+      await slotAt(page, 1)
+      await type(page, '12')
+      await page.eval(`document.querySelector('form').reset()`)
+      await wait(50)
+      assert.equal((await read(page)).chars, '......')
+    })
+  })
+
+  test(`${style}: the rtl look reads right to left, arrows and all`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'rtl', async (page) => {
+      const xs = await page.eval<number[]>(`[...document.querySelectorAll('[data-s-at]')].map((s) => s.getBoundingClientRect().x)`)
+      assert.deepEqual(xs, [...xs].sort((a, b) => b - a), 'the first character stands at the right')
+      await slotAt(page, 1)
+      assert.equal((await read(page)).at, '.....f')
+      await press(page, 'ArrowRight')
+      assert.equal((await read(page)).at, '....f.')
+      await press(page, 'ArrowLeft')
+      assert.equal((await read(page)).at, '.....f')
     })
   })
 
