@@ -34,7 +34,7 @@ function row(id: string, r: Row, o: { indicator: NonNullable<Tip['indicator']>; 
     slot: {},
     // shadcn's row has a gap after the indicator and none between the name and the value (`justify-between`): where the words set the panel's width, the gap is a box of its own (a margin would not follow a right-to-left page)
     style: { base: { width: 'fill', gap: o.tight ? 0 : 8, align: dot ? 'center' : 'stretch' }, phone: { direction: 'row' } },
-    children: [...mark, ...(o.tight && mark.length ? [{ id: `${id}g`, kind: 'box', name: 'Gap', slot: {}, style: { base: { width: px(8), height: px(1) } } } as Node] : []), name, { id: `${id}n2`, kind: 'box', name: 'Value', slot: o.nest ? { align: 'end' } : {}, style: { base: { width: px(+(7.23 * r.value.length).toFixed(2)) } }, children: [line(`${id}n2t`, r.value, { weight: 500, font: 'sys:mono', color: c('foreground') })] }],
+    children: [...mark, ...(o.tight && mark.length ? [{ id: `${id}g`, kind: 'box', name: 'Gap', slot: {}, style: { base: { width: px(8), height: px(1) } } } as Node] : []), name, { ...line(`${id}n2`, r.value, { weight: 500, font: 'sys:mono', color: c('foreground'), width: px(+(7.23 * r.value.length).toFixed(2)) }), name: 'Value', slot: o.nest ? { align: 'end' } : {} }],
   }
 }
 

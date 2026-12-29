@@ -302,7 +302,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       case 'compose': {
         // shadcn's InputGroup: two lines of the draft whatever it says, so the card does not change size with it (no box it can do without: core stops at 12 deep)
         const composer = col('compose', 'Composer', { margin: [0, v.pad, 0, v.pad], border: { width: 1, color: g.border }, radius: g.radius, ...(g.fill.light ? { bg: g.fill.light } : {}) }, [
-          text('draft', 'Draft', f.words, { ...small, margin: [10, 12, 6, 12], minHeight: px(40), clampLines: 2, ...(f.muted ? { color: c('muted-foreground') } : {}) }),
+          text('draft', 'Draft', f.words, { ...small, margin: [10, 12, 6, 12], minHeight: px(40), minWidth: px(0), clampLines: 2, ...(f.muted ? { color: c('muted-foreground') } : {}) }),
           row('tools', 'Tools', { justify: 'between', align: 'center', gap: 8, padding: [4, 10, 8, 10] }, [...plusMenu(), ...(f.extra ? [{ ...slider(), slot: { grow: 1 } }] : []), iconButton('send', 'Send', 'arrow-up', 32, 'default')]),
         ])
         if (g.fill.dark) composer.style!.dark = { bg: g.fill.dark } as never
