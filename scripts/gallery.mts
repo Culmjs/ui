@@ -72,8 +72,13 @@ const changes = (c: Comp, key: string, value: string | boolean, shown: Comp = {}
   // `shown`: the parts and links a sample has on (an optional part is absent until its setting puts it in, and a setting of the part does nothing before)
   let root = inserted(c)
   for (const [k, v] of Object.entries(shown)) { const r = applySetting(registry, root, k, v as string); if (r.ok) root = r.root }
-  const r = applySetting(registry, root, key, value)
-  return r.ok && JSON.stringify(r.root) !== JSON.stringify(root)
+  try {
+    const r = applySetting(registry, root, key, value)
+    return r.ok && JSON.stringify(r.root) !== JSON.stringify(root)
+  } catch {
+    // a setting function refuses with a sentence: a sample word is no key (command's hotkey), and an inline command has no dialog
+    return false
+  }
 }
 
 const blocks = (ui.blocks ?? []) as (NonNullable<typeof ui.blocks>[number] & { settings?: Setting[] })[]

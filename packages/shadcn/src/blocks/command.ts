@@ -1,4 +1,4 @@
-import type { BlockDef, Color, Node, Setting, SettingFn } from '@culmjs/core'
+import type { BlockDef, Color, Link, Node, Setting, SettingFn } from '@culmjs/core'
 import { alpha, c, ringOf } from '../palette.ts'
 import { commandValues } from '../styles/command.ts'
 import { inputGroupValues } from '../styles/input-group.ts'
@@ -18,7 +18,7 @@ const ARABIC: Group[] = [
 ]
 const px = (n: number) => ({ n, unit: 'px' as const })
 type Decl = Record<string, unknown>
-type Item = { text: string; icon?: LucideName; keys?: string; disabled?: boolean; link?: string }
+type Item = { text: string; icon?: LucideName; keys?: string; disabled?: boolean; link?: Link }
 type Group = { heading: string; items: Item[] }
 
 const SUGGESTIONS: Item[] = [{ text: 'Calendar', icon: 'calendar-4' }, { text: 'Search Emoji', icon: 'smile' }, { text: 'Calculator', icon: 'calculator' }]
@@ -87,6 +87,8 @@ function commandParts(style: StyleName) {
   /** the input row and the list: what a command is, inline or in a dialog */
   const command = (groups: Group[], inDialog: boolean, [placeholder, none] = ['Type a command or search...', 'No results found.']): Node[] => {
     const list: Node[] = [text('empty', 'Empty', none, { hidden: true, size: 14, lineHeight: 20 / 14, textAlign: 'center', padding: [24, 0, 24, 0] })]
+    // cmdk marks the first row that is not disabled
+    const firstOn = groups.flatMap((g) => g.items).find((i) => !i.disabled)
     groups.forEach((g, n) => {
       if (n) list.push({ id: `sep${n}`, kind: 'box', name: 'Separator', slot: {}, style: { base: { height: px(1), minHeight: px(1), bg: v.sep.my ? alpha('border', 0.5) : c('border'), ...(v.sep.my ? { margin: [v.sep.my, 0, v.sep.my, 0] } : {}) } } as never, children: [] })
       list.push({
@@ -95,10 +97,10 @@ function commandParts(style: StyleName) {
         name: g.heading,
         slot: {},
         style: { base: { padding: inDialog && v.dialog.close ? [n ? 0 : 4, 8, 4, 8] : [4, 4, 4, 4] } },
-        children: [text(`g${n + 1}h`, 'Heading', g.heading, { size: 12, lineHeight: 16 / 12, weight: 500, padding: [6, 8, 6, 8], color: c('muted-foreground') }), ...g.items.map((it, i) => item(`g${n + 1}i${i + 1}`, it, inDialog, !n && !i))],
+        children: [text(`g${n + 1}h`, 'Heading', g.heading, { size: 12, lineHeight: 16 / 12, weight: 500, padding: [6, 8, 6, 8], color: c('muted-foreground') }), ...g.items.map((it, i) => item(`g${n + 1}i${i + 1}`, it, inDialog, it === firstOn))],
       })
     })
-    return [search(inDialog, placeholder), { id: 'list', kind: 'column', name: 'List', slot: {}, style: { base: { maxHeight: px(v.list), overflow: 'scroll-y', color: c('popover-foreground') } }, children: list }]
+    return [search(inDialog, placeholder), { id: 'list', kind: 'column', name: 'List', slot: {}, style: { base: { maxHeight: px(v.list), overflow: 'scroll-y', ...(style === 'new-york' ? {} : { scrollbar: 'none' }), color: c('popover-foreground') } }, children: list }]
   }
 
   return { v, styleOf, dialog, text, icon, search, item, command }
@@ -109,7 +111,7 @@ const mirrored = (n: Node): Node => {
   const children = n.children?.map(mirrored)
   if (n.kind === 'text') return { ...n, props: { ...n.props, ...(n.name === 'Shortcut' ? {} : { dir: 'rtl' }) } } as Node
   if (n.kind !== 'row') return children ? { ...n, children } : n
-  return { ...n, children: children?.map((c, i) => ({ ...c, style: { ...c.style, base: { ...c.style?.base, order: -i } } }) as Node) }
+  return { ...n, children: children?.map((c, i) => ({ ...c, style: { ...c.style, base: { ...c.style?.base, order: 0 - i } } }) as Node) }
 }
 
 const walk = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(walk)]
@@ -119,7 +121,27 @@ const labelOf = (item: Node) => {
   const l = item.children!.find((c) => c.id === `${item.id}t`)!
   return l.kind === 'button' ? String((l.props as { label: string }).label) : wordsOf(l)
 }
-const linkOf = (n: Node) => (n.props as { link?: { url?: string } } | undefined)?.link?.url
+const AUTO_URL = /^(https?:|\/.|#)/
+/** A link as a line says it, and back: a page, a file, an email or a URL. */
+const linkWords = (n: Node) => {
+  const l = (n.props as { link?: { page?: string; file?: string; email?: string; url?: string } } | undefined)?.link
+  if (!l) return ''
+  if (l.page) return `page:${l.page}`
+  if (l.file) return `file:${l.file}`
+  if (l.email) return `mailto:${l.email}`
+  return AUTO_URL.test(l.url!) ? l.url! : `url:${l.url}`
+}
+const linkFrom = (words: string): Link | undefined => {
+  const [, kind, rest] = /^(page|file|mailto|url):(.+)$/.exec(words) ?? []
+  if (kind) return (kind === 'mailto' ? { email: rest } : { [kind]: rest }) as Link
+  return AUTO_URL.test(words) ? { url: words } : undefined
+}
+/** `fresh`, with each key of `old` that the site changed from `ref` (the node the kit would have drawn in `old`'s place). */
+const keep = (old: Record<string, unknown>, ref: Record<string, unknown>, fresh: Record<string, unknown>): Record<string, unknown> => {
+  const out = { ...fresh }
+  for (const [k, v] of Object.entries(old)) if (JSON.stringify(v) !== JSON.stringify(ref[k])) out[k] = k === 'base' ? keep(v as never, (ref[k] ?? {}) as never, (fresh[k] ?? {}) as never) : v
+  return out
+}
 
 /** `items`: the list as lines, `# Heading` and then `Label | shortcut | link | disabled`. */
 function itemsFn(style: StyleName): SettingFn {
@@ -129,7 +151,7 @@ function itemsFn(style: StyleName): SettingFn {
       groupsOf(local(root, 'list')!)
         .flatMap((g) => {
           const [head, ...items] = g.children!
-          return [`# ${wordsOf(head)}`, ...items.map((i) => [labelOf(i), wordsOf(i.children!.find((c) => c.id === `${i.id}k`)), linkOf(i), (i.props as { disabled?: boolean } | undefined)?.disabled ? 'disabled' : ''].filter(Boolean).join(' | '))]
+          return [`# ${wordsOf(head)}`, ...items.map((i) => [labelOf(i), wordsOf(i.children!.find((c) => c.id === `${i.id}k`)), linkWords(i), (i.props as { disabled?: boolean } | undefined)?.disabled ? 'disabled' : ''].filter(Boolean).join(' | '))]
         })
         .join('\n'),
     apply: (root, value) => {
@@ -143,7 +165,8 @@ function itemsFn(style: StyleName): SettingFn {
           const it: Item = { text: words }
           for (const m of more) {
             if (m === 'disabled') it.disabled = true
-            else if (/^(https?:|mailto:|\/|#)/.test(m)) it.link = m
+            else if (linkFrom(m)) it.link = linkFrom(m)
+            else if (m && it.keys) throw new Error(`"${line}" has two shortcuts.`)
             else if (m) it.keys = m
           }
           groups[groups.length - 1].items.push(it)
@@ -155,23 +178,34 @@ function itemsFn(style: StyleName): SettingFn {
       // what a line cannot say stays with the item of the same words: its icon, and a label made into a button
       const old = new Map(groupsOf(list).flatMap((g) => g.children!.slice(1)).map((i) => [labelOf(i), i]))
       const rtl = (local(root, 'ph')!.props as { dir?: string }).dir === 'rtl'
-      const built = commandParts(style).command(groups, !!panel)[1]
+      const { command } = commandParts(style)
+      const built = command(groups, !!panel)[1]
+      // the kit's own row as it drew a first one and any other: what differs from it in `old` is the site's
+      const [first, other] = command([{ heading: 'a', items: [{ text: 'a', keys: 'a' }, { text: 'b', keys: 'b' }] }], !!panel)[1].children![1].children!.slice(1)
       const named = (n: Node): Node => ({ ...n, id: `${root.id}.${n.id}`, ...(n.children ? { children: n.children.map(named) } : {}) })
       let fresh = named(built).children!.slice(1)
       for (const g of fresh.filter((n) => n.kind === 'column'))
         g.children!.slice(1).forEach((item, n) => {
           const it = groups[Number(g.id.split('.g').pop()) - 1].items[n]
-          if (it.link) item.props = { ...item.props, link: { url: it.link } } as never
+          if (it.link) item.props = { ...item.props, link: it.link } as never
           const before = old.get(it.text)
           if (!before) return
+          const ref = before.style?.when?.some((w) => w.is === 'no') ? first : other
+          item.style = keep(before.style as never, ref.style as never, item.style as never) as never
           const icon = before.children!.find((c) => c.id === `${before.id}c`)
           if (icon) item.children!.unshift({ ...structuredClone(icon), id: `${item.id}c` })
           const label = before.children!.find((c) => c.id === `${before.id}t`)!
-          if (label.kind === 'button') item.children![icon ? 1 : 0] = { ...structuredClone(label), id: `${item.id}t` }
+          const at = icon ? 1 : 0
+          if (label.kind === 'button') item.children![at] = { ...structuredClone(label), id: `${item.id}t` }
+          else item.children![at].style = keep(label.style as never, ref.children![0].style as never, item.children![at].style as never) as never
         })
       // mirrored last: the icon and label taken over are in the order too
       if (rtl) fresh = fresh.map(mirrored)
-      list.children = [list.children![0], ...fresh]
+      const empty = list.children![0]
+      // with no item left the empty words show from the start
+      const { hidden: _, ...shown } = empty.style!.base as Record<string, unknown>
+      empty.style = { ...empty.style, base: { ...shown, ...(groups.length ? { hidden: true } : {}) } } as never
+      list.children = [empty, ...fresh]
       return root
     },
   }
@@ -186,6 +220,7 @@ const dialogOnly = (root: Node): Node => {
 const titleFn: SettingFn = {
   read: (root) => wordsOf(local(root, 'title')),
   apply: (root, value) => {
+    if (String(value) === titleFn.read(root)) return root
     dialogOnly(root)
     local(root, 'title')!.props = { level: 'h2', runs: [{ text: String(value) }] } as never
     return root
@@ -194,10 +229,21 @@ const titleFn: SettingFn = {
 const hotkeyFn: SettingFn = {
   read: (root) => String((root.props as { settings?: { hotkey?: string } }).settings?.hotkey ?? ''),
   apply: (root, value) => {
+    const key = String(value).trim().toLowerCase()
+    // what was read, written back (a look without a dialog reads '')
+    if (key === hotkeyFn.read(root)) return root
     dialogOnly(root)
-    const { hotkey: _, ...rest } = ((root.props as { settings?: Record<string, unknown> }).settings ?? {})
-    const key = String(value).trim()
+    if (key && !/^[\p{L}\p{N}]$/u.test(key)) throw new Error(`The key is one letter or digit, such as "k" for ⌘K: "${key}" is not.`)
+    const { hotkey: _, ...rest } = (root.props as { settings?: Record<string, unknown> }).settings ?? {}
     root.props = { ...root.props, settings: { ...rest, ...(key ? { hotkey: key } : {}) } } as never
+    // the button that names the key (it has the key's cap) names the new one
+    const trigger = local(root, 'trigger')!
+    const cap = local(root, 'cap')
+    if (cap) {
+      trigger.props = { ...trigger.props, label: key ? `Press ⌘${key.toUpperCase()}` : 'Open Menu' } as never
+      const { hidden: _h, ...base } = cap.style!.base as Record<string, unknown>
+      cap.style = { ...cap.style, base: { ...base, ...(key ? {} : { hidden: true }) } } as never
+    }
     return root
   },
 }
@@ -241,8 +287,18 @@ export function commandKit(style: StyleName): BlockDef {
   }
 
   const open: Node = { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Open Menu', command: 'show-modal', opens: 'panel', type: 'button' }, style: styleOf('outline') }
-  // the New York dialog demo's "Press ⌘J", as a button too: with no keyboard, or no script, there must be a way in
-  const hint: Node = { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Press ⌘J', command: 'show-modal', opens: 'panel', type: 'button' }, style: styleOf('ghost') }
+  // shadcn's line "Press ⌘J" with its key cap, as a button: with no keyboard, or no script, there must be a way in. A button holds one string, so the
+  // cap is a shape behind the key.
+  const plain = styleOf('ghost').base as Record<string, unknown>
+  const hint: Node = {
+    id: 'trigger',
+    kind: 'button',
+    name: 'Trigger',
+    slot: {},
+    props: { label: 'Press ⌘J', command: 'show-modal', opens: 'panel', type: 'button' },
+    style: { base: { ...plain, padding: [0, 6, 0, 0], size: 14, weight: 400, color: c('muted-foreground'), bg: '#00000000' } },
+    children: [{ id: 'cap', kind: 'shape', name: 'Key cap', slot: {}, props: { geometry: { type: 'path', d: 'M4 0H26A4 4 0 0 1 30 4V16A4 4 0 0 1 26 20H4A4 4 0 0 1 0 16V4A4 4 0 0 1 4 0Z', view: [30, 20] }, fill: alpha('foreground', 0.08) }, placement: { mode: 'behind', x: 0, y: 8, from: 'end' }, style: { base: { width: px(30), height: px(20) } } } as never],
+  } as never
 
   const words = (key: string, label: string, path: string): Setting => ({ key, label, type: 'text', actions: [{ do: 'set', path }] })
   const look = (id: string, name: string, tree: Node) => ({ id, name, tree })
@@ -253,7 +309,7 @@ export function commandKit(style: StyleName): BlockDef {
     name: 'Command',
     category: 'navigation',
     guide:
-      'A list of commands to search: type to filter, arrows, Home, End and Enter. Looks: default (inline), basic, shortcuts, groups, scrollable (a button opens a dialog), dialog (also ⌘J or Ctrl+J), rtl (on a left-to-right page; a right-to-left site uses default). An item row takes a link; to set a state, make its label a button with on. Site only; uses the kit’s script, without it the list is whole. Settings: placeholder, empty, items, title, hotkey.',
+      'A searchable list: type, arrows, Enter. Looks: default (inline); basic, shortcuts, groups, scrollable, dialog (a button opens a dialog; dialog also ⌘J or Ctrl+J); rtl (left-to-right pages only). An item row takes a link, or a button label with on. Accents ignored; a word starting with the query is marked first, not cmdk’s best. Kit script; without it the list is whole. Settings: placeholder, empty, items, title, hotkey.',
     looks: [
       look('default', 'Default', inline([{ heading: 'Suggestions', items: [SUGGESTIONS[0], SUGGESTIONS[1], { ...SUGGESTIONS[2], disabled: true }] }, DEMO[1]])),
       look('basic', 'Basic', inDialog(open, [{ heading: 'Suggestions', items: SUGGESTIONS.map(({ text: t }) => ({ text: t })) }])),

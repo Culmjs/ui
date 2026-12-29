@@ -23,7 +23,7 @@ export type CommandValues = {
   dialog: { width: number; radius: number; close: boolean; inputH: number; icon: number; itemPy: number }
 }
 
-const newYork: CommandValues = { width: 450, radius: 10, pad: 0, edge: 'border', input: 'row', inputRadius: 0, inputBg: '', inputBorder: false, list: 300, item: { radius: 6, dialogRadius: 6, minH: 0, py: 6 }, selected: { bg: 'accent', fg: 'accent-foreground', shortcut: false }, iconMuted: true, sep: { colour: 'border', my: 0 }, dialog: { width: 512, radius: 10, close: true, inputH: 48, icon: 20, itemPy: 12 } }
+const newYork: CommandValues = { width: 450, radius: 10, pad: 0, edge: 'border', input: 'row', inputRadius: 0, inputBg: '', inputBorder: false, list: 300, item: { radius: 6, dialogRadius: 6, minH: 0, py: 6 }, selected: { bg: 'accent', fg: 'accent-foreground', shortcut: false }, iconMuted: true, sep: { colour: 'border', my: 0 }, dialog: { width: 512, radius: 10, close: true, inputH: 48, icon: 16, itemPy: 12 } }
 const nova: CommandValues = { width: 384, radius: 14, pad: 4, edge: 'ring', input: 'group', inputRadius: 10, inputBg: 'input-30', inputBorder: true, list: 288, item: { radius: 6, dialogRadius: 10, minH: 0, py: 6 }, selected: { bg: 'muted', fg: 'foreground', shortcut: true }, iconMuted: false, sep: { colour: 'border', my: 0 }, dialog: { width: 384, radius: 14, close: false, inputH: 32, icon: 16, itemPy: 6 } }
 const rhea: CommandValues = { ...nova, radius: 24, edge: 'ring-rhea', inputRadius: 18, inputBg: 'input-50', inputBorder: false, item: { radius: 14, dialogRadius: 18, minH: 28, py: 6 }, sep: { colour: 'border', my: 4 }, dialog: { ...nova.dialog, width: 448, radius: 22 } }
 

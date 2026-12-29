@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { createRegistry, insertBlock, type Node } from '@culmjs/core'
+import { applySetting, createRegistry, insertBlock, type Node } from '@culmjs/core'
 import { openPage, retryUntil, type Page } from '@culmjs/ui-base'
 import ui from '../src/index.ts'
 import { blocksSite, CULM, removeSite } from '../__tests__/fixture.ts'
@@ -209,6 +209,7 @@ test('shadcn.command in Nova: the dialog’s field stands still, a low window ke
     await openDialog()
     const panel = '[id$="x1.panel"]'
     assert.equal(Math.round((await rect(panel)).top), 300, 'a third down')
+    assert.equal(await page.eval(`getComputedStyle(document.querySelector('[id$="x1.list"]')).scrollbarWidth`), 'none')
     const field = (await rect('[id$="x1.field"] input')).top
     for (const letter of 'set') {
       await type(page, letter)
@@ -242,6 +243,89 @@ test('shadcn.command in Nova: the dialog’s field stands still, a low window ke
     await page.eval(`document.querySelector('${input}').focus()`)
     await type(page, 'الفو')
     assert.deepEqual((await read(page, 'x2')).shown, ['الفوترة'])
+  } finally {
+    await page.close()
+    await server.close()
+    await removeSite(site)
+  }
+})
+
+test('shadcn.command: the marked row is seen, the page scrolls, one of two keys answers, and leaving the page drops the key', { timeout: 240_000 }, async () => {
+  const site = await blocksSite([])
+  const set = (node: Node, key: string, value: string): Node => {
+    const r = applySetting(registry, node, key, value)
+    assert.ok(r.ok, JSON.stringify(!r.ok && r.problems))
+    return r.root
+  }
+  const file = join(site, 'pages/home.json')
+  const home = JSON.parse(await readFile(file, 'utf8'))
+  const many = ['# Many', ...Array.from({ length: 40 }, (_, i) => `Row ${i + 1}`), 'Last one'].join('\n')
+  const inline = block('default', 'x4')
+  home.root.children[0].children = [set(block('scrollable', 'x1'), 'items', many), block('scrollable', 'x5'), block('dialog', 'x2'), block('dialog', 'x3'), inline, { id: 'tall', kind: 'box', name: 'Tall', slot: {}, style: { base: { height: { n: 2000, unit: 'px' } } }, children: [] }]
+  await writeFile(file, JSON.stringify(home))
+  const meta = JSON.parse((await readFile(join(site, 'site.json'), 'utf8')).split('\n').filter((l) => !l.trim().startsWith('//')).join('\n'))
+  await writeFile(join(site, 'pages/about.json'), JSON.stringify({ ...home, id: 'about', title: 'About', slug: '/about', inMenu: true, root: { id: 'ra', kind: 'column', name: 'Page', slot: {}, children: [] } }))
+  await writeFile(join(site, 'site.json'), JSON.stringify({ ...meta, navigation: 'swap', pages: [...meta.pages, 'about.json'] }))
+  await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits: { css: 24000 } }))
+  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  const server = await serveSite(join(site, 'dist'))
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)),true)` })
+    const until = (expression: string) => retryUntil(async () => assert.ok(await page.eval(expression), expression), Date.now() + 10_000, 50)
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+    await until(`['x1', 'x2', 'x3', 'x4', 'x5'].every((x) => document.querySelector('[id$="' + x + '.field"] input'))`)
+    const j = (modifiers: number) => page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'j', code: 'KeyJ', windowsVirtualKeyCode: 74, modifiers })
+    const opened = () => page.eval<string[]>(`[...document.querySelectorAll('dialog')].filter((d) => d.open).map((d) => d.id.split('-').pop())`)
+
+    // the key needs ⌘ or Ctrl, and Shift makes it another key
+    await j(0)
+    await j(2 + 8)
+    assert.deepEqual(await opened(), [])
+    // of two commands with one key the first answers, and it closes again
+    await j(4)
+    assert.deepEqual(await opened(), ['x2.panel'])
+    await j(4)
+    assert.deepEqual(await opened(), [])
+
+    // a disabled row is not marked by the pointer
+    const at = (s: string) => page.eval<{ x: number; y: number }>(`(() => { const e = document.querySelector('[id$="${s}"]'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + 20, y: r.y + r.height / 2 } })()`)
+    const off = await at('x4.g1i3')
+    await page.hover(off.x, off.y)
+    assert.equal((await read(page, 'x4')).active, 'Calendar')
+
+    // the wheel over the inline list moves the page
+    const list = await at('x4.g1i1')
+    const before = await page.eval<number>('scrollY')
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: list.x, y: list.y, deltaX: 0, deltaY: 120 })
+    await until(`scrollY > ${before}`)
+
+    // the marked row is scrolled into view, wherever it is
+    const seen = `(() => { const i = document.querySelector('[id$="X.field"] input'), a = document.getElementById(i.getAttribute('aria-activedescendant')).getBoundingClientRect(), l = document.querySelector('[id$="X.list"]').getBoundingClientRect(); return a.top >= l.top - 1 && a.bottom <= l.bottom + 1 })()`
+    for (const [x, queries] of [['x5', ['s', 'o', 'e']], ['x1', ['last']]] as const) {
+      await page.eval(`document.querySelector('[id$="${x}.trigger"]').click()`)
+      await until(`document.querySelector('[id$="${x}.panel"]').open && document.querySelector('[id$="${x}.panel"]').getAnimations().length === 0`)
+      for (const q of queries) {
+        await page.eval(`(() => { const i = document.querySelector('[id$="${x}.field"] input'); i.value = '${q}'; i.dispatchEvent(new Event('input')) })()`)
+        assert.ok(await page.eval(seen.replaceAll('X', x)), `the marked row is seen after "${q}"`)
+      }
+      await press(page, 'Escape')
+    }
+
+    // a low window keeps New York's dialog whole
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 640, height: 300, deviceScaleFactor: 1, mobile: false })
+    await page.eval(`document.querySelector('[id$="x5.trigger"]').click()`)
+    await until(`document.querySelector('[id$="x5.panel"]').open && document.querySelector('[id$="x5.panel"]').getAnimations().length === 0`)
+    assert.ok(await page.eval(`(() => { const r = document.querySelector('[id$="x5.panel"]').getBoundingClientRect(); return r.top >= 0 && r.bottom <= 300 })()`), 'whole')
+    await press(page, 'Escape')
+    await page.send('Emulation.clearDeviceMetricsOverride')
+
+    // a change of page in place: the keys of the page left are gone
+    await page.eval(`(window.__same = true, [...document.querySelectorAll('a')].find((a) => a.textContent === 'About').click())`)
+    await until(`location.pathname.startsWith('/about') && !document.querySelector('dialog')`)
+    assert.equal(await page.eval('window.__same'), true, 'the page changed in place')
+    await j(4)
+    assert.deepEqual(await page.eval('window.__bad'), [])
   } finally {
     await page.close()
     await server.close()
