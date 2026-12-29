@@ -63,7 +63,9 @@ const needsForm = (c: Comp) => {
   walk(root, (n) => kinds.add(n.kind))
   return kinds.has('field') && !kinds.has('form')
 }
-const withForm = (c: Comp, child: unknown = c) => (needsForm(c) ? { kind: 'form', id: `fm${c.id}`, name: 'Form', slot: {}, props: { formId: `f${c.id}` }, children: [child] } : child)
+// a form cannot hold a module (the Select): a column between them
+const column = (c: Comp, child: unknown) => ({ kind: 'column', id: `fw${c.id}`, name: 'Field', slot: {}, children: [child] })
+const withForm = (c: Comp, child: unknown = c) => (needsForm(c) ? { kind: 'form', id: `fm${c.id}`, name: 'Form', slot: {}, props: { formId: `f${c.id}` }, children: [c.block === 'shadcn.select' ? column(c, child) : child] } : child)
 // core counts compiled elements, not nodes: compile the composition alone (its inserted nodes; the short form is expanded by `culm build`)
 const elements = (children: unknown[]) => {
   const site = emptySite('Ada', look)
