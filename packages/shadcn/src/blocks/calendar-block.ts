@@ -43,7 +43,7 @@ export type CalendarSettings = Partial<{
 }>
 
 // every word the block and its module write: a blank setting takes these, so the module has none of its own
-const WORDS = {
+export const WORDS = {
   presetLabels: 'Today, Tomorrow, In 3 days, In a week, In 2 weeks',
   startLabel: 'Start Time',
   endLabel: 'End Time',
@@ -96,10 +96,10 @@ function footerOf(style: StyleName, kind: 'presets' | 'time', width: number, wor
 }
 
 /** The month the settings name (itself, else the first chosen day's); none: the visitor's own, which only the module knows. */
-const monthOf = (s: CalendarSettings) => [s.month, s.selected?.split(/[,/]/)[0]].find(parseIso)
+export const monthOf = (s: CalendarSettings) => [s.month, s.selected?.split(/[,/]/)[0]].find(parseIso)
 
 // the field a form posts, which the module keeps in step: the browser's own date field. An optional part of the block, since core takes a field only in a form
-function dateField(s: CalendarSettings): Node {
+export function dateField(s: CalendarSettings): Node {
   const value = s.selected?.split(/[,/]/)[0]
   return { id: 'date', kind: 'field', name: 'Date', slot: {}, props: { input: 'date', post: 'date', label: 'Date', ...(parseIso(value) && { value }) }, style: { base: { position: 'absolute', inset: { top: { n: 0, unit: 'px' }, left: { n: 0, unit: 'px' } } } } } as Node
 }
@@ -161,24 +161,23 @@ export const calendarIsland = (style: StyleName, settings: CalendarSettings): No
   id: 'root', kind: 'column', name: 'Calendar', slot: {}, style: { base: { width: 'fit', position: 'relative', gap: 0 } }, children: childrenOf(style, settings, dateField(settings)),
 })
 
-const YES = ['weekNumbers', 'fixedWeeks', 'longMonth']
+const YES = ['weekNumbers', 'fixedWeeks', 'longMonth', 'close', 'muted']
 const isField = (n: Node) => n.kind === 'field'
 const settingsOf = (root: Node) => root.children!.find((n) => n.kind === 'island')!.props!.settings as CalendarSettings
-const fnOf = (style: StyleName, key: keyof CalendarSettings): SettingFn => ({
-  read: (root) => settingsOf(root)?.[key] ?? (YES.includes(key) ? false : ''),
+/** A setting written into the island's settings, the block drawn again from them; the date field keeps what its own settings wrote. The calendar's and the date picker's. */
+export const redraw = (key: string, draw: (settings: CalendarSettings, date: Node | undefined) => Node[], unpack = (s: CalendarSettings): object => s): SettingFn => ({
+  read: (root) => (unpack(settingsOf(root) ?? {}) as Record<string, unknown>)[key] ?? (YES.includes(key) ? false : ''),
   apply: (root, value) => {
-    const settings = { ...settingsOf(root), [key]: value }
+    const settings: Record<string, unknown> = { ...unpack(settingsOf(root)), [key]: value }
     if (value === '' || value === false) delete settings[key]
     // inside a placed block the ids carry the block's own
     const pre = root.id === 'root' || root.id.includes('.') ? '' : `${root.id}.`
-    const named = (n: Node): Node => ({ ...n, id: `${pre}${n.id}`, ...(n.children && { children: n.children.map(named) }) })
+    const named = (n: Node): Node => ({ ...n, id: `${pre}${n.id}`, ...(n.props?.opens && { props: { ...n.props, opens: `${pre}${n.props.opens}` } }), ...(n.children && { children: n.children.map(named) }) })
     // the field keeps what its own settings wrote, and takes the new first chosen day
     const had = root.children!.find(isField)
-    const fresh = had && named(dateField(settings))
-    const date = had && fresh && { ...fresh, id: had.id, props: { ...had.props, value: fresh.props!.value } }
-    if (date && date.props!.value === undefined) delete (date.props as Record<string, unknown>).value
-    const [island, ...rest] = childrenOf(style, settings, undefined).map(named)
-    root.children = date ? (monthOf(settings) ? [date, island, ...rest] : [island, ...rest, date]) : [island, ...rest]
+    const date = had && { ...dateField(settings), props: { ...had.props, value: dateField(settings).props!.value } }
+    if (date && date.props.value === undefined) delete (date.props as Record<string, unknown>).value
+    root.children = draw(settings, date).map(named)
     return root
   },
 })
@@ -222,7 +221,7 @@ const SETTINGS: Setting[] = [
   field('weekendPrice', 'Weekend price'),
 ]
 
-export const calendarSettingFns = (style: StyleName): Record<string, SettingFn> => Object.fromEntries(SETTINGS.filter((s) => s.fn).map((s) => [`shadcn.calendar.${s.key}`, fnOf(style, s.key as keyof CalendarSettings)]))
+export const calendarSettingFns = (style: StyleName): Record<string, SettingFn> => Object.fromEntries(SETTINGS.filter((s) => s.fn).map((s) => [`shadcn.calendar.${s.key}`, redraw(s.key, (settings, date) => childrenOf(style, settings, date))]))
 
 /** The previews of shadcn's calendar page, each with fixed dates. */
 const LOOKS: [string, string, CalendarSettings][] = [
@@ -247,7 +246,7 @@ export function calendarKit(style: StyleName): BlockDef {
     name: 'Calendar',
     category: 'content',
     guide:
-      'A month to choose one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. It needs script to change. A blank month opens on the current one. In a form, posts=yes sends the date (a range as from/to); name it like startDate. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one. About 9–11 KB of css; custom days need limits.css 20000 in culm.json. Script: 8,666 of a page’s 12,073 B, so another scripted part needs limits.appScripts.',
+      'A month to choose one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. It needs script to change. A blank month opens on the current one. In a form, posts=yes sends the date (a range as from/to); name it like startDate. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one. About 9–11 KB of css; custom days need limits.css 20000 in culm.json. Script: 9,206 of a page’s 12,073 B, so another scripted part needs limits.appScripts.',
     looks: LOOKS.map(([id, name, settings]) => ({ id, name, tree: calendarIsland(style, settings), optional: ['date'] })),
     settings: SETTINGS,
   }

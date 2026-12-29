@@ -149,7 +149,7 @@ const PANEL_ROOM: Record<string, [number, number, number, number]> = {}
 // The popover and the dropdown menu are anchored popover layers: closed at load (core refuses an auto popover open at load), so their open samples are pages a click opens, like the dialog's (below).
 const NOTE = 'opened by the gallery: core has no static open dialog; a toast has its open switch on'
 const POPUPS = ['shadcn.toast', 'shadcn.sonner'] // a manual popover: its `open` switch shows it at load, so an open page needs no click (the click on its trigger is then a no-op)
-const OVERLAYS = ['shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.dropdown-menu', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.sheet', 'shadcn.menubar', 'shadcn.navigation-menu', ...POPUPS]
+const OVERLAYS = ['shadcn.popover', 'shadcn.hover-card', 'shadcn.tooltip', 'shadcn.dropdown-menu', 'shadcn.dialog', 'shadcn.alert-dialog', 'shadcn.drawer', 'shadcn.sheet', 'shadcn.menubar', 'shadcn.navigation-menu', 'shadcn.date-picker', ...POPUPS]
 const overlays: [string, Comp, string][] = [] // block, composition, label
 const opened = (block: string, look = 'default') => {
   n++
@@ -163,6 +163,7 @@ opened('shadcn.menubar') // the menus are state panels: the page's first button 
 opened('shadcn.navigation-menu')
 for (const look of registry.block('shadcn.popover')!.looks.map((l) => l.id)) opened('shadcn.popover', look) // a popover layer: the page's first button is clicked open
 for (const look of ['default', 'checkboxes', 'radio']) opened('shadcn.dropdown-menu', look)
+for (const look of registry.block('shadcn.date-picker')!.looks.map((l) => l.id)) opened('shadcn.date-picker', look) // a popover layer: the page's first button is clicked open
 for (const b of ['shadcn.hover-card', 'shadcn.tooltip']) for (const look of registry.block(b)!.looks.map((l) => l.id)) opened(b, look) // a click opens a hover card (it toggles) and a tooltip (a manual popover stays open while the button has the focus)
 for (const b of POPUPS) {
   n++

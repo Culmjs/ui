@@ -351,7 +351,7 @@ export function compositionPages(): Record<string, unknown>[][] {
   // a chart a settings function redrew (another footer arrow, another month of the pie) is not "as inserted" to core, so no allow covers it (gap chart-edited-allows, chart-gaps.spec); the gallery still draws it
   const redrawn = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-') && (c.trend === 'down' || c.trend === 'none' || (c.block === 'shadcn.chart-pie-interactive' && /^row[2-6]$/.test(String(c.active))))
   // a calendar a setting redrew is not "as inserted" either (gap calendar-edited-allows): its looks alone are checked
-  const redrawnCalendar = (c: Record<string, unknown>) => c.block === 'shadcn.calendar' && Object.keys(c).some((k) => !['block', 'look', 'id'].includes(k))
+  const redrawnCalendar = (c: Record<string, unknown>) => (c.block === 'shadcn.calendar' || c.block === 'shadcn.date-picker') && Object.keys(c).some((k) => !['block', 'look', 'id'].includes(k))
   const every = everyComposition().filter((c) => !redrawn(c) && !redrawnCalendar(c))
   const isChart = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-')
   for (const c of [...every.filter((x) => !isChart(x)), ...every.filter(isChart)]) {

@@ -43,6 +43,7 @@ import { itemBlock, itemKit } from './blocks/item.ts'
 import { itemGroupBlock, itemGroupKit } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
 import { calendarBlock, calendarKit, calendarSettingFns } from './blocks/calendar-block.ts'
+import { datePickerKit, datePickerSettingFns } from './blocks/date-picker.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
 import { SCREEN_BLOCKS, SCREEN_KITS, screenSettingFns } from './blocks/screens.ts'
 import { sidebarSettingFns } from './blocks/sidebar-settings.ts'
@@ -98,7 +99,7 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, calendarBlock, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, calendarBlock, cardBlock, carousel, datePickerKit('new-york'), ...chartBlocks(), checkboxBlock, collapsible, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -139,6 +140,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.input-group': inputGroupKit(style),
         'shadcn.kbd': kbdKit(style),
         'shadcn.calendar': calendarKit(style),
+        'shadcn.date-picker': datePickerKit(style),
         'shadcn.label': labelKit(style),
         ...Object.fromEntries(Object.entries(SCREEN_KITS).map(([id, kit]) => [`shadcn.${id}`, kit(style)])),
         'shadcn.menubar': menubarKit(style),
@@ -226,7 +228,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     runs: ['load', 'edit', 'build'],
     trust: 'in-page',
     islands: ISLANDS,
-    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns(), ...calendarSettingFns(style) },
+    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns(), ...calendarSettingFns(style), ...datePickerSettingFns(style) },
     styles: palette,
     measure: chartRtlMeasure,
     looks,
@@ -360,6 +362,10 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.sonner', 'action', 'trigger'),
       // popover, hover-card, tooltip and dropdown-menu (W2 n2): the demo triggers are 36 px outline buttons (shadcn's own size). Their panels are anchored popover layers, closed as inserted, so check does not read them.
       ...allowParts('tap-target', 'shadcn.popover', 'trigger'),
+      // the date picker's button is shadcn's outline button (32 or 36 px); its panel is closed as inserted
+      ...allowParts('tap-target', 'shadcn.date-picker', 'pick'),
+      // the posted date field lies behind the button, as the calendar's lies behind its month
+      ...allowParts('overlap', 'shadcn.date-picker', 'date', 'isl'),
       ...allowParts('tap-target', 'shadcn.hover-card', 'trigger'),
       ...allowParts('tap-target', 'shadcn.tooltip', 'trigger'),
       ...allowParts('tap-target', 'shadcn.dropdown-menu', 'trigger'),

@@ -90,6 +90,10 @@ export const HAVE: Record<string, Group> = {
   'signup-03': one('shadcn.signup-03', 'default'),
   'signup-04': one('shadcn.signup-04', 'default'),
   'signup-05': one('shadcn.signup-05', 'default'),
+  'date-picker-demo': one('shadcn.date-picker', 'default'),
+  'date-picker-basic': one('shadcn.date-picker', 'basic'),
+  'date-picker-dob': one('shadcn.date-picker', 'dob'),
+  'date-picker-rtl': one('shadcn.date-picker', 'rtl'),
   'popover-basic': one('shadcn.popover', 'default', { label: 'Open Popover', title: 'Dimensions', description: 'Set the dimensions for the layer.' }),
   'tooltip-demo': one('shadcn.tooltip', 'default', { label: 'Hover', text: 'Add to library' }),
   // docs: `flex flex-wrap gap-2`, the four triggers capitalised

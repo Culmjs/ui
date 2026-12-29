@@ -1,5 +1,5 @@
 // The behaviour of the calendar the blocks draw (blocks/calendar.ts): it finds the drawn nodes by id and writes their words, classes and `display`. The keyboard is react-day-picker's.
-import { add, addMonths, dayKind, day, digits, format, grid, iso, label, localeOf, mark, monthName, monthStart, parseIso, parsePicked, pick, pickedText, same, shiftMonths, startOfWeek, title, weekNumber, yearName, type Cal, type Mode, type Picked } from './dates.ts'
+import { add, addMonths, dayKind, day, digits, format, grid, iso, label, localeOf, mark, monthName, monthStart, parseIso, parsePicked, pick, pickedText, pickerText, same, shiftMonths, startOfWeek, title, weekNumber, yearName, type Cal, type Mode, type Picked } from './dates.ts'
 
 /** Returns what takes its listeners back. */
 const colour = (name: string) => `var(--s-c-shadcn-${name})`
@@ -30,7 +30,8 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
   let chosen = first
   const chosenDay = () => (mode === 'range' ? chosen.from : chosen.dates[0])
   // no month set: the month of the chosen day, else this month
-  let month = monthStart(parseIso(s.month) ? add(parseIso(s.month)!, 14) : (chosenDay() ?? new Date()), c)
+  const home = () => monthStart(parseIso(s.month) ? add(parseIso(s.month)!, 14) : (chosenDay() ?? new Date()), c)
+  let month = home()
   let active: Date | undefined
 
   const visible = (d: Date) => Array.from({ length: count }, (_, i) => addMonths(month, i, c)).some((m) => same(m, monthStart(d, c)))
@@ -78,6 +79,17 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
     posted.defaultValue = pickedText(mode, first)
     posted.tabIndex = -1
     Object.assign(posted.closest('label')!.style, { opacity: '0', pointerEvents: 'none' })
+  }
+
+  // a date picker: the month stands in a popover, under a button that says what is chosen
+  const trigger = $('pick')
+  // a date picker's words before a date, its form of date, whether a chosen day shuts it, the words after each day
+  const [blank, form, close, ends] = String(s.pick).split('|')
+  const panel = $('panel')
+  if (panel) {
+    // opened: the month of the chosen day again, and the focus on the first control, as shadcn's popover has it
+    $('m0prev').autofocus = true
+    panel.ontoggle = () => ((month = home()), render())
   }
 
   function render() {
@@ -147,7 +159,14 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
     }
     nav('m0prev', !!min && iso(add(month, -1)) < iso(min))
     nav(`m${count - 1}next`, !!max && iso(addMonths(month, count, c)) > iso(max))
-    if (posted) posted.value = pickedText(mode, chosen)
+    const picked = pickedText(mode, chosen)
+    if (posted) posted.value = picked
+    if (trigger) {
+      const words = pickerText(picked, c, form, ends)
+      // the words only: the button's icon stays
+      for (const n of trigger.childNodes) if (n.nodeType === 3) n.textContent = words || blank
+      trigger.style.color = words ? 'inherit' : ''
+    }
   }
 
   function choose(p: Picked) {
@@ -186,6 +205,8 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
     if (visible(d)) active = d
     choose(pick(mode, chosen, d))
     t.closest<HTMLElement>('td[data-day]')!.querySelector('button')!.focus()
+    // the browser hands the focus back to the button that opened it
+    if (close) panel.hidePopover()
   }
 
   const onKey = (e: KeyboardEvent) => {
@@ -233,15 +254,12 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
     })
   }
 
-  el.addEventListener('click', onClick)
-  el.addEventListener('keydown', onKey)
-  document.addEventListener('reset', onReset)
+  const listening = new AbortController()
+  el.addEventListener('click', onClick, listening)
+  el.addEventListener('keydown', onKey, listening)
+  document.addEventListener('reset', onReset, listening)
   render()
   // a calendar with no date of its own is drawn unseen, five weeks tall, until the visitor's month stands in it
   el.style.opacity = '1'
-  return () => {
-    el.removeEventListener('click', onClick)
-    el.removeEventListener('keydown', onKey)
-    document.removeEventListener('reset', onReset)
-  }
+  return () => listening.abort()
 }

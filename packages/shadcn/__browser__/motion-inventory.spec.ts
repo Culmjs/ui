@@ -111,6 +111,7 @@ const KIT: Record<string, Kit> = {
   'native-select': ['shadcn.native-select'],
   pagination: ['shadcn.pagination'],
   popover: ['shadcn.popover'],
+  'date-picker': ['shadcn.date-picker', {}], // the first look alone, as the calendar's
   progress: ['shadcn.progress'],
   'radio-group': ['shadcn.radio-group'],
   skeleton: ['shadcn.skeleton'],

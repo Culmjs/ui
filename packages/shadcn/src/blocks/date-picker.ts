@@ -1,0 +1,184 @@
+// shadcn.date-picker: a button that says the chosen date and opens the calendar (calendar-block.ts) in core's anchored popover, all inside the island `shadcn-calendar`.
+// The island's settings are the block's whole state, as in shadcn.calendar. Base's examples (date-picker-*.tsx) in nova and rhea; New York's own three are new-york-v4 date-picker-demo, -with-range and -with-presets.
+import type { BlockDef, Node, Setting } from '@culmjs/core'
+import { c, ringOf } from '../palette.ts'
+import { parsePicked, pickedText, pickerText, type Mode } from '../islands/lib/dates.ts'
+import { calendarValues } from '../styles/calendar.ts'
+import { popoverValues } from '../styles/popover.ts'
+import { fieldLayoutValues } from '../styles/field-layout.ts'
+import type { StyleName } from '../styles/index.ts'
+import { buttonKit } from './button.ts'
+import { dateField, frameOf, redraw, WORDS, type CalendarSettings } from './calendar-block.ts'
+import { anchoredPlace, shadowOf } from './popup.ts'
+
+export type DatePickerSettings = CalendarSettings & Partial<{
+  placeholder: string
+  label: string
+  format: '' | 'short' | 'numeric'
+  ordinals: string
+  close: boolean
+  muted: boolean
+  icon: '' | 'calendar' | 'chevron-down'
+  width: number
+}>
+
+/** The panel: the calendar's frame as core's anchored popover, shadcn's `PopoverContent w-auto p-0`. */
+function panelOf(style: StyleName, s: DatePickerSettings): Node {
+  const v = popoverValues[style]
+  const at = anchoredPlace('bottom', 'start', 4)
+  const rg = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
+  const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
+  const shadow = shadowOf(v.shadow)
+  const frame = frameOf(style, { ...s, frame: 'none' })
+  // the frame's own place in the flow goes: the browser places an anchored layer
+  const { position: _, inset: __, ...own } = frame.style!.base!
+  return {
+    ...frame,
+    id: 'panel',
+    name: 'Calendar',
+    props: { ...frame.props, layer: 'popover-auto' },
+    style: {
+      ...frame.style,
+      base: {
+        ...own,
+        ...at.base,
+        width: 'fit',
+        radius: v.radius,
+        bg: c('popover'),
+        color: c('popover-foreground'),
+        ...(v.edge === 'border' ? { border: { width: 1, color: c('border') }, shadow } : { shadow: [ring, ...shadow] }),
+        transition: { what: 'all', ms: v.ms, ease: 'ease', opening: true },
+      },
+      ...(v.edge === 'ring' && rg.dark ? { dark: { shadow: [{ ...ring, color: rg.dark }, ...shadow] } } : {}),
+      open: at.open,
+    },
+  }
+}
+
+function triggerOf(style: StyleName, s: DatePickerSettings): Node {
+  const button = buttonKit(style).styleOf('outline')
+  const mirrored = s.rtl === 'mirror'
+  // `px-3` beside an icon in New York, `pl-2` or `pr-2` on the icon's side in Nova and Rhea
+  const [start, end] = style === 'new-york' ? (s.icon ? [12, 12] : [16, 16]) : [s.icon === 'calendar' ? 8 : 10, s.icon === 'chevron-down' ? 8 : 10]
+  // a fixed date is drawn; one of the visitor's own only the script knows
+  const words = pickerText(pickedText((s.mode || 'single') as Mode, parsePicked((s.mode || 'single') as Mode, s.selected)), { calendar: s.calendar || 'gregory', locale: s.locale || 'en-US', weekStart: 0 }, s.format, endsOf(s))
+  const after = s.icon === 'chevron-down' && !mirrored
+  return {
+    id: 'pick',
+    kind: 'button',
+    name: 'Trigger',
+    slot: {},
+    props: { label: words || s.placeholder!, command: 'toggle-popover', opens: 'panel', ...(s.icon && { icon: s.icon, ...(after && { iconAfter: true }) }) },
+    style: {
+      ...button,
+      base: {
+        ...button.base,
+        width: { n: s.width!, unit: 'px' },
+        weight: 400,
+        justify: s.icon === 'chevron-down' ? 'between' : 'start',
+        padding: mirrored ? [0, start, 0, end] : [0, end, 0, start],
+        ...(s.icon && { iconSize: 16 }),
+        ...(s.muted && !words && { color: c('muted-foreground') }),
+      },
+    },
+  } as Node
+}
+
+/** The words after each day of a month, from the four English ones (`st,nd,rd,th`): none in another language unless the site writes its own. */
+const endsOf = (s: DatePickerSettings) => {
+  const four = (s.ordinals ?? (!s.locale || s.locale.startsWith('en') ? 'st,nd,rd,th' : '')).split(',')
+  const rule = new Intl.PluralRules('en', { type: 'ordinal' })
+  return s.format || !four[0] ? '' : Array.from({ length: 31 }, (_, i) => four[['one', 'two', 'few', 'other'].indexOf(rule.select(i + 1))] ?? '').join(',')
+}
+
+// core takes 32 settings of an island, and the calendar has 30: the module's own stand in `pick` ('|' between), the block's in `own`
+function pack({ placeholder = '', format = '', close, label, ordinals, icon, muted, width, ...s }: DatePickerSettings): Record<string, unknown> {
+  return { ...WORDS, ...s, pick: [placeholder.replaceAll('|', ''), format, close ? 1 : '', endsOf({ ...s, format, ordinals })].join('|'), own: JSON.stringify({ label, ordinals, icon, muted, width }) }
+}
+function unpack(packed: CalendarSettings): DatePickerSettings {
+  const { pick = '', own = '{}', ...s } = packed as CalendarSettings & { pick?: string; own?: string }
+  const [placeholder, format, close] = pick.split('|')
+  return { ...s, ...JSON.parse(own), placeholder, ...(format && { format }), ...(close && { close: true }) }
+}
+
+// a column, as shadcn.calendar: the field a form posts is the island's neighbour. It lies behind the button (the module hides it)
+function childrenOf(style: StyleName, s: DatePickerSettings, date: Node | undefined): Node[] {
+  const island: Node = {
+    id: 'isl',
+    kind: 'island',
+    name: 'Picker',
+    slot: {},
+    props: { island: 'shadcn-calendar', settings: pack(s) },
+    style: { base: { width: 'fit', position: 'relative' } },
+    children: [triggerOf(style, s), panelOf(style, s)],
+  }
+  const label: Node | undefined = s.label ? ({ id: 'label', kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text: s.label }] }, style: { base: { margin: 0, size: 14, weight: 500, lineHeight: 1.375 } } } as Node) : undefined
+  const field = date && { ...date, style: { base: { position: 'absolute' as const, inset: { bottom: { n: 0, unit: 'px' as const }, left: { n: 0, unit: 'px' as const } } } } }
+  return [label, field, island].filter(Boolean) as Node[]
+}
+
+export const datePickerTree = (style: StyleName, s: DatePickerSettings): Node => ({
+  id: 'root', kind: 'column', name: 'Date picker', slot: {}, style: { base: { width: 'fit', position: 'relative', gap: fieldLayoutValues[style].field } }, children: childrenOf(style, s, dateField(s)),
+})
+
+const select = (key: keyof DatePickerSettings, label: string, options: [string, string][]): Setting => ({ key, label, type: 'select', options: options.map(([value, label]) => ({ value, label })), fn: `shadcn.date-picker.${key}` })
+const field = (key: keyof DatePickerSettings, label: string, type: 'text' | 'switch' | 'number' = 'text'): Setting => ({ key, label, type, fn: `shadcn.date-picker.${key}` })
+
+const SETTINGS: Setting[] = [
+  field('placeholder', 'Button words before a date is chosen'),
+  field('label', 'Label above the button'),
+  field('selected', 'Chosen (2026-01-12, today, 12 or 01-12; a range: /)'),
+  field('month', 'Month shown (2026-01 or today; blank: the chosen day’s, else this month)'),
+  field('booked', 'Days that cannot be chosen (dates with commas)'),
+  // written in place, so that the block stays as inserted and keeps its `culm check` allows
+  { key: 'posts', label: 'Send the date with a form (put the block in one)', type: 'select', options: [{ label: 'No', value: '' }, { label: 'Yes', value: 'yes' }], actions: [{ do: 'choose', options: { '': { parts: [] as string[] }, yes: { parts: ['date'] } }, default: '' }] },
+  { key: 'name', label: 'Form field name (letters and digits, such as startDate)', type: 'text', actions: [{ do: 'set', path: 'date.props.post', unsetWhenEmpty: true }] },
+  { key: 'required', label: 'A date is required', type: 'switch', actions: [{ do: 'set', path: 'date.props.required', unsetWhenEmpty: true }] },
+  { key: 'dateLabel', label: 'Date field label', type: 'text', actions: [{ do: 'set', path: 'date.props.label', unsetWhenEmpty: true }] },
+  select('format', 'Date written as', [['', 'January 5th, 2026'], ['short', 'Jan 05, 2026'], ['numeric', '1/5/2026']]),
+  field('ordinals', 'Words after the day (st,nd,rd,th)'),
+  field('close', 'Close once a day is chosen', 'switch'),
+  select('icon', 'Button icon', [['', 'None'], ['calendar', 'Calendar, before'], ['chevron-down', 'Chevron, after']]),
+  field('width', 'Button width in px', 'number'),
+  field('muted', 'Grey words before a date is chosen', 'switch'),
+  select('caption', 'Caption', [['label', 'Month and year'], ['dropdown', 'Dropdowns']]),
+  select('calendar', 'Calendar', [['gregory', 'Gregorian'], ['persian', 'Persian']]),
+  field('locale', 'Language (en-US, ar-SA, fa-IR)'),
+  select('weekStart', 'Week starts', [['', 'By calendar'], ['0', 'Sunday'], ['1', 'Monday'], ['6', 'Saturday']]),
+  select('rtl', 'Right to left', [['', 'No'], ['mirror', 'Yes, on a left-to-right site'], ['site', 'The site is right to left']]),
+  field('min', 'First day that can be chosen (2026-01-12 or today)'),
+  field('max', 'Last day that can be chosen (a date or today)'),
+  field('prevLabel', 'Previous month button, spoken'),
+  field('nextLabel', 'Next month button, spoken'),
+  field('monthLabel', 'Month dropdown, spoken'),
+  field('yearLabel', 'Year dropdown, spoken'),
+  field('todayWord', 'Spoken before today'),
+  field('selectedWord', 'Spoken after a chosen day'),
+]
+
+export const datePickerSettingFns = (style: StyleName) => Object.fromEntries(SETTINGS.filter((s) => s.fn).map((s) => [`shadcn.date-picker.${s.key}`, redraw(s.key, (settings, date) => childrenOf(style, settings as DatePickerSettings, date), unpack)]))
+
+/** shadcn's date picker previews: `default` is date-picker-demo. */
+const looks = (style: StyleName): [string, string, DatePickerSettings][] => {
+  // New York's demo is its own: 240 px, the calendar icon first
+  const demo: DatePickerSettings = style === 'new-york' ? { placeholder: 'Pick a date', width: 240, icon: 'calendar', muted: true } : { placeholder: 'Pick a date', width: 212, icon: 'chevron-down', muted: true }
+  return [
+    ['default', 'Demo', demo],
+    ['basic', 'Basic', { placeholder: 'Pick a date', label: 'Date', width: 176 }],
+    ['dob', 'Date of birth', { placeholder: 'Select date', label: 'Date of birth', width: 176, caption: 'dropdown', format: 'numeric', close: true }],
+    ['rtl', 'Right to left', { placeholder: 'اختر تاريخًا', width: 212, icon: 'chevron-down', muted: true, locale: 'ar', rtl: 'mirror', cell: calendarValues[style].cell }],
+  ]
+}
+
+export function datePickerKit(style: StyleName): BlockDef {
+  return {
+    id: 'shadcn.date-picker',
+    version: 1,
+    name: 'Date Picker',
+    category: 'content',
+    guide:
+      'A button that opens a month and says the chosen day. Island shadcn-calendar: list the kit in the site’s plugins. It needs script. In a form, posts=yes sends the date; name it like startDate. close=true shuts the month once a day is chosen. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one.',
+    looks: looks(style).map(([id, name, settings]) => ({ id, name, tree: datePickerTree(style, settings), optional: ['date'] })),
+    settings: SETTINGS,
+  }
+}

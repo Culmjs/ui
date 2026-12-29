@@ -1,0 +1,90 @@
+// shadcn.date-picker on a built page, with a real mouse and keyboard: core's popover and the calendar's module together.
+import test, { after, before } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
+import { openPage, serveDir, type Page } from '@culmjs/ui-base'
+import { blocksSite, CULM, removeSite } from '../__tests__/fixture.ts'
+
+let site: string
+let server: Awaited<ReturnType<typeof serveDir>>
+let page: Page
+const sleep = (n: number) => new Promise((r) => setTimeout(r, n))
+// the visitor's clock: 15 December 2026
+const CLOCK = `{ const R = Date; window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super('2026-12-15T12:00:00') } static now() { return new R('2026-12-15T12:00:00').getTime() } } }`
+const picker = (id: string, look: string, more: object = {}) => ({ block: 'shadcn.date-picker', id, look, ...more })
+
+before(async () => {
+  site = await blocksSite([picker('demo', 'default'), picker('basic', 'basic'), picker('rtl', 'rtl'), { kind: 'form', id: 'fm', props: { formId: 'f' }, children: [picker('dob', 'dob', { posts: 'yes', name: 'birth' })] }])
+  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  server = await serveDir(join(site, 'dist'))
+  page = await openPage('about:blank', 1280, 900)
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: CLOCK })
+  await load()
+})
+after(async () => {
+  await page?.close()
+  await server?.close()
+  if (site) await removeSite(site)
+})
+async function load() {
+  await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+  await sleep(1500)
+}
+
+const q = (at: string) => `document.querySelector('[id$="${at}"]')`
+const press = async (el: string) => {
+  const [x, y] = await page.eval<number[]>(`(()=>{const e=${el};e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`)
+  await page.click(x!, y!)
+  await sleep(450)
+}
+const escape = async () => {
+  await page.key('Escape', 'Escape', 27)
+  await sleep(450)
+}
+const day = (id: string, iso: string) => `${q(`${id}.panel`)}.querySelector('[data-day="${iso}"] button')`
+const read = (id: string) =>
+  page.eval<{ words: string; open: boolean; focus: string; month: string; icon: boolean; grey: boolean }>(`(()=>{const t=${q(`${id}.pick`)},p=${q(`${id}.panel`)},a=document.activeElement;return {
+    words: t.textContent.trim(), open: p.matches(':popover-open'), focus: a === t ? 'trigger' : a === document.body ? 'BODY' : a.getAttribute('aria-label') || a.textContent.trim() || a.tagName,
+    month: p.querySelector('table').getAttribute('aria-label'), icon: !!t.querySelector('svg'), grey: t.style.color === ''}})()`)
+
+test('the demo opens on this month with the focus on the previous button, stays open after a day, and says it', { timeout: 60_000 }, async () => {
+  assert.deepEqual(await read('demo'), { words: 'Pick a date', open: false, focus: 'BODY', month: 'December 2026', icon: true, grey: true })
+  await press(q('demo.pick'))
+  assert.deepEqual(await read('demo'), { words: 'Pick a date', open: true, focus: 'Go to the Previous Month', month: 'December 2026', icon: true, grey: true })
+  await press(day('demo', '2026-12-18'))
+  let s = await read('demo')
+  assert.deepEqual([s.words, s.open, s.icon, s.grey], ['December 18th, 2026', true, true, false])
+  // away to another month, shut, and open again: the chosen day's month
+  await press(`${q('demo.panel')}.querySelector('[id$=".m0next"]')`)
+  assert.equal((await read('demo')).month, 'January 2027')
+  await escape()
+  s = await read('demo')
+  assert.deepEqual([s.open, s.focus], [false, 'trigger'])
+  await press(q('demo.pick'))
+  assert.equal((await read('demo')).month, 'December 2026')
+  // the same day again takes it back
+  await press(day('demo', '2026-12-18'))
+  assert.deepEqual([(await read('demo')).words, (await read('demo')).grey], ['Pick a date', true])
+  await escape()
+})
+
+test('the date of birth shuts on a day, gives the focus back, posts it, and a reset takes it back', { timeout: 60_000 }, async () => {
+  await press(q('dob.pick'))
+  await press(day('dob', '2026-12-15'))
+  const s = await read('dob')
+  assert.deepEqual([s.words, s.open, s.focus, s.icon], ['12/15/2026', false, 'trigger', false])
+  const posted = () => page.eval<string>(`new FormData(document.querySelector('form')).get('birth')`)
+  assert.equal(await posted(), '2026-12-15')
+  await page.eval(`document.querySelector('form').reset()`)
+  await sleep(200)
+  assert.deepEqual([(await read('dob')).words, await posted()], ['Select date', ''])
+})
+
+test('the basic picker has its label over the button, and the right-to-left one writes Arabic with Latin digits', { timeout: 60_000 }, async () => {
+  assert.ok(await page.eval<boolean>(`[...document.querySelectorAll('span')].find((e) => e.textContent === 'Date').getBoundingClientRect().bottom <= ${q('basic.pick')}.getBoundingClientRect().top`))
+  await press(q('rtl.pick'))
+  await press(day('rtl', '2026-12-18'))
+  assert.equal((await read('rtl')).words, 'ديسمبر 18, 2026')
+  await escape()
+})

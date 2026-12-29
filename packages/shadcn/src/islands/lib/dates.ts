@@ -124,3 +124,15 @@ export function dayKind(m: ReturnType<typeof mark>, o: { column: number; today: 
   if (m !== 'plain') return m
   return o.today ? 'today' : o.outside ? 'outside' : 'plain'
 }
+
+/** A date picker's words for what is chosen (`pickedText`), '' for nothing. `form` is `long` (January 5th, 2026), `short` (Jan 05, 2026) or `numeric`; `ends` are the words after each day of a month, with commas. */
+export function pickerText(picked: string, c: Cal, form: unknown, ends: unknown): string {
+  const short = form === 'short'
+  const say = (day: string) => {
+    const part = (o: Intl.DateTimeFormatOptions) => format(parseIso(day)!, digits(c), c.calendar, o)
+    if (form === 'numeric') return part({})
+    const n = part({ day: short ? '2-digit' : 'numeric' })
+    return `${part({ month: short ? 'short' : 'long' })} ${n}${((ends || '') as string).split(',')[parseInt(n, 10) - 1] || ''}, ${part({ year: 'numeric' })}`
+  }
+  return (picked.match(/[\d-]+/g) || []).map(say).join(' - ')
+}
