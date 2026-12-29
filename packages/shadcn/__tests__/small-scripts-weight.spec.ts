@@ -1,5 +1,6 @@
 // What a page with one look alone costs on the site `culm init` makes (its header, footer and centreMaxWidth count): css bytes and elements, each under
-// core's default limits. Script bytes are the modules' own (__tests__/islands.spec.ts) and core's island script.
+// core's default limits, but shadcn.input-otp's form look (a card with its field, about 18,300 B of css): a site sets `limits: { css: 24000 }` in culm.json.
+// Script bytes are the modules' own (__tests__/islands.spec.ts) and core's island script.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { rm } from 'node:fs/promises'
@@ -27,15 +28,17 @@ const EXPECTED: Record<string, Record<string, number[]>> = {
     'resizable/default': [9926, 43, 4780],
     'resizable/handle': [9271, 36, 4780],
     'resizable/vertical': [9344, 36, 4780],
-    'input-otp/default': [13587, 57, 5263],
-    'input-otp/digits': [13535, 57, 5263],
-    'input-otp/separator': [13053, 63, 5263],
-    'input-otp/pattern': [13711, 60, 5263],
-    'input-otp/disabled': [13723, 60, 5263],
-    'input-otp/controlled': [13434, 57, 5263],
-    'input-otp/invalid': [13024, 63, 5263],
-    'input-otp/four-digits': [13587, 51, 5263],
-    'input-otp/alphanumeric': [13711, 60, 5263],
+    'input-otp/default': [14433, 57, 5803],
+    'input-otp/digits': [14381, 57, 5803],
+    'input-otp/separator': [13686, 63, 5803],
+    'input-otp/pattern': [14557, 60, 5803],
+    'input-otp/disabled': [14569, 60, 5803],
+    'input-otp/controlled': [14280, 57, 5803],
+    'input-otp/invalid': [13686, 63, 5803],
+    'input-otp/four-digits': [14433, 51, 5803],
+    'input-otp/alphanumeric': [14557, 60, 5803],
+    'input-otp/rtl': [14381, 57, 5803],
+    'input-otp/form': [18181, 73, 5803],
   },
   'nova': {
     'context-menu/default': [15442, 82, 5010],
@@ -51,15 +54,17 @@ const EXPECTED: Record<string, Record<string, number[]>> = {
     'resizable/default': [9823, 43, 4780],
     'resizable/handle': [9252, 36, 4780],
     'resizable/vertical': [9260, 36, 4780],
-    'input-otp/default': [13360, 57, 5263],
-    'input-otp/digits': [13308, 57, 5263],
-    'input-otp/separator': [12866, 63, 5263],
-    'input-otp/pattern': [13484, 60, 5263],
-    'input-otp/disabled': [13496, 60, 5263],
-    'input-otp/controlled': [13207, 57, 5263],
-    'input-otp/invalid': [13016, 63, 5263],
-    'input-otp/four-digits': [13360, 51, 5263],
-    'input-otp/alphanumeric': [13484, 60, 5263],
+    'input-otp/default': [14521, 57, 5803],
+    'input-otp/digits': [14469, 57, 5803],
+    'input-otp/separator': [13814, 63, 5803],
+    'input-otp/pattern': [14645, 60, 5803],
+    'input-otp/disabled': [14657, 60, 5803],
+    'input-otp/controlled': [14368, 57, 5803],
+    'input-otp/invalid': [13814, 63, 5803],
+    'input-otp/four-digits': [14521, 51, 5803],
+    'input-otp/alphanumeric': [14645, 60, 5803],
+    'input-otp/rtl': [14469, 57, 5803],
+    'input-otp/form': [18332, 73, 5803],
   },
   'rhea': {
     'context-menu/default': [15820, 82, 5010],
@@ -75,15 +80,17 @@ const EXPECTED: Record<string, Record<string, number[]>> = {
     'resizable/default': [9823, 43, 4780],
     'resizable/handle': [9252, 36, 4780],
     'resizable/vertical': [9260, 36, 4780],
-    'input-otp/default': [13019, 57, 5263],
-    'input-otp/digits': [12967, 57, 5263],
-    'input-otp/separator': [12543, 63, 5263],
-    'input-otp/pattern': [13143, 60, 5263],
-    'input-otp/disabled': [13155, 60, 5263],
-    'input-otp/controlled': [12866, 57, 5263],
-    'input-otp/invalid': [12730, 63, 5263],
-    'input-otp/four-digits': [13019, 51, 5263],
-    'input-otp/alphanumeric': [13143, 60, 5263],
+    'input-otp/default': [14180, 57, 5803],
+    'input-otp/digits': [14128, 57, 5803],
+    'input-otp/separator': [13491, 63, 5803],
+    'input-otp/pattern': [14304, 60, 5803],
+    'input-otp/disabled': [14316, 60, 5803],
+    'input-otp/controlled': [14027, 57, 5803],
+    'input-otp/invalid': [13491, 63, 5803],
+    'input-otp/four-digits': [14180, 51, 5803],
+    'input-otp/alphanumeric': [14304, 60, 5803],
+    'input-otp/rtl': [14128, 57, 5803],
+    'input-otp/form': [18114, 73, 5803],
   },
 }
 
@@ -105,9 +112,11 @@ test('context menu, resizable and input OTP: each look alone fits a page; its cs
           assert.ok(inserted.ok)
           let field = false
           walk(inserted.root, (n) => void (field ||= n.kind === 'field'))
+          if (inserted.root.kind === 'form') field = false
           const root: Node = field ? { id: 'fm', kind: 'form', name: 'Form', slot: {}, props: { formId: 'f' }, children: [inserted.root] } : inserted.root
           const page = { ...home, root: { ...home.root, children: [root] } }
-          const out = compilePage({ ...doc, pages: [page] }, page.id, { registry })
+          const big = block.id === 'shadcn.input-otp' && look.id === 'form'
+          const out = compilePage({ ...doc, pages: [page] }, page.id, { registry, ...(big ? { limits: { css: 24000 } } : {}) })
           assert.ok(out.ok, out.ok ? '' : JSON.stringify(out.problems))
           const stats = out.stats as any
           const css = stats.styleBytes - (stats.styleExempt ?? 0)

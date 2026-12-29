@@ -14,15 +14,15 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 300,
-   "partial": 453,
+   "have": 302,
+   "partial": 451,
    "missing": 146,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 179,
-    "partial": 377,
+    "have": 181,
+    "partial": 375,
     "missing": 96
    },
    "component": {
@@ -8902,11 +8902,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the card with 44x48 slots, a resend button and links: a composition that is not drawn",
-   "style": "nova"
+   "status": "have",
+   "look": "form",
+   "settings": "the card that posts, 3 and 3, 44x48 slots",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-rtl",
@@ -8927,11 +8932,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "right-to-left text and placement: the kit has no direction setting",
-   "style": "nova"
+   "status": "have",
+   "look": "rtl",
+   "settings": "the Arabic label, the slots read right to left",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp",
@@ -8951,7 +8961,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.input-otp; 8 of 10 previews drawn today; its first preview, input-otp-demo, is built",
+   "note": "shadcn.input-otp; 10 of 10 previews drawn today; its first preview, input-otp-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",

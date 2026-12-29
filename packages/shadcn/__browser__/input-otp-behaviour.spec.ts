@@ -88,8 +88,14 @@ for (const style of STYLES) {
   test(`${style}: a click goes to the end, a double click takes the code, blur puts the ring out`, { timeout: 120_000 }, async () => {
     await mounted(style, 'default', async (page) => {
       assert.equal((await read(page)).chars, '123456')
-      await slotAt(page, 2)
+      // the first slot's left edge: where a browser's own caret would land at the start
+      const edge = await rect(page, '[data-s-at]:nth-of-type(1)')
+      await page.click(edge.x + 2, edge.y + 5)
+      await wait(50)
       assert.equal((await read(page)).at, '.....f')
+      await page.click(edge.x + 2, edge.y + 5)
+      await wait(50)
+      assert.equal((await read(page)).at, '.....f', 'and on a focused field')
       await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 1, y: 1, button: 'left', clickCount: 1 })
       await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 1, y: 1, button: 'left', clickCount: 1 })
       await wait(50)
@@ -106,10 +112,51 @@ for (const style of STYLES) {
     await mounted(style, 'controlled', async (page) => {
       await slotAt(page, 1)
       await wait(400)
-      const lit = await page.eval<{ border: string; ring: string; rest: string; outline: string; caret: string }>(`(() => { const [a, , c] = document.querySelectorAll('[data-s-at]'); const probe = a.appendChild(document.createElement('i')); probe.style.color = 'var(--c-ring)'; const ring = getComputedStyle(probe).color; probe.remove(); return { border: getComputedStyle(a).borderTopColor, ring, rest: getComputedStyle(c).borderTopColor, outline: getComputedStyle(a).outlineStyle + getComputedStyle(a).outlineWidth, caret: getComputedStyle(a.lastElementChild).borderLeftWidth } })()`)
+      const lit = await page.eval<{ border: string; ring: string; rest: string; outline: string; caret: string }>(`(() => { const [a, , c] = document.querySelectorAll('[data-s-at]'); const probe = a.appendChild(document.createElement('i')); probe.style.color = 'var(--s-c-shadcn-ring)'; const ring = getComputedStyle(probe).color; probe.remove(); return { border: getComputedStyle(a).borderTopColor, ring, rest: getComputedStyle(c).borderTopColor, outline: getComputedStyle(a).outlineStyle + getComputedStyle(a).outlineWidth, caret: getComputedStyle(a.lastElementChild).borderLeftWidth } })()`)
+      assert.equal(lit.border, lit.ring)
       assert.notEqual(lit.border, lit.rest)
       assert.equal(lit.outline, 'solid2px')
       assert.equal(lit.caret, '1px')
+    })
+  })
+
+  test(`${style}: a wrong code's lit slot wears the red ring, stronger in the dark`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'invalid', async (page) => {
+      await slotAt(page, 1)
+      const shadow = async (scheme: 'light' | 'dark') => {
+        await page.setScheme(scheme)
+        await wait(400)
+        return page.eval<string>(`getComputedStyle(document.querySelector('[data-s-at="bad"]')).boxShadow`)
+      }
+      assert.match(await shadow('light'), /0\.2\b.* 3px/)
+      assert.match(await shadow('dark'), /0\.4\b.* 3px/)
+    })
+  })
+
+  test(`${style}: forced colours show which slot is active, and its caret`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'controlled', async (page) => {
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }, { name: 'prefers-reduced-motion', value: 'reduce' }] })
+      await slotAt(page, 1)
+      const seen = await page.eval<string[]>(`(() => { const [a, b] = document.querySelectorAll('[data-s-at]'); const c = a.lastElementChild; return [getComputedStyle(a).outlineStyle + (getComputedStyle(a).outlineColor === 'rgba(0, 0, 0, 0)'), getComputedStyle(b).outlineStyle, getComputedStyle(c).opacity + getComputedStyle(c).borderLeftStyle] })()`)
+      assert.deepEqual(seen, ['solidfalse', 'none', '1solid'])
+    })
+  })
+
+  test(`${style}: label and invalid show on every look`, { timeout: 600_000 }, async () => {
+    for (const look of ['default', 'digits', 'separator', 'pattern', 'disabled', 'controlled', 'invalid', 'four-digits', 'alphanumeric', 'rtl', 'form'])
+      await mounted(style, look, async (page) => {
+        const seen = await page.eval(`(() => { const p = document.querySelector('[data-s-ready] p'); const s = document.querySelector('[data-s-at]'); const probe = s.appendChild(document.createElement('i')); probe.style.color = 'var(--s-c-shadcn-destructive)'; return [p.textContent, p.getBoundingClientRect().height > 0, getComputedStyle(s).borderTopColor === getComputedStyle(probe).color] })()`)
+        assert.deepEqual(seen, ['My code', true, true], look)
+      }, { label: 'My code', invalid: true as never })
+  })
+
+  test(`${style}: a slot the owner deletes is one the code does not ask for`, { timeout: 120_000 }, async () => {
+    await withMounted(style, 'input-otp', '[data-s-ready]', 'm.closest("[data-i]")', [{ block: 'shadcn.input-otp', look: 'default', id: 'b1', edit: (root) => {
+      const cut = (n: typeof root) => void (n.children &&= n.children.filter((c) => !c.id.endsWith('.s6x2')), n.children?.forEach(cut))
+      cut(root)
+      inForm(root)
+    } }], { width: 600 }, async (page) => {
+      assert.deepEqual(await page.eval(`[document.querySelectorAll('[data-s-at]').length, document.querySelector('[data-s-ready] input').maxLength, document.querySelector('[data-s-ready] input').value]`), [5, 5, '12345'])
     })
   })
 

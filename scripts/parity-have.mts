@@ -61,6 +61,8 @@ export const HAVE: Record<string, Group> = {
   'input-otp-invalid': one('shadcn.input-otp', 'invalid'),
   'input-otp-four-digits': one('shadcn.input-otp', 'four-digits'),
   'input-otp-alphanumeric': one('shadcn.input-otp', 'alphanumeric'),
+  'input-otp-form': one('shadcn.input-otp', 'form'),
+  'input-otp-rtl': one('shadcn.input-otp', 'rtl'),
   // resizable
   'resizable-demo': one('shadcn.resizable', 'default'),
   'resizable-handle': one('shadcn.resizable', 'handle'),

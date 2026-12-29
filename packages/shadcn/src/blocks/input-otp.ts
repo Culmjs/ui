@@ -29,6 +29,8 @@ const LOOKS: Record<string, Look> = {
 }
 /** The slot counts the `layout` setting offers: every look holds all of them, and keeps one. */
 const LAYOUTS: Record<string, number[]> = { '4': [4], '6': [6], '8': [8], '3+3': [3, 3], '2+2+2': [2, 2, 2], '4+4': [4, 4] }
+/** The setting's words for each. */
+const LAYOUT_NAMES: Record<string, string> = { '4': '4 slots', '6': '6 slots', '8': '8 slots', '3+3': '2 groups of 3', '2+2+2': '3 groups of 2', '4+4': '2 groups of 4' }
 /** The ids of a layout's parts in the row: its groups and the dashes between them. */
 const partsOfLayout = (key: string) => LAYOUTS[key].flatMap((_, k) => (k ? [`m${key.replaceAll('+', '')}x${k}`, `g${key.replaceAll('+', '')}x${k}`] : [`g${key.replaceAll('+', '')}x${k}`]))
 /** What a character may be: the root's `data-s-chars`, which the island reads. */
@@ -135,7 +137,7 @@ export function inputOtpKit(style: StyleName): BlockDef {
           kind: 'field',
           name: 'Code',
           slot: {},
-          props: { name: 'name', input: 'text', placeholder: 'One-time password', ...(l.value ? { value: l.value } : {}), ...(l.disabled ? { disabled: true } : {}) },
+          props: { name: 'name', input: 'text', placeholder: 'One-time code', ...(l.value ? { value: l.value } : {}), ...(l.disabled ? { disabled: true } : {}) },
           style: (() => {
             const s = noLine(controlLayers({ minHeight: l.form ? h : v.input.minHeight, padding: [v.input.py, v.input.px, v.input.py, v.input.px] })) as { base: Record<string, unknown> }
             Object.assign(s.base, { position: 'absolute', inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) }, margin: 0 })
@@ -245,7 +247,7 @@ export function inputOtpKit(style: StyleName): BlockDef {
   const settings: Setting[] = [
     // a blank label is not drawn, any words draw it
     { key: 'label', label: 'Label', type: 'text', actions: [{ do: 'set', path: 'label.props.runs.0.text' }, { do: 'choose', options: { '': { write: { 'label.style.base.hidden': true } }, named: {} }, default: 'named' }] },
-    { key: 'layout', label: 'Slots', type: 'select', options: Object.keys(LAYOUTS).map((value) => ({ label: value, value })), actions: [{ do: 'choose', options: Object.fromEntries(Object.keys(LAYOUTS).map((k) => [k, { parts: partsOfLayout(k) }])), default: '6' }] },
+    { key: 'layout', label: 'Slots', type: 'select', options: Object.keys(LAYOUTS).map((value) => ({ label: LAYOUT_NAMES[value], value })), actions: [{ do: 'choose', options: Object.fromEntries(Object.keys(LAYOUTS).map((k) => [k, { parts: partsOfLayout(k) }])), default: '6' }] },
     { key: 'pattern', label: 'Characters', type: 'select', options: PATTERNS.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: 'stack.state.1.initial' }] },
     { key: 'invalid', label: 'Invalid', type: 'switch', actions: [{ do: 'choose', options: chooseOf({ true: { 'stack.state.2.initial': 'yes' }, false: { 'stack.state.2.initial': 'no' } }), default: 'false' }] },
     { key: 'disabled', label: 'Disabled', type: 'switch', actions: [{ do: 'choose', options: chooseOf({ true: { 'code.props.disabled': true, 'box.style.base.opacity': 0.5 }, false: {} }), default: 'false' }] },
@@ -257,7 +259,7 @@ export function inputOtpKit(style: StyleName): BlockDef {
     name: 'Input OTP',
     category: 'forms',
     guide:
-      'A one-time code typed into slots; one real field posts it, takes a paste and the code a phone offers. It goes inside a shadcn.form, except the form look, which is a form (set its links). Looks: default, digits, separator, pattern, disabled, controlled, invalid, four-digits, alphanumeric, rtl, form. Settings: label, slots, characters, invalid, disabled, posts. Without script it is a plain text field. Site only.',
+      'A one-time code in slots over one real field: it posts, pastes and takes a phone\'s code. Put it in a shadcn.form; the form look is one (set its links). Looks: default, digits, separator, pattern, disabled, controlled, invalid, four-digits, alphanumeric, rtl, form. Settings: label, slots, characters, invalid, disabled, posts. Other counts: delete a slot. Phone keys: numbers, letters if alphanumeric (wanted). Form look: culm.json limits css 24000. No script: a text field. Site only.',
     looks: Object.entries(LOOKS).map(([id, l]) => ({ id, name: l.name, tree: tree(id), optional: Object.keys(LAYOUTS).filter((k) => k !== l.groups.join('+')).flatMap(partsOfLayout) })),
     settings,
   }

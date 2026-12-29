@@ -124,8 +124,8 @@ export const PREVIEWS = {
   'input-otp-invalid': have('shadcn.input-otp', 'invalid', 'invalid, 000000'),
   'input-otp-four-digits': have('shadcn.input-otp', 'four-digits', 'four slots'),
   'input-otp-alphanumeric': have('shadcn.input-otp', 'alphanumeric', 'letters and digits'),
-  'input-otp-form': partial('shadcn.input-otp', 'the card with 44x48 slots, a resend button and links: a composition that is not drawn'),
-  'input-otp-rtl': partial('shadcn.input-otp', 'right-to-left text and placement: the kit has no direction setting'),
+  'input-otp-form': have('shadcn.input-otp', 'form', 'the card that posts, 3 and 3, 44x48 slots'),
+  'input-otp-rtl': have('shadcn.input-otp', 'rtl', 'the Arabic label, the slots read right to left'),
   // resizable: the island shadcn-resizable drags the handles; without script the panels stand at their sizes
   'resizable-demo': have('shadcn.resizable', 'default', 'as inserted (50 | 25 over 75)'),
   'resizable-handle': have('shadcn.resizable', 'handle', 'as inserted (25 | 75, with a grip)'),
