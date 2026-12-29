@@ -4,7 +4,8 @@ export type Cal = { calendar: string; locale: string; weekStart: number }
 
 export const day = (y: number, m: number, d: number) => new Date(y, m, d, 12)
 export const add = (d: Date, n: number) => day(d.getFullYear(), d.getMonth(), d.getDate() + n)
-export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const two = (n: number | string) => String(n).padStart(2, '0')
+export const iso = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`
 /** `2026-01-12` (or `2026-01`, its first day); undefined for anything else, a day the month does not have included. */
 export function parseIso(s: unknown): Date | undefined {
   const m = /^(\d{4})-(\d\d)(?:-(\d\d))?$/.exec(String(s ?? ''))
@@ -105,10 +106,42 @@ export function mark(d: Date, mode: Mode, p: Picked): 'plain' | 'on' | 'from' | 
   return from && to && d > from && d < to ? 'mid' : 'plain'
 }
 
+/** The dates of the calendar's settings as the visitor has them, by the day `now`: `today`, `12` (of this month; in `month` a month of this year) and `02-12` (of this year). Items are trimmed; `min` and `max` on a day the month lacks mean its last day.
+ *  Both ends of a range (or `min` and `max`) the visitor's own and the end before the start: the end is next year (a day of the month alone: next month). */
+export function resolve(s: Record<string, unknown>, now: string): void {
+  const raw = { ...s }
+  for (const k of ['selected', 'month', 'booked', 'min', 'max'])
+    if (s[k])
+      s[k] = String(s[k]).replace(/[^,/]+/g, (item) => {
+        const t = item.trim()
+        const m = /^(?:(?:(\d{4})-)?(\d\d?)-)?(\d\d?)$/.exec(t)
+        if (!m) return t.toLowerCase() === 'today' ? now : t
+        let [, y = now.slice(0, 4), mo, d] = m
+        if (k === 'month' && !mo) return `${y}-${two(d)}`
+        mo ||= now.slice(5, 7)
+        if (k[0] === 'm') d = Math.min(+d, day(+y, +mo, 0).getDate()) as unknown as string
+        return `${y}-${two(mo)}-${two(d)}`
+      })
+  // the end before the start: a day alone is next month's, a month and day next year's. An item written as it now reads had its year, and stays
+  const later = (from: string, to: string, written: string) => {
+    if (!(to < from) || written.includes(to)) return to
+    const [y, m, d] = to.split('-').map(Number)
+    const year = +written.includes('-')
+    return iso(day(y + year, m - year, d))
+  }
+  const [from, to] = String(s.selected).split('/')
+  if (to) s.selected = `${from}/${later(from, to, String(raw.selected).split('/')[1])}`
+  if (s.max && s.min !== raw.min) s.max = later(s.min as string, s.max as string, raw.max as string)
+}
+
 /** `2026-01-12`, `2026-01-12,2026-01-14` or `2026-01-12/2026-02-11` as the chosen days. */
 export function parsePicked(mode: Mode, s: unknown): Picked {
-  const all = String(s ?? '').split(mode === 'range' ? '/' : ',').map(parseIso).filter((d): d is Date => !!d)
-  return mode === 'range' ? { dates: [], from: all[0], to: all[1] } : { dates: mode === 'single' ? all.slice(0, 1) : all }
+  const items = String(s ?? '').split(mode === 'range' ? '/' : ',')
+  const days = items.map((t) => parseIso(t.trim()))
+  // a range with an end that is no day chooses nothing, not the other end as its start
+  if (mode === 'range') return days.includes(undefined) ? { dates: [] } : { dates: [], from: days[0], to: days[1] }
+  const all = days.filter((d): d is Date => !!d)
+  return { dates: mode === 'single' ? all.slice(0, 1) : all }
 }
 export const pickedText = (mode: Mode, p: Picked) => (mode === 'range' ? [p.from, p.to].filter((d): d is Date => !!d).map(iso).join('/') : p.dates.map(iso).join(','))
 

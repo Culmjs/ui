@@ -77,7 +77,8 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
   const way = (children: Node[], layers: Partial<Node['style']> = {}): Node[] => (flip ? children.map((n, i) => ({ ...n, style: { ...n.style, ...layers, base: { ...n.style?.base, order: -i } } })) : children)
   // core's table rows and cells take no `order`, so the table is flipped and what each cell holds flipped back
   const mirror = flip ? { flip: { x: true as const } } : {}
-  const flipped = (id: string, child: Node): Node => (flip ? box(id, 'Flip', mirror, [child]) : child)
+  // a word wider than its column (خميس in 28 px) runs over it, as live: a box of the cell's width keeps the table from widening that one
+  const column = (id: string, child: Node): Node => box(id, 'Column', { direction: 'row', justify: 'center', width: px(cell), ...mirror }, [child], {}, 'row')
   /** `۱ش` puts its digit and letter by the paragraph's direction */
   const rtlText = (n: Node): Node => (o.rtl ? { ...n, props: { ...n.props, dir: 'rtl' } } : n)
   /** the corners at the side a week starts and ends on; core turns a radius on a right-to-left page itself */
@@ -185,7 +186,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
       slot: {},
       children: [
         ...(o.weekNumbers ? [{ id: `${p}hn`, kind: 'table-cell' as const, name: 'Week', slot: {}, style: { base: { width: px(cell), padding: 0 } }, children: [] }] : []),
-        ...heads(cal).map((h, k): Node => ({ id: `${p}h${k}`, kind: 'table-cell', name: h.long, slot: {}, style: { base: { width: px(cell), padding: 0, textAlign: 'center', size: 12.8, weight: 400, lineHeight: o.weekdayLine ?? 1.5, color: c('muted-foreground') } }, children: [flipped(`${p}h${k}f`, rtlText(text(`${p}h${k}t`, 'Weekday', h.short, {})))] })),
+        ...heads(cal).map((h, k): Node => ({ id: `${p}h${k}`, kind: 'table-cell', name: h.long, slot: {}, style: { base: { width: px(cell), padding: 0, textAlign: 'center', size: 12.8, weight: 400, lineHeight: o.weekdayLine ?? 1.5, color: c('muted-foreground') } }, children: [column(`${p}h${k}f`, rtlText(text(`${p}h${k}t`, 'Weekday', h.short, {})))] })),
       ],
     }
     const rows = weeks.map((week, w): Node => {
@@ -226,7 +227,9 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
     const left = (dir === 'prev') !== !!o.rtl
     const name = dir === 'prev' ? 'Previous month' : 'Next month'
     const button = square(`m${i}${dir}`, name, (dir === 'prev' ? o.words?.prevLabel : o.words?.nextLabel) ?? `Go to the ${name.replace('month', 'Month')}`, { iconSize: 16, ...(unfit(dir) && { opacity: 0.5 }) }, { darkHover: { bg: hoverDark } }, { icon: left ? 'chevron-left' : 'chevron-right', iconOnly: true })
-    return box(`m${i}${dir}b`, name, { position: 'absolute', inset: { top: px(pad.top), ...(left ? { left: px(pad.left) } : { right: px(pad.right) }) } }, [button])
+    // a right-to-left site swaps the sides the columns stand off
+    const [onLeft, onRight] = o.rtl === 'site' ? [pad.right, pad.left] : [pad.left, pad.right]
+    return box(`m${i}${dir}b`, name, { position: 'absolute', inset: { top: px(pad.top), ...(left ? { left: px(onLeft) } : { right: px(onRight) }) } }, [button])
   }
   const navs = [nav('prev', 0), nav('next', count - 1)]
   const around: Decl = { position: 'relative', width: 'fit', padding: [pad.top, pad.right, pad.top, pad.left] }
