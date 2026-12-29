@@ -107,6 +107,43 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
+// Nova's and Rhea's own exceptions, and the New York ones they never read (so that they cannot hide a fault there). Measured per style: SOURCE.md, "Check exceptions".
+function styleAllows(style: StyleName, shared: Allow[]): Allow[] {
+  if (style === 'new-york') return shared
+  const nova = style === 'nova'
+  const unread = new Set([
+    // New York's blue-500 fill alone is a raw colour
+    'raw-colour shadcn.toggle icf',
+    // Nova reads these code lines at 4.5:1 or more; in Rhea the user row's clip layer lies where its box did
+    ...(nova
+      ? ['code', 'label', ...[1, 4, 5, 10, 11, 12].map((n) => `num${n}`)].map((p) => `contrast shadcn.code-block ${p}`).concat('contrast shadcn.ai.chat knum1')
+      : ['overlap shadcn.sidebar-07 userbx']),
+  ])
+  return [
+    ...shared.filter((a) => !unread.has(`${a.rule} ${a.block} ${a.part}`)),
+    // Base's Avatar draws its 1 px ring as an `after:` layer over the fill (the Edge node), in the avatar, its group and a message
+    ...allowParts('overlap', 'shadcn.avatar', 'ring'),
+    ...allowParts('overlap', 'shadcn.avatar-group', 'f1', 'f2', 'f3', 'r1', 'r2', 'r3'),
+    ...allowParts('overlap', 'shadcn.message', 'fb', 'fb2', 'ring', 'ring2'),
+    // the destructive variant is `text-destructive` on `bg-destructive/10` (New York's is white on the solid colour): 3.8:1
+    ...allowParts('contrast', 'shadcn.badge', 'label', 'link'),
+    ...allowParts('contrast', 'shadcn.button', '$root'),
+    ...allowParts('contrast', 'shadcn.button-group', 'b1', 'b2', 'b3'),
+    // the alert's action is the xs button, 24 px (New York's alert has none)
+    ...allowParts('tap-target', 'shadcn.alert', 'actionbutton'),
+    // Rhea's fields are filled (`bg-input/50`): muted-foreground on the fill is 4.1 to 4.2:1
+    ...(nova
+      ? []
+      : [
+          ...allowParts('contrast', 'shadcn.input-group', 'addon', 'action'),
+          ...allowParts('contrast', 'shadcn.select', 'ph'),
+          ...allowParts('contrast', 'shadcn.message-scroller', 'extra'),
+          // the two-line rows' clip layer (the rows are rounded) lies over its button, as the fill and the lines do
+          ...allowParts('overlap', 'shadcn.sidebar-07', 'teamcl', 'usercl'),
+        ]),
+  ]
+}
+
 const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, calendarBlock, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, combobox, command, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, scrollAreaBlock, selectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, dataTableBlock, messageScrollerBlock, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, contextMenuBlock, resizableBlock, inputOtpBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
@@ -248,7 +285,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     styles: palette,
     measure: chartRtlMeasure,
     looks,
-    allow: [
+    allow: styleAllows(style, [
       { rule: 'tap-target', block: 'shadcn.button', part: '$root' },
       // the calendar's days, month buttons and presets are shadcn's own sizes (28 to 38 px). The parts are the ones its looks draw: a second month has no previous button and at most four weeks
       ...allowParts('tap-target', 'shadcn.calendar', 'm0prev', 'm0next', 'm1next', ...[6, 4].flatMap((weeks, m) => Array.from({ length: weeks * 7 }, (_, i) => `m${m}w${Math.floor(i / 7)}d${i % 7}`)), 'pre0', 'pre1', 'pre2', 'pre3', 'pre4'),
@@ -454,7 +491,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('overlap', 'shadcn.ai.task', 'r1chevron', 'r1line', 'r1trigger', 'r6chevron', 'r6line', 'r6trigger'),
       ...allowParts('overlap', 'shadcn.ai.terminal', 'r1chevron', 'r1line', 'r1trigger', 'r2chevron', 'r2line', 'r2trigger', 'r3chevron', 'r3line', 'r3trigger', 'r5chevron', 'r5line', 'r5trigger'),
       ...chartAllows(),
-    ],
+    ]),
     blocks: BLOCKS.map((b) => own[b.id] ?? b),
   }
 }

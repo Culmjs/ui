@@ -575,7 +575,7 @@ The pilot of six (checkpoint, confirmation, suggestion, reasoning, tool, sources
 
 ## Check exceptions
 
-What `culm check` finds on shadcn's own blocks as inserted, and which findings the plug-in's `allow` covers (`packages/shadcn/src/index.ts`). Pinned by `packages/shadcn/__browser__/check.spec.ts`, whose third test reads this table: the allow list is the `allowed` rows, one entry per (rule, block, part), and the rows are what check reads on the page below.
+What `culm check` finds on shadcn's own blocks as inserted, and which findings the plug-in's `allow` covers (`packages/shadcn/src/index.ts`). Pinned by `packages/shadcn/__browser__/check.spec.ts`, `check.nova.spec.ts` and `check.rhea.spec.ts` (one module, `check-shared.ts`), whose last test reads these tables: a style's allow list is its `allowed` rows, one entry per (rule, block, part), and the rows are what check reads on that style's pages. The table below is New York's; "Nova" and "Rhea" after it hold only the rows that differ.
 
 **Method.** `compositionPages()` in `packages/shadcn/__tests__/fixture.ts` places every `shadcn.*` block in every composition with the short form `{block}` (so each root has its `origin`), on six pages of at most 1,900 elements (core's ceiling is 2,000, `compile/budgets.ts`), each with the css ceiling lifted by the site's own `limits.css: false` (only the css ceiling is a site's to move, `compile/budgets.ts`: the pages' css is 13,358 to 76,341 bytes (re-measured 2026-12-17 on the built pages' style, 6 pages of 82, 235, 315, 109, 96 and 124 compositions) against the 16,000 B ceiling, so no folder site could hold them as they are). A composition is a look with its settings: every look at its defaults; each option of each select and each switch on, alone; the link settings set together; every shown part and link on together; and in that arrangement each other option of each select. Number and text settings keep their defaults. 961 compositions (787 at Task 11; the fixture grew with each later task's settings and looks, and Task 8 of plan 3 added `cancelVariant`, `actionVariant` and `fields`; re-counted with `compositionPages()` on 2026-12-17), 6 cells each (1280, 834, 390 px, light and dark). `culm check` ran with every class (the CLI's default 1 and 2; class 3 is advice and fails nothing). Run with no `allow`, then with the entries below. Every finding is class 2: there is no class 1 finding on any page.
 
@@ -2564,6 +2564,77 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-pie-interactive | wedges | allowed | the swept panel's layers drawn in one box on purpose |
 | tap-target | shadcn.chart-pie-interactive | selectb | allowed | 128 x 34 |
 
+### Nova
+
+Rows that differ from the table above in Nova (`@culmjs/ui-shadcn/nova`); every other row holds. Added: the Avatar's `after:` ring (the Edge node) over its fill; `text-destructive` on `bg-destructive/10` (badge, button, button group: 3.8:1); the alert's xs action (24 px). The disabled input group reads lower than New York's: shadcn dims the group and its addon both.
+
+| rule | block | part | status | measured |
+| --- | --- | --- | --- | --- |
+| contrast | shadcn.command | ph | allowed | 3.6:1 |
+| overlap | shadcn.avatar | ring | allowed | 32 x 32 and others |
+| overlap | shadcn.avatar-group | f1 | allowed | 32 x 32, 24 x 24, 40 x 40 px |
+| overlap | shadcn.avatar-group | f2 | allowed | 32 x 32, 24 x 24, 40 x 40 px |
+| overlap | shadcn.avatar-group | f3 | allowed | 32 x 32, 24 x 24, 40 x 40 px |
+| overlap | shadcn.avatar-group | r1 | allowed | 32 x 32, 24 x 24, 40 x 40 px |
+| overlap | shadcn.avatar-group | r2 | allowed | 32 x 32, 24 x 24, 40 x 40 px |
+| overlap | shadcn.avatar-group | r3 | allowed | 32 x 32, 24 x 24, 40 x 40 px |
+| overlap | shadcn.message | fb | allowed | 32 x 32 px |
+| overlap | shadcn.message | fb2 | allowed | 32 x 32 px |
+| overlap | shadcn.message | ring | allowed | 32 x 32 px |
+| overlap | shadcn.message | ring2 | allowed | 32 x 32 px |
+| contrast | shadcn.badge | label | allowed | 3.8:1 |
+| contrast | shadcn.badge | link | allowed | 3.8:1 |
+| contrast | shadcn.button | $root | allowed | 3.8:1 |
+| contrast | shadcn.button-group | b1 | allowed | 3.8:1 |
+| contrast | shadcn.button-group | b2 | allowed | 3.8:1 |
+| contrast | shadcn.button-group | b3 | allowed | 3.8:1 |
+| tap-target | shadcn.alert | actionbutton | allowed | 49 x 24 px |
+| contrast | shadcn.code-block | code | not here | New York only |
+| contrast | shadcn.code-block | label | not here | New York only |
+| contrast | shadcn.code-block | num1 | not here | New York only |
+| contrast | shadcn.code-block | num4 | not here | New York only |
+| contrast | shadcn.code-block | num5 | not here | New York only |
+| contrast | shadcn.code-block | num10 | not here | New York only |
+| contrast | shadcn.code-block | num11 | not here | New York only |
+| contrast | shadcn.code-block | num12 | not here | New York only |
+| raw-colour | shadcn.toggle | icf | not here | New York only |
+| contrast | shadcn.input-group | action | gap contrast-disabled-addon | 1.3 to 1.5:1 |
+| contrast | shadcn.input-group | addon | gap contrast-disabled-addon | 1.3 to 1.5:1 |
+| contrast | shadcn.ai.chat | knum1 | not here | New York only |
+
+### Rhea
+
+Rows that differ from the table above in Rhea (`@culmjs/ui-shadcn/rhea`); every other row holds. Added: what Nova adds, and muted-foreground on the filled field, `bg-input/50` (input group, select placeholder, scroller value: 4.1 to 4.2:1); sidebar-07's clip layer over its rounded two-line rows.
+
+| rule | block | part | status | measured |
+| --- | --- | --- | --- | --- |
+| contrast | shadcn.command | ph | allowed | 3.6:1 |
+| overlap | shadcn.avatar | ring | allowed | 32 x 32 and others |
+| overlap | shadcn.avatar-group | f1 | allowed | 32 x 32, 24 x 24, 40 x 40 px |
+| overlap | shadcn.avatar-group | f2 | allowed | 32 x 32, 24 x 24, 40 x 40 px |
+| overlap | shadcn.avatar-group | f3 | allowed | 32 x 32, 24 x 24, 40 x 40 px |
+| overlap | shadcn.avatar-group | r1 | allowed | 32 x 32, 24 x 24, 40 x 40 px |
+| overlap | shadcn.avatar-group | r2 | allowed | 32 x 32, 24 x 24, 40 x 40 px |
+| overlap | shadcn.avatar-group | r3 | allowed | 32 x 32, 24 x 24, 40 x 40 px |
+| overlap | shadcn.message | fb | allowed | 32 x 32 px |
+| overlap | shadcn.message | fb2 | allowed | 32 x 32 px |
+| overlap | shadcn.message | ring | allowed | 32 x 32 px |
+| overlap | shadcn.message | ring2 | allowed | 32 x 32 px |
+| contrast | shadcn.badge | label | allowed | 3.8:1 |
+| contrast | shadcn.badge | link | allowed | 3.8:1 |
+| contrast | shadcn.button | $root | allowed | 3.8:1 |
+| contrast | shadcn.button-group | b1 | allowed | 3.8:1 |
+| contrast | shadcn.button-group | b2 | allowed | 3.8:1 |
+| contrast | shadcn.button-group | b3 | allowed | 3.8:1 |
+| tap-target | shadcn.alert | actionbutton | allowed | 53 x 24 px |
+| contrast | shadcn.input-group | addon | allowed, gap contrast-disabled-addon | 4.1:1; 1.8 to 2.5:1 disabled |
+| contrast | shadcn.input-group | action | allowed, gap contrast-disabled-addon | 4.1:1; 1.8 to 2.5:1 disabled |
+| contrast | shadcn.select | ph | allowed | 4.1:1 |
+| contrast | shadcn.message-scroller | extra | allowed | 4.2:1 |
+| overlap | shadcn.sidebar-07 | teamcl | allowed | 239 x 48 px |
+| overlap | shadcn.sidebar-07 | usercl | allowed | 239 x 48 px |
+| overlap | shadcn.sidebar-07 | userbx | not here | New York only |
+| raw-colour | shadcn.toggle | icf | not here | New York only |
 
 ## Charts
 
@@ -2706,7 +2777,7 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **empty-md-breakpoint.** shadcn's Empty is `p-6` (24 px) and `md:p-12` (48 px) from 768 px (Tailwind's `md`). Core's only width layers are `tablet` (`max-width: 1024px`) and `phone` (`max-width: 600px`, `compile/styles.ts`), so a padding can change at 600 or at 1024 px and not at 768: `shadcn.empty` is 24 px to 600 px and 48 px above, which matches at the gate's widths (1280 and 834 px: 48, 390 px: 24; 0 px over in all cells) and differs from 601 to 767 px. Ruled out from core source (`compile/styles.ts` layers): the padding on the `tablet` layer (changes at 1024 px, wrong at 834 px), two copies of the block shown by layer (a layer reaches 1024 px or 600 px, never 768 px) and a percentage or a step for the padding (core has no `clamp` or `calc`). Measured at 700 px (`exact-empty.spec.ts`): the padding is 24 px in shadcn and 48 px here on every side, so the Culm empty is 48 px taller (the test reads both from the browser; the gate shoots only 1280, 834 and 390 px). Needs a breakpoint layer between `phone` and `tablet`, or a custom width for a layer (stable plan, "Core next steps").
 - **item-link-focus.** shadcn's link form is the Item itself as an `a` (`asChild`): `[a]:hover:bg-accent/50` on hover and `focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50` on focus. Core's containers take no link (only `button`, `image`, `icon` and a text run do; a button is a leaf with no children, and the image's `a` takes no part in layout), so the plain item is not a link. Designs tried (read from `document/kinds.ts`, `style/decl.ts`, `compile/stylesRules.ts`, and measured): (1) a transparent `button` laid over the whole item (inset -1 px, so it is the border box) with the hover fill on the link itself: the fill is painted over the text, 6,307 px over at 1280 px (4,087 at 390 px) hovered; (2) the same link under the content: not possible, a node has no `pointer-events` decl, so the content would take the hover at the middle of the item; (3) the hover fill on the item itself (`hover` is a layer every kind has) and the link transparent above it: the pointer over the link is over the item, so the fill shows under the text: 0 px over hovered and at rest in all 12 cells. That is the shipped design (`linked`: the link is shown, the item takes `hover.bg` `accent-50`). Its focus ring is on the link (`focus` is `:focus-visible` of the node itself, and a container is never focused): `border-ring` and the 3 px `ring-ring/50` drawn over the item's own 1 px border, whose antialiased corners are painted twice: 58 px over in light and 52 in dark at 1280, 834 and 390 px alike (the gate allows 10). Not closed by painting the border on the link only (the item's border would then differ at rest, and the `variant` setting and the link would both write it). Pinned in `exact-item.spec.ts` with `test.todo('gap item-link-focus ...')`. Needs a `link` prop on the container kinds (then the item is the `a` and the ring is its own), or an inset shadow layer. With the link on, the action is hidden in the same block (the link covers it).
   - **Closed in Nova and Rhea (W3 e2).** Core has `focusWithin` on containers (`.c:where(:focus-within)`, as the attachment uses it): the `link` option of `linked` writes `$root.style.focusWithin` (border `ring`, a 3 px `ring-50` shadow) and the cover has no focus layer of its own, so the item draws the ring as shadcn's does: 0 px over in focus-visible and hover, both styles, both schemes, three widths. The layer is written by the option, not on the root for good, or a focused action button would ring the item. Limits: `:focus-within` also shows on a mouse press on the link, where shadcn's `focus-visible` does not; the link takes `RING_ELSEWHERE`, so no outline is drawn (gap focus-mark-on-ancestor). New York's tree is unchanged (58 and 52 px over; the cure would be the same and moves its tree: a bump and a Migration line).
-- **contrast-disabled-addon.** `shadcn.input-group`'s `disabled` setting draws shadcn's 50% opacity (`opacity: 0.5` on the addon, the input and the button): the addon text reads 1.9:1 in light and 2.6:1 in dark, and the button's the same (18 findings on the 3 compositions with an addon text, `start`, `block-start` and `block-end`, and 6 on the `end` look's button). Under the 3:1 floor, so no entry (the field's own 3.3:1 is allowed). Core skips a control only when it is `:disabled` (tools `measure/contrast.ts:171-172`), and core has no `disabled` prop on a text, a button here or a field (gap disabled-attribute). Not a pixel gap. Closest form: the exact 50% opacity. Core change: the `disabled` prop of gap disabled-attribute on a text and a group, with check leaving it out as it leaves a `:disabled` control. `check.spec.ts` carries `test.todo('gap contrast-disabled-addon ...')`.
+- **contrast-disabled-addon.** `shadcn.input-group`'s `disabled` setting draws shadcn's 50% opacity (`opacity: 0.5` on the addon, the input and the button): the addon text reads 1.9:1 in light and 2.6:1 in dark, and the button's the same (18 findings on the 3 compositions with an addon text, `start`, `block-start` and `block-end`, and 6 on the `end` look's button). Nova reads 1.3:1 and 1.5:1: shadcn dims the group (`has-disabled:opacity-50`) and the addon (`group-data-[disabled=true]/input-group:opacity-50`) both. Rhea reads 1.8:1 and 2.5:1 on its filled field. Under the 3:1 floor, so no entry that covers it (the field's own 3.3:1 is allowed; Rhea's enabled addon, 4.1:1, has one). Core skips a control only when it is `:disabled` (tools `measure/contrast.ts:171-172`), and core has no `disabled` prop on a text, a button here or a field (gap disabled-attribute). Not a pixel gap. Closest form: the exact 50% opacity. Core change: the `disabled` prop of gap disabled-attribute on a text and a group, with check leaving it out as it leaves a `:disabled` control. `check.spec.ts` carries `test.todo('gap contrast-disabled-addon ...')`.
 - **tabular-nums.** the questionnaire's progress text is `tabular-nums`; core has no `font-variant-numeric` declaration (the same gap as shadcn.trace's description and `shadcn.ai.reasoning`'s duration: 245 px over, 432 with the focus ring). Not a pixel gap beyond what the exact specs pin; the exact specs of `packages/shadcn/__browser__/exact-n5.ts` carry `test.todo('gap tabular-nums ...')`.
 - **trace-content-slide.** (`shadcn.trace`, `shadcn.ai.reasoning`, `.tool` and `.sources`) shadcn.trace's collapsible content slides its height in 200 ms on Tailwind's default curve cubic-bezier(0.4,0,0.2,1). Core's `details` opening slide cannot draw the row (its summary is text with one trailing icon that turns 180 degrees: no leading 16 px icon, no 90 degree chevron, no description, and `open` styles only the details itself), and a state-hidden node is display: none, which never transitions; so the detail fades in over 200 ms, on core's ease-out (a motion step takes linear, ease-out or expo-out only, written cubic-bezier(.333,.667,.667,1)). Not a pixel gap beyond what the exact specs pin; the exact specs of `packages/shadcn/__browser__/exact-n5.ts` carry `test.todo('gap trace-content-slide ...')`.
 - **ai-split-text.** shadcn's title is three text nodes ("Failed to run", " ", the command: React writes them apart) and Chrome places a split run up to half a pixel off a single run, so the "i" of "--version" in `shadcn.ai.tool`'s open error row is a pixel column off (29 px over). Merging the nodes on the reference takes it to 13 px (`exact-ai-proofs.rhea.spec.ts`); the other 13 are not explained. The same split is most of the plan's description ("4 of 4 done" is four text nodes): with the nodes merged and `tabular-nums` off the plan cells are 11 to 15 px over, the check marks (`ai-icon-set`). This replaces `ai-split-text`, which blamed the chevron: it was the text.
