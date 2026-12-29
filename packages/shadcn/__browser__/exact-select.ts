@@ -31,12 +31,23 @@ export function selectSuite(style: StyleName) {
     margin: [120, 90],
     // nova: antialiasing alone, at the panel's lower corners, where the trigger's edge shows beside it and on the check's stroke (looked at in the gate's own shots, amplified)
     ...(style === 'nova' ? { gap: popupPins({ 'open over the trigger': { light: 34, dark: 11 } }) } : {}),
-    blocks: [{ look: 'default', set: { value: 'banana' } }, { look: 'popper', set: { value: 'banana' } }, { look: 'groups', set: { position: 'popper' } }, ...(style === 'new-york' ? [] : [{ look: 'default' }])],
+    blocks: [{ look: 'default', set: { value: 'banana' } }, { look: 'popper', set: { value: 'banana' } }],
     cells: [
       { name: 'open over the trigger', selector: list(1), click: open(1) },
       { name: 'open under the trigger', selector: list(2), click: open(2) },
-      { name: 'open with groups', selector: list(3), click: open(3) },
-      ...(style === 'new-york' ? [] : [{ name: 'open with nothing chosen', selector: list(4), click: open(4) }]),
+    ],
+  })
+  popupSuite(style, {
+    block: 'shadcn.select',
+    finish: (html) => runIsland(html, 'select'),
+    page: 'select-lists',
+    margin: [120, 220],
+    // nova: as 'open over the trigger' above, antialiasing on the check's stroke and the panel's corners (no pixel is off by more than a few levels but one of the check's)
+    ...(style === 'nova' ? { gap: popupPins({ 'open with nothing chosen': { light: 18, dark: 0 } }) } : {}),
+    blocks: [{ look: 'groups', set: { position: 'popper' } }, ...(style === 'new-york' ? [] : [{ look: 'default' }])],
+    cells: [
+      { name: 'open with groups', selector: list(1), click: open(1) },
+      ...(style === 'new-york' ? [] : [{ name: 'open with nothing chosen', selector: list(2), click: open(2) }]),
     ],
   })
 }

@@ -295,7 +295,7 @@ export function selectKit(style: StyleName): BlockDef {
     version: 1,
     name: 'Select box',
     category: 'forms',
-    guide: `shadcn's Select, ${t.h} px; island shadcn-select (the kit in plugins). Items: a line each; "# Words" a group, "---" a line, "value = Words" the posted value, "~~Words~~" disabled, else made from the words: a-z 0-9 _ . and -, up to 60; empty or repeated: item-<row> (so non-Latin words post item-1); none posts empty. Chosen: value or words. To post: set name (letters and digits kept), inside a form (a real select: 50 items, words cut at 80). position popper: under the trigger.`,
+    guide: `shadcn's Select, ${t.h} px; island shadcn-select (the kit in plugins). Items: a line each; "# Words" a group, "---" a line, "value = Words" the posted value, "~~Words~~" disabled, else made from the words: a-z 0-9 _ . and -, up to 60; empty or repeated: item-<row>; none posts empty. Chosen: value or words. To post: set name (letters and digits kept), inside a form (a real select: 50 items, words cut at 80). position popper: under the trigger. navigation swap: limits.appScripts 13500.`,
     looks: looks(style).map(([id, name, s]) => ({ id, name, tree: selectTree(style, s) })),
     settings: [
       field('label', 'Label'),

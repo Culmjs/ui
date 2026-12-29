@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted, validateSite, walk } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import ui from '../src/index.ts'
-import { itemsOf } from '../src/blocks/select.ts'
+import { itemsOf, selectTree } from '../src/blocks/select.ts'
+import { STYLES } from '../src/styles/index.ts'
 import { LOOK } from './fixture.ts'
 
 const registry = createRegistry()
@@ -135,4 +136,11 @@ test('"default" and "aligned" are an owner’s words in every setting but size a
   const root = set(set(set(make(), 'label', 'default'), 'items', 'aligned\ndefault'), 'value', 'aligned')
   assert.deepEqual([(root.props!.settings as Record<string, unknown>).label, (root.props!.settings as Record<string, unknown>).value], ['default', 'aligned'])
   assert.equal((set(set(root, 'size', 'default'), 'position', 'aligned').props!.settings as Record<string, unknown>).size, undefined)
+})
+
+test('each option of the native select has the value and the words of one item, in every style', () => {
+  for (const style of STYLES) {
+    const root = selectTree(style, { name: 'fruit', items: '# A\nbb = Banana\n~~Kiwi~~\nApple', placeholder: 'Pick', width: 200 })
+    assert.deepEqual((nodes(root).find((n) => n.id === 'field')!.props as { options: unknown[] }).options, [{ value: 'bb', label: 'Banana', group: 'A' }, { value: 'apple', label: 'Apple', group: 'A' }], style)
+  }
 })

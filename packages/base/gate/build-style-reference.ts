@@ -17,7 +17,7 @@ import { N5_HOOKS, N5_PAGES } from './pages-n5.ts'
 import { SIDEBAR_PAGES } from './pages-sidebar.ts'
 import { SCREEN_PAGES } from './pages-screens.ts'
 import { CHAT_PAGES } from './chat-pages.ts'
-import { select, selectOpen } from './pages-select.ts'
+import { select, selectLists, selectOpen } from './pages-select.ts'
 import { scrollArea } from './pages-scroll.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -2014,6 +2014,7 @@ export async function diffFlavours(style: RefStyle, component: string, src: stri
 
 PAGES.select = select
 PAGES['select-open'] = selectOpen
+PAGES['select-lists'] = selectLists
 PAGES['scroll-area'] = scrollArea
 
 // ---------- command (cmdk in every style; the docs' inline demo and the dialog) ----------

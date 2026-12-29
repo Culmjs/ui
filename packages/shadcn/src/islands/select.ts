@@ -234,7 +234,9 @@ const mount: Mount = (el, settings) => {
     sync()
     place(touch)
     const row = current()
-    focus(row, !anchored)
+    // with no row to take it, the focus still has to be in the list: Escape and Tab are heard there
+    if (row) focus(row, !anchored)
+    else hold(panel)
     arrows()
     // new-york's list over the trigger fades in and grows from 95 % around the chosen item (Radix item-aligned); it closes at once
     if (ny && anchored && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

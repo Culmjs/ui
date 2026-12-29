@@ -6,7 +6,7 @@ const CHEVRON = (extra: string) => `<svg xmlns="http://www.w3.org/2000/svg" widt
 const CHECK = (extra: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${extra}" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>`
 const FRUITS = ['Apple', 'Banana', 'Blueberry', 'Grapes', 'Pineapple']
 
-const entry = (open: boolean): PageEntry => ({
+const entry = (open: boolean, more = false): PageEntry => ({
   note: `${open ? 'Children of the column, each a `relative` wrapper as wide as the docs\' demo (192 px; new-york 180): 1 Banana chosen and the list open over the trigger (alignItemWithTrigger; new-york\'s item-aligned), Banana\'s row over the trigger\'s words; 2 the same with the list 4 px under the trigger (popper).\n     The popup\'s place is what the popper computes, written as an absolute wrapper (no script): measured on shadcn\'s page, the chosen item\'s middle on the trigger\'s, its left edge 1 px in (new-york 0). No item is highlighted.' : 'Children of the column, each a `relative` wrapper as wide as the docs\' demo (192 px; new-york 180): 1 the trigger with its placeholder; 2 disabled; 3 aria-invalid with its error line; 4 data-size=sm, Banana chosen.'}`,
   page: (of, head, style) => {
     const s = of('select')
@@ -41,10 +41,13 @@ ${cells.join('\n')}
 </main>
 `
     if (!open) return main([cell(trigger(null)), cell(trigger(null, ' disabled')), cell(`${trigger(null, ' aria-invalid="true"')}<p class="mt-2 text-sm text-destructive">Please select a fruit.</p>`), cell(trigger('Banana', '', 'sm'))])
+    // the groups under their trigger, and nothing chosen over it: a page of their own, four such cells do not fit a 900 px window
+    if (more) return main([cell(trigger(null) + content(true, '', groups), ';margin:120px 0 220px'), ...(ny ? [] : [cell(trigger(null) + content(false, 'Select a fruit'), ';margin:120px 0 220px')])])
     // 120 px above and 90 below, so an open list covers no other cell
-    return main([cell(trigger('Banana') + content(false), ';margin:120px 0 90px'), cell(trigger('Banana') + content(true), ';margin:120px 0 90px'), cell(trigger(null) + content(true, '', groups), ';margin:0 0 340px'), ...(ny ? [] : [cell(trigger(null) + content(false, 'Select a fruit'), ';margin:120px 0 90px')])])
+    return main([cell(trigger('Banana') + content(false), ';margin:120px 0 90px'), cell(trigger('Banana') + content(true), ';margin:120px 0 90px')])
   },
 })
 
 export const select = entry(false)
 export const selectOpen: PageEntry = { ...entry(true), source: 'select' }
+export const selectLists: PageEntry = { ...entry(true, true), source: 'select' }

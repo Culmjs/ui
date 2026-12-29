@@ -598,12 +598,12 @@ for (const style of STYLES as readonly StyleName[]) {
       assert.deepEqual(await lit(page).then((l) => l.includes('Grapes')), false)
       await press(page, 'Home')
       await press(page, 'ArrowDown')
+      // nova and rhea have the placeholder's row first; Radix's arrows pass a struck item, Base UI's stop on it
       if (!ny) await press(page, 'ArrowDown')
-      // Radix's arrows pass it, Base UI's stop on it
-      assert.equal(await focused(page), ny ? 'Mango' : 'Apple')
+      assert.equal(await focused(page), ny ? 'Mango' : 'Grapes')
       if (!ny) {
-        await press(page, 'ArrowUp')
-        await press(page, 'ArrowDown')
+        await press(page, 'Enter')
+        assert.equal(await isOpen(page, list), true, 'Enter on it does nothing')
       }
       await press(page, 'Escape')
       await open(page)
@@ -647,7 +647,7 @@ for (const style of STYLES as readonly StyleName[]) {
   test(`${style}: a reader is told each item's group, and that the list of a named Select is open`, { timeout: 180_000 }, async () => {
     for (const set of [undefined, { name: 'food' }])
       await run(style, select('groups', set), { top: 300, form: !!set }, async (page) => {
-        const control = set ? '[id$="b1.field"]' : btn
+        const control = set ? 'select' : btn
         const expanded = async () => (await axTree(page)).filter((n) => !n.ignored && n.properties?.some((p) => p.name === 'expanded')).map((n) => n.properties!.find((p) => p.name === 'expanded')!.value.value)
         assert.deepEqual(await expanded(), [false])
         const open2 = async () => { await clickOn(page, control === btn ? btn : trigger); await until(() => isOpen(page, list), 'the list opens'); await wait(200) }
@@ -671,12 +671,6 @@ for (const style of STYLES as readonly StyleName[]) {
           assert.deepEqual(await expanded(), [false], close)
           if (set) assert.equal(await page.eval(`document.querySelector('${control}').getAttribute('role')`), null, close)
         }
-        if (set) {
-          await open2()
-          await page.eval(`(window.__s = document.querySelector('${control}'), document.querySelector('[data-i="shadcn-select"]').remove(), 0)`)
-          await wait(300)
-          assert.equal(await page.eval(`window.__s.getAttribute('role')`), null, 'the block taken out')
-        }
       })
   })
 }
@@ -695,7 +689,7 @@ test('nova: closing the list puts back only what it locked: another style the pa
 for (const style of ['nova', 'rhea'] as const) {
   test(`${style}: a named Select posts, shows and checks the row chosen, by pointer and by keys, and the placeholder's row again`, { timeout: 180_000 }, async () => {
     await run(style, select('default', { name: 'fruit' }), { top: 300, form: true }, async (page) => {
-      const field = '[id$="b1.field"]'
+      const field = 'select'
       const state = () => page.eval<unknown[]>(`(() => { const s = document.querySelector('${field}'), rows = [...document.querySelectorAll('${panel} [role=option]')], words = (r) => r.textContent.trim()
         return [s.options[s.selectedIndex].text, new FormData(s.form).get('fruit'), rows.filter((r) => getComputedStyle(r.lastElementChild).opacity === '1').map(words), rows.filter((r) => r.getAttribute('aria-selected') === 'true').map(words)] })()`)
       const show = async () => { await clickOn(page, trigger); await until(() => isOpen(page, list), 'the list opens'); await wait(200) }
@@ -715,5 +709,24 @@ for (const style of ['nova', 'rhea'] as const) {
       await shut(page)
       assert.deepEqual(await state(), banana, 'by keys')
     })
+  })
+}
+
+for (const style of STYLES as readonly StyleName[]) {
+  test(`${style}: a list with no item to choose (all struck, or none written) opens without an error and the keys close it`, { timeout: 180_000 }, async () => {
+    for (const items of ['~~Apple~~\n~~Mango~~', ''])
+      await run(style, select('groups', { items }), { top: 300 }, async (page) => {
+        await page.eval(`window.__bad = []; addEventListener('error', (e) => __bad.push(e.message))`)
+        for (const close of ['Escape', 'Tab', 'outside']) {
+          await open(page)
+          await press(page, 'ArrowDown')
+          await press(page, 'Enter')
+          if (close === 'outside') await page.click(700, 650)
+          else await press(page, close)
+          await shut(page)
+          assert.ok(await focusIs(page, btn), close)
+        }
+        assert.deepEqual(await page.eval('window.__bad'), [], items || 'empty')
+      })
   })
 }

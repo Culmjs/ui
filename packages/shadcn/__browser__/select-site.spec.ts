@@ -105,6 +105,12 @@ test('a built site: a select in a form is a real select, posts what the drawn li
     await retryUntil(async () => assert.equal(posted.length, 1), Date.now() + 10_000, 50)
     const data = new URLSearchParams(posted[0])
     assert.deepEqual([data.get('fruit'), data.get('other'), data.get('off')], ['blueberry', 'grapes', null], posted[0])
+    // the block taken off the page while its list is open: the select, a button for that time, is itself again
+    await load(true)
+    await click(field(0))
+    await until(`${field(0)}.getAttribute('role') === 'button'`)
+    await chrome.eval(`window.__s = ${field(0)}; document.querySelector('[data-i="shadcn-select"]').remove()`)
+    await until(`window.__s.getAttribute('role') === null && document.documentElement.style.overflow === ''`)
   } finally {
     await chrome.close()
     server.closeAllConnections()
@@ -123,7 +129,13 @@ test('a built site: a page changed in place while a list is open leaves the page
   const file = join(site, 'site.json')
   const doc = JSON.parse((await readFile(file, 'utf8')).replace(/^\s*\/\/.*$/gm, ''))
   await writeFile(file, JSON.stringify({ ...doc, navigation: 'swap', pages: [...doc.pages, 'two.json'] }))
-  const built = spawnSync('node', [CULM, 'build'], { cwd: site, encoding: 'utf8' })
+  const build = () => spawnSync('node', [CULM, 'build'], { cwd: site, encoding: 'utf8' })
+  // the README's line (select-script-budget): a site that changes pages in place raises the script limit
+  const refused = build()
+  assert.match(refused.stdout + refused.stderr, /RESOURCE_LIMIT_EXCEEDED appScripts is \d+, the ceiling is 12073/)
+  const config = join(site, 'culm.json')
+  await writeFile(config, JSON.stringify({ ...JSON.parse((await readFile(config, 'utf8')).replace(/^\s*\/\/.*$/gm, '')), limits: { appScripts: 13500 } }))
+  const built = build()
   assert.equal(built.status, 0, built.stdout + built.stderr)
   const server = createServer(async (req, res) => {
     const path = new URL(req.url!, 'http://x').pathname
