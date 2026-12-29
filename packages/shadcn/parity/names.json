@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 323,
-   "partial": 471,
-   "missing": 105,
+   "have": 347,
+   "partial": 490,
+   "missing": 62,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 199,
-    "partial": 394,
-    "missing": 59
+    "have": 223,
+    "partial": 410,
+    "missing": 19
    },
    "component": {
     "have": 29,
-    "partial": 32,
-    "missing": 5,
+    "partial": 35,
+    "missing": 2,
     "not-applicable": 1
    },
    "ai-element": {
@@ -10397,7 +10397,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty, select",
+   "note": "look animation draws its first, empty state; the preview is filled by a live source",
    "style": "rhea"
   },
   {
@@ -17921,11 +17921,16 @@
     "page": "radix-rhea"
    },
    "kitId": "shadcn.scroll-fade",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "demo",
    "settings": null,
-   "note": "This is the utils/scroll-fade example scroll-fade-demo, which this page also shows. source apps/v4/examples/base/scroll-fade-demo.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-demo.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "This is the utils/scroll-fade example scroll-fade-demo, which this page also shows. Rendered from apps/v4/examples/base/scroll-fade-demo.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "shimmer-demo",
@@ -17940,11 +17945,16 @@
     "page": "radix-rhea"
    },
    "kitId": "shadcn.shimmer",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "demo",
    "settings": null,
-   "note": "This is the utils/shimmer example shimmer-demo, which this page also shows. source apps/v4/examples/base/shimmer-demo.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-demo.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "This is the utils/shimmer example shimmer-demo, which this page also shows. Rendered from apps/v4/examples/base/shimmer-demo.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "toast-demo",
@@ -19258,11 +19268,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.scroll-fade",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "demo",
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-demo.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-demo.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/scroll-fade-demo.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-fade-overflow",
@@ -19277,11 +19292,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.scroll-fade",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "overflow",
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-overflow.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-overflow.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/scroll-fade-overflow.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-fade-horizontal",
@@ -19296,11 +19316,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.scroll-fade",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "horizontal",
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-horizontal.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-horizontal.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/scroll-fade-horizontal.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-fade-edge",
@@ -19315,11 +19340,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.scroll-fade",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "edge",
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-edge.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-edge.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/scroll-fade-edge.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-fade-size",
@@ -19334,11 +19364,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.scroll-fade",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "size",
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-size.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-size.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/scroll-fade-size.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-fade-none",
@@ -19353,11 +19388,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.scroll-fade",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "none",
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-none.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-none.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/scroll-fade-none.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-fade-rtl",
@@ -19372,11 +19412,16 @@
     "page": "base-nova"
    },
    "kitId": "shadcn.scroll-fade",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "rtl",
    "settings": null,
-   "note": "source apps/v4/examples/base/scroll-fade-rtl.tsx: no ui import found. Rendered from apps/v4/examples/base/scroll-fade-rtl.tsx (styleName base-nova).",
-   "style": "nova"
+   "note": "Rendered from apps/v4/examples/base/scroll-fade-rtl.tsx (styleName base-nova).",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "shimmer-demo",
@@ -19391,11 +19436,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.shimmer",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "demo",
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-demo.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-demo.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/shimmer-demo.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "shimmer-marker",
@@ -19410,15 +19460,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.shimmer",
-   "status": "partial",
-   "look": null,
+   "status": "have",
+   "look": "marker",
    "settings": null,
-   "note": "a Marker whose icon is a Spinner and whose label shimmers (a moving gradient), and a separator Marker that shimmers: the kit marker has neither Rendered from apps/v4/examples/base/shimmer-marker.tsx (styleName base-rhea).",
-   "needs": [
-    "shadcn.marker",
-    "shadcn.spinner"
-   ],
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/shimmer-marker.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "shimmer-color",
@@ -19433,11 +19484,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.shimmer",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "color",
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-color.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-color.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/shimmer-color.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "shimmer-duration",
@@ -19452,11 +19508,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.shimmer",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "duration",
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-duration.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-duration.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/shimmer-duration.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "shimmer-spread",
@@ -19471,11 +19532,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.shimmer",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "spread",
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-spread.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-spread.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/shimmer-spread.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "shimmer-angle",
@@ -19490,11 +19556,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.shimmer",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "angle",
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-angle.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-angle.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/shimmer-angle.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "shimmer-once",
@@ -19509,14 +19580,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.shimmer",
-   "status": "partial",
-   "look": null,
+   "status": "have",
+   "look": "once",
    "settings": null,
-   "note": "a line of text that shimmers once, and a Replay button that restarts it: a one-shot shimmer is core's motion, not a block, and the replay needs script Rendered from apps/v4/examples/base/shimmer-once.tsx (styleName base-rhea).",
-   "needs": [
-    "shadcn.button"
-   ],
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/shimmer-once.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "shimmer-none",
@@ -19531,11 +19604,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.shimmer",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "none",
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-none.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-none.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/shimmer-none.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "shimmer-rtl",
@@ -19550,11 +19628,16 @@
     "page": "base-rhea"
    },
    "kitId": "shadcn.shimmer",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "rtl",
    "settings": null,
-   "note": "source apps/v4/examples/base/shimmer-rtl.tsx: no ui import found. Rendered from apps/v4/examples/base/shimmer-rtl.tsx (styleName base-rhea).",
-   "style": "rhea"
+   "note": "Rendered from apps/v4/examples/base/shimmer-rtl.tsx (styleName base-rhea).",
+   "style": "rhea",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "dashboard-01",
@@ -19573,7 +19656,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group; it lacks: chart; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
+   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group; it lacks: none; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
    "style": null
   },
   {

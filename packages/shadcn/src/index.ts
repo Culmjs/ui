@@ -273,6 +273,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('overlap', 'shadcn.message-scroller', 'rail', 'thumb'),
       { rule: 'stretched-button', block: 'shadcn.message-scroller', part: 'act' },
       ...allowParts('tap-target', 'shadcn.data-table', 'colsbtn', 'sort', 'more1', 'more2', 'more3', 'more4', 'more5', 'prev', 'next'),
+      ...allowParts('tap-target', 'shadcn.shimmer', 'replay'),
       // pagination: the number buttons are 36 px squares (shadcn's size-9); Previous and Next on a phone are the 40 px ghost button. The word buttons (pvd, nxd) are hidden on a phone, the only layout tap-target reads (measure/checks.ts:667), so they have no entry
       ...allowParts('tap-target', 'shadcn.pagination', 'n1', 'n2', 'n3', 'pvm', 'nxm'),
       { rule: 'tap-target', block: 'shadcn.button-group', part: 'b1' },

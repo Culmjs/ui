@@ -114,6 +114,7 @@ const KIT: Record<string, Kit> = {
   'message-more': ['shadcn.message'],
   'native-select': ['shadcn.native-select'],
   'scroll-area': ['shadcn.scroll-area'], 'scroll-area-rtl': ['shadcn.scroll-area'],
+  'scroll-fade': ['shadcn.scroll-fade'], shimmer: ['shadcn.shimmer'],
   select: ['shadcn.select'],
   'select-open': ['shadcn.select'],
   pagination: ['shadcn.pagination'],

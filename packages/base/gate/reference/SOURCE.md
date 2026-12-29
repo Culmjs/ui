@@ -627,6 +627,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overflow | shadcn.sidebar-03 | rail | allowed | 8 px past the sidebar's edge (a 16 px strip centred on it) |
 | overflow | shadcn.sidebar-07 | rail | allowed | 8 px past the sidebar's edge (a 16 px strip centred on it) |
 | tap-target | shadcn.select | btn | allowed | 144 x 28 px (the smallest trigger; 180 x 36 in New York) |
+| tap-target | shadcn.shimmer | replay | allowed | 70 x 32 px (shadcn's sm Button under the once look) |
 | overlap | shadcn.select | btn | allowed | the trigger's button over the value |
 | overlap | shadcn.select | val | allowed | 82 x 20 px |
 | contrast | shadcn.select | ph | gap contrast-disabled-select | 1.9:1 light, 2.6:1 dark |
