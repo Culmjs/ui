@@ -69,7 +69,9 @@ export function contextMenuKit(style: StyleName): BlockDef {
       name: 'Context menu',
       slot: {},
       style: { base: { width: px(style === 'new-york' ? 300 : 320), maxWidth: { n: 100, unit: '%' } } },
-      children: [scripted('context-menu', [
+      // the module holds only the menu: the area is the owner's, and no island stands inside another
+      children: [
+        scripted('context-menu', [typed(menu.panel(rows, base, at.open, true, states, { width: width ?? 144 }))], { position: 'absolute' }),
         {
           id: 'area',
           kind: 'column',
@@ -82,8 +84,7 @@ export function contextMenuKit(style: StyleName): BlockDef {
             { id: 'more', kind: 'button', name: 'Actions', slot: {}, props: { label: 'Actions', type: 'button', command: 'toggle-popover', opens: 'panel' }, style: { base: { position: 'absolute', inset: { bottom: px(0), right: px(0) }, opacity: 0 }, focus: { opacity: 1 } } as never },
           ],
         },
-        typed(menu.panel(rows, base, at.open, true, states, { width: width ?? 144 })),
-      ])],
+      ],
     }
   }
   const settings: Setting[] = [

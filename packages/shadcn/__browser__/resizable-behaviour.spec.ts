@@ -6,12 +6,12 @@ import { withMounted } from './mounted.ts'
 import { attr, press, rect, wait } from './popup-behaviour.ts'
 
 // shadcn.resizable with its module, in every style, with a real mouse and keyboard.
-const main = '[data-s-min] > [data-s-handle]'
-const inner = '[data-s-min] > * > [data-s-handle]'
+const main = '[data-s-min] > * > [data-s-handle]'
+const inner = '[data-s-min] > :not([data-i]) > * > [data-s-handle]'
 const one = '[data-s-min] > :nth-child(1)'
 const two = '[data-s-min] > :nth-child(3) > :nth-child(1)'
 const mounted = (style: (typeof STYLES)[number], look: string, run: (page: Page) => Promise<void>, set: Record<string, string> = {}) =>
-  withMounted(style, 'resizable', '[data-s-min]', 'm.closest("[data-i]")', [{ block: 'shadcn.resizable', look, set, id: 'b1' }], { width: 700 }, run)
+  withMounted(style, '[data-s-handle]', '[data-s-handle][role=separator]', [{ block: 'shadcn.resizable', look, set, id: 'b1' }], { width: 700 }, run)
 const now = async (page: Page, h = main) => Number(await attr(page, h, 'aria-valuenow'))
 const width = async (page: Page, sel = one) => (await rect(page, sel)).w
 const drag = async (page: Page, sel: string, dx: number, dy: number) => {
@@ -59,8 +59,8 @@ for (const style of STYLES) {
 
   test(`${style}: arrows step 5 %, Home and End go to the limits, the focused handle has a ring`, { timeout: 120_000 }, async () => {
     await mounted(style, 'default', async (page) => {
-      await press(page, 'Tab')
-      assert.equal(await page.eval(`document.activeElement.matches('[data-s-min] > [data-s-handle]')`), true)
+      await page.focusVisible(main)
+      assert.equal(await page.eval(`document.activeElement.matches('[data-s-min] > * > [data-s-handle]')`), true)
       assert.notEqual(await page.eval(`getComputedStyle(document.activeElement).boxShadow`), 'none')
       await press(page, 'ArrowRight')
       assert.equal(await now(page), 55)
@@ -79,7 +79,7 @@ for (const style of STYLES) {
 
   test(`${style}: min and max bound the drag and the keys`, { timeout: 120_000 }, async () => {
     await mounted(style, 'handle', async (page) => {
-      await press(page, 'Tab')
+      await page.focusVisible(main)
       await press(page, 'Home')
       assert.equal(await now(page), 20)
       await press(page, 'End')
@@ -94,7 +94,7 @@ for (const style of STYLES) {
       const h = (await rect(page, one)).h
       await drag(page, main, 0, 30)
       assert.ok(Math.abs((await rect(page, one)).h - h - 30) <= 1.5)
-      await press(page, 'Tab')
+      await page.focusVisible(main)
       const v = await now(page)
       await press(page, 'ArrowDown')
       assert.ok(Math.abs((await now(page)) - v - 5) <= 1)

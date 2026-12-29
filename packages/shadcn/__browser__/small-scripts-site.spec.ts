@@ -21,18 +21,29 @@ const block = (name: string, look: string, id: string): Node => {
   assert.ok(inserted.ok)
   return inserted.root
 }
-// a page each: the three together are over a page's css (18 KB against 16,000), their scripts are not (9,347 B against 12,073)
-const PAGES: Record<string, Node[]> = {
-  home: [{ id: 'fm1', kind: 'form', name: 'Form', props: { formId: 'verify' }, children: [block('input-otp', 'four-digits', 'otp1'), { id: 'send', kind: 'button', name: 'Send', props: { label: 'Send', type: 'submit' } }] } as unknown as Node],
-  menu: [{ id: 'fm2', kind: 'form', name: 'Form', props: { formId: 'menus' }, children: [block('context-menu', 'default', 'cm1')] } as unknown as Node],
-  panels: [block('resizable', 'default', 'rz1')],
+/** `inner` put into the node `id` of `outer`, as a site's owner fills a panel or the area. */
+const into = (outer: Node, id: string, inner: Node): Node => {
+  const walk = (n: Node) => (n.id === id ? void n.children!.push(inner) : n.children?.forEach(walk))
+  walk(outer)
+  return outer
 }
+// a page each: the three together are over a page's css (18 KB against 16,000), their scripts are not (9,347 B against 12,073)
+const pages = (filled: boolean): Record<string, Node[]> => ({
+  home: [{ id: 'fm1', kind: 'form', name: 'Form', props: { formId: 'verify' }, children: [block('input-otp', 'four-digits', 'otp1'), { id: 'send', kind: 'button', name: 'Send', props: { label: 'Send', type: 'submit' } }] } as unknown as Node],
+  menu: [{ id: 'fm2', kind: 'form', name: 'Form', props: { formId: 'menus' }, children: [filled ? into(block('context-menu', 'default', 'cm1'), 'cm1.area', block('input-otp', 'four-digits', 'otp2')) : block('context-menu', 'default', 'cm1')] } as unknown as Node],
+  panels: [filled ? into(block('resizable', 'default', 'rz1'), 'rz1.p1', block('context-menu', 'basic', 'cm2')) : block('resizable', 'default', 'rz1')],
+})
 
 test('a built site: check passes, the menu opens, the panels drag, the form posts the code with and without script', { timeout: 300_000 }, async () => {
   const site = await kitSite()
   const home = JSON.parse(await readFile(join(site, 'pages/home.json'), 'utf8'))
-  for (const [name, children] of Object.entries(PAGES))
-    await writeFile(join(site, `pages/${name}.json`), JSON.stringify({ ...home, id: name, title: name, slug: name === 'home' ? '/' : `/${name}`, inMenu: false, root: { id: `${name}root`, kind: 'column', name: 'Page', children } }))
+  const write = async (filled: boolean) => {
+    for (const [name, children] of Object.entries(pages(filled)))
+      await writeFile(join(site, `pages/${name}.json`), JSON.stringify({ ...home, id: name, title: name, slug: name === 'home' ? '/' : `/${name}`, inMenu: false, root: { id: `${name}root`, kind: 'column', name: 'Page', children } }))
+  }
+  await write(false)
+  // two blocks on a page are over the default css; each alone is under it (small-scripts-weight.spec.ts)
+  await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits: { css: 40000 } }))
   const settings = await readFile(join(site, 'site.json'), 'utf8')
   await writeFile(join(site, 'site.json'), settings.replace('"home.json"', '"home.json", "menu.json", "panels.json"'))
   const culm = (command: string) => spawnSync('node', [CULM, command], { cwd: site, encoding: 'utf8' })
@@ -40,6 +51,11 @@ test('a built site: check passes, the menu opens, the panels drag, the form post
   assert.equal(built.status, 0, built.stdout + built.stderr)
   const check = culm('check')
   assert.equal(check.status, 0, `culm check\n${check.stdout}\n${check.stderr.split('\n').filter((l) => !l.includes('(allowed by')).join('\n')}`)
+
+  // then a site's own scripted blocks inside a panel and the area: no island stands in another. Not checked by `culm check`: core drops a block's allowances once a site has added to it
+  await write(true)
+  const filled = culm('build')
+  assert.equal(filled.status, 0, filled.stdout + filled.stderr)
 
   const posted: string[] = []
   const server = createServer(async (req, res) => {
@@ -67,6 +83,10 @@ test('a built site: check passes, the menu opens, the panels drag, the form post
   const click = async (selector: string) => {
     const r = await box(selector)
     await chrome.click(r.x + r.w / 2, r.y + r.h / 2)
+  }
+  const rightClick = async (selector: string) => {
+    const a = await box(selector)
+    for (const type of ['mousePressed', 'mouseReleased']) await chrome.send('Input.dispatchMouseEvent', { type, x: a.x + 30, y: a.y + 30, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1 })
   }
   const code = () => new URLSearchParams(posted.at(-1)).get('name')
   const go = async (path: string) => {
@@ -121,22 +141,27 @@ test('a built site: check passes, the menu opens, the panels drag, the form post
 
     await go('/panels')
     await until(`!!document.querySelector('[role=separator]')`)
-    const was = (await box('[data-s-min] > :nth-child(1)')).w
-    await chrome.eval(`document.querySelector('[data-s-min] > [data-s-handle]').focus()`)
+    const was = (await box('[data-s-min] > :first-child')).w
+    await chrome.eval(`document.getElementById('w-rz1.rooth').focus()`)
     await press(chrome, 'ArrowRight')
-    assert.ok((await box('[data-s-min] > :nth-child(1)')).w > was + 10)
+    assert.ok((await box('[data-s-min] > :first-child')).w > was + 10)
     await picture('resizable')
+    // a scripted block in a panel runs: the menu opens there
+    await until(`document.querySelector('[data-s-side]').tabIndex === 0`)
+    await rightClick('[data-s-side]')
+    await until(`document.getElementById('w-cm2.panel').matches(':popover-open')`)
     await clean()
 
     await go('/menu')
+    // and a scripted block in the menu's area: the code field there draws its slots
+    await until(`!!document.querySelector('[data-s-side] [data-s-ready="yes"]')`)
     await until(`document.querySelector('[data-s-side]').tabIndex === 0`)
-    const a = await box('[data-s-side]')
-    for (const type of ['mousePressed', 'mouseReleased']) await chrome.send('Input.dispatchMouseEvent', { type, x: a.x + 30, y: a.y + 30, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1 })
-    await until(`document.querySelector('[popover]').matches(':popover-open')`)
+    await rightClick('[data-s-side]')
+    await until(`document.getElementById('w-cm1.panel').matches(':popover-open')`)
     await wait(300)
     await picture('menu')
     // an item in a form does not submit it
-    await chrome.eval(`[...document.querySelectorAll('[popover] button')].find((b) => b.textContent.startsWith('Reload')).focus()`)
+    await chrome.eval(`[...document.querySelectorAll('[id="w-cm1.panel"] button')].find((b) => b.textContent.startsWith('Reload')).focus()`)
     await press(chrome, 'Enter')
     await wait(500)
     assert.equal(posted.length, 2)

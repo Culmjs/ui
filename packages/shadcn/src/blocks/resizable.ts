@@ -25,7 +25,7 @@ export function resizableKit(style: StyleName): BlockDef {
   const tree = (look: string): Node => {
     const { grip, group, height } = LOOKS[look]
     let n = 0
-    const handle = (id: string, dir: Group['dir']): Node => {
+    const bar = (id: string, dir: Group['dir']): Node => {
       const across = dir === 'row'
       const mark = ny ? { w: across ? 12 : 16, h: across ? 16 : 12 } : { w: across ? 4 : 24, h: across ? 24 : 4 }
       return {
@@ -38,7 +38,7 @@ export function resizableKit(style: StyleName): BlockDef {
           { name: 'focus', values: ['off', 'on'], initial: 'off' },
         ],
         style: {
-          base: { position: 'relative', z: 1, bg: c('border'), ...(across ? { width: px(1), minWidth: px(1) } : { width: 'fill', height: px(1), minHeight: px(1) }) },
+          base: { position: 'relative', bg: c('border'), ...(across ? { width: px(1), minWidth: px(1), height: 'fill' } : { width: 'fill', height: px(1), minHeight: px(1) }) },
           when: [{ state: 'focus', is: 'on', decl: { shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: c('ring') }] } }],
         } as never,
         children: [
@@ -56,6 +56,8 @@ export function resizableKit(style: StyleName): BlockDef {
         ],
       }
     }
+    // the island is the group's flex item, the line inside it
+    const handle = (id: string, dir: Group['dir']): Node => scripted('resizable', [bar(id, dir)], { position: 'relative', z: 1, ...(dir === 'row' ? { width: px(1), minWidth: px(1) } : { width: 'fill', height: px(1), minHeight: px(1) }) }, `${id}i`)
     const build = (g: Group, id: string, size: Record<string, unknown>, top: boolean): Node => {
       const across = g.dir === 'row'
       const panel = (p: Panel, share: number): Node => {
@@ -83,15 +85,11 @@ export function resizableKit(style: StyleName): BlockDef {
         children: [panel(g.panels[0], g.sizes[0]), handle(`${id}h`, g.dir), panel(g.panels[1], g.sizes[1])],
       }
     }
-    const picture = build(group, 'root', { width: px(ny ? 450 : 384), maxWidth: pct(100), height: px(height[ny ? 'new-york' : 'other']), border: { width: 1, color: c('border') }, radius: 10, overflow: 'clip' }, true)
-    // the group's width stands on the block's root, so that a narrow page shrinks it through the island
-    const { width, maxWidth, ...base } = picture.style!.base as Record<string, unknown>
-    const group2: Node = { ...picture, id: 'group', style: { ...picture.style, base: { ...base, width: 'fill' } as never } }
-    return { id: 'root', kind: 'column', name: 'Resizable', slot: {}, style: { base: { width, maxWidth } as never }, children: [scripted('resizable', [group2], { width: 'fill' })] }
+    return build(group, 'root', { width: px(ny ? 450 : 384), maxWidth: pct(100), height: px(height[ny ? 'new-york' : 'other']), border: { width: 1, color: c('border') }, radius: 10, overflow: 'clip' }, true)
   }
   const settings: Setting[] = [
-    { key: 'min', label: 'Smallest panel (%)', type: 'select', options: MIN.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: 'group.state.0.initial' }] },
-    { key: 'max', label: 'Largest first panel (%)', type: 'select', options: MAX.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: 'group.state.1.initial' }] },
+    { key: 'min', label: 'Smallest panel (%)', type: 'select', options: MIN.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: '$root.state.0.initial' }] },
+    { key: 'max', label: 'Largest first panel (%)', type: 'select', options: MAX.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: '$root.state.1.initial' }] },
   ]
   return {
     id: 'shadcn.resizable',

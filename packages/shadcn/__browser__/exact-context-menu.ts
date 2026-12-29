@@ -33,7 +33,7 @@ export function contextMenuSuite(style: StyleName) {
 
   test(`${style} context menu: the area matches shadcn`, { timeout: 240_000 }, async () => {
     // the Actions button is the kit's own (out of sight until the keyboard reaches it)
-    const culm = page('default').replace('</head>', '<style>[commandfor$="p1.panel"]{display:none!important}</style></head>')
+    const culm = page('default').replace('</head>', '<style>[command="toggle-popover"][commandfor$="p1.panel"]{display:none!important}</style></head>')
     await check({ reference: only('[data-slot="context-menu-trigger"]'), culm, selector: '[data-slot="context-menu-trigger"], [data-s-side]', states: ['rest'] })
   })
 
@@ -42,7 +42,7 @@ export function contextMenuSuite(style: StyleName) {
     test(`${style} context menu: the ${look} menu matches shadcn`, { timeout: 240_000 }, async () => {
       // the icons and checkboxes menus start with no plain item to focus
       const states: State[] = look === 'icons' || look === 'checkboxes' || look === 'radio' ? ['rest'] : ['rest', 'focus-visible']
-      await check({ reference: only(cell), culm: page(look).replace('</head>', `<style>[data-s-side]{opacity:0;aspect-ratio:auto;height:${style === 'new-york' ? 150 : 180}px}[data-i] > [popover]{inset:30px auto auto 30px!important;margin:0!important}[popover] button:focus{box-shadow:none!important}</style></head>`), selector: `${cell} > [role="menu"], [data-i] > [popover]`, focus: `${cell} [data-first], [popover] > div:first-of-type > button`, click: ['[commandfor$="p1.panel"]'], states }, PINS[style]?.[look])
+      await check({ reference: only(cell), culm: page(look).replace('</head>', `<style>[data-s-side]{opacity:0;aspect-ratio:auto;height:${style === 'new-york' ? 150 : 180}px}[data-i] > [popover]{inset:30px auto auto 30px!important;margin:0!important}[popover] button:focus{box-shadow:none!important}</style></head>`), selector: `${cell} > [role="menu"], [data-i] > [popover]`, focus: `${cell} [data-first], [popover] > div:first-of-type > button`, click: ['[command="toggle-popover"][commandfor$="p1.panel"]'], states }, PINS[style]?.[look])
     })
   })
 }

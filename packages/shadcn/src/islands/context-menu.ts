@@ -1,6 +1,7 @@
 // shadcn-context-menu: opens shadcn.context-menu's panel at the pointer (right-click, Shift+F10, the menu key, a long press), inside the window.
 export default function mount(el: HTMLElement) {
-  const area = el.querySelector<HTMLElement>('[data-s-side]')!
+  // the area is the island's sibling, not inside it: what a site puts there may run scripts of its own
+  const area = el.parentElement!.querySelector<HTMLElement>(':scope > [data-s-side]')!
   const panel = el.querySelector<HTMLElement>('[popover]')!
   const stop = new AbortController()
   const on = (t: EventTarget, type: string, fn: (e: any) => void, o: AddEventListenerOptions = {}) => t.addEventListener(type, fn, { signal: stop.signal, ...o })
@@ -46,6 +47,7 @@ export default function mount(el: HTMLElement) {
   let at = { x: 0, y: 0 }
   const cancel = () => clearTimeout(press)
   on(area, 'contextmenu', (e: MouseEvent) => {
+    if (e.defaultPrevented) return // a menu inside this one took it
     e.preventDefault()
     cancel()
     if (!e.clientX && !e.clientY) middle()
@@ -67,7 +69,8 @@ export default function mount(el: HTMLElement) {
   })
   on(area, 'pointerdown', (e: PointerEvent) => {
     cancel()
-    if (e.pointerType !== 'touch') return
+    if (e.pointerType !== 'touch' || (e as { held?: boolean }).held) return
+    ;(e as { held?: boolean }).held = true
     at = { x: e.clientX, y: e.clientY }
     press = window.setTimeout(() => openHeld(at.x, at.y), 500)
   })

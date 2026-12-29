@@ -10,7 +10,7 @@ import { SETTLE } from './settle.ts'
 const panel = '[id$="b1.panel"]'
 const area = '[data-s-side]'
 const mounted = (style: (typeof STYLES)[number], look: string, run: (page: Page) => Promise<void>, set: Record<string, string> = {}, width = 900) =>
-  withMounted(style, 'context-menu', area, 'm.closest("[data-i]")', [{ block: 'shadcn.context-menu', look, set, id: 'b1' }], { width }, run)
+  withMounted(style, area, '[data-s-side][tabindex]', [{ block: 'shadcn.context-menu', look, set, id: 'b1' }], { width }, run)
 const right = async (page: Page, x: number, y: number) => {
   for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1 })
 }
@@ -26,7 +26,7 @@ const open = async (page: Page, x: number, y: number) => {
 for (const style of STYLES) {
   test(`${style}: a right-click opens the menu at the pointer; Escape and a click outside close it; the Actions button stays out of sight`, { timeout: 120_000 }, async () => {
     await mounted(style, 'default', async (page) => {
-      assert.equal(await page.eval(`getComputedStyle(document.querySelector('[commandfor$="b1.panel"]')).opacity`), '0')
+      assert.equal(await page.eval(`getComputedStyle(document.querySelector('[command="toggle-popover"][commandfor$="b1.panel"]')).opacity`), '0')
       const a = await rect(page, area)
       const [x, y] = [a.x + 60, a.y + 40]
       const p = await open(page, x, y)
