@@ -67,9 +67,9 @@ for (const style of ['nova', 'rhea'] as const) {
   // `transition-colors` on the card: hover over a card with a trigger fills it (has-[>a,>button]:hover:bg-muted/50), 150 ms smooth. The mouse is a real pointer; the page's clock crawls.
   test(`${style} attachment with a trigger: the hover fill eases over 150 ms and is part-way at 75 ms`, { timeout: 120_000 }, async () => {
     await withPage(style, 'shadcn.attachment', 'default', { trigger: 'show', state: 'done' }, async (page) => {
-      const BG = `getComputedStyle(document.querySelector('main > div > *')).backgroundColor`
+      const BG = `getComputedStyle(document.querySelector('main > div > * > *')).backgroundColor` // the card, in the block's own column
       const rest = await page.eval<string>(BG)
-      const rect = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main > div > *').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 4 } })()`)
+      const rect = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('main > div > * > *').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 4 } })()`)
       await page.send('Animation.enable')
       await page.send('Animation.setPlaybackRate', { playbackRate: 0.01 })
       try {

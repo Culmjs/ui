@@ -208,6 +208,8 @@ export const POPUPS: Entry[] = [
 // ---------- chat and n5 ----------
 const FILL = { width: 'fill' }
 const remove = (title: string) => ({ a2Label: `Remove ${title}` })
+// the first card's trigger: on the reference page the card is the column's child, on the kit's it stands in the block's own column (an only child)
+const TRIGGER = `${nth(1)} > :last-child:not(:only-child), ${nth(1)} > :only-child > :last-child`
 const attachments = (items: [string, Record<string, string>][]): Kid[] => items.map(([look, set]) => kid('shadcn.attachment', look, Object.entries(set).map(([k, v]): Setting => [k, k === 'src' ? PLACEHOLDER : v])))
 const STATES: [string, Record<string, string>][] = [
   ['default', { state: 'idle', ...FILL, title: 'selected-file.pdf', description: 'Ready to upload', ...remove('selected-file.pdf') }],
@@ -273,8 +275,8 @@ export const CHAT: Entry[] = [
   { id: 'attachment sizes', ref: 'attachment-sizes', refPage: withUtilities, post: withPhoto, kids: attachments(SIZES_CARDS) },
   { id: 'attachment vertical', ref: 'attachment-vertical', refPage: withUtilities, post: withPhoto, kids: attachments(VERTICAL), css: 'main > div{flex-direction:row!important;flex-wrap:wrap;align-items:flex-start}' },
   { id: 'attachment trigger', ref: 'attachment-trigger', refPage: withUtilities, post: withPhoto, root: START, kids: attachments(TRIGGERS) },
-  { id: 'attachment trigger hover', ref: 'attachment-trigger', refPage: withUtilities, post: withPhoto, root: START, kids: attachments(TRIGGERS), hover: `${nth(1)} > :last-child`, widths: [1280] },
-  { id: 'attachment trigger focus', ref: 'attachment-trigger', refPage: withUtilities, post: withPhoto, root: START, kids: attachments(TRIGGERS), focus: `${nth(1)} > :last-child`, widths: [1280] },
+  { id: 'attachment trigger hover', ref: 'attachment-trigger', refPage: withUtilities, post: withPhoto, root: START, kids: attachments(TRIGGERS), hover: TRIGGER, widths: [1280] },
+  { id: 'attachment trigger focus', ref: 'attachment-trigger', refPage: withUtilities, post: withPhoto, root: START, kids: attachments(TRIGGERS), focus: TRIGGER, widths: [1280] },
   { id: 'attachment-group', ref: 'attachment-group', refPage: withUtilities, post: withPhoto, kids: [kid('shadcn.attachment-group', 'group', [['src', PLACEHOLDER]]), kid('shadcn.attachment-group', 'gallery', [['src', PLACEHOLDER]])] },
   { id: 'bubble', ref: 'bubble', kids: [...BUBBLES.map((variant) => kid('shadcn.bubble', 'default', [['variant', variant]])), kid('shadcn.bubble', 'default', [['align', 'end']]), kid('shadcn.bubble', 'default', [['variant', 'outline'], ['align', 'end']]), kid('shadcn.bubble', 'default', [['variant', 'ghost'], ['align', 'end']])] },
   { id: 'bubble link', ref: 'bubble-link', kids: [...BUBBLES.map((variant) => kid('shadcn.bubble', 'link', [['variant', variant]])), kid('shadcn.bubble', 'link', [['align', 'end']])] },
