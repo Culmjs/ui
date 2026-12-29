@@ -16,7 +16,8 @@ export default function scroller(el: HTMLElement, follows: boolean) {
 
   const items = () => [...view.children].filter((m): m is HTMLElement => !m.id.endsWith('.empty'))
   const shown = (m: HTMLElement) => getComputedStyle(m).display !== 'none'
-  const isUser = (m: Element) => !!m.querySelector('[id$="u"]')
+  // a user's message is one that stands at the end side: what an owner adds is known the same way, whatever its id
+  const isUser = (m: Element) => [...m.children].some((c) => getComputedStyle(c).alignSelf.endsWith('end'))
   const turns = () => items().filter((m) => isUser(m) && shown(m))
   const top = (m: Element) => view.scrollTop + m.getBoundingClientRect().top - view.getBoundingClientRect().top
   // the text's own height: scrollHeight is never less than the box
@@ -31,7 +32,8 @@ export default function scroller(el: HTMLElement, follows: boolean) {
   const atEnd = () => view.scrollHeight - view.clientHeight - view.scrollTop < 2
   const outline = () => {
     const current = turns().filter((m) => top(m) - view.scrollTop < view.clientHeight / 2).length || 1
-    all(/\.bar\d+$/).forEach((b, i) => (b.style.opacity = i === current - 1 ? '1' : '.4'))
+    const bars = all(/\.bar\d+$/)
+    bars.forEach((b, i) => (b.style.opacity = i === Math.min(current, bars.length) - 1 ? '1' : '.4'))
   }
   const sync = () => {
     follow = atEnd()

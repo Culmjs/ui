@@ -9,6 +9,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openPage, retryUntil, serveDir } from '@culmjs/ui-base'
+import { apply, createRegistry, memoryStore, type Node } from '@culmjs/core'
+import { openProject } from '@culmjs/tools'
+import ui from '../src/index.ts'
 import { blocksSite, CULM, removeSite } from '../__tests__/fixture.ts'
 import { SETTLE } from './settle.ts'
 
@@ -365,6 +368,90 @@ test('a screen reader hears a name on every control, which pill is pressed and w
   assert.deepEqual(pressed.sort(), ['User', 'last-anchor'])
   assert.deepEqual(of('slider').map((n) => n.name?.value), ['Previous message peek'])
   assert.equal(of('log').length, LOOKS.length)
+})
+
+test('a turn the owner adds with core’s own insert operation is a turn: it is answered, and it is where the transcript opens', { timeout: 120_000 }, async () => {
+  const own = await blocksSite([block('streaming'), block('opening-position')], { css: false, appScripts: 48_000 })
+  try {
+    const project = await openProject(own)
+    const registry = createRegistry({ limits: { appScripts: 48_000 } })
+    registry.use(ui)
+    const doc = project.loaded.doc!
+    const find = (n: Node, id: string): Node | undefined => (n.id === id ? n : n.children?.map((c) => find(c, id)).find(Boolean))
+    // a copy of one of the block's messages with the owner's words and no ids: core names the new nodes itself
+    const copy = (from: string, words: string) => {
+      const strip = ({ id: _, ...n }: Node): object => ({ ...n, ...(n.props && 'runs' in n.props ? { props: { ...n.props, runs: [{ text: words }] } } : {}), ...(n.children ? { children: n.children.map(strip) } : {}) })
+      return strip(structuredClone(find(doc.pages[0].root, from)!))
+    }
+    const add = (body: string, index: number, node: object) => ({ op: 'add', tree: { page: 'home' }, parent: body, index, node })
+    const lastUser = find(doc.pages[0].root, 'openingposition.body')!.children!.filter((m) => m.children!.some((c) => c.slot?.align === 'end')).at(-1)!
+    const store = memoryStore({ s: doc })
+    const done = await apply(store, registry, { site: 's', baseRevision: 0, key: 'k', ops: [
+      add('streaming.body', 0, copy('streaming.m1', 'My own question')),
+      add('streaming.body', 1, copy('streaming.m2', 'My own answer, streamed like the rest.')),
+      add('openingposition.body', find(doc.pages[0].root, 'openingposition.body')!.children!.length, copy(lastUser.id, 'A turn of my own')),
+    ] as never })
+    assert.ok(done.ok, JSON.stringify(done))
+    const head = (await store.head('s')) as { doc: typeof doc }
+    await writeFile(join(own, 'pages/home.json'), JSON.stringify(head.doc.pages[0]))
+    execFileSync('node', [CULM, 'build'], { cwd: own, stdio: 'pipe' })
+    const host = await serveDir(join(own, 'dist'))
+    try {
+      await page.send('Page.navigate', { url: `http://127.0.0.1:${host.port}/` })
+      await until(`${q('openingposition.body')}?.getAttribute('role') === 'log'`)
+      await click('streaming.send')
+      await until(`!${q('streaming.send')}.disabled`)
+      assert.equal(await count('streaming'), 2)
+      assert.match(await page.eval<string>(`${messages('streaming')}[1].textContent.trim()`), /^(My own answer, streamed like the rest\.)+$/)
+      assert.doesNotMatch(await words('streaming.draft'), /My own answer/)
+      // the last turn is the owner's: the transcript opens there, or at its end when that turn fits
+      await click('openingposition.pos1')
+      await click('openingposition.pos3')
+      assert.ok(await page.eval(`(()=>{const v=${q('openingposition.body')},m=${messages('opening-position')}.at(-1),r=m.getBoundingClientRect().top-v.getBoundingClientRect().top;return Math.abs(r-${PAD + 64})<=2})()`), 'the added turn is the one anchored')
+      await clean()
+    } finally {
+      await host.close()
+    }
+  } finally {
+    await removeSite(own)
+  }
+})
+
+test('in all three styles, left to right and right to left, the jump button is inside its card and the transcript keeps its height when the module starts', { timeout: 300_000 }, async () => {
+  for (const style of ['', '/nova', '/rhea']) {
+    const own = await blocksSite(['scrollable', 'demo', 'group-chat'].map(block), { css: false, appScripts: 48_000 })
+    try {
+      await writeFile(join(own, 'culm.json'), JSON.stringify({ plugins: [`@culmjs/ui-shadcn${style}`], out: 'dist', limits: { css: false, appScripts: 48_000 } }))
+      execFileSync('node', [CULM, 'build'], { cwd: own, stdio: 'pipe' })
+      const html = join(own, 'dist/index.html')
+      const was = await readFile(html, 'utf8')
+      for (const dir of ['ltr', 'rtl']) {
+        await writeFile(html, was.replace('<html', `<html dir="${dir}"`))
+        const host = await serveDir(join(own, 'dist'))
+        try {
+          const heights = () => page.eval<number[]>(`[...document.querySelectorAll('[id$=".body"]')].map(v=>Math.round(v.getBoundingClientRect().height))`)
+          await page.send('Emulation.setScriptExecutionDisabled', { value: true })
+          await page.send('Page.navigate', { url: `http://127.0.0.1:${host.port}/?off` })
+          await until(`location.search === '?off' && document.readyState === 'complete'`)
+          const off = await heights()
+          await page.send('Emulation.setScriptExecutionDisabled', { value: false })
+          await page.send('Page.navigate', { url: `http://127.0.0.1:${host.port}/?on` })
+          await until(`location.search === '?on' && ${q('scrollable.body')}?.getAttribute('role') === 'log' && ${visibility('scrollable.latest')} === 'visible'`)
+          await page.eval(SETTLE)
+          assert.deepEqual(await heights(), off, `${style} ${dir}`)
+          const [button, card] = await page.eval<number[][]>(`[${q('scrollable.latest')},${q('scrollable.card')}].map(e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2,r.width]})`)
+          assert.ok(Math.abs(button[0] - card[0]) <= 1, `${style} ${dir}: the button at ${button[0]}, its card at ${card[0]}`)
+          await click('scrollable.latest')
+          await until(atEnd('scrollable'))
+        } finally {
+          await page.send('Emulation.setScriptExecutionDisabled', { value: false })
+          await host.close()
+        }
+      }
+    } finally {
+      await removeSite(own)
+    }
+  }
 })
 
 test('every word a module writes is the block’s own', async () => {
