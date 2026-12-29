@@ -365,14 +365,14 @@ test('css bytes per page: a calendar with a card, a button and an input', (t) =>
     useStyle('new-york')
   }
   t.diagnostic(JSON.stringify(got))
-  // range and custom-days are over. Core writes one rule with every declaration for each look a day takes, so the kit cannot share the ghost button's among them
+  // custom-days alone is over. Core writes one rule with every declaration for each look a day takes, so the kit cannot share the ghost button's among them
   assert.deepEqual(got, {
-    'new-york': { basic: 14542, range: 17542, time: 15473, 'custom-days': 19112 },
-    nova: { basic: 14224, range: 18064, time: 15204, 'custom-days': 19498 },
-    rhea: { basic: 14181, range: 17354, time: 15232, 'custom-days': 18832 },
+    'new-york': { basic: 13605, range: 15043, time: 14487, 'custom-days': 17392 },
+    nova: { basic: 13769, range: 15794, time: 14710, 'custom-days': 18354 },
+    rhea: { basic: 13730, range: 15161, time: 14734, 'custom-days': 17676 },
   })
 })
-test.todo('gap page-css-ceiling: shadcn.calendar range or custom-days with a card, a button and an input in a form is 17354 to 19498 B, over core\'s 16,000 B per-page css ceiling; set limits.css to 20000')
+test.todo('gap page-css-ceiling: shadcn.calendar custom-days with a card, a button and an input in a form is 17392 to 18354 B, over core\'s 16,000 B per-page css ceiling; set limits.css to 20000')
 
 // every pair of blocks that core refuses, per style (the pair test measures the three styles): a todo each
 
