@@ -418,17 +418,18 @@ test('nova on a phone: the open buttons are filled, the row menu is on the scree
   const page = await openPage('about:blank', 320, 700)
   await page.setScheme('light')
   try {
-    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
     const q = (id: string) => `document.querySelector('[id$="-ph.${id}"]')`
     // without script nothing looks ready: the filter, the sort head, the ticks, the Columns rows, the pager and the row buttons are all off
     const controls = `[...document.querySelectorAll('main input:not([type=hidden]),main button')].filter(b=>b.id.includes('-ph.')).filter(b=>!b.hasAttribute('popovertarget')||/more\\d+$/.test(b.id))`
     await page.send('Emulation.setScriptExecutionDisabled', { value: true })
-    await page.send('Page.reload')
-    await retryUntil(async () => assert.ok(await page.eval(`!!${q('tbl')}`)), Date.now() + 10_000, 50)
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+    // a reload answers before the new page is there: wait for the whole page, in the state only it has
+    const loaded = (off: boolean) => retryUntil(async () => assert.ok(await page.eval(`document.readyState === 'complete' && ${q('more1')}?.disabled === ${off}`)), Date.now() + 10_000, 50)
+    await loaded(true)
     assert.deepEqual(await page.eval(`${controls}.filter(b=>!b.disabled&&!/rowmenu|\\.tcopy|\\.tview/.test(b.id)).map(b=>b.id)`), [])
     await page.send('Emulation.setScriptExecutionDisabled', { value: false })
     await page.send('Page.reload')
-    await retryUntil(async () => assert.ok(await page.eval(`!${q('more1')}?.disabled`)), Date.now() + 10_000, 50)
+    await loaded(false)
     assert.deepEqual(await page.eval(`${controls}.filter(b=>b.disabled&&!/\\.(prev|next)$/.test(b.id)).map(b=>b.id)`), [])
     const click = async (id: string) => {
       const [x, y] = await page.eval<number[]>(`(()=>{const e=${q(id)};e.scrollIntoView({block:'center',inline:'nearest'});const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`)
