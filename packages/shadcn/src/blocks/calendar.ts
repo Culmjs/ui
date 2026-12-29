@@ -214,6 +214,11 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
 
   const count = o.months ?? 1
   const first = monthStart(add(parseIso(o.month)!, 14), cal)
+  // one month is the body itself: a level less, so that a form may hold the calendar (core takes 12)
+  if (count === 1) {
+    const month = monthNodes(0, first, 1)
+    return { ...month, id: 'body', style: { base: { ...month.style!.base, padding: v.pad, width: 'fit', align: 'start' } }, children: [...month.children!, swatches] }
+  }
   return {
     id: 'body',
     kind: 'row',

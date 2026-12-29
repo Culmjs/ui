@@ -1,9 +1,8 @@
 // The behaviour of the calendar the blocks draw (blocks/calendar.ts): it finds the drawn nodes by id and writes their words, classes and `display`. The keyboard is react-day-picker's.
-import { add, addMonths, dayKind, format, grid, heads, iso, label, localeOf, mark, monthName, monthStart, parseIso, parsePicked, pick, pickedText, same, shiftMonths, startOfWeek, title, weekNumber, yearName, type Cal, type Mode, type Picked } from './dates.ts'
+import { add, addMonths, dayKind, day, format, grid, iso, label, localeOf, mark, monthName, monthStart, parseIso, parsePicked, pick, pickedText, same, shiftMonths, startOfWeek, title, weekNumber, yearName, type Cal, type Mode, type Picked } from './dates.ts'
 
-export type CalendarApi = { picked(): Picked; show(p: Picked): void; focus(): void; off(): void }
-
-export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?: (p: Picked, byUser: boolean) => void): CalendarApi {
+/** Returns what takes its listeners back. */
+export function calendar(el: HTMLElement, s: Record<string, unknown>): () => void {
   const $ = <T extends HTMLElement = HTMLElement>(part: string) => el.querySelector<T>(`[id$=".${part}"]`)!
   const calendar = String(s.calendar || 'gregory')
   const locale = localeOf(s.locale) ?? (calendar === 'persian' ? 'fa-IR' : 'en-US')
@@ -61,13 +60,18 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
     select.replaceChildren(...all.map(([v, t]) => new Option(t, String(v), false, v === value)))
   }
 
-  const hidden: HTMLInputElement | undefined = s.name ? Object.assign(document.createElement('input'), { type: 'hidden', name: String(s.name) }) : undefined
-  if (hidden) el.append(hidden)
+  // the block's own date field is what the form posts: out of sight and of the Tab order, and words where it holds several days
+  const posted = el.parentElement!.querySelector(':scope > label > input') as HTMLInputElement | null
+  if (posted) {
+    if (mode !== 'single') posted.type = 'text'
+    posted.defaultValue = pickedText(mode, first)
+    posted.tabIndex = -1
+    Object.assign(posted.closest('label')!.style, { opacity: '0', pointerEvents: 'none' })
+  }
 
   function render() {
     const tab = stop()
     const today = new Date()
-    const names = heads(c)
     for (let i = 0; i < count; i++) {
       const start = addMonths(month, i, c)
       const { weeks, used } = grid(start, c)
@@ -86,10 +90,8 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
         const [a, b] = [yearNumber(min!), yearNumber(max!)]
         options(selects[i * 2 + 1], Array.from({ length: b - a + 1 }, (_, y) => [a + y, String(a + y)]), yearNumber(start))
       } else $(`m${i}capt`).textContent = text
-      names.forEach((h, k) => {
-        $(`m${i}h${k}t`).textContent = h.short
-        $(`m${i}h${k}`).setAttribute('aria-label', h.long)
-      })
+      // the heads' letters are drawn already; 1 January 2023 was a Sunday
+      for (let k = 0; k < 7; k++) $(`m${i}h${k}`).setAttribute('aria-label', format(day(2023, 0, 1 + ((c.weekStart + k) % 7)), locale, calendar, { weekday: 'long' }))
       weeks.forEach((week, w) => {
         const show = w < used || !!s.fixedWeeks
         const n = $(`m${i}w${w}n`)
@@ -134,13 +136,12 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
     }
     nav('m0prev', !!min && iso(add(month, -1)) < iso(min))
     nav(`m${count - 1}next`, !!max && iso(addMonths(month, count, c)) > iso(max))
-    if (hidden) hidden.value = pickedText(mode, chosen)
+    if (posted) posted.value = pickedText(mode, chosen)
   }
 
-  function choose(p: Picked, byUser: boolean) {
+  function choose(p: Picked) {
     chosen = p
     render()
-    onChange?.(p, byUser)
   }
 
   /** Bring `d` into view and put the focus on it. */
@@ -165,14 +166,14 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
     if (preset) {
       const d = add(new Date(), Number(String(s.presets ?? '0,1,3,7,14').split(',')[+preset[1]]))
       month = monthStart(d, c)
-      return choose(mode === 'range' ? { dates: [], from: d, to: d } : { dates: [d] }, true)
+      return choose(mode === 'range' ? { dates: [], from: d, to: d } : { dates: [d] })
     }
     // the cell, not the button: the price over a button is pressed too
     const d = parseIso(t.closest<HTMLElement>('td[data-day]')?.dataset.day)
     if (!d || disabled(d)) return
     active = d
     if (!visible(d)) month = monthStart(d, c)
-    choose(pick(mode, chosen, d), true)
+    choose(pick(mode, chosen, d))
     el.querySelector<HTMLElement>(`[data-day="${iso(d)}"] button[tabindex="0"]`)?.focus()
   }
 
@@ -202,14 +203,14 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
   }
 
   const onReset = (e: Event) => {
-    if (hidden && e.target === hidden.form) choose(first, false)
+    if (posted && e.target === posted.form) choose(first)
   }
 
   if (s.footer === 'time')
     ['start', 'end'].forEach((end, i) => {
       const drawn = $(`tm${i}v`)
       const input = document.createElement('input')
-      Object.assign(input, { type: 'time', step: '1', defaultValue: drawn.textContent!.slice(0, 8), name: s.name ? `${s.name}-${end}` : '' })
+      Object.assign(input, { type: 'time', step: '1', defaultValue: drawn.textContent!.slice(0, 8), name: posted ? `${posted.name}-${end}` : '' })
       input.setAttribute('aria-label', $(`tl${i}`).textContent!)
       input.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:0;outline:none;min-width:0'
       // the ring the other fields have
@@ -221,20 +222,15 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
   el.addEventListener('click', onClick)
   el.addEventListener('keydown', onKey)
   document.addEventListener('reset', onReset)
+  // no month set: the tree draws it unseen, six weeks tall. That height is kept, so nothing below moves when the visitor's month comes
+  const frame = $('frame')
+  const blank = !parseIso(s.month) && !chosenDay()
+  if (blank) el.style.minHeight = `${el.offsetHeight}px`
   render()
-  return {
-    picked: () => chosen,
-    show(p) {
-      chosen = p
-      const d = chosenDay()
-      if (d) month = monthStart(d, c)
-      render()
-    },
-    focus: () => go(stop()),
-    off() {
-      el.removeEventListener('click', onClick)
-      el.removeEventListener('keydown', onKey)
-      document.removeEventListener('reset', onReset)
-    },
+  if (blank) frame.style.opacity = '1'
+  return () => {
+    el.removeEventListener('click', onClick)
+    el.removeEventListener('keydown', onKey)
+    document.removeEventListener('reset', onReset)
   }
 }

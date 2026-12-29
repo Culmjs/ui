@@ -15,7 +15,6 @@ export type CalendarSettings = Partial<{
   month: string
   selected: string
   booked: string
-  name: string
   caption: 'label' | 'dropdown'
   longMonth: boolean
   months: '1' | '2'
@@ -72,11 +71,19 @@ function footerOf(style: StyleName, kind: 'presets' | 'time', width: number): No
   return { id: 'foot', kind: 'column', name: 'Times', slot: {}, style: { base: { ...base, gap: fieldLayoutValues[style].group } }, children: [field(0, 'Start Time', '10:30:00 AM'), field(1, 'End Time', '12:30:00 PM')] } as Node
 }
 
+/** The month the settings name (itself, else the first chosen day's); none: the visitor's own, which only the module knows. */
+const monthOf = (s: CalendarSettings) => [s.month, s.selected?.split(/[,/]/)[0]].find(parseIso)
+
+// the field a form posts, which the module keeps in step: the browser's own date field. An optional part of the block, since core takes a field only in a form
+function dateField(s: CalendarSettings): Node {
+  const value = s.selected?.split(/[,/]/)[0]
+  return { id: 'date', kind: 'field', name: 'Date', slot: {}, props: { input: 'date', post: 'date', label: 'Date', ...(parseIso(value) && { value }) }, style: { base: { position: 'absolute', inset: { top: { n: 0, unit: 'px' }, left: { n: 0, unit: 'px' } } } } } as Node
+}
+
 function pictureOf(style: StyleName, s: CalendarSettings): CalendarPicture {
-  const first = s.selected?.split(/[,/]/)[0]
   return {
-    // shortcut: with both blank, the month of this edit is drawn (the module shows the visitor's own), so a page left a month shows a jump at load; only a build-time render would end that
-    month: (parseIso(s.month) ? s.month! : parseIso(first) ? first! : new Date().toISOString()).slice(0, 7),
+    // with no month and no chosen day the picture is not shown (frameOf): any month stands in, six weeks of it for the room
+    month: (monthOf(s) ?? '2026-01').slice(0, 7),
     months: s.months === '2' ? 2 : 1,
     mode: s.mode,
     selected: s.selected,
@@ -84,7 +91,7 @@ function pictureOf(style: StyleName, s: CalendarSettings): CalendarPicture {
     caption: s.caption,
     longMonth: s.longMonth,
     weekNumbers: s.weekNumbers,
-    fixedWeeks: s.fixedWeeks,
+    fixedWeeks: s.fixedWeeks || !monthOf(s),
     prices: s.price ? [s.price, s.weekendPrice || s.price] : undefined,
     cell: s.cell,
     calendar: s.calendar,
@@ -112,19 +119,38 @@ export const frameOf = (style: StyleName, s: CalendarSettings): Node => {
   return { ...frame, id: 'frame' }
 }
 
-export const calendarIsland = (style: StyleName, settings: CalendarSettings): Node => ({ id: 'root', kind: 'island', name: 'Calendar', slot: {}, props: { island: 'shadcn-calendar', settings }, style: { base: { width: 'fit' } }, children: [frameOf(style, settings)] })
+// core refuses a hidden field in a form, so where a month shows the field lies behind the calendar (the module hides it); with no month, on top
+function childrenOf(style: StyleName, s: CalendarSettings, date: Node | undefined): Node[] {
+  const frame = frameOf(style, s)
+  if (!monthOf(s)) frame.style!.base = { ...frame.style!.base, opacity: 0 }
+  const island: Node = { id: 'isl', kind: 'island', name: 'Month', slot: {}, props: { island: 'shadcn-calendar', settings: s }, style: { base: { width: 'fit', position: 'relative' } }, children: [frame] }
+  if (!date) return [island]
+  return monthOf(s) ? [date, island] : [island, date]
+}
+
+// a column, because a form takes no island directly and an island no field: the field a form posts is the island's neighbour
+export const calendarIsland = (style: StyleName, settings: CalendarSettings): Node => ({
+  id: 'root', kind: 'column', name: 'Calendar', slot: {}, style: { base: { width: 'fit', position: 'relative', gap: 0 } }, children: childrenOf(style, settings, dateField(settings)),
+})
 
 const YES = ['weekNumbers', 'fixedWeeks', 'rtl', 'longMonth']
+const isField = (n: Node) => n.kind === 'field'
+const settingsOf = (root: Node) => root.children!.find((n) => n.kind === 'island')!.props!.settings as CalendarSettings
 const fnOf = (style: StyleName, key: keyof CalendarSettings): SettingFn => ({
-  read: (root) => (root.props?.settings as CalendarSettings)?.[key] ?? (YES.includes(key) ? false : ''),
+  read: (root) => settingsOf(root)?.[key] ?? (YES.includes(key) ? false : ''),
   apply: (root, value) => {
-    const settings = { ...(root.props!.settings as CalendarSettings), [key]: value }
+    const settings = { ...settingsOf(root), [key]: value }
     if (value === '' || value === false) delete settings[key]
-    root.props!.settings = settings
     // inside a placed block the ids carry the block's own
     const pre = root.id === 'root' || root.id.includes('.') ? '' : `${root.id}.`
     const named = (n: Node): Node => ({ ...n, id: `${pre}${n.id}`, ...(n.children && { children: n.children.map(named) }) })
-    root.children = [named(frameOf(style, settings))]
+    // the field keeps what its own settings wrote, and takes the new first chosen day
+    const had = root.children!.find(isField)
+    const fresh = had && named(dateField(settings))
+    const date = had && fresh && { ...fresh, id: had.id, props: { ...had.props, value: fresh.props!.value } }
+    if (date && date.props!.value === undefined) delete (date.props as Record<string, unknown>).value
+    const [island, ...rest] = childrenOf(style, settings, undefined).map(named)
+    root.children = date ? (monthOf(settings) ? [date, island, ...rest] : [island, ...rest, date]) : [island, ...rest]
     return root
   },
 })
@@ -137,8 +163,11 @@ const SETTINGS: Setting[] = [
   field('selected', 'Chosen (2026-01-12; several with commas; a range with /)'),
   field('month', 'Month shown (2026-01; blank: the chosen day’s, else this month)'),
   field('booked', 'Days that cannot be chosen (dates with commas)'),
-  // draws nothing: written in place, so that the block stays as inserted and keeps its `culm check` allows
-  { key: 'name', label: 'Form field name (inside a form)', type: 'text', actions: [{ do: 'set', path: '$root.props.settings.name', unsetWhenEmpty: true }] },
+  // written in place, so that the block stays as inserted and keeps its `culm check` allows
+  { key: 'posts', label: 'Send the date with a form (put the block in one)', type: 'select', options: [{ label: 'No', value: '' }, { label: 'Yes', value: 'yes' }], actions: [{ do: 'choose', options: { '': { parts: [] as string[] }, yes: { parts: ['date'] } }, default: '' }] },
+  { key: 'name', label: 'Form field name', type: 'text', actions: [{ do: 'set', path: 'date.props.post', unsetWhenEmpty: true }] },
+  { key: 'required', label: 'A date is required', type: 'switch', actions: [{ do: 'set', path: 'date.props.required', unsetWhenEmpty: true }] },
+  { key: 'dateLabel', label: 'Date field label', type: 'text', actions: [{ do: 'set', path: 'date.props.label', unsetWhenEmpty: true }] },
   select('caption', 'Caption', [['label', 'Month and year'], ['dropdown', 'Dropdowns']]),
   select('months', 'Months', [['1', 'One'], ['2', 'Two']]),
   field('weekNumbers', 'Week numbers', 'switch'),
@@ -157,6 +186,8 @@ export const calendarSettingFns = (style: StyleName): Record<string, SettingFn> 
 
 /** The previews of shadcn's calendar page, each with fixed dates. */
 const LOOKS: [string, string, CalendarSettings][] = [
+  // a site's own: no month set, so the visitor's current one
+  ['default', 'This month', {}],
   ['basic', 'Basic', { month: '2026-01' }],
   ['demo', 'Dropdowns', { month: '2026-01', selected: '2026-01-12', caption: 'dropdown' }],
   ['range', 'Range', { mode: 'range', month: '2026-01', selected: '2026-01-12/2026-02-11', months: '2' }],
@@ -176,8 +207,8 @@ export function calendarKit(style: StyleName): BlockDef {
     name: 'Calendar',
     category: 'content',
     guide:
-      'A month to choose a date in: one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. Without script it cannot change or post. Blank month opens on the current one; a name inside a form posts the date (a range from/to). About 9–11 KB of css (a second calendar adds next to none). Its script is 8,937 of a page’s 12,073 B: another scripted component needs a raised limits.appScripts.',
-    looks: LOOKS.map(([id, name, settings]) => ({ id, name, tree: calendarIsland(style, settings) })),
+      'A month to choose a date in: one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. Without script it cannot change. A blank month opens on the current one. In a form, set posts=yes to send the date (a range from/to). About 9–11 KB of css (a second calendar adds next to none). Its script is 8,937 of a page’s 12,073 B: another scripted component needs a raised limits.appScripts.',
+    looks: LOOKS.map(([id, name, settings]) => ({ id, name, tree: calendarIsland(style, settings), optional: ['date'] })),
     settings: SETTINGS,
   }
 }

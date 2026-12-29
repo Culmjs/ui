@@ -30,7 +30,7 @@ function calendar(id: string, look: string, settings: Record<string, unknown>): 
 test('a built site: culm check takes the calendar, and its form posts the chosen day and the times', { timeout: 180_000 }, async () => {
   const site = await kitSite()
   const home = JSON.parse(await readFile(join(site, 'pages/home.json'), 'utf8'))
-  home.root.children = [{ id: 'fm1', kind: 'form', name: 'Form', props: { formId: 'booking' }, children: [{ id: 'wrap', kind: 'column', name: 'Wrap', children: [calendar('cal1', 'time', { name: 'day' })] }, { id: 'send', kind: 'button', name: 'Send', props: { label: 'Send', type: 'submit' } }] }]
+  home.root.children = [{ id: 'fm1', kind: 'form', name: 'Form', props: { formId: 'booking' }, children: [calendar('cal1', 'time', { posts: 'yes', name: 'day' }), { id: 'send', kind: 'button', name: 'Send', props: { label: 'Send', type: 'submit' } }] }]
   await writeFile(join(site, 'pages/home.json'), JSON.stringify(home))
   const culm = (command: string) => spawnSync('node', [CULM, command], { cwd: site, encoding: 'utf8' })
   const built = culm('build')

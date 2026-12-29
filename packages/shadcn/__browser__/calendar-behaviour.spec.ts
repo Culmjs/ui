@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { buildSync } from 'esbuild'
-import { compilePage, createRegistry, emptySite } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted } from '@culmjs/core'
 import type { Node, Plugin } from '@culmjs/core'
 import { openPage, type Page } from '@culmjs/ui-base'
 import ui from '../src/index.ts'
@@ -50,6 +50,8 @@ async function mount(o: CalendarPicture, settings: Record<string, unknown>) {
     for (const e of document.querySelectorAll('[id^="w-"]')) e.id = 'w-t.' + e.id.slice(2)
     const el = document.querySelector('[data-i]')
     const form = document.createElement('form'); el.before(form); form.append(el)
+    // the block's date field, where the calendar has a name
+    if (${'name' in settings}) el.insertAdjacentHTML('afterend', '<label><input type="date" name="d"></label>')
     window.off = M.default(el, ${JSON.stringify(settings)})
     return true })()`)
 }
@@ -69,7 +71,7 @@ const state = () =>
   page.eval<{ title: string; chosen: string[]; value: string; focus: string | undefined; stops: number; weeks: number }>(`(() => ({
     title: [...document.querySelectorAll('table')].map((t) => t.getAttribute('aria-label')).join(' | '),
     chosen: [...document.querySelectorAll('td[aria-selected="true"]')].filter((c) => !c.querySelector('button').disabled).map((c) => c.dataset.day),
-    value: document.querySelector('input[type=hidden]')?.value ?? '',
+    value: document.querySelector('[data-i] ~ label input')?.value ?? '',
     focus: document.activeElement.closest('td')?.dataset.day,
     stops: document.querySelectorAll('td[data-day] button[tabindex="0"]').length,
     weeks: [...document.querySelectorAll('tr')].filter((r) => r.querySelector('td[data-day]') && getComputedStyle(r.querySelector('td[data-day]')).display !== 'none').length,
@@ -255,9 +257,12 @@ test('forced colours drop the fills: a chosen day and a range still have an edge
 // what the tree draws is the first state the module shows
 for (const style of ['new-york', 'nova', 'rhea'] as const)
   test(`${style}: nothing moves or changes its look when the module starts, in every look of the block`, { timeout: 120_000 }, async () => {
-    for (const look of calendarKit(style).looks!) {
+    for (const look of calendarKit(style).looks!.filter((l) => l.id !== 'default')) {
       const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
-      site.pages[0].root.children = [structuredClone(look.tree)]
+      // as a site gets it: without the optional date field
+      const placed = insertBlock(registry, 'shadcn.calendar', look.id, 'cal')
+      assert.ok(placed.ok)
+      site.pages[0].root.children = [placed.root]
       const r = compilePage(site, 'home', { registry, limits: { css: false } })
       assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
       const file = join(dir, `${++n}.html`)
@@ -269,7 +274,7 @@ for (const style of ['new-york', 'nova', 'rhea'] as const)
       await page.eval(`(() => { for (const e of document.querySelectorAll('[id^="w-"]')) e.id = 'w-t.' + e.id.slice(2); return true })()`)
       const before = await seen()
       await page.eval(`(() => { ${MODULE}
-        M.default(document.querySelector('[data-i]'), ${JSON.stringify(look.tree.props!.settings)}); return true })()`)
+        M.default(document.querySelector('[data-i]'), ${JSON.stringify(look.tree.children!.find((n) => n.kind === 'island')!.props!.settings)}); return true })()`)
       await new Promise((res) => setTimeout(res, 400))
       const after = await seen()
       assert.deepEqual(after.filter((l) => !before.includes(l)), [], `${look.id}: was\n${before.filter((l) => !after.includes(l)).slice(0, 8).join('\n')}`)
@@ -288,4 +293,40 @@ test('right to left: drawn mirrored, read in order, the same before and after th
   // the first two read out are the first two days of the week drawn
   const first = await page.eval<string[]>(`[0, 1].map((k) => document.querySelector('[id$=".m0w0d' + k + '"]').getAttribute('aria-label'))`)
   assert.deepEqual(days.slice(0, 2).map((n) => n.name!.value), first)
+})
+
+test('a blank month: nothing is shown and nothing moves until the module sets this month; the date field is the one posted, and can be required', { timeout: 60_000 }, async () => {
+  const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  const inserted = insertBlock(registry, 'shadcn.calendar', 'default', 'cal')
+  assert.ok(inserted.ok)
+  let root = inserted.root
+  for (const [key, value] of [['posts', 'yes'], ['name', 'day'], ['required', true]] as const) {
+    const set = applySetting(registry, root, key, value)
+    assert.ok(set.ok, `${key}: ${set.ok ? '' : JSON.stringify(set.problems)}`)
+    root = set.root
+  }
+  assert.ok(isAsInserted(registry, root), 'the block is edited, so culm check has no allow for its tap targets')
+  site.pages[0].root.children = [{ id: 'fm', kind: 'form', name: 'Form', slot: {}, props: { formId: 'f' }, children: [root] }, { id: 'after', kind: 'text', name: 'After', slot: {}, props: { level: 'p', runs: [{ text: 'after' }] } }]
+  const r = compilePage(site, 'home', { registry, limits: { css: false } })
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  const file = join(dir, `${++n}.html`)
+  await writeFile(file, r.html.replace(/<script[\s\S]*?<\/script>/g, ''))
+  await page.send('Page.navigate', { url: pathToFileURL(file).href })
+  for (let i = 0; i < 100 && !(await page.eval<boolean>(`location.href.endsWith('/${n}.html') && document.readyState === 'complete'`).catch(() => false)); i++) await new Promise((res) => setTimeout(res, 50))
+  const seen = () =>
+    page.eval<{ shown: string; field: string; after: number; valid: boolean; title: string; value: string; required: boolean }>(`(() => { const el = document.querySelector('[data-i]'); const input = el.parentElement.querySelector('input[type=date]'); return {
+      shown: getComputedStyle(el.firstElementChild).opacity, field: getComputedStyle(input.closest('label')).opacity, required: input.required, valid: input.form.checkValidity(), value: input.value,
+      after: Math.round(document.querySelector('[data-i]').closest('form').nextElementSibling.getBoundingClientRect().y), title: el.querySelector('table').getAttribute('aria-label') ?? '' } })()`)
+  const before = await seen()
+  assert.deepEqual([before.shown, before.field, before.required, before.valid], ['0', '1', true, false])
+  await page.eval(`(() => { ${MODULE}
+    const el = document.querySelector('[data-i]'); for (const e of el.querySelectorAll('[id^="w-"]')) e.id = 'w-t.' + e.id.slice(2)
+    M.default(el, ${JSON.stringify(root.children!.find((n) => n.kind === 'island')!.props!.settings)}); return true })()`)
+  const after = await seen()
+  const now = new Date()
+  assert.equal(after.title, `${now.toLocaleString('en-US', { month: 'long' })} ${now.getFullYear()}`)
+  assert.deepEqual([after.shown, after.field, after.after, after.valid], ['1', '0', before.after, false])
+  await press('[data-i] td[data-day] button[tabindex="0"]')
+  const chosen = await seen()
+  assert.deepEqual([chosen.valid, chosen.value.length], [true, 10])
 })

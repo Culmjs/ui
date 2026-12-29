@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { addMonths, dayKind, grid, heads, iso, localeOf, mark, monthStart, parseIso, pick, pickedText, shiftMonths, title, weekNumber, type Cal, type Picked } from '../src/islands/lib/dates.ts'
-import { frameOf } from '../src/blocks/calendar-block.ts'
+import { calendarKit } from '../src/blocks/calendar-block.ts'
 
 const G: Cal = { calendar: 'gregory', locale: 'en-US', weekStart: 0 }
 const P: Cal = { calendar: 'persian', locale: 'fa-IR', weekStart: 6 }
@@ -45,7 +45,8 @@ test('a locale Intl refuses is no locale', () => {
   assert.equal(localeOf('ar-sa'), 'ar-SA')
 })
 
-test('no month and no chosen day: the tree draws the month of the edit', () => {
-  const now = title(parseIso(new Date().toISOString().slice(0, 10))!, G)
-  assert.ok(JSON.stringify(frameOf('nova', {})).includes(`"${now}"`), now)
+test('no month and no chosen day: the month is not shown until the module sets the visitor\u2019s', () => {
+  const block = calendarKit('nova').looks.find((l) => l.id === 'default')!.tree
+  assert.equal(block.children!.find((n) => n.kind === 'island')!.children![0].style!.base!.opacity, 0)
+  assert.equal(calendarKit('nova').looks.find((l) => l.id === 'basic')!.tree.children!.find((n) => n.kind === 'island')!.children![0].style!.base!.opacity, undefined)
 })
