@@ -363,6 +363,49 @@ for (const style of STYLES as readonly StyleName[]) {
     })
   })
 
+  // the layer behind the open list (a press on it closes the list alone, as shadcn's: driven on its page, New York and Nova, mouse and touch)
+  test(`${style}: what lies behind the open list is no control, covers the whole window wherever the Select stands, and a wheel over it moves nothing`, { timeout: 240_000 }, async () => {
+    const veil = `document.querySelector('${list}').lastElementChild`
+    for (const [where, put] of [
+      ['the page', `void 0`],
+      ['a scrolling box', `(() => { const d = document.createElement('div'); d.id = 'holder'; d.style.cssText = 'height:120px;width:300px;overflow:auto'; const tall = document.createElement('div'); tall.style.height = '600px'; d.append(island, tall); document.body.prepend(d) })()`],
+      ['a clipped card with a transform', `(() => { const d = document.createElement('div'); d.id = 'holder'; d.style.cssText = 'height:60px;width:220px;overflow:hidden;transform:translateZ(0)'; d.append(island); document.body.prepend(d) })()`],
+      ['a modal dialog', `(() => { const d = document.createElement('dialog'); d.id = 'holder'; d.style.cssText = 'width:400px;height:300px'; d.append(island); document.body.append(d); d.showModal() })()`],
+    ] as const) {
+      await run(style, select(), { top: 100 }, async (page) => {
+        await page.eval(`(() => { document.body.style.minHeight = '2000px'; const island = document.querySelector('[data-i="shadcn-select"]'); ${put} })()`)
+        await open(page)
+        const corners = await page.eval<boolean[]>(`[[1, 1], [innerWidth - 2, 1], [1, innerHeight - 2], [innerWidth - 2, innerHeight - 2]].map(([x, y]) => document.elementFromPoint(x, y) === ${veil})`)
+        assert.deepEqual(corners, [true, true, true, true], where)
+        const moved = () => page.eval<number[]>(`[scrollY, document.querySelector('#holder')?.scrollTop ?? 0]`)
+        const before = await moved()
+        for (const [x, y] of [[700, 600], [30, 110]] as const) await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: 200 })
+        await wait(400)
+        assert.deepEqual(await moved(), before, `${where}: the page stands still`)
+        // nothing a reader or Tab can reach
+        const { result } = (await page.send('Runtime.evaluate', { expression: veil })) as { result: { objectId: string } }
+        const { nodes } = (await page.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false })) as { nodes: { ignored: boolean }[] }
+        assert.deepEqual([nodes[0]!.ignored, await page.eval(`${veil}.tabIndex`), await page.eval(`${veil}.textContent`)], [true, -1, ''], where)
+        await page.click(700, 600)
+        await shut(page)
+        assert.equal(await page.eval(`document.querySelector('${list}').children.length`), 3, `${where}: gone with the list`)
+      })
+    }
+  })
+
+  test(`${style}: one Select opened by script right after the other closed leaves the page free`, { timeout: 120_000 }, async () => {
+    await run(style, [...select(), { block: 'shadcn.select', look: 'default', id: 'b2' }], { top: 300, row: true }, async (page) => {
+      await open(page)
+      // in the same task: the first list's `toggle` is still to come
+      await page.eval(`(() => { document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.querySelector('[id$="b2.btn"]').click() })()`)
+      await wait(300)
+      assert.equal(await page.eval(`document.documentElement.style.overflow`), 'hidden')
+      await press(page, 'Escape')
+      await wait(300)
+      assert.equal(await page.eval(`document.documentElement.style.overflow`), '')
+    })
+  })
+
   test(`${style} with a name: 14 px words, grey while the empty choice stands; right to left they and the chevron change sides`, { timeout: 120_000 }, async () => {
     const look = (page: Page) => page.eval<{ size: string; grey: boolean; left: string; right: string; chevron: number }>(`(() => { const s = document.querySelector('select'), c = getComputedStyle(s), e = document.createElement('i'); e.style.color = 'var(--s-c-shadcn-muted-foreground)'; s.parentElement.append(e); const grey = c.color === getComputedStyle(e).color; e.remove(); const b = s.getBoundingClientRect(), v = document.querySelector('${trigger} svg').getBoundingClientRect(); return { size: c.fontSize, grey, left: c.paddingLeft, right: c.paddingRight, chevron: (v.x - b.x) / b.width } })()`)
     await run(style, select('default', { name: 'fruit' }), { form: true }, async (page) => {

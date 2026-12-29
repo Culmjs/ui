@@ -105,6 +105,7 @@ const mount: Mount = (el, settings) => {
   // what lies behind the open list, as Base UI's modal backdrop: a press outside closes the list and nothing else (not the trigger again, another trigger, or the dialog around it)
   const veil = document.createElement('div')
   css(veil, { position: 'absolute', inset: '-200vmax', zIndex: '-1' })
+  veil.ariaHidden = 'true'
   const rowHeight = () => rows[0]?.offsetHeight || 32
   const current = () => rows[chosen()] ?? rows[0]
   let lit: HTMLElement | undefined

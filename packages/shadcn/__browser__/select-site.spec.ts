@@ -113,3 +113,52 @@ test('a built site: a select in a form is a real select, posts what the drawn li
     else await rm(dirname(site), { recursive: true, force: true })
   }
 })
+
+test('a built site: a page changed in place while a list is open leaves the page free to scroll', { timeout: 180_000 }, async () => {
+  const site = await kitSite()
+  const home = JSON.parse(await readFile(join(site, 'pages/home.json'), 'utf8'))
+  home.root.children = [select('s1', {})]
+  await writeFile(join(site, 'pages/home.json'), JSON.stringify(home))
+  await writeFile(join(site, 'pages/two.json'), JSON.stringify({ ...home, id: 'two', title: 'Two', slug: '/two', root: { ...home.root, id: 'tworoot', children: [select('s2', {})] } }))
+  const file = join(site, 'site.json')
+  const doc = JSON.parse((await readFile(file, 'utf8')).replace(/^\s*\/\/.*$/gm, ''))
+  await writeFile(file, JSON.stringify({ ...doc, navigation: 'swap', pages: [...doc.pages, 'two.json'] }))
+  const built = spawnSync('node', [CULM, 'build'], { cwd: site, encoding: 'utf8' })
+  assert.equal(built.status, 0, built.stdout + built.stderr)
+  const server = createServer(async (req, res) => {
+    const path = new URL(req.url!, 'http://x').pathname
+    const file = /\.\w+$/.test(path) ? path : join(path, 'index.html')
+    try {
+      const body = await readFile(join(site, 'dist', file))
+      res.writeHead(200, { 'content-type': file.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8' }).end(body)
+    } catch {
+      res.writeHead(404).end()
+    }
+  })
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+  const chrome = await openPage(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`, 800, 600)
+  try {
+    const until = (expression: string) => retryUntil(async () => assert.ok(await chrome.eval(expression), expression), Date.now() + 10_000, 50)
+    const open = async (id: string) => {
+      await until(`!!document.querySelector('[id$="${id}.btn"][aria-expanded]')`)
+      await chrome.eval(`document.querySelector('[id$="${id}.btn"]').click()`)
+      await until(`document.documentElement.style.overflow === 'hidden'`)
+    }
+    await chrome.eval('window.__same = true')
+    await open('s1')
+    // the list's own layer takes every press: a script, or the Back button, changes the page under it
+    await chrome.eval(`document.querySelector('a[href="/two"]').click()`)
+    await until(`!!document.querySelector('[id$="s2.btn"]')`)
+    assert.equal(await chrome.eval('window.__same'), true, 'the page changed in place')
+    await until(`document.documentElement.style.overflow === ''`)
+    // and the next Select locks and frees it
+    await open('s2')
+    await chrome.key('Escape', 'Escape', 27)
+    await until(`document.documentElement.style.overflow === ''`)
+  } finally {
+    await chrome.close()
+    server.closeAllConnections()
+    server.close()
+    await rm(dirname(site), { recursive: true, force: true })
+  }
+})
