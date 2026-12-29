@@ -185,7 +185,7 @@ export function selectTree(style: StyleName, s: SelectSettings): Node {
   const ring = { x: 0, y: 0, blur: 0, spread: 1, color: ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring').light }
   const arrow = (id: 'up' | 'down'): Node => ({
     id, kind: 'row', name: id === 'up' ? 'Scroll up' : 'Scroll down', slot: {},
-    style: { phone: { direction: 'row' }, base: { direction: 'row', hidden: true, position: 'absolute', inset: { left: px(v.list.border), right: px(v.list.border), [id === 'up' ? 'top' : 'bottom']: px(v.list.border) }, z: 3, justify: 'center', align: 'center', height: px(24), bg: c('popover'), cursor: 'default', radius: v.list.radius - v.list.border } } as never,
+    style: { phone: { direction: 'row' }, base: { direction: 'row', hidden: true, position: 'absolute', inset: { left: px(v.list.border), right: px(v.list.border), [id === 'up' ? 'top' : 'bottom']: px(v.list.border) }, z: 3, justify: 'center', align: 'center', height: px(24), bg: c('popover'), cursor: 'default', radius: id === 'up' ? [v.list.radius - v.list.border, v.list.radius - v.list.border, 0, 0] : [0, 0, v.list.radius - v.list.border, v.list.radius - v.list.border] } } as never,
     children: [{ id: `${id}i`, kind: 'icon', name: 'Chevron', slot: {}, props: { name: id === 'up' ? 'chevron-up' : 'chevron-down' }, style: { base: { size: 16, width: px(16) } } } as Node],
   }) as Node
   const panel: Node = {

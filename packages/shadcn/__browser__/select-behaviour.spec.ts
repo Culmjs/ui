@@ -411,6 +411,35 @@ for (const style of STYLES as readonly StyleName[]) {
     })
   })
 
+  test(`${style}: the arrows leave the list's four corners as they are, light and dark`, { timeout: 120_000 }, async () => {
+    for (const scheme of ['light', 'dark']) {
+      await run(style, select('scrollable', { value: 'gmt' }), { top: 300, height: 700 }, async (page) => {
+        await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
+        await open(page)
+        // the edge alone: no words in the corners, and scrolled to where both arrows show
+        await page.eval(`(() => { const p = document.querySelector('${panel}'); for (const c of p.children) c.style.visibility = 'hidden'; p.scrollTop = (p.scrollHeight - p.clientHeight) / 2 })()`)
+        // a list with room grows at the first scroll: scroll again once it has
+        await wait(300)
+        await page.eval(`(() => { const p = document.querySelector('${panel}'); p.scrollTop = (p.scrollHeight - p.clientHeight) / 2 })()`)
+        await wait(400)
+        assert.deepEqual(await page.eval(`['up', 'down'].map((i) => getComputedStyle(document.querySelector('[id$="b1.' + i + '"]')).display)`), ['flex', 'flex'], 'both arrows show')
+        const r = await rect(page, panel)
+        const size = v.list.radius + 2
+        const corners = async () => {
+          const shots: string[] = []
+          for (const [x, y] of [[r.x - 1, r.y - 1], [r.r - size + 1, r.y - 1], [r.x - 1, r.b - size + 1], [r.r - size + 1, r.b - size + 1]] as const) shots.push(await page.shot({ x, y, width: size, height: size }))
+          return shots
+        }
+        const shown = await corners()
+        await page.eval(`for (const i of ['up', 'down']) document.querySelector('[id$="b1.' + i + '"]').style.visibility = 'hidden'`)
+        const hidden = await corners()
+        // the strip smooths the same curve a second time, up to 8 levels of 255; a strip that covers the edge (rhea, four round corners on 24 px) is 34 off
+        const off = await page.eval<number[]>(`(async (a, b) => { const read = async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height).data }; const out = []; for (let n = 0; n < 4; n++) { const x = await read(a[n]), y = await read(b[n]); let most = 0; for (let k = 0; k < x.length; k++) most = Math.max(most, Math.abs(x[k] - y[k])); out.push(most) } return out })(${JSON.stringify(shown)}, ${JSON.stringify(hidden)})`)
+        assert.ok(off.every((d) => d <= 10), `${scheme}: the corners differ by ${off}`)
+      })
+    }
+  })
+
   test(`${style} with a name: 14 px words, grey while the empty choice stands; right to left they and the chevron change sides`, { timeout: 120_000 }, async () => {
     const look = (page: Page) => page.eval<{ size: string; grey: boolean; left: string; right: string; chevron: number }>(`(() => { const s = document.querySelector('select'), c = getComputedStyle(s), e = document.createElement('i'); e.style.color = 'var(--s-c-shadcn-muted-foreground)'; s.parentElement.append(e); const grey = c.color === getComputedStyle(e).color; e.remove(); const b = s.getBoundingClientRect(), v = document.querySelector('${trigger} svg').getBoundingClientRect(); return { size: c.fontSize, grey, left: c.paddingLeft, right: c.paddingRight, chevron: (v.x - b.x) / b.width } })()`)
     await run(style, select('default', { name: 'fruit' }), { form: true }, async (page) => {
