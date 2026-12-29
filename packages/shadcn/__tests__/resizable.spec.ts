@@ -53,7 +53,7 @@ test('resizable: the labels and the guide say whose min and max they are', () =>
   assert.match(label('min'), /either panel beside the main handle/)
   assert.match(label('max'), /first panel beside the main handle/)
   assert.match(def.guide!, /min \(either panel beside the main handle, percent\), max \(the first\)/)
-  assert.match(def.guide!, /long content goes in shadcn\.scroll-area/)
+  assert.match(def.guide!, /long content: shadcn\.scroll-area at the panel's height/)
   assert.match(def.guide!, /A handle you add has no limits unless its island's settings say min and max/)
 })
 
@@ -121,7 +121,11 @@ test('resizable: new-york\'s default look has no grips until the setting `grip` 
     assert.equal(panels.length, 4, style)
     for (const p of panels) {
       assert.equal(p.style!.base!.overflow, 'clip', `${style} ${p.id}`)
-      if (p.name === 'Panel') assert.equal(p.style!.base!.align, 'stretch', `${style} ${p.id}`)
+      if (p.name !== 'Panel') continue
+      assert.equal(p.style!.base!.align, 'stretch', `${style} ${p.id}`)
+      // what takes the box's place stands at the top; the kit's word is centred by its box
+      assert.equal(p.style!.base!.justify, undefined, `${style} ${p.id}`)
+      assert.deepEqual([p.children![0]!.name, p.children![0]!.style!.base!.justify, p.children![0]!.style!.base!.align], ['Panel content', 'center', 'center'])
     }
   }
 })

@@ -233,6 +233,16 @@ for (const style of STYLES) {
     }, { min: '30', max: '70' })
   })
 
+  test(`${style}: a block in a panel stands as on the live page: at the top in the box's place, centred in the word's`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'handle', async (page) => {
+      const where = (into: string) => page.eval<number[]>(`(()=>{const panel=document.querySelector(${JSON.stringify(one)});const box=panel.firstElementChild;const d=document.createElement('div');d.style.cssText='height:20px;min-width:20px';${into};const [a,b]=[d.getBoundingClientRect(),panel.getBoundingClientRect()];d.remove();if(!box.isConnected)panel.append(box);return [a.top-b.top,a.left-b.left,a.width,b.width,b.height]})()`)
+      const [top, left, w, pw] = await where('panel.replaceChildren(d)')
+      assert.ok(Math.abs(top!) <= 0.5 && Math.abs(left!) <= 0.5 && Math.abs(w! - pw!) <= 0.5, `${[top, left, w, pw]}`)
+      const [y, x, cw, , ph] = await where('box.replaceChildren(d)')
+      assert.ok(Math.abs(y! - (ph! - 20) / 2) <= 1 && Math.abs(x! - (pw! - cw!) / 2) <= 1, `${[y, x, cw, pw, ph]}`)
+    })
+  })
+
   const mouse = (page: Page, type: string, x: number, y: number, buttons = 0) => page.send('Input.dispatchMouseEvent', { type, x, y, button: buttons || type !== 'mouseMoved' ? 'left' : 'none', buttons, clickCount: 1 })
   const finger = (page: Page, type: string, x: number, y: number) => page.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
   const cursorAt = (page: Page, x: number, y: number) => page.eval<string>(`getComputedStyle(document.elementFromPoint(${x}, ${y})).cursor`)
