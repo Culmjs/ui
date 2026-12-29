@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { applySetting, createRegistry, insertBlock, type Node } from '@culmjs/core'
+import { walk, applySetting, createRegistry, insertBlock, type Node } from '@culmjs/core'
 import { openPage, retryUntil, type Page } from '@culmjs/ui-base'
 import ui from '../src/index.ts'
 import { blocksSite, CULM, removeSite } from '../__tests__/fixture.ts'
@@ -261,7 +261,12 @@ test('shadcn.command: the marked row is seen, the page scrolls, one of two keys 
   const home = JSON.parse(await readFile(file, 'utf8'))
   const many = ['# Many', ...Array.from({ length: 40 }, (_, i) => `Row ${i + 1}`), 'Last one'].join('\n')
   const inline = block('default', 'x4')
-  home.root.children[0].children = [set(block('scrollable', 'x1'), 'items', many), block('scrollable', 'x5'), block('dialog', 'x2'), block('dialog', 'x3'), inline, { id: 'tall', kind: 'box', name: 'Tall', slot: {}, style: { base: { height: { n: 2000, unit: 'px' } } }, children: [] }]
+  // the first row disabled by hand: the tree still draws it as the marked one
+  const byHand = block('default', 'x6')
+  walk(byHand, (n) => {
+    if (n.id === 'x6.g1i1') n.props = { disabled: true }
+  })
+  home.root.children[0].children = [set(block('scrollable', 'x1'), 'items', many), block('scrollable', 'x5'), block('dialog', 'x2'), block('dialog', 'x3'), inline, byHand, { id: 'tall', kind: 'box', name: 'Tall', slot: {}, style: { base: { height: { n: 2000, unit: 'px' } } }, children: [] }]
   await writeFile(file, JSON.stringify(home))
   const meta = JSON.parse((await readFile(join(site, 'site.json'), 'utf8')).split('\n').filter((l) => !l.trim().startsWith('//')).join('\n'))
   await writeFile(join(site, 'pages/about.json'), JSON.stringify({ ...home, id: 'about', title: 'About', slug: '/about', inMenu: true, root: { id: 'ra', kind: 'column', name: 'Page', slot: {}, children: [] } }))
@@ -274,7 +279,7 @@ test('shadcn.command: the marked row is seen, the page scrolls, one of two keys 
     await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)),true)` })
     const until = (expression: string) => retryUntil(async () => assert.ok(await page.eval(expression), expression), Date.now() + 10_000, 50)
     await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
-    await until(`['x1', 'x2', 'x3', 'x4', 'x5'].every((x) => document.querySelector('[id$="' + x + '.field"] input'))`)
+    await until(`['x1', 'x2', 'x3', 'x4', 'x5', 'x6'].every((x) => document.querySelector('[id$="' + x + '.field"] input'))`)
     const j = (modifiers: number) => page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'j', code: 'KeyJ', windowsVirtualKeyCode: 74, modifiers })
     const opened = () => page.eval<string[]>(`[...document.querySelectorAll('dialog')].filter((d) => d.open).map((d) => d.id.split('-').pop())`)
 
@@ -287,6 +292,9 @@ test('shadcn.command: the marked row is seen, the page scrolls, one of two keys 
     assert.deepEqual(await opened(), ['x2.panel'])
     await j(4)
     assert.deepEqual(await opened(), [])
+
+    const lit = await page.eval<string[]>(`[...document.querySelectorAll('[id*="x6.g"]')].filter((e) => /g\\d+i\\d+$/.test(e.id) && getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)').map((e) => e.id.split('.').pop())`)
+    assert.deepEqual(lit, ['g1i2'], 'one row is lit, not the disabled one too')
 
     // a disabled row is not marked by the pointer
     const at = (s: string) => page.eval<{ x: number; y: number }>(`(() => { const e = document.querySelector('[id$="${s}"]'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + 20, y: r.y + r.height / 2 } })()`)

@@ -49,6 +49,8 @@ const mount: Mount = (el, settings) => {
   }
   for (const s of separators) s.setAttribute('aria-hidden', 'true')
   for (const i of items()) {
+    // the tree draws one row as marked, and a site may since have disabled or moved it: every row starts unmarked
+    i.setAttribute('data-s-cmd', 'no')
     i.setAttribute('role', 'option')
     i.setAttribute('aria-selected', 'false')
     // the list is walked from the input, not by Tab
@@ -87,8 +89,6 @@ const mount: Mount = (el, settings) => {
     if (best) active.set(best, true)
     else active.first()
   }
-  // the tree draws the first item as active, as cmdk marks it on mount
-  items().find((i) => !off(i))?.setAttribute('data-s-cmd', 'no')
   active.first()
 
   const itemOf = (e: Event) => items().find((i) => i.contains(e.target as Node) && !off(i))
