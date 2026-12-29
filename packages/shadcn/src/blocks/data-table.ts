@@ -272,6 +272,8 @@ function tree(style: StyleName, w: Words, data: Payment[]): Node {
       rowMenu(w),
       // the pressed row's payment ID, for the menu's Copy
       text('pid', 'Pressed payment ID', '', { hidden: true }),
+      // the rows after the first page (setting `later`), for the module
+      text('later', 'Later rows', '', { hidden: true }),
     ],
   }
   return { id: 'root', kind: 'island', name: 'Data table', slot: {}, props: { island: 'shadcn-data-table' }, style: { base: { width: 'fill' } }, children: [picture] }
@@ -321,7 +323,33 @@ const wordFn = (key: keyof Words, ids: RegExp): SettingFn => ({
     return root
   },
 })
-export const dataTableSettingFns = (): Record<string, SettingFn> => Object.fromEntries(WORDS.map(([key, , ids]) => [`shadcn.data-table.${key}`, wordFn(key, ids)]))
+// the rows after the first page: one hidden text, a row a line, which the module copies the first row for. `|` parts the values, so an amount may hold commas and quotes
+const VALUES = ['Status', 'Email', 'Amount', 'Payment ID']
+const textNodes = (n: Node): Node[] => [...(n.kind === 'text' ? [n] : []), ...(n.children ?? []).flatMap(textNodes)]
+const laterFn: SettingFn = {
+  read: (root) => (all(root, /^later$/)[0]?.props as Props | undefined)?.runs?.map((r) => r.text ?? '').join(''),
+  apply: (root, value) => {
+    const typed = Array.isArray(value) ? (value as ({ text: string } | { br: true })[]).map((r) => ('br' in r ? '\n' : r.text)).join('') : String(value)
+    const lines = typed.split('\n').map((l) => l.trim()).filter(Boolean)
+    const model = all(root, /^r\d+$/)[0]
+    const holder = all(root, /^later$/)[0]
+    if (!model || !holder) throw new Error('Keep one row in the table and the block\'s "Later rows" text: the later rows are copies of that row.')
+    const names = [...VALUES, ...textNodes(model).filter((t) => !/(status|email|amount)$|^pid\d*$/.test(local(t))).map((t) => t.name)]
+    lines.forEach((line, i) => {
+      const n = line.split('|').length
+      if (n !== names.length) throw new Error(`Line ${i + 1} has ${n} value(s), a row takes ${names.length}: ${names.join(' | ')}.`)
+    })
+    const text = lines.join('\n')
+    if (text.length > 5000) throw new Error(`At most 5,000 characters, about 100 rows: this is ${text.length}.`)
+    holder.props = { ...(holder.props as Props), runs: [{ text }] } as never
+    // what is drawn before the module runs, and without script: the tree's own rows
+    const words = all(root, /^counttpl$/)[0]?.props as Props | undefined
+    const drawn = all(root, /^count$/)[0]
+    if (words?.runs && drawn) drawn.props = { ...(drawn.props as Props), runs: [{ text: fill(words.runs.map((r) => r.text ?? '').join(''), 0, all(root, /^r\d+$/).length) }] } as never
+    return root
+  },
+}
+export const dataTableSettingFns = (): Record<string, SettingFn> => ({ 'shadcn.data-table.later': laterFn, ...Object.fromEntries(WORDS.map(([key, , ids]) => [`shadcn.data-table.${key}`, wordFn(key, ids)])) })
 
 /** shadcn.data-table in a style. */
 export function dataTableKit(style: StyleName): BlockDef {
@@ -332,7 +360,7 @@ export function dataTableKit(style: StyleName): BlockDef {
     name: 'Data table',
     category: 'content',
     guide:
-      'A payments table: filter, Columns menu, ticks, a row menu, pages of 10. Rows r1status, r1email, r1amount, r1id and so on; a row adds no css. Every word is a setting. About 25,000 B of css: set "limits": { "css": 32000 } in culm.json, or the page does not build. 68 rows fit alone, 39 beside a sidebar, four cards and a chart (there about 44,000 B: 48000). Looks: default, rtl. Site only.',
+      'A payments table: filter, Columns menu, ticks, a row menu, pages of 10. Rows r1status, r1email and so on; setting "later" holds more, "Status | Email | Amount | ID" a line (5,000 characters, about 100). Without script only the tree\'s rows show. About 25,000 B of css: set "limits": { "css": 32000 } in culm.json, or the page does not build (48000 beside a sidebar, four cards and a chart). Looks: default, rtl. Site only.',
     looks: [
       { id: 'default', name: 'Default', tree: tree(style, EN, DATA) },
       { id: 'rtl', name: 'Right to left', tree: tree(style, AR, DATA.map((p) => ({ ...p, status: AR_STATUS[p.status], amount: `\u200f${p.amount.slice(1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]).replace('.', '٫')}\u00a0US$` }))) },
@@ -340,6 +368,7 @@ export function dataTableKit(style: StyleName): BlockDef {
     settings: [
       set('placeholder', 'Filter placeholder', 'filter.props.placeholder'),
       ...WORDS.map(([key, label]): Setting => ({ key, label, type: 'text', fn: `shadcn.data-table.${key}` })),
+      { key: 'later', label: 'Rows after the first page, one a line: Status | Email | Amount | Payment ID', type: 'textarea', fn: 'shadcn.data-table.later' },
       ...DATA.flatMap((_, i) => [
         set(`r${i + 1}status`, `Row ${i + 1} status`, `r${i + 1}status.props.runs`),
         set(`r${i + 1}email`, `Row ${i + 1} email`, `r${i + 1}email.props.runs`),

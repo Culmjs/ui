@@ -41,7 +41,9 @@ const withRows = (root: Node, n: number): Node => {
 const without = (n: Node, ids: RegExp): Node => ({ ...n, ...(n.children ? { children: n.children.filter((c) => !ids.test(c.id)).map((c) => without(c, ids)) } : {}) })
 const TURKISH = { columns: 'Sütunlar', status: 'Durum', email: 'E-posta', amount: 'Tutar', previous: 'Önceki', next: 'Sonraki', count: '{total} satırdan {selected} tanesi seçildi.', empty: 'Sonuç yok.', actions: 'İşlemler', copy: 'Kimliği kopyala', customer: 'Müşteri', details: 'Ayrıntılar', open: 'Menüyü aç', selectAll: 'Tümünü seç', selectRow: 'Satırı seç' }
 
-/** A site with the demo and its variants on `/`, and 68 rows on `/big`. */
+/** Rows `from` to `to` as lines of the `later` setting. */
+const lines = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `Success | user${String(from + i).padStart(2, '0')}@example.com | $1.00 | pay${from + i}`).join('\n')
+/** A site with the demo and its variants on `/`, and on `/big` 68 rows: 10 in the tree, 58 from the `later` setting. */
 async function tableSite(): Promise<string> {
   const site = await blocksSite([])
   const turkish = Object.entries(TURKISH).reduce((t, [k, v]) => set(t, k, v), demo('tr'))
@@ -51,10 +53,15 @@ async function tableSite(): Promise<string> {
   find(gone, '.tbl').children = find(gone, '.tbl').children!.filter((r) => !r.id.endsWith('.r3'))
   const none = demo('no')
   find(none, '.tbl').children = [find(none, '.tbl').children![0], find(none, '.tbl').children!.at(-1)!]
+  // a site's own column, the Status column taken out, two ticked-off rows in the tree and two lines, one of them markup
+  const own = demo('cu')
+  const tableRows = find(own, '.tbl').children!.slice(1, -1)
+  tableRows.forEach((r, i) => r.children!.splice(1, 1, { id: `cu.note${i + 1}c`, kind: 'table-cell', name: 'Note cell', slot: {}, children: [{ id: `cu.note${i + 1}`, kind: 'text', name: 'Note', slot: {}, props: { level: 'p', runs: [{ text: `n${i + 1}` }] } }] } as never))
+  const custom = set(own, 'later', 'Failed | "z",o@example.com | $1,000.00 | pay6 | <img src=x onerror=__bad.push(1)>\nSuccess | aaa@example.com | $2.00 | pay7 | n7')
   const home = JSON.parse(await readFile(join(site, 'pages/home.json'), 'utf8'))
   const page = (id: string, slug: string, children: Node[]) => ({ ...home, id, slug, title: id, root: { id: `${id}root`, kind: 'column', name: 'Page', style: { base: { gap: 32 } }, children } })
-  await writeFile(join(site, 'pages/home.json'), JSON.stringify(page('home', '/', [demo('t1'), turkish, moved, gone, none, without(withRows(demo('ln'), 12), /\.(cols|rowmenu|pid|more\d+|fform|box\d+|boxall|mark\d+)$/), without(withRows(demo('np'), 12), /\.(prev|next)$/)])))
-  await writeFile(join(site, 'pages/big.json'), JSON.stringify(page('big', '/big', [withRows(demo('bg'), 68)])))
+  await writeFile(join(site, 'pages/home.json'), JSON.stringify(page('home', '/', [demo('t1'), turkish, moved, gone, none, without(withRows(demo('ln'), 12), /\.(cols|rowmenu|pid|more\d+|fform|box\d+|boxall|mark\d+)$/), without(withRows(demo('np'), 12), /\.(prev|next)$/), custom])))
+  await writeFile(join(site, 'pages/big.json'), JSON.stringify(page('big', '/big', [set(withRows(demo('bg'), 10), 'later', lines(11, 68))])))
   const json = await readFile(join(site, 'site.json'), 'utf8')
   await writeFile(join(site, 'site.json'), json.replace('"home.json"', '"home.json", "big.json"'))
   return site
@@ -196,6 +203,31 @@ test('data table: the module, and what is left without it', { timeout: 500_000 }
     assert.equal(await shownRows('ln'), '1 2 3 4 5 6 7 8 9 10')
     assert.equal(await shownRows('np'), twelve)
 
+    // later rows copy the first row: a site's own column holds, a column taken out stays out, a value is text
+    const cell = (n: number, name: string) => page.eval<string>(`${q(`cu.r${n}`)}.querySelector('[id*=".${n === 6 && name === 'note' ? 'note' : `r${n}${name}`}"]').textContent`)
+    assert.equal(await shownRows('cu'), '1 2 3 4 5 6 7')
+    assert.equal(await cell(6, 'email'), '"z",o@example.com')
+    assert.equal(await cell(6, 'amount'), '$1,000.00')
+    assert.equal(await cell(6, 'note'), '<img src=x onerror=__bad.push(1)>')
+    assert.equal(await page.eval(`${q('cu.r6')}.querySelector('img') === null && !${q('cu.r6status')} && ${q('cu.r6')}.cells.length === ${q('cu.r1')}.cells.length && ${q('cu.r6')}.className === ${q('cu.r1')}.className`), true)
+    await click('cu.sort')
+    assert.equal(await shownRows('cu'), '6 7 2 5 1 3 4', 'the sort takes the later rows too')
+    await click('cu.filter')
+    await type('aaa')
+    assert.equal(await shownRows('cu'), '7')
+    await click('cu.box7')
+    assert.equal(await count('cu'), '1 of 1 row(s) selected.')
+    await click('cu.box7')
+    assert.equal(await count('cu'), '0 of 1 row(s) selected.')
+    await click('cu.filter')
+    await erase(3)
+    // a press anywhere in a later row's first cell ticks it, and the Columns menu hides its cells
+    await click('cu.r6c0')
+    assert.equal(await count('cu'), '1 of 7 row(s) selected.')
+    await click('cu.colsbtn')
+    await click('cu.temail')
+    await until(`${q('cu.r6email')}.offsetHeight === 0`)
+
     // forced colours: an empty box draws nothing, a ticked one its check, and the chosen row keeps a mark
     await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
     const drawn = (n: number) => page.eval<string>(`getComputedStyle(${q(`t1.box${n}i`)}).opacity + ' ' + ${q(`t1.mark${n}`)}.getBoundingClientRect().width`)
@@ -249,6 +281,12 @@ test('data table: the module, and what is left without it', { timeout: 500_000 }
     assert.equal(await page.eval(`getComputedStyle(${q('t1.box1i')}).opacity`), '0')
     assert.equal(await page.eval(`${q('t1.more1')}.disabled`), true, 'no menu without the script')
     assert.equal(await count('tr'), '5 satırdan 0 tanesi seçildi.')
+    // the later rows need the script: without it the tree's rows, their count, and a pager that is off
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/big/` })
+    await until(`document.readyState === 'complete' && !!${q('bg.tbl')}`)
+    assert.equal(await page.eval(`${q('bg.tbl')}.tBodies[0].rows.length`), 12)
+    assert.equal(await count('bg'), '0 of 10 row(s) selected.')
+    assert.equal(await page.eval(`${q('bg.next')}.disabled`), true)
   } finally {
     await page.close()
     await server.close()

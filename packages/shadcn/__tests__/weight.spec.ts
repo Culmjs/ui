@@ -1426,13 +1426,15 @@ test('shadcn.data-table on a culm init site: its bytes in each style; refused on
     }
     assert.deepEqual(measured, DATA_TABLE_ALONE)
     useStyle('new-york')
-    // beside dashboard-01's parts (sidebar, four cards, area chart) the css needs a higher line, and core's 2,000 elements end the rows
-    const dash = (rows: number) => [block('shadcn.sidebar', 'inset-offcanvas', 'sb'), ...[1, 2, 3, 4].map((i) => block('shadcn.card', 'plain', `c${i}`)), block('shadcn.chart-area-interactive', 'default', 'ch'), dataTable(rows)]
+    // beside dashboard-01's parts (sidebar, four cards, area chart) the css needs a higher line; shadcn's 68 rows are 10 in the tree and 58 in `later`
+    const later = applySetting(registry, dataTable(10), 'later', Array.from({ length: 58 }, (_, i) => `Success | user${i + 11}@example.com | $1.00 | p${i + 11}`).join('\n'))
+    assert.ok(later.ok)
+    const dash = [block('shadcn.sidebar', 'inset-offcanvas', 'sb'), ...[1, 2, 3, 4].map((i) => block('shadcn.card', 'plain', `c${i}`)), block('shadcn.chart-area-interactive', 'default', 'ch'), later.root]
     const wide = { plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits: { css: 48000 } }
-    const beside = await build(site, wide, ...dash(39))
+    const beside = await build(site, wide, ...dash)
     assert.equal(beside.status, 0, beside.out)
-    assert.match((await build(site, wide, ...dash(40))).out, /2,?000/)
-    assert.match((await build(site, { ...wide, limits: { css: 1 } }, ...dash(39))).out, /css is 43887\b/)
+    assert.match((await build(site, { ...wide, limits: { css: 1 } }, ...dash)).out, /css is 43887\b/)
+    assert.equal(weigh(...dash)[1], 1417)
     const ok = await build(site, { plugins: ['@culmjs/ui-shadcn'], out: 'dist' }, heading, block('shadcn.button', 'default', 'add'), lean(10))
     assert.equal(ok.status, 0, ok.out)
   } finally {
@@ -1441,5 +1443,5 @@ test('shadcn.data-table on a culm init site: its bytes in each style; refused on
   }
 })
 const DATA_TABLE_ALONE: Record<StyleName, number> = { 'new-york': 24732, nova: 24979, rhea: 24544 }
-const DATA_TABLE = [[20820, 169], [20820, 264], [20820, 1366]]
-const DATA_TABLE_LEAN = [[10850, 94], [10850, 154], [10850, 850]]
+const DATA_TABLE = [[20820, 170], [20820, 265], [20820, 1367]]
+const DATA_TABLE_LEAN = [[10850, 95], [10850, 155], [10850, 851]]

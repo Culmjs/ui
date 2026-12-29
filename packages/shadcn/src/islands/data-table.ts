@@ -7,9 +7,32 @@ const PAGE = 10
 const mount: Mount = (el) => {
   const $ = <T = HTMLElement>(id: string) => el.querySelector(`[id$=".${id}"]`) as T
   const body = $<HTMLTableElement>('tbl').tBodies[0]
+  const none = $<HTMLTableRowElement | null>('none')
   // a row is what holds its own tick state, wherever a site has put it and however many there are
   const rows = [...body.rows].filter((r) => r.hasAttribute('data-s-sel'))
-  const none = $<HTMLTableRowElement | null>('none')
+  // the rows after the first page, a line each in `later`: copies of the first row, so its style and columns hold for them
+  const local = (e: Element) => e.id.slice(e.id.lastIndexOf('.') + 1)
+  const model = rows[0]?.cloneNode(true) as HTMLTableRowElement | undefined
+  let k = Math.max(rows.length, ...rows.map((r) => Number(local(r).slice(1)) || 0))
+  for (const line of model ? ($<HTMLElement | null>('later')?.textContent ?? '').split('\n').filter((l) => l.trim()) : []) {
+    const row = model!.cloneNode(true) as HTMLTableRowElement
+    k++
+    for (const e of [row, ...row.querySelectorAll('[id]')]) {
+      const name = local(e)
+      const next = name.replace(/^(r|box|mark|hold|acts|more|pid)\d+/, `$1${k}`)
+      e.id = e.id.slice(0, -name.length) + (next === name ? `${name}-${k}` : next)
+    }
+    // core wired the rows it found: a copy's tick is this module's to flip, told by having no trigger
+    row.querySelectorAll('[data-s-on]').forEach((e) => e.removeAttribute('data-s-on'))
+    row.setAttribute('data-s-sel', 'off')
+    // the block's own four values by name, then a site's own columns as they stand; text, never markup
+    const texts = [...row.querySelectorAll('p,h1,h2,h3,h4,h5,h6,span')]
+    const known = [/status$/, /email$/, /amount$/, /^pid/].map((re) => texts.find((e) => re.test(local(e))))
+    const values = line.split('|')
+    ;[...known, ...texts.filter((e) => !known.includes(e))].forEach((e, i) => e && (e.textContent = values[i]?.trim() ?? ''))
+    body.insertBefore(row, none)
+    rows.push(row)
+  }
   // not the form's hidden fields. A site may take any control out, to stay under core's css ceiling: the rest still works
   const input = $<HTMLElement | null>('filter')?.querySelector('input')
   const count = $<HTMLElement | null>('count')
@@ -105,6 +128,11 @@ const mount: Mount = (el) => {
       const c = (e.target as Element).closest('th,td')
       b = c && c.querySelector('button')
       if (b && (b === boxAll || boxes.includes(b))) b.click()
+      return
+    }
+    if (boxes.includes(b as HTMLButtonElement) && !b.hasAttribute('data-s-on')) {
+      const r = b.closest('tr')!
+      r.setAttribute('data-s-sel', ticked(r) ? 'off' : 'on')
       return
     }
     const row = rows.find((r) => more(r) === b)
