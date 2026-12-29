@@ -351,6 +351,12 @@ function rtlSetting(plain: Node): NonNullable<BlockDef['settings']>[number] {
     actions: [{ do: 'choose', options: { mirror: { write: mirror }, site: { write: site } }, default: 'site' }],
   } as never
 }
+// live's right-to-left preview parts the toolbar's two by 8 px (`gap-2`), which its left-to-right demo does not
+const spaced = (root: Node) => {
+  const bar = all(root, /^bar$/)[0]!
+  bar.style = { ...bar.style, base: { ...(bar.style as Styled).base, gap: 8 } } as never
+  return root
+}
 const fill = (words: string, selected: number, total: number) => words.replace('{selected}', String(selected)).replace('{total}', String(total))
 
 // the table's own words, each written wherever it stands: a column's name in its head, the sort button and the Columns menu; a row menu's words in every row's menu, however many rows there are
@@ -435,7 +441,7 @@ export function dataTableKit(style: StyleName): BlockDef {
       'A payments table: filter, Columns menu, ticks, a row menu, pages of 10. Rows r1status, r1email and so on; setting "later" holds more, "Status | Email | Amount | ID" a line (5,000 characters, about 100). Without script only the tree\'s rows show. About 25,000 B of css: culm.json needs "limits": { "css": 32000 } (48000 beside a sidebar, four cards and a chart). Looks: default, rtl (on a right-to-left site: rtl=site; an added row or column is not turned: README). Site only.',
     looks: [
       { id: 'default', name: 'Default', tree: tree(style, EN, DATA) },
-      { id: 'rtl', name: 'Right to left', tree: turnOver(tree(style, AR, DATA.map((p) => ({ ...p, status: AR_STATUS[p.status], amount: `\u200f${p.amount.slice(1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]).replace('.', '٫')}\u00a0US$` })))) },
+      { id: 'rtl', name: 'Right to left', tree: turnOver(spaced(tree(style, AR, DATA.map((p) => ({ ...p, status: AR_STATUS[p.status], amount: `\u200f${p.amount.slice(1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]).replace('.', '٫')}\u00a0US$` }))))) },
     ],
     settings: [
       set('placeholder', 'Filter placeholder', 'filter.props.placeholder'),

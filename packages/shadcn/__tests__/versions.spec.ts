@@ -61,7 +61,7 @@ const RECORDED: Record<string, [number, string]> = {
   'shadcn.card': [3, 'c454345d1f18'],
   'shadcn.checkbox': [2, '57e73d7a5519'],
   'shadcn.collapsible': [2, '4ea954fcd40b'],
-  'shadcn.data-table': [1, 'd598d993dba8'],
+  'shadcn.data-table': [1, '7370741606b3'],
   'shadcn.message-scroller': [1, '896404831121'],
   'shadcn.dialog': [4, 'fc5100fa25b4'],
   'shadcn.drawer': [1, '6aef9a1849ca'],
