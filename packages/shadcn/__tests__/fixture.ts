@@ -347,7 +347,7 @@ export function compositionPages(): Record<string, unknown>[][] {
   const base = elements([]).elements
   const pages: Record<string, unknown>[][] = [[]]
   let used = 0
-  // one module of the kit, or core's tool script, to a page: two of these, with core's runtime, can pass core's `appScripts` ceiling (12,073 B), which no site can raise
+  // one module of the kit, or core's tool script, to a page: two of these, with core's runtime, can pass core's `appScripts` ceiling (12,073 B; a site raises it in culm.json, these pages keep the default)
   let held: string | undefined
   // the charts last: what is drawn on a page depends on where its cell falls (the kit tooltip's off-screen finding is one), so a chart's size must not move the other blocks' pages
   // a chart a settings function redrew (another footer arrow, another month of the pie) is not "as inserted" to core, so no allow covers it (gap chart-edited-allows, chart-gaps.spec); the gallery still draws it
