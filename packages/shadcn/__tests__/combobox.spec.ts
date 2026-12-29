@@ -2,7 +2,7 @@
 // form > column > island > column > field. This fails when a core release refuses it, or allows the straight one (then the two columns can go).
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { compilePage, createRegistry, emptySite, insertBlock, type Node } from '@culmjs/core'
+import { applySetting, compilePage, createRegistry, emptySite, insertBlock, type Node } from '@culmjs/core'
 import ui from '../src/index.ts'
 import { contains } from '../src/islands/lib/match.ts'
 
@@ -39,4 +39,25 @@ test('core still refuses the straight shape, which is why the block has its two 
 test('a query ignores accents, punctuation and spaces, as Base UI does', () => {
   for (const [text, query] of [['Nuxt.js', 'nuxt js'], ['Next.js', 'ňext'], ['Zürich', 'zur'], ['São Paulo', 'saopaulo'], ['İstanbul', 'istanbul']]) assert.ok(contains(text, query), `${query} finds ${text}`)
   assert.equal(contains('Remix', 'astro'), false)
+})
+
+// core allows 12 levels, and a site puts a block inside page > section > box > form
+test('no look of shadcn.combobox is more than 8 nodes deep', () => {
+  const depth = (n: Node): number => 1 + Math.max(0, ...(n.children ?? []).map(depth))
+  for (const { id } of registry.block('shadcn.combobox')!.looks) assert.ok(depth(block('combobox', id, 'x1')) <= 8, `${id}: ${depth(block('combobox', id, 'x1'))}`)
+})
+
+test('every look and setting value of shadcn.combobox compiles in a form in a box in a section, and reads back', () => {
+  const { looks, settings } = registry.block('shadcn.combobox')! as unknown as { looks: { id: string }[]; settings: { key: string; type: string }[] }
+  const hold = (kind: string, child: Node, props?: unknown) => ({ id: `h${kind}`, kind, name: kind, slot: {}, ...(props ? { props } : {}), children: [child] }) as unknown as Node
+  for (const look of looks) for (const s of [undefined, ...settings]) {
+    let root = block('combobox', look.id, 'x1')
+    if (s) {
+      const r = applySetting(registry, root, s.key, `Sample ${s.key}`)
+      assert.ok(r.ok, `${look.id} ${s.key}: ${JSON.stringify(!r.ok && r.problems)}`)
+      root = r.root
+    }
+    const out = compiled({ ...hold('column', hold('box', hold('form', hold('column', root), { formId: 'order' }))), id: 'section' })
+    assert.ok(out.ok, `${look.id} ${s?.key}: ${JSON.stringify(!out.ok && out.problems)}`)
+  }
 })

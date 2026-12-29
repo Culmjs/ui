@@ -60,6 +60,8 @@ test('shadcn.combobox filters and chooses; without script the list opens', { tim
     await press(page, 'ArrowDown')
     await until(`document.querySelector('[id$="x1.list"]').matches(':popover-open')`)
     assert.deepEqual((await read(page, 'x1')).shown, all)
+    // the list hangs from the control, not from the chevron that opens it
+    await until(`(() => { const r = (n) => document.querySelector('[id$="x1.' + n + '"]').getBoundingClientRect(); return document.querySelector('[id$="x1.list"]').getAnimations().length === 0 && Math.abs(r('list').left - r('box').left) <= 1 && Math.abs(r('list').top - r('box').bottom - 6) <= 1 })()`)
     await page.send('Input.insertText', { text: 'x' })
     assert.deepEqual((await read(page, 'x1')).shown, ['Next.js', 'Nuxt.js', 'Remix'])
     await page.send('Input.insertText', { text: 'zz' })
@@ -134,15 +136,15 @@ test('shadcn.combobox filters and chooses; without script the list opens', { tim
     const row = await page.eval<{ x: number; y: number }>(`(() => { const r = [...document.querySelectorAll('[id$="x2.list"] [role=option]')][3].getBoundingClientRect(); return { x: r.x + 20, y: r.y + r.height / 2 } })()`)
     await page.click(row.x, row.y)
     const picked = await read(page, 'x2')
-    assert.deepEqual([picked.open, picked.text], [false, 'Remix'])
+    assert.deepEqual([picked.open, picked.text], [false, 'Brazil'])
     // its button says what it is; ArrowDown opens it; New York's is a Command: a row is marked at open, letters in order match
-    assert.deepEqual(await page.eval(`(() => { const b = document.querySelector('[id$="x2.trigger"]'); return [b.getAttribute('role'), b.getAttribute('aria-label'), document.activeElement === b] })()`), ['combobox', 'Select framework...', true])
+    assert.deepEqual(await page.eval(`(() => { const b = document.querySelector('[id$="x2.trigger"]'); return [b.getAttribute('role'), b.getAttribute('aria-label'), document.activeElement === b] })()`), ['combobox', 'Select country', true])
     await press(page, 'ArrowDown')
     await until(`document.querySelector('[id$="x2.list"]').matches(':popover-open') && !!document.querySelector('[id$="x2.options"] [data-s-cbx=on]')`)
-    await page.send('Input.insertText', { text: 'nj' })
-    assert.deepEqual((await read(page, 'x2')).shown, ['Next.js', 'Nuxt.js'])
+    await page.send('Input.insertText', { text: 'utd' })
+    assert.deepEqual((await read(page, 'x2')).shown, ['United Kingdom', 'United States'])
     await press(page, 'Enter')
-    assert.equal((await read(page, 'x2')).text, 'Next.js')
+    assert.equal((await read(page, 'x2')).text, 'United Kingdom')
 
     assert.deepEqual(await page.eval('window.__bad'), [])
 

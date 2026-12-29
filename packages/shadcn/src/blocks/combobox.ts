@@ -14,6 +14,20 @@ import { anchoredPlace } from './popup.ts'
 const px = (n: number) => ({ n, unit: 'px' as const })
 type Decl = Record<string, unknown>
 const FRAMEWORKS = ['Next.js', 'SvelteKit', 'Nuxt.js', 'Remix', 'Astro']
+type Row = string | [string, string]
+type Group = { heading: string; rows: Row[] }
+// the data of shadcn's previews
+const TIMEZONES: Group[] = [
+  { heading: 'Americas', rows: ['(GMT-5) New York', '(GMT-8) Los Angeles', '(GMT-6) Chicago', '(GMT-5) Toronto', '(GMT-8) Vancouver', '(GMT-3) São Paulo'] },
+  { heading: 'Europe', rows: ['(GMT+0) London', '(GMT+1) Paris', '(GMT+1) Berlin', '(GMT+1) Rome', '(GMT+1) Madrid', '(GMT+1) Amsterdam'] },
+  { heading: 'Asia/Pacific', rows: ['(GMT+9) Tokyo', '(GMT+8) Shanghai', '(GMT+8) Singapore', '(GMT+4) Dubai', '(GMT+11) Sydney', '(GMT+9) Seoul'] },
+]
+const COUNTRIES: [string, string][] = [
+  ['Argentina', 'South America (ar)'], ['Australia', 'Oceania (au)'], ['Brazil', 'South America (br)'], ['Canada', 'North America (ca)'], ['China', 'Asia (cn)'],
+  ['Colombia', 'South America (co)'], ['Egypt', 'Africa (eg)'], ['France', 'Europe (fr)'], ['Germany', 'Europe (de)'], ['Italy', 'Europe (it)'],
+  ['Japan', 'Asia (jp)'], ['Kenya', 'Africa (ke)'], ['Mexico', 'North America (mx)'], ['New Zealand', 'Oceania (nz)'], ['Nigeria', 'Africa (ng)'],
+  ['South Africa', 'Africa (za)'], ['South Korea', 'Asia (kr)'], ['United Kingdom', 'Europe (gb)'], ['United States', 'North America (us)'],
+]
 
 export function comboboxKit(style: StyleName): BlockDef {
   const v = comboboxValues[style]
@@ -27,12 +41,12 @@ export function comboboxKit(style: StyleName): BlockDef {
   // the typed control is shadcn's InputGroup: its box, its ring while anything in it has focus, its invalid and disabled looks
   const g = inputGroupValues[style]
   const ringed = (color: unknown) => [{ x: 0, y: 0, blur: 0, spread: 3, color }, ...(g.xs ? [{ style: 'shadcn-shadow-xs' }] : [])]
-  const group = (o: { disabled?: boolean; invalid?: boolean }): Node['style'] => {
+  const group = (o: { disabled?: boolean; invalid?: boolean; width?: number }): Node['style'] => {
     const fill = (o.disabled && g.disabledFill?.light) || g.fill.light || TRANSPARENT
     const dark = (o.disabled && g.disabledFill?.dark) || g.fill.dark
     return {
       base: {
-        align: 'center', gap: 4, width: 'fill', maxWidth: px(v.width), minHeight: px(v.h), radius: v.radius, bg: fill,
+        align: 'center', gap: 4, width: 'fill', maxWidth: px(o.width ?? v.width), minHeight: px(v.h), radius: v.radius, bg: fill,
         border: { width: 1, color: o.invalid ? c('destructive') : g.border },
         ...(g.xs ? { shadow: [{ style: 'shadcn-shadow-xs' }] } : {}),
         ...(o.invalid && g.invalidRing ? { shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: DESTRUCTIVE_TINT[20].light }] } : {}),
@@ -49,33 +63,42 @@ export function comboboxKit(style: StyleName): BlockDef {
     return { id, kind: 'button', name, slot: {}, props: { label, icon, iconOnly: true, type: 'button', ...props }, style: { ...ghost, base: { ...ghost.base, width: px(24), height: px(24), minWidth: px(24), minHeight: px(24), padding: 0, color: c('muted-foreground'), ...extra } } } as never
   }
 
+  type Options = { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean; rows?: Row[]; groups?: Group[]; hint?: string; icon?: 'globe'; width?: number }
   /** `popup`: a button, and the search in the list; else the control is typed in itself */
-  const tree = (popup: boolean, o: { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean } = {}): Node => {
+  const tree = (popup: boolean, o: Options = {}): Node => {
+    // the popup preview lists countries under the button's own words, chosen from the start
+    const preset = popup
+    const data: Row[] = o.rows ?? (preset ? ['Select country', ...COUNTRIES.map(([name]) => name)] : FRAMEWORKS)
+    const hint = o.hint ?? 'Select a framework'
+    const width = o.width ?? (popup ? v.width : v.typed)
+    // the popup of a button is 28 px wider than it (`min-w-[calc(var(--anchor-width)+--spacing(7))]`)
+    const listWidth = preset ? width + 28 : width
     const outline = styleOf('outline')
     const button: Node = {
       id: 'trigger',
       kind: 'button',
       name: 'Trigger',
       slot: {},
-      props: { label: 'Select framework...', command: 'toggle-popover', opens: 'list', icon: style === 'new-york' ? 'chevrons-up-down' : 'chevron-down', iconAfter: true, type: 'button' },
+      props: { label: preset ? 'Select country' : 'Select framework...', command: 'toggle-popover', opens: 'list', icon: style === 'new-york' ? 'chevrons-up-down' : 'chevron-down', iconAfter: true, type: 'button' },
       style: { ...outline, base: { ...outline.base, width: 'fill', justify: 'between', weight: style === 'new-york' ? 500 : 400, minHeight: px(v.h) } } as never,
     }
     // the chosen words stand in the tree, so the control looks the same before the module runs (the `clear` look starts chosen)
-    const words = o.clear ? FRAMEWORKS[0] : 'Select a framework'
+    const words = o.clear ? FRAMEWORKS[0] : hint
     const typed: Node = {
       id: 'box',
       kind: 'row',
       name: 'Control',
       slot: {},
-      style: group(o),
+      style: group({ ...o, width }),
       children: [
-        { id: 'field', kind: 'box', name: 'Field', slot: {}, style: { base: { position: 'relative', width: 'fill', padding: [0, 0, 0, 10] } }, children: [text('ph', 'Placeholder', words, { color: c(o.clear || o.disabled ? 'foreground' : 'muted-foreground'), nowrap: true })] },
+        ...(o.icon ? [{ id: 'icon', kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG[o.icon]), view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), margin: [0, 0, 0, 8] } } } as never] : []),
+        { id: 'field', kind: 'box', name: 'Field', slot: {}, style: { base: { position: 'relative', width: 'fill', padding: [0, 0, 0, o.icon ? 2 : 10] } }, children: [text('ph', 'Placeholder', words, { color: c(o.clear || o.disabled ? 'foreground' : 'muted-foreground'), nowrap: true })] },
         ...(o.clear ? [small('clear', 'Clear', 'Clear', 'close', { margin: [0, 4, 0, 0] })] : []),
         // the clear look shows the X in the chevron's place while something is chosen
-        small('trigger', 'Trigger', 'Select a framework', 'chevron-down', { margin: [0, 4, 0, 0], ...(o.clear ? { hidden: true } : {}) }, { command: 'toggle-popover', opens: 'list', ...(o.disabled ? { disabled: true } : {}) }),
+        small('trigger', 'Trigger', hint, 'chevron-down', { margin: [0, 4, 0, 0], ...(o.clear ? { hidden: true } : {}) }, { command: 'toggle-popover', opens: 'list', ...(o.disabled ? { disabled: true } : {}) }),
       ],
     }
-    const box: Node = popup ? { id: 'box', kind: 'box', name: 'Control', slot: {}, style: { base: { width: 'fill', maxWidth: px(v.width) } }, children: [button] } : typed
+    const box: Node = popup ? { id: 'box', kind: 'box', name: 'Control', slot: {}, style: { base: { width: 'fill', maxWidth: px(width) } }, children: [button] } : typed
 
     const boxed = style !== 'new-york'
     const inner: Node = { id: 'field', kind: 'box', name: 'Search field', slot: {}, style: { base: { position: 'relative', width: 'fill', height: px(boxed ? v.h - 2 : 35), ...(boxed ? { padding: [0, 0, 0, 10] } : {}) } }, children: [text('ph', 'Placeholder', boxed ? 'Search' : 'Search framework...', { lineHeight: (boxed ? v.h - 2 : 35) / 14, color: c('muted-foreground'), nowrap: true })] }
@@ -83,28 +106,41 @@ export function comboboxKit(style: StyleName): BlockDef {
     const glass = { id: 'glass', kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG.search), view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), ...(boxed ? { hidden: true } : {}) } } } as never
     const sbox: Node = { id: 'sbox', kind: 'row', name: 'Search', slot: {}, style: boxed ? group({}) : ({ base: { align: 'center', gap: 8, padding: [0, 12, 0, 12], borderBottom: { width: 1, color: c('border') } }, phone: { direction: 'row' } } as never), children: [glass, inner] }
     const search: Node = { id: 'search', kind: 'box', name: 'Search', slot: {}, style: { base: { padding: boxed ? [4, 4, 0, 4] : 0 } }, children: [sbox] }
-    const item = (label: string, n: number): Node => ({
-      id: `item${n + 1}`,
-      kind: 'row',
-      name: 'Item',
-      slot: {},
-      style: {
-        base: { align: 'center', gap: 8, padding: [v.item.py, 8, v.item.py, v.item.pl], radius: v.item.radius, cursor: 'default', ...(v.item.minH ? { minHeight: px(v.item.minH) } : {}) },
-        phone: { direction: 'row' },
-        when: [{ state: 'cbx', is: 'on', decl: { bg: c('accent'), color: c('accent-foreground') } }],
-      } as never,
-      children: [
-        text(`item${n + 1}t`, 'Label', label, { width: 'fill' }),
-        { id: `item${n + 1}c`, kind: 'shape', name: 'Check', slot: {}, props: { geometry: { type: 'path', d: 'M20 6 9 17l-5-5', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), opacity: 0 } } } as never,
-      ],
-    })
+    const line = (id: string, name: string, words: string, base: Decl): Node => text(id, name, words, { width: 'fill', ...base })
+    let n = 0
+    const item = (row: Row): Node => {
+      const at = `item${++n}`
+      const [label, more] = typeof row === 'string' ? [row] : row
+      const title = line(`${at}t`, 'Label', label, more ? { weight: 500, lineHeight: 19.25 / 14 } : {})
+      return {
+        id: at,
+        kind: 'row',
+        name: 'Item',
+        slot: {},
+        style: {
+          base: { align: 'center', gap: 8, padding: [v.item.py, 8, v.item.py, v.item.pl], radius: v.item.radius, cursor: 'default', ...(v.item.minH ? { minHeight: px(v.item.minH) } : {}) },
+          phone: { direction: 'row' },
+          when: [{ state: 'cbx', is: 'on', decl: { bg: c('accent'), color: c('accent-foreground') } }],
+        } as never,
+        children: [
+          more ? ({ id: `${at}w`, kind: 'column', name: 'Words', slot: {}, style: { base: { width: 'fill', gap: 0 } }, children: [title, line(`${at}d`, 'Description', more, { size: 12, lineHeight: 1.5, color: c('muted-foreground') })] } as never) : title,
+          { id: `${at}c`, kind: 'shape', name: 'Check', slot: {}, props: { geometry: { type: 'path', d: 'M20 6 9 17l-5-5', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), opacity: preset && n === 1 ? 1 : 0 } } } as never,
+        ],
+      }
+    }
+    const rows: Node[] = o.groups
+      ? o.groups.flatMap((g, i): Node[] => [
+          { id: `group${i + 1}`, kind: 'column', name: g.heading, slot: {}, style: { base: { gap: 0 } }, children: [text(`group${i + 1}l`, 'Heading', g.heading, { size: 12, lineHeight: 16 / 12, padding: [6, 8, 6, 8], color: c('muted-foreground') }), ...g.rows.map(item)] } as never,
+          ...(i < o.groups!.length - 1 ? [{ id: `sep${i + 1}`, kind: 'box', name: 'Rule', slot: {}, style: { base: { height: px(1), minHeight: px(1), margin: [4, -4, 4, -4], bg: c('border') } } } as never] : []),
+        ])
+      : data.map(item)
     const options: Node = {
       id: 'options',
       kind: 'column',
       name: 'Options',
       slot: {},
-      style: { base: { padding: 4, maxHeight: px(252), overflow: 'scroll-y' } },
-      children: [text('empty', 'Empty', popup ? 'No framework found.' : 'No items found.', { textAlign: 'center', padding: [8, 0, 8, 0], color: c('muted-foreground'), hidden: true }), ...FRAMEWORKS.map(item)],
+      style: { base: { padding: 4, gap: 0, maxHeight: px(252), overflow: 'scroll-y' } },
+      children: [text('empty', 'Empty', 'No items found.', { textAlign: 'center', padding: [8, 0, 8, 0], color: c('muted-foreground'), hidden: true }), ...rows],
     }
     const list: Node = {
       id: 'list',
@@ -113,7 +149,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       slot: {},
       props: { layer: 'popover-auto' },
       style: {
-        base: { ...at.base, width: px(v.width), padding: 0, gap: 0, radius: v.popup.radius, bg: c('popover'), color: c('popover-foreground'), overflow: 'clip', shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: ring.light }, { style: `shadcn-shadow-${v.popup.shadow}` }], transition: { what: 'all', ms: 100, ease: 'ease', opening: true } },
+        base: { ...at.base, width: px(listWidth), padding: 0, gap: 0, radius: v.popup.radius, bg: c('popover'), color: c('popover-foreground'), overflow: 'clip', shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: ring.light }, { style: `shadcn-shadow-${v.popup.shadow}` }], transition: { what: 'all', ms: 100, ease: 'ease', opening: true } },
         ...(ring.dark ? { dark: { shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: ring.dark }, { style: `shadcn-shadow-${v.popup.shadow}` }] } } : {}),
         open: at.open,
       } as never,
@@ -127,7 +163,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       field.id = 'value'
       // the words and the values are the rows': the module matches an option to a row by its words
       field.props = { ...field.props, name: 'subject', label: 'Framework', placeholder: 'Select a framework', options: FRAMEWORKS.map((label) => ({ value: label.toLowerCase(), label })) }
-      field.style!.base = { ...field.style!.base, maxWidth: px(v.width) } as never
+      field.style!.base = { ...field.style!.base, maxWidth: px(width) } as never
       // the module lays the control over the select, inside its label: the label's colour and weight stop here
       box.style!.base = { ...box.style!.base, hidden: true, color: c('foreground'), weight: 400 } as never
       parts.unshift({ id: 'native', kind: 'column', name: 'Field', slot: {}, children: [field] })
@@ -143,10 +179,13 @@ export function comboboxKit(style: StyleName): BlockDef {
     name: 'Combobox',
     category: 'navigation',
     guide:
-      'A choice from a list, typed to filter. Looks: default, popup (search inside), clear, auto-highlight, disabled, invalid, form (in a shadcn.form, posts). The choices are the item rows; in form the field value holds the same words in its options and takes required. Site only; uses the kit’s script, without it form is a plain select and the others choose nothing.',
+      'A choice from a list, typed to filter. Looks: default, popup (search inside), groups, custom-items, input-group, clear, auto-highlight, disabled, invalid, form (in a shadcn.form, posts). The choices are the item rows; in form the field value holds the same words in its options and takes required. Site only; uses the kit’s script, without it form is a plain select and the others choose nothing.',
     looks: [
       look('default', 'Default', tree(false)),
       look('popup', 'Popup', tree(true)),
+      look('groups', 'Groups', tree(false, { groups: TIMEZONES, hint: 'Select a timezone' })),
+      look('custom-items', 'Custom items', tree(false, { rows: COUNTRIES, hint: 'Search countries...' })),
+      look('input-group', 'Input group', tree(false, { groups: TIMEZONES, hint: 'Select a timezone', icon: 'globe', width: 236 })),
       look('clear', 'Clear', tree(false, { clear: true })),
       look('auto-highlight', 'Auto highlight', tree(false, { auto: true })),
       look('disabled', 'Disabled', tree(false, { disabled: true })),

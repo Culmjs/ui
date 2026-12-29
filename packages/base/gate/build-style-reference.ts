@@ -2072,7 +2072,7 @@ PAGES.combobox = {
     return `${head}
 <main>
   <div class="flex flex-col items-start gap-4 p-6">
-    <button type="button" role="combobox" aria-expanded="false" data-slot="combobox-trigger" class="${b.merge(b.variant('outline', 'default'), ny ? 'w-[200px] justify-between' : 'w-64 justify-between font-normal')}">Select framework...<svg ${LUCIDE} class="${ny ? 'opacity-50' : 'text-muted-foreground size-4'}" aria-hidden="true">${chevron}</svg></button>
+    <button type="button" role="combobox" aria-expanded="false" data-slot="combobox-trigger" class="${b.merge(b.variant('outline', 'default'), ny ? 'w-[200px] justify-between' : 'w-64 justify-between font-normal')}">Select country<svg ${LUCIDE} class="${ny ? 'opacity-50' : 'text-muted-foreground size-4'}" aria-hidden="true">${chevron}</svg></button>
   </div>
 </main>
 `
