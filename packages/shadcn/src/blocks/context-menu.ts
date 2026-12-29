@@ -47,7 +47,7 @@ const MENUS: Record<string, { name: string; width?: number; rows: MenuRow[] }> =
   destructive: { name: 'Destructive', rows: [item('Edit', { icon: 'pencil' }), item('Share', { icon: 'share' }), sep, item('Delete', { icon: 'trash', destructive: true })] },
 }
 
-const ARABIC: Record<string, string> = { 'Right click here': 'انقر بزر الماوس الأيمن هنا', Actions: 'إجراءات', Navigation: 'التنقل', Back: 'رجوع', Forward: 'تقدم', Reload: 'إعادة تحميل', 'More Tools': 'المزيد من الأدوات', 'Save Page...': 'حفظ الصفحة...', 'Create Shortcut...': 'إنشاء اختصار...', 'Name Window...': 'تسمية النافذة...', 'Developer Tools': 'أدوات المطور', Delete: 'حذف', 'Show Bookmarks': 'إظهار الإشارات المرجعية', 'Show Full URLs': 'إظهار عناوين URL الكاملة', People: 'الأشخاص' }
+const ARABIC: Record<string, string> = { 'Long press here': 'اضغط مطولاً هنا', 'Right click here': 'انقر بزر الماوس الأيمن هنا', Actions: 'إجراءات', Navigation: 'التنقل', Back: 'رجوع', Forward: 'تقدم', Reload: 'إعادة تحميل', 'More Tools': 'المزيد من الأدوات', 'Save Page...': 'حفظ الصفحة...', 'Create Shortcut...': 'إنشاء اختصار...', 'Name Window...': 'تسمية النافذة...', 'Developer Tools': 'أدوات المطور', Delete: 'حذف', 'Show Bookmarks': 'إظهار الإشارات المرجعية', 'Show Full URLs': 'إظهار عناوين URL الكاملة', People: 'الأشخاص' }
 const swapped = (v: unknown) => (Array.isArray(v) && v.length === 4 ? [v[0], v[3], v[2], v[1]] : v)
 /** One declaration with its sides turned, as core turns every one on a right-to-left page. */
 const turned = (d: any) => {
@@ -87,6 +87,9 @@ const numbered = (node: Node, n: number): Node => {
 /** A button in a form submits it unless it says it does not. */
 const typed = (node: Node): Node => {
   if (node.kind === 'button') node.props = { ...node.props, type: 'button' }
+  // forced colours drop a chosen row's fill and shadow: an all but clear outline (core refuses alpha 00) shows there, and nowhere else
+  const focus = (node.style as { focus?: { outline?: unknown } } | undefined)?.focus
+  if (focus?.outline === 'none') node.style = { ...node.style, focus: { ...focus, outline: { color: '#00000001', width: 2, offset: -2 } } } as never
   node.children?.forEach(typed)
   return node
 }
@@ -126,10 +129,12 @@ export function contextMenuKit(style: StyleName): BlockDef {
           name: 'Area',
           slot: {},
           state: [{ name: 'side', values: [...SIDE_CHOICES], initial: 'right' }],
-          style: { base: { position: 'relative', width: 'fill', aspect: style === 'new-york' ? 2 : 1.7778, justify: 'center', align: 'center', border: { width: 1, color: c('border'), style: 'dashed' }, radius: style === 'new-york' ? 8 : 14 } as never },
+          style: { base: { position: 'relative', width: 'fill', aspect: style === 'new-york' ? 2 : 1.7778, justify: 'center', align: 'center', size: 14, lineHeight: 20 / 14, border: { width: 1, color: c('border'), style: 'dashed' }, radius: style === 'new-york' ? 8 : 14 } as never },
           children: [
-            { id: 'hint', kind: 'text', name: 'Trigger text', slot: {}, props: { level: 'p', runs: [{ text: 'Right click here' }] }, style: { base: { margin: 0, size: 14, lineHeight: 20 / 14, textAlign: 'center' } } },
-            { id: 'more', kind: 'button', name: 'Actions', slot: {}, props: { label: 'Actions', type: 'button', command: 'toggle-popover', opens: 'panel' }, style: { base: { position: 'absolute', inset: { bottom: px(0), right: px(0) }, opacity: 0 }, focus: { opacity: 1 } } as never },
+            { id: 'hint', kind: 'text', name: 'Trigger text', slot: {}, props: { level: 'p', runs: [{ text: 'Right click here' }] }, style: { base: { margin: 0 } } },
+            // a touch screen has no right click: the island shows this one there (core's styles cannot ask the pointer)
+            { id: 'touchhint', kind: 'text', name: 'Touch trigger text', slot: {}, props: { level: 'p', runs: [{ text: 'Long press here' }] }, style: { base: { hidden: true, margin: 0 } } },
+            { id: 'more', kind: 'button', name: 'Actions', slot: {}, props: { label: 'Actions', type: 'button', command: 'toggle-popover', opens: 'panel' }, style: { base: { position: 'absolute', inset: { bottom: px(0), right: px(0) }, minHeight: px(24), opacity: 0 }, focus: { opacity: 1 } } as never },
           ],
         },
       ],
@@ -139,7 +144,8 @@ export function contextMenuKit(style: StyleName): BlockDef {
       const one = (side: Side, n: number): Node => {
         const [island, area] = out.children!.map((c) => (n ? numbered(c, n + 1) : c))
         const hint = area.children![0]
-        area.children![0] = { ...hint, props: { ...(hint.props as object), runs: [{ text: `Right click (${side})` }] } } as Node
+        const worded = (node: Node, text: string) => ({ ...node, props: { ...(node.props as object), runs: [{ text }] } }) as Node
+        area.children!.splice(0, 2, worded(hint, `Right click (${side})`), worded(area.children![1], `Long press (${side})`))
         area.state = [{ name: 'side', values: [...SIDE_CHOICES], initial: side }]
         return { id: `cell${n + 1}`, kind: 'column', name: 'Menu and area', slot: {}, style: { base: { width: 'fill', minWidth: px(0) } }, children: [island, area] }
       }
@@ -154,6 +160,7 @@ export function contextMenuKit(style: StyleName): BlockDef {
   }
   const settings: Setting[] = [
     { key: 'label', label: 'Trigger text', type: 'text', actions: [{ do: 'set', path: 'hint.props.runs.0.text' }] },
+    { key: 'touchLabel', label: 'Trigger text on touch screens', type: 'text', actions: [{ do: 'set', path: 'touchhint.props.runs.0.text' }] },
     { key: 'side', label: 'Side', type: 'select', options: SIDE_CHOICES.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: 'area.state.0.initial' }] },
   ]
   return {

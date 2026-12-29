@@ -239,4 +239,25 @@ for (const style of STYLES) {
     })
   })
 
+  test(`${style}: a touch screen's area says to long press`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'basic', async (page) => {
+      const shown = () => page.eval<string>(`[...document.querySelectorAll('[data-s-side] > p')].filter((p) => p.getClientRects().length).map((p) => p.textContent).join('|')`)
+      assert.equal(await shown(), 'Right click here')
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+      await page.send('Page.reload')
+      await until(async () => (await shown()) === 'Long press here', 'the touch words')
+    })
+  })
+
+  test(`${style}: in forced colours the chosen row has a line round it`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'basic', async (page) => {
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+      const a = await rect(page, area)
+      await open(page, a.x + 30, a.y + 30)
+      await press(page, 'ArrowDown')
+      const line = await page.eval<string>(`((s) => s.outlineStyle + ' ' + s.outlineColor)(getComputedStyle(document.activeElement))`)
+      assert.match(line, /^solid rgba?\(/, `the chosen row's line is ${line}`)
+    })
+  })
+
 }

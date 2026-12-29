@@ -8,6 +8,9 @@ export default function mount(el: HTMLElement) {
   area.tabIndex = 0
   area.style.userSelect = 'none'
   area.style.setProperty('-webkit-touch-callout', 'none')
+  // a touch screen shows the area's second words (the owner's parts are added after the kit's)
+  const [rightClick, longPress] = area.querySelectorAll<HTMLElement>(':scope > p')
+  if (longPress && matchMedia('(pointer: coarse)').matches) (rightClick.style.display = 'none'), (longPress.style.display = 'block')
   const actions = area.querySelector<HTMLElement>(':scope > button')
   if (actions) actions.style.pointerEvents = 'none'
   panel.tabIndex = -1
