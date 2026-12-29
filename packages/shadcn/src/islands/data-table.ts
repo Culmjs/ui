@@ -131,6 +131,8 @@ const mount: Mount = (el) => {
     const h = menu!.offsetHeight
     if (at.bottom + 4 + h > innerHeight && at.top > h + 4) menu!.style.top = `${at.top + scrollY - 4 - h}px`
   }
+  // the menus grow from their other corner: the one style the setting cannot write (core refuses a path through `origin`)
+  if (turned) for (const m of [panel, menu]) if (m) m.style.transformOrigin = 'top left'
   menu?.setAttribute('role', 'menu')
   for (const b of menu?.querySelectorAll('button') ?? []) b.setAttribute('role', 'menuitem')
   menu?.addEventListener('toggle', () => (menu.matches(':popover-open') && place(), expanded()))

@@ -285,69 +285,72 @@ function tree(style: StyleName, w: Words, data: Payment[]): Node {
 // Drawn from the right on a left-to-right page (setting `rtl` = mirror): the frame is flipped (core takes no `order` on a table's rows and cells), what each cell holds is flipped back,
 // and everything with a side of its own swaps it. The tree, and with it what is read out and tabbed through, stays in the order it has. A right-to-left site (`site`) mirrors the page itself.
 type Styled = { base?: Record<string, unknown> }
-const isMirrored = (root: Node) => !!(all(root, /^frame$/)[0]?.style as Styled | undefined)?.base?.flip
 const swapAlign = (v: unknown) => (v === 'end' ? 'start' : 'end')
-// `on` can be asked of a table that already is: a row or a column put in since (not turned yet) is then turned, and nothing twice.
-function turnOver(root: Node, on: boolean): void {
-  const change = on !== isMirrored(root)
+function turnOver(root: Node): Node {
   const edit = (n: Node, to: (base: Record<string, unknown>) => void) => {
     const base = { ...(n.style as Styled | undefined)?.base }
     to(base)
     n.style = { ...n.style, base } as never
   }
-  // `turning`: inside a cell's content that this call turns
-  const walk = (n: Node, inMenu: boolean, turning: boolean, parent?: Node) => {
+  const walk = (n: Node, inMenu: boolean, parent?: Node) => {
     const id = local(n)
     const menu = inMenu || /^(rowmenu|colpanel|sort|colsbtn)$/.test(id)
-    if (id === 'frame') edit(n, (b) => (on ? (b.flip = { x: true }) : delete b.flip))
-    if (parent?.kind === 'table-cell' && on !== !!(n.style as Styled | undefined)?.base?.flip) {
-      turning = true
+    if (id === 'frame') edit(n, (b) => (b.flip = { x: true }))
+    if (parent?.kind === 'table-cell')
       edit(n, (b) => {
-        if (on) b.flip = { x: true }
-        else delete b.flip
+        b.flip = { x: true }
         if (n.kind === 'column') b.align = swapAlign(b.align)
       })
-    }
-    if (id === 'bar' || id === 'foot') n.children?.forEach((c, i) => edit(c, (b) => (on ? (b.order = 0 - i) : delete b.order)))
-    // a text says its own direction (below), so its start and end turn with it; a button and the filter do not
-    if (change && (n.kind === 'field' || (menu && n.kind === 'button')))
-      edit(n, (b) => {
-        b.textAlign = swapAlign(b.textAlign)
-        // these three say no side until turned (a menu's rows say start): turned back, they say none again
-        if (!on && /^(filter|sort|colsbtn)$/.test(id)) delete b.textAlign
-      })
-    if (n.kind === 'text') {
-      const { dir: _, ...props } = n.props as Record<string, unknown>
-      n.props = (on ? { ...props, dir: 'rtl' } : props) as never
-    }
-    if (change && menu)
+    if (id === 'bar' || id === 'foot') n.children?.forEach((c, i) => edit(c, (b) => (b.order = 0 - i)))
+    // a text says its own direction, so its start and end turn with it; a button and the filter do not
+    if (n.kind === 'field' || (menu && n.kind === 'button')) edit(n, (b) => (b.textAlign = swapAlign(b.textAlign)))
+    if (n.kind === 'text') n.props = { ...n.props, dir: 'rtl' } as never
+    if (menu)
       edit(n, (b) => {
         const p = b.padding as number[] | number | undefined
         if (Array.isArray(p)) b.padding = [p[0], p[3], p[2], p[1]]
         if (b.justify === 'start' || b.justify === 'end') b.justify = swapAlign(b.justify)
-        if (b.origin) b.origin = b.origin === 'top-right' ? 'top-left' : 'top-right'
         if (b.anchor) b.anchor = { ...(b.anchor as { align: string }), align: swapAlign((b.anchor as { align: string }).align) }
       })
     const from = (n.placement as { from?: string } | undefined)?.from
-    if (change && menu && from) n.placement = { ...n.placement, from: swapAlign(from) } as never
-    if (turning && /^mark\d+$/.test(id))
+    if (menu && from) n.placement = { ...n.placement, from: swapAlign(from) } as never
+    if (/^mark\d+$/.test(id))
       edit(n, (b) => {
         const { left, right, ...rest } = b.inset as Record<string, unknown>
         b.inset = { ...rest, ...(left ? { right: left } : {}), ...(right ? { left: right } : {}) }
       })
-    n.children?.forEach((c) => walk(c, menu, turning, n))
+    n.children?.forEach((c) => walk(c, menu, n))
   }
-  walk(root, false, false)
+  const turned = structuredClone(root)
+  walk(turned, false)
+  return turned
 }
-const rtlFn: SettingFn = {
-  read: (root) => (isMirrored(root) ? 'mirror' : 'site'),
-  apply: (root, value) => {
-    turnOver(root, String(value as PropValue) === 'mirror')
-    return root
-  },
+/** The setting `rtl` as writes, not a function: core holds a block with either value as inserted only so, and the kit's allows cover it. They are what `turnOver` changes in `plain`, by the node's id. */
+function rtlSetting(plain: Node): NonNullable<BlockDef['settings']>[number] {
+  const mirror: Record<string, unknown> = {}
+  const site: Record<string, unknown> = {}
+  const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+  const diff = (a: unknown, b: unknown, path: string) => {
+    if (JSON.stringify(a) === JSON.stringify(b)) return
+    // down to one key of `style.base`, which is written whole: a key inside it written alone would leave its empty holder behind
+    if (path.split('.').length < 4 && isMap(b) && (isMap(a) || a === undefined)) return [...new Set([...Object.keys(a ?? {}), ...Object.keys(b)])].forEach((k) => diff(a?.[k], b[k], `${path}.${k}`))
+    if (a !== undefined) site[path] = a
+    if (b !== undefined) mirror[path] = b
+    else site[path] = a
+  }
+  const walk = (a: Node, b: Node) => {
+    for (const k of ['style', 'props', 'placement'] as const) diff(a[k], b[k], `${local(a)}.${k}`)
+    a.children?.forEach((c, i) => walk(c, b.children![i]!))
+  }
+  walk(plain, turnOver(plain))
+  return {
+    key: 'rtl',
+    label: 'Right to left',
+    type: 'select',
+    options: [{ label: 'Drawn from the right, on a left-to-right site', value: 'mirror' }, { label: 'As the site reads (a right-to-left site mirrors it)', value: 'site' }],
+    actions: [{ do: 'choose', options: { mirror: { write: mirror }, site: { write: site } }, default: 'site' }],
+  } as never
 }
-const mirrored = (root: Node) => (turnOver(root, true), root)
-
 const fill = (words: string, selected: number, total: number) => words.replace('{selected}', String(selected)).replace('{total}', String(total))
 
 // the table's own words, each written wherever it stands: a column's name in its head, the sort button and the Columns menu; a row menu's words in every row's menu, however many rows there are
@@ -418,7 +421,7 @@ const laterFn: SettingFn = {
     return root
   },
 }
-export const dataTableSettingFns = (): Record<string, SettingFn> => ({ 'shadcn.data-table.later': laterFn, 'shadcn.data-table.rtl': rtlFn, ...Object.fromEntries(WORDS.map(([key, , ids]) => [`shadcn.data-table.${key}`, wordFn(key, ids)])) })
+export const dataTableSettingFns = (): Record<string, SettingFn> => ({ 'shadcn.data-table.later': laterFn, ...Object.fromEntries(WORDS.map(([key, , ids]) => [`shadcn.data-table.${key}`, wordFn(key, ids)])) })
 
 /** shadcn.data-table in a style. */
 export function dataTableKit(style: StyleName): BlockDef {
@@ -429,14 +432,14 @@ export function dataTableKit(style: StyleName): BlockDef {
     name: 'Data table',
     category: 'content',
     guide:
-      'A payments table: filter, Columns menu, ticks, a row menu, pages of 10. Rows r1status, r1email and so on; setting "later" holds more, "Status | Email | Amount | ID" a line (5,000 characters, about 100). Without script only the tree\'s rows show. About 25,000 B of css: culm.json needs "limits": { "css": 32000 } (48000 beside a sidebar, four cards and a chart). Looks: default, rtl (on a right-to-left site: rtl=site; added a row or column: set rtl=mirror again). Site only.',
+      'A payments table: filter, Columns menu, ticks, a row menu, pages of 10. Rows r1status, r1email and so on; setting "later" holds more, "Status | Email | Amount | ID" a line (5,000 characters, about 100). Without script only the tree\'s rows show. About 25,000 B of css: culm.json needs "limits": { "css": 32000 } (48000 beside a sidebar, four cards and a chart). Looks: default, rtl (on a right-to-left site: rtl=site; an added row or column is not turned: README). Site only.',
     looks: [
       { id: 'default', name: 'Default', tree: tree(style, EN, DATA) },
-      { id: 'rtl', name: 'Right to left', tree: mirrored(tree(style, AR, DATA.map((p) => ({ ...p, status: AR_STATUS[p.status], amount: `\u200f${p.amount.slice(1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]).replace('.', '٫')}\u00a0US$` })))) },
+      { id: 'rtl', name: 'Right to left', tree: turnOver(tree(style, AR, DATA.map((p) => ({ ...p, status: AR_STATUS[p.status], amount: `\u200f${p.amount.slice(1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]).replace('.', '٫')}\u00a0US$` })))) },
     ],
     settings: [
       set('placeholder', 'Filter placeholder', 'filter.props.placeholder'),
-      { key: 'rtl', label: 'Right to left', type: 'select', options: [{ label: 'Drawn from the right, on a left-to-right site', value: 'mirror' }, { label: 'As the site reads (a right-to-left site mirrors it)', value: 'site' }], fn: 'shadcn.data-table.rtl' },
+      rtlSetting(tree(style, EN, DATA)),
       ...WORDS.map(([key, label]): Setting => ({ key, label, type: 'text', fn: `shadcn.data-table.${key}` })),
       { key: 'later', label: 'Rows after the first page, one a line: Status | Email | Amount | Payment ID', type: 'textarea', fn: 'shadcn.data-table.later' },
       ...DATA.flatMap((_, i) => [
