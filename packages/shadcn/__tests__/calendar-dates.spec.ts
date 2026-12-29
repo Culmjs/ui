@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, plan, type Node } from '@culmjs/core'
 import { makePlugin } from '../src/index.ts'
 import { STYLES } from '../src/styles/index.ts'
-import { addMonths, dayKind, grid, heads, iso, localeOf, mark, monthStart, parseIso, pick, pickedText, shiftMonths, title, weekNumber, type Cal, type Picked } from '../src/islands/lib/dates.ts'
+import { addMonths, dayKind, grid, heads, iso, localeOf, mark, monthStart, parseIso, pick, pickedText, resolve, shiftMonths, title, weekNumber, type Cal, type Picked } from '../src/islands/lib/dates.ts'
 import { chartRtlMeasure } from '../src/blocks/chart-rtl.ts'
 import { calendarKit, frameOf } from '../src/blocks/calendar-block.ts'
 
@@ -87,7 +87,7 @@ test('the block draws what its settings say: the limits, its words, either right
 })
 
 // core takes 12 levels: the page, a section, a box and the form are 4, so a calendar has 8, the date field's column among them
-test('every look that posts its date builds in a form in a box in a section, in every style', () => {
+test('a card\u2019s form takes every look with one month, and none with two, in every style', () => {
   for (const style of STYLES) {
     const registry = createRegistry()
     const ui = makePlugin(style)
@@ -103,10 +103,16 @@ test('every look that posts its date builds in a form in a box in a section, in 
           root = set.root
         }
         const hold = (id: string, kind: Node['kind'], child: Node, props?: Node['props']): Node => ({ id, kind, name: id, slot: {}, style: { base: {} }, ...(props && { props }), children: [child] })
+        // shadcn's own card, the form where a card's form belongs: in its content
+        const card = insertBlock(registry, 'shadcn.card', ui.blocks!.find((b) => b.id === 'shadcn.card')!.looks[0].id, 'card')
+        assert.ok(card.ok)
+        card.root.children!.find((n) => n.id === 'card.content')!.children = [hold('fm', 'form', root, { formId: 'f' })]
         const site = emptySite('Ada', ui.looks![0])
-        site.pages[0].root.children = [hold('sec', 'box', hold('bx', 'box', hold('fm', 'form', root, { formId: 'f' })))]
+        site.pages[0].root.children = [hold('sec', 'box', card.root)]
         const page = compilePage(site, 'home', { registry, limits: { css: false } })
-        assert.ok(page.ok, `${style} ${look.id}, ${months} months: ${page.ok ? '' : page.problems[0].message}`)
+        // two months are two levels more: over the 12 core allows (README)
+        if (months === '1') assert.ok(page.ok, `${style} ${look.id}: ${page.ok ? '' : page.problems[0].message}`)
+        else assert.match(page.ok ? 'it builds' : page.problems[0].message, /nested more than 12 deep/, `${style} ${look.id}, 2 months`)
       }
     }
   }
@@ -133,4 +139,34 @@ test('an owner\u2019s edit of the form field name: core refuses a name with a sp
   const cleared = named(taken.doc, '')
   assert.ok(cleared.ok, cleared.ok ? '' : cleared.problems[0].message)
   assert.equal(post(cleared.doc), undefined)
+})
+
+test('own dates that run backwards end next month where they name a day alone, next year where they name a month', () => {
+  const end = (settings: Record<string, unknown>) => {
+    const s = { ...settings }
+    resolve(s, '2026-12-10')
+    return [s.selected, s.min, s.max]
+  }
+  assert.deepEqual(end({ selected: '28/03' }), ['2026-12-28/2027-01-03', undefined, undefined])
+  assert.deepEqual(end({ selected: '12-28/01-03' }), ['2026-12-28/2027-01-03', undefined, undefined])
+  assert.deepEqual(end({ min: '20', max: '5' }), [undefined, '2026-12-20', '2027-01-05'])
+  // written with a year, backwards stays as written
+  assert.deepEqual(end({ selected: '2026-12-28/2026-01-03' }), ['2026-12-28/2026-01-03', undefined, undefined])
+})
+
+test('every look stands in a box in a column section, in every style', () => {
+  for (const style of STYLES) {
+    const registry = createRegistry()
+    const ui = makePlugin(style)
+    registry.use(ui)
+    for (const look of ui.blocks!.find((b) => b.id === 'shadcn.calendar')!.looks) {
+      const inserted = insertBlock(registry, 'shadcn.calendar', look.id, 'cal')
+      assert.ok(inserted.ok)
+      const site = emptySite('Ada', ui.looks![0])
+      const box = (id: string, kind: 'box' | 'column', child: Node): Node => ({ id, kind, name: id, slot: {}, style: { base: {} }, children: [child] })
+      site.pages[0].root.children = [box('sec', 'column', box('bx', 'box', inserted.root))]
+      const page = compilePage(site, 'home', { registry, limits: { css: false } })
+      assert.ok(page.ok, `${style} ${look.id}: ${page.ok ? '' : page.problems[0].message}`)
+    }
+  }
 })

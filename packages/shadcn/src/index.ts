@@ -2,6 +2,7 @@ import type { BlockDef, Plugin } from '@culmjs/core'
 import { accordion, accordionKit } from './blocks/accordion.ts'
 import { alertBlock, alertKit } from './blocks/alert.ts'
 import { aspectRatioBlock, aspectRatioKit } from './blocks/aspect-ratio.ts'
+import { scrollAreaBlock, scrollAreaKit } from './blocks/scroll-area.ts'
 import { emptyBlock, emptyKit } from './blocks/empty.ts'
 import { avatarBlock, avatarGroupBlock, avatarKit } from './blocks/avatar.ts'
 import { badge, badgeKit, badgeSettingFns } from './blocks/badge.ts'
@@ -12,6 +13,9 @@ import { messageBlock, messageKit } from './blocks/message.ts'
 import { breadcrumbBlock, breadcrumbKit } from './blocks/breadcrumb.ts'
 import { button, buttonKit } from './blocks/button.ts'
 import { dropdownMenuBlock, dropdownMenuKit } from './blocks/dropdown-menu.ts'
+import { inputOtpBlock, inputOtpKit } from './blocks/input-otp.ts'
+import { resizableBlock, resizableKit } from './blocks/resizable.ts'
+import { contextMenuBlock, contextMenuKit } from './blocks/context-menu.ts'
 import { hoverCardBlock, hoverCardKit } from './blocks/hover-card.ts'
 import { tooltipBlock, tooltipKit } from './blocks/tooltip.ts'
 import { popoverBlock, popoverKit } from './blocks/popover.ts'
@@ -24,6 +28,8 @@ import { chartBlocks, chartSettingFns } from './blocks/chart.ts'
 import { chartAllows } from './blocks/chart-allows.ts'
 import { chartRtlMeasure } from './blocks/chart-rtl.ts'
 import { collapsible, collapsibleKit } from './blocks/collapsible.ts'
+import { combobox, comboboxKit } from './blocks/combobox.ts'
+import { command, commandKit, commandSettingFns } from './blocks/command.ts'
 import { dialog, dialogKit } from './blocks/dialog.ts'
 import { drawer, drawerKit } from './blocks/drawer.ts'
 import { sheet, sheetKit } from './blocks/sheet.ts'
@@ -32,6 +38,7 @@ import { navigationMenu, navigationMenuKit } from './blocks/navigation-menu.ts'
 import { checkboxBlock, checkboxKit } from './blocks/checkbox.ts'
 import { radioGroupBlock, radioGroupKit } from './blocks/radio-group.ts'
 import { nativeSelectBlock, nativeSelectKit } from './blocks/native-select.ts'
+import { selectBlock, selectKit, selectSettingFns } from './blocks/select.ts'
 import { fieldBlock, fieldKit } from './blocks/field.ts'
 import { fieldLayout, fieldLayoutKit } from './blocks/field-layout.ts'
 import { fieldSeparator, fieldSeparatorKit } from './blocks/field-separator.ts'
@@ -61,6 +68,8 @@ import { skeletonBlock, skeletonKit } from './blocks/skeleton.ts'
 import { spinnerBlock, spinnerKit } from './blocks/spinner.ts'
 import { progress, progressKit } from './blocks/progress.ts'
 import { table, tableKit } from './blocks/table.ts'
+import { dataTableBlock, dataTableKit, dataTableSettingFns } from './blocks/data-table.ts'
+import { messageScrollerBlock, messageScrollerKit } from './blocks/message-scroller.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
 import { codeBlockBlock, codeBlockKit } from './blocks/code-block.ts'
 import { questionnaireBlock, questionnaireKit } from './blocks/questionnaire.ts'
@@ -99,7 +108,7 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, calendarBlock, cardBlock, carousel, datePickerKit('new-york'), ...chartBlocks(), checkboxBlock, collapsible, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, calendarBlock, cardBlock, carousel, datePickerKit('new-york'), ...chartBlocks(), checkboxBlock, collapsible, combobox, command, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, scrollAreaBlock, selectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, dataTableBlock, messageScrollerBlock, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, contextMenuBlock, resizableBlock, inputOtpBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -109,6 +118,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.accordion': accordionKit(style),
         'shadcn.alert': alertKit(style),
         'shadcn.aspect-ratio': aspectRatioKit(style),
+        'shadcn.scroll-area': scrollAreaKit(style),
         'shadcn.avatar': avatarKit(style).avatar,
         'shadcn.avatar-group': avatarKit(style).group,
         'shadcn.attachment': attachmentKit(style).block,
@@ -119,6 +129,8 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.button': buttonKit(style).block,
         'shadcn.button-group': buttonGroupKit(style).block,
         'shadcn.card': cardKit(style),
+        'shadcn.combobox': comboboxKit(style),
+        'shadcn.command': commandKit(style),
         'shadcn.drawer': drawerKit(style),
         'shadcn.sheet': sheetKit(style),
         'shadcn.collapsible': collapsibleKit(style),
@@ -147,8 +159,12 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.marker': markerKit(style),
         'shadcn.message': messageKit(style),
         'shadcn.native-select': nativeSelectKit(style),
+        'shadcn.select': selectKit(style),
         'shadcn.navigation-menu': navigationMenuKit(style),
         'shadcn.dropdown-menu': dropdownMenuKit(style),
+        'shadcn.context-menu': contextMenuKit(style),
+        'shadcn.resizable': resizableKit(style),
+        'shadcn.input-otp': inputOtpKit(style),
         'shadcn.hover-card': hoverCardKit(style),
         'shadcn.popover': popoverKit(style),
         'shadcn.tooltip': tooltipKit(style),
@@ -176,6 +192,8 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.spinner': spinnerKit(style),
         'shadcn.switch': switchKit(style),
         'shadcn.table': tableKit(style),
+        'shadcn.data-table': dataTableKit(style),
+        'shadcn.message-scroller': messageScrollerKit(style),
         'shadcn.trace': traceKit(style),
         'shadcn.code-block': codeBlockKit(style),
         'shadcn.questionnaire': questionnaireKit(style),
@@ -228,7 +246,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     runs: ['load', 'edit', 'build'],
     trust: 'in-page',
     islands: ISLANDS,
-    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns(), ...calendarSettingFns(style), ...datePickerSettingFns(style) },
+    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns(), ...selectSettingFns(style), ...commandSettingFns(style), ...dataTableSettingFns(), ...calendarSettingFns(style), ...datePickerSettingFns(style) },
     styles: palette,
     measure: chartRtlMeasure,
     looks,
@@ -256,6 +274,13 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       { rule: 'tap-target', block: 'shadcn.attachment', part: 'trigger' },
       // the group's cards carry the same buttons with their ids numbered: the group look draws the three cards' ghost icon-xs buttons (a21 to a23, 24 px); every other button of the block (a11 to a15, a24, a25, trigger1 to trigger5) is hidden in both looks, so none is ever read
       ...allowParts('tap-target', 'shadcn.attachment-group', 'a21', 'a22', 'a23'),
+      // the ticks are shadcn's 16 px, under the floor (gap tap-floor): no entry
+      ...allowParts('tap-target', 'shadcn.message-scroller', 'reload', 'plus', 'send', 'act', 'jump', 'preset', 'rail', 'role2', 'pos1', 'pos2', 'role1on', 'pos3on'),
+      ...allowParts('contrast', 'shadcn.message-scroller', 'pos1', 'pos2'),
+      // previous-context's slider: the filled part and the thumb lie on the rail
+      ...allowParts('overlap', 'shadcn.message-scroller', 'rail', 'thumb'),
+      { rule: 'stretched-button', block: 'shadcn.message-scroller', part: 'act' },
+      ...allowParts('tap-target', 'shadcn.data-table', 'colsbtn', 'sort', 'more1', 'more2', 'more3', 'more4', 'more5', 'prev', 'next'),
       // pagination: the number buttons are 36 px squares (shadcn's size-9); Previous and Next on a phone are the 40 px ghost button. The word buttons (pvd, nxd) are hidden on a phone, the only layout tap-target reads (measure/checks.ts:667), so they have no entry
       ...allowParts('tap-target', 'shadcn.pagination', 'n1', 'n2', 'n3', 'pvm', 'nxm'),
       { rule: 'tap-target', block: 'shadcn.button-group', part: 'b1' },
@@ -360,6 +385,12 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       // toast and sonner (W2 n4): shadcn's close X is icon-sm (32 px), the Undo action and the demo trigger are sm (32 px tall)
       ...allowParts('tap-target', 'shadcn.toast', 'close', 'trigger'),
       ...allowParts('tap-target', 'shadcn.sonner', 'action', 'trigger'),
+      // command: the trigger of its dialog looks is shadcn's 36 px button
+      ...allowParts('tap-target', 'shadcn.command', 'trigger'),
+      ...allowParts('tap-target', 'shadcn.combobox', 'trigger', 'clear'),
+      ...allowParts('contrast', 'shadcn.combobox', 'ph'),
+      // the placeholder at half the foreground (nova, rhea), shadcn's own colour: 3.6:1
+      ...(style === 'new-york' ? [] : allowParts('contrast', 'shadcn.command', 'ph')),
       // popover, hover-card, tooltip and dropdown-menu (W2 n2): the demo triggers are 36 px outline buttons (shadcn's own size). Their panels are anchored popover layers, closed as inserted, so check does not read them.
       ...allowParts('tap-target', 'shadcn.popover', 'trigger'),
       // the date picker's button is shadcn's outline button (32 or 36 px); its panel is closed as inserted
@@ -369,6 +400,13 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.hover-card', 'trigger'),
       ...allowParts('tap-target', 'shadcn.tooltip', 'trigger'),
       ...allowParts('tap-target', 'shadcn.dropdown-menu', 'trigger'),
+      ...allowParts('tap-target', 'shadcn.context-menu', 'more'), // the no-script "Actions" button, 36 px like the menu triggers
+      // input OTP: the field lies over the slots, which are unseen until the script fills them
+      ...allowParts('overlap', 'shadcn.input-otp', 'code', 'row'),
+      // the form look's buttons are shadcn's own xs (24 px) and default (32 to 36 px)
+      ...allowParts('tap-target', 'shadcn.input-otp', 'resend', 'verify'),
+      // resizable's grip is wider than its 1 px handle, as shadcn's
+      ...allowParts('overflow', 'shadcn.resizable', 'h1g'),
       // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
       ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),
       ...allowParts('overlap', 'shadcn.avatar', 'badge', 'circle'),
@@ -390,6 +428,9 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...[1, 2, 3].flatMap((k) => allowParts('contrast', 'shadcn.questionnaire', `c1${k}d2`)),
       ...[1, 2, 3].flatMap((k) => allowParts('overlap', 'shadcn.questionnaire', `c1${k}b`, `c1${k}i`, `c1${k}l`, `c1${k}o`)), // o: the checked layer lies over the indicator
       ...[1, 2, 3].flatMap((k) => allowParts('stretched-button', 'shadcn.questionnaire', `c1${k}b`)),
+      // shadcn's Select: a trigger of 28 to 36 px, under the 44 px tap target, and its button lies over the value's words (the whole trigger opens)
+      ...allowParts('tap-target', 'shadcn.select', 'btn'),
+      ...allowParts('overlap', 'shadcn.select', 'btn', 'val', 'chevron'),
       // the AI elements (pilot): shadcn's Restore is the xs button (24 px), Deny and Approve the sm button (32 px) and each suggestion the sm button (32 px), all under the 44 px tap target (shadcn's own sizes); a row's transparent trigger and its chevron lie over the row's line (shadcn's `absolute inset-0` trigger)
       ...allowParts('tap-target', 'shadcn.ai.checkpoint', 'restore'),
       ...allowParts('tap-target', 'shadcn.ai.confirmation', 'deny', 'approve'),

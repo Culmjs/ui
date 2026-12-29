@@ -1,4 +1,4 @@
-// shadcn.date-picker: a button that says the chosen date and opens the calendar (calendar-block.ts) in core's anchored popover, all inside the island `shadcn-calendar`.
+// shadcn.date-picker: a button that says the chosen date and opens the calendar (calendar-block.ts) in core's anchored popover, all inside the island `shadcn-date-picker`.
 // The island's settings are the block's whole state, as in shadcn.calendar. Base's examples (date-picker-*.tsx) in nova and rhea; New York's own three are new-york-v4 date-picker-demo, -with-range and -with-presets.
 import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c, ringOf } from '../palette.ts'
@@ -8,7 +8,7 @@ import { popoverValues } from '../styles/popover.ts'
 import { fieldLayoutValues } from '../styles/field-layout.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
-import { dateField, frameOf, redraw, WORDS, type CalendarSettings } from './calendar-block.ts'
+import { dateField, frameOf, monthOf, redraw, unseen, WORDS, type CalendarSettings } from './calendar-block.ts'
 import { anchoredPlace, expandedFill, shadowOf } from './popup.ts'
 
 export type DatePickerSettings = CalendarSettings & Partial<{
@@ -31,7 +31,12 @@ function panelOf(style: StyleName, s: DatePickerSettings): Node {
   const shadow = shadowOf(v.shadow)
   const frame = frameOf(style, { ...s, frame: 'none' })
   // the frame's own place in the flow goes: the browser places an anchored layer
-  const { position: _, inset: __, ...own } = frame.style!.base!
+  // a month only the visitor's clock names: the panel opens empty without script, rather than on another month (the module shows its parts)
+  if (!monthOf(s)) {
+    unseen(frame)
+    for (const n of frame.children!) n.style = { ...n.style, base: { ...n.style!.base, opacity: 0 } }
+  }
+  const { position: _, inset: __, opacity: ___, ...own } = frame.style!.base!
   return {
     ...frame,
     id: 'panel',
@@ -113,7 +118,7 @@ function childrenOf(style: StyleName, s: DatePickerSettings, date: Node | undefi
     kind: 'island',
     name: 'Picker',
     slot: {},
-    props: { island: 'shadcn-calendar', settings: pack(s) },
+    props: { island: 'shadcn-date-picker', settings: pack(s) },
     style: { base: { width: 'fit', position: 'relative' } },
     children: [triggerOf(style, s), panelOf(style, s)],
   }
@@ -182,7 +187,7 @@ export function datePickerKit(style: StyleName): BlockDef {
     name: 'Date Picker',
     category: 'content',
     guide:
-      'A button that opens a month and says the chosen day. Island shadcn-calendar: list the kit in the site’s plugins. It needs script. In a form, posts=yes sends the date; name it like startDate. close=true shuts the month once a day is chosen. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one.',
+      'A button that opens a month and says the chosen day. Island shadcn-date-picker: list the kit in the site’s plugins. It needs script: its module is 10,255 B, so set limits.appScripts 13400 in culm.json. In a form, posts=yes sends the date; name it like startDate. close=true shuts the month once a day is chosen. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one.',
     looks: looks(style).map(([id, name, settings]) => ({ id, name, tree: datePickerTree(style, settings), optional: ['date'] })),
     settings: SETTINGS,
   }

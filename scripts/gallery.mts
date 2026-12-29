@@ -36,7 +36,8 @@ buildKit() // the site imports the kit from dist/
 await rm(out, { recursive: true, force: true })
 execFileSync('node', [CULM, 'init', out], { stdio: 'pipe' })
 await writeFile(join(out, MARK), 'made by scripts/gallery.mts: it may delete this folder\n')
-await writeFile(join(out, 'culm.json'), JSON.stringify({ plugins: [STYLE === 'new-york' ? '@culmjs/ui-shadcn' : `@culmjs/ui-shadcn/${STYLE}`], out: 'dist', limits: { css: false } }))
+// the message scroller's page holds replay looks beside plain ones, so both modules (16,029 B): 20,000 is the line its guide gives
+await writeFile(join(out, 'culm.json'), JSON.stringify({ plugins: [STYLE === 'new-york' ? '@culmjs/ui-shadcn' : `@culmjs/ui-shadcn/${STYLE}`], out: 'dist', limits: { css: false, appScripts: 20_000 } }))
 await mkdir(join(out, 'node_modules/@culmjs'), { recursive: true })
 await symlink(REPO, join(out, 'node_modules/@culmjs/ui-shadcn'))
 // core takes no data: address for an image, so the gate's sample picture is a site asset
@@ -63,7 +64,9 @@ const needsForm = (c: Comp) => {
   walk(root, (n) => kinds.add(n.kind))
   return kinds.has('field') && !kinds.has('form')
 }
-const withForm = (c: Comp, child: unknown = c) => (needsForm(c) ? { kind: 'form', id: `fm${c.id}`, name: 'Form', slot: {}, props: { formId: `f${c.id}` }, children: [child] } : child)
+// a form cannot hold a module (the Select): a column between them
+const column = (c: Comp, child: unknown) => ({ kind: 'column', id: `fw${c.id}`, name: 'Field', slot: {}, children: [child] })
+const withForm = (c: Comp, child: unknown = c) => (needsForm(c) ? { kind: 'form', id: `fm${c.id}`, name: 'Form', slot: {}, props: { formId: `f${c.id}` }, children: [c.block === 'shadcn.select' ? column(c, child) : child] } : child)
 // core counts compiled elements, not nodes: compile the composition alone (its inserted nodes; the short form is expanded by `culm build`)
 const elements = (children: unknown[]) => {
   const site = emptySite('Ada', look)
@@ -79,8 +82,13 @@ const changes = (c: Comp, key: string, value: string | boolean, shown: Comp = {}
   // `shown`: the parts and links a sample has on (an optional part is absent until its setting puts it in, and a setting of the part does nothing before)
   let root = inserted(c)
   for (const [k, v] of Object.entries(shown)) { const r = applySetting(registry, root, k, v as string); if (r.ok) root = r.root }
-  const r = applySetting(registry, root, key, value)
-  return r.ok && JSON.stringify(r.root) !== JSON.stringify(root)
+  try {
+    const r = applySetting(registry, root, key, value)
+    return r.ok && JSON.stringify(r.root) !== JSON.stringify(root)
+  } catch {
+    // a setting function refuses with a sentence: a sample word is no key (command's hotkey), and an inline command has no dialog
+    return false
+  }
 }
 
 const blocks = (ui.blocks ?? []) as (NonNullable<typeof ui.blocks>[number] & { settings?: Setting[] })[]
@@ -121,7 +129,7 @@ for (const b of blocks) {
     if (l) sample({ block: b.id, look: l.id }, { [key]: value }, undefined, arrangement)
   }
   for (const s of settings) {
-    if (s.type === 'text' && !['src', 'alt', 'formId'].includes(s.key)) onFirstLook(s.key, s.key === 'icon' ? 'star' : s.key === 'group' ? 'sample-group' : `Sample ${s.key}`) // icon and group take a name
+    if (s.type === 'text' && !/^(src\d*|alt|formId)$/.test(s.key)) onFirstLook(s.key, s.key === 'icon' ? 'star' : s.key === 'group' ? 'sample-group' : `Sample ${s.key}`) // icon and group take a name
     if (s.type === 'switch') onFirstLook(s.key, false)
   }
 }

@@ -27,7 +27,11 @@ function calendar(id: string, look: string, settings: Record<string, unknown>): 
   return root
 }
 
-test('a built site: culm check takes the calendar, and its form posts the chosen day and the times', { timeout: 180_000 }, async () => {
+// the calendar follows the visitor's date: once on a fixed one (a clock set in the page), once on today's
+for (const fixed of [true, false])
+test(`a built site, ${fixed ? 'January 2026' : 'this month'}: culm check takes the calendar, and its form posts the chosen day and the times`, { timeout: 180_000 }, async () => {
+  const now = new Date()
+  const day = fixed ? '2026-01-21' : `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   const site = await kitSite()
   const home = JSON.parse(await readFile(join(site, 'pages/home.json'), 'utf8'))
   home.root.children = [{ id: 'fm1', kind: 'form', name: 'Form', props: { formId: 'booking' }, children: [calendar('cal1', 'time', { posts: 'yes', name: 'day' }), { id: 'send', kind: 'button', name: 'Send', props: { label: 'Send', type: 'submit' } }] }]
@@ -59,6 +63,7 @@ test('a built site: culm check takes the calendar, and its form posts the chosen
   const chrome = await openPage('about:blank', 800, 900)
   try {
     await chrome.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)),true);addEventListener('securitypolicyviolation',e=>__bad.push('csp '+e.violatedDirective))` })
+    if (fixed) await chrome.send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const R = Date; window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super('2026-01-12T12:00:00') } static now() { return new R('2026-01-12T12:00:00').getTime() } } }` })
     await chrome.send('Page.navigate', { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/` })
     const until = (expression: string) => retryUntil(async () => assert.ok(await chrome.eval(expression), expression), Date.now() + 10_000, 50)
     await until(`!!document.querySelector('input[type=time]')`)
@@ -66,12 +71,12 @@ test('a built site: culm check takes the calendar, and its form posts the chosen
       const r = await chrome.eval<{ x: number; y: number }>(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
       await chrome.click(r.x, r.y)
     }
-    await press('[data-day="2026-01-21"] button')
+    await press(`[data-day="${day}"] button`)
     assert.deepEqual(await chrome.eval('window.__bad'), [], 'no error and nothing the policy refused')
     await press('button[type=submit]')
     await retryUntil(async () => assert.equal(posted.length, 1), Date.now() + 10_000, 50)
     const data = new URLSearchParams(posted[0])
-    assert.deepEqual([data.get('day'), data.get('day-start'), data.get('day-end')], ['2026-01-21', '10:30:00', '12:30:00'], posted[0])
+    assert.deepEqual([data.get('day'), data.get('day-start'), data.get('day-end')], [day, '10:30:00', '12:30:00'], posted[0])
   } finally {
     await chrome.close()
     server.closeAllConnections()

@@ -24,6 +24,7 @@ type Kit = [block: string, set?: Record<string, string | boolean>]
 const attachment: Kit = ['shadcn.attachment', { state: 'uploading' }]
 const KIT: Record<string, Kit> = {
   accordion: ['shadcn.accordion'],
+  combobox: ['shadcn.combobox'],
   alert: ['shadcn.alert'],
   'alert-dialog': ['shadcn.alert-dialog'],
   attachment,
@@ -43,7 +44,9 @@ const KIT: Record<string, Kit> = {
   carousel: ['shadcn.carousel'],
   checkbox: ['shadcn.checkbox'],
   collapsible: ['shadcn.collapsible'],
+  'data-table': ['shadcn.data-table'],
   dialog: ['shadcn.dialog'],
+  'message-scroller': ['shadcn.message-scroller'],
   drawer: ['shadcn.drawer'],
   // the sidebar and its screens: the width, the label and the button transitions (the -collapsed pages are the same markup closed)
   sidebar: ['shadcn.sidebar'],
@@ -88,6 +91,8 @@ const KIT: Record<string, Kit> = {
   menubar: ['shadcn.menubar'],
   'navigation-menu': ['shadcn.navigation-menu'],
   // the -open pages (dialog-open, alert-dialog-sm-media-open ...) are the open markup of a dialog: the kit dialog keeps its content in the page, closed
+  'context-menu': ['shadcn.context-menu'],
+  'input-otp': ['shadcn.input-otp'],
   'dropdown-menu': ['shadcn.dropdown-menu'],
   'dropdown-menu-sets': ['shadcn.dropdown-menu'],
   empty: ['shadcn.empty'],
@@ -109,6 +114,10 @@ const KIT: Record<string, Kit> = {
   'login-05': ['shadcn.login-05'],
   'message-more': ['shadcn.message'],
   'native-select': ['shadcn.native-select'],
+  'scroll-area': ['shadcn.scroll-area'], 'scroll-area-rtl': ['shadcn.scroll-area'],
+  select: ['shadcn.select'],
+  'select-open': ['shadcn.select'],
+  'select-lists': ['shadcn.select'],
   pagination: ['shadcn.pagination'],
   popover: ['shadcn.popover'],
   'date-picker': ['shadcn.date-picker', {}], // the first look alone, as the calendar's
@@ -135,7 +144,7 @@ const KIT: Record<string, Kit> = {
 }
 // a reference page with no kit block: none since the slider (W2 t1)
 const UNPAIRED: string[] = []
-const FORM_BLOCKS = ['shadcn.slider', 'shadcn.checkbox', 'shadcn.field', 'shadcn.input', 'shadcn.input-group', 'shadcn.native-select', 'shadcn.radio-group', 'shadcn.switch', 'shadcn.textarea']
+const FORM_BLOCKS = ['shadcn.combobox', 'shadcn.slider', 'shadcn.checkbox', 'shadcn.field', 'shadcn.input', 'shadcn.input-group', 'shadcn.input-otp', 'shadcn.native-select', 'shadcn.radio-group', 'shadcn.switch', 'shadcn.textarea']
 
 // page -> [gap name, what is missing]. A gap has its todo (here or in the spec that names it), a SOURCE.md bullet, a README mark and a bullet in the stable plan (R1).
 // the tick controls are drawn since W2 t1 (core 1.5): their fade and the switch's slide are measured, so no gap is left here
@@ -151,7 +160,7 @@ const GAPS: Record<string, [name: string, missing: string]> = {
 import { ROWS } from '../src/blocks/chart.ts'
 for (const r of ROWS) KIT[r.name] = [`shadcn.${r.name}`]
 // the sidebar screens' menus and popover, and sidebar-13's dialog, open with core's opening transition too
-const DRAWN = (name: string) => name === 'accordion' || /^sidebar-(\d\d-(version|nav|project|team|user)-menu|10-popover|13-open)$/.test(name) || /^(alert-)?dialog/.test(name) || /^(drawer|sheet|menubar|navigation-menu|popover|hover-card|tooltip|dropdown-menu)/.test(name) // the drawer and the sheet slide, the menus and panels fade, zoom and slide 8 px (style-opening.spec.ts and anchored-motion.spec.ts measure duration and curve part-way)
+const DRAWN = (name: string) => name === 'accordion' || /^sidebar-(\d\d-(version|nav|project|team|user)-menu|10-popover|13-open)$/.test(name) || /^(alert-)?dialog/.test(name) || /^(drawer|sheet|menubar|navigation-menu|popover|hover-card|tooltip|dropdown-menu|context-menu|select)/.test(name) // the drawer and the sheet slide, the menus and panels fade, zoom and slide 8 px (style-opening.spec.ts and anchored-motion.spec.ts measure duration and curve part-way)
 const unseenGap = (_name: string): string | undefined => undefined
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -208,8 +217,9 @@ function kitPage([block, set]: Kit): string {
     nodes.forEach((n, i) => post(n, `p${i}`))
     const f = insertBlock(registry, 'shadcn.form', 'signup', 'f1')
     assert.ok(f.ok)
-    f.root.children = nodes
-    site.pages[0].root.children = [f.root]
+    // a look that is a form itself (input OTP's) stands beside the others: a form cannot hold a form
+    f.root.children = nodes.filter((n) => n.kind !== 'form')
+    site.pages[0].root.children = [f.root, ...nodes.filter((n) => n.kind === 'form')]
   } else site.pages[0].root.children = nodes
   const compiled = compilePage(site, 'home', { registry })
   assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled.problems))

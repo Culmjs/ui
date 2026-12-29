@@ -33,6 +33,8 @@ export type PopupCell = {
   hover?: string
 }
 export type PopupSuite = {
+  /** changes the compiled page before the shots (scroll-area runs its island in it) */
+  html?: (page: string) => string
   /** `shadcn.popover` */
   block: string
   /** the reference file, without `.html` */
@@ -47,6 +49,8 @@ export type PopupSuite = {
   /** the pinned count of a cell core cannot draw in this style: `(cell name, cell)` */
   gap?: Gap
   todos?: string[]
+  /** the kit's page as it is shot (a block whose popup a module opens: the module run in it) */
+  finish?: (html: string) => string
 }
 
 /** A pin table by cell name, then scheme: `popupPins({ 'closed trigger': { light: 48, dark: 18 } })` is a `Gap`; the count is the same at every width. */
@@ -61,12 +65,13 @@ const failures = (cells: Cell[], pin: (c: Cell) => number | undefined, label: st
   })
 
 /** The page of the blocks in a column, padded 24 and 16 apart, aligned to the start (the reference column is `flex flex-col items-start gap-4 p-6`). */
-export function popupPage(style: StyleName, suite: Pick<PopupSuite, 'block' | 'blocks' | 'align' | 'margin'>, edit: (root: Node, i: number) => void = () => {}): string {
+export function popupPage(style: StyleName, suite: Pick<PopupSuite, 'block' | 'blocks' | 'align' | 'margin'>, edit: (root: Node, i: number) => void = () => {}, dir?: 'rtl'): string {
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
   const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
   const site = emptySite('Ada', look)
+  if (dir) site.languages = [{ code: 'ar', dir }]
   const root = site.pages[0].root
   root.style = { base: { padding: 24, gap: 16, align: suite.align ?? 'start' } }
   root.children = suite.blocks.map((b, i) => {
@@ -92,7 +97,8 @@ export function popupSuite(style: StyleName, suite: PopupSuite): { page: () => s
   let page = ''
   before(async () => {
     reference = await refPage(style, suite.page)
-    page = popupPage(style, suite)
+    page = (suite.html ?? ((h: string) => h))(popupPage(style, suite))
+    page = suite.finish?.(page) ?? page
   })
   const gap = suite.gap ?? (() => undefined)
   for (const cell of suite.cells)

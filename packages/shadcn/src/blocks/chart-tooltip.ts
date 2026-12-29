@@ -174,7 +174,7 @@ const at = (frac: number, pl: Place, tip: Tip): Node['style'] & object => {
 export const HOVER_MAX = 30
 
 /** The hover layer: `columns` is one row of equal columns over the plot (a band's own width; for points the row reaches half a column past each edge, so each column is centred on its point), each holding the panel that its pointer opens: the columns are one css class, the panels another, whatever the point. A column holds the state `hv` (on while the pointer is over it; every column names it alike, so the rule that shows a panel is one rule). A chart with a `defaultIndex` shows that point's tooltip until the pointer enters the plot (the state `idle` of the chart box, `floating`). */
-export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands'; tips: Tip[]; initial?: number; place: Place; /** recharts' cursor band */ cursor?: boolean }): { columns: Node[]; floating: Node[]; state?: StateDecl[] } {
+export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands'; tips: Tip[]; initial?: number; place: Place; /** recharts' cursor band */ cursor?: boolean; /** a look for right-to-left pages: the panel is placed by the page's direction, so it opens into the plot from either side */ logical?: boolean }): { columns: Node[]; floating: Node[]; state?: StateDecl[] } {
   if (o.n > HOVER_MAX) return { columns: [], floating: [] }
   const t = o.place.margin.t
   const fOf = (i: number) => (o.mode === 'points' ? i / Math.max(1, o.n - 1) : (i + 0.5) / o.n)
@@ -183,6 +183,21 @@ export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands';
     const t2 = turning({ top: [o.place.top[0] - t, o.place.top[1] - t], dx: () => 10, left: () => pct(50) }, fOf(i), o.tips[i].width, o.place)
     const base = { ...(p.style!.base as object), position: 'absolute' as const, ...t2.base, hidden: true }
     return { ...p, style: { base, ...(t2.atWidth.length ? { atWidth: t2.atWidth } : {}), when: [{ state: 'hv', is: 'on', decl: { hidden: false } }] } } as Node
+  }
+  // placed by flex alignment and margin, which follow the page's direction where an `inset` or a `move` does not: the columns of the first half open their panel toward the end of the line, the rest toward its start
+  const aligned = (i: number): Node => {
+    const p = panel(`${o.id}p${i}`, o.tips[i])
+    const end = fOf(i) >= 0.5
+    const [phone, wide] = [24, 45].map((n): [number, number, number, number] => [0, end ? n : 0, 0, end ? 0 : n])
+    const w = o.tips[i].width
+    return {
+      id: `${o.id}w${i}`,
+      kind: 'column',
+      name: 'Tooltip place',
+      slot: {},
+      style: { base: { position: 'absolute', inset: { left: px(0), right: px(0), top: px(Math.floor(o.place.top[1] - t)) }, align: end ? 'end' : 'start', hidden: true }, atWidth: [{ min: o.place.swap, decl: { inset: { top: px(Math.floor(o.place.top[0] - t)) } } }], when: [{ state: 'hv', is: 'on', decl: { hidden: false } }] } as never,
+      children: [{ ...p, style: { base: { ...(p.style!.base as object), margin: phone, ...(w ? { width: px(w), minWidth: px(w) } : {}) }, atWidth: [{ min: o.place.swap, decl: { margin: wide } }] } } as Node],
+    }
   }
   const half = o.mode === 'points' ? 50 / Math.max(1, o.n - 1) : 0
   const row: Node = {
@@ -201,7 +216,9 @@ export function hoverLayer(o: { id: string; n: number; mode: 'points' | 'bands';
       style: { base: { position: 'relative', width: 'fill', height: pct(100) } },
       on: [{ on: 'hover', do: { set: 'hv', to: 'on' } }, ...(o.initial !== undefined && o.initial < o.n ? [{ on: 'hover' as const, do: { set: 'idle', to: 'off' } }] : [])],
       // under the grid and the bars, over the card: the chart box is a layer of its own (`z: 0`, chart-cartesian.ts)
-      children: [...(o.cursor ? [{ id: `${o.id}c${i}`, kind: 'box', name: 'Cursor', slot: {}, style: { base: { position: 'absolute', z: -1, inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) }, bg: c('muted'), hidden: true }, when: [{ state: 'hv', is: 'on', decl: { hidden: false } }] } } as Node] : []), shown(i)],
+      children: [...(o.cursor ? [{ id: `${o.id}c${i}`, kind: 'box', name: 'Cursor', slot: {}, style: { base: { position: 'absolute', z: -1, inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) }, bg: c('muted'), hidden: true }, when: [{ state: 'hv', is: 'on', decl: { hidden: false } }] } } as Node] : []), o.logical ? aligned(i) : shown(i),
+        // on top of every panel, so that the pointer is always over the column it is in: a panel lies over its neighbours
+        { id: `${o.id}x${i}`, kind: 'box', name: 'Hit area', slot: {}, style: { base: { position: 'absolute', z: 1, inset: { left: px(0), top: px(0), right: px(0), bottom: px(0) } } } } as Node],
     })),
   }
   if (o.initial === undefined || o.initial >= o.n) return { columns: [row], floating: [] }

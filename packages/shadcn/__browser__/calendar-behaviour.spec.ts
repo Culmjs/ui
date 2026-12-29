@@ -9,9 +9,10 @@ import { buildSync } from 'esbuild'
 import { applySetting, compilePage, createRegistry, emptySite, insertBlock, isAsInserted } from '@culmjs/core'
 import type { Node, Plugin } from '@culmjs/core'
 import { openPage, type Page } from '@culmjs/ui-base'
-import ui from '../src/index.ts'
+import ui, { makePlugin } from '../src/index.ts'
 import { calendarFrame, calendarPicture, type CalendarPicture } from '../src/blocks/calendar.ts'
 import { calendarKit } from '../src/blocks/calendar-block.ts'
+import type { StyleName } from '../src/styles/index.ts'
 import { iso } from '../src/islands/lib/dates.ts'
 
 const MODULE = buildSync({ entryPoints: [fileURLToPath(new URL('../src/islands/calendar.ts', import.meta.url))], bundle: true, minify: true, format: 'iife', globalName: 'M', write: false }).outputFiles[0].text
@@ -21,9 +22,9 @@ const registry = createRegistry()
 registry.use(ui)
 registry.use(stub)
 
-function html(o: CalendarPicture): string {
+function html(o: CalendarPicture, style: StyleName = 'nova'): string {
   const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
-  const island: Node = { id: 'isl', kind: 'island', name: 'Calendar', slot: {}, props: { island: 't-cal' }, children: [calendarFrame('nova', 'border', [calendarPicture('nova', o)])] } // the block's frame is its island; here it stands in one
+  const island: Node = { id: 'isl', kind: 'island', name: 'Calendar', slot: {}, props: { island: 't-cal' }, children: [calendarFrame(style, 'border', [calendarPicture(style, o)])] } // the block's frame is its island; here it stands in one
   site.pages[0].root.children = [island]
   const r = compilePage(site, 'home', { registry })
   assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
@@ -45,9 +46,9 @@ after(async () => {
 // the page's clock stands at one instant, so a test says which day it is; the zone is set beside it
 const clock = (at: string) => `{ const R = Date; window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super('${at}') } static now() { return new R('${at}').getTime() } } }`
 
-async function mount(o: CalendarPicture, settings: Record<string, unknown>, first = '') {
+async function mount(o: CalendarPicture, settings: Record<string, unknown>, first = '', style?: StyleName) {
   const file = join(dir, `${++n}.html`)
-  await writeFile(file, html(o))
+  await writeFile(file, html(o, style))
   await page.send('Page.navigate', { url: pathToFileURL(file).href })
   for (let i = 0; i < 100 && !(await page.eval<boolean>(`location.href.endsWith('/${n}.html') && document.readyState === 'complete'`).catch(() => false)); i++) await new Promise((r) => setTimeout(r, 50))
   await page.eval(`(() => { ${first}; ${MODULE}
@@ -348,6 +349,10 @@ test(`a blank month of ${weeks} weeks: unseen until the module sets it; the date
     page.eval<{ shown: string; field: string; after: number; valid: boolean; title: string; value: string; required: boolean }>(`(() => { const el = document.querySelector('[data-i]'); const input = el.parentElement.querySelector('input[type=date]'); return {
       shown: getComputedStyle(el).opacity, field: getComputedStyle(input.closest('label')).opacity, required: input.required, valid: input.form.checkValidity(), value: input.value,
       after: Math.round(document.querySelector('[data-i]').closest('form').nextElementSibling.getBoundingClientRect().y), title: el.querySelector('table').getAttribute('aria-label') ?? '' } })()`)
+  // unseen is not there at all: no button to reach with Tab or a screen reader, and no month's words to hear
+  const buttons = () => page.eval<number>(`[...document.querySelectorAll('[data-i] button')].filter((b) => b.getClientRects().length).length`)
+  const words = () => page.eval<string>(`document.querySelector('[data-i] [id$=".m0capt"]').textContent.trim()`)
+  assert.deepEqual([await buttons(), await words()], [0, ''])
   const before = await seen()
   assert.deepEqual([before.shown, before.field, before.required, before.valid], ['0', '1', true, false])
   await page.eval(`(() => { ${MODULE}
@@ -357,6 +362,13 @@ test(`a blank month of ${weeks} weeks: unseen until the module sets it; the date
   assert.equal(after.title, `${month} 2026`)
   const row = await page.eval<number>(`document.querySelectorAll('[data-i] tr')[1].getBoundingClientRect().height`)
   assert.deepEqual([after.shown, after.field, after.after - before.after, after.valid], ['1', '0', Math.round((weeks - 5) * row), false])
+  assert.ok((await buttons()) > 29)
+  // required and not filled: the browser points at the field, which nobody sees, so the focus goes on to the day; typing puts nothing in the form
+  await page.eval(`document.querySelector('form').requestSubmit(), true`)
+  await new Promise((res) => setTimeout(res, 100))
+  assert.equal(await page.eval(`document.activeElement.closest('td[data-day]') !== null`), true)
+  for (const k of '12272026') await page.send('Input.dispatchKeyEvent', { type: 'char', text: k })
+  assert.equal((await seen()).value, '')
   await press('[data-i] td[data-day] button[tabindex="0"]')
   const chosen = await seen()
   assert.deepEqual([chosen.valid, chosen.value.length], [true, 10])
@@ -438,4 +450,208 @@ test('a month turned: its week numbers, and the month is announced', { timeout: 
   await press('[id$=".m0next"]')
   assert.deepEqual(await numbers(), ['06', '07', '08', '09'])
   assert.equal(await page.eval(`document.querySelector('[id$=".m0cap"]').getAttribute('aria-live')`), 'polite')
+})
+
+// the second review's findings (2026-12-29)
+const off = () => page.eval<string[]>(`[...document.querySelectorAll('td[data-day] button')].filter((b) => b.disabled).map((b) => b.closest('td').dataset.day)`)
+const valueNow = () => page.eval<string>(`document.querySelector('[data-i] ~ label input').value`)
+const month = () => page.eval<string>(`document.querySelector('table').getAttribute('aria-label')`)
+
+test('lists written with spaces keep every item, `booked` as the visitor\u2019s own days too', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-12' }, { mode: 'multiple', booked: '05, 06, 07', selected: '12, 14 ,today', name: 'd' }, clock('2026-12-29T23:00:00'))
+  assert.deepEqual((await valueNow()).split(',').sort(), ['2026-12-12', '2026-12-14', '2026-12-29'])
+  assert.deepEqual((await off()).filter((d) => d.startsWith('2026-12')), ['2026-12-05', '2026-12-06', '2026-12-07'])
+})
+
+test('a range and limits of the visitor\u2019s own days run over New Year; a day the month lacks ends a limit at its last day, and a range there chooses nothing', { timeout: 60_000 }, async () => {
+  const at = clock('2026-12-10T12:00:00')
+  await mount({ month: '2026-12' }, { mode: 'range', selected: '12-28 / 01-03', name: 'd' }, at)
+  assert.equal(await valueNow(), '2026-12-28/2027-01-03')
+  await mount({ month: '2026-12' }, { min: '12-20', max: '01-10' }, at)
+  assert.deepEqual([(await off()).includes('2026-12-19'), (await off()).includes('2026-12-20'), (await off()).includes('2027-01-02')], [true, false, false])
+  const february = clock('2026-02-10T12:00:00')
+  await mount({ month: '2026-02' }, { max: '31' }, february)
+  assert.ok((await off()).includes('2026-03-01'))
+  assert.ok(!(await off()).includes('2026-02-28'))
+  await mount({ month: '2026-02' }, { mode: 'range', selected: '31/02-05', name: 'd' }, february)
+  assert.equal(await valueNow(), '')
+})
+
+test('`month` as today shows the month today is in, in each calendar; `03` is March, `5` the fifth and `Today` today', { timeout: 60_000 }, async () => {
+  for (const [at, title] of [['2026-12-23T12:00:00', 'دی ۱۴۰۵'], ['2027-01-25T12:00:00', 'بهمن ۱۴۰۵']] as const) {
+    await mount({ month: '2026-04', calendar: 'persian' }, { calendar: 'persian', month: 'today' }, clock(at))
+    assert.equal(await month(), title, at)
+  }
+  const at = clock('2026-12-29T12:00:00')
+  await mount({ month: '2026-04' }, { month: 'today' }, at)
+  assert.equal(await month(), 'December 2026')
+  await mount({ month: '2026-04' }, { month: '03' }, at)
+  assert.equal(await month(), 'March 2026')
+  await mount({ month: '2026-04' }, { selected: '5', name: 'd' }, at)
+  assert.equal(await valueNow(), '2026-12-05')
+  await mount({ month: '2026-04' }, { selected: 'Today', name: 'd' }, at)
+  assert.equal(await valueNow(), '2026-12-29')
+})
+
+test('a preset chooses only what a press on the day could: none without a day, none booked or outside the limits, for a range too', { timeout: 60_000 }, async () => {
+  for (const mode of ['single', 'range']) {
+    await mount({ month: '2026-04' }, { mode, presets: '0,7,,60', booked: 'today', max: '05-20', month: '2026-04', name: 'd' }, clock('2026-04-10T12:00:00'))
+    await page.eval(`(() => { ${MODULE}; window.M = M; window.off(); const el = document.querySelector('[data-i]'); el.insertAdjacentHTML('beforeend', [0, 1, 2, 3, 4].map((i) => '<button type="button" id="x.pre' + i + '">' + i + '</button>').join('')); window.off = window.M.default(el, { mode: '${mode}', presets: '0,7,,60', booked: 'today', max: '05-20', month: '2026-04', todayWord: 'Today', selectedWord: 'selected' }); return true })()`)
+    const disabled = await page.eval<boolean[]>(`[0, 1, 2, 3, 4].map((i) => document.querySelector('[id="x.pre' + i + '"]').disabled)`)
+    assert.deepEqual(disabled, [true, false, true, true, true], mode)
+    for (const i of [0, 2, 3, 4]) await press(`[id="x.pre${i}"]`)
+    assert.deepEqual((await state()).chosen, [], mode)
+    await press('[id$=".m0next"]')
+    assert.equal(await month(), 'May 2026', mode)
+  }
+})
+
+test('a day that has the focus has its ring after a press of the mouse too', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01' }, { month: '2026-01' })
+  await press(at('2026-01-20'))
+  await new Promise((r) => setTimeout(r, 400))
+  assert.match(await page.eval<string>(`getComputedStyle(document.activeElement).boxShadow`), /0px 0px 0px 3px/)
+})
+
+// a pressed dropdown has its ring and a pressed arrow has none, as New York live (Nova live rings neither; Chrome calls a pressed select focus-visible)
+for (const style of ['new-york', 'nova', 'rhea'] as const)
+test(`${style}: after a press of the mouse, the ring on a dropdown as live has it, none on an arrow`, { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01', caption: 'dropdown' }, { month: '2026-01' }, '', style)
+  const glow = () => page.eval<boolean>(`/0px 0px 0px 3px/.test(getComputedStyle(document.activeElement).boxShadow + getComputedStyle(document.activeElement.parentElement).boxShadow)`)
+  await press('select')
+  assert.equal(await page.eval(`document.activeElement.tagName`), 'SELECT')
+  assert.equal(await glow(), true)
+  await key('Escape', 27)
+  await press('[id$=".m0prev"]')
+  assert.equal(await glow(), false)
+})
+
+test('a reset puts the drawn day back; a dropdown shows its ring; today in the next month stays grey', { timeout: 60_000 }, async () => {
+  await mount({ month: '2026-01' }, { mode: 'single', selected: '2026-01-12', name: 'd' })
+  await press(at('2026-01-20'))
+  await page.eval('document.querySelector("form").reset(), true')
+  assert.deepEqual((await state()).chosen, ['2026-01-12'])
+  await mount({ month: '2026-01', caption: 'dropdown' }, { month: '2026-01' })
+  await press('[id$=".m0prev"]')
+  await key('Tab', 9)
+  await key('Tab', 9)
+  assert.equal(await page.eval(`document.activeElement.tagName`), 'SELECT')
+  assert.match(await page.eval<string>(`getComputedStyle(document.activeElement.parentElement).boxShadow`), /3px/)
+  await mount({ month: '2026-12' }, { month: '2026-12' }, clock('2027-01-01T12:00:00'))
+  const colour = (day: string) => page.eval<string>(`getComputedStyle(document.querySelector('[data-day="${day}"] > *')).color`)
+  assert.equal(await colour('2027-01-01'), await colour('2027-01-02'))
+})
+
+test('forced colours drop today\u2019s fill: it has a border there, and no other day has', { timeout: 60_000 }, async () => {
+  const month = iso(new Date()).slice(0, 7)
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+  try {
+    await mount({ month }, { month })
+    const width = (day: string) => page.eval<string>(`getComputedStyle(document.querySelector('[data-day="${day}"] button')).borderTopWidth`)
+    assert.deepEqual([await width(await isoNow()), await width(await isoNow(-1))], ['1px', '0px'])
+  } finally {
+    await page.send('Emulation.setEmulatedMedia', { features: [] })
+  }
+})
+
+// the arrows are placed in pixels, the columns by the padding, which a right-to-left site swaps: each arrow still stands over its column
+for (const style of ['new-york', 'nova', 'rhea'] as const)
+test(`${style}: presets on a right-to-left site, the arrows over the first and last columns`, { timeout: 60_000 }, async () => {
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const inserted = insertBlock(registry, 'shadcn.calendar', 'presets', 'cal')
+  assert.ok(inserted.ok)
+  const set = applySetting(registry, inserted.root, 'rtl', 'site')
+  assert.ok(set.ok)
+  const month = applySetting(registry, set.root, 'month', '2026-01')
+  assert.ok(month.ok)
+  const site = emptySite('Ada', plugin.looks![0])
+  site.languages = [{ code: 'ar', dir: 'rtl' }]
+  site.pages[0].root.children = [month.root]
+  const r = compilePage(site, 'home', { registry, limits: { css: false } })
+  assert.ok(r.ok)
+  const file = join(dir, `${++n}.html`)
+  await writeFile(file, r.html.replace(/<script[\s\S]*?<\/script>/g, ''))
+  await page.send('Page.navigate', { url: pathToFileURL(file).href })
+  for (let i = 0; i < 100 && !(await page.eval<boolean>(`location.href.endsWith('/${n}.html') && document.readyState === 'complete'`).catch(() => false)); i++) await new Promise((res) => setTimeout(res, 50))
+  assert.equal(await page.eval(`getComputedStyle(document.querySelector('table')).direction`), 'rtl')
+  const off = await page.eval<number[]>(`(() => { const x = (p) => document.querySelector('[id$=".' + p + '"]').getBoundingClientRect().x
+      const columns = [0, 6].map((k) => x('m0h' + k)).sort((a, b) => a - b); const arrows = ['m0prev', 'm0next'].map(x).sort((a, b) => a - b); return arrows.map((a, i) => Math.round(a - columns[i])) })()`)
+  assert.deepEqual(off, [0, 0])
+})
+
+test('a blank month with presets: the footer keeps its height until the module starts, and no button there takes Tab', { timeout: 60_000 }, async () => {
+  const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  const inserted = insertBlock(registry, 'shadcn.calendar', 'presets', 'cal')
+  assert.ok(inserted.ok)
+  site.pages[0].root.children = [inserted.root]
+  const r = compilePage(site, 'home', { registry, limits: { css: false } })
+  assert.ok(r.ok)
+  const file = join(dir, `${++n}.html`)
+  await writeFile(file, r.html.replace(/<script[\s\S]*?<\/script>/g, ''))
+  await page.send('Page.navigate', { url: pathToFileURL(file).href })
+  for (let i = 0; i < 100 && !(await page.eval<boolean>(`location.href.endsWith('/${n}.html') && document.readyState === 'complete'`).catch(() => false)); i++) await new Promise((res) => setTimeout(res, 50))
+  const preset = () => page.eval<[number, boolean]>(`(() => { const b = document.querySelector('[id$=".pre0"]'); return [b.getBoundingClientRect().height, b.disabled] })()`)
+  const [height, off] = await preset()
+  assert.ok(height > 0)
+  assert.equal(off, true)
+})
+
+test('long weekday words run over their columns, they do not widen them', { timeout: 60_000 }, async () => {
+  for (const rtl of ['mirror', undefined] as const) {
+    await mount({ month: '2026-01', locale: 'ar', rtl, cell: 28 }, { month: '2026-01' })
+    // longer than a column in any font, and not broken: as a site built by culm has it
+    const widths = await page.eval<number[]>(`[0, 1, 2, 3, 4, 5, 6].map((k) => { const h = document.querySelector('[id$=".m0h' + k + '"]'); const word = h.querySelector('[id$=".m0h' + k + 't"]'); word.textContent = 'أربعاءأربعاءأربعاء'; word.style.overflowWrap = 'normal'; return h.getBoundingClientRect().width })`)
+    assert.deepEqual(widths, Array(7).fill(28), String(rtl))
+  }
+})
+
+// a site's word never becomes CSS: with a quote or a backslash in it, forced colours still mark today and the rest of the page stands
+for (const todayWord of ['"]{}*{display:none}', 'a\\'])
+test(`todayWord ${todayWord} stays a word: the page, the ring and today's border in forced colours are as they were`, { timeout: 60_000 }, async () => {
+  const month = iso(new Date()).slice(0, 7)
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+  try {
+    await mount({ month }, { month, todayWord })
+    const now = await isoNow()
+    // before any press: a chosen day has a border of its own
+    const got = await page.eval(`(() => { const b = document.querySelector('[data-day="${now}"] button'); return [b.getClientRects().length > 0, getComputedStyle(b).borderTopWidth, document.adoptedStyleSheets.at(-1).cssRules.length] })()`)
+    assert.deepEqual(got, [true, '1px', 3])
+    await page.send('Emulation.setEmulatedMedia', { features: [] })
+    await press(at(now))
+    await new Promise((r) => setTimeout(r, 400)) // transition-all of the button
+    assert.match(await page.eval<string>(`getComputedStyle(document.activeElement).boxShadow`), /0px 0px 0px 3px/)
+  } finally {
+    await page.send('Emulation.setEmulatedMedia', { features: [] })
+  }
+})
+
+// a footer's width was one month's: two months lay over each other
+for (const style of ['new-york', 'nova', 'rhea'] as const)
+test(`${style}: two months above a footer stand side by side, and one under the other on a phone`, { timeout: 60_000 }, async () => {
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  for (const footer of ['presets', 'time']) {
+    const inserted = insertBlock(registry, 'shadcn.calendar', 'range', 'cal')
+    assert.ok(inserted.ok)
+    const set = applySetting(registry, inserted.root, 'footer', footer)
+    assert.ok(set.ok)
+    const site = emptySite('Ada', plugin.looks![0])
+    site.pages[0].root.children = [set.root]
+    const r = compilePage(site, 'home', { registry, limits: { css: false } })
+    assert.ok(r.ok)
+    const file = join(dir, `${++n}.html`)
+    await writeFile(file, r.html.replace(/<script[\s\S]*?<\/script>/g, ''))
+    for (const width of [800, 390]) {
+      await page.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false })
+      await page.send('Page.navigate', { url: pathToFileURL(file).href })
+      for (let i = 0; i < 100 && !(await page.eval<boolean>(`location.href.endsWith('/${n}.html') && document.readyState === 'complete'`).catch(() => false)); i++) await new Promise((res) => setTimeout(res, 50))
+      const [a, b, wide] = await page.eval<[DOMRect, DOMRect, number]>(`[...[...document.querySelectorAll('table')].map((t) => t.getBoundingClientRect().toJSON()), document.documentElement.scrollWidth]`)
+      if (width === 800) assert.ok(b.x >= a.right && b.y === a.y, `${footer} ${width}: ${a.x}-${a.right}, ${b.x}`)
+      else assert.ok(b.y >= a.bottom && wide <= width, `${footer} ${width}: ${a.bottom} ${b.y} ${wide}`)
+    }
+  }
+  await page.send('Emulation.clearDeviceMetricsOverride')
 })

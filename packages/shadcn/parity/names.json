@@ -14,21 +14,21 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 282,
-   "partial": 453,
-   "missing": 164,
+   "have": 340,
+   "partial": 493,
+   "missing": 66,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 163,
-    "partial": 377,
-    "missing": 112
+    "have": 215,
+    "partial": 413,
+    "missing": 24
    },
    "component": {
-    "have": 24,
-    "partial": 31,
-    "missing": 11,
+    "have": 30,
+    "partial": 35,
+    "missing": 1,
     "not-applicable": 1
    },
    "ai-element": {
@@ -3172,7 +3172,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.button-group",
+   "note": "a composition of shadcn.button-group, shadcn.button, shadcn.input, shadcn.select. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -3990,11 +3990,11 @@
     "base": "base-nova",
     "aria": "aria-nova"
    },
-   "kitId": "shadcn.chart",
-   "status": "missing",
+   "kitId": "shadcn.chart-bar-interactive",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
+   "note": "shadcn.chart-bar-interactive with its data set to April: no card border in the preview, the blue theme's colours are the Look's, and no hover tooltip (gap chart-hover-long)",
    "style": "nova"
   },
   {
@@ -4016,11 +4016,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "look default: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-example-grid",
@@ -4041,11 +4044,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "grid",
+   "settings": "look grid: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-example-axis",
@@ -4066,11 +4072,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "axis",
+   "settings": "look axis: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-example-tooltip",
@@ -4091,11 +4100,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "tooltip",
+   "settings": "look tooltip: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-example-legend",
@@ -4116,11 +4128,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "legend",
+   "settings": "look legend: the page's data and literal colours",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-tooltip",
@@ -4141,11 +4156,14 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "tooltips",
+   "settings": "look tooltips: four tooltip panels named by the page's arrows; a panel lifts 2 px on hover",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "new-york"
+   ]
   },
   {
    "shadcn": "chart-rtl",
@@ -4166,10 +4184,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.chart",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "look rtl draws it for a right-to-left page (categories from the right); the parity site's frames are left to right",
    "style": "nova"
   },
   {
@@ -4187,10 +4205,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.chart",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.chart; 6 of 8 previews drawn today; its first preview, chart-demo, is built in part",
    "style": "nova"
   },
   {
@@ -5280,10 +5298,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.combobox exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name)",
    "style": "nova"
   },
   {
@@ -5305,11 +5323,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "none",
+   "note": "shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "combobox-multiple",
@@ -5330,10 +5353,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.combobox exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name)",
    "style": "nova"
   },
   {
@@ -5355,11 +5378,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "clear",
+   "settings": "none",
+   "note": "shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "combobox-groups",
@@ -5380,10 +5408,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.combobox exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name)",
    "style": "nova"
   },
   {
@@ -5405,10 +5433,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: item",
+   "note": "a composition of shadcn.combobox, shadcn.item, shadcn.item-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -5430,11 +5458,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "invalid",
+   "settings": "none",
+   "note": "shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "combobox-disabled",
@@ -5455,11 +5488,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "disabled",
+   "settings": "none",
+   "note": "shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "combobox-auto-highlight",
@@ -5478,11 +5516,16 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the radix and base pages, not on aria.",
-   "style": "nova"
+   "status": "have",
+   "look": "auto-highlight",
+   "settings": "none",
+   "note": "shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "combobox-popup",
@@ -5501,11 +5544,16 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Shown on the radix and base pages, not on aria.",
-   "style": "nova"
+   "status": "have",
+   "look": "popup",
+   "settings": "none",
+   "note": "shadcn.combobox is an island: without script it chooses nothing; the value is posted by its form look",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "combobox-input-group",
@@ -5526,10 +5574,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: input-group",
+   "note": "a composition of shadcn.combobox, shadcn.input-group. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -5551,10 +5599,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "RTL preview: core sets direction per site language (languages[].dir, adfa0969: a site compiles in one language, a page has no dir), so a site that draws the left-to-right cells cannot also hold a right-to-left one; a second frame site built in an Arabic language would draw it (not built)",
    "style": "nova"
   },
   {
@@ -5572,10 +5620,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.combobox; 6 of 12 previews drawn today; its first preview, combobox-demo, is built in part",
    "style": "nova"
   },
   {
@@ -5597,11 +5645,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "none",
+   "note": "shadcn.command is an island: without the script the list is whole and cannot be searched",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "command-basic",
@@ -5622,11 +5675,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
-   "style": "nova"
+   "status": "have",
+   "look": "basic",
+   "settings": "none",
+   "note": "shadcn.command is an island: without the script the list is whole and cannot be searched",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "command-shortcuts",
@@ -5647,11 +5705,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
-   "style": "nova"
+   "status": "have",
+   "look": "shortcuts",
+   "settings": "none",
+   "note": "shadcn.command is an island: without the script the list is whole and cannot be searched",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "command-groups",
@@ -5672,11 +5735,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
-   "style": "nova"
+   "status": "have",
+   "look": "groups",
+   "settings": "none",
+   "note": "shadcn.command is an island: without the script the list is whole and cannot be searched",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "command-scrollable",
@@ -5697,11 +5765,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button",
-   "style": "nova"
+   "status": "have",
+   "look": "scrollable",
+   "settings": "none",
+   "note": "shadcn.command is an island: without the script the list is whole and cannot be searched",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "command-rtl",
@@ -5722,11 +5795,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "rtl",
+   "settings": "none",
+   "note": "for a left-to-right page; a right-to-left site uses look default (gap command-rtl-twice); not measured against shadcn",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "command",
@@ -5743,11 +5821,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.command",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.command; 6 of 6 previews drawn today; its first preview, command-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-demo",
@@ -5768,11 +5851,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-basic",
@@ -5793,11 +5881,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "basic",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-submenu",
@@ -5818,11 +5911,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "submenu",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-shortcuts",
@@ -5843,11 +5941,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "shortcuts",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-groups",
@@ -5868,11 +5971,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "groups",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-icons",
@@ -5893,11 +6001,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "icons",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-checkboxes",
@@ -5918,11 +6031,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "checkboxes",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-radio",
@@ -5943,11 +6061,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "radio",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-destructive",
@@ -5968,11 +6091,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "destructive",
+   "settings": "closed (the preview is closed)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-sides",
@@ -5991,11 +6119,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island Shown on the base and aria pages, not on radix.",
-   "style": "nova"
+   "status": "have",
+   "look": "sides",
+   "settings": "four blocks: side top, right, bottom, left, label \"Right click (side)\"",
+   "note": "scripts/parity-have.mts holds the arrangement (two rows of two, 16 px apart, 184 px each)",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "context-menu-rtl",
@@ -6016,10 +6149,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.context-menu",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "right-to-left text and placement: the kit has no direction setting",
    "style": "nova"
   },
   {
@@ -6037,11 +6170,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.context-menu",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.context-menu; 10 of 11 previews drawn today; its first preview, context-menu-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "data-table-demo",
@@ -6062,10 +6200,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.data-table",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only); parts the kit has: button, checkbox, dropdown-menu, input, table",
+   "note": "look default draws the demo; a tick fills its row and Columns hides a column; sorting by email, filtering, select all, the count and the pages need the script",
    "style": "nova"
   },
   {
@@ -6087,10 +6225,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.data-table",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "look rtl draws it with the Arabic words; a tick and the Columns menu work without the script, and the kit's script does the rest as in the default look The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
    "style": "nova"
   },
   {
@@ -6108,10 +6246,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.data-table",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; not in the kit inventory (written from new-york-v4/ui only)",
+   "note": "shadcn.data-table; 0 of 2 previews drawn today; its first preview, data-table-demo, is built in part",
    "style": "nova"
   },
   {
@@ -7346,7 +7484,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator",
+   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.button, shadcn.checkbox, shadcn.input, shadcn.select, shadcn.textarea. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -7426,7 +7564,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator",
+   "note": "a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.select. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -8198,7 +8336,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.input; the form is a Card with fields and buttons",
+   "note": "needs a select that posts beside shadcn.input (shadcn.native-select does; shadcn.select does not: gap select-no-post); the form is a Card with fields and buttons",
    "style": "nova"
   },
   {
@@ -8647,11 +8785,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted (123456)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-pattern",
@@ -8672,11 +8815,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: field",
-   "style": "nova"
+   "status": "have",
+   "look": "pattern",
+   "settings": "digits, 3 and 3",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-separator",
@@ -8697,11 +8845,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "separator",
+   "settings": "2, 2, 2",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-disabled",
@@ -8722,11 +8875,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "disabled",
+   "settings": "disabled",
+   "note": " The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-controlled",
@@ -8747,11 +8905,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "controlled",
+   "settings": "with its line below",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-invalid",
@@ -8772,11 +8935,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "invalid",
+   "settings": "invalid, 000000",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-four-digits",
@@ -8797,11 +8965,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "four-digits",
+   "settings": "four slots",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-alphanumeric",
@@ -8822,11 +8995,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "alphanumeric",
+   "settings": "letters and digits",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-form",
@@ -8847,11 +9025,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, field",
-   "style": "nova"
+   "status": "have",
+   "look": "form",
+   "settings": "the card that posts, 3 and 3, 44x48 slots",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp-rtl",
@@ -8872,11 +9055,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "rtl",
+   "settings": "the Arabic label, the slots read right to left",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "input-otp",
@@ -8893,11 +9081,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.input-otp",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.input-otp; 10 of 10 previews drawn today; its first preview, input-otp-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "item-demo",
@@ -9433,7 +9626,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the field example field-demo, which the label page also shows. needs select (no kit block) beside shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator",
+   "note": "This is the field example field-demo, which the label page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.button, shadcn.checkbox, shadcn.input, shadcn.select, shadcn.textarea. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -10066,10 +10259,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, dropdown-menu, empty, input-group, tooltip",
+   "note": "look demo draws its first, empty state; the preview is filled by a live source",
    "style": "rhea"
   },
   {
@@ -10091,10 +10284,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty, toggle-group",
+   "note": "look anchoring draws its first, empty state; the preview is filled by a live source",
    "style": "rhea"
   },
   {
@@ -10116,10 +10309,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, marker, message, tooltip",
+   "note": "look group-chat draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10141,10 +10334,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, dropdown-menu, input-group, slider, tooltip",
+   "note": "look previous-context draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10166,10 +10359,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, dropdown-menu, empty, input-group, tooltip",
+   "note": "look streaming draws its first, empty state; the preview is filled by a live source",
    "style": "rhea"
   },
   {
@@ -10191,10 +10384,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, message, tabs",
+   "note": "look opening-position draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10216,10 +10409,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, marker, message, tooltip",
+   "note": "look load-history draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10241,10 +10434,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button, card, empty; parts the kit lacks: select",
+   "note": "look animation draws its first, empty state; the preview is filled by a live source",
    "style": "rhea"
   },
   {
@@ -10266,10 +10459,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, button, card, dropdown-menu, message",
+   "note": "look commands draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10291,10 +10484,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: bubble, card, hover-card, message",
+   "note": "look visibility draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10316,10 +10509,10 @@
     "aria": "aria-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: card",
+   "note": "look scrollable draws the card and its messages; opening position, following, the jump button and history need the script",
    "style": "rhea"
   },
   {
@@ -10337,10 +10530,10 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "shadcn.message-scroller; 0 of 11 previews drawn today; its first preview, message-scroller-demo, is built in part",
    "style": "rhea"
   },
   {
@@ -10652,7 +10845,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block) beside shadcn.pagination",
+   "note": "a composition of shadcn.pagination, shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.select. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "nova"
   },
   {
@@ -11599,11 +11792,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted (50 | 25 over 75)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "resizable-vertical",
@@ -11624,11 +11822,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "vertical",
+   "settings": "as inserted (25 over 75)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "resizable-handle",
@@ -11649,11 +11852,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "handle",
+   "settings": "as inserted (25 | 75, with a grip)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "resizable-rtl",
@@ -11674,11 +11882,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "rtl",
+   "settings": "as inserted, on a left-to-right site (gap resizable-rtl)",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "resizable",
@@ -11695,11 +11908,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.resizable",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.resizable; 4 of 4 previews drawn today; its first preview, resizable-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-area-demo",
@@ -11720,11 +11938,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.scroll-area",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "vertical",
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: separator",
-   "style": "nova"
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-area-horizontal-demo",
@@ -11745,10 +11968,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.scroll-area",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
+   "note": "the horizontal look; the pictures have no address (muted boxes until src is set)",
    "style": "nova"
   },
   {
@@ -11770,11 +11993,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.scroll-area",
-   "status": "missing",
-   "look": null,
+   "status": "have",
+   "look": "rtl",
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "scroll-area",
@@ -11791,11 +12019,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.scroll-area",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.scroll-area; 2 of 3 previews drawn today; its first preview, scroll-area-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-demo",
@@ -11816,11 +12049,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-align-item",
@@ -11839,10 +12077,10 @@
     "base": "base-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: field, switch Shown on the radix and base pages, not on aria.",
+   "note": "the setting position is the switch (aligned or popper); the example's own Switch cannot set it on the page: a setting is the editor's, not a visitor's The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
    "style": "nova"
   },
   {
@@ -11864,11 +12102,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "groups",
+   "settings": "as inserted",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-scrollable",
@@ -11889,11 +12132,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "scrollable",
+   "settings": "as inserted",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-disabled",
@@ -11914,11 +12162,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "disabled=true; one item disabled: a line ~~Grapes~~",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-invalid",
@@ -11939,11 +12192,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: field",
-   "style": "nova"
+   "status": "have",
+   "look": "default",
+   "settings": "invalid=true; label=\"Fruit\"; items=\"Apple\\nBanana\\nBlueberry\"",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-rtl",
@@ -11964,11 +12222,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "status": "have",
+   "look": "rtl",
+   "settings": "as inserted",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-autocomplete",
@@ -11985,10 +12248,10 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island; parts the kit has: button Only the aria page has this preview.",
+   "note": "a composition of shadcn.select, shadcn.button. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured Only the aria page has this preview.",
    "style": "nova"
   },
   {
@@ -12006,11 +12269,16 @@
    "onlyIn": null,
    "styleNames": {},
    "kitId": "shadcn.select",
-   "status": "missing",
+   "status": "have",
    "look": null,
    "settings": null,
-   "note": "no block; kit inventory tier: island",
-   "style": "nova"
+   "note": "shadcn.select; 6 of 8 previews drawn today; its first preview, select-demo, is built",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "separator-demo",
@@ -16922,10 +17190,10 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.combobox",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the combobox example combobox-demo, which this page also shows. no block; kit inventory tier: island",
+   "note": "This is the combobox example combobox-demo, which this page also shows. shadcn.combobox exists, but this preview's look and settings were not matched to the block (a variation the kit's looks do not name)",
    "style": "new-york"
   },
   {
@@ -17046,11 +17314,16 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.resizable",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "needs resizable (no kit block). Rendered from apps/v4/registry/new-york-v4/examples/resizable-demo-with-handle.tsx (styleName new-york-v4).",
-   "style": "new-york"
+   "status": "have",
+   "look": "default",
+   "settings": "grip on: the demo with its grips (nova and rhea are inserted with them)",
+   "note": "Rendered from apps/v4/registry/new-york-v4/examples/resizable-demo-with-handle.tsx (styleName new-york-v4).",
+   "style": "new-york",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "sonner-demo",
@@ -17108,11 +17381,16 @@
     "page": "new-york-v4"
    },
    "kitId": "shadcn.input-otp",
-   "status": "missing",
-   "look": null,
-   "settings": null,
-   "note": "This is the input-otp example input-otp-demo, which this page also shows. no block; kit inventory tier: island",
-   "style": "new-york"
+   "status": "have",
+   "look": "default",
+   "settings": "as inserted (123456)",
+   "note": "This is the input-otp example input-otp-demo, which this page also shows.",
+   "style": "new-york",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "spinner-basic",
@@ -17254,7 +17532,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the button-group example button-group-select, which this page also shows. needs select (no kit block) beside shadcn.button-group",
+   "note": "This is the button-group example button-group-select, which this page also shows. a composition of shadcn.button-group, shadcn.button, shadcn.input, shadcn.select. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "new-york"
   },
   {
@@ -17392,7 +17670,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the field example field-demo, which this page also shows. needs select (no kit block) beside shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator",
+   "note": "This is the field example field-demo, which this page also shows. a composition of shadcn.field, shadcn.field-layout, shadcn.field-text, shadcn.field-separator, shadcn.button, shadcn.checkbox, shadcn.input, shadcn.select, shadcn.textarea. The kit documents nesting only for shadcn.field-layout (it holds field-text, field-separator and input) and shadcn.message (it holds an avatar and bubbles); this composition is not drawn as one piece and was not measured",
    "style": "new-york"
   },
   {
@@ -17679,10 +17957,10 @@
     "page": "radix-rhea"
    },
    "kitId": "shadcn.message-scroller",
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "This is the message-scroller example message-scroller-demo, which this page also shows. no block; kit inventory tier: island; parts the kit has: button, card, dropdown-menu, empty, input-group, tooltip",
+   "note": "This is the message-scroller example message-scroller-demo, which this page also shows. look demo draws its first, empty state; the preview is filled by a live source",
    "style": "rhea"
   },
   {
@@ -17944,17 +18222,18 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, field. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-select.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-select.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
     "shadcn.field",
     "shadcn.field-layout",
     "shadcn.field-text",
-    "shadcn.field-separator"
+    "shadcn.field-separator",
+    "shadcn.select"
    ],
    "style": "new-york"
   },
@@ -18055,10 +18334,10 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, switch. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-complex.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-formisch-complex.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -18068,6 +18347,7 @@
     "shadcn.field-text",
     "shadcn.field-separator",
     "shadcn.radio-group",
+    "shadcn.select",
     "shadcn.switch"
    ],
    "style": "new-york"
@@ -18143,10 +18423,10 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, spinner, switch. Rendered from apps/v4/registry/new-york-v4/examples/form-next-complex.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-next-complex.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -18156,6 +18436,7 @@
     "shadcn.field-text",
     "shadcn.field-separator",
     "shadcn.radio-group",
+    "shadcn.select",
     "shadcn.spinner",
     "shadcn.switch"
    ],
@@ -18259,17 +18540,18 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, field. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-select.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-select.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
     "shadcn.field",
     "shadcn.field-layout",
     "shadcn.field-text",
-    "shadcn.field-separator"
+    "shadcn.field-separator",
+    "shadcn.select"
    ],
    "style": "new-york"
   },
@@ -18370,10 +18652,10 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, switch. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-complex.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-rhf-complex.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -18383,6 +18665,7 @@
     "shadcn.field-text",
     "shadcn.field-separator",
     "shadcn.radio-group",
+    "shadcn.select",
     "shadcn.switch"
    ],
    "style": "new-york"
@@ -18513,17 +18796,18 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, field. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-select.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-select.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
     "shadcn.field",
     "shadcn.field-layout",
     "shadcn.field-text",
-    "shadcn.field-separator"
+    "shadcn.field-separator",
+    "shadcn.select"
    ],
    "style": "new-york"
   },
@@ -18624,10 +18908,10 @@
     "page": "new-york-v4"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs select (no kit block); the kit has button, card, checkbox, field, radio-group, switch. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-complex.tsx (styleName new-york-v4).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/registry/new-york-v4/examples/form-tanstack-complex.tsx (styleName new-york-v4).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
@@ -18637,6 +18921,7 @@
     "shadcn.field-text",
     "shadcn.field-separator",
     "shadcn.radio-group",
+    "shadcn.select",
     "shadcn.switch"
    ],
    "style": "new-york"
@@ -18682,16 +18967,17 @@
     "page": "base-rhea"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs message-scroller (no kit block); the kit has button, card, dropdown-menu, empty, input-group, tooltip. Rendered from apps/v4/examples/base/ai-sdk-helper-demo.tsx (styleName base-rhea).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/examples/base/ai-sdk-helper-demo.tsx (styleName base-rhea).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
     "shadcn.dropdown-menu",
     "shadcn.empty",
     "shadcn.input-group",
+    "shadcn.message-scroller",
     "shadcn.tooltip"
    ],
    "style": "rhea"
@@ -18709,16 +18995,17 @@
     "page": "base-rhea"
    },
    "kitId": null,
-   "status": "missing",
+   "status": "partial",
    "look": null,
    "settings": null,
-   "note": "needs message-scroller (no kit block); the kit has button, card, dropdown-menu, empty, input-group, tooltip. Rendered from apps/v4/examples/base/tanstack-ai-helper-demo.tsx (styleName base-rhea).",
+   "note": "every ui it uses has a kit block (listed under uses); the composition is not drawn as one piece and was not measured. Rendered from apps/v4/examples/base/tanstack-ai-helper-demo.tsx (styleName base-rhea).",
    "needs": [
     "shadcn.button",
     "shadcn.card",
     "shadcn.dropdown-menu",
     "shadcn.empty",
     "shadcn.input-group",
+    "shadcn.message-scroller",
     "shadcn.tooltip"
    ],
    "style": "rhea"
@@ -19341,7 +19628,7 @@
    "status": "missing",
    "look": null,
    "settings": null,
-   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, checkbox, drawer, dropdown-menu, input, label, separator, sidebar, table, tabs, toggle-group; it lacks: chart, select; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
+   "note": "a page block of 11 file(s), categories dashboard; uses avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group. The kit has: avatar, badge, button, card, chart, checkbox, drawer, dropdown-menu, input, label, select, separator, sidebar, table, tabs, toggle-group; it lacks: none; packages: @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities, @tabler/icons-react, @tanstack/react-table, recharts, sonner, zod",
    "style": null
   },
   {
@@ -20266,7 +20553,7 @@
    "status": "partial",
    "look": "default",
    "settings": "title, description, data (label,value per line), table",
-   "note": "area chart, one block of its own name; drawn and revealed; the Select chooses 90, 30 or 7 days (from 640 px of card, as shadcn's); no hover tooltip on its points (gap chart-hover-long) and the Select is a menu of buttons (gap chart-interactive-select)",
+   "note": "area chart, one block of its own name; drawn and revealed; the Select chooses 90, 30 or 7 days (from 640 px of card, as shadcn's); no hover tooltip on its points (gap chart-hover-long) and the Select is the chart's own, its rows shadcn.select's, under the trigger (gap chart-interactive-select)",
    "style": null
   },
   {
@@ -20819,7 +21106,7 @@
    "status": "partial",
    "look": "default",
    "settings": "title, description, data (label,value per line), table",
-   "note": "pie chart, one block of its own name; drawn, the active month stands out, the Select under the title chooses it; no hover tooltip (gap chart-hover-polar) and the Select is a menu of buttons (gap chart-interactive-select)",
+   "note": "pie chart, one block of its own name; drawn, the active month stands out, the Select under the title chooses it; no hover tooltip (gap chart-hover-polar) and the Select is the chart's own, its rows shadcn.select's, under the trigger (gap chart-interactive-select)",
    "style": null
   },
   {

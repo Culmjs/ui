@@ -10,7 +10,7 @@ import { buildSync } from 'esbuild'
 const DIR = fileURLToPath(new URL('../packages/shadcn/src/islands/', import.meta.url))
 
 export function buildModule(entry: string): string {
-  const out = buildSync({ entryPoints: [entry], bundle: true, minify: true, format: 'esm', target: 'es2022', write: false, legalComments: 'inline' })
+  const out = buildSync({ entryPoints: [entry], bundle: true, minify: true, format: 'esm', target: 'es2022', write: false, legalComments: 'inline', define: { PICKER: String(entry.endsWith('date-picker.ts')) } })
   return out.outputFiles[0].text.trimEnd()
 }
 
@@ -22,7 +22,7 @@ export function generated(): string {
   return `// Written by scripts/gen-islands.mts from the entries beside it. Do not edit.\nexport const MODULES: Record<string, string> = {\n${lines.join('')}}\n`
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   writeFileSync(join(DIR, 'generated.ts'), generated())
   for (const f of entries()) console.log(f, Buffer.byteLength(buildModule(join(DIR, f))), 'B')
 }

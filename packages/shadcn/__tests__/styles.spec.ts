@@ -60,6 +60,7 @@ for (const s of STYLES) {
 // The one exception: a node a style adds because its markup has an element New York's does not (the avatar's `after:` ring, which the message and the group draw too; Base's AlertAction). New York's tree must not change, so these ids (and the settings that show them)
 // exist only in the styles named here, listed per block and per style; every other id and setting path is still the same everywhere. The list is held to what the exception means (the tests after the shape rule).
 const STYLE_ONLY: Record<string, Partial<Record<StyleName, { ids: string[]; settings?: string[]; some?: string[]; wrapper?: boolean }>>> = {
+  // Base's and Rhea's demo lists the placeholder as an item (value none); New York's does not. Only the demo looks have it
   'shadcn.avatar': { nova: { ids: ['ring'] }, rhea: { ids: ['ring'] } },
   'shadcn.avatar-group': { nova: { ids: ['r1', 'r2', 'r3'] }, rhea: { ids: ['r1', 'r2', 'r3'] } },
   // ring2 is the second message of the group look only (avatar2 is there in New York too)
@@ -74,10 +75,13 @@ const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]
 // Nova's and Rhea's responsive Field look carries a FieldGroup above the Field (`root`), because an `atWidth` follows the `queryWidth` block above it: the Field there is `field`, an id New York's tree (where the Field is the root) does not hold.
 // The one exception: Nova and Rhea have an `xs` item size (`cn-item-size-xs`) that New York's item.tsx does not have, so the size select of shadcn.item and shadcn.item-group has one more option there.
 const NO_XS = new Set(['shadcn.item', 'shadcn.item-group'])
+// Base's Select demo lists the placeholder as an item (`blank`), Radix's does not: the two demo looks have a sixth row in Nova and Rhea.
+// Nova's and Rhea's CommandDialog shows no close button (`showCloseButton = false` in bases/base/ui/command.tsx): New York's alone has the node.
+const NY_ONLY: Record<string, string> = { 'shadcn.command': 'close' }
 const shape = (b: BlockDef, st: StyleName) => {
   const only = STYLE_ONLY[b.id]?.[st]
   return {
-    looks: b.looks.map((l) => [l.id, ids(l.tree).filter((i) => !only?.ids.includes(i) && !(b.id === 'shadcn.field-layout' && l.id === 'responsive' && i === 'field'))]),
+    looks: b.looks.map((l) => [l.id, ids(l.tree).filter((i) => !only?.ids.includes(i) && !(b.id === 'shadcn.field-layout' && l.id === 'responsive' && i === 'field') && i !== NY_ONLY[b.id] && !(b.id === 'shadcn.select' && ['default', 'popper'].includes(l.id) && /^r5[tc]?$/.test(i)))]),
     settings: (b.settings ?? [])
       .filter((x) => !only?.settings?.includes(x.key))
       .map((x) => [

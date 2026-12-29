@@ -32,7 +32,7 @@ type Cell = { rest: El[]; layers: Layer[]; open: number; clicks: Click[]; expand
 const EXCEPTIONS: { block: string; style?: string; what: RegExp; why: string; holds?: (a: El, b: El) => boolean }[] = [
   // the lead's ruling (2026-12-27), not yet put to the owner: a block's own box with a max width sits in the middle of its column on a centred site (core `centred()`); the author changes it with the slot's align.
   // `holds`: excused only when the box really is in the middle (the two side gaps within 1 px) and has not moved up or down
-  ...['shadcn.carousel', 'shadcn.collapsible', 'shadcn.questionnaire'].map((block) => ({ block, what: / rest root [^;]*: place [^;]*$/, why: 'a max-width block sits in the middle of its column', holds: (a: El, b: El) => Math.abs(b.x - (b.pw - b.w - b.x)) <= 1 && near(a.y, b.y) })),
+  ...['shadcn.carousel', 'shadcn.collapsible', 'shadcn.questionnaire', 'shadcn.scroll-area'].map((block) => ({ block, what: / rest root [^;]*: place [^;]*$/, why: 'a max-width block sits in the middle of its column', holds: (a: El, b: El) => Math.abs(b.x - (b.pw - b.w - b.x)) <= 1 && near(a.y, b.y) })),
   // a code line is as wide as its column on a centred site (core's rule for code text, `width:100%`) and as wide as its words on a bare one: the box paints nothing and its words start at the same place
   ...['shadcn.code-block', 'shadcn.ai.chat'].map((block) => ({ block, what: / rest pre ".*": size [\d.]+x([\d.]+) -> [\d.]+x\1$/, why: 'an unpainted code line is wider, its words unmoved' })),
   // a `nowrap` stack frame in a scroller: on a centred site its box is its words' width (core: a text's min width is its longest word), on a bare one the column's, and the words run past it; the same ink

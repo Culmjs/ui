@@ -19,6 +19,9 @@ const GAPS = [
   // The lines core's allow-has-layer bug leaves unallowed (their entries are in src/index.ts and start working with the fix). The raw-colour line is New York's blue-500 icon fill (shadcn.toggle icf). Tabs: only the icons look's two tabs (Tab 1 92 x 29, Tab 2 75 x 29 px), so a default-look tab whose entry stopped working still fails test one. shortcut: told by size, not node id, until check prints node ids.
   { name: 'allow-has-layer', line: /(tap-target Button "(Toggle|Item [123])" is [\d.]+ x [\d.]+ px on phone|tap-target Button "Tab 1" is 92 x 29 px on phone|tap-target Button "Tab 2" is 75 x 29 px on phone|contrast Button "Toggle" has text at 3\.6:1 in the (light|dark) scheme|raw-colour Shape "Icon" is painted with a # colour)/ },
   // shadcn's disabled tab is `text-foreground/60` at `disabled:opacity-50`: 2:1 light, 2.5:1 dark, under the 3:1 floor no allow goes below (core has no exemption for a disabled control, WCAG 1.4.3 has one)
+  // the data table's tick boxes are shadcn's 16 px (its larger press area is an `::after`, which core has no form of; with the kit's script the whole cell presses the box) and no allow goes below 24 px
+  // (a finding carries neither block nor part, so the ticks are told by label: English, and the rtl look's Arabic)
+  { name: 'tap-floor', line: /tap-target Button "(Select all|Select row|تحديد الكل|تحديد الصف)" is 16 x 16 px on phone/ },
   { name: 'contrast-disabled-tab', line: /contrast Text "Disabled tab text" has text at (2|2\.5):1 in the (light|dark) scheme; body text/ },
   { name: 'contrast-disabled-addon', line: /contrast (Text "Addon"|Button "Action") has text at (1\.9|2\.6):1 in the (light|dark) scheme; body text/ },
   { name: 'contrast-pending-step', line: /contrast Text "(Title|Description)" has text at (1\.7|2\.2|2\.6|3\.3|4):1 in the (light|dark) scheme; body text/ },
@@ -26,6 +29,8 @@ const GAPS = [
   { name: 'contrast-chart-grid', line: /contrast (Shape "Chart"|Text "(Value [^"]+|Lg\dt)") has text at [1-3](\.\d)?:1 in the (dark|light) scheme \(sampled over a picture or gradient\); body text/ }, // a bound, not a list (re-review): which pixels lie behind a label moves with the page it is on; the todo below says what they are
 ]
 const findingLines = (stderr: string) => stderr.split('\n').filter((l) => l.startsWith('pages/'))
+// a page of every block holds every module: more script than one site's default
+const ALL = { css: false, appScripts: 48_000 }
 const check = (site: string) => spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 300_000 })
 
 test('a page holding every shadcn.* block in every composition, as inserted: no class 1/2 finding fails; each allowed finding names @culmjs/ui-shadcn', { timeout: 1_800_000 }, async () => {
@@ -35,10 +40,10 @@ test('a page holding every shadcn.* block in every composition, as inserted: no 
   const stray: string[] = []
   let allowed = 0
   for (const [i, blocks] of pages.entries()) {
-    const site = await blocksSite(blocks)
+    const site = await blocksSite(blocks, ALL)
     try {
       const r = check(site)
-      assert.match(r.stdout, /Measured 6 cells: \d+ findings( \(\d+ allowed\))?, 0 not measured\./, r.stdout + r.stderr)
+      assert.match(r.stdout, /Measured 6 cells: \d+ findings( \(\d+ allowed\))?, 0 not measured\./, `${r.status} ${r.signal} ${r.stdout}${r.stderr.slice(-1500)}`)
       const unallowed = findingLines(r.stderr).filter((l) => !ALLOWED.test(l))
       allowed += findingLines(r.stderr).length - unallowed.length
       for (const l of unallowed) {
@@ -149,7 +154,7 @@ test('the allow list equals the measured list in SOURCE.md: one entry per (rule,
   // what check reads, on every page
   const read = new Map<string, { under: boolean }>()
   for (const blocks of compositionPages()) {
-    const site = await blocksSite(blocks)
+    const site = await blocksSite(blocks, ALL)
     try {
       const project = await openProject(site)
       assert.deepEqual(project.loaded.problems, [])

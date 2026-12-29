@@ -333,7 +333,7 @@ export function everyComposition(plugin = ui): Record<string, unknown>[] {
   return out
 }
 
-/** `everyComposition()` cut into pages of at most 1,900 elements (core's ceiling is 2,000, and the page's own row and divider take some), each composition counted by compiling it alone. A block that draws a field without its own form goes in a form of its own. */
+/** `everyComposition()` cut into pages of at most 1,900 elements and one of the kit's modules (core's ceiling is 2,000, and the page's own row and divider take some), each composition counted by compiling it alone. A block that draws a field without its own form goes in a form of its own. */
 export function compositionPages(): Record<string, unknown>[][] {
   const registry = createRegistry()
   registry.use(ui)
@@ -342,17 +342,20 @@ export function compositionPages(): Record<string, unknown>[][] {
     site.pages[0].root.children = children
     const page = compilePage(site, 'home', { registry })
     if (!page.ok) throw new Error(JSON.stringify(page.problems))
-    return page.stats.elements
+    return page.stats
   }
-  const base = elements([])
+  const base = elements([]).elements
   const pages: Record<string, unknown>[][] = [[]]
   let used = 0
+  // one module of the kit, or core's tool script, to a page: two of these, with core's runtime, can pass core's `appScripts` ceiling (12,073 B; a site raises it in culm.json, these pages keep the default)
+  let held: string | undefined
   // the charts last: what is drawn on a page depends on where its cell falls (the kit tooltip's off-screen finding is one), so a chart's size must not move the other blocks' pages
   // a chart a settings function redrew (another footer arrow, another month of the pie) is not "as inserted" to core, so no allow covers it (gap chart-edited-allows, chart-gaps.spec); the gallery still draws it
   const redrawn = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-') && (c.trend === 'down' || c.trend === 'none' || (c.block === 'shadcn.chart-pie-interactive' && /^row[2-6]$/.test(String(c.active))))
+  // the Select's settings functions write its tree the same way (gap select-edited-allows): every one of them builds the block again
   // a calendar a setting redrew is not "as inserted" either (gap calendar-edited-allows): its looks alone are checked
-  const redrawnCalendar = (c: Record<string, unknown>) => (c.block === 'shadcn.calendar' || c.block === 'shadcn.date-picker') && Object.keys(c).some((k) => !['block', 'look', 'id'].includes(k))
-  const every = everyComposition().filter((c) => !redrawn(c) && !redrawnCalendar(c))
+  const edited = (c: Record<string, unknown>) => ['shadcn.select', 'shadcn.calendar', 'shadcn.date-picker'].includes(c.block as string) && Object.keys(c).some((k) => !['block', 'id', 'look'].includes(k))
+  const every = everyComposition().filter((c) => !redrawn(c) && !edited(c))
   const isChart = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-')
   for (const c of [...every.filter((x) => !isChart(x)), ...every.filter(isChart)]) {
     const r = insertBlock(registry, c.block as string, c.look as string, c.id as string)
@@ -365,26 +368,35 @@ export function compositionPages(): Record<string, unknown>[][] {
       r.root = s.root
     }
     const kinds = new Set<string>()
-    walk(r.root, (n) => kinds.add(n.kind))
+    let island: string | undefined
+    walk(r.root, (n) => {
+      kinds.add(n.kind)
+      if (n.kind === 'island') island = String((n.props as { island: string }).island)
+    })
     const needsForm = kinds.has('field') && !kinds.has('form')
     const form = (child: unknown) => ({ kind: 'form', id: `fm${c.id}`, name: 'Form', slot: {}, props: { formId: `f${c.id}` }, children: [child] })
     const entry = needsForm ? form(c) : c
-    const size = elements([(needsForm ? form(r.root) : r.root) as Node]) - base
-    if (used + size > 1900) (pages.push([]), (used = 0))
+    const stats = elements([(needsForm ? form(r.root) : r.root) as Node])
+    const size = stats.elements - base
+    if ((stats.scriptBytes as { tools?: number }).tools) island ??= 'tools'
+    if (used + size > 1900 || (island && held && island !== held)) (pages.push([]), (used = 0), (held = undefined))
+    held ??= island
     pages[pages.length - 1].push(entry)
     used += size
   }
+  // a page of one block has nothing side by side, which `culm check` says of the page (all-stacked), not of the block
+  for (const p of pages) if (p.length === 1) p.push({ block: 'shadcn.badge', id: 'beside1' }, { block: 'shadcn.badge', id: 'beside2' })
   return pages
 }
 
 /** A folder site with the kit whose one page holds the given blocks (short forms) in a wrapping row, under a brand divider; `limits.css: false` lifts core's 16,000 byte css ceiling (a site's own to move), which no page of every composition fits. */
-export async function blocksSite(blocks: Record<string, unknown>[]): Promise<string> {
+export async function blocksSite(blocks: Record<string, unknown>[], limits: object = { css: false }): Promise<string> {
   buildKit()
   const dir = await mkdtemp(join(tmpdir(), 'culm-ui-site-'))
   try {
     execFileSync('node', [CULM, 'init', join(dir, 'site')], { stdio: 'pipe' })
     const site = join(dir, 'site')
-    await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits: { css: false } }))
+    await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits }))
     await mkdir(join(site, 'node_modules/@culmjs'), { recursive: true })
     await symlink(REPO, join(site, 'node_modules/@culmjs/ui-shadcn'))
     await writeFile(

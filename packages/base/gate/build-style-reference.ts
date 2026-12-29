@@ -18,6 +18,9 @@ import { SIDEBAR_PAGES } from './pages-sidebar.ts'
 import { SCREEN_PAGES } from './pages-screens.ts'
 import { calendarPage } from './pages-calendar.ts'
 import { CHAT_PAGES } from './chat-pages.ts'
+import { select, selectLists, selectOpen } from './pages-select.ts'
+import { scrollArea, scrollAreaRtl } from './pages-scroll.ts'
+import { SMALL_HOOKS, SMALL_PAGES } from './pages-small.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const REFERENCE = join(here, 'reference')
@@ -57,6 +60,7 @@ const HOOKS = new Set([
 /** Markers the shadcn CLI removes for the default `menuColor` ("default", registry/config.ts: the default of every preset): `cn-menu-translucent` (and its aria twin) is the opt-in translucent menu, with `animate-none!`; the default menu is opaque and animated. Every component that carries it (dropdown-menu, select, combobox, context-menu, menubar) is read as the default. */
 const REMOVED = new Set(['cn-menu-translucent', 'cn-menu-translucent-aria'])
 for (const h of N5_HOOKS) HOOKS.add(h) // trace, code-block, questionnaire: gate/pages-n5.ts says why
+for (const h of SMALL_HOOKS) HOOKS.add(h) // gate/pages-small.ts
 const PIN = 'c666d3cf934de461faf5ebfb24717cf06ab3bbd5'
 /** Class tokens that name a group or container and have no css of their own. */
 // Base's navigation-menu.tsx also carries classes Tailwind has no rule for, as shadcn wrote them: `data-[ending-style]:easing-[ease]` (no easing utility), `xs:w-(--popup-width)` (no xs breakpoint) and four `data-...-activation-direction=left:` variants (a value without its brackets). They draw nothing on the site either.
@@ -425,6 +429,7 @@ ${card(true)}
 Object.assign(PAGES, N5_PAGES) // trace, code-block, questionnaire: gate/pages-n5.ts
 Object.assign(PAGES, SIDEBAR_PAGES) // sidebar and sidebar-01, -03, -07: gate/pages-sidebar.ts
 Object.assign(PAGES, SCREEN_PAGES) // login-01 to signup-05: gate/pages-screens.ts
+Object.assign(PAGES, SMALL_PAGES) // context-menu, resizable, input-otp: gate/pages-small.ts
 PAGES.calendar = calendarPage // gate/pages-calendar.ts
 
 PAGES.kbd = {
@@ -729,6 +734,69 @@ PAGES.table = {
   },
 }
 
+
+// data-table-demo.tsx with its first five payments, at rest: the toolbar, the table and the footer. The row menus and the Columns menu are closed, so only their triggers are drawn.
+const PAYMENTS = [['Success', 'ken99@example.com', '$316.00'], ['Success', 'abe45@example.com', '$242.00'], ['Processing', 'monserrat44@example.com', '$837.00'], ['Success', 'silas22@example.com', '$874.00'], ['Failed', 'carmella@example.com', '$721.00']]
+PAGES['data-table'] = {
+  source: 'table',
+  note: `data-table-demo.tsx at rest, its menus closed. New York's row trigger is \`h-8 w-8 p-0\`; nova's and rhea's demo draws the icon-xs button. Child 1 of the column: the whole demo (toolbar, table of five rows, footer).`,
+  page: (of, head, style) => {
+    const t = of('table')
+    const b = of('button')
+    const k = of('checkbox')
+    const icon = (body: string, name: string, extra = '') => `<svg ${LUCIDE} class="lucide lucide-${name}"${extra}>${body}</svg>`
+    const button = (variant: string, size: string, inner: string, extra = '', attrs = '') => `<button data-slot="button"${attrs} class="${extra ? b.merge(b.variant(variant, size), extra) : b.variant(variant, size)}">${inner}</button>`
+    const part = (tag: string, slot: string, inner: string, extra = '', attrs = '') => `<${tag} data-slot="${slot}"${attrs} class="${extra ? t.merge(t.slot(slot), extra) : t.slot(slot)}">${inner}</${tag}>`
+    const tick = (label: string) => `<button type="button" role="checkbox" data-slot="checkbox"${tickAttrs(false)} data-state="unchecked" aria-label="${label}" class="${k.slot('checkbox')}"></button>`
+    const row = (inner: string) => part('tr', 'table-row', inner)
+    const th = (inner: string) => part('th', 'table-head', inner)
+    const td = (inner: string, extra = '') => part('td', 'table-cell', inner, extra)
+    const sort = button('ghost', 'default', `Email${icon('<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>', 'arrow-up-down', ' data-icon="inline-end"')}`)
+    const more = icon('<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>', 'ellipsis')
+    const trigger = style === 'new-york' ? button('ghost', 'default', more, 'h-8 w-8 p-0') : button('ghost', 'icon-xs', more)
+    const header = part('thead', 'table-header', row(`${th(tick('Select all'))}${th('Status')}${th(sort)}${th('<div class="text-right">Amount</div>')}${th('')}`))
+    const body = part('tbody', 'table-body', PAYMENTS.map(([status, email, amount]) => row(`${td(tick('Select row'))}${td(`<div class="capitalize">${status}</div>`)}${td(`<div class="lowercase">${email}</div>`)}${td(`<div class="text-right font-medium">${amount}</div>`)}${td(trigger)}`)).join(''))
+    const table = part('div', 'table-container', `<table data-slot="table" class="${t.slot('table')}">${header + body}</table>`)
+    const input = `<input data-slot="input" type="search" placeholder="Filter emails..." class="${of('input').merge(of('input').slot('input'), 'max-w-sm')}">`
+    const columns = button('outline', 'default', `Columns ${icon('<path d="m6 9 6 6 6-6"/>', 'chevron-down', ' data-icon="inline-end"')}`, 'ml-auto')
+    const pager = (words: string) => button('outline', 'sm', words, '', ' disabled')
+    return `${head}
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    <div class="w-full"><div class="flex items-center py-4">${input}${columns}</div><div class="overflow-hidden rounded-md border">${table}</div><div class="flex items-center justify-end space-x-2 py-4"><div class="flex-1 text-sm text-muted-foreground">0 of 5 row(s) selected.</div><div class="space-x-2">${pager('Previous')}${pager('Next')}</div></div></div>
+  </div>
+</main>
+`
+  },
+}
+
+// The group chat preview of shadcn's message-scroller docs at rest (its markup read from the live page 2026-12-28): a card with a header, a transcript and a footer, and the line under it.
+PAGES['message-scroller'] = {
+  note: `The docs' group-chat preview at rest, three messages. The bubble's [button,a]: classes match nothing on a div and are left out. Child 1 of the column: the card (384 x 560) and the line under it. The primitive's spacer and hidden jump button are not drawn.`,
+  page: (of, head, style) => {
+    const card = of('card')
+    const b = of('button')
+    const m = of('message')
+    const bubble = of('bubble')
+    const part = (c: Classes, slot: string, inner: string, extra = '', attrs = '') => `<div data-slot="${slot}"${attrs}${c.attrs(slot)} class="${extra ? c.merge(c.slot(slot), extra) : c.slot(slot)}">${inner}</div>`
+    const say = (align: 'start' | 'end', variant: string, words: string, name = '') =>
+      '<div class="min-w-0 shrink-0">' + part(m, 'message', part(m, 'message-content', `${name ? part(m, 'message-header', name) : ''}<div data-slot="bubble" data-variant="${variant}" data-align="start" class="${bubble.cva('bubbleVariants', { variant })}">${part(bubble, 'bubble-content', words).replace(/ \[button(,a)?\]:[^ "]+/g, '')}</div>`), '', ` data-align="${align}"`) + '</div>'
+    const reload = `<button type="button" data-slot="button" disabled aria-label="Reset conversation" class="${b.merge(b.variant('outline', 'icon-sm'), 'size-8')}"><svg ${LUCIDE} class="lucide lucide-rotate-cw"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>`
+    const header = part(card, 'card-header', `${part(card, 'card-title', 'Group Chat')}${part(card, 'card-description', 'A group chat with several participants and an assistant. The Marker is marked as a turn.')}${part(card, 'card-action', reload)}`, 'gap-1 border-b')
+    const messages = say('end', 'muted', '@mary, the astrophage line keeps matching Venus energy output. Can you check my math?') + say('start', 'ghost', 'Yes. Confirmed. The curve points to a microorganism harvesting stellar energy and breeding near carbon dioxide. If @rocky agrees, this is the clue we need.', 'Mary (Agent)') + say('end', 'muted', 'ping @rocky')
+    // the primitive's own parts have no style rules (their cn-* names are hooks): the class strings of bases/base/ui/message-scroller.tsx
+    const scroller = `<div class="relative flex size-full min-h-0 flex-col overflow-hidden"><div class="size-full min-h-0 min-w-0 overflow-y-auto"><div class="flex h-max min-h-full flex-col gap-8 ${style === 'new-york' ? 'p-6' : style === 'nova' ? 'p-4' : 'p-5'}">${messages}</div></div></div>`
+    const footer = part(card, 'card-footer', `<button type="button" data-slot="button" class="${b.merge(b.variant('secondary', 'default'), 'w-full')}">Add Rocky</button><p class="text-xs text-muted-foreground">This will create a marker and make it the anchor</p>`, 'flex-col gap-2 border-t')
+    const body = part(card, 'card', `${header}${part(card, 'card-content', scroller, 'min-h-0 flex-1 p-0')}${footer}`, 'mx-auto h-140 w-full max-w-sm gap-0', ' data-size="default"')
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <div class="flex w-96 max-w-full flex-col gap-4">${body}<p class="px-0.5 text-center text-xs text-balance text-muted-foreground">When a user joins, a marker is created. scrollAnchor on the marker marks it as the next turn</p></div>
+  </div>
+</main>
+`
+  },
+}
 
 const SEP = (of: (c: string) => Classes, f: Classes, content: boolean) => {
   // FieldSeparator: the Separator inside it takes `absolute inset-0 top-1/2` over its own classes (separator.tsx, Base UI: data-horizontal)
@@ -2010,6 +2078,74 @@ export async function diffFlavours(style: RefStyle, component: string, src: stri
   const rows = (h: string) => h.replace(/<!--[\s\S]*?-->/, '').split('\n')
   const [x, y] = [rows(a), rows(b)]
   return x.flatMap((line, i) => (line === y[i] ? [] : [`base:  ${line.trim()}`, `radix: ${(y[i] ?? '').trim()}`]))
+}
+
+PAGES.select = select
+PAGES['select-open'] = selectOpen
+PAGES['select-lists'] = selectLists
+PAGES['scroll-area'] = scrollArea
+PAGES['scroll-area-rtl'] = scrollAreaRtl
+
+// ---------- command (cmdk in every style; the docs' inline demo and the dialog) ----------
+const COMMAND_ICONS = {
+  calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
+  calculator: '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  'credit-card': '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+  settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+} as const
+const commandIcon = (name: keyof typeof COMMAND_ICONS) => `<svg ${LUCIDE} class="lucide" aria-hidden="true">${COMMAND_ICONS[name]}</svg>`
+/** The command and its contents. `dialog` is the dialog's copy: New York's CommandDialog classes. */
+function commandMarkup(of: (c: string) => Classes, style: PageStyle, className: string, dialog: boolean): string {
+  const k = of('command')
+  const ny = style === 'new-york'
+  const item = (icon: keyof typeof COMMAND_ICONS, words: string, keys?: string, at?: { selected?: boolean; disabled?: boolean }) =>
+    `<div data-slot="command-item" role="option" aria-selected="${at?.selected ? 'true' : 'false'}"${at?.selected ? (ny ? ' data-selected="true"' : ' data-selected=""') : ''}${at?.disabled ? ' aria-disabled="true" data-disabled="true"' : ''} class="${k.slot('command-item')}">${commandIcon(icon)}<span>${words}</span>${keys ? `<span data-slot="command-shortcut" class="${k.slot('command-shortcut')}">${keys}</span>` : ''}</div>`
+  const group = (heading: string, items: string[]) => `<div data-slot="command-group" role="presentation" class="${k.slot('command-group')}"><div cmdk-group-heading="" aria-hidden="true">${heading}</div><div role="group">${items.join('')}</div></div>`
+  const magnifier = (cls: string) => `<svg ${LUCIDE} class="${cls}" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>`
+  const field = (cls: string) => `<input data-slot="command-input" role="combobox" aria-expanded="true" aria-label="Type a command or search..." placeholder="Type a command or search..." class="${cls}">`
+  let input: string
+  if (ny) input = `<div data-slot="command-input-wrapper" class="flex h-9 items-center gap-2 border-b px-3">${magnifier('size-4 shrink-0 opacity-50')}${field(k.slot('command-input'))}</div>`
+  else {
+    const g = of('input-group')
+    input = `<div data-slot="command-input-wrapper" class="${k.slot('command-input-wrapper')}"><div data-slot="input-group" role="group" class="${g.merge(g.slot('input-group'), k.expand('cn-command-input-group'))}">${field(k.slot('command-input'))}<div role="group" data-slot="input-group-addon" data-align="inline-start" class="${g.cva('inputGroupAddonVariants', { align: 'inline-start' })}">${magnifier(k.expand('cn-command-input-icon'))}</div></div></div>`
+  }
+  return `<div data-slot="command" class="${k.merge(k.slot('command'), className)}">${input}<div data-slot="command-list" role="listbox" class="${k.slot('command-list')}">${group('Suggestions', [item('calendar', 'Calendar', undefined, { selected: true }), item('smile', 'Search Emoji'), item('calculator', 'Calculator', undefined, { disabled: true })])}<div data-slot="command-separator" role="separator" class="${k.slot('command-separator')}"></div>${group('Settings', [item('user', 'Profile', '⌘P'), item('credit-card', 'Billing', '⌘B'), item('settings', 'Settings', '⌘S')])}</div></div>`
+}
+PAGES.command = {
+  note: `The docs' inline command demo with its first item selected, as cmdk selects it on mount. New York: command-demo.tsx (rounded-lg border shadow-md, md:min-w-[450px], Calculator disabled). Nova and Rhea: command-example.tsx's inline example (a Card without padding around the Command), at max-w-sm. Children of the column: 1 the command.`,
+  page: (of, head, style) => {
+    const body =
+      style === 'new-york'
+        ? commandMarkup(of, style, 'rounded-lg border shadow-md md:min-w-[450px]', false)
+        : `<div data-slot="card" data-size="default" class="${of('card').merge(of('card').slot('card'), 'w-full max-w-sm p-0')}"><div data-slot="card-content" class="${of('card').merge(of('card').slot('card-content'), 'p-0')}">${commandMarkup(of, style, '', false)}</div></div>`
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    ${style === 'new-york' ? `<div class="w-full max-w-[450px]">${body}</div>` : body}
+  </div>
+</main>
+`
+  },
+}
+
+// ---------- combobox (the closed control of the popup demo: an outline Button and a chevron) ----------
+PAGES.combobox = {
+  note: `The closed combobox as a button. New York: combobox-demo.tsx (outline, w-[200px] justify-between, ChevronsUpDown at half opacity). Nova and Rhea: combobox-example.tsx's popup trigger (outline, w-64 justify-between font-normal, the muted ChevronDown of ComboboxTrigger). Children of the column: 1 the button.`,
+  source: 'button',
+  page: (of, head, style) => {
+    const ny = style === 'new-york'
+    const b = of('button')
+    const chevron = ny ? '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>' : '<path d="m6 9 6 6 6-6"/>'
+    return `${head}
+<main>
+  <div class="flex flex-col items-start gap-4 p-6">
+    <button type="button" role="combobox" aria-expanded="false" data-slot="combobox-trigger" class="${b.merge(b.variant('outline', 'default'), ny ? 'w-[200px] justify-between' : 'w-64 justify-between font-normal')}">Select framework...<svg ${LUCIDE} class="${ny ? 'opacity-50' : 'text-muted-foreground size-4'}" aria-hidden="true">${chevron}</svg></button>
+  </div>
+</main>
+`
+  },
 }
 
 async function main() {

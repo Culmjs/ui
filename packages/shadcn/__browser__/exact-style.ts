@@ -1564,3 +1564,54 @@ export function screenSuite(style: StyleName, name: string, o: { parts: (keyof t
     gap: (label, c) => pins[label]?.[c.width]?.[c.scheme],
   })
 }
+
+/** The data table's demo at rest, against data-table.html. The module is not in a static page: what is compared is the picture it starts from. The hover cell is the first row of the body.
+ * The two button icons are filled outlines of lucide's round-capped strokes and differ on their edges (gap shape-stroke-caps, 23 or 24 px): the second test takes the icons off both pages and every cell is under the gate, so the pin is the icons and nothing else. */
+export function dataTableSuite(style: StyleName) {
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  test.todo("gap shape-stroke-caps: the Columns chevron and Email's arrows differ by 23 or 24 px on their edges")
+  const cellsOf = async (dress: (html: string) => string) => {
+    const site = emptySite('Ada', look)
+    site.pages[0].root.style = { base: { padding: 24, gap: 16 } }
+    site.pages[0].root.children = [insertOk(registry, 'shadcn.data-table', 'default', 'dt1')]
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    const cells = await gate({ reference: dress(await refPage(style, 'data-table')), culm: dress(compiled.html), selector: nth(1), states: ['rest', 'hover'], hover: 'tbody > tr:not([id]):nth-child(1), tr[id$="r1"]' })
+    assert.equal(cells.length, 12)
+    return cells
+  }
+  test(`${style} shadcn.data-table matches shadcn in every cell but the two button icons, the first row hovered`, { timeout: 300_000 }, async () => {
+    assert.deepEqual(fails(await cellsOf((h) => h), () => 24, `${style} data-table demo`), [])
+  })
+  test(`${style} shadcn.data-table: without the button icons every cell is exact`, { timeout: 300_000 }, async () => {
+    assert.deepEqual(fails(await cellsOf((h) => h.replace('</head>', '<style>button svg{visibility:hidden}</style></head>')), () => undefined, `${style} data-table no icons`), [])
+  })
+}
+
+/** The message scroller's group chat preview against gate/reference: the card and the line under it, at rest, light and dark, at 1280, 834 and 390. */
+export function messageScrollerSuite(style: StyleName) {
+  const registry = createRegistry()
+  const plugin = makePlugin(style)
+  registry.use(plugin)
+  const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
+  test.todo("gap shape-stroke-caps: the restart button's rotate-cw differs by up to 13 px on its edges")
+  const cellsOf = async (dress: (html: string) => string) => {
+    const site = emptySite('Ada', look)
+    site.pages[0].root.style = { base: { padding: 24, gap: 16 } }
+    site.pages[0].root.children = [insertOk(registry, 'shadcn.message-scroller', 'group-chat', 'ms1')]
+    const compiled = compilePage(site, 'home', { registry })
+    assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled))
+    const cells = await gate({ reference: dress(await refPage(style, 'message-scroller')), culm: dress(compiled.html), selector: nth(1), states: ['rest'] })
+    assert.equal(cells.length, 6)
+    return cells
+  }
+  test(`${style} shadcn.message-scroller matches shadcn in every cell but the restart icon`, { timeout: 300_000 }, async () => {
+    assert.deepEqual(fails(await cellsOf((h) => h), () => 13, `${style} message-scroller group-chat`), [])
+  })
+  test(`${style} shadcn.message-scroller: without the icons every cell is exact`, { timeout: 300_000 }, async () => {
+    assert.deepEqual(fails(await cellsOf((h) => h.replace('</head>', '<style>button svg{visibility:hidden}</style></head>')), () => undefined, `${style} message-scroller no icons`), [])
+  })
+}

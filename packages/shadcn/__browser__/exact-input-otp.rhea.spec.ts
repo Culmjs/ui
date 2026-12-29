@@ -1,0 +1,3 @@
+import { inputOtpSuite } from './exact-input-otp.ts'
+
+inputOtpSuite('rhea')

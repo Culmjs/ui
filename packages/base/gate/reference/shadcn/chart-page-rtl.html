@@ -1,0 +1,580 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>shadcn reference</title><script>const m=matchMedia('(prefers-color-scheme: dark)'),f=()=>document.documentElement.classList.toggle('dark',m.matches);f();m.addEventListener('change',f)</script><style>/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer theme, base, components, utilities;
+@layer theme {
+  :root, :host {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+      "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+      "Segoe UI Symbol", "Noto Color Emoji";
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+    --spacing: 0.25rem;
+    --container-md: 28rem;
+    --text-xs: 0.75rem;
+    --text-xs--line-height: calc(1 / 0.75);
+    --aspect-video: 16 / 9;
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+  }
+}
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html, :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+  b, strong {
+    font-weight: bolder;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+  small {
+    font-size: 80%;
+  }
+  sub, sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sub {
+    bottom: -0.25em;
+  }
+  sup {
+    top: -0.5em;
+  }
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+  progress {
+    vertical-align: baseline;
+  }
+  summary {
+    display: list-item;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  img, svg, video, canvas, audio, iframe, embed, object {
+    display: block;
+    vertical-align: middle;
+  }
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+  button, input, select, optgroup, textarea, ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+  ::placeholder {
+    opacity: 1;
+  }
+  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentcolor;
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+  textarea {
+    resize: vertical;
+  }
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
+    appearance: button;
+  }
+  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
+    height: auto;
+  }
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+@layer utilities {
+  .flex {
+    display: flex;
+  }
+  .aspect-video {
+    aspect-ratio: var(--aspect-video);
+  }
+  .h-2 {
+    height: calc(var(--spacing) * 2);
+  }
+  .min-h-\[200px\] {
+    min-height: 200px;
+  }
+  .w-2 {
+    width: calc(var(--spacing) * 2);
+  }
+  .w-full {
+    width: 100%;
+  }
+  .max-w-md {
+    max-width: var(--container-md);
+  }
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+  .flex-col {
+    flex-direction: column;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .justify-center {
+    justify-content: center;
+  }
+  .gap-1\.5 {
+    gap: calc(var(--spacing) * 1.5);
+  }
+  .gap-4 {
+    gap: calc(var(--spacing) * 4);
+  }
+  .rounded-\[2px\] {
+    border-radius: 2px;
+  }
+  .p-6 {
+    padding: calc(var(--spacing) * 6);
+  }
+  .pt-3 {
+    padding-top: calc(var(--spacing) * 3);
+  }
+  .text-xs {
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
+  }
+  @media (width < 495px) {
+    .max-\[495px\]\:hidden {
+      display: none;
+    }
+  }
+  @media (width >= 496px) {
+    .min-\[496px\]\:hidden {
+      display: none;
+    }
+  }
+  .\[\&_\.recharts-cartesian-axis-tick_text\]\:fill-muted-foreground .recharts-cartesian-axis-tick text {
+    fill: var(--muted-foreground);
+  }
+  .\[\&_\.recharts-cartesian-grid_line\[stroke\=\'\#ccc\'\]\]\:stroke-border\/50 .recharts-cartesian-grid line[stroke='#ccc'] {
+    stroke: var(--border);
+    @supports (color: color-mix(in lab, red, red)) {
+      stroke: color-mix(in oklab, var(--border) 50%, transparent);
+    }
+  }
+  .\[\&_\.recharts-curve\.recharts-tooltip-cursor\]\:stroke-border .recharts-curve.recharts-tooltip-cursor {
+    stroke: var(--border);
+  }
+  .\[\&_\.recharts-dot\[stroke\=\'\#fff\'\]\]\:stroke-transparent .recharts-dot[stroke='#fff'] {
+    stroke: transparent;
+  }
+  .\[\&_\.recharts-layer\]\:outline-hidden .recharts-layer {
+    --tw-outline-style: none;
+    outline-style: none;
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+  }
+  .\[\&_\.recharts-polar-grid_\[stroke\=\'\#ccc\'\]\]\:stroke-border .recharts-polar-grid [stroke='#ccc'] {
+    stroke: var(--border);
+  }
+  .\[\&_\.recharts-radial-bar-background-sector\]\:fill-muted .recharts-radial-bar-background-sector {
+    fill: var(--muted);
+  }
+  .\[\&_\.recharts-rectangle\.recharts-tooltip-cursor\]\:fill-muted .recharts-rectangle.recharts-tooltip-cursor {
+    fill: var(--muted);
+  }
+  .\[\&_\.recharts-reference-line_\[stroke\=\'\#ccc\'\]\]\:stroke-border .recharts-reference-line [stroke='#ccc'] {
+    stroke: var(--border);
+  }
+  .\[\&_\.recharts-sector\]\:outline-hidden .recharts-sector {
+    --tw-outline-style: none;
+    outline-style: none;
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+  }
+  .\[\&_\.recharts-sector\[stroke\=\'\#fff\'\]\]\:stroke-transparent .recharts-sector[stroke='#fff'] {
+    stroke: transparent;
+  }
+  .\[\&_\.recharts-surface\]\:outline-hidden .recharts-surface {
+    --tw-outline-style: none;
+    outline-style: none;
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+  }
+  .\[\&\>svg\]\:h-3 > svg {
+    height: calc(var(--spacing) * 3);
+  }
+  .\[\&\>svg\]\:w-3 > svg {
+    width: calc(var(--spacing) * 3);
+  }
+  .\[\&\>svg\]\:text-muted-foreground > svg {
+    color: var(--muted-foreground);
+  }
+}
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: var(--ring);
+    @supports (color: color-mix(in lab, red, red)) {
+      outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+    }
+  }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+}
+:root,.dark {
+  --chart-1: #8ec5ff;
+  --chart-2: #2b7fff;
+  --chart-3: #155dfc;
+  --chart-4: #1447e6;
+  --chart-5: #193cb8;
+}
+</style></head><body><!-- chart page, rtl: ui.shadcn.com/docs/components/base/chart, the preview's chart box as the site drew it at 448 and 342 px (reference/charts/page-capture.json) -->
+<main>
+  <div class="flex flex-col gap-4 p-6">
+    <div class="w-full max-w-md">
+      <div class="min-[496px]:hidden"><div dir="rtl"><div data-slot="chart" data-chart="chart-_R_4r7aanpfknqbr6lb_" class="flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden min-h-[200px] w-full"><style>
+ [data-chart=chart-_R_4r7aanpfknqbr6lb_] {
+  --color-desktop: var(--chart-2);
+  --color-mobile: var(--chart-1);
+}
+
+
+.dark [data-chart=chart-_R_4r7aanpfknqbr6lb_] {
+  --color-desktop: var(--chart-2);
+  --color-mobile: var(--chart-1);
+}
+</style><div class="recharts-responsive-container" style="width:100%;height:100%;min-width:0"><div style="width:0;height:0;overflow:visible"><div width="342" height="200" class="recharts-wrapper" style="position: relative; cursor: default; width: 342px; height: 200px;"><div xmlns="http://www.w3.org/1999/xhtml" tabindex="-1" class="recharts-tooltip-wrapper" style="visibility: hidden; pointer-events: none; position: absolute; top: 0px; left: 0px;"></div><div class="recharts-legend-wrapper" style="position: absolute; width: 332px; height: auto; left: 5px; bottom: 5px;"><div class="flex items-center justify-center gap-4 pt-3"><div class="flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground"><div class="h-2 w-2 shrink-0 rounded-[2px]" style="background-color: var(--color-desktop);"></div>سطح المكتب</div><div class="flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground"><div class="h-2 w-2 shrink-0 rounded-[2px]" style="background-color: var(--color-mobile);"></div>الجوال</div></div></div><svg role="application" tabindex="0" class="recharts-surface" width="342" height="200" viewBox="0 0 342 200" style="width: 100%; height: 100%; display: block;"><title></title><desc></desc><g tabindex="-1" class="recharts-zIndex-layer_-100"><g class="recharts-cartesian-grid"><g class="recharts-cartesian-grid-horizontal"><line orientation="right" stroke="#ccc" fill="none" x="5" y="5" width="332" height="132" x1="5" y1="137" x2="337" y2="137"></line><line orientation="right" stroke="#ccc" fill="none" x="5" y="5" width="332" height="132" x1="5" y1="104" x2="337" y2="104"></line><line orientation="right" stroke="#ccc" fill="none" x="5" y="5" width="332" height="132" x1="5" y1="71" x2="337" y2="71"></line><line orientation="right" stroke="#ccc" fill="none" x="5" y="5" width="332" height="132" x1="5" y1="5" x2="337" y2="5"></line></g></g></g><g tabindex="-1" class="recharts-zIndex-layer_-50"></g><defs><clipPath id="recharts7-clip"><rect x="5" y="5" height="132" width="332"></rect></clipPath></defs><g tabindex="-1" class="recharts-zIndex-layer_100"></g><g tabindex="-1" class="recharts-zIndex-layer_200"></g><g tabindex="-1" class="recharts-zIndex-layer_300"><g class="recharts-layer recharts-bar" id="recharts-bar-_r_b_"><g class="recharts-layer recharts-bar-rectangles"><g class="recharts-layer"><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-desktop)" name="undefined" x="287.2" y="60.275" width="20" height="76.725" radius="4" class="recharts-rectangle" d="M 287.2,64.275
+            A 4,4,0,0,1,291.2,60.275
+            L 303.2,60.275
+            A 4,4,0,0,1,307.2,64.275
+            L 307.2,133
+            A 4,4,0,0,1,303.2,137
+            L 291.2,137
+            A 4,4,0,0,1,287.2,133 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-desktop)" name="undefined" x="231.8667" y="11.1875" width="20" height="125.8125" radius="4" class="recharts-rectangle" d="M 231.8667,15.1875
+            A 4,4,0,0,1,235.8667,11.1875
+            L 247.8667,11.1875
+            A 4,4,0,0,1,251.8667,15.1875
+            L 251.8667,133
+            A 4,4,0,0,1,247.8667,137
+            L 235.8667,137
+            A 4,4,0,0,1,231.8667,133 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-desktop)" name="undefined" x="176.5333" y="39.2375" width="20" height="97.7625" radius="4" class="recharts-rectangle" d="M 176.5333,43.2375
+            A 4,4,0,0,1,180.5333,39.2375
+            L 192.5333,39.2375
+            A 4,4,0,0,1,196.5333,43.2375
+            L 196.5333,133
+            A 4,4,0,0,1,192.5333,137
+            L 180.5333,137
+            A 4,4,0,0,1,176.5333,133 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-desktop)" name="undefined" x="121.2" y="106.8875" width="20" height="30.1125" radius="4" class="recharts-rectangle" d="M 121.2,110.8875
+            A 4,4,0,0,1,125.2,106.8875
+            L 137.2,106.8875
+            A 4,4,0,0,1,141.2,110.8875
+            L 141.2,133
+            A 4,4,0,0,1,137.2,137
+            L 125.2,137
+            A 4,4,0,0,1,121.2,133 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-desktop)" name="undefined" x="65.8667" y="50.7875" width="20" height="86.2125" radius="4" class="recharts-rectangle" d="M 65.8667,54.7875
+            A 4,4,0,0,1,69.8667,50.7875
+            L 81.8667,50.7875
+            A 4,4,0,0,1,85.8667,54.7875
+            L 85.8667,133
+            A 4,4,0,0,1,81.8667,137
+            L 69.8667,137
+            A 4,4,0,0,1,65.8667,133 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-desktop)" name="undefined" x="10.5333" y="48.725" width="20" height="88.275" radius="4" class="recharts-rectangle" d="M 10.5333,52.725
+            A 4,4,0,0,1,14.5333,48.725
+            L 26.5333,48.725
+            A 4,4,0,0,1,30.5333,52.725
+            L 30.5333,133
+            A 4,4,0,0,1,26.5333,137
+            L 14.5333,137
+            A 4,4,0,0,1,10.5333,133 Z"></path></g></g></g></g></g><g class="recharts-layer recharts-bar" id="recharts-bar-_r_c_"><g class="recharts-layer recharts-bar-rectangles"><g class="recharts-layer"><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-mobile)" name="undefined" x="311.2" y="104" width="20" height="33" radius="4" class="recharts-rectangle" d="M 311.2,108
+            A 4,4,0,0,1,315.2,104
+            L 327.2,104
+            A 4,4,0,0,1,331.2,108
+            L 331.2,133
+            A 4,4,0,0,1,327.2,137
+            L 315.2,137
+            A 4,4,0,0,1,311.2,133 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-mobile)" name="undefined" x="255.8667" y="54.5" width="20" height="82.5" radius="4" class="recharts-rectangle" d="M 255.8667,58.5
+            A 4,4,0,0,1,259.8667,54.5
+            L 271.8667,54.5
+            A 4,4,0,0,1,275.8667,58.5
+            L 275.8667,133
+            A 4,4,0,0,1,271.8667,137
+            L 259.8667,137
+            A 4,4,0,0,1,255.8667,133 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-mobile)" name="undefined" x="200.5333" y="87.5" width="20" height="49.5" radius="4" class="recharts-rectangle" d="M 200.5333,91.5
+            A 4,4,0,0,1,204.5333,87.5
+            L 216.5333,87.5
+            A 4,4,0,0,1,220.5333,91.5
+            L 220.5333,133
+            A 4,4,0,0,1,216.5333,137
+            L 204.5333,137
+            A 4,4,0,0,1,200.5333,133 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-mobile)" name="undefined" x="145.2" y="58.625" width="20" height="78.375" radius="4" class="recharts-rectangle" d="M 145.2,62.625
+            A 4,4,0,0,1,149.2,58.625
+            L 161.2,58.625
+            A 4,4,0,0,1,165.2,62.625
+            L 165.2,133
+            A 4,4,0,0,1,161.2,137
+            L 149.2,137
+            A 4,4,0,0,1,145.2,133 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-mobile)" name="undefined" x="89.8667" y="83.375" width="20" height="53.625" radius="4" class="recharts-rectangle" d="M 89.8667,87.375
+            A 4,4,0,0,1,93.8667,83.375
+            L 105.8667,83.375
+            A 4,4,0,0,1,109.8667,87.375
+            L 109.8667,133
+            A 4,4,0,0,1,105.8667,137
+            L 93.8667,137
+            A 4,4,0,0,1,89.8667,133 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-mobile)" name="undefined" x="34.5333" y="79.25" width="20" height="57.75" radius="4" class="recharts-rectangle" d="M 34.5333,83.25
+            A 4,4,0,0,1,38.5333,79.25
+            L 50.5333,79.25
+            A 4,4,0,0,1,54.5333,83.25
+            L 54.5333,133
+            A 4,4,0,0,1,50.5333,137
+            L 38.5333,137
+            A 4,4,0,0,1,34.5333,133 Z"></path></g></g></g></g></g></g><g tabindex="-1" class="recharts-zIndex-layer_400"></g><g tabindex="-1" class="recharts-zIndex-layer_500"><g class="recharts-layer recharts-cartesian-axis recharts-xAxis xAxis"><g class="recharts-cartesian-axis-ticks recharts-xAxis-ticks"><g class="recharts-cartesian-axis-tick-lines recharts-xAxis-tick-lines"><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g></g></g></g></g><g tabindex="-1" class="recharts-zIndex-layer_600"></g><g tabindex="-1" class="recharts-zIndex-layer_1000"></g><g tabindex="-1" class="recharts-zIndex-layer_1100"></g><g tabindex="-1" class="recharts-zIndex-layer_1200"></g><g tabindex="-1" class="recharts-zIndex-layer_2000"><g class="recharts-cartesian-axis-tick-labels recharts-xAxis-tick-labels"><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="332" stroke="none" x="309.33333333333337" y="153" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="309.33333333333337" dy="0.71em">ينا</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="332" stroke="none" x="254" y="153" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="254" dy="0.71em">فبر</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="332" stroke="none" x="198.66666666666666" y="153" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="198.66666666666666" dy="0.71em">مار</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="332" stroke="none" x="143.33333333333334" y="153" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="143.33333333333334" dy="0.71em">أبر</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="332" stroke="none" x="88" y="153" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="88" dy="0.71em">ماي</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="332" stroke="none" x="32.66666666666667" y="153" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="32.66666666666667" dy="0.71em">يون</tspan></text></g></g></g></svg></div></div></div></div></div></div><div class="max-[495px]:hidden"><div dir="rtl"><div data-slot="chart" data-chart="chart-_R_4r7aanpfknqbr6lb_" class="flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden min-h-[200px] w-full"><style>
+ [data-chart=chart-_R_4r7aanpfknqbr6lb_] {
+  --color-desktop: var(--chart-2);
+  --color-mobile: var(--chart-1);
+}
+
+
+.dark [data-chart=chart-_R_4r7aanpfknqbr6lb_] {
+  --color-desktop: var(--chart-2);
+  --color-mobile: var(--chart-1);
+}
+</style><div class="recharts-responsive-container" style="width:100%;height:100%;min-width:0"><div style="width:0;height:0;overflow:visible"><div width="448" height="252" class="recharts-wrapper" style="position: relative; cursor: default; width: 448px; height: 252px;"><div xmlns="http://www.w3.org/1999/xhtml" tabindex="-1" class="recharts-tooltip-wrapper" style="visibility: hidden; pointer-events: none; position: absolute; top: 0px; left: 0px;"></div><div class="recharts-legend-wrapper" style="position: absolute; width: 438px; height: auto; left: 5px; bottom: 5px;"><div class="flex items-center justify-center gap-4 pt-3"><div class="flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground"><div class="h-2 w-2 shrink-0 rounded-[2px]" style="background-color: var(--color-desktop);"></div>سطح المكتب</div><div class="flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground"><div class="h-2 w-2 shrink-0 rounded-[2px]" style="background-color: var(--color-mobile);"></div>الجوال</div></div></div><svg role="application" tabindex="0" class="recharts-surface" width="448" height="252" viewBox="0 0 448 252" style="width: 100%; height: 100%; display: block;"><title></title><desc></desc><g tabindex="-1" class="recharts-zIndex-layer_-100"><g class="recharts-cartesian-grid"><g class="recharts-cartesian-grid-horizontal"><line orientation="right" stroke="#ccc" fill="none" x="5" y="5" width="438" height="184" x1="5" y1="189" x2="443" y2="189"></line><line orientation="right" stroke="#ccc" fill="none" x="5" y="5" width="438" height="184" x1="5" y1="143" x2="443" y2="143"></line><line orientation="right" stroke="#ccc" fill="none" x="5" y="5" width="438" height="184" x1="5" y1="97" x2="443" y2="97"></line><line orientation="right" stroke="#ccc" fill="none" x="5" y="5" width="438" height="184" x1="5" y1="51" x2="443" y2="51"></line><line orientation="right" stroke="#ccc" fill="none" x="5" y="5" width="438" height="184" x1="5" y1="5" x2="443" y2="5"></line></g></g></g><g tabindex="-1" class="recharts-zIndex-layer_-50"></g><defs><clipPath id="recharts7-clip-w"><rect x="5" y="5" height="184" width="438"></rect></clipPath></defs><g tabindex="-1" class="recharts-zIndex-layer_100"></g><g tabindex="-1" class="recharts-zIndex-layer_200"></g><g tabindex="-1" class="recharts-zIndex-layer_300"><g class="recharts-layer recharts-bar" id="recharts-bar-_r_b_-w"><g class="recharts-layer recharts-bar-rectangles"><g class="recharts-layer"><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-desktop)" name="undefined" x="377.3" y="82.05" width="27" height="106.95" radius="4" class="recharts-rectangle" d="M 377.3,86.05
+            A 4,4,0,0,1,381.3,82.05
+            L 400.3,82.05
+            A 4,4,0,0,1,404.3,86.05
+            L 404.3,185
+            A 4,4,0,0,1,400.3,189
+            L 381.3,189
+            A 4,4,0,0,1,377.3,185 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-desktop)" name="undefined" x="304.3" y="13.625" width="27" height="175.375" radius="4" class="recharts-rectangle" d="M 304.3,17.625
+            A 4,4,0,0,1,308.3,13.625
+            L 327.3,13.625
+            A 4,4,0,0,1,331.3,17.625
+            L 331.3,185
+            A 4,4,0,0,1,327.3,189
+            L 308.3,189
+            A 4,4,0,0,1,304.3,185 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-desktop)" name="undefined" x="231.3" y="52.725" width="27" height="136.275" radius="4" class="recharts-rectangle" d="M 231.3,56.725
+            A 4,4,0,0,1,235.3,52.725
+            L 254.3,52.725
+            A 4,4,0,0,1,258.3,56.725
+            L 258.3,185
+            A 4,4,0,0,1,254.3,189
+            L 235.3,189
+            A 4,4,0,0,1,231.3,185 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-desktop)" name="undefined" x="158.3" y="147.025" width="27" height="41.975" radius="4" class="recharts-rectangle" d="M 158.3,151.025
+            A 4,4,0,0,1,162.3,147.025
+            L 181.3,147.025
+            A 4,4,0,0,1,185.3,151.025
+            L 185.3,185
+            A 4,4,0,0,1,181.3,189
+            L 162.3,189
+            A 4,4,0,0,1,158.3,185 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-desktop)" name="undefined" x="85.3" y="68.825" width="27" height="120.175" radius="4" class="recharts-rectangle" d="M 85.3,72.825
+            A 4,4,0,0,1,89.3,68.825
+            L 108.3,68.825
+            A 4,4,0,0,1,112.3,72.825
+            L 112.3,185
+            A 4,4,0,0,1,108.3,189
+            L 89.3,189
+            A 4,4,0,0,1,85.3,185 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-desktop)" name="undefined" x="12.3" y="65.95" width="27" height="123.05" radius="4" class="recharts-rectangle" d="M 12.3,69.95
+            A 4,4,0,0,1,16.3,65.95
+            L 35.3,65.95
+            A 4,4,0,0,1,39.3,69.95
+            L 39.3,185
+            A 4,4,0,0,1,35.3,189
+            L 16.3,189
+            A 4,4,0,0,1,12.3,185 Z"></path></g></g></g></g></g><g class="recharts-layer recharts-bar" id="recharts-bar-_r_c_-w"><g class="recharts-layer recharts-bar-rectangles"><g class="recharts-layer"><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-mobile)" name="undefined" x="408.3" y="143" width="27" height="46" radius="4" class="recharts-rectangle" d="M 408.3,147
+            A 4,4,0,0,1,412.3,143
+            L 431.3,143
+            A 4,4,0,0,1,435.3,147
+            L 435.3,185
+            A 4,4,0,0,1,431.3,189
+            L 412.3,189
+            A 4,4,0,0,1,408.3,185 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-mobile)" name="undefined" x="335.3" y="74" width="27" height="115" radius="4" class="recharts-rectangle" d="M 335.3,78
+            A 4,4,0,0,1,339.3,74
+            L 358.3,74
+            A 4,4,0,0,1,362.3,78
+            L 362.3,185
+            A 4,4,0,0,1,358.3,189
+            L 339.3,189
+            A 4,4,0,0,1,335.3,185 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-mobile)" name="undefined" x="262.3" y="120" width="27" height="69" radius="4" class="recharts-rectangle" d="M 262.3,124
+            A 4,4,0,0,1,266.3,120
+            L 285.3,120
+            A 4,4,0,0,1,289.3,124
+            L 289.3,185
+            A 4,4,0,0,1,285.3,189
+            L 266.3,189
+            A 4,4,0,0,1,262.3,185 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-mobile)" name="undefined" x="189.3" y="79.75" width="27" height="109.25" radius="4" class="recharts-rectangle" d="M 189.3,83.75
+            A 4,4,0,0,1,193.3,79.75
+            L 212.3,79.75
+            A 4,4,0,0,1,216.3,83.75
+            L 216.3,185
+            A 4,4,0,0,1,212.3,189
+            L 193.3,189
+            A 4,4,0,0,1,189.3,185 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-mobile)" name="undefined" x="116.3" y="114.25" width="27" height="74.75" radius="4" class="recharts-rectangle" d="M 116.3,118.25
+            A 4,4,0,0,1,120.3,114.25
+            L 139.3,114.25
+            A 4,4,0,0,1,143.3,118.25
+            L 143.3,185
+            A 4,4,0,0,1,139.3,189
+            L 120.3,189
+            A 4,4,0,0,1,116.3,185 Z"></path></g></g><g class="recharts-layer recharts-bar-rectangle"><g class="recharts-layer recharts-inactive-bar"><path fill="var(--color-mobile)" name="undefined" x="43.3" y="108.5" width="27" height="80.5" radius="4" class="recharts-rectangle" d="M 43.3,112.5
+            A 4,4,0,0,1,47.3,108.5
+            L 66.3,108.5
+            A 4,4,0,0,1,70.3,112.5
+            L 70.3,185
+            A 4,4,0,0,1,66.3,189
+            L 47.3,189
+            A 4,4,0,0,1,43.3,185 Z"></path></g></g></g></g></g></g><g tabindex="-1" class="recharts-zIndex-layer_400"></g><g tabindex="-1" class="recharts-zIndex-layer_500"><g class="recharts-layer recharts-cartesian-axis recharts-xAxis xAxis"><g class="recharts-cartesian-axis-ticks recharts-xAxis-ticks"><g class="recharts-cartesian-axis-tick-lines recharts-xAxis-tick-lines"><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g><g class="recharts-layer recharts-cartesian-axis-tick"></g></g></g></g></g><g tabindex="-1" class="recharts-zIndex-layer_600"></g><g tabindex="-1" class="recharts-zIndex-layer_1000"></g><g tabindex="-1" class="recharts-zIndex-layer_1100"></g><g tabindex="-1" class="recharts-zIndex-layer_1200"></g><g tabindex="-1" class="recharts-zIndex-layer_2000"><g class="recharts-cartesian-axis-tick-labels recharts-xAxis-tick-labels"><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="438" stroke="none" x="406.5" y="205" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="406.5" dy="0.71em">ينا</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="438" stroke="none" x="333.5" y="205" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="333.5" dy="0.71em">فبر</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="438" stroke="none" x="260.5" y="205" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="260.5" dy="0.71em">مار</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="438" stroke="none" x="187.5" y="205" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="187.5" dy="0.71em">أبر</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="438" stroke="none" x="114.5" y="205" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="114.5" dy="0.71em">ماي</tspan></text></g><g class="recharts-layer recharts-cartesian-axis-tick-label"><text height="30" orientation="bottom" width="438" stroke="none" x="41.5" y="205" class="recharts-text recharts-cartesian-axis-tick-value" text-anchor="middle" fill="#666"><tspan x="41.5" dy="0.71em">يون</tspan></text></g></g></g></svg></div></div></div></div></div></div>
+    </div>
+  </div>
+</main></body></html>

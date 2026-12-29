@@ -4,8 +4,9 @@ import { menuValues } from '../styles/dropdown-menu.ts'
 import { CHART, iconNode, px, text } from './chart-parts.ts'
 import { menuItemParts } from './menu-item.ts'
 import { anchoredPlace, shadowOf, type Decl } from './popup.ts'
+import { checkIcon, optionRow } from './select-parts.ts'
 
-// The Select of the area and pie demos (ui/select.tsx at c666d3cf, `SelectTrigger`: `flex items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-xs dark:bg-input/30`, a chevron at 16 px and 50%): the kit has no select, so it is drawn from what it has (gap chart-interactive-select). The trigger is a row with the chosen item's words (one of them shown by the card's state, `when`); over it lies a button with no words of its own, drawn at no opacity until it has keyboard focus, whose focus ring is the row's (`focusWithin`), named for what it chooses, that opens a popover of buttons, one for each item, that set the state (core's anchored popover: Escape and a click outside close it, the arrow keys move). Radix's Select is a listbox with a typeahead and the chosen item announced; this is a menu of buttons and the chosen one is marked by its check only.
+// The Select of the area and pie demos (ui/select.tsx at c666d3cf, `SelectTrigger`: `flex items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-xs dark:bg-input/30`, a chevron at 16 px and 50%): drawn here in the charts' own sizes, its list rows the ones shadcn.select has (select-parts.ts); it is not that block, which a chart's card cannot hold (gap chart-interactive-select). The trigger is a row with the chosen item's words (one of them shown by the card's state, `when`); over it lies a button with no words of its own, drawn at no opacity until it has keyboard focus, whose focus ring is the row's (`focusWithin`), named for what it chooses, that opens a popover of buttons, one for each item, that set the state (core's anchored popover: Escape and a click outside close it, the arrow keys move). Radix's Select is a listbox with a typeahead and the chosen item announced; this is a menu of buttons and the chosen one is marked by its check only.
 
 export type SelectItem = { value: string; label: string; swatch?: number }
 const ring = { x: 0, y: 0, blur: 0, spread: 3, color: { style: 'shadcn-ring', alpha: 0.5 } }
@@ -43,7 +44,7 @@ export function chartSelect(o: { /** what it chooses: the button's name */ label
     ],
   }
   const body = { size: 14, lineHeight: 20 / 14 }
-  const { hit, itemRow } = menuItemParts({ gap: 8, px: 8, py: 6, radius: 8 }, 32, body, { bg: c('accent'), fg: c('accent-foreground') })
+  const parts = menuItemParts({ gap: 8, px: 8, py: 6, radius: 8 }, 32, body, { bg: c('accent'), fg: c('accent-foreground') })
   const at = anchoredPlace('bottom', 'end', 4)
   const panel: Node = {
     id: o.panel,
@@ -55,11 +56,10 @@ export function chartSelect(o: { /** what it chooses: the button's name */ label
       base: { ...(at.base as Decl), width: 'fit', minWidth: px(Math.max(o.width - 2, 128)), padding: 4, radius: 14, bg: c('popover'), color: c('popover-foreground'), border: { width: 1, color: c('border') }, shadow: shadowOf('md'), transition: { what: 'all', ms: v.ms, ease: 'ease', opening: true } } as Decl,
       open: at.open,
     },
-    children: o.items.map((it, i) => itemRow(`si${i}`, it.label, false, [
+    children: o.items.map((it, i) => optionRow(parts, { id: `si${i}`, hitId: `st${i}`, label: it.label, popover: o.panel, left: it.swatch !== undefined ? 28 : 8, set: [{ set: o.state, to: it.value }], marks: [
       ...(it.swatch !== undefined ? [{ id: `si${i}k`, kind: 'box', name: 'Swatch', slot: {}, style: { base: { position: 'absolute', z: 2, inset: { left: px(8), top: px(10) }, width: px(12), height: px(12), radius: 2, bg: CHART[it.swatch % CHART.length] } } } as Node] : []),
-      { id: `si${i}x`, kind: 'icon', name: 'Chosen', slot: {}, props: { name: 'check' }, style: { base: { hidden: true, position: 'absolute', z: 2, inset: { right: px(8), top: px(8) }, size: 16, width: px(16) }, when: [{ state: o.state, is: it.value, decl: { hidden: false } }] } } as Node,
-      hit(`st${i}`, it.label, { command: 'hide-popover', opens: o.panel }, [0, 32, 0, it.swatch !== undefined ? 28 : 8], false, [{ on: 'click', do: { set: o.state, to: it.value } }]),
-    ])),
+      checkIcon(`si${i}x`, 8, { state: o.state, is: it.value }),
+    ] })),
   }
   return { trigger, panel }
 }

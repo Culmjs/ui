@@ -15,7 +15,7 @@ const CLOCK = `{ const R = Date; window.Date = class extends R { constructor(...
 const picker = (id: string, look: string, more: object = {}) => ({ block: 'shadcn.date-picker', id, look, ...more })
 
 before(async () => {
-  site = await blocksSite([picker('demo', 'default'), picker('basic', 'basic'), picker('rtl', 'rtl'), { kind: 'form', id: 'fm', props: { formId: 'f' }, children: [picker('dob', 'dob', { posts: 'yes', name: 'birth' })] }])
+  site = await blocksSite([picker('demo', 'default'), picker('basic', 'basic'), picker('rtl', 'rtl'), { kind: 'form', id: 'fm', props: { formId: 'f' }, children: [picker('dob', 'dob', { posts: 'yes', name: 'birth' })] }], { css: false, appScripts: 13_400 })
   execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
   server = await serveDir(join(site, 'dist'))
   page = await openPage('about:blank', 1280, 900)
@@ -103,5 +103,24 @@ test('the paint of the trigger: the demo stays grey while open and the basic sta
     const open = await paint(id)
     assert.deepEqual(open, rest, `${id} open`)
     await escape()
+  }
+})
+
+test('a press on the label presses the button; without the script the panel says nothing of a month', { timeout: 90_000 }, async () => {
+  await load()
+  await press(`${q('basic.pick')}.closest('[data-i]').parentElement.querySelector(':scope>span')`)
+  let s = await read('basic')
+  assert.deepEqual([s.open, s.focus], [true, 'Go to the Previous Month'])
+  await escape()
+  await page.send('Emulation.setScriptExecutionDisabled', { value: true })
+  try {
+    await load()
+    await press(q('demo.pick'))
+    const seen = await page.eval<[boolean, string[], string[]]>(`(()=>{const p=${q('demo.panel')};return[p.matches(':popover-open'),[...p.children].map((n)=>getComputedStyle(n).opacity),[...p.querySelectorAll('button')].filter((b)=>b.checkVisibility()&&b.closest('[id$=".m0prev"],[id$=".m0next"]')).map((b)=>b.id)]})()`)
+    assert.deepEqual([seen[0], [...new Set(seen[1])], seen[2]], [true, ['0'], []])
+    s = await read('demo')
+    assert.equal(s.words, 'Pick a date')
+  } finally {
+    await page.send('Emulation.setScriptExecutionDisabled', { value: false })
   }
 })
