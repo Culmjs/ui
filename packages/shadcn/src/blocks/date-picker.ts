@@ -9,7 +9,7 @@ import { fieldLayoutValues } from '../styles/field-layout.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
 import { dateField, frameOf, redraw, WORDS, type CalendarSettings } from './calendar-block.ts'
-import { anchoredPlace, shadowOf } from './popup.ts'
+import { anchoredPlace, expandedFill, shadowOf } from './popup.ts'
 
 export type DatePickerSettings = CalendarSettings & Partial<{
   placeholder: string
@@ -63,6 +63,8 @@ function triggerOf(style: StyleName, s: DatePickerSettings): Node {
   // a fixed date is drawn; one of the visitor's own only the script knows
   const words = pickerText(pickedText((s.mode || 'single') as Mode, parsePicked((s.mode || 'single') as Mode, s.selected)), { calendar: s.calendar || 'gregory', locale: s.locale || 'en-US', weekStart: 0 }, s.format, endsOf(s))
   const after = s.icon === 'chevron-down' && !mirrored
+  // `data-[empty=true]:text-muted-foreground` outlasts the outline button's hover (the module takes the grey off once a day is chosen)
+  const grey = s.muted && !words ? { color: c('muted-foreground') } : {}
   return {
     id: 'pick',
     kind: 'button',
@@ -71,6 +73,9 @@ function triggerOf(style: StyleName, s: DatePickerSettings): Node {
     props: { label: words || s.placeholder!, command: 'toggle-popover', opens: 'panel', ...(s.icon && { icon: s.icon, ...(after && { iconAfter: true }) }) },
     style: {
       ...button,
+      // measured on live: the demo and rtl are filled while open, basic and date of birth stay white
+      ...(s.muted && expandedFill(style)),
+      hover: { ...button.hover, ...grey },
       base: {
         ...button.base,
         width: { n: s.width!, unit: 'px' },
@@ -78,7 +83,7 @@ function triggerOf(style: StyleName, s: DatePickerSettings): Node {
         justify: s.icon === 'chevron-down' ? 'between' : 'start',
         padding: mirrored ? [0, start, 0, end] : [0, end, 0, start],
         ...(s.icon && { iconSize: 16 }),
-        ...(s.muted && !words && { color: c('muted-foreground') }),
+        ...grey,
       },
     },
   } as Node

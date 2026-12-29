@@ -43,3 +43,19 @@ for (const style of STYLES) {
     }
   })
 }
+
+test('before a day is chosen the demo stays grey under the pointer; only the demo and rtl of Nova and Rhea are filled while open', () => {
+  for (const style of STYLES) {
+    const looks = datePickerKit(style).looks
+    const trigger = (id: string) => {
+      const find = (n: Node): Node | undefined => (n.id === 'pick' ? n : n.children?.map(find).find(Boolean))
+      return find(looks.find((l) => l.id === id)!.tree)!.style as Record<string, { bg?: { style: string }; color?: { style: string } }>
+    }
+    for (const id of ['default', 'basic', 'dob', 'rtl']) {
+      const s = trigger(id)
+      const grey = id === 'default' || id === 'rtl'
+      for (const layer of ['base', 'hover']) assert.equal(s[layer]!.color?.style === 'shadcn-muted-foreground', grey, `${style} ${id} ${layer}`)
+      assert.equal(!!s.expanded, grey && style !== 'new-york', `${style} ${id} open`)
+    }
+  }
+})
