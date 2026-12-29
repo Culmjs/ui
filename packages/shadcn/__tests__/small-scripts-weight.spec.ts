@@ -38,7 +38,7 @@ const EXPECTED: Record<string, Record<string, number[]>> = {
     'input-otp/four-digits': [14433, 51, 5803],
     'input-otp/alphanumeric': [14557, 60, 5803],
     'input-otp/rtl': [14381, 57, 5803],
-    'input-otp/form': [18278, 73, 5803],
+    'input-otp/form': [18329, 73, 5803],
   },
   'nova': {
     'context-menu/default': [15442, 82, 5010],
@@ -64,7 +64,7 @@ const EXPECTED: Record<string, Record<string, number[]>> = {
     'input-otp/four-digits': [14521, 51, 5803],
     'input-otp/alphanumeric': [14645, 60, 5803],
     'input-otp/rtl': [14469, 57, 5803],
-    'input-otp/form': [18429, 73, 5803],
+    'input-otp/form': [18414, 73, 5803],
   },
   'rhea': {
     'context-menu/default': [15820, 82, 5010],
@@ -90,7 +90,7 @@ const EXPECTED: Record<string, Record<string, number[]>> = {
     'input-otp/four-digits': [14180, 51, 5803],
     'input-otp/alphanumeric': [14304, 60, 5803],
     'input-otp/rtl': [14128, 57, 5803],
-    'input-otp/form': [18211, 73, 5803],
+    'input-otp/form': [18198, 73, 5803],
   },
 }
 
