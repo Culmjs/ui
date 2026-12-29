@@ -323,7 +323,9 @@
   ["transition-all"],
   ["transition-all"],
   ["transition-all"],
-  ["transition-all"]
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all","transition-colors"]
  ],
  "item": [
   ["[a]:transition-colors","duration-100","transition-all","transition-colors"],

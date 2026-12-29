@@ -358,7 +358,9 @@
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"],
   ["duration-200","transition-[color,box-shadow]"],
-  ["duration-200","transition-[color,box-shadow]"]
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]"],
+  ["duration-200","transition-[color,box-shadow]","transition-all","transition-colors"]
  ],
  "item": [
   ["[a]:transition-colors","duration-100","transition-all","transition-colors"],

@@ -61,12 +61,13 @@ const failures = (cells: Cell[], pin: (c: Cell) => number | undefined, label: st
   })
 
 /** The page of the blocks in a column, padded 24 and 16 apart, aligned to the start (the reference column is `flex flex-col items-start gap-4 p-6`). */
-export function popupPage(style: StyleName, suite: Pick<PopupSuite, 'block' | 'blocks' | 'align' | 'margin'>, edit: (root: Node, i: number) => void = () => {}): string {
+export function popupPage(style: StyleName, suite: Pick<PopupSuite, 'block' | 'blocks' | 'align' | 'margin'>, edit: (root: Node, i: number) => void = () => {}, dir?: 'rtl'): string {
   const registry = createRegistry()
   const plugin = makePlugin(style)
   registry.use(plugin)
   const look = plugin.looks!.find((l) => l.id === 'shadcn-neutral')!
   const site = emptySite('Ada', look)
+  if (dir) site.languages = [{ code: 'ar', dir }]
   const root = site.pages[0].root
   root.style = { base: { padding: 24, gap: 16, align: suite.align ?? 'start' } }
   root.children = suite.blocks.map((b, i) => {

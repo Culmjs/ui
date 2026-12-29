@@ -1,5 +1,6 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { buttonKit } from './button.ts'
+import { buttonValues } from '../styles/button.ts'
 import { cardKit } from './card.ts'
 import { cardValues } from '../styles/card.ts'
 import { c, DESTRUCTIVE_TINT } from '../palette.ts'
@@ -8,6 +9,7 @@ import { chooseOf } from './style.ts'
 import { controlKit } from './text-control.ts'
 import { noLine } from './field.ts'
 import { postsSetting } from './control.ts'
+import { fieldLayoutValues } from '../styles/field-layout.ts'
 import { scripted } from './scripted.ts'
 
 // shadcn.input-otp: shadcn v4 input-otp.tsx at c666d3cf (the `input-otp` library), the docs' previews (measured on ui.shadcn.com/docs/components/base/input-otp, 2026-12-28).
@@ -51,6 +53,8 @@ export function inputOtpKit(style: StyleName): BlockDef {
     const l = LOOKS[look]
     // the form preview's slots are 44 x 48 with 20 px characters
     const [w, h, font] = l.form ? [44, 48, 20] : [size, size, 14]
+    // the form preview's words stand in shadcn's Field: its gap (12, 8 and 12 px) between them, its description on a 1.5 line
+    const gap = l.form ? fieldLayoutValues[style].field : 8
     let at = 0
     let key = ''
     const ring = (color: unknown) => [{ x: 0, y: 0, blur: 0, spread: 3, color }]
@@ -146,7 +150,7 @@ export function inputOtpKit(style: StyleName): BlockDef {
         },
       ],
     }
-    const description = text('description', 'Description', l.description ?? '', { lineHeight: 20 / 14, textAlign: l.form ? 'start' : 'center' })
+    const description = text('description', 'Description', l.description ?? '', { lineHeight: l.form ? 1.5 : 20 / 14, textAlign: l.form ? 'start' : 'center' })
     const stack = (children: Node[]): Node => ({
       id: 'stack',
       kind: 'column',
@@ -158,14 +162,14 @@ export function inputOtpKit(style: StyleName): BlockDef {
         { name: 'bad', values: ['no', 'yes'], initial: l.invalid ? 'yes' : 'no' },
         { name: 'rtl', values: ['no', 'yes'], initial: l.rtl ? 'yes' : 'no' },
       ],
-      style: { base: { gap: 8, width: l.form ? pct(100) : 'fit', maxWidth: pct(100) } } as never,
+      style: { base: { gap, width: l.form ? pct(100) : 'fit', maxWidth: pct(100) } } as never,
       children,
     })
-    if (l.form) return formTree(stack, label, box, description)
+    if (l.form) return formTree(stack, label, box, description, gap)
     return { id: 'root', kind: 'column', name: 'One-time password', slot: {}, style: { base: { width: 'fit', maxWidth: pct(100) } } as never, children: [scripted('input-otp', [stack([label, box, description])])] }
   }
   // the docs' form preview: a card that posts. Resend and the two other links go where the site points them.
-  const formTree = (stack: (children: Node[]) => Node, label: Node, box: Node, description: Node): Node => {
+  const formTree = (stack: (children: Node[]) => Node, label: Node, box: Node, description: Node, gap: number): Node => {
     const parts = card.padOn === 'parts'
     const sides: [number, number, number, number] = [0, card.pad, 0, card.pad]
     const shell = cardKit(style).looks[0].tree.style as { base: Record<string, unknown>; dark?: unknown }
@@ -183,7 +187,9 @@ export function inputOtpKit(style: StyleName): BlockDef {
       style: (() => {
         const s = styleOf('outline', 'xs') as { base: Record<string, unknown> }
         const [t, r, b] = s.base.padding as number[]
-        s.base.padding = [t, r, b, r + 16]
+        // the icon stands in the left padding; New York's `has-[>svg]:px-1.5` is 6 px a side
+        const side = ny ? 6 : r
+        s.base.padding = [t, side, b, side + 16]
         return s
       })() as never,
       children: [
@@ -232,11 +238,12 @@ export function inputOtpKit(style: StyleName): BlockDef {
           kind: 'column',
           name: 'Footer',
           slot: {},
-          style: { base: { gap: 8, ...(band ? { padding: card.pad, bg: c('muted-50'), borderTop: { width: 1, color: c('border') }, radius: [0, 0, card.radius, card.radius] } : parts ? { padding: sides } : {}) } },
+          style: { base: { gap, ...(band ? { padding: card.pad, bg: c('muted-50'), borderTop: { width: 1, color: c('border') }, radius: [0, 0, card.radius, card.radius] } : parts ? { padding: sides } : {}) } },
           children: [
             { id: 'verify', kind: 'button', name: 'Verify', slot: {}, props: { label: 'Verify', type: 'submit' }, style: (() => {
               const s = styleOf('default') as { base: Record<string, unknown> }
-              Object.assign(s.base, { width: pct(100), minHeight: px(0) })
+              // New York's button has no border to clip its fill inside, as the screens' submit
+              Object.assign(s.base, { width: pct(100), minHeight: px(0), ...(buttonValues[style].clip ? {} : { borderWidth: 0 }) })
               return s
             })() as never },
             { id: 'help', kind: 'text', name: 'Help', slot: {}, props: { level: 'p', runs: [{ text: 'Having trouble signing in? ' }, linked('Contact support')] }, style: { base: muted } },

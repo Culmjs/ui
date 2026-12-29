@@ -45,4 +45,21 @@ export function inputOtpSuite(style: StyleName) {
       else assert.deepEqual(cells.filter((c) => c.over > MAX_OVER), [])
     })
   })
+  // the docs' Arabic preview (on a right-to-left page, which core mirrors) and the form preview
+  for (const [name, look, n] of [['rtl', 'rtl', OTPS.length + 1], ['form', 'form', OTPS.length + 2]] as const) {
+    const cell = `[data-cell="${n}"]`
+    test(`${style} input-otp: the ${name} look matches shadcn`, { timeout: 240_000 }, async () => {
+      const html = popupPage(style, { block: 'shadcn.input-otp', blocks: [{ look }] }, look === 'form' ? ready : inForm, look === 'rtl' ? 'rtl' : undefined)
+      const cells = await gate({
+        reference: reference.replace('</head>', `<style>main > div > :not(${cell}){display:none!important}</style></head>`),
+        culm: html.replace('</head>', '<style>[data-s-ready] label:has(input){position:absolute!important;opacity:0!important}</style></head>'),
+        selector: look === 'form' ? `${cell} > div, main form` : `${cell} > div, main [data-s-ready]`,
+        states: ['rest'],
+      })
+      assert.equal(cells.length, 6)
+      // the form's pixels over are the 12 px refresh icon alone: a shape's stroke has no round caps (shape-stroke-caps)
+      if (look === 'form') figures(cells, style === 'nova' ? [33, 31, 33, 31, 33, 31] : [88, 87, 88, 87, 88, 87])
+      else assert.deepEqual(cells.filter((c) => c.over > MAX_OVER), [])
+    })
+  }
 }

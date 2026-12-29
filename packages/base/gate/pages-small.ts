@@ -105,7 +105,7 @@ export const OTPS: [string, number[], string, { label?: string; description?: st
 ]
 
 const inputOtp: Entry = {
-  note: `Children of a flex flex-col items-start gap-4 p-6 column: one field per look of shadcn.input-otp, each in a [data-cell] wrapper, in the order ${OTPS.map((o) => o[0]).join(', ')}. The input-otp library is not run: the slots are written with their characters, the input over them is left out.`,
+  note: `Children of a flex flex-col items-start gap-4 p-6 column: one field per look of shadcn.input-otp, each in a [data-cell] wrapper, in the order ${OTPS.map((o) => o[0]).join(', ')}, then rtl and form (the base docs' previews; New York's docs have neither, so its cells are drawn from new-york-v4's components). The input-otp library is not run: the slots are written with their characters, the input over them is left out.`,
   flavour: { 'new-york': 'radix' },
   page: (of, head, style) => {
     const m = of('input-otp')
@@ -120,10 +120,30 @@ const inputOtp: Entry = {
       const row = `<div class="${m.expand(ny ? 'flex items-center gap-2' : 'flex items-center')}"${o.disabled ? ' style="opacity:0.5"' : ''}>${groups.map(group).join(separator)}</div>`
       return `<div style="display:flex;flex-direction:column;gap:8px">${o.label ? `<span class="${m.expand('text-sm font-medium leading-snug')}">${o.label}</span>` : ''}${row}${o.description ? `<div class="${m.expand('text-center text-sm')}">${o.description}</div>` : ''}</div>`
     }
+    // the Arabic preview: the field stretches its words and the slots' container
+    // shadcn's RTL build of the component writes the slot's left and right as start and end (the live preview's classes)
+    const logical = (html: string) => html.replace(/\b(border|rounded)-([lr])\b/g, (_, what, side) => `${what}-${side === 'l' ? 's' : 'e'}`)
+    const rtl = `<div dir="rtl" data-cell="${OTPS.length + 1}">${logical(cell(['rtl', [6], '123456', { label: 'رمز التحقق' }]))}</div>`
+    // the form preview: its slots are h-12 w-11 text-xl, the dash has mx-2
+    const card = of('card')
+    const part = (name: string, inner: string) => `<div data-slot="${name}"${card.attrs(name)} class="${card.slot(name)}">${inner}</div>`
+    const big = (n: number) => `<div data-slot="input-otp-group" class="${slot('-group')}">${Array.from({ length: n }, () => `<div data-slot="input-otp-slot" class="${m.merge(slot('-slot'), 'h-12 w-11 text-xl')}"></div>`).join('')}</div>`
+    const link = (words: string, cls = '') => `<a href="#"${cls ? ` class="${cls}"` : ''}>${words}</a>`
+    const f = of('field')
+    const field = (inner: string) => `<div data-slot="field" class="${f.cva('fieldVariants', { orientation: 'vertical' })}">${inner}</div>`
+    const button = of('button')
+    const code = `<div class="${m.expand('flex items-center')}">${big(3)}<div data-slot="input-otp-separator" class="${m.expand('mx-2')}"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${ny ? '' : m.expand('size-6')}"><path d="M5 12h14"/></svg></div>${big(3)}</div>`
+    const form = part('card', [
+      part('card-header', `${part('card-title', 'Verify your login')}${part('card-description', `Enter the verification code we sent to your email address: <span class="${m.expand('font-medium')}">m@example.com</span>.`)}`),
+      part('card-content', field(`<div class="${m.expand('flex items-center justify-between')}"><label data-slot="field-label" class="${f.merge(of('label').slot('label'), f.slot('field-label', 0))}">Verification code</label><button data-slot="button" class="${button.variant('outline', 'xs')}"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></svg>Resend Code</button></div>${code}<p data-slot="field-description" class="${f.slot('field-description')}">${link('I no longer have access to this email address.')}</p>`)),
+      part('card-footer', field(`<button data-slot="button" class="${button.merge(button.variant('default', 'default'), 'w-full')}">Verify</button><div class="${m.expand('text-sm text-muted-foreground')}">Having trouble signing in? ${link('Contact support', m.expand('underline underline-offset-4 transition-colors hover:text-primary'))}</div>`)),
+    ].join(''))
     return `${head}
 <main>
   <div class="flex flex-col items-start gap-4 p-6">
 ${OTPS.map((o, i) => `    <div data-cell="${i + 1}">${cell(o)}</div>`).join('\n')}
+    ${rtl}
+    <div data-cell="${OTPS.length + 2}" style="width:448px;max-width:100%">${form}</div>
   </div>
 </main>
 `
