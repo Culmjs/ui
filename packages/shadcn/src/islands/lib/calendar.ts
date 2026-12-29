@@ -2,6 +2,8 @@
 import { add, addMonths, dayKind, day, digits, format, grid, iso, label, localeOf, mark, monthName, monthStart, parseIso, parsePicked, pick, pickedText, same, shiftMonths, startOfWeek, title, weekNumber, yearName, type Cal, type Mode, type Picked } from './dates.ts'
 
 /** Returns what takes its listeners back. */
+const colour = (name: string) => `var(--s-c-shadcn-${name})`
+
 export function calendar(el: HTMLElement, s: Record<string, unknown>): () => void {
   // `today`, `12` (of this month) and `02-12` (of this year) stand for the visitor's own dates, by their clock; a day the month lacks chooses nothing
   const now = iso(new Date())
@@ -15,6 +17,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
   let count = 0
   while ($(`m${count}t`)) count++
   const dropdown = !!$('m0mm')
+  const monthStyle = s.longMonth ? 'long' : 'short'
   const booked = new Set(String(s.booked || '').split(','))
   const thisYear = new Date().getFullYear()
   // with dropdowns react-day-picker runs from a hundred years back to the end of this year, and draws no day outside that
@@ -41,7 +44,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
 
   // the ring the kit's fields have, on the box drawn around a control of the browser's
   const ring = (control: HTMLElement, box: HTMLElement) => {
-    control.onfocus = () => control.matches(':focus-visible') && (box.style.boxShadow = '0 0 0 3px color-mix(in oklab, var(--s-c-shadcn-ring) 50%, transparent)')
+    control.onfocus = () => control.matches(':focus-visible') && (box.style.boxShadow = `0 0 0 3px color-mix(in oklab, ${colour('ring')} 50%, transparent)`)
     control.onblur = () => (box.style.boxShadow = '')
   }
   // the dropdowns are the browser's own selects, clear over the drawn words, as shadcn has them
@@ -51,8 +54,8 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
       for (const [part, name] of [['mm', s.monthLabel], ['yy', s.yearLabel]] as [string, string][]) {
         const pill = $(`m${i}${part}`)
         const select = document.createElement('select')
-        select.setAttribute('aria-label', name)
-        select.style.cssText = 'position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;background:var(--s-c-shadcn-popover);color:var(--s-c-shadcn-popover-foreground)'
+        select.ariaLabel = name
+        select.style.cssText = 'position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;background:' + colour('popover') + ';color:' + colour('popover-foreground')
         select.onchange = () => {
           month = addMonths(month, part === 'mm' ? +select.value - monthNumber(addMonths(month, i, c)) : (+select.value - yearNumber(addMonths(month, i, c))) * 12, c)
           render()
@@ -85,21 +88,21 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
       const { weeks, used } = grid(start, c)
       const text = title(start, c)
       const table = $(`m${i}t`)
-      table.setAttribute('role', 'grid')
-      table.setAttribute('aria-label', text)
-      table.setAttribute('aria-multiselectable', String(mode !== 'single'))
+      table.role = 'grid'
+      table.ariaLabel = text
+      table.ariaMultiSelectable = String(mode !== 'single')
       const cap = $(`m${i}cap`)
-      cap.setAttribute('aria-live', 'polite')
+      cap.ariaLive = 'polite'
       if (dropdown) {
-        $(`m${i}mmt`).textContent = monthName(start, c, s.longMonth ? 'long' : 'short')
+        $(`m${i}mmt`).textContent = monthName(start, c, monthStyle)
         $(`m${i}yyt`).textContent = yearName(start, c)
         const jan = addMonths(start, 1 - monthNumber(start), c)
-        options(selects[i * 2], Array.from({ length: 12 }, (_, m) => [m + 1, monthName(addMonths(jan, m, c), c, s.longMonth ? 'long' : 'short')]), monthNumber(start))
+        options(selects[i * 2], Array.from({ length: 12 }, (_, m) => [m + 1, monthName(addMonths(jan, m, c), c, monthStyle)]), monthNumber(start))
         const [a, b] = [yearNumber(min!), yearNumber(max!)]
         options(selects[i * 2 + 1], Array.from({ length: b - a + 1 }, (_, y) => [a + y, (a + y).toLocaleString(digits(c), { useGrouping: false })]), yearNumber(start))
       } else $(`m${i}capt`).textContent = text
       // the heads' letters are drawn already; 1 January 2023 was a Sunday
-      for (let k = 0; k < 7; k++) $(`m${i}h${k}`).setAttribute('aria-label', format(day(2023, 0, 1 + ((c.weekStart + k) % 7)), locale, calendar, { weekday: 'long' }))
+      for (let k = 0; k < 7; k++) $(`m${i}h${k}`).ariaLabel = format(day(2023, 0, 1 + ((c.weekStart + k) % 7)), locale, calendar, { weekday: 'long' })
       weeks.forEach((week, w) => {
         const show = w < used || !!s.fixedWeeks
         const n = $(`m${i}w${w}n`)
@@ -119,7 +122,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
           const grey = kind === 'today' && outside
           const look = $(`sw${kind}x`) ? kind : 'plain'
           box.className = $(`sw${look}x`).className
-          box.style.color = grey ? 'var(--s-c-shadcn-muted-foreground)' : ''
+          box.style.color = grey ? colour('muted-foreground') : ''
           button.style.display = kind === 'gone' ? 'none' : ''
           button.className = $(`sw${look}d`).className
           button.textContent = label(d, c)
@@ -130,8 +133,8 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
           }
           button.disabled = disabled(d) || kind === 'gone'
           button.tabIndex = same(d, tab) && !outside ? 0 : -1
-          button.setAttribute('aria-label', (same(d, today) ? `${s.todayWord}, ` : '') + format(d, locale, calendar, { dateStyle: 'full' }) + (kind === 'on' || kind === 'ontoday' || kind === 'from' || kind === 'to' || kind.startsWith('mid') ? `, ${s.selectedWord}` : ''))
-          cell.setAttribute('aria-selected', String(show && mark(d, mode, chosen) !== 'plain'))
+          button.ariaLabel = (same(d, today) ? `${s.todayWord}, ` : '') + format(d, locale, calendar, { dateStyle: 'full' }) + (/^(on|from|to|mid)/.test(kind) ? `, ${s.selectedWord}` : '')
+          cell.ariaSelected = String(show && mark(d, mode, chosen) !== 'plain')
           cell.dataset.day = iso(d)
         })
       })
@@ -139,7 +142,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
     const nav = (part: string, off: boolean) => {
       const b = $<HTMLButtonElement>(part)
       // aria-disabled, not disabled: the button keeps the focus it was pressed with
-      b.setAttribute('aria-disabled', String(off))
+      b.ariaDisabled = String(off)
       b.style.opacity = off ? '0.5' : '1'
     }
     nav('m0prev', !!min && iso(add(month, -1)) < iso(min))
@@ -164,7 +167,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
     const t = e.target as HTMLElement
     const nav = t.closest<HTMLElement>('[id$="prev"],[id$="next"]')
     if (nav) {
-      if (nav.getAttribute('aria-disabled') !== 'true') {
+      if (nav.ariaDisabled !== 'true') {
         month = addMonths(month, nav.id.endsWith('prev') ? -1 : 1, c)
         render()
       }
@@ -223,7 +226,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
       const drawn = $(`tm${i}v`)
       const input = document.createElement('input')
       Object.assign(input, { type: 'time', step: '1', defaultValue: drawn.textContent!.slice(0, 8), name: posted ? `${posted.name}-${end}` : '' })
-      input.setAttribute('aria-label', $(`tl${i}`).textContent!)
+      input.ariaLabel = $(`tl${i}`).textContent
       input.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:0;outline:none;min-width:0'
       ring(input, $(`tm${i}`))
       drawn.replaceWith(input)
